@@ -10352,6 +10352,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             }
         }
+        // A mapping entry that names a schema outside its union cannot decode into the union (#499).
+        DiscriminatorWiring.dropMappingsOutsideUnion(result);
         // Gap 20: Wire discriminator-based parent links. Unions claim their
         // variants in the order the spec declares them, so a variant reused by
         // a later union keeps the first union's supertype (F802).

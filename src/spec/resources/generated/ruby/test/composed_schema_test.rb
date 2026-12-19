@@ -215,6 +215,12 @@ describe 'Composed Schema' do
       _(tracing).must_be_instance_of(Petstore::Client::Models::TracingConfiguration2)
     end
 
+    # bhv: unions702
+    it 'a discriminator mapping entry that names a schema outside the union is ignored' do
+      _ { Petstore::Client::ObjectSerializer.deserialize('{"foodType":"medication","drugName":"Amoxicillin"}', 'PetFood') }
+        .must_raise Petstore::Client::Errors::SerializationException
+    end
+
     # bhv: unions035
     it 'a discriminator value not listed in the mapping fails to deserialize' do
       _ { Petstore::Client::ObjectSerializer.deserialize('{"foodType":"frozen","weightKg":3.0}', 'PetFood') }

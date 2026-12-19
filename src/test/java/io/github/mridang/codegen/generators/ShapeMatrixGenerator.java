@@ -1511,6 +1511,19 @@ public final class ShapeMatrixGenerator {
                 "method",
                 "mapping",
                 obj("empty", SCHEMA_REF + "RealEmptyObject", "passkey", SCHEMA_REF + "RealPasskey"))));
+    // A discriminator mapping that names a schema outside the union (#499).
+    component(
+        em,
+        "RealMappingOutsideOneOf",
+        obj(
+            "oneOf",
+            list(ref("RealPasskey"), obj("type", "object", "properties", obj("other", obj("type", "string")))),
+            "discriminator",
+            obj(
+                "propertyName",
+                "method",
+                "mapping",
+                obj("passkey", SCHEMA_REF + "RealPasskey", "outside", SCHEMA_REF + "AnchorModel"))));
     // A string with properties, directly and as the type of a property (#439).
     component(
         em,

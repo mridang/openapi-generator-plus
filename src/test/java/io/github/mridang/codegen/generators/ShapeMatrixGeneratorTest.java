@@ -538,6 +538,10 @@ class ShapeMatrixGeneratorTest {
           schemas.at("/RealEmptyObjectMappedUnion/discriminator/mapping/empty").asText(),
           version + " mapping to an empty variant");
       assertEquals(
+          "#/components/schemas/AnchorModel",
+          schemas.at("/RealMappingOutsideOneOf/discriminator/mapping/outside").asText(),
+          version + " mapping outside the union");
+      assertEquals(
           "string", schemas.at("/RealStringWithProperties/type").asText(), version + " string");
       assertTrue(
           schemas.at("/RealStringWithProperties/properties/paypal").isObject(),

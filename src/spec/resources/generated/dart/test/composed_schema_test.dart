@@ -189,6 +189,20 @@ void main() {
     );
 
     test(
+      'a discriminator mapping entry that names a schema outside the union is ignored',
+      tags: ['unions702'],
+      () {
+        expect(
+          () => PetFood.fromJson(<String, dynamic>{
+            'foodType': 'medication',
+            'drugName': 'Amoxicillin',
+          }),
+          throwsA(isA<SerializationException>()),
+        );
+      },
+    );
+
+    test(
       'a discriminator value not listed in the mapping fails to deserialize',
       tags: ['unions035'],
       () {

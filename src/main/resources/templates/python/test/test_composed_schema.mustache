@@ -146,6 +146,11 @@ class TestOneOfPetFood:
         tracing = ObjectSerializer().deserialize('{}', 'TracingConfiguration')
         assert isinstance(tracing.actual_instance, TracingConfiguration2)
 
+    @pytest.mark.bhv("unions702")
+    def test_a_discriminator_mapping_entry_outside_the_union_is_ignored(self) -> None:
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize('{"foodType":"medication","drugName":"Amoxicillin"}', 'PetFood')
+
     @pytest.mark.parametrize(
         'json_str',
         [
