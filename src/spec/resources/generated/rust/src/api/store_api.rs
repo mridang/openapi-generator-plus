@@ -3555,30 +3555,21 @@ impl StoreApi {
             for (k, v) in pairs {
                 query_params.push((k, v, false));
             }
-        } else if let Some(serialized) = value_serializer::serialize_styled(
-            "passphrase",
-            Some(&object_serializer::stringify_param(
-                &opts.passphrase,
+        } else {
+            value_serializer::push_styled_query(
+                &mut query_params,
+                "passphrase",
+                Some(&object_serializer::stringify_param(
+                    &opts.passphrase,
+                    "form",
+                    true,
+                )?),
+                None,
+                "",
                 "form",
                 true,
-            )?),
-            None,
-            "query",
-            "crate::secret_string::SecretString",
-            "",
-            "form",
-            true,
-        ) {
-            match serialized {
-                SerializedValue::Single(v) => {
-                    query_params.push(("passphrase".to_string(), v, false));
-                }
-                SerializedValue::Multi(values) => {
-                    for v in values {
-                        query_params.push(("passphrase".to_string(), v, false));
-                    }
-                }
-            }
+                false,
+            );
         }
 
         let mut header_params: HashMap<String, String> = HashMap::new();

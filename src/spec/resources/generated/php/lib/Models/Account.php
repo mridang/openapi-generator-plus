@@ -74,7 +74,7 @@ class Account implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{id: ?int, username: string, password: ?string}
+     * @return array{id: ?int, username: string, password: ?SecretString}
      */
     private function values(): array
     {
