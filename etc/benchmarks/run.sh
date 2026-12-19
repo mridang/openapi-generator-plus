@@ -470,7 +470,7 @@ for lang in $LANGUAGES; do
     [ -n "$SETUP" ] && script="$script && ($SETUP)"
     # models runs every command of models_build to its end, so one failing check does not hide the others,
     # and makes one attempt: a compiler error is not transient, so a retry would repeat the same output.
-    max_attempts=3
+    max_attempts="${COMPILE_ATTEMPTS:-3}"
     clog="$work/logs/$lang.compile.log"
     if [ "$mode" = models ]; then
       # Every check runs, and the step's exit status is the one that is kept: the container exits non-zero
@@ -495,8 +495,11 @@ for lang in $LANGUAGES; do
     while [ "$attempts" -lt "$max_attempts" ]; do
       attempts=$((attempts + 1))
       rc=0
-      timeout 600 docker run --rm --label com.mridang.openapi.benchmark=1 \
+      # timeout stops only the docker client, so the container is named and removed when it runs out.
+      cname="openapi-bench-$name-$lang-$$"
+      timeout "${COMPILE_TIMEOUT:-600}" docker run --rm --name "$cname" --label com.mridang.openapi.benchmark=1 \
         -v "$out:/src:ro" "$IMAGE" sh -c "$script" > "$clog" 2>&1 || rc=$?
+      [ "$rc" -eq 0 ] || docker rm -f "$cname" > /dev/null 2>&1 || true
       [ "$rc" -eq 0 ] && break
     done
     compile_s=$(($(date +%s) - start))
