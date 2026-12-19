@@ -23,6 +23,7 @@ import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.servers.Server;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -343,10 +344,40 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
         putGroupOperations(objs, "PetApi", "petGroup");
         final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        final SharedModelGenerator.Result generated = sharedModels();
+        data.put("swiftAppleRuntimeAliases", appleRuntimeAliases(generated == null
+                ? List.of()
+                : generated.models().values().stream().map(DecidedModel::typeName)
+                        .collect(Collectors.toList())));
         data.put("swiftClient", new SwiftClientView(
                 data, text -> modelDescriptor().stringLiteral(text), text -> docText().line(text),
                 text -> docText().singleLine(text)));
         return data;
+    }
+
+    /**
+     * The types the Objective-C runtime module exports on the Apple platforms and Linux does not
+     * have. A model of one of these names is declared in the SDK module, which wins inside it, but a
+     * file that imports Foundation and the SDK sees both and cannot name the model bare.
+     */
+    private static final Set<String> APPLE_RUNTIME_TYPE_NAMES = Set.of(
+            "Category", "Protocol", "Method", "Selector", "Ivar");
+
+    /**
+     * Lists, in name order, the models whose name the Objective-C runtime also declares on the Apple
+     * platforms. The generated tests alias each one to the SDK's own type, so their bare use builds
+     * on macOS, iOS, tvOS and watchOS as it does on Linux.
+     *
+     * @param typeNames the type names of all models
+     * @return one row per clashing model, holding its {@code name}
+     */
+    static List<Map<String, String>> appleRuntimeAliases(final Collection<String> typeNames) {
+        return typeNames.stream()
+                .filter(APPLE_RUNTIME_TYPE_NAMES::contains)
+                .distinct()
+                .sorted()
+                .map(name -> Map.of("name", name))
+                .collect(Collectors.toList());
     }
 
     /**

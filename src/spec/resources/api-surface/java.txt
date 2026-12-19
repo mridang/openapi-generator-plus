@@ -3474,6 +3474,15 @@ com.example.petstore.models.CrewRoster: public final java.util.List<java.lang.St
 com.example.petstore.models.CrewRoster: public int hashCode()
 com.example.petstore.models.CrewRoster: public java.lang.String toString()
 com.example.petstore.models.CrewRoster: public static com.example.petstore.models.CrewRoster$Builder builder()
+com.example.petstore.models.DayRestriction$Builder: public com.example.petstore.models.DayRestriction build()
+com.example.petstore.models.DayRestriction$Builder: public com.example.petstore.models.DayRestriction$Builder startDayOfWeek(java.lang.Long)
+com.example.petstore.models.DayRestriction: public boolean equals(java.lang.Object)
+com.example.petstore.models.DayRestriction: public com.example.petstore.models.DayRestriction$Builder toBuilder()
+com.example.petstore.models.DayRestriction: public com.example.petstore.models.DayRestriction()
+com.example.petstore.models.DayRestriction: public final java.lang.Long startDayOfWeek
+com.example.petstore.models.DayRestriction: public int hashCode()
+com.example.petstore.models.DayRestriction: public java.lang.String toString()
+com.example.petstore.models.DayRestriction: public static com.example.petstore.models.DayRestriction$Builder builder()
 com.example.petstore.models.DecimalContainers$Builder: public com.example.petstore.models.DecimalContainers build()
 com.example.petstore.models.DecimalContainers$Builder: public com.example.petstore.models.DecimalContainers$Builder amounts(java.util.List<java.math.BigDecimal>)
 com.example.petstore.models.DecimalContainers$Builder: public com.example.petstore.models.DecimalContainers$Builder amountsByName(java.util.Map<java.lang.String, java.math.BigDecimal>)
@@ -5889,6 +5898,15 @@ com.example.petstore.models.UpstreamFailure: public static com.example.petstore.
 com.example.petstore.models.Vehicle: protected com.example.petstore.models.Vehicle(java.lang.String, java.lang.String)
 com.example.petstore.models.Vehicle: public final java.lang.String plate
 com.example.petstore.models.Vehicle: public final java.lang.String vehicleType
+com.example.petstore.models.WeeklyRestriction$Builder: public com.example.petstore.models.WeeklyRestriction build()
+com.example.petstore.models.WeeklyRestriction$Builder: public com.example.petstore.models.WeeklyRestriction$Builder startDayOfWeek(java.lang.Long)
+com.example.petstore.models.WeeklyRestriction: public boolean equals(java.lang.Object)
+com.example.petstore.models.WeeklyRestriction: public com.example.petstore.models.WeeklyRestriction$Builder toBuilder()
+com.example.petstore.models.WeeklyRestriction: public com.example.petstore.models.WeeklyRestriction()
+com.example.petstore.models.WeeklyRestriction: public final java.lang.Long startDayOfWeek
+com.example.petstore.models.WeeklyRestriction: public int hashCode()
+com.example.petstore.models.WeeklyRestriction: public java.lang.String toString()
+com.example.petstore.models.WeeklyRestriction: public static com.example.petstore.models.WeeklyRestriction$Builder builder()
 com.example.petstore.models.WetFood$Builder: public com.example.petstore.models.WetFood build()
 com.example.petstore.models.WetFood$Builder: public com.example.petstore.models.WetFood$Builder foodType(java.lang.String)
 com.example.petstore.models.WetFood$Builder: public com.example.petstore.models.WetFood$Builder volumeMl(java.lang.Integer)
@@ -6089,6 +6107,7 @@ public class com.example.petstore.models.ConstChildB extends com.example.petstor
 public class com.example.petstore.models.CountShelvesResponse
 public class com.example.petstore.models.Counters
 public class com.example.petstore.models.CrewRoster
+public class com.example.petstore.models.DayRestriction
 public class com.example.petstore.models.DecimalContainers
 public class com.example.petstore.models.DefaultedUnionHolder
 public class com.example.petstore.models.Defaults
@@ -6260,6 +6279,7 @@ public class com.example.petstore.models.UniqueRosters
 public class com.example.petstore.models.UploadPetCertificateRequest
 public class com.example.petstore.models.UploadPetDocumentRequest
 public class com.example.petstore.models.UpstreamFailure
+public class com.example.petstore.models.WeeklyRestriction
 public class com.example.petstore.models.WetFood extends com.example.petstore.models.PetFood
 public class com.example.petstore.models.WireNameShapes
 public class com.example.petstore.models.Workspace
@@ -6498,6 +6518,7 @@ public final class com.example.petstore.models.ConstChildB$ObjectEnum extends ja
 public final class com.example.petstore.models.Counters$Builder
 public final class com.example.petstore.models.Coverage extends java.lang.Enum<com.example.petstore.models.Coverage>
 public final class com.example.petstore.models.CrewRoster$Builder
+public final class com.example.petstore.models.DayRestriction$Builder
 public final class com.example.petstore.models.DecimalContainers$Builder
 public final class com.example.petstore.models.DefaultedUnionHolder$Builder
 public final class com.example.petstore.models.Defaults$Builder
@@ -6685,6 +6706,7 @@ public final class com.example.petstore.models.UploadPetCertificateRequest$Build
 public final class com.example.petstore.models.UploadPetDocumentRequest$Builder
 public final class com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum extends java.lang.Enum<com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum>
 public final class com.example.petstore.models.UpstreamFailure$Builder
+public final class com.example.petstore.models.WeeklyRestriction$Builder
 public final class com.example.petstore.models.WetFood$Builder
 public final class com.example.petstore.models.WireNameShapes$Builder
 public final class com.example.petstore.models.Workspace$Builder

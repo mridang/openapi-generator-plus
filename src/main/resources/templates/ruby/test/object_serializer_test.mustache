@@ -1038,6 +1038,46 @@ describe {{moduleName}}::ObjectSerializer do
       _(defaults.swatch).must_equal('green')
     end
 
+    # bhv: models711
+    it 'a nullable property that is explicitly null holds null and is not replaced by its default' do
+      defaults = {{moduleName}}::ObjectSerializer.deserialize('{"label":null}', 'Defaults')
+      _(defaults.label).must_be_nil
+    end
+
+    # bhv: models712
+    it 'a nullable property decoded with a value holds that value' do
+      defaults = {{moduleName}}::ObjectSerializer.deserialize('{"label":"kept"}', 'Defaults')
+      _(defaults.label).must_equal('kept')
+    end
+
+    # bhv: models714
+    it 'a nullable property that holds null is written as null' do
+      defaults = {{moduleName}}::ObjectSerializer.deserialize('{"label":null}', 'Defaults')
+      wire = JSON.parse({{moduleName}}::ObjectSerializer.serialize(defaults))
+      _(wire.key?('label')).must_equal true
+      _(wire['label']).must_be_nil
+    end
+
+    # bhv: models715
+    it 'a nullable property that holds a value is written as the JSON of that value' do
+      defaults = {{moduleName}}::ObjectSerializer.deserialize('{"label":"kept"}', 'Defaults')
+      _(JSON.parse({{moduleName}}::ObjectSerializer.serialize(defaults))['label']).must_equal('kept')
+    end
+
+    # bhv: models716
+    it 'a JSON null read and written again stays null and does not become the default' do
+      once = {{moduleName}}::ObjectSerializer.deserialize('{"label":null}', 'Defaults')
+      again = {{moduleName}}::ObjectSerializer.deserialize({{moduleName}}::ObjectSerializer.serialize(once), 'Defaults')
+      _(again.label).must_be_nil
+    end
+
+    # bhv: models718
+    it 'a JSON value decodes to a nullable property that holds that value and encodes back unchanged' do
+      decoded = {{moduleName}}::ObjectSerializer.deserialize('{"label":"kept"}', 'Defaults')
+      _(decoded.label).must_equal('kept')
+      _(JSON.parse({{moduleName}}::ObjectSerializer.serialize(decoded))['label']).must_equal('kept')
+    end
+
     # bhv: serialization097
     it 'an enum field with a schema default is written with that default when serialized' do
       defaults = {{moduleName}}::ObjectSerializer.deserialize('{}', 'Defaults')

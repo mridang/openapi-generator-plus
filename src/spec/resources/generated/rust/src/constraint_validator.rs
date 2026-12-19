@@ -424,6 +424,33 @@ impl Validated for crate::models::AllowanceTier {
     }
 }
 
+impl Validated for crate::models::DayRestriction {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
+        {
+            const CHECKS: &[Check] = &[
+                Check {
+                    kind: Kind::Minimum,
+                    limit: 1.0,
+                    pattern: "",
+                    rule: "must be greater than or equal to 1",
+                },
+                Check {
+                    kind: Kind::Maximum,
+                    limit: 7.0,
+                    pattern: "",
+                    rule: "must be less than or equal to 7",
+                },
+            ];
+            check(
+                &self.start_day_of_week,
+                &join(path, "start_day_of_week"),
+                CHECKS,
+            )?;
+        }
+        Ok(())
+    }
+}
+
 impl Validated for crate::models::DossierLetter {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         self.signer.validate(&join(path, "signer"))?;
@@ -678,6 +705,33 @@ impl Validated for crate::models::Quota {
     }
 }
 
+impl Validated for crate::models::WeeklyRestriction {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
+        {
+            const CHECKS: &[Check] = &[
+                Check {
+                    kind: Kind::Minimum,
+                    limit: 1.0,
+                    pattern: "",
+                    rule: "must be greater than or equal to 1",
+                },
+                Check {
+                    kind: Kind::Maximum,
+                    limit: 7.0,
+                    pattern: "",
+                    rule: "must be less than or equal to 7",
+                },
+            ];
+            check(
+                &self.start_day_of_week,
+                &join(path, "start_day_of_week"),
+                CHECKS,
+            )?;
+        }
+        Ok(())
+    }
+}
+
 impl Validated for crate::models::WireNameShapes {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         {
@@ -723,6 +777,15 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
         return models.validate("");
     }
     if let Some(model) = body.downcast_ref::<Option<crate::models::AllowanceTier>>() {
+        return model.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<crate::models::DayRestriction>() {
+        return model.validate("");
+    }
+    if let Some(models) = body.downcast_ref::<Vec<crate::models::DayRestriction>>() {
+        return models.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<Option<crate::models::DayRestriction>>() {
         return model.validate("");
     }
     if let Some(model) = body.downcast_ref::<crate::models::DossierLetter>() {
@@ -909,6 +972,15 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
         return models.validate("");
     }
     if let Some(model) = body.downcast_ref::<Option<crate::models::Quota>>() {
+        return model.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<crate::models::WeeklyRestriction>() {
+        return model.validate("");
+    }
+    if let Some(models) = body.downcast_ref::<Vec<crate::models::WeeklyRestriction>>() {
+        return models.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<Option<crate::models::WeeklyRestriction>>() {
         return model.validate("");
     }
     if let Some(model) = body.downcast_ref::<crate::models::WireNameShapes>() {

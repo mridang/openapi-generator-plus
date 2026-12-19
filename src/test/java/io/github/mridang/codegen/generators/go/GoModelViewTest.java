@@ -37,6 +37,7 @@ class GoModelViewTest {
       "        name: {type: string, description: The name., example: Tom}",
       "        owner: {type: string, nullable: true}",
       "        lives: {type: integer, format: int32, default: 9}",
+      "        label: {type: string, nullable: true, default: untitled, minLength: 2}",
       "        token: {type: string, format: password, readOnly: true}",
       "        pin: {type: string, writeOnly: true, deprecated: true}",
       "        mood:",
@@ -110,6 +111,30 @@ class GoModelViewTest {
         .contains("var defaultLives int32 = 9")
         .contains("// An undeclared key is skipped.")
         .contains("encodeSecretFields(b");
+  }
+
+  @Test
+  void anOptionalNullableFieldWithADefaultIsANullableValueWithItsDefaultAndNullKept(@TempDir Path work)
+      throws IOException {
+    assertThat(render(work, "cat.go"))
+        .contains("Label Nullable[string] `json:\"label\"`")
+        .contains("Owner *string")
+        .contains("if o.Label.IsUnset() {")
+        .contains("var defaultLabel string = \"untitled\"")
+        .contains("o.Label = NewNullable(defaultLabel)")
+        .contains("Label: NewNullable(defaultLabel),")
+        .contains("out.Label = NewNullable(defaultLabel)")
+        .contains("func (o Cat) WithLabel(value string) Cat {")
+        .contains("o.Label = NewNullable(value)")
+        .contains("o.Label = Nullable[string]{}")
+        .doesNotContain("o.Label == nil")
+        .doesNotContain("Label *string");
+  }
+
+  @Test
+  void aConstrainedNullableFieldWithADefaultIsCheckedThroughItsValue(@TempDir Path work) throws IOException {
+    assertThat(render(work, "constraint_validator.go"))
+        .contains("checkConstraints(o.Label.Ptr(), joinConstraintPath(path, \"label\"), constraintsCatLabel)");
   }
 
   @Test

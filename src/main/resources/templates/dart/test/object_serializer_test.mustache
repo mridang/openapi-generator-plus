@@ -3034,6 +3034,36 @@ void main() {
       expect(deserialize<Defaults>('{}', Defaults.fromJson)?.retries, equals(3));
     });
 
+    test('a nullable property that is explicitly null holds null and is not replaced by its default', tags: ['models711'], () {
+      expect(deserialize<Defaults>('{"label":null}', Defaults.fromJson)?.label, isNull);
+    });
+
+    test('a nullable property decoded with a value holds that value', tags: ['models712'], () {
+      expect(deserialize<Defaults>('{"label":"kept"}', Defaults.fromJson)?.label, equals('kept'));
+    });
+
+    test('a nullable property that holds null is written as null', tags: ['models714'], () {
+      final wire = jsonDecode(serialize(deserialize<Defaults>('{"label":null}', Defaults.fromJson)!)) as Map<String, dynamic>;
+      expect(wire.containsKey('label'), isTrue);
+      expect(wire['label'], isNull);
+    });
+
+    test('a nullable property that holds a value is written as the JSON of that value', tags: ['models715'], () {
+      expect(serialize(deserialize<Defaults>('{"label":"kept"}', Defaults.fromJson)!), contains('"label":"kept"'));
+    });
+
+    test('a JSON null read and written again stays null and does not become the default', tags: ['models716'], () {
+      final once = deserialize<Defaults>('{"label":null}', Defaults.fromJson)!;
+      final again = deserialize<Defaults>(serialize(once), Defaults.fromJson)!;
+      expect(again.label, isNull);
+    });
+
+    test('a JSON value decodes to a nullable property that holds that value and encodes back unchanged', tags: ['models718'], () {
+      final decoded = deserialize<Defaults>('{"label":"kept"}', Defaults.fromJson)!;
+      expect(decoded.label, equals('kept'));
+      expect(serialize(decoded), contains('"label":"kept"'));
+    });
+
     test('an enum field with a schema default is written with that default when serialized', tags: ['serialization097'], () {
       expect(jsonDecode(serialize(const Defaults())), containsPair('mode', 'medium'));
     });

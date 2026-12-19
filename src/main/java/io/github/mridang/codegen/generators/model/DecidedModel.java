@@ -997,12 +997,18 @@ public final class DecidedModel {
 
         /** The field in each form the language declares by presence, by form name. */
         public Map<String, String> fieldText() {
-            return syntax.write(required, nullable, false, key -> {
+            return syntax.write(required, nullable, defaultText != null, false, key -> {
                 switch (key) {
                     case "name":
                         return name;
                     case "type":
                         return typeText;
+                    case "value":
+                        return valueTypeText;
+                    case "default":
+                        // A form that prints the default is read only for a field that has one; the text of
+                        // another field is printed and not used, so an empty placeholder keeps it printable.
+                        return defaultText == null ? "" : defaultText;
                     case "wire":
                         return wireName;
                     default:

@@ -752,6 +752,57 @@ import Testing
         #expect(defaults?.label == "untitled", "an absent label field must decode to its default")
     }
 
+    // bhv: models711
+    @Test("a nullable property that is explicitly null holds null and is not replaced by its default")
+    func testANullablePropertyThatIsExplicitlyNullHoldsNullAndIsNotReplacedByItsDefault() throws {
+        let defaults = try ObjectSerializer.deserialize("{\"label\":null}", as: Defaults.self)
+        #expect(defaults?.label == nil)
+    }
+
+    // bhv: models712
+    @Test("a nullable property decoded with a value holds that value")
+    func testANullablePropertyDecodedWithAValueHoldsThatValue() throws {
+        let defaults = try ObjectSerializer.deserialize("{\"label\":\"kept\"}", as: Defaults.self)
+        #expect(defaults?.label == "kept")
+    }
+
+    // bhv: models714
+    @Test("a nullable property that holds null is written as null")
+    func testANullablePropertyThatHoldsNullIsWrittenAsNull() throws {
+        let decoded = try #require(try ObjectSerializer.deserialize("{\"label\":null}", as: Defaults.self))
+        let json = try ObjectSerializer.serialize(decoded)
+        let wire = try #require(try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+        #expect(wire["label"] is NSNull, "\(json)")
+    }
+
+    // bhv: models715
+    @Test("a nullable property that holds a value is written as the JSON of that value")
+    func testANullablePropertyThatHoldsAValueIsWrittenAsTheJsonOfThatValue() throws {
+        let decoded = try #require(try ObjectSerializer.deserialize("{\"label\":\"kept\"}", as: Defaults.self))
+        let json = try ObjectSerializer.serialize(decoded)
+        let wire = try #require(try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+        #expect(wire["label"] as? String == "kept", "\(json)")
+    }
+
+    // bhv: models716
+    @Test("a JSON null read and written again stays null and does not become the default")
+    func testAJsonNullReadAndWrittenAgainStaysNullAndDoesNotBecomeTheDefault() throws {
+        let once = try #require(try ObjectSerializer.deserialize("{\"label\":null}", as: Defaults.self))
+        let json = try ObjectSerializer.serialize(once)
+        let again = try #require(try ObjectSerializer.deserialize(Data(json.utf8), as: Defaults.self))
+        #expect(again.label == nil)
+    }
+
+    // bhv: models718
+    @Test("a JSON value decodes to a nullable property that holds that value and encodes back unchanged")
+    func testAJsonValueDecodesToANullablePropertyThatHoldsThatValueAndEncodesBackUnchanged() throws {
+        let decoded = try #require(try ObjectSerializer.deserialize("{\"label\":\"kept\"}", as: Defaults.self))
+        #expect(decoded.label == "kept")
+        let json = try ObjectSerializer.serialize(decoded)
+        let wire = try #require(try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+        #expect(wire["label"] as? String == "kept", "\(json)")
+    }
+
     // bhv: serialization095
     @Test("a value present on the wire even an explicit null replaces the schema default")
     func testAValuePresentOnTheWireEvenAnExplicitNullReplacesTheSchemaDefault() throws {

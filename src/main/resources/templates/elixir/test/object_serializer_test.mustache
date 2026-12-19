@@ -3527,6 +3527,54 @@ defmodule {{moduleName}}.ObjectSerializerTest do
       assert defaults.label == "untitled"
     end
 
+    @tag bhv: "models711"
+    test "a nullable property that is explicitly null holds null and is not replaced by its default" do
+      defaults = {{moduleName}}.ObjectSerializer.deserialize(~s({"label":null}), "Defaults")
+
+      assert defaults.label == nil
+    end
+
+    @tag bhv: "models712"
+    test "a nullable property decoded with a value holds that value" do
+      defaults = {{moduleName}}.ObjectSerializer.deserialize(~s({"label":"kept"}), "Defaults")
+
+      assert defaults.label == "kept"
+    end
+
+    @tag bhv: "models714"
+    test "a nullable property that holds null is written as null" do
+      defaults = {{moduleName}}.ObjectSerializer.deserialize(~s({"label":null}), "Defaults")
+      wire = Jason.decode!({{moduleName}}.ObjectSerializer.serialize(defaults))
+
+      assert Map.has_key?(wire, "label")
+      assert wire["label"] == nil
+    end
+
+    @tag bhv: "models715"
+    test "a nullable property that holds a value is written as the JSON of that value" do
+      defaults = {{moduleName}}.ObjectSerializer.deserialize(~s({"label":"kept"}), "Defaults")
+      wire = Jason.decode!({{moduleName}}.ObjectSerializer.serialize(defaults))
+
+      assert wire["label"] == "kept"
+    end
+
+    @tag bhv: "models716"
+    test "a JSON null read and written again stays null and does not become the default" do
+      once = {{moduleName}}.ObjectSerializer.deserialize(~s({"label":null}), "Defaults")
+      json = {{moduleName}}.ObjectSerializer.serialize(once)
+
+      assert {{moduleName}}.ObjectSerializer.deserialize(json, "Defaults").label == nil
+    end
+
+    @tag bhv: "models718"
+    test "a JSON value decodes to a nullable property that holds that value and encodes back unchanged" do
+      decoded = {{moduleName}}.ObjectSerializer.deserialize(~s({"label":"kept"}), "Defaults")
+      wire = Jason.decode!({{moduleName}}.ObjectSerializer.serialize(decoded))
+
+      assert decoded.label == "kept"
+      assert wire["label"] == "kept"
+    end
+
     @tag bhv: "serialization098"
     test "an unset optional field is left out of the serialized output at any depth" do
       pet = %{{moduleName}}.Models.Pet{name: "Rex", photo_urls: []}

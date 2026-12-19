@@ -68,6 +68,7 @@ from petstore_client.models.count_shelves_response import (
 from petstore_client.models.counters import Counters as Counters
 from petstore_client.models.coverage import Coverage as Coverage
 from petstore_client.models.crew_roster import CrewRoster as CrewRoster
+from petstore_client.models.day_restriction import DayRestriction as DayRestriction
 from petstore_client.models.decimal_containers import (
     DecimalContainers as DecimalContainers,
 )
@@ -336,6 +337,9 @@ from petstore_client.models.upload_pet_document_request import (
 )
 from petstore_client.models.upstream_failure import UpstreamFailure as UpstreamFailure
 from petstore_client.models.vehicle import Vehicle as Vehicle
+from petstore_client.models.weekly_restriction import (
+    WeeklyRestriction as WeeklyRestriction,
+)
 from petstore_client.models.wet_food import WetFood as WetFood
 from petstore_client.models.wire_name_shapes import WireNameShapes as WireNameShapes
 from petstore_client.models.workspace import Workspace as Workspace

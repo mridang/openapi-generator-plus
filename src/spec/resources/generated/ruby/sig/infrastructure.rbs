@@ -960,6 +960,7 @@ module Petstore::Client
     def self.check_allowance: (untyped, String) -> void
     def self.check_allowance_badge: (untyped, String) -> void
     def self.check_allowance_tier: (untyped, String) -> void
+    def self.check_day_restriction: (untyped, String) -> void
     def self.check_dossier_letter: (untyped, String) -> void
     def self.check_dossier_parcel: (untyped, String) -> void
     def self.check_dossier_signer: (untyped, String) -> void
@@ -980,6 +981,7 @@ module Petstore::Client
     def self.check_pet_with_owner: (untyped, String) -> void
     def self.check_price_bounds: (untyped, String) -> void
     def self.check_quota: (untyped, String) -> void
+    def self.check_weekly_restriction: (untyped, String) -> void
     def self.check_wire_name_shapes: (untyped, String) -> void
     def self.mismatch?: (Regexp?, String) -> bool
     def self.below?: (Integer | Float, Integer | Float) -> bool

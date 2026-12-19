@@ -8,7 +8,7 @@ The generated `Package.swift` uses `swift-tools-version: 6.0` and declares these
 
 Swift has no end-of-life policy for toolchains. Tools version 6.0 is the oldest the generated code and its Swift Testing based tests need, so it is the floor. A toolchain or platform that its vendor stops supporting is dropped in a major release. The generator builds and lints the golden package in a Swift 6.2 image.
 
-On Linux the package uses `FoundationNetworking`.
+On Linux the package uses `FoundationNetworking`. The transport is `URLSession` on every platform (D290).
 
 ## Type mapping
 
@@ -194,8 +194,10 @@ The generated test suite round-trips every model in the specification (D220). Ea
 
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
 - A request body and a JSON, text or form response body are read whole into memory. Only a binary, a JSON Lines or JSON text sequence and a server-sent events response is a stream. A stream call on a `URLSession` you supplied uses that session's own timeouts and delegate rules. Apple's `URLSession` does not fail on a compressed body it cannot decode but hands it over as it arrived, so a corrupt compressed JSON Lines body ends with a `SerializationException` at its first line there, and with an `ApiException` carrying the real status on Linux.
-- On Linux there is no proxy support and no CA pinning. Both throw a `ConfigurationException`. SOCKS proxies are rejected on every platform.
+- On Linux there is no proxy support and no CA pinning (D290). A proxy, `caCertPath` or `verifySsl(false)` throws a `ConfigurationException` whose message names the way out: the `https_proxy` and `http_proxy` environment variables, which libcurl reads, the `URLSessionCertificateAuthorityInfoFile` environment variable for a process-wide CA bundle (the value `INSECURE_SSL_NO_VERIFY` turns verification off), or your own `ApiClient` on AsyncHTTPClient. SOCKS proxies are rejected on every platform.
 - The redirect rules are the SDK's on every platform. On Linux, `URLSession` sends no body on a redirect it follows, so a 307 or 308 that keeps its method and has a body is sent again by the SDK itself.
+- On Linux a repeated response header other than `Set-Cookie` arrives as one comma-joined string, which is what RFC 9110 5.3 makes equal to the separate lines. The SDK splits `Set-Cookie` itself.
+- The library builds for macOS 13, iOS 16, tvOS 16 and watchOS 9 and on Linux. The generated tests need Docker and the macOS-only testcontainers-swift, so they build and run on macOS and Linux only, not on a simulator. A model named like an Objective-C runtime type (`Category`, `Protocol`, `Method`, `Selector`, `Ivar`) is aliased in the tests, because Foundation re-exports those types on the Apple platforms.
 - `format: date` and `format: time` are plain strings, so they are not validated.
 - `format: decimal` is `ExactDecimal`, which holds up to 38 significant digits; a bare `type: number` is `Double` and loses exactness.
 - Query, form and multipart parameters are held in dictionaries, so their wire order is not the order in the spec.

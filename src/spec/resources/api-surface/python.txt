@@ -228,6 +228,7 @@ class petstore_client.models.count_shelves_response.CountShelvesResponse(petstor
 class petstore_client.models.counters.Counters(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.coverage.Coverage(str, enum.Enum)
 class petstore_client.models.crew_roster.CrewRoster(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.day_restriction.DayRestriction(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.decimal_containers.DecimalContainers(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.default.Default(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.defaulted_union_holder.DefaultedUnionHolder(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -418,6 +419,7 @@ class petstore_client.models.upload_pet_certificate_request.UploadPetCertificate
 class petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.upstream_failure.UpstreamFailure(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.vehicle.Vehicle(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.weekly_restriction.WeeklyRestriction(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.wet_food.WetFood(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.wire_name_shapes.WireNameShapes(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.workspace.Workspace(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -490,6 +492,7 @@ export petstore_client.CountShelvesResponse = petstore_client.models.count_shelv
 export petstore_client.Counters = petstore_client.models.counters.Counters
 export petstore_client.Coverage = petstore_client.models.coverage.Coverage
 export petstore_client.CrewRoster = petstore_client.models.crew_roster.CrewRoster
+export petstore_client.DayRestriction = petstore_client.models.day_restriction.DayRestriction
 export petstore_client.DecimalContainers = petstore_client.models.decimal_containers.DecimalContainers
 export petstore_client.Default = petstore_client.models.default.Default
 export petstore_client.DefaultedUnionHolder = petstore_client.models.defaulted_union_holder.DefaultedUnionHolder
@@ -731,6 +734,7 @@ export petstore_client.UploadPetCertificateRequest = petstore_client.models.uplo
 export petstore_client.UploadPetDocumentRequest = petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest
 export petstore_client.UpstreamFailure = petstore_client.models.upstream_failure.UpstreamFailure
 export petstore_client.Vehicle = petstore_client.models.vehicle.Vehicle
+export petstore_client.WeeklyRestriction = petstore_client.models.weekly_restriction.WeeklyRestriction
 export petstore_client.WetFood = petstore_client.models.wet_food.WetFood
 export petstore_client.WireNameShapes = petstore_client.models.wire_name_shapes.WireNameShapes
 export petstore_client.Workspace = petstore_client.models.workspace.Workspace
@@ -959,6 +963,7 @@ export petstore_client.models.CountShelvesResponse = petstore_client.models.coun
 export petstore_client.models.Counters = petstore_client.models.counters.Counters
 export petstore_client.models.Coverage = petstore_client.models.coverage.Coverage
 export petstore_client.models.CrewRoster = petstore_client.models.crew_roster.CrewRoster
+export petstore_client.models.DayRestriction = petstore_client.models.day_restriction.DayRestriction
 export petstore_client.models.DecimalContainers = petstore_client.models.decimal_containers.DecimalContainers
 export petstore_client.models.Default = petstore_client.models.default.Default
 export petstore_client.models.DefaultedUnionHolder = petstore_client.models.defaulted_union_holder.DefaultedUnionHolder
@@ -1149,6 +1154,7 @@ export petstore_client.models.UploadPetCertificateRequest = petstore_client.mode
 export petstore_client.models.UploadPetDocumentRequest = petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest
 export petstore_client.models.UpstreamFailure = petstore_client.models.upstream_failure.UpstreamFailure
 export petstore_client.models.Vehicle = petstore_client.models.vehicle.Vehicle
+export petstore_client.models.WeeklyRestriction = petstore_client.models.weekly_restriction.WeeklyRestriction
 export petstore_client.models.WetFood = petstore_client.models.wet_food.WetFood
 export petstore_client.models.WireNameShapes = petstore_client.models.wire_name_shapes.WireNameShapes
 export petstore_client.models.Workspace = petstore_client.models.workspace.Workspace
@@ -3465,6 +3471,10 @@ petstore_client.models.crew_roster.CrewRoster.__init__(self, /, **data: Any) -> 
 petstore_client.models.crew_roster.CrewRoster.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.crew_roster.CrewRoster.model_config: dict
 petstore_client.models.crew_roster.CrewRoster.names: list[str]
+petstore_client.models.day_restriction.DayRestriction.__init__(self, /, **data: Any) -> None
+petstore_client.models.day_restriction.DayRestriction.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.day_restriction.DayRestriction.model_config: dict
+petstore_client.models.day_restriction.DayRestriction.start_day_of_week: int | None
 petstore_client.models.decimal_containers.DecimalContainers.__init__(self, /, **data: Any) -> None
 petstore_client.models.decimal_containers.DecimalContainers.amounts: list[decimal.Decimal] | None
 petstore_client.models.decimal_containers.DecimalContainers.amounts_by_name: dict[str, decimal.Decimal] | None (alias 'amountsByName')
@@ -4665,6 +4675,10 @@ petstore_client.models.vehicle.Vehicle.copy_with(self: ~_ModelT, /, **changes: A
 petstore_client.models.vehicle.Vehicle.model_config: dict
 petstore_client.models.vehicle.Vehicle.plate: str
 petstore_client.models.vehicle.Vehicle.vehicle_type: str (alias 'vehicleType')
+petstore_client.models.weekly_restriction.WeeklyRestriction.__init__(self, /, **data: Any) -> None
+petstore_client.models.weekly_restriction.WeeklyRestriction.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.weekly_restriction.WeeklyRestriction.model_config: dict
+petstore_client.models.weekly_restriction.WeeklyRestriction.start_day_of_week: int | None
 petstore_client.models.wet_food.WetFood.__init__(self, /, **data: Any) -> None
 petstore_client.models.wet_food.WetFood.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.wet_food.WetFood.food_type: str (alias 'foodType')

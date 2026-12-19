@@ -15,7 +15,10 @@ Pets, owners and orders for integration tests
 ## Requirements
 
 - **Swift 6.0+** (toolchain available at <https://swift.org/download/>)
-- **macOS 13+** or a Linux distribution supported by the Swift toolchain
+- **macOS 13+, iOS 16+, tvOS 16+ or watchOS 9+**, or a Linux distribution supported by the Swift toolchain.
+  On Linux `URLSession` has no proxy support and no CA pinning: a client built with a proxy, a CA
+  certificate path or `verifySsl(false)` throws a `ConfigurationException`, and an `ApiClient` built
+  on AsyncHTTPClient is the way to get them there
 - [`swift-format`](https://github.com/apple/swift-format) (bundled with the
   Swift 6.0 toolchain) — formatter and basic linter
 - [`swiftlint`](https://github.com/realm/SwiftLint) — opinionated linter

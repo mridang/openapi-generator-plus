@@ -158,7 +158,7 @@ public final class ModelRenderer {
                 runtime = descriptor.runtimeScalar(s.kind(), s.wire());
             }
             DecidedModel.Field field = view.fields().get(i);
-            String cell = descriptor.fieldCell(f.presence()).type()
+            String cell = descriptor.fieldCell(f.presence(), declaresDefault(f)).type()
                     .replace(HOLE, annotationText(f.type(), false));
             field.annotated(new DecidedModel.Annotation(cell, runtime == null ? typeText(f.type()) : runtime,
                     inline == null ? "" : open.toString(), inline == null ? "" : close.toString(), inline));
@@ -757,7 +757,7 @@ public final class ModelRenderer {
                 def = descriptor.constantPrefix() + def;
             }
         }
-        FieldCell cell = descriptor.fieldCell(f.presence());
+        FieldCell cell = descriptor.fieldCell(f.presence(), declaredDefault != null);
         String name = decisions.fieldName(owner, index);
         boolean required = f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE;
         boolean nullable = f.presence() == Presence.REQUIRED_NULLABLE || f.presence() == Presence.OPTIONAL_NULLABLE;
@@ -869,7 +869,7 @@ public final class ModelRenderer {
                 if (!required && !nullable && hasDefault && descriptor.defaultedTakeRequiredCell() && !namedReference(t)) {
                     cell = Presence.REQUIRED;
                 }
-                property = descriptor.fieldCell(cell).type().replace(HOLE, bare);
+                property = descriptor.fieldCell(cell, hasDefault).type().replace(HOLE, bare);
                 // A default computed at run time cannot be a signature default, so the parameter
                 // takes null and the constructor assigns the default.
                 parameter = defaultText != null && descriptor.bodyAssignsRuntimeDefaults()
@@ -1588,11 +1588,20 @@ public final class ModelRenderer {
         if (container && descriptor.nilableContainers()) {
             return descriptor.ifNilableContainer(f.presence()).replace(HOLE, base);
         }
-        FieldCell cell = descriptor.fieldCell(f.presence());
+        FieldCell cell = descriptor.fieldCell(f.presence(), declaresDefault(f));
         if (boxed && cell.ifIndirect() == IfIndirect.SKIP && cell.type().equals(HOLE)) {
             return base;
         }
         return cell.type().replace(HOLE, base);
+    }
+
+    /**
+     * Whether a field declares a schema default that its type can hold, the same test {@link #field} makes
+     * when it prints the default, so the cell chosen for the field and its printed default always agree (D289).
+     */
+    private boolean declaresDefault(Model.Field f) {
+        final Literal declared = effectiveDefault(f);
+        return declared != null && !isNoValueOfItsType(f, declared);
     }
 
     /** The printed type of a field without its presence cell: what the field holds when it is set. */
@@ -1603,7 +1612,7 @@ public final class ModelRenderer {
             printed = descriptor.uniqueItemsField()
                     .replace(HOLE, typeText(((TypeNode.ListOf) f.type()).item()));
         }
-        FieldCell cell = descriptor.fieldCell(f.presence());
+        FieldCell cell = descriptor.fieldCell(f.presence(), declaresDefault(f));
         // A cell that skips the boxing because it is itself an indirection holds the unboxed value.
         boolean indirect = cell.ifIndirect() == IfIndirect.SKIP && !cell.type().equals(HOLE);
         return boxedText(printed, decisions.boxed(owner, index) && !indirect, owner + " field " + index);

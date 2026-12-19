@@ -14,6 +14,7 @@ package com.example.petstore
 import com.example.petstore.models.Allowance
 import com.example.petstore.models.AllowanceBadge
 import com.example.petstore.models.AllowanceTier
+import com.example.petstore.models.DayRestriction
 import com.example.petstore.models.DossierLetter
 import com.example.petstore.models.DossierParcel
 import com.example.petstore.models.DossierSigner
@@ -34,6 +35,7 @@ import com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAu
 import com.example.petstore.models.PetWithOwner
 import com.example.petstore.models.PriceBounds
 import com.example.petstore.models.Quota
+import com.example.petstore.models.WeeklyRestriction
 import com.example.petstore.models.WireNameShapes
 
 /* Adapts the validator of one model to the common type of the map, casting once on entry. It is
@@ -279,6 +281,10 @@ private object ConstraintValidatorPart0 {
                 checked(
                     ::validateAllowanceTier,
                 ),
+            DayRestriction::class to
+                checked(
+                    ::validateDayRestriction,
+                ),
             DossierLetter::class to
                 checked(
                     ::validateDossierLetter,
@@ -359,6 +365,10 @@ private object ConstraintValidatorPart0 {
                 checked(
                     ::validateQuota,
                 ),
+            WeeklyRestriction::class to
+                checked(
+                    ::validateWeeklyRestriction,
+                ),
             WireNameShapes::class to
                 checked(
                     ::validateWireNameShapes,
@@ -402,6 +412,14 @@ private object ConstraintValidatorPart0 {
         ConstraintValidator.minimum(model.level, 0.0, prefix, "level", "must be greater than or equal to 0")
         ConstraintValidator.maxLength(model.name, 3, prefix, "name", "must be at most 3 characters long")
         ConstraintValidator.maximum(model.serial, 1.8014398509481984E16, prefix, "serial", "must be less than or equal to 18014398509481983")
+    }
+
+    private fun validateDayRestriction(
+        model: DayRestriction,
+        prefix: String,
+    ) {
+        ConstraintValidator.minimum(model.startDayOfWeek, 1.0, prefix, "start_day_of_week", "must be greater than or equal to 1")
+        ConstraintValidator.maximum(model.startDayOfWeek, 7.0, prefix, "start_day_of_week", "must be less than or equal to 7")
     }
 
     private fun validateDossierLetter(
@@ -549,6 +567,14 @@ private object ConstraintValidatorPart0 {
     ) {
         ConstraintValidator.multipleOf(model.rate, 0.01, prefix, "rate", "must be a multiple of 0.01")
         ConstraintValidator.validateItems(model.history, prefix, "history")
+    }
+
+    private fun validateWeeklyRestriction(
+        model: WeeklyRestriction,
+        prefix: String,
+    ) {
+        ConstraintValidator.minimum(model.startDayOfWeek, 1.0, prefix, "start_day_of_week", "must be greater than or equal to 1")
+        ConstraintValidator.maximum(model.startDayOfWeek, 7.0, prefix, "start_day_of_week", "must be less than or equal to 7")
     }
 
     private fun validateWireNameShapes(

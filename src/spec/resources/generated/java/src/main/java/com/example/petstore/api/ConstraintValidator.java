@@ -95,6 +95,11 @@ final class ConstraintValidator {
         validateAllowanceTier(model, prefix);
         return true;
       }
+      if (value instanceof com.example.petstore.models.DayRestriction model
+          && value.getClass() == com.example.petstore.models.DayRestriction.class) {
+        validateDayRestriction(model, prefix);
+        return true;
+      }
       if (value instanceof com.example.petstore.models.DossierLetter model
           && value.getClass() == com.example.petstore.models.DossierLetter.class) {
         validateDossierLetter(model, prefix);
@@ -207,6 +212,11 @@ final class ConstraintValidator {
         validateQuota(model, prefix);
         return true;
       }
+      if (value instanceof com.example.petstore.models.WeeklyRestriction model
+          && value.getClass() == com.example.petstore.models.WeeklyRestriction.class) {
+        validateWeeklyRestriction(model, prefix);
+        return true;
+      }
       if (value instanceof com.example.petstore.models.WireNameShapes model
           && value.getClass() == com.example.petstore.models.WireNameShapes.class) {
         validateWireNameShapes(model, prefix);
@@ -251,6 +261,22 @@ final class ConstraintValidator {
           prefix,
           "serial",
           "must be less than or equal to 18014398509481983");
+    }
+
+    private static void validateDayRestriction(
+        com.example.petstore.models.DayRestriction model, String prefix) {
+      minimum(
+          model.startDayOfWeek,
+          1.0,
+          prefix,
+          "start_day_of_week",
+          "must be greater than or equal to 1");
+      maximum(
+          model.startDayOfWeek,
+          7.0,
+          prefix,
+          "start_day_of_week",
+          "must be less than or equal to 7");
     }
 
     private static void validateDossierLetter(
@@ -369,6 +395,22 @@ final class ConstraintValidator {
     private static void validateQuota(com.example.petstore.models.Quota model, String prefix) {
       multipleOf(model.rate, 0.01, prefix, "rate", "must be a multiple of 0.01");
       validateItems(model.history, prefix, "history");
+    }
+
+    private static void validateWeeklyRestriction(
+        com.example.petstore.models.WeeklyRestriction model, String prefix) {
+      minimum(
+          model.startDayOfWeek,
+          1.0,
+          prefix,
+          "start_day_of_week",
+          "must be greater than or equal to 1");
+      maximum(
+          model.startDayOfWeek,
+          7.0,
+          prefix,
+          "start_day_of_week",
+          "must be less than or equal to 7");
     }
 
     private static void validateWireNameShapes(

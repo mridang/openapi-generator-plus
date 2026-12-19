@@ -379,6 +379,7 @@ template swift/dev_dependencies.mustache
 template swift/test/OAuth2TokenManagerTests.mustache
 loop swiftClient.deviceAuthorization
 template swift/test/TestContainersHelper.mustache
+loop swiftAppleRuntimeAliases
 loop swiftClient.petGroups
 template swift/default_api_client.mustache
 loop swiftClient.apiKeyHeaders

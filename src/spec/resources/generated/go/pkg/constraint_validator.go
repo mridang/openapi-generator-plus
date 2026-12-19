@@ -143,6 +143,11 @@ var constraintsAllowanceTierSerial = []constraintCheck{
 	{kind: constraintMaximum, limit: 18014398509481983, rule: "must be less than or equal to 18014398509481983"},
 }
 
+var constraintsDayRestrictionStartDayOfWeek = []constraintCheck{
+	{kind: constraintMinimum, limit: 1, rule: "must be greater than or equal to 1"},
+	{kind: constraintMaximum, limit: 7, rule: "must be less than or equal to 7"},
+}
+
 var constraintsDossierSignerInitials = []constraintCheck{
 	{kind: constraintMaxLength, limit: 10, rule: "must be at most 10 characters long"},
 }
@@ -182,6 +187,11 @@ var constraintsPriceBoundsAmount = []constraintCheck{
 
 var constraintsQuotaRate = []constraintCheck{
 	{kind: constraintMultipleOf, limit: 0.01, rule: "must be a multiple of 0.01"},
+}
+
+var constraintsWeeklyRestrictionStartDayOfWeek = []constraintCheck{
+	{kind: constraintMinimum, limit: 1, rule: "must be greater than or equal to 1"},
+	{kind: constraintMaximum, limit: 7, rule: "must be less than or equal to 7"},
 }
 
 var constraintsWireNameShapesCode = []constraintCheck{
@@ -239,6 +249,20 @@ func validateConstraintValue(value any, path string) error {
 			}
 		}
 	case *[]models.AllowanceTier:
+		if v != nil {
+			return validateConstraintValue(*v, path)
+		}
+	case models.DayRestriction:
+		return validateDayRestrictionConstraints(&v, path)
+	case *models.DayRestriction:
+		return validateDayRestrictionConstraints(v, path)
+	case []models.DayRestriction:
+		for i := range v {
+			if err := validateDayRestrictionConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
+				return err
+			}
+		}
+	case *[]models.DayRestriction:
 		if v != nil {
 			return validateConstraintValue(*v, path)
 		}
@@ -522,6 +546,20 @@ func validateConstraintValue(value any, path string) error {
 		if v != nil {
 			return validateConstraintValue(*v, path)
 		}
+	case models.WeeklyRestriction:
+		return validateWeeklyRestrictionConstraints(&v, path)
+	case *models.WeeklyRestriction:
+		return validateWeeklyRestrictionConstraints(v, path)
+	case []models.WeeklyRestriction:
+		for i := range v {
+			if err := validateWeeklyRestrictionConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
+				return err
+			}
+		}
+	case *[]models.WeeklyRestriction:
+		if v != nil {
+			return validateConstraintValue(*v, path)
+		}
 	case models.WireNameShapes:
 		return validateWireNameShapesConstraints(&v, path)
 	case *models.WireNameShapes:
@@ -625,6 +663,16 @@ func validateAllowanceTierConstraints(o *models.AllowanceTier, path string) erro
 		return err
 	}
 	if err := checkConstraints(o.Serial, joinConstraintPath(path, "serial"), constraintsAllowanceTierSerial); err != nil {
+		return err
+	}
+	return nil
+}
+
+func validateDayRestrictionConstraints(o *models.DayRestriction, path string) error {
+	if o == nil {
+		return nil
+	}
+	if err := checkConstraints(o.StartDayOfWeek, joinConstraintPath(path, "start_day_of_week"), constraintsDayRestrictionStartDayOfWeek); err != nil {
 		return err
 	}
 	return nil
@@ -831,6 +879,16 @@ func validateQuotaConstraints(o *models.Quota, path string) error {
 		return err
 	}
 	if err := validateConstraintValue(o.History, joinConstraintPath(path, "history")); err != nil {
+		return err
+	}
+	return nil
+}
+
+func validateWeeklyRestrictionConstraints(o *models.WeeklyRestriction, path string) error {
+	if o == nil {
+		return nil
+	}
+	if err := checkConstraints(o.StartDayOfWeek, joinConstraintPath(path, "start_day_of_week"), constraintsWeeklyRestrictionStartDayOfWeek); err != nil {
 		return err
 	}
 	return nil
