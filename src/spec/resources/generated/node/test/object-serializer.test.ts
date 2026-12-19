@@ -5361,7 +5361,7 @@ describe("ObjectSerializer serialization behaviours", () => {
   // bhv: serialization112
   test("a password property is masked in the string and debug forms of a model", () => {
     const password = "p@ss-word-value";
-    const account = new Account({ username: "user", password });
+    const account = new Account({ username: "user", password: new SecretString(password) });
     expect(String(account)).not.toContain(password);
     expect(util.inspect(account)).not.toContain(password);
     expect(ObjectSerializer.serialize(account)).toContain(
