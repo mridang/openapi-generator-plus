@@ -135,4 +135,31 @@ class LineLengthGuardTest {
                 }, 4));
         assertEquals("boom d0/f0.txt", thrown.getMessage());
     }
+
+    @Test
+    void anyOtherFailureOfTheMarkerSurfacesAsAnIllegalStateExceptionOnEveryThreadCount(@TempDir Path dir)
+            throws IOException {
+        fill(dir);
+        for (int threads : new int[] {1, 8}) {
+            IllegalStateException thrown = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                    () -> LineLengthGuard.enforce(dir, 5, (path, lines, index) -> {
+                        throw new IllegalArgumentException("bad " + path);
+                    }, threads));
+            assertEquals("Cannot mark long lines in " + dir, thrown.getMessage(), "threads " + threads);
+            org.junit.jupiter.api.Assertions.assertInstanceOf(IllegalArgumentException.class, thrown.getCause());
+        }
+    }
+
+    @Test
+    void anUncheckedIoFailureOfTheMarkerIsThrownAsItIsOnEveryThreadCount(@TempDir Path dir) throws IOException {
+        fill(dir);
+        for (int threads : new int[] {1, 8}) {
+            java.io.UncheckedIOException thrown = org.junit.jupiter.api.Assertions.assertThrows(
+                    java.io.UncheckedIOException.class,
+                    () -> LineLengthGuard.enforce(dir, 5, (path, lines, index) -> {
+                        throw new java.io.UncheckedIOException(new IOException("disk"));
+                    }, threads));
+            assertEquals("java.io.IOException: disk", thrown.getMessage(), "threads " + threads);
+        }
+    }
 }

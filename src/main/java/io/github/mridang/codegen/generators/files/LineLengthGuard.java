@@ -113,7 +113,7 @@ public final class LineLengthGuard {
         }
         if (threads <= 1 || files.size() < 2) {
             for (Path file : files) {
-                markLongLinesOf(root.relativize(file).toString().replace('\\', '/'), file, limit, marker);
+                markOrWrap(root, file, limit, marker);
             }
             return;
         }
@@ -121,8 +121,7 @@ public final class LineLengthGuard {
         try {
             final List<Future<?>> pending = new ArrayList<>(files.size());
             for (Path file : files) {
-                pending.add(pool.submit(
-                        () -> markLongLinesOf(root.relativize(file).toString().replace('\\', '/'), file, limit, marker)));
+                pending.add(pool.submit(() -> markOrWrap(root, file, limit, marker)));
             }
             for (Future<?> done : pending) {
                 try {
@@ -143,6 +142,21 @@ public final class LineLengthGuard {
             }
         } finally {
             pool.shutdownNow();
+        }
+    }
+
+    /** Marks one file; any failure other than the two documented types is wrapped, on every thread count alike. */
+    private static void markOrWrap(Path root, Path file, int limit, Marker marker) {
+        try {
+            markLongLinesOf(root.relativize(file).toString().replace('\\', '/'), file, limit, marker);
+        } catch (RuntimeException e) {
+            if (e instanceof IllegalStateException) {
+                throw (IllegalStateException) e;
+            }
+            if (e instanceof UncheckedIOException) {
+                throw (UncheckedIOException) e;
+            }
+            throw new IllegalStateException("Cannot mark long lines in " + root, e);
         }
     }
 
