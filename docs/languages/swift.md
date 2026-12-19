@@ -229,3 +229,5 @@ These are ideas from a type review in November 2026. None of them is decided, an
 - An unknown-case fallback on enums for forward compatibility.
 
 Trace context: a request carries the span active in the context of the call, never one the SDK builds itself. The hook runs in the operation's own task after the credential await, so a task-local context is intact; the base-api tests prove this with a test-owned `@TaskLocal`.
+
+- **Secrets (D288).** A `format: password` property is a `SecretString` (`description` and `dump()` print `***`, `expose()` returns the value). Its `Codable` conformance reads and writes the plain string, so the wire bytes do not change, and it is `ExpressibleByStringLiteral`. `ApiKeyAuthenticator`, `BasicAuthenticator` and `BearerAuthenticator` hold a `SecretString` and have an initializer for it beside the `String` one.

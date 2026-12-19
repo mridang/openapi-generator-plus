@@ -212,3 +212,5 @@ These are ideas from a type review in November 2026. None of them is decided, an
 - No floor change is required by any of these ideas.
 
 Trace context: a request carries the span active in the context of the call, never one the SDK builds itself. `:otel_propagator_text_map.inject` reads the process's context; the headers are built in the calling process (`Tracer.with_span`).
+
+- **Secrets (D288).** A `format: password` property is a `SecretString` struct (`inspect/1` and `to_string/1` print `***`, `expose/1` returns the value). `ObjectSerializer` wraps on decode and writes the plain string on encode, so the wire bytes do not change. `ApiKeyAuthenticator`, `BasicAuthenticator` and `BearerAuthenticator` accept a binary or a `SecretString` and hold a `SecretString`.

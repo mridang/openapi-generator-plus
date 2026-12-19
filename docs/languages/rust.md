@@ -261,3 +261,5 @@ These are ideas from a type review in November 2026. None of them is decided, an
 - `jiff` in place of chrono is not recommended by the review for now.
 
 Trace context: a request carries the span active in the context of the call, never one the SDK builds itself. `invoke_api` reads `Context::current()` once on its first poll and uses that value at every injection point, so a span attached on the caller's thread survives a move to another runtime thread; a caller may also use `FutureExt::with_context`.
+
+- **Secrets (D288).** A `format: password` property is a `SecretString` (`Debug` and `Display` print `***`, `expose()` returns the value). Its serde impls read and write the plain string, so the wire bytes do not change. `ApiKeyAuthenticator`, `BasicAuthenticator` and `BearerAuthenticator` take `impl Into<SecretString>` (a `&str`, a `String` or a `SecretString`) and hold a `SecretString`.
