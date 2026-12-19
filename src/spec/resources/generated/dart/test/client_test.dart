@@ -1218,6 +1218,8 @@ void main() {
         expect(storeInterface, contains(' headMemoWithHttpInfo('));
         expect(storeInterface, contains(' listNativeAmounts('));
         expect(storeInterface, contains(' listNativeAmountsWithHttpInfo('));
+        expect(storeInterface, contains(' lookupAccount('));
+        expect(storeInterface, contains(' lookupAccountWithHttpInfo('));
         expect(storeInterface, contains(' optionsMemo('));
         expect(storeInterface, contains(' optionsMemoWithHttpInfo('));
         expect(storeInterface, contains(' patchMemo('));

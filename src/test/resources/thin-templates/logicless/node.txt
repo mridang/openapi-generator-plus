@@ -153,6 +153,7 @@ template node/typedoc.mustache
 template node/usage_statements.mustache
 template node/value_serializer.mustache
 template node/web_api_client.mustache
+loop secretImports
 loop headerAppNames
 loop headerDescriptions
 loop headerVersions
@@ -544,3 +545,9 @@ loop vendorExtensions.nodeView.wrapperDiscriminators
 loop vendorExtensions.nodeView.writesNullNames
 loop gapBlocks
 loop links
+loop secretBlocks
+loop sensitiveHeaderNames
+loop sensitiveHeaderWords
+loop vendorExtensions.nodeView.secretBlocks
+template node/secret_string.mustache
+template node/test/secret-string.test.mustache

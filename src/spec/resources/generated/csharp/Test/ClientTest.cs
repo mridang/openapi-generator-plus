@@ -935,6 +935,8 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("HeadMemoWithHttpInfoAsync", StoreListed);
         Assert.Contains("ListNativeAmountsAsync", StoreListed);
         Assert.Contains("ListNativeAmountsWithHttpInfoAsync", StoreListed);
+        Assert.Contains("LookupAccountAsync", StoreListed);
+        Assert.Contains("LookupAccountWithHttpInfoAsync", StoreListed);
         Assert.Contains("OptionsMemoAsync", StoreListed);
         Assert.Contains("OptionsMemoWithHttpInfoAsync", StoreListed);
         Assert.Contains("PatchMemoAsync", StoreListed);

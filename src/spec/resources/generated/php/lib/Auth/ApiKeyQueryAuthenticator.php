@@ -27,7 +27,7 @@ final class ApiKeyQueryAuthenticator extends ApiKeyAuthenticator
 
     public function __construct(
         string $host,
-        #[\SensitiveParameter] ?string $apiKey = null
+        #[\SensitiveParameter] string|\PetstoreClient\SecretString|null $apiKey = null
     ) {
         parent::__construct(
             $host,

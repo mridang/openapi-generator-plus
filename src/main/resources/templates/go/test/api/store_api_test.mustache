@@ -16,6 +16,7 @@ import (
 
 	"{{packageName}}/pkg"
 	"{{packageName}}/pkg/models"
+	"{{packageName}}/pkg/secret"
 	pkgerrors "{{packageName}}/pkg/errors"
 	"{{packageName}}/pkg/options"
 
@@ -61,7 +62,7 @@ func TestStoreApi_CreateAccountSendsTheWriteOnlyPasswordAndDecodesTheReadOnlyId(
 	defer server.Close()
 	api := newStoreApiForMock(t, server)
 
-	password := "p"
+	password := secret.New{{secretTypeName}}("p")
 	result, err := api.CreateAccount(context.Background(), models.Account{Username: "u", Password: &password})
 	if err != nil {
 		t.Fatalf("CreateAccount failed: %v", err)

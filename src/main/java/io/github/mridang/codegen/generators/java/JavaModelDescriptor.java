@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.java;
 
+import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -78,7 +79,8 @@ public final class JavaModelDescriptor {
             "List", "Set", "Map", "ArrayList", "Arrays", "LinkedHashSet", "HashMap", "LocalDate",
             "OffsetDateTime", "LocalTime", "Duration", "BigDecimal", "UUID", "URI", "InputStream",
             "JsonProperty", "JsonValue", "JsonCreator", "JsonInclude", "JsonTypeName", "JsonTypeInfo",
-            "JsonSubTypes", "Nullable", "BodySource", "ByteStream", "JsonLinesStream", "Paginator", "SseStream");
+            "JsonSubTypes", "Nullable", "BodySource", "ByteStream", "JsonLinesStream", "Paginator", "SseStream",
+            SensitiveValues.TYPE_NAME);
 
     /** The Java descriptor. */
     public static final ModelDescriptor DESCRIPTOR = build();
@@ -166,6 +168,8 @@ public final class JavaModelDescriptor {
                 .scalar(ScalarKind.TIME, "LocalTime")
                 .scalar(ScalarKind.DURATION, "Duration")
                 .scalar(ScalarKind.BINARY, "InputStream")
+                // A password is held as the SDK's secret type, which prints a placeholder (D288).
+                .scalar(ScalarKind.PASSWORD, SensitiveValues.TYPE_NAME)
                 .container(Container.LIST, "List", "ArrayList")
                 .container(Container.SET, "Set", "LinkedHashSet")
                 .container(Container.MAP, "Map", "HashMap")
@@ -284,6 +288,7 @@ public final class JavaModelDescriptor {
                 // The runtime types of the SDK that an operation signature prints.
                 .importFor("BodySource", "{base}.BodySource")
                 .importFor("ByteStream", "{base}.ByteStream")
+                .importFor(SensitiveValues.TYPE_NAME, "{base}." + SensitiveValues.TYPE_NAME)
                 .importFor("JsonLinesStream", "{base}.JsonLinesStream")
                 .importFor("Paginator", "{base}.Paginator")
                 .importFor("SseStream", "{base}.SseStream")

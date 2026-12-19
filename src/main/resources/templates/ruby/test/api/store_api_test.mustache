@@ -680,7 +680,7 @@ describe {{moduleName}}::Api::StoreApi do
     it 'create Account sends the write Only password and decodes the read Only id' do
       api, server, thread, captured = capture_wire_request('{"id":9,"username":"ann"}')
       begin
-        account = {{moduleName}}::Models::Account.new(username: 'ann', password: 'hunter2')
+        account = {{moduleName}}::Models::Account.new(username: 'ann', password: {{moduleName}}::{{secretTypeName}}.new('hunter2'))
         result = api.create_account(account)
         request = captured.pop
 

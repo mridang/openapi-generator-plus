@@ -13,6 +13,7 @@ package com.example.petstore.auth.oauth;
 import com.example.petstore.ApiClient;
 import com.example.petstore.ApiHttpResponse;
 import com.example.petstore.Clock;
+import com.example.petstore.SecretString;
 import com.example.petstore.SystemClock;
 import com.example.petstore.auth.HttpAwareAuthenticator;
 import com.example.petstore.errors.ApiException;
@@ -68,7 +69,7 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
   private final String host;
   private final String openIdConnectUrl;
   private final String clientId;
-  private final String clientSecret;
+  private final SecretString clientSecret;
   private final String redirectUri;
   private final List<String> scopes;
   @Nullable private ApiClient apiClient;
@@ -85,6 +86,26 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
 
   /** The nonce of the last authorization URL built, until the code exchange uses it. */
   private final AtomicReference<String> pendingNonce = new AtomicReference<>();
+
+  /**
+   * Create a new OpenID Connect authenticator from a client secret held as a {@link SecretString}.
+   *
+   * @param host API base URL
+   * @param openIdConnectUrl OIDC discovery document URL
+   * @param clientId OAuth2 client ID
+   * @param clientSecret OAuth2 client secret
+   * @param redirectUri redirect URI registered with the provider
+   * @param scopes requested scopes
+   */
+  public OpenIdConnectAuthenticator(
+      String host,
+      String openIdConnectUrl,
+      String clientId,
+      SecretString clientSecret,
+      String redirectUri,
+      List<String> scopes) {
+    this(host, openIdConnectUrl, clientId, clientSecret.expose(), redirectUri, scopes);
+  }
 
   /**
    * Create a new OpenID Connect authenticator.
@@ -106,7 +127,7 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     this.host = host;
     this.openIdConnectUrl = openIdConnectUrl;
     this.clientId = clientId;
-    this.clientSecret = clientSecret;
+    this.clientSecret = new SecretString(clientSecret);
     this.redirectUri = redirectUri;
     /* OpenID Connect Core 3.1.2.1: the scope parameter must contain "openid". */
     this.scopes =
@@ -176,7 +197,7 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
           new OAuth2AuthorizationCodeAuthenticator(
               host,
               clientId,
-              clientSecret,
+              clientSecret.expose(),
               authorizationEndpoint,
               tokenEndpoint,
               redirectUri,
@@ -187,7 +208,7 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
           new OAuth2AuthorizationCodeAuthenticator(
               host,
               clientId,
-              clientSecret,
+              clientSecret.expose(),
               authorizationEndpoint,
               tokenEndpoint,
               redirectUri,

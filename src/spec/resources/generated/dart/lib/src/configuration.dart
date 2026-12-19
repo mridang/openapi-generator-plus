@@ -76,11 +76,14 @@ class Configuration {
   static bool _isSecretHeader(String name) {
     final lower = name.toLowerCase();
     return lower == 'authorization' ||
-        lower == 'proxy-authorization' ||
         lower == 'cookie' ||
+        lower == 'proxy-authenticate' ||
+        lower == 'proxy-authorization' ||
+        lower == 'set-cookie' ||
+        lower == 'www-authenticate' ||
         lower.contains('key') ||
-        lower.contains('token') ||
-        lower.contains('secret');
+        lower.contains('secret') ||
+        lower.contains('token');
   }
 
   /// Create a new builder for constructing [Configuration] instances.

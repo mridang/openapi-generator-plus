@@ -77,6 +77,7 @@ from .options.get_tree_options import GetTreeOptions
 from .options.get_workspace_options import GetWorkspaceOptions
 from .options.head_memo_options import HeadMemoOptions
 from .options.list_native_amounts_options import ListNativeAmountsOptions
+from .options.lookup_account_options import LookupAccountOptions
 from .options.options_memo_options import OptionsMemoOptions
 from .options.patch_memo_options import PatchMemoOptions
 from .options.place_order_options import PlaceOrderOptions
@@ -557,6 +558,20 @@ class StoreApiProtocol(Protocol):
         options: Optional[ListNativeAmountsOptions] = None,
     ) -> "ApiResult[List[JsonNumber]]":
         """The ``list_native_amounts`` operation with its status code, headers and body."""
+        ...
+
+    async def lookup_account(
+        self,
+        options: LookupAccountOptions,
+    ) -> Account:
+        """The ``lookup_account`` operation."""
+        ...
+
+    async def lookup_account_with_http_info(
+        self,
+        options: LookupAccountOptions,
+    ) -> "ApiResult[Account]":
+        """The ``lookup_account`` operation with its status code, headers and body."""
         ...
 
     async def options_memo(
@@ -2852,6 +2867,96 @@ class StoreApi(BaseApi):
             operation_name="list_native_amounts",
             operation_id="listNativeAmounts",
             url_template="/store/native-values/amounts",
+            request_options=options,
+        )
+
+    async def lookup_account(
+        self,
+        options: LookupAccountOptions,
+    ) -> Account:
+        """Looks an account up by a password-formatted query and header value
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: Account
+        :raises ApiException: if fails to make API call
+        """
+        result = await self.lookup_account_with_http_info(
+            options=options,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for lookup_account but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def lookup_account_with_http_info(
+        self,
+        options: LookupAccountOptions,
+    ) -> "ApiResult[Account]":
+        """Looks an account up by a password-formatted query and header value (with HTTP info)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        if options is None or options.passphrase is None or options.passphrase == "":
+            raise ValueError(
+                "Missing the required parameter 'passphrase' when calling StoreApi.lookup_account"
+            )
+
+        path = "/store/account/lookup"
+        query_params: Dict[str, Any] = {}
+        if options is not None and options.passphrase is not None:
+            query_params.update(
+                ValueSerializer.query_entries(
+                    "passphrase",
+                    ValueSerializer.maybe_allow_reserved(
+                        ValueSerializer.serialize_styled(
+                            "passphrase",
+                            options.passphrase,
+                            "query",
+                            "SecretString",
+                            None,
+                            "form",
+                            True,
+                        ),
+                        False,
+                    ),
+                )
+            )
+        header_params: Dict[str, str] = {}
+        if options is not None and options.x_account_pin is not None:
+            header_params["X-Account-Pin"] = str(
+                ValueSerializer.serialize_styled(
+                    "X-Account-Pin",
+                    options.x_account_pin,
+                    "header",
+                    "SecretString",
+                    None,
+                    "simple",
+                    False,
+                )
+            )
+        body = None
+        return await self._invoke_api_for_result(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["application/json"],
+            "application/json",
+            "Account",
+            NO_AUTH,
+            operation_name="lookup_account",
+            operation_id="lookupAccount",
+            url_template="/store/account/lookup",
             request_options=options,
         )
 

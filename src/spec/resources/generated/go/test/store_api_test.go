@@ -28,6 +28,7 @@ import (
 	pkgerrors "petstore/pkg/errors"
 	"petstore/pkg/models"
 	"petstore/pkg/options"
+	"petstore/pkg/secret"
 
 	"github.com/google/uuid"
 )
@@ -71,7 +72,7 @@ func TestStoreApi_CreateAccountSendsTheWriteOnlyPasswordAndDecodesTheReadOnlyId(
 	defer server.Close()
 	api := newStoreApiForMock(t, server)
 
-	password := "p"
+	password := secret.NewSecretString("p")
 	result, err := api.CreateAccount(context.Background(), models.Account{Username: "u", Password: &password})
 	if err != nil {
 		t.Fatalf("CreateAccount failed: %v", err)

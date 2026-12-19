@@ -302,7 +302,7 @@ class StoreApiTest {
     assertThat(String.valueOf(capturedBody[0])).contains("\"password\":\"p\"");
     assertNotNull(result);
     assertThat(result.id).isEqualTo(7L);
-    assertThat(result.password).isEqualTo("p");
+    assertThat(result.password.expose()).isEqualTo("p");
   }
 
   @Test

@@ -67,6 +67,8 @@ module Petstore::Client
       def head_memo_with_http_info: (String memo_id, ?Options::HeadMemoOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def list_native_amounts: (?Options::ListNativeAmountsOptions? options) -> Array[BigDecimal]
       def list_native_amounts_with_http_info: (?Options::ListNativeAmountsOptions? options) -> ::Petstore::Client::ApiResult[Array[BigDecimal]]
+      def lookup_account: (Options::LookupAccountOptions options) -> Models::Account
+      def lookup_account_with_http_info: (Options::LookupAccountOptions options) -> ::Petstore::Client::ApiResult[Models::Account]
       def options_memo: (String memo_id, ?Options::OptionsMemoOptions? options) -> void
       def options_memo_with_http_info: (String memo_id, ?Options::OptionsMemoOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def patch_memo: (String memo_id, Models::Memo memo, ?Options::PatchMemoOptions? options) -> Models::Memo
@@ -154,6 +156,8 @@ module Petstore::Client
       def head_memo_with_http_info: (String memo_id, ?Options::HeadMemoOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def list_native_amounts: (?Options::ListNativeAmountsOptions? options) -> Array[BigDecimal]
       def list_native_amounts_with_http_info: (?Options::ListNativeAmountsOptions? options) -> ::Petstore::Client::ApiResult[Array[BigDecimal]]
+      def lookup_account: (Options::LookupAccountOptions options) -> Models::Account
+      def lookup_account_with_http_info: (Options::LookupAccountOptions options) -> ::Petstore::Client::ApiResult[Models::Account]
       def options_memo: (String memo_id, ?Options::OptionsMemoOptions? options) -> void
       def options_memo_with_http_info: (String memo_id, ?Options::OptionsMemoOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def patch_memo: (String memo_id, Models::Memo memo, ?Options::PatchMemoOptions? options) -> Models::Memo

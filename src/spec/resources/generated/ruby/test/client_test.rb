@@ -910,6 +910,10 @@ describe 'Client' do
     _(listed).must_include 'list_native_amounts_with_http_info'
     _(group).must_respond_to :list_native_amounts
     _(group).must_respond_to :list_native_amounts_with_http_info
+    _(listed).must_include 'lookup_account'
+    _(listed).must_include 'lookup_account_with_http_info'
+    _(group).must_respond_to :lookup_account
+    _(group).must_respond_to :lookup_account_with_http_info
     _(listed).must_include 'options_memo'
     _(listed).must_include 'options_memo_with_http_info'
     _(group).must_respond_to :options_memo

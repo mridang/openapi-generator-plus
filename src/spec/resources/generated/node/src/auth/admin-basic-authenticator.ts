@@ -9,6 +9,7 @@
 
 import { BasicAuthenticator } from "./basic-authenticator.js";
 import { resolveCredential } from "./credentials.js";
+import type { SecretString } from "../secret-string.js";
 
 /**
  * Scheme-specific authenticator for the adminBasic security scheme.
@@ -16,7 +17,11 @@ import { resolveCredential } from "./credentials.js";
  * Deprecated: the API marks the security scheme 'adminBasic' as deprecated.
  */
 export class AdminBasicAuthenticator extends BasicAuthenticator {
-  constructor(host: string, username?: string, password?: string) {
+  constructor(
+    host: string,
+    username?: string,
+    password?: string | SecretString,
+  ) {
     super(
       host,
       resolveCredential(

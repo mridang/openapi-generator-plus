@@ -99,6 +99,7 @@ public final class SwiftModelDescriptor {
                 .digitPrefix("n")
                 .primitives(PRIMITIVES)
                 .scalar(ScalarKind.STRING, "String")
+                .scalar(ScalarKind.PASSWORD, io.github.mridang.codegen.generators.SensitiveValues.TYPE_NAME)
                 .scalar(ScalarKind.BOOL, "Bool")
                 .scalar(ScalarKind.INT32, "Int")
                 .scalar(ScalarKind.INT64, "Int64")
@@ -184,7 +185,7 @@ public final class SwiftModelDescriptor {
                 .typesInlineEnumArrays(true)
                 .followsReferencedDefaults(true)
                 .defaultRules(true, true)
-                .builtinTypes(java.util.List.of("String", "Bool", "Int", "Int64", "Float", "Double", "ExactDecimal", "DateComponents", "Date", "Duration", "UUID", "Data", "AnyCodable"))
+                .builtinTypes(java.util.List.of("String", "Bool", "Int", "Int64", "Float", "Double", "ExactDecimal", "DateComponents", "Date", "Duration", "UUID", "Data", "AnyCodable", io.github.mridang.codegen.generators.SensitiveValues.TYPE_NAME))
                 .layout("Sources/{packageName}/Models", "{Name}.swift")
                 .apiLayout("Sources/{packageName}/Api")
                 // These defaults are not written: their wire text is no value of the Swift type.

@@ -192,11 +192,14 @@ function isSecretHeader(name: string): boolean {
   const lower = name.toLowerCase();
   return (
     lower === "authorization" ||
-    lower === "proxy-authorization" ||
     lower === "cookie" ||
+    lower === "proxy-authenticate" ||
+    lower === "proxy-authorization" ||
+    lower === "set-cookie" ||
+    lower === "www-authenticate" ||
     lower.includes("key") ||
-    lower.includes("token") ||
-    lower.includes("secret")
+    lower.includes("secret") ||
+    lower.includes("token")
   );
 }
 

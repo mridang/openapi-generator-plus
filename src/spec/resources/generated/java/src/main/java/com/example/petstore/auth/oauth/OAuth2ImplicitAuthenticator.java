@@ -11,6 +11,7 @@
 package com.example.petstore.auth.oauth;
 
 import com.example.petstore.ApiClient;
+import com.example.petstore.SecretString;
 import com.example.petstore.auth.HttpAwareAuthenticator;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -41,7 +42,7 @@ public class OAuth2ImplicitAuthenticator implements HttpAwareAuthenticator {
   private final String clientId;
   private final String authorizationUrl;
   private final List<String> scopes;
-  @Nullable private volatile String accessToken;
+  @Nullable private volatile SecretString accessToken;
 
   /**
    * Create a new implicit flow authenticator.
@@ -91,6 +92,16 @@ public class OAuth2ImplicitAuthenticator implements HttpAwareAuthenticator {
    * @param token the access token
    */
   public void setAccessToken(String token) {
+    setAccessToken(token == null ? null : new SecretString(token));
+  }
+
+  /**
+   * Set the access token, held as a secret, obtained from the authorization redirect fragment.
+   *
+   * @param secret the access token
+   */
+  public void setAccessToken(@Nullable SecretString secret) {
+    final String token = secret == null ? null : secret.expose();
     /* F-A5-04: validate at set time to mirror BearerAuthenticator's
      * RFC 7230 §3.2.6 check. setAccessToken would otherwise let a
      * caller stash a CR/LF-bearing token and only fail at the next
@@ -105,7 +116,7 @@ public class OAuth2ImplicitAuthenticator implements HttpAwareAuthenticator {
         }
       }
     }
-    this.accessToken = token;
+    this.accessToken = secret;
   }
 
   @Override
@@ -119,7 +130,8 @@ public class OAuth2ImplicitAuthenticator implements HttpAwareAuthenticator {
      * volatile field once so the null check and the header agree. An
      * empty token is treated as unset so no credential-less Bearer
      * header reaches the wire. */
-    String token = accessToken;
+    SecretString held = accessToken;
+    String token = held == null ? null : held.expose();
     if (token == null || token.isEmpty()) {
       throw new IllegalStateException("Must set the access token before making API requests");
     }

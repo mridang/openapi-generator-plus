@@ -49,6 +49,7 @@ import com.example.petstore.api.options.GetTreeOptions
 import com.example.petstore.api.options.GetWorkspaceOptions
 import com.example.petstore.api.options.HeadMemoOptions
 import com.example.petstore.api.options.ListNativeAmountsOptions
+import com.example.petstore.api.options.LookupAccountOptions
 import com.example.petstore.api.options.OptionsMemoOptions
 import com.example.petstore.api.options.PatchMemoOptions
 import com.example.petstore.api.options.PlaceOrderOptions
@@ -1841,6 +1842,61 @@ class StoreApi :
             callRawQuery = callRawQuery,
             operationId = "listNativeAmounts",
             urlTemplate = "/store/native-values/amounts",
+        )
+    }
+
+    /**
+     * Looks an account up by a password-formatted query and header value
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @return Account
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun lookupAccount(options: LookupAccountOptions): Account =
+        lookupAccountWithHttpInfo(
+            options,
+        ).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for lookupAccount but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /** Same as [lookupAccount] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun lookupAccountWithHttpInfo(options: LookupAccountOptions): ApiResult<Account> {
+        val callTimeout: Long? = options.timeout
+        val callHeaders: Map<String, String>? = options.headers
+        val callMaxRetries: Int? = options.maxRetries
+        val callRawQuery: String? = options.rawQuery
+        requireNotNull(options.passphrase) {
+            "Missing the required parameter 'passphrase' when calling StoreApi.lookupAccount"
+        }
+        var path = "/store/account/lookup"
+        val queryParams = mutableMapOf<String, Any?>()
+        ValueSerializer.putQuery(queryParams, "passphrase", ValueSerializer.serializeStyled("passphrase", options.passphrase, "query", "SecretString", null, "form", true), false)
+        val headerParams = mutableMapOf<String, String>()
+        if (options.xAccountPin != null) {
+            headerParams["X-Account-Pin"] = ValueSerializer.serializeStyled("X-Account-Pin", options.xAccountPin, "header", "SecretString", null, "simple", false) as String
+        }
+        return invokeApiForResult<
+            Account,
+        >(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf("application/json"),
+            "application/json",
+            NoAuth,
+            "StoreApi.lookupAccount",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "lookupAccount",
+            urlTemplate = "/store/account/lookup",
         )
     }
 

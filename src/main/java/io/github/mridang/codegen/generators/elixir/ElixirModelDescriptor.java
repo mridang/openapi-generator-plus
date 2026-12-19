@@ -72,6 +72,7 @@ public final class ElixirModelDescriptor {
                 .runtimeScalar(ScalarKind.UUID, "UUID")
                 .runtimeScalar(ScalarKind.URI, "URI")
                 .runtimeScalar(ScalarKind.DECIMAL, "DecimalString")
+                .runtimeScalar(ScalarKind.PASSWORD, io.github.mridang.codegen.generators.SensitiveValues.TYPE_NAME)
                 // A password field is held back from inspect/1.
                 .redactsSecrets(true)
                 // A union variant is named from its type, so a renamed class keeps its own accessors.
@@ -85,6 +86,7 @@ public final class ElixirModelDescriptor {
                 .enumDefaultIsMember(true)
                 .refSiblingEnumDefaultIsMember(true)
                 .scalar(ScalarKind.STRING, "String.t()")
+                .scalar(ScalarKind.PASSWORD, io.github.mridang.codegen.generators.SensitiveValues.TYPE_NAME + ".t()")
                 .scalar(ScalarKind.BOOL, "boolean()")
                 .scalar(ScalarKind.INT16, "integer()")
                 .scalar(ScalarKind.INT32, "integer()")
@@ -183,7 +185,7 @@ public final class ElixirModelDescriptor {
                 .fieldOrder(FieldOrder.STRUCT_DEFAULT_LAST)
                 // A variant struct carries its own discriminator value, so encoding writes it (Gap K).
                 .discriminatorOnVariant(true)
-                .builtinTypes(java.util.List.of("String", "Decimal", "Date", "DateTime", "Time", "Duration", "MapSet", "integer", "float", "boolean", "binary", "any", "map", "nil"))
+                .builtinTypes(java.util.List.of("String", "Decimal", "Date", "DateTime", "Time", "Duration", "MapSet", "SecretString", "integer", "float", "boolean", "binary", "any", "map", "nil"))
                 .layout("lib/{packageName}/models", "{Name}.ex")
                 .apiLayout("lib/{packageName}/api")
                 .capabilities(Equality.NONE, Hashing.NONE)

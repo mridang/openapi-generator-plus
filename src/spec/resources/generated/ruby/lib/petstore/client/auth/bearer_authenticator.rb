@@ -22,12 +22,13 @@ module Petstore::Client
       # It fails here when there is none.
       #
       # @param host [String] API base URL
-      # @param token [String, nil] Bearer token
+      # @param token [String, SecretString, nil] Bearer token
       # @param token_provider [#call, nil] returns the token for one request
       # @param env [#[]] where +token_env+ is read from
       # @param token_env [String] the name of the environment variable of the token
       def initialize(host, token = nil, token_provider: nil, env: ENV, token_env: "#{ENV_PREFIX}_TOKEN")
         super()
+        token = token.expose if token.is_a?(SecretString)
         raise ArgumentError, 'Pass a Bearer token or a token provider, not both' if token && token_provider
 
         @token_provider = token_provider
@@ -36,7 +37,7 @@ module Petstore::Client
 
         validate_token!(token) unless token.nil? && token_provider
         @host = host
-        @token = token
+        @token = token.nil? ? nil : SecretString.new(token)
       end
 
       # Redact the token from the default object representation so logging or
@@ -51,7 +52,7 @@ module Petstore::Client
         # Dedupe "Bearer " prefix (case-insensitive ASCII): tokens read
         # from env files are commonly stored already-prefixed; emitting
         # "Bearer Bearer xyz" would otherwise silently break auth.
-        value = @token || fresh_token
+        value = @token&.expose || fresh_token
         value = value[7..] || '' if value.length >= 7 && value[0, 7].downcase == 'bearer '
         { 'Authorization' => "Bearer #{value}" }
       end

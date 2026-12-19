@@ -203,3 +203,5 @@ These are ideas from a review of the type mapping against current Ruby. None is 
 - Ruby 4.0 has no Temporal-like type, so `tod` and `iso8601` remain the libraries for time of day and duration.
 
 Trace context: a request carries the span active in the context of the call, never one the SDK builds itself. `OpenTelemetry.propagation.inject` reads `OpenTelemetry::Context.current` on the caller's thread (`Context.with_current`); no thread or fiber is created on the header path.
+
+- **Secrets (D288).** A `format: password` property is a `SecretString` (`inspect` and `to_s` print `***`, `expose` returns the value). `ObjectSerializer` wraps on decode and unwraps on encode, so the wire bytes do not change. `ApiKeyAuthenticator`, `BasicAuthenticator` and `BearerAuthenticator` accept a `String` or a `SecretString` and hold a `SecretString`. The RBS signatures declare the class.

@@ -4,6 +4,18 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
   alias PetstoreClient.Auth.BearerAuthenticator
 
   describe "BearerAuthenticator" do
+    @tag bhv: "authsecret001"
+    test "a secret token is sent as its value and never printed" do
+      auth =
+        BearerAuthenticator.new(
+          "https://api.example.com",
+          PetstoreClient.SecretString.new("opaque-value")
+        )
+
+      assert BearerAuthenticator.auth_headers(auth)["Authorization"] == "Bearer opaque-value"
+      refute inspect(auth) =~ "opaque-value"
+    end
+
     @tag bhv: "misc194"
     test "a token from a token provider is sent under the same Bearer prefix rule as a static token" do
       for {provider, expected} <- [

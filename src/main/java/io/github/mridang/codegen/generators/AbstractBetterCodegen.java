@@ -867,6 +867,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public void processOpts() {
         sdkOwnNameCache = null;
+        additionalProperties.put("secretTypeName", SensitiveValues.TYPE_NAME);
+        additionalProperties.put("secretAccessor", SensitiveValues.accessorFor(modelDescriptor().language()));
+        additionalProperties.put("secretPlaceholder", SensitiveValues.PLACEHOLDER);
+        additionalProperties.put("sensitiveHeaderNames", SensitiveValues.headerNameRows());
+        additionalProperties.put("sensitiveHeaderWords", SensitiveValues.headerWordRows());
         baseModelNames.clear();
         operationTypeNames = Set.of();
         // A schema used only by a multipart or form request body is a model the shared graph declares and
@@ -9070,7 +9075,26 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return null;
         }
         options.context().put("decided", DecidedClient.of(options.context(), additionalProperties));
+        options.context().put("secretImports", OptionalBlock.when(holdsSecretParameter(optionsParams)));
         return renderOptionsTemplate("api/options.mustache", options.context());
+    }
+
+    /**
+     * Whether any parameter of an Options class is a {@code format: password} value, which the
+     * language holds as its secret type and so must import.
+     *
+     * @param params the parameters of the class
+     * @return {@code true} when one of them, or the items of one, is a secret
+     */
+    static boolean holdsSecretParameter(final List<CodegenParameter> params) {
+        for (final CodegenParameter p : params) {
+            if (p.isPassword
+                    || SensitiveValues.isSecretFormat(p.dataFormat)
+                    || (p.items != null && (p.items.isPassword || SensitiveValues.isSecretFormat(p.items.dataFormat)))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

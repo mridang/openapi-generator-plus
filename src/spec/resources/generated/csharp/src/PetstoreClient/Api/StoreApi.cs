@@ -95,6 +95,8 @@ public class StoreApi : BaseApi, IStoreApi
 
     private static readonly string[] ListNativeAmountsAccepts = ["application/json"];
 
+    private static readonly string[] LookupAccountAccepts = ["application/json"];
+
     private static readonly string[] PatchMemoAccepts = ["application/json"];
 
     private static readonly string[] PlaceOrderAccepts = ["application/json"];
@@ -2986,6 +2988,129 @@ public class StoreApi : BaseApi, IStoreApi
                 operationName: "StoreApi.ListNativeAmounts",
                 operationId: "listNativeAmounts",
                 urlTemplate: "/store/native-values/amounts",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Looks an account up by a password-formatted query and header value
+    /// </summary>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns><![CDATA[Account]]></returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<Account> LookupAccountAsync(
+        LookupAccountOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        global::System.Threading.Tasks.Task<ApiResult<Account>> task =
+            LookupAccountWithHttpInfoAsync(options, cancellationToken);
+        ApiResult<Account> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
+        {
+            throw new ApiException(
+                result.StatusCode,
+                "Expected a response body for LookupAccount but received none",
+                result.Headers,
+                result.RawBody
+            );
+        }
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Looks an account up by a password-formatted query and header value (with HTTP info)
+    /// </summary>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<Account>
+    > LookupAccountWithHttpInfoAsync(
+        LookupAccountOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (options is null)
+        {
+            /* A null Options object reads as its first missing required
+             * field: the first call below throws with the canonical message. */
+            RequireOption(
+                null,
+                nameof(options) + ".Passphrase",
+                "Missing the required parameter 'passphrase' when calling StoreApi.LookupAccount"
+            );
+        }
+        ArgumentNullException.ThrowIfNull(options);
+        RequireOption(
+            options.Passphrase,
+            nameof(options) + "." + nameof(options.Passphrase),
+            "Missing the required parameter 'passphrase' when calling StoreApi.LookupAccount"
+        );
+        string path = "/store/account/lookup";
+
+        Dictionary<string, object?> queryParams = [];
+        if ((object?)options.Passphrase is not null)
+        {
+            queryParams["passphrase"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "passphrase",
+                    options.Passphrase,
+                    "query",
+                    "SecretString",
+                    null,
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
+        Dictionary<string, string> headerParams = [];
+        if (options.XAccountPin is not null)
+        {
+            headerParams["X-Account-Pin"] = (string)
+                ValueSerializer.SerializeStyled(
+                    "X-Account-Pin",
+                    options.XAccountPin,
+                    "header",
+                    "SecretString",
+                    null,
+                    "simple",
+                    false
+                )!;
+        }
+        return await InvokeApiForResultAsync<Account>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                LookupAccountAccepts,
+                "application/json",
+                typeof(Account),
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "StoreApi.LookupAccount",
+                operationId: "lookupAccount",
+                urlTemplate: "/store/account/lookup",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,

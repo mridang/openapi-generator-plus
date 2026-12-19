@@ -550,6 +550,10 @@ loop withoutVariables
 loop vendorExtensions.op.scopedCalls
 loop scopes
 loop vendorExtensions.op.unscopedCalls
+loop sensitiveHeaderNames
+loop sensitiveHeaderWords
+template rust/secret_string.mustache
+template rust/test/secret_string_test.mustache
 loop vendorExtensions.rust.nestedNamedList
 loop vendorExtensions.rust.nestedNamedPart
 loop vendorExtensions.rust.nestedPositional

@@ -385,6 +385,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `getWorkspace` | `GET /store/workspaces/{quote}` | none |
 | `headMemo` | `HEAD /store/memos/{memoId}/revisions` | none |
 | `listNativeAmounts` | `GET /store/native-values/amounts` | none |
+| `lookupAccount` | `GET /store/account/lookup` | none |
 | `optionsMemo` | `OPTIONS /store/memos/{memoId}/revisions` | none |
 | `patchMemo` | `PATCH /store/memos/{memoId}/revisions` | none |
 | `placeOrder` | `POST /store/order` | none |

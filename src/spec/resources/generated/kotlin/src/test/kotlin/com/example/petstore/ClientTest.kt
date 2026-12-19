@@ -934,6 +934,8 @@ class ClientTest {
         assertTrue("headMemoWithHttpInfo" in storeListed)
         assertTrue("listNativeAmounts" in storeListed)
         assertTrue("listNativeAmountsWithHttpInfo" in storeListed)
+        assertTrue("lookupAccount" in storeListed)
+        assertTrue("lookupAccountWithHttpInfo" in storeListed)
         assertTrue("optionsMemo" in storeListed)
         assertTrue("optionsMemoWithHttpInfo" in storeListed)
         assertTrue("patchMemo" in storeListed)

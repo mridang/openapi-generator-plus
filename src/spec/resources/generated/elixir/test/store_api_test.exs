@@ -888,7 +888,12 @@ defmodule PetstoreClient.Api.StoreApiTest do
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
 
-    assert {:ok, %PetstoreClient.Models.Account{id: 7, username: "u", password: "p"}} =
+    assert {:ok,
+            %PetstoreClient.Models.Account{
+              id: 7,
+              username: "u",
+              password: %PetstoreClient.SecretString{value: "p"}
+            }} =
              PetstoreClient.Api.StoreApi.create_account(api, %PetstoreClient.Models.Account{
                username: "u",
                password: "p"

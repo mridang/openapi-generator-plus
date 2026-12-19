@@ -856,9 +856,9 @@ abstract class AbstractApiClient
        * we add every spec-declared apiKey-in-header name (lowercased)
        * here. */
       const sensitive = <String>{
-        'authorization',
-        'cookie',
-        'proxy-authorization',
+{{#sensitiveHeaderNames}}
+        '{{name}}',
+{{/sensitiveHeaderNames}}
 {{#dartApiKeyHeaderLines}}
         '{{{.}}}',
 {{/dartApiKeyHeaderLines}}

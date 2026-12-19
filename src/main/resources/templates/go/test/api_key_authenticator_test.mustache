@@ -10,6 +10,7 @@ import (
 	"reflect"
 
 	"{{packageName}}/pkg/auth"
+	"{{packageName}}/pkg/secret"
 )
 
 // mustApiKey builds an ApiKeyAuthenticator from a key the test knows is valid,
@@ -540,5 +541,20 @@ func TestApiKeyAuthenticator_AKeyFromAProviderFunctionIsObtainedAgainForEachRequ
 	bad, _ := auth.NewApiKeyAuthenticatorWithProvider("https://api.example.com", "X-Key", func(context.Context) (string, error) { return "", nil }, auth.ApiKeyLocationHeader)
 	if _, err := bad.AuthHeadersOrErrorContext(context.Background()); !errors.Is(err, auth.ErrInvalidApiKey) {
 		t.Errorf("an empty provided key must be refused with ErrInvalidApiKey, got %v", err)
+	}
+}
+
+// bhv: authsecret001
+func TestApiKeyAuthenticator_ASecretKeyIsSentAsItsValueAndNeverPrinted(t *testing.T) {
+	t.Parallel()
+	a, err := auth.NewApiKeyAuthenticatorFromSecret("https://api.example.com", "api_key", secret.New{{secretTypeName}}("abc123"), auth.ApiKeyLocationQuery)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got := a.QueryParams()["api_key"]; got != "abc123" {
+		t.Errorf("unexpected key %q", got)
+	}
+	if strings.Contains(fmt.Sprintf("%v %+v %#v", a, a, a), "abc123") {
+		t.Errorf("the authenticator printed the key")
 	}
 }

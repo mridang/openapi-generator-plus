@@ -192,6 +192,8 @@ mod head_memo_options;
 pub use head_memo_options::*;
 mod list_native_amounts_options;
 pub use list_native_amounts_options::*;
+mod lookup_account_options;
+pub use lookup_account_options::*;
 mod options_memo_options;
 pub use options_memo_options::*;
 mod patch_memo_options;

@@ -404,6 +404,12 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 {{/vendorExtensions.go.decimals}}
+{{#vendorExtensions.go.secrets}}
+	/* A secret prints its placeholder in every encoder; the wire form carries the value it holds (D288). */
+	if b, err = encodeSecretFields(b{{#vendorExtensions.go.secretFields}}, secretField{Key: "{{{wireLiteral}}}", Value: o.{{name}}}{{/vendorExtensions.go.secretFields}}); err != nil {
+		return nil, err
+	}
+{{/vendorExtensions.go.secrets}}
 	extras := withoutDeclaredKeys(o.AdditionalProperties{{#fields}}, "{{{wireLiteral}}}"{{/fields}})
 	if len(extras) == 0 {
 		return b, nil
@@ -455,6 +461,12 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 {{/vendorExtensions.go.decimals}}
+{{#vendorExtensions.go.secrets}}
+	/* A secret prints its placeholder in every encoder; the wire form carries the value it holds (D288). */
+	if b, err = encodeSecretFields(b{{#vendorExtensions.go.secretFields}}, secretField{Key: "{{{wireLiteral}}}", Value: o.{{name}}}{{/vendorExtensions.go.secretFields}}); err != nil {
+		return nil, err
+	}
+{{/vendorExtensions.go.secrets}}
 	return b, nil
 {{/vendorExtensions.go.rewritten}}
 {{#vendorExtensions.go.direct}}

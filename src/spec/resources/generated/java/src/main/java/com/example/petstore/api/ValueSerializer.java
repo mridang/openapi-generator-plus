@@ -11,6 +11,7 @@
 package com.example.petstore.api;
 
 import com.example.petstore.ObjectSerializer;
+import com.example.petstore.SecretString;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -74,6 +75,10 @@ final class ValueSerializer {
         return null;
       }
       return "";
+    }
+
+    if (value instanceof SecretString secret) {
+      return serialize(secret.expose(), location, schemaType, collectionFormat);
     }
 
     LocalDate calendarDate = "date".equals(schemaType) ? calendarDateOf(value) : null;

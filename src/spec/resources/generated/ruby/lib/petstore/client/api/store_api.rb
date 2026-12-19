@@ -1551,6 +1551,69 @@ module Petstore::Client
         )
       end
 
+      # Looks an account up by a password-formatted query and header value
+      # @param options [LookupAccountOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [Account]
+      # @raise [ApiException] if fails to make API call
+      def lookup_account(options)
+        result = lookup_account_with_http_info(options)
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiException instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::Petstore::Client::Errors::ApiException.new(
+            message: 'Expected a response body for lookup_account but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiException] if fails to make API call
+      def lookup_account_with_http_info(options)
+        if options.nil? || options.passphrase.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'passphrase' when calling StoreApi.lookup_account"
+        end
+
+        if options.passphrase == ''
+          raise ArgumentError,
+                "Missing the required parameter 'passphrase' when calling StoreApi.lookup_account"
+        end
+
+        path = '/store/account/lookup'
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        unless options.nil? || options.passphrase.nil?
+          query_params.merge!(
+            ::Petstore::Client::ValueSerializer.query_entries(
+              'passphrase', options.passphrase, 'SecretString', nil, 'form', true,
+              false
+            )
+          )
+        end
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        header_params['X-Account-Pin'] = ::Petstore::Client::ValueSerializer.serialize_styled('X-Account-Pin', options.x_account_pin, :header, 'SecretString', nil, 'simple', false).to_s unless options.nil? || options.x_account_pin.nil?
+        request_body = nil
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Account',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.lookup_account',
+          spec_operation_id: 'lookupAccount',
+          url_template: '/store/account/lookup',
+          request_options: options
+        )
+      end
+
       # Lists the methods a memo accepts with an OPTIONS request
       # Revisions of one memo, read and changed with the less common HTTP methods.
       # @param memo_id [String] The memo whose revisions are read or changed

@@ -10,7 +10,7 @@ defmodule {{moduleName}}.Auth.BasicAuthenticator do
   @type t :: %__MODULE__{
           host: String.t(),
           username: String.t(),
-          password: String.t()
+          password: {{moduleName}}.SecretString.t()
         }
 
   # Credential fields are masked as `***` in the Inspect representation (they stay
@@ -36,7 +36,7 @@ defmodule {{moduleName}}.Auth.BasicAuthenticator do
       `{{envVarPrefix}}_PASSWORD`.
 
   """
-  @spec new(String.t(), String.t() | nil, String.t() | nil) :: t()
+  @spec new(String.t(), String.t() | nil, String.t() | {{moduleName}}.SecretString.t() | nil) :: t()
   def new(host, username, password) do
     # An empty string counts as not passed, so each value is read from its environment variable.
     username = {{moduleName}}.Auth.BaseAuthenticator.credential(blank_to_nil(username), "USERNAME")
@@ -66,7 +66,7 @@ defmodule {{moduleName}}.Auth.BasicAuthenticator do
     %__MODULE__{
       host: host,
       username: username,
-      password: password
+      password: {{moduleName}}.SecretString.new(password)
     }
   end
 
@@ -75,7 +75,8 @@ defmodule {{moduleName}}.Auth.BasicAuthenticator do
 
   @impl true
   def auth_headers(%__MODULE__{} = self) do
-    encoded = Base.encode64("#{self.username}:#{self.password}")
+    password = {{moduleName}}.SecretString.expose(self.password)
+    encoded = Base.encode64("#{self.username}:#{password}")
     %{"Authorization" => "Basic #{encoded}"}
   end
 

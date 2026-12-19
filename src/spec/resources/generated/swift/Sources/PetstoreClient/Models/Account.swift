@@ -16,7 +16,7 @@ public struct Account: Codable, Sendable, Equatable, Hashable {
   public let id: Int64?
   public let username: String
   /// - Note: This property is write-only; it is still sent and received.
-  public let password: String?
+  public let password: SecretString?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case id = "id"
@@ -25,7 +25,7 @@ public struct Account: Codable, Sendable, Equatable, Hashable {
   }
 
   /// Creates a new Account instance.
-  public init(username: String, id: Int64? = nil, password: String? = nil) {
+  public init(username: String, id: Int64? = nil, password: SecretString? = nil) {
     self.username = username
     self.id = id
     self.password = password
@@ -34,7 +34,7 @@ public struct Account: Codable, Sendable, Equatable, Hashable {
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
-  public func copy(username: String? = nil, id: Int64?? = .none, password: String?? = .none)
+  public func copy(username: String? = nil, id: Int64?? = .none, password: SecretString?? = .none)
     -> Account
   {
     return Account(
@@ -55,7 +55,7 @@ public struct Account: Codable, Sendable, Equatable, Hashable {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     self.id = try container.decodeIfPresent(Int64.self, forKey: .id)
     self.username = try container.decode(String.self, forKey: .username)
-    self.password = try container.decodeIfPresent(String.self, forKey: .password)
+    self.password = try container.decodeIfPresent(SecretString.self, forKey: .password)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.

@@ -727,14 +727,14 @@ public class ApiException extends OpenAPIException {
   private static boolean isSensitiveHeader(String name) {
     String lower = name.toLowerCase(java.util.Locale.ROOT);
     return lower.equals("authorization")
-        || lower.equals("proxy-authorization")
         || lower.equals("cookie")
+        || lower.equals("proxy-authenticate")
+        || lower.equals("proxy-authorization")
         || lower.equals("set-cookie")
         || lower.equals("www-authenticate")
-        || lower.equals("proxy-authenticate")
         || lower.contains("key")
-        || lower.contains("token")
-        || lower.contains("secret");
+        || lower.contains("secret")
+        || lower.contains("token");
   }
 
   /**

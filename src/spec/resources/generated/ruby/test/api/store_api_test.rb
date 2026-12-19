@@ -679,7 +679,7 @@ describe Petstore::Client::Api::StoreApi do
     it 'create Account sends the write Only password and decodes the read Only id' do
       api, server, thread, captured = capture_wire_request('{"id":9,"username":"ann"}')
       begin
-        account = Petstore::Client::Models::Account.new(username: 'ann', password: 'hunter2')
+        account = Petstore::Client::Models::Account.new(username: 'ann', password: Petstore::Client::SecretString.new('hunter2'))
         result = api.create_account(account)
         request = captured.pop
 

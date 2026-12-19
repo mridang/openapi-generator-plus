@@ -2,6 +2,7 @@
 
 import { BaseAuthenticator } from './base-authenticator{{importFileExtension}}';
 import { ApiKeyLocation } from './api-key-location{{importFileExtension}}';
+import { {{secretTypeName}} } from '../secret-string{{importFileExtension}}';
 import { resolveCredential } from './credentials{{importFileExtension}}';
 
 /** The environment variable read when no key is passed. */
@@ -18,7 +19,7 @@ const API_KEY_VARIABLE = '{{envVarPrefix}}_API_KEY';
 export class ApiKeyAuthenticator extends BaseAuthenticator {
   private readonly host: string;
   private readonly keyParamName: string;
-  private readonly apiKey: string;
+  private readonly apiKey: {{secretTypeName}};
   private readonly location: ApiKeyLocation;
 
   /**
@@ -31,11 +32,11 @@ export class ApiKeyAuthenticator extends BaseAuthenticator {
   constructor(
     host: string,
     keyParamName: string,
-    apiKey: string | undefined,
+    apiKey: string | {{secretTypeName}} | undefined,
     location: ApiKeyLocation
   ) {
     super();
-    const resolvedKey = resolveCredential(apiKey, API_KEY_VARIABLE, `API key for '${keyParamName}'`);
+    const resolvedKey = resolveCredential(apiKey instanceof {{secretTypeName}} ? apiKey.{{secretAccessor}}() : apiKey, API_KEY_VARIABLE, `API key for '${keyParamName}'`);
     /* Validation applies to ALL locations: empty/whitespace API keys
      * and CR/LF/NUL are always programmer errors. RFC 7230 §3.2.6
      * printable-ASCII rule still applies to HEADER values. */
@@ -64,7 +65,7 @@ export class ApiKeyAuthenticator extends BaseAuthenticator {
     }
     this.host = host;
     this.keyParamName = keyParamName;
-    this.apiKey = resolvedKey;
+    this.apiKey = new {{secretTypeName}}(resolvedKey);
     this.location = location;
   }
 
@@ -74,7 +75,7 @@ export class ApiKeyAuthenticator extends BaseAuthenticator {
 
   getAuthHeaders(): Record<string, string> {
     if (this.location === ApiKeyLocation.HEADER) {
-      return { [this.keyParamName]: this.apiKey };
+      return { [this.keyParamName]: this.apiKey.{{secretAccessor}}() };
     }
     return {};
   }
@@ -85,14 +86,14 @@ export class ApiKeyAuthenticator extends BaseAuthenticator {
 
   override getQueryParams(): Record<string, string> {
     if (this.location === ApiKeyLocation.QUERY) {
-      return { [this.keyParamName]: this.apiKey };
+      return { [this.keyParamName]: this.apiKey.{{secretAccessor}}() };
     }
     return {};
   }
 
   override getCookieParams(): Record<string, string> {
     if (this.location === ApiKeyLocation.COOKIE) {
-      return { [this.keyParamName]: this.apiKey };
+      return { [this.keyParamName]: this.apiKey.{{secretAccessor}}() };
     }
     return {};
   }

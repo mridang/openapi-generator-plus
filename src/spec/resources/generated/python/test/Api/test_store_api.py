@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, urlsplit
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from typing import Any, Dict
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
-from pydantic import SecretStr
+from petstore_client.secret_string import SecretString
 from petstore_client.api.options.get_by_swatch_options import GetBySwatchOptions
 from petstore_client.api.options.get_order_by_tracking_id_options import (
     GetOrderByTrackingIdOptions,
@@ -446,7 +446,7 @@ class TestStoreApiFixtureOperations:
         api, seen = _recording_server('{"id":7,"username":"u"}')
 
         account = await api.create_account(
-            Account(username="u", password=SecretStr("p"))
+            Account(username="u", password=SecretString("p"))
         )
 
         assert seen["method"] == "POST"

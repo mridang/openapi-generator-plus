@@ -107,4 +107,18 @@ class ShapeTest {
         assertEquals(3, Shape.tuple("(String, Int, Bool)", false, 3).arity());
         assertEquals(0, Shape.tuple("x", false).arity());
     }
+
+    @Test
+    void aPasswordHeldAsTheSecretTypeIsNeitherCastNorWrittenAsItIs() {
+        Shape plain = scalar(TypeNode.ScalarKind.PASSWORD, TypeNode.Wire.JSON_STRING);
+        Shape secret = scalar(TypeNode.ScalarKind.PASSWORD, TypeNode.Wire.JSON_STRING).asSecret();
+
+        assertTrue(plain.castable());
+        assertTrue(plain.writtenAsIs());
+        assertFalse(plain.secret());
+        assertTrue(secret.secret());
+        assertFalse(secret.castable());
+        assertFalse(secret.writtenAsIs());
+        assertFalse(scalar(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING).asSecret().secret());
+    }
 }

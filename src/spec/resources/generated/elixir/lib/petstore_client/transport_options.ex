@@ -210,8 +210,15 @@ defmodule PetstoreClient.TransportOptions do
   defp sensitive_header?(name) do
     lowered = name |> to_string() |> String.downcase()
 
-    lowered in ["authorization", "proxy-authorization", "cookie"] or
-      String.contains?(lowered, ["key", "token", "secret"])
+    lowered in [
+      "authorization",
+      "cookie",
+      "proxy-authenticate",
+      "proxy-authorization",
+      "set-cookie",
+      "www-authenticate"
+    ] or
+      String.contains?(lowered, ["key", "secret", "token"])
   end
 
   @doc """

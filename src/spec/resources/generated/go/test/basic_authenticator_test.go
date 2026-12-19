@@ -21,6 +21,7 @@ import (
 	"petstore/internal/digestseam"
 	"petstore/pkg/auth"
 	apierrors "petstore/pkg/errors"
+	"petstore/pkg/secret"
 )
 
 // mustBasic builds a BasicAuthenticator from credentials the test knows are
@@ -349,5 +350,20 @@ func TestBasicAuthenticator_DigestCredentialsAreCheckedAtConstructionAndThePassw
 		if s != want {
 			t.Errorf("expected %q, got %q", want, s)
 		}
+	}
+}
+
+// bhv: authsecret001
+func TestBasicAuthenticator_ASecretPasswordIsSentAsItsValueAndNeverPrinted(t *testing.T) {
+	t.Parallel()
+	a, err := auth.NewBasicAuthenticatorFromSecret("https://api.example.com", "alice", secret.NewSecretString("s3cret"))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got := a.AuthHeaders()["Authorization"]; got != "Basic YWxpY2U6czNjcmV0" {
+		t.Errorf("unexpected header %q", got)
+	}
+	if strings.Contains(fmt.Sprintf("%v %+v %#v", a, a, a), "s3cret") {
+		t.Errorf("the authenticator printed the password")
 	}
 }

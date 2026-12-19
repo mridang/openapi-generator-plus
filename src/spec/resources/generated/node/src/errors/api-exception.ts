@@ -396,12 +396,12 @@ export class ApiException<T = unknown> extends OpenAPIException {
       const lower = name.toLowerCase();
       return (
         lower === "authorization" ||
-        lower === "proxy-authorization" ||
         lower === "cookie" ||
+        lower === "proxy-authenticate" ||
+        lower === "proxy-authorization" ||
         lower === "set-cookie" ||
         lower === "www-authenticate" ||
-        lower === "proxy-authenticate" ||
-        /key|token|secret/.test(lower)
+        /key|secret|token/.test(lower)
       );
     };
     const shown = Object.fromEntries(

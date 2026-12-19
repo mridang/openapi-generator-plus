@@ -1895,6 +1895,70 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return try await invokeAPIForResult(params, as: [ExactDecimal].self)
   }
 
+  /// Looks an account up by a password-formatted query and header value
+  ///
+  /// - Parameters:
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  public func lookupAccount(options: LookupAccountOptions) async throws -> Account {
+    let result = try await lookupAccountWithHTTPInfo(options: options)
+    guard let data = result.data else {
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: "Expected a response body for lookupAccount but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Performs the lookupAccount operation and returns the full API result.
+  public func lookupAccountWithHTTPInfo(options: LookupAccountOptions) async throws -> ApiResult<
+    Account
+  > {
+
+    let path = "/store/account/lookup"
+
+    var queryParams: OrderedParams<Any?> = [:]
+    do {
+      let val = options.passphrase
+      queryParams["passphrase"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "passphrase", value: val, location: "query", schemaType: "SecretString",
+          collectionFormat: "", style: "form", explode: true), allowReserved: false)
+    }
+
+    var headerParams: [String: String] = [:]
+    if let val = options.xAccountPin {
+      headerParams["X-Account-Pin"] = try ValueSerializer.headerValue(
+        ValueSerializer.serializeStyled(
+          "X-Account-Pin", value: val, location: "header", schemaType: "SecretString",
+          collectionFormat: "", style: "simple", explode: false))
+    }
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "Account",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.lookupAccount",
+      operationId: "lookupAccount",
+      urlTemplate: "/store/account/lookup",
+      timeout: options.timeout,
+      requestHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery
+    )
+
+    return try await invokeAPIForResult(params, as: Account.self)
+  }
+
   /// Lists the methods a memo accepts with an OPTIONS request
   /// Revisions of one memo, read and changed with the less common HTTP methods.
   ///

@@ -45,6 +45,7 @@ import com.example.petstore.api.options.GetTreeOptions;
 import com.example.petstore.api.options.GetWorkspaceOptions;
 import com.example.petstore.api.options.HeadMemoOptions;
 import com.example.petstore.api.options.ListNativeAmountsOptions;
+import com.example.petstore.api.options.LookupAccountOptions;
 import com.example.petstore.api.options.OptionsMemoOptions;
 import com.example.petstore.api.options.PatchMemoOptions;
 import com.example.petstore.api.options.PlaceOrderOptions;
@@ -1525,6 +1526,24 @@ public interface StoreApiInterface {
    */
   ApiResult<List<BigDecimal>> listNativeAmountsWithHttpInfo(
       @Nullable ListNativeAmountsOptions options);
+
+  /**
+   * Looks an account up by a password-formatted query and header value
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return {@code Account}
+   * @throws ApiException if fails to make API call
+   */
+  Account lookupAccount(LookupAccountOptions options);
+
+  /**
+   * Looks an account up by a password-formatted query and header value
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping {@code Account}
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<Account> lookupAccountWithHttpInfo(LookupAccountOptions options);
 
   /**
    * Lists the methods a memo accepts with an OPTIONS request

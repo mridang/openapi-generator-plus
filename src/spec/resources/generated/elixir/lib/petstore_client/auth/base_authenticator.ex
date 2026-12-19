@@ -50,6 +50,9 @@ defmodule PetstoreClient.Auth.BaseAuthenticator do
     end
   end
 
+  def credential(%{__struct__: PetstoreClient.SecretString} = secret, _field, _env_name),
+    do: PetstoreClient.SecretString.expose(secret)
+
   def credential(value, _field, _env_name), do: value
 
   @doc false

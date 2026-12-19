@@ -579,4 +579,7 @@ Rule: a oneOf child whose discriminator is an enum takes the enum member with th
 Why: CS0029 and CS0120 in the Svix benchmark; the Svix spec has a `format: uri` property with `default: null`.
 Where: `BetterCSharpCodegen.discriminatorDefaultFor`, `toDefaultValue`, `client.mustache`.
 Test: `BetterCSharpCodegenTest` (`aDiscriminatorDefaultOnAnEnumIsTheMember`, `aUriDefaultIsAUriAndANullDefaultIsNull`, `theClientNamesSystemEnvironmentWhenAGroupIsNamedEnvironment`).
+
+### SecretString in models and parameters (D288, #253)
+Rule: the descriptor declares `scalar(PASSWORD, "SecretString")`, so a `format: password` field and parameter print `SecretString` and `ModelResolver` gives the field the `PASSWORD` kind; `Shape.secret()` keeps a codec from casting or writing it as it is. `SecretStringConverter` is registered in `object_serializer.mustache`, and `SecretString` has an implicit conversion from `string`. No test is added yet for C#.
 - F1055: the descriptor's `injectedArguments` also lists the locals of the operation body (`path`, `url`, `serverUrl`, `queryParams`, `headerParams`, `formBody`, `deepObj`, the cookie locals and the content-type locals), so a parameter of that name gets the `Param` suffix. `reservedMembers` holds `System`, so a property of that name is renamed and `System.` in the generated code is never shadowed. `multipleOf` casts the value to `double?` like the other bounds. Test: `BetterCSharpCodegenTest`, `CSharpModelDescriptorTest`.

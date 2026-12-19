@@ -3307,3 +3307,8 @@ clock005 | The retry budget ends a call once the injected clock passes it
 clock006 | The response header deadline of a streamed call is read on the injected clock
 clock007 | A Retry-After given as an HTTP date is counted on the injected clock
 authscopes001 | An operation that declares OAuth scopes is sent with a token requested and cached for that scope set, whatever the order of the scopes, and an operation that declares none uses the configured scopes
+secretstring001 | Every default text form of a secret prints the placeholder and never the value | multi
+secretstring002 | Only the accessor reveals the value of a secret | multi
+secretstring003 | A secret is built from a plain string and read back as one, and secrets with the same value are equal | multi
+secretparam001 | A password parameter is sent as its plain value and shows the placeholder in its text
+authsecret001 | A credential given as a secret is sent as its plain value and never printed | multi

@@ -543,7 +543,8 @@ test('create Account sends the write Only password and decodes the read Only id'
     [$api, $captured] = newCapturingStoreApi();
 
     try {
-        $api->createAccount(new \PetstoreClient\Models\Account('ada', null, 'hunter2'));
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $api->createAccount(new \PetstoreClient\Models\Account('ada', null, new \PetstoreClient\SecretString('hunter2')));
     } catch (\Throwable) {
         // The canned reply has no username, so decoding it may fail; only the request matters.
     }

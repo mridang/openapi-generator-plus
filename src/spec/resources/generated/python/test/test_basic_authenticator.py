@@ -16,9 +16,20 @@ from petstore_client.auth.digest_authenticator import DigestAuthenticator
 from petstore_client.auth.bearer_authenticator import BearerAuthenticator
 from petstore_client.auth.api_key_authenticator import ApiKeyAuthenticator
 from petstore_client.auth.api_key_location import ApiKeyLocation
+from petstore_client.secret_string import SecretString
 
 
 class TestBasicAuthenticator:
+    @pytest.mark.bhv("authsecret001")
+    def test_a_secret_password_is_sent_as_its_value_and_never_printed(self) -> None:
+        auth = BasicAuthenticator(
+            host="https://api.example.com",
+            username="alice",
+            password=SecretString("s3cret"),
+        )
+        assert auth.get_auth_headers()["Authorization"] == "Basic YWxpY2U6czNjcmV0"
+        assert "s3cret" not in repr(auth)
+
     @pytest.mark.bhv("authbasic011")
     def test_valid_credentials_produce_basic_header(self) -> None:
         auth = BasicAuthenticator(

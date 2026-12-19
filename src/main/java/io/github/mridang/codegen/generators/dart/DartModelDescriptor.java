@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.dart;
 
+import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.model.ShapeCodec;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
@@ -151,6 +152,8 @@ public final class DartModelDescriptor {
             // A string literal is not a value of these types, so a default of one is left out.
             .scalar(ScalarKind.UUID, "UuidValue")
             .scalar(ScalarKind.URI, "String")
+            // A password is held as the SDK's secret type, which prints a placeholder (D288).
+            .scalar(ScalarKind.PASSWORD, SensitiveValues.TYPE_NAME)
             .scalar(ScalarKind.BYTES, "Uint8List")
             .scalar(ScalarKind.ANY, "Object")
             .scalar(ScalarKind.NULL, "Null")
@@ -234,10 +237,11 @@ public final class DartModelDescriptor {
             .primitiveUnionMembers(false)
             .importLine("import '{0}';")
             .generatedImportLine("import '{file}.dart';")
-            .builtinTypes(java.util.List.of("String", "int", "double", "bool", "Object", "Null", "List", "Map", "Set", "DateTime", "Duration", "UuidValue", "Decimal"))
+            .builtinTypes(java.util.List.of("String", "int", "double", "bool", "Object", "Null", "List", "Map", "Set", "DateTime", "Duration", "UuidValue", "Decimal", SensitiveValues.TYPE_NAME))
             .layout("lib/src/models", "{Name}.dart")
             .apiLayout("lib/src/api")
             // The api template's imports loop needs the SDK import of Uint8List.
+            .importFor(SensitiveValues.TYPE_NAME, "../secret_string.dart")
             .importFor("Uint8List", "dart:typed_data")
             .importFor("base64Encode", "dart:convert")
             .importFor("DeepCollectionEquality", "package:collection/collection.dart")
@@ -277,6 +281,7 @@ public final class DartModelDescriptor {
                 .rule("decode", "unformattedInteger", fn + "readInt64(e)")
                 .rule("decode", "ipv4", fn + "parseIpv4Address(e as String)")
                 .rule("decode", "ipv6", fn + "parseIpv6Address(e as String)")
+                .rule("decode", "secret", fn + "SecretString(e as String)")
                 .rule("decode", "castable", fn + "e as %{type}")
                 .rule("decode", "tuple", fn + "%{fn}FromJson(e)")
                 .rule("decode", "object", fn + "%{type}.fromJson(e as Map<String, dynamic>)")
@@ -301,6 +306,7 @@ public final class DartModelDescriptor {
                 .rule("read", "uri", "parseUri(" + value + " as String)")
                 .rule("read", "ipv4", "parseIpv4Address(" + value + " as String)")
                 .rule("read", "ipv6", "parseIpv6Address(" + value + " as String)")
+                .rule("read", "secret", "SecretString(" + value + " as String)")
                 .rule("read", "castable,!uri", value + " as %{type}")
                 .rule("read", "tuple", "%{fn}FromJson(" + value + ")")
                 .rule("read", "object", "%{type}.fromJson(" + value + " as Map<String, dynamic>)")
@@ -321,7 +327,7 @@ public final class DartModelDescriptor {
                 .rule("readOptional", "castable,!uri", value + " as %{type}?")
                 .rule("readOptional", "castable,uri", present);
         for (final String converted : new String[] {"bytes", "enumeration", "dateTime", "date", "uuid", "duration",
-            "ipv4", "ipv6", "tuple", "object", "union"}) {
+            "ipv4", "ipv6", "secret", "tuple", "object", "union"}) {
             codec.rule("readOptional", converted, present);
         }
         codec.rule("readOptionalMapOf", "bytes",
@@ -350,6 +356,7 @@ public final class DartModelDescriptor {
                 .rule("encodeClose", "tuple", ")")
                 .rule("encodeClose", "date", ".toIso8601String().substring(0, 10)")
                 .rule("encodeClose", "uuid", ".toString()")
+                .rule("encodeClose", "secret", ".expose()")
                 .rule("encodeClose", "enumeration", ".toJson()")
                 .rule("encodeClose", "object", ".toJson()")
                 .rule("encodeClose", "union", ".toJson()");

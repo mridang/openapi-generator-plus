@@ -38,7 +38,7 @@ module Petstore::Client
       OPENAPI_TYPES = {
         id: 'Integer',
         username: 'String',
-        password: 'String'
+        password: 'SecretString'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form

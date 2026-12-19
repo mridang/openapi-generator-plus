@@ -14,6 +14,8 @@ package models
 import (
 	"encoding/json"
 	"fmt"
+
+	"petstore/pkg/secret"
 )
 
 // Account is a model class generated from the OpenAPI schema.
@@ -25,7 +27,7 @@ type Account struct {
 	Username string `json:"username"`
 	// Write-only: the server never returns this property. It is still sent
 	// and received like any other property.
-	Password *string `json:"password,omitempty"`
+	Password *secret.SecretString `json:"password,omitempty"`
 }
 
 // Equal reports whether this Account is value-equal to other.
@@ -52,7 +54,7 @@ func (o *Account) Equal(other *Account) bool {
 func (o Account) String() string {
 	masked := o
 	if masked.Password != nil {
-		mask := "***"
+		mask := secret.NewSecretString("***")
 		masked.Password = &mask
 	}
 	data, err := json.Marshal(masked)
@@ -81,7 +83,7 @@ func (o Account) WithUsername(value string) Account {
 }
 
 // WithPassword returns a copy of the model with Password replaced; the receiver is unchanged.
-func (o Account) WithPassword(value string) Account {
+func (o Account) WithPassword(value secret.SecretString) Account {
 	o.Password = &value
 	return o
 }
@@ -102,7 +104,15 @@ func NewAccount(username string) *Account {
 // MarshalJSON implements the json.Marshaler interface.
 func (o Account) MarshalJSON() ([]byte, error) {
 	type Alias Account
-	return marshalJSON((Alias)(o))
+	b, err := marshalJSON((Alias)(o))
+	if err != nil {
+		return nil, err
+	}
+	/* A secret prints its placeholder in every encoder; the wire form carries the value it holds (D288). */
+	if b, err = encodeSecretFields(b, secretField{Key: "password", Value: o.Password}); err != nil {
+		return nil, err
+	}
+	return b, nil
 }
 
 // UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads

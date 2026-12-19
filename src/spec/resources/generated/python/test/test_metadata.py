@@ -1407,6 +1407,13 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.store_api",
             "StoreApi",
+            "lookup_account",
+            "LookupAccountOptions",
+            False,
+        ),
+        (
+            "petstore_client.api.store_api",
+            "StoreApi",
             "options_memo",
             "OptionsMemoOptions",
             True,

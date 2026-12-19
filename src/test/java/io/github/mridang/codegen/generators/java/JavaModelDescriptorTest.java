@@ -333,4 +333,9 @@ class JavaModelDescriptorTest {
         assertTrue(usesOf(Map.of("Color", ModelFixtures.enumOf("red", "green")), "Color").isEmpty());
     }
 
+
+    @Test
+    void aPasswordIsTheSecretTypeOfTheSdkAndItsKeyIsInTheTypeTable() {
+        assertEquals("SecretString", JAVA.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.PASSWORD));
+    }
 }

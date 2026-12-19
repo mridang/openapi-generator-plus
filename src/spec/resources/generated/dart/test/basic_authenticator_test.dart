@@ -18,6 +18,24 @@ String basic(String userinfo) => 'Basic ${base64Encode(utf8.encode(userinfo))}';
 void main() {
   group('BasicAuthenticator', () {
     test(
+      'a password given as a secret is sent as the same bytes and never printed',
+      tags: ['authsecret001'],
+      () {
+        final auth = BasicAuthenticator(
+          host: 'https://api.example.com',
+          username: 'alice',
+          passwordSecret: const SecretString('s3cret'),
+        );
+
+        expect(
+          auth.authHeaders()['Authorization'],
+          equals(basic('alice:s3cret')),
+        );
+        expect(auth.toString(), isNot(contains('s3cret')));
+      },
+    );
+
+    test(
       'explicit credentials win over the environment',
       tags: ['authbasic013'],
       () {
