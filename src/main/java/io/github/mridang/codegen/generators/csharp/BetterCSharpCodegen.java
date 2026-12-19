@@ -26,7 +26,6 @@ import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -47,9 +46,6 @@ import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.GeneratorLanguage;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.OperationsMap;
-import org.openapitools.codegen.SupportingFile;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Generates a C# API client that uses HttpClient for transport
@@ -60,8 +56,6 @@ import org.slf4j.LoggerFactory;
  */
 @SuppressWarnings("unused")
 public class BetterCSharpCodegen extends AbstractBetterCodegen {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(BetterCSharpCodegen.class);
 
     /** The C# models are decided by the shared model generator from this data. */
     @Override
@@ -120,44 +114,37 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 "Issue tracker URL, linked from the README."));
     }
 
-    /** Returns the generator name used to select this codegen via the {@code -g} flag. */
     @Override
     public String getName() {
         return "csharp-plus";
     }
 
-    /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
         return "Generates a minimal C# client with System.Text.Json.";
     }
 
-    /** {@inheritDoc} */
     @Override
     public GeneratorLanguage generatorLanguage() {
         return GeneratorLanguage.C_SHARP;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getTestFixturesDir() {
         return "Test/Resources";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSpecDir() {
         return "Spec";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getFormatterDockerImage() {
         // .NET 10 SDK has the matching dotnet-format tooling for net10.0 targets.
         return "mcr.microsoft.com/dotnet/sdk:10.0@sha256:c0790639332692a0d56cdd81ed581cfd24d040d9839764c138994866df89a3b6";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String[] getFormatterCommands() {
         // csharpier is the deterministic C# formatter (and the only one the
@@ -215,9 +202,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                         "escapeXml",
                         (fragment, writer) ->
                                 writer.write(continueDocCommentLines(io.github.mridang.codegen.generators.model.DocText.Escape.XML.apply(fragment.execute()))))
-                .put(
-                        "escapeXmlText",
-                        (fragment, writer) -> writer.write(io.github.mridang.codegen.generators.model.DocText.Escape.XML.apply(fragment.execute())))
                 .put(
                         "stringLiteral",
                         (fragment, writer) -> writer.write(escapeStringLiteralBody(fragment.execute())));
@@ -519,13 +503,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         });
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {
         return sourceFolder;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String httpAwareAuthenticatorStem() {
         return "i_http_aware_authenticator";
@@ -542,26 +524,21 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return "IAuthenticator";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getAuthDir() {
         return Path.of(sourceFolder, packageName.replace(".", "/"), "Auth").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOAuthDir() {
         return Path.of(getAuthDir(), "OAuth").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String toAuthFilename(String stem) {
         return pascalAuthFilename(stem, ".cs");
     }
 
-    /* {@inheritDoc} */
-    /** {@inheritDoc} */
     @Override
     protected void planOAuthTestFiles() {
         filePlan.when(FileCondition.TESTS, () -> {
@@ -748,7 +725,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return tuple == null ? super.toModelName(name) : tuple.typeText();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean mintsOptionsForEveryOperation() {
         return true;
@@ -765,7 +741,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return Set.of("ToString", "Equals", "GetHashCode", "GetType", "MemberwiseClone", "Finalize");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
         final List<CodegenParameter> optionsParams = options.parameters();
@@ -809,20 +784,17 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 ? "cursor" : "this." + param.get("pascalParamName"));
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaTemplate() {
         return "errors/SchemaException.mustache";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaFilePath(String className) {
         return Path.of(outputFolder, sourceFolder, packageName.replace(".", "/"), "Errors", className + ".cs")
                 .toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOptionsFilePath(String operationId, String optionsClassName) {
         return Path.of(
@@ -871,9 +843,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             ops.get(i).vendorExtensions.put("csFollowed", OptionalBlock.when(i < ops.size() - 1));
         }
         for (final CodegenOperation op : ops) {
-            if (op.vendorExtensions == null) {
-                op.vendorExtensions = new HashMap<>();
-            }
             final Object existing = op.vendorExtensions.get("op");
             final Map<String, Object> deco =
                     existing instanceof Map ? (Map<String, Object>) existing : new HashMap<>();
@@ -2404,7 +2373,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
 
-    /** {@inheritDoc} */
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
         /* A header read as a string is typed string, so a format the parser does not read never gives a
@@ -2425,7 +2393,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
 
-    /** How the constraint validator of the language is written. */
     @Override
     protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
         return io.github.mridang.codegen.generators.ConstraintSyntax.declare()

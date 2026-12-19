@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -40,6 +41,21 @@ class RawSpecReaderTest {
         final Path spec = dir.resolve("openapi.yaml");
         Files.writeString(spec, yaml);
         return spec;
+    }
+
+    @Test
+    @DisplayName("the document is parsed once for all readers and read again when the file changes")
+    void readsTheDocumentOnceUntilItChanges(@TempDir final Path dir) throws IOException {
+        final String first = write(dir, "openapi: 3.0.3\ncomponents:\n  schemas:\n    A:\n      type: object\n").toString();
+        final com.fasterxml.jackson.databind.JsonNode tree = RawSpecReader.read(first);
+        assertSame(tree, RawSpecReader.read(first));
+
+        final String edited = write(dir, "openapi: 3.0.3\ncomponents:\n  schemas:\n    A:\n      type: object\n    B:\n      type: object\n").toString();
+
+        final com.fasterxml.jackson.databind.JsonNode again = RawSpecReader.read(edited);
+        assertNotSame(tree, again);
+        assertNotNull(again);
+        assertEquals(2, again.get("components").get("schemas").size());
     }
 
     @Test

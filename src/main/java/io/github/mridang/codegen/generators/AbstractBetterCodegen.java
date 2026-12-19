@@ -3,336 +3,162 @@ package io.github.mridang.codegen.generators;
 import io.github.mridang.codegen.generators.model.DecidedProperty;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.auth.SecurityRequirements;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.auth.SecuritySchemeSpecs;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.EnumMap;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.files.FileCondition;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.files.FilePlan;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
+import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import com.samskivert.mustache.Mustache;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import javax.annotation.Nullable;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedErrors;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.ErrorResponses;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.files.LineLengthDirectives;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
+import io.github.mridang.codegen.generators.files.GenerationThreads;
 import io.github.mridang.codegen.generators.files.LineLengthGuard;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.files.ProjectMetadata;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.EnumKinds;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.EnumMembers;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.EnumValueKind;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.DocExamples;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.ExposedExtensions;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.SpecProse;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.SchemaDefaults;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.EnumPropertyDefaults;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.SpelledDefaults;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.CodeNames;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.DocText;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.DiscriminatorWiring;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.RecursionIndirection;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
-import io.github.mridang.codegen.generators.model.ScalarDefaults;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.NamePipeline;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.OpenAPI;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.Operation;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.headers.Header;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.responses.ApiResponse;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.PathItem;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.media.ArraySchema;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.media.Schema;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.parameters.Parameter;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.security.SecurityScheme;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.servers.Server;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.servers.ServerVariable;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
-import io.swagger.v3.oas.models.info.Contact;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
-import io.swagger.v3.oas.models.info.Info;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
-import io.swagger.v3.oas.models.info.License;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.tags.Tag;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.io.BufferedReader;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.io.File;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.io.FileNotFoundException;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.io.IOException;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.io.InputStream;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.io.InputStreamReader;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.io.UncheckedIOException;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.math.BigDecimal;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
-import java.math.BigInteger;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
-import java.nio.charset.MalformedInputException;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.nio.charset.StandardCharsets;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.nio.file.Files;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.nio.file.Path;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.nio.file.StandardCopyOption;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.ArrayList;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.Arrays;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.Collection;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.Collections;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.IdentityHashMap;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.Comparator;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
-import com.fasterxml.jackson.databind.JsonNode;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.HashMap;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.HashSet;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.LinkedHashMap;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.LinkedHashSet;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.List;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.SortedSet;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.TreeMap;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.TreeSet;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.net.URI;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.function.Predicate;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.function.UnaryOperator;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.Locale;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.Map;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.Objects;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.Optional;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.Set;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.EnumSet;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.regex.Pattern;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.stream.Collectors;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
-import java.util.stream.Stream;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.apache.commons.text.StringEscapeUtils;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CliOption;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenConstants;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.config.GlobalSettings;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenDiscriminator;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenModel;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenOperation;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.SupportingFile;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenParameter;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenProperty;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenResponse;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenSecurity;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenServer;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenServerVariable;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenType;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.DefaultCodegen;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.model.ModelMap;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.model.ModelsMap;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.model.OperationsMap;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.meta.features.ClientModificationFeature;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.meta.features.DataTypeFeature;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.meta.features.DocumentationFeature;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.meta.features.GlobalFeature;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.meta.features.ParameterFeature;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.meta.features.SchemaSupportFeature;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.meta.features.SecurityFeature;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.meta.features.WireFormatFeature;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.utils.ModelUtils;
 
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.OpenApi32ParserExtension;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
-import io.github.mridang.codegen.SpecWarnings;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.DecidedModel;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.ImportPlanner;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.Literal;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
-import io.github.mridang.codegen.generators.model.ModelDescriptor;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.ModelId;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
-import io.github.mridang.codegen.generators.model.Shape;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
-import io.github.mridang.codegen.generators.model.NamePipeline;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.files.DecidedClient;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.files.DecidedViews;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedPagination;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.ExampleOperations;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.FormFieldEncoding;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.PaginationDetector;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.OperationTypes;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.OperationExamples;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.SuccessResponses;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.MixedStreamResponses;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.PipelineInput;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.PropertyNames;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.TypeRef;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.TypeNode;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.ApplyReferenceOverridesRule;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.ContentEncodingRule;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.DropInternalOperationsRule;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.MultipleSuccessResponsesRule;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.InlinePathItemReferencesRule;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.IgnoreReservedHeadersRule;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.NormalizeConstRule;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.NormalizeNullTypeRule;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.NormalizePrefixItemsRule;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.NormalizeTypeArrayRule;
 
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.slf4j.Logger;
-import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -485,14 +311,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /**
      * Names of models that are themselves enums. Populated by
      * {@link #fromModel(String, Schema)} (which runs for every model before any
-     * post-processing) and consumed by {@link #needsTypeDecorator(CodegenProperty)}
-     * and the property decorator pass to distinguish a property whose
-     * {@code complexType} references a named enum from one that references a
-     * class. A referenced enum has {@code prop.isEnum == false} but its
-     * {@code complexType} names an enum model, so the plain {@code !prop.isEnum}
-     * check is insufficient to suppress class-only decorators (e.g. the
-     * class-transformer {@code @Type(() => X)} decorator, which requires a class
-     * constructor and breaks on enums).
+     * post-processing) and consumed by {@link #isEnumModel(String)} to tell a property
+     * whose {@code complexType} references a named enum from one that references a class.
+     * A referenced enum has {@code prop.isEnum == false} but its {@code complexType} names
+     * an enum model, so the plain {@code !prop.isEnum} check is insufficient.
      */
     private final Set<String> enumModelNames = new HashSet<>();
 
@@ -955,6 +777,47 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return false;
     }
 
+    protected static final String OPTION_REPOSITORY_URL = "repositoryUrl";
+    protected static final String OPTION_HOMEPAGE_URL = "homepageUrl";
+    protected static final String OPTION_AUTHORS = "authors";
+    protected static final String OPTION_DOCUMENTATION_URL = "documentationUrl";
+    protected static final String OPTION_ISSUE_TRACKER_URL = "issueTrackerUrl";
+
+    /**
+     * Reads the package metadata options into the context the manifest and the README print: the
+     * authors as {@code authorsList} and {@code hasAuthors}, and {@code hasProjectUrls}. A URL option
+     * that was not given, or is blank, is removed, so a template shows only what was given.
+     *
+     * @param escapeAuthors whether an author name is written inside a double-quoted manifest string,
+     *     so a backslash and a double quote are escaped
+     */
+    protected final void putPackageMetadata(final boolean escapeAuthors) {
+        final List<Map<String, String>> authorsList = new ArrayList<>();
+        final Object authorsOption = additionalProperties.get(OPTION_AUTHORS);
+        if (authorsOption != null) {
+            for (final String author : Splitter.on(',').split(String.valueOf(authorsOption))) {
+                if (!author.trim().isEmpty()) {
+                    final String name = author.trim();
+                    authorsList.add(Map.of(
+                            "name", escapeAuthors ? name.replace("\\", "\\\\").replace("\"", "\\\"") : name));
+                }
+            }
+        }
+        additionalProperties.put("authorsList", authorsList);
+        additionalProperties.put("hasAuthors", !authorsList.isEmpty());
+        boolean hasProjectUrls = false;
+        for (final String urlOption : new String[] {
+            OPTION_REPOSITORY_URL, OPTION_HOMEPAGE_URL, OPTION_DOCUMENTATION_URL, OPTION_ISSUE_TRACKER_URL}) {
+            final Object value = additionalProperties.get(urlOption);
+            if (value != null && !String.valueOf(value).trim().isEmpty()) {
+                hasProjectUrls = true;
+            } else {
+                additionalProperties.remove(urlOption);
+            }
+        }
+        additionalProperties.put("hasProjectUrls", hasProjectUrls);
+    }
+
     /**
      * The version a package or artifact is published under. An option the caller set wins. When
      * the option is absent the document's {@code info.version} is used if the ecosystem accepts it
@@ -1065,9 +928,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
            open_api, Zitadel -> zitadel. */
         final String errorPrefix = CodeNames.errorPrefix(
                 getPropertyOrDefault("errorPrefix", DEFAULT_ERROR_PREFIX), DEFAULT_ERROR_PREFIX);
-        additionalProperties.put("safeHttpMethods", DecidedOperation.Http.safeMethods());
-        additionalProperties.put(
-                "idempotentHttpMethods", DecidedOperation.Http.idempotentMethods());
         additionalProperties.put("errorPrefix", errorPrefix);
         additionalProperties.put("errorPrefixSnake", NamingConvention.SNAKE_CASE.apply(errorPrefix));
         additionalProperties.put("errorPrefixKebab", NamingConvention.KEBAB_CASE.apply(errorPrefix));
@@ -1269,7 +1129,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /** Whether the operation has a stream method, so the buffered call a quickstart makes does not apply to it. */
     @SuppressWarnings("unchecked")
     private static boolean hasStreamMethod(final CodegenOperation op) {
-        final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get(OP_DECORATOR_NS);
+        final Object decorators = op.vendorExtensions.get(OP_DECORATOR_NS);
         return decorators instanceof Map
                 && Boolean.TRUE.equals(((Map<String, Object>) decorators).get("hasStreamMethod"));
     }
@@ -2049,15 +1909,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return raw;
     }
 
-    /** The authenticator class of a security scheme, as the shared generator names it. */
-    protected String toAuthClassName(CodegenSecurity auth) {
-        final boolean plain = Boolean.TRUE.equals(auth.isBasicBasic)
-                || Boolean.TRUE.equals(auth.isBasicBearer)
-                || Boolean.TRUE.equals(auth.isApiKey);
-        return CodeNames.authenticatorClassName(auth.name, CodeNames.flowSuffix(
-                plain, Boolean.TRUE.equals(auth.isCode), Boolean.TRUE.equals(auth.isPassword), auth.flow));
-    }
-
     /**
      * Returns the SDK's root error type name: the {@code errorPrefix} option
      * followed by {@code suffix}. Only valid once {@link #processOpts()} has
@@ -2604,16 +2455,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
-    /**
-     * The type a language names an inline enum with, as an element default writes it.
-     *
-     * @param items the codegen property of the enum elements
-     * @return the type name, {@code datatypeWithEnum} unless a language names it otherwise
-     */
-    protected String inlineEnumType(final CodegenProperty items) {
-        return inlineEnumType(items, null);
-    }
-
     private String inlineEnumType(final CodegenProperty items, @Nullable final String ownerWire) {
         final String declared = declaredInlineEnumType(ownerWire);
         return declared != null
@@ -3065,9 +2906,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /**
      * D188 (#85): a schema rewritten by {@link NormalizePrefixItemsRule} is a tuple model.
-     * Sets {@code isTuple} and {@code tupleArity} on the model and {@code tupleIndex} on each
-     * slot, so that templates can emit a positional type and its array codec without reading
-     * the spec extension themselves. The properties keep the order of the prefixItems.
+     * Sets {@code isTuple} on the model, so that templates can emit a positional type and its
+     * array codec without reading the spec extension themselves. The properties keep the order
+     * of the prefixItems.
      */
     private static void markTuple(CodegenModel model, Schema<?> schema) {
         final Map<String, Object> extensions = schema.getExtensions();
@@ -3075,10 +2916,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return;
         }
         model.vendorExtensions.put("isTuple", true);
-        model.vendorExtensions.put("tupleArity", model.vars.size());
-        for (int i = 0; i < model.vars.size(); i++) {
-            model.vars.get(i).vendorExtensions.put("tupleIndex", i);
-        }
     }
 
     /**
@@ -3204,10 +3041,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /**
      * Hands a discriminated model the variant its {@code defaultMapping} names (#87, D187):
-     * {@code vendorExtensions.discriminatorDefault} is the variant's model name and
-     * {@code discriminatorDefaultMappingName} the mapping key that names the same schema, or the
-     * schema's own name when the mapping does not list it. A template decodes a payload whose
-     * discriminator is missing or not in the mapping as that variant instead of failing.
+     * {@code vendorExtensions.discriminatorDefault} is the variant's model name. A template
+     * decodes a payload whose discriminator is missing or not in the mapping as that variant
+     * instead of failing.
      */
     private void markDiscriminatorDefault(String name, CodegenModel model) {
         final String target = discriminatorDefaults.get(name);
@@ -3215,84 +3051,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return;
         }
         final String modelName = toModelName(target);
-        String mappingName = target;
-        if (model.discriminator.getMappedModels() != null) {
-            for (final org.openapitools.codegen.CodegenDiscriminator.MappedModel mapped
-                    : model.discriminator.getMappedModels()) {
-                if (modelName.equals(mapped.getModelName())) {
-                    mappingName = mapped.getMappingName();
-                    break;
-                }
-            }
-        }
         model.vendorExtensions.put("discriminatorDefault", modelName);
-        model.vendorExtensions.put("discriminatorDefaultMappingName", mappingName);
         // Inside a {{#discriminator}} section the name vendorExtensions resolves to the
-        // discriminator's own map, so the values are put there as well.
+        // discriminator's own map, so the value is put there as well.
         model.discriminator.getVendorExtensions().put("discriminatorDefault", modelName);
-        model.discriminator.getVendorExtensions().put("discriminatorDefaultMappingName", mappingName);
-    }
-
-    /**
-     * Returns {@code true} when {@code typeName} names a generated model that is a
-     * {@code oneOf} or {@code anyOf} wrapper, so a property of that type holds the
-     * union's wire value (a scalar, an array or an object) rather than an object.
-     */
-    protected static boolean isUnionModel(@Nullable String typeName, List<Object> allModels) {
-        if (typeName == null) {
-            return false;
-        }
-        for (final Object candidate : allModels) {
-            if (candidate instanceof CodegenModel
-                    && typeName.equals(((CodegenModel) candidate).classname)) {
-                return isUnionComposite((CodegenModel) candidate);
-            }
-        }
-        return false;
-    }
-
-    /**
-     * The same answer as {@link #isUnionModel(String, List)} from a map keyed by class name. A
-     * property decorator pass asks this once per property, so a linear scan of every model per
-     * property made a large spec quadratic.
-     */
-    protected static boolean isUnionModel(
-            @Nullable String typeName, Map<String, CodegenModel> modelsByName) {
-        if (typeName == null) {
-            return false;
-        }
-        final CodegenModel model = modelsByName.get(typeName);
-        return model != null && isUnionComposite(model);
-    }
-
-    /**
-     * The variant type names of a oneOf that is emitted as a type alias, or an empty list when
-     * {@code typeName} is not such a union. A oneOf with a discriminator, or whose every variant
-     * is a generated model, is a wrapper class and returns an empty list. Templates pass the
-     * returned names to the serializer's union decoder, so each name is a type the decoder knows.
-     */
-    protected static List<String> unionAliasVariants(
-            @Nullable String typeName, Map<String, CodegenModel> modelsByName) {
-        if (typeName == null) {
-            return List.of();
-        }
-        final CodegenModel model = modelsByName.get(typeName);
-        if (model == null || model.oneOf == null || model.oneOf.isEmpty()) {
-            return List.of();
-        }
-        if (model.discriminator != null || modelsByName.keySet().containsAll(model.oneOf)) {
-            return List.of();
-        }
-        return List.copyOf(model.oneOf);
-    }
-
-    private static boolean isUnionComposite(final CodegenModel model) {
-        final org.openapitools.codegen.CodegenComposedSchemas composed = model.getComposedSchemas();
-        return (model.oneOf != null && !model.oneOf.isEmpty())
-                || (model.anyOf != null && !model.anyOf.isEmpty())
-                || (composed != null
-                        && ((composed.getOneOf() != null && !composed.getOneOf().isEmpty())
-                                || (composed.getAnyOf() != null && !composed.getAnyOf().isEmpty())));
     }
 
     /**
@@ -3413,36 +3175,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 // the model.oneOf/anyOf Set, which previously dropped the model
                 // into the plain-object template branch and generated a
                 // value-less empty stub that silently discarded the payload.
-                // Flag this case so the template can emit a value-carrying
-                // union instead. The original variants survive untouched on
+                // The original variants survive untouched on
                 // model.composedSchemas (a List<CodegenProperty> the filter
                 // never touches), so the template iterates those for typed
                 // (de)serialization.
-                final boolean hadOneOf = model.oneOf != null && !model.oneOf.isEmpty();
-                final boolean hadAnyOf = model.anyOf != null && !model.anyOf.isEmpty();
                 if (model.oneOf != null) {
                     model.oneOf = filterNonPrimitiveTypeNames(model.oneOf);
                 }
                 if (model.anyOf != null) {
                     model.anyOf = filterNonPrimitiveTypeNames(model.anyOf);
                 }
-                final boolean composedOneOf = model.getComposedSchemas() != null
-                        && model.getComposedSchemas().getOneOf() != null
-                        && !model.getComposedSchemas().getOneOf().isEmpty();
-                final boolean composedAnyOf = model.getComposedSchemas() != null
-                        && model.getComposedSchemas().getAnyOf() != null
-                        && !model.getComposedSchemas().getAnyOf().isEmpty();
-                if (hadOneOf && model.oneOf.isEmpty() && composedOneOf) {
-                    modelMap.put("isPrimitiveOneOf", true);
-                }
-                if (hadAnyOf && model.anyOf.isEmpty() && composedAnyOf) {
-                    modelMap.put("isPrimitiveAnyOf", true);
-                }
             }
-
-                // Gap 13: Type decorator flag (Node/TypeScript @Type() decorators)
-            modelMap.put("hasTypeDecorator",
-                    model.vars.stream().anyMatch(this::needsTypeDecorator));
 
             // Gap 14: Unified model context flags (Go → hasTimeImport, hasFmtImport)
             for (final Map.Entry<String, String> entry : getModelContextFlags().entrySet()) {
@@ -3607,9 +3350,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * this language's complete quoted string literal with the same escaping
      * as a string enum constant ({@link ModelDescriptor#stringLiteral}), for templates
      * that have no language-specific string lambda, and {@code singleLine},
-     * which folds a multi-line text onto one line for a line comment, and
-     * {@code doubleQuoted}, a JSON/TOML basic string (see
-     * {@link #toDoubleQuotedLiteral}) for manifests.
+     * which folds a multi-line text onto one line for a line comment.
      */
     @Override
     protected ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
@@ -3623,25 +3364,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         (fragment, writer) ->
                                 writer.write(modelDescriptor().stringLiteral(fragment.execute())))
                 .put(
-                        "doubleQuoted",
-                        (fragment, writer) ->
-                                writer.write(toDoubleQuotedLiteral(fragment.execute())))
-                .put(
-                        "ctorParam",
-                        (fragment, writer) ->
-                                writer.write(constructorParameterName(fragment.execute().trim())))
-                .put(
                         "singleLine",
                         (fragment, writer) -> writer.write(docText().singleLine(fragment.execute())))
                 .put("docComment", (fragment, writer) -> writer.write(docText().comment(fragment.execute())))
-                .put("slashComment", (fragment, writer) -> writer.write(docText().comment(fragment.execute(), "// ")))
                 .put(
                         "docCommentLine",
                         (fragment, writer) ->
                                 writer.write(docText().line(fragment.execute())))
-                .put(
-                        "docTagValue",
-                        (fragment, writer) -> writer.write(docText().tagValue(fragment.execute())))
                 .put(
                         "doubleQuotedBody",
                         (fragment, writer) -> {
@@ -3715,9 +3444,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the documentation type
      */
     protected final String computeDocType(final CodegenProperty property, final boolean parameter) {
-        if (property.vendorExtensions == null) {
-            property.vendorExtensions = new HashMap<>();
-        }
         final String doc;
         if (property.isArray && property.items != null) {
             doc = docArrayType(computeDocType(property.items, parameter), property.dataType, parameter);
@@ -3738,9 +3464,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @param parameterFieldType whether the parameter is an Options field (see {@link #computeDocType(CodegenProperty, boolean)})
      */
     protected final void computeDocType(final CodegenParameter parameter, final boolean parameterFieldType) {
-        if (parameter.vendorExtensions == null) {
-            parameter.vendorExtensions = new HashMap<>();
-        }
         final String doc;
         if (parameter.isArray && parameter.items != null) {
             doc = docArrayType(
@@ -4189,28 +3912,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * generator-owned flags {@code isIpv4}, {@code isIpv6} and
      * {@code isDecimalString} (a {@code type: string} carrying
      * {@code format: decimal}, which travels as a JSON string). A template reads one
-     * flag instead of every language recomputing the format test. An array whose
-     * items are {@code ipv4} or {@code ipv6} is marked {@code isIpv4Items} or
-     * {@code isIpv6Items}, so a language that keeps addresses as strings can still
-     * check every element.
+     * flag instead of every language recomputing the format test.
      *
      * @param property the property to mark
      */
     protected static void markNativeFormats(CodegenProperty property) {
-        if (property.isArray && property.items != null) {
-            final String itemFormat = property.items.dataFormat;
-            if (property.vendorExtensions == null) {
-                property.vendorExtensions = new java.util.HashMap<>();
-            }
-            property.vendorExtensions.put("isIpv4Items", "ipv4".equals(itemFormat));
-            property.vendorExtensions.put("isIpv6Items", "ipv6".equals(itemFormat));
-        }
         final String fmt = property.dataFormat;
         if (fmt == null || property.isContainer) {
             return;
-        }
-        if (property.vendorExtensions == null) {
-            property.vendorExtensions = new java.util.HashMap<>();
         }
         property.vendorExtensions.put("isIpv4", "ipv4".equals(fmt));
         property.vendorExtensions.put("isIpv6", "ipv6".equals(fmt));
@@ -4296,12 +4005,23 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     "A model name was asked for a schema that has no name; a union member that is not"
                             + " a plain reference to a component is the usual cause.");
         }
+        // Upstream asks for the class name of every component once per enum property, so the answer is
+        // kept; it only changes when uniqueModelNames is assigned, which clears it.
+        final String known = modelNameMemo.get(name);
+        if (known != null) {
+            return known;
+        }
         final String unique = uniqueModelNames.get(name);
         final String modelName = unique != null ? unique : baseModelName(name);
         final ModelDescriptor descriptor = modelDescriptor();
-        return NamePipeline.freeForbiddenTypeName(
+        final String answer = NamePipeline.freeForbiddenTypeName(
                 descriptor.shadowedBuiltins().getOrDefault(modelName, modelName), descriptor);
+        modelNameMemo.put(name, answer);
+        return answer;
     }
+
+    /** The class name of each schema name as {@link #toModelName} answers it; cleared when the numbering is reassigned. */
+    private final Map<String, String> modelNameMemo = new HashMap<>();
 
     /**
      * The class name of each schema key of the document, made unique without regard to case. Two
@@ -4404,6 +4124,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             assigned.put(keys.get(i), names.get(i));
         }
         uniqueModelNames = Map.copyOf(assigned);
+        modelNameMemo.clear();
         final Map<String, String> files = new HashMap<>();
         for (final String key : schemaKeys) {
             files.put(toModelName(key), toModelFilename(key));
@@ -4513,23 +4234,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     protected Set<String> reservedMemberNames() {
         final ModelDescriptor descriptor = modelDescriptor();
         return new HashSet<>(descriptor.reservedMembers());
-    }
-
-    /**
-     * Prefixes a digit-leading sanitised identifier with the letter
-     * {@code n} so it becomes a legal public identifier in every
-     * language once cased ({@code 2fa} becomes {@code n2fa}, PascalCase
-     * {@code N2fa}). A punctuation prefix or suffix is not legal or not
-     * public everywhere (an underscore is private in Dart, unexported in
-     * Go, rejected by pydantic and CA1707), so the digit case never goes
-     * through {@link #escapeReservedWord}. The wire name is kept by the
-     * property's {@code baseName}.
-     *
-     * @param sanitized the output of {@link #sanitizeName}
-     * @return the name, prefixed with {@code n} when it starts with a digit
-     */
-    protected static String digitLeadingFallback(String sanitized) {
-        return CodeNames.digitLeadingFallback(sanitized);
     }
 
     /**
@@ -4760,8 +4464,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         property.vendorExtensions.put("enumValueKind", kind.name());
         property.vendorExtensions.put("enumRawType", enumRawType(kind, property.isLong));
         property.vendorExtensions.put("enumIsString", kind == EnumValueKind.STRING);
-        property.vendorExtensions.put("enumIsInteger", kind == EnumValueKind.INTEGER);
-        property.vendorExtensions.put("enumIsBoolean", kind == EnumValueKind.BOOLEAN);
         property.vendorExtensions.put(
                 "enumBaseClause", modelDescriptor().enumClause(literalKind(kind, property.isLong)));
     }
@@ -4779,8 +4481,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         model.vendorExtensions.put("enumValueKind", kind.name());
         model.vendorExtensions.put("enumRawType", enumRawType(kind, model.isLong));
         model.vendorExtensions.put("enumIsString", kind == EnumValueKind.STRING);
-        model.vendorExtensions.put("enumIsInteger", kind == EnumValueKind.INTEGER);
-        model.vendorExtensions.put("enumIsBoolean", kind == EnumValueKind.BOOLEAN);
         model.vendorExtensions.put(
                 "enumBaseClause", modelDescriptor().enumClause(literalKind(kind, model.isLong)));
     }
@@ -5223,10 +4923,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return numeric;
     }
 
-    // =========================================================================
-    // Gap 2 — Array / map type template declarations
-    // =========================================================================
-
     /**
      * Returns a {@link String#format} template for array types.
      * {@code %1$s} is the container type, {@code %2$s} is the
@@ -5268,10 +4964,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
 
-    // =========================================================================
-    // Gap 7 — Null / boolean literal declarations
-    // =========================================================================
-
     /**
      * Returns the language-specific true literal.
      * Defaults to {@code "true"}; Python overrides to {@code "True"}.
@@ -5288,10 +4980,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return modelDescriptor().falseLiteral();
     }
 
-    // =========================================================================
-    // Gap 8 — Source folder declaration
-    // =========================================================================
-
     /**
      * Returns the source folder path component between the output
      * root and the package path. Used by the default
@@ -5304,10 +4992,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * completeness.
      */
     protected abstract String getSourceFolder();
-
-    // =========================================================================
-    // Gap 3 — toModelName pipeline declarations
-    // =========================================================================
 
     /**
      * The type names a language's SDK generates beyond the shared set, such as a configuration or a
@@ -5478,10 +5162,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return names;
     }
 
-    // =========================================================================
-    // Gap 4 — toVarName reserved-word hook
-    // =========================================================================
-
     /**
      * Escapes the text for the inside of a string literal written with the given quote, by the
      * descriptor's rule ({@link ModelDescriptor#stringBody(String, char)}), without the quotes.
@@ -5495,10 +5175,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return modelDescriptor().stringBody(text);
     }
 
-    // =========================================================================
-    // Gap 10 — postProcessModels sort flag
-    // =========================================================================
-
     /**
      * Returns {@code true} if model vars should be sorted so that
      * properties without a default come first. Required by
@@ -5509,10 +5185,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final ModelDescriptor descriptor = modelDescriptor();
         return descriptor.fieldOrder() != ModelDescriptor.FieldOrder.DECLARED;
     }
-
-    // =========================================================================
-    // Gap 11 — postProcessModels primitive-enum / oneOf-anyOf flags
-    // =========================================================================
 
     /**
      * Returns {@code true} if enum flags should be cleared for
@@ -5569,69 +5241,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return result;
     }
 
-    // =========================================================================
-    // Gap 12 — Model import context key
-    // =========================================================================
-
-    // =========================================================================
-    // Gap 13 — Type decorator flag
-    // =========================================================================
-
-    /**
-     * Returns {@code true} if this generator should evaluate type-decorator
-     * requirements on model properties. Default is {@code false}. Node/TypeScript
-     * returns {@code true} because it emits {@code @Type()} decorators on complex
-     * properties to guide the runtime deserializer.
-     *
-     * @return whether type-decorator analysis is active for this language
-     */
-    protected boolean shouldApplyTypeDecorators() {
-        return false;
-    }
-
-    /**
-     * Returns {@code true} if the given property requires a runtime type
-     * decorator for correct deserialization. Only called when
-     * {@link #shouldApplyTypeDecorators()} returns {@code true}. The base
-     * implementation covers the TypeScript/Node case: non-primitive, non-array
-     * complex object types, or arrays whose item type is such a complex type.
-     *
-     * @param prop the property to test
-     * @return whether the property needs a type decorator
-     */
-    protected boolean needsTypeDecorator(CodegenProperty prop) {
-        if (!shouldApplyTypeDecorators()) {
-            return false;
-        }
-        if (prop.isDate || prop.isDateTime) {
-            return true;
-        }
-        if (!prop.isPrimitiveType
-                && !prop.isArray
-                && prop.complexType != null
-                && !prop.isEnum
-                && !isEnumModel(prop.complexType)
-                && !prop.isFreeFormObject) {
-            return true;
-        }
-        if (prop.isArray
-                && prop.items != null
-                && (prop.items.isDate || prop.items.isDateTime)) {
-            return true;
-        }
-        return prop.isArray
-                && prop.items != null
-                && !prop.items.isPrimitiveType
-                && prop.items.complexType != null
-                && !prop.items.isEnum
-                && !isEnumModel(prop.items.complexType)
-                && !prop.items.isFreeFormObject;
-    }
-
-    // =========================================================================
-    // Gap 14 — Unified model context flags
-    // =========================================================================
-
     /**
      * Returns a map whose keys describe a condition and whose values are the
      * template context flag to set when that condition is true. Two key forms
@@ -5655,10 +5264,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return Map.of();
     }
 
-    // =========================================================================
-    // Gap 16 — Example value sanitization flag
-    // =========================================================================
-
     /**
      * Returns {@code true} if property example values should be
      * sanitized to valid language syntax. Python needs this to
@@ -5668,10 +5273,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     protected boolean sanitizesExampleValues() {
         return false;
     }
-
-    // =========================================================================
-    // Gap BD — Plural examples surfaced into property/parameter docstrings
-    // =========================================================================
 
     // =========================================================================
     // Decorator pass — operation / parameter / property properties
@@ -6338,9 +5939,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final java.util.Set<String> usedErrorSchemas = new java.util.LinkedHashSet<>();
         if (ops != null) {
             for (final CodegenOperation op : ops) {
-                if (op.vendorExtensions == null) {
-                    continue;
-                }
                 final Object rows =
                         decoratorMap(op.vendorExtensions, OP_DECORATOR_NS).get("errorSchemaResponses");
                 if (rows instanceof List) {
@@ -6391,9 +5989,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     protected void populateOperationDecorators(CodegenOperation op) {
         if (op == null) {
             return;
-        }
-        if (op.vendorExtensions == null) {
-            op.vendorExtensions = new HashMap<>();
         }
         final Map<String, Object> d = decoratorMap(op.vendorExtensions, OP_DECORATOR_NS);
 
@@ -6468,13 +6063,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // The missing-body error names the first required form field, not the Options object.
         d.put("firstRequiredFormParam", body.firstRequiredField());
 
-        // Phase 1.14 — Required-but-empty body indicator. Promoted from the
-        // upstream spec-level "x-is-empty-body" extension that
-        // CleanEmptyRequestBodiesRule attaches to the RequestBody in Tag
-        // mode. Surfacing it on the operation decorator removes the last
-        // vendorExtensions.x-* reference from any template.
-        d.put("requestBodyIsRequiredButEmpty", body.requiredButEmpty());
-
         // F1062 — per-status success variants for multi-2xx operations.
         SuccessResponses.of(
                         op.vendorExtensions.get(MultipleSuccessResponsesRule.X_SUCCESS_RESPONSES),
@@ -6506,7 +6094,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("hasPathParams", op.pathParams != null && !op.pathParams.isEmpty());
         d.put("hasBodyParam", op.bodyParam != null);
         // Shared HTTP method classification (F838).
-        d.put("isSafeMethod", named.http().safe());
         d.put("isIdempotentMethod", named.http().idempotent());
 
         // Phase 1.7 — signatureArgs: ordered list of method-signature parameters
@@ -6551,27 +6138,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         d.put("signatureArgsRequired", requiredArgs);
-
-        // Phase 1.7+ — Stamp the resolved authenticator class name on each
-        // auth method so templates can reference {{vendorExtensions.
-        // authenticatorClassName}} inside {{#authMethods}} instead of
-        // composing it inline from {{#lambda.pascalcase}}{{name}}…{{#isCode}}
-        // AuthorizationCode{{/isCode}}…Authenticator.
-        if (op.authMethods != null) {
-            for (final CodegenSecurity am : op.authMethods) {
-                if (am == null) {
-                    continue;
-                }
-                if (am.vendorExtensions == null) {
-                    am.vendorExtensions = new HashMap<>();
-                }
-                am.vendorExtensions.put("authenticatorClassName", toAuthClassName(am));
-                if (am.name != null) {
-                    am.vendorExtensions.put(
-                            "namePascal", NamingConvention.PASCAL_CASE.apply(am.name));
-                }
-            }
-        }
 
         // Propagate the op decorator reference onto every parameter so templates
         // can read {{vendorExtensions.op.optionsClassName}} from inside a
@@ -6793,9 +6359,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         propagateOpDecoratorToList(op.pathParams, opDeco);
         propagateOpDecoratorToList(op.bodyParams, opDeco);
         if (op.bodyParam != null) {
-            if (op.bodyParam.vendorExtensions == null) {
-                op.bodyParam.vendorExtensions = new HashMap<>();
-            }
             op.bodyParam.vendorExtensions.put(OP_DECORATOR_NS, opDeco);
         }
         // CodegenServer ships with a non-null empty vendorExtensions map by
@@ -6822,9 +6385,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 if (am == null) {
                     continue;
                 }
-                if (am.vendorExtensions == null) {
-                    am.vendorExtensions = new HashMap<>();
-                }
                 am.vendorExtensions.put(OP_DECORATOR_NS, opDeco);
             }
         }
@@ -6839,9 +6399,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final CodegenParameter p : params) {
             if (p == null) {
                 continue;
-            }
-            if (p.vendorExtensions == null) {
-                p.vendorExtensions = new HashMap<>();
             }
             p.vendorExtensions.put(OP_DECORATOR_NS, opDeco);
             // Precompute the PascalCase form of paramName so templates can
@@ -6897,9 +6454,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // D169: a parameter's single `example` (with no `examples`) is shown like a named one.
         if (resolved != null && resolved.getExample() != null
                 && (resolved.getExamples() == null || resolved.getExamples().isEmpty())) {
-            if (cp.vendorExtensions == null) {
-                cp.vendorExtensions = new HashMap<>();
-            }
             final Map<String, Object> entry = new HashMap<>();
             entry.put("summary", "Example");
             entry.put("description", "");
@@ -6914,9 +6468,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             noteDecidedModels(cp, declared);
         }
         if (resolved != null && Boolean.TRUE.equals(resolved.getAllowReserved())) {
-            if (cp.vendorExtensions == null) {
-                cp.vendorExtensions = new HashMap<>();
-            }
             cp.vendorExtensions.put("allowReserved", true);
         }
         // D163: OpenAPI 3.2 `style: cookie`, carried by the 3.2 loader because the parser's
@@ -6925,9 +6476,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 && OpenApi32ParserExtension.COOKIE_STYLE.equals(
                         resolved.getExtensions().get(OpenApi32ParserExtension.PARAMETER_STYLE))) {
             cp.style = OpenApi32ParserExtension.COOKIE_STYLE;
-            if (cp.vendorExtensions == null) {
-                cp.vendorExtensions = new HashMap<>();
-            }
             cp.vendorExtensions.put("cookieStyle", true);
             cp.vendorExtensions.remove(OpenApi32ParserExtension.PARAMETER_STYLE);
         }
@@ -6954,9 +6502,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (decided == null || schema == null) {
             return;
         }
-        if (parameter.vendorExtensions == null) {
-            parameter.vendorExtensions = new HashMap<>();
-        }
         parameter.vendorExtensions.put(
                 "decidedModels", modelNamesOf(decided, operationTypes(decided).resolve(schema).ref()));
     }
@@ -6970,8 +6515,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @SuppressWarnings("unchecked")
     protected static Set<String> decidedModels(final CodegenParameter parameter) {
-        final Object names = parameter.vendorExtensions == null
-                ? null : parameter.vendorExtensions.get("decidedModels");
+        final Object names = parameter.vendorExtensions.get("decidedModels");
         return names == null ? Collections.emptySet() : Collections.unmodifiableSet((Set<String>) names);
     }
 
@@ -7018,7 +6562,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * build their own parameter maps use it to type the field as nullable.
      */
     protected static boolean isRequiredNullableQuery(CodegenParameter p) {
-        final Object decided = p.vendorExtensions == null ? null : p.vendorExtensions.get("decided");
+        final Object decided = p.vendorExtensions.get("decided");
         return decided instanceof DecidedParameter && ((DecidedParameter) decided).queryRequiredNullable();
     }
 
@@ -7036,7 +6580,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * makes every later unguarded {@code options.X} a possible null dereference.
      */
     static void stampOptionsNullable(CodegenOperation op) {
-        final Object decorator = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
+        final Object decorator = op.vendorExtensions.get("op");
         final boolean required = decorator instanceof Map
                 && Boolean.TRUE.equals(((Map<?, ?>) decorator).get("optionsParamRequired"));
         for (final List<CodegenParameter> params :
@@ -7045,7 +6589,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 continue;
             }
             for (final CodegenParameter p : params) {
-                final Object d = p.vendorExtensions == null ? null : p.vendorExtensions.get("param");
+                final Object d = p.vendorExtensions.get("param");
                 if (d instanceof Map) {
                     @SuppressWarnings("unchecked")
                     final Map<String, Object> m = (Map<String, Object>) d;
@@ -7085,9 +6629,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     protected void populateParameterDecorators(CodegenParameter param) {
         if (param == null) {
             return;
-        }
-        if (param.vendorExtensions == null) {
-            param.vendorExtensions = new HashMap<>();
         }
         final Map<String, Object> d = decoratorMap(param.vendorExtensions, PARAM_DECORATOR_NS);
 
@@ -7155,9 +6696,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (property == null) {
             return;
         }
-        if (property.vendorExtensions == null) {
-            property.vendorExtensions = new HashMap<>();
-        }
         final Map<String, Object> d = decoratorMap(property.vendorExtensions, PROP_DECORATOR_NS);
 
         // M5 — Plural examples (mirror of vendorExtensions.pluralExamples)
@@ -7181,37 +6719,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         && property.items.isModel;
         d.put("isContainerOfModel", isContainerOfModel);
 
-        // A property whose complexType references a named enum carries
-        // isEnum == false yet must not receive class-only decorators (e.g.
-        // class-transformer's @Type(() => X), which needs a class constructor).
-        // Surface enum-ness of the referenced type so templates can suppress it.
-        d.put("complexTypeIsEnum", isEnumModel(property.complexType));
         // An inline type expression (a map of maps, say) names no class, so a class-only decorator is skipped.
         d.put("complexTypeIsInline", isInlineTypeExpression(property.complexType));
-        // A property whose type is a oneOf or anyOf wrapper (a union component, or
-        // the union an OAS 3.1 type array becomes) holds a wire value that need not
-        // be an object, so a template decodes it through the union rules (#98).
-        d.put("complexTypeIsUnion", isUnionModel(property.complexType, modelsByName));
-        // A union that is a type alias rather than a wrapper class has no runtime value to decode
-        // into, so the template passes its variants to the serializer's union decoder instead.
-        final List<String> complexTypeAliasVariants = unionAliasVariants(property.complexType, modelsByName);
-        d.put("complexTypeIsUnionAlias", !complexTypeAliasVariants.isEmpty());
-        d.put("unionSchemas", complexTypeAliasVariants);
-        final boolean itemsComplexTypeIsEnum =
-                property.items != null && isEnumModel(property.items.complexType);
-        d.put("itemsComplexTypeIsEnum", itemsComplexTypeIsEnum);
         // Mirror the flag onto the item's OWN decorator namespace. The array
         // @Type block renders inside the {{#items}} scope, and JMustache stops
         // walking the context chain at the (non-null) item.vendorExtensions map
         // — so a flag that lives only on the parent property is invisible there.
         if (property.items != null) {
-            if (property.items.vendorExtensions == null) {
-                property.items.vendorExtensions = new HashMap<>();
-            }
             final Map<String, Object> itemDeco =
                     decoratorMap(property.items.vendorExtensions, PROP_DECORATOR_NS);
-            itemDeco.put("itemsComplexTypeIsEnum", itemsComplexTypeIsEnum);
-            itemDeco.put("complexTypeIsEnum", isEnumModel(property.items.complexType));
             itemDeco.put("complexTypeIsInline", isInlineTypeExpression(property.items.complexType));
         }
 
@@ -7234,15 +6750,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         && !isEnumModel(property.items.complexType)
                         && !isInlineTypeExpression(property.items.complexType);
         d.put("isMapOfModel", isMapOfModel);
-        if (isMapOfModel) {
-            d.put("mapValueComplexType", property.items.complexType);
-            final boolean mapValueIsUnion = isUnionModel(property.items.complexType, modelsByName);
-            d.put("mapValueIsUnion", mapValueIsUnion);
-            final List<String> mapValueAliasVariants =
-                    unionAliasVariants(property.items.complexType, modelsByName);
-            d.put("mapValueIsUnionAlias", !mapValueAliasVariants.isEmpty());
-            d.put("mapValueUnionSchemas", mapValueAliasVariants);
-        }
     }
 
     /**
@@ -7427,10 +6934,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return m;
     }
 
-    // =========================================================================
-    // Gap 17 — File content fixup declarations
-    // =========================================================================
-
     /**
      * Describes a regex-based post-processing fixup applied to
      * generated files that match a given extension.
@@ -7472,10 +6975,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return List.of();
     }
 
-    // =========================================================================
-    // Gap 18 — Operation import filter flag
-    // =========================================================================
-
     /**
      * Returns {@code true} if primitive and mapped-type imports
      * should be removed from the operation import list during
@@ -7485,14 +6984,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     protected boolean filtersOperationImports() {
         return false;
     }
-
-    // =========================================================================
-    // Gap 19 — Unified operation context flags
-    // =========================================================================
-
-    // =========================================================================
-    // Gap 26 — Options-only model import filter (Node / TypeScript)
-    // =========================================================================
 
     /**
      * Returns {@code true} if model imports that are <em>only</em> referenced
@@ -8113,7 +7604,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         property.vendorExtensions.put("siblingDefaultIsEnum", isEnum);
         if (isEnum) {
             property.vendorExtensions.put("siblingDefaultEnumType", toModelName(refName));
-            property.vendorExtensions.put("siblingDefaultEnumFile", toModelFilename(refName));
             final String declaredMember = declaredMemberName(refName, wire);
             property.vendorExtensions.put("siblingDefaultEnumVar",
                     declaredMember != null ? declaredMember : enumMemberName(target, wire, "String"));
@@ -8281,7 +7771,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (ops != null) {
                 ops.forEach(this::applyDecidedDocs);
             }
-            boolean anyOpHasAuth = false;
             // Whether any operation in this API class emits the no-auth sentinel
             // (an explicit `security: []` op — hasAuthMethods false AND
             // securityNone true). Templates gate the sentinel import on this so a
@@ -8295,9 +7784,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         op.authMethods = null;
                         op.hasAuthMethods = false;
                     }
-                    if (op.hasAuthMethods) {
-                        anyOpHasAuth = true;
-                    }
                     if (!op.hasAuthMethods
                             && op.vendorExtensions != null
                             && Boolean.TRUE.equals(
@@ -8307,7 +7793,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     }
                 }
             }
-            objs.put("hasAnyAuthMethods", anyOpHasAuth);
             objs.put("hasAnySecurityNoneOp", anySecurityNoneOp);
             objs.getOperations().put("decided", DecidedClient.of(objs.getOperations(), objs, additionalProperties));
             if (ops != null) {
@@ -8616,9 +8101,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final CodegenOperation op : ops) {
             // A paged operation's Options object can copy itself, so the detector runs before the file is
             // written (it needs the stream decorators, so those are computed here too).
-            if (op.vendorExtensions == null) {
-                op.vendorExtensions = new HashMap<>();
-            }
             final Map<String, Object> early = decoratorMap(op.vendorExtensions, OP_DECORATOR_NS);
             populateStreamDecorators(op, early);
             populatePaginationDecorators(op, early);
@@ -8663,7 +8145,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
             final Map<String, String> meta = new HashMap<>();
             meta.put("optionsClassName", className);
-            meta.put("optionsFilePath", filePath);
             accumulatedOptionsFiles.add(meta);
 
             final Map<String, String> importMeta = new HashMap<>();
@@ -8758,7 +8239,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         CodeNames.serverVariantName(server.description, i, variantNames, plainTypeNames);
                 variantNames.add(variantName);
                 variant.put("variantName", variantName);
-                variant.put("variantNameLower", NamingConvention.CAMEL_CASE.apply(variantName));
                 variant.put("url", server.url);
                 variant.put("description", server.description);
                 variant.put("descriptionBlock",
@@ -8840,8 +8320,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             typeDef.put("variants", variants);
             typeDef.put("serverEnums", serverEnums);
-            typeDef.put("hasServerEnums", !serverEnums.isEmpty());
-            typeDef.put("multipleVariants", variants.size() > 1);
             serverTypeDefs.add(typeDef);
         }
 
@@ -9190,9 +8668,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final Map<String, String> summaries =
                 responseSummaries.get(method.toUpperCase(Locale.ROOT) + " " + resourcePath);
         if (summaries != null) {
-            if (op.vendorExtensions == null) {
-                op.vendorExtensions = new HashMap<>();
-            }
             final List<String> lines = new ArrayList<>();
             summaries.forEach((code, summary) -> lines.add("Response " + code + ": " + summary));
             decoratorMap(op.vendorExtensions, OP_DECORATOR_NS).put("responseSummaries", lines);
@@ -9206,9 +8681,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // hasAuthMethods conflated the two cases (inherited-global ops have their
         // auth methods stripped in post-processing, see globalAuthOperationIds),
         // which suppressed the client credential on every inherited-auth call.
-        if (op.vendorExtensions == null) {
-            op.vendorExtensions = new HashMap<>();
-        }
         decoratorMap(op.vendorExtensions, OP_DECORATOR_NS)
                 .put("securityNone", isSecurityNone(operation, openAPI));
         final List<Map<String, Object>> schemeOrder = securityRequirements.securitySchemeOrder(operation, openAPI);
@@ -9217,7 +8689,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         opDecorator.put("hasSecuritySchemes", !schemeOrder.isEmpty());
         final List<Map<String, Object>> alternatives = securityRequirements.securityAlternatives(operation, openAPI);
         opDecorator.put("securityAlternatives", alternatives);
-        opDecorator.put("hasSecurityAlternatives", !alternatives.isEmpty());
         // #271: the OAuth scopes each accepted scheme requires, for the doc comments and the README.
         final String scopeSummary = SecurityRequirements.scopeSummary(alternatives);
         opDecorator.put("scopeSummary", scopeSummary);
@@ -9754,11 +9225,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 Objects.requireNonNull(sharedModels(), "shared models").models();
         final ModelDescriptor descriptor = modelDescriptor();
         final List<TypeRef> refs = new ArrayList<>(view.typeRefs());
-        final Set<String> names = new HashSet<>(generatedModelNames());
-        decided.values().forEach(model -> names.add(model.typeName()));
+        final ModelImportContext context = modelImportContext(decided);
+        final Set<String> names = context.names();
         // What the template writes by the shape of the model, which no printed type names.
-        final Map<String, ModelId> idsByName = new HashMap<>();
-        decided.values().forEach(model -> idsByName.put(model.typeName(), model.id()));
+        final Map<String, ModelId> idsByName = context.idsByName();
         for (final String use : templateUses(view, decided)) {
             refs.add(TypeRef.ofText(use, namedModels(use, view, idsByName), names));
         }
@@ -9766,7 +9236,49 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final String use : defaultUses(view)) {
             refs.add(TypeRef.ofModels(use, namedModels(use, view, idsByName)));
         }
-        return new ImportPlanner(descriptor, runtimePackage(), targets(decided)).plan(refs);
+        return new ImportPlanner(descriptor, runtimePackage(), context.targets()).plan(refs);
+    }
+
+    /** What every model's import plan reads from the decided models, built once for a set of decided models. */
+    private static final class ModelImportContext {
+        private final Map<ModelId, DecidedModel> decided;
+        private final int generatedCount;
+        private final Set<String> names;
+        private final Map<String, ModelId> idsByName;
+        private final ImportPlanner.Targets targets;
+
+        ModelImportContext(final Map<ModelId, DecidedModel> decided, final int generatedCount,
+                final Set<String> names, final Map<String, ModelId> idsByName,
+                final ImportPlanner.Targets targets) {
+            this.decided = decided;
+            this.generatedCount = generatedCount;
+            this.names = names;
+            this.idsByName = idsByName;
+            this.targets = targets;
+        }
+
+        Map<ModelId, DecidedModel> decided() { return decided; }
+        int generatedCount() { return generatedCount; }
+        Set<String> names() { return names; }
+        Map<String, ModelId> idsByName() { return idsByName; }
+        ImportPlanner.Targets targets() { return targets; }
+    }
+
+    @Nullable private ModelImportContext modelImportContext;
+
+    private ModelImportContext modelImportContext(final Map<ModelId, DecidedModel> decided) {
+        final ModelImportContext known = modelImportContext;
+        if (known != null && known.decided() == decided && known.generatedCount() == generatedModelNames.size()) {
+            return known;
+        }
+        final Set<String> names = new HashSet<>(generatedModelNames());
+        decided.values().forEach(model -> names.add(model.typeName()));
+        final Map<String, ModelId> idsByName = new HashMap<>();
+        decided.values().forEach(model -> idsByName.put(model.typeName(), model.id()));
+        final ModelImportContext built = new ModelImportContext(
+                decided, generatedModelNames.size(), Collections.unmodifiableSet(names), idsByName, targets(decided));
+        modelImportContext = built;
+        return built;
     }
 
     /**
@@ -9940,7 +9452,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * rewritten; a file that is rewritten differs only by the marks.
      */
     void enforceMaxLineLength() {
-        LineLengthGuard.enforce(Path.of(getOutputDir()), maxLineLength(), this::markLongLine);
+        final int threads = GenerationThreads.resolve(additionalProperties.get(GenerationThreads.OPTION));
+        final long start = System.nanoTime();
+        LineLengthGuard.enforce(Path.of(getOutputDir()), maxLineLength(), this::markLongLine, threads);
+        LOGGER.info("Line length guard: {} ms on {} thread(s)", (System.nanoTime() - start) / 1_000_000, threads);
     }
 
     /**
@@ -10113,10 +9628,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     filePath, sigPath, e.getMessage());
         }
     }
-
-    // =========================================================================
-    // Gap 20 + 24 + 25 — postProcessAllModels declarative flags
-    // =========================================================================
 
     /**
      * Opt-in flag for the discriminator-parent wiring logic in
@@ -10445,8 +9956,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (schemas.size() != sharedComponents.size()) {
             return false;
         }
+        // Both maps keep the document's order, so the entries are compared pairwise with no hashing; a
+        // changed order is a change, and the result is rebuilt.
+        final java.util.Iterator<Map.Entry<String, Schema<?>>> built = sharedComponents.entrySet().iterator();
         for (final Map.Entry<String, Schema> e : schemas.entrySet()) {
-            if (!sharedComponents.containsKey(e.getKey()) || sharedComponents.get(e.getKey()) != e.getValue()) {
+            final Map.Entry<String, Schema<?>> was = built.next();
+            if (!was.getKey().equals(e.getKey()) || was.getValue() != e.getValue()) {
                 return false;
             }
         }
@@ -10946,7 +10461,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 model.vendorExtensions.put("importLines", plan.lines());
                 model.vendorExtensions.put("hasImportLines", !plan.lines().isEmpty());
                 model.vendorExtensions.put("libraryImportLines", plan.libraryLines());
-                model.vendorExtensions.put("hasLibraryImportLines", !plan.libraryLines().isEmpty());
                 model.vendorExtensions.put("modelImportLines", plan.modelLines());
                 model.vendorExtensions.put("hasModelImportLines", !plan.modelLines().isEmpty());
             }
@@ -10987,15 +10501,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final Map<String, Object> ext;
         if (carrier instanceof CodegenProperty) {
             final CodegenProperty property = (CodegenProperty) carrier;
-            if (property.vendorExtensions == null) {
-                property.vendorExtensions = new HashMap<>();
-            }
             ext = property.vendorExtensions;
         } else if (carrier instanceof CodegenParameter) {
             final CodegenParameter parameter = (CodegenParameter) carrier;
-            if (parameter.vendorExtensions == null) {
-                parameter.vendorExtensions = new HashMap<>();
-            }
             ext = parameter.vendorExtensions;
         } else {
             return;
