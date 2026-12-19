@@ -1305,6 +1305,125 @@ final class PetApiTests {
             "Content-Disposition: form-data; name=\"file\"; filename=\"file\"\r\nContent-Type: application/octet-stream\r\n\r\ncontent\r\n"))
     }
 
+    /* A multipart part whose encoding lists several content types is sent with the one the caller chose. */
+    // bhv: serializationwire504
+    @Test("a multipart part sends the content type the caller chose from those its encoding lists")
+    func testAMultipartPartSendsTheContentTypeTheCallerChoseFromThoseItsEncodingLists() async throws {
+        let mockClient = MockApiClient()
+        mockClient.responseStatusCode = 200
+        mockClient.responseBody = "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
+        mockClient.responseHeaders = ["Content-Type": "application/json"]
+        let config = ConfigurationBuilder().baseURL("https://example.com").build()
+        let api = PetApi(apiClient: mockClient, config: config)
+
+        let options = AttachPetImageOptions(
+            image: BodySource.of(Data("png".utf8)), imageContentType: "image/jpeg")
+        _ = try await api.attachPetImage(petId: 1, options: options)
+
+        let body = String(data: mockClient.lastBody ?? Data(), encoding: .utf8) ?? ""
+        #expect(body.contains("name=\"image\"; filename=\"image\"\r\nContent-Type: image/jpeg\r\n\r\npng"))
+    }
+
+    /* A multipart part whose encoding lists several content types is sent as before when the caller chose none. */
+    // bhv: serializationwire505
+    @Test("a multipart part with no chosen content type is sent with the default content type")
+    func testAMultipartPartWithNoChosenContentTypeIsSentWithTheDefaultContentType() async throws {
+        let mockClient = MockApiClient()
+        mockClient.responseStatusCode = 200
+        mockClient.responseBody = "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
+        mockClient.responseHeaders = ["Content-Type": "application/json"]
+        let config = ConfigurationBuilder().baseURL("https://example.com").build()
+        let api = PetApi(apiClient: mockClient, config: config)
+
+        let options = AttachPetImageOptions(image: BodySource.of(Data("png".utf8)))
+        _ = try await api.attachPetImage(petId: 1, options: options)
+
+        let body = String(data: mockClient.lastBody ?? Data(), encoding: .utf8) ?? ""
+        #expect(body.contains("name=\"image\"; filename=\"image\"\r\nContent-Type: application/octet-stream\r\n\r\npng"))
+    }
+
+    /* A content type the multipart part's encoding does not list is refused with a serialization error and nothing is sent. */
+    // bhv: serializationwire506
+    @Test("a multipart part content type outside the listed types is refused and nothing is sent")
+    func testAMultipartPartContentTypeOutsideTheListedTypesIsRefusedAndNothingIsSent() async throws {
+        let mockClient = MockApiClient()
+        mockClient.responseStatusCode = 200
+        mockClient.responseBody = "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
+        mockClient.responseHeaders = ["Content-Type": "application/json"]
+        let config = ConfigurationBuilder().baseURL("https://example.com").build()
+        let api = PetApi(apiClient: mockClient, config: config)
+
+        let options = AttachPetImageOptions(
+            image: BodySource.of(Data("png".utf8)), imageContentType: "text/html")
+        let error = await #expect(throws: SerializationException.self) {
+            _ = try await api.attachPetImage(petId: 1, options: options)
+        }
+        guard let error else { return }
+        #expect(error.message == "Part 'image' content type 'text/html' is not one of: image/png, image/jpeg")
+        #expect(mockClient.lastMethod.isEmpty)
+    }
+
+    /* A part header whose value the caller supplies is sent on its part after the fixed header the document declares. */
+    // bhv: serializationwire507
+    @Test("a supplied part header is sent after the fixed part header")
+    func testASuppliedPartHeaderIsSentAfterTheFixedPartHeader() async throws {
+        let mockClient = MockApiClient()
+        mockClient.responseStatusCode = 200
+        mockClient.responseBody = "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
+        mockClient.responseHeaders = ["Content-Type": "application/json"]
+        let config = ConfigurationBuilder().baseURL("https://example.com").build()
+        let api = PetApi(apiClient: mockClient, config: config)
+
+        let options = AttachPetImageOptions(
+            image: BodySource.of(Data("png".utf8)), note: "hello", noteXNoteId: "n-42")
+        _ = try await api.attachPetImage(petId: 1, options: options)
+
+        let body = String(data: mockClient.lastBody ?? Data(), encoding: .utf8) ?? ""
+        #expect(body.contains(
+            "Content-Disposition: form-data; name=\"note\"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\nX-Note-Id: n-42\r\n\r\nhello"))
+    }
+
+    /* A part header value holding a line break is refused with a serialization error and nothing is sent. */
+    // bhv: serializationwire508
+    @Test("a part header value holding a line break is refused and nothing is sent")
+    func testAPartHeaderValueHoldingALineBreakIsRefusedAndNothingIsSent() async throws {
+        let mockClient = MockApiClient()
+        mockClient.responseStatusCode = 200
+        mockClient.responseBody = "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
+        mockClient.responseHeaders = ["Content-Type": "application/json"]
+        let config = ConfigurationBuilder().baseURL("https://example.com").build()
+        let api = PetApi(apiClient: mockClient, config: config)
+
+        let options = AttachPetImageOptions(
+            image: BodySource.of(Data("png".utf8)), note: "hello", noteXNoteId: "a\r\nb")
+        let error = await #expect(throws: SerializationException.self) {
+            _ = try await api.attachPetImage(petId: 1, options: options)
+        }
+        guard let error else { return }
+        #expect(error.message == "Part header 'X-Note-Id' of part 'note' contains a line break or control character")
+        #expect(mockClient.lastMethod.isEmpty)
+    }
+
+    /* A part header the caller does not supply is not sent, and the fixed part header still is. */
+    // bhv: serializationwire509
+    @Test("a part header the caller does not supply is not sent and the fixed one still is")
+    func testAPartHeaderTheCallerDoesNotSupplyIsNotSentAndTheFixedOneStillIs() async throws {
+        let mockClient = MockApiClient()
+        mockClient.responseStatusCode = 200
+        mockClient.responseBody = "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
+        mockClient.responseHeaders = ["Content-Type": "application/json"]
+        let config = ConfigurationBuilder().baseURL("https://example.com").build()
+        let api = PetApi(apiClient: mockClient, config: config)
+
+        let options = AttachPetImageOptions(image: BodySource.of(Data("png".utf8)), note: "hello")
+        _ = try await api.attachPetImage(petId: 1, options: options)
+
+        let body = String(data: mockClient.lastBody ?? Data(), encoding: .utf8) ?? ""
+        #expect(body.contains(
+            "Content-Disposition: form-data; name=\"note\"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\n\r\nhello"))
+        #expect(!body.contains("X-Note-Id"))
+    }
+
     /* A file part given as a single-use stream is read as the request is sent: the server receives its exact bytes beside the caption. */
     // bhv: operations900
     @Test("a multipart file part is streamed from a single-use source") func testAMultipartFilePartIsStreamedFromASingleUseSource() async throws {

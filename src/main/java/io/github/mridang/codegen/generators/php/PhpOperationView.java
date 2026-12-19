@@ -460,10 +460,58 @@ public final class PhpOperationView {
                         "name", PhpModelDescriptor.DESCRIPTOR.escapeString(field(header, "name")),
                         "value", PhpModelDescriptor.DESCRIPTOR.escapeString(field(header, "value"))));
             }
-            out.put("partHeaders", headers);
+            out.put("partTypeExpression", partTypeExpression(p, d));
+            out.put("partHeadersExpression", partHeadersExpression(p, headers));
             out.put("partNestedLiteral", nestedExpression(d.valuePartNested()));
             p.vendorExtensions.put(KEY, out);
         }
+    }
+
+    /**
+     * The PHP expression of a part's Content-Type (D296): the type the caller chose among those the encoding
+     * lists, checked by the runtime, or else the declared type as a string literal (or null).
+     */
+    private static String partTypeExpression(final CodegenParameter part, final DecidedParameter decided) {
+        final Object option = part.vendorExtensions.get("partTypeOption");
+        if (option instanceof CodegenParameter) {
+            final List<String> allowed = new ArrayList<>();
+            for (final String type : decided.partChoices()) {
+                allowed.add("'" + PhpModelDescriptor.DESCRIPTOR.escapeString(type) + "'");
+            }
+            return "ValueSerializer::partContentType('"
+                    + PhpModelDescriptor.DESCRIPTOR.escapeString(part.baseName) + "', $options->"
+                    + ((CodegenParameter) option).paramName + ", [" + String.join(", ", allowed) + "])";
+        }
+        final String declaredType = Objects.toString(decided.valuePartContentType(), "");
+        return declaredType.isEmpty()
+                ? "null"
+                : "'" + PhpModelDescriptor.DESCRIPTOR.escapeString(declaredType) + "'";
+    }
+
+    /**
+     * The PHP expression of a part's headers (D297): the fixed headers as an array literal, wrapped with the
+     * headers the caller supplies when the schema leaves any open. Unset supplied headers are left out.
+     */
+    private static String partHeadersExpression(final CodegenParameter part, final List<Map<String, String>> fixed) {
+        final StringBuilder literal = new StringBuilder("[");
+        for (final Map<String, String> header : fixed) {
+            literal.append(header.get("separator")).append('\'').append(header.get("name")).append("' => '")
+                    .append(header.get("value")).append('\'');
+        }
+        literal.append(']');
+        final List<String> supplied = new ArrayList<>();
+        final Object rows = part.vendorExtensions.get("partHeaderOptions");
+        for (final Object row : rows instanceof List ? (List<?>) rows : List.of()) {
+            final Map<?, ?> entry = (Map<?, ?>) row;
+            final CodegenParameter option = (CodegenParameter) entry.get("param");
+            supplied.add("'" + PhpModelDescriptor.DESCRIPTOR.escapeString(String.valueOf(entry.get("name")))
+                    + "' => $options->" + option.paramName);
+        }
+        if (supplied.isEmpty()) {
+            return literal.toString();
+        }
+        return "ValueSerializer::partHeaders('" + PhpModelDescriptor.DESCRIPTOR.escapeString(part.baseName)
+                + "', " + literal + ", [" + String.join(", ", supplied) + "])";
     }
 
     private static DecidedParameter decided(CodegenParameter p) {

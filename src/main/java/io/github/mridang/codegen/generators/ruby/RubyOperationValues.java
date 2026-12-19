@@ -557,10 +557,26 @@ final class RubyOperationValues {
                 headers.add(Map.of("name", header.get("name"), "value", header.get("value"),
                         "separator", i == declared.size() - 1 ? "" : ", "));
             }
+            final DecidedParameter typeOption = decided.partTypeOption();
+            final StringBuilder allowed = new StringBuilder();
+            for (final String choice : decided.partChoices()) {
+                allowed.append(allowed.length() == 0 ? "" : ", ").append('\'').append(choice).append('\'');
+            }
+            final List<Map<String, Object>> suppliedHeaders = new ArrayList<>();
+            for (final DecidedParameter.PartHeaderOption header : decided.partHeaderOptions()) {
+                suppliedHeaders.add(Map.of("name", header.name(),
+                        "expression", "options&." + header.option().getterName()));
+            }
             parts = List.of(Map.of(
                     "contentTypes", OptionalBlock.of(truthy(type) ? type : null),
                     "noContentTypes", when(!truthy(type)),
+                    "typed", when(typeOption != null),
+                    "typeOption", typeOption == null ? "" : "options&." + typeOption.getterName(),
+                    "allowed", allowed.toString(),
+                    "partName", parameter.baseName,
                     "headers", headers,
+                    "supplied", when(!suppliedHeaders.isEmpty()),
+                    "suppliedHeaders", suppliedHeaders,
                     "nestedLiteral", nestedExpression(decided.valuePartNested())));
         }
         view.put("parts", parts);

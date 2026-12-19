@@ -1351,11 +1351,42 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             final Map<?, ?> entry = (Map<?, ?>) header;
             headers.add("['" + entry.get("name") + "', '" + entry.get("value") + "']");
         }
+        final DecidedParameter typeOption = decided.partTypeOption();
+        final String type = typeOption != null ? partTypeExpression(parameter, decided, typeOption)
+                : contentType == null || "".equals(contentType) ? "null" : "'" + contentType + "'";
+        final String headerList = "[" + String.join(", ", headers) + "]";
+        final List<DecidedParameter.PartHeaderOption> supplied = decided.partHeaderOptions();
+        final String headerArg = supplied.isEmpty() ? headerList
+                : partHeadersExpression(parameter, headerList, supplied);
         final Object nested = decided.valuePartNested();
         final String nestedArg = nested == null ? "" : ", " + nestedExpression(nested);
-        return "ValueSerializer.encodedPart(" + value + ", "
-                + (contentType == null || "".equals(contentType) ? "null" : "'" + contentType + "'")
-                + ", [" + String.join(", ", headers) + "]" + nestedArg + ")";
+        return "ValueSerializer.encodedPart(" + value + ", " + type + ", " + headerArg + nestedArg + ")";
+    }
+
+    /**
+     * The content type of a part (D296): the type the caller picks among those its encoding lists, or the SDK's
+     * default when none is picked.
+     */
+    private static String partTypeExpression(CodegenParameter parameter, DecidedParameter decided,
+            DecidedParameter typeOption) {
+        final StringBuilder allowed = new StringBuilder();
+        for (final String type : decided.partChoices()) {
+            allowed.append(allowed.length() == 0 ? "" : ", ").append('\'').append(type).append('\'');
+        }
+        return "ValueSerializer.partContentType('" + wireLiteral(parameter) + "', options."
+                + typeOption.getterName() + ", [" + allowed + "])";
+    }
+
+    /** The headers of a part (D297): those the document fixes, then the value of each one the caller supplies. */
+    private static String partHeadersExpression(CodegenParameter parameter, String fixed,
+            List<DecidedParameter.PartHeaderOption> supplied) {
+        final StringBuilder out = new StringBuilder("ValueSerializer.partHeaders('").append(wireLiteral(parameter))
+                .append("', ").append(fixed);
+        for (final DecidedParameter.PartHeaderOption header : supplied) {
+            out.append(", ['").append(header.name()).append("', options.")
+                    .append(header.option().getterName()).append(']');
+        }
+        return out.append(')').toString();
     }
 
     private static String styledValue(CodegenParameter parameter, String value, String location, String joining) {

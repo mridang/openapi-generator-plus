@@ -209,6 +209,54 @@ Object? encodedPart(
   return EncodedPart(value, contentType, headers, nested);
 }
 
+/// Checks the Content-Type a caller chose for a multipart part against the types its Encoding Object
+/// lists (D296). A listed entry may be a media range (`image/*`); the comparison ignores case and
+/// parameters. Returns [chosen], or null when none was chosen.
+///
+/// Throws a [SerializationException] naming the part when [chosen] is not listed.
+String? checkedPartContentType(String field, String? chosen, List<String> allowed) {
+  if (chosen == null || chosen.isEmpty) {
+    return null;
+  }
+  final bare = chosen.split(';').first.trim().toLowerCase();
+  for (final entry in allowed) {
+    if (entry == bare ||
+        entry == '*/*' ||
+        (entry.endsWith('/*') && bare.startsWith(entry.substring(0, entry.length - 1)))) {
+      return chosen;
+    }
+  }
+  throw SerializationException(
+    "Part '$field' content type '$chosen' is not one of: ${allowed.join(', ')}",
+  );
+}
+
+/// Adds the part headers the caller supplies (D297) after the [fixed] ones, in declaration order, and
+/// leaves out those whose value is null. A value holding a control character other than a tab (a
+/// line break included) is refused with a [SerializationException] naming the header and the part.
+Map<String, String> withSuppliedPartHeaders(
+  String field,
+  Map<String, String> fixed,
+  Map<String, String?> supplied,
+) {
+  final headers = Map<String, String>.of(fixed);
+  for (final entry in supplied.entries) {
+    final value = entry.value;
+    if (value == null) {
+      continue;
+    }
+    for (final unit in value.codeUnits) {
+      if ((unit < 0x20 && unit != 0x09) || unit == 0x7f) {
+        throw SerializationException(
+          "Part header '${entry.key}' of part '$field' contains a line break or control character",
+        );
+      }
+    }
+    headers[entry.key] = value;
+  }
+  return headers;
+}
+
 /// The RFC 6265 cookie-octet set, the same grammar the operation cookie block
 /// applies to a cookie value.
 final RegExp _cookieOctets = RegExp(r'^[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*$');

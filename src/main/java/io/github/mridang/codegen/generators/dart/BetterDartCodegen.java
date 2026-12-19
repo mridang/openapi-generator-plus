@@ -1312,8 +1312,35 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         if (!decided.partEncoded()) {
             return written;
         }
+        final Object nested = decided.partNested();
+        return "encodedPart(" + written + ", " + partContentTypeExpression(p, decided) + ", "
+                + partHeadersExpression(p, decided)
+                + (nested == null ? "" : ", " + DartOperationView.nestedExpression(nested)) + ")";
+    }
+
+    /**
+     * The Content-Type of a multipart part: the type the caller chose among those its Encoding Object lists
+     * (D296), checked against them, or the declared one, or null for the SDK's default.
+     */
+    private static String partContentTypeExpression(final CodegenParameter p, final DecidedParameter decided) {
+        final DecidedParameter option = decided.partTypeOption();
+        if (option != null) {
+            final StringJoiner allowed = new StringJoiner(", ");
+            for (final String type : decided.partChoices()) {
+                allowed.add("r'" + type + "'");
+            }
+            return "checkedPartContentType(r'" + p.baseName + "', options." + option.getterName()
+                    + ", const <String>[" + allowed + "])";
+        }
         final Object declared = decided.partContentType();
-        final String contentType = declared == null ? "null" : "r'" + declared + "'";
+        return declared == null ? "null" : "r'" + declared + "'";
+    }
+
+    /**
+     * The headers of a multipart part: those its encoding fixes, then those the caller supplies (D297). The
+     * supplied ones are only written when the part has any, so other parts keep the plain constant map.
+     */
+    private static String partHeadersExpression(final CodegenParameter p, final DecidedParameter decided) {
         final StringJoiner headers = new StringJoiner(", ");
         if (decided.partHeaders() instanceof List) {
             for (final Object header : (List<?>) decided.partHeaders()) {
@@ -1321,9 +1348,16 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 headers.add("r'" + entry.get("name") + "': r'" + entry.get("value") + "'");
             }
         }
-        final Object nested = decided.partNested();
-        return "encodedPart(" + written + ", " + contentType + ", const <String, String>{ " + headers + " }"
-                + (nested == null ? "" : ", " + DartOperationView.nestedExpression(nested)) + ")";
+        final String fixed = "const <String, String>{ " + headers + " }";
+        final List<DecidedParameter.PartHeaderOption> supplied = decided.partHeaderOptions();
+        if (supplied.isEmpty()) {
+            return fixed;
+        }
+        final StringJoiner values = new StringJoiner(", ");
+        for (final DecidedParameter.PartHeaderOption header : supplied) {
+            values.add("r'" + header.name() + "': options." + header.option().getterName());
+        }
+        return "withSuppliedPartHeaders(r'" + p.baseName + "', " + fixed + ", <String, String?>{ " + values + " })";
     }
 
     @Override

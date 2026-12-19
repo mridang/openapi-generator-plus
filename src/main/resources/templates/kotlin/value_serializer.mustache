@@ -2,6 +2,7 @@
 
 package {{invokerPackage}}
 
+import {{invokerPackage}}.errors.SerializationException
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
@@ -190,6 +191,57 @@ internal object ValueSerializer {
         headers: Map<String, String>,
         nested: NestedEncoding? = null,
     ): Any? = if (value == null) null else EncodedPart(value, contentType, headers, nested)
+
+    /**
+     * Checks the content type a caller chose for a multipart part against the types its Encoding Object lists
+     * (D296). A listed entry may be a media range (`image/*`); the comparison ignores case and parameters.
+     *
+     * @param field the name of the part, for the message
+     * @param chosen the type the caller chose, or null for the SDK's default
+     * @param allowed the listed types, lower case
+     * @return the chosen type, or null when none was chosen
+     * @throws SerializationException when the chosen type is not listed
+     */
+    fun partContentType(field: String, chosen: String?, allowed: List<String>): String? {
+        if (chosen.isNullOrEmpty()) return null
+        val bare = chosen.substringBefore(';').trim().lowercase()
+        for (entry in allowed) {
+            if (entry == bare || entry == "*/*" || (entry.endsWith("/*") && bare.startsWith(entry.dropLast(1)))) {
+                return chosen
+            }
+        }
+        throw SerializationException(
+            "Part '$field' content type '$chosen' is not one of: ${allowed.joinToString(", ")}",
+        )
+    }
+
+    /**
+     * The headers of a multipart part: those its Encoding Object fixes, then each header the caller supplies, in
+     * declaration order. A supplied header whose value is null is left out (D297).
+     *
+     * @param field the name of the part, for the message
+     * @param fixed the headers the document fixes
+     * @param supplied each header the caller may supply, with its value or null
+     * @return the headers to send
+     * @throws SerializationException when a supplied value holds a line break or other control character
+     */
+    fun partHeaders(
+        field: String,
+        fixed: Map<String, String>,
+        vararg supplied: Pair<String, String?>,
+    ): Map<String, String> {
+        val all = LinkedHashMap(fixed)
+        for ((name, value) in supplied) {
+            if (value == null) continue
+            if (value.any { (it.code < 0x20 && it != '\t') || it.code == 0x7f }) {
+                throw SerializationException(
+                    "Part header '$name' of part '$field' contains a line break or control character",
+                )
+            }
+            all[name] = value
+        }
+        return all
+    }
 
     /** The nested encoding of a multipart part (#69). */
     fun nestedEncoding(

@@ -191,14 +191,52 @@ final class KotlinRequestViews {
         row.put("styled", OptionalBlock.when(styled));
         row.put("encoded", OptionalBlock.when(encoded));
         row.put("plain", OptionalBlock.when(!styled && !encoded));
-        final Object contentType = decided.valuePartContentType();
-        row.put("contentTypes", truthy(contentType)
-                ? List.of(BetterKotlinCodegen.escapeKotlinString(String.valueOf(contentType))) : List.of());
-        row.put("untyped", OptionalBlock.when(!truthy(contentType)));
-        row.put("headers", partHeaders(decided.valuePartHeaders()));
+        final String access = param.required || !nullableOptions ? "options." : "options!!.";
+        row.put("typeExpression", typeExpression(param, decided, access));
+        row.put("headersExpression", headersExpression(param, decided, access));
         final Object nested = decided.valuePartNested();
         row.put("nestedArguments", nested == null ? List.of() : List.of(BetterKotlinCodegen.nestedExpression(nested)));
         return row;
+    }
+
+    /** The Content-Type of a part: the caller's pick among the types its encoding lists (D296), or the declared one. */
+    private static String typeExpression(
+            final CodegenParameter part, final DecidedParameter decided, final String access) {
+        final DecidedParameter option = decided.partTypeOption();
+        if (option == null) {
+            final Object contentType = decided.valuePartContentType();
+            return truthy(contentType)
+                    ? "\"" + BetterKotlinCodegen.escapeKotlinString(String.valueOf(contentType)) + "\"" : "null";
+        }
+        final StringBuilder allowed = new StringBuilder();
+        for (final String type : decided.partChoices()) {
+            allowed.append(allowed.length() == 0 ? "" : ", ").append('"')
+                    .append(BetterKotlinCodegen.escapeKotlinString(type)).append('"');
+        }
+        return "ValueSerializer.partContentType(\"" + BetterKotlinCodegen.escapeKotlinString(part.baseName) + "\", "
+                + access + option.getterName() + ", listOf(" + allowed + "))";
+    }
+
+    /** The headers of a part: those the document fixes, then those the caller supplies (D297). */
+    private static String headersExpression(
+            final CodegenParameter part, final DecidedParameter decided, final String access) {
+        final StringBuilder fixed = new StringBuilder("linkedMapOf(");
+        for (final Map<String, Object> header : partHeaders(decided.valuePartHeaders())) {
+            fixed.append(header.get("separator")).append('"').append(header.get("name")).append("\" to \"")
+                    .append(header.get("value")).append('"');
+        }
+        fixed.append(')');
+        final List<DecidedParameter.PartHeaderOption> supplied = decided.partHeaderOptions();
+        if (supplied.isEmpty()) {
+            return fixed.toString();
+        }
+        final StringBuilder out = new StringBuilder("ValueSerializer.partHeaders(\"")
+                .append(BetterKotlinCodegen.escapeKotlinString(part.baseName)).append("\", ").append(fixed);
+        for (final DecidedParameter.PartHeaderOption header : supplied) {
+            out.append(", \"").append(BetterKotlinCodegen.escapeKotlinString(header.name())).append("\" to ")
+                    .append(access).append(header.option().getterName());
+        }
+        return out.append(')').toString();
     }
 
     static List<Map<String, Object>> partHeaders(@Nullable Object headers) {

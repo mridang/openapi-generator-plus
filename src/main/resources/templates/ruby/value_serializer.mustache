@@ -205,6 +205,54 @@ module {{moduleName}}
       EncodedPart.new(value, content_type, headers.to_h, nested)
     end
 
+    # Checks the content type a caller chose for a multipart part against the
+    # types its Encoding Object lists (D296). A listed entry may be a media
+    # range such as +image/*+; the comparison ignores case and parameters.
+    # Returns the chosen type, or nil when none was chosen (the SDK's default).
+    #
+    # @param field [String] the part name, for the message
+    # @param chosen [String, nil] the type the caller chose
+    # @param allowed [Array<String>] the listed types, lower case
+    # @return [String, nil] the chosen type, or nil
+    # @raise [Errors::SerializationException] when the chosen type is not listed
+    def self.part_content_type(field, chosen, allowed)
+      return nil if chosen.nil? || chosen.empty?
+
+      bare = chosen.split(';', 2).first.to_s.strip.downcase
+      listed = allowed.any? do |entry|
+        entry == '*/*' || entry == bare || (entry.end_with?('/*') && bare.start_with?(entry.delete_suffix('*')))
+      end
+      return chosen if listed
+
+      raise ::{{moduleName}}::Errors::SerializationException.new(
+        "Part '#{field}' content type '#{chosen}' is not one of: #{allowed.join(', ')}", nil
+      )
+    end
+
+    # Adds the caller-supplied part headers after the fixed ones (D297), in
+    # declaration order, and leaves out those the caller did not supply (a nil
+    # value). Each header is a +[name, value]+ pair.
+    #
+    # @param field [String] the part name, for the message
+    # @param fixed [Array<Array<String>>] the headers the document fixes
+    # @param supplied [Array<Array(String, String, nil)>] the headers the caller may supply
+    # @return [Array<Array<String>>] the headers to send
+    # @raise [Errors::SerializationException] when a supplied value holds a control character
+    def self.part_headers(field, fixed, *supplied)
+      headers = fixed.dup
+      supplied.each do |name, value|
+        next if value.nil?
+
+        if value.match?(/[\x00-\x08\x0A-\x1F\x7F]/)
+          raise ::{{moduleName}}::Errors::SerializationException.new(
+            "Part header '#{name}' of part '#{field}' contains a line break or control character", nil
+          )
+        end
+        headers << [name, value]
+      end
+      headers
+    end
+
     # Percent-encode a query value while leaving RFC 3986 reserved characters
     # literal (OAS +allowReserved: true+). A space is illegal in a URL and is
     # still encoded as +%20+; only the reserved set is restored.

@@ -1137,7 +1137,26 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 **Consequences.** Additive. The petstore `getMemo` declares headers on its 404 and `5XX`; tests `headers802` and `headers803` in all twelve; unit tests in `DecidedResponseHeadersTest`.
 
+## D296: A multipart part that lists several content types takes the caller's choice
+
+**Context.** An Encoding Object `contentType` may list several types (`image/png, image/jpeg`) or a range (`image/*`). The SDK sent no Content-Type for such a part, so the caller could not say which type the bytes have.
+
+**Options.** (a) Send the first listed type. (b) Keep the default and give no way to choose. (c) An optional `<part>ContentType` string on the Options type, checked against the list or range.
+
+**Decision.** Option (c), in all twelve SDKs, decided in the shared layer (`FormFieldEncoding` records the list, `DecidedParameter.partChoices()` and `partTypeOption()` expose it). The comparison ignores case and parameters and honours `type/*` and `*/*`. A type outside the list raises the serialization error `Part '<part>' content type '<type>' is not one of: <list>` before anything is sent. When no type is given the wire bytes are as before.
+
+**Consequences.** Additive. The petstore `attachPetImage` has a part listing two types; tests `serializationwire504` to `serializationwire506` in all twelve; unit tests in `FormFieldEncodingTest`.
+
+## D297: A multipart part header with no fixed value takes the caller's value
+
+**Context.** D166 sends part headers whose schema fixes a value. A header with no default, const or single enum value was dropped, so the caller could not send it.
+
+**Options.** (a) Keep dropping them. (b) A map of extra headers per part. (c) One optional `<part><Header>` string on the Options type per such header.
+
+**Decision.** Option (c), in all twelve SDKs. A supplied header is sent after the fixed ones in declaration order. A value with a control character other than tab raises the serialization error `Part header '<Header>' of part '<part>' contains a line break or control character`. An absent value sends no header. Content-Type and Content-Disposition are never taken. Positional and nested parts (D287) do not get these fields.
+
+**Consequences.** Additive. The petstore `attachPetImage` note part declares `X-Note-Id` (variable) and `X-Note-Format` (fixed); tests `serializationwire507` to `serializationwire509` in all twelve.
+
 ## Decision numbers in use
 
-D293 and D296 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, and D289 to D292 are in the base. Shapes proposed for #268 and not built (D296 to D297 are reserved for them): `<field>ContentType` on the Options type of an operation for a multipart part whose encoding lists several types, checked against the list, and one optional `<field><Header>` field per part header with no fixed value.
-||||||| 6c33dcef75
+D293 and D298 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, and D289 to D292 are in the base.

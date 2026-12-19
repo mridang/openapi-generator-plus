@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.rust;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -229,5 +230,61 @@ public final class RustParameterView {
 
     public List<Map<String, Object>> partHeaders() {
         return RustTexts.separated(decided().partHeaders());
+    }
+
+    /** Whether the caller chooses the content type or a header of an encoded part (D296, D297). */
+    private boolean choosesPart() {
+        return decided().partEncoded()
+                && (decided().partTypeOption() != null || !decided().partHeaderOptions().isEmpty());
+    }
+
+    public List<Boolean> staticEncoded() {
+        return when(decided().partEncoded() && !choosesPart());
+    }
+
+    public List<Boolean> dynamicEncoded() {
+        return when(choosesPart());
+    }
+
+    /**
+     * The content type argument of a part the caller may choose: the checked choice of the caller, or the
+     * declared Content-Type, or {@code None}.
+     */
+    public String partContentTypeArgument() {
+        if (decided().partTypeOption() == null) {
+            final Object type = decided().partContentType();
+            return RustTexts.given(type)
+                    ? "Some(\"" + RustTexts.inString(RustTexts.text(type)) + "\".to_string())"
+                    : "None";
+        }
+        final List<String> allowed = new ArrayList<>();
+        for (final String type : decided().partChoices()) {
+            allowed.add("\"" + RustTexts.inString(type) + "\"");
+        }
+        return "value_serializer::part_content_type(\"" + RustTexts.inString(parameter.baseName)
+                + "\", opts." + optionName("partTypeOption") + ".as_deref(), &[" + String.join(", ", allowed) + "])?";
+    }
+
+    /** The headers argument of a part the caller may add headers to: the fixed ones, then the supplied ones. */
+    public String partHeadersArgument() {
+        final List<String> fixed = new ArrayList<>();
+        for (final Object row : RustTexts.items(decided().partHeaders())) {
+            final Map<String, Object> header = RustTexts.copy(row);
+            fixed.add("(\"" + RustTexts.inString(RustTexts.text(header.get("name"))) + "\", \""
+                    + RustTexts.inString(RustTexts.text(header.get("value"))) + "\")");
+        }
+        final List<String> supplied = new ArrayList<>();
+        for (final Object row : RustTexts.items(parameter.vendorExtensions.get("partHeaderOptions"))) {
+            final Map<String, Object> entry = RustTexts.copy(row);
+            supplied.add("(\"" + RustTexts.inString(RustTexts.text(entry.get("name"))) + "\", opts."
+                    + ((CodegenParameter) Objects.requireNonNull(entry.get("param"))).paramName + ".as_deref())");
+        }
+        return "value_serializer::part_headers(\"" + RustTexts.inString(parameter.baseName) + "\", &["
+                + String.join(", ", fixed) + "], &[" + String.join(", ", supplied) + "])?";
+    }
+
+    /** The Options field name the shared layer gave to one of the part's options. */
+    private String optionName(String key) {
+        return ((CodegenParameter) Objects.requireNonNull(parameter.vendorExtensions.get(key))).paramName;
     }
 }
