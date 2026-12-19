@@ -31,6 +31,6 @@ describe Petstore::Client::SecretString do
 
   # bhv: secretstring003
   it 'refuses a value that is not a string' do
-    _ { Petstore::Client::SecretString.new(nil) }.must_raise TypeError
+    _ { Petstore::Client::SecretString.new(nil) }.must_raise TypeError # steep:ignore ArgumentTypeMismatch
   end
 end
