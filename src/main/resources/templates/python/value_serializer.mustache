@@ -33,6 +33,36 @@ class AllowReservedValue:
         self.value = value
 
 
+class PartEncoding:
+    """The encoding of one position of an ordered multipart body: its ``Content-Type`` (or ``None``)
+    and its fixed part headers, in declaration order, and the nested encoding of its own body (#69)."""
+
+    def __init__(self, content_type: Optional[str], headers: Dict[str, str],
+                 nested: Optional['NestedEncoding'] = None) -> None:
+        self.content_type = content_type
+        self.headers = headers
+        self.nested = nested
+
+
+class NestedEncoding:
+    """The encoding of a nested multipart body (OpenAPI 3.2, one level, #69): by property name in
+    ``named``, or by position in ``prefix`` and ``item`` for a positional body."""
+
+    def __init__(self, named: Dict[str, 'PartEncoding'], prefix: List['PartEncoding'],
+                 item: Optional['PartEncoding']) -> None:
+        self.named = named
+        self.prefix = prefix
+        self.item = item
+
+
+class OrderedParts:
+    """The parts of an ordered multipart body, sent in order. Each part is its plain value or an
+    :class:`EncodedPart` carrying the encoding of its position."""
+
+    def __init__(self, parts: List[Any]) -> None:
+        self.parts = parts
+
+
 class EncodedPart:
     """Wraps a multipart part value with the ``Content-Type`` and part headers
     its Encoding Object declares. Produced by
@@ -45,12 +75,14 @@ class EncodedPart:
     the encoding to each item).
     """
 
-    __slots__ = ('value', 'content_type', 'headers')
+    __slots__ = ('value', 'content_type', 'headers', 'nested')
 
-    def __init__(self, value: Any, content_type: Optional[str], headers: Dict[str, str]) -> None:
+    def __init__(self, value: Any, content_type: Optional[str], headers: Dict[str, str],
+                 nested: Optional[NestedEncoding] = None) -> None:
         self.value = value
         self.content_type = content_type
         self.headers = headers
+        self.nested = nested
 
 
 class ValueSerializer:
@@ -209,7 +241,8 @@ class ValueSerializer:
         return AllowReservedValue(value)
 
     @staticmethod
-    def encoded_part(value: Any, content_type: Optional[str], headers: Dict[str, str]) -> Any:
+    def encoded_part(value: Any, content_type: Optional[str], headers: Dict[str, str],
+                     nested: Optional[NestedEncoding] = None) -> Any:
         """Wrap a multipart field in :class:`EncodedPart` with the
         ``Content-Type`` and part headers its Encoding Object declares.
 
@@ -223,7 +256,53 @@ class ValueSerializer:
         """
         if value is None:
             return None
-        return EncodedPart(value, content_type, headers)
+        return EncodedPart(value, content_type, headers, nested)
+
+    @staticmethod
+    def nested_encoding(named: Dict[str, 'PartEncoding'], prefix: List['PartEncoding'],
+                        item: Optional['PartEncoding']) -> NestedEncoding:
+        """The nested encoding of a multipart part (OpenAPI 3.2, #69)."""
+        return NestedEncoding(named, prefix, item)
+
+    @staticmethod
+    def part_encoding(content_type: Optional[str], headers: List[Tuple[str, str]],
+                      nested: Optional[NestedEncoding] = None) -> 'PartEncoding':
+        """The encoding of one position of an ordered multipart body (OpenAPI 3.2, D287).
+
+        Args:
+            content_type: The declared part ``Content-Type``, or ``None``.
+            headers: The declared part headers as ``(name, value)`` pairs, in declaration order.
+
+        Returns:
+            The position's encoding.
+        """
+        return PartEncoding(content_type, dict(headers), nested)
+
+    @staticmethod
+    def ordered_parts(
+        items: List[Any],
+        prefix: List['PartEncoding'],
+        item: Optional['PartEncoding'],
+    ) -> 'OrderedParts':
+        """Pair each item with the encoding of its position: the leading positions take ``prefix``
+        in order, and every later position takes ``item`` (no encoding when it is ``None``).
+
+        Args:
+            items: The items, in order.
+            prefix: The encodings of the leading positions.
+            item: The encoding of the later positions, or ``None``.
+
+        Returns:
+            The ordered parts.
+        """
+        parts: List[Any] = []
+        for index, value in enumerate(items):
+            encoding = prefix[index] if index < len(prefix) else item
+            if value is None or encoding is None:
+                parts.append(value)
+            else:
+                parts.append(EncodedPart(value, encoding.content_type, encoding.headers, encoding.nested))
+        return OrderedParts(parts)
 
     @staticmethod
     def query_entries(

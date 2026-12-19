@@ -538,3 +538,4 @@ loop vendorExtensions.go.unsummarised
 loop vendorExtensions.go.valueReturns
 loop vendorExtensions.op.scopedCalls
 loop scopes
+loop vendorExtensions.go.orderedTable

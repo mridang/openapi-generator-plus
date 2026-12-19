@@ -642,6 +642,14 @@ public class BaseApi: @unchecked Sendable {
       /* A body source is sent as it is read, never serialized or buffered. */
       serializedBody = source
     } else if params.contentType.lowercased().hasPrefix("multipart/"),
+      let ordered = params.body as? ValueSerializer.OrderedParts
+    {
+      let boundary = UUID().uuidString
+      /* The declared subtype (form-data, related, mixed) is kept; only the boundary is added. */
+      headers["Content-Type"] =
+        "\(Self.multipartMediaType(params.contentType)); boundary=\(boundary)"
+      serializedBody = try Self.buildOrderedMultipartSource(ordered, boundary: boundary)
+    } else if params.contentType.lowercased().hasPrefix("multipart/"),
       let formFields = Self.formFields(params.body)
     {
       let boundary = UUID().uuidString
@@ -1338,6 +1346,23 @@ public class BaseApi: @unchecked Sendable {
   /// spec's declaration order: the parts are written in that order. Each file
   /// part is a ``BodySource`` read as the body is sent, so a file is never
   /// copied into memory.
+  /// Build a multipart/form-data request body from an ordered body (OpenAPI 3.2, D287): each part
+  /// is unnamed and written in order, with the encoding of its position.
+  static func buildOrderedMultipartSource(_ ordered: ValueSerializer.OrderedParts, boundary: String)
+    throws -> BodySource
+  {
+    var pieces: [MultipartPiece] = []
+    var body = Data()
+    for part in ordered.parts {
+      let unwrapped = ValueSerializer.unwrapFormField(part)
+      try appendMultipartField(
+        &pieces, &body, boundary: boundary, name: nil, value: unwrapped.value, part: unwrapped.part)
+    }
+    body.append(Data("--\(boundary)--\r\n".utf8))
+    pieces.append(.bytes(body))
+    return BodySource.multipart(pieces)
+  }
+
   static func buildMultipartSource(ordered formFields: OrderedParams<Any>, boundary: String) throws
     -> BodySource
   {
@@ -1364,12 +1389,26 @@ public class BaseApi: @unchecked Sendable {
     return BodySource.multipart(pieces)
   }
 
+  /// Appends one part. A nil `name` is an unnamed part of an ordered body (D287): its Content-Disposition
+  /// carries no name, and a file part has no filename.
   private static func appendMultipartField(
-    _ pieces: inout [MultipartPiece], _ body: inout Data, boundary: String, name: String,
+    _ pieces: inout [MultipartPiece], _ body: inout Data, boundary: String, name: String?,
     value: Any,
     part: ValueSerializer.EncodedPart? = nil
   ) throws {
-    let safeName = try sanitizeQuotedHeaderValue(name)
+    let safeName = try name.map { try sanitizeQuotedHeaderValue($0) } ?? ""
+    let dispositionName = name == nil ? "form-data" : "form-data; name=\"\(safeName)\""
+
+    /* A part whose nested encoding applies (OpenAPI 3.2, #69) is a multipart body of its own. */
+    if let part = part, let nested = part.nested, let declared = part.contentType,
+      declared.lowercased().hasPrefix("multipart/")
+    {
+      try appendNestedPart(
+        &pieces, &body, boundary: boundary, dispositionName: dispositionName, declared: declared,
+        headers: part.headers, value: value, nested: nested)
+      return
+    }
+
     /* The part headers after Content-Disposition: a declared Content-Type
      * replaces the one chosen here (a part with none gets it), then each
      * declared header follows in declaration order. */
@@ -1389,16 +1428,20 @@ public class BaseApi: @unchecked Sendable {
     if let source = (value as? BodySource) ?? (value as? InputStream).map({ BodySource.once($0) }) {
       /* A file part: its head is written, then the file is read from its source
        * as the body is sent. The bytes never enter the body buffer. */
-      let mimeType = mimeTypeForFilename(name)
-      let disposition = try buildContentDisposition(name: safeName, filename: name)
+      let mimeType = name.map { mimeTypeForFilename($0) } ?? "application/octet-stream"
+      let disposition =
+        try name.map { try buildContentDisposition(name: safeName, filename: $0) }
+        ?? "Content-Disposition: form-data"
       body.append(Data("--\(boundary)\r\n\(disposition)\(partHeaders(mimeType))\r\n\r\n".utf8))
       pieces.append(.bytes(body))
       body = Data()
       pieces.append(.source(source))
       body.append(Data("\r\n".utf8))
     } else if let data = value as? Data {
-      let mimeType = mimeTypeForFilename(name)
-      let disposition = try buildContentDisposition(name: safeName, filename: name)
+      let mimeType = name.map { mimeTypeForFilename($0) } ?? "application/octet-stream"
+      let disposition =
+        try name.map { try buildContentDisposition(name: safeName, filename: $0) }
+        ?? "Content-Disposition: form-data"
       body.append(Data("--\(boundary)\r\n\(disposition)\(partHeaders(mimeType))\r\n\r\n".utf8))
       body.append(data)
       body.append(Data("\r\n".utf8))
@@ -1410,22 +1453,87 @@ public class BaseApi: @unchecked Sendable {
       let text = ObjectSerializer.stringify(value)
       body.append(
         Data(
-          "--\(boundary)\r\nContent-Disposition: form-data; name=\"\(safeName)\"\(partHeaders(nil))\r\n\r\n\(text)\r\n"
+          "--\(boundary)\r\nContent-Disposition: \(dispositionName)\(partHeaders(nil))\r\n\r\n\(text)\r\n"
             .utf8))
     } else {
       /* Model objects -- serialize to JSON */
       if let jsonString = try? ObjectSerializer.serialize(value) {
         body.append(
           Data(
-            "--\(boundary)\r\nContent-Disposition: form-data; name=\"\(safeName)\"\(partHeaders("application/json"))\r\n\r\n\(jsonString)\r\n"
+            "--\(boundary)\r\nContent-Disposition: \(dispositionName)\(partHeaders("application/json"))\r\n\r\n\(jsonString)\r\n"
               .utf8))
       } else {
         body.append(
           Data(
-            "--\(boundary)\r\nContent-Disposition: form-data; name=\"\(safeName)\"\(partHeaders(nil))\r\n\r\n\(value)\r\n"
+            "--\(boundary)\r\nContent-Disposition: \(dispositionName)\(partHeaders(nil))\r\n\r\n\(value)\r\n"
               .utf8))
       }
     }
+  }
+
+  /// Appends a part whose nested encoding applies (OpenAPI 3.2, one level, #69): its head carries the body's own
+  /// boundary, then the body's parts, then the body's closing delimiter. A positional body writes each item with the
+  /// encoding of its position. A named body writes each property of its JSON form with the encoding declared for it.
+  private static func appendNestedPart(
+    _ pieces: inout [MultipartPiece], _ body: inout Data, boundary: String, dispositionName: String,
+    declared: String, headers: [(name: String, value: String)], value: Any,
+    nested: ValueSerializer.NestedEncoding
+  ) throws {
+    let inner = UUID().uuidString
+    var lines = "\r\nContent-Type: \(declared); boundary=\(inner)"
+    for header in headers {
+      lines += "\r\n\(header.name): \(header.value)"
+    }
+    body.append(Data("--\(boundary)\r\n\(dispositionName)\(lines)\r\n\r\n".utf8))
+    if !nested.prefix.isEmpty || nested.item != nil {
+      guard let items = value as? [Any] else {
+        throw ConfigurationException.invalidArgument(
+          "a nested positional encoding needs a list value")
+      }
+      for (index, item) in items.enumerated() {
+        let encoding = index < nested.prefix.count ? nested.prefix[index] : nested.item
+        let positioned: Any =
+          encoding.map {
+            ValueSerializer.EncodedPart(
+              value: item, contentType: $0.contentType, headers: $0.headers)
+          } ?? item
+        let unwrapped = ValueSerializer.unwrapFormField(positioned)
+        try appendMultipartField(
+          &pieces, &body, boundary: inner, name: nil, value: unwrapped.value, part: unwrapped.part)
+      }
+    } else {
+      let json = try ObjectSerializer.serialize(value)
+      let fields = try JSONDecoder().decode(
+        [String: ValueSerializer.NestedJSONValue].self, from: Data(json.utf8))
+      for key in fields.keys.sorted() {
+        let declaredPart = nested.named[key]
+        let elements: [ValueSerializer.NestedJSONValue]
+        if case .array(let list)? = fields[key] {
+          elements = list
+        } else {
+          elements = [fields[key] ?? .null]
+        }
+        for element in elements {
+          let text: String
+          var chosenType: String? = declaredPart?.contentType
+          switch element {
+          case .null: continue
+          case .string(let string): text = string
+          case .bool(let flag): text = flag ? "true" : "false"
+          case .int(let number): text = String(number)
+          case .double(let number): text = String(number)
+          case .array, .object:
+            text = String(decoding: try JSONEncoder().encode(element), as: UTF8.self)
+            chosenType = chosenType ?? "application/json"
+          }
+          let part = ValueSerializer.EncodedPart(
+            value: text, contentType: chosenType, headers: declaredPart?.headers ?? [])
+          try appendMultipartField(
+            &pieces, &body, boundary: inner, name: key, value: text, part: part)
+        }
+      }
+    }
+    body.append(Data("--\(inner)--\r\n".utf8))
   }
 
   /// Whether a non-string multipart value is a primitive that is written as

@@ -533,4 +533,33 @@ class PhpOperationViewTest {
         assertEquals(List.of(true), view().get("listedPlains"));
         assertEquals(List.of(), view().get("listedStreams"));
     }
+
+    @Test
+    void anOrderedBodyHasItsPhpTableAndNoSingleBodyLine() {
+        final CodegenParameter body = parameter("parts", true);
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL, true);
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL_PREFIX,
+                List.of(Map.of("contentType", "text/plain", "headers", List.of(Map.of("name", "X-A", "value", "b")))));
+        op.bodyParam = body;
+
+        final Map<?, ?> v = view();
+
+        assertEquals(List.of(), v.get("bodies"));
+        final List<?> table = (List<?>) Objects.requireNonNull(v.get("orderedTable"));
+        final Map<?, ?> row = (Map<?, ?>) table.get(0);
+        assertEquals("parts", row.get("argName"));
+        assertEquals("['contentType' => 'text/plain', 'headers' => ['X-A' => 'b']]", row.get("prefixText"));
+        assertEquals("null", row.get("itemText"));
+    }
+
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("a nested encoding is built from its named properties (#69)")
+    void aNestedEncodingIsBuiltAsItsArray() {
+        java.util.Map<String, Object> named = java.util.Map.of("b",
+                java.util.Map.of("contentType", "text/plain", "headers", java.util.List.of()));
+        String expression = PhpOperationView.nestedExpression(java.util.Map.of("named", named));
+        org.junit.jupiter.api.Assertions.assertTrue(
+                expression.startsWith("['named' => ['b' => ['contentType' => 'text/plain'"), expression);
+        org.junit.jupiter.api.Assertions.assertEquals("null", PhpOperationView.nestedExpression(null));
+    }
 }

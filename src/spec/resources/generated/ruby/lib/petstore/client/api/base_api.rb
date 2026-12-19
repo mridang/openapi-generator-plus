@@ -666,6 +666,7 @@ module Petstore::Client
         when Hash then body.values.all? { |value| replayable_body?(value) }
         when Array then body.all? { |item| replayable_body?(item) }
         when ::Petstore::Client::ValueSerializer::EncodedPart then replayable_body?(body.value)
+        when ::Petstore::Client::ValueSerializer::OrderedParts then body.parts.all? { |part| replayable_body?(part) }
         else !body.respond_to?(:read)
         end
       end

@@ -152,6 +152,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.audit_shelves",
             method: "GET",
@@ -163,6 +164,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "AuditShelvesResponse",
@@ -237,6 +239,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.auditr153",
             method: "GET",
@@ -248,6 +251,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -323,6 +327,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.count_shelves",
             method: "GET",
@@ -334,6 +339,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "CountShelvesResponse",
@@ -428,6 +434,7 @@ impl StoreApi {
         let request_body = Some(object_serializer::serialize(&account)?.into_bytes());
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.create_account",
             method: "POST",
@@ -439,6 +446,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Account",
@@ -528,6 +536,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.delete_order",
             method: "DELETE",
@@ -539,6 +548,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -593,6 +603,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.export_order_lines",
             method: "GET",
@@ -604,6 +615,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/x-ndjson"],
             content_type: request_content_type,
             return_type: "JsonLinesStream<Order>",
@@ -665,6 +677,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.export_order_parts",
             method: "GET",
@@ -676,6 +689,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["multipart/mixed"],
             content_type: request_content_type,
             return_type: "JsonLinesStream<Order>",
@@ -737,6 +751,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.export_orders",
             method: "GET",
@@ -748,6 +763,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/x-ndjson"],
             content_type: request_content_type,
             return_type: "JsonLinesStream<Order>",
@@ -809,6 +825,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.export_orders_sequence",
             method: "GET",
@@ -820,6 +837,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json-seq"],
             content_type: request_content_type,
             return_type: "JsonLinesStream<Order>",
@@ -899,6 +917,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.follow_orders",
             method: "GET",
@@ -910,6 +929,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Order",
@@ -967,6 +987,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.follow_orders",
             method: "GET",
@@ -978,6 +999,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["text/event-stream"],
             content_type: request_content_type,
             return_type: "SseStream<Order>",
@@ -1067,6 +1089,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.get_audit_trail",
             method: "GET",
@@ -1078,6 +1101,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "ApiResponse",
@@ -1213,6 +1237,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.get_by_swatch",
             method: "GET",
@@ -1224,6 +1249,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Category",
@@ -1299,6 +1325,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.get_defaults",
             method: "GET",
@@ -1310,6 +1337,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Defaults",
@@ -1385,6 +1413,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.get_department",
             method: "GET",
@@ -1396,6 +1425,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Department",
@@ -1474,6 +1504,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.get_grouped_categories",
             method: "GET",
@@ -1485,6 +1516,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Vec<std::collections::HashMap<String, Category>>",
@@ -1565,6 +1597,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.get_inventory",
             method: "GET",
@@ -1576,6 +1609,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "std::collections::HashMap<String, i32>",
@@ -1747,6 +1781,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.get_ledger_entry",
             method: "GET",
@@ -1758,6 +1793,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "ApiResponse",
@@ -1830,6 +1866,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.get_matrix",
             method: "GET",
@@ -1841,6 +1878,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Vec<Vec<i32>>",
@@ -1982,6 +2020,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.get_memo",
             method: "GET",
@@ -1993,6 +2032,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Memo",
@@ -2068,6 +2108,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.get_native_amount",
             method: "GET",
@@ -2079,6 +2120,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "rust_decimal::Decimal",
@@ -2277,6 +2319,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.get_native_values",
             method: "GET",
@@ -2288,6 +2331,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "NativeValues",
@@ -2394,6 +2438,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.get_order_by_id",
             method: "GET",
@@ -2405,6 +2450,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Order",
@@ -2561,6 +2607,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.get_order_by_tracking_id",
             method: "GET",
@@ -2572,6 +2619,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Order",
@@ -2669,6 +2717,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.get_stock_item",
             method: "GET",
@@ -2680,6 +2729,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "StockItem",
@@ -2755,6 +2805,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.get_swatch",
             method: "GET",
@@ -2766,6 +2817,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Swatch",
@@ -2844,6 +2896,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.get_swatch_groups",
             method: "GET",
@@ -2855,6 +2908,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Vec<std::collections::HashMap<String, Swatch>>",
@@ -2939,6 +2993,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.get_timestamp_groups",
             method: "GET",
@@ -2950,6 +3005,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Vec<std::collections::HashMap<String, crate::date_time::DateTime>>",
@@ -3025,6 +3081,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.get_tree",
             method: "GET",
@@ -3036,6 +3093,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "TreeNode",
@@ -3177,6 +3235,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.get_workspace",
             method: "GET",
@@ -3188,6 +3247,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Workspace",
@@ -3297,6 +3357,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.head_memo",
             method: "HEAD",
@@ -3308,6 +3369,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -3384,6 +3446,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.list_native_amounts",
             method: "GET",
@@ -3395,6 +3458,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Vec<rust_decimal::Decimal>",
@@ -3506,6 +3570,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.options_memo",
             method: "OPTIONS",
@@ -3517,6 +3582,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -3659,6 +3725,7 @@ impl StoreApi {
         let request_body = Some(object_serializer::serialize(&memo)?.into_bytes());
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.patch_memo",
             method: "PATCH",
@@ -3670,6 +3737,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Memo",
@@ -3761,6 +3829,7 @@ impl StoreApi {
         }
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.place_order",
             method: "POST",
@@ -3772,6 +3841,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Order",
@@ -3868,6 +3938,7 @@ impl StoreApi {
         let request_body = Some(serde_json::to_vec(&form_pairs)?);
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.plan_shelves",
             method: "POST",
@@ -3879,6 +3950,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "File2",
@@ -3959,6 +4031,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.reserve_stock",
             method: "POST",
@@ -3970,6 +4043,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "ReserveStockResponse",
@@ -4109,6 +4183,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.search_store",
             method: "GET",
@@ -4120,6 +4195,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Vec<Order>",
@@ -4188,6 +4264,7 @@ impl StoreApi {
         let request_body = Some(object_serializer::serialize(&allowance)?.into_bytes());
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.submit_allowance",
             method: "POST",
@@ -4199,6 +4276,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -4305,6 +4383,7 @@ impl StoreApi {
         let request_body = Some(object_serializer::serialize(&submit_ticket)?.into_bytes());
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.submit_ticket",
             method: "POST",
@@ -4316,6 +4395,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "SubmitTicket",
@@ -4396,6 +4476,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.submit_ticket_0",
             method: "POST",
@@ -4407,6 +4488,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -4519,6 +4601,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.tickets_settings",
             method: "GET",
@@ -4530,6 +4613,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "TicketSettings",
@@ -4641,6 +4725,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.trace_memo",
             method: "TRACE",
@@ -4652,6 +4737,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -4709,6 +4795,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.watch_notices",
             method: "GET",
@@ -4720,6 +4807,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["text/event-stream"],
             content_type: request_content_type,
             return_type: "SseStream<String>",
@@ -4782,6 +4870,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.watch_order_envelopes",
             method: "GET",
@@ -4793,6 +4882,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["text/event-stream"],
             content_type: request_content_type,
             return_type: "SseStream<Order>",
@@ -4876,6 +4966,7 @@ impl StoreApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "StoreApi.watch_orders",
             method: "GET",
@@ -4887,6 +4978,7 @@ impl StoreApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["text/event-stream"],
             content_type: request_content_type,
             return_type: "SseStream<Order>",

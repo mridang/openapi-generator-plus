@@ -551,3 +551,7 @@ loop vendorExtensions.op.scopedCalls
 loop scopes
 loop vendorExtensions.op.unscopedCalls
 loop rustClient.constraintTables
+||||||| 6c33dcef75
+loop vendorExtensions.rust.nestedNamedList
+loop vendorExtensions.rust.nestedNamedPart
+loop vendorExtensions.rust.nestedPositional

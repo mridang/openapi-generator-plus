@@ -128,6 +128,7 @@ impl TasksApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "TasksApi.get_current_task",
             method: "GET",
@@ -139,6 +140,7 @@ impl TasksApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Task",

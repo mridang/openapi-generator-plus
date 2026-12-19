@@ -181,6 +181,7 @@ impl ProblemsApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "ProblemsApi.get_fallback",
             method: "GET",
@@ -192,6 +193,7 @@ impl ProblemsApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "ModelResult",
@@ -315,6 +317,7 @@ impl ProblemsApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "ProblemsApi.get_member",
             method: "GET",
@@ -326,6 +329,7 @@ impl ProblemsApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "ModelResult",
@@ -451,6 +455,7 @@ impl ProblemsApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "ProblemsApi.get_project",
             method: "GET",
@@ -462,6 +467,7 @@ impl ProblemsApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "ModelResult",
@@ -585,6 +591,7 @@ impl ProblemsApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "ProblemsApi.get_range",
             method: "GET",
@@ -596,6 +603,7 @@ impl ProblemsApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "ModelResult",
@@ -723,6 +731,7 @@ impl ProblemsApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "ProblemsApi.get_upstream",
             method: "GET",
@@ -734,6 +743,7 @@ impl ProblemsApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "ModelResult",
@@ -858,6 +868,7 @@ impl ProblemsApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "ProblemsApi.take_lock",
             method: "PUT",
@@ -869,6 +880,7 @@ impl ProblemsApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "ModelResult",

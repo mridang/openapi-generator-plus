@@ -456,3 +456,4 @@ loop vendorExtensions.py.noBody
 loop vendorExtensions.op.scopedCalls
 loop schemes
 loop scopes
+loop vendorExtensions.py.orderedTable

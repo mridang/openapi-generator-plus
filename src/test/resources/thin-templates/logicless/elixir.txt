@@ -427,3 +427,4 @@ loop vendorExtensions.ex.urlPaged
 loop vendorExtensions.op.scopedCalls
 loop schemes
 loop scopes
+loop vendorExtensions.ex.orderedBodies

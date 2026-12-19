@@ -111,6 +111,8 @@ The model namespace is always `Models` and the API namespace is always `Api`; th
 - With `generateExamples` on, the project ships `examples/Quickstart/` (`Quickstart.csproj` and a top-level `Program.cs`) that builds a client with `Client.WithToken` from `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN`, awaits the example operation and disposes the client with `using var`. It is a project of its own with the same analyzer settings as the SDK, the test project leaves `examples/**` out of its compile items, `make examples` builds it and `make examples-run` runs it.
 - `OAuth2TokenManager.Stop()` ends the manager: a later token request faults with `OAuth2TokenException` and the message "The token manager has been stopped." and sends nothing. Stopping twice does nothing.
 
+Ordered multipart bodies (OpenAPI 3.2, D287). A multipart request body whose schema is an array, or that declares `itemSchema`, takes one ordered `List` argument typed by the item schema, with no wrapper type. Part `i` is sent with the Content-Type and headers of `prefixEncoding[i]`, and every later part with `itemEncoding`. A part has no `name` in its Content-Disposition. An encoding one level inside a part is supported: the part is sent as a multipart body of its own, a named body as its JSON form with each property under its declared encoding and a positional body as an ordered list, and a binary property of a named nested body is sent as base64 text in that JSON form.
+
 ## Recipes
 
 These are answers to questions that come up often, each built from what the generated SDK already has. None of them adds API.

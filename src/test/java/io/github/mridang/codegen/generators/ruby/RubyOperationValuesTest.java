@@ -249,4 +249,35 @@ class RubyOperationValuesTest {
         assertEquals(YES, parameter(parameter).get("requiredPlainForms"));
         assertEquals(NO, parameter(parameter).get("parts"));
     }
+
+    @Test
+    void anOrderedBodyHasItsRubyTableAndNoSingleBodyLine() {
+        final CodegenOperation op = operation();
+        final CodegenParameter body = new CodegenParameter();
+        body.paramName = "parts";
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL, true);
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL_ITEM,
+                Map.of("contentType", "image/png", "headers", List.of()));
+        op.bodyParam = body;
+
+        final Map<?, ?> view = decide(op, Map.of());
+
+        assertEquals(List.of(), view.get("unionBodies"));
+        final List<?> table = (List<?>) Objects.requireNonNull(view.get("orderedTable"));
+        final Map<?, ?> row = (Map<?, ?>) table.get(0);
+        assertEquals("parts", row.get("argName"));
+        assertEquals("", row.get("prefixText"));
+        assertEquals("ValueSerializer.part_encoding('image/png', [])", row.get("itemText"));
+    }
+
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("a nested encoding is built from its named properties (#69)")
+    void aNestedEncodingIsBuiltAsItsCall() {
+        java.util.Map<String, Object> named = java.util.Map.of("b",
+                java.util.Map.of("contentType", "text/plain", "headers", java.util.List.of()));
+        String expression = RubyOperationValues.nestedExpression(java.util.Map.of("named", named));
+        org.junit.jupiter.api.Assertions.assertTrue(
+                expression.startsWith("ValueSerializer.nested_encoding({'b' => "), expression);
+        org.junit.jupiter.api.Assertions.assertEquals("nil", RubyOperationValues.nestedExpression(null));
+    }
 }

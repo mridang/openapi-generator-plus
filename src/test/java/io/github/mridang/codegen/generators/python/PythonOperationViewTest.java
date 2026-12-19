@@ -235,4 +235,31 @@ class PythonOperationViewTest {
         assertEquals(YES, view().itemsFromBody());
         assertEquals(NO, view().valuePaged());
     }
+
+    @Test
+    void anOrderedBodyHasItsPythonTable() {
+        final CodegenParameter body = new CodegenParameter();
+        body.paramName = "parts";
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL, true);
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL_PREFIX,
+                List.of(Map.of("contentType", "text/plain", "headers", List.of(Map.of("name", "X-A", "value", "b")))));
+        op.bodyParam = body;
+
+        final Map<String, Object> row = view().orderedTable().get(0);
+
+        assertEquals("parts", row.get("argName"));
+        assertEquals("ValueSerializer.part_encoding('text/plain', [('X-A', 'b')])", row.get("prefixText"));
+        assertEquals("None", row.get("itemText"));
+    }
+
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("a nested encoding is built from its named properties (#69)")
+    void aNestedEncodingIsBuiltAsItsCall() {
+        java.util.Map<String, Object> named = java.util.Map.of("b",
+                java.util.Map.of("contentType", "text/plain", "headers", java.util.List.of()));
+        String expression = PythonOperationView.nestedExpression(java.util.Map.of("named", named));
+        org.junit.jupiter.api.Assertions.assertTrue(
+                expression.startsWith("ValueSerializer.nested_encoding({'b': "), expression);
+        org.junit.jupiter.api.Assertions.assertEquals("None", PythonOperationView.nestedExpression(null));
+    }
 }

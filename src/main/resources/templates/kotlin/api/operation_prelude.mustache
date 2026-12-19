@@ -51,6 +51,9 @@
             headerParams["Cookie"] = cookieParts.joinToString("; ")
         }
 {{/vendorExtensions.kt.cookies}}
+{{#vendorExtensions.kotlinOrdered}}
+        val {{argName}}Ordered = ValueSerializer.orderedParts({{argName}}, listOf<ValueSerializer.PartEncoding>({{{prefixText}}}), {{{itemText}}})
+{{/vendorExtensions.kotlinOrdered}}
 {{#vendorExtensions.kt.form}}
         val formBody = mutableMapOf<String, Any?>()
 {{#vendorExtensions.ktRequest.forms}}

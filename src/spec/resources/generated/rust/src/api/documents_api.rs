@@ -146,6 +146,7 @@ impl DocumentsApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "DocumentsApi.search_documents",
             method: "GET",
@@ -157,6 +158,7 @@ impl DocumentsApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "DocumentShapes",

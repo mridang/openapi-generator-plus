@@ -349,6 +349,7 @@ impl PetApi {
         let request_body = Some(object_serializer::serialize(&pet)?.into_bytes());
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.add_pet",
             method: "POST",
@@ -360,6 +361,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Pet",
@@ -452,6 +454,7 @@ impl PetApi {
         let request_body = Some(object_serializer::serialize(&pet_label)?.into_bytes());
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.add_pet_label",
             method: "POST",
@@ -463,6 +466,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -569,6 +573,7 @@ impl PetApi {
         let request_body = Some(serde_json::to_vec(&form_pairs)?);
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.add_pet_label_form",
             method: "POST",
@@ -580,6 +585,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -723,6 +729,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart = Some(multipart);
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.add_pet_photos",
             method: "POST",
@@ -734,6 +741,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Vec<Photo>",
@@ -839,6 +847,7 @@ impl PetApi {
         let request_body = Some(object_serializer::serialize(&pet_treatment)?.into_bytes());
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.add_pet_treatment",
             method: "POST",
@@ -850,6 +859,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "PetTreatment",
@@ -949,6 +959,7 @@ impl PetApi {
         let request_body = Some(serde_json::to_vec(&form_pairs)?);
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.append_pet_note",
             method: "POST",
@@ -960,6 +971,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -1095,6 +1107,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart = Some(multipart);
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.attach_pet_files",
             method: "POST",
@@ -1106,6 +1119,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "ApiResponse",
@@ -1194,6 +1208,7 @@ impl PetApi {
         let request_body = Some(object_serializer::serialize(&adoption)?.into_bytes());
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.create_adoption",
             method: "POST",
@@ -1205,6 +1220,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Adoption",
@@ -1343,6 +1359,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.delete_pet",
             method: "DELETE",
@@ -1354,6 +1371,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -1478,6 +1496,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.download_pet_document",
             method: "GET",
@@ -1489,6 +1508,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/octet-stream"],
             content_type: request_content_type,
             return_type: "ByteStream",
@@ -1587,6 +1607,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.find_pets_born_on",
             method: "GET",
@@ -1598,6 +1619,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Vec<Pet>",
@@ -1777,6 +1799,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.find_pets_by_status",
             method: "GET",
@@ -1788,6 +1811,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Vec<Pet>",
@@ -1892,6 +1916,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.get_external_pet_info",
             method: "GET",
@@ -1903,6 +1928,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Pet",
@@ -2008,6 +2034,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.get_multi_server_pet_info",
             method: "GET",
@@ -2019,6 +2046,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Pet",
@@ -2117,6 +2145,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.get_pet_avatar",
             method: "GET",
@@ -2128,6 +2157,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["image/jpeg", "image/png"],
             content_type: request_content_type,
             return_type: "ByteStream",
@@ -2231,6 +2261,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.get_pet_avatar_thumbnail",
             method: "GET",
@@ -2242,6 +2273,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Vec<u8>",
@@ -2365,6 +2397,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.get_pet_by_id",
             method: "GET",
@@ -2376,6 +2409,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Pet",
@@ -2572,6 +2606,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.get_pet_by_name",
             method: "GET",
@@ -2583,6 +2618,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Pet",
@@ -2739,6 +2775,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.get_pet_by_note",
             method: "GET",
@@ -2750,6 +2787,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Pet",
@@ -2850,6 +2888,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.get_pet_passport",
             method: "GET",
@@ -2861,6 +2900,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json", "application/vnd.petstore.passport+json"],
             content_type: request_content_type,
             return_type: "PetPassport",
@@ -2982,6 +3022,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.get_pet_photo",
             method: "GET",
@@ -2993,6 +3034,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["image/jpeg", "image/png", "application/json"],
             content_type: request_content_type,
             return_type: "ByteStream",
@@ -3203,6 +3245,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.get_pet_summary",
             method: "GET",
@@ -3214,6 +3257,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["text/plain"],
             content_type: request_content_type,
             return_type: "String",
@@ -3526,6 +3570,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.get_pet_tag",
             method: "GET",
@@ -3537,6 +3582,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Pet",
@@ -3641,6 +3687,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.get_staging_pet_info",
             method: "GET",
@@ -3652,6 +3699,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Pet",
@@ -3753,6 +3801,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.list_pet_archive",
             method: "GET",
@@ -3764,6 +3813,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "PetArchivePage",
@@ -3913,6 +3963,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.list_pet_catalog",
             method: "GET",
@@ -3924,6 +3975,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "PetCatalogPage",
@@ -4066,6 +4118,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.list_pet_events",
             method: "GET",
@@ -4077,6 +4130,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "PetEventPage",
@@ -4227,6 +4281,7 @@ impl PetApi {
             path = url.to_string();
             query_params.clear();
         }
+        let ordered_multipart = None;
         let mut params = InvokeApiParams {
             operation: "PetApi.list_pet_feed",
             method: "GET",
@@ -4238,6 +4293,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Vec<Pet>",
@@ -4374,6 +4430,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.list_pet_matches",
             method: "GET",
@@ -4385,6 +4442,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "PetMatchPage",
@@ -4497,6 +4555,7 @@ impl PetApi {
             path = url.to_string();
             query_params.clear();
         }
+        let ordered_multipart = None;
         let mut params = InvokeApiParams {
             operation: "PetApi.list_pet_next_url",
             method: "GET",
@@ -4508,6 +4567,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "PetNextUrlPage",
@@ -4646,6 +4706,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.list_pet_notes",
             method: "GET",
@@ -4657,6 +4718,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "PetNotePage",
@@ -4820,6 +4882,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.list_pet_offsets",
             method: "GET",
@@ -4831,6 +4894,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "PetOffsetPage",
@@ -5000,6 +5064,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.list_pet_page_numbers",
             method: "GET",
@@ -5011,6 +5076,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "PetPageNumberPage",
@@ -5180,6 +5246,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.list_pets_after",
             method: "GET",
@@ -5191,6 +5258,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "PetAfterPage",
@@ -5298,6 +5366,7 @@ impl PetApi {
         let request_body = Some(object_serializer::serialize(&post_note_request)?.into_bytes());
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.post_note",
             method: "POST",
@@ -5309,6 +5378,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -5377,6 +5447,7 @@ impl PetApi {
         let request_body = Some(object_serializer::serialize(&post_note_request)?.into_bytes());
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.post_note_xml",
             method: "POST",
@@ -5388,6 +5459,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -5501,6 +5573,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.read_pet_as_machine",
             method: "GET",
@@ -5512,6 +5585,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Pet",
@@ -5608,6 +5682,7 @@ impl PetApi {
         let request_body = Some(object_serializer::serialize(&pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields)?.into_bytes());
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.record_pet_catalog_entry",
             method: "POST",
@@ -5619,6 +5694,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -5770,6 +5846,7 @@ impl PetApi {
         let request_body = Some(serde_json::to_vec(&form_pairs)?);
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.register_pet_webhook",
             method: "POST",
@@ -5781,6 +5858,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -5934,6 +6012,7 @@ impl PetApi {
         }
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.schedule_pet_reminder",
             method: "POST",
@@ -5945,6 +6024,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -6144,6 +6224,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.search_pets_by_owner",
             method: "GET",
@@ -6155,6 +6236,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "PetNotePage",
@@ -6284,6 +6366,7 @@ impl PetApi {
             Some(object_serializer::serialize(&set_pet_avatar_request)?.into_bytes());
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.set_pet_avatar",
             method: "PUT",
@@ -6295,6 +6378,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -6393,6 +6477,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.set_pet_avatar_jpeg",
             method: "PUT",
@@ -6404,6 +6489,7 @@ impl PetApi {
             body: request_body,
             source: request_source,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -6502,6 +6588,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.set_pet_avatar_png",
             method: "PUT",
@@ -6513,6 +6600,7 @@ impl PetApi {
             body: request_body,
             source: request_source,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -6615,6 +6703,7 @@ impl PetApi {
             Some(object_serializer::serialize(&set_pet_avatar_thumbnail_request)?.into_bytes());
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.set_pet_avatar_thumbnail",
             method: "PUT",
@@ -6626,6 +6715,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",
@@ -6799,6 +6889,7 @@ impl PetApi {
         let request_body = Some(serde_json::to_vec(&form_pairs)?);
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.set_pet_preferences",
             method: "POST",
@@ -6810,6 +6901,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "ApiResponse",
@@ -6914,6 +7006,7 @@ impl PetApi {
         let request_body = Some(object_serializer::serialize(&pet)?.into_bytes());
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.update_pet",
             method: "PUT",
@@ -6925,6 +7018,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Pet",
@@ -7047,6 +7141,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart = Some(multipart);
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.upload_pet_certificate",
             method: "POST",
@@ -7058,6 +7153,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "ApiResponse",
@@ -7216,6 +7312,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart = Some(multipart);
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.upload_pet_document",
             method: "POST",
@@ -7227,6 +7324,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "ApiResponse",
@@ -7339,6 +7437,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.upload_pet_document_octet",
             method: "POST",
@@ -7350,6 +7449,7 @@ impl PetApi {
             body: request_body,
             source: request_source,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "ApiResponse",
@@ -7502,6 +7602,7 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "PetApi.upload_pet_scan",
             method: "PUT",
@@ -7513,6 +7614,7 @@ impl PetApi {
             body: request_body,
             source: request_source,
             multipart,
+            ordered_multipart,
             accepts: vec!["*/*"],
             content_type: request_content_type,
             return_type: "ByteStream",

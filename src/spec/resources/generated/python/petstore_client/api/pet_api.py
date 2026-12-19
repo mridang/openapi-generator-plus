@@ -1452,7 +1452,7 @@ class PetApi(BaseApi):
             body["files"] = options.files
         if options is not None:
             body["metadata"] = ValueSerializer.encoded_part(
-                options.metadata, "application/json", {}
+                options.metadata, "application/json", {}, None
             )
         return await self._invoke_api_for_result(
             "POST",
@@ -1686,7 +1686,10 @@ class PetApi(BaseApi):
             body["file"] = options.file
         if options is not None and options.caption is not None:
             body["caption"] = ValueSerializer.encoded_part(
-                options.caption, "text/markdown", {"X-Caption-Format": "commonmark"}
+                options.caption,
+                "text/markdown",
+                {"X-Caption-Format": "commonmark"},
+                None,
             )
         return await self._invoke_api_for_result(
             "POST",
@@ -5630,7 +5633,7 @@ class PetApi(BaseApi):
             body["limits"] = options.limits
         if options is not None and options.labels is not None:
             body["labels"] = ValueSerializer.encoded_part(
-                options.labels, "application/json", {}
+                options.labels, "application/json", {}, None
             )
         return await self._invoke_api_for_result(
             "POST",

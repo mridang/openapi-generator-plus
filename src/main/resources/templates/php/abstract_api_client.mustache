@@ -230,7 +230,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         bool $noRedirect = false,
         bool $noDefaultHeaders = false,
     ): ApiHttpResponse {
-        if (is_array($body)) {
+        if (is_array($body) || $body instanceof OrderedParts) {
             [$boundary, $body] = $this->multipartSource($body);
             $headers = self::multipartHeaders($headers, $boundary);
         }
@@ -760,7 +760,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         ?int $maxRetries = null,
         ?int $idleTimeoutMs = null,
     ): ByteStream {
-        if (is_array($body)) {
+        if (is_array($body) || $body instanceof OrderedParts) {
             [$boundary, $body] = $this->multipartSource($body);
             $attemptHeaders = $headers;
             $headers = static fn (): array => self::multipartHeaders($attemptHeaders(), $boundary);
@@ -1875,19 +1875,27 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      *
      * @throws \InvalidArgumentException if a name or filename holds CR, LF or NUL, or a file cannot be read
      */
-    protected function multipartSource(array $body): array
+    protected function multipartSource(array|OrderedParts $body): array
     {
         $boundary = '----OpenAPIPhp' . bin2hex(random_bytes(16));
         $crlf = "\r\n";
         /** @var list<string|BodySource> $pieces */
         $pieces = [];
         $text = '';
-        foreach ($body as $name => $value) {
+        /* An ordered body (D287) has unnamed parts: each item is one part with a null name. */
+        $ordered = $body instanceof OrderedParts;
+        $fields = $body instanceof OrderedParts ? $body->parts : $body;
+        $entries = $ordered
+            ? array_map(static fn (mixed $part): array => [null, $part], $fields)
+            : array_map(static fn (mixed $value, int|string $name): array => [$name, $value], $fields, array_keys($fields));
+        foreach ($entries as [$name, $value]) {
             /* W-new-2: reject field-NAME CR/LF/NUL up-front to prevent
              * Content-Disposition header injection. */
-            self::validateMultipartFieldName((string) $name);
-            $quotedName = self::escapeMultipartFieldName((string) $name);
-            $values = is_array($value) ? $value : [$value];
+            if ($name !== null) {
+                self::validateMultipartFieldName((string) $name);
+            }
+            $quotedName = $name === null ? '' : self::escapeMultipartFieldName((string) $name);
+            $values = $ordered || !is_array($value) ? [$value] : $value;
             foreach ($values as $v) {
                 /* A part whose Encoding Object declares a Content-Type or part headers. */
                 $encoding = null;
@@ -1895,7 +1903,24 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                     $encoding = $v;
                     $v = $v->value;
                 }
-                $disposition = 'form-data; name="' . $quotedName . '"';
+                /* A part whose nested encoding applies (#69) is a multipart body of its own: its head carries the
+                 * body's boundary, then the body, which is built by this same function. */
+                if ($encoding !== null && self::isNestedMultipart($encoding)) {
+                    $nestedDisposition = $name === null ? 'form-data' : 'form-data; name="' . $quotedName . '"';
+                    [$innerBoundary, $innerSource] = $this->multipartSource(self::nestedBody($v, $encoding->nested ?? []));
+                    $text .= '--' . $boundary . $crlf;
+                    $text .= 'Content-Disposition: ' . $nestedDisposition . $crlf;
+                    $text .= 'Content-Type: ' . $encoding->contentType . '; boundary=' . $innerBoundary . $crlf;
+                    foreach ($encoding->headers as $headerName => $headerValue) {
+                        $text .= $headerName . ': ' . $headerValue . $crlf;
+                    }
+                    $text .= $crlf;
+                    $pieces[] = $text;
+                    $pieces[] = $innerSource;
+                    $text = $crlf;
+                    continue;
+                }
+                $disposition = $name === null ? 'form-data' : 'form-data; name="' . $quotedName . '"';
                 $partType = null;
                 $file = null;
                 $content = '';
@@ -1909,30 +1934,44 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                      * the Content-Type is guessed from its extension. */
                     $file = $v;
                     $filename = (string) $name;
-                    self::validateMultipartFilename($filename);
-                    $partType = $this->guessMimeType(null, $filename);
-                    $disposition .= '; ' . self::buildFilenameDirective($filename);
+                    if ($name !== null) {
+                        self::validateMultipartFilename($filename);
+                    }
+                    $partType = $name === null ? 'application/octet-stream' : $this->guessMimeType(null, $filename);
+                    if ($name !== null) {
+                        $disposition .= '; ' . self::buildFilenameDirective($filename);
+                    }
                 } elseif ($v instanceof \SplFileObject) {
                     $path = $v->getRealPath();
                     $filename = $v->getFilename();
-                    self::validateMultipartFilename($filename);
+                    if ($name !== null) {
+                        self::validateMultipartFilename($filename);
+                    }
                     $source = $path !== false ? $path : $v->getPathname();
                     if (!is_file($source) || !is_readable($source)) {
                         throw new \InvalidArgumentException(
                             sprintf('Failed to read multipart file "%s"', $source)
                         );
                     }
-                    $partType = $this->guessMimeType($path !== false ? $path : null, $filename);
+                    $partType = $name === null
+                        ? 'application/octet-stream'
+                        : $this->guessMimeType($path !== false ? $path : null, $filename);
                     $file = BodySource::ofFile($source);
-                    $disposition .= '; ' . self::buildFilenameDirective($filename);
+                    if ($name !== null) {
+                        $disposition .= '; ' . self::buildFilenameDirective($filename);
+                    }
                 } elseif (is_resource($v) || $v instanceof \Psr\Http\Message\StreamInterface) {
                     /* The caller owns the stream: it is read once as it is sent and never closed.
                      * The field name is the filename, as for a body source. */
                     $file = BodySource::once($v);
                     $filename = (string) $name;
-                    self::validateMultipartFilename($filename);
-                    $partType = $this->guessMimeType(null, $filename);
-                    $disposition .= '; ' . self::buildFilenameDirective($filename);
+                    if ($name !== null) {
+                        self::validateMultipartFilename($filename);
+                    }
+                    $partType = $name === null ? 'application/octet-stream' : $this->guessMimeType(null, $filename);
+                    if ($name !== null) {
+                        $disposition .= '; ' . self::buildFilenameDirective($filename);
+                    }
                 } elseif (is_object($v)) {
                     $partType = 'application/json';
                     $content = ObjectSerializer::serialize($v);
@@ -1965,6 +2004,68 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         $pieces[] = $text;
 
         return [$boundary, BodySource::composed($pieces)];
+    }
+
+    /** Whether a part's declared Content-Type is multipart, the only type a nested encoding applies to (#69). */
+    private static function isNestedMultipart(EncodedPart $encoding): bool
+    {
+        return $encoding->nested !== null && $encoding->contentType !== null
+            && str_starts_with(strtolower($encoding->contentType), 'multipart/');
+    }
+
+    /**
+     * The body a nested encoding sends (#69): a positional body is an ordered list, one part per item with its
+     * position's encoding; a named body is the JSON form of the value, each property with the encoding declared
+     * for it. A structured property is sent as JSON text and a binary one as its base64 text (a recorded limit, D287).
+     *
+     * @param mixed $value the value of the part
+     * @param array<string, mixed> $nested the nested encoding
+     * @return array<int|string, mixed>|OrderedParts the body
+     */
+    private static function nestedBody(mixed $value, array $nested): array|OrderedParts
+    {
+        /** @var array<string, array{contentType: ?string, headers: array<string, string>}> $named */
+        $named = $nested['named'];
+        /** @var list<array{contentType: ?string, headers: array<string, string>}> $prefix */
+        $prefix = $nested['prefix'];
+        /** @var array{contentType: ?string, headers: array<string, string>}|null $itemEncoding */
+        $itemEncoding = $nested['item'];
+        if ($prefix !== [] || $itemEncoding !== null) {
+            if (!is_array($value) || !array_is_list($value)) {
+                throw new \InvalidArgumentException('A nested positional encoding needs a list value');
+            }
+            $parts = [];
+            foreach ($value as $index => $item) {
+                if ($item === null) {
+                    continue;
+                }
+                $position = $prefix[$index] ?? $itemEncoding;
+                $parts[] = $position === null
+                    ? $item
+                    : new EncodedPart($item, $position['contentType'], $position['headers']);
+            }
+
+            return new OrderedParts($parts);
+        }
+        $fields = [];
+        /** @var array<string, mixed> $decoded */
+        $decoded = json_decode(ObjectSerializer::serialize($value), true);
+        foreach ($decoded as $key => $field) {
+            $declared = $named[$key] ?? null;
+            foreach (is_array($field) && array_is_list($field) ? $field : [$field] as $item) {
+                if ($item === null) {
+                    continue;
+                }
+                $structured = is_array($item);
+                $text = $structured ? json_encode($item) : (is_bool($item) ? ($item ? 'true' : 'false') : (string) $item);
+                $type = $declared['contentType'] ?? ($structured ? 'application/json' : null);
+                $fields[$key][] = $declared === null && !$structured
+                    ? $text
+                    : new EncodedPart($text, $type, $declared['headers'] ?? []);
+            }
+        }
+
+        return $fields;
     }
 
     /**
