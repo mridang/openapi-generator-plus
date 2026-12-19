@@ -231,4 +231,47 @@ class DecidedResponseHeadersTest {
         assertFalse(decided.readsBeyondText());
         assertTrue(decided.declaresParsedKinds());
     }
+
+    private static CodegenResponse coded(String code, boolean isDefault, CodegenProperty... headers) {
+        CodegenResponse response = response(false, headers);
+        response.code = code;
+        response.isDefault = isDefault;
+        return response;
+    }
+
+    private static List<DecidedResponseHeaders> errors(CodegenResponse... responses) {
+        CodegenOperation op = new CodegenOperation();
+        op.responses = new ArrayList<>(List.of(responses));
+        return DecidedResponseHeaders.ofErrors(Map.of(), op, "ReadItem", dialect(SetCookie.NONE));
+    }
+
+    @Test
+    void anErrorResponseThatDeclaresHeadersHasATypeNamedAfterItsStatus() {
+        List<DecidedResponseHeaders> types = errors(
+                coded("404", false, scalar("Retry-After", Kind.INTEGER)),
+                coded("4XX", false, scalar("X-Hint", Kind.STRING)),
+                coded("5XX", false, scalar("X-Trace", Kind.STRING)),
+                coded("0", true, scalar("X-Other", Kind.STRING)));
+        assertEquals(
+                List.of("ReadItem404ResponseHeaders", "ReadItemClientResponseHeaders",
+                        "ReadItemServerResponseHeaders", "ReadItemDefaultResponseHeaders"),
+                types.stream().map(DecidedResponseHeaders::className).collect(Collectors.toList()));
+        assertEquals("Retry-After", types.get(0).headers().get(0).wireName());
+    }
+
+    @Test
+    void anErrorResponseWithoutHeadersHasNoType() {
+        assertTrue(errors(coded("404", false), coded("500", false, scalar("Content-Type", Kind.STRING))).isEmpty());
+    }
+
+    @Test
+    void successHeadersAreNotMixedIntoTheErrorTypes() {
+        CodegenOperation op = new CodegenOperation();
+        CodegenResponse ok = response(true, scalar("X-Revision", Kind.INTEGER));
+        ok.code = "200";
+        op.responses = new ArrayList<>(List.of(ok, coded("404", false, scalar("Retry-After", Kind.INTEGER))));
+        assertEquals(List.of("X-Revision"), DecidedResponseHeaders.of(op, "ReadItem", dialect(SetCookie.NONE))
+                .headers().stream().map(Header::wireName).collect(Collectors.toList()));
+        assertEquals(1, DecidedResponseHeaders.ofErrors(Map.of(), op, "ReadItem", dialect(SetCookie.NONE)).size());
+    }
 }
