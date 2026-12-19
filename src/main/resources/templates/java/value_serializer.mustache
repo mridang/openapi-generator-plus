@@ -4,6 +4,7 @@ package {{invokerPackage}}.api;
 
 import {{invokerPackage}}.ObjectSerializer;
 import {{invokerPackage}}.{{secretTypeName}};
+import {{invokerPackage}}.errors.SerializationException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -366,10 +367,11 @@ final class ValueSerializer {
      * @param chosen  the type the caller chose, or {@code null} for the SDK's default
      * @param allowed the listed types, lower case
      * @return the chosen type, or {@code null} when none was chosen
-     * @throws IllegalArgumentException when the chosen type is not listed
+     * @throws SerializationException when the chosen type is not listed
      */
     @Nullable
-    public static String partContentType(String field, @Nullable String chosen, List<String> allowed) {
+    public static String partContentType(String field, @Nullable String chosen, List<String> allowed)
+            throws SerializationException {
         if (chosen == null || chosen.isEmpty()) {
             return null;
         }
@@ -381,7 +383,7 @@ final class ValueSerializer {
                 return chosen;
             }
         }
-        throw new IllegalArgumentException(
+        throw new SerializationException(
                 "Part '" + field + "' content type '" + chosen + "' is not one of: " + String.join(", ", allowed));
     }
 
@@ -404,11 +406,12 @@ final class ValueSerializer {
      * @param fixed    the headers the document fixes
      * @param supplied the headers the caller may supply
      * @return the headers to send
-     * @throws IllegalArgumentException when a supplied value holds a control character
+     * @throws SerializationException when a supplied value holds a control character
      */
     @SafeVarargs
     public static List<Map.Entry<String, String>> partHeaders(
-            String field, List<Map.Entry<String, String>> fixed, Map.Entry<String, String>... supplied) {
+            String field, List<Map.Entry<String, String>> fixed, Map.Entry<String, String>... supplied)
+            throws SerializationException {
         List<Map.Entry<String, String>> all = new ArrayList<>(fixed);
         for (Map.Entry<String, String> header : supplied) {
             String value = header.getValue();
@@ -418,7 +421,7 @@ final class ValueSerializer {
             for (int i = 0; i < value.length(); i++) {
                 char c = value.charAt(i);
                 if ((c < 0x20 && c != '\t') || c == 0x7f) {
-                    throw new IllegalArgumentException("Part header '" + header.getKey() + "' of part '" + field
+                    throw new SerializationException("Part header '" + header.getKey() + "' of part '" + field
                             + "' contains a line break or control character");
                 }
             }
