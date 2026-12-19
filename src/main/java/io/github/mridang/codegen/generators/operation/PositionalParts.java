@@ -12,7 +12,9 @@ import java.util.HashMap;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import javax.annotation.Nullable;
 
 /**
@@ -22,6 +24,9 @@ import javax.annotation.Nullable;
  * value is dropped, and a reference to a component header is not followed here, so it is dropped too.
  */
 public final class PositionalParts {
+
+    /** Part headers an encoding may not set: the generator writes these itself. */
+    private static final Set<String> RESERVED_PART_HEADERS = Set.of("content-type", "content-disposition");
 
     private PositionalParts() {
     }
@@ -275,7 +280,7 @@ public final class PositionalParts {
         if (declaredHeaders instanceof Map) {
             for (final Map.Entry<String, Object> entry : ((Map<String, Object>) declaredHeaders).entrySet()) {
                 final String name = entry.getKey();
-                if (!"content-type".equalsIgnoreCase(name) && !"content-disposition".equalsIgnoreCase(name)
+                if (!RESERVED_PART_HEADERS.contains(name.toLowerCase(Locale.ROOT))
                         && name.matches("[!#$%&'*+.^_`|~0-9A-Za-z-]+")
                         && entry.getValue() instanceof Map) {
                     final String value = fixedValue((Map<String, Object>) entry.getValue());
