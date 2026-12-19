@@ -1860,6 +1860,8 @@ class StoreApi(BaseApi):
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: Memo
         :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        :raises ServerException: on HTTP 5XX
 
         Response 200 example: A short memo
         # >>> {"memoId":"m1","text":"Restock on Friday"}
@@ -1896,6 +1898,8 @@ class StoreApi(BaseApi):
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        :raises ServerException: on HTTP 5XX
         """
         if memo_id is None or memo_id == "":
             raise ValueError(

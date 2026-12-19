@@ -984,6 +984,10 @@ class TestMocking:
         assert "get_pet_passport_with_http_info" in pet_listed
         assert "get_pet_photo" in pet_listed
         assert "get_pet_photo_with_http_info" in pet_listed
+        assert "get_pet_photo_jpeg" in pet_listed
+        assert "get_pet_photo_jpeg_with_http_info" in pet_listed
+        assert "get_pet_photo_png" in pet_listed
+        assert "get_pet_photo_png_with_http_info" in pet_listed
         assert "get_pet_summary" in pet_listed
         assert "get_pet_summary_with_http_info" in pet_listed
         assert "get_pet_tag" in pet_listed

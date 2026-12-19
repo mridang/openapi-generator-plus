@@ -839,6 +839,8 @@ module Petstore::Client
       # Extension x-audience: internal-tools
       # @return [Memo]
       # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
+      # @raise [::Petstore::Client::Errors::ServerException] on HTTP 5XX
       def get_memo(memo_id, options = nil, server: nil)
         result = get_memo_with_http_info(memo_id, options, server: server)
         # This operation declares a non-void return type. When the server
@@ -859,6 +861,8 @@ module Petstore::Client
 
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
+      # @raise [::Petstore::Client::Errors::ServerException] on HTTP 5XX
       def get_memo_with_http_info(memo_id, options = nil, server: nil)
         if memo_id.nil?
           raise ArgumentError,

@@ -1081,6 +1081,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///   - server: Optional per-operation server override.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
+  ///   - ``ServerException`` on HTTP 5XX
+  ///
   /// ### `memoId` — Example
   ///
   /// ```json
@@ -1109,6 +1113,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Performs the getMemo operation and returns the full API result.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
+  ///   - ``ServerException`` on HTTP 5XX
   public func getMemoWithHTTPInfo(
     memoId: String, server: (any GetMemoServer)? = nil, options: GetMemoOptions? = nil
   ) async throws -> ApiResult<Memo> {

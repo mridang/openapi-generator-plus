@@ -40,6 +40,8 @@ use PetstoreClient\Api\Options\GetPetByNameOptions;
 use PetstoreClient\Api\Options\GetPetByNoteOptions;
 use PetstoreClient\Api\Options\GetPetPassportOptions;
 use PetstoreClient\Api\Options\GetPetPhotoOptions;
+use PetstoreClient\Api\Options\GetPetPhotoJpegOptions;
+use PetstoreClient\Api\Options\GetPetPhotoPngOptions;
 use PetstoreClient\Api\Options\GetPetSummaryOptions;
 use PetstoreClient\Api\Options\GetPetTagOptions;
 use PetstoreClient\Api\Options\GetStagingPetInfoOptions;
@@ -491,6 +493,46 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function getPetPhotoWithHttpInfo(int $petId, int $photoId, ?GetPetPhotoOptions $options = null): ApiResult;
+
+    /**
+     * Get a photo or its metadata
+     * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+     * @param GetPetPhotoJpegOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    public function getPetPhotoJpeg(int $petId, int $photoId, ?GetPetPhotoJpegOptions $options = null): ByteStream;
+
+    /**
+     * @param GetPetPhotoJpegOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<ByteStream>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function getPetPhotoJpegWithHttpInfo(int $petId, int $photoId, ?GetPetPhotoJpegOptions $options = null): ApiResult;
+
+    /**
+     * Get a photo or its metadata
+     * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+     * @param GetPetPhotoPngOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    public function getPetPhotoPng(int $petId, int $photoId, ?GetPetPhotoPngOptions $options = null): ByteStream;
+
+    /**
+     * @param GetPetPhotoPngOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<ByteStream>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function getPetPhotoPngWithHttpInfo(int $petId, int $photoId, ?GetPetPhotoPngOptions $options = null): ApiResult;
 
     /**
      * Get a <plain> "text" summary & it's short

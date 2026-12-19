@@ -71,7 +71,7 @@ Close the client to release its connections: requests already in flight finish, 
 
 ### Raw responses
 
-Every operation has a `...WithHTTPInfo` variant returning an `*ApiResult[T]` with `StatusCode`, `Data`, `RawBody` and `Headers`. It is the way to read a response header: `Headers.Get(name)` returns one value (for `Set-Cookie`, the first line) and `Headers.Values(name)` returns every line of a repeated header. An operation whose success response declares headers also has an `options.<Operation>ResponseHeaders` type; `options.New<Operation>ResponseHeadersFrom(result.Headers)` reads them in their declared types.
+Every operation has a `...WithHTTPInfo` variant returning an `*ApiResult[T]` with `StatusCode`, `Data`, `RawBody` and `Headers`. It is the way to read a response header: `Headers.Get(name)` returns one value (for `Set-Cookie`, the first line) and `Headers.Values(name)` returns every line of a repeated header. An operation whose success response declares headers also has an `options.<Operation>ResponseHeaders` type; `options.New<Operation>ResponseHeadersFrom(result.Headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `options.<Operation><Status>ResponseHeaders` type, where the status is the code (404), Client for 4XX, Server for 5XX or Default, read the same way from the error's response headers.
 
 ### Timeouts
 

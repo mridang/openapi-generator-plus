@@ -1325,6 +1325,43 @@ defmodule PetstoreClient.Api.PetApiTest do
     Agent.stop(name)
   end
 
+  @tag bhv: "operations502"
+  test "a typed media type method sends only its own media type in Accept" do
+    {:ok, name} = HeaderCapturingApiClient.start()
+    config = PetstoreClient.Configuration.new(base_url: "http://localhost")
+    api = PetstoreClient.Api.PetApi.new(HeaderCapturingApiClient, config, nil, %{})
+
+    assert {:ok, photo} = PetstoreClient.Api.PetApi.get_pet_photo_jpeg(api, 1, 1)
+    assert {:ok, "png"} = PetstoreClient.ByteStream.read_all(photo)
+
+    accept =
+      for {header, value} <- HeaderCapturingApiClient.captured_headers(name),
+          String.downcase(header) == "accept",
+          do: value
+
+    assert accept == ["image/jpeg"]
+
+    Agent.stop(name)
+  end
+
+  @tag bhv: "operations503"
+  test "a call without a per call Accept sends every declared media type in order" do
+    {:ok, name} = HeaderCapturingApiClient.start()
+    config = PetstoreClient.Configuration.new(base_url: "http://localhost")
+    api = PetstoreClient.Api.PetApi.new(HeaderCapturingApiClient, config, nil, %{})
+
+    assert {:ok, _photo} = PetstoreClient.Api.PetApi.get_pet_photo(api, 1, 1)
+
+    accept =
+      for {header, value} <- HeaderCapturingApiClient.captured_headers(name),
+          String.downcase(header) == "accept",
+          do: value
+
+    assert accept == ["image/jpeg, image/png, application/json"]
+
+    Agent.stop(name)
+  end
+
   defp credential(label), do: %{auth_headers: %{"Authorization" => label}}
 
   defp delete_with(default, schemes) do
@@ -2885,6 +2922,42 @@ defmodule PetstoreClient.Api.PetApiTest do
     @impl true
     def get_pet_photo_with_http_info(_api, pet_id, photo_id, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :get_pet_photo_with_http_info, [pet_id, photo_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def get_pet_photo_jpeg(_api, pet_id, photo_id, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :get_pet_photo_jpeg, [pet_id, photo_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def get_pet_photo_jpeg!(_api, pet_id, photo_id, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :get_pet_photo_jpeg!, [pet_id, photo_id]})
+      raise failure()
+    end
+
+    @impl true
+    def get_pet_photo_jpeg_with_http_info(_api, pet_id, photo_id, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :get_pet_photo_jpeg_with_http_info, [pet_id, photo_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def get_pet_photo_png(_api, pet_id, photo_id, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :get_pet_photo_png, [pet_id, photo_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def get_pet_photo_png!(_api, pet_id, photo_id, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :get_pet_photo_png!, [pet_id, photo_id]})
+      raise failure()
+    end
+
+    @impl true
+    def get_pet_photo_png_with_http_info(_api, pet_id, photo_id, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :get_pet_photo_png_with_http_info, [pet_id, photo_id]})
       {:error, failure()}
     end
 

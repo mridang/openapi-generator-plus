@@ -10,7 +10,9 @@ import {{modelPackage}}.*
 import {{apiPackage}}.options.GetBySwatchOptions
 import {{apiPackage}}.options.GetInventoryOptions
 import {{apiPackage}}.options.GetOrderByTrackingIdOptions
+import {{apiPackage}}.options.GetMemo404ResponseHeaders
 import {{apiPackage}}.options.GetMemoResponseHeaders
+import {{apiPackage}}.options.GetMemoServerResponseHeaders
 import {{apiPackage}}.options.SearchStoreOptions
 import io.ktor.client.HttpClient
 import {{invokerPackage}}.FakeEngine
@@ -944,6 +946,30 @@ class StoreApiTest {
                 }
 
             assertEquals("Response header 'X-Expires-At' is not a valid date-time: 'soon'", error.message)
+        }
+
+        @Test
+        @Tag("headers802")
+        @DisplayName("a 4xx response's typed headers read each declared header in its type leaving absent ones empty")
+        fun aClientErrorResponsesTypedHeadersReadEachDeclaredHeaderInItsTypeLeavingAbsentOnesEmpty() {
+            val headers = GetMemo404ResponseHeaders.from({{invokerPackage}}.ResponseHeaders.of(mapOf("x-request-id" to listOf("r1"), "RETRY-AFTER" to listOf("7"))))
+            val absent = GetMemo404ResponseHeaders.from({{invokerPackage}}.ResponseHeaders.of(emptyMap()))
+
+            assertEquals("r1", headers.xRequestId)
+            assertEquals(7L, headers.retryAfter)
+            assertNull(absent.xRequestId)
+            assertNull(absent.retryAfter)
+        }
+
+        @Test
+        @Tag("headers803")
+        @DisplayName("a 5xx response's typed headers read each declared header in its type leaving absent ones empty")
+        fun aServerErrorResponsesTypedHeadersReadEachDeclaredHeaderInItsTypeLeavingAbsentOnesEmpty() {
+            val headers = GetMemoServerResponseHeaders.from({{invokerPackage}}.ResponseHeaders.of(mapOf("x-trace-id" to listOf("t1"))))
+            val absent = GetMemoServerResponseHeaders.from({{invokerPackage}}.ResponseHeaders.of(emptyMap()))
+
+            assertEquals("t1", headers.xTraceId)
+            assertNull(absent.xTraceId)
         }
     }
 }

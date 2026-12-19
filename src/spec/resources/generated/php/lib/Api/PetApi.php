@@ -46,6 +46,8 @@ use PetstoreClient\Api\Options\GetPetByNameOptions;
 use PetstoreClient\Api\Options\GetPetByNoteOptions;
 use PetstoreClient\Api\Options\GetPetPassportOptions;
 use PetstoreClient\Api\Options\GetPetPhotoOptions;
+use PetstoreClient\Api\Options\GetPetPhotoJpegOptions;
+use PetstoreClient\Api\Options\GetPetPhotoPngOptions;
 use PetstoreClient\Api\Options\GetPetSummaryOptions;
 use PetstoreClient\Api\Options\GetPetTagOptions;
 use PetstoreClient\Api\Options\GetStagingPetInfoOptions;
@@ -2237,6 +2239,242 @@ class PetApi extends BaseApi implements PetApiInterface
             rawQuery: $options?->rawQuery,
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'getPetPhoto',
+            urlTemplate: '/pet/{petId}/photos/{photoId}',
+            cancellationToken: $options?->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
+     * Get a photo or its metadata
+     * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+     * @param GetPetPhotoJpegOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    public function getPetPhotoJpeg(int $petId, int $photoId, ?GetPetPhotoJpegOptions $options = null): ByteStream
+    {
+        $apiResult = $this->getPetPhotoJpegWithHttpInfo($petId, $photoId, $options);
+        if ($apiResult->data === null) {
+            /* This operation declares a non-void return type, so an empty /
+             * undecodable response body is a contract violation. Surface it
+             * as the SDK's typed ApiException (with the status, body and
+             * headers) instead of returning a silent null, matching the
+             * throwing SDKs. */
+            throw new \PetstoreClient\Errors\ApiException(
+                $apiResult->statusCode,
+                'Expected a response body for getPetPhotoJpeg but received none',
+                $apiResult->headers,
+                $apiResult->rawBody
+            );
+        }
+        /** @var ByteStream $result */
+        $result = $apiResult->data;
+        return $result;
+    }
+
+    /**
+     * @param GetPetPhotoJpegOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<ByteStream>
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function getPetPhotoJpegWithHttpInfo(int $petId, int $photoId, ?GetPetPhotoJpegOptions $options = null): ApiResult
+    {
+        $path = '/pet/{petId}/photos/{photoId}';
+        /** @var string $pathValue */
+        $pathValue = ValueSerializer::serializeStyled(
+            'petId',
+            $petId,
+            'path',
+            'int',
+            null,
+            'simple',
+            false,
+        );
+        /* URL-encode the styled value for use as a URL path segment, preserving
+         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
+        $pathValue = strtr(rawurlencode($pathValue), [
+            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
+            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
+            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
+            '%2B' => '+',
+        ]);
+        $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
+        /** @var string $pathValue */
+        $pathValue = ValueSerializer::serializeStyled(
+            'photoId',
+            $photoId,
+            'path',
+            'int',
+            null,
+            'simple',
+            false,
+        );
+        /* URL-encode the styled value for use as a URL path segment, preserving
+         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
+        $pathValue = strtr(rawurlencode($pathValue), [
+            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
+            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
+            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
+            '%2B' => '+',
+        ]);
+        $path = str_replace('{' . 'photoId' . '}', $pathValue, $path);
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        $headerParams = [];
+        $requestBody = null;
+
+        /** @var ApiResult<ByteStream> $result */
+        $result = $this->invokeApiForStream(
+            'GET',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            ['image/jpeg'],
+            'application/json',
+            /* The security requirement is passed below as scheme ids; null lets
+             * BaseApi pick the credential of the scheme the operation requires. */
+            null,
+            $allowReservedKeys,
+            timeout: $options?->timeout,
+            headers: $options?->headers,
+            maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
+            securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
+            operationId: 'getPetPhoto_jpeg',
+            urlTemplate: '/pet/{petId}/photos/{photoId}',
+            cancellationToken: $options?->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
+     * Get a photo or its metadata
+     * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+     * @param GetPetPhotoPngOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    public function getPetPhotoPng(int $petId, int $photoId, ?GetPetPhotoPngOptions $options = null): ByteStream
+    {
+        $apiResult = $this->getPetPhotoPngWithHttpInfo($petId, $photoId, $options);
+        if ($apiResult->data === null) {
+            /* This operation declares a non-void return type, so an empty /
+             * undecodable response body is a contract violation. Surface it
+             * as the SDK's typed ApiException (with the status, body and
+             * headers) instead of returning a silent null, matching the
+             * throwing SDKs. */
+            throw new \PetstoreClient\Errors\ApiException(
+                $apiResult->statusCode,
+                'Expected a response body for getPetPhotoPng but received none',
+                $apiResult->headers,
+                $apiResult->rawBody
+            );
+        }
+        /** @var ByteStream $result */
+        $result = $apiResult->data;
+        return $result;
+    }
+
+    /**
+     * @param GetPetPhotoPngOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<ByteStream>
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function getPetPhotoPngWithHttpInfo(int $petId, int $photoId, ?GetPetPhotoPngOptions $options = null): ApiResult
+    {
+        $path = '/pet/{petId}/photos/{photoId}';
+        /** @var string $pathValue */
+        $pathValue = ValueSerializer::serializeStyled(
+            'petId',
+            $petId,
+            'path',
+            'int',
+            null,
+            'simple',
+            false,
+        );
+        /* URL-encode the styled value for use as a URL path segment, preserving
+         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
+        $pathValue = strtr(rawurlencode($pathValue), [
+            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
+            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
+            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
+            '%2B' => '+',
+        ]);
+        $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
+        /** @var string $pathValue */
+        $pathValue = ValueSerializer::serializeStyled(
+            'photoId',
+            $photoId,
+            'path',
+            'int',
+            null,
+            'simple',
+            false,
+        );
+        /* URL-encode the styled value for use as a URL path segment, preserving
+         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
+        $pathValue = strtr(rawurlencode($pathValue), [
+            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
+            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
+            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
+            '%2B' => '+',
+        ]);
+        $path = str_replace('{' . 'photoId' . '}', $pathValue, $path);
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        $headerParams = [];
+        $requestBody = null;
+
+        /** @var ApiResult<ByteStream> $result */
+        $result = $this->invokeApiForStream(
+            'GET',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            ['image/png'],
+            'application/json',
+            /* The security requirement is passed below as scheme ids; null lets
+             * BaseApi pick the credential of the scheme the operation requires. */
+            null,
+            $allowReservedKeys,
+            timeout: $options?->timeout,
+            headers: $options?->headers,
+            maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
+            securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
+            operationId: 'getPetPhoto_png',
             urlTemplate: '/pet/{petId}/photos/{photoId}',
             cancellationToken: $options?->cancellationToken,
         );

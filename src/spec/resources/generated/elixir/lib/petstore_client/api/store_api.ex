@@ -3347,6 +3347,15 @@ defmodule PetstoreClient.Api.StoreApi do
     * `{:ok, Memo}` on success.
     * `{:error, exception}` on failure.
 
+  ## Errors
+
+  The failure is one of these errors, by the status of the response. A status that is not listed
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
+
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
+
+    * HTTP 5XX: `PetstoreClient.Errors.ServerException`
+
   """
   @spec get_memo(t(), String.t(), PetstoreClient.Api.Options.GetMemoOptions.t() | nil, keyword()) ::
           {:ok, PetstoreClient.Models.Memo.t()} | {:error, Exception.t()}

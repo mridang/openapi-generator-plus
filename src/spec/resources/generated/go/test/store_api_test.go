@@ -1099,6 +1099,49 @@ func TestStoreApi_ADateTimeResponseHeaderThatIsNotRfc3339RaisesASerializationErr
 	}
 }
 
+// The typed headers of a 404 response read each declared header in its declared type, and leave an absent one nil.
+// bhv: headers802
+func TestStoreApi_TheTypedHeadersOfA404ResponseReadEachDeclaredHeaderInItsType(t *testing.T) {
+	t.Parallel()
+	headers, err := options.NewGetMemo404ResponseHeadersFrom(petstore.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}, "RETRY-AFTER": {"7"}}))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if requestID := headers.XRequestId(); requestID == nil || *requestID != "r1" {
+		t.Errorf("expected request id r1, got %v", requestID)
+	}
+	if retryAfter := headers.RetryAfter(); retryAfter == nil || *retryAfter != 7 {
+		t.Errorf("expected retry after 7, got %v", retryAfter)
+	}
+	absent, err := options.NewGetMemo404ResponseHeadersFrom(petstore.NewResponseHeaders(map[string][]string{}))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if absent.XRequestId() != nil || absent.RetryAfter() != nil {
+		t.Errorf("expected absent 404 headers to be nil, got %v and %v", absent.XRequestId(), absent.RetryAfter())
+	}
+}
+
+// The typed headers of a 5XX response read each declared header in its declared type, and leave an absent one nil.
+// bhv: headers803
+func TestStoreApi_TheTypedHeadersOfA5XXResponseReadEachDeclaredHeaderInItsType(t *testing.T) {
+	t.Parallel()
+	headers, err := options.NewGetMemoServerResponseHeadersFrom(petstore.NewResponseHeaders(map[string][]string{"X-Trace-Id": {"t1"}}))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if traceID := headers.XTraceId(); traceID == nil || *traceID != "t1" {
+		t.Errorf("expected trace id t1, got %v", traceID)
+	}
+	absent, err := options.NewGetMemoServerResponseHeadersFrom(petstore.NewResponseHeaders(map[string][]string{}))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if absent.XTraceId() != nil {
+		t.Errorf("expected absent 5XX trace id to be nil, got %v", *absent.XTraceId())
+	}
+}
+
 // A PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method.
 // bhv: operations166
 func TestStoreApi_APATCHHEADOPTIONSOrTRACEOperationIsSentWithItsOwnHTTPMethod(t *testing.T) {

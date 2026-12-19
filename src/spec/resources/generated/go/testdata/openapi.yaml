@@ -2600,6 +2600,25 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/MemoFound'
+        # D295: the headers of an error response are read through a type of their own.
+        '404':
+          description: The memo does not exist
+          headers:
+            X-Request-Id:
+              description: The id of the failed request
+              schema:
+                type: string
+            Retry-After:
+              description: The seconds after which the memo may exist
+              schema:
+                type: integer
+        '5XX':
+          description: The server failed
+          headers:
+            X-Trace-Id:
+              description: The trace of the failed request
+              schema:
+                type: string
 
   # The path item is a $ref to components.pathItems (#56) and carries the
   # PATCH, HEAD, OPTIONS and TRACE operations (#59).

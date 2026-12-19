@@ -40,6 +40,8 @@ export * from "./submit-ticket-options.js";
 export * from "./watch-orders-options.js";
 export * from "./list-pet-feed-response-headers.js";
 export * from "./get-memo-response-headers.js";
+export * from "./get-memo404-response-headers.js";
+export * from "./get-memo-server-response-headers.js";
 export * from "./head-memo-response-headers.js";
 export * from "./options-memo-response-headers.js";
 export * from "./patch-memo-response-headers.js";

@@ -903,6 +903,8 @@ public interface StoreApiInterface {
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   * @throws com.example.petstore.errors.ServerException on HTTP 5XX
    */
   default Memo getMemo(String memoId, @Nullable GetMemoOptions options) {
     return getMemo(memoId, null, options);
@@ -919,6 +921,8 @@ public interface StoreApiInterface {
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   * @throws com.example.petstore.errors.ServerException on HTTP 5XX
    */
   default ApiResult<Memo> getMemoWithHttpInfo(String memoId, @Nullable GetMemoOptions options) {
     return getMemoWithHttpInfo(memoId, null, options);
@@ -934,6 +938,8 @@ public interface StoreApiInterface {
    * @param memoId The memo to address (required) Example — Example: {@code m1}
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   * @throws com.example.petstore.errors.ServerException on HTTP 5XX
    */
   default Memo getMemo(String memoId) {
     return getMemo(memoId, null);
@@ -949,6 +955,8 @@ public interface StoreApiInterface {
    * @param memoId The memo to address (required) Example — Example: {@code m1}
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   * @throws com.example.petstore.errors.ServerException on HTTP 5XX
    */
   default ApiResult<Memo> getMemoWithHttpInfo(String memoId) {
     return getMemoWithHttpInfo(memoId, null);
@@ -966,6 +974,8 @@ public interface StoreApiInterface {
    * @param server the server to send the request to, or {@code null} for the default
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   * @throws com.example.petstore.errors.ServerException on HTTP 5XX
    */
   Memo getMemo(
       String memoId, @Nullable StoreApi.GetMemoServer server, @Nullable GetMemoOptions options);
@@ -982,6 +992,8 @@ public interface StoreApiInterface {
    * @param server the server to send the request to, or {@code null} for the default
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   * @throws com.example.petstore.errors.ServerException on HTTP 5XX
    */
   ApiResult<Memo> getMemoWithHttpInfo(
       String memoId, @Nullable StoreApi.GetMemoServer server, @Nullable GetMemoOptions options);

@@ -1635,6 +1635,8 @@ public class StoreApi : BaseApi, IStoreApi
     /// <remarks>Extension x-audience: internal-tools</remarks>
     /// <returns><![CDATA[Memo]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    /// <exception cref="ServerException">Thrown on HTTP 5XX.</exception>
     public async global::System.Threading.Tasks.Task<Memo> GetMemoAsync(
         string memoId,
         GetMemoServer? server = null,
@@ -1689,6 +1691,8 @@ public class StoreApi : BaseApi, IStoreApi
     /// <remarks>Extension x-audience: internal-tools</remarks>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    /// <exception cref="ServerException">Thrown on HTTP 5XX.</exception>
     public async global::System.Threading.Tasks.Task<ApiResult<Memo>> GetMemoWithHttpInfoAsync(
         string memoId,
         GetMemoServer? server = null,

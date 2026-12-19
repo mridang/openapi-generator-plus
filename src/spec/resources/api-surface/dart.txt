@@ -1466,6 +1466,10 @@ GetMemberOptions::final Map<String, String>? headers
 GetMemberOptions::final String? rawQuery
 GetMemberOptions::final int? maxRetries
 GetMemberOptions::final int? timeout
+GetMemo404ResponseHeaders::GetMemo404ResponseHeaders({String? xRequestId, int? retryAfter})
+GetMemo404ResponseHeaders::GetMemo404ResponseHeaders.from(ResponseHeaders headers)
+GetMemo404ResponseHeaders::final String? xRequestId
+GetMemo404ResponseHeaders::final int? retryAfter
 GetMemoOptions::GetMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 GetMemoOptions::final CancellationToken? cancellationToken
 GetMemoOptions::final Map<String, String>? headers
@@ -1482,6 +1486,9 @@ GetMemoServer::GetMemoServer()
 GetMemoServer::String getUrl()
 GetMemoServerMemos::GetMemoServerMemos()
 GetMemoServerMemos::String getUrl()
+GetMemoServerResponseHeaders::GetMemoServerResponseHeaders({String? xTraceId})
+GetMemoServerResponseHeaders::GetMemoServerResponseHeaders.from(ResponseHeaders headers)
+GetMemoServerResponseHeaders::final String? xTraceId
 GetMultiServerPetInfoOptions::GetMultiServerPetInfoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 GetMultiServerPetInfoOptions::final CancellationToken? cancellationToken
 GetMultiServerPetInfoOptions::final Map<String, String>? headers
@@ -1588,12 +1595,24 @@ GetPetPassportOptions::final Map<String, String>? headers
 GetPetPassportOptions::final String? rawQuery
 GetPetPassportOptions::final int? maxRetries
 GetPetPassportOptions::final int? timeout
+GetPetPhotoJpegOptions::GetPetPhotoJpegOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetPetPhotoJpegOptions::final CancellationToken? cancellationToken
+GetPetPhotoJpegOptions::final Map<String, String>? headers
+GetPetPhotoJpegOptions::final String? rawQuery
+GetPetPhotoJpegOptions::final int? maxRetries
+GetPetPhotoJpegOptions::final int? timeout
 GetPetPhotoOptions::GetPetPhotoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 GetPetPhotoOptions::final CancellationToken? cancellationToken
 GetPetPhotoOptions::final Map<String, String>? headers
 GetPetPhotoOptions::final String? rawQuery
 GetPetPhotoOptions::final int? maxRetries
 GetPetPhotoOptions::final int? timeout
+GetPetPhotoPngOptions::GetPetPhotoPngOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetPetPhotoPngOptions::final CancellationToken? cancellationToken
+GetPetPhotoPngOptions::final Map<String, String>? headers
+GetPetPhotoPngOptions::final String? rawQuery
+GetPetPhotoPngOptions::final int? maxRetries
+GetPetPhotoPngOptions::final int? timeout
 GetPetSummaryOptions::GetPetSummaryOptions({required String session, List<DateTime>? days, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 GetPetSummaryOptions::final CancellationToken? cancellationToken
 GetPetSummaryOptions::final List<DateTime>? days
@@ -2434,6 +2453,8 @@ PetApi::Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpInfo(int pe
 PetApi::Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(int petId, UploadPetDocumentOptions options)
 PetApi::Future<ApiResult<ByteStream>> downloadPetDocumentWithHttpInfo(int petId, int documentId, DownloadPetDocumentOptions? options)
 PetApi::Future<ApiResult<ByteStream>> getPetAvatarWithHttpInfo(int petId, GetPetAvatarOptions? options)
+PetApi::Future<ApiResult<ByteStream>> getPetPhotoJpegWithHttpInfo(int petId, int photoId, GetPetPhotoJpegOptions? options)
+PetApi::Future<ApiResult<ByteStream>> getPetPhotoPngWithHttpInfo(int petId, int photoId, GetPetPhotoPngOptions? options)
 PetApi::Future<ApiResult<ByteStream>> getPetPhotoWithHttpInfo(int petId, int photoId, GetPetPhotoOptions? options)
 PetApi::Future<ApiResult<ByteStream>> uploadPetScanWithHttpInfo(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType])
 PetApi::Future<ApiResult<List<Pet>>> findPetsBornOnWithHttpInfo(DateTime bornOn, FindPetsBornOnOptions? options)
@@ -2480,6 +2501,8 @@ PetApi::Future<ApiResult<void>> setPetAvatarWithHttpInfo(int petId, SetPetAvatar
 PetApi::Future<ByteStream> downloadPetDocument(int petId, int documentId, DownloadPetDocumentOptions? options)
 PetApi::Future<ByteStream> getPetAvatar(int petId, GetPetAvatarOptions? options)
 PetApi::Future<ByteStream> getPetPhoto(int petId, int photoId, GetPetPhotoOptions? options)
+PetApi::Future<ByteStream> getPetPhotoJpeg(int petId, int photoId, GetPetPhotoJpegOptions? options)
+PetApi::Future<ByteStream> getPetPhotoPng(int petId, int photoId, GetPetPhotoPngOptions? options)
 PetApi::Future<ByteStream> uploadPetScan(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType])
 PetApi::Future<List<Pet>> findPetsBornOn(DateTime bornOn, FindPetsBornOnOptions? options)
 PetApi::Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options)
@@ -2546,6 +2569,8 @@ PetApiInterface::Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpIn
 PetApiInterface::Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(int petId, UploadPetDocumentOptions options)
 PetApiInterface::Future<ApiResult<ByteStream>> downloadPetDocumentWithHttpInfo(int petId, int documentId, DownloadPetDocumentOptions? options)
 PetApiInterface::Future<ApiResult<ByteStream>> getPetAvatarWithHttpInfo(int petId, GetPetAvatarOptions? options)
+PetApiInterface::Future<ApiResult<ByteStream>> getPetPhotoJpegWithHttpInfo(int petId, int photoId, GetPetPhotoJpegOptions? options)
+PetApiInterface::Future<ApiResult<ByteStream>> getPetPhotoPngWithHttpInfo(int petId, int photoId, GetPetPhotoPngOptions? options)
 PetApiInterface::Future<ApiResult<ByteStream>> getPetPhotoWithHttpInfo(int petId, int photoId, GetPetPhotoOptions? options)
 PetApiInterface::Future<ApiResult<ByteStream>> uploadPetScanWithHttpInfo(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType])
 PetApiInterface::Future<ApiResult<List<Pet>>> findPetsBornOnWithHttpInfo(DateTime bornOn, FindPetsBornOnOptions? options)
@@ -2592,6 +2617,8 @@ PetApiInterface::Future<ApiResult<void>> setPetAvatarWithHttpInfo(int petId, Set
 PetApiInterface::Future<ByteStream> downloadPetDocument(int petId, int documentId, DownloadPetDocumentOptions? options)
 PetApiInterface::Future<ByteStream> getPetAvatar(int petId, GetPetAvatarOptions? options)
 PetApiInterface::Future<ByteStream> getPetPhoto(int petId, int photoId, GetPetPhotoOptions? options)
+PetApiInterface::Future<ByteStream> getPetPhotoJpeg(int petId, int photoId, GetPetPhotoJpegOptions? options)
+PetApiInterface::Future<ByteStream> getPetPhotoPng(int petId, int photoId, GetPetPhotoPngOptions? options)
 PetApiInterface::Future<ByteStream> uploadPetScan(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType])
 PetApiInterface::Future<List<Pet>> findPetsBornOn(DateTime bornOn, FindPetsBornOnOptions? options)
 PetApiInterface::Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options)
@@ -4643,9 +4670,11 @@ class GetInventoryOptions
 class GetLedgerEntryOptions
 class GetMatrixOptions
 class GetMemberOptions
+class GetMemo404ResponseHeaders
 class GetMemoOptions
 class GetMemoResponseHeaders
 class GetMemoServerMemos extends GetMemoServer
+class GetMemoServerResponseHeaders
 class GetMultiServerPetInfoOptions
 class GetMultiServerPetInfoServerMirror extends GetMultiServerPetInfoServer
 class GetMultiServerPetInfoServerPrimary extends GetMultiServerPetInfoServer
@@ -4661,7 +4690,9 @@ class GetPetByIdServerCDNBackedReadEndpointForPetDetails extends GetPetByIdServe
 class GetPetByNameOptions
 class GetPetByNoteOptions
 class GetPetPassportOptions
+class GetPetPhotoJpegOptions
 class GetPetPhotoOptions
+class GetPetPhotoPngOptions
 class GetPetSummaryOptions
 class GetPetTagOptions
 class GetProjectOptions

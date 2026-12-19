@@ -796,6 +796,10 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("GetPetPassportWithHttpInfoAsync", PetListed);
         Assert.Contains("GetPetPhotoAsync", PetListed);
         Assert.Contains("GetPetPhotoWithHttpInfoAsync", PetListed);
+        Assert.Contains("GetPetPhotoJpegAsync", PetListed);
+        Assert.Contains("GetPetPhotoJpegWithHttpInfoAsync", PetListed);
+        Assert.Contains("GetPetPhotoPngAsync", PetListed);
+        Assert.Contains("GetPetPhotoPngWithHttpInfoAsync", PetListed);
         Assert.Contains("GetPetSummaryAsync", PetListed);
         Assert.Contains("GetPetSummaryWithHttpInfoAsync", PetListed);
         Assert.Contains("GetPetTagAsync", PetListed);

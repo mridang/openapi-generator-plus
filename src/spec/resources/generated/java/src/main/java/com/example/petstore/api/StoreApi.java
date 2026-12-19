@@ -1770,6 +1770,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   * @throws com.example.petstore.errors.ServerException on HTTP 5XX
    */
   @Override
   public Memo getMemo(String memoId, @Nullable GetMemoOptions options) {
@@ -1787,6 +1789,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   * @throws com.example.petstore.errors.ServerException on HTTP 5XX
    */
   @Override
   public ApiResult<Memo> getMemoWithHttpInfo(String memoId, @Nullable GetMemoOptions options) {
@@ -1803,6 +1807,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * @param memoId The memo to address (required) Example — Example: {@code m1}
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   * @throws com.example.petstore.errors.ServerException on HTTP 5XX
    */
   @Override
   public Memo getMemo(String memoId) {
@@ -1819,6 +1825,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * @param memoId The memo to address (required) Example — Example: {@code m1}
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   * @throws com.example.petstore.errors.ServerException on HTTP 5XX
    */
   @Override
   public ApiResult<Memo> getMemoWithHttpInfo(String memoId) {
@@ -1837,6 +1845,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * @param server the server to send the request to, or {@code null} for the default
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   * @throws com.example.petstore.errors.ServerException on HTTP 5XX
    */
   @Override
   public Memo getMemo(
@@ -1856,6 +1866,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * @param server the server to send the request to, or {@code null} for the default
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   * @throws com.example.petstore.errors.ServerException on HTTP 5XX
    */
   @Override
   public ApiResult<Memo> getMemoWithHttpInfo(

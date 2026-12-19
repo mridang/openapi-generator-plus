@@ -42,6 +42,8 @@ from .get_pet_by_name_options import GetPetByNameOptions as GetPetByNameOptions
 from .get_pet_by_note_options import GetPetByNoteOptions as GetPetByNoteOptions
 from .get_pet_passport_options import GetPetPassportOptions as GetPetPassportOptions
 from .get_pet_photo_options import GetPetPhotoOptions as GetPetPhotoOptions
+from .get_pet_photo_jpeg_options import GetPetPhotoJpegOptions as GetPetPhotoJpegOptions
+from .get_pet_photo_png_options import GetPetPhotoPngOptions as GetPetPhotoPngOptions
 from .get_pet_summary_options import GetPetSummaryOptions as GetPetSummaryOptions
 from .get_pet_tag_options import GetPetTagOptions as GetPetTagOptions
 from .get_staging_pet_info_options import (
@@ -166,7 +168,13 @@ from .watch_order_envelopes_options import (
 )
 from .watch_orders_options import WatchOrdersOptions as WatchOrdersOptions
 from .get_current_task_options import GetCurrentTaskOptions as GetCurrentTaskOptions
+from .get_memo404_response_headers import (
+    GetMemo404ResponseHeaders as GetMemo404ResponseHeaders,
+)
 from .get_memo_response_headers import GetMemoResponseHeaders as GetMemoResponseHeaders
+from .get_memo_server_response_headers import (
+    GetMemoServerResponseHeaders as GetMemoServerResponseHeaders,
+)
 from .head_memo_response_headers import (
     HeadMemoResponseHeaders as HeadMemoResponseHeaders,
 )

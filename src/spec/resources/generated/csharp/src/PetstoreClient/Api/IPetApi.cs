@@ -328,6 +328,38 @@ public interface IPetApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>GetPetPhotoJpeg</c> operation.</summary>
+    global::System.Threading.Tasks.Task<ByteStream> GetPetPhotoJpegAsync(
+        long petId,
+        long photoId,
+        GetPetPhotoJpegOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>GetPetPhotoJpeg</c> operation with its status code, headers and body.</summary>
+    global::System.Threading.Tasks.Task<ApiResult<ByteStream>> GetPetPhotoJpegWithHttpInfoAsync(
+        long petId,
+        long photoId,
+        GetPetPhotoJpegOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>GetPetPhotoPng</c> operation.</summary>
+    global::System.Threading.Tasks.Task<ByteStream> GetPetPhotoPngAsync(
+        long petId,
+        long photoId,
+        GetPetPhotoPngOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>GetPetPhotoPng</c> operation with its status code, headers and body.</summary>
+    global::System.Threading.Tasks.Task<ApiResult<ByteStream>> GetPetPhotoPngWithHttpInfoAsync(
+        long petId,
+        long photoId,
+        GetPetPhotoPngOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>GetPetSummary</c> operation.</summary>
     global::System.Threading.Tasks.Task<string> GetPetSummaryAsync(
         long petId,
