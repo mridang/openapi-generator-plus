@@ -340,6 +340,11 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_EXTRA, "rust", "error:cancelled", "client-level cancellation (D202)");
     allow(ALLOWED_EXTRA, "php", "cancelledexception", "client-level cancellation (D202)");
     allow(ALLOWED_FILE, "go", "pkg/models/json_marshal.go", "go JSON marshalling helper of the models");
+    allow(
+        ALLOWED_FILE,
+        "go",
+        "pkg/models/nullable.go",
+        "go three-state Nullable[T] for an optional nullable property with a schema default, beside Set");
     allow(ALLOWED_FILE, "go", "pkg/models/set.go", "go set type used by the models");
     allow(ALLOWED_FILE, "rust", "src/models/base64_serde.rs", "rust serde helper for base64 fields");
   }

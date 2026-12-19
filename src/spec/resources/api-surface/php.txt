@@ -2167,6 +2167,12 @@ PetstoreClient\Models\CrewRoster::public function equals(mixed $other): bool
 PetstoreClient\Models\CrewRoster::public function hash(): mixed
 PetstoreClient\Models\CrewRoster::public function withNames(Ds\Vector $names): PetstoreClient\Models\CrewRoster [doc $names: Ds\Vector<string>]
 PetstoreClient\Models\CrewRoster::public readonly Ds\Vector $names [doc Ds\Vector<string>]
+PetstoreClient\Models\DayRestriction::public function __construct(?int $startDayOfWeek = NULL)
+PetstoreClient\Models\DayRestriction::public function __toString(): string
+PetstoreClient\Models\DayRestriction::public function equals(mixed $other): bool
+PetstoreClient\Models\DayRestriction::public function hash(): mixed
+PetstoreClient\Models\DayRestriction::public function withStartDayOfWeek(?int $startDayOfWeek): PetstoreClient\Models\DayRestriction
+PetstoreClient\Models\DayRestriction::public readonly ?int $startDayOfWeek
 PetstoreClient\Models\DecimalContainers::public function __construct(?Ds\Vector $amounts = NULL, ?Ds\Set $uniqueAmounts = NULL, ?Ds\Map $amountsByName = NULL) [doc $amounts: Ds\Vector<Brick\Math\BigDecimal>|null; $uniqueAmounts: Ds\Set<Brick\Math\BigDecimal>|null; $amountsByName: Ds\Map<string,Brick\Math\BigDecimal>|null]
 PetstoreClient\Models\DecimalContainers::public function __toString(): string
 PetstoreClient\Models\DecimalContainers::public function equals(mixed $other): bool
@@ -4201,6 +4207,12 @@ PetstoreClient\Models\Vehicle::public function withVehicleType(string $vehicleTy
 PetstoreClient\Models\Vehicle::public readonly string $plate
 PetstoreClient\Models\Vehicle::public readonly string $vehicleType
 PetstoreClient\Models\Vehicle::public static function subtypeClass(array $payload): string [doc $payload: array; return class-string; throws InvalidArgumentException]
+PetstoreClient\Models\WeeklyRestriction::public function __construct(?int $startDayOfWeek = NULL)
+PetstoreClient\Models\WeeklyRestriction::public function __toString(): string
+PetstoreClient\Models\WeeklyRestriction::public function equals(mixed $other): bool
+PetstoreClient\Models\WeeklyRestriction::public function hash(): mixed
+PetstoreClient\Models\WeeklyRestriction::public function withStartDayOfWeek(?int $startDayOfWeek): PetstoreClient\Models\WeeklyRestriction
+PetstoreClient\Models\WeeklyRestriction::public readonly ?int $startDayOfWeek
 PetstoreClient\Models\WetFood::protected const INT32_PROPERTIES = [ 0 => 'volumeMl']
 PetstoreClient\Models\WetFood::public function __construct(int $volumeMl, string $foodType = 'wet')
 PetstoreClient\Models\WetFood::public function __toString(): string
@@ -4607,6 +4619,7 @@ class PetstoreClient\Models\ConstUnion implements Ds\Hashable
 class PetstoreClient\Models\CountShelvesResponse implements Ds\Hashable
 class PetstoreClient\Models\Counters implements Ds\Hashable, Stringable
 class PetstoreClient\Models\CrewRoster implements Ds\Hashable, Stringable
+class PetstoreClient\Models\DayRestriction implements Ds\Hashable, Stringable
 class PetstoreClient\Models\DecimalContainers implements Ds\Hashable, Stringable
 class PetstoreClient\Models\DefaultedUnionHolder implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Defaults implements Ds\Hashable, Stringable
@@ -4782,6 +4795,7 @@ class PetstoreClient\Models\UploadPetCertificateRequest implements Ds\Hashable, 
 class PetstoreClient\Models\UploadPetDocumentRequest implements Ds\Hashable, Stringable
 class PetstoreClient\Models\UpstreamFailure implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Vehicle implements Ds\Hashable, Stringable
+class PetstoreClient\Models\WeeklyRestriction implements Ds\Hashable, Stringable
 class PetstoreClient\Models\WetFood implements Ds\Hashable, Stringable
 class PetstoreClient\Models\WireNameShapes implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Workspace implements Ds\Hashable, Stringable

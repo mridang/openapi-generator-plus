@@ -3729,6 +3729,17 @@ import Testing
     }
   }
 
+  /* The Linux refusals name what a caller can do instead, on every platform the text is built. */
+  @Test("the unsupported-option messages name the environment variable and the custom transport")
+  func testTheUnsupportedOptionMessagesNameTheEnvironmentVariableAndTheCustomTransport() {
+    #expect(DefaultApiClient.proxyUnsupportedMessage.contains("https_proxy"))
+    #expect(DefaultApiClient.proxyUnsupportedMessage.contains("AsyncHTTPClient"))
+    #expect(
+      DefaultApiClient.tlsOptionsUnsupportedMessage.contains(
+        "URLSessionCertificateAuthorityInfoFile"))
+    #expect(DefaultApiClient.tlsOptionsUnsupportedMessage.contains("AsyncHTTPClient"))
+  }
+
   #if os(Linux)
     /* URLSession on Linux cannot apply either TLS override, so asking for one
        must fail loudly instead of being silently dropped. */

@@ -117,6 +117,7 @@ __all__ = [
     "Counters",
     "Coverage",
     "CrewRoster",
+    "DayRestriction",
     "DecimalContainers",
     "Default",
     "DefaultedUnionHolder",
@@ -309,6 +310,7 @@ __all__ = [
     "UploadPetDocumentRequest",
     "UpstreamFailure",
     "Vehicle",
+    "WeeklyRestriction",
     "WetFood",
     "WireNameShapes",
     "Workspace",
@@ -522,6 +524,9 @@ from petstore_client.models.coverage import (
 )
 from petstore_client.models.crew_roster import (
     CrewRoster as CrewRoster,
+)
+from petstore_client.models.day_restriction import (
+    DayRestriction as DayRestriction,
 )
 from petstore_client.models.decimal_containers import (
     DecimalContainers as DecimalContainers,
@@ -1098,6 +1103,9 @@ from petstore_client.models.upstream_failure import (
 )
 from petstore_client.models.vehicle import (
     Vehicle as Vehicle,
+)
+from petstore_client.models.weekly_restriction import (
+    WeeklyRestriction as WeeklyRestriction,
 )
 from petstore_client.models.wet_food import (
     WetFood as WetFood,

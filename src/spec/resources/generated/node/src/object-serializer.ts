@@ -82,6 +82,7 @@ const NESTED_MODELS: Readonly<
   Counters: [],
   Coverage: [],
   CrewRoster: [],
+  DayRestriction: [],
   DecimalContainers: [],
   DefaultedUnionHolder: [],
   Defaults: [["categories", "Category", false]],
@@ -302,6 +303,7 @@ const NESTED_MODELS: Readonly<
   UploadPetDocumentRequest: [],
   UpstreamFailure: [],
   Vehicle: [],
+  WeeklyRestriction: [],
   WetFood: [],
   WireNameShapes: [],
   Workspace: [

@@ -910,4 +910,30 @@ class ModelDescriptorTest {
         assertEquals("o\\'clock", java().stringBody("o'clock", '\''));
         assertEquals("say \"hi\"", java().stringBody("say \"hi\"", '\''));
     }
+
+    @Test
+    void aFieldWithADefaultTakesTheDefaultedCellOnlyWhenItsPresenceDeclaresOne() {
+        final ModelDescriptor described = javaBuilder()
+                .defaultedFieldCell(Presence.OPTIONAL_NULLABLE, new ModelDescriptor.FieldCell("Nullable[{0}]", "",
+                        ModelDescriptor.IfIndirect.SKIP))
+                .build();
+        assertEquals("Nullable[{0}]", described.fieldCell(Presence.OPTIONAL_NULLABLE, true).type());
+        assertEquals(described.fieldCell(Presence.OPTIONAL_NULLABLE).type(),
+                described.fieldCell(Presence.OPTIONAL_NULLABLE, false).type());
+        assertEquals(described.fieldCell(Presence.OPTIONAL).type(),
+                described.fieldCell(Presence.OPTIONAL, true).type());
+    }
+
+    @Test
+    void aLanguageWithoutADefaultedCellPrintsItsPresenceCellForEveryField() {
+        assertEquals(java().fieldCell(Presence.OPTIONAL_NULLABLE).type(),
+                java().fieldCell(Presence.OPTIONAL_NULLABLE, true).type());
+    }
+
+    @Test
+    void aDefaultedCellWithoutTheValueHoleIsRejected() {
+        assertRejected(goBuilder().defaultedFieldCell(Presence.OPTIONAL_NULLABLE,
+                new ModelDescriptor.FieldCell("Nullable", "", ModelDescriptor.IfIndirect.SKIP)),
+                "defaulted field cell pattern must contain {0}");
+    }
 }

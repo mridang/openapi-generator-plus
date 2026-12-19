@@ -394,6 +394,7 @@ field petstore/pkg/models.ConstChildB.Object petstore/pkg/models.ConstChildBObje
 field petstore/pkg/models.Counters.AdditionalProperties map[string]int32 `json:"-"`
 field petstore/pkg/models.Counters.Label *string `json:"label,omitempty"`
 field petstore/pkg/models.CrewRoster.Names []string `json:"names"`
+field petstore/pkg/models.DayRestriction.StartDayOfWeek *int64 `json:"start_day_of_week,omitempty"`
 field petstore/pkg/models.DecimalContainers.Amounts *[]github.com/shopspring/decimal.Decimal `json:"amounts,omitempty"`
 field petstore/pkg/models.DecimalContainers.AmountsByName *map[string]github.com/shopspring/decimal.Decimal `json:"amountsByName,omitempty"`
 field petstore/pkg/models.DecimalContainers.UniqueAmounts *petstore/pkg/models.Set[github.com/shopspring/decimal.Decimal] `json:"uniqueAmounts,omitempty"`
@@ -404,7 +405,7 @@ field petstore/pkg/models.Defaults.Ceiling *int64 `json:"ceiling,omitempty"`
 field petstore/pkg/models.Defaults.Dates *[]cloud.google.com/go/civil.Date `json:"dates,omitempty"`
 field petstore/pkg/models.Defaults.Enabled *bool `json:"enabled,omitempty"`
 field petstore/pkg/models.Defaults.Greeting *string `json:"greeting,omitempty"`
-field petstore/pkg/models.Defaults.Label *string `json:"label"`
+field petstore/pkg/models.Defaults.Label petstore/pkg/models.Nullable[string] `json:"label"`
 field petstore/pkg/models.Defaults.Limits *map[string]int32 `json:"limits,omitempty"`
 field petstore/pkg/models.Defaults.Measure *petstore/pkg/models.DefaultsMeasure `json:"measure,omitempty"`
 field petstore/pkg/models.Defaults.Mode *petstore/pkg/models.DefaultsModeEnum `json:"mode,omitempty"`
@@ -772,6 +773,7 @@ field petstore/pkg/models.UploadPetDocumentRequest.Swatch *petstore/pkg/models.S
 field petstore/pkg/models.UploadPetDocumentRequest.TakenAt *petstore/pkg/models.DateTime `json:"takenAt,omitempty"`
 field petstore/pkg/models.UpstreamFailure.Code *int32 `json:"code,omitempty"`
 field petstore/pkg/models.UpstreamFailure.Message *string `json:"message,omitempty"`
+field petstore/pkg/models.WeeklyRestriction.StartDayOfWeek *int64 `json:"start_day_of_week,omitempty"`
 field petstore/pkg/models.WetFood.FoodType string `json:"foodType"`
 field petstore/pkg/models.WetFood.VolumeMl int32 `json:"volumeMl"`
 field petstore/pkg/models.WireNameShapes.AB *string `json:"a.b,omitempty"`
@@ -1140,6 +1142,7 @@ func petstore/pkg/models.NewCountShelvesResponseFromShelfCounts(petstore/pkg/mod
 func petstore/pkg/models.NewCountShelvesResponseFromShelfSlotMap(map[string]petstore/pkg/models.ShelfSlot) petstore/pkg/models.CountShelvesResponse
 func petstore/pkg/models.NewCounters() *petstore/pkg/models.Counters
 func petstore/pkg/models.NewCrewRoster([]string) *petstore/pkg/models.CrewRoster
+func petstore/pkg/models.NewDayRestriction() *petstore/pkg/models.DayRestriction
 func petstore/pkg/models.NewDecimalContainers() *petstore/pkg/models.DecimalContainers
 func petstore/pkg/models.NewDefaultedUnionHolder() *petstore/pkg/models.DefaultedUnionHolder
 func petstore/pkg/models.NewDefaults() *petstore/pkg/models.Defaults
@@ -1226,8 +1229,10 @@ func petstore/pkg/models.NewNetwork() *petstore/pkg/models.Network
 func petstore/pkg/models.NewNotImplemented() *petstore/pkg/models.NotImplemented
 func petstore/pkg/models.NewNote() *petstore/pkg/models.Note
 func petstore/pkg/models.NewNoticeAcknowledgement(bool) *petstore/pkg/models.NoticeAcknowledgement
+func petstore/pkg/models.NewNull[T any]() petstore/pkg/models.Nullable[T]
 func petstore/pkg/models.NewNullableBalance(*github.com/shopspring/decimal.Decimal) *petstore/pkg/models.NullableBalance
 func petstore/pkg/models.NewNullableContainers(*map[string]string, map[string]int64) *petstore/pkg/models.NullableContainers
+func petstore/pkg/models.NewNullable[T any](T) petstore/pkg/models.Nullable[T]
 func petstore/pkg/models.NewNumberChoice() *petstore/pkg/models.NumberChoice
 func petstore/pkg/models.NewOrder() *petstore/pkg/models.Order
 func petstore/pkg/models.NewPackageRoots(string, string) *petstore/pkg/models.PackageRoots
@@ -1385,6 +1390,7 @@ func petstore/pkg/models.NewUpstreamFailure() *petstore/pkg/models.UpstreamFailu
 func petstore/pkg/models.NewVehicle(any) petstore/pkg/models.Vehicle
 func petstore/pkg/models.NewVehicleFromCar(petstore/pkg/models.Car) petstore/pkg/models.Vehicle
 func petstore/pkg/models.NewVehicleFromTruck(petstore/pkg/models.Truck) petstore/pkg/models.Vehicle
+func petstore/pkg/models.NewWeeklyRestriction() *petstore/pkg/models.WeeklyRestriction
 func petstore/pkg/models.NewWetFood(int32) *petstore/pkg/models.WetFood
 func petstore/pkg/models.NewWireNameShapes() *petstore/pkg/models.WireNameShapes
 func petstore/pkg/models.NewWorkspace() *petstore/pkg/models.Workspace
@@ -1944,6 +1950,8 @@ method (*petstore/pkg/models.CrewRoster).Equal(*petstore/pkg/models.CrewRoster) 
 method (*petstore/pkg/models.CrewRoster).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DateTime).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DateTime).UnmarshalText([]byte) error
+method (*petstore/pkg/models.DayRestriction).Equal(*petstore/pkg/models.DayRestriction) bool
+method (*petstore/pkg/models.DayRestriction).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DecimalContainers).Equal(*petstore/pkg/models.DecimalContainers) bool
 method (*petstore/pkg/models.DecimalContainers).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DefaultedUnionHolder).Equal(*petstore/pkg/models.DefaultedUnionHolder) bool
@@ -2090,6 +2098,7 @@ method (*petstore/pkg/models.Note).Equal(*petstore/pkg/models.Note) bool
 method (*petstore/pkg/models.Note).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.NoticeAcknowledgement).Equal(*petstore/pkg/models.NoticeAcknowledgement) bool
 method (*petstore/pkg/models.NoticeAcknowledgement).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.Nullable).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.NullableBalance).Equal(*petstore/pkg/models.NullableBalance) bool
 method (*petstore/pkg/models.NullableBalance).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.NullableContainers).Equal(*petstore/pkg/models.NullableContainers) bool
@@ -2337,6 +2346,8 @@ method (*petstore/pkg/models.UpstreamFailure).Equal(*petstore/pkg/models.Upstrea
 method (*petstore/pkg/models.UpstreamFailure).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Vehicle).Equal(*petstore/pkg/models.Vehicle) bool
 method (*petstore/pkg/models.Vehicle).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.WeeklyRestriction).Equal(*petstore/pkg/models.WeeklyRestriction) bool
+method (*petstore/pkg/models.WeeklyRestriction).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.WetFood).Equal(*petstore/pkg/models.WetFood) bool
 method (*petstore/pkg/models.WetFood).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.WireNameShapes).Equal(*petstore/pkg/models.WireNameShapes) bool
@@ -2738,6 +2749,10 @@ method (petstore/pkg/models.DateTime).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DateTime).MarshalText() ([]byte, error)
 method (petstore/pkg/models.DateTime).String() string
 method (petstore/pkg/models.DateTime).Time() time.Time
+method (petstore/pkg/models.DayRestriction).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.DayRestriction).String() string
+method (petstore/pkg/models.DayRestriction).WithStartDayOfWeek(int64) petstore/pkg/models.DayRestriction
+method (petstore/pkg/models.DayRestriction).WithoutStartDayOfWeek() petstore/pkg/models.DayRestriction
 method (petstore/pkg/models.DecimalContainers).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DecimalContainers).String() string
 method (petstore/pkg/models.DecimalContainers).WithAmounts([]github.com/shopspring/decimal.Decimal) petstore/pkg/models.DecimalContainers
@@ -3260,6 +3275,11 @@ method (petstore/pkg/models.NoticeAcknowledgement).String() string
 method (petstore/pkg/models.NoticeAcknowledgement).WithHosts(string) petstore/pkg/models.NoticeAcknowledgement
 method (petstore/pkg/models.NoticeAcknowledgement).WithOk(bool) petstore/pkg/models.NoticeAcknowledgement
 method (petstore/pkg/models.NoticeAcknowledgement).WithoutHosts() petstore/pkg/models.NoticeAcknowledgement
+method (petstore/pkg/models.Nullable).Get() (T, bool)
+method (petstore/pkg/models.Nullable).IsNull() bool
+method (petstore/pkg/models.Nullable).IsUnset() bool
+method (petstore/pkg/models.Nullable).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.Nullable).Ptr() *T
 method (petstore/pkg/models.NullableBalance).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.NullableBalance).String() string
 method (petstore/pkg/models.NullableBalance).WithBalance(github.com/shopspring/decimal.Decimal) petstore/pkg/models.NullableBalance
@@ -4052,6 +4072,10 @@ method (petstore/pkg/models.Vehicle).AsTruck() (petstore/pkg/models.Truck, bool)
 method (petstore/pkg/models.Vehicle).IsCar() bool
 method (petstore/pkg/models.Vehicle).IsTruck() bool
 method (petstore/pkg/models.Vehicle).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.WeeklyRestriction).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.WeeklyRestriction).String() string
+method (petstore/pkg/models.WeeklyRestriction).WithStartDayOfWeek(int64) petstore/pkg/models.WeeklyRestriction
+method (petstore/pkg/models.WeeklyRestriction).WithoutStartDayOfWeek() petstore/pkg/models.WeeklyRestriction
 method (petstore/pkg/models.WetFood).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.WetFood).String() string
 method (petstore/pkg/models.WetFood).WithFoodType(string) petstore/pkg/models.WetFood
@@ -4637,6 +4661,7 @@ type petstore/pkg/models.Counters struct
 type petstore/pkg/models.Coverage string
 type petstore/pkg/models.CrewRoster struct
 type petstore/pkg/models.DateTime struct
+type petstore/pkg/models.DayRestriction struct
 type petstore/pkg/models.DecimalContainers struct
 type petstore/pkg/models.DefaultedUnionHolder struct
 type petstore/pkg/models.Defaults struct
@@ -4723,6 +4748,7 @@ type petstore/pkg/models.Note struct
 type petstore/pkg/models.NoticeAcknowledgement struct
 type petstore/pkg/models.NullableBalance struct
 type petstore/pkg/models.NullableContainers struct
+type petstore/pkg/models.Nullable[T any] struct
 type petstore/pkg/models.NumberChoice struct
 type petstore/pkg/models.Order struct
 type petstore/pkg/models.OrderStatusEnum string
@@ -4857,6 +4883,7 @@ type petstore/pkg/models.UploadPetDocumentRequest struct
 type petstore/pkg/models.UploadPetDocumentRequestDocumentTypeEnum string
 type petstore/pkg/models.UpstreamFailure struct
 type petstore/pkg/models.Vehicle struct
+type petstore/pkg/models.WeeklyRestriction struct
 type petstore/pkg/models.WetFood struct
 type petstore/pkg/models.WireNameShapes struct
 type petstore/pkg/models.Workspace struct

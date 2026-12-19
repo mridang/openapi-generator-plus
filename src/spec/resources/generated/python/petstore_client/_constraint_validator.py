@@ -19,6 +19,7 @@ from typing import Any, Callable, Dict, NoReturn, Optional, Pattern
 from petstore_client.models.allowance import Allowance
 from petstore_client.models.allowance_badge import AllowanceBadge
 from petstore_client.models.allowance_tier import AllowanceTier
+from petstore_client.models.day_restriction import DayRestriction
 from petstore_client.models.dossier_letter import DossierLetter
 from petstore_client.models.dossier_parcel import DossierParcel
 from petstore_client.models.dossier_signer import DossierSigner
@@ -43,6 +44,7 @@ from petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_au
 from petstore_client.models.pet_with_owner import PetWithOwner
 from petstore_client.models.price_bounds import PriceBounds
 from petstore_client.models.quota import Quota
+from petstore_client.models.weekly_restriction import WeeklyRestriction
 from petstore_client.models.wire_name_shapes import WireNameShapes
 
 _PATTERNS: Dict[str, Optional[Pattern[str]]] = {}
@@ -208,6 +210,17 @@ def _check_allowance_tier(value: Any, prefix: str) -> None:
         path = _join(prefix, "serial")
         if _is_number(field_value) and field_value > 18014398509481983:
             _refuse(path, "must be less than or equal to 18014398509481983")
+
+
+def _check_day_restriction(value: Any, prefix: str) -> None:
+    """Check a value of the DayRestriction model."""
+    field_value = getattr(value, "start_day_of_week", None)
+    if field_value is not None:
+        path = _join(prefix, "start_day_of_week")
+        if _is_number(field_value) and field_value < 1:
+            _refuse(path, "must be greater than or equal to 1")
+        if _is_number(field_value) and field_value > 7:
+            _refuse(path, "must be less than or equal to 7")
 
 
 def _check_dossier_letter(value: Any, prefix: str) -> None:
@@ -423,6 +436,17 @@ def _check_quota(value: Any, prefix: str) -> None:
                 _check_model(item, f"{path}[{index}]")
 
 
+def _check_weekly_restriction(value: Any, prefix: str) -> None:
+    """Check a value of the WeeklyRestriction model."""
+    field_value = getattr(value, "start_day_of_week", None)
+    if field_value is not None:
+        path = _join(prefix, "start_day_of_week")
+        if _is_number(field_value) and field_value < 1:
+            _refuse(path, "must be greater than or equal to 1")
+        if _is_number(field_value) and field_value > 7:
+            _refuse(path, "must be less than or equal to 7")
+
+
 def _check_wire_name_shapes(value: Any, prefix: str) -> None:
     """Check a value of the WireNameShapes model."""
     field_value = getattr(value, "code", None)
@@ -438,6 +462,7 @@ _CHECKS: Dict[type, Callable[[Any, str], None]] = {
     Allowance: _check_allowance,
     AllowanceBadge: _check_allowance_badge,
     AllowanceTier: _check_allowance_tier,
+    DayRestriction: _check_day_restriction,
     DossierLetter: _check_dossier_letter,
     DossierParcel: _check_dossier_parcel,
     DossierSigner: _check_dossier_signer,
@@ -458,5 +483,6 @@ _CHECKS: Dict[type, Callable[[Any, str], None]] = {
     PetWithOwner: _check_pet_with_owner,
     PriceBounds: _check_price_bounds,
     Quota: _check_quota,
+    WeeklyRestriction: _check_weekly_restriction,
     WireNameShapes: _check_wire_name_shapes,
 }

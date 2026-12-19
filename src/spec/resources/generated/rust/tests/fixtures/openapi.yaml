@@ -4256,6 +4256,27 @@ components:
               type: string
               format: email
 
+    # An allOf child that lists an inherited optional property as required (#430): the child keeps the
+    # base's optional type, so no language narrows the inherited member.
+    DayRestriction:
+      type: object
+      properties:
+        start_day_of_week:
+          type: integer
+          minimum: 1
+          maximum: 7
+
+    WeeklyRestriction:
+      allOf:
+        - $ref: '#/components/schemas/DayRestriction'
+        - type: object
+          required: [start_day_of_week]
+          properties:
+            start_day_of_week:
+              type: integer
+              minimum: 1
+              maximum: 7
+
     # Classic allOf inheritance: a base schema with a discriminator and children that
     # compose it. Vehicle uses an explicit mapping, Shape the implicit schema-name one.
     Vehicle:

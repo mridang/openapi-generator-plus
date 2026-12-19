@@ -4,6 +4,7 @@ import static io.github.mridang.codegen.generators.go.GoOperationView.set;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.files.DecidedClient;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.UnaryOperator;
+import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
 
 /**
@@ -137,12 +139,24 @@ public final class GoClientView {
                     checked.add(Map.of("name", Objects.requireNonNull(name), "checks", checks(Objects.requireNonNull(prop.get("checks")))));
                 }
                 properties.add(Map.of("name", Objects.requireNonNull(name), "wire", wire,
+                        "access", access(extensions.get("decided")),
                         "checkSteps", OptionalBlock.when(hasChecks), "nestedSteps", nested));
             }
             models.add(Map.of("classname", model.classname, "checkedProperties", checked,
                     "validatedProperties", properties));
         }
         return models;
+    }
+
+    /**
+     * How a checked property's value is read from its model: a {@code Nullable[T]} holds the value behind
+     * {@code Ptr()}, so a check reads the value and never the null state (D289). Other fields read as they are.
+     */
+    private static String access(@Nullable Object decided) {
+        if (decided instanceof DecidedModel.Field) {
+            return Objects.toString(((DecidedModel.Field) decided).fieldText().get("access"), "");
+        }
+        return "";
     }
 
     private List<Map<String, Object>> checks(Object declared) {

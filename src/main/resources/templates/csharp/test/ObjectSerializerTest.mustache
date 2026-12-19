@@ -4528,6 +4528,59 @@ public static class ObjectSerializerTest
             Assert.Equal(3, decoded!.Retries);
         }
 
+        [Fact(DisplayName = "a nullable property that is explicitly null holds null and is not replaced by its default")]
+        [Trait("bhv", "models711")]
+        public void ANullablePropertyThatIsExplicitlyNullHoldsNullAndIsNotReplacedByItsDefault()
+        {
+            var explicitNull = _serializer.Deserialize<Defaults>("{\"label\":null}");
+            Assert.Null(explicitNull!.Label);
+        }
+
+        [Fact(DisplayName = "a nullable property decoded with a value holds that value")]
+        [Trait("bhv", "models712")]
+        public void ANullablePropertyDecodedWithAValueHoldsThatValue()
+        {
+            var valued = _serializer.Deserialize<Defaults>("{\"label\":\"kept\"}");
+            Assert.Equal("kept", valued!.Label);
+        }
+
+        [Fact(DisplayName = "a nullable property that holds null is written as null")]
+        [Trait("bhv", "models714")]
+        public void ANullablePropertyThatHoldsNullIsWrittenAsNull()
+        {
+            var holdsNull = _serializer.Deserialize<Defaults>("{\"label\":null}");
+            using var wire = System.Text.Json.JsonDocument.Parse(_serializer.Serialize(holdsNull));
+            Assert.True(
+                wire.RootElement.TryGetProperty("label", out var label)
+                    && label.ValueKind == System.Text.Json.JsonValueKind.Null);
+        }
+
+        [Fact(DisplayName = "a nullable property that holds a value is written as the JSON of that value")]
+        [Trait("bhv", "models715")]
+        public void ANullablePropertyThatHoldsAValueIsWrittenAsTheJsonOfThatValue()
+        {
+            var valued = _serializer.Deserialize<Defaults>("{\"label\":\"kept\"}");
+            Assert.Contains("\"label\":\"kept\"", _serializer.Serialize(valued), StringComparison.Ordinal);
+        }
+
+        [Fact(DisplayName = "a JSON null read and written again stays null and does not become the default")]
+        [Trait("bhv", "models716")]
+        public void AJsonNullReadAndWrittenAgainStaysNullAndDoesNotBecomeTheDefault()
+        {
+            var once = _serializer.Deserialize<Defaults>("{\"label\":null}");
+            var again = _serializer.Deserialize<Defaults>(_serializer.Serialize(once));
+            Assert.Null(again!.Label);
+        }
+
+        [Fact(DisplayName = "a JSON value decodes to a nullable property that holds that value and encodes back unchanged")]
+        [Trait("bhv", "models718")]
+        public void AJsonValueDecodesToANullablePropertyThatHoldsThatValueAndEncodesBackUnchanged()
+        {
+            var decoded = _serializer.Deserialize<Defaults>("{\"label\":\"kept\"}");
+            Assert.Equal("kept", decoded!.Label);
+            Assert.Contains("\"label\":\"kept\"", _serializer.Serialize(decoded), StringComparison.Ordinal);
+        }
+
         [Fact(DisplayName = "an enum field with a schema default is written with that default when serialized")]
         [Trait("bhv", "serialization097")]
         public void AnEnumFieldWithASchemaDefaultIsWrittenWithThatDefaultWhenSerialized()

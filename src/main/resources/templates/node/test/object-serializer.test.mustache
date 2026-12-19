@@ -4050,6 +4050,46 @@ describe('ObjectSerializer wire behaviours (chunk 11)', () => {
     expect(decoded.label).toBe('untitled');
   });
 
+  // bhv: models711
+  test('a nullable property that is explicitly null holds null and is not replaced by its default', () => {
+    const decoded = ObjectSerializer.deserialize({ label: null }, Defaults)!;
+    expect(decoded.label).toBeNull();
+  });
+
+  // bhv: models712
+  test('a nullable property decoded with a value holds that value', () => {
+    const decoded = ObjectSerializer.deserialize({ label: 'kept' }, Defaults)!;
+    expect(decoded.label).toBe('kept');
+  });
+
+  // bhv: models714
+  test('a nullable property that holds null is written as null', () => {
+    const decoded = ObjectSerializer.deserialize({ label: null }, Defaults)!;
+    const wire = JSON.parse(ObjectSerializer.serialize(decoded)) as Record<string, unknown>;
+    expect(Object.prototype.hasOwnProperty.call(wire, 'label')).toBe(true);
+    expect(wire.label).toBeNull();
+  });
+
+  // bhv: models715
+  test('a nullable property that holds a value is written as the JSON of that value', () => {
+    const decoded = ObjectSerializer.deserialize({ label: 'kept' }, Defaults)!;
+    expect((JSON.parse(ObjectSerializer.serialize(decoded)) as Record<string, unknown>).label).toBe('kept');
+  });
+
+  // bhv: models716
+  test('a JSON null read and written again stays null and does not become the default', () => {
+    const once = ObjectSerializer.deserialize({ label: null }, Defaults)!;
+    const again = ObjectSerializer.deserialize(JSON.parse(ObjectSerializer.serialize(once)), Defaults)!;
+    expect(again.label).toBeNull();
+  });
+
+  // bhv: models718
+  test('a JSON value decodes to a nullable property that holds that value and encodes back unchanged', () => {
+    const decoded = ObjectSerializer.deserialize({ label: 'kept' }, Defaults)!;
+    expect(decoded.label).toBe('kept');
+    expect((JSON.parse(ObjectSerializer.serialize(decoded)) as Record<string, unknown>).label).toBe('kept');
+  });
+
   // bhv: serialization097
   test('an enum field with a schema default is written with that default when serialized', () => {
     const wire = JSON.parse(ObjectSerializer.serialize(new Defaults())) as Record<string, unknown>;

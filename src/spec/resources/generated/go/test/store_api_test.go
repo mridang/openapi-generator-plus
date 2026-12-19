@@ -652,8 +652,8 @@ func TestStoreApi_TestGetDefaultsAppliesTheSchemaDefaultsToMissingFields(t *test
 	if result.Mode == nil || *result.Mode != models.DefaultsModeEnumHigh {
 		t.Errorf("expected mode high, got %v", result.Mode)
 	}
-	if result.Label != nil {
-		t.Errorf("expected an explicit null label to stay nil, got %v", *result.Label)
+	if !result.Label.IsNull() {
+		t.Errorf("expected an explicit null label to stay nil, got %v", result.Label)
 	}
 	if result.Swatch == nil || *result.Swatch != models.SwatchBlue {
 		t.Errorf("expected swatch blue, got %v", result.Swatch)

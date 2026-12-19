@@ -419,6 +419,15 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.DayRestriction",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.DecimalContainers",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -2349,6 +2358,15 @@
   },
   {
     "name": "com.example.petstore.models.Vehicle",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.WeeklyRestriction",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
     "allDeclaredMethods": true,

@@ -15,6 +15,7 @@ collection apiInfo
 collection apis
 collection operation
 collection models
+collection swiftAppleRuntimeAliases
 collection model
 collection vars
 collection allVars
