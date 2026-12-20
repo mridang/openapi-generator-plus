@@ -60,17 +60,9 @@ class GoOperationViewTest {
   @Test
   void flagsBecomeListsOfOneItemOrNone() {
     GoOperationView v = view();
-    assertEquals(OFF, v.pagesMethods());
     assertEquals(OFF, v.deprecations());
     assertEquals(OFF, v.binaryStreams());
-    assertEquals(OFF, v.sseStreams());
     assertEquals(OFF, v.jsonLinesStreams());
-    assertEquals(OFF, v.scopeNotes());
-    assertEquals(OFF, v.exampleSeparators());
-    assertEquals(OFF, v.extensionSeparators());
-    assertEquals(OFF, v.errorSections());
-    assertEquals(OFF, v.errorFactories());
-    assertEquals(OFF, v.successUnions());
     for (final String key : List.of("hasPagesMethod", "streamsBinary", "streamsSse", "streamsJsonLines",
         "hasScopeSummary", "hasOperationExamples", "hasExposedExtensions", "hasErrorResponses",
         "hasErrorSchemaResponses", "hasMultiple2xx")) {
@@ -78,17 +70,9 @@ class GoOperationViewTest {
     }
     op.isDeprecated = true;
     v = view();
-    assertEquals(ON, v.pagesMethods());
     assertEquals(ON, v.deprecations());
     assertEquals(ON, v.binaryStreams());
-    assertEquals(ON, v.sseStreams());
     assertEquals(ON, v.jsonLinesStreams());
-    assertEquals(ON, v.scopeNotes());
-    assertEquals(ON, v.exampleSeparators());
-    assertEquals(ON, v.extensionSeparators());
-    assertEquals(ON, v.errorSections());
-    assertEquals(ON, v.errorFactories());
-    assertEquals(ON, v.successUnions());
   }
 
   @Test
@@ -292,13 +276,9 @@ class GoOperationViewTest {
   @Test
   void contentTypeSelectionIsExactUnlessARangeIsDeclared() {
     assertEquals(OFF, view().contentTypeSelections());
-    assertEquals(ON, view().exactSelections());
-    assertEquals(OFF, view().mediaRangeSelections());
     op.vendorExtensions.put("hasMultipleConsumes", true);
     decisions.put("hasMediaRangeConsumes", true);
     assertEquals(ON, view().contentTypeSelections());
-    assertEquals(OFF, view().exactSelections());
-    assertEquals(ON, view().mediaRangeSelections());
   }
 
   @Test
@@ -318,7 +298,6 @@ class GoOperationViewTest {
     assertEquals(OFF, v.linkPaging());
     assertEquals(OFF, v.bodyPaging());
     assertEquals(OFF, v.itemsFromBody());
-    assertEquals(ON, v.itemsFromProperty());
   }
 
   private static GoOperationView decidedBy(java.util.Map<String, Object> decisions, @javax.annotation.Nullable String returns,

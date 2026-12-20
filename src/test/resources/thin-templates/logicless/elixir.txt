@@ -331,9 +331,7 @@ loop vendorExtensions.ex.clientAuths
 loop vendorExtensions.ex.contentTypeChoices
 loop vendorExtensions.ex.contentTypeKeys
 loop vendorExtensions.ex.contentTypeSelections
-loop vendorExtensions.ex.contents
 loop vendorExtensions.ex.cookies
-loop vendorExtensions.ex.deepObjects
 loop vendorExtensions.ex.deprecations
 loop vendorExtensions.ex.descriptions
 loop vendorExtensions.ex.emptyBodyClauses
@@ -383,7 +381,6 @@ loop vendorExtensions.ex.produces
 loop vendorExtensions.ex.rawBodyDispatches
 loop vendorExtensions.ex.recordSeparators
 loop vendorExtensions.ex.requiredFields
-loop vendorExtensions.ex.requiredNullables
 loop vendorExtensions.ex.requirementAuths
 loop vendorExtensions.ex.reusableBodies
 loop vendorExtensions.ex.schemeAuths

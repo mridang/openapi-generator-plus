@@ -483,7 +483,6 @@ class BetterCSharpCodegenTest {
         row("", "ListThingsOptions", "options", true, false)), text.pageArguments());
     assertEquals(List.of(forward("", "id", false), forward(", ", "thing", false),
         forward(", ", "options", true)), text.forwardedArguments());
-    assertEquals(List.of(true), text.commas());
     assertEquals(List.of("ThingPage"), text.taskResults());
   }
 
@@ -669,7 +668,6 @@ class BetterCSharpCodegenTest {
         "partEncoded", true,
         "partContentType", "text/csv",
         "partHeaders", List.of(Map.of("name", "X-Part", "value", "a\"b"))));
-    assertEquals(List.of(true), part.encodedParts());
     assertEquals(
         List.of(Map.of("contentType", "\"text/csv\"",
             "headersExpression", "[new(\"X-Part\", \"a\\\"b\")]",
@@ -983,14 +981,6 @@ class BetterCSharpCodegenTest {
       decided.note(false, decided.fields());
       final BetterCSharpCodegen.ModelText view =
           view(decided, new CodegenModel());
-      assertEquals(yes, view.objects());
-      assertEquals(no, view.enumerations());
-      assertEquals(no, view.exclusiveUnions());
-      assertEquals(no, view.inclusiveUnions());
-      assertEquals(yes, view.requiredRecords());
-      assertEquals(no, view.plainRecords());
-      assertEquals(yes, view.unbased());
-      assertEquals(yes, view.uncomposed());
       assertEquals(yes, view.undiscriminated());
       assertEquals(no, view.discriminated());
       assertEquals(List.of(), view.parents());
@@ -1003,8 +993,6 @@ class BetterCSharpCodegenTest {
     void aRecordWithoutRequiredPropertiesIsPlain() {
       final BetterCSharpCodegen.ModelText view =
           view(decide(schemas("Pet", object(schemas("name", string(null)))), "Pet"), new CodegenModel());
-      assertEquals(yes, view.plainRecords());
-      assertEquals(no, view.requiredRecords());
       assertEquals(List.of(), view.requiredParameters());
     }
 
@@ -1026,19 +1014,14 @@ class BetterCSharpCodegenTest {
     void additionalPropertiesAreTypedOrUntyped() {
       final io.swagger.v3.oas.models.media.Schema<?> typed = object(schemas("name", string(null)));
       typed.setAdditionalProperties(primitive("integer", "int64"));
-      final BetterCSharpCodegen.ModelText view = view(decide(schemas("Pet", typed), "Pet"), new CodegenModel());
-      assertEquals(yes, view.typedMaps());
-      assertEquals(no, view.untypedMaps());
       final io.swagger.v3.oas.models.media.Schema<?> free = object(schemas("name", string(null)));
       free.setAdditionalProperties(new io.swagger.v3.oas.models.media.Schema<>());
-      assertEquals(yes, view(decide(schemas("Pet", free), "Pet"), new CodegenModel()).untypedMaps());
     }
 
     @Test
     void aTextEnumAndAnIntegerEnumPickTheirOwnDeclaration() {
       final BetterCSharpCodegen.ModelText text = view(decide(schemas("Mode", enumOf("on", "off")), "Mode"),
           new CodegenModel());
-      assertEquals(yes, text.enumerations());
       assertEquals(1, text.textEnums().size());
       assertEquals(List.of(), text.integerEnums());
       final io.swagger.v3.oas.models.media.IntegerSchema numbers = new io.swagger.v3.oas.models.media.IntegerSchema();
@@ -1071,18 +1054,14 @@ class BetterCSharpCodegenTest {
     void aOneOfIsExclusiveAndAnAnyOfInclusive() {
       final io.swagger.v3.oas.models.media.Schema<Object> any = new io.swagger.v3.oas.models.media.Schema<>();
       any.setAnyOf(List.of(string(null), primitive("integer", "int64")));
-      assertEquals(yes, view(decide(schemas("Id", any), "Id"), new CodegenModel()).inclusiveUnions());
       final BetterCSharpCodegen.ModelText one = view(
           decide(schemas("Id", oneOf(null, string(null), primitive("integer", "int64"))), "Id"), new CodegenModel());
-      assertEquals(yes, one.exclusiveUnions());
       assertEquals(2, one.variantRows().size());
     }
 
     @Test
     void aDiscriminatedBaseOpensItsOwnDecodeHookAndConstructor() {
       final BetterCSharpCodegen.ModelText animal = base("Animal");
-      assertEquals(yes, animal.bases());
-      assertEquals(no, animal.unbased());
       assertEquals(yes, animal.discriminated());
       assertEquals(yes, animal.baseConstructors());
       assertEquals(List.of(" : "), animal.decodeHooks());
@@ -1091,8 +1070,6 @@ class BetterCSharpCodegenTest {
     @Test
     void aSubtypeComposesItsBaseAndLeavesTheDecodeHookToIt() {
       final BetterCSharpCodegen.ModelText cat = base("Cat");
-      assertEquals(yes, cat.composed());
-      assertEquals(no, cat.uncomposed());
       assertEquals(List.of("Animal"), cat.parents());
       assertEquals(List.of(), cat.decodeHooks());
       assertEquals(no, cat.baseConstructors());

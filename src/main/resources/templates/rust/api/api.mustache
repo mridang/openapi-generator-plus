@@ -457,7 +457,7 @@ impl {{classname}} {
 
         let mut path = "{{{path}}}".to_string();
 {{#pathParams}}
-{{#vendorExtensions.rust.content}}
+{{#vendorExtensions.decided.when.queryContent}}
         /* content: application/json parameter: the SDK's own serializer produces
          * the JSON text (failures surface as the SDK SerializationException), which is
          * then percent-encoded once as a path segment. */
@@ -473,8 +473,8 @@ impl {{classname}} {
         ) {
             path = path.replace("{{{vendorExtensions.rust.placeholder}}}", &v);
         }
-{{/vendorExtensions.rust.content}}
-{{#vendorExtensions.rust.styled}}
+{{/vendorExtensions.decided.when.queryContent}}
+{{#vendorExtensions.decided.unless.queryContent}}
 {{#vendorExtensions.rust.array}}
         let items: Vec<String> = {{paramName}}.iter().map(|i| object_serializer::to_path_value(i)).collect();
 {{/vendorExtensions.rust.array}}
@@ -492,15 +492,15 @@ impl {{classname}} {
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
              * (a space would become %2520, a slash %252F). */
-{{#vendorExtensions.rust.pathAllowReserved}}
+{{#vendorExtensions.decided.when.pathAllowReserved}}
             /* allowReserved: the reserved characters go into the path literally. */
             path = path.replace("{{{vendorExtensions.rust.placeholder}}}", &value_serializer::allow_reserved_in_path(&v));
-{{/vendorExtensions.rust.pathAllowReserved}}
-{{#vendorExtensions.rust.pathEncoded}}
+{{/vendorExtensions.decided.when.pathAllowReserved}}
+{{#vendorExtensions.decided.unless.pathAllowReserved}}
             path = path.replace("{{{vendorExtensions.rust.placeholder}}}", &v);
-{{/vendorExtensions.rust.pathEncoded}}
+{{/vendorExtensions.decided.unless.pathAllowReserved}}
         }
-{{/vendorExtensions.rust.styled}}
+{{/vendorExtensions.decided.unless.queryContent}}
 {{/pathParams}}
 {{#vendorExtensions.rust.serverOverride}}
         if let Some(s) = server {
@@ -513,7 +513,7 @@ impl {{classname}} {
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
 {{#queryParams}}
-{{#vendorExtensions.rust.queryStyledAllowEmpty}}
+{{#vendorExtensions.decided.when.queryStyledAllowEmpty}}
 {{#vendorExtensions.rust.required}}
         /* Required query parameter (allowEmptyValue): a missing Options is a
          * programming error and is rejected up front. */
@@ -550,7 +550,7 @@ impl {{classname}} {
 {{{vendorExtensions.decided.paramText.valueIndent}}}                }
 {{{vendorExtensions.decided.paramText.valueIndent}}}            }
 {{{vendorExtensions.decided.paramText.valueIndent}}}        }{{{vendorExtensions.decided.paramText.valueClose}}}
-{{/vendorExtensions.rust.queryStyledAllowEmpty}}
+{{/vendorExtensions.decided.when.queryStyledAllowEmpty}}
 {{#vendorExtensions.rust.requiredDeepObject}}
         /* Required deepObject query parameter: a missing Options is rejected. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
@@ -583,7 +583,7 @@ impl {{classname}} {
             }
         }
 {{/vendorExtensions.rust.optionalQueryContent}}
-{{#vendorExtensions.rust.queryRequiredNullable}}
+{{#vendorExtensions.decided.when.queryRequiredNullable}}
         /* Required nullable query parameter: a missing Options is a programming
          * error and is rejected up front; a None value is sent as the key with
          * an empty value so the required key is always on the wire. */
@@ -593,12 +593,12 @@ impl {{classname}} {
         match opts.{{paramName}} {
             None => query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), String::new(), false)),
             Some(ref val) => {
-{{#vendorExtensions.rust.stringTyped}}
+{{#vendorExtensions.decided.when.stringTyped}}
                 /* A required string must not be empty, even when nullable. */
                 if val.is_empty() {
                     return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
                 }
-{{/vendorExtensions.rust.stringTyped}}
+{{/vendorExtensions.decided.when.stringTyped}}
 {{#vendorExtensions.rust.array}}
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
 {{/vendorExtensions.rust.array}}
@@ -636,8 +636,8 @@ impl {{classname}} {
                 }
             }
         }
-{{/vendorExtensions.rust.queryRequiredNullable}}
-{{#vendorExtensions.rust.queryStyled}}
+{{/vendorExtensions.decided.when.queryRequiredNullable}}
+{{#vendorExtensions.decided.when.queryStyled}}
 {{#vendorExtensions.rust.required}}
         /* Required query parameter: the caller must supply it via Options. A
          * missing Options is a programming error and is rejected up front,
@@ -645,13 +645,13 @@ impl {{classname}} {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
-{{#vendorExtensions.rust.stringTyped}}
+{{#vendorExtensions.decided.when.stringTyped}}
         /* A required string must not be empty: an empty string is not a present
          * value for a required parameter, so reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
-{{/vendorExtensions.rust.stringTyped}}
+{{/vendorExtensions.decided.when.stringTyped}}
 {{/vendorExtensions.rust.required}}
 {{#vendorExtensions.rust.optional}}
         if let Some(opts) = options {
@@ -692,7 +692,7 @@ impl {{classname}} {
 {{{vendorExtensions.decided.paramText.valueIndent}}}                }
 {{{vendorExtensions.decided.paramText.valueIndent}}}            }
 {{{vendorExtensions.decided.paramText.valueIndent}}}        }{{{vendorExtensions.decided.paramText.valueClose}}}
-{{/vendorExtensions.rust.queryStyled}}
+{{/vendorExtensions.decided.when.queryStyled}}
 {{/queryParams}}
 
         let mut header_params: HashMap<String, String> = HashMap::new();
@@ -713,10 +713,10 @@ impl {{classname}} {
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
 {{/vendorExtensions.rust.optional}}
-{{#vendorExtensions.rust.content}}
+{{#vendorExtensions.decided.when.queryContent}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}        header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?);{{{vendorExtensions.decided.paramText.valueClose}}}
-{{/vendorExtensions.rust.content}}
-{{#vendorExtensions.rust.styled}}
+{{/vendorExtensions.decided.when.queryContent}}
+{{#vendorExtensions.decided.unless.queryContent}}
 {{#vendorExtensions.rust.array}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}        let items: Vec<String> = {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(object_serializer::stringify).collect();
 {{/vendorExtensions.rust.array}}
@@ -733,7 +733,7 @@ impl {{classname}} {
 {{{vendorExtensions.decided.paramText.valueIndent}}}        ) {
 {{{vendorExtensions.decided.paramText.valueIndent}}}            header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), v);
 {{{vendorExtensions.decided.paramText.valueIndent}}}        }{{{vendorExtensions.decided.paramText.valueClose}}}
-{{/vendorExtensions.rust.styled}}
+{{/vendorExtensions.decided.unless.queryContent}}
 {{/headerParams}}
 {{#vendorExtensions.rust.cookies}}
         let mut cookie_parts: Vec<String> = Vec::new();
@@ -743,24 +743,24 @@ impl {{classname}} {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
-{{#vendorExtensions.rust.stringTyped}}
+{{#vendorExtensions.decided.when.stringTyped}}
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
-{{/vendorExtensions.rust.stringTyped}}
-{{#vendorExtensions.rust.cookieStyle}}
+{{/vendorExtensions.decided.when.stringTyped}}
+{{#vendorExtensions.decided.when.cookieStyle}}
         /* OpenAPI 3.2 `style: cookie`: cookie_pairs writes the whole fragment
          * and rejects anything outside the RFC 6265 cookie-octet set. */
         let v = value_serializer::cookie_pairs("{{{vendorExtensions.wireLiteral}}}", Some(&opts.{{paramName}}), {{isExplode}})?;
         if !v.is_empty() {
             cookie_parts.push(v);
         }
-{{/vendorExtensions.rust.cookieStyle}}
-{{#vendorExtensions.rust.cookieSerialized}}
+{{/vendorExtensions.decided.when.cookieStyle}}
+{{#vendorExtensions.decided.unless.cookieStyle}}
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "{{{vendorExtensions.wireLiteral}}}",
-            {{#vendorExtensions.rust.content}}Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(&opts.{{paramName}})?)){{/vendorExtensions.rust.content}}{{#vendorExtensions.rust.styled}}Some(&object_serializer::stringify(&opts.{{paramName}})){{/vendorExtensions.rust.styled}},
+            {{#vendorExtensions.decided.when.queryContent}}Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(&opts.{{paramName}})?)){{/vendorExtensions.decided.when.queryContent}}{{#vendorExtensions.decided.unless.queryContent}}Some(&object_serializer::stringify(&opts.{{paramName}})){{/vendorExtensions.decided.unless.queryContent}},
             None,
             "cookie",
             "{{{dataType}}}",
@@ -792,22 +792,22 @@ impl {{classname}} {
             }
             cookie_parts.push(format!("{{{vendorExtensions.wireLiteral}}}={}", v));
         }
-{{/vendorExtensions.rust.cookieSerialized}}
+{{/vendorExtensions.decided.unless.cookieStyle}}
 {{/vendorExtensions.rust.required}}
 {{#vendorExtensions.rust.optional}}
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
-{{#vendorExtensions.rust.cookieStyle}}
+{{#vendorExtensions.decided.when.cookieStyle}}
                 /* OpenAPI 3.2 `style: cookie`: see the required branch. */
                 let v = value_serializer::cookie_pairs("{{{vendorExtensions.wireLiteral}}}", Some(val), {{isExplode}})?;
                 if !v.is_empty() {
                     cookie_parts.push(v);
                 }
-{{/vendorExtensions.rust.cookieStyle}}
-{{#vendorExtensions.rust.cookieSerialized}}
+{{/vendorExtensions.decided.when.cookieStyle}}
+{{#vendorExtensions.decided.unless.cookieStyle}}
                 if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
                     "{{{vendorExtensions.wireLiteral}}}",
-                    {{#vendorExtensions.rust.content}}Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(val)?)){{/vendorExtensions.rust.content}}{{#vendorExtensions.rust.styled}}Some(&object_serializer::stringify(val)){{/vendorExtensions.rust.styled}},
+                    {{#vendorExtensions.decided.when.queryContent}}Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(val)?)){{/vendorExtensions.decided.when.queryContent}}{{#vendorExtensions.decided.unless.queryContent}}Some(&object_serializer::stringify(val)){{/vendorExtensions.decided.unless.queryContent}},
                     None,
                     "cookie",
                     "{{{dataType}}}",
@@ -838,7 +838,7 @@ impl {{classname}} {
                     }
                     cookie_parts.push(format!("{{{vendorExtensions.wireLiteral}}}={}", v));
                 }
-{{/vendorExtensions.rust.cookieSerialized}}
+{{/vendorExtensions.decided.unless.cookieStyle}}
             }
         }
 {{/vendorExtensions.rust.optional}}
@@ -876,7 +876,7 @@ impl {{classname}} {
         if let Some(opts) = options {
 {{/vendorExtensions.rust.optionalMultipartBody}}
 {{#formParams}}
-{{{vendorExtensions.decided.paramText.partOpen}}}multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.rust.staticEncoded}}MultipartValue::encoded({{/vendorExtensions.rust.staticEncoded}}{{#vendorExtensions.rust.dynamicEncoded}}MultipartValue::encoded_chosen({{/vendorExtensions.rust.dynamicEncoded}}{{#vendorExtensions.rust.fileListPart}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|b| MultipartValue::File(b.clone())).collect()){{/vendorExtensions.rust.fileListPart}}{{#vendorExtensions.rust.textListPart}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|v| MultipartValue::Text(object_serializer::stringify(v))).collect()){{/vendorExtensions.rust.textListPart}}{{#vendorExtensions.rust.filePart}}MultipartValue::File({{{vendorExtensions.decided.paramText.partValue}}}.clone()){{/vendorExtensions.rust.filePart}}{{#vendorExtensions.rust.textPart}}MultipartValue::Text(object_serializer::stringify({{{vendorExtensions.decided.paramText.partBorrowed}}})){{/vendorExtensions.rust.textPart}}{{#vendorExtensions.rust.jsonPart}}MultipartValue::Json(object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?){{/vendorExtensions.rust.jsonPart}}{{#vendorExtensions.rust.nestedNamedPart}}MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?, named: &[{{{vendorExtensions.rust.nestedNamed}}}] } }{{/vendorExtensions.rust.nestedNamedPart}}{{#vendorExtensions.rust.nestedNamedList}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|element| -> Result<MultipartValue, crate::errors::configuration_exception::ConfigurationException> { Ok(MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: object_serializer::serialize(element)?, named: &[{{{vendorExtensions.rust.nestedNamed}}}] } }) }).collect::<Result<Vec<_>, _>>()?){{/vendorExtensions.rust.nestedNamedList}}{{#vendorExtensions.rust.nestedPositional}}MultipartValue::Nested { body: crate::api_client::NestedBody::Ordered { items: {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|element| -> Result<MultipartValue, crate::errors::configuration_exception::ConfigurationException> { Ok({{{vendorExtensions.rust.nestedElementPart}}}) }).collect::<Result<Vec<_>, _>>()?, prefix: &[{{{vendorExtensions.rust.nestedPrefix}}}], item: {{{vendorExtensions.rust.nestedItem}}} } }{{/vendorExtensions.rust.nestedPositional}}{{#vendorExtensions.rust.staticEncoded}}, {{#vendorExtensions.rust.partContentTypes}}Some("{{{.}}}"){{/vendorExtensions.rust.partContentTypes}}{{#vendorExtensions.rust.noPartContentType}}None{{/vendorExtensions.rust.noPartContentType}}, &[{{#vendorExtensions.rust.partHeaders}}("{{name}}", r#"{{{value}}}"#){{{separator}}}{{/vendorExtensions.rust.partHeaders}}]){{/vendorExtensions.rust.staticEncoded}}{{#vendorExtensions.rust.dynamicEncoded}}, {{{vendorExtensions.rust.partContentTypeArgument}}}, {{{vendorExtensions.rust.partHeadersArgument}}}){{/vendorExtensions.rust.dynamicEncoded}}));{{{vendorExtensions.decided.paramText.partClose}}}
+{{{vendorExtensions.decided.paramText.partOpen}}}multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.rust.staticEncoded}}MultipartValue::encoded({{/vendorExtensions.rust.staticEncoded}}{{#vendorExtensions.rust.dynamicEncoded}}MultipartValue::encoded_chosen({{/vendorExtensions.rust.dynamicEncoded}}{{#vendorExtensions.rust.fileListPart}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|b| MultipartValue::File(b.clone())).collect()){{/vendorExtensions.rust.fileListPart}}{{#vendorExtensions.rust.textListPart}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|v| MultipartValue::Text(object_serializer::stringify(v))).collect()){{/vendorExtensions.rust.textListPart}}{{#vendorExtensions.rust.filePart}}MultipartValue::File({{{vendorExtensions.decided.paramText.partValue}}}.clone()){{/vendorExtensions.rust.filePart}}{{#vendorExtensions.rust.textPart}}MultipartValue::Text(object_serializer::stringify({{{vendorExtensions.decided.paramText.partBorrowed}}})){{/vendorExtensions.rust.textPart}}{{#vendorExtensions.rust.jsonPart}}MultipartValue::Json(object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?){{/vendorExtensions.rust.jsonPart}}{{#vendorExtensions.rust.nestedNamedPart}}MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?, named: &[{{{vendorExtensions.rust.nestedNamed}}}] } }{{/vendorExtensions.rust.nestedNamedPart}}{{#vendorExtensions.rust.nestedNamedList}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|element| -> Result<MultipartValue, crate::errors::configuration_exception::ConfigurationException> { Ok(MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: object_serializer::serialize(element)?, named: &[{{{vendorExtensions.rust.nestedNamed}}}] } }) }).collect::<Result<Vec<_>, _>>()?){{/vendorExtensions.rust.nestedNamedList}}{{#vendorExtensions.rust.nestedPositional}}MultipartValue::Nested { body: crate::api_client::NestedBody::Ordered { items: {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|element| -> Result<MultipartValue, crate::errors::configuration_exception::ConfigurationException> { Ok({{{vendorExtensions.rust.nestedElementPart}}}) }).collect::<Result<Vec<_>, _>>()?, prefix: &[{{{vendorExtensions.rust.nestedPrefix}}}], item: {{{vendorExtensions.rust.nestedItem}}} } }{{/vendorExtensions.rust.nestedPositional}}{{#vendorExtensions.rust.staticEncoded}}, {{#vendorExtensions.rust.partContentTypes}}Some("{{{.}}}"){{/vendorExtensions.rust.partContentTypes}}{{#vendorExtensions.decided.unless.partContentType}}None{{/vendorExtensions.decided.unless.partContentType}}, &[{{#vendorExtensions.rust.partHeaders}}("{{name}}", r#"{{{value}}}"#){{{separator}}}{{/vendorExtensions.rust.partHeaders}}]){{/vendorExtensions.rust.staticEncoded}}{{#vendorExtensions.rust.dynamicEncoded}}, {{{vendorExtensions.rust.partContentTypeArgument}}}, {{{vendorExtensions.rust.partHeadersArgument}}}){{/vendorExtensions.rust.dynamicEncoded}}));{{{vendorExtensions.decided.paramText.partClose}}}
 {{/formParams}}
 {{#vendorExtensions.rust.optionalMultipartBody}}
         }
@@ -925,7 +925,7 @@ impl {{classname}} {
             }
 {{/vendorExtensions.rust.requiredString}}
 {{#vendorExtensions.rust.required}}
-{{#vendorExtensions.rust.formStyled}}
+{{#vendorExtensions.decided.when.formStyled}}
             /* D165: the Encoding Object declares style/explode, so the field is
              * styled like a query parameter and the result goes in as text. */
 {{#vendorExtensions.rust.array}}
@@ -934,18 +934,18 @@ impl {{classname}} {
             for (k, v) in value_serializer::styled_form_pairs("{{{vendorExtensions.wireLiteral}}}", &opts.{{paramName}}, {{#vendorExtensions.rust.array}}Some(&items){{/vendorExtensions.rust.array}}{{#vendorExtensions.rust.single}}None{{/vendorExtensions.rust.single}}, "{{style}}", {{isExplode}})? {
                 form_pairs.push((k, serde_json::Value::String(v), {{vendorExtensions.decided.formAllowReserved}}));
             }
-{{/vendorExtensions.rust.formStyled}}
-{{#vendorExtensions.rust.formJson}}
+{{/vendorExtensions.decided.when.formStyled}}
+{{#vendorExtensions.decided.when.partEncoded}}
             /* The Encoding Object declares a JSON contentType, so the field is one JSON text. */
             form_pairs.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), serde_json::Value::String(serde_json::to_string(&opts.{{paramName}})?), {{vendorExtensions.decided.formAllowReserved}}));
-{{/vendorExtensions.rust.formJson}}
+{{/vendorExtensions.decided.when.partEncoded}}
 {{#vendorExtensions.rust.formPlain}}
             form_pairs.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), serde_json::to_value(&opts.{{paramName}})?, {{vendorExtensions.decided.formAllowReserved}}));
 {{/vendorExtensions.rust.formPlain}}
 {{/vendorExtensions.rust.required}}
 {{#vendorExtensions.rust.optional}}
             if let Some(ref val) = opts.{{paramName}} {
-{{#vendorExtensions.rust.formStyled}}
+{{#vendorExtensions.decided.when.formStyled}}
                 /* D165: styled like a query parameter, see the required branch. */
 {{#vendorExtensions.rust.array}}
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
@@ -953,11 +953,11 @@ impl {{classname}} {
                 for (k, v) in value_serializer::styled_form_pairs("{{{vendorExtensions.wireLiteral}}}", val, {{#vendorExtensions.rust.array}}Some(&items){{/vendorExtensions.rust.array}}{{#vendorExtensions.rust.single}}None{{/vendorExtensions.rust.single}}, "{{style}}", {{isExplode}})? {
                     form_pairs.push((k, serde_json::Value::String(v), {{vendorExtensions.decided.formAllowReserved}}));
                 }
-{{/vendorExtensions.rust.formStyled}}
-{{#vendorExtensions.rust.formJson}}
+{{/vendorExtensions.decided.when.formStyled}}
+{{#vendorExtensions.decided.when.partEncoded}}
                 /* One JSON text, see the required branch. */
                 form_pairs.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), serde_json::Value::String(serde_json::to_string(val)?), {{vendorExtensions.decided.formAllowReserved}}));
-{{/vendorExtensions.rust.formJson}}
+{{/vendorExtensions.decided.when.partEncoded}}
 {{#vendorExtensions.rust.formPlain}}
                 form_pairs.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), serde_json::to_value(val)?, {{vendorExtensions.decided.formAllowReserved}}));
 {{/vendorExtensions.rust.formPlain}}

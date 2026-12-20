@@ -287,10 +287,6 @@ public final class GoOperationView {
         return OptionalBlock.when(!isStream());
     }
 
-    /** One item when the operation has a method that pages through it. */
-    public List<Boolean> pagesMethods() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasPagesMethod()));
-    }
 
     /** One item when the operation is deprecated. */
     public List<Boolean> deprecations() {
@@ -302,10 +298,6 @@ public final class GoOperationView {
         return OptionalBlock.when(OptionalBlock.isSet(decided().opStreamsBinary()));
     }
 
-    /** One item when the operation streams server-sent events. */
-    public List<Boolean> sseStreams() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opStreamsSse()));
-    }
 
     /** One item when the operation streams JSON lines. */
     public List<Boolean> jsonLinesStreams() {
@@ -333,10 +325,6 @@ public final class GoOperationView {
         return OptionalBlock.of(notes == null ? null : doc.comment(notes));
     }
 
-    /** One item when the operation declares scopes to mention. */
-    public List<Boolean> scopeNotes() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasScopeSummary()));
-    }
 
     /** The summaries of the responses, each as a comment. */
     public List<String> responseSummaryComments() {
@@ -405,10 +393,6 @@ public final class GoOperationView {
         return OptionalBlock.when(takesOptions() && !OptionalBlock.isSet(decided().opHasOptionsParam()));
     }
 
-    /** One item when the operation has examples of its own. */
-    public List<Boolean> exampleSeparators() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasOperationExamples()));
-    }
 
     /** The examples of the operation, each with its description as a comment when it has one. */
     public List<Map<String, Object>> examples() {
@@ -420,15 +404,7 @@ public final class GoOperationView {
         return examples;
     }
 
-    /** One item when the operation exposes vendor extensions. */
-    public List<Boolean> extensionSeparators() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasExposedExtensions()));
-    }
 
-    /** One item when the operation declares error responses. */
-    public List<Boolean> errorSections() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasErrorResponses()));
-    }
 
     /** The declared error responses, each in the list that matches whether it has a body schema. */
     public List<Map<String, Object>> errorResponses() {
@@ -441,10 +417,6 @@ public final class GoOperationView {
         return responses;
     }
 
-    /** One item when some error responses decode into a schema. */
-    public List<Boolean> errorFactories() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasErrorSchemaResponses()));
-    }
 
     /** The media types the operation accepts, each with the separator that follows it. */
     public List<Map<String, Object>> accepts() {
@@ -510,10 +482,6 @@ public final class GoOperationView {
         return OptionalBlock.when(!isUrlPaged());
     }
 
-    /** One item when several success responses have different schemas. */
-    public List<Boolean> successUnions() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasMultiple2xx()));
-    }
 
     private List<Map<String, Object>> successResponses(boolean ranges) {
         final List<Map<String, Object>> responses = rows(decided().opSuccessResponses());
@@ -599,10 +567,6 @@ public final class GoOperationView {
         return OptionalBlock.when(!op.cookieParams.isEmpty());
     }
 
-    /** One item when the request body is a map of form fields. */
-    public List<Boolean> formBodies() {
-        return OptionalBlock.when(decided().opFormFields());
-    }
 
     /** The name of the argument that is the request body, when one is (an ordered body is not, D287). */
     public List<String> argumentBodies() {
@@ -706,15 +670,7 @@ public final class GoOperationView {
         return separated(consumes);
     }
 
-    /** One item when a declared request media type is a range. */
-    public List<Boolean> mediaRangeSelections() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasMediaRangeConsumes()));
-    }
 
-    /** One item when every declared request media type is concrete. */
-    public List<Boolean> exactSelections() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decided().opHasMediaRangeConsumes()));
-    }
 
     /** The prefixes of the declared media ranges, each with the separator that follows it. */
     public List<Map<String, Object>> mediaRangePrefixes() {
@@ -765,8 +721,4 @@ public final class GoOperationView {
         return paging(decided().pagingItemsFromBody());
     }
 
-    /** One item when the items of a Link-paged list are a property of the body. */
-    public List<Boolean> itemsFromProperty() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decided().pagingItemsFromBody()));
-    }
 }

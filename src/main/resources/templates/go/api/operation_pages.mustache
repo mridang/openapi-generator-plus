@@ -103,11 +103,11 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx c
 {{#vendorExtensions.go.itemsFromBody}}
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} { return body })
 {{/vendorExtensions.go.itemsFromBody}}
-{{#vendorExtensions.go.itemsFromProperty}}
+{{#vendorExtensions.decided.unless.pagingItemsFromBody}}
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})
 		})
-{{/vendorExtensions.go.itemsFromProperty}}
+{{/vendorExtensions.decided.unless.pagingItemsFromBody}}
 {{/vendorExtensions.go.linkPaging}}
 {{#vendorExtensions.go.bodyPaging}}
 	return newNextURLPaginator(a.config.BaseURL(), "{{{vendorExtensions.goUrlTemplateLiteral}}}",

@@ -281,7 +281,7 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 	return string(a) == string(b)
 }
 
-{{#vendorExtensions.go.maskedStrings}}
+{{#vendorExtensions.decided.when.hasSecrets}}
 // String returns the model as JSON with every format: password property replaced
 // by "***", so a logged value never shows the secret. The copy is masked, never the
 // receiver, and MarshalJSON (the wire form) still sends the real value.
@@ -296,8 +296,8 @@ func (o {{classname}}) String() string {
 	}
 	return string(data)
 }
-{{/vendorExtensions.go.maskedStrings}}
-{{#vendorExtensions.go.plainStrings}}
+{{/vendorExtensions.decided.when.hasSecrets}}
+{{#vendorExtensions.decided.unless.hasSecrets}}
 // String returns the model as JSON, so a list, map or byte field shows its contents
 // rather than the address fmt prints for a pointer.
 func (o {{classname}}) String() string {
@@ -307,7 +307,7 @@ func (o {{classname}}) String() string {
 	}
 	return string(data)
 }
-{{/vendorExtensions.go.plainStrings}}
+{{/vendorExtensions.decided.unless.hasSecrets}}
 
 {{#vendorExtensions.go.fieldViews}}
 // With{{name}} returns a copy of the model with {{name}} replaced; the receiver is unchanged.
@@ -360,7 +360,7 @@ func (o {{classname}}) GetAdditionalProperties() map[string]{{{additionalPropert
 }
 
 {{/vendorExtensions.go.open}}
-{{#vendorExtensions.go.constructors}}
+{{#vendorExtensions.decided.when.hasFields}}
 // New{{classname}} creates a new {{classname}} instance.
 func New{{classname}}({{#vendorExtensions.go.constructorArguments}}{{argName}} {{{typeText}}}{{separator}}{{/vendorExtensions.go.constructorArguments}}) *{{classname}} {
 {{#presetFields}}
@@ -378,7 +378,7 @@ func New{{classname}}({{#vendorExtensions.go.constructorArguments}}{{argName}} {
 {{/presetFields}}
 	}
 }
-{{/vendorExtensions.go.constructors}}
+{{/vendorExtensions.decided.when.hasFields}}
 
 {{#vendorExtensions.go.open}}
 // MarshalJSON implements the json.Marshaler interface.
@@ -392,24 +392,24 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-{{#vendorExtensions.go.durations}}
+{{#vendorExtensions.decided.when.hasDurations}}
 	/* encoding/json writes a time.Duration as nanoseconds; the wire form is the protobuf-JSON string. */
 	if b, err = protoduration.EncodeFields(b{{#vendorExtensions.go.durationFields}}, "{{{wireLiteral}}}"{{/vendorExtensions.go.durationFields}}); err != nil {
 		return nil, err
 	}
-{{/vendorExtensions.go.durations}}
-{{#vendorExtensions.go.decimals}}
+{{/vendorExtensions.decided.when.hasDurations}}
+{{#vendorExtensions.decided.when.hasDecimals}}
 	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
 	if b, err = exactdecimal.EncodeFields(b{{#vendorExtensions.go.decimalFields}}, exactdecimal.Field{Key: "{{{wireLiteral}}}", Value: o.{{name}}{{{fieldText.access}}}{{#quoted}}, Quoted: true{{/quoted}}}{{/vendorExtensions.go.decimalFields}}); err != nil {
 		return nil, err
 	}
-{{/vendorExtensions.go.decimals}}
-{{#vendorExtensions.go.secrets}}
+{{/vendorExtensions.decided.when.hasDecimals}}
+{{#vendorExtensions.decided.when.hasSecretFields}}
 	/* A secret prints its placeholder in every encoder; the wire form carries the value it holds (D288). */
 	if b, err = encodeSecretFields(b{{#vendorExtensions.go.secretFields}}, secretField{Key: "{{{wireLiteral}}}", Value: o.{{name}}}{{/vendorExtensions.go.secretFields}}); err != nil {
 		return nil, err
 	}
-{{/vendorExtensions.go.secrets}}
+{{/vendorExtensions.decided.when.hasSecretFields}}
 	extras := withoutDeclaredKeys(o.AdditionalProperties{{#fields}}, "{{{wireLiteral}}}"{{/fields}})
 	if len(extras) == 0 {
 		return b, nil
@@ -418,11 +418,11 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-{{#vendorExtensions.go.durationExtras}}
+{{#vendorExtensions.decided.when.additionalDurations}}
 	if extra, err = protoduration.EncodeJSON(extra); err != nil {
 		return nil, err
 	}
-{{/vendorExtensions.go.durationExtras}}
+{{/vendorExtensions.decided.when.additionalDurations}}
 	/* Merge the two JSON objects. When every struct field is omitted the
 	   base marshals to "{}" (len 2); replacing its closing brace with a
 	   comma would yield invalid JSON ("{,...}"), so return the extras
@@ -436,7 +436,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 
 {{>models/unmarshal_json}}
 {{/vendorExtensions.go.open}}
-{{#vendorExtensions.go.notOpen}}
+{{#vendorExtensions.decided.unless.openProperties}}
 // MarshalJSON implements the json.Marshaler interface.
 func (o {{classname}}) MarshalJSON() ([]byte, error) {
 {{#vendorExtensions.go.seededFields}}
@@ -444,38 +444,38 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 {{{fieldText.seed}}}
 {{/vendorExtensions.go.seededFields}}
 	type Alias {{classname}}
-{{#vendorExtensions.go.rewritten}}
+{{#vendorExtensions.decided.when.rewritesFields}}
 	b, err := marshalJSON((Alias)(o))
 	if err != nil {
 		return nil, err
 	}
-{{#vendorExtensions.go.durations}}
+{{#vendorExtensions.decided.when.hasDurations}}
 	/* encoding/json writes a time.Duration as nanoseconds; the wire form is the protobuf-JSON string. */
 	if b, err = protoduration.EncodeFields(b{{#vendorExtensions.go.durationFields}}, "{{{wireLiteral}}}"{{/vendorExtensions.go.durationFields}}); err != nil {
 		return nil, err
 	}
-{{/vendorExtensions.go.durations}}
-{{#vendorExtensions.go.decimals}}
+{{/vendorExtensions.decided.when.hasDurations}}
+{{#vendorExtensions.decided.when.hasDecimals}}
 	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
 	if b, err = exactdecimal.EncodeFields(b{{#vendorExtensions.go.decimalFields}}, exactdecimal.Field{Key: "{{{wireLiteral}}}", Value: o.{{name}}{{{fieldText.access}}}{{#quoted}}, Quoted: true{{/quoted}}}{{/vendorExtensions.go.decimalFields}}); err != nil {
 		return nil, err
 	}
-{{/vendorExtensions.go.decimals}}
-{{#vendorExtensions.go.secrets}}
+{{/vendorExtensions.decided.when.hasDecimals}}
+{{#vendorExtensions.decided.when.hasSecretFields}}
 	/* A secret prints its placeholder in every encoder; the wire form carries the value it holds (D288). */
 	if b, err = encodeSecretFields(b{{#vendorExtensions.go.secretFields}}, secretField{Key: "{{{wireLiteral}}}", Value: o.{{name}}}{{/vendorExtensions.go.secretFields}}); err != nil {
 		return nil, err
 	}
-{{/vendorExtensions.go.secrets}}
+{{/vendorExtensions.decided.when.hasSecretFields}}
 	return b, nil
-{{/vendorExtensions.go.rewritten}}
-{{#vendorExtensions.go.direct}}
+{{/vendorExtensions.decided.when.rewritesFields}}
+{{#vendorExtensions.decided.unless.rewritesFields}}
 	return marshalJSON((Alias)(o))
-{{/vendorExtensions.go.direct}}
+{{/vendorExtensions.decided.unless.rewritesFields}}
 }
 
 {{>models/unmarshal_json}}
-{{/vendorExtensions.go.notOpen}}
+{{/vendorExtensions.decided.unless.openProperties}}
 {{/vendorExtensions.go.objects}}
 {{#vendorExtensions.go.exclusiveUnions}}
 {{#vendorExtensions.go.descriptions}}
@@ -539,7 +539,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
 func (o *{{classname}}) UnmarshalJSON(data []byte) error {
-{{#vendorExtensions.go.mappedDecoding}}
+{{#vendorExtensions.decided.when.discriminatedByMapping}}
 	/* Read the discriminator from the top level of the object, matching its
 	 * key exactly, then decode the whole value as the variant it names. */
 	discriminator, err := readDiscriminator(data, "{{classname}}", "{{{vendorExtensions.go.discriminatorProperty}}}")
@@ -576,8 +576,8 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	// the error so callers see the malformed server response.
 	return fmt.Errorf("unknown discriminator value %q for {{classname}}", discriminator)
 {{/vendorExtensions.go.strictDiscriminators}}
-{{/vendorExtensions.go.mappedDecoding}}
-{{#vendorExtensions.go.trialDecoding}}
+{{/vendorExtensions.decided.when.discriminatedByMapping}}
+{{#vendorExtensions.decided.unless.discriminatedByMapping}}
 	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
 	 * whereas the bare oneOf set is alphabetical. */
 {{#vendorExtensions.go.variants}}
@@ -588,7 +588,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	}
 {{/vendorExtensions.go.variants}}
 	return fmt.Errorf("data does not match any oneOf schemas for {{classname}}")
-{{/vendorExtensions.go.trialDecoding}}
+{{/vendorExtensions.decided.unless.discriminatedByMapping}}
 }
 
 // ActualInstance returns the matched variant of the union type.
@@ -673,7 +673,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
 func (o *{{classname}}) UnmarshalJSON(data []byte) error {
-{{#vendorExtensions.go.mappedDecoding}}
+{{#vendorExtensions.decided.when.discriminatedByMapping}}
 	/* Read the discriminator from the top level of the object, matching its
 	 * key exactly, then decode the whole value as the variant it names. */
 	discriminator, err := readDiscriminator(data, "{{classname}}", "{{{vendorExtensions.go.discriminatorProperty}}}")
@@ -710,8 +710,8 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	// the error so callers see the malformed server response.
 	return fmt.Errorf("unknown discriminator value %q for {{classname}}", discriminator)
 {{/vendorExtensions.go.strictDiscriminators}}
-{{/vendorExtensions.go.mappedDecoding}}
-{{#vendorExtensions.go.trialDecoding}}
+{{/vendorExtensions.decided.when.discriminatedByMapping}}
+{{#vendorExtensions.decided.unless.discriminatedByMapping}}
 	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
 	 * whereas the bare oneOf set is alphabetical. */
 {{#vendorExtensions.go.variants}}
@@ -722,7 +722,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	}
 {{/vendorExtensions.go.variants}}
 	return fmt.Errorf("data does not match any oneOf schemas for {{classname}}")
-{{/vendorExtensions.go.trialDecoding}}
+{{/vendorExtensions.decided.unless.discriminatedByMapping}}
 }
 
 // ActualInstance returns the matched variant of the union type.

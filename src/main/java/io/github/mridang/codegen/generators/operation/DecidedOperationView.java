@@ -775,4 +775,14 @@ public final class DecidedOperationView {
             return Boolean.TRUE.equals(values.get("untypedMixed"));
         }
     }
+
+    /** The flags of this view by name, each a block printed when the flag is set. */
+    public java.util.Map<String, java.util.List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view by name, each a block printed when the flag is not set. */
+    public java.util.Map<String, java.util.List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
+    }
 }

@@ -135,15 +135,7 @@ public final class GoModelView {
         return Objects.toString(decided.discriminator(), "");
     }
 
-    /** One item when the union selects its variant by a discriminator value. */
-    public List<Boolean> mappedDecoding() {
-        return OptionalBlock.when(decided.discriminatedByMapping());
-    }
 
-    /** One item when the union tries its variants in order. */
-    public List<Boolean> trialDecoding() {
-        return OptionalBlock.when(!decided.discriminatedByMapping());
-    }
 
     /** The variant a missing or unlisted discriminator value selects, when there is one. */
     public List<String> defaultVariants() {
@@ -161,15 +153,7 @@ public final class GoModelView {
         return OptionalBlock.when(decided.openProperties());
     }
 
-    /** One item when the model does not keep undeclared keys. */
-    public List<Boolean> notOpen() {
-        return OptionalBlock.when(!decided.openProperties());
-    }
 
-    /** One item when the model refuses undeclared keys. */
-    public List<Boolean> closed() {
-        return OptionalBlock.when(decided.closed());
-    }
 
     /** One item when the model skips undeclared keys. */
     public List<Boolean> skipping() {
@@ -192,25 +176,9 @@ public final class GoModelView {
         return OptionalBlock.when(decided.typedAdditionalProperties() && decided.additionalBytes());
     }
 
-    /** One item when an extra property holds durations. */
-    public List<Boolean> durationExtras() {
-        return OptionalBlock.when(decided.additionalDurations());
-    }
 
-    /** One item when an absent optional key takes its schema default on decoding. */
-    public List<Boolean> defaultingNotes() {
-        return OptionalBlock.when(decided.defaultsOptionalFields());
-    }
 
-    /** One item when the model masks secrets when printed. */
-    public List<Boolean> maskedStrings() {
-        return OptionalBlock.when(decided.hasSecrets());
-    }
 
-    /** One item when the model prints itself as it is. */
-    public List<Boolean> plainStrings() {
-        return OptionalBlock.when(!decided.hasSecrets());
-    }
 
     /** The fields that are masked when the model is printed. */
     public List<DecidedModel.Field> maskedFields() {
@@ -229,10 +197,6 @@ public final class GoModelView {
         return fields;
     }
 
-    /** One item when the model has a constructor. */
-    public List<Boolean> constructors() {
-        return OptionalBlock.when(decided.hasFields());
-    }
 
     /** The parameters of the constructor, each with the separator that follows it. */
     public List<Field> constructorArguments() {
@@ -256,10 +220,6 @@ public final class GoModelView {
         return seeded;
     }
 
-    /** One item when some field is rewritten as a duration. */
-    public List<Boolean> durations() {
-        return OptionalBlock.when(decided.hasDurations());
-    }
 
     /** The fields that hold a duration. */
     public List<DecidedModel.Field> durationFields() {
@@ -268,10 +228,6 @@ public final class GoModelView {
         return fields;
     }
 
-    /** One item when some field is rewritten as an exact decimal. */
-    public List<Boolean> decimals() {
-        return OptionalBlock.when(decided.hasDecimals());
-    }
 
     /** The fields that hold a decimal. */
     public List<Field> decimalFields() {
@@ -284,10 +240,6 @@ public final class GoModelView {
         return fields;
     }
 
-    /** One item when some field holds a secret that is written as its value. */
-    public List<Boolean> secrets() {
-        return OptionalBlock.when(decided.hasSecretFields());
-    }
 
     /** The fields that hold a secret. */
     public List<Field> secretFields() {
@@ -300,15 +252,7 @@ public final class GoModelView {
         return fields;
     }
 
-    /** One item when the JSON of the struct is rewritten after it is encoded. */
-    public List<Boolean> rewritten() {
-        return OptionalBlock.when(decided.rewritesFields());
-    }
 
-    /** One item when the JSON of the struct is returned as it is encoded. */
-    public List<Boolean> direct() {
-        return OptionalBlock.when(!decided.rewritesFields());
-    }
 
     /** A printed type, with the separator that follows it in a list. */
     public static final class Element {

@@ -5,9 +5,9 @@
 {{#vendorExtensions.go.open}}
 // An undeclared key is kept in AdditionalProperties.
 {{/vendorExtensions.go.open}}
-{{#vendorExtensions.go.closed}}
+{{#vendorExtensions.decided.when.closed}}
 // An undeclared key is rejected (unevaluatedProperties:false).
-{{/vendorExtensions.go.closed}}
+{{/vendorExtensions.decided.when.closed}}
 {{#vendorExtensions.go.skipping}}
 // An undeclared key is skipped.
 {{/vendorExtensions.go.skipping}}
@@ -68,17 +68,17 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 		out.AdditionalProperties[key] = extra
 	}
 {{/vendorExtensions.go.open}}
-{{#vendorExtensions.go.closed}}
+{{#vendorExtensions.decided.when.closed}}
 	if keys := undeclaredKeys(members{{#fields}}, "{{{wireLiteral}}}"{{/fields}}); len(keys) > 0 {
 		return fmt.Errorf("unknown property '%s' on {{classname}} (unevaluatedProperties:false)", keys[0])
 	}
-{{/vendorExtensions.go.closed}}
-{{#vendorExtensions.go.defaultingNotes}}
+{{/vendorExtensions.decided.when.closed}}
+{{#vendorExtensions.decided.when.defaultsOptionalFields}}
 	/* Rather than pre-seed optional fields that declare a schema default
 	 * before decoding, the decode checks which keys it read and gives each
 	 * absent one its default here; a key that is present, null included,
 	 * keeps what it decoded to, matching the other SDKs. */
-{{/vendorExtensions.go.defaultingNotes}}
+{{/vendorExtensions.decided.when.defaultsOptionalFields}}
 {{#vendorExtensions.go.fieldViews}}
 {{#missingRefusals}}
 	if _, ok := members["{{{wireLiteral}}}"]; !ok {

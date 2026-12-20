@@ -50,9 +50,7 @@ class GoParameterViewTest {
 
   @Test
   void onlyAValueThatMayBeAbsentIsTested() {
-    assertEquals(ON, view().presenceTests());
     p.required = true;
-    assertEquals(OFF, view().presenceTests());
   }
 
   @Test
@@ -77,28 +75,18 @@ class GoParameterViewTest {
     p.isQueryParam = true;
     final GoParameterView view = view();
     final DecidedParameter decided = (DecidedParameter) java.util.Objects.requireNonNull(p.vendorExtensions.get("decided"));
-    assertEquals(decided.queryStyledAllowEmpty() ? ON : OFF, view.allowEmptyQueries());
-    assertEquals(decided.queryDeepObject() ? ON : OFF, view.deepObjectQueries());
-    assertEquals(decided.queryContent() ? ON : OFF, view.contentQueries());
-    assertEquals(decided.queryRequiredNullable() ? ON : OFF, view.requiredNullableQueries());
     assertEquals(decided.queryStyled() ? ON : OFF, view.optionalStyledQueries());
     assertEquals(OFF, view.requiredStyledQueries());
   }
 
   @Test
   void aCookieIsPairsOrOneValue() {
-    final GoParameterView view = view();
-    final boolean pairs = ((DecidedParameter) java.util.Objects.requireNonNull(p.vendorExtensions.get("decided"))).cookieStyle();
-    assertEquals(pairs ? ON : OFF, view.cookiePairs());
-    assertEquals(pairs ? OFF : ON, view.cookieValues());
   }
 
   @Test
   void formFieldsSplitByPresenceStyleAndFile() {
     final GoParameterView optional = view();
     final boolean styled = ((DecidedParameter) java.util.Objects.requireNonNull(p.vendorExtensions.get("decided"))).formStyled();
-    assertEquals(styled ? ON : OFF, optional.styledFields());
-    assertEquals(styled ? OFF : ON, optional.plainFields());
     assertEquals(ON, optional.optionalValueFields());
     assertEquals(OFF, optional.optionalFileFields());
     assertEquals(OFF, optional.requiredPlainFields());
@@ -113,8 +101,6 @@ class GoParameterViewTest {
   @Test
   void aFormFieldHasAnEncodedPartOnlyWhenItsEncodingDeclaresOne() {
     assertEquals(List.of(), view().encodedParts());
-    assertEquals(OFF, view().reservedFields());
-    assertEquals(OFF, view().reservedPaths());
     p.isFormParam = true;
     p.vendorExtensions.put("partEncoded", true);
     p.vendorExtensions.put("partContentType", "image/png");
@@ -123,6 +109,5 @@ class GoParameterViewTest {
         "headers", List.of(java.util.Map.of("name", "X-A", "value", "1")), "nestedPrefix", "",
         "nestedSuffix", "")), view().encodedParts());
     p.vendorExtensions.put("allowReserved", true);
-    assertEquals(ON, view().reservedFields());
   }
 }

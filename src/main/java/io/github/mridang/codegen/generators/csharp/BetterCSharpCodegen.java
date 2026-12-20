@@ -1011,9 +1011,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return when(decided().notedDeprecated());
         }
 
-        public List<Boolean> enumerations() {
-            return when(decided().enumeration());
-        }
 
         public List<DecidedEnum> integerEnums() {
             return decided().integerEnum() ? List.of(new DecidedEnum(decided(), singleLine)) : List.of();
@@ -1030,17 +1027,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return out;
         }
 
-        public List<Boolean> exclusiveUnions() {
-            return when(decided().exclusiveUnion());
-        }
 
-        public List<Boolean> inclusiveUnions() {
-            return when(decided().inclusiveUnion());
-        }
 
-        public List<Boolean> objects() {
-            return when(decided().object());
-        }
 
         public List<Boolean> discriminated() {
             return when(discriminator() != null);
@@ -1078,49 +1066,16 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return out;
         }
 
-        public List<Boolean> requiredRecords() {
-            return when(decided().hasNotedRequired());
-        }
 
-        public List<Boolean> plainRecords() {
-            return when(!decided().hasNotedRequired());
-        }
 
-        public List<Boolean> closures() {
-            return when(decided().closed());
-        }
 
-        public List<Boolean> bases() {
-            return when(decided().discriminatedBase());
-        }
 
-        public List<Boolean> unbased() {
-            return when(!decided().discriminatedBase());
-        }
 
-        public List<Boolean> composed() {
-            return when(decided().composesBase());
-        }
 
-        public List<Boolean> uncomposed() {
-            return when(!decided().composesBase());
-        }
 
-        public List<Boolean> guarded() {
-            return when(decided().guardsAny());
-        }
 
-        public List<Boolean> openMaps() {
-            return when(decided().openProperties());
-        }
 
-        public List<Boolean> typedMaps() {
-            return when(decided().typedAdditionalProperties());
-        }
 
-        public List<Boolean> untypedMaps() {
-            return when(!decided().typedAdditionalProperties());
-        }
 
         /** The base record, when there is one. */
         public List<String> parents() {
@@ -1513,10 +1468,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return out;
         }
 
-        /** The comma between the arguments and the cancellation token, when one is needed. */
-        public List<Boolean> commas() {
-            return when(call().callCommaBeforeCancellation());
-        }
 
         /**
          * The arguments forwarded to another method: each by name, and the Options object marked,
@@ -1588,25 +1539,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return mediaTypes(op.consumes, "\"");
         }
 
-        /** The dispatch of an operation that answers with a stream of bytes. */
-        public List<Boolean> binaryInvokes() {
-            return when(call().callStreamsBinary());
-        }
 
-        /** The dispatch of an operation that answers with server-sent events. */
-        public List<Boolean> sseInvokes() {
-            return when(call().callStreamsSse());
-        }
 
-        /** The dispatch of an operation that answers with JSON Lines. */
-        public List<Boolean> jsonLinesInvokes() {
-            return when(call().callStreamsJsonLines());
-        }
 
-        /** The dispatch of an operation that answers with a whole response. */
-        public List<Boolean> resultInvokes() {
-            return when(!call().callStreamsAny());
-        }
 
         /** The name of the body argument of an operation that sends a body as it is. */
         public List<String> bodyNames() {
@@ -2143,40 +2078,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return String.valueOf(p.style);
         }
 
-        /** A query value written as the JSON of its content type. */
-        public List<Boolean> contentQueries() {
-            return OptionalBlock.when(decided().queryContent());
-        }
 
-        /** A query value written as a deep object. */
-        public List<Boolean> deepQueries() {
-            return OptionalBlock.when(decided().queryDeepObject());
-        }
 
-        /** A required query value that may be null. */
-        public List<Boolean> nullableQueries() {
-            return OptionalBlock.when(decided().queryRequiredNullable());
-        }
 
-        /** A styled query value that may be sent empty. */
-        public List<Boolean> emptyStyledQueries() {
-            return OptionalBlock.when(decided().queryStyledAllowEmpty());
-        }
 
-        /** A styled query value. */
-        public List<Boolean> styledQueries() {
-            return OptionalBlock.when(decided().queryStyled());
-        }
 
-        /** A cookie written in the cookie style. */
-        public List<Boolean> cookieStyles() {
-            return OptionalBlock.when(decided().cookieStyle());
-        }
 
-        /** A cookie written as one validated name and value. */
-        public List<Boolean> plainCookies() {
-            return OptionalBlock.when(!decided().cookieStyle());
-        }
 
         /** A form field that is always sent. */
         public List<Boolean> requiredFields() {
@@ -2236,10 +2143,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return OptionalBlock.when(!p.isMap);
         }
 
-        /** A form field written by the value serializer. */
-        public List<Boolean> styledFields() {
-            return OptionalBlock.when(OptionalBlock.isSet(decided().formStyled()));
-        }
 
         /** Whether a form field keeps reserved characters, as a C# literal. */
         public String formReservedLiteral() {
@@ -2258,10 +2161,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     && !OptionalBlock.isSet(decided().formAllowReserved()));
         }
 
-        /** The opening of a multipart part that declares a content type or headers. */
-        public List<Boolean> encodedParts() {
-            return OptionalBlock.when(OptionalBlock.isSet(decided().partEncoded()));
-        }
 
         /** The content type and headers of a multipart part that declares any. */
         public List<Map<String, Object>> partTails() {

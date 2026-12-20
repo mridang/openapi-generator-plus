@@ -110,9 +110,9 @@ type {{operations.classname}}Interface interface {
 	{{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{#vendorExtensions.go.pointerReturns}}*{{{.}}}, {{/vendorExtensions.go.pointerReturns}}{{#vendorExtensions.go.valueReturns}}{{{.}}}, {{/vendorExtensions.go.valueReturns}}error)
 	{{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{#vendorExtensions.go.valueResults}}{{{returnType}}}{{/vendorExtensions.go.valueResults}}{{#vendorExtensions.go.voidResults}}any{{/vendorExtensions.go.voidResults}}], error)
 {{/vendorExtensions.go.unary}}
-{{#vendorExtensions.go.pagesMethods}}
+{{#vendorExtensions.decided.when.opHasPagesMethod}}
 {{>api/operation_pages_interface}}
-{{/vendorExtensions.go.pagesMethods}}
+{{/vendorExtensions.decided.when.opHasPagesMethod}}
 {{/operations.operation}}
 }
 
@@ -125,9 +125,9 @@ var _ {{operations.classname}}Interface = (*{{operations.classname}})(nil)
 {{#vendorExtensions.go.notesComments}}
 // {{{.}}}
 {{/vendorExtensions.go.notesComments}}
-{{#vendorExtensions.go.scopeNotes}}
+{{#vendorExtensions.decided.when.opHasScopeSummary}}
 // {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.go.scopeNotes}}
+{{/vendorExtensions.decided.when.opHasScopeSummary}}
 {{#vendorExtensions.go.responseSummaryComments}}
 // {{{.}}}
 {{/vendorExtensions.go.responseSummaryComments}}
@@ -151,9 +151,9 @@ var _ {{operations.classname}}Interface = (*{{operations.classname}})(nil)
 // Example for `{{paramName}}` — {{{summary}}}: {{{value}}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/allParams}}
-{{#vendorExtensions.go.exampleSeparators}}
+{{#vendorExtensions.decided.when.opHasOperationExamples}}
 //
-{{/vendorExtensions.go.exampleSeparators}}
+{{/vendorExtensions.decided.when.opHasOperationExamples}}
 {{#vendorExtensions.go.examples}}
 // {{{decidedDoc.docHeading}}} example: {{{decidedDoc.docSummary}}}
 {{#descriptionComments}}
@@ -161,19 +161,19 @@ var _ {{operations.classname}}Interface = (*{{operations.classname}})(nil)
 {{/descriptionComments}}
 // {{{decidedDoc.docValue}}}
 {{/vendorExtensions.go.examples}}
-{{#vendorExtensions.go.extensionSeparators}}
+{{#vendorExtensions.decided.when.opHasExposedExtensions}}
 //
-{{/vendorExtensions.go.extensionSeparators}}
+{{/vendorExtensions.decided.when.opHasExposedExtensions}}
 {{#vendorExtensions.decided.opExposedExtensions}}
 // Extension {{{decidedDoc.docName}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
-{{#vendorExtensions.go.errorSections}}
+{{#vendorExtensions.decided.when.opHasErrorResponses}}
 //
 // Declared errors:
 {{#vendorExtensions.go.errorResponses}}
 //   - HTTP {{status}}: *{{#schemaErrors}}{{{schemaClassName}}}, whose Body is a {{{schemaName}}}{{/schemaErrors}}{{#statusErrors}}{{{statusClassName}}}{{/statusErrors}}
 {{/vendorExtensions.go.errorResponses}}
-{{/vendorExtensions.go.errorSections}}
+{{/vendorExtensions.decided.when.opHasErrorResponses}}
 {{#vendorExtensions.go.streaming}}
 //
 // The call returns once the response headers arrive: range over the stream's
@@ -211,15 +211,15 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.streamMethodName}}(ctx 
 		schemes:      []string{ {{#vendorExtensions.go.schemes}}"{{{name}}}"{{separator}}{{/vendorExtensions.go.schemes}} },
 		schemeGroups: [][]string{ {{#vendorExtensions.go.schemeGroups}}{ {{#schemeIds}}"{{{schemeId}}}"{{separator}}{{/schemeIds}} }, {{/vendorExtensions.go.schemeGroups}} },{{#vendorExtensions.op.scopedCalls}}
 		scopes:       map[string][]string{ {{#schemes}}"{{{schemeLiteral}}}": { {{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}} }{{{separator}}}{{/schemes}} },{{/vendorExtensions.op.scopedCalls}}
-{{#vendorExtensions.go.errorFactories}}
+{{#vendorExtensions.decided.when.opHasErrorSchemaResponses}}
 		errorFactories: map[string]errorFactory{
 {{#vendorExtensions.decided.opErrorSchemaResponses}}
 			"{{{status}}}": New{{{schemaClassName}}}FromResponse,
 {{/vendorExtensions.decided.opErrorSchemaResponses}}
 		},
-{{/vendorExtensions.go.errorFactories}}
+{{/vendorExtensions.decided.when.opHasErrorSchemaResponses}}
 	}
-{{#vendorExtensions.go.sseStreams}}
+{{#vendorExtensions.decided.when.opStreamsSse}}
 {{#vendorExtensions.go.sseTerminators}}
 	terminator := "{{{.}}}"
 	return invokeSse(a.baseApi, params, {{#vendorExtensions.go.typedDecoders}}decodeItem[{{{.}}}]{{/vendorExtensions.go.typedDecoders}}{{#vendorExtensions.go.textDecoders}}decodeText{{/vendorExtensions.go.textDecoders}}, &terminator)
@@ -227,7 +227,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.streamMethodName}}(ctx 
 {{#vendorExtensions.go.sseUnterminated}}
 	return invokeSse(a.baseApi, params, {{#vendorExtensions.go.typedDecoders}}decodeItem[{{{.}}}]{{/vendorExtensions.go.typedDecoders}}{{#vendorExtensions.go.textDecoders}}decodeText{{/vendorExtensions.go.textDecoders}}, nil)
 {{/vendorExtensions.go.sseUnterminated}}
-{{/vendorExtensions.go.sseStreams}}
+{{/vendorExtensions.decided.when.opStreamsSse}}
 {{#vendorExtensions.go.jsonLinesStreams}}
 	return invokeJsonLines(a.baseApi, params, {{#vendorExtensions.go.typedDecoders}}decodeItem[{{{.}}}]{{/vendorExtensions.go.typedDecoders}}{{#vendorExtensions.go.textDecoders}}decodeText{{/vendorExtensions.go.textDecoders}}, {{vendorExtensions.goRecordSeparated}})
 {{/vendorExtensions.go.jsonLinesStreams}}
@@ -310,13 +310,13 @@ func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Conte
 		schemes:      []string{ {{#vendorExtensions.go.schemes}}"{{{name}}}"{{separator}}{{/vendorExtensions.go.schemes}} },
 		schemeGroups: [][]string{ {{#vendorExtensions.go.schemeGroups}}{ {{#schemeIds}}"{{{schemeId}}}"{{separator}}{{/schemeIds}} }, {{/vendorExtensions.go.schemeGroups}} },{{#vendorExtensions.op.scopedCalls}}
 		scopes:       map[string][]string{ {{#schemes}}"{{{schemeLiteral}}}": { {{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}} }{{{separator}}}{{/schemes}} },{{/vendorExtensions.op.scopedCalls}}
-{{#vendorExtensions.go.errorFactories}}
+{{#vendorExtensions.decided.when.opHasErrorSchemaResponses}}
 		errorFactories: map[string]errorFactory{
 {{#vendorExtensions.decided.opErrorSchemaResponses}}
 			"{{{status}}}": New{{{schemaClassName}}}FromResponse,
 {{/vendorExtensions.decided.opErrorSchemaResponses}}
 		},
-{{/vendorExtensions.go.errorFactories}}
+{{/vendorExtensions.decided.when.opHasErrorSchemaResponses}}
 	})
 	if err != nil {
 		return nil, err
@@ -335,7 +335,7 @@ func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Conte
 {{/vendorExtensions.go.binaryStreams}}
 {{#vendorExtensions.go.decodedResults}}
 	var data {{{.}}}
-{{#vendorExtensions.go.successUnions}}
+{{#vendorExtensions.decided.when.opHasMultiple2xx}}
 	/* The operation declares several success responses with different schemas:
 	 * the body is decoded as the schema of the status the server answered with,
 	 * never guessed from its shape, and wrapped in the union. A success status
@@ -364,7 +364,7 @@ func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Conte
 {{/vendorExtensions.go.rangeSuccesses}}
 		return deserialize(body, target)
 	}
-{{/vendorExtensions.go.successUnions}}
+{{/vendorExtensions.decided.when.opHasMultiple2xx}}
 	/* dataPtr stays nil when the response carried no body, so the convenience
 	 * method can distinguish "no content" from a zero-valued struct and raise
 	 * the typed empty-body ApiException (convenience-empty-body-handling). */
@@ -439,8 +439,8 @@ func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Conte
 	}, nil
 {{/vendorExtensions.go.emptyResults}}
 }
-{{#vendorExtensions.go.pagesMethods}}
+{{#vendorExtensions.decided.when.opHasPagesMethod}}
 {{>api/operation_pages}}
-{{/vendorExtensions.go.pagesMethods}}
+{{/vendorExtensions.decided.when.opHasPagesMethod}}
 {{/vendorExtensions.go.unary}}
 {{/operations.operation}}

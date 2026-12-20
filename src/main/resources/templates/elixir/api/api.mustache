@@ -400,23 +400,23 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{/vendorExtensions.ex.serverOverrides}}
     query_params = []
 {{#queryParams}}
-{{#vendorExtensions.ex.deepObjects}}
+{{#vendorExtensions.decided.when.queryDeepObject}}
     query_params =
       if not is_nil(options) and options.{{paramName}} do
         query_params ++ Enum.sort(Enum.to_list({{moduleName}}.ValueSerializer.serialize_deep_object("{{{vendorExtensions.wireLiteral}}}", options.{{paramName}})))
       else
         query_params
       end
-{{/vendorExtensions.ex.deepObjects}}
-{{#vendorExtensions.ex.contents}}
+{{/vendorExtensions.decided.when.queryDeepObject}}
+{{#vendorExtensions.decided.when.queryContent}}
     query_params =
       if not is_nil(options) and options.{{paramName}} do
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}", {{moduleName}}.ObjectSerializer.serialize(options.{{paramName}})}]
       else
         query_params
       end
-{{/vendorExtensions.ex.contents}}
-{{#vendorExtensions.ex.requiredNullables}}
+{{/vendorExtensions.decided.when.queryContent}}
+{{#vendorExtensions.decided.when.queryRequiredNullable}}
     query_params =
       if is_nil(options.{{paramName}}) do
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}", ""}]
@@ -424,7 +424,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
           {{{vendorExtensions.elixirText.value}}}}]
       end
-{{/vendorExtensions.ex.requiredNullables}}
+{{/vendorExtensions.decided.when.queryRequiredNullable}}
 {{#vendorExtensions.ex.allowEmpties}}
     # allowEmptyValue means the server tolerates an empty value IF the caller
     # chooses to send the key — it does NOT mean the SDK must always emit the

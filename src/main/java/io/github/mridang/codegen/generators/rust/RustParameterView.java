@@ -45,9 +45,6 @@ public final class RustParameterView {
         return when(!parameter.isArray);
     }
 
-    public List<Boolean> stringTyped() {
-        return when(decided().stringTyped());
-    }
 
     public List<Boolean> requiredString() {
         return when(parameter.required && decided().stringTyped());
@@ -57,13 +54,7 @@ public final class RustParameterView {
         return when(parameter.required && !decided().queryContent() && decided().stringTyped());
     }
 
-    public List<Boolean> content() {
-        return when(decided().queryContent());
-    }
 
-    public List<Boolean> styled() {
-        return when(!decided().queryContent());
-    }
 
     /** The collection format a styled value is serialized with, empty when it has none. */
     public String collectionFormat() {
@@ -76,17 +67,8 @@ public final class RustParameterView {
         return "{" + RustTexts.text(wire) + "}";
     }
 
-    public List<Boolean> pathAllowReserved() {
-        return when(decided().pathAllowReserved());
-    }
 
-    public List<Boolean> pathEncoded() {
-        return when(!decided().pathAllowReserved());
-    }
 
-    public List<Boolean> queryStyledAllowEmpty() {
-        return when(decided().queryStyledAllowEmpty());
-    }
 
     public List<Boolean> requiredDeepObject() {
         return when(parameter.required && decided().queryDeepObject());
@@ -104,30 +86,11 @@ public final class RustParameterView {
         return when(!parameter.required && decided().queryContent());
     }
 
-    public List<Boolean> queryRequiredNullable() {
-        return when(decided().queryRequiredNullable());
-    }
 
-    public List<Boolean> queryStyled() {
-        return when(decided().queryStyled());
-    }
 
-    public List<Boolean> cookieStyle() {
-        return when(decided().cookieStyle());
-    }
 
-    public List<Boolean> cookieSerialized() {
-        return when(!decided().cookieStyle());
-    }
 
-    /** A form-urlencoded field that is written as one JSON text. */
-    public List<Boolean> formJson() {
-        return when(decided().partEncoded());
-    }
 
-    public List<Boolean> formStyled() {
-        return when(decided().formStyled());
-    }
 
     public List<Boolean> formPlain() {
         return when(!decided().formStyled() && !decided().partEncoded());
@@ -224,9 +187,6 @@ public final class RustParameterView {
         return OptionalBlock.of(OptionalBlock.isSet(type) ? type : null);
     }
 
-    public List<Boolean> noPartContentType() {
-        return when(!OptionalBlock.isSet(decided().partContentType()));
-    }
 
     public List<Map<String, Object>> partHeaders() {
         return RustTexts.separated(decided().partHeaders());
