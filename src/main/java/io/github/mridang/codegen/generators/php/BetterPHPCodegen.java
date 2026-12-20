@@ -1409,19 +1409,12 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             param.put("hasDocType", hasDocType);
         }
 
-        final Set<String> modelTypes = new LinkedHashSet<>();
-        for (final CodegenParameter p : optionsParams) {
-            modelTypes.addAll(decidedModels(p));
-        }
-
         context.put("hasPageCursor", context.get("hasCursorCopy"));
         options.rows().forEach(row -> row.put("isPageCursor", row.get("isCursor")));
         final Map<String, Object> cursor = options.cursorRow();
         context.put("pageCursorType", cursor == null ? "string" : String.valueOf(cursor.get("phpType")));
         context.put("namespace", invokerPackage + "\\Api\\Options");
         context.put("invokerPackage", invokerPackage);
-        context.put("modelImports", new ArrayList<>(modelTypes));
-        context.put("hasModelImports", !modelTypes.isEmpty());
         injectAuthFieldContext(op, context);
         context.put("authImport", invokerPackage + "\\Auth\\" + getAuthenticatorTypeName());
         context.put("phpOptions", optionsView(context, options.rows(), docText()));

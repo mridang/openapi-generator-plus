@@ -748,17 +748,15 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     protected boolean completeOptions(DecidedOptions options) {
         final List<CodegenParameter> optionsParams = options.parameters();
         final Map<String, Object> context = options.context();
-        boolean hasAnyModelImports = false;
         for (int i = 0; i < optionsParams.size(); i++) {
             final CodegenParameter p = optionsParams.get(i);
             final Map<String, Object> param = options.rows().get(i);
             param.put("pascalParamName", accessorName(NamingConvention.PASCAL_CASE.apply(p.paramName)));
             completeOptionRow(param);
-            hasAnyModelImports |= !decidedModels(p).isEmpty();
         }
 
         context.put("packageName", packageName);
-        context.put("csModelUsings", OptionalBlock.when(hasAnyModelImports));
+        context.put("csModelUsings", OptionalBlock.when(!options.modelNames().isEmpty()));
         /* A C# Options object copies itself only to carry the next request value. */
         context.put("csCopies", OptionalBlock.when(Boolean.TRUE.equals(context.get("hasCursorCopy"))));
         if (Boolean.TRUE.equals(context.get("hasCursorCopy"))) {

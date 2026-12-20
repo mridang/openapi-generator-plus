@@ -1045,11 +1045,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             }
         }
 
-        final Set<String> modelTypes = new LinkedHashSet<>();
-        for (final CodegenParameter p : optionsParams) {
-            modelTypes.addAll(decidedModels(p));
-        }
-
         // Kotlin's collection types are imported by default, so only the other library types are written.
         final Set<String> extraImports = libraryImportsOf(
                         optionsParams.stream().map(p -> p.dataType).collect(Collectors.toList()))
@@ -1060,8 +1055,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
         context.put("package", apiPackage() + ".options");
         context.put("modelPackage", modelPackage());
-        context.put("modelImports", new ArrayList<>(modelTypes));
-        context.put("hasModelImports", !modelTypes.isEmpty());
         context.put("extraImports", new ArrayList<>(extraImports));
         context.put("usesUuid", usesUuid);
         KotlinOptionsViews.options(context, docText()::comment);

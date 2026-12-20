@@ -28,7 +28,6 @@ import com.samskivert.mustache.Escapers;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -2231,11 +2230,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
 
-        final Set<String> modelTypes = new LinkedHashSet<>();
-        for (final CodegenParameter p : optionsParams) {
-            modelTypes.addAll(decidedModels(p));
-        }
-
         final boolean usesTemporal =
                 optionsParams.stream()
                         .anyMatch(
@@ -2258,8 +2252,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         context.put("hasBodySourceImport", usesBodySource);
         context.put("brandImports", String.join(", ", brands));
         context.put("hasBrandImports", !brands.isEmpty());
-        context.put("modelImports", new ArrayList<>(modelTypes));
-        context.put("hasModelImports", !modelTypes.isEmpty() || usesTemporal || !brands.isEmpty());
+        context.put("hasModelImports", !options.modelNames().isEmpty() || usesTemporal || !brands.isEmpty());
         context.put("hasTemporalImport", usesTemporal);
         NodeFileBlocks.options(context, options.rows(), docText());
         injectAuthFieldContext(op, context);

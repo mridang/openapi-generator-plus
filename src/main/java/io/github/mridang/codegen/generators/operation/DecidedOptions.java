@@ -2,10 +2,13 @@ package io.github.mridang.codegen.generators.operation;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
@@ -62,6 +65,8 @@ public final class DecidedOptions {
         context.put("optionalParams", optional);
         context.put("hasRequiredParams", !required.isEmpty());
         context.put("hasOptionalParams", !optional.isEmpty());
+        context.put("modelImports", new ArrayList<>(options.modelNames()));
+        context.put("hasModelImports", !options.modelNames().isEmpty());
 
         Map<?, ?> decorators = decoratorsOf(operation);
         context.put("hasCopy", Boolean.TRUE.equals(decorators.get("hasPagesMethod")));
@@ -123,6 +128,25 @@ public final class DecidedOptions {
     /** The parameters the class carries, in field order. */
     public List<CodegenParameter> parameters() {
         return parameters;
+    }
+
+    /**
+     * The generated models the fields name, through containers at any depth: the models of the first
+     * field first, each field's models sorted, each model once.
+     *
+     * @return the class names, empty when no field names a model
+     */
+    public Set<String> modelNames() {
+        Set<String> names = new LinkedHashSet<>();
+        for (CodegenParameter parameter : parameters) {
+            Object decided = parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("decidedModels");
+            if (decided instanceof Collection) {
+                for (Object name : (Collection<?>) decided) {
+                    names.add(String.valueOf(name));
+                }
+            }
+        }
+        return names;
     }
 
     /** The name of the class. */

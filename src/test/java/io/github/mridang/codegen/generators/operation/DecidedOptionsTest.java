@@ -118,4 +118,24 @@ class DecidedOptionsTest {
         assertEquals(false, options.context().get("hasCursorCopy"));
         assertNull(options.cursorRow());
     }
+
+    @Test
+    void theModelsOfAllFieldsAreNamedOnceInFieldOrder() {
+        CodegenParameter first = parameter("a", false);
+        first.vendorExtensions.put("decidedModels", new java.util.TreeSet<>(List.of("Pet", "Cat")));
+        CodegenParameter second = parameter("b", false);
+        second.vendorExtensions.put("decidedModels", new java.util.TreeSet<>(List.of("Cat", "Zoo")));
+        DecidedOptions options = decide(Map.of(), first, second, parameter("c", true));
+        assertEquals(List.of("Cat", "Pet", "Zoo"), List.copyOf(options.modelNames()));
+        assertEquals(List.of("Cat", "Pet", "Zoo"), options.context().get("modelImports"));
+        assertEquals(true, options.context().get("hasModelImports"));
+    }
+
+    @Test
+    void fieldsThatNameNoModelHaveNoModelImports() {
+        DecidedOptions options = decide(Map.of(), parameter("a", false));
+        assertEquals(true, options.modelNames().isEmpty());
+        assertEquals(List.of(), options.context().get("modelImports"));
+        assertEquals(false, options.context().get("hasModelImports"));
+    }
 }
