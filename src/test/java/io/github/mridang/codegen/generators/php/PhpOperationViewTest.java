@@ -514,7 +514,9 @@ class PhpOperationViewTest {
     @Test
     void aPartTypeIsTheDeclaredOneOrTheCallersChoiceAmongTheListed() {
         CodegenParameter declared = parameter("a", true);
-        declared.vendorExtensions.put("param", Map.of("partEncoded", true, "partContentType", "text/x'y"));
+        declared.isFormParam = true;
+        declared.vendorExtensions.put("partEncoded", true);
+        declared.vendorExtensions.put("partContentType", "text/x'y");
         op.formParams.add(declared);
         view();
         assertEquals("'text/x\\'y'", view(declared).get("partTypeExpression"));
