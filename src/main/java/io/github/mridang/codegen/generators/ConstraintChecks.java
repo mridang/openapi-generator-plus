@@ -49,10 +49,29 @@ public final class ConstraintChecks {
      * @return the models that carry {@code hasConstraintValidation}
      */
     public static List<CodegenModel> mark(Map<String, ModelsMap> models, @Nullable OpenAPI openAPI) {
+        return mark(models, openAPI, null);
+    }
+
+    /**
+     * Marks the models that have a constraint check, directly or through a model they hold, among
+     * the models a request body can carry.
+     *
+     * @param models the processed models
+     * @param openAPI the document being generated, for the raw property schemas
+     * @param carried the schema names a request body can carry (see {@link RequestBodyReach}), or null
+     *     to consider every model
+     * @return the models that carry {@code hasConstraintValidation}
+     */
+    public static List<CodegenModel> mark(
+            Map<String, ModelsMap> models, @Nullable OpenAPI openAPI, @Nullable Set<String> carried) {
         final Map<String, CodegenModel> byClass = new LinkedHashMap<>();
         for (final ModelsMap modelsMap : models.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
+                if (carried != null && !carried.contains(model.schemaName)) {
+                    model.vendorExtensions.put("hasConstraintValidation", false);
+                    continue;
+                }
                 if (isPlainObject(model)) {
                     byClass.put(model.classname, model);
                 }
@@ -260,6 +279,15 @@ public final class ConstraintChecks {
 
     @Nullable
     private static String nestedModel(CodegenProperty prop) {
+        // The decided type says what the generated property is: a property that holds a union or any value
+        // names a model in the raw schema, but the generated type has no validator to call.
+        final Object decided = prop.vendorExtensions.get("decided");
+        if (decided instanceof DecidedModel.Field) {
+            final Shape shape = ((DecidedModel.Field) decided).shape();
+            if (shape != null && !shape.object()) {
+                return null;
+            }
+        }
         return prop.isModel && !prop.isContainer ? prop.complexType : null;
     }
 
@@ -270,7 +298,7 @@ public final class ConstraintChecks {
         final Object decided = prop.vendorExtensions.get("decided");
         if (decided instanceof DecidedModel.Field) {
             final Shape shape = ((DecidedModel.Field) decided).shape();
-            if (shape != null && !shape.list()) {
+            if (shape != null && (!shape.list() || shape.item() == null || !shape.item().object())) {
                 return null;
             }
         }

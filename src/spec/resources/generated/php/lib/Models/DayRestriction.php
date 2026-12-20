@@ -37,9 +37,19 @@ class DayRestriction implements \Ds\Hashable, \Stringable
      */
     public function withStartDayOfWeek(?int $startDayOfWeek): self
     {
-        return new self(
-            startDayOfWeek: $startDayOfWeek,
-        );
+        return new self(...[...$this->values(), 'startDayOfWeek' => $startDayOfWeek]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{startDayOfWeek: ?int}
+     */
+    private function values(): array
+    {
+        return [
+            'startDayOfWeek' => $this->startDayOfWeek,
+        ];
     }
 
     /**

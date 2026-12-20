@@ -408,6 +408,7 @@ class BetterPHPCodegenTest {
         assertEquals(List.of("Tag"), property.get("phpNestedModels"));
         assertEquals(List.of(), property.get("phpNestedItems"));
         assertEquals("it\\'s short", check.get("phpMessage"));
+        assertEquals(List.of(true), property.get("phpHeld"));
     }
 
     private static Map<String, Object> condition(boolean decimal, Map<String, Object> entries) {
@@ -417,11 +418,7 @@ class BetterPHPCodegenTest {
                 List.of(new HashMap<>(Map.of("decimalNumber", decimal, "checks", List.of(check)))));
         BetterPHPCodegen.printConstraintConditions(model);
         Map<String, Object> chosen = new HashMap<>();
-        ((Map<?, ?>) java.util.Objects.requireNonNull(check.get("phpCondition"))).forEach((form, rows) -> {
-            if (!((List<?>) rows).isEmpty()) {
-                chosen.put(String.valueOf(form), ((List<?>) rows).get(0));
-            }
-        });
+        chosen.put(String.valueOf(check.get("phpHelper")), check.get("phpLimit"));
         return chosen;
     }
 
@@ -435,14 +432,14 @@ class BetterPHPCodegenTest {
         assertEquals(Map.of("maxCount", "2"), condition(false, Map.of("keyword", "maxItems", "limit", 2)));
         assertEquals(Map.of("minCount", "2"), condition(false, Map.of("keyword", "minProperties", "limit", 2)));
         assertEquals(Map.of("maxCount", "2"), condition(false, Map.of("keyword", "maxProperties", "limit", 2)));
-        assertEquals(Map.of("pattern", "/a\\'b/u"),
+        assertEquals(Map.of("pattern", "'/a\\'b/u'"),
                 condition(false, Map.of("keyword", "pattern", "patternText", "/a'b/u")));
     }
 
     @Test
     void theBoundsOfADecimalPropertyAreComparedAsDecimals() {
         for (String keyword : List.of("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum")) {
-            assertEquals(Map.of("decimal" + Character.toUpperCase(keyword.charAt(0)) + keyword.substring(1), "1.5"),
+            assertEquals(Map.of("decimal" + Character.toUpperCase(keyword.charAt(0)) + keyword.substring(1), "'1.5'"),
                     condition(true, Map.of("keyword", keyword, "limit", "1.5")));
         }
     }
@@ -789,6 +786,63 @@ class BetterPHPCodegenTest {
             "ValueSerializer holds the pure-enum read");
         assertTrue(valueSerializer.contains("public static function pureEnumToWire("),
             "ValueSerializer holds the pure-enum write");
+    }
+
+    @Test
+    void aNumericDiscriminatorMappingKeyIsTypedAsAnIntegerKey() throws IOException {
+        final Path work = Path.of("target", "probe-php-numeric-mapping").toAbsolutePath();
+        Files.createDirectories(work);
+        final Path spec = work.resolve("openapi.yaml");
+        Files.writeString(
+            spec,
+            "openapi: 3.0.3\n"
+                + "info:\n  title: Probe\n  version: '1'\n"
+                + "paths: {}\n"
+                + "components:\n  schemas:\n"
+                + "    Failure:\n      oneOf:\n"
+                + "        - $ref: '#/components/schemas/Missing'\n"
+                + "        - $ref: '#/components/schemas/Invalid'\n"
+                + "      discriminator:\n        propertyName: code\n        mapping:\n"
+                + "          10003: '#/components/schemas/Missing'\n"
+                + "          10016: '#/components/schemas/Invalid'\n"
+                + "    Missing:\n      type: object\n      properties:\n        code: {type: integer}\n"
+                + "    Invalid:\n      type: object\n      properties:\n        code: {type: integer}\n");
+        final Path out = work.resolve("php-plus");
+        ProbeGenerator.generate(
+            "php-plus", Map.of("packageName", "probe", "skipFormatter", "true"), out, spec.toString());
+        final String failure = Files.readString(out.resolve("lib/Models/Failure.php"));
+        assertTrue(failure.contains("@var array<int|string, class-string|'object'>"),
+            "an integer key is allowed in the mapping");
+    }
+
+    @Test
+    void aComponentThatSharesAnInlineEnumNameIsDeclaredAndUsedUnderOneName() throws IOException {
+        final Path work = Path.of("target", "probe-php-numbered-component").toAbsolutePath();
+        Files.createDirectories(work);
+        final Path spec = work.resolve("openapi.yaml");
+        Files.writeString(
+            spec,
+            "openapi: 3.0.3\n"
+                + "info:\n  title: Probe\n  version: '1'\n"
+                + "paths:\n  /types:\n    get:\n      operationId: listTypes\n      parameters:\n"
+                + "        - name: origins\n          in: query\n          schema:\n"
+                + "            type: array\n            items:\n"
+                + "              $ref: '#/components/schemas/FindingTypeOriginEnum'\n"
+                + "      responses:\n        '200':\n          description: ok\n          content:\n"
+                + "            application/json:\n              schema:\n"
+                + "                $ref: '#/components/schemas/FindingType'\n"
+                + "components:\n  schemas:\n"
+                + "    FindingTypeOriginEnum:\n      type: string\n      enum: [a, b]\n"
+                + "    FindingType:\n      type: object\n      properties:\n        origin:\n"
+                + "          type: string\n          enum: [x, y]\n");
+        final Path out = work.resolve("php-plus");
+        ProbeGenerator.generate(
+            "php-plus", Map.of("packageName", "probe", "skipFormatter", "true"), out, spec.toString());
+        final String options = Files.readString(out.resolve("lib/Api/Options/ListTypesOptions.php"));
+        assertTrue(options.contains("FindingTypeOriginEnum2"),
+            "the options type names the numbered class");
+        assertTrue(Files.exists(out.resolve("lib/Models/FindingTypeOriginEnum2.php")),
+            "the class it names is declared in a file of that name");
     }
 
     @Test

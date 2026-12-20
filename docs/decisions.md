@@ -1180,4 +1180,4 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 ## Decision numbers in use
 
-D293 and D300 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293 and D301 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

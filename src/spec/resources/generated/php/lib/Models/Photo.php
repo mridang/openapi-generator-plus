@@ -52,12 +52,7 @@ class Photo implements \Ds\Hashable, \Stringable
      */
     public function withId(?int $id): self
     {
-        return new self(
-            id: $id,
-            caption: $this->caption,
-            isPrimary: $this->isPrimary,
-            url: $this->url,
-        );
+        return new self(...[...$this->values(), 'id' => $id]);
     }
 
     /**
@@ -65,12 +60,7 @@ class Photo implements \Ds\Hashable, \Stringable
      */
     public function withCaption(?string $caption): self
     {
-        return new self(
-            id: $this->id,
-            caption: $caption,
-            isPrimary: $this->isPrimary,
-            url: $this->url,
-        );
+        return new self(...[...$this->values(), 'caption' => $caption]);
     }
 
     /**
@@ -78,12 +68,7 @@ class Photo implements \Ds\Hashable, \Stringable
      */
     public function withIsPrimary(?bool $isPrimary): self
     {
-        return new self(
-            id: $this->id,
-            caption: $this->caption,
-            isPrimary: $isPrimary,
-            url: $this->url,
-        );
+        return new self(...[...$this->values(), 'isPrimary' => $isPrimary]);
     }
 
     /**
@@ -91,12 +76,22 @@ class Photo implements \Ds\Hashable, \Stringable
      */
     public function withUrl(?string $url): self
     {
-        return new self(
-            id: $this->id,
-            caption: $this->caption,
-            isPrimary: $this->isPrimary,
-            url: $url,
-        );
+        return new self(...[...$this->values(), 'url' => $url]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{id: ?int, caption: ?string, isPrimary: ?bool, url: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'id' => $this->id,
+            'caption' => $this->caption,
+            'isPrimary' => $this->isPrimary,
+            'url' => $this->url,
+        ];
     }
 
     /**

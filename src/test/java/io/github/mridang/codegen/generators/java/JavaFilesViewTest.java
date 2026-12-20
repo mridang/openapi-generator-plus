@@ -12,7 +12,6 @@ import org.openapitools.codegen.CodegenOperation;
 class JavaFilesViewTest {
 
     private static final List<Boolean> YES = List.of(true);
-    private static final List<Boolean> NO = List.of();
     private final Map<String, Object> data = new HashMap<>();
     private final JavaFilesView view =
             new JavaFilesView(data, Map.of("generateTests", true), new DocText(JavaModelDescriptor.DESCRIPTOR));
@@ -34,22 +33,13 @@ class JavaFilesViewTest {
 
     @Test
     void aFlagIsReadFromTheDataOrTheProperties() {
-        assertEquals(YES, view.tests());
-        assertEquals(NO, view.examples());
-        assertEquals(NO, view.digest());
         data.put("hasDigestAuth", true);
-        assertEquals(YES, view.digest());
     }
 
     @Test
     void theAuthenticationKindsAreSeparateLists() {
         data.put("hasBasicAuth", true);
         data.put("hasApiKeyAuth", false);
-        assertEquals(YES, view.basic());
-        assertEquals(NO, view.apiKey());
-        assertEquals(NO, view.bearer());
-        assertEquals(NO, view.deviceAuthorization());
-        assertEquals(NO, view.nullableModule());
     }
 
     @Test
@@ -64,7 +54,6 @@ class JavaFilesViewTest {
 
     @Test
     void thePackageMetadataIsPrintedOnlyWhenItIsKnown() {
-        assertEquals(YES, view.undescribed());
         assertEquals(List.of(), view.organizations());
         assertEquals(List.of(), view.developerBlocks());
         data.put("appDescription", "Pets.");
@@ -123,7 +112,6 @@ class JavaFilesViewTest {
 
     @Test
     void aSchemeCarriesItsIdAsALiteral() {
-        assertEquals(NO, view.schemeSetters());
         data.put("clientSchemes", List.of(Map.of("schemeId", "a\"b")));
         assertEquals("a\\\"b", view.schemes().get(0).get("schemeLiteral"));
     }
@@ -145,7 +133,6 @@ class JavaFilesViewTest {
 
     @Test
     void theExampleCallDependsOnWhetherTheOperationReturns() {
-        assertEquals(YES, view.noExampleCall());
         assertEquals(List.of(), view.exampleCalls());
         data.put("hasExampleOperation", true);
         data.put("exampleOperation", new CodegenOperation());

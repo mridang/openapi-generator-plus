@@ -47,11 +47,7 @@ class RejectedAdoption implements \Ds\Hashable, \Stringable
      */
     public function withOutcome(string $outcome): self
     {
-        return new self(
-            adoptionId: $this->adoptionId,
-            reason: $this->reason,
-            outcome: $outcome,
-        );
+        return new self(...[...$this->values(), 'outcome' => $outcome]);
     }
 
     /**
@@ -59,11 +55,7 @@ class RejectedAdoption implements \Ds\Hashable, \Stringable
      */
     public function withAdoptionId(\Symfony\Component\Uid\Uuid $adoptionId): self
     {
-        return new self(
-            adoptionId: $adoptionId,
-            reason: $this->reason,
-            outcome: $this->outcome,
-        );
+        return new self(...[...$this->values(), 'adoptionId' => $adoptionId]);
     }
 
     /**
@@ -71,11 +63,21 @@ class RejectedAdoption implements \Ds\Hashable, \Stringable
      */
     public function withReason(string $reason): self
     {
-        return new self(
-            adoptionId: $this->adoptionId,
-            reason: $reason,
-            outcome: $this->outcome,
-        );
+        return new self(...[...$this->values(), 'reason' => $reason]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{outcome: string, adoptionId: \Symfony\Component\Uid\Uuid, reason: string}
+     */
+    private function values(): array
+    {
+        return [
+            'outcome' => $this->outcome,
+            'adoptionId' => $this->adoptionId,
+            'reason' => $this->reason,
+        ];
     }
 
     /**

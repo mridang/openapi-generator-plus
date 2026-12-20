@@ -56,10 +56,7 @@ class SetPetAvatarRequest implements \Ds\Hashable, \Stringable
      */
     public function withData(string $data): self
     {
-        return new self(
-            data: $data,
-            mimeType: $this->mimeType,
-        );
+        return new self(...[...$this->values(), 'data' => $data]);
     }
 
     /**
@@ -67,10 +64,20 @@ class SetPetAvatarRequest implements \Ds\Hashable, \Stringable
      */
     public function withMimeType(string $mimeType): self
     {
-        return new self(
-            data: $this->data,
-            mimeType: $mimeType,
-        );
+        return new self(...[...$this->values(), 'mimeType' => $mimeType]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{data: string, mimeType: string}
+     */
+    private function values(): array
+    {
+        return [
+            'data' => $this->data,
+            'mimeType' => $this->mimeType,
+        ];
     }
 
     /**

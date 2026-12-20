@@ -587,140 +587,65 @@ public class DecidedClient {
     return data;
   }
 
-  /** One item when {@code hasAnyOAuth2} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenAnyOAuth2() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasAnyOAuth2")));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  /**
+   * A flag of the client by its key, as a block of one item or none: {@code
+   * {{#decided.clientWhen.hasServers}}} prints its text when {@code hasServers} is set.
+   */
+  public Map<String, List<Boolean>> clientWhen() {
+    return new FlagBlocks(data, false);
   }
 
-
-  /** One item when {@code hasApiKeyAuth} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenApiKeyAuth() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasApiKeyAuth")));
+  /** As {@link #clientWhen()}, printed when the flag is not set. */
+  public Map<String, List<Boolean>> clientUnless() {
+    return new FlagBlocks(data, true);
   }
 
+  /** The blocks of the flags of the data, each read when a template asks for it. */
+  private static final class FlagBlocks extends java.util.AbstractMap<String, List<Boolean>> {
 
-  /** One item when {@code hasApiKeyHeaderNames} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenApiKeyHeaderNames() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasApiKeyHeaderNames")));
-  }
+    private final Map<String, Object> data;
+    private final boolean negated;
 
+    FlagBlocks(Map<String, Object> data, boolean negated) {
+      this.data = data;
+      this.negated = negated;
+    }
 
-  /** One item when {@code hasAuthors} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenAuthors() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasAuthors")));
-  }
+    @Override
+    public boolean containsKey(@Nullable Object key) {
+      return key instanceof String;
+    }
 
+    @Override
+    public List<Boolean> get(@Nullable Object key) {
+      return OptionalBlock.when(OptionalBlock.isSet(data.get(key)) != negated);
+    }
 
-  /** One item when {@code hasBasicAuth} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenBasicAuth() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasBasicAuth")));
-  }
-
-
-  /** One item when {@code hasBinaryStreamOperation} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenBinaryStreamOperation() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasBinaryStreamOperation")));
-  }
-
-
-  /** One item when {@code hasClientSchemes} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenClientSchemes() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasClientSchemes")));
-  }
-
-
-  /** One item when {@code hasConstraintModels} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenConstraintModels() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasConstraintModels")));
-  }
-
-
-  /** One item when {@code hasDigestAuth} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenDigestAuth() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasDigestAuth")));
-  }
-
-
-  /** One item when {@code hasExampleOperation} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenExampleOperation() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasExampleOperation")));
-  }
-
-
-  /** One item when {@code hasInfoBlock} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenInfoBlock() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasInfoBlock")));
-  }
-
-
-  /** One item when {@code hasJsonLinesStreamOperation} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenJsonLinesStreamOperation() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasJsonLinesStreamOperation")));
-  }
-
-
-  /** One item when {@code hasOAuth2AuthorizationCode} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenOAuth2AuthorizationCode() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasOAuth2AuthorizationCode")));
-  }
-
-
-  /** One item when {@code hasOAuth2ClientCredentials} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenOAuth2ClientCredentials() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasOAuth2ClientCredentials")));
-  }
-
-
-  /** One item when {@code hasOAuth2DeviceAuthorization} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenOAuth2DeviceAuthorization() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasOAuth2DeviceAuthorization")));
-  }
-
-
-  /** One item when {@code hasOAuth2Implicit} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenOAuth2Implicit() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasOAuth2Implicit")));
-  }
-
-
-  /** One item when {@code hasOAuth2Password} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenOAuth2Password() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasOAuth2Password")));
-  }
-
-
-  /** One item when {@code hasOpenIdConnect} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenOpenIdConnect() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasOpenIdConnect")));
-  }
-
-
-  /** One item when {@code hasPagedOperation} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenPagedOperation() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasPagedOperation")));
-  }
-
-
-  /** One item when {@code hasSecuritySchemeDescriptions} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenSecuritySchemeDescriptions() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasSecuritySchemeDescriptions")));
-  }
-
-
-  /** One item when {@code hasSecuritySchemeEnvVars} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenSecuritySchemeEnvVars() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasSecuritySchemeEnvVars")));
-  }
-
-
-  /** One item when {@code hasServers} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenServers() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasServers")));
-  }
-
-
-  /** One item when {@code hasSseStreamOperation} is set, for a logicless template to loop over. */
-  public List<Boolean> clientWhenSseStreamOperation() {
-    return OptionalBlock.when(OptionalBlock.isSet(data.get("hasSseStreamOperation")));
+    @Override
+    public java.util.Set<Map.Entry<String, List<Boolean>>> entrySet() {
+      return java.util.Collections.emptySet();
+    }
   }
 }

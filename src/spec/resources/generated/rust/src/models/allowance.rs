@@ -31,6 +31,13 @@ pub enum AllowanceGradeEnum {
     Number3 = 3,
 }
 
+impl std::fmt::Display for AllowanceGradeEnum {
+    /// Writes the wire number, not the variant name.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", *self as i64)
+    }
+}
+
 impl<'de> serde::Deserialize<'de> for AllowanceGradeEnum {
     /// Reads a declared number; any other value fails the decode with an
     /// error that names the enum and the value.
@@ -74,6 +81,13 @@ pub enum AllowanceOffsetEnum {
     Number0 = 0,
     /// Represents the value 1.
     Number1 = 1,
+}
+
+impl std::fmt::Display for AllowanceOffsetEnum {
+    /// Writes the wire number, not the variant name.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", *self as i64)
+    }
 }
 
 impl<'de> serde::Deserialize<'de> for AllowanceOffsetEnum {

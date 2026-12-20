@@ -37,9 +37,19 @@ class ShelfLabel implements \Ds\Hashable, \Stringable
      */
     public function withText(?string $text): self
     {
-        return new self(
-            text: $text,
-        );
+        return new self(...[...$this->values(), 'text' => $text]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{text: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'text' => $this->text,
+        ];
     }
 
     /**

@@ -424,7 +424,6 @@ loop vendorExtensions.dartOp.binaryFormFields
 loop vendorExtensions.dartOp.bodyNames
 loop vendorExtensions.dartOp.bodyPaged
 loop vendorExtensions.dartOp.buffered
-loop vendorExtensions.dartOp.callOptions
 loop vendorExtensions.dartOp.cookies
 loop vendorExtensions.dartOp.declaredTypes
 loop vendorExtensions.dartOp.decodedByStatus
@@ -433,7 +432,6 @@ loop vendorExtensions.dartOp.deprecated
 loop vendorExtensions.dartOp.errorSchemas
 loop vendorExtensions.dartOp.exactConsumes
 loop vendorExtensions.dartOp.exposedExtensionDocs
-loop vendorExtensions.dartOp.exposedExtensions
 loop vendorExtensions.dartOp.externalDocs
 loop vendorExtensions.dartOp.factoryItemDecoder
 loop vendorExtensions.dartOp.fetchArguments
@@ -448,7 +446,6 @@ loop vendorExtensions.dartOp.leadingParameters
 loop vendorExtensions.dartOp.linkPaged
 loop vendorExtensions.dartOp.mediaRangeConsumes
 loop vendorExtensions.dartOp.mediaRangePrefixes
-loop vendorExtensions.dartOp.multipleConsumes
 loop vendorExtensions.dartOp.namedExampleDocs
 loop vendorExtensions.dartOp.nextUrlIsUri
 loop vendorExtensions.dartOp.noBody
@@ -456,13 +453,9 @@ loop vendorExtensions.dartOp.notesDocs
 loop vendorExtensions.dartOp.numberPaged
 loop vendorExtensions.dartOp.offsetPaged
 loop vendorExtensions.dartOp.operationExampleDocs
-loop vendorExtensions.dartOp.operationExamples
 loop vendorExtensions.dartOp.optionsArgument
-loop vendorExtensions.dartOp.ordinary
 loop vendorExtensions.dartOp.ownItemDecoders
-loop vendorExtensions.dartOp.paged
 loop vendorExtensions.dartOp.parameterDocs
-loop vendorExtensions.dartOp.parameterOptions
 loop vendorExtensions.dartOp.rawBody
 loop vendorExtensions.dartOp.rawItemDecoder
 loop vendorExtensions.dartOp.recordSeparated
@@ -475,8 +468,6 @@ loop vendorExtensions.dartOp.schemeAuth
 loop vendorExtensions.dartOp.schemeSecured
 loop vendorExtensions.dartOp.scopeNotes
 loop vendorExtensions.dartOp.serverSelection
-loop vendorExtensions.dartOp.singleConsumes
-loop vendorExtensions.dartOp.streamOnly
 loop vendorExtensions.dartOp.successRows
 loop vendorExtensions.dartOp.summaryDocs
 loop vendorExtensions.dartOp.terminators

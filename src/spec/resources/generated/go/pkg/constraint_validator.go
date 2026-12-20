@@ -143,19 +143,6 @@ var constraintsAllowanceTierSerial = []constraintCheck{
 	{kind: constraintMaximum, limit: 18014398509481983, rule: "must be less than or equal to 18014398509481983"},
 }
 
-var constraintsDayRestrictionStartDayOfWeek = []constraintCheck{
-	{kind: constraintMinimum, limit: 1, rule: "must be greater than or equal to 1"},
-	{kind: constraintMaximum, limit: 7, rule: "must be less than or equal to 7"},
-}
-
-var constraintsDossierSignerInitials = []constraintCheck{
-	{kind: constraintMaxLength, limit: 10, rule: "must be at most 10 characters long"},
-}
-
-var constraintsEdgeCasesSlug = []constraintCheck{
-	{kind: constraintPattern, pattern: "^\\d+/[a-z]+$", rule: "must match the pattern ^\\d+/[a-z]+$"},
-}
-
 var constraintsOrderQuantity = []constraintCheck{
 	{kind: constraintMinimum, limit: 1, rule: "must be greater than or equal to 1"},
 	{kind: constraintMaximum, limit: 100, rule: "must be less than or equal to 100"},
@@ -181,21 +168,8 @@ var constraintsPetWithOwnerNickname = []constraintCheck{
 	{kind: constraintPattern, pattern: "^(?!admin)[a-z']+$", rule: "must match the pattern ^(?!admin)[a-z']+$"},
 }
 
-var constraintsPriceBoundsAmount = []constraintCheck{
-	{kind: constraintExclusiveMinimum, limit: 0, rule: "must be greater than 0"},
-}
-
 var constraintsQuotaRate = []constraintCheck{
 	{kind: constraintMultipleOf, limit: 0.01, rule: "must be a multiple of 0.01"},
-}
-
-var constraintsWeeklyRestrictionStartDayOfWeek = []constraintCheck{
-	{kind: constraintMinimum, limit: 1, rule: "must be greater than or equal to 1"},
-	{kind: constraintMaximum, limit: 7, rule: "must be less than or equal to 7"},
-}
-
-var constraintsWireNameShapesCode = []constraintCheck{
-	{kind: constraintPattern, pattern: "^[a-zA-Z-._%+-]+$", rule: "must match the pattern ^[a-zA-Z-._%+-]+$"},
 }
 
 /* validateRequestBody checks a request body against the validation keywords of
@@ -252,76 +226,6 @@ func validateConstraintValue(value any, path string) error {
 		if v != nil {
 			return validateConstraintValue(*v, path)
 		}
-	case models.DayRestriction:
-		return validateDayRestrictionConstraints(&v, path)
-	case *models.DayRestriction:
-		return validateDayRestrictionConstraints(v, path)
-	case []models.DayRestriction:
-		for i := range v {
-			if err := validateDayRestrictionConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
-				return err
-			}
-		}
-	case *[]models.DayRestriction:
-		if v != nil {
-			return validateConstraintValue(*v, path)
-		}
-	case models.DossierLetter:
-		return validateDossierLetterConstraints(&v, path)
-	case *models.DossierLetter:
-		return validateDossierLetterConstraints(v, path)
-	case []models.DossierLetter:
-		for i := range v {
-			if err := validateDossierLetterConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
-				return err
-			}
-		}
-	case *[]models.DossierLetter:
-		if v != nil {
-			return validateConstraintValue(*v, path)
-		}
-	case models.DossierParcel:
-		return validateDossierParcelConstraints(&v, path)
-	case *models.DossierParcel:
-		return validateDossierParcelConstraints(v, path)
-	case []models.DossierParcel:
-		for i := range v {
-			if err := validateDossierParcelConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
-				return err
-			}
-		}
-	case *[]models.DossierParcel:
-		if v != nil {
-			return validateConstraintValue(*v, path)
-		}
-	case models.DossierSigner:
-		return validateDossierSignerConstraints(&v, path)
-	case *models.DossierSigner:
-		return validateDossierSignerConstraints(v, path)
-	case []models.DossierSigner:
-		for i := range v {
-			if err := validateDossierSignerConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
-				return err
-			}
-		}
-	case *[]models.DossierSigner:
-		if v != nil {
-			return validateConstraintValue(*v, path)
-		}
-	case models.EdgeCases:
-		return validateEdgeCasesConstraints(&v, path)
-	case *models.EdgeCases:
-		return validateEdgeCasesConstraints(v, path)
-	case []models.EdgeCases:
-		for i := range v {
-			if err := validateEdgeCasesConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
-				return err
-			}
-		}
-	case *[]models.EdgeCases:
-		if v != nil {
-			return validateConstraintValue(*v, path)
-		}
 	case models.Memo:
 		return validateMemoConstraints(&v, path)
 	case *models.Memo:
@@ -364,132 +268,6 @@ func validateConstraintValue(value any, path string) error {
 		if v != nil {
 			return validateConstraintValue(*v, path)
 		}
-	case models.PetAfterPage:
-		return validatePetAfterPageConstraints(&v, path)
-	case *models.PetAfterPage:
-		return validatePetAfterPageConstraints(v, path)
-	case []models.PetAfterPage:
-		for i := range v {
-			if err := validatePetAfterPageConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
-				return err
-			}
-		}
-	case *[]models.PetAfterPage:
-		if v != nil {
-			return validateConstraintValue(*v, path)
-		}
-	case models.PetArchivePage:
-		return validatePetArchivePageConstraints(&v, path)
-	case *models.PetArchivePage:
-		return validatePetArchivePageConstraints(v, path)
-	case []models.PetArchivePage:
-		for i := range v {
-			if err := validatePetArchivePageConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
-				return err
-			}
-		}
-	case *[]models.PetArchivePage:
-		if v != nil {
-			return validateConstraintValue(*v, path)
-		}
-	case models.PetCatalogPage:
-		return validatePetCatalogPageConstraints(&v, path)
-	case *models.PetCatalogPage:
-		return validatePetCatalogPageConstraints(v, path)
-	case []models.PetCatalogPage:
-		for i := range v {
-			if err := validatePetCatalogPageConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
-				return err
-			}
-		}
-	case *[]models.PetCatalogPage:
-		if v != nil {
-			return validateConstraintValue(*v, path)
-		}
-	case models.PetMatchPage:
-		return validatePetMatchPageConstraints(&v, path)
-	case *models.PetMatchPage:
-		return validatePetMatchPageConstraints(v, path)
-	case []models.PetMatchPage:
-		for i := range v {
-			if err := validatePetMatchPageConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
-				return err
-			}
-		}
-	case *[]models.PetMatchPage:
-		if v != nil {
-			return validateConstraintValue(*v, path)
-		}
-	case models.PetNextUrlPage:
-		return validatePetNextUrlPageConstraints(&v, path)
-	case *models.PetNextUrlPage:
-		return validatePetNextUrlPageConstraints(v, path)
-	case []models.PetNextUrlPage:
-		for i := range v {
-			if err := validatePetNextUrlPageConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
-				return err
-			}
-		}
-	case *[]models.PetNextUrlPage:
-		if v != nil {
-			return validateConstraintValue(*v, path)
-		}
-	case models.PetOffsetPage:
-		return validatePetOffsetPageConstraints(&v, path)
-	case *models.PetOffsetPage:
-		return validatePetOffsetPageConstraints(v, path)
-	case []models.PetOffsetPage:
-		for i := range v {
-			if err := validatePetOffsetPageConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
-				return err
-			}
-		}
-	case *[]models.PetOffsetPage:
-		if v != nil {
-			return validateConstraintValue(*v, path)
-		}
-	case models.PetPageNumberPage:
-		return validatePetPageNumberPageConstraints(&v, path)
-	case *models.PetPageNumberPage:
-		return validatePetPageNumberPageConstraints(v, path)
-	case []models.PetPageNumberPage:
-		for i := range v {
-			if err := validatePetPageNumberPageConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
-				return err
-			}
-		}
-	case *[]models.PetPageNumberPage:
-		if v != nil {
-			return validateConstraintValue(*v, path)
-		}
-	case models.PetPassport:
-		return validatePetPassportConstraints(&v, path)
-	case *models.PetPassport:
-		return validatePetPassportConstraints(v, path)
-	case []models.PetPassport:
-		for i := range v {
-			if err := validatePetPassportConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
-				return err
-			}
-		}
-	case *[]models.PetPassport:
-		if v != nil {
-			return validateConstraintValue(*v, path)
-		}
-	case models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries:
-		return validatePetStoreCatalogEntryBatchOfRevisionHistoryEntriesConstraints(&v, path)
-	case *models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries:
-		return validatePetStoreCatalogEntryBatchOfRevisionHistoryEntriesConstraints(v, path)
-	case []models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries:
-		for i := range v {
-			if err := validatePetStoreCatalogEntryBatchOfRevisionHistoryEntriesConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
-				return err
-			}
-		}
-	case *[]models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries:
-		if v != nil {
-			return validateConstraintValue(*v, path)
-		}
 	case models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
 		return validatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsConstraints(&v, path)
 	case *models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
@@ -518,20 +296,6 @@ func validateConstraintValue(value any, path string) error {
 		if v != nil {
 			return validateConstraintValue(*v, path)
 		}
-	case models.PriceBounds:
-		return validatePriceBoundsConstraints(&v, path)
-	case *models.PriceBounds:
-		return validatePriceBoundsConstraints(v, path)
-	case []models.PriceBounds:
-		for i := range v {
-			if err := validatePriceBoundsConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
-				return err
-			}
-		}
-	case *[]models.PriceBounds:
-		if v != nil {
-			return validateConstraintValue(*v, path)
-		}
 	case models.Quota:
 		return validateQuotaConstraints(&v, path)
 	case *models.Quota:
@@ -543,34 +307,6 @@ func validateConstraintValue(value any, path string) error {
 			}
 		}
 	case *[]models.Quota:
-		if v != nil {
-			return validateConstraintValue(*v, path)
-		}
-	case models.WeeklyRestriction:
-		return validateWeeklyRestrictionConstraints(&v, path)
-	case *models.WeeklyRestriction:
-		return validateWeeklyRestrictionConstraints(v, path)
-	case []models.WeeklyRestriction:
-		for i := range v {
-			if err := validateWeeklyRestrictionConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
-				return err
-			}
-		}
-	case *[]models.WeeklyRestriction:
-		if v != nil {
-			return validateConstraintValue(*v, path)
-		}
-	case models.WireNameShapes:
-		return validateWireNameShapesConstraints(&v, path)
-	case *models.WireNameShapes:
-		return validateWireNameShapesConstraints(v, path)
-	case []models.WireNameShapes:
-		for i := range v {
-			if err := validateWireNameShapesConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
-				return err
-			}
-		}
-	case *[]models.WireNameShapes:
 		if v != nil {
 			return validateConstraintValue(*v, path)
 		}
@@ -668,56 +404,6 @@ func validateAllowanceTierConstraints(o *models.AllowanceTier, path string) erro
 	return nil
 }
 
-func validateDayRestrictionConstraints(o *models.DayRestriction, path string) error {
-	if o == nil {
-		return nil
-	}
-	if err := checkConstraints(o.StartDayOfWeek, joinConstraintPath(path, "start_day_of_week"), constraintsDayRestrictionStartDayOfWeek); err != nil {
-		return err
-	}
-	return nil
-}
-
-func validateDossierLetterConstraints(o *models.DossierLetter, path string) error {
-	if o == nil {
-		return nil
-	}
-	if err := validateConstraintValue(o.Signer, joinConstraintPath(path, "signer")); err != nil {
-		return err
-	}
-	return nil
-}
-
-func validateDossierParcelConstraints(o *models.DossierParcel, path string) error {
-	if o == nil {
-		return nil
-	}
-	if err := validateConstraintValue(o.Signer, joinConstraintPath(path, "signer")); err != nil {
-		return err
-	}
-	return nil
-}
-
-func validateDossierSignerConstraints(o *models.DossierSigner, path string) error {
-	if o == nil {
-		return nil
-	}
-	if err := checkConstraints(o.Initials, joinConstraintPath(path, "initials"), constraintsDossierSignerInitials); err != nil {
-		return err
-	}
-	return nil
-}
-
-func validateEdgeCasesConstraints(o *models.EdgeCases, path string) error {
-	if o == nil {
-		return nil
-	}
-	if err := checkConstraints(o.Slug, joinConstraintPath(path, "slug"), constraintsEdgeCasesSlug); err != nil {
-		return err
-	}
-	return nil
-}
-
 func validateMemoConstraints(o *models.Memo, path string) error {
 	if o == nil {
 		return nil
@@ -748,96 +434,6 @@ func validatePetConstraints(o *models.Pet, path string) error {
 	return nil
 }
 
-func validatePetAfterPageConstraints(o *models.PetAfterPage, path string) error {
-	if o == nil {
-		return nil
-	}
-	if err := validateConstraintValue(o.Data, joinConstraintPath(path, "data")); err != nil {
-		return err
-	}
-	return nil
-}
-
-func validatePetArchivePageConstraints(o *models.PetArchivePage, path string) error {
-	if o == nil {
-		return nil
-	}
-	if err := validateConstraintValue(o.Items, joinConstraintPath(path, "items")); err != nil {
-		return err
-	}
-	return nil
-}
-
-func validatePetCatalogPageConstraints(o *models.PetCatalogPage, path string) error {
-	if o == nil {
-		return nil
-	}
-	if err := validateConstraintValue(o.Items, joinConstraintPath(path, "items")); err != nil {
-		return err
-	}
-	return nil
-}
-
-func validatePetMatchPageConstraints(o *models.PetMatchPage, path string) error {
-	if o == nil {
-		return nil
-	}
-	if err := validateConstraintValue(o.Pets, joinConstraintPath(path, "pets")); err != nil {
-		return err
-	}
-	return nil
-}
-
-func validatePetNextUrlPageConstraints(o *models.PetNextUrlPage, path string) error {
-	if o == nil {
-		return nil
-	}
-	if err := validateConstraintValue(o.Items, joinConstraintPath(path, "items")); err != nil {
-		return err
-	}
-	return nil
-}
-
-func validatePetOffsetPageConstraints(o *models.PetOffsetPage, path string) error {
-	if o == nil {
-		return nil
-	}
-	if err := validateConstraintValue(o.Items, joinConstraintPath(path, "items")); err != nil {
-		return err
-	}
-	return nil
-}
-
-func validatePetPageNumberPageConstraints(o *models.PetPageNumberPage, path string) error {
-	if o == nil {
-		return nil
-	}
-	if err := validateConstraintValue(o.Items, joinConstraintPath(path, "items")); err != nil {
-		return err
-	}
-	return nil
-}
-
-func validatePetPassportConstraints(o *models.PetPassport, path string) error {
-	if o == nil {
-		return nil
-	}
-	if err := validateConstraintValue(o.Pet, joinConstraintPath(path, "pet")); err != nil {
-		return err
-	}
-	return nil
-}
-
-func validatePetStoreCatalogEntryBatchOfRevisionHistoryEntriesConstraints(o *models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries, path string) error {
-	if o == nil {
-		return nil
-	}
-	if err := validateConstraintValue(o.Entries, joinConstraintPath(path, "entries")); err != nil {
-		return err
-	}
-	return nil
-}
-
 func validatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsConstraints(o *models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, path string) error {
 	if o == nil {
 		return nil
@@ -861,16 +457,6 @@ func validatePetWithOwnerConstraints(o *models.PetWithOwner, path string) error 
 	return nil
 }
 
-func validatePriceBoundsConstraints(o *models.PriceBounds, path string) error {
-	if o == nil {
-		return nil
-	}
-	if err := checkConstraints(o.Amount, joinConstraintPath(path, "amount"), constraintsPriceBoundsAmount); err != nil {
-		return err
-	}
-	return nil
-}
-
 func validateQuotaConstraints(o *models.Quota, path string) error {
 	if o == nil {
 		return nil
@@ -879,26 +465,6 @@ func validateQuotaConstraints(o *models.Quota, path string) error {
 		return err
 	}
 	if err := validateConstraintValue(o.History, joinConstraintPath(path, "history")); err != nil {
-		return err
-	}
-	return nil
-}
-
-func validateWeeklyRestrictionConstraints(o *models.WeeklyRestriction, path string) error {
-	if o == nil {
-		return nil
-	}
-	if err := checkConstraints(o.StartDayOfWeek, joinConstraintPath(path, "start_day_of_week"), constraintsWeeklyRestrictionStartDayOfWeek); err != nil {
-		return err
-	}
-	return nil
-}
-
-func validateWireNameShapesConstraints(o *models.WireNameShapes, path string) error {
-	if o == nil {
-		return nil
-	}
-	if err := checkConstraints(o.Code, joinConstraintPath(path, "code"), constraintsWireNameShapesCode); err != nil {
 		return err
 	}
 	return nil

@@ -53,11 +53,7 @@ class Quota implements \Ds\Hashable, \Stringable
      */
     public function withRate(?float $rate): self
     {
-        return new self(
-            rate: $rate,
-            history: $this->history,
-            roles: $this->roles,
-        );
+        return new self(...[...$this->values(), 'rate' => $rate]);
     }
 
     /**
@@ -67,11 +63,7 @@ class Quota implements \Ds\Hashable, \Stringable
      */
     public function withHistory(\Ds\Vector $history): self
     {
-        return new self(
-            rate: $this->rate,
-            history: $history,
-            roles: $this->roles,
-        );
+        return new self(...[...$this->values(), 'history' => $history]);
     }
 
     /**
@@ -81,11 +73,22 @@ class Quota implements \Ds\Hashable, \Stringable
      */
     public function withRoles(?\Ds\Map $roles): self
     {
-        return new self(
-            rate: $this->rate,
-            history: $this->history,
-            roles: $roles,
-        );
+        return new self(...[...$this->values(), 'roles' => $roles]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{rate: ?float, history: \Ds\Vector<\PetstoreClient\Models\Quota>|null, roles: \Ds\Map<string, \PetstoreClient\Models\QuotaRolesValue>|null}
+     */
+    private function values(): array
+    {
+        return [
+            'rate' => $this->rate,
+            'history' => $this->history,
+            'roles' => $this->roles,
+        ];
     }
 
     /**

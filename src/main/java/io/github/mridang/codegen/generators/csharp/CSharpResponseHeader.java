@@ -13,6 +13,11 @@ public final class CSharpResponseHeader {
         this.header = header;
     }
 
+    /** The shared header, for its flags by name. */
+    public DecidedResponseHeaders.Header decided() {
+        return header;
+    }
+
     public String wireName() {
         return header.wireName();
     }
@@ -43,20 +48,12 @@ public final class CSharpResponseHeader {
         return CSharpXmlText.ifPresent(header.hasDescription() ? header.description() : null);
     }
 
-    /** The default summary of a header without a description. */
-    public List<Boolean> undescribed() {
-        return OptionalBlock.when(!header.hasDescription());
-    }
 
     /** The declared example, when there is one. */
     public List<CSharpXmlText> examples() {
         return CSharpXmlText.ifPresent(header.hasExample() ? header.example() : null);
     }
 
-    /** The read of the lines of Set-Cookie. */
-    public List<Boolean> setCookieReads() {
-        return OptionalBlock.when(header.isSetCookie());
-    }
 
     /** The read of a list split on commas. */
     public List<Boolean> listReads() {
@@ -68,33 +65,10 @@ public final class CSharpResponseHeader {
         return OptionalBlock.when(!header.isSetCookie() && !header.isArray());
     }
 
-    /** The value taken as it is. */
-    public List<Boolean> textValues() {
-        return OptionalBlock.when(header.isString());
-    }
 
-    /** The value parsed as its declared kind. */
-    public List<Boolean> parsedValues() {
-        return OptionalBlock.when(!header.isString());
-    }
 
-    public List<Boolean> integerParses() {
-        return OptionalBlock.when(header.isInteger());
-    }
 
-    public List<Boolean> longParses() {
-        return OptionalBlock.when(header.isLong());
-    }
 
-    public List<Boolean> numberParses() {
-        return OptionalBlock.when(header.isNumber());
-    }
 
-    public List<Boolean> booleanParses() {
-        return OptionalBlock.when(header.isBoolean());
-    }
 
-    public List<Boolean> dateTimeParses() {
-        return OptionalBlock.when(header.isDateTime());
-    }
 }

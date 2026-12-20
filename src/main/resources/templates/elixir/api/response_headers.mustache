@@ -43,25 +43,25 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
   def from_headers(headers) do
     %__MODULE__{
 {{#elixirHeaders.rows}}
-{{#exSetCookies}}
+{{#decided.when.isSetCookie}}
       {{fieldName}}: {{moduleName}}.ResponseHeaders.get_all(headers, "{{lowerName}}"),
-{{/exSetCookies}}
-{{#exPlainTexts}}
+{{/decided.when.isSetCookie}}
+{{#decided.when.isPlainText}}
       {{fieldName}}: header(headers, "{{lowerName}}"),
-{{/exPlainTexts}}
-{{#exTextLists}}
+{{/decided.when.isPlainText}}
+{{#decided.when.isTextList}}
       {{fieldName}}: split_lines(headers, "{{lowerName}}"),
-{{/exTextLists}}
-{{#exParsedScalars}}
+{{/decided.when.isTextList}}
+{{#decided.when.isParsedScalar}}
       {{fieldName}}: with_value(header(headers, "{{lowerName}}"), &{{parser}}(&1, "{{wireName}}", "{{kind}}")),
-{{/exParsedScalars}}
-{{#exParsedLists}}
+{{/decided.when.isParsedScalar}}
+{{#decided.when.isParsedList}}
       {{fieldName}}:
         case split_lines(headers, "{{lowerName}}") do
           nil -> nil
           items -> Enum.map(items, &{{parser}}(&1, "{{wireName}}", "{{kind}}"))
         end,
-{{/exParsedLists}}
+{{/decided.when.isParsedList}}
 {{/elixirHeaders.rows}}
     }
   end

@@ -57,35 +57,15 @@ public final class DartOperationView {
         return OptionalBlock.isSet(text) ? List.of(doc(text)) : List.of();
     }
 
-    /** Printed when the operation is only offered as a stream. */
-    public List<Boolean> streamOnly() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opStreamOnly()));
-    }
 
-    /** Printed when the operation is an ordinary call. */
-    public List<Boolean> ordinary() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decided().opStreamOnly()));
-    }
 
     /** Printed when the operation is deprecated. */
     public List<Boolean> deprecated() {
         return OptionalBlock.when(op.isDeprecated);
     }
 
-    /** Printed when the operation has a paged method. */
-    public List<Boolean> paged() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasPagesMethod()));
-    }
 
-    /** Printed when the caller chooses among several request content types. */
-    public List<Boolean> multipleConsumes() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasMultipleConsumes()));
-    }
 
-    /** Printed when the operation has at most one request content type. */
-    public List<Boolean> singleConsumes() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decided().opHasMultipleConsumes()));
-    }
 
     /** The type the call completes with. */
     public String resultType() {
@@ -189,15 +169,7 @@ public final class DartOperationView {
         return out;
     }
 
-    /** Printed when the Options object carries parameters of the operation. */
-    public List<Boolean> parameterOptions() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasOptionsParam()));
-    }
 
-    /** Printed when the Options object carries only the per-call settings. */
-    public List<Boolean> callOptions() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decided().opHasOptionsParam()));
-    }
 
     /** The summary as documentation lines. */
     public List<String> summaryDocs() {
@@ -286,10 +258,6 @@ public final class DartOperationView {
                 "text", doc(op.externalDocs.getDescription())));
     }
 
-    /** Printed when there are examples of the whole operation, ahead of them. */
-    public List<Boolean> operationExamples() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasOperationExamples()));
-    }
 
     /** The examples of the whole operation, with their texts as documentation lines. */
     public List<Map<String, Object>> operationExampleDocs() {
@@ -309,10 +277,6 @@ public final class DartOperationView {
         return out;
     }
 
-    /** Printed when the operation has exposed extensions, ahead of them. */
-    public List<Boolean> exposedExtensions() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasExposedExtensions()));
-    }
 
     /** The exposed extensions, with their texts as documentation lines. */
     public List<Map<String, String>> exposedExtensionDocs() {

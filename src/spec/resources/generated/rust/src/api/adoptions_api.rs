@@ -263,16 +263,12 @@ impl AdoptionsApi {
                     "form",
                     true,
                 ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("status".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("status".to_string(), v, false));
-                            }
-                        }
-                    }
+                    value_serializer::push_serialized_query(
+                        &mut query_params,
+                        "status",
+                        serialized,
+                        false,
+                    );
                 }
             }
         }
@@ -290,26 +286,17 @@ impl AdoptionsApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "bornAfter",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "chrono::NaiveDate",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("bornAfter".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("bornAfter".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "bornAfter",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -320,26 +307,17 @@ impl AdoptionsApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "2ndPage",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "i32",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("2ndPage".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("2ndPage".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "2ndPage",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -491,26 +469,17 @@ impl AdoptionsApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "maxFee",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "f64",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("maxFee".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("maxFee".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "maxFee",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -521,26 +490,17 @@ impl AdoptionsApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "minFee",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "f64",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("minFee".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("minFee".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "minFee",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }

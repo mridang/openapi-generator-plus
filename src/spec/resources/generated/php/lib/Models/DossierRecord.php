@@ -62,12 +62,7 @@ class DossierRecord implements \Ds\Hashable, \Stringable
      */
     public function withValue(?float $value): self
     {
-        return new self(
-            window: $this->window,
-            value: $value,
-            annotations: $this->annotations,
-            steps: $this->steps,
-        );
+        return new self(...[...$this->values(), 'value' => $value]);
     }
 
     /**
@@ -75,12 +70,7 @@ class DossierRecord implements \Ds\Hashable, \Stringable
      */
     public function withWindow(float $window): self
     {
-        return new self(
-            window: $window,
-            value: $this->value,
-            annotations: $this->annotations,
-            steps: $this->steps,
-        );
+        return new self(...[...$this->values(), 'window' => $window]);
     }
 
     /**
@@ -90,12 +80,7 @@ class DossierRecord implements \Ds\Hashable, \Stringable
      */
     public function withAnnotations(?\Ds\Map $annotations): self
     {
-        return new self(
-            window: $this->window,
-            value: $this->value,
-            annotations: $annotations,
-            steps: $this->steps,
-        );
+        return new self(...[...$this->values(), 'annotations' => $annotations]);
     }
 
     /**
@@ -105,12 +90,23 @@ class DossierRecord implements \Ds\Hashable, \Stringable
      */
     public function withSteps(?\Ds\Vector $steps): self
     {
-        return new self(
-            window: $this->window,
-            value: $this->value,
-            annotations: $this->annotations,
-            steps: $steps,
-        );
+        return new self(...[...$this->values(), 'steps' => $steps]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{value: ?float, window: float, annotations: \Ds\Map<string, string>|null, steps: \Ds\Vector<\PetstoreClient\Models\DossierStep>|null}
+     */
+    private function values(): array
+    {
+        return [
+            'value' => $this->value,
+            'window' => $this->window,
+            'annotations' => $this->annotations,
+            'steps' => $this->steps,
+        ];
     }
 
     /**

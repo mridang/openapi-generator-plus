@@ -30,14 +30,14 @@ defmodule {{moduleName}}.{{clientClassName}} do
   `#{inspect({{moduleName}}.Auth.HttpAwareAuthenticator)}`, the shared
   `ApiClient` is injected so that authentication HTTP calls (token exchange,
   discovery) use the same transport configuration as regular API calls.
-{{#decided.clientWhenClientSchemes}}
+{{#decided.clientWhen.hasClientSchemes}}
 
   Each security scheme of the API also has one optional credential, named
   after the scheme: {{#ex.clientSchemes}}`{{snakeName}}`{{spacedComma}}{{/ex.clientSchemes}}. An operation uses the
   credential of the first scheme its own security requirement lists that the
   client holds. When it holds none of them, the operation uses the
   authenticator. There is no per-call credential.
-{{/decided.clientWhenClientSchemes}}
+{{/decided.clientWhen.hasClientSchemes}}
 
   ## Examples
 
@@ -50,11 +50,11 @@ defmodule {{moduleName}}.{{clientClassName}} do
         timeout: 5000
       )
       client = {{moduleName}}.{{clientClassName}}.new(authenticator, transport)
-{{#decided.clientWhenClientSchemes}}
+{{#decided.clientWhen.hasClientSchemes}}
 
       # One credential per security scheme, no default authenticator
       client = {{moduleName}}.{{clientClassName}}.new(nil, nil{{#ex.firstClientSchemes}}, {{snakeName}}: credential{{/ex.firstClientSchemes}})
-{{/decided.clientWhenClientSchemes}}
+{{/decided.clientWhen.hasClientSchemes}}
   """
 
   @behaviour {{moduleName}}.{{clientClassName}}Behaviour
@@ -102,7 +102,7 @@ defmodule {{moduleName}}.{{clientClassName}} do
     * `transport_options` - HTTP transport configuration (proxy, TLS, timeouts,
       etc.).
     * `schemes` - A keyword list with one optional credential per security
-      scheme, named after the scheme{{#decided.clientWhenClientSchemes}} ({{#ex.clientSchemes}}`{{snakeName}}`{{spacedComma}}{{/ex.clientSchemes}}){{/decided.clientWhenClientSchemes}}. An operation
+      scheme, named after the scheme{{#decided.clientWhen.hasClientSchemes}} ({{#ex.clientSchemes}}`{{snakeName}}`{{spacedComma}}{{/ex.clientSchemes}}){{/decided.clientWhen.hasClientSchemes}}. An operation
       uses the credential of the first scheme its spec lists that is given
       here. A key that is not a scheme of this API raises `ArgumentError`. The
       base URL comes from the first credential given, `authenticator` first.

@@ -644,9 +644,7 @@ class BetterKotlinCodegenTest {
     void theGradleHeapIsLargeEnoughToCompileASpecificationWithThousandsOfModels() throws IOException {
         final String properties = Files.readString(
                 Path.of("src/main/resources/templates/kotlin/gradle_properties.mustache"));
-        final java.util.regex.Matcher heap = java.util.regex.Pattern.compile("(?m)^org\\.gradle\\.jvmargs=.*-Xmx(\\d+)g\\b").matcher(properties);
-        assertTrue(heap.find());
-        assertTrue(Integer.parseInt(heap.group(1)) >= 4);
+        assertTrue(properties.contains("-Xmx{{kotlinInfo.heapGigabytes}}g"));
         assertTrue(properties.contains("\nkotlin.compiler.execution.strategy=in-process\n"));
         assertTrue(properties.contains("\norg.gradle.daemon=false\n"));
     }

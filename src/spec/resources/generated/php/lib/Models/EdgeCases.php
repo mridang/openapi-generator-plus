@@ -144,28 +144,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withFreeFormAny(mixed $freeFormAny): self
     {
-        return new self(
-            freeFormAny: $freeFormAny,
-            favoriteColor: $this->favoriteColor,
-            permissionsNote: $this->permissionsNote,
-            and: $this->and,
-            or: $this->or,
-            not: $this->not,
-            class: $this->class,
-            return: $this->return,
-            retryAfter: $this->retryAfter,
-            expiresAt: $this->expiresAt,
-            n2fa: $this->n2fa,
-            separator: $this->separator,
-            null: $this->null,
-            true: $this->true,
-            false: $this->false,
-            lastError: $this->lastError,
-            outcome: $this->outcome,
-            cutoff: $this->cutoff,
-            phase: $this->phase,
-            slug: $this->slug,
-        );
+        return new self(...[...$this->values(), 'freeFormAny' => $freeFormAny]);
     }
 
     /**
@@ -173,28 +152,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withFavoriteColor(?\PetstoreClient\Models\Color $favoriteColor): self
     {
-        return new self(
-            freeFormAny: $this->freeFormAny,
-            favoriteColor: $favoriteColor,
-            permissionsNote: $this->permissionsNote,
-            and: $this->and,
-            or: $this->or,
-            not: $this->not,
-            class: $this->class,
-            return: $this->return,
-            retryAfter: $this->retryAfter,
-            expiresAt: $this->expiresAt,
-            n2fa: $this->n2fa,
-            separator: $this->separator,
-            null: $this->null,
-            true: $this->true,
-            false: $this->false,
-            lastError: $this->lastError,
-            outcome: $this->outcome,
-            cutoff: $this->cutoff,
-            phase: $this->phase,
-            slug: $this->slug,
-        );
+        return new self(...[...$this->values(), 'favoriteColor' => $favoriteColor]);
     }
 
     /**
@@ -202,28 +160,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withPermissionsNote(?string $permissionsNote): self
     {
-        return new self(
-            freeFormAny: $this->freeFormAny,
-            favoriteColor: $this->favoriteColor,
-            permissionsNote: $permissionsNote,
-            and: $this->and,
-            or: $this->or,
-            not: $this->not,
-            class: $this->class,
-            return: $this->return,
-            retryAfter: $this->retryAfter,
-            expiresAt: $this->expiresAt,
-            n2fa: $this->n2fa,
-            separator: $this->separator,
-            null: $this->null,
-            true: $this->true,
-            false: $this->false,
-            lastError: $this->lastError,
-            outcome: $this->outcome,
-            cutoff: $this->cutoff,
-            phase: $this->phase,
-            slug: $this->slug,
-        );
+        return new self(...[...$this->values(), 'permissionsNote' => $permissionsNote]);
     }
 
     /**
@@ -231,28 +168,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withAnd(?bool $and): self
     {
-        return new self(
-            freeFormAny: $this->freeFormAny,
-            favoriteColor: $this->favoriteColor,
-            permissionsNote: $this->permissionsNote,
-            and: $and,
-            or: $this->or,
-            not: $this->not,
-            class: $this->class,
-            return: $this->return,
-            retryAfter: $this->retryAfter,
-            expiresAt: $this->expiresAt,
-            n2fa: $this->n2fa,
-            separator: $this->separator,
-            null: $this->null,
-            true: $this->true,
-            false: $this->false,
-            lastError: $this->lastError,
-            outcome: $this->outcome,
-            cutoff: $this->cutoff,
-            phase: $this->phase,
-            slug: $this->slug,
-        );
+        return new self(...[...$this->values(), 'and' => $and]);
     }
 
     /**
@@ -260,28 +176,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withOr(?bool $or): self
     {
-        return new self(
-            freeFormAny: $this->freeFormAny,
-            favoriteColor: $this->favoriteColor,
-            permissionsNote: $this->permissionsNote,
-            and: $this->and,
-            or: $or,
-            not: $this->not,
-            class: $this->class,
-            return: $this->return,
-            retryAfter: $this->retryAfter,
-            expiresAt: $this->expiresAt,
-            n2fa: $this->n2fa,
-            separator: $this->separator,
-            null: $this->null,
-            true: $this->true,
-            false: $this->false,
-            lastError: $this->lastError,
-            outcome: $this->outcome,
-            cutoff: $this->cutoff,
-            phase: $this->phase,
-            slug: $this->slug,
-        );
+        return new self(...[...$this->values(), 'or' => $or]);
     }
 
     /**
@@ -289,28 +184,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withNot(?bool $not): self
     {
-        return new self(
-            freeFormAny: $this->freeFormAny,
-            favoriteColor: $this->favoriteColor,
-            permissionsNote: $this->permissionsNote,
-            and: $this->and,
-            or: $this->or,
-            not: $not,
-            class: $this->class,
-            return: $this->return,
-            retryAfter: $this->retryAfter,
-            expiresAt: $this->expiresAt,
-            n2fa: $this->n2fa,
-            separator: $this->separator,
-            null: $this->null,
-            true: $this->true,
-            false: $this->false,
-            lastError: $this->lastError,
-            outcome: $this->outcome,
-            cutoff: $this->cutoff,
-            phase: $this->phase,
-            slug: $this->slug,
-        );
+        return new self(...[...$this->values(), 'not' => $not]);
     }
 
     /**
@@ -318,28 +192,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withClass(?string $class): self
     {
-        return new self(
-            freeFormAny: $this->freeFormAny,
-            favoriteColor: $this->favoriteColor,
-            permissionsNote: $this->permissionsNote,
-            and: $this->and,
-            or: $this->or,
-            not: $this->not,
-            class: $class,
-            return: $this->return,
-            retryAfter: $this->retryAfter,
-            expiresAt: $this->expiresAt,
-            n2fa: $this->n2fa,
-            separator: $this->separator,
-            null: $this->null,
-            true: $this->true,
-            false: $this->false,
-            lastError: $this->lastError,
-            outcome: $this->outcome,
-            cutoff: $this->cutoff,
-            phase: $this->phase,
-            slug: $this->slug,
-        );
+        return new self(...[...$this->values(), 'class' => $class]);
     }
 
     /**
@@ -347,28 +200,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withReturn(?string $return): self
     {
-        return new self(
-            freeFormAny: $this->freeFormAny,
-            favoriteColor: $this->favoriteColor,
-            permissionsNote: $this->permissionsNote,
-            and: $this->and,
-            or: $this->or,
-            not: $this->not,
-            class: $this->class,
-            return: $return,
-            retryAfter: $this->retryAfter,
-            expiresAt: $this->expiresAt,
-            n2fa: $this->n2fa,
-            separator: $this->separator,
-            null: $this->null,
-            true: $this->true,
-            false: $this->false,
-            lastError: $this->lastError,
-            outcome: $this->outcome,
-            cutoff: $this->cutoff,
-            phase: $this->phase,
-            slug: $this->slug,
-        );
+        return new self(...[...$this->values(), 'return' => $return]);
     }
 
     /**
@@ -376,28 +208,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withRetryAfter(?\DateInterval $retryAfter): self
     {
-        return new self(
-            freeFormAny: $this->freeFormAny,
-            favoriteColor: $this->favoriteColor,
-            permissionsNote: $this->permissionsNote,
-            and: $this->and,
-            or: $this->or,
-            not: $this->not,
-            class: $this->class,
-            return: $this->return,
-            retryAfter: $retryAfter,
-            expiresAt: $this->expiresAt,
-            n2fa: $this->n2fa,
-            separator: $this->separator,
-            null: $this->null,
-            true: $this->true,
-            false: $this->false,
-            lastError: $this->lastError,
-            outcome: $this->outcome,
-            cutoff: $this->cutoff,
-            phase: $this->phase,
-            slug: $this->slug,
-        );
+        return new self(...[...$this->values(), 'retryAfter' => $retryAfter]);
     }
 
     /**
@@ -405,28 +216,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withExpiresAt(?\DateTime $expiresAt): self
     {
-        return new self(
-            freeFormAny: $this->freeFormAny,
-            favoriteColor: $this->favoriteColor,
-            permissionsNote: $this->permissionsNote,
-            and: $this->and,
-            or: $this->or,
-            not: $this->not,
-            class: $this->class,
-            return: $this->return,
-            retryAfter: $this->retryAfter,
-            expiresAt: $expiresAt,
-            n2fa: $this->n2fa,
-            separator: $this->separator,
-            null: $this->null,
-            true: $this->true,
-            false: $this->false,
-            lastError: $this->lastError,
-            outcome: $this->outcome,
-            cutoff: $this->cutoff,
-            phase: $this->phase,
-            slug: $this->slug,
-        );
+        return new self(...[...$this->values(), 'expiresAt' => $expiresAt]);
     }
 
     /**
@@ -434,28 +224,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withN2fa(?bool $n2fa): self
     {
-        return new self(
-            freeFormAny: $this->freeFormAny,
-            favoriteColor: $this->favoriteColor,
-            permissionsNote: $this->permissionsNote,
-            and: $this->and,
-            or: $this->or,
-            not: $this->not,
-            class: $this->class,
-            return: $this->return,
-            retryAfter: $this->retryAfter,
-            expiresAt: $this->expiresAt,
-            n2fa: $n2fa,
-            separator: $this->separator,
-            null: $this->null,
-            true: $this->true,
-            false: $this->false,
-            lastError: $this->lastError,
-            outcome: $this->outcome,
-            cutoff: $this->cutoff,
-            phase: $this->phase,
-            slug: $this->slug,
-        );
+        return new self(...[...$this->values(), 'n2fa' => $n2fa]);
     }
 
     /**
@@ -463,28 +232,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withSeparator(?\PetstoreClient\Models\Separator $separator): self
     {
-        return new self(
-            freeFormAny: $this->freeFormAny,
-            favoriteColor: $this->favoriteColor,
-            permissionsNote: $this->permissionsNote,
-            and: $this->and,
-            or: $this->or,
-            not: $this->not,
-            class: $this->class,
-            return: $this->return,
-            retryAfter: $this->retryAfter,
-            expiresAt: $this->expiresAt,
-            n2fa: $this->n2fa,
-            separator: $separator,
-            null: $this->null,
-            true: $this->true,
-            false: $this->false,
-            lastError: $this->lastError,
-            outcome: $this->outcome,
-            cutoff: $this->cutoff,
-            phase: $this->phase,
-            slug: $this->slug,
-        );
+        return new self(...[...$this->values(), 'separator' => $separator]);
     }
 
     /**
@@ -492,28 +240,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withNull(?string $null): self
     {
-        return new self(
-            freeFormAny: $this->freeFormAny,
-            favoriteColor: $this->favoriteColor,
-            permissionsNote: $this->permissionsNote,
-            and: $this->and,
-            or: $this->or,
-            not: $this->not,
-            class: $this->class,
-            return: $this->return,
-            retryAfter: $this->retryAfter,
-            expiresAt: $this->expiresAt,
-            n2fa: $this->n2fa,
-            separator: $this->separator,
-            null: $null,
-            true: $this->true,
-            false: $this->false,
-            lastError: $this->lastError,
-            outcome: $this->outcome,
-            cutoff: $this->cutoff,
-            phase: $this->phase,
-            slug: $this->slug,
-        );
+        return new self(...[...$this->values(), 'null' => $null]);
     }
 
     /**
@@ -521,28 +248,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withTrue(?bool $true): self
     {
-        return new self(
-            freeFormAny: $this->freeFormAny,
-            favoriteColor: $this->favoriteColor,
-            permissionsNote: $this->permissionsNote,
-            and: $this->and,
-            or: $this->or,
-            not: $this->not,
-            class: $this->class,
-            return: $this->return,
-            retryAfter: $this->retryAfter,
-            expiresAt: $this->expiresAt,
-            n2fa: $this->n2fa,
-            separator: $this->separator,
-            null: $this->null,
-            true: $true,
-            false: $this->false,
-            lastError: $this->lastError,
-            outcome: $this->outcome,
-            cutoff: $this->cutoff,
-            phase: $this->phase,
-            slug: $this->slug,
-        );
+        return new self(...[...$this->values(), 'true' => $true]);
     }
 
     /**
@@ -550,28 +256,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withFalse(?bool $false): self
     {
-        return new self(
-            freeFormAny: $this->freeFormAny,
-            favoriteColor: $this->favoriteColor,
-            permissionsNote: $this->permissionsNote,
-            and: $this->and,
-            or: $this->or,
-            not: $this->not,
-            class: $this->class,
-            return: $this->return,
-            retryAfter: $this->retryAfter,
-            expiresAt: $this->expiresAt,
-            n2fa: $this->n2fa,
-            separator: $this->separator,
-            null: $this->null,
-            true: $this->true,
-            false: $false,
-            lastError: $this->lastError,
-            outcome: $this->outcome,
-            cutoff: $this->cutoff,
-            phase: $this->phase,
-            slug: $this->slug,
-        );
+        return new self(...[...$this->values(), 'false' => $false]);
     }
 
     /**
@@ -579,28 +264,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withLastError(?\PetstoreClient\Models\Error $lastError): self
     {
-        return new self(
-            freeFormAny: $this->freeFormAny,
-            favoriteColor: $this->favoriteColor,
-            permissionsNote: $this->permissionsNote,
-            and: $this->and,
-            or: $this->or,
-            not: $this->not,
-            class: $this->class,
-            return: $this->return,
-            retryAfter: $this->retryAfter,
-            expiresAt: $this->expiresAt,
-            n2fa: $this->n2fa,
-            separator: $this->separator,
-            null: $this->null,
-            true: $this->true,
-            false: $this->false,
-            lastError: $lastError,
-            outcome: $this->outcome,
-            cutoff: $this->cutoff,
-            phase: $this->phase,
-            slug: $this->slug,
-        );
+        return new self(...[...$this->values(), 'lastError' => $lastError]);
     }
 
     /**
@@ -608,28 +272,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withOutcome(?\PetstoreClient\Models\Result $outcome): self
     {
-        return new self(
-            freeFormAny: $this->freeFormAny,
-            favoriteColor: $this->favoriteColor,
-            permissionsNote: $this->permissionsNote,
-            and: $this->and,
-            or: $this->or,
-            not: $this->not,
-            class: $this->class,
-            return: $this->return,
-            retryAfter: $this->retryAfter,
-            expiresAt: $this->expiresAt,
-            n2fa: $this->n2fa,
-            separator: $this->separator,
-            null: $this->null,
-            true: $this->true,
-            false: $this->false,
-            lastError: $this->lastError,
-            outcome: $outcome,
-            cutoff: $this->cutoff,
-            phase: $this->phase,
-            slug: $this->slug,
-        );
+        return new self(...[...$this->values(), 'outcome' => $outcome]);
     }
 
     /**
@@ -637,28 +280,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withCutoff(?\DateTimeImmutable $cutoff): self
     {
-        return new self(
-            freeFormAny: $this->freeFormAny,
-            favoriteColor: $this->favoriteColor,
-            permissionsNote: $this->permissionsNote,
-            and: $this->and,
-            or: $this->or,
-            not: $this->not,
-            class: $this->class,
-            return: $this->return,
-            retryAfter: $this->retryAfter,
-            expiresAt: $this->expiresAt,
-            n2fa: $this->n2fa,
-            separator: $this->separator,
-            null: $this->null,
-            true: $this->true,
-            false: $this->false,
-            lastError: $this->lastError,
-            outcome: $this->outcome,
-            cutoff: $cutoff,
-            phase: $this->phase,
-            slug: $this->slug,
-        );
+        return new self(...[...$this->values(), 'cutoff' => $cutoff]);
     }
 
     /**
@@ -666,28 +288,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withPhase(?EdgeCasesPhaseEnum $phase): self
     {
-        return new self(
-            freeFormAny: $this->freeFormAny,
-            favoriteColor: $this->favoriteColor,
-            permissionsNote: $this->permissionsNote,
-            and: $this->and,
-            or: $this->or,
-            not: $this->not,
-            class: $this->class,
-            return: $this->return,
-            retryAfter: $this->retryAfter,
-            expiresAt: $this->expiresAt,
-            n2fa: $this->n2fa,
-            separator: $this->separator,
-            null: $this->null,
-            true: $this->true,
-            false: $this->false,
-            lastError: $this->lastError,
-            outcome: $this->outcome,
-            cutoff: $this->cutoff,
-            phase: $phase,
-            slug: $this->slug,
-        );
+        return new self(...[...$this->values(), 'phase' => $phase]);
     }
 
     /**
@@ -695,28 +296,39 @@ class EdgeCases implements \Ds\Hashable, \Stringable
      */
     public function withSlug(?string $slug): self
     {
-        return new self(
-            freeFormAny: $this->freeFormAny,
-            favoriteColor: $this->favoriteColor,
-            permissionsNote: $this->permissionsNote,
-            and: $this->and,
-            or: $this->or,
-            not: $this->not,
-            class: $this->class,
-            return: $this->return,
-            retryAfter: $this->retryAfter,
-            expiresAt: $this->expiresAt,
-            n2fa: $this->n2fa,
-            separator: $this->separator,
-            null: $this->null,
-            true: $this->true,
-            false: $this->false,
-            lastError: $this->lastError,
-            outcome: $this->outcome,
-            cutoff: $this->cutoff,
-            phase: $this->phase,
-            slug: $slug,
-        );
+        return new self(...[...$this->values(), 'slug' => $slug]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{freeFormAny: mixed, favoriteColor: ?\PetstoreClient\Models\Color, permissionsNote: ?string, and: ?bool, or: ?bool, not: ?bool, class: ?string, return: ?string, retryAfter: ?\DateInterval, expiresAt: ?\DateTime, n2fa: ?bool, separator: ?\PetstoreClient\Models\Separator, null: ?string, true: ?bool, false: ?bool, lastError: ?\PetstoreClient\Models\Error, outcome: ?\PetstoreClient\Models\Result, cutoff: ?\DateTimeImmutable, phase: ?EdgeCasesPhaseEnum, slug: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'freeFormAny' => $this->freeFormAny,
+            'favoriteColor' => $this->favoriteColor,
+            'permissionsNote' => $this->permissionsNote,
+            'and' => $this->and,
+            'or' => $this->or,
+            'not' => $this->not,
+            'class' => $this->class,
+            'return' => $this->return,
+            'retryAfter' => $this->retryAfter,
+            'expiresAt' => $this->expiresAt,
+            'n2fa' => $this->n2fa,
+            'separator' => $this->separator,
+            'null' => $this->null,
+            'true' => $this->true,
+            'false' => $this->false,
+            'lastError' => $this->lastError,
+            'outcome' => $this->outcome,
+            'cutoff' => $this->cutoff,
+            'phase' => $this->phase,
+            'slug' => $this->slug,
+        ];
     }
 
     /**

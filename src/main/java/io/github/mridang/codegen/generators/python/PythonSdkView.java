@@ -34,67 +34,28 @@ public final class PythonSdkView {
         return OptionalBlock.isSet(data.get(key));
     }
 
-    private List<Boolean> when(String key) {
-        return OptionalBlock.when(has(key));
-    }
 
     private List<?> list(String key) {
         final Object value = data.get(key);
         return value instanceof List ? (List<?>) value : List.of();
     }
 
-    public List<Boolean> tests() {
-        return when("generateTests");
-    }
 
-    public List<Boolean> basicAuth() {
-        return when("hasBasicAuth");
-    }
 
-    public List<Boolean> digestAuth() {
-        return when("hasDigestAuth");
-    }
 
-    public List<Boolean> apiKeyAuth() {
-        return when("hasApiKeyAuth");
-    }
 
-    public List<Boolean> anyOAuth2() {
-        return when("hasAnyOAuth2");
-    }
 
-    public List<Boolean> oauth2ClientCredentials() {
-        return when("hasOAuth2ClientCredentials");
-    }
 
-    public List<Boolean> oauth2Password() {
-        return when("hasOAuth2Password");
-    }
 
     /** The password grant in an SDK that has no client-credentials grant. */
     public List<Boolean> oauth2PasswordOnly() {
         return OptionalBlock.when(!has("hasOAuth2ClientCredentials") && has("hasOAuth2Password"));
     }
 
-    public List<Boolean> oauth2AuthorizationCode() {
-        return when("hasOAuth2AuthorizationCode");
-    }
 
-    public List<Boolean> oauth2Implicit() {
-        return when("hasOAuth2Implicit");
-    }
 
-    public List<Boolean> oauth2DeviceAuthorization() {
-        return when("hasOAuth2DeviceAuthorization");
-    }
 
-    public List<Boolean> openIdConnect() {
-        return when("hasOpenIdConnect");
-    }
 
-    public List<Boolean> exampleCall() {
-        return when("hasExampleOperation");
-    }
 
     /** The operation the examples call, as no item or one. */
     public List<Object> exampleOperations() {
@@ -110,9 +71,6 @@ public final class PythonSdkView {
         return OptionalBlock.when(!has("hasExampleOperation"));
     }
 
-    public List<Boolean> apiKeyHeaders() {
-        return when("hasApiKeyHeaderNames");
-    }
 
     public List<Boolean> noApiKeyHeaders() {
         return OptionalBlock.when(!has("hasApiKeyHeaderNames"));
@@ -159,26 +117,17 @@ public final class PythonSdkView {
         return OptionalBlock.of(has("appDescription") ? null : quotedBody.apply(text("projectName")));
     }
 
-    public List<Boolean> spdxLicense() {
-        return when("licenseIsSpdx");
-    }
 
     public List<Boolean> fileLicense() {
         return OptionalBlock.when(!has("licenseIsSpdx"));
     }
 
-    public List<Boolean> authors() {
-        return when("hasAuthors");
-    }
 
     /** The authors, each with the separator that follows it. */
     public List<Map<String, Object>> authorNames() {
         return PythonOperationView.separated(list("authorsList"), ", ");
     }
 
-    public List<Boolean> projectUrls() {
-        return when("hasProjectUrls");
-    }
 
     public List<String> repositoryUrls() {
         return url("repositoryUrl");
@@ -200,9 +149,6 @@ public final class PythonSdkView {
         return OptionalBlock.of(has(key) ? text(key) : null);
     }
 
-    public List<Boolean> serverVariables() {
-        return when("hasAnyServerVariables");
-    }
 
     /** The servers of the document, each with its literals and its optional blocks. */
     public List<Map<String, Object>> servers() {
@@ -362,9 +308,6 @@ public final class PythonSdkView {
         return row;
     }
 
-    public List<Boolean> clientSchemes() {
-        return when("hasClientSchemes");
-    }
 
     /** Whether there is at least one scheme credential to name in prose. */
     public List<Boolean> schemesNote() {
@@ -388,9 +331,6 @@ public final class PythonSdkView {
         return first(list("clientSchemes"));
     }
 
-    public List<Boolean> httpSignatures() {
-        return when("hasHttpSignatureMethods");
-    }
 
     public List<String> recursionLimits() {
         return url("recursionLimit");

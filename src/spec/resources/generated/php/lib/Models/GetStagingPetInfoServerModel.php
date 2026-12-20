@@ -37,9 +37,19 @@ class GetStagingPetInfoServerModel implements \Ds\Hashable, \Stringable
      */
     public function withRegion(?string $region): self
     {
-        return new self(
-            region: $region,
-        );
+        return new self(...[...$this->values(), 'region' => $region]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{region: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'region' => $this->region,
+        ];
     }
 
     /**

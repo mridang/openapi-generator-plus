@@ -36,13 +36,7 @@ public final class JavaFilesView {
     }
 
 
-    private List<Boolean> when(String key) {
-        return OptionalBlock.when(OptionalBlock.isSet(value(key)));
-    }
 
-    private List<Boolean> unless(String key) {
-        return OptionalBlock.when(!OptionalBlock.isSet(value(key)));
-    }
 
     private List<Object> present(String key) {
         final Object found = value(key);
@@ -62,30 +56,10 @@ public final class JavaFilesView {
         return DocText.Unescape.DOUBLE_QUOTED.apply(String.valueOf(text));
     }
 
-    /** One item when the client supports digest authentication. */
-    public List<Boolean> digest() {
-        return when("hasDigestAuth");
-    }
 
-    /** One item when the client supports basic authentication. */
-    public List<Boolean> basic() {
-        return when("hasBasicAuth");
-    }
 
-    /** One item when the client supports bearer authentication. */
-    public List<Boolean> bearer() {
-        return when("hasBearerAuth");
-    }
 
-    /** One item when the client supports API key authentication. */
-    public List<Boolean> apiKey() {
-        return when("hasApiKeyAuth");
-    }
 
-    /** One item when a scheme uses the OAuth 2.0 device authorization flow. */
-    public List<Boolean> deviceAuthorization() {
-        return when("hasOAuth2DeviceAuthorization");
-    }
 
     /** The headers that carry an API key. */
     public List<?> apiKeyHeaders() {
@@ -107,20 +81,8 @@ public final class JavaFilesView {
         return List.of(Map.of("names", names));
     }
 
-    /** One item when the serializer reads and writes JsonNullable. */
-    public List<Boolean> nullableModule() {
-        return when("openApiNullable");
-    }
 
-    /** One item when tests are generated. */
-    public List<Boolean> tests() {
-        return when("generateTests");
-    }
 
-    /** One item when examples are generated. */
-    public List<Boolean> examples() {
-        return when("generateExamples");
-    }
 
     /** The description of the package, when the document has one. */
     public List<String> descriptions() {
@@ -128,10 +90,6 @@ public final class JavaFilesView {
         return OptionalBlock.isSet(description) ? List.of(unescaped(description)) : List.of();
     }
 
-    /** One item when the document has no description. */
-    public List<Boolean> undescribed() {
-        return unless("appDescription");
-    }
 
     /** The homepage, when one is configured. */
     public List<Object> homepages() {
@@ -268,10 +226,6 @@ public final class JavaFilesView {
         return out;
     }
 
-    /** One item when the client holds credentials per scheme. */
-    public List<Boolean> schemeSetters() {
-        return when("hasClientSchemes");
-    }
 
     /** The configured servers, in declaration order. */
     public List<Map<String, Object>> servers() {
@@ -335,10 +289,6 @@ public final class JavaFilesView {
         return List.of(call);
     }
 
-    /** One item when the quickstart calls no operation. */
-    public List<Boolean> noExampleCall() {
-        return unless("hasExampleOperation");
-    }
 
     /** The models registered for reflection, with the enums declared inside each. */
     public List<Map<String, Object>> reflected() {

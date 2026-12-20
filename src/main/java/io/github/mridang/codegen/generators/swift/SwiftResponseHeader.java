@@ -28,6 +28,11 @@ public final class SwiftResponseHeader {
         this.line = line;
     }
 
+    /** The shared header, for its flags by name. */
+    public DecidedResponseHeaders.Header decided() {
+        return header;
+    }
+
     static List<SwiftResponseHeader> of(
             List<DecidedResponseHeaders.Header> headers, UnaryOperator<String> comment, UnaryOperator<String> line) {
         final List<SwiftResponseHeader> rows = new ArrayList<>();
@@ -82,10 +87,6 @@ public final class SwiftResponseHeader {
         return last ? "" : ",";
     }
 
-    /** One item when every line of the header is kept. */
-    public List<Boolean> cookieReads() {
-        return OptionalBlock.when(header.isSetCookie());
-    }
 
     /** One item when the header is a list of text. */
     public List<Boolean> textListReads() {
@@ -107,10 +108,6 @@ public final class SwiftResponseHeader {
         return OptionalBlock.when(!header.isSetCookie() && !header.isString() && !header.isArray());
     }
 
-    /** One item when the value is parsed as a boolean. */
-    public List<Boolean> booleanValues() {
-        return OptionalBlock.when(header.isBoolean());
-    }
 
     /** The integer types the value is parsed as. */
     public List<String> integralValues() {
@@ -129,8 +126,4 @@ public final class SwiftResponseHeader {
         return OptionalBlock.of(header.isNumber() && !header.isDecimal() ? header.itemDataType() : null);
     }
 
-    /** One item when the value is parsed as a date. */
-    public List<Boolean> dateValues() {
-        return OptionalBlock.when(header.isDateTime());
-    }
 }

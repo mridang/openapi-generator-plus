@@ -114,19 +114,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
      */
     public function withAddress4(?string $address4): self
     {
-        return new self(
-            address4: $address4,
-            address6: $this->address6,
-            addresses: $this->addresses,
-            homepage: $this->homepage,
-            amount: $this->amount,
-            amounts: $this->amounts,
-            ledger: $this->ledger,
-            wait: $this->wait,
-            since: $this->since,
-            host: $this->host,
-            contact: $this->contact,
-        );
+        return new self(...[...$this->values(), 'address4' => $address4]);
     }
 
     /**
@@ -134,19 +122,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
      */
     public function withAddress6(?string $address6): self
     {
-        return new self(
-            address4: $this->address4,
-            address6: $address6,
-            addresses: $this->addresses,
-            homepage: $this->homepage,
-            amount: $this->amount,
-            amounts: $this->amounts,
-            ledger: $this->ledger,
-            wait: $this->wait,
-            since: $this->since,
-            host: $this->host,
-            contact: $this->contact,
-        );
+        return new self(...[...$this->values(), 'address6' => $address6]);
     }
 
     /**
@@ -156,19 +132,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
      */
     public function withAddresses(?\Ds\Vector $addresses): self
     {
-        return new self(
-            address4: $this->address4,
-            address6: $this->address6,
-            addresses: $addresses,
-            homepage: $this->homepage,
-            amount: $this->amount,
-            amounts: $this->amounts,
-            ledger: $this->ledger,
-            wait: $this->wait,
-            since: $this->since,
-            host: $this->host,
-            contact: $this->contact,
-        );
+        return new self(...[...$this->values(), 'addresses' => $addresses]);
     }
 
     /**
@@ -176,19 +140,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
      */
     public function withHomepage(?string $homepage): self
     {
-        return new self(
-            address4: $this->address4,
-            address6: $this->address6,
-            addresses: $this->addresses,
-            homepage: $homepage,
-            amount: $this->amount,
-            amounts: $this->amounts,
-            ledger: $this->ledger,
-            wait: $this->wait,
-            since: $this->since,
-            host: $this->host,
-            contact: $this->contact,
-        );
+        return new self(...[...$this->values(), 'homepage' => $homepage]);
     }
 
     /**
@@ -196,19 +148,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
      */
     public function withAmount(?\Brick\Math\BigDecimal $amount): self
     {
-        return new self(
-            address4: $this->address4,
-            address6: $this->address6,
-            addresses: $this->addresses,
-            homepage: $this->homepage,
-            amount: $amount,
-            amounts: $this->amounts,
-            ledger: $this->ledger,
-            wait: $this->wait,
-            since: $this->since,
-            host: $this->host,
-            contact: $this->contact,
-        );
+        return new self(...[...$this->values(), 'amount' => $amount]);
     }
 
     /**
@@ -218,19 +158,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
      */
     public function withAmounts(?\Ds\Vector $amounts): self
     {
-        return new self(
-            address4: $this->address4,
-            address6: $this->address6,
-            addresses: $this->addresses,
-            homepage: $this->homepage,
-            amount: $this->amount,
-            amounts: $amounts,
-            ledger: $this->ledger,
-            wait: $this->wait,
-            since: $this->since,
-            host: $this->host,
-            contact: $this->contact,
-        );
+        return new self(...[...$this->values(), 'amounts' => $amounts]);
     }
 
     /**
@@ -238,19 +166,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
      */
     public function withLedger(?\Brick\Math\BigDecimal $ledger): self
     {
-        return new self(
-            address4: $this->address4,
-            address6: $this->address6,
-            addresses: $this->addresses,
-            homepage: $this->homepage,
-            amount: $this->amount,
-            amounts: $this->amounts,
-            ledger: $ledger,
-            wait: $this->wait,
-            since: $this->since,
-            host: $this->host,
-            contact: $this->contact,
-        );
+        return new self(...[...$this->values(), 'ledger' => $ledger]);
     }
 
     /**
@@ -258,19 +174,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
      */
     public function withWait(?\DateInterval $wait): self
     {
-        return new self(
-            address4: $this->address4,
-            address6: $this->address6,
-            addresses: $this->addresses,
-            homepage: $this->homepage,
-            amount: $this->amount,
-            amounts: $this->amounts,
-            ledger: $this->ledger,
-            wait: $wait,
-            since: $this->since,
-            host: $this->host,
-            contact: $this->contact,
-        );
+        return new self(...[...$this->values(), 'wait' => $wait]);
     }
 
     /**
@@ -278,19 +182,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
      */
     public function withSince(?\DateTime $since): self
     {
-        return new self(
-            address4: $this->address4,
-            address6: $this->address6,
-            addresses: $this->addresses,
-            homepage: $this->homepage,
-            amount: $this->amount,
-            amounts: $this->amounts,
-            ledger: $this->ledger,
-            wait: $this->wait,
-            since: $since,
-            host: $this->host,
-            contact: $this->contact,
-        );
+        return new self(...[...$this->values(), 'since' => $since]);
     }
 
     /**
@@ -298,19 +190,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
      */
     public function withHost(?string $host): self
     {
-        return new self(
-            address4: $this->address4,
-            address6: $this->address6,
-            addresses: $this->addresses,
-            homepage: $this->homepage,
-            amount: $this->amount,
-            amounts: $this->amounts,
-            ledger: $this->ledger,
-            wait: $this->wait,
-            since: $this->since,
-            host: $host,
-            contact: $this->contact,
-        );
+        return new self(...[...$this->values(), 'host' => $host]);
     }
 
     /**
@@ -318,19 +198,30 @@ class NativeValues implements \Ds\Hashable, \Stringable
      */
     public function withContact(?string $contact): self
     {
-        return new self(
-            address4: $this->address4,
-            address6: $this->address6,
-            addresses: $this->addresses,
-            homepage: $this->homepage,
-            amount: $this->amount,
-            amounts: $this->amounts,
-            ledger: $this->ledger,
-            wait: $this->wait,
-            since: $this->since,
-            host: $this->host,
-            contact: $contact,
-        );
+        return new self(...[...$this->values(), 'contact' => $contact]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{address4: ?string, address6: ?string, addresses: \Ds\Vector<string>|null, homepage: ?string, amount: ?\Brick\Math\BigDecimal, amounts: \Ds\Vector<\Brick\Math\BigDecimal>|null, ledger: ?\Brick\Math\BigDecimal, wait: ?\DateInterval, since: ?\DateTime, host: ?string, contact: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'address4' => $this->address4,
+            'address6' => $this->address6,
+            'addresses' => $this->addresses,
+            'homepage' => $this->homepage,
+            'amount' => $this->amount,
+            'amounts' => $this->amounts,
+            'ledger' => $this->ledger,
+            'wait' => $this->wait,
+            'since' => $this->since,
+            'host' => $this->host,
+            'contact' => $this->contact,
+        ];
     }
 
     /**

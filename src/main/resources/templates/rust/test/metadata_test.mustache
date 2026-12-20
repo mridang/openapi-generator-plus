@@ -712,7 +712,7 @@ fn the_readme_carries_an_api_information_section_with_the_spec_metadata() {
     let readme = std::fs::read_to_string(&readme_path).expect("failed to read README.md");
     assert!(readme.contains("\n## API information\n"), "the README has an API information section");
 }
-{{#rustClient.examples}}
+{{#decided.clientWhen.generateExamples}}
 
 fn read_root_file(name: &str) -> String {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(name);
@@ -865,4 +865,4 @@ fn the_sdk_makefile_has_an_examples_target_that_builds_every_file_under_examples
     assert!(makefile.contains("cargo run --example quickstart\n"));
     assert!(makefile.contains("# Builds every program under examples/"));
 }
-{{/rustClient.examples}}
+{{/decided.clientWhen.generateExamples}}

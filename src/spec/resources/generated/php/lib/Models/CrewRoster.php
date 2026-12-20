@@ -41,9 +41,19 @@ class CrewRoster implements \Ds\Hashable, \Stringable
      */
     public function withNames(\Ds\Vector $names): self
     {
-        return new self(
-            names: $names,
-        );
+        return new self(...[...$this->values(), 'names' => $names]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{names: \Ds\Vector<string>}
+     */
+    private function values(): array
+    {
+        return [
+            'names' => $this->names,
+        ];
     }
 
     /**

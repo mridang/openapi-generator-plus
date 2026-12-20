@@ -428,7 +428,7 @@ import Testing
         #expect(text.contains("API returned status code 404 for GET /items/7"))
     }
 
-{{#decided.clientWhenSecuritySchemeEnvVars}}
+{{#decided.clientWhen.hasSecuritySchemeEnvVars}}
     @Test(arguments: [
 {{#decided.clientSecuritySchemeEnvVars}}
         "{{envName}}",
@@ -439,7 +439,7 @@ import Testing
         #expect(try readme().contains("`\(variable)`"))
     }
 
-{{/decided.clientWhenSecuritySchemeEnvVars}}
+{{/decided.clientWhen.hasSecuritySchemeEnvVars}}
     // bhv: langswift045
     @Test("the README says every operation takes an options struct")
     func testTheREADMESaysEveryOperationTakesAnOptionsStruct() throws {

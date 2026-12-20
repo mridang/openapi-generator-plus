@@ -41,7 +41,7 @@ import javax.annotation.Nullable;
  *     .timeout(5000)
  *     .build();
  * {{clientClassName}} client = new {{clientClassName}}(authenticator, transport);
-{{#javaFiles.schemeSetters}}
+{{#decided.clientWhen.hasClientSchemes}}
  *
  * // One optional credential per security scheme, named after the scheme
  * {{clientClassName}} client = {{clientClassName}}.builder(host)
@@ -50,7 +50,7 @@ import javax.annotation.Nullable;
 {{/javaFiles.schemes}}
  *     .transportOptions(transport)
  *     .build();
-{{/javaFiles.schemeSetters}}
+{{/decided.clientWhen.hasClientSchemes}}
  * }</pre>
  *
  * <p>The client is {@link AutoCloseable}, and {@link #close()} is graceful and idempotent: it
@@ -202,7 +202,7 @@ public final class {{clientClassName}} implements {{clientClassName}}Interface {
             return new {{clientClassName}}(host, null, new LinkedHashMap<>(schemes), transport, callHook);
         }
 
-{{#javaFiles.schemeSetters}}
+{{#decided.clientWhen.hasClientSchemes}}
 
         private Builder scheme(String schemeId, @Nullable Authenticator authenticator) {
             if (authenticator == null) {
@@ -212,7 +212,7 @@ public final class {{clientClassName}} implements {{clientClassName}}Interface {
             }
             return this;
         }
-{{/javaFiles.schemeSetters}}
+{{/decided.clientWhen.hasClientSchemes}}
     }
 
 {{#javaFiles.groups}}

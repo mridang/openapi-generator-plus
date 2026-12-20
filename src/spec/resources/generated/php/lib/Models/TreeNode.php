@@ -42,10 +42,7 @@ class TreeNode implements \Ds\Hashable, \Stringable
      */
     public function withValue(string $value): self
     {
-        return new self(
-            value: $value,
-            child: $this->child,
-        );
+        return new self(...[...$this->values(), 'value' => $value]);
     }
 
     /**
@@ -53,10 +50,20 @@ class TreeNode implements \Ds\Hashable, \Stringable
      */
     public function withChild(?\PetstoreClient\Models\TreeNode $child): self
     {
-        return new self(
-            value: $this->value,
-            child: $child,
-        );
+        return new self(...[...$this->values(), 'child' => $child]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{value: string, child: ?\PetstoreClient\Models\TreeNode}
+     */
+    private function values(): array
+    {
+        return [
+            'value' => $this->value,
+            'child' => $this->child,
+        ];
     }
 
     /**

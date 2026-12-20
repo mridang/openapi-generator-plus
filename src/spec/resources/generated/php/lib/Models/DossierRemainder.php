@@ -60,11 +60,7 @@ class DossierRemainder implements \Ds\Hashable, \Stringable
      */
     public function withOther(?string $other): self
     {
-        return new self(
-            other: $other,
-            form: $this->form,
-            seal: $this->seal,
-        );
+        return new self(...[...$this->values(), 'other' => $other]);
     }
 
     /**
@@ -72,11 +68,7 @@ class DossierRemainder implements \Ds\Hashable, \Stringable
      */
     public function withForm(?\PetstoreClient\Models\DossierFormType $form): self
     {
-        return new self(
-            other: $this->other,
-            form: $form,
-            seal: $this->seal,
-        );
+        return new self(...[...$this->values(), 'form' => $form]);
     }
 
     /**
@@ -84,11 +76,21 @@ class DossierRemainder implements \Ds\Hashable, \Stringable
      */
     public function withSeal(?string $seal): self
     {
-        return new self(
-            other: $this->other,
-            form: $this->form,
-            seal: $seal,
-        );
+        return new self(...[...$this->values(), 'seal' => $seal]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{other: ?string, form: ?\PetstoreClient\Models\DossierFormType, seal: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'other' => $this->other,
+            'form' => $this->form,
+            'seal' => $this->seal,
+        ];
     }
 
     /**

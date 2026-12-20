@@ -6,9 +6,9 @@ use crate::errors::SerializationException;
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct {{className}} {
 {{#rustHeaders.headers}}
-{{#described}}
+{{#decided.when.hasDescription}}
     /// {{{descriptionDoc}}}
-{{/described}}
+{{/decided.when.hasDescription}}
 {{#undescribed}}
     /// The `{{wireName}}` response header.
 {{/undescribed}}
@@ -41,15 +41,15 @@ impl {{className}} {
     pub fn from_headers(headers: &ResponseHeaders) -> Result<Self, SerializationException> {
         Ok(Self {
 {{#rustHeaders.headers}}
-{{#cookieLines}}
+{{#decided.when.isSetCookie}}
             {{varName}}: Some(headers.get_all("{{{wireName}}}")).filter(|lines| !lines.is_empty()),
-{{/cookieLines}}
-{{#textLists}}
+{{/decided.when.isSetCookie}}
+{{#decided.when.isTextList}}
             {{varName}}: headers
                 .get("{{{wireName}}}")
                 .map(|raw| raw.split(',').map(|item| item.trim().to_string()).collect()),
-{{/textLists}}
-{{#parsedLists}}
+{{/decided.when.isTextList}}
+{{#decided.when.isParsedList}}
             {{varName}}: headers
                 .get("{{{wireName}}}")
                 .as_deref()
@@ -60,28 +60,28 @@ impl {{className}} {
 {{#fromStr}}
                             item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireName}}}", "{{kind}}", item))
 {{/fromStr}}
-{{#finite}}
+{{#decided.when.isNumber}}
                             item.parse::<{{{itemDataType}}}>()
                                 .ok()
                                 .filter(|value| value.is_finite())
                                 .ok_or_else(|| invalid("{{{wireName}}}", "{{kind}}", item))
-{{/finite}}
-{{#trueOrFalse}}
+{{/decided.when.isNumber}}
+{{#decided.when.isBoolean}}
                             match item {
                                 "true" => Ok(true),
                                 "false" => Ok(false),
                                 _ => Err(invalid("{{{wireName}}}", "{{kind}}", item)),
                             }
-{{/trueOrFalse}}
+{{/decided.when.isBoolean}}
                         })
                         .collect::<Result<{{{fieldType}}}, SerializationException>>()
                 })
                 .transpose()?,
-{{/parsedLists}}
-{{#plainTexts}}
+{{/decided.when.isParsedList}}
+{{#decided.when.isPlainText}}
             {{varName}}: headers.get("{{{wireName}}}"),
-{{/plainTexts}}
-{{#parsedScalars}}
+{{/decided.when.isPlainText}}
+{{#decided.when.isParsedScalar}}
             {{varName}}: headers
                 .get("{{{wireName}}}")
                 .as_deref()
@@ -89,30 +89,30 @@ impl {{className}} {
 {{#fromStr}}
                     item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireName}}}", "{{kind}}", item))
 {{/fromStr}}
-{{#finite}}
+{{#decided.when.isNumber}}
                     item.parse::<{{{itemDataType}}}>()
                         .ok()
                         .filter(|value| value.is_finite())
                         .ok_or_else(|| invalid("{{{wireName}}}", "{{kind}}", item))
-{{/finite}}
-{{#trueOrFalse}}
+{{/decided.when.isNumber}}
+{{#decided.when.isBoolean}}
                     match item {
                         "true" => Ok(true),
                         "false" => Ok(false),
                         _ => Err(invalid("{{{wireName}}}", "{{kind}}", item)),
                     }
-{{/trueOrFalse}}
+{{/decided.when.isBoolean}}
                 })
                 .transpose()?,
-{{/parsedScalars}}
+{{/decided.when.isParsedScalar}}
 {{/rustHeaders.headers}}
         })
     }
 {{#rustHeaders.headers}}
 
-{{#described}}
+{{#decided.when.hasDescription}}
     /// {{{descriptionDoc}}}
-{{/described}}
+{{/decided.when.hasDescription}}
 {{#undescribed}}
     /// The `{{wireName}}` response header.
 {{/undescribed}}
@@ -122,11 +122,11 @@ impl {{className}} {
     /// {{{.}}}
     /// ```
 {{/examples}}
-{{#listGetters}}
+{{#decided.when.isArray}}
     pub fn {{varName}}(&self) -> Option<&[{{{itemType}}}]> {
         self.{{varName}}.as_deref()
     }
-{{/listGetters}}
+{{/decided.when.isArray}}
 {{#textGetters}}
     pub fn {{varName}}(&self) -> Option<&str> {
         self.{{varName}}.as_deref()

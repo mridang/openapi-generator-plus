@@ -44,10 +44,7 @@ class ParcelList implements \Ds\Hashable, \Stringable
      */
     public function withPageSize(?int $pageSize): self
     {
-        return new self(
-            pageSize: $pageSize,
-            parcels: $this->parcels,
-        );
+        return new self(...[...$this->values(), 'pageSize' => $pageSize]);
     }
 
     /**
@@ -57,10 +54,20 @@ class ParcelList implements \Ds\Hashable, \Stringable
      */
     public function withParcels(?\Ds\Vector $parcels): self
     {
-        return new self(
-            pageSize: $this->pageSize,
-            parcels: $parcels,
-        );
+        return new self(...[...$this->values(), 'parcels' => $parcels]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{pageSize: ?int, parcels: \Ds\Vector<\PetstoreClient\Models\ParcelListParcelsItem>|null}
+     */
+    private function values(): array
+    {
+        return [
+            'pageSize' => $this->pageSize,
+            'parcels' => $this->parcels,
+        ];
     }
 
     /**

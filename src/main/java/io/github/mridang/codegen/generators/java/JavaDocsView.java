@@ -35,9 +35,6 @@ public final class JavaDocsView {
     }
 
 
-    private List<Boolean> when(String key) {
-        return OptionalBlock.when(OptionalBlock.isSet(value(key)));
-    }
 
     private List<Object> present(String key) {
         final Object found = value(key);
@@ -49,10 +46,6 @@ public final class JavaDocsView {
         return found instanceof List ? (List<?>) found : List.of();
     }
 
-    /** One item when the README opens with facts about the API. */
-    public List<Boolean> info() {
-        return when("hasInfoBlock");
-    }
 
     /** The summary of the API. */
     public List<Object> summaries() {
@@ -113,45 +106,13 @@ public final class JavaDocsView {
         return present("authors");
     }
 
-    /** One item when a scheme reads bearer tokens. */
-    public List<Boolean> clientCredentials() {
-        return when("hasOAuth2ClientCredentials");
-    }
 
-    /** One item when a scheme uses the authorization code flow. */
-    public List<Boolean> authorizationCode() {
-        return when("hasOAuth2AuthorizationCode");
-    }
 
-    /** One item when a scheme uses the password flow. */
-    public List<Boolean> password() {
-        return when("hasOAuth2Password");
-    }
 
-    /** One item when a scheme uses the implicit flow. */
-    public List<Boolean> implicit() {
-        return when("hasOAuth2Implicit");
-    }
 
-    /** One item when a scheme uses OpenID Connect. */
-    public List<Boolean> openIdConnect() {
-        return when("hasOpenIdConnect");
-    }
 
-    /** One item when a scheme uses any OAuth 2.0 flow. */
-    public List<Boolean> anyOauth() {
-        return when("hasAnyOAuth2");
-    }
 
-    /** One item when the document declares servers. */
-    public List<Boolean> serverSection() {
-        return when("hasServers");
-    }
 
-    /** One item when the security schemes are described. */
-    public List<Boolean> schemeDescriptions() {
-        return when("hasSecuritySchemeDescriptions");
-    }
 
     /** The described security schemes, each description on one line. */
     public List<Map<String, Object>> describedSchemes() {
@@ -253,40 +214,24 @@ public final class JavaDocsView {
         return List.of(snippet((CodegenOperation) found, property));
     }
 
-    /** One item when the README can show a download. */
-    public List<Boolean> binary() {
-        return when("hasBinaryStreamOperation");
-    }
 
     /** The download the README shows. */
     public List<Map<String, Object>> binaryExamples() {
         return example("hasBinaryStreamOperation", "binaryStreamOperation", "binaryStreamGroup");
     }
 
-    /** One item when the README can show a JSON Lines stream. */
-    public List<Boolean> jsonLines() {
-        return when("hasJsonLinesStreamOperation");
-    }
 
     /** The JSON Lines stream the README shows. */
     public List<Map<String, Object>> jsonLinesExamples() {
         return example("hasJsonLinesStreamOperation", "jsonLinesStreamOperation", "jsonLinesStreamGroup");
     }
 
-    /** One item when the README can show an event stream. */
-    public List<Boolean> events() {
-        return when("hasSseStreamOperation");
-    }
 
     /** The event stream the README shows. */
     public List<Map<String, Object>> eventExamples() {
         return example("hasSseStreamOperation", "sseStreamOperation", "sseStreamGroup");
     }
 
-    /** One item when the README can show a paged list. */
-    public List<Boolean> paged() {
-        return when("hasPagedOperation");
-    }
 
     /** The paged list the README shows. */
     public List<Map<String, Object>> pagedExamples() {

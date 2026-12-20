@@ -52,12 +52,7 @@ class PhotoMetadata implements \Ds\Hashable, \Stringable
      */
     public function withCaption(?string $caption): self
     {
-        return new self(
-            caption: $caption,
-            isPrimary: $this->isPrimary,
-            takenAt: $this->takenAt,
-            location: $this->location,
-        );
+        return new self(...[...$this->values(), 'caption' => $caption]);
     }
 
     /**
@@ -65,12 +60,7 @@ class PhotoMetadata implements \Ds\Hashable, \Stringable
      */
     public function withIsPrimary(?bool $isPrimary): self
     {
-        return new self(
-            caption: $this->caption,
-            isPrimary: $isPrimary,
-            takenAt: $this->takenAt,
-            location: $this->location,
-        );
+        return new self(...[...$this->values(), 'isPrimary' => $isPrimary]);
     }
 
     /**
@@ -78,12 +68,7 @@ class PhotoMetadata implements \Ds\Hashable, \Stringable
      */
     public function withTakenAt(?\DateTime $takenAt): self
     {
-        return new self(
-            caption: $this->caption,
-            isPrimary: $this->isPrimary,
-            takenAt: $takenAt,
-            location: $this->location,
-        );
+        return new self(...[...$this->values(), 'takenAt' => $takenAt]);
     }
 
     /**
@@ -91,12 +76,23 @@ class PhotoMetadata implements \Ds\Hashable, \Stringable
      */
     public function withLocation(?\PetstoreClient\Models\PhotoMetadataLocation $location): self
     {
-        return new self(
-            caption: $this->caption,
-            isPrimary: $this->isPrimary,
-            takenAt: $this->takenAt,
-            location: $location,
-        );
+        return new self(...[...$this->values(), 'location' => $location]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{caption: ?string, isPrimary: ?bool, takenAt: ?\DateTime, location: ?\PetstoreClient\Models\PhotoMetadataLocation}
+     */
+    private function values(): array
+    {
+        return [
+            'caption' => $this->caption,
+            'isPrimary' => $this->isPrimary,
+            'takenAt' => $this->takenAt,
+            'location' => $this->location,
+        ];
     }
 
     /**

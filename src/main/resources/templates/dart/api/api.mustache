@@ -88,26 +88,26 @@ class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
 /// your own tests.
 abstract interface class {{classname}}Interface {
 {{#operation}}
-{{#vendorExtensions.dartOp.streamOnly}}
+{{#vendorExtensions.decided.when.opStreamOnly}}
 {{#vendorExtensions.dartOp.deprecated}}
   @Deprecated('This operation is deprecated.')
 {{/vendorExtensions.dartOp.deprecated}}
-  Future<{{{returnType}}}> {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.dartOp.parameters}}}, [{{#vendorExtensions.dartOp.multipleConsumes}}String? requestContentType, {{/vendorExtensions.dartOp.multipleConsumes}}StreamOptions? streamOptions]);
-{{/vendorExtensions.dartOp.streamOnly}}
-{{#vendorExtensions.dartOp.ordinary}}
+  Future<{{{returnType}}}> {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.dartOp.parameters}}}, [{{#vendorExtensions.decided.when.opHasMultipleConsumes}}String? requestContentType, {{/vendorExtensions.decided.when.opHasMultipleConsumes}}StreamOptions? streamOptions]);
+{{/vendorExtensions.decided.when.opStreamOnly}}
+{{#vendorExtensions.decided.unless.opStreamOnly}}
 {{#vendorExtensions.dartOp.deprecated}}
   @Deprecated('This operation is deprecated.')
 {{/vendorExtensions.dartOp.deprecated}}
-  Future<{{{vendorExtensions.dartOp.resultType}}}> {{operationId}}({{{vendorExtensions.dartOp.parameters}}}{{#vendorExtensions.dartOp.multipleConsumes}}, [String? requestContentType]{{/vendorExtensions.dartOp.multipleConsumes}});
+  Future<{{{vendorExtensions.dartOp.resultType}}}> {{operationId}}({{{vendorExtensions.dartOp.parameters}}}{{#vendorExtensions.decided.when.opHasMultipleConsumes}}, [String? requestContentType]{{/vendorExtensions.decided.when.opHasMultipleConsumes}});
 
 {{#vendorExtensions.dartOp.deprecated}}
   @Deprecated('This operation is deprecated.')
 {{/vendorExtensions.dartOp.deprecated}}
-  Future<ApiResult<{{{vendorExtensions.dartOp.resultType}}}>> {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.dartOp.parameters}}}{{#vendorExtensions.dartOp.multipleConsumes}}, [String? requestContentType]{{/vendorExtensions.dartOp.multipleConsumes}});
-{{#vendorExtensions.dartOp.paged}}
+  Future<ApiResult<{{{vendorExtensions.dartOp.resultType}}}>> {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.dartOp.parameters}}}{{#vendorExtensions.decided.when.opHasMultipleConsumes}}, [String? requestContentType]{{/vendorExtensions.decided.when.opHasMultipleConsumes}});
+{{#vendorExtensions.decided.when.opHasPagesMethod}}
 {{>api/operation_pages_interface}}
-{{/vendorExtensions.dartOp.paged}}
-{{/vendorExtensions.dartOp.ordinary}}
+{{/vendorExtensions.decided.when.opHasPagesMethod}}
+{{/vendorExtensions.decided.unless.opStreamOnly}}
 {{/operation}}
 }
 
@@ -124,7 +124,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
          schemeAuthenticators: schemeAuthenticators,
        );
 {{#operation}}
-{{#vendorExtensions.dartOp.streamOnly}}
+{{#vendorExtensions.decided.when.opStreamOnly}}
 
 {{#vendorExtensions.dartOp.summaryDocs}}
   /// {{{.}}}
@@ -142,7 +142,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
   /// `{{paramName}}` {{{text}}}
 {{/vendorExtensions.dartOp.parameterDocs}}
 {{#vendorExtensions.dartOp.optionsArgument}}
-  /// `options` {{#vendorExtensions.dartOp.parameterOptions}}options for query, header, form, and cookie parameters{{/vendorExtensions.dartOp.parameterOptions}}{{#vendorExtensions.dartOp.callOptions}}options carrying the per-call timeout, headers and retry budget{{/vendorExtensions.dartOp.callOptions}}
+  /// `options` {{#vendorExtensions.decided.when.opHasOptionsParam}}options for query, header, form, and cookie parameters{{/vendorExtensions.decided.when.opHasOptionsParam}}{{#vendorExtensions.decided.unless.opHasOptionsParam}}options carrying the per-call timeout, headers and retry budget{{/vendorExtensions.decided.unless.opHasOptionsParam}}
 {{/vendorExtensions.dartOp.optionsArgument}}
   /// `streamOptions` the stream settings, or null for the defaults
 {{#vendorExtensions.dartOp.namedExampleDocs}}
@@ -162,7 +162,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
   @Deprecated('This operation is deprecated.')
 {{/vendorExtensions.dartOp.deprecated}}
   @override
-  Future<{{{returnType}}}> {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.dartOp.parameters}}}, [{{#vendorExtensions.dartOp.multipleConsumes}}String? requestContentType, {{/vendorExtensions.dartOp.multipleConsumes}}StreamOptions? streamOptions]) async {
+  Future<{{{returnType}}}> {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.dartOp.parameters}}}, [{{#vendorExtensions.decided.when.opHasMultipleConsumes}}String? requestContentType, {{/vendorExtensions.decided.when.opHasMultipleConsumes}}StreamOptions? streamOptions]) async {
 {{>api/operation_prelude}}
     return {{vendorExtensions.dartOp.streamInvoker}}<{{{vendorExtensions.op.streamItem}}}>(
       method: '{{httpMethod}}',
@@ -174,12 +174,12 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
       headerParams: headerParams,
       body: requestBody,
       accepts: [{{#vendorExtensions.dartOp.acceptedTypes}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.dartOp.acceptedTypes}}],
-{{#vendorExtensions.dartOp.multipleConsumes}}
+{{#vendorExtensions.decided.when.opHasMultipleConsumes}}
       contentType: requestContentType ?? '{{{vendorExtensions.op.effectiveConsumes}}}',
-{{/vendorExtensions.dartOp.multipleConsumes}}
-{{#vendorExtensions.dartOp.singleConsumes}}
+{{/vendorExtensions.decided.when.opHasMultipleConsumes}}
+{{#vendorExtensions.decided.unless.opHasMultipleConsumes}}
       contentType: '{{{vendorExtensions.op.effectiveConsumes}}}',
-{{/vendorExtensions.dartOp.singleConsumes}}
+{{/vendorExtensions.decided.unless.opHasMultipleConsumes}}
 {{#vendorExtensions.dartOp.rawBody}}
       rawBody: true,
 {{/vendorExtensions.dartOp.rawBody}}
@@ -216,8 +216,8 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
       streamOptions: streamOptions,
     );
   }
-{{/vendorExtensions.dartOp.streamOnly}}
-{{#vendorExtensions.dartOp.ordinary}}
+{{/vendorExtensions.decided.when.opStreamOnly}}
+{{#vendorExtensions.decided.unless.opStreamOnly}}
 
 {{#vendorExtensions.dartOp.summaryDocs}}
   /// {{{.}}}
@@ -235,7 +235,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
   /// `{{paramName}}` {{{text}}}
 {{/vendorExtensions.dartOp.parameterDocs}}
 {{#vendorExtensions.dartOp.optionsArgument}}
-  /// `options` {{#vendorExtensions.dartOp.parameterOptions}}options for query, header, form, and cookie parameters{{/vendorExtensions.dartOp.parameterOptions}}{{#vendorExtensions.dartOp.callOptions}}options carrying the per-call timeout, headers and retry budget{{/vendorExtensions.dartOp.callOptions}}
+  /// `options` {{#vendorExtensions.decided.when.opHasOptionsParam}}options for query, header, form, and cookie parameters{{/vendorExtensions.decided.when.opHasOptionsParam}}{{#vendorExtensions.decided.unless.opHasOptionsParam}}options carrying the per-call timeout, headers and retry budget{{/vendorExtensions.decided.unless.opHasOptionsParam}}
 {{/vendorExtensions.dartOp.optionsArgument}}
 {{#vendorExtensions.dartOp.namedExampleDocs}}
   /// ### `{{paramName}}` — {{{summary}}}
@@ -257,9 +257,9 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
   @Deprecated('This operation is deprecated.')
 {{/vendorExtensions.dartOp.deprecated}}
   @override
-  Future<{{{vendorExtensions.dartOp.resultType}}}> {{operationId}}({{{vendorExtensions.dartOp.parameters}}}{{#vendorExtensions.dartOp.multipleConsumes}}, [String? requestContentType]{{/vendorExtensions.dartOp.multipleConsumes}}) async {
+  Future<{{{vendorExtensions.dartOp.resultType}}}> {{operationId}}({{{vendorExtensions.dartOp.parameters}}}{{#vendorExtensions.decided.when.opHasMultipleConsumes}}, [String? requestContentType]{{/vendorExtensions.decided.when.opHasMultipleConsumes}}) async {
 {{#vendorExtensions.dartOp.returning}}
-    final result = await {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.dartOp.argumentNames}}}{{#vendorExtensions.dartOp.multipleConsumes}}, requestContentType{{/vendorExtensions.dartOp.multipleConsumes}});
+    final result = await {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.dartOp.argumentNames}}}{{#vendorExtensions.decided.when.opHasMultipleConsumes}}, requestContentType{{/vendorExtensions.decided.when.opHasMultipleConsumes}});
     final data = result.data;
     if (data == null) {
       /* Cross-cutting `convenience-empty-body-handling`: a body-returning
@@ -277,7 +277,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
     return data;
 {{/vendorExtensions.dartOp.returning}}
 {{#vendorExtensions.dartOp.returningNothing}}
-    await {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.dartOp.argumentNames}}}{{#vendorExtensions.dartOp.multipleConsumes}}, requestContentType{{/vendorExtensions.dartOp.multipleConsumes}});
+    await {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.dartOp.argumentNames}}}{{#vendorExtensions.decided.when.opHasMultipleConsumes}}, requestContentType{{/vendorExtensions.decided.when.opHasMultipleConsumes}});
 {{/vendorExtensions.dartOp.returningNothing}}
   }
 
@@ -291,7 +291,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
   @Deprecated('This operation is deprecated.')
 {{/vendorExtensions.dartOp.deprecated}}
   @override
-  Future<ApiResult<{{{vendorExtensions.dartOp.resultType}}}>> {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.dartOp.parameters}}}{{#vendorExtensions.dartOp.multipleConsumes}}, [String? requestContentType]{{/vendorExtensions.dartOp.multipleConsumes}}) async {
+  Future<ApiResult<{{{vendorExtensions.dartOp.resultType}}}>> {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.dartOp.parameters}}}{{#vendorExtensions.decided.when.opHasMultipleConsumes}}, [String? requestContentType]{{/vendorExtensions.decided.when.opHasMultipleConsumes}}) async {
 {{#vendorExtensions.dartOp.urlPaged}}
     return _{{operationId}}Page({{#vendorExtensions.dartOp.leadingArgumentNames}}{{{.}}}, {{/vendorExtensions.dartOp.leadingArgumentNames}}null);
   }
@@ -323,12 +323,12 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{! null it defaults to the first declared type (effectiveConsumes), so }}
 {{! existing call sites keep sending the first type unchanged. Single-consume }}
 {{! operations keep the plain literal. }}
-{{#vendorExtensions.dartOp.multipleConsumes}}
+{{#vendorExtensions.decided.when.opHasMultipleConsumes}}
       contentType: requestContentType ?? '{{{vendorExtensions.op.effectiveConsumes}}}',
-{{/vendorExtensions.dartOp.multipleConsumes}}
-{{#vendorExtensions.dartOp.singleConsumes}}
+{{/vendorExtensions.decided.when.opHasMultipleConsumes}}
+{{#vendorExtensions.decided.unless.opHasMultipleConsumes}}
       contentType: '{{{vendorExtensions.op.effectiveConsumes}}}',
-{{/vendorExtensions.dartOp.singleConsumes}}
+{{/vendorExtensions.decided.unless.opHasMultipleConsumes}}
 {{#vendorExtensions.dartOp.buffered}}
       returnType: '{{{vendorExtensions.dartOp.returnTypeName}}}',
 {{/vendorExtensions.dartOp.buffered}}
@@ -382,10 +382,10 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.dartOp.returnDeserializers}}
     );
   }
-{{#vendorExtensions.dartOp.paged}}
+{{#vendorExtensions.decided.when.opHasPagesMethod}}
 {{>api/operation_pages}}
-{{/vendorExtensions.dartOp.paged}}
-{{/vendorExtensions.dartOp.ordinary}}
+{{/vendorExtensions.decided.when.opHasPagesMethod}}
+{{/vendorExtensions.decided.unless.opStreamOnly}}
 {{/operation}}
 }
 

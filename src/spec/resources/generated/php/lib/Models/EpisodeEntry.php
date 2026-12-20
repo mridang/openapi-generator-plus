@@ -43,10 +43,7 @@ class EpisodeEntry implements \Ds\Hashable, \Stringable
      */
     public function withLegacyCode(string $legacyCode): self
     {
-        return new self(
-            legacyCode: $legacyCode,
-            type: $this->type,
-        );
+        return new self(...[...$this->values(), 'legacyCode' => $legacyCode]);
     }
 
     /**
@@ -54,10 +51,20 @@ class EpisodeEntry implements \Ds\Hashable, \Stringable
      */
     public function withType(EpisodeEntryTypeEnum $type): self
     {
-        return new self(
-            legacyCode: $this->legacyCode,
-            type: $type,
-        );
+        return new self(...[...$this->values(), 'type' => $type]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{legacyCode: string, type: EpisodeEntryTypeEnum}
+     */
+    private function values(): array
+    {
+        return [
+            'legacyCode' => $this->legacyCode,
+            'type' => $this->type,
+        ];
     }
 
     /**

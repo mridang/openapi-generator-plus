@@ -42,10 +42,7 @@ class TracingConfiguration2 implements \Ds\Hashable, \Stringable
      */
     public function withWorkflowName(?string $workflowName): self
     {
-        return new self(
-            workflowName: $workflowName,
-            teamKey: $this->teamKey,
-        );
+        return new self(...[...$this->values(), 'workflowName' => $workflowName]);
     }
 
     /**
@@ -53,10 +50,20 @@ class TracingConfiguration2 implements \Ds\Hashable, \Stringable
      */
     public function withTeamKey(?string $teamKey): self
     {
-        return new self(
-            workflowName: $this->workflowName,
-            teamKey: $teamKey,
-        );
+        return new self(...[...$this->values(), 'teamKey' => $teamKey]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{workflowName: ?string, teamKey: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'workflowName' => $this->workflowName,
+            'teamKey' => $this->teamKey,
+        ];
     }
 
     /**

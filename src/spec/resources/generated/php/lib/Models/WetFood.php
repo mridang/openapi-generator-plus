@@ -52,10 +52,7 @@ class WetFood implements \Ds\Hashable, \Stringable
      */
     public function withFoodType(string $foodType): self
     {
-        return new self(
-            volumeMl: $this->volumeMl,
-            foodType: $foodType,
-        );
+        return new self(...[...$this->values(), 'foodType' => $foodType]);
     }
 
     /**
@@ -63,10 +60,20 @@ class WetFood implements \Ds\Hashable, \Stringable
      */
     public function withVolumeMl(int $volumeMl): self
     {
-        return new self(
-            volumeMl: $volumeMl,
-            foodType: $this->foodType,
-        );
+        return new self(...[...$this->values(), 'volumeMl' => $volumeMl]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{foodType: string, volumeMl: int}
+     */
+    private function values(): array
+    {
+        return [
+            'foodType' => $this->foodType,
+            'volumeMl' => $this->volumeMl,
+        ];
     }
 
     /**

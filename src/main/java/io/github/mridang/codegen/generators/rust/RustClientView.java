@@ -35,9 +35,6 @@ public final class RustClientView {
         return decided instanceof DecidedClient ? read.apply((DecidedClient) decided) : null;
     }
 
-    private List<Boolean> given(String key) {
-        return OptionalBlock.when(OptionalBlock.isSet(data.get(key)));
-    }
 
 
 
@@ -122,14 +119,32 @@ public final class RustClientView {
         return OptionalBlock.when(!OptionalBlock.isSet(decided(DecidedClient::clientHasConstraintModels)));
     }
 
+    private final Map<String, Map<String, Object>> constraintTables = new java.util.LinkedHashMap<>();
+    @javax.annotation.Nullable
+    private List<RustConstraintView> constraintViews;
+
     public List<RustConstraintView> constraintModels() {
-        final List<RustConstraintView> models = new ArrayList<>();
-        for (final Object model : RustTexts.items(decided(DecidedClient::clientConstraintModels))) {
-            if (model instanceof CodegenModel) {
-                models.add(new RustConstraintView((CodegenModel) model));
+        if (constraintViews == null) {
+            final List<RustConstraintView> models = new ArrayList<>();
+            for (final Object model : RustTexts.items(decided(DecidedClient::clientConstraintModels))) {
+                if (model instanceof CodegenModel) {
+                    models.add(new RustConstraintView((CodegenModel) model, constraintTables));
+                }
             }
+            /* Reading the properties fills the tables: each distinct list of checks is written once and
+             * every property that has it names it, so the validator grows with the number of distinct lists. */
+            for (final RustConstraintView model : models) {
+                model.properties();
+            }
+            constraintViews = models;
         }
-        return models;
+        return new ArrayList<>(constraintViews);
+    }
+
+    /** The distinct lists of checks the validator's properties share, each with its number. */
+    public List<Map<String, Object>> constraintTables() {
+        constraintModels();
+        return new ArrayList<>(constraintTables.values());
     }
 
 
@@ -159,17 +174,8 @@ public final class RustClientView {
         return sectionOf(decided(DecidedClient::clientSseStreamGroup));
     }
 
-    public List<Boolean> eventStreams() {
-        return given("hasEventStreamOperation");
-    }
 
-    public List<Boolean> bodySources() {
-        return given("hasBodySourceOperation");
-    }
 
-    public List<Boolean> pagination() {
-        return given("hasPagedOperation");
-    }
 
     public List<Object> pagedOperations() {
         return sectionOf(decided(DecidedClient::clientPagedOperation));
@@ -179,9 +185,6 @@ public final class RustClientView {
         return sectionOf(decided(DecidedClient::clientPagedGroup));
     }
 
-    public List<Boolean> openTelemetry() {
-        return given("hasOpenTelemetryAdapter");
-    }
 
     /** The first API group, which the documentation uses as its example. */
     public List<Object> firstGroups() {
@@ -248,13 +251,7 @@ public final class RustClientView {
         return List.of(Map.of("name", RustTexts.text(data.get("licenseName")), "urls", value("licenseUrl")));
     }
 
-    public List<Boolean> tests() {
-        return given("generateTests");
-    }
 
-    public List<Boolean> examples() {
-        return given("generateExamples");
-    }
 
     /** The first declared error schema, which the generated tests exercise. */
     public List<Object> firstErrorSchemas() {
@@ -322,9 +319,6 @@ public final class RustClientView {
         return OptionalBlock.isSet(name) ? docText.line(RustTexts.text(name)) : RustTexts.text(data.get("packageName"));
     }
 
-    public List<Boolean> crateDescriptions() {
-        return given("appDescriptionProse");
-    }
 
     public String versionLine() {
         final Object version = data.get("version");
@@ -349,9 +343,6 @@ public final class RustClientView {
         return OptionalBlock.when(!OptionalBlock.isSet(data.get("appDescription")));
     }
 
-    public List<Boolean> authorship() {
-        return given("hasAuthors");
-    }
 
     public List<Map<String, Object>> authors() {
         return RustTexts.separated(data.get("authorsList"));

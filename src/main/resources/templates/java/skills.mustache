@@ -28,16 +28,16 @@ import {{invokerPackage}}.{{clientClassName}};
 
 ## Authentication
 
-All authentication is handled via `Authenticator` implementations passed to the client constructor{{#javaFiles.schemeSetters}} or, one per security scheme, to `{{clientClassName}}.builder(host)`{{/javaFiles.schemeSetters}}.
+All authentication is handled via `Authenticator` implementations passed to the client constructor{{#decided.clientWhen.hasClientSchemes}} or, one per security scheme, to `{{clientClassName}}.builder(host)`{{/decided.clientWhen.hasClientSchemes}}.
 
-{{#javaDocs.schemeDescriptions}}
+{{#decided.clientWhen.hasSecuritySchemeDescriptions}}
 ### Security schemes
 
 {{#javaDocs.describedSchemes}}
 - `{{schemeId}}`: {{{text}}}
 {{/javaDocs.describedSchemes}}
 
-{{/javaDocs.schemeDescriptions}}
+{{/decided.clientWhen.hasSecuritySchemeDescriptions}}
 
 ### Bearer Token
 
@@ -62,7 +62,7 @@ class RotatingToken {
 }
 ```
 
-{{#javaFiles.basic}}
+{{#decided.clientWhen.hasBasicAuth}}
 ### Basic Auth
 
 ```java statements
@@ -73,8 +73,8 @@ var authenticator = new BasicAuthenticator("https://api.example.com", "username"
 var client = new {{clientClassName}}(authenticator);
 ```
 
-{{/javaFiles.basic}}
-{{#javaFiles.apiKey}}
+{{/decided.clientWhen.hasBasicAuth}}
+{{#decided.clientWhen.hasApiKeyAuth}}
 ### API Key
 
 ```java statements
@@ -86,8 +86,8 @@ var authenticator = new ApiKeyAuthenticator("https://api.example.com", "key-name
 var client = new {{clientClassName}}(authenticator);
 ```
 
-{{/javaFiles.apiKey}}
-{{#javaDocs.clientCredentials}}
+{{/decided.clientWhen.hasApiKeyAuth}}
+{{#decided.clientWhen.hasOAuth2ClientCredentials}}
 ### OAuth2 Client Credentials
 
 ```java statements
@@ -101,8 +101,8 @@ var authenticator = new OAuth2ClientCredentialsAuthenticator(
 var client = new {{clientClassName}}(authenticator);
 ```
 
-{{/javaDocs.clientCredentials}}
-{{#javaDocs.authorizationCode}}
+{{/decided.clientWhen.hasOAuth2ClientCredentials}}
+{{#decided.clientWhen.hasOAuth2AuthorizationCode}}
 ### OAuth2 Authorization Code
 
 ```java statements
@@ -120,8 +120,8 @@ authenticator.exchangeCode("authorization-code");
 
 `buildAuthorizationUrl(state)` adds a PKCE S256 `code_challenge` (RFC 7636) and keeps the matching 43-character verifier, which `exchangeCode` sends as `code_verifier`; call it before `exchangeCode`.
 
-{{/javaDocs.authorizationCode}}
-{{#javaDocs.password}}
+{{/decided.clientWhen.hasOAuth2AuthorizationCode}}
+{{#decided.clientWhen.hasOAuth2Password}}
 ### OAuth2 Password
 
 ```java statements
@@ -135,8 +135,8 @@ var authenticator = new OAuth2PasswordAuthenticator(
 var client = new {{clientClassName}}(authenticator);
 ```
 
-{{/javaDocs.password}}
-{{#javaDocs.implicit}}
+{{/decided.clientWhen.hasOAuth2Password}}
+{{#decided.clientWhen.hasOAuth2Implicit}}
 ### OAuth2 Implicit
 
 The implicit flow obtains the access token out of band (typically in the browser). Pass the token to the authenticator:
@@ -152,8 +152,8 @@ authenticator.setAccessToken("your-access-token");
 var client = new {{clientClassName}}(authenticator);
 ```
 
-{{/javaDocs.implicit}}
-{{#javaDocs.openIdConnect}}
+{{/decided.clientWhen.hasOAuth2Implicit}}
+{{#decided.clientWhen.hasOpenIdConnect}}
 ### OpenID Connect
 
 ```java statements
@@ -168,15 +168,15 @@ var client = new {{clientClassName}}(authenticator);
 authenticator.exchangeCode("authorization-code");
 ```
 
-{{/javaDocs.openIdConnect}}
-{{#javaFiles.schemeSetters}}
+{{/decided.clientWhen.hasOpenIdConnect}}
+{{#decided.clientWhen.hasClientSchemes}}
 ### Credentials per security scheme
 
 `{{clientClassName}}.builder(host)` takes one optional credential per security scheme, named after the scheme. Each operation uses the credential of the first scheme in its own security list that the client holds, falls back to the single authenticator of `new {{clientClassName}}(authenticator)` when it holds none of them, and sends no credential when there is neither or when the operation declares `security: []`. There is no per-call scheme override and no authenticator on an options object.
 
 {{>credentials_per_scheme}}
 
-{{/javaFiles.schemeSetters}}
+{{/decided.clientWhen.hasClientSchemes}}
 {{#javaFiles.environmentTables}}
 ### Credentials from the environment
 
@@ -191,7 +191,7 @@ The authenticator generated for a security scheme (in the `auth` package, named 
 The base `BearerAuthenticator`, `BasicAuthenticator` and `ApiKeyAuthenticator` never read the environment; A rotating token comes from a callback instead: `new BearerAuthenticator(host, tokenProvider)`.
 
 {{/javaFiles.environmentTables}}
-{{#javaDocs.anyOauth}}
+{{#decided.clientWhen.hasAnyOAuth2}}
 ### OAuth2 token lifecycle
 
 #### Async authentication
@@ -228,8 +228,8 @@ var authenticator = new OAuth2ClientCredentialsAuthenticator(
     "https://auth.example.com/token", java.util.List.of(), ClientAuthMethod.BASIC);
 ```
 
-{{/javaDocs.anyOauth}}
-{{#javaDocs.serverSection}}
+{{/decided.clientWhen.hasAnyOAuth2}}
+{{#decided.clientWhen.hasServers}}
 ## Servers
 
 If the OpenAPI spec defines multiple servers, the generated `Servers` class exposes each as a `ServerConfiguration` constant (e.g., `Servers.SERVER_0`, `Servers.SERVER_1`, ...) plus a `Servers.ALL` list. A server the spec gives a name is also found by that name with `Servers.byName("name")`, which fails with `IllegalArgumentException` when no server has the name. Pass the desired server's URL to the client:
@@ -241,7 +241,7 @@ import {{invokerPackage}}.Servers;
 var client = {{clientClassName}}.withToken(Servers.SERVER_0.getUrl(), "your-token");
 ```
 
-{{/javaDocs.serverSection}}
+{{/decided.clientWhen.hasServers}}
 
 ## Testing
 
@@ -364,7 +364,7 @@ class Transport {
 ### Streaming
 
 An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the lower-cased headers and an idempotent `close()` that aborts the connection instead of draining it, so close it when you stop early (try-with-resources). `readAllBytes()` reads the rest into memory and leaves the stream closed.
-{{#javaDocs.binary}}
+{{#decided.clientWhen.hasBinaryStreamOperation}}
 
 ```java file
 import {{invokerPackage}}.ByteStream;
@@ -389,14 +389,14 @@ class Download {
 }
 ```
 {{/javaDocs.binaryExamples}}
-{{/javaDocs.binary}}
+{{/decided.clientWhen.hasBinaryStreamOperation}}
 
 The call `timeout` covers the wait for the response headers and stops there. `idleTimeout` (in `TransportOptions`, default 60 seconds, `0` or `null` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutException`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamException`, a `NetworkException` with status 0. `client.close()` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `sendStreaming` fails a stream call with `UnsupportedOperationException` naming it, and its buffered calls keep working.
 
 An operation whose request body is raw binary (`type: string, format: binary`) takes a `BodySource` instead of buffering the bytes, so a large upload never has to fit in memory. A `BodySource` is replayable, made with `BodySource.of(bytes)`, `BodySource.ofFile(path)` or `BodySource.fromSupplier(factory)` (a factory that opens a fresh stream each time), or single use, made with `BodySource.once(stream)`. The body is sent as it is read: a known length (bytes, a file, or a length you pass) goes out as `Content-Length` and an unknown length is sent chunked. A replayable body is read again for a retry after a 5xx, a 429 or a network error and for a 307 or 308 redirect. A single-use body is never retried, so the original error is raised unchanged, and a 307 or 308 is refused with `Refusing to replay a streamed request body`; it is never buffered to make a replay possible. The SDK never closes a stream you pass to `once` and closes the streams it opens itself from a file or a factory. It is replayed for a retry, a 307 or 308 redirect or a 401 token refresh only when every file part is replayable; a single-use part is never retried, and a redirect that needs the body again raises `Refusing to replay a streamed request body`. A 401 that refreshes the token follows the same rule, and an event stream request with a single-use body is never reconnected. A multipart file part is a `BodySource` too, and it is streamed: the parts are sent in order and each file part is read from its source as the body is sent, never held whole in memory, with `Content-Length` when every part's length is known and chunked otherwise. A multipart body is sent again for a retry, a redirect or a token refresh only when every file part is replayable.
 
 An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered method. It has a `<operation>Stream` method that takes the operation's parameters, its options object and a trailing `StreamOptions`, and returns a `JsonLinesStream<T>` of the schema type or an `SseStream<T>` of `ServerSentEvent<T>` (`id`, `event`, `data`, `retry` and the raw `data` text; `T` is the schema of the `data`, or a string). Iterate it, and close it when you stop early. A JSON Lines line or JSON sequence record that does not decode, and a line or event longer than `maxEventBytes` (1 MiB), raise `SerializationException` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
-{{#javaDocs.jsonLines}}
+{{#decided.clientWhen.hasJsonLinesStreamOperation}}
 
 ```java file
 import {{invokerPackage}}.JsonLinesStream;
@@ -420,8 +420,8 @@ class JsonLinesFeed {
 }
 ```
 {{/javaDocs.jsonLinesExamples}}
-{{/javaDocs.jsonLines}}
-{{#javaDocs.events}}
+{{/decided.clientWhen.hasJsonLinesStreamOperation}}
+{{#decided.clientWhen.hasSseStreamOperation}}
 
 ```java file
 import {{invokerPackage}}.SseStream;
@@ -445,14 +445,14 @@ class SseFeed {
 }
 ```
 {{/javaDocs.eventExamples}}
-{{/javaDocs.events}}
+{{/decided.clientWhen.hasSseStreamOperation}}
 
 An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnectDelay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `maxReconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close()`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idleTimeout` and `lastEventId`.
 
 ### Pagination
 
 An operation that returns a list one page at a time has a `<operation>Pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator<T, C>`, where `T` is the item type and `C` is the type of the cursor parameter. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Iterate the paginator for the items, call `stream()` for a `Stream<T>`, or call `pages()` for `Page<T, C>` values with `items()`, `nextCursor()` and `result()`, the same `ApiResult` that the `WithHttpInfo` variant returns, so the status and headers stay reachable. Iterating again starts again from the starting position.
-{{#javaDocs.paged}}
+{{#decided.clientWhen.hasPagedOperation}}
 
 ```java file
 import {{invokerPackage}}.Page;
@@ -476,7 +476,7 @@ class ListEverything {
 }
 ```
 {{/javaDocs.pagedExamples}}
-{{/javaDocs.paged}}
+{{/decided.clientWhen.hasPagedOperation}}
 
 The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `null` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `{{errorPrefix}}Exception`, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `Stream.limit`.
 

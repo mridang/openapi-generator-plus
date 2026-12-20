@@ -431,6 +431,8 @@ class AbstractBetterCodegenTest {
         assertEquals("Tag2", codegen.toModelName("tag"));
         assertEquals("Tag2", codegen.toModelName("tag"));
 
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(
+                new io.swagger.v3.oas.models.Components().addSchemas("tag", withText())));
         codegen.assignUniqueModelNames(List.of("tag"));
 
         assertEquals("Tag", codegen.toModelName("tag"));
