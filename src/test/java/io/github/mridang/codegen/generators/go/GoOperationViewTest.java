@@ -184,19 +184,19 @@ class GoOperationViewTest {
     assertEquals(ON, view().when().getOrDefault("returningNothingFlag", java.util.List.of()));
     op.returnType = "Pet";
     assertEquals(List.of("Pet"), view().returning());
-    assertEquals(List.of("Pet"), view().decodedResults());
+    assertEquals(List.of("Pet"), view().opt().getOrDefault("decodedResults", java.util.List.of()));
     assertEquals(OFF, view().when().getOrDefault("emptyResults", java.util.List.of()));
     decisions.put("streamsBinary", true);
-    assertEquals(List.of(), view().decodedResults());
+    assertEquals(List.of(), view().opt().getOrDefault("decodedResults", java.util.List.of()));
     assertEquals(OFF, view().when().getOrDefault("emptyResults", java.util.List.of()));
   }
 
   @Test
   void onlyAResultReturnedByValueNeedsAZeroVariable() {
     op.returnType = "[]Pet";
-    assertEquals(List.of(), view().emptyValues());
+    assertEquals(List.of(), view().opt().getOrDefault("emptyValues", java.util.List.of()));
     op.vendorExtensions.put("returnByValue", true);
-    assertEquals(List.of("[]Pet"), view().emptyValues());
+    assertEquals(List.of("[]Pet"), view().opt().getOrDefault("emptyValues", java.util.List.of()));
   }
 
   @Test
@@ -262,10 +262,10 @@ class GoOperationViewTest {
   @Test
   void theBodyIsAnArgumentAbsentOrAFormMap() {
     assertEquals(ON, view().when().getOrDefault("absentBodies", java.util.List.of()));
-    assertEquals(List.of(), view().argumentBodies());
+    assertEquals(List.of(), view().opt().getOrDefault("argumentBodies", java.util.List.of()));
     op.bodyParam = param("Pet", true);
     assertEquals(OFF, view().when().getOrDefault("absentBodies", java.util.List.of()));
-    assertEquals(List.of("pet"), view().argumentBodies());
+    assertEquals(List.of("pet"), view().opt().getOrDefault("argumentBodies", java.util.List.of()));
     assertEquals(OFF, view().when().getOrDefault("rawBodiesFlag", java.util.List.of()));
     op.bodyParam.isBinary = true;
     op.bodyParam.vendorExtensions.put("decided", DecidedParameter.of(op.bodyParam, "string", "getX", false));
@@ -316,7 +316,7 @@ class GoOperationViewTest {
   @Test
   void theDecoderTransportAndDecodingFollowTheDecisions() {
     final GoOperationView plain = decidedBy(java.util.Map.of(), null, false);
-    assertThat(plain.typedDecoders()).isEmpty();
+    assertThat(plain.opt().getOrDefault("typedDecoders", java.util.List.of())).isEmpty();
     assertThat(plain.when().getOrDefault("textDecoders", java.util.List.of())).hasSize(1);
     assertThat(plain.when().getOrDefault("bufferedCalls", java.util.List.of())).hasSize(1);
     assertThat(plain.when().getOrDefault("streamedCalls", java.util.List.of())).isEmpty();
@@ -324,7 +324,7 @@ class GoOperationViewTest {
     assertThat(plain.when().getOrDefault("statusDecoding", java.util.List.of())).isEmpty();
     final GoOperationView other = decidedBy(java.util.Map.of("streamTyped", true, "streamItem", "Pet",
         "streamsBinary", true, "hasMultiple2xx", true), null, false);
-    assertThat(other.typedDecoders()).containsExactly("Pet");
+    assertThat(other.opt().getOrDefault("typedDecoders", java.util.List.of())).containsExactly("Pet");
     assertThat(other.when().getOrDefault("textDecoders", java.util.List.of())).isEmpty();
     assertThat(other.when().getOrDefault("streamedCalls", java.util.List.of())).hasSize(1);
     assertThat(other.when().getOrDefault("bufferedCalls", java.util.List.of())).isEmpty();
@@ -389,7 +389,7 @@ class GoOperationViewTest {
   @Test
   void theReturnedTypeAndZeroFollowWhetherTheValueIsReturnedByValue() {
     final GoOperationView pointer = decidedBy(java.util.Map.of(), "Pet", false);
-    assertThat(pointer.pointerReturns()).containsExactly("Pet");
+    assertThat(pointer.opt().getOrDefault("pointerReturns", java.util.List.of())).containsExactly("Pet");
     assertThat(pointer.valueReturns()).isEmpty();
     assertThat(pointer.when().getOrDefault("nilZeros", java.util.List.of())).hasSize(1);
     assertThat(pointer.when().getOrDefault("emptyZeros", java.util.List.of())).isEmpty();
@@ -398,7 +398,7 @@ class GoOperationViewTest {
     operation.vendorExtensions.put("returnByValue", true);
     final GoOperationView value =
         new GoOperationView(operation, new DocText(new BetterGoCodegen().modelDescriptor()), null);
-    assertThat(value.pointerReturns()).isEmpty();
+    assertThat(value.opt().getOrDefault("pointerReturns", java.util.List.of())).isEmpty();
     assertThat(value.valueReturns()).containsExactly("[]Pet");
     assertThat(value.when().getOrDefault("emptyZeros", java.util.List.of())).hasSize(1);
     assertThat(value.when().getOrDefault("nilZeros", java.util.List.of())).isEmpty();
@@ -430,7 +430,7 @@ class GoOperationViewTest {
 
     GoOperationView v = view();
 
-    assertThat(v.argumentBodies()).isEmpty();
+    assertThat(v.opt().getOrDefault("argumentBodies", java.util.List.of())).isEmpty();
     assertThat(v.orderedTable()).hasSize(1);
     assertThat(v.orderedTable().get(0).get("argName")).isEqualTo("parts");
     assertThat(v.orderedTable().get(0).get("prefixText")).isEqualTo("");

@@ -153,10 +153,10 @@ class ElixirOperationBlocksTest {
         assertThat(blocks().noReturns()).containsExactly(true);
         op.returnType = "Pet";
         assertThat(blocks().noReturns()).isEmpty();
-        assertThat(blocks().singleReturns()).containsExactly("Pet");
+        assertThat(blocks().opt().getOrDefault("singleReturns", java.util.List.of())).containsExactly("Pet");
         decided.put("hasMultiple2xx", true);
         decided.put("successResponses", List.of(Map.of("statusCode", "200", "returnType", "Pet", "isLast", true)));
-        assertThat(blocks().singleReturns()).isEmpty();
+        assertThat(blocks().opt().getOrDefault("singleReturns", java.util.List.of())).isEmpty();
         assertThat(blocks().multipleReturns()).containsExactly(Map.of("type", "Pet",
                 "responses", List.of(Map.of("code", "200", "type", "Pet", "sep", ""))));
         decorate(Map.of("streamsAny", true));
@@ -236,7 +236,7 @@ class ElixirOperationBlocksTest {
         final CodegenParameter body = parameter("pet", true);
         op.bodyParam = body;
         assertThat(blocks().plainBodies()).containsExactly(body);
-        assertThat(blocks().singleUseBodies()).containsExactly(body);
+        assertThat(blocks().opt().getOrDefault("singleUseBodies", java.util.List.of())).containsExactly(body);
         assertThat(blocks().hasBody()).isEqualTo("true");
         assertThat(blocks().bodyParameters()).containsExactly(body);
         body.isModel = true;
@@ -258,8 +258,8 @@ class ElixirOperationBlocksTest {
     void pagingPropertiesAreReadFromTheDecorators() {
         decorate(Map.of("pagination", Map.of("hasMorePropertyName", "more", "itemsPropertyName", "data")));
         assertThat(blocks().unless().getOrDefault("pagingHasHasMore", List.of())).containsExactly(true);
-        assertThat(blocks().hasMoreProperties()).isEmpty();
-        assertThat(blocks().itemsProperties()).containsExactly("data");
+        assertThat(blocks().opt().getOrDefault("hasMoreProperties", java.util.List.of())).isEmpty();
+        assertThat(blocks().opt().getOrDefault("itemsProperties", java.util.List.of())).containsExactly("data");
         assertThat(blocks().when().getOrDefault("pagingItemsFromBody", List.of())).isEmpty();
     }
 

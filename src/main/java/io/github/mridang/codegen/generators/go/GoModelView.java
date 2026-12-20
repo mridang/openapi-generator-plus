@@ -408,8 +408,14 @@ public final class GoModelView {
         }
 
         /** The name of the check the value on the wire must pass, when it has one. */
-        public List<String> wireChecks() {
-            return OptionalBlock.of(isSet(field.wireCheck()) ? field.wireCheck() : null);
+        @javax.annotation.Nullable
+        public String wireChecks() {
+            return isSet(field.wireCheck()) ? field.wireCheck() : null;
+        }
+
+        /** The values of this view by name, as blocks of one item or none. */
+        public java.util.Map<String, List<Object>> opt() {
+            return io.github.mridang.codegen.generators.DecidedFlags.value(this);
         }
 
         /** One item when the value is decoded without a check of its own. */
@@ -423,15 +429,17 @@ public final class GoModelView {
         }
 
         /** The default a missing required key takes, when it has one. */
-        public List<String> requiredDefaults() {
-            return OptionalBlock.of(field.required() && !field.nullable() && isSet(field.defaultText())
-                    ? field.defaultText() : null);
+        @javax.annotation.Nullable
+        public String requiredDefaults() {
+            return field.required() && !field.nullable() && isSet(field.defaultText())
+                    ? field.defaultText() : null;
         }
 
         /** The default a missing optional key takes, when decoding gives it one. */
-        public List<String> optionalDefaults() {
-            return OptionalBlock.of(!field.required() && defaultsOptional && isSet(field.defaultText())
-                    ? field.defaultText() : null);
+        @javax.annotation.Nullable
+        public String optionalDefaults() {
+            return !field.required() && defaultsOptional && isSet(field.defaultText())
+                    ? field.defaultText() : null;
         }
 
         /** One item when a decimal field is written as a quoted string. */

@@ -36,7 +36,7 @@ class PythonApiFileViewTest {
         assertEquals(List.of(), view.when().getOrDefault("tagSummary", List.of()));
         assertEquals(List.of(), view.when().getOrDefault("tagDescription", List.of()));
         assertEquals(List.of(), view.tagParents());
-        assertEquals(List.of(), view.tagLinks());
+        assertEquals(List.of(), view.opt().getOrDefault("tagLinks", java.util.List.of()));
         operations.put("tagSummary", "s");
         operations.put("tagDescription", "d");
         operations.put("tagParent", "p");
@@ -44,7 +44,7 @@ class PythonApiFileViewTest {
         assertEquals(List.of(true), view.when().getOrDefault("tagSummary", List.of()));
         assertEquals(List.of(true), view.when().getOrDefault("tagDescription", List.of()));
         assertEquals(List.of("t:p"), view.tagParents());
-        assertEquals(List.of(Map.of("url", "u")), view.tagLinks());
+        assertEquals(List.of(Map.of("url", "u")), view.opt().getOrDefault("tagLinks", java.util.List.of()));
     }
 
     @Test

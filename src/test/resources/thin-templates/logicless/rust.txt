@@ -287,7 +287,6 @@ loop vendorExtensions.rust.baseUnion
 loop vendorExtensions.rust.consumes
 loop vendorExtensions.rust.debugFields
 loop vendorExtensions.rust.decided
-loop vendorExtensions.rust.declaredBodyModels
 loop vendorExtensions.rust.declaredFields
 loop vendorExtensions.rust.decodedVariants
 loop vendorExtensions.rust.defaultVariants

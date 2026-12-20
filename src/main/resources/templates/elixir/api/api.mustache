@@ -609,7 +609,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       api, :{{httpMethod}}, path, query_params, header_params, request_body,
       [{{#vendorExtensions.ex.produces}}"{{{mediaType}}}"{{sep}}{{/vendorExtensions.ex.produces}}],
       {{{vendorExtensions.ex.contentTypeVariable}}}{{#vendorExtensions.ex.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.ex.fixedContentTypes}},
-      {{#vendorExtensions.ex.noReturns}}nil{{/vendorExtensions.ex.noReturns}}{{#vendorExtensions.ex.singleReturns}}"{{{.}}}"{{/vendorExtensions.ex.singleReturns}}{{#vendorExtensions.ex.multipleReturns}}{"{{{type}}}", [{{#responses}}{"{{{code}}}", "{{{type}}}"}{{sep}}{{/responses}}]}{{/vendorExtensions.ex.multipleReturns}},
+      {{#vendorExtensions.ex.noReturns}}nil{{/vendorExtensions.ex.noReturns}}{{#vendorExtensions.ex.opt.singleReturns}}"{{{.}}}"{{/vendorExtensions.ex.opt.singleReturns}}{{#vendorExtensions.ex.multipleReturns}}{"{{{type}}}", [{{#responses}}{"{{{code}}}", "{{{type}}}"}{{sep}}{{/responses}}]}{{/vendorExtensions.ex.multipleReturns}},
       auth,
       Keyword.put(call, :operation, {"{{{vendorExtensions.ex.operationLiteral}}}", "{{{vendorExtensions.ex.pathLiteral}}}"}),
       {{#vendorExtensions.ex.unless.opHasErrorSchemaResponses}}%{}{{/vendorExtensions.ex.unless.opHasErrorSchemaResponses}}{{#vendorExtensions.ex.errorModules}}%{
@@ -639,12 +639,12 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{#vendorExtensions.ex.when.pagingOffset}}
   The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is the offset of the first item, and each
   page after one is requested at the offset past the items it received. The list ends on an empty page
-  {{#vendorExtensions.ex.hasMoreProperties}}or when its `{{{.}}}` is false{{/vendorExtensions.ex.hasMoreProperties}}.
+  {{#vendorExtensions.ex.opt.hasMoreProperties}}or when its `{{{.}}}` is false{{/vendorExtensions.ex.opt.hasMoreProperties}}.
 {{/vendorExtensions.ex.when.pagingOffset}}
 {{#vendorExtensions.ex.when.pagingPage}}
   The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is the page number of the first request, and
   each page after one is requested with the next page number. The list ends on an empty page
-  {{#vendorExtensions.ex.hasMoreProperties}}or when its `{{{.}}}` is false{{/vendorExtensions.ex.hasMoreProperties}}.
+  {{#vendorExtensions.ex.opt.hasMoreProperties}}or when its `{{{.}}}` is false{{/vendorExtensions.ex.opt.hasMoreProperties}}.
 {{/vendorExtensions.ex.when.pagingPage}}
 {{#vendorExtensions.ex.when.pagingLink}}
   The page after each one is the `rel="next"` link of its `Link` header, followed only within the
@@ -699,7 +699,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
         {{operationId}}_with_http_info(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
-      {{#vendorExtensions.ex.unless.pagingHasHasMore}}nil{{/vendorExtensions.ex.unless.pagingHasHasMore}}{{#vendorExtensions.ex.hasMoreProperties}}fn page -> page.{{{.}}} end{{/vendorExtensions.ex.hasMoreProperties}},
+      {{#vendorExtensions.ex.unless.pagingHasHasMore}}nil{{/vendorExtensions.ex.unless.pagingHasHasMore}}{{#vendorExtensions.ex.opt.hasMoreProperties}}fn page -> page.{{{.}}} end{{/vendorExtensions.ex.opt.hasMoreProperties}},
       "{{{vendorExtensions.ex.pathLiteral}}}"
     )
 {{/vendorExtensions.ex.when.pagingOffset}}
@@ -710,7 +710,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
         {{operationId}}_with_http_info(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
-      {{#vendorExtensions.ex.unless.pagingHasHasMore}}nil{{/vendorExtensions.ex.unless.pagingHasHasMore}}{{#vendorExtensions.ex.hasMoreProperties}}fn page -> page.{{{.}}} end{{/vendorExtensions.ex.hasMoreProperties}},
+      {{#vendorExtensions.ex.unless.pagingHasHasMore}}nil{{/vendorExtensions.ex.unless.pagingHasHasMore}}{{#vendorExtensions.ex.opt.hasMoreProperties}}fn page -> page.{{{.}}} end{{/vendorExtensions.ex.opt.hasMoreProperties}},
       "{{{vendorExtensions.ex.pathLiteral}}}"
     )
 {{/vendorExtensions.ex.when.pagingPage}}
@@ -718,7 +718,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     {{moduleName}}.Paginator.of_link(
       api.config.base_url,
       fn page_url -> {{operationId}}_page(api{{{vendorExtensions.elixirText.argPage}}}, opts, page_url) end,
-      {{#vendorExtensions.ex.when.pagingItemsFromBody}}fn page -> page end{{/vendorExtensions.ex.when.pagingItemsFromBody}}{{#vendorExtensions.ex.itemsProperties}}fn page -> page.{{{.}}} end{{/vendorExtensions.ex.itemsProperties}},
+      {{#vendorExtensions.ex.when.pagingItemsFromBody}}fn page -> page end{{/vendorExtensions.ex.when.pagingItemsFromBody}}{{#vendorExtensions.ex.opt.itemsProperties}}fn page -> page.{{{.}}} end{{/vendorExtensions.ex.opt.itemsProperties}},
       "{{{vendorExtensions.ex.pathLiteral}}}"
     )
 {{/vendorExtensions.ex.when.pagingLink}}
@@ -813,7 +813,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       decoder: {{#vendorExtensions.ex.unless.opStreamTyped}}nil{{/vendorExtensions.ex.unless.opStreamTyped}}{{#vendorExtensions.ex.typedItems}}fn data -> {{moduleName}}.ObjectSerializer.deserialize(data, "{{{.}}}") end{{/vendorExtensions.ex.typedItems}},
       terminator: {{#vendorExtensions.ex.noTerminator}}nil{{/vendorExtensions.ex.noTerminator}}{{#vendorExtensions.ex.terminators}}"{{{.}}}"{{/vendorExtensions.ex.terminators}},
       has_body: {{{vendorExtensions.ex.hasBody}}},
-      single_use_body: {{#vendorExtensions.ex.reusableBodies}}false{{/vendorExtensions.ex.reusableBodies}}{{#vendorExtensions.ex.singleUseBodies}}{{moduleName}}.BodySource.single_use?({{{paramName}}}){{/vendorExtensions.ex.singleUseBodies}},
+      single_use_body: {{#vendorExtensions.ex.reusableBodies}}false{{/vendorExtensions.ex.reusableBodies}}{{#vendorExtensions.ex.opt.singleUseBodies}}{{moduleName}}.BodySource.single_use?({{{paramName}}}){{/vendorExtensions.ex.opt.singleUseBodies}},
       api_client: api.api_client
     )
 {{/vendorExtensions.ex.when.opStreamsSse}}

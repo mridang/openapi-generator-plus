@@ -16,7 +16,8 @@ class SwiftFieldViewTest {
             if (method.getName().endsWith("Reads") || method.getName().endsWith("Writes")
                     || method.getName().endsWith("Checks") || method.getName().endsWith("Containers")) {
                 assertTrue(
-                        List.class.isAssignableFrom(method.getReturnType()) || method.getReturnType() == boolean.class,
+                        List.class.isAssignableFrom(method.getReturnType()) || method.getReturnType() == boolean.class
+                                || method.getReturnType() == String.class,
                         method.getName());
                 choices++;
             }

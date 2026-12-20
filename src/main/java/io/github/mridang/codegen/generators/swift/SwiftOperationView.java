@@ -587,17 +587,24 @@ public final class SwiftOperationView {
     }
 
     /** The type of the items of a stream, when they are decoded as it is. */
-    public List<String> typedStreams() {
-        return OptionalBlock.of(OptionalBlock.isSet(decorators.get("streamTyped")) && !OptionalBlock.isSet(decorators.get("streamsTuple"))
+    @javax.annotation.Nullable
+    public String typedStreams() {
+        return OptionalBlock.isSet(decorators.get("streamTyped")) && !OptionalBlock.isSet(decorators.get("streamsTuple"))
                 ? Objects.toString(decorators.get("streamItem"), "")
-                : null);
+                : null;
+    }
+
+    /** The values of this view by name, as blocks of one item or none. */
+    public java.util.Map<String, List<Object>> opt() {
+        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
     }
 
     /** The type of the items of a stream, when they are decoded through a tuple box. */
-    public List<String> tupleStreams() {
-        return OptionalBlock.of(OptionalBlock.isSet(decorators.get("streamTyped")) && OptionalBlock.isSet(decorators.get("streamsTuple"))
+    @javax.annotation.Nullable
+    public String tupleStreams() {
+        return OptionalBlock.isSet(decorators.get("streamTyped")) && OptionalBlock.isSet(decorators.get("streamsTuple"))
                 ? Objects.toString(decorators.get("streamItem"), "")
-                : null);
+                : null;
     }
 
     private List<Boolean> pagedAs(String style) {
@@ -658,10 +665,11 @@ public final class SwiftOperationView {
 
 
     /** The name of the options struct, when the argument may be left out. */
-    public List<String> defaultedOptions() {
-        return OptionalBlock.of(OptionalBlock.isSet(decorators.get("optionsParamRequired"))
+    @javax.annotation.Nullable
+    public String defaultedOptions() {
+        return OptionalBlock.isSet(decorators.get("optionsParamRequired"))
                 ? null
-                : Objects.toString(decorators.get("optionsClassName"), ""));
+                : Objects.toString(decorators.get("optionsClassName"), "");
     }
 
     static <T> List<Item> items(List<T> values, Function<T, Function<String, Object>> reader) {

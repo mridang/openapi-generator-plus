@@ -90,10 +90,10 @@ class PythonSdkViewTest {
     void theManifestDescriptionFallsBackToTheProjectName() {
         data.put("projectName", "pets");
         assertEquals(List.of(), view.manifestDescriptions());
-        assertEquals(List.of("q:pets"), view.manifestProjectNames());
+        assertEquals(List.of("q:pets"), view.opt().getOrDefault("manifestProjectNames", java.util.List.of()));
         data.put("appDescription", "a shop");
         assertEquals(List.of("q:a shop"), view.manifestDescriptions());
-        assertEquals(List.of(), view.manifestProjectNames());
+        assertEquals(List.of(), view.opt().getOrDefault("manifestProjectNames", java.util.List.of()));
     }
 
     @Test

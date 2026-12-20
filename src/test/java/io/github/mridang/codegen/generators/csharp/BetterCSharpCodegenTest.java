@@ -483,7 +483,7 @@ class BetterCSharpCodegenTest {
         row("", "ListThingsOptions", "options", true, false)), text.pageArguments());
     assertEquals(List.of(forward("", "id", false), forward(", ", "thing", false),
         forward(", ", "options", true)), text.forwardedArguments());
-    assertEquals(List.of("ThingPage"), text.taskResults());
+    assertEquals(List.of("ThingPage"), text.opt().getOrDefault("taskResults", java.util.List.of()));
   }
 
   private static BetterCSharpCodegen.OperationText operationTextWith(
@@ -568,7 +568,7 @@ class BetterCSharpCodegenTest {
     deco.put("effectiveConsumes", "application/json");
     BetterCSharpCodegen.OperationText text = operationTextWith(op, deco);
     assertEquals(List.of(true), text.noAccepts());
-    assertEquals(List.of(), text.acceptLists());
+    assertEquals(List.of(), text.opt().getOrDefault("acceptLists", java.util.List.of()));
     assertEquals(List.of(), text.mediaRangeLists());
     assertEquals(List.of(true), text.noBodies());
     assertEquals(List.of(), text.rawBodies());
@@ -582,7 +582,7 @@ class BetterCSharpCodegenTest {
     deco.put("mediaRangePrefixes", List.of(Map.of("prefix", "image/"), Map.of("prefix", "audio/")));
     text = operationTextWith(op, deco);
     assertEquals(List.of(), text.noAccepts());
-    assertEquals(List.of("\"application/json\", \"text/csv\""), text.acceptLists());
+    assertEquals(List.of("\"application/json\", \"text/csv\""), text.opt().getOrDefault("acceptLists", java.util.List.of()));
     assertEquals(List.of("\"image/\", \"audio/\""), text.mediaRangeLists());
     assertEquals(List.of("upload"), text.bodyNames());
     assertEquals(List.of(true), text.rawBodies());
@@ -1098,7 +1098,7 @@ class BetterCSharpCodegenTest {
       assertEquals(yes, text.guardedBodies());
       assertEquals(no, text.plainBodies());
       assertEquals(no, text.neverIgnores());
-      assertEquals(List.of(), text.defaultValues());
+      assertEquals(List.of(), text.opt().getOrDefault("defaultValues", java.util.List.of()));
     }
 
     @Test
@@ -1120,7 +1120,7 @@ class BetterCSharpCodegenTest {
     void aDefaultedValueHasNeitherBodyOfAnUndefaultedOne() {
       final BetterCSharpCodegen.PropertyText text =
           property(withDefault(string(null), "cat"), false, new org.openapitools.codegen.CodegenProperty());
-      assertEquals(1, text.defaultValues().size());
+      assertEquals(1, text.opt().getOrDefault("defaultValues", java.util.List.of()).size());
       assertEquals(no, text.guardedBodies());
       assertEquals(no, text.plainBodies());
       assertEquals(no, text.jsonRequireds());

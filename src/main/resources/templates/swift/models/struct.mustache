@@ -104,7 +104,7 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
 
 {{#coded}}
     /// Creates a new {{modelName}} instance.
-    public init({{#requiredThenOptional}}{{name}}: {{{typeText}}}{{#parameterDefaults}} = {{{.}}}{{/parameterDefaults}}{{#when.nilDefaults}} = nil{{/when.nilDefaults}}{{separator}}{{/requiredThenOptional}}{{#additionals}}{{lead}}additionalProperties: [String: {{{type}}}] = [:]{{/additionals}}) {
+    public init({{#requiredThenOptional}}{{name}}: {{{typeText}}}{{#opt.parameterDefaults}} = {{{.}}}{{/opt.parameterDefaults}}{{#when.nilDefaults}} = nil{{/when.nilDefaults}}{{separator}}{{/requiredThenOptional}}{{#additionals}}{{lead}}additionalProperties: [String: {{{type}}}] = [:]{{/additionals}}) {
 {{#requiredThenOptional}}
         self.{{name}} = {{name}}
 {{/requiredThenOptional}}

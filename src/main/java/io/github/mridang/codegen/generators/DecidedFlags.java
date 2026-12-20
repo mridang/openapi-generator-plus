@@ -48,6 +48,33 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
     return new DecidedFlags(views, true);
   }
 
+  /**
+   * The values of a view by name, as blocks of the one value or none, for a template that prints a
+   * value only when the view has it.
+   *
+   * @param views the decided views, which answer one value each by name
+   * @return the blocks by value name
+   */
+  public static Map<String, List<Object>> value(@Nullable Object... views) {
+    final Object[] kept = java.util.Arrays.stream(views).filter(java.util.Objects::nonNull).toArray();
+    return new AbstractMap<String, List<Object>>() {
+      @Override
+      public boolean containsKey(@Nullable Object key) {
+        return key instanceof String;
+      }
+
+      @Override
+      public List<Object> get(@Nullable Object key) {
+        return OptionalBlock.of(resolve(kept, key));
+      }
+
+      @Override
+      public Set<Map.Entry<String, List<Object>>> entrySet() {
+        return Collections.emptySet();
+      }
+    };
+  }
+
   @Override
   public boolean containsKey(@Nullable Object key) {
     return key instanceof String;
@@ -55,6 +82,18 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
 
   @Override
   public List<Boolean> get(@Nullable Object key) {
+    return OptionalBlock.when(OptionalBlock.isSet(resolve(views, key)) != negated);
+  }
+
+  /**
+   * The value a name has on the views: a method of a view, or a key of a map or lookup among them.
+   *
+   * @param views the views
+   * @param key the name
+   * @return the value, or null when it is not set
+   */
+  @Nullable
+  static Object resolve(Object[] views, @Nullable Object key) {
     if (!(key instanceof String)) {
       throw new IllegalArgumentException("a flag is named by a text, not " + key);
     }
@@ -94,8 +133,9 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
       throw new IllegalArgumentException(
           name(views.length == 0 ? "no view" : views[0]) + " has no flag named " + key);
     }
-    return OptionalBlock.when(OptionalBlock.isSet(found) != negated);
+    return found;
   }
+
 
   @Nullable
   private static Method flagOf(Object view, String key) {

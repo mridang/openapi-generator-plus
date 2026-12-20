@@ -97,9 +97,15 @@ public final class GoOperationView {
     }
 
     /** The type each item of the stream is decoded as, when the stream is typed. */
-    public List<String> typedDecoders() {
-        return OptionalBlock.of(OptionalBlock.isSet(decisions().get("streamTyped"))
-                ? Objects.toString(decisions().get("streamItem"), "") : null);
+    @javax.annotation.Nullable
+    public String typedDecoders() {
+        return OptionalBlock.isSet(decisions().get("streamTyped"))
+                ? Objects.toString(decisions().get("streamItem"), "") : null;
+    }
+
+    /** The values of this view by name, as blocks of one item or none. */
+    public java.util.Map<String, List<Object>> opt() {
+        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
     }
 
     /** One item when the items of the stream are delivered as text. */
@@ -228,8 +234,9 @@ public final class GoOperationView {
     }
 
     /** The return type, when the method returns a pointer to it. */
-    public List<String> pointerReturns() {
-        return OptionalBlock.of(byValue() ? null : op.returnType);
+    @javax.annotation.Nullable
+    public String pointerReturns() {
+        return byValue() ? null : op.returnType;
     }
 
     /** The return type, when the method returns it by value. */
@@ -458,13 +465,15 @@ public final class GoOperationView {
     }
 
     /** The type whose zero value needs a variable, when the result is returned by value. */
-    public List<String> emptyValues() {
-        return OptionalBlock.of(Boolean.TRUE.equals(op.vendorExtensions.get("returnByValue")) ? op.returnType : null);
+    @javax.annotation.Nullable
+    public String emptyValues() {
+        return Boolean.TRUE.equals(op.vendorExtensions.get("returnByValue")) ? op.returnType : null;
     }
 
     /** The type that is decoded from the response body, when the body is buffered and decoded. */
-    public List<String> decodedResults() {
-        return OptionalBlock.of(OptionalBlock.isSet(decided().opStreamsBinary()) ? null : returned());
+    @javax.annotation.Nullable
+    public String decodedResults() {
+        return OptionalBlock.isSet(decided().opStreamsBinary()) ? null : returned();
     }
 
     /** One item when the body is buffered and the operation returns nothing. */
@@ -569,9 +578,10 @@ public final class GoOperationView {
 
 
     /** The name of the argument that is the request body, when one is (an ordered body is not, D287). */
-    public List<String> argumentBodies() {
-        return OptionalBlock.of(!decided().opFormFields() && !op.getHasFormParams() && op.bodyParam != null
-                && !PositionalParts.isOrdered(op.bodyParam) ? op.bodyParam.paramName : null);
+    @javax.annotation.Nullable
+    public String argumentBodies() {
+        return !decided().opFormFields() && !op.getHasFormParams() && op.bodyParam != null
+                && !PositionalParts.isOrdered(op.bodyParam) ? op.bodyParam.paramName : null;
     }
 
     /**

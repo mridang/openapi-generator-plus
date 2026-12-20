@@ -62,17 +62,14 @@ loop csTagSummaries
 loop csTagDescriptions
 loop csTagParents
 loop csTagLinks
-loop vendorExtensions.cs.acceptLists
 loop vendorExtensions.cs.mediaRangeLists
 loop vendorExtensions.cs.noteTexts
 loop vendorExtensions.cs.responseRemarks
 loop vendorExtensions.cs.responseSummaryTexts
 loop vendorExtensions.cs.exampleTexts
-loop vendorExtensions.cs.bodyParams
 loop vendorExtensions.cs.serverSelectors
 loop vendorExtensions.cs.fieldOptionsDocs
 loop vendorExtensions.cs.settingsOptionsDocs
-loop vendorExtensions.cs.selectorDocs
 loop vendorExtensions.cs.exampleMarkers
 loop vendorExtensions.cs.examples
 loop vendorExtensions.cs.extensionMarkers
@@ -131,7 +128,6 @@ loop vendorExtensions.cs.pluralExampleTexts
 loop vendorExtensions.cs.annotationLines
 loop vendorExtensions.cs.jsonRequireds
 loop vendorExtensions.cs.neverIgnores
-loop vendorExtensions.cs.defaultValues
 loop vendorExtensions.cs.guardedBodies
 loop vendorExtensions.cs.plainBodies
 loop vendorExtensions.cs.enumDefaults
@@ -401,7 +397,6 @@ loop vendorExtensions.cs.paginatorArguments
 loop vendorExtensions.cs.forwardedArguments
 loop cursors
 loop vendorExtensions.cs.arguments
-loop vendorExtensions.cs.taskResults
 loop csParameters
 loop vendorExtensions.cs.pageArguments
 loop vendorExtensions.cs.bodyNames

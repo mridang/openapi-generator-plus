@@ -132,7 +132,6 @@ loop pyFields
 loop pyFile.groups
 loop pyFile.optionsImports
 loop pyFile.serverTypes
-loop pyFile.tagLinks
 loop pyFile.tagParents
 loop pyNullableTypes
 loop pyPlainTypes
@@ -251,7 +250,6 @@ loop pySdk.documentationUrls
 loop pySdk.homepageUrls
 loop pySdk.issueTrackerUrls
 loop pySdk.manifestDescriptions
-loop pySdk.manifestProjectNames
 loop pySdk.repositoryUrls
 loop pySdk.schemeEntries
 loop pySdk.servers

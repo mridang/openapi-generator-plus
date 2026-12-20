@@ -32,9 +32,9 @@
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
 {{/vendorExtensions.cs.neverIgnores}}
     [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
-{{#vendorExtensions.cs.defaultValues}}
+{{#vendorExtensions.cs.opt.defaultValues}}
     public {{{vendorExtensions.cs.typeText}}} {{{vendorExtensions.cs.name}}} { get; init; } = {{{.}}};
-{{/vendorExtensions.cs.defaultValues}}
+{{/vendorExtensions.cs.opt.defaultValues}}
 {{#vendorExtensions.cs.guardedBodies}}
     public required {{{vendorExtensions.cs.typeText}}} {{{vendorExtensions.cs.name}}}
     {

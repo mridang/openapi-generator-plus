@@ -127,11 +127,11 @@ class {{classname}}(BaseApi):
 {{#pyFile.tagParents}}
     It belongs to the {{{.}}} API group.
 {{/pyFile.tagParents}}
-{{#pyFile.tagLinks}}
+{{#pyFile.opt.tagLinks}}
 
     .. seealso::
         `{{{decided.clientTagDocsLine}}} <{{{url}}}>`_
-{{/pyFile.tagLinks}}
+{{/pyFile.opt.tagLinks}}
     """
 
     def __init__(

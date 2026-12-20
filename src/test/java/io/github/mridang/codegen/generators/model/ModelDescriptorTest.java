@@ -831,7 +831,7 @@ class ModelDescriptorTest {
                 }
                 continue;
             }
-            boolean decidedPath = name.startsWith("vendorExtensions.decided") || name.matches("(.*\\.)?(when|unless)\\.\\w+");
+            boolean decidedPath = name.startsWith("vendorExtensions.decided") || name.matches("(.*\\.)?(when|unless|opt)\\.\\w+");
             String last = name.substring(name.lastIndexOf('.') + 1);
             if (!decidedPath && LEGACY_DECISION_FIELDS.contains(last)
                     && !(inside && components.contains(last))) {

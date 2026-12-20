@@ -393,9 +393,9 @@
 {{#vendorExtensions.go.when.absentBodies}}
 	var requestBody any
 {{/vendorExtensions.go.when.absentBodies}}
-{{#vendorExtensions.go.argumentBodies}}
+{{#vendorExtensions.go.opt.argumentBodies}}
 	var requestBody any = {{{.}}}
-{{/vendorExtensions.go.argumentBodies}}
+{{/vendorExtensions.go.opt.argumentBodies}}
 {{#vendorExtensions.go.orderedTable}}
 	var requestBody any = pairOrderedParts({{argName}}, []partEncoding{ {{{prefixText}}} }, {{{itemText}}})
 {{/vendorExtensions.go.orderedTable}}

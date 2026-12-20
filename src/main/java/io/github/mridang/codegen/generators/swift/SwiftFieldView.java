@@ -100,8 +100,14 @@ public final class SwiftFieldView {
     }
 
     /** The default value of the initialiser parameter, when the schema declares one. */
-    public List<String> parameterDefaults() {
-        return OptionalBlock.of(defaulted() ? defaultText() : null);
+    @javax.annotation.Nullable
+    public String parameterDefaults() {
+        return defaulted() ? defaultText() : null;
+    }
+
+    /** The values of this view by name, as blocks of one item or none. */
+    public java.util.Map<String, List<Object>> opt() {
+        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
     }
 
     /** One item when the initialiser parameter defaults to nil. */
@@ -218,13 +224,15 @@ public final class SwiftFieldView {
     }
 
     /** The reader of a checked number with a default. */
-    public List<String> defaultedCheckedReads() {
-        return OptionalBlock.of(decoder() == Codec.CHECKED && defaulted() ? field.checkedNumber() : null);
+    @javax.annotation.Nullable
+    public String defaultedCheckedReads() {
+        return decoder() == Codec.CHECKED && defaulted() ? field.checkedNumber() : null;
     }
 
     /** The reader of a checked number without a default. */
-    public List<String> checkedReads() {
-        return OptionalBlock.of(decoder() == Codec.CHECKED && !defaulted() ? field.checkedNumber() : null);
+    @javax.annotation.Nullable
+    public String checkedReads() {
+        return decoder() == Codec.CHECKED && !defaulted() ? field.checkedNumber() : null;
     }
 
     /** One item for a list or map of temporal values. */

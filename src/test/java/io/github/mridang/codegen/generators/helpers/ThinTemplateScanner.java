@@ -71,7 +71,7 @@ public final class ThinTemplateScanner {
           "decidedDoc.",
           "decidedSlot.",
           "decided.");
-  private static final Set<String> FLAG_BLOCKS = Set.of("clientWhen", "clientUnless", "when", "unless");
+  private static final Set<String> FLAG_BLOCKS = Set.of("clientWhen", "clientUnless", "when", "unless", "opt");
   private static final Set<String> SCOPES = Set.of("decided", "vendorExtensions.decided");
   private static final Pattern TAG =
       Pattern.compile("\\{\\{\\{\\s*(.*?)\\s*}}}|\\{\\{\\s*([#^/>!&=]?)(.*?)\\s*}}", Pattern.DOTALL);

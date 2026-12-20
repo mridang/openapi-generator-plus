@@ -323,9 +323,9 @@ use {{packageName}}::api::options::{{{dataType}}};
 use {{packageName}}::api::{{{dataType}}};
 {{/server}}
 {{/vendorExtensions.rust.slotImports}}
-{{#vendorExtensions.rust.declaredBodyModels}}
+{{#vendorExtensions.rust.opt.declaredBodyModels}}
 use {{packageName}}::models::{{{dataType}}};
-{{/vendorExtensions.rust.declaredBodyModels}}
+{{/vendorExtensions.rust.opt.declaredBodyModels}}
 use {{packageName}}::{{clientClassName}};
 use {{packageName}}::Error;
 

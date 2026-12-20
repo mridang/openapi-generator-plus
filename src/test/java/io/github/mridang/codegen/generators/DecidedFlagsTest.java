@@ -114,4 +114,13 @@ class DecidedFlagsTest {
     assertEquals(List.of(), DecidedFlags.when(lookup).get("hasBar"));
     assertEquals(List.of(true), DecidedFlags.unless(lookup).get("hasBar"));
   }
+
+  @Test
+  void aValueIsABlockOfThatValueOrNone() {
+    final Map<String, Object> data = Map.of("name", "x");
+    assertEquals(List.of("x"), DecidedFlags.value(data).get("name"));
+    assertEquals(List.of(), DecidedFlags.value(data).get("absent"));
+    assertEquals(List.of(false), DecidedFlags.value(new View()).get("no"));
+    assertEquals(List.of(), DecidedFlags.value(new View()).get("nothing"));
+  }
 }

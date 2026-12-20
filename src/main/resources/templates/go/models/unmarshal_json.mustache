@@ -31,11 +31,11 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 			return fmt.Errorf("required field '{{{wireLiteral}}}' must not be null in {{classname}}")
 		}
 {{/when.nullRefusals}}
-{{#wireChecks}}
+{{#opt.wireChecks}}
 		if err := decodeChecked(value, &out.{{name}}, "{{{wireLiteral}}}", check{{.}}); err != nil {
 			return err
 		}
-{{/wireChecks}}
+{{/opt.wireChecks}}
 {{#unchecked}}
 		if err := unmarshalValue(value, &out.{{name}}); err != nil {
 			return err
@@ -85,20 +85,20 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 		return fmt.Errorf("required field '{{{wireLiteral}}}' is missing in {{classname}}")
 	}
 {{/when.missingRefusals}}
-{{#requiredDefaults}}
+{{#opt.requiredDefaults}}
 	if _, ok := members["{{{wireLiteral}}}"]; !ok {
 		/* A required property that carries a default (the synthetic discriminator
 		 * default, or a schema default) is satisfied by that default when absent. */
 		var default{{name}} {{{valueTypeText}}} = {{{.}}}
 		out.{{name}} = default{{name}}
 	}
-{{/requiredDefaults}}
-{{#optionalDefaults}}
+{{/opt.requiredDefaults}}
+{{#opt.optionalDefaults}}
 	if _, ok := members["{{{wireLiteral}}}"]; !ok {
 		var default{{name}} {{{valueTypeText}}} = {{{.}}}
 		out.{{name}} = {{{fieldText.holds}}}
 	}
-{{/optionalDefaults}}
+{{/opt.optionalDefaults}}
 {{/vendorExtensions.go.fieldViews}}
 	*o = out
 	return nil

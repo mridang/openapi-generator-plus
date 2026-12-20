@@ -192,14 +192,11 @@ loop vendorExtensions.decided.opErrorSchemaResponses
 loop vendorExtensions.decided.opExposedExtensions
 loop vendorExtensions.decided.opSignatureArgs
 loop vendorExtensions.go.accepts
-loop vendorExtensions.go.argumentBodies
 loop vendorExtensions.go.argumentDocs
 loop vendorExtensions.go.binaryStreams
 loop vendorExtensions.go.collectionFormats
 loop vendorExtensions.go.consumes
-loop vendorExtensions.go.decodedResults
 loop vendorExtensions.go.deprecations
-loop vendorExtensions.go.emptyValues
 loop vendorExtensions.go.errorResponses
 loop vendorExtensions.go.exactSuccesses
 loop vendorExtensions.go.examples
@@ -244,9 +241,7 @@ loop goModels
 loop groups
 loop members
 loop models
-loop optionalDefaults
 loop presetFields
-loop requiredDefaults
 loop standard
 loop unchecked
 loop undocumented
@@ -275,7 +270,6 @@ loop vendorExtensions.go.variants
 loop vendorExtensions.goDecided
 loop vendorExtensions.goImports
 loop vendorExtensions.pluralExamples
-loop wireChecks
 loop checkSteps
 loop checkedProperties
 loop checks
@@ -392,11 +386,9 @@ loop vendorExtensions.go.pageFlags
 loop vendorExtensions.go.scopes
 loop vendorExtensions.go.snippetParameters
 loop vendorExtensions.go.streamMethods
-loop vendorExtensions.go.typedDecoders
 loop headers
 loop vendorExtensions.go.encodedParts
 loop vendorExtensions.go.fixedContentTypes
-loop vendorExtensions.go.pointerReturns
 loop vendorExtensions.go.valueReturns
 loop vendorExtensions.op.scopedCalls
 loop scopes

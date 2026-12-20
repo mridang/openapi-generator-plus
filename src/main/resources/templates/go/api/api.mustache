@@ -107,7 +107,7 @@ type {{operations.classname}}Interface interface {
 	{{vendorExtensions.op.streamMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*{{{returnType}}}, error)
 {{/vendorExtensions.go.when.streaming}}
 {{#vendorExtensions.go.when.unary}}
-	{{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{#vendorExtensions.go.pointerReturns}}*{{{.}}}, {{/vendorExtensions.go.pointerReturns}}{{#vendorExtensions.go.valueReturns}}{{{.}}}, {{/vendorExtensions.go.valueReturns}}error)
+	{{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{#vendorExtensions.go.opt.pointerReturns}}*{{{.}}}, {{/vendorExtensions.go.opt.pointerReturns}}{{#vendorExtensions.go.valueReturns}}{{{.}}}, {{/vendorExtensions.go.valueReturns}}error)
 	{{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{#vendorExtensions.go.when.valueResults}}{{{returnType}}}{{/vendorExtensions.go.when.valueResults}}{{#vendorExtensions.go.when.voidResults}}any{{/vendorExtensions.go.when.voidResults}}], error)
 {{/vendorExtensions.go.when.unary}}
 {{#vendorExtensions.decided.when.opHasPagesMethod}}
@@ -222,25 +222,25 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.streamMethodName}}(ctx 
 {{#vendorExtensions.decided.when.opStreamsSse}}
 {{#vendorExtensions.go.sseTerminators}}
 	terminator := "{{{.}}}"
-	return invokeSse(a.baseApi, params, {{#vendorExtensions.go.typedDecoders}}decodeItem[{{{.}}}]{{/vendorExtensions.go.typedDecoders}}{{#vendorExtensions.go.when.textDecoders}}decodeText{{/vendorExtensions.go.when.textDecoders}}, &terminator)
+	return invokeSse(a.baseApi, params, {{#vendorExtensions.go.opt.typedDecoders}}decodeItem[{{{.}}}]{{/vendorExtensions.go.opt.typedDecoders}}{{#vendorExtensions.go.when.textDecoders}}decodeText{{/vendorExtensions.go.when.textDecoders}}, &terminator)
 {{/vendorExtensions.go.sseTerminators}}
 {{#vendorExtensions.go.when.sseUnterminated}}
-	return invokeSse(a.baseApi, params, {{#vendorExtensions.go.typedDecoders}}decodeItem[{{{.}}}]{{/vendorExtensions.go.typedDecoders}}{{#vendorExtensions.go.when.textDecoders}}decodeText{{/vendorExtensions.go.when.textDecoders}}, nil)
+	return invokeSse(a.baseApi, params, {{#vendorExtensions.go.opt.typedDecoders}}decodeItem[{{{.}}}]{{/vendorExtensions.go.opt.typedDecoders}}{{#vendorExtensions.go.when.textDecoders}}decodeText{{/vendorExtensions.go.when.textDecoders}}, nil)
 {{/vendorExtensions.go.when.sseUnterminated}}
 {{/vendorExtensions.decided.when.opStreamsSse}}
 {{#vendorExtensions.go.jsonLinesStreams}}
-	return invokeJsonLines(a.baseApi, params, {{#vendorExtensions.go.typedDecoders}}decodeItem[{{{.}}}]{{/vendorExtensions.go.typedDecoders}}{{#vendorExtensions.go.when.textDecoders}}decodeText{{/vendorExtensions.go.when.textDecoders}}, {{vendorExtensions.goRecordSeparated}})
+	return invokeJsonLines(a.baseApi, params, {{#vendorExtensions.go.opt.typedDecoders}}decodeItem[{{{.}}}]{{/vendorExtensions.go.opt.typedDecoders}}{{#vendorExtensions.go.when.textDecoders}}decodeText{{/vendorExtensions.go.when.textDecoders}}, {{vendorExtensions.goRecordSeparated}})
 {{/vendorExtensions.go.jsonLinesStreams}}
 }
 {{/vendorExtensions.go.when.streaming}}
 {{#vendorExtensions.go.when.unary}}
-func (a *{{operations.classname}}) {{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{#vendorExtensions.go.pointerReturns}}*{{{.}}}, {{/vendorExtensions.go.pointerReturns}}{{#vendorExtensions.go.valueReturns}}{{{.}}}, {{/vendorExtensions.go.valueReturns}}error) {
-{{#vendorExtensions.go.emptyValues}}
+func (a *{{operations.classname}}) {{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{#vendorExtensions.go.opt.pointerReturns}}*{{{.}}}, {{/vendorExtensions.go.opt.pointerReturns}}{{#vendorExtensions.go.valueReturns}}{{{.}}}, {{/vendorExtensions.go.valueReturns}}error) {
+{{#vendorExtensions.go.opt.emptyValues}}
 	var empty {{{.}}}
-{{/vendorExtensions.go.emptyValues}}
+{{/vendorExtensions.go.opt.emptyValues}}
 	result, err := a.{{operationId}}WithHTTPInfo(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
 	if err != nil {
-		return {{#vendorExtensions.go.pointerReturns}}nil, {{/vendorExtensions.go.pointerReturns}}{{#vendorExtensions.go.valueReturns}}empty, {{/vendorExtensions.go.valueReturns}}err
+		return {{#vendorExtensions.go.opt.pointerReturns}}nil, {{/vendorExtensions.go.opt.pointerReturns}}{{#vendorExtensions.go.valueReturns}}empty, {{/vendorExtensions.go.valueReturns}}err
 	}
 {{#vendorExtensions.go.returning}}
 	/* A body-returning operation that receives no decodable body must surface
@@ -333,7 +333,7 @@ func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Conte
 		Headers:    data.Headers(),
 	}, nil
 {{/vendorExtensions.go.binaryStreams}}
-{{#vendorExtensions.go.decodedResults}}
+{{#vendorExtensions.go.opt.decodedResults}}
 	var data {{{.}}}
 {{#vendorExtensions.decided.when.opHasMultiple2xx}}
 	/* The operation declares several success responses with different schemas:
@@ -429,7 +429,7 @@ func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Conte
 		RawBody:    response.Body,
 		Headers:    response.Headers,
 	}, nil
-{{/vendorExtensions.go.decodedResults}}
+{{/vendorExtensions.go.opt.decodedResults}}
 {{#vendorExtensions.go.when.emptyResults}}
 	return &ApiResult[any]{
 		StatusCode: response.StatusCode,

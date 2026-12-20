@@ -129,7 +129,7 @@ class ElixirModelBlocksTest {
     @Test
     void anObjectWithoutADiscriminatorHasNoMappingOrBase() {
         final ElixirModelBlocks owner = blocks("Owner");
-        assertThat(owner.exDiscriminators()).isEmpty();
+        assertThat(owner.opt().getOrDefault("exDiscriminators", java.util.List.of())).isEmpty();
         assertThat(owner.when().getOrDefault("exUndiscriminated", java.util.List.of())).containsExactly(true);
         assertThat(owner.when().getOrDefault("exNoMappings", java.util.List.of())).containsExactly(true);
         assertThat(owner.when().getOrDefault("exMappingBlocks", java.util.List.of())).isEmpty();

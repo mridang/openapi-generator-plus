@@ -416,9 +416,15 @@ public final class ElixirOperationBlocks {
         return isSet(view.opHasMultipleConsumes()) ? "content_type" : "";
     }
 
-    public List<String> singleReturns() {
-        return OptionalBlock.of(!isSet(decorators.get("streamsAny")) && !isSet(view.opHasMultiple2xx())
-                && isSet(op.returnType) ? op.returnType : null);
+    @javax.annotation.Nullable
+    public String singleReturns() {
+        return !isSet(decorators.get("streamsAny")) && !isSet(view.opHasMultiple2xx())
+                && isSet(op.returnType) ? op.returnType : null;
+    }
+
+    /** The values of this view by name, as blocks of one item or none. */
+    public java.util.Map<String, List<Object>> opt() {
+        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
     }
 
     public List<Boolean> noReturns() {
@@ -473,14 +479,16 @@ public final class ElixirOperationBlocks {
 
 
     /** The property that says another page follows, when the operation pages by one. */
-    public List<String> hasMoreProperties() {
-        return OptionalBlock.of(isSet(view.pagingHasHasMore()) ? escaped(pagination.get("hasMorePropertyName")) : null);
+    @javax.annotation.Nullable
+    public String hasMoreProperties() {
+        return isSet(view.pagingHasHasMore()) ? escaped(pagination.get("hasMorePropertyName")) : null;
     }
 
 
 
-    public List<String> itemsProperties() {
-        return OptionalBlock.of(isSet(view.pagingItemsFromBody()) ? null : escaped(pagination.get("itemsPropertyName")));
+    @javax.annotation.Nullable
+    public String itemsProperties() {
+        return isSet(view.pagingItemsFromBody()) ? null : escaped(pagination.get("itemsPropertyName"));
     }
 
     /** How a pages function reads its Options struct, when the operation takes one. */
@@ -512,8 +520,9 @@ public final class ElixirOperationBlocks {
         return String.valueOf(bodyParameter() != null || op.getHasFormParams());
     }
 
-    public List<CodegenParameter> singleUseBodies() {
-        return OptionalBlock.of(bodyParameter());
+    @javax.annotation.Nullable
+    public CodegenParameter singleUseBodies() {
+        return bodyParameter();
     }
 
     public List<Boolean> reusableBodies() {

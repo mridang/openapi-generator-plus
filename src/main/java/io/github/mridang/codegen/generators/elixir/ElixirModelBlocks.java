@@ -192,16 +192,23 @@ public final class ElixirModelBlocks {
         return !view().variants().isEmpty();
     }
 
-    public List<String> exDiscriminators() {
-        return OptionalBlock.of(view().discriminator());
+    @javax.annotation.Nullable
+    public String exDiscriminators() {
+        return view().discriminator();
+    }
+
+    /** The values of this view by name, as blocks of one item or none. */
+    public java.util.Map<String, List<Object>> opt() {
+        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
     }
 
     public boolean exUndiscriminated() {
         return view().discriminator() == null;
     }
 
-    public List<String> exDiscriminatorDefaults() {
-        return OptionalBlock.of(view().discriminatorDefault());
+    @javax.annotation.Nullable
+    public String exDiscriminatorDefaults() {
+        return view().discriminatorDefault();
     }
 
     public boolean exNoDiscriminatorDefaults() {

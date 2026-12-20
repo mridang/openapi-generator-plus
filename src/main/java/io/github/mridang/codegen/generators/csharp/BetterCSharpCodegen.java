@@ -1288,8 +1288,14 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The default the property is initialised with, when it has one. */
-        public List<String> defaultValues() {
-            return OptionalBlock.of(decided().defaultText());
+        @javax.annotation.Nullable
+        public String defaultValues() {
+            return decided().defaultText();
+        }
+
+        /** The values of this view by name, as blocks of one item or none. */
+        public java.util.Map<String, List<Object>> opt() {
+            return io.github.mridang.codegen.generators.DecidedFlags.value(this);
         }
 
         /** The declaration of a property that checks for null through a backing field. */
@@ -1490,8 +1496,14 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The type argument of the {@code Task}, when the operation returns a body. */
-        public List<String> taskResults() {
-            return OptionalBlock.of(call().callReturns() ? op.returnType : null);
+        @javax.annotation.Nullable
+        public String taskResults() {
+            return call().callReturns() ? op.returnType : null;
+        }
+
+        /** The values of this view by name, as blocks of one item or none. */
+        public java.util.Map<String, List<Object>> opt() {
+            return io.github.mridang.codegen.generators.DecidedFlags.value(this);
         }
 
         private boolean hasOptions() {
@@ -1514,8 +1526,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The documentation of the content-type selector, holding the declared types. */
-        public List<String> selectorDocs() {
-            return OptionalBlock.of(call().callSelectsContentType() ? mediaTypes(op.consumes, "") : null);
+        @javax.annotation.Nullable
+        public String selectorDocs() {
+            return call().callSelectsContentType() ? mediaTypes(op.consumes, "") : null;
         }
 
         private static String mediaTypes(@Nullable List<Map<String, String>> types, String quote) {
@@ -1754,8 +1767,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The request body parameter, when the operation takes one. */
-        public List<CodegenParameter> bodyParams() {
-            return OptionalBlock.of(op.bodyParam);
+        @javax.annotation.Nullable
+        public CodegenParameter bodyParams() {
+            return op.bodyParam;
         }
 
         /** What an operation with servers of its own adds for the server argument. */
@@ -1807,9 +1821,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
 
         /** The quoted response types the operation accepts, joined, when it declares any. */
-        public List<String> acceptLists() {
-            return OptionalBlock.of(op.produces == null || op.produces.isEmpty()
-                    ? null : mediaTypes(op.produces, "\""));
+        @javax.annotation.Nullable
+        public String acceptLists() {
+            return op.produces == null || op.produces.isEmpty()
+                    ? null : mediaTypes(op.produces, "\"");
         }
 
         /** The quoted prefixes of the media ranges the operation accepts, joined, when it has any. */

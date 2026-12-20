@@ -98,7 +98,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   end
 
   {{/when.exOpenVariantLists}}
-  {{#exDiscriminators}}
+  {{#opt.exDiscriminators}}
   @doc "Discriminator property name."
   def openapi_discriminator_name, do: :{{.}}
 
@@ -113,7 +113,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   end
 
   {{/when.exMappingBlocks}}
-  {{/exDiscriminators}}
+  {{/opt.exDiscriminators}}
 {{#exClassVariants}}
   @doc """
   Wraps a `{{{typeText}}}` as a `{{classname}}`: the union value is the variant itself, so
@@ -142,8 +142,8 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
 {{/exClassVariants}}
   @doc "Build the appropriate type from data."
-  @spec build({{#exDiscriminators}}map() | list() | nil{{/exDiscriminators}}{{#when.exUndiscriminated}}term(){{/when.exUndiscriminated}}) :: term()
-  {{#exDiscriminators}}
+  @spec build({{#opt.exDiscriminators}}map() | list() | nil{{/opt.exDiscriminators}}{{#when.exUndiscriminated}}term(){{/when.exUndiscriminated}}) :: term()
+  {{#opt.exDiscriminators}}
   # The discriminator is read by key, which only a JSON object supports; any
   # other non-nil value is a wire-shape failure, not a raw Access error.
   def build(data) when not is_map(data) and not is_nil(data) do
@@ -151,11 +151,11 @@ defmodule {{moduleName}}.Models.{{classname}} do
           message: "Expected a JSON object for {{classname}}, got #{inspect(data)}"
   end
 
-  {{/exDiscriminators}}
+  {{/opt.exDiscriminators}}
   def build(data) do
-  {{#exDiscriminators}}
+  {{#opt.exDiscriminators}}
     discriminator_value = data[to_string(openapi_discriminator_name())]
-  {{#exDiscriminatorDefaults}}
+  {{#opt.exDiscriminatorDefaults}}
     # defaultMapping (D187): a missing or unlisted value is the default variant.
     if is_nil(discriminator_value) or
          not Map.has_key?(openapi_discriminator_mapping(), to_string(discriminator_value)) do
@@ -163,7 +163,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
     else
       do_build_discriminated(data, discriminator_value)
     end
-  {{/exDiscriminatorDefaults}}
+  {{/opt.exDiscriminatorDefaults}}
   {{#when.exNoDiscriminatorDefaults}}
     # Raise on missing/unknown discriminator instead of silently
     # returning nil. Aligns with Python, Swift, Dart, Go, Rust
@@ -176,7 +176,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
     do_build_discriminated(data, discriminator_value)
   {{/when.exNoDiscriminatorDefaults}}
-  {{/exDiscriminators}}
+  {{/opt.exDiscriminators}}
   {{#when.exUndiscriminated}}
     result =
       Enum.reduce_while(openapi_one_of(), nil, fn type_name, _acc ->
@@ -245,7 +245,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
     do: {{moduleName}}.ObjectSerializer.sanitize_for_serialization(value)
 
   {{/when.exUndiscriminated}}
-  {{#exDiscriminators}}
+  {{#opt.exDiscriminators}}
   defp do_build_discriminated(data, discriminator_value) do
     {{#when.exMappingBlocks}}
     klass_name = Map.get(openapi_discriminator_mapping(), to_string(discriminator_value))
@@ -285,7 +285,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
     end
     {{/when.exNoMappings}}
   end
-  {{/exDiscriminators}}
+  {{/opt.exDiscriminators}}
 end
 {{/when.exExclusiveUnions}}
 {{#when.exInclusiveUnions}}
@@ -680,8 +680,8 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
 {{#when.discriminatedBase}}
   @doc "Discriminator property name."
-  @spec openapi_discriminator_name() :: :{{#exDiscriminators}}{{.}}{{/exDiscriminators}}
-  def openapi_discriminator_name, do: :{{#exDiscriminators}}{{.}}{{/exDiscriminators}}
+  @spec openapi_discriminator_name() :: :{{#opt.exDiscriminators}}{{.}}{{/opt.exDiscriminators}}
+  def openapi_discriminator_name, do: :{{#opt.exDiscriminators}}{{.}}{{/opt.exDiscriminators}}
 
   @doc "Discriminator mapping: each wire value names the subtype it decodes into."
   @spec openapi_discriminator_mapping() :: %{String.t() => {{#exMappings}}{{{atom}}}{{pipe}}{{/exMappings}}}
@@ -707,7 +707,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
   def build(data) do
     discriminator_value = data[to_string(openapi_discriminator_name())]
-{{#exDiscriminatorDefaults}}
+{{#opt.exDiscriminatorDefaults}}
 
     # defaultMapping (D187): a missing or unlisted value is the default variant.
     klass_name =
@@ -716,7 +716,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
     {{moduleName}}.ObjectSerializer.convert_to_type(data, to_string(klass_name))
   end
-{{/exDiscriminatorDefaults}}
+{{/opt.exDiscriminatorDefaults}}
 {{#when.exNoDiscriminatorDefaults}}
 
     if is_nil(discriminator_value) do

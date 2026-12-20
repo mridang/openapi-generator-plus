@@ -132,8 +132,14 @@ public final class SwiftResponseHeader {
     }
 
     /** The floating point type the value is parsed as, when it is one. */
-    public List<String> floatingValues() {
-        return OptionalBlock.of(header.isNumber() && !header.isDecimal() ? header.itemDataType() : null);
+    @javax.annotation.Nullable
+    public String floatingValues() {
+        return header.isNumber() && !header.isDecimal() ? header.itemDataType() : null;
+    }
+
+    /** The values of this view by name, as blocks of one item or none. */
+    public java.util.Map<String, List<Object>> opt() {
+        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
     }
 
 }

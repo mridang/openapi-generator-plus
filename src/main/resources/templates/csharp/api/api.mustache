@@ -97,9 +97,9 @@ public sealed class {{serverTypeName}}{{variantName}} : {{serverTypeName}}
 {{/csTagLinks}}
 public class {{classname}} : BaseApi, I{{classname}}
 {
-{{#operation}}{{#vendorExtensions.cs.acceptLists}}
+{{#operation}}{{#vendorExtensions.cs.opt.acceptLists}}
     private static readonly string[] {{vendorExtensions.op.helperName}}Accepts = [{{{.}}}];
-{{/vendorExtensions.cs.acceptLists}}{{/operation}}
+{{/vendorExtensions.cs.opt.acceptLists}}{{/operation}}
 {{#operation}}
 {{#vendorExtensions.cs.mediaRangeLists}}
     private static readonly string[] {{vendorExtensions.op.helperName}}MediaRangePrefixes = [{{{.}}}];
@@ -154,12 +154,12 @@ public class {{classname}} : BaseApi, I{{classname}}
     /// <example>{{{open}}}{{{first}}}: {{{second}}}{{{close}}}</example>
     {{/vendorExtensions.cs.exampleTexts}}
     {{/pathParams}}
-    {{#vendorExtensions.cs.bodyParams}}
+    {{#vendorExtensions.cs.opt.bodyParams}}
     /// <param name="{{paramName}}">{{#vendorExtensions.cs.descriptionTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.descriptionTexts}}{{#vendorExtensions.cs.deprecations}} (deprecated){{/vendorExtensions.cs.deprecations}}</param>
     {{#vendorExtensions.cs.exampleTexts}}
     /// <example>{{{open}}}{{{first}}}: {{{second}}}{{{close}}}</example>
     {{/vendorExtensions.cs.exampleTexts}}
-    {{/vendorExtensions.cs.bodyParams}}
+    {{/vendorExtensions.cs.opt.bodyParams}}
 {{#vendorExtensions.cs.serverSelectors}}
     /// <param name="server">Optional per-operation server override.</param>
 {{/vendorExtensions.cs.serverSelectors}}
@@ -181,9 +181,9 @@ public class {{classname}} : BaseApi, I{{classname}}
     the first declared content-type, the prior behaviour, so existing call
     sites are unchanged. }}
 
-{{#vendorExtensions.cs.selectorDocs}}
+{{#vendorExtensions.cs.opt.selectorDocs}}
     /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types ({{{.}}}). Defaults to the first declared type when null.</param>
-{{/vendorExtensions.cs.selectorDocs}}
+{{/vendorExtensions.cs.opt.selectorDocs}}
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
 {{#vendorExtensions.cs.exampleMarkers}}
     ///
@@ -214,7 +214,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#vendorExtensions.cs.deprecations}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.cs.deprecations}}
-    public async {{builtin.Task}}{{#vendorExtensions.cs.taskResults}}<{{{.}}}>{{/vendorExtensions.cs.taskResults}} {{operationId}}Async({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.when.callSelectsContentType}}, string? requestContentType = null{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}CancellationToken cancellationToken = default)
+    public async {{builtin.Task}}{{#vendorExtensions.cs.opt.taskResults}}<{{{.}}}>{{/vendorExtensions.cs.opt.taskResults}} {{operationId}}Async({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.when.callSelectsContentType}}, string? requestContentType = null{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}CancellationToken cancellationToken = default)
     {
         {{#vendorExtensions.cs.when.callReturns}}
         {{builtin.Task}}<ApiResult<{{{returnType}}}>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.forwardedArguments}}{{{separator}}}{{{name}}}{{/vendorExtensions.cs.forwardedArguments}}{{#vendorExtensions.cs.when.callSelectsContentType}}, requestContentType{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}cancellationToken);
@@ -272,9 +272,9 @@ public class {{classname}} : BaseApi, I{{classname}}
     {{#pathParams}}
     /// <param name="{{paramName}}">{{#vendorExtensions.cs.descriptionTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.descriptionTexts}}{{#vendorExtensions.cs.deprecations}} (deprecated){{/vendorExtensions.cs.deprecations}}</param>
     {{/pathParams}}
-    {{#vendorExtensions.cs.bodyParams}}
+    {{#vendorExtensions.cs.opt.bodyParams}}
     /// <param name="{{paramName}}">{{#vendorExtensions.cs.descriptionTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.descriptionTexts}}{{#vendorExtensions.cs.deprecations}} (deprecated){{/vendorExtensions.cs.deprecations}}</param>
-    {{/vendorExtensions.cs.bodyParams}}
+    {{/vendorExtensions.cs.opt.bodyParams}}
 {{#vendorExtensions.cs.serverSelectors}}
     /// <param name="server">Optional per-operation server override.</param>
 {{/vendorExtensions.cs.serverSelectors}}
@@ -288,9 +288,9 @@ public class {{classname}} : BaseApi, I{{classname}}
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
 
 {{/vendorExtensions.cs.settingsOptionsDocs}}
-{{#vendorExtensions.cs.selectorDocs}}
+{{#vendorExtensions.cs.opt.selectorDocs}}
     /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types ({{{.}}}). Defaults to the first declared type when null.</param>
-{{/vendorExtensions.cs.selectorDocs}}
+{{/vendorExtensions.cs.opt.selectorDocs}}
 {{#vendorExtensions.cs.when.callStreamOnly}}
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
 {{/vendorExtensions.cs.when.callStreamOnly}}
@@ -642,7 +642,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                 queryParams,
                 headerParams,
                 {{#vendorExtensions.cs.formBlocks}}formBody{{/vendorExtensions.cs.formBlocks}}{{#vendorExtensions.cs.bodyNames}}{{{.}}}{{/vendorExtensions.cs.bodyNames}}{{#vendorExtensions.cs.orderedNames}}{{{.}}}{{/vendorExtensions.cs.orderedNames}}{{#vendorExtensions.cs.noBodies}}null{{/vendorExtensions.cs.noBodies}},
-                {{#vendorExtensions.cs.acceptLists}}{{vendorExtensions.op.helperName}}Accepts{{/vendorExtensions.cs.acceptLists}}{{#vendorExtensions.cs.noAccepts}}[]{{/vendorExtensions.cs.noAccepts}},
+                {{#vendorExtensions.cs.opt.acceptLists}}{{vendorExtensions.op.helperName}}Accepts{{/vendorExtensions.cs.opt.acceptLists}}{{#vendorExtensions.cs.noAccepts}}[]{{/vendorExtensions.cs.noAccepts}},
                 {{#vendorExtensions.cs.when.callSelectsContentType}}effectiveRequestContentType{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.cs.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.cs.fixedContentTypes}},
 {{#vendorExtensions.cs.typedResults}}
                 typeof({{{returnType}}}),

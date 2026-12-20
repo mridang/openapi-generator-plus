@@ -426,17 +426,14 @@ collection csTagSummaries
 collection csTagDescriptions
 collection csTagParents
 collection csTagLinks
-collection vendorExtensions.cs.acceptLists
 collection vendorExtensions.cs.mediaRangeLists
 collection vendorExtensions.cs.noteTexts
 collection vendorExtensions.cs.responseRemarks
 collection vendorExtensions.cs.responseSummaryTexts
 collection vendorExtensions.cs.exampleTexts
-collection vendorExtensions.cs.bodyParams
 collection vendorExtensions.cs.serverSelectors
 collection vendorExtensions.cs.fieldOptionsDocs
 collection vendorExtensions.cs.settingsOptionsDocs
-collection vendorExtensions.cs.selectorDocs
 collection vendorExtensions.cs.exampleMarkers
 collection vendorExtensions.cs.examples
 collection vendorExtensions.cs.extensionMarkers
@@ -483,7 +480,6 @@ collection vendorExtensions.cs.pluralExampleTexts
 collection vendorExtensions.cs.annotationLines
 collection vendorExtensions.cs.jsonRequireds
 collection vendorExtensions.cs.neverIgnores
-collection vendorExtensions.cs.defaultValues
 collection vendorExtensions.cs.guardedBodies
 collection vendorExtensions.cs.plainBodies
 collection vendorExtensions.cs.enumDefaults
@@ -598,7 +594,6 @@ collection vendorExtensions.cs.paginatorArguments
 collection vendorExtensions.cs.forwardedArguments
 collection cursors
 collection vendorExtensions.cs.arguments
-collection vendorExtensions.cs.taskResults
 collection csParameters
 collection vendorExtensions.cs.pageArguments
 collection vendorExtensions.cs.bodyNames
@@ -676,8 +671,6 @@ collection exDescriptionLines
 collection exDescriptionLiterals
 collection exDescriptions
 collection exDeviceTests
-collection exDiscriminatorDefaults
-collection exDiscriminators
 collection exDocs
 collection exEnforcedFields
 collection exEnvironments
@@ -742,8 +735,6 @@ collection vendorExtensions.ex.externalDocs
 collection vendorExtensions.ex.fixedContentTypes
 collection vendorExtensions.ex.formBodies
 collection vendorExtensions.ex.guards
-collection vendorExtensions.ex.hasMoreProperties
-collection vendorExtensions.ex.itemsProperties
 collection vendorExtensions.ex.mediaRanges
 collection vendorExtensions.ex.modelBodies
 collection vendorExtensions.ex.multipleReturns
@@ -764,8 +755,6 @@ collection vendorExtensions.ex.reusableBodies
 collection vendorExtensions.ex.schemeAuths
 collection vendorExtensions.ex.serverOverrides
 collection vendorExtensions.ex.singleFileParameters
-collection vendorExtensions.ex.singleReturns
-collection vendorExtensions.ex.singleUseBodies
 collection vendorExtensions.ex.terminators
 collection vendorExtensions.ex.typedItems
 collection goHeader.appNameComments
@@ -794,14 +783,11 @@ collection vendorExtensions.decided.opErrorSchemaResponses
 collection vendorExtensions.decided.opExposedExtensions
 collection vendorExtensions.decided.opSignatureArgs
 collection vendorExtensions.go.accepts
-collection vendorExtensions.go.argumentBodies
 collection vendorExtensions.go.argumentDocs
 collection vendorExtensions.go.binaryStreams
 collection vendorExtensions.go.collectionFormats
 collection vendorExtensions.go.consumes
-collection vendorExtensions.go.decodedResults
 collection vendorExtensions.go.deprecations
-collection vendorExtensions.go.emptyValues
 collection vendorExtensions.go.errorResponses
 collection vendorExtensions.go.exactSuccesses
 collection vendorExtensions.go.examples
@@ -846,9 +832,7 @@ collection distinctVariantTypes
 collection fields
 collection gaps
 collection goModels
-collection optionalDefaults
 collection presetFields
-collection requiredDefaults
 collection standard
 collection unchecked
 collection vendorExtensions.go.constructorArguments
@@ -875,7 +859,6 @@ collection vendorExtensions.go.variants
 collection vendorExtensions.goDecided
 collection vendorExtensions.goImports
 collection vendorExtensions.pluralExamples
-collection wireChecks
 collection checkSteps
 collection checkedProperties
 collection decided.clientErrorSchemas
@@ -980,10 +963,8 @@ collection vendorExtensions.go.pageFlags
 collection vendorExtensions.go.scopes
 collection vendorExtensions.go.snippetParameters
 collection vendorExtensions.go.streamMethods
-collection vendorExtensions.go.typedDecoders
 collection vendorExtensions.go.encodedParts
 collection vendorExtensions.go.fixedContentTypes
-collection vendorExtensions.go.pointerReturns
 collection vendorExtensions.go.valueReturns
 collection vendorExtensions.javaOp.notes
 collection vendorExtensions.javaOp.returning
@@ -1921,7 +1902,6 @@ collection rustClient.sseOperations
 collection rustClient.summaries
 collection rustClient.termsOfService
 collection unrestricted
-collection vendorExtensions.rust.declaredBodyModels
 collection vendorExtensions.rust.sentModels
 collection vendorExtensions.rust.slotImports
 collection typed
@@ -1948,7 +1928,6 @@ collection pyFields
 collection pyFile.groups
 collection pyFile.optionsImports
 collection pyFile.serverTypes
-collection pyFile.tagLinks
 collection pyFile.tagParents
 collection pyNullableTypes
 collection pyPlainTypes
@@ -2031,7 +2010,6 @@ collection pySdk.documentationUrls
 collection pySdk.homepageUrls
 collection pySdk.issueTrackerUrls
 collection pySdk.manifestDescriptions
-collection pySdk.manifestProjectNames
 collection pySdk.repositoryUrls
 collection pySdk.schemeEntries
 collection pySdk.servers
@@ -2732,7 +2710,6 @@ collection vendorExtensions.swiftView.requiredSignature
 collection vendorExtensions.swiftView.returns
 collection swiftHeaders
 collection integralValues
-collection floatingValues
 collection swiftDocs
 collection swiftDeprecations
 collection swiftNilDefaults
@@ -2779,7 +2756,6 @@ collection undescribedPaths
 collection vendorExtensions.swiftView.argumentDocs
 collection vendorExtensions.swiftView.bodyItems
 collection vendorExtensions.swiftView.bodyPaging
-collection vendorExtensions.swiftView.defaultedOptions
 collection vendorExtensions.swiftView.exposedExtensions
 collection vendorExtensions.swiftView.externalDocs
 collection vendorExtensions.swiftView.hasMores
@@ -2800,15 +2776,11 @@ collection vendorExtensions.swiftView.successResponses
 collection vendorExtensions.swiftView.summaries
 collection vendorExtensions.swiftView.tokenPaging
 collection vendorExtensions.swiftView.tupleReturns
-collection vendorExtensions.swiftView.tupleStreams
-collection vendorExtensions.swiftView.typedStreams
 collection vendorExtensions.swiftView.voids
 collection additionals
 collection boxed
-collection checkedReads
 collection coded
 collection declaredKeys
-collection defaultedCheckedReads
 collection defaultedDecimalReads
 collection defaultedTemporalReads
 collection distinctTypes
@@ -2826,8 +2798,6 @@ collection optionalTemporalReads
 collection optionalTemporalWrites
 collection optionalUuidItemWrites
 collection optionalUuidWrites
-collection parameterDefaults
-collection rawTypes
 collection rawValues
 collection requiredDecimalReads
 collection requiredDecimalWrites

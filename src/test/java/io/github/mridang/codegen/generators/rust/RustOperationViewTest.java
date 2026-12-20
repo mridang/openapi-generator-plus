@@ -377,13 +377,13 @@ class RustOperationViewTest {
     @Test
     void onlyAModelBodyIsImportedByAnExample() {
         assertEquals(List.of(), view.sentModels());
-        assertEquals(List.of(), view.declaredBodyModels());
+        assertEquals(List.of(), view.opt().getOrDefault("declaredBodyModels", java.util.List.of()));
         final CodegenParameter body = parameter("body", true);
         op.bodyParam = body;
-        assertEquals(List.of(), view.declaredBodyModels());
+        assertEquals(List.of(), view.opt().getOrDefault("declaredBodyModels", java.util.List.of()));
         body.isModel = true;
         assertEquals(List.of(body), view.sentModels());
-        assertEquals(List.of(body), view.declaredBodyModels());
+        assertEquals(List.of(body), view.opt().getOrDefault("declaredBodyModels", java.util.List.of()));
     }
 
     @Test

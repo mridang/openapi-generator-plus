@@ -213,8 +213,6 @@ loop exDescriptionLines
 loop exDescriptionLiterals
 loop exDescriptions
 loop exDeviceTests
-loop exDiscriminatorDefaults
-loop exDiscriminators
 loop exDocs
 loop exEnforcedFields
 loop exEnvironments
@@ -292,8 +290,6 @@ loop vendorExtensions.ex.externalDocs
 loop vendorExtensions.ex.fixedContentTypes
 loop vendorExtensions.ex.formBodies
 loop vendorExtensions.ex.guards
-loop vendorExtensions.ex.hasMoreProperties
-loop vendorExtensions.ex.itemsProperties
 loop vendorExtensions.ex.mediaRanges
 loop vendorExtensions.ex.modelBodies
 loop vendorExtensions.ex.multipleReturns
@@ -314,8 +310,6 @@ loop vendorExtensions.ex.reusableBodies
 loop vendorExtensions.ex.schemeAuths
 loop vendorExtensions.ex.serverOverrides
 loop vendorExtensions.ex.singleFileParameters
-loop vendorExtensions.ex.singleReturns
-loop vendorExtensions.ex.singleUseBodies
 loop vendorExtensions.ex.terminators
 loop vendorExtensions.ex.typedItems
 loop vendorExtensions.op.scopedCalls

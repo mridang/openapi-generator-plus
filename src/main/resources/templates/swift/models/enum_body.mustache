@@ -1,4 +1,4 @@
-public enum {{typeName}}: {{#rawTypes}}{{{.}}}, {{/rawTypes}}Codable, Sendable, CaseIterable, CustomStringConvertible {
+public enum {{typeName}}: {{#opt.rawTypes}}{{{.}}}, {{/opt.rawTypes}}Codable, Sendable, CaseIterable, CustomStringConvertible {
 {{#members}}
 {{#docs}}
     /// {{{.}}}

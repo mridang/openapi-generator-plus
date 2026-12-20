@@ -83,8 +83,14 @@ public final class RustOperationView {
     }
 
     /** The declared body parameter, when it is a model an example has to import. */
-    public List<CodegenParameter> declaredBodyModels() {
-        return OptionalBlock.of(op.bodyParam != null && op.bodyParam.isModel ? op.bodyParam : null);
+    @javax.annotation.Nullable
+    public CodegenParameter declaredBodyModels() {
+        return op.bodyParam != null && op.bodyParam.isModel ? op.bodyParam : null;
+    }
+
+    /** The values of this view by name, as blocks of one item or none. */
+    public java.util.Map<String, List<Object>> opt() {
+        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
     }
 
     /** The signature slots that need an import, in signature order, each marked with its kind. */

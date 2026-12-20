@@ -123,8 +123,14 @@ public final class PythonSdkView {
     }
 
     /** The project name, escaped for the manifest description that stands in for a missing one. */
-    public List<String> manifestProjectNames() {
-        return OptionalBlock.of(has("appDescription") ? null : quotedBody.apply(text("projectName")));
+    @javax.annotation.Nullable
+    public String manifestProjectNames() {
+        return has("appDescription") ? null : quotedBody.apply(text("projectName"));
+    }
+
+    /** The values of this view by name, as blocks of one item or none. */
+    public java.util.Map<String, List<Object>> opt() {
+        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
     }
 
 

@@ -133,7 +133,6 @@ loop textReads
 loop parsedListReads
 loop parsedReads
 loop integralValues
-loop floatingValues
 loop params
 loop swiftDocs
 loop swiftDeprecations
@@ -205,7 +204,6 @@ loop variants
 loop vendorExtensions.swiftView.argumentDocs
 loop vendorExtensions.swiftView.bodyItems
 loop vendorExtensions.swiftView.bodyPaging
-loop vendorExtensions.swiftView.defaultedOptions
 loop vendorExtensions.swiftView.exposedExtensions
 loop vendorExtensions.swiftView.externalDocs
 loop vendorExtensions.swiftView.hasMores
@@ -226,8 +224,6 @@ loop vendorExtensions.swiftView.successResponses
 loop vendorExtensions.swiftView.summaries
 loop vendorExtensions.swiftView.tokenPaging
 loop vendorExtensions.swiftView.tupleReturns
-loop vendorExtensions.swiftView.tupleStreams
-loop vendorExtensions.swiftView.typedStreams
 loop vendorExtensions.swiftView.voids
 template swift/models/model.mustache
 template swift/models/struct.mustache
@@ -240,11 +236,9 @@ template swift/models/decode_temporal_container.mustache
 template swift/models/encode_temporal_container.mustache
 loop additionals
 loop boxed
-loop checkedReads
 loop coded
 loop constants
 loop declaredKeys
-loop defaultedCheckedReads
 loop defaultedDecimalReads
 loop defaultedReads
 loop defaultedTemporalReads
@@ -272,10 +266,8 @@ loop optionalTemporalReads
 loop optionalTemporalWrites
 loop optionalUuidItemWrites
 loop optionalUuidWrites
-loop parameterDefaults
 loop pluralExamples
 loop properties
-loop rawTypes
 loop rawValues
 loop readOnlyNotes
 loop requiredDecimalReads

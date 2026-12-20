@@ -55,8 +55,14 @@ public final class PythonApiFileView {
     }
 
     /** The external documentation of the tag, as no item or one. */
-    public List<Object> tagLinks() {
-        return OptionalBlock.of(operations.get("tagExternalDocs"));
+    @javax.annotation.Nullable
+    public Object tagLinks() {
+        return operations.get("tagExternalDocs");
+    }
+
+    /** The values of this view by name, as blocks of one item or none. */
+    public java.util.Map<String, List<Object>> opt() {
+        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
     }
 
     /** The server types of the file, each variant and variable saying which of its blocks it gets. */
