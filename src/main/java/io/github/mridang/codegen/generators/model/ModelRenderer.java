@@ -854,10 +854,11 @@ public final class ModelRenderer {
      * Writes the declared types and the documentation types of a field, for the default it has when they
      * are asked. A language that declares the type of a property and of a parameter erases a
      * collection's items there (they are written in the documentation type), applies the presence cell,
-     * and gives a defaulted optional field that is not nullable the cell of a required one. A field of
-     * the any type is never marked nullable: the type already holds null.
+     * and gives a defaulted optional field that is not nullable the cell of a required one, unless it
+     * redeclares an inherited field whose parent leaves it without a default. A field of the any type is
+     * never marked nullable: the type already holds null.
      */
-    private DecidedModel.Declarer declarer(Model.Field f, String valueType) {
+    private DecidedModel.Declarer declarer(Model.Field f, String valueType, @Nullable Model.Field inherited) {
         TypeNode t = f.type();
         boolean any = t instanceof TypeNode.Scalar && ((TypeNode.Scalar) t).kind() == TypeNode.ScalarKind.ANY;
         boolean container = t instanceof TypeNode.ListOf
@@ -866,6 +867,9 @@ public final class ModelRenderer {
         boolean required = f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE;
         boolean nullable = f.presence() == Presence.REQUIRED_NULLABLE || f.presence() == Presence.OPTIONAL_NULLABLE;
         String bare = container ? erased(t, valueType) : valueType;
+        // A field redeclared from the parent takes the required cell only where the parent's does: a
+        // discriminator default the child adds must not narrow the member the base left optional.
+        boolean parentTakesRequiredCell = inherited == null || declaresDefault(inherited);
         return defaultText -> {
             boolean hasDefault = defaultText != null;
             String property;
@@ -879,7 +883,8 @@ public final class ModelRenderer {
                 parameter = hasDefault ? descriptor.fieldCell(Presence.OPTIONAL).type().replace(HOLE, bare) : property;
             } else {
                 Presence cell = f.presence();
-                if (!required && !nullable && hasDefault && descriptor.defaultedTakeRequiredCell() && !namedReference(t)) {
+                if (!required && !nullable && hasDefault && parentTakesRequiredCell
+                        && descriptor.defaultedTakeRequiredCell() && !namedReference(t)) {
                     cell = Presence.REQUIRED;
                 }
                 property = descriptor.fieldCell(cell, hasDefault).type().replace(HOLE, bare);
@@ -1178,7 +1183,27 @@ public final class ModelRenderer {
         return new DecidedModel.Marks(bare, required, nullable, writesNull, kind != null,
                 kind == null ? null : descriptor.containerName(kind),
                 kind == null ? null : descriptor.copyClass(kind), annotations, shape(f.type(), false),
-                declarer(f, fieldValueType(owner, index, f)));
+                declarer(f, fieldValueType(owner, index, f), inheritedField(owner, f)));
+    }
+
+    /**
+     * The field of the owner's parent that the owner's field redeclares, or null when the owner has no
+     * parent or the parent has no such field. A subclass cannot narrow an inherited member, so the
+     * type of the redeclared field follows the parent's declaration.
+     */
+    @Nullable
+    private Model.Field inheritedField(ModelId owner, Model.Field f) {
+        Model child = graph.models().get(owner);
+        Model parent = child instanceof ObjectModel && ((ObjectModel) child).parent() != null
+                ? graph.models().get(((ObjectModel) child).parent()) : null;
+        if (parent instanceof ObjectModel) {
+            for (Model.Field inherited : ((ObjectModel) parent).fields()) {
+                if (inherited.wireName().equals(f.wireName())) {
+                    return inherited;
+                }
+            }
+        }
+        return null;
     }
 
     /** True for a unique list printed with the set pattern. */

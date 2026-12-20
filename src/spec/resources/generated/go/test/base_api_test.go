@@ -1686,6 +1686,124 @@ func TestBaseApi_AMultipartPartWhoseEncodingDeclaresAContentTypeSendsItAfterItsD
 	}
 }
 
+// A multipart part whose caller picks one of the content types its encoding lists sends the picked one.
+// bhv: serializationwire504
+func TestBaseApi_AMultipartPartWhoseCallerPicksAListedContentTypeSendsThePickedTypeAsItsContentType(t *testing.T) {
+	t.Parallel()
+	client := &bodyCapturingApiClient{}
+	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
+	api := petstore.NewPetApi(client, config, nil, petstore.Credentials{})
+	jpeg := "image/jpeg"
+	_, _ = api.AttachPetImage(context.Background(), 1, &options.AttachPetImageOptions{Image: petstore.BodyFromReader(strings.NewReader("data")), ImageContentType: &jpeg})
+	body, ok := client.capturedBody.([]byte)
+	if !ok {
+		t.Fatalf("expected a serialized []byte body, got %T", client.capturedBody)
+	}
+	if want := "Content-Disposition: form-data; name=\"image\"; filename=\"image\"\r\nContent-Type: image/jpeg\r\n\r\ndata"; !strings.Contains(string(body), want) {
+		t.Errorf("expected the image part with the picked Content-Type, got %q", string(body))
+	}
+}
+
+// A multipart part whose caller picks no content type keeps the default content type the SDK chooses.
+// bhv: serializationwire505
+func TestBaseApi_AMultipartPartWhoseCallerPicksNoListedContentTypeIsSentWithTheDefaultContentType(t *testing.T) {
+	t.Parallel()
+	client := &bodyCapturingApiClient{}
+	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
+	api := petstore.NewPetApi(client, config, nil, petstore.Credentials{})
+	_, _ = api.AttachPetImage(context.Background(), 1, &options.AttachPetImageOptions{Image: petstore.BodyFromReader(strings.NewReader("data"))})
+	body, ok := client.capturedBody.([]byte)
+	if !ok {
+		t.Fatalf("expected a serialized []byte body, got %T", client.capturedBody)
+	}
+	if want := "Content-Disposition: form-data; name=\"image\"; filename=\"image\"\r\nContent-Type: application/octet-stream\r\n\r\ndata"; !strings.Contains(string(body), want) {
+		t.Errorf("expected the image part with the default Content-Type, got %q", string(body))
+	}
+}
+
+// A multipart part whose caller picks a content type outside the list its encoding declares is refused.
+// bhv: serializationwire506
+func TestBaseApi_AMultipartPartWhoseCallerPicksAContentTypeOutsideTheListIsRefusedAndNothingIsSent(t *testing.T) {
+	t.Parallel()
+	client := &bodyCapturingApiClient{}
+	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
+	api := petstore.NewPetApi(client, config, nil, petstore.Credentials{})
+	html := "text/html"
+	_, err := api.AttachPetImage(context.Background(), 1, &options.AttachPetImageOptions{Image: petstore.BodyFromReader(strings.NewReader("data")), ImageContentType: &html})
+	var serErr *apierrors.SerializationException
+	if !errors.As(err, &serErr) {
+		t.Fatalf("expected a *SerializationException, got %T: %v", err, err)
+	}
+	if want := "Part 'image' content type 'text/html' is not one of: image/png, image/jpeg"; serErr.Message() != want {
+		t.Errorf("expected the message %q, got %q", want, serErr.Message())
+	}
+	if client.capturedBody != nil {
+		t.Errorf("expected nothing sent, got %v", client.capturedBody)
+	}
+}
+
+// A multipart part header with no fixed value that the caller supplies is sent after the fixed headers.
+// bhv: serializationwire507
+func TestBaseApi_ASuppliedMultipartPartHeaderIsSentAfterTheFixedHeadersOfItsPart(t *testing.T) {
+	t.Parallel()
+	client := &bodyCapturingApiClient{}
+	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
+	api := petstore.NewPetApi(client, config, nil, petstore.Credentials{})
+	note := "hello"
+	noteID := "abc"
+	_, _ = api.AttachPetImage(context.Background(), 1, &options.AttachPetImageOptions{Image: petstore.BodyFromReader(strings.NewReader("data")), Note: &note, NoteXNoteId: &noteID})
+	body, ok := client.capturedBody.([]byte)
+	if !ok {
+		t.Fatalf("expected a serialized []byte body, got %T", client.capturedBody)
+	}
+	if want := "Content-Disposition: form-data; name=\"note\"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\nX-Note-Id: abc\r\n\r\nhello"; !strings.Contains(string(body), want) {
+		t.Errorf("expected the note part with the supplied header after the fixed one, got %q", string(body))
+	}
+}
+
+// A multipart part header value holding a line break is refused and nothing is sent.
+// bhv: serializationwire508
+func TestBaseApi_ASuppliedMultipartPartHeaderWithALineBreakIsRefusedAndNothingIsSent(t *testing.T) {
+	t.Parallel()
+	client := &bodyCapturingApiClient{}
+	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
+	api := petstore.NewPetApi(client, config, nil, petstore.Credentials{})
+	note := "hello"
+	noteID := "abc\r\nX-Injected: 1"
+	_, err := api.AttachPetImage(context.Background(), 1, &options.AttachPetImageOptions{Image: petstore.BodyFromReader(strings.NewReader("data")), Note: &note, NoteXNoteId: &noteID})
+	var serErr *apierrors.SerializationException
+	if !errors.As(err, &serErr) {
+		t.Fatalf("expected a *SerializationException, got %T: %v", err, err)
+	}
+	if want := "Part header 'X-Note-Id' of part 'note' contains a line break or control character"; serErr.Message() != want {
+		t.Errorf("expected the message %q, got %q", want, serErr.Message())
+	}
+	if client.capturedBody != nil {
+		t.Errorf("expected nothing sent, got %v", client.capturedBody)
+	}
+}
+
+// A multipart part header with no fixed value that the caller does not supply is not sent.
+// bhv: serializationwire509
+func TestBaseApi_AMultipartPartHeaderTheCallerDoesNotSupplyIsNotSentAndTheFixedHeaderStillIs(t *testing.T) {
+	t.Parallel()
+	client := &bodyCapturingApiClient{}
+	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
+	api := petstore.NewPetApi(client, config, nil, petstore.Credentials{})
+	note := "hello"
+	_, _ = api.AttachPetImage(context.Background(), 1, &options.AttachPetImageOptions{Image: petstore.BodyFromReader(strings.NewReader("data")), Note: &note})
+	body, ok := client.capturedBody.([]byte)
+	if !ok {
+		t.Fatalf("expected a serialized []byte body, got %T", client.capturedBody)
+	}
+	if strings.Contains(string(body), "X-Note-Id") {
+		t.Errorf("expected no X-Note-Id header, got %q", string(body))
+	}
+	if want := "Content-Disposition: form-data; name=\"note\"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\n\r\nhello"; !strings.Contains(string(body), want) {
+		t.Errorf("expected the note part with its fixed header, got %q", string(body))
+	}
+}
+
 // A form-urlencoded body declares its content type exactly, with no charset parameter.
 // bhv: serialization010
 func TestBaseApi_ABodyIsSentWithExactlyTheContentTypeTheCallerDeclaredWithNoCharsetAdded(t *testing.T) {

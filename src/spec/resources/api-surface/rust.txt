@@ -35,6 +35,8 @@ async fn petstore::api::PetApi::append_pet_note(&self, i64, Option<&petstore::ap
 async fn petstore::api::PetApi::append_pet_note_with_http_info(&self, i64, Option<&petstore::api::options::AppendPetNoteOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
 async fn petstore::api::PetApi::attach_pet_files(&self, i64, Option<&petstore::api::options::AttachPetFilesOptions>) -> Result<petstore::models::ApiResponse, petstore::errors::Error>
 async fn petstore::api::PetApi::attach_pet_files_with_http_info(&self, i64, Option<&petstore::api::options::AttachPetFilesOptions>) -> Result<petstore::ApiResult<petstore::models::ApiResponse>, petstore::errors::Error>
+async fn petstore::api::PetApi::attach_pet_image(&self, i64, Option<&petstore::api::options::AttachPetImageOptions>) -> Result<petstore::models::ApiResponse, petstore::errors::Error>
+async fn petstore::api::PetApi::attach_pet_image_with_http_info(&self, i64, Option<&petstore::api::options::AttachPetImageOptions>) -> Result<petstore::ApiResult<petstore::models::ApiResponse>, petstore::errors::Error>
 async fn petstore::api::PetApi::create_adoption(&self, petstore::models::Adoption, Option<&petstore::api::options::CreateAdoptionOptions>) -> Result<petstore::models::Adoption, petstore::errors::Error>
 async fn petstore::api::PetApi::create_adoption_with_http_info(&self, petstore::models::Adoption, Option<&petstore::api::options::CreateAdoptionOptions>) -> Result<petstore::ApiResult<petstore::models::Adoption>, petstore::errors::Error>
 async fn petstore::api::PetApi::delete_pet(&self, i64, Option<&petstore::api::options::DeletePetOptions>) -> Result<(), petstore::errors::Error>
@@ -337,6 +339,7 @@ enum petstore::models::TrackEntryTypeEnum
 enum petstore::models::TreatmentChoice
 enum petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 enum petstore::models::Vehicle
+enum petstore::models::Vessel
 enum petstore::models::WorkspaceOutcomeEnum
 enum petstore::models::WrapperInnerModesEnum
 field petstore::CallInfo::clock: Arc<dyn petstore::Clock>
@@ -411,6 +414,14 @@ field petstore::api::options::AttachPetFilesOptions::headers: HashMap<String, St
 field petstore::api::options::AttachPetFilesOptions::max_retries: Option<u32>
 field petstore::api::options::AttachPetFilesOptions::raw_query: Option<String>
 field petstore::api::options::AttachPetFilesOptions::timeout: Option<Duration>
+field petstore::api::options::AttachPetImageOptions::headers: HashMap<String, String>
+field petstore::api::options::AttachPetImageOptions::image: petstore::BodySource
+field petstore::api::options::AttachPetImageOptions::image_content_type: Option<String>
+field petstore::api::options::AttachPetImageOptions::max_retries: Option<u32>
+field petstore::api::options::AttachPetImageOptions::note: Option<String>
+field petstore::api::options::AttachPetImageOptions::note_x_note_id: Option<String>
+field petstore::api::options::AttachPetImageOptions::raw_query: Option<String>
+field petstore::api::options::AttachPetImageOptions::timeout: Option<Duration>
 field petstore::api::options::AuditShelvesOptions::headers: HashMap<String, String>
 field petstore::api::options::AuditShelvesOptions::max_retries: Option<u32>
 field petstore::api::options::AuditShelvesOptions::raw_query: Option<String>
@@ -999,6 +1010,8 @@ field petstore::models::ApprovedAdoption::approved_at: petstore::date_time::Date
 field petstore::models::ApprovedAdoption::outcome: String
 field petstore::models::AttachPetFilesRequest::caption: Option<String>
 field petstore::models::AttachPetFilesRequest::file: Vec<u8>
+field petstore::models::AttachPetImageRequest::image: Vec<u8>
+field petstore::models::AttachPetImageRequest::note: Option<String>
 field petstore::models::Audit::payload: Option<String>
 field petstore::models::Audit::score: Option<i32>
 field petstore::models::Audit::tags: Option<Vec<String>>
@@ -1007,6 +1020,9 @@ field petstore::models::BinaryVault::seal: Option<Vec<u8>>
 field petstore::models::BinaryVault::shards: Option<Vec<Vec<u8>>>
 field petstore::models::Blobs::additional_properties: HashMap<String, Vec<u8>>
 field petstore::models::Blobs::label: Option<String>
+field petstore::models::Boat::oar_count: Option<i32>
+field petstore::models::Boat::registration: String
+field petstore::models::Boat::vessel_type: String
 field petstore::models::Car::door_count: i32
 field petstore::models::Car::plate: String
 field petstore::models::Car::vehicle_type: String
@@ -1354,6 +1370,9 @@ field petstore::models::ShelfCounts::by_bin: Option<HashMap<String, i64>>
 field petstore::models::ShelfCounts::counts: Option<Vec<i64>>
 field petstore::models::ShelfLabel::text: Option<String>
 field petstore::models::ShelfSlot::aisle: Option<String>
+field petstore::models::Ship::registration: String
+field petstore::models::Ship::tonnage: i32
+field petstore::models::Ship::vessel_type: String
 field petstore::models::Shipment::customs_code: Option<String>
 field petstore::models::Shipment::kind: String
 field petstore::models::Shipment::postcode: Option<String>
@@ -1717,6 +1736,8 @@ fn petstore::api::PetApiTrait::append_pet_note(&self, i64, Option<&petstore::api
 fn petstore::api::PetApiTrait::append_pet_note_with_http_info(&self, i64, Option<&petstore::api::options::AppendPetNoteOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::attach_pet_files(&self, i64, Option<&petstore::api::options::AttachPetFilesOptions>) -> impl Future<Output = Result<petstore::models::ApiResponse, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::attach_pet_files_with_http_info(&self, i64, Option<&petstore::api::options::AttachPetFilesOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::ApiResponse>, petstore::errors::Error>>
+fn petstore::api::PetApiTrait::attach_pet_image(&self, i64, Option<&petstore::api::options::AttachPetImageOptions>) -> impl Future<Output = Result<petstore::models::ApiResponse, petstore::errors::Error>>
+fn petstore::api::PetApiTrait::attach_pet_image_with_http_info(&self, i64, Option<&petstore::api::options::AttachPetImageOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::ApiResponse>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::create_adoption(&self, petstore::models::Adoption, Option<&petstore::api::options::CreateAdoptionOptions>) -> impl Future<Output = Result<petstore::models::Adoption, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::create_adoption_with_http_info(&self, petstore::models::Adoption, Option<&petstore::api::options::CreateAdoptionOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::Adoption>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::delete_pet(&self, i64, Option<&petstore::api::options::DeletePetOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
@@ -1970,6 +1991,14 @@ fn petstore::api::options::AttachPetFilesOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::AttachPetFilesOptions::new(petstore::BodySource) -> Self
 fn petstore::api::options::AttachPetFilesOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::AttachPetFilesOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::AttachPetImageOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::AttachPetImageOptions::image_content_type(self, String) -> Self
+fn petstore::api::options::AttachPetImageOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::AttachPetImageOptions::new(petstore::BodySource) -> Self
+fn petstore::api::options::AttachPetImageOptions::note(self, String) -> Self
+fn petstore::api::options::AttachPetImageOptions::note_x_note_id(self, String) -> Self
+fn petstore::api::options::AttachPetImageOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::AttachPetImageOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::AuditShelvesOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::AuditShelvesOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::AuditShelvesOptions::new() -> Self
@@ -2592,6 +2621,7 @@ fn petstore::api::options::WatchOrdersOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::WatchOrdersOptions::status(self, String) -> Self
 fn petstore::api::options::WatchOrdersOptions::timeout(self, Duration) -> Self
 fn petstore::api_client::MultipartValue::encoded(petstore::api_client::MultipartValue, Option<&str>, &[(&str, &str)]) -> Self
+fn petstore::api_client::MultipartValue::encoded_chosen(petstore::api_client::MultipartValue, Option<String>, Vec<(String, String)>) -> Self
 fn petstore::api_client::RequestOptions::cancellation_token(self, Option<tokio_util::CancellationToken>) -> Self
 fn petstore::api_client::RequestOptions::deadline(self, Option<Instant>) -> Self
 fn petstore::api_client::RequestOptions::idle_timeout(self, Option<Duration>) -> Self
@@ -2845,6 +2875,9 @@ fn petstore::models::ApprovedAdoption::with_approved_at(self, petstore::date_tim
 fn petstore::models::AttachPetFilesRequest::new(Vec<u8>) -> Self
 fn petstore::models::AttachPetFilesRequest::with_caption(self, String) -> Self
 fn petstore::models::AttachPetFilesRequest::with_file(self, Vec<u8>) -> Self
+fn petstore::models::AttachPetImageRequest::new(Vec<u8>) -> Self
+fn petstore::models::AttachPetImageRequest::with_image(self, Vec<u8>) -> Self
+fn petstore::models::AttachPetImageRequest::with_note(self, String) -> Self
 fn petstore::models::Audit::new() -> Self
 fn petstore::models::Audit::with_payload(self, String) -> Self
 fn petstore::models::Audit::with_score(self, i32) -> Self
@@ -2857,6 +2890,9 @@ fn petstore::models::BinaryVault::with_shards(self, Vec<Vec<u8>>) -> Self
 fn petstore::models::Blobs::new() -> Self
 fn petstore::models::Blobs::with_additional_properties(self, HashMap<String, Vec<u8>>) -> Self
 fn petstore::models::Blobs::with_label(self, String) -> Self
+fn petstore::models::Boat::new(String) -> Self
+fn petstore::models::Boat::with_oar_count(self, i32) -> Self
+fn petstore::models::Boat::with_registration(self, String) -> Self
 fn petstore::models::Bucket::all_values() -> Vec<petstore::models::Bucket>
 fn petstore::models::Car::new(String, i32) -> Self
 fn petstore::models::Car::with_door_count(self, i32) -> Self
@@ -3318,6 +3354,9 @@ fn petstore::models::ShelfLabel::new() -> Self
 fn petstore::models::ShelfLabel::with_text(self, String) -> Self
 fn petstore::models::ShelfSlot::new() -> Self
 fn petstore::models::ShelfSlot::with_aisle(self, String) -> Self
+fn petstore::models::Ship::new(String, i32) -> Self
+fn petstore::models::Ship::with_registration(self, String) -> Self
+fn petstore::models::Ship::with_tonnage(self, i32) -> Self
 fn petstore::models::Shipment::new(String) -> Self
 fn petstore::models::Shipment::with_customs_code(self, String) -> Self
 fn petstore::models::Shipment::with_kind(self, String) -> Self
@@ -3528,6 +3567,7 @@ impl Clone for petstore::api::options::AddPetTreatmentOptions
 impl Clone for petstore::api::options::AppendPetNoteOptions
 impl Clone for petstore::api::options::AttachNoticeImageOptions
 impl Clone for petstore::api::options::AttachPetFilesOptions
+impl Clone for petstore::api::options::AttachPetImageOptions
 impl Clone for petstore::api::options::AuditShelvesOptions
 impl Clone for petstore::api::options::Auditr153Options
 impl Clone for petstore::api::options::CountShelvesOptions
@@ -3712,11 +3752,13 @@ impl Clone for petstore::models::ApiResponse
 impl Clone for petstore::models::AppendPetNoteRequest
 impl Clone for petstore::models::ApprovedAdoption
 impl Clone for petstore::models::AttachPetFilesRequest
+impl Clone for petstore::models::AttachPetImageRequest
 impl Clone for petstore::models::Audit
 impl Clone for petstore::models::AuditShelvesResponse
 impl Clone for petstore::models::Availability
 impl Clone for petstore::models::BinaryVault
 impl Clone for petstore::models::Blobs
+impl Clone for petstore::models::Boat
 impl Clone for petstore::models::Bucket
 impl Clone for petstore::models::Car
 impl Clone for petstore::models::CatalogEntry
@@ -3897,6 +3939,7 @@ impl Clone for petstore::models::Shape
 impl Clone for petstore::models::ShelfCounts
 impl Clone for petstore::models::ShelfLabel
 impl Clone for petstore::models::ShelfSlot
+impl Clone for petstore::models::Ship
 impl Clone for petstore::models::Shipment
 impl Clone for petstore::models::Slot
 impl Clone for petstore::models::SlotChoice
@@ -3953,6 +3996,7 @@ impl Clone for petstore::models::UploadPetDocumentRequest
 impl Clone for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Clone for petstore::models::UpstreamFailure
 impl Clone for petstore::models::Vehicle
+impl Clone for petstore::models::Vessel
 impl Clone for petstore::models::WarehouseStockEntryCafe
 impl Clone for petstore::models::WeeklyRestriction
 impl Clone for petstore::models::WetFood
@@ -4012,6 +4056,7 @@ impl Debug for petstore::api::options::AddPetTreatmentOptions
 impl Debug for petstore::api::options::AppendPetNoteOptions
 impl Debug for petstore::api::options::AttachNoticeImageOptions
 impl Debug for petstore::api::options::AttachPetFilesOptions
+impl Debug for petstore::api::options::AttachPetImageOptions
 impl Debug for petstore::api::options::AuditShelvesOptions
 impl Debug for petstore::api::options::Auditr153Options
 impl Debug for petstore::api::options::CountShelvesOptions
@@ -4232,11 +4277,13 @@ impl Debug for petstore::models::ApiResponse
 impl Debug for petstore::models::AppendPetNoteRequest
 impl Debug for petstore::models::ApprovedAdoption
 impl Debug for petstore::models::AttachPetFilesRequest
+impl Debug for petstore::models::AttachPetImageRequest
 impl Debug for petstore::models::Audit
 impl Debug for petstore::models::AuditShelvesResponse
 impl Debug for petstore::models::Availability
 impl Debug for petstore::models::BinaryVault
 impl Debug for petstore::models::Blobs
+impl Debug for petstore::models::Boat
 impl Debug for petstore::models::Bucket
 impl Debug for petstore::models::Car
 impl Debug for petstore::models::CatalogEntry
@@ -4417,6 +4464,7 @@ impl Debug for petstore::models::Shape
 impl Debug for petstore::models::ShelfCounts
 impl Debug for petstore::models::ShelfLabel
 impl Debug for petstore::models::ShelfSlot
+impl Debug for petstore::models::Ship
 impl Debug for petstore::models::Shipment
 impl Debug for petstore::models::Slot
 impl Debug for petstore::models::SlotChoice
@@ -4473,6 +4521,7 @@ impl Debug for petstore::models::UploadPetDocumentRequest
 impl Debug for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Debug for petstore::models::UpstreamFailure
 impl Debug for petstore::models::Vehicle
+impl Debug for petstore::models::Vessel
 impl Debug for petstore::models::WarehouseStockEntryCafe
 impl Debug for petstore::models::WeeklyRestriction
 impl Debug for petstore::models::WetFood
@@ -4632,10 +4681,12 @@ impl Default for petstore::models::ApiResponse
 impl Default for petstore::models::AppendPetNoteRequest
 impl Default for petstore::models::ApprovedAdoption
 impl Default for petstore::models::AttachPetFilesRequest
+impl Default for petstore::models::AttachPetImageRequest
 impl Default for petstore::models::Audit
 impl Default for petstore::models::Availability
 impl Default for petstore::models::BinaryVault
 impl Default for petstore::models::Blobs
+impl Default for petstore::models::Boat
 impl Default for petstore::models::Bucket
 impl Default for petstore::models::Car
 impl Default for petstore::models::CatalogEntryBase
@@ -4797,6 +4848,7 @@ impl Default for petstore::models::SetPetPreferencesRequest
 impl Default for petstore::models::ShelfCounts
 impl Default for petstore::models::ShelfLabel
 impl Default for petstore::models::ShelfSlot
+impl Default for petstore::models::Ship
 impl Default for petstore::models::Shipment
 impl Default for petstore::models::Slot
 impl Default for petstore::models::SlotChoice2
@@ -5002,8 +5054,10 @@ impl Eq for petstore::models::ApiResponse
 impl Eq for petstore::models::AppendPetNoteRequest
 impl Eq for petstore::models::ApprovedAdoption
 impl Eq for petstore::models::AttachPetFilesRequest
+impl Eq for petstore::models::AttachPetImageRequest
 impl Eq for petstore::models::Audit
 impl Eq for petstore::models::Availability
+impl Eq for petstore::models::Boat
 impl Eq for petstore::models::Bucket
 impl Eq for petstore::models::Car
 impl Eq for petstore::models::CatalogEntry
@@ -5139,6 +5193,7 @@ impl Eq for petstore::models::SetPetAvatarRequest
 impl Eq for petstore::models::SetPetAvatarThumbnailRequest
 impl Eq for petstore::models::ShelfLabel
 impl Eq for petstore::models::ShelfSlot
+impl Eq for petstore::models::Ship
 impl Eq for petstore::models::Shipment
 impl Eq for petstore::models::SlotChoice
 impl Eq for petstore::models::Stage
@@ -5185,6 +5240,7 @@ impl Eq for petstore::models::UploadPetDocumentRequest
 impl Eq for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Eq for petstore::models::UpstreamFailure
 impl Eq for petstore::models::Vehicle
+impl Eq for petstore::models::Vessel
 impl Eq for petstore::models::WarehouseStockEntryCafe
 impl Eq for petstore::models::WeeklyRestriction
 impl Eq for petstore::models::WetFood
@@ -5318,8 +5374,10 @@ impl Hash for petstore::models::ApiResponse
 impl Hash for petstore::models::AppendPetNoteRequest
 impl Hash for petstore::models::ApprovedAdoption
 impl Hash for petstore::models::AttachPetFilesRequest
+impl Hash for petstore::models::AttachPetImageRequest
 impl Hash for petstore::models::Audit
 impl Hash for petstore::models::Availability
+impl Hash for petstore::models::Boat
 impl Hash for petstore::models::Bucket
 impl Hash for petstore::models::Car
 impl Hash for petstore::models::CatalogEntry
@@ -5455,6 +5513,7 @@ impl Hash for petstore::models::SetPetAvatarRequest
 impl Hash for petstore::models::SetPetAvatarThumbnailRequest
 impl Hash for petstore::models::ShelfLabel
 impl Hash for petstore::models::ShelfSlot
+impl Hash for petstore::models::Ship
 impl Hash for petstore::models::Shipment
 impl Hash for petstore::models::SlotChoice
 impl Hash for petstore::models::Stage
@@ -5501,6 +5560,7 @@ impl Hash for petstore::models::UploadPetDocumentRequest
 impl Hash for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Hash for petstore::models::UpstreamFailure
 impl Hash for petstore::models::Vehicle
+impl Hash for petstore::models::Vessel
 impl Hash for petstore::models::WarehouseStockEntryCafe
 impl Hash for petstore::models::WeeklyRestriction
 impl Hash for petstore::models::WetFood
@@ -5557,11 +5617,13 @@ impl PartialEq for petstore::models::ApiResponse
 impl PartialEq for petstore::models::AppendPetNoteRequest
 impl PartialEq for petstore::models::ApprovedAdoption
 impl PartialEq for petstore::models::AttachPetFilesRequest
+impl PartialEq for petstore::models::AttachPetImageRequest
 impl PartialEq for petstore::models::Audit
 impl PartialEq for petstore::models::AuditShelvesResponse
 impl PartialEq for petstore::models::Availability
 impl PartialEq for petstore::models::BinaryVault
 impl PartialEq for petstore::models::Blobs
+impl PartialEq for petstore::models::Boat
 impl PartialEq for petstore::models::Bucket
 impl PartialEq for petstore::models::Car
 impl PartialEq for petstore::models::CatalogEntry
@@ -5742,6 +5804,7 @@ impl PartialEq for petstore::models::Shape
 impl PartialEq for petstore::models::ShelfCounts
 impl PartialEq for petstore::models::ShelfLabel
 impl PartialEq for petstore::models::ShelfSlot
+impl PartialEq for petstore::models::Ship
 impl PartialEq for petstore::models::Shipment
 impl PartialEq for petstore::models::Slot
 impl PartialEq for petstore::models::SlotChoice
@@ -5798,6 +5861,7 @@ impl PartialEq for petstore::models::UploadPetDocumentRequest
 impl PartialEq for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl PartialEq for petstore::models::UpstreamFailure
 impl PartialEq for petstore::models::Vehicle
+impl PartialEq for petstore::models::Vessel
 impl PartialEq for petstore::models::WarehouseStockEntryCafe
 impl PartialEq for petstore::models::WeeklyRestriction
 impl PartialEq for petstore::models::WetFood
@@ -5853,11 +5917,13 @@ impl StructuralPartialEq for petstore::models::ApiResponse
 impl StructuralPartialEq for petstore::models::AppendPetNoteRequest
 impl StructuralPartialEq for petstore::models::ApprovedAdoption
 impl StructuralPartialEq for petstore::models::AttachPetFilesRequest
+impl StructuralPartialEq for petstore::models::AttachPetImageRequest
 impl StructuralPartialEq for petstore::models::Audit
 impl StructuralPartialEq for petstore::models::AuditShelvesResponse
 impl StructuralPartialEq for petstore::models::Availability
 impl StructuralPartialEq for petstore::models::BinaryVault
 impl StructuralPartialEq for petstore::models::Blobs
+impl StructuralPartialEq for petstore::models::Boat
 impl StructuralPartialEq for petstore::models::Bucket
 impl StructuralPartialEq for petstore::models::Car
 impl StructuralPartialEq for petstore::models::CatalogEntry
@@ -6038,6 +6104,7 @@ impl StructuralPartialEq for petstore::models::Shape
 impl StructuralPartialEq for petstore::models::ShelfCounts
 impl StructuralPartialEq for petstore::models::ShelfLabel
 impl StructuralPartialEq for petstore::models::ShelfSlot
+impl StructuralPartialEq for petstore::models::Ship
 impl StructuralPartialEq for petstore::models::Shipment
 impl StructuralPartialEq for petstore::models::Slot
 impl StructuralPartialEq for petstore::models::SlotChoice
@@ -6094,6 +6161,7 @@ impl StructuralPartialEq for petstore::models::UploadPetDocumentRequest
 impl StructuralPartialEq for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl StructuralPartialEq for petstore::models::UpstreamFailure
 impl StructuralPartialEq for petstore::models::Vehicle
+impl StructuralPartialEq for petstore::models::Vessel
 impl StructuralPartialEq for petstore::models::WarehouseStockEntryCafe
 impl StructuralPartialEq for petstore::models::WeeklyRestriction
 impl StructuralPartialEq for petstore::models::WetFood
@@ -6324,11 +6392,13 @@ impl serde::Serialize for petstore::models::ApiResponse
 impl serde::Serialize for petstore::models::AppendPetNoteRequest
 impl serde::Serialize for petstore::models::ApprovedAdoption
 impl serde::Serialize for petstore::models::AttachPetFilesRequest
+impl serde::Serialize for petstore::models::AttachPetImageRequest
 impl serde::Serialize for petstore::models::Audit
 impl serde::Serialize for petstore::models::AuditShelvesResponse
 impl serde::Serialize for petstore::models::Availability
 impl serde::Serialize for petstore::models::BinaryVault
 impl serde::Serialize for petstore::models::Blobs
+impl serde::Serialize for petstore::models::Boat
 impl serde::Serialize for petstore::models::Bucket
 impl serde::Serialize for petstore::models::Car
 impl serde::Serialize for petstore::models::CatalogEntry
@@ -6509,6 +6579,7 @@ impl serde::Serialize for petstore::models::Shape
 impl serde::Serialize for petstore::models::ShelfCounts
 impl serde::Serialize for petstore::models::ShelfLabel
 impl serde::Serialize for petstore::models::ShelfSlot
+impl serde::Serialize for petstore::models::Ship
 impl serde::Serialize for petstore::models::Shipment
 impl serde::Serialize for petstore::models::Slot
 impl serde::Serialize for petstore::models::SlotChoice
@@ -6565,6 +6636,7 @@ impl serde::Serialize for petstore::models::UploadPetDocumentRequest
 impl serde::Serialize for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl serde::Serialize for petstore::models::UpstreamFailure
 impl serde::Serialize for petstore::models::Vehicle
+impl serde::Serialize for petstore::models::Vessel
 impl serde::Serialize for petstore::models::WarehouseStockEntryCafe
 impl serde::Serialize for petstore::models::WeeklyRestriction
 impl serde::Serialize for petstore::models::WetFood
@@ -6605,11 +6677,13 @@ impl<'de> serde::Deserialize<'de> for petstore::models::ApiResponse
 impl<'de> serde::Deserialize<'de> for petstore::models::AppendPetNoteRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::ApprovedAdoption
 impl<'de> serde::Deserialize<'de> for petstore::models::AttachPetFilesRequest
+impl<'de> serde::Deserialize<'de> for petstore::models::AttachPetImageRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::Audit
 impl<'de> serde::Deserialize<'de> for petstore::models::AuditShelvesResponse
 impl<'de> serde::Deserialize<'de> for petstore::models::Availability
 impl<'de> serde::Deserialize<'de> for petstore::models::BinaryVault
 impl<'de> serde::Deserialize<'de> for petstore::models::Blobs
+impl<'de> serde::Deserialize<'de> for petstore::models::Boat
 impl<'de> serde::Deserialize<'de> for petstore::models::Bucket
 impl<'de> serde::Deserialize<'de> for petstore::models::Car
 impl<'de> serde::Deserialize<'de> for petstore::models::CatalogEntry
@@ -6790,6 +6864,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::Shape
 impl<'de> serde::Deserialize<'de> for petstore::models::ShelfCounts
 impl<'de> serde::Deserialize<'de> for petstore::models::ShelfLabel
 impl<'de> serde::Deserialize<'de> for petstore::models::ShelfSlot
+impl<'de> serde::Deserialize<'de> for petstore::models::Ship
 impl<'de> serde::Deserialize<'de> for petstore::models::Shipment
 impl<'de> serde::Deserialize<'de> for petstore::models::Slot
 impl<'de> serde::Deserialize<'de> for petstore::models::SlotChoice
@@ -6846,6 +6921,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::UploadPetDocumentRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::UpstreamFailure
 impl<'de> serde::Deserialize<'de> for petstore::models::Vehicle
+impl<'de> serde::Deserialize<'de> for petstore::models::Vessel
 impl<'de> serde::Deserialize<'de> for petstore::models::WarehouseStockEntryCafe
 impl<'de> serde::Deserialize<'de> for petstore::models::WeeklyRestriction
 impl<'de> serde::Deserialize<'de> for petstore::models::WetFood
@@ -7027,6 +7103,7 @@ struct petstore::api::options::AddPetTreatmentOptions
 struct petstore::api::options::AppendPetNoteOptions
 struct petstore::api::options::AttachNoticeImageOptions
 struct petstore::api::options::AttachPetFilesOptions
+struct petstore::api::options::AttachPetImageOptions
 struct petstore::api::options::AuditShelvesOptions
 struct petstore::api::options::Auditr153Options
 struct petstore::api::options::CountShelvesOptions
@@ -7231,9 +7308,11 @@ struct petstore::models::ApiResponse
 struct petstore::models::AppendPetNoteRequest
 struct petstore::models::ApprovedAdoption
 struct petstore::models::AttachPetFilesRequest
+struct petstore::models::AttachPetImageRequest
 struct petstore::models::Audit
 struct petstore::models::BinaryVault
 struct petstore::models::Blobs
+struct petstore::models::Boat
 struct petstore::models::Car
 struct petstore::models::CatalogEntryBase
 struct petstore::models::Category
@@ -7363,6 +7442,7 @@ struct petstore::models::SetPetPreferencesRequest
 struct petstore::models::ShelfCounts
 struct petstore::models::ShelfLabel
 struct petstore::models::ShelfSlot
+struct petstore::models::Ship
 struct petstore::models::Shipment
 struct petstore::models::Slot
 struct petstore::models::SlotChoice2
@@ -7746,6 +7826,8 @@ variant petstore::models::UploadPetDocumentRequestDocumentTypeEnum::MicrochipRec
 variant petstore::models::UploadPetDocumentRequestDocumentTypeEnum::VaccinationRecord
 variant petstore::models::Vehicle::Car(petstore::models::Car)
 variant petstore::models::Vehicle::Truck(petstore::models::Truck)
+variant petstore::models::Vessel::Boat(petstore::models::Boat)
+variant petstore::models::Vessel::Ship(petstore::models::Ship)
 variant petstore::models::WorkspaceOutcomeEnum::InvalidProfile
 variant petstore::models::WorkspaceOutcomeEnum::ReservedName
 variant petstore::models::WrapperInnerModesEnum::High

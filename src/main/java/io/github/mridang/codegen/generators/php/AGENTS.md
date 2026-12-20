@@ -292,6 +292,12 @@ Why: identical multipart bytes from both transports, because one encoder serves 
 Where: `base_api.mustache`, `abstract_api_client.mustache`, `encoded_part.mustache`, `api/operation_prelude.mustache` (and its copy in `api/api.mustache`).
 Test: `BaseApiTest` (serializationwire 502, 503), `DefaultApiClientTest`, `MultipartModelPart` fixture.
 
+### Multipart part content types and headers (D297, D298)
+Rule: a multipart part whose Encoding Object lists several content types, or a range such as `image/*`, gets an optional `<part>ContentType` argument on the Options class, a nullable `string`. `ValueSerializer::partContentType($field, $chosen, $allowed)` returns the chosen type after a case-insensitive check that ignores parameters and matches a range; any other type raises `SerializationException` ("Part '<part>' content type '<x>' is not one of: <list>"). Unset, the part keeps the SDK's default. A part header with no fixed value gets an optional `<part><Header>` argument; `ValueSerializer::partHeaders($field, $fixed, $supplied)` appends the supplied headers after the fixed ones in declaration order, leaves out the unset ones, and raises `SerializationException` ("Part header '<Header>' of part '<part>' contains a line break or control character") for a value with a control character other than tab or 0x7f.
+Why: the same options and refusals as the other eleven SDKs; a value that would break the multipart framing is refused before anything is sent.
+Where: `value_serializer.mustache` (the two helpers), `PhpOperationView` (`partTypeExpression`, `partHeadersExpression`), `api/operation_prelude.mustache`.
+Test: `BaseApiTest` (serializationwire 504 to 509, the petstore `attachPetImage` operation).
+
 ### Required string parameters and error naming (D28, R-empty-required)
 Rule: a required string parameter (path, query, header, form, cookie) must be non-empty, else `\InvalidArgumentException("Missing the required parameter '<name>' when calling <Class>.<operation>")`, naming the caller-facing `{{paramName}}`; the exception is a query parameter with `allowEmptyValue: true`. A null required Options object reports the same message.
 Why: an empty string is not a present value; one message in all twelve.

@@ -26,6 +26,7 @@ import com.example.petstore.TransportOptions;
 import com.example.petstore.api.options.AddPetOptions;
 import com.example.petstore.api.options.AddPetPhotosOptions;
 import com.example.petstore.api.options.AttachPetFilesOptions;
+import com.example.petstore.api.options.AttachPetImageOptions;
 import com.example.petstore.api.options.DeletePetOptions;
 import com.example.petstore.api.options.FindPetsByStatusOptions;
 import com.example.petstore.api.options.GetPetByNameOptions;
@@ -1423,6 +1424,189 @@ class PetApiTest {
                   "",
                   "abc",
                   ""));
+    } finally {
+      server.stop(0);
+    }
+  }
+
+  private static HttpServer startWireCaptureServer(byte[][] capturedBody) throws Exception {
+    HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
+    server.createContext(
+        "/",
+        exchange -> {
+          capturedBody[0] = exchange.getRequestBody().readAllBytes();
+          byte[] responseBytes =
+              "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}".getBytes(StandardCharsets.UTF_8);
+          exchange.getResponseHeaders().set("Content-Type", "application/json");
+          exchange.sendResponseHeaders(200, responseBytes.length);
+          exchange.getResponseBody().write(responseBytes);
+          exchange.getResponseBody().close();
+        });
+    server.start();
+    return server;
+  }
+
+  private static PetApi petApiFor(HttpServer server) {
+    String baseUrl = "http://localhost:" + server.getAddress().getPort();
+    return new PetApi(new DefaultApiClient(), Configuration.builder().baseUrl(baseUrl).build());
+  }
+
+  @Test
+  @Tag("serializationwire504")
+  @DisplayName("a multipart part with a chosen content type sends that type as its content type")
+  void multipartPartWithAChosenContentTypeSendsThatTypeAsItsContentType() throws Exception {
+    final byte[][] capturedBody = new byte[1][];
+    HttpServer server = startWireCaptureServer(capturedBody);
+    try {
+      petApiFor(server)
+          .attachPetImage(
+              1L,
+              new AttachPetImageOptions(BodySource.of("abc".getBytes(StandardCharsets.UTF_8)))
+                  .imageContentType("image/jpeg"));
+
+      assertNotNull(capturedBody[0]);
+      assertThat(new String(capturedBody[0], StandardCharsets.UTF_8))
+          .contains(
+              String.join(
+                  "\r\n",
+                  "Content-Disposition: form-data; name=\"image\"; filename=\"image\"",
+                  "Content-Type: image/jpeg",
+                  "",
+                  "abc"));
+    } finally {
+      server.stop(0);
+    }
+  }
+
+  @Test
+  @Tag("serializationwire505")
+  @DisplayName("a multipart part with no chosen content type is sent as it was before")
+  void multipartPartWithNoChosenContentTypeIsSentAsItWasBefore() throws Exception {
+    final byte[][] capturedBody = new byte[1][];
+    HttpServer server = startWireCaptureServer(capturedBody);
+    try {
+      petApiFor(server)
+          .attachPetImage(
+              1L, new AttachPetImageOptions(BodySource.of("abc".getBytes(StandardCharsets.UTF_8))));
+
+      assertNotNull(capturedBody[0]);
+      assertThat(new String(capturedBody[0], StandardCharsets.UTF_8))
+          .contains(
+              String.join(
+                  "\r\n",
+                  "Content-Disposition: form-data; name=\"image\"; filename=\"image\"",
+                  "Content-Type: application/octet-stream",
+                  "",
+                  "abc"));
+    } finally {
+      server.stop(0);
+    }
+  }
+
+  @Test
+  @Tag("serializationwire506")
+  @DisplayName("a chosen content type outside the declared list is refused and nothing is sent")
+  void chosenContentTypeOutsideTheDeclaredListIsRefusedAndNothingIsSent() throws Exception {
+    final byte[][] capturedBody = new byte[1][];
+    HttpServer server = startWireCaptureServer(capturedBody);
+    try {
+      PetApi petApi = petApiFor(server);
+
+      assertThatThrownBy(
+              () ->
+                  petApi.attachPetImage(
+                      1L,
+                      new AttachPetImageOptions(
+                              BodySource.of("abc".getBytes(StandardCharsets.UTF_8)))
+                          .imageContentType("text/html")))
+          .isInstanceOf(com.example.petstore.errors.SerializationException.class)
+          .hasMessageContaining(
+              "Part 'image' content type 'text/html' is not one of: image/png, image/jpeg");
+      assertThat(capturedBody[0]).isNull();
+    } finally {
+      server.stop(0);
+    }
+  }
+
+  @Test
+  @Tag("serializationwire507")
+  @DisplayName("a supplied part header is sent on its part after the fixed headers")
+  void suppliedPartHeaderIsSentOnItsPartAfterTheFixedHeaders() throws Exception {
+    final byte[][] capturedBody = new byte[1][];
+    HttpServer server = startWireCaptureServer(capturedBody);
+    try {
+      petApiFor(server)
+          .attachPetImage(
+              1L,
+              new AttachPetImageOptions(BodySource.of("abc".getBytes(StandardCharsets.UTF_8)))
+                  .note("hi")
+                  .noteXNoteId("n-42"));
+
+      assertNotNull(capturedBody[0]);
+      assertThat(new String(capturedBody[0], StandardCharsets.UTF_8))
+          .contains(
+              String.join(
+                  "\r\n",
+                  "Content-Disposition: form-data; name=\"note\"",
+                  "Content-Type: text/plain",
+                  "X-Note-Format: plain",
+                  "X-Note-Id: n-42",
+                  "",
+                  "hi"));
+    } finally {
+      server.stop(0);
+    }
+  }
+
+  @Test
+  @Tag("serializationwire508")
+  @DisplayName("a part header value holding a line break is refused and nothing is sent")
+  void partHeaderValueHoldingALineBreakIsRefusedAndNothingIsSent() throws Exception {
+    final byte[][] capturedBody = new byte[1][];
+    HttpServer server = startWireCaptureServer(capturedBody);
+    try {
+      PetApi petApi = petApiFor(server);
+
+      assertThatThrownBy(
+              () ->
+                  petApi.attachPetImage(
+                      1L,
+                      new AttachPetImageOptions(
+                              BodySource.of("abc".getBytes(StandardCharsets.UTF_8)))
+                          .note("hi")
+                          .noteXNoteId("n-42\r\nX-Injected: yes")))
+          .isInstanceOf(com.example.petstore.errors.SerializationException.class)
+          .hasMessageContaining(
+              "Part header 'X-Note-Id' of part 'note' contains a line break or control character");
+      assertThat(capturedBody[0]).isNull();
+    } finally {
+      server.stop(0);
+    }
+  }
+
+  @Test
+  @Tag("serializationwire509")
+  @DisplayName("a part header that is not supplied is not sent and the fixed header still is")
+  void partHeaderThatIsNotSuppliedIsNotSentAndTheFixedHeaderStillIs() throws Exception {
+    final byte[][] capturedBody = new byte[1][];
+    HttpServer server = startWireCaptureServer(capturedBody);
+    try {
+      petApiFor(server)
+          .attachPetImage(
+              1L,
+              new AttachPetImageOptions(BodySource.of("abc".getBytes(StandardCharsets.UTF_8)))
+                  .note("hi"));
+
+      assertNotNull(capturedBody[0]);
+      assertThat(new String(capturedBody[0], StandardCharsets.UTF_8))
+          .contains(
+              String.join(
+                  "\r\n",
+                  "Content-Disposition: form-data; name=\"note\"",
+                  "Content-Type: text/plain",
+                  "X-Note-Format: plain",
+                  "",
+                  "hi"));
     } finally {
       server.stop(0);
     }

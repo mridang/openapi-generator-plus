@@ -729,6 +729,14 @@ describe 'Composed Schema' do
 
       _(serialized).must_include('"vehicleType":"car"')
     end
+
+    # bhv: serializationobject302
+    it 'an all Of subtype of a base with an optional discriminator writes its mapping value' do
+      boat = Petstore::Client::Models::Boat.new(registration: 'R-1')
+      serialized = Petstore::Client::ObjectSerializer.serialize(boat)
+
+      _(serialized).must_include('"vesselType":"boat"')
+    end
   end
 
   # bhv: unions022

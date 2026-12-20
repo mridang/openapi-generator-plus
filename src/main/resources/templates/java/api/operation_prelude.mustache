@@ -228,10 +228,10 @@
         ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{vendorExtensions.decided.formAllowReserved}});
 {{/requiredStyledField}}
 {{#requiredTypedPart}}
-        formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), "{{{partContentTypeLiteral}}}", java.util.List.of({{#partHeaderLiterals}}{{lead}}java.util.Map.entry("{{{name}}}", "{{{value}}}"){{/partHeaderLiterals}}), {{{partNestedLiteral}}}));
+        formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), "{{{partContentTypeLiteral}}}", {{{partHeadersExpression}}}, {{{partNestedLiteral}}}));
 {{/requiredTypedPart}}
 {{#requiredUntypedPart}}
-        formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), null, java.util.List.of({{#partHeaderLiterals}}{{lead}}java.util.Map.entry("{{{name}}}", "{{{value}}}"){{/partHeaderLiterals}}), {{{partNestedLiteral}}}));
+        formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), {{{partTypeExpression}}}, {{{partHeadersExpression}}}, {{{partNestedLiteral}}}));
 {{/requiredUntypedPart}}
 {{#requiredReservedField}}
         formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.maybeAllowReserved(options.{{vendorExtensions.decided.getterName}}(), true));
@@ -246,12 +246,12 @@
 {{/optionalStyledField}}
 {{#optionalTypedPart}}
         if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
-            formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), "{{{partContentTypeLiteral}}}", java.util.List.of({{#partHeaderLiterals}}{{lead}}java.util.Map.entry("{{{name}}}", "{{{value}}}"){{/partHeaderLiterals}}), {{{partNestedLiteral}}}));
+            formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), "{{{partContentTypeLiteral}}}", {{{partHeadersExpression}}}, {{{partNestedLiteral}}}));
         }
 {{/optionalTypedPart}}
 {{#optionalUntypedPart}}
         if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
-            formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), null, java.util.List.of({{#partHeaderLiterals}}{{lead}}java.util.Map.entry("{{{name}}}", "{{{value}}}"){{/partHeaderLiterals}}), {{{partNestedLiteral}}}));
+            formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), {{{partTypeExpression}}}, {{{partHeadersExpression}}}, {{{partNestedLiteral}}}));
         }
 {{/optionalUntypedPart}}
 {{#optionalReservedField}}

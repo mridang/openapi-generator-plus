@@ -3829,3 +3829,14 @@ collection vendorExtensions.rust.nestedNamedList
 collection vendorExtensions.rust.nestedNamedPart
 collection vendorExtensions.rust.nestedPositional
 collection nestedArguments
+collection vendorExtensions.go.checkedParts
+collection vendorExtensions.go.optionalCheckedFields
+collection vendorExtensions.go.requiredCheckedFields
+collection vendorExtensions.py.dynamicPart
+collection supplied
+collection suppliedHeaders
+collection unsupplied
+collection vendorExtensions.rust.dynamicEncoded
+collection vendorExtensions.rust.staticEncoded
+collection checkedParts
+collection uncheckedParts

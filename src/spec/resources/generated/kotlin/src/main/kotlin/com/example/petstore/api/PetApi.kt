@@ -25,6 +25,7 @@ import com.example.petstore.api.options.AddPetPhotosOptions
 import com.example.petstore.api.options.AddPetTreatmentOptions
 import com.example.petstore.api.options.AppendPetNoteOptions
 import com.example.petstore.api.options.AttachPetFilesOptions
+import com.example.petstore.api.options.AttachPetImageOptions
 import com.example.petstore.api.options.CreateAdoptionOptions
 import com.example.petstore.api.options.DeletePetOptions
 import com.example.petstore.api.options.DownloadPetDocumentOptions
@@ -717,6 +718,90 @@ class PetApi :
             callRawQuery = callRawQuery,
             operationId = "attachPetFiles",
             urlTemplate = "/pet/{petId}/attachments",
+        )
+    }
+
+    /**
+     * Upload an image whose content type the caller chooses
+     * The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
+     * @param petId  (required)
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @return ApiResponse
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun attachPetImage(
+        petId: Long,
+        options: AttachPetImageOptions,
+    ): ApiResponse =
+        attachPetImageWithHttpInfo(
+            petId,
+            options,
+        ).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for attachPetImage but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /** Same as [attachPetImage] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun attachPetImageWithHttpInfo(
+        petId: Long,
+        options: AttachPetImageOptions,
+    ): ApiResult<ApiResponse> {
+        val callTimeout: Long? = options.timeout
+        val callHeaders: Map<String, String>? = options.headers
+        val callMaxRetries: Int? = options.maxRetries
+        val callRawQuery: String? = options.rawQuery
+        requireNotNull(petId) {
+            "Missing the required parameter 'petId' when calling PetApi.attachPetImage"
+        }
+        requireNotNull(options.image) {
+            "Missing the required parameter 'image' when calling PetApi.attachPetImage"
+        }
+        var path =
+            "/pet/{petId}/images"
+                .replace(
+                    "{" + "petId" + "}",
+                    ValueSerializer.serializeStyled("petId", petId, "path", "Long", null, "simple", false) as String,
+                )
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        val formBody = mutableMapOf<String, Any?>()
+        formBody["image"] =
+            ValueSerializer.encodedPart(
+                options.image,
+                ValueSerializer.partContentType("image", options.imageContentType, listOf("image/png", "image/jpeg")),
+                linkedMapOf(),
+            )
+        if (options.note != null) {
+            formBody["note"] =
+                ValueSerializer.encodedPart(
+                    options.note,
+                    "text/plain",
+                    ValueSerializer.partHeaders("note", linkedMapOf("X-Note-Format" to "plain"), "X-Note-Id" to options.noteXNoteId),
+                )
+        }
+
+        return invokeApiForResult<
+            ApiResponse,
+        >(
+            "POST",
+            path,
+            queryParams,
+            headerParams,
+            formBody,
+            arrayOf("application/json"),
+            "multipart/form-data",
+            schemeAuthenticator("petStoreBasic", "petStoreBearer"),
+            "PetApi.attachPetImage",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "attachPetImage",
+            urlTemplate = "/pet/{petId}/images",
         )
     }
 

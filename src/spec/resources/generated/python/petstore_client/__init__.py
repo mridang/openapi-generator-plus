@@ -96,11 +96,13 @@ __all__ = [
     "AppendPetNoteRequest",
     "ApprovedAdoption",
     "AttachPetFilesRequest",
+    "AttachPetImageRequest",
     "Audit",
     "AuditShelvesResponse",
     "Availability",
     "BinaryVault",
     "Blobs",
+    "Boat",
     "Bucket",
     "Car",
     "CatalogEntry",
@@ -262,6 +264,7 @@ __all__ = [
     "ShelfCounts",
     "ShelfLabel",
     "ShelfSlot",
+    "Ship",
     "Shipment",
     "Slot",
     "SlotChoice",
@@ -310,6 +313,7 @@ __all__ = [
     "UploadPetDocumentRequest",
     "UpstreamFailure",
     "Vehicle",
+    "Vessel",
     "WarehouseStockEntryCafe",
     "WeeklyRestriction",
     "WetFood",
@@ -463,6 +467,9 @@ from petstore_client.models.approved_adoption import (
 from petstore_client.models.attach_pet_files_request import (
     AttachPetFilesRequest as AttachPetFilesRequest,
 )
+from petstore_client.models.attach_pet_image_request import (
+    AttachPetImageRequest as AttachPetImageRequest,
+)
 from petstore_client.models.audit import (
     Audit as Audit,
 )
@@ -477,6 +484,9 @@ from petstore_client.models.binary_vault import (
 )
 from petstore_client.models.blobs import (
     Blobs as Blobs,
+)
+from petstore_client.models.boat import (
+    Boat as Boat,
 )
 from petstore_client.models.bucket import (
     Bucket as Bucket,
@@ -961,6 +971,9 @@ from petstore_client.models.shelf_label import (
 from petstore_client.models.shelf_slot import (
     ShelfSlot as ShelfSlot,
 )
+from petstore_client.models.ship import (
+    Ship as Ship,
+)
 from petstore_client.models.shipment import (
     Shipment as Shipment,
 )
@@ -1104,6 +1117,9 @@ from petstore_client.models.upstream_failure import (
 )
 from petstore_client.models.vehicle import (
     Vehicle as Vehicle,
+)
+from petstore_client.models.vessel import (
+    Vessel as Vessel,
 )
 from petstore_client.models.warehouse_stock_entry_cafe import (
     WarehouseStockEntryCafe as WarehouseStockEntryCafe,

@@ -3090,6 +3090,271 @@ void main() {
     );
 
     test(
+      'a multipart part whose encoding lists several content types is sent with the one the caller chose',
+      tags: ['serializationwire504'],
+      () async {
+        String receivedBody = '';
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) async {
+          receivedBody = await latin1.decoder.bind(request).join();
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write('{"code":200,"type":"","message":"ok"}')
+            ..close();
+        });
+
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          await api.attachPetImage(
+            1,
+            AttachPetImageOptions(
+              image: BodySource.of([97, 98, 99]),
+              imageContentType: 'image/jpeg',
+            ),
+          );
+
+          expect(
+            receivedBody,
+            contains(
+              'Content-Disposition: form-data; name="image"; filename="image"\r\n'
+              'Content-Type: image/jpeg\r\n\r\nabc',
+            ),
+          );
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'a multipart part whose encoding lists several content types is sent as before when the caller chooses none',
+      tags: ['serializationwire505'],
+      () async {
+        String receivedBody = '';
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) async {
+          receivedBody = await latin1.decoder.bind(request).join();
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write('{"code":200,"type":"","message":"ok"}')
+            ..close();
+        });
+
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          await api.attachPetImage(
+            1,
+            AttachPetImageOptions(image: BodySource.of([97, 98, 99])),
+          );
+
+          expect(
+            receivedBody,
+            contains(
+              'Content-Disposition: form-data; name="image"; filename="image"\r\n'
+              'Content-Type: application/octet-stream\r\n\r\nabc',
+            ),
+          );
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'a chosen content type outside the list the encoding declares is refused and nothing is sent',
+      tags: ['serializationwire506'],
+      () async {
+        var requests = 0;
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) async {
+          requests++;
+          await latin1.decoder.bind(request).join();
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write('{"code":200,"type":"","message":"ok"}')
+            ..close();
+        });
+
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          await expectLater(
+            api.attachPetImage(
+              1,
+              AttachPetImageOptions(
+                image: BodySource.of([97, 98, 99]),
+                imageContentType: 'text/html',
+              ),
+            ),
+            throwsA(
+              isA<SerializationException>().having(
+                (e) => e.toString(),
+                'message',
+                contains(
+                  "Part 'image' content type 'text/html' is not one of: image/png, image/jpeg",
+                ),
+              ),
+            ),
+          );
+          expect(requests, 0);
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'a supplied part header is sent after the fixed header of its part',
+      tags: ['serializationwire507'],
+      () async {
+        String receivedBody = '';
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) async {
+          receivedBody = await latin1.decoder.bind(request).join();
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write('{"code":200,"type":"","message":"ok"}')
+            ..close();
+        });
+
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          await api.attachPetImage(
+            1,
+            AttachPetImageOptions(
+              image: BodySource.of([97, 98, 99]),
+              note: 'hi',
+              noteXNoteId: 'n-42',
+            ),
+          );
+
+          expect(
+            receivedBody,
+            contains(
+              'Content-Disposition: form-data; name="note"\r\n'
+              'Content-Type: text/plain\r\n'
+              'X-Note-Format: plain\r\n'
+              'X-Note-Id: n-42\r\n\r\nhi',
+            ),
+          );
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'a supplied part header holding a line break is refused and nothing is sent',
+      tags: ['serializationwire508'],
+      () async {
+        var requests = 0;
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) async {
+          requests++;
+          await latin1.decoder.bind(request).join();
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write('{"code":200,"type":"","message":"ok"}')
+            ..close();
+        });
+
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          await expectLater(
+            api.attachPetImage(
+              1,
+              AttachPetImageOptions(
+                image: BodySource.of([97, 98, 99]),
+                note: 'hi',
+                noteXNoteId: 'n-42\r\nX-Injected: yes',
+              ),
+            ),
+            throwsA(
+              isA<SerializationException>().having(
+                (e) => e.toString(),
+                'message',
+                contains(
+                  "Part header 'X-Note-Id' of part 'note' contains a line break or control character",
+                ),
+              ),
+            ),
+          );
+          expect(requests, 0);
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'a part header the caller does not supply is not sent and the fixed one still is',
+      tags: ['serializationwire509'],
+      () async {
+        String receivedBody = '';
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) async {
+          receivedBody = await latin1.decoder.bind(request).join();
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write('{"code":200,"type":"","message":"ok"}')
+            ..close();
+        });
+
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          await api.attachPetImage(
+            1,
+            AttachPetImageOptions(
+              image: BodySource.of([97, 98, 99]),
+              note: 'hi',
+            ),
+          );
+
+          expect(
+            receivedBody,
+            contains(
+              'Content-Disposition: form-data; name="note"\r\n'
+              'Content-Type: text/plain\r\n'
+              'X-Note-Format: plain\r\n\r\nhi',
+            ),
+          );
+          expect(receivedBody, isNot(contains('X-Note-Id')));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
       'a date time form field is serialised in its canonical form',
       tags: ['operations075'],
       () async {
@@ -6970,7 +7235,7 @@ void main() {
 
         await client.pet.addPet(Pet(name: 'x', photoUrls: <String>{}), null);
 
-        expect(sent.single, equals('Bearer b-token'));
+        expect(sent.single, equals('Basic dTpw'));
       },
     );
 

@@ -2276,21 +2276,53 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 return List.of();
             }
             final Object contentType = decided().partContentType();
-            final List<Map<String, String>> headers = new ArrayList<>();
+            final String contentTypeExpression = decided().partTypeOption() != null
+                    ? partTypeExpression()
+                    : truthy(contentType)
+                            ? "\"" + escapeStringLiteralBody(String.valueOf(contentType)) + "\"" : "null";
+            return List.of(Map.of(
+                    "contentType", contentTypeExpression,
+                    "headersExpression", partHeadersExpression(),
+                    "nestedLiteral", OperationText.nestedExpression(decided().partNested())));
+        }
+
+        /** The content type of a part: the choice the caller made among those the encoding lists, or none (D297). */
+        private String partTypeExpression() {
+            final StringBuilder allowed = new StringBuilder();
+            for (final String type : decided().partChoices()) {
+                allowed.append(allowed.length() == 0 ? "" : ", ").append('"')
+                        .append(escapeStringLiteralBody(type)).append('"');
+            }
+            return "ValueSerializer.PartContentType(\"" + escapeStringLiteralBody(p.baseName) + "\", options."
+                    + NamingConvention.PASCAL_CASE.apply(java.util.Objects.requireNonNull(decided().partTypeOption()).getterName())
+                    + ", [" + allowed + "])";
+        }
+
+        /** The headers of a part: those the document fixes, then those the caller supplies (D298). */
+        private String partHeadersExpression() {
+            final StringBuilder fixed = new StringBuilder("[");
             final Object declared = decided().partHeaders();
             if (declared instanceof List) {
                 for (final Object header : (List<?>) declared) {
                     final Map<?, ?> entry = (Map<?, ?>) header;
-                    headers.add(Map.of("separator", headers.isEmpty() ? "" : ", ",
-                            "name", escapeStringLiteralBody(String.valueOf(entry.get("name"))),
-                            "value", escapeStringLiteralBody(String.valueOf(entry.get("value")))));
+                    fixed.append(fixed.length() == 1 ? "" : ", ").append("new(\"")
+                            .append(escapeStringLiteralBody(String.valueOf(entry.get("name")))).append("\", \"")
+                            .append(escapeStringLiteralBody(String.valueOf(entry.get("value")))).append("\")");
                 }
             }
-            return List.of(Map.of(
-                    "contentType", truthy(contentType)
-                            ? "\"" + escapeStringLiteralBody(String.valueOf(contentType)) + "\"" : "null",
-                    "headers", headers,
-                    "nestedLiteral", OperationText.nestedExpression(decided().partNested())));
+            fixed.append(']');
+            final List<DecidedParameter.PartHeaderOption> supplied = decided().partHeaderOptions();
+            if (supplied.isEmpty()) {
+                return fixed.toString();
+            }
+            final StringBuilder out = new StringBuilder("ValueSerializer.PartHeaders(\"")
+                    .append(escapeStringLiteralBody(p.baseName)).append("\", ").append(fixed);
+            for (final DecidedParameter.PartHeaderOption header : supplied) {
+                out.append(", ValueSerializer.PartHeader(\"").append(escapeStringLiteralBody(header.name()))
+                        .append("\", options.")
+                        .append(NamingConvention.PASCAL_CASE.apply(header.option().getterName())).append(')');
+            }
+            return out.append(')').toString();
         }
     }
 

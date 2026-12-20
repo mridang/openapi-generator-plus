@@ -91,6 +91,18 @@ func TestComposedSchema_AnAllOfSubtypeWritesItsDiscriminatorValueWhenSerialized(
 	}
 }
 
+// bhv: serializationobject302
+func TestComposedSchema_AnAllOfSubtypeOfABaseWithAnOptionalDiscriminatorWritesItsMappingValue(t *testing.T) {
+	t.Parallel()
+	data, err := json.Marshal(models.NewBoat("R-1"))
+	if err != nil {
+		t.Fatalf("failed to serialize Boat: %v", err)
+	}
+	if !strings.Contains(string(data), `"vesselType":"boat"`) {
+		t.Errorf("expected the discriminator in %s", data)
+	}
+}
+
 // ── oneOf with discriminator: PetFood ──
 
 // bhv: unions012

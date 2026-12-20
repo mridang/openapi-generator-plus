@@ -12,6 +12,7 @@ import {{invokerPackage}}.auth.PetStoreBearerAuthenticator
 import {{apiPackage}}.options.AddPetOptions
 import {{apiPackage}}.options.AddPetPhotosOptions
 import {{apiPackage}}.options.AttachPetFilesOptions
+import {{apiPackage}}.options.AttachPetImageOptions
 import {{apiPackage}}.options.DeletePetOptions
 import {{apiPackage}}.options.FindPetsByStatusOptions
 import {{apiPackage}}.options.GetPetByNameOptions
@@ -2413,6 +2414,222 @@ class PetApiTest {
                 ),
                 body,
             )
+        }
+
+        @Test
+        @Tag("serializationwire504")
+        @DisplayName("a multipart part whose encoding lists several content types is sent with the one the caller picks")
+        fun aMultipartPartWhoseEncodingListsSeveralContentTypesIsSentWithTheOneTheCallerPicks() {
+            var capturedBody: String? = null
+            val engine =
+                FakeEngine { request ->
+                    capturedBody = String(request.body.toByteArray(), Charsets.UTF_8)
+                    respond(
+                        content = """{"code":200,"type":"ok","message":"saved"}""",
+                        status = HttpStatusCode.OK,
+                        headers = headersOf("Content-Type", "application/json"),
+                    )
+                }
+            val config = Configuration.builder().baseUrl("http://localhost").build()
+            val api = PetApi(DefaultApiClient(HttpClient(engine)), config)
+
+            runBlocking {
+                api.attachPetImage(
+                    1L,
+                    AttachPetImageOptions(
+                        image = BodySource.of("img".toByteArray(Charsets.UTF_8)),
+                        imageContentType = "image/jpeg",
+                    ),
+                )
+            }
+
+            val body = capturedBody!!
+            assertTrue(
+                body.contains(
+                    "Content-Disposition: form-data; name=\"image\"; filename=\"image\"\r\n" +
+                        "Content-Type: image/jpeg\r\n\r\nimg\r\n",
+                ),
+                body,
+            )
+        }
+
+        @Test
+        @Tag("serializationwire505")
+        @DisplayName("a multipart part whose encoding lists several content types is sent with the default when none is picked")
+        fun aMultipartPartWhoseEncodingListsSeveralContentTypesIsSentWithTheDefaultWhenNoneIsPicked() {
+            var capturedBody: String? = null
+            val engine =
+                FakeEngine { request ->
+                    capturedBody = String(request.body.toByteArray(), Charsets.UTF_8)
+                    respond(
+                        content = """{"code":200,"type":"ok","message":"saved"}""",
+                        status = HttpStatusCode.OK,
+                        headers = headersOf("Content-Type", "application/json"),
+                    )
+                }
+            val config = Configuration.builder().baseUrl("http://localhost").build()
+            val api = PetApi(DefaultApiClient(HttpClient(engine)), config)
+
+            runBlocking {
+                api.attachPetImage(
+                    1L,
+                    AttachPetImageOptions(image = BodySource.of("img".toByteArray(Charsets.UTF_8))),
+                )
+            }
+
+            val body = capturedBody!!
+            assertTrue(
+                body.contains(
+                    "Content-Disposition: form-data; name=\"image\"; filename=\"image\"\r\n" +
+                        "Content-Type: application/octet-stream\r\n\r\nimg\r\n",
+                ),
+                body,
+            )
+        }
+
+        @Test
+        @Tag("serializationwire506")
+        @DisplayName("a content type outside the listed ones is refused with the serialization error and nothing is sent")
+        fun aContentTypeOutsideTheListedOnesIsRefusedWithTheSerializationErrorAndNothingIsSent() {
+            var sent = false
+            val engine =
+                FakeEngine { _ ->
+                    sent = true
+                    respond(
+                        content = """{"code":200,"type":"ok","message":"saved"}""",
+                        status = HttpStatusCode.OK,
+                        headers = headersOf("Content-Type", "application/json"),
+                    )
+                }
+            val config = Configuration.builder().baseUrl("http://localhost").build()
+            val api = PetApi(DefaultApiClient(HttpClient(engine)), config)
+
+            val ex =
+                assertThrows(SerializationException::class.java) {
+                    runBlocking {
+                        api.attachPetImage(
+                            1L,
+                            AttachPetImageOptions(
+                                image = BodySource.of("img".toByteArray(Charsets.UTF_8)),
+                                imageContentType = "text/html",
+                            ),
+                        )
+                    }
+                }
+
+            assertEquals("Part 'image' content type 'text/html' is not one of: image/png, image/jpeg", ex.message)
+            assertFalse(sent)
+        }
+
+        @Test
+        @Tag("serializationwire507")
+        @DisplayName("a supplied part header with no fixed value is sent on its part after the fixed headers")
+        fun aSuppliedPartHeaderWithNoFixedValueIsSentOnItsPartAfterTheFixedHeaders() {
+            var capturedBody: String? = null
+            val engine =
+                FakeEngine { request ->
+                    capturedBody = String(request.body.toByteArray(), Charsets.UTF_8)
+                    respond(
+                        content = """{"code":200,"type":"ok","message":"saved"}""",
+                        status = HttpStatusCode.OK,
+                        headers = headersOf("Content-Type", "application/json"),
+                    )
+                }
+            val config = Configuration.builder().baseUrl("http://localhost").build()
+            val api = PetApi(DefaultApiClient(HttpClient(engine)), config)
+
+            runBlocking {
+                api.attachPetImage(
+                    1L,
+                    AttachPetImageOptions(
+                        image = BodySource.of("img".toByteArray(Charsets.UTF_8)),
+                        note = "hi",
+                        noteXNoteId = "n-42",
+                    ),
+                )
+            }
+
+            val body = capturedBody!!
+            assertTrue(
+                body.contains(
+                    "Content-Disposition: form-data; name=\"note\"\r\n" +
+                        "Content-Type: text/plain\r\nX-Note-Format: plain\r\nX-Note-Id: n-42\r\n\r\nhi",
+                ),
+                body,
+            )
+        }
+
+        @Test
+        @Tag("serializationwire508")
+        @DisplayName("a part header value holding a line break is refused with the serialization error and nothing is sent")
+        fun aPartHeaderValueHoldingALineBreakIsRefusedWithTheSerializationErrorAndNothingIsSent() {
+            var sent = false
+            val engine =
+                FakeEngine { _ ->
+                    sent = true
+                    respond(
+                        content = """{"code":200,"type":"ok","message":"saved"}""",
+                        status = HttpStatusCode.OK,
+                        headers = headersOf("Content-Type", "application/json"),
+                    )
+                }
+            val config = Configuration.builder().baseUrl("http://localhost").build()
+            val api = PetApi(DefaultApiClient(HttpClient(engine)), config)
+
+            val ex =
+                assertThrows(SerializationException::class.java) {
+                    runBlocking {
+                        api.attachPetImage(
+                            1L,
+                            AttachPetImageOptions(
+                                image = BodySource.of("img".toByteArray(Charsets.UTF_8)),
+                                note = "hi",
+                                noteXNoteId = "n-42\r\nX-Injected: yes",
+                            ),
+                        )
+                    }
+                }
+
+            assertEquals("Part header 'X-Note-Id' of part 'note' contains a line break or control character", ex.message)
+            assertFalse(sent)
+        }
+
+        @Test
+        @Tag("serializationwire509")
+        @DisplayName("a part header with no fixed value that is not supplied is not sent and the fixed headers still are")
+        fun aPartHeaderWithNoFixedValueThatIsNotSuppliedIsNotSentAndTheFixedHeadersStillAre() {
+            var capturedBody: String? = null
+            val engine =
+                FakeEngine { request ->
+                    capturedBody = String(request.body.toByteArray(), Charsets.UTF_8)
+                    respond(
+                        content = """{"code":200,"type":"ok","message":"saved"}""",
+                        status = HttpStatusCode.OK,
+                        headers = headersOf("Content-Type", "application/json"),
+                    )
+                }
+            val config = Configuration.builder().baseUrl("http://localhost").build()
+            val api = PetApi(DefaultApiClient(HttpClient(engine)), config)
+
+            runBlocking {
+                api.attachPetImage(
+                    1L,
+                    AttachPetImageOptions(
+                        image = BodySource.of("img".toByteArray(Charsets.UTF_8)),
+                        note = "hi",
+                    ),
+                )
+            }
+
+            val body = capturedBody!!
+            assertTrue(
+                body.contains(
+                    "Content-Disposition: form-data; name=\"note\"\r\n" +
+                        "Content-Type: text/plain\r\nX-Note-Format: plain\r\n\r\nhi",
+                ),
+                body,
+            )
+            assertFalse(body.contains("X-Note-Id"), body)
         }
 
         @Test

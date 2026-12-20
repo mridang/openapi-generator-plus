@@ -180,7 +180,8 @@ public final class JavaRequestView {
                 final Object param = p.vendorExtensions.get("param");
                 item.put("partContentTypeLiteral", BetterJavaCodegen.escapeForJavaString(
                         param instanceof Map ? Objects.toString(((Map<?, ?>) param).get("partContentType"), "") : ""));
-                item.put("partHeaderLiterals", headerLiterals(d.partHeaders()));
+                item.put("partTypeExpression", typeExpression(p, d));
+                item.put("partHeadersExpression", headersExpression(p, d));
                 item.put("partNestedLiteral", JavaOperationView.nestedExpression(d.partNested()));
             } else {
                 kind = truthy(d.formAllowReserved()) ? "ReservedField" : "PlainField";
@@ -189,6 +190,42 @@ public final class JavaRequestView {
             out.add(item);
         }
         return out;
+    }
+
+    /** The content type of a part: the choice the caller made among those the encoding lists, or none. */
+    private static String typeExpression(final CodegenParameter part, final DecidedParameter decided) {
+        final DecidedParameter option = decided.partTypeOption();
+        if (option == null) {
+            return "null";
+        }
+        final StringBuilder allowed = new StringBuilder();
+        for (final String type : decided.partChoices()) {
+            allowed.append(allowed.length() == 0 ? "" : ", ").append('"')
+                    .append(BetterJavaCodegen.escapeForJavaString(type)).append('"');
+        }
+        return "ValueSerializer.partContentType(\"" + BetterJavaCodegen.escapeForJavaString(part.baseName)
+                + "\", options." + option.getterName() + "(), java.util.List.of(" + allowed + "))";
+    }
+
+    /** The headers of a part: those the document fixes, then those the caller supplies. */
+    private static String headersExpression(final CodegenParameter part, final DecidedParameter decided) {
+        final StringBuilder fixed = new StringBuilder("java.util.List.of(");
+        for (final Map<String, String> header : headerLiterals(decided.partHeaders())) {
+            fixed.append(header.get("lead")).append("java.util.Map.entry(\"").append(header.get("name"))
+                    .append("\", \"").append(header.get("value")).append("\")");
+        }
+        fixed.append(')');
+        final List<DecidedParameter.PartHeaderOption> supplied = decided.partHeaderOptions();
+        if (supplied.isEmpty()) {
+            return fixed.toString();
+        }
+        final StringBuilder out = new StringBuilder("ValueSerializer.partHeaders(\"")
+                .append(BetterJavaCodegen.escapeForJavaString(part.baseName)).append("\", ").append(fixed);
+        for (final DecidedParameter.PartHeaderOption header : supplied) {
+            out.append(", ValueSerializer.partHeader(\"").append(BetterJavaCodegen.escapeForJavaString(header.name()))
+                    .append("\", options.").append(header.option().getterName()).append("())");
+        }
+        return out.append(')').toString();
     }
 
     private static List<Map<String, String>> headerLiterals(@Nullable Object headers) {

@@ -156,7 +156,83 @@ public final class PythonParameterView {
     }
 
     public List<Boolean> formField() {
-        return when(!decided(d -> present(d.formStyled())));
+        return when(!decided(d -> present(d.formStyled())) && !chosenPart());
+    }
+
+    /** Whether the part takes a content type or part headers the caller supplies (D297, D298). */
+    private boolean chosenPart() {
+        return present(parameter.vendorExtensions.get("partTypeOption"))
+                || present(parameter.vendorExtensions.get("partHeaderOptions"));
+    }
+
+    /** As {@code dynamicPart}: a multipart part whose content type or headers the caller may supply (D297, D298). */
+    public List<Boolean> dynamicPart() {
+        return when(chosenPart());
+    }
+
+    /**
+     * The Python expression of the content type of a multipart part that the caller may choose (D297): the checked
+     * choice, or {@code None} for the SDK's default. A type the document fixes is written as its literal.
+     */
+    public String partTypeExpression() {
+        final Object option = parameter.vendorExtensions.get("partTypeOption");
+        if (option instanceof CodegenParameter) {
+            final List<String> allowed = new ArrayList<>();
+            for (final Object choice : partChoices()) {
+                allowed.add("'" + PythonOperationView.escapePythonLiteral(String.valueOf(choice)) + "'");
+            }
+            return "ValueSerializer.part_content_type('" + PythonOperationView.escapePythonLiteral(parameter.baseName)
+                    + "', options." + ((CodegenParameter) option).paramName + ", [" + String.join(", ", allowed) + "])";
+        }
+        final Object type = decidedView() == null ? null : decidedView().partContentType();
+        return type == null ? "None" : "'" + PythonOperationView.escapePythonLiteral(String.valueOf(type)) + "'";
+    }
+
+    /**
+     * The Python expression of the headers of a multipart part that the caller may supply headers for (D298): the
+     * fixed headers as a dict, with each supplied header appended after them in declaration order.
+     */
+    public String partHeadersExpression() {
+        final List<String> fixed = new ArrayList<>();
+        final DecidedParameter decided = decidedView();
+        if (decided != null && decided.partHeaders() instanceof List) {
+            for (final Object row : (List<?>) decided.partHeaders()) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                fixed.add("'" + PythonOperationView.escapePythonLiteral(String.valueOf(header.get("name"))) + "': '"
+                        + PythonOperationView.escapePythonLiteral(String.valueOf(header.get("value"))) + "'");
+            }
+        }
+        final String fixedLiteral = "{" + String.join(", ", fixed) + "}";
+        final Object supplied = parameter.vendorExtensions.get("partHeaderOptions");
+        if (!(supplied instanceof List) || ((List<?>) supplied).isEmpty()) {
+            return fixedLiteral;
+        }
+        final List<String> pairs = new ArrayList<>();
+        for (final Object row : (List<?>) supplied) {
+            final Map<?, ?> entry = (Map<?, ?>) row;
+            pairs.add("('" + PythonOperationView.escapePythonLiteral(String.valueOf(entry.get("name")))
+                    + "', options."
+                    + java.util.Objects.requireNonNull((CodegenParameter) entry.get("param")).paramName + ")");
+        }
+        return "ValueSerializer.part_headers('" + PythonOperationView.escapePythonLiteral(parameter.baseName) + "', "
+                + fixedLiteral + ", [" + String.join(", ", pairs) + "])";
+    }
+
+    private List<String> partChoices() {
+        final Object choices = parameter.vendorExtensions.get("partChoices");
+        final List<String> out = new ArrayList<>();
+        if (choices instanceof List) {
+            for (final Object choice : (List<?>) choices) {
+                out.add(String.valueOf(choice));
+            }
+        }
+        return out;
+    }
+
+    @javax.annotation.Nullable
+    private DecidedParameter decidedView() {
+        final Object view = parameter.vendorExtensions.get("decided");
+        return view instanceof DecidedParameter ? (DecidedParameter) view : null;
     }
 
     public List<Boolean> partEncoded() {

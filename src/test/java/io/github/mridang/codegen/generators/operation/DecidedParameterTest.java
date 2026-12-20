@@ -126,6 +126,35 @@ class DecidedParameterTest {
     }
 
     @Test
+    void readsThePartChoiceAndTheHeadersTheCallerSupplies() {
+        CodegenParameter option = new CodegenParameter();
+        DecidedParameter decidedOption = decide(option);
+        option.vendorExtensions.put("decided", decidedOption);
+        CodegenParameter param = new CodegenParameter();
+        param.vendorExtensions.put("partEncoded", true);
+        param.vendorExtensions.put("partChoices", List.of("image/png", "image/jpeg"));
+        param.vendorExtensions.put("partTypeOption", option);
+        param.vendorExtensions.put("partHeaderOptions", List.of(Map.of("name", "X-Note-Id", "param", option)));
+        assertTrue(decide(param).partChoices().isEmpty());
+        assertNull(decide(param).partTypeOption());
+        assertTrue(decide(param).partHeaderOptions().isEmpty());
+
+        param.isFormParam = true;
+        assertEquals(List.of("image/png", "image/jpeg"), decide(param).partChoices());
+        assertEquals(decidedOption, decide(param).partTypeOption());
+        assertEquals(1, decide(param).partHeaderOptions().size());
+        assertEquals("X-Note-Id", decide(param).partHeaderOptions().get(0).name());
+        assertEquals(decidedOption, decide(param).partHeaderOptions().get(0).option());
+
+        param.vendorExtensions.remove("partChoices");
+        param.vendorExtensions.remove("partTypeOption");
+        param.vendorExtensions.remove("partHeaderOptions");
+        assertTrue(decide(param).partChoices().isEmpty());
+        assertNull(decide(param).partTypeOption());
+        assertTrue(decide(param).partHeaderOptions().isEmpty());
+    }
+
+    @Test
     void readsTheEncodingOfAFormField() {
         CodegenParameter param = new CodegenParameter();
         param.vendorExtensions.put("allowReserved", true);

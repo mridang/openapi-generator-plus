@@ -379,7 +379,7 @@ Superseded by D214: the Go SDK decodes with the standard `encoding/json` again.
 
 ## D166: A multipart part carries its declared Content-Type and fixed part headers
 
-**Decision.** A part of a `multipart/*` body whose Encoding Object declares one concrete `contentType` (not a list, no wildcard) is sent with that Content-Type in all twelve SDKs, replacing the type the SDK would choose (a text part, which has none, gets it; a file part's detected type is replaced). Each part header the Encoding Object declares is sent after the Content-Type, in declaration order, when the document fixes its value: the schema's `default`, its `const` or a single `enum` value. A header without such a value is not sent, since a call has no argument for it; `Content-Type` and `Content-Disposition` in `headers` are ignored, as the specification says; a name that is not a token, or a value with a control character, a quote, a backslash, `$`, `#`, a backtick or a brace, is not sent (the value is written into each SDK as a string literal). A list part applies the encoding to each item. The generator wraps such a value in each language's encoded-part wrapper, beside the D164 allow-reserved wrapper, and every other consumer of the field map sees through it. Caller-supplied part header values would need a new argument per part header in every SDK and are left for a later, additive change (#74).
+**Decision.** A part of a `multipart/*` body whose Encoding Object declares one concrete `contentType` (not a list, no wildcard) is sent with that Content-Type in all twelve SDKs, replacing the type the SDK would choose (a text part, which has none, gets it; a file part's detected type is replaced). Each part header the Encoding Object declares is sent after the Content-Type, in declaration order, when the document fixes its value: the schema's `default`, its `const` or a single `enum` value. A header without such a value is sent only when the caller supplies it (D298); `Content-Type` and `Content-Disposition` in `headers` are ignored, as the specification says; a name that is not a token, or a value with a control character, a quote, a backslash, `$`, `#`, a backtick or a brace, is not sent (the value is written into each SDK as a string literal). A list part applies the encoding to each item. The generator wraps such a value in each language's encoded-part wrapper, beside the D164 allow-reserved wrapper, and every other consumer of the field map sees through it. A header without such a value, and a part that lists several content types, take the caller's value as an optional Options field (D297, D298).
 
 **Consequences.** The petstore `attachPetFiles` (multipart/mixed) declares a `text/markdown` caption with the header `X-Caption-Format: commonmark` (`serializationwire503` in all twelve). Java, Kotlin, PHP, Ruby and Elixir sent a `multipart/mixed` body as JSON before; every `multipart/*` subtype now goes through the multipart encoder.
 
@@ -1000,7 +1000,7 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Decision.** Three shapes are rewritten before generation, for all twelve SDKs at once. A `$ref` whose pointer goes below a component, such as `#/components/schemas/Order/properties/status`, is replaced by a copy of its target (a target that refers to itself becomes a component schema of its own). A property whose name is the empty string is ignored with a warning, because no language can declare a member for it and several serialisation libraries read an empty wire name as "use the member's name". A discriminator of an `allOf` base that has no `mapping` and whose property is an enum is ignored with a warning, because without a mapping the discriminator values are the child schema names, which the enum does not hold; the children are then plain compositions of the base.
 
-**Consequences.** A child of an `allOf` base may list an inherited optional property as required, whether or not the base has a discriminator (#430); the property stays optional in the child, because a subclass cannot narrow the type of an inherited member. The child's own validation therefore does not require that property. The petstore `WeeklyRestriction` case pins it in all twelve SDKs.
+**Consequences.** A child of an `allOf` base may list an inherited optional property as required, whether or not the base has a discriminator (#430); the property stays optional in the child, because a subclass cannot narrow the type of an inherited member. The child's own validation therefore does not require that property. The petstore `WeeklyRestriction` case pins it in all twelve SDKs. The discriminator property of a mapped `allOf` base stays optional when the base declares it so, and every child keeps it optional with its mapping value as the default (`Vessel`, `Boat` and `Ship` in the petstore description pin it in all twelve SDKs). PHP used to give a child's defaulted optional property the non-null type, which narrowed the base's `?string`; a redeclared inherited property now takes the type the base gives it, so a PHP child's discriminator property is `?string` like the base's, as it already was in the other eleven.
 
 ## D282: Annotated wrappers and object keywords on scalars are removed before the inline models are named
 
@@ -1148,6 +1148,26 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 **Consequences.** Additive. The petstore `getMemo` declares headers on its 404 and `5XX`; tests `headers802` and `headers803` in all twelve; unit tests in `DecidedResponseHeadersTest`.
 
+## D297: A multipart part that lists several content types takes the caller's choice
+
+**Context.** An Encoding Object `contentType` may list several types (`image/png, image/jpeg`) or a range (`image/*`). The SDK sent no Content-Type for such a part, so the caller could not say which type the bytes have.
+
+**Options.** (a) Send the first listed type. (b) Keep the default and give no way to choose. (c) An optional `<part>ContentType` string on the Options type, checked against the list or range.
+
+**Decision.** Option (c), in all twelve SDKs, decided in the shared layer (`FormFieldEncoding` records the list, `DecidedParameter.partChoices()` and `partTypeOption()` expose it). The comparison ignores case and parameters and honours `type/*` and `*/*`. A type outside the list raises the serialization error `Part '<part>' content type '<type>' is not one of: <list>` before anything is sent. When no type is given the wire bytes are as before.
+
+**Consequences.** Additive. The petstore `attachPetImage` has a part listing two types; tests `serializationwire504` to `serializationwire506` in all twelve; unit tests in `FormFieldEncodingTest`.
+
+## D298: A multipart part header with no fixed value takes the caller's value
+
+**Context.** D166 sends part headers whose schema fixes a value. A header with no default, const or single enum value was dropped, so the caller could not send it.
+
+**Options.** (a) Keep dropping them. (b) A map of extra headers per part. (c) One optional `<part><Header>` string on the Options type per such header.
+
+**Decision.** Option (c), in all twelve SDKs. A supplied header is sent after the fixed ones in declaration order. A value with a control character other than tab raises the serialization error `Part header '<Header>' of part '<part>' contains a line break or control character`. An absent value sends no header. Content-Type and Content-Disposition are never taken. Positional and nested parts (D287) do not get these fields.
+
+**Consequences.** Additive. The petstore `attachPetImage` note part declares `X-Note-Id` (variable) and `X-Note-Format` (fixed); tests `serializationwire507` to `serializationwire509` in all twelve.
+
 ## Decision numbers in use
 
-D293 and D298 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, and D289 to D292 are in the base. Shapes proposed for #268 and not built (D297 to D298 are reserved for them): `<field>ContentType` on the Options type of an operation for a multipart part whose encoding lists several types, checked against the list, and one optional `<field><Header>` field per part header with no fixed value.
+D293 and D299 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

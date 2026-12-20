@@ -20,6 +20,7 @@ import {
   Surgery,
   Vehicle,
   Car,
+  Boat,
   Truck,
   Shape,
   Circle,
@@ -308,6 +309,14 @@ describe("Composed Schema", () => {
   test("an all Of subtype writes its discriminator value when serialized", () => {
     const car = new Car({ plate: "AB-12", doorCount: 4 });
     expect(JSON.parse(ObjectSerializer.serialize(car)).vehicleType).toBe("car");
+  });
+
+  // bhv: serializationobject302
+  test("an all Of subtype of a base with an optional discriminator writes its mapping value", () => {
+    const boat = new Boat({ registration: "R-1" });
+    expect(JSON.parse(ObjectSerializer.serialize(boat)).vesselType).toBe(
+      "boat",
+    );
   });
 
   // -- anyOf without discriminator: PetTreatment --

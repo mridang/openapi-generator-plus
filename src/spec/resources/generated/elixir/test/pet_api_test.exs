@@ -2668,6 +2668,24 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
+    def attach_pet_image(_api, pet_id, _options, _opts \\ []) do
+      send(self(), {:called, :attach_pet_image, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def attach_pet_image!(_api, pet_id, _options, _opts \\ []) do
+      send(self(), {:called, :attach_pet_image!, [pet_id]})
+      raise failure()
+    end
+
+    @impl true
+    def attach_pet_image_with_http_info(_api, pet_id, _options, _opts \\ []) do
+      send(self(), {:called, :attach_pet_image_with_http_info, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
     def create_adoption(_api, _adoption, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :create_adoption, []})
       {:error, failure()}

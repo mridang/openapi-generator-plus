@@ -293,6 +293,34 @@ class PhpModelDescriptorTest {
     }
 
     @Test
+    void aDefaultAChildAddsToAnInheritedOptionalFieldDoesNotNarrowItsType() {
+        Map<String, Schema<?>> baseProps = new LinkedHashMap<>();
+        baseProps.put("kind", string(null));
+        Schema<?> base = object(baseProps);
+        base.setDiscriminator(new io.swagger.v3.oas.models.media.Discriminator().propertyName("kind"));
+        Schema<?> child = io.github.mridang.codegen.generators.helpers.ModelFixtures.allOf(
+                ref("Base"), object(new LinkedHashMap<>()));
+        DecidedModel.Field inherited = model(components("Base", base, "Child", child), "Child")
+                .fields().get(0).withDefault("'child'");
+        assertEquals("?string", inherited.propertyType());
+        assertEquals("?string", inherited.parameterType());
+        assertEquals("'child'", inherited.defaultText());
+    }
+
+    @Test
+    void aDefaultOnAFieldTheBaseAlsoDefaultsKeepsTheNonNullableType() {
+        Map<String, Schema<?>> baseProps = new LinkedHashMap<>();
+        baseProps.put("kind", withDefault(string(null), "base"));
+        Schema<?> base = object(baseProps);
+        base.setDiscriminator(new io.swagger.v3.oas.models.media.Discriminator().propertyName("kind"));
+        Schema<?> child = io.github.mridang.codegen.generators.helpers.ModelFixtures.allOf(
+                ref("Base"), object(new LinkedHashMap<>()));
+        DecidedModel.Field inherited = model(components("Base", base, "Child", child), "Child")
+                .fields().get(0).withDefault("'child'");
+        assertEquals("string", inherited.propertyType());
+    }
+
+    @Test
     void aListWithADefaultIsDeclaredBareAndItsParameterIsNullable() {
         DecidedModel.Field f = only(array(string(null)), false).withDefault("new \\Ds\\Vector(['a'])");
         assertEquals("\\Ds\\Vector", f.propertyType());

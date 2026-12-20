@@ -6532,7 +6532,69 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             io.swagger.v3.oas.models.parameters.RequestBody body, Set<String> imports) {
         final List<CodegenParameter> params = super.fromRequestBodyToFormParameters(body, imports);
         FormFieldEncoding.decide(openAPI, body, params);
+        addPartOptions(params, imports);
         return params;
+    }
+
+    /**
+     * Gives a multipart part the optional string arguments its Encoding Object asks for (D297, D298): the
+     * content type to choose among the several the encoding lists, and the value of each part header whose
+     * schema fixes none. They are parameters of the Options type only; no wire list reads them. A name that
+     * another field of the body already has takes a number.
+     */
+    private void addPartOptions(List<CodegenParameter> params, Set<String> imports) {
+        final Set<String> taken = new HashSet<>();
+        for (final CodegenParameter field : params) {
+            taken.add(field.paramName);
+        }
+        for (final CodegenParameter part : params) {
+            if (part.vendorExtensions == null) {
+                continue;
+            }
+            if (part.vendorExtensions.get("partChoices") != null) {
+                part.vendorExtensions.put("partTypeOption",
+                        partOption(part.baseName + "_content_type", "The content type of the "
+                                + part.baseName + " part, one of those its encoding declares.", taken, imports));
+            }
+            final Object variable = part.vendorExtensions.get("partVariableHeaders");
+            if (variable instanceof List) {
+                final List<Map<String, Object>> options = new ArrayList<>();
+                for (final Object row : (List<?>) variable) {
+                    final String name = String.valueOf(((Map<?, ?>) row).get("name"));
+                    final Map<String, Object> option = new LinkedHashMap<>();
+                    option.put("name", name);
+                    option.put("param", partOption(
+                            part.baseName + "_" + name.replaceAll("[^0-9A-Za-z]+", "_"),
+                            "The value of the " + name + " header of the " + part.baseName + " part.",
+                            taken, imports));
+                    options.add(option);
+                }
+                part.vendorExtensions.put("partHeaderOptions", options);
+            }
+        }
+    }
+
+    private CodegenParameter partOption(String wireName, String description,
+            Set<String> taken, Set<String> imports) {
+        final io.swagger.v3.oas.models.parameters.QueryParameter query =
+                new io.swagger.v3.oas.models.parameters.QueryParameter();
+        query.setName(wireName);
+        query.setDescription(description);
+        query.setRequired(false);
+        query.setSchema(new io.swagger.v3.oas.models.media.StringSchema());
+        final CodegenParameter option = fromParameter(query, imports);
+        option.isQueryParam = false;
+        option.isFormParam = false;
+        option.vendorExtensions = new HashMap<>();
+        option.vendorExtensions.put("partOption", true);
+        computeDocType(option, true);
+        final String base = option.paramName;
+        int number = 1;
+        while (!taken.add(option.paramName)) {
+            number++;
+            option.paramName = base + number;
+        }
+        return option;
     }
 
     /**
@@ -7832,6 +7894,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     populateParameterDecoratorsForList(op.headerParams);
                     populateParameterDecoratorsForList(op.pathParams);
                     populateParameterDecoratorsForList(op.formParams);
+                    if (op.formParams != null) {
+                        for (final CodegenParameter part : op.formParams) {
+                            populateParameterDecoratorsForList(partOptionsOf(part));
+                        }
+                    }
                     populateParameterDecoratorsForList(op.cookieParams);
                     populateParameterDecoratorsForList(op.bodyParams);
                     if (op.bodyParam != null) {
@@ -8959,6 +9026,25 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
+    /** The parameters a multipart part adds to the Options type (D297, D298): its content type, then its headers. */
+    public static List<CodegenParameter> partOptionsOf(CodegenParameter part) {
+        final List<CodegenParameter> out = new ArrayList<>();
+        if (part.vendorExtensions == null) {
+            return out;
+        }
+        final Object type = part.vendorExtensions.get("partTypeOption");
+        if (type instanceof CodegenParameter) {
+            out.add((CodegenParameter) type);
+        }
+        final Object headers = part.vendorExtensions.get("partHeaderOptions");
+        if (headers instanceof List) {
+            for (final Object row : (List<?>) headers) {
+                out.add((CodegenParameter) ((Map<?, ?>) row).get("param"));
+            }
+        }
+        return out;
+    }
+
     /**
      * Collects all options-eligible parameters (query, header, form, cookie)
      * from the operation into a single ordered list with required params first.
@@ -8971,6 +9057,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (op.headerParams != null) groups.add(op.headerParams);
         if (op.formParams != null) groups.add(op.formParams);
         if (op.cookieParams != null) groups.add(op.cookieParams);
+        final List<CodegenParameter> partOptions = new ArrayList<>();
+        if (op.formParams != null) {
+            for (final CodegenParameter part : op.formParams) {
+                partOptions.addAll(partOptionsOf(part));
+            }
+        }
+        groups.add(partOptions);
         for (final List<CodegenParameter> group : groups) {
             for (final CodegenParameter p : group) {
                 if (p.required) {

@@ -529,3 +529,8 @@ loop sensitiveHeaderWords
 template ruby/secret_string.mustache
 template ruby/test/secret_string_test.mustache
 loop vendorExtensions.rubyOp.orderedTable
+loop supplied
+loop suppliedHeaders
+loop unsupplied
+loop typed
+loop untyped

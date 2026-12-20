@@ -1979,10 +1979,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             final Map<?, ?> paramDecorators = param instanceof Map ? (Map<?, ?>) param : Map.of();
             ext.put("phpFormGuard",
                     Boolean.TRUE.equals(paramDecorators.get("optionsNullable")) ? "$options !== null && " : "");
-            final String partType = Objects.toString(paramDecorators.get("partContentType"), "");
-            ext.put("phpPartContentType", partType.isEmpty()
-                    ? "null"
-                    : "'" + PhpModelDescriptor.DESCRIPTOR.escapeString(partType) + "'");
             ext.put("phpDocNull", p.required ? "" : "|null");
             ext.put("phpDeprecatedSuffix", p.isDeprecated ? " (deprecated)" : "");
         }

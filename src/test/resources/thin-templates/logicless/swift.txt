@@ -504,3 +504,5 @@ loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template swift/secret_string.mustache
 template swift/test/SecretStringTests.mustache
+loop checkedParts
+loop uncheckedParts

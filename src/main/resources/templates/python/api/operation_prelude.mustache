@@ -146,6 +146,11 @@
         {{{vendorExtensions.decided.paramText.formGuard}}}
             body['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.py.partEncoded}}ValueSerializer.encoded_part({{/vendorExtensions.py.partEncoded}}{{#vendorExtensions.py.formReservedValue}}ValueSerializer.maybe_allow_reserved(options.{{paramName}}, True){{/vendorExtensions.py.formReservedValue}}{{#vendorExtensions.py.formPlainValue}}options.{{paramName}}{{/vendorExtensions.py.formPlainValue}}{{#vendorExtensions.py.partEncoded}}, {{#vendorExtensions.py.partTyped}}'{{{vendorExtensions.param.partContentType}}}'{{/vendorExtensions.py.partTyped}}{{#vendorExtensions.py.partUntyped}}None{{/vendorExtensions.py.partUntyped}}, { {{#vendorExtensions.py.partHeaders}}'{{name}}': '{{{value}}}'{{{separator}}}{{/vendorExtensions.py.partHeaders}} }, {{{vendorExtensions.py.partNestedLiteral}}}){{/vendorExtensions.py.partEncoded}}
 {{/vendorExtensions.py.formField}}
+{{#vendorExtensions.py.dynamicPart}}
+        {{{vendorExtensions.decided.paramText.formGuard}}}
+            # The caller may choose the content type or supply the headers of this part (D297, D298).
+            body['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer.encoded_part(options.{{paramName}}, {{{vendorExtensions.py.partTypeExpression}}}, {{{vendorExtensions.py.partHeadersExpression}}}, {{{vendorExtensions.py.partNestedLiteral}}})
+{{/vendorExtensions.py.dynamicPart}}
 {{/formParams}}
 {{/vendorExtensions.py.formBody}}
 {{#vendorExtensions.py.plainBody}}
