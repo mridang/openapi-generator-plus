@@ -774,7 +774,7 @@ import Testing
         #expect(client.seenAuthorization == ["Bearer t1", "Bearer t2"])
     }
 
-{{#decided.clientWhenDigestAuth}}
+{{#decided.clientWhen.hasDigestAuth}}
     // MARK: - HTTP Digest (D192)
 
     /// Answers each request with the next status (the last repeats), with the
@@ -856,7 +856,7 @@ import Testing
             ])
     }
 
-{{/decided.clientWhenDigestAuth}}
+{{/decided.clientWhen.hasDigestAuth}}
     // bhv: retries008
     @Test("reports a second 401 as unauthorized after exactly one replay")
     func testReportsASecond401AsUnauthorizedAfterExactlyOneReplay() async throws {
@@ -2211,7 +2211,7 @@ import Testing
             "Client-level authenticator should be applied when op-level auth is omitted")
     }
 
-{{#decided.clientWhenOAuth2AuthorizationCode}}
+{{#decided.clientWhen.hasOAuth2AuthorizationCode}}
     // bhv: errors037
     @Test("throws correct exception")
     func testThrowsCorrectException() async throws {
@@ -2236,7 +2236,7 @@ import Testing
         #expect(mockClient.lastURL.isEmpty,
             "transport must NOT be called when the authenticator cannot produce credentials")
     }
-{{/decided.clientWhenOAuth2AuthorizationCode}}
+{{/decided.clientWhen.hasOAuth2AuthorizationCode}}
 
     /* F857: the client holds one credential per security scheme, and an
      * operation uses the first scheme in its own order that the client holds.

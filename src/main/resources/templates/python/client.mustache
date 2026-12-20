@@ -88,12 +88,12 @@ class {{clientClassName}}:
         pool_manager: Optional[Any] = None,
         call_hook: Optional[CallHook] = None,
         clock: Optional[Clock] = None,
-{{#pySdk.clientSchemes}}
+{{#decided.clientWhen.hasClientSchemes}}
         *,
 {{#pySdk.schemes}}
         {{paramName}}: Optional[Authenticator] = None,
 {{/pySdk.schemes}}
-{{/pySdk.clientSchemes}}
+{{/decided.clientWhen.hasClientSchemes}}
     ) -> None:
         """Creates a new client from its credentials and transport options.
 

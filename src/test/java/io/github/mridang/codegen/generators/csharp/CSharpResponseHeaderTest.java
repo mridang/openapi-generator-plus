@@ -40,8 +40,8 @@ class CSharpResponseHeaderTest {
     void aStringIsTakenAsItIs() {
         final CSharpResponseHeader header = header(typed("string"));
         assertEquals(List.of(true), header.valueReads());
-        assertEquals(List.of(true), header.textValues());
-        assertEquals(List.of(), header.parsedValues());
+        assertEquals(List.of(true), header.decided().when().getOrDefault("isString", java.util.List.of()));
+        assertEquals(List.of(), header.decided().unless().getOrDefault("isString", java.util.List.of()));
         assertEquals("header0", header.value());
     }
 
@@ -49,19 +49,19 @@ class CSharpResponseHeaderTest {
     void eachKindHasItsOwnParse() {
         CodegenProperty property = typed("int");
         property.isInteger = true;
-        assertEquals(List.of(true), header(property).integerParses());
+        assertEquals(List.of(true), header(property).decided().when().getOrDefault("isInteger", java.util.List.of()));
         property = typed("long");
         property.isLong = true;
-        assertEquals(List.of(true), header(property).longParses());
+        assertEquals(List.of(true), header(property).decided().when().getOrDefault("isLong", java.util.List.of()));
         property = typed("double");
         property.isNumber = true;
-        assertEquals(List.of(true), header(property).numberParses());
+        assertEquals(List.of(true), header(property).decided().when().getOrDefault("isNumber", java.util.List.of()));
         property = typed("bool");
         property.isBoolean = true;
-        assertEquals(List.of(true), header(property).booleanParses());
+        assertEquals(List.of(true), header(property).decided().when().getOrDefault("isBoolean", java.util.List.of()));
         property = typed("DateTimeOffset");
         property.isDateTime = true;
-        assertEquals(List.of(true), header(property).dateTimeParses());
+        assertEquals(List.of(true), header(property).decided().when().getOrDefault("isDateTime", java.util.List.of()));
     }
 
     @Test
@@ -79,15 +79,15 @@ class CSharpResponseHeaderTest {
     @Test
     void setCookieIsReadAsLines() {
         final CSharpResponseHeader header = header("Set-Cookie", typed("string"), null);
-        assertEquals(List.of(true), header.setCookieReads());
+        assertEquals(List.of(true), header.decided().when().getOrDefault("isSetCookie", java.util.List.of()));
         assertEquals(List.of(), header.listReads());
     }
 
     @Test
     void aMissingDescriptionHasADefaultSummary() {
-        assertEquals(List.of(true), header(typed("string")).undescribed());
+        assertEquals(List.of(true), header(typed("string")).decided().unless().getOrDefault("hasDescription", java.util.List.of()));
         final CSharpResponseHeader described = header("X-Thing", typed("string"), "How many");
-        assertEquals(List.of(), described.undescribed());
+        assertEquals(List.of(), described.decided().unless().getOrDefault("hasDescription", java.util.List.of()));
         assertEquals("How many", described.descriptions().get(0).first());
     }
 }

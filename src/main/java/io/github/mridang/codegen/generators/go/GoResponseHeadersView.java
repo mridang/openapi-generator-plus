@@ -62,6 +62,11 @@ public final class GoResponseHeadersView {
             this.doc = doc;
         }
 
+        /** The shared header, for its flags by name. */
+        public DecidedResponseHeaders.Header decided() {
+            return header;
+        }
+
         public String varName() {
             return header.varName();
         }
@@ -106,21 +111,9 @@ public final class GoResponseHeadersView {
             return OptionalBlock.of(header.hasExample() ? header.headerExampleDoc() : null);
         }
 
-        public List<Boolean> lists() {
-            return OptionalBlock.when(header.isArray());
-        }
 
-        public List<Boolean> scalars() {
-            return OptionalBlock.when(!header.isArray());
-        }
 
-        public List<Boolean> wholeLines() {
-            return OptionalBlock.when(header.isSetCookie());
-        }
 
-        public List<Boolean> splitLines() {
-            return OptionalBlock.when(!header.isSetCookie());
-        }
 
         public List<Boolean> textItems() {
             return OptionalBlock.when(header.isArray() && header.isTextValue());
@@ -138,24 +131,9 @@ public final class GoResponseHeadersView {
             return OptionalBlock.when(!header.isArray() && !header.isTextValue());
         }
 
-        public List<Boolean> booleanParsers() {
-            return OptionalBlock.when(header.isBoolean());
-        }
 
-        public List<Boolean> integerParsers() {
-            return OptionalBlock.when(header.isInteger());
-        }
 
-        public List<Boolean> longParsers() {
-            return OptionalBlock.when(header.isLong());
-        }
 
-        public List<Boolean> numberParsers() {
-            return OptionalBlock.when(header.isNumber());
-        }
 
-        public List<Boolean> dateTimeParsers() {
-            return OptionalBlock.when(header.isDateTime());
-        }
     }
 }

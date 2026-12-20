@@ -1771,7 +1771,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
       assert Enum.all?(seen, &(&1 in tokens))
     end
   end
-{{#decided.clientWhenOAuth2DeviceAuthorization}}
+{{#decided.clientWhen.hasOAuth2DeviceAuthorization}}
 
   describe "OAuth2DeviceAuthorizationAuthenticator" do
     alias {{moduleName}}.Auth.OAuth.DeviceAuthorization
@@ -1976,6 +1976,6 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
 {{/exDeviceTests}}
 {{/ex.schemeEntries}}
   end
-{{/decided.clientWhenOAuth2DeviceAuthorization}}
+{{/decided.clientWhen.hasOAuth2DeviceAuthorization}}
 end
 {{/elixirView.tests}}

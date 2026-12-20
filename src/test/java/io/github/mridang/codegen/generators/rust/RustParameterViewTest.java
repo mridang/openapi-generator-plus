@@ -45,7 +45,6 @@ class RustParameterViewTest {
         parameter.dataType = "String";
         parameter.isString = true;
         assertEquals(NO, view().requiredString());
-        assertEquals(YES, view().stringTyped());
         parameter.required = true;
         assertEquals(YES, view().requiredString());
         assertEquals(YES, view().requiredStyledString());
@@ -53,8 +52,6 @@ class RustParameterViewTest {
 
     @Test
     void aParameterIsStyledUnlessItIsContent() {
-        assertEquals(YES, view().styled());
-        assertEquals(NO, view().content());
     }
 
     @Test
@@ -70,8 +67,6 @@ class RustParameterViewTest {
 
     @Test
     void aPathValueIsEncodedUnlessReservedIsAllowed() {
-        assertEquals(YES, view().pathEncoded());
-        assertEquals(NO, view().pathAllowReserved());
     }
 
     @Test
@@ -82,15 +77,10 @@ class RustParameterViewTest {
         assertEquals(NO, view.optionalDeepObject());
         assertEquals(NO, view.requiredQueryContent());
         assertEquals(NO, view.optionalQueryContent());
-        assertEquals(NO, view.queryRequiredNullable());
-        assertEquals(NO, view.queryStyledAllowEmpty());
-        assertEquals(YES, view.queryStyled());
     }
 
     @Test
     void aCookieIsSerializedUnlessItHasTheCookieStyle() {
-        assertEquals(YES, view().cookieSerialized());
-        assertEquals(NO, view().cookieStyle());
     }
 
     @Test
@@ -98,16 +88,13 @@ class RustParameterViewTest {
         parameter.isFormParam = true;
         assertEquals(YES, view().formPlain());
         parameter.vendorExtensions.put("formStyled", true);
-        assertEquals(YES, view().formStyled());
         assertEquals(NO, view().formPlain());
     }
 
     @Test
     void aFormFieldWithAJsonContentTypeIsOneJsonText() {
         parameter.isFormParam = true;
-        assertEquals(NO, view().formJson());
         parameter.vendorExtensions.put("partEncoded", true);
-        assertEquals(YES, view().formJson());
         assertEquals(NO, view().formPlain());
     }
 
@@ -151,13 +138,11 @@ class RustParameterViewTest {
     void anEncodedPartNamesItsContentTypeAndHeaders() {
         parameter.isFormParam = true;
         assertEquals(NO, view().encoded());
-        assertEquals(YES, view().noPartContentType());
         parameter.vendorExtensions.put("partEncoded", true);
         parameter.vendorExtensions.put("partContentType", "image/png");
         parameter.vendorExtensions.put("partHeaders", List.of(Map.of("name", "X-A")));
         assertEquals(YES, view().encoded());
         assertEquals(List.of("image/png"), view().partContentTypes());
-        assertEquals(NO, view().noPartContentType());
         assertEquals(List.of(Map.of("name", "X-A", "separator", "")), view().partHeaders());
     }
 }

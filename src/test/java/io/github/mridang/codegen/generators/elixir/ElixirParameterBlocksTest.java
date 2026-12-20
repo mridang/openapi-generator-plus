@@ -49,9 +49,6 @@ class ElixirParameterBlocksTest {
     @Test
     void aPlainParameterHasNoQueryOrCookieStyleBlocks() {
         final ElixirParameterBlocks blocks = blocks();
-        assertThat(blocks.deepObjects()).isEmpty();
-        assertThat(blocks.contents()).isEmpty();
-        assertThat(blocks.requiredNullables()).isEmpty();
         assertThat(blocks.allowEmpties()).isEmpty();
         assertThat(blocks.styledCookies()).isEmpty();
         assertThat(blocks.plainCookies()).containsExactly(true);

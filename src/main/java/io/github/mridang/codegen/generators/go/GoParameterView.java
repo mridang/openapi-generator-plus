@@ -57,30 +57,10 @@ public final class GoParameterView {
         return OptionalBlock.of(format == null || format.isEmpty() ? null : format);
     }
 
-    /** One item when a query parameter may be sent empty. */
-    public List<Boolean> allowEmptyQueries() {
-        return OptionalBlock.when(decided().queryStyledAllowEmpty());
-    }
 
-    /** One item when a query parameter is a deepObject. */
-    public List<Boolean> deepObjectQueries() {
-        return OptionalBlock.when(decided().queryDeepObject());
-    }
 
-    /** One item when the value may be absent, so it is tested before it is read. */
-    public List<Boolean> presenceTests() {
-        return OptionalBlock.when(!decided().valueAlwaysSet());
-    }
 
-    /** One item when a query parameter is encoded by a media type. */
-    public List<Boolean> contentQueries() {
-        return OptionalBlock.when(decided().queryContent());
-    }
 
-    /** One item when a query parameter is required and nullable. */
-    public List<Boolean> requiredNullableQueries() {
-        return OptionalBlock.when(decided().queryRequiredNullable());
-    }
 
     /** One item when a required query parameter is styled. */
     public List<Boolean> requiredStyledQueries() {
@@ -122,15 +102,7 @@ public final class GoParameterView {
         return OptionalBlock.when(!parameter.required);
     }
 
-    /** One item when a cookie is written as its own pairs by the cookie style. */
-    public List<Boolean> cookiePairs() {
-        return OptionalBlock.when(decided().cookieStyle());
-    }
 
-    /** One item when a cookie is one value under its name. */
-    public List<Boolean> cookieValues() {
-        return OptionalBlock.when(!decided().cookieStyle());
-    }
 
     /** One item when a required form field is styled by its encoding. */
     public List<Boolean> requiredStyledFields() {
@@ -216,25 +188,9 @@ public final class GoParameterView {
                 "nestedSuffix", nested == null ? "" : ", " + GoOperationView.nestedExpression(nested) + ")"));
     }
 
-    /** One item when a form field is styled by its encoding. */
-    public List<Boolean> styledFields() {
-        return OptionalBlock.when(decided().formStyled());
-    }
 
-    /** One item when a form field is written as it is. */
-    public List<Boolean> plainFields() {
-        return OptionalBlock.when(!decided().formStyled());
-    }
 
-    /** One item when a path value keeps its reserved characters. */
-    public List<Boolean> reservedPaths() {
-        return OptionalBlock.when(decided().pathAllowReserved());
-    }
 
-    /** One item when a form value keeps its reserved characters. */
-    public List<Boolean> reservedFields() {
-        return OptionalBlock.when(decided().formAllowReserved());
-    }
 
     /** The media type and headers of the part, when the encoding of the form field declares them. */
     public List<Map<String, Object>> encodedParts() {

@@ -379,6 +379,24 @@ public final class DecidedResponseHeaders extends DecidedClient {
             return kindOf.key();
         }
 
+        /**
+         * The flags of this header by name, printed when they are set.
+         *
+         * @return the blocks by flag name
+         */
+        public java.util.Map<String, List<Boolean>> when() {
+            return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+        }
+
+        /**
+         * The flags of this header by name, printed when they are not set.
+         *
+         * @return the blocks by flag name
+         */
+        public java.util.Map<String, List<Boolean>> unless() {
+            return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
+        }
+
         public boolean isString() {
             return kindOf == Kind.STRING;
         }

@@ -5,7 +5,7 @@
     <artifactId>{{artifactId}}</artifactId>
     <packaging>jar</packaging>
     <name>{{artifactId}}</name>
-    <description>{{#javaFiles.descriptions}}<![CDATA[{{{.}}}]]>{{/javaFiles.descriptions}}{{#javaFiles.undescribed}}{{artifactId}}{{/javaFiles.undescribed}}</description>
+    <description>{{#javaFiles.descriptions}}<![CDATA[{{{.}}}]]>{{/javaFiles.descriptions}}{{#decided.clientUnless.appDescription}}{{artifactId}}{{/decided.clientUnless.appDescription}}</description>
     <version>{{artifactVersion}}</version>
 
 {{#javaFiles.homepages}}
@@ -200,7 +200,7 @@
                 <artifactId>build-helper-maven-plugin</artifactId>
                 <version>3.6.1</version>
                 <executions>
-{{#javaFiles.tests}}
+{{#decided.clientWhen.generateTests}}
                     <execution>
                         <id>add-spec-sources</id>
                         <phase>generate-test-sources</phase>
@@ -213,8 +213,8 @@
                             </sources>
                         </configuration>
                     </execution>
-{{/javaFiles.tests}}
-{{#javaFiles.examples}}
+{{/decided.clientWhen.generateTests}}
+{{#decided.clientWhen.generateExamples}}
                     <execution>
                         <!-- The examples compile as test sources, so `mvn test-compile`
                              builds them with the same compiler checks and they never
@@ -230,10 +230,10 @@
                             </sources>
                         </configuration>
                     </execution>
-{{/javaFiles.examples}}
+{{/decided.clientWhen.generateExamples}}
                 </executions>
             </plugin>
-{{#javaFiles.tests}}
+{{#decided.clientWhen.generateTests}}
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
@@ -256,7 +256,7 @@
                     <reuseForks>true</reuseForks>
                 </configuration>
             </plugin>
-{{/javaFiles.tests}}
+{{/decided.clientWhen.generateTests}}
             <plugin>
                 <groupId>com.diffplug.spotless</groupId>
                 <artifactId>spotless-maven-plugin</artifactId>
@@ -265,12 +265,12 @@
                     <java>
                         <includes>
                             <include>src/main/java/**/*.java</include>
-{{#javaFiles.tests}}
+{{#decided.clientWhen.generateTests}}
                             <include>src/test/java/**/*.java</include>
-{{/javaFiles.tests}}
-{{#javaFiles.examples}}
+{{/decided.clientWhen.generateTests}}
+{{#decided.clientWhen.generateExamples}}
                             <include>src/examples/java/**/*.java</include>
-{{/javaFiles.examples}}
+{{/decided.clientWhen.generateExamples}}
                         </includes>
                         <googleJavaFormat>
                             <!-- Pin a google-java-format release that runs
@@ -378,7 +378,7 @@
                     <notimestamp>true</notimestamp>
                 </configuration>
             </plugin>
-{{#javaFiles.examples}}
+{{#decided.clientWhen.generateExamples}}
             <plugin>
                 <!-- `make examples-run` runs the quickstart on the test class path,
                      where the examples are compiled. -->
@@ -390,7 +390,7 @@
                     <classpathScope>test</classpathScope>
                 </configuration>
             </plugin>
-{{/javaFiles.examples}}
+{{/decided.clientWhen.generateExamples}}
         </plugins>
     </build>
 
@@ -474,7 +474,7 @@
             <version>3.27.7</version>
             <scope>test</scope>
         </dependency>
-{{#javaFiles.tests}}
+{{#decided.clientWhen.generateTests}}
         <dependency>
             <groupId>net.datafaker</groupId>
             <artifactId>datafaker</artifactId>
@@ -493,7 +493,7 @@
             <version>1.21.4</version>
             <scope>test</scope>
         </dependency>
-{{/javaFiles.tests}}
+{{/decided.clientWhen.generateTests}}
     </dependencies>
 
     <properties>

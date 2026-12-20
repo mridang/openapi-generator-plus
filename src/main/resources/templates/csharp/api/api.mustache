@@ -214,10 +214,10 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#vendorExtensions.cs.deprecations}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.cs.deprecations}}
-    public async {{builtin.Task}}{{#vendorExtensions.cs.taskResults}}<{{{.}}}>{{/vendorExtensions.cs.taskResults}} {{operationId}}Async({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.contentSelectors}}, string? requestContentType = null{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.cs.commas}}, {{/vendorExtensions.cs.commas}}CancellationToken cancellationToken = default)
+    public async {{builtin.Task}}{{#vendorExtensions.cs.taskResults}}<{{{.}}}>{{/vendorExtensions.cs.taskResults}} {{operationId}}Async({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.contentSelectors}}, string? requestContentType = null{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}CancellationToken cancellationToken = default)
     {
         {{#vendorExtensions.cs.returning}}
-        {{builtin.Task}}<ApiResult<{{{returnType}}}>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.forwardedArguments}}{{{separator}}}{{{name}}}{{/vendorExtensions.cs.forwardedArguments}}{{#vendorExtensions.cs.contentSelectors}}, requestContentType{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.cs.commas}}, {{/vendorExtensions.cs.commas}}cancellationToken);
+        {{builtin.Task}}<ApiResult<{{{returnType}}}>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.forwardedArguments}}{{{separator}}}{{{name}}}{{/vendorExtensions.cs.forwardedArguments}}{{#vendorExtensions.cs.contentSelectors}}, requestContentType{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}cancellationToken);
         ApiResult<{{{returnType}}}> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -244,7 +244,7 @@ public class {{classname}} : BaseApi, I{{classname}}
         return result.Data!;
         {{/vendorExtensions.cs.returning}}
         {{#vendorExtensions.cs.voiding}}
-        {{builtin.Task}}<ApiResult<object?>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.forwardedArguments}}{{{separator}}}{{{name}}}{{/vendorExtensions.cs.forwardedArguments}}{{#vendorExtensions.cs.contentSelectors}}, requestContentType{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.cs.commas}}, {{/vendorExtensions.cs.commas}}cancellationToken);
+        {{builtin.Task}}<ApiResult<object?>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.forwardedArguments}}{{{separator}}}{{{name}}}{{/vendorExtensions.cs.forwardedArguments}}{{#vendorExtensions.cs.contentSelectors}}, requestContentType{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}cancellationToken);
         _ = await task.ConfigureAwait(false);
         {{/vendorExtensions.cs.voiding}}
     }
@@ -320,7 +320,7 @@ public class {{classname}} : BaseApi, I{{classname}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.cs.deprecations}}
 {{#vendorExtensions.cs.urlPagedMethods}}
-    public {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.commas}}, {{/vendorExtensions.cs.commas}}CancellationToken cancellationToken = default)
+    public {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}CancellationToken cancellationToken = default)
     {
         return {{operationId}}PageAsync({{#vendorExtensions.decided.callSignature}}{{paramName}}, {{/vendorExtensions.decided.callSignature}}null, cancellationToken);
     }
@@ -329,7 +329,7 @@ public class {{classname}} : BaseApi, I{{classname}}
     private async {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{operationId}}PageAsync({{#vendorExtensions.cs.pageArguments}}{{>api/declared_argument}}, {{/vendorExtensions.cs.pageArguments}}string? pageUrl, CancellationToken cancellationToken)
 {{/vendorExtensions.cs.urlPagedMethods}}
 {{#vendorExtensions.cs.plainMethods}}
-    public async {{builtin.Task}}<{{#vendorExtensions.cs.streamOnlyMethods}}{{{returnType}}}{{/vendorExtensions.cs.streamOnlyMethods}}{{#vendorExtensions.cs.bufferedMethods}}ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>{{/vendorExtensions.cs.bufferedMethods}}> {{operationId}}{{#vendorExtensions.cs.streamOnlyMethods}}StreamAsync{{/vendorExtensions.cs.streamOnlyMethods}}{{#vendorExtensions.cs.bufferedMethods}}WithHttpInfoAsync{{/vendorExtensions.cs.bufferedMethods}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.contentSelectors}}, string? requestContentType = null{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.cs.commas}}, {{/vendorExtensions.cs.commas}}{{#vendorExtensions.cs.streamOnlyMethods}}StreamOptions? streamOptions = null, {{/vendorExtensions.cs.streamOnlyMethods}}CancellationToken cancellationToken = default)
+    public async {{builtin.Task}}<{{#vendorExtensions.cs.streamOnlyMethods}}{{{returnType}}}{{/vendorExtensions.cs.streamOnlyMethods}}{{#vendorExtensions.cs.bufferedMethods}}ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>{{/vendorExtensions.cs.bufferedMethods}}> {{operationId}}{{#vendorExtensions.cs.streamOnlyMethods}}StreamAsync{{/vendorExtensions.cs.streamOnlyMethods}}{{#vendorExtensions.cs.bufferedMethods}}WithHttpInfoAsync{{/vendorExtensions.cs.bufferedMethods}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.contentSelectors}}, string? requestContentType = null{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}{{#vendorExtensions.cs.streamOnlyMethods}}StreamOptions? streamOptions = null, {{/vendorExtensions.cs.streamOnlyMethods}}CancellationToken cancellationToken = default)
 {{/vendorExtensions.cs.plainMethods}}
     {
 {{! L10: only guard `options` against null when the Options arg is non-nullable
@@ -416,7 +416,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 
         Dictionary<string, object?> queryParams = [];
 {{#queryParams}}
-{{#vendorExtensions.cs.contentQueries}}
+{{#vendorExtensions.decided.when.queryContent}}
         if ({{{vendorExtensions.decided.paramText.optionPresent}}})
         {
             /* A content-encoded query value is the same compact JSON a
@@ -426,8 +426,8 @@ public class {{classname}} : BaseApi, I{{classname}}
                 options.{{vendorExtensions.pascalName}}
             );
         }
-{{/vendorExtensions.cs.contentQueries}}
-{{#vendorExtensions.cs.deepQueries}}
+{{/vendorExtensions.decided.when.queryContent}}
+{{#vendorExtensions.decided.when.queryDeepObject}}
         if ({{{vendorExtensions.decided.paramText.optionPresent}}})
         {
             Dictionary<string, string> deepObj = ValueSerializer.SerializeDeepObject(
@@ -442,8 +442,8 @@ public class {{classname}} : BaseApi, I{{classname}}
                 queryParams[entry.Key] = entry.Value;
             }
         }
-{{/vendorExtensions.cs.deepQueries}}
-{{#vendorExtensions.cs.nullableQueries}}
+{{/vendorExtensions.decided.when.queryDeepObject}}
+{{#vendorExtensions.decided.when.queryRequiredNullable}}
         if (options.{{vendorExtensions.pascalName}} == null)
         {
             queryParams["{{{vendorExtensions.wireLiteral}}}"] = "";
@@ -463,8 +463,8 @@ public class {{classname}} : BaseApi, I{{classname}}
                 {{{vendorExtensions.cs.allowReservedLiteral}}}
             );
         }
-{{/vendorExtensions.cs.nullableQueries}}
-{{#vendorExtensions.cs.emptyStyledQueries}}
+{{/vendorExtensions.decided.when.queryRequiredNullable}}
+{{#vendorExtensions.decided.when.queryStyledAllowEmpty}}
         if ({{{vendorExtensions.decided.paramText.optionPresent}}})
         {
             queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.MaybeAllowReserved(
@@ -480,8 +480,8 @@ public class {{classname}} : BaseApi, I{{classname}}
                 {{{vendorExtensions.cs.allowReservedLiteral}}}
             );
         }
-{{/vendorExtensions.cs.emptyStyledQueries}}
-{{#vendorExtensions.cs.styledQueries}}
+{{/vendorExtensions.decided.when.queryStyledAllowEmpty}}
+{{#vendorExtensions.decided.when.queryStyled}}
         if ({{{vendorExtensions.decided.paramText.optionPresent}}})
         {
             queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.MaybeAllowReserved(
@@ -497,7 +497,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                 {{{vendorExtensions.cs.allowReservedLiteral}}}
             );
         }
-{{/vendorExtensions.cs.styledQueries}}
+{{/vendorExtensions.decided.when.queryStyled}}
 {{/queryParams}}
         Dictionary<string, string> headerParams = [];
 {{#headerParams}}
@@ -521,7 +521,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#vendorExtensions.cs.cookieBlocks}}
         List<string> cookieParts = [];
 {{#cookieParams}}
-{{#vendorExtensions.cs.cookieStyles}}
+{{#vendorExtensions.decided.when.cookieStyle}}
         if ({{{vendorExtensions.decided.paramText.optionPresent}}})
         {
             /* OpenAPI 3.2 style: cookie. CookiePairs validates every item
@@ -536,8 +536,8 @@ public class {{classname}} : BaseApi, I{{classname}}
                 cookieParts.Add(cookiePairs);
             }
         }
-{{/vendorExtensions.cs.cookieStyles}}
-{{#vendorExtensions.cs.plainCookies}}
+{{/vendorExtensions.decided.when.cookieStyle}}
+{{#vendorExtensions.decided.unless.cookieStyle}}
         if ({{{vendorExtensions.decided.paramText.optionPresent}}})
         {
             /* RFC 6265 header-injection guard. An operation-level cookie
@@ -573,7 +573,7 @@ public class {{classname}} : BaseApi, I{{classname}}
             }
             cookieParts.Add(cookieName + "=" + cookieValue);
         }
-{{/vendorExtensions.cs.plainCookies}}
+{{/vendorExtensions.decided.unless.cookieStyle}}
 {{/cookieParams}}
         if (cookieParts.Count > 0)
         {
@@ -636,7 +636,7 @@ public class {{classname}} : BaseApi, I{{classname}}
             queryParams.Clear();
         }
 {{/vendorExtensions.cs.urlPagedMethods}}
-        return await {{#vendorExtensions.cs.binaryInvokes}}InvokeApiForStreamAsync({{/vendorExtensions.cs.binaryInvokes}}{{#vendorExtensions.cs.sseInvokes}}InvokeApiForSseAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.cs.sseInvokes}}{{#vendorExtensions.cs.jsonLinesInvokes}}InvokeApiForJsonLinesAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.cs.jsonLinesInvokes}}{{#vendorExtensions.cs.resultInvokes}}InvokeApiForResultAsync<{{{vendorExtensions.decided.callReturnOrObject}}}>({{/vendorExtensions.cs.resultInvokes}}
+        return await {{#vendorExtensions.decided.when.callStreamsBinary}}InvokeApiForStreamAsync({{/vendorExtensions.decided.when.callStreamsBinary}}{{#vendorExtensions.decided.when.callStreamsSse}}InvokeApiForSseAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.decided.when.callStreamsSse}}{{#vendorExtensions.decided.when.callStreamsJsonLines}}InvokeApiForJsonLinesAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.decided.when.callStreamsJsonLines}}{{#vendorExtensions.decided.unless.callStreamsAny}}InvokeApiForResultAsync<{{{vendorExtensions.decided.callReturnOrObject}}}>({{/vendorExtensions.decided.unless.callStreamsAny}}
                 "{{httpMethod}}",
                 path,
                 queryParams,

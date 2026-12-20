@@ -5,9 +5,9 @@ edition = "2021"
 rust-version = "1.89"
 {{#rustClient.spdxLicenses}}license = "{{.}}"{{/rustClient.spdxLicenses}}{{#rustClient.licenseFile}}license-file = "LICENSE"{{/rustClient.licenseFile}}
 description = "{{#rustClient.manifestDescriptions}}{{{.}}}{{/rustClient.manifestDescriptions}}{{#rustClient.undescribedManifest}}Generated API client for {{packageName}}{{/rustClient.undescribedManifest}}"
-{{#rustClient.authorship}}
+{{#decided.clientWhen.hasAuthors}}
 authors = [{{#rustClient.authors}}"{{{name}}}"{{{separator}}}{{/rustClient.authors}}]
-{{/rustClient.authorship}}
+{{/decided.clientWhen.hasAuthors}}
 {{#rustClient.repositoryUrls}}
 repository = "{{{.}}}"
 {{/rustClient.repositoryUrls}}
@@ -71,10 +71,10 @@ futures-core = "0.3"
 futures-util = "0.3"
 base64 = "0.22"
 sha2 = "0.10"
-{{#decided.clientWhenDigestAuth}}
+{{#decided.clientWhen.hasDigestAuth}}
 # HTTP Digest (RFC 7616) answers MD5 challenges; the standard library has no MD5.
 md-5 = "0.10"
-{{/decided.clientWhenDigestAuth}}
+{{/decided.clientWhen.hasDigestAuth}}
 uuid = { version = "1", features = ["serde", "v4"] }
 chrono = { version = "0.4", features = ["serde"] }
 rust_decimal = { version = "1", default-features = false, features = ["std", "serde"] }
@@ -103,11 +103,11 @@ features = ["trace", "metrics"]
 # in-memory exporter and a current span. They are compiled with the
 # `opentelemetry` feature, so run the tests with `--all-features`.
 opentelemetry_sdk = { version = "0.32", features = ["testing"] }
-{{#decided.clientWhenOAuth2DeviceAuthorization}}
+{{#decided.clientWhen.hasOAuth2DeviceAuthorization}}
 # Paused tokio time lets the device authorization tests poll without waiting.
 tokio = { version = "1", features = ["test-util"] }
-{{/decided.clientWhenOAuth2DeviceAuthorization}}
-{{#rustClient.tests}}
+{{/decided.clientWhen.hasOAuth2DeviceAuthorization}}
+{{#decided.clientWhen.generateTests}}
 # The D220 round trip in tests/object_serializer_test.rs draws its values from fake,
 # seeded through rand's StdRng.
 fake = "4"
@@ -119,4 +119,4 @@ testcontainers = { version = "0.24", features = ["blocking", "reusable-container
 # The HTTPS origin of the redirect tests in tests/raw_server.rs. reqwest already builds
 # rustls with the aws-lc-rs provider, so this adds no crate to the build.
 rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "std"] }
-{{/rustClient.tests}}
+{{/decided.clientWhen.generateTests}}

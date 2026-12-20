@@ -13,7 +13,7 @@ pub(crate) fn validate_request_body(_body: &dyn std::any::Any) -> Result<(), Con
     Ok(())
 }
 {{/rustClient.unconstrained}}
-{{#decided.clientWhenConstraintModels}}
+{{#decided.clientWhen.hasConstraintModels}}
 
 use std::any::Any;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -308,4 +308,4 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
 {{/rustClient.constraintModels}}
     Ok(())
 }
-{{/decided.clientWhenConstraintModels}}
+{{/decided.clientWhen.hasConstraintModels}}

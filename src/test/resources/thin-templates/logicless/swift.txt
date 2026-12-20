@@ -133,16 +133,13 @@ loop swiftHeaders
 loop descriptions
 loop undescribed
 loop examples
-loop cookieReads
 loop textListReads
 loop textReads
 loop parsedListReads
 loop parsedReads
-loop booleanValues
 loop integralValues
 loop decimalValues
 loop floatingValues
-loop dateValues
 loop params
 loop swiftDocs
 loop swiftDeprecations
@@ -505,9 +502,3 @@ template swift/test/SecretStringTests.mustache
 loop checkedParts
 loop uncheckedParts
 loop checkTables
-loop decided.clientWhenApiKeyHeaderNames
-loop decided.clientWhenClientSchemes
-loop decided.clientWhenDigestAuth
-loop decided.clientWhenOAuth2AuthorizationCode
-loop decided.clientWhenOAuth2DeviceAuthorization
-loop decided.clientWhenSecuritySchemeEnvVars

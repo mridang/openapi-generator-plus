@@ -58,9 +58,9 @@ from ..errors import ApiException, ErrorFactory, NetworkException, NetworkTimeou
 from ..errors.serialization_exception import SerializationException
 from ..auth.authenticator import Authenticator
 from ..auth.http_aware_authenticator import HttpAwareAuthenticator
-{{#pySdk.digestAuth}}
+{{#decided.clientWhen.hasDigestAuth}}
 from ..auth.digest_authenticator import ChallengeAuthenticator
-{{/pySdk.digestAuth}}
+{{/decided.clientWhen.hasDigestAuth}}
 
 T = TypeVar('T')
 _P = ParamSpec('_P')
@@ -113,14 +113,14 @@ def _is_replayable(body: Any) -> bool:
     return True
 
 
-{{#pySdk.digestAuth}}
+{{#decided.clientWhen.hasDigestAuth}}
 def _request_target(url: str) -> str:
     """The path and query of a URL, without the scheme and host."""
     split = urlsplit(url)
     return split.path + ('?' + split.query if split.query else '')
 
 
-{{/pySdk.digestAuth}}
+{{/decided.clientWhen.hasDigestAuth}}
 
 def _multipart_value(value: Any) -> Any:
     """A form field as the multipart encoder takes it.
@@ -589,14 +589,14 @@ class BaseApi:
                         headers['Cookie'] = existing + '; ' + cookie_str
                     else:
                         headers['Cookie'] = cookie_str
-{{#pySdk.digestAuth}}
+{{#decided.clientWhen.hasDigestAuth}}
                 # A challenge authenticator answers the challenge it remembers (D192).
                 if isinstance(effective_auth, ChallengeAuthenticator):
                     answer = effective_auth.authorization(method.upper(), _request_target(url))
                     if answer is not None:
                         auth_names.add('authorization')
                         _merge_headers(headers, {'Authorization': answer})
-{{/pySdk.digestAuth}}
+{{/decided.clientWhen.hasDigestAuth}}
             inject_trace_context(headers)
             if hook_set or hook_removed:
                 for name in hook_removed:
@@ -991,7 +991,7 @@ class BaseApi:
             return await self._send_with_retries(
                 method, fresh_headers, body, rebuild_headers, max_retries, deadline, send
             )
-{{#pySdk.digestAuth}}
+{{#decided.clientWhen.hasDigestAuth}}
         if (
             response.status_code == 401
             and replayable
@@ -1007,7 +1007,7 @@ class BaseApi:
                 return await self._send_with_retries(
                     method, fresh_headers, body, rebuild_headers, max_retries, deadline, send
                 )
-{{/pySdk.digestAuth}}
+{{/decided.clientWhen.hasDigestAuth}}
         return response
 
     @staticmethod

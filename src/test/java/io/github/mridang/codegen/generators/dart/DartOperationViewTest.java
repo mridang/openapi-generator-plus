@@ -31,18 +31,26 @@ class DartOperationViewTest {
     view = new DartOperationView(op, options);
   }
 
-  private List<?> call(String method) throws ReflectiveOperationException {
-    return (List<?>) DartOperationView.class.getMethod(method).invoke(view);
+
+  private List<?> flag(String name, boolean negated) {
+    try {
+      return (List<?>) DartOperationView.class.getMethod(name).invoke(view);
+    } catch (NoSuchMethodException absent) {
+      final DecidedOperationView decided = (DecidedOperationView) op.vendorExtensions.get("decided");
+      return negated ? decided.unless().get(name) : decided.when().get(name);
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalStateException(e);
+    }
   }
 
   @Test
   void aListHasAnItemExactlyWhenItsDecisionIsTrueForEachCase() throws ReflectiveOperationException {
-    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("streamOnly", "streamOnly");
-    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("paged", "hasPagesMethod");
-    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("multipleConsumes", "hasMultipleConsumes");
-    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("parameterOptions", "hasOptionsParam");
-    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("operationExamples", "hasOperationExamples");
-    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("exposedExtensions", "hasExposedExtensions");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opStreamOnly", "streamOnly");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opHasPagesMethod", "hasPagesMethod");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opHasMultipleConsumes", "hasMultipleConsumes");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opHasOptionsParam", "hasOptionsParam");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opHasOperationExamples", "hasOperationExamples");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opHasExposedExtensions", "hasExposedExtensions");
     new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("recordSeparated", "streamRecordSeparated");
     new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("errorSchemas", "hasErrorSchemaResponses");
     new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("binary", "streamsBinary");
@@ -50,24 +58,24 @@ class DartOperationViewTest {
   }
 
   private void aListHasAnItemExactlyWhenItsDecisionIsTrue(String method, String key) throws ReflectiveOperationException {
-    assertThat(call(method)).isEmpty();
+    assertThat(flag(method, false)).isEmpty();
     keys.put(key, true);
-    assertThat(call(method)).hasSize(1);
+    assertThat(flag(method, false)).hasSize(1);
   }
 
   @Test
   void anOppositeListHasAnItemExactlyWhenItsDecisionIsFalseForEachCase() throws ReflectiveOperationException {
-    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("ordinary", "streamOnly");
-    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("singleConsumes", "hasMultipleConsumes");
-    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("callOptions", "hasOptionsParam");
+    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("opStreamOnly", "streamOnly");
+    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("opHasMultipleConsumes", "hasMultipleConsumes");
+    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("opHasOptionsParam", "hasOptionsParam");
     new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("buffered", "streamsBinary");
     new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("exactConsumes", "hasMediaRangeConsumes");
   }
 
   private void anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse(String method, String key) throws ReflectiveOperationException {
-    assertThat(call(method)).hasSize(1);
+    assertThat(flag(method, true)).hasSize(1);
     keys.put(key, true);
-    assertThat(call(method)).isEmpty();
+    assertThat(flag(method, true)).isEmpty();
   }
 
   @Test
@@ -84,9 +92,9 @@ class DartOperationViewTest {
   }
 
   private void aPagingListFollowsThePagination(String method, String key) throws ReflectiveOperationException {
-    assertThat(call(method)).isEmpty();
+    assertThat(flag(method, false)).isEmpty();
     keys.put("pagination", Map.of(key, true));
-    assertThat(call(method)).hasSize(1);
+    assertThat(flag(method, false)).hasSize(1);
   }
 
   @Test

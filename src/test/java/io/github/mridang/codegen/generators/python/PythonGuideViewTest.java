@@ -22,7 +22,6 @@ class PythonGuideViewTest {
 
     @Test
     void theInformationBlockAndItsLinesAreOptional() {
-        assertEquals(NO, view.infoBlock());
         assertEquals(List.of(), view.summaries());
         assertEquals(List.of(), view.contactNames());
         assertEquals(List.of(), view.contactEmails());
@@ -35,7 +34,6 @@ class PythonGuideViewTest {
         data.put("infoContactEmail", "e");
         data.put("infoContactUrl", "u");
         data.put("infoTermsOfService", "t");
-        assertEquals(YES, view.infoBlock());
         assertEquals(List.of("s"), view.summaries());
         assertEquals(List.of("n"), view.contactNames());
         assertEquals(List.of("e"), view.contactEmails());
@@ -53,10 +51,6 @@ class PythonGuideViewTest {
 
     @Test
     void theExampleSectionsFollowTheirOperations() {
-        assertEquals(NO, view.binaryStream());
-        assertEquals(NO, view.jsonLinesStream());
-        assertEquals(NO, view.sseStream());
-        assertEquals(NO, view.paged());
         for (final String stem : List.of("binaryStream", "jsonLinesStream", "sseStream", "paged")) {
             data.put(stem + "Operation", stem + "-operation");
             data.put(stem + "Group", stem + "-group");
@@ -66,13 +60,8 @@ class PythonGuideViewTest {
         data.put("hasJsonLinesStreamOperation", true);
         data.put("hasSseStreamOperation", true);
         data.put("hasPagedOperation", true);
-        assertEquals(YES, view.binaryStream());
-        assertEquals(YES, view.jsonLinesStream());
-        assertEquals(YES, view.sseStream());
-        assertEquals(YES, view.paged());
         assertEquals(List.of("binaryStream-operation"), view.binaryStreamOperations());
         assertEquals(List.of("binaryStream-group"), view.binaryStreamGroups());
-        assertEquals(List.of("binaryStream-import"), view.binaryStreamImports());
         assertEquals(List.of("jsonLinesStream-operation"), view.jsonLinesStreamOperations());
         assertEquals(List.of("jsonLinesStream-group"), view.jsonLinesStreamGroups());
         assertEquals(List.of("jsonLinesStream-import"), view.jsonLinesStreamImports());
@@ -81,34 +70,27 @@ class PythonGuideViewTest {
         assertEquals(List.of("sseStream-import"), view.sseStreamImports());
         assertEquals(List.of("paged-operation"), view.pagedOperations());
         assertEquals(List.of("paged-group"), view.pagedGroups());
-        assertEquals(List.of("paged-import"), view.pagedImports());
     }
 
     @Test
     void schemeDescriptionsAreFoldedOntoOneLine() {
-        assertEquals(NO, view.schemeDescriptions());
         data.put("hasSecuritySchemeDescriptions", true);
         data.put("securitySchemeDescriptions", List.of(Map.of("schemeId", "key", "description", "a key")));
-        assertEquals(YES, view.schemeDescriptions());
         assertEquals(List.of(Map.of("schemeId", "key", "description", "l:a key")), view.schemeDescriptionRows());
     }
 
     @Test
     void environmentVariablesAreListedOrSaidToBeAbsent() {
-        assertEquals(NO, view.envVars());
         assertEquals(YES, view.noEnvVars());
         data.put("hasSecuritySchemeEnvVars", true);
         data.put("securitySchemeEnvVars", List.of("A"));
-        assertEquals(YES, view.envVars());
         assertEquals(NO, view.noEnvVars());
         assertEquals(List.of("A"), view.envVarRows());
     }
 
     @Test
     void serversAreOptional() {
-        assertEquals(NO, view.servers());
         data.put("hasServers", true);
-        assertEquals(YES, view.servers());
     }
 
     @Test

@@ -16,20 +16,17 @@ import org.openapitools.codegen.model.ModelMap;
 class JavaDocsViewTest {
 
     private static final List<Boolean> YES = List.of(true);
-    private static final List<Boolean> NO = List.of();
     private final Map<String, Object> data = new HashMap<>();
     private final JavaDocsView view =
             new JavaDocsView(data, Map.of(), new DocText(JavaModelDescriptor.DESCRIPTOR));
 
     @Test
     void theFactsAboutTheApiArePrintedWhenTheyAreKnown() {
-        assertEquals(NO, view.info());
         assertEquals(List.of(), view.licenses());
         data.put("hasInfoBlock", true);
         data.put("appSummary", "Pets.");
         data.put("licenseName", "MIT");
         data.put("licenseUrl", "https://mit.example");
-        assertEquals(YES, view.info());
         assertEquals(List.of("Pets."), view.summaries());
         assertEquals(List.of(Map.of("name", "MIT", "urls", List.of("https://mit.example"))), view.licenses());
     }
@@ -39,7 +36,6 @@ class JavaDocsViewTest {
         data.put("homepageUrl", "https://example.com");
         data.put("authors", "");
         assertEquals(List.of("https://example.com"), view.homepages());
-        assertEquals(List.of(), view.authors());
         assertEquals(List.of(), view.repositories());
         assertEquals(List.of(), view.documentation());
         assertEquals(List.of(), view.issueTrackers());
@@ -52,14 +48,6 @@ class JavaDocsViewTest {
     @Test
     void theSchemeKindsAreSeparateLists() {
         data.put("hasOAuth2Password", true);
-        assertEquals(YES, view.password());
-        assertEquals(NO, view.implicit());
-        assertEquals(NO, view.clientCredentials());
-        assertEquals(NO, view.authorizationCode());
-        assertEquals(NO, view.openIdConnect());
-        assertEquals(NO, view.anyOauth());
-        assertEquals(NO, view.serverSection());
-        assertEquals(NO, view.schemeDescriptions());
     }
 
     @Test
@@ -86,14 +74,10 @@ class JavaDocsViewTest {
 
     @Test
     void anExampleIsShownOnlyWhenTheDocumentHasTheOperation() {
-        assertEquals(NO, view.binary());
         assertEquals(List.of(), view.binaryExamples());
         assertEquals(List.of(), view.jsonLinesExamples());
         assertEquals(List.of(), view.eventExamples());
         assertEquals(List.of(), view.pagedExamples());
-        assertEquals(NO, view.jsonLines());
-        assertEquals(NO, view.events());
-        assertEquals(NO, view.paged());
         data.put("hasPagedOperation", true);
         data.put("pagedOperation", new CodegenOperation());
         assertEquals(1, view.pagedExamples().size());

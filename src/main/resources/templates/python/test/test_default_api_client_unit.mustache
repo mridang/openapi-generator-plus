@@ -2446,7 +2446,7 @@ class TestApiKeyHeaderStrippedOnCrossOrigin:
         assert "cookie" in DefaultApiClient._SENSITIVE_HEADERS
         assert "proxy-authorization" in DefaultApiClient._SENSITIVE_HEADERS
 
-    {{#pySdk.apiKeyHeaders}}
+    {{#decided.clientWhen.hasApiKeyHeaderNames}}
     @pytest.mark.bhv("transport056")
     def test_sensitive_header_names_includes_api_key_header_names(self) -> None:
         from {{packageName}}.default_api_client import DefaultApiClient
@@ -2498,7 +2498,7 @@ class TestApiKeyHeaderStrippedOnCrossOrigin:
         # The API-key header must be gone on the cross-origin follow-up.
         assert not any(k.lower() == api_key_header.lower() for k in followup_headers), \
             f"API-key header {api_key_header!r} leaked on cross-origin redirect: {followup_headers!r}"
-    {{/pySdk.apiKeyHeaders}}
+    {{/decided.clientWhen.hasApiKeyHeaderNames}}
 
     @pytest.mark.bhv("redirects012")
     def test_cross_origin_redirect_strips_sensitive_headers(self) -> None:

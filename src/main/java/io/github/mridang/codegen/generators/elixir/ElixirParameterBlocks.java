@@ -33,17 +33,8 @@ public final class ElixirParameterBlocks {
         return "{" + param.vendorExtensions.get("wireLiteral") + "}";
     }
 
-    public List<Boolean> deepObjects() {
-        return OptionalBlock.when(decided().queryDeepObject());
-    }
 
-    public List<Boolean> contents() {
-        return OptionalBlock.when(decided().queryContent());
-    }
 
-    public List<Boolean> requiredNullables() {
-        return OptionalBlock.when(decided().queryRequiredNullable());
-    }
 
     public List<Boolean> allowEmpties() {
         return OptionalBlock.when(isSet(decided().queryStyledAllowEmpty()));

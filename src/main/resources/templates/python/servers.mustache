@@ -17,7 +17,7 @@ For servers with variables, pass overrides::
 
 from typing import Tuple
 
-from {{packageName}}.server_configuration import ServerConfiguration{{#pySdk.serverVariables}}, ServerVariable{{/pySdk.serverVariables}}
+from {{packageName}}.server_configuration import ServerConfiguration{{#decided.clientWhen.hasAnyServerVariables}}, ServerVariable{{/decided.clientWhen.hasAnyServerVariables}}
 
 
 {{#pySdk.servers}}

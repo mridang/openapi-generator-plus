@@ -6,30 +6,30 @@ pub use authenticator::*;
 mod http_aware_authenticator;
 pub use http_aware_authenticator::*;
 
-{{#decided.clientWhenBasicAuth}}
+{{#decided.clientWhen.hasBasicAuth}}
 mod basic_authenticator;
 pub use basic_authenticator::*;
-{{/decided.clientWhenBasicAuth}}
+{{/decided.clientWhen.hasBasicAuth}}
 
 mod bearer_authenticator;
 pub use bearer_authenticator::*;
 
-{{#decided.clientWhenDigestAuth}}
+{{#decided.clientWhen.hasDigestAuth}}
 mod digest_authenticator;
 pub use digest_authenticator::*;
-{{/decided.clientWhenDigestAuth}}
+{{/decided.clientWhen.hasDigestAuth}}
 
-{{#decided.clientWhenApiKeyAuth}}
+{{#decided.clientWhen.hasApiKeyAuth}}
 pub mod api_key_authenticator;
 pub use api_key_authenticator::*;
 
 pub mod api_key_location;
 pub use api_key_location::*;
-{{/decided.clientWhenApiKeyAuth}}
+{{/decided.clientWhen.hasApiKeyAuth}}
 
-{{#decided.clientWhenAnyOAuth2}}
+{{#decided.clientWhen.hasAnyOAuth2}}
 pub mod oauth;
-{{/decided.clientWhenAnyOAuth2}}
+{{/decided.clientWhen.hasAnyOAuth2}}
 
 {{! Per-scheme (named) authenticators generated from the spec's security
     schemes, e.g. admin_basic_authenticator / api_key_header_authenticator.
@@ -40,7 +40,7 @@ pub mod {{module}};
 pub use {{module}}::*;
 {{/perSchemeAuthModules}}
 
-{{#decided.clientWhenSecuritySchemeEnvVars}}
+{{#decided.clientWhen.hasSecuritySchemeEnvVars}}
 
 /// Resolves one credential of a per-scheme authenticator: the explicit argument
 /// wins (an empty one is kept and rejected by the authenticator itself), then the
@@ -64,4 +64,4 @@ pub(crate) fn resolve_credential(
             ))
         })
 }
-{{/decided.clientWhenSecuritySchemeEnvVars}}
+{{/decided.clientWhen.hasSecuritySchemeEnvVars}}
