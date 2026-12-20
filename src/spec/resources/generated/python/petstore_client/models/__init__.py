@@ -47,6 +47,7 @@ from petstore_client.models.audit_shelves_response import (
 from petstore_client.models.availability import Availability as Availability
 from petstore_client.models.binary_vault import BinaryVault as BinaryVault
 from petstore_client.models.blobs import Blobs as Blobs
+from petstore_client.models.boat import Boat as Boat
 from petstore_client.models.bucket import Bucket as Bucket
 from petstore_client.models.car import Car as Car
 from petstore_client.models.catalog_entry import CatalogEntry as CatalogEntry
@@ -276,6 +277,7 @@ from petstore_client.models.shape import Shape as Shape
 from petstore_client.models.shelf_counts import ShelfCounts as ShelfCounts
 from petstore_client.models.shelf_label import ShelfLabel as ShelfLabel
 from petstore_client.models.shelf_slot import ShelfSlot as ShelfSlot
+from petstore_client.models.ship import Ship as Ship
 from petstore_client.models.shipment import Shipment as Shipment
 from petstore_client.models.slot import Slot as Slot
 from petstore_client.models.slot_choice import SlotChoice as SlotChoice
@@ -340,6 +342,7 @@ from petstore_client.models.upload_pet_document_request import (
 )
 from petstore_client.models.upstream_failure import UpstreamFailure as UpstreamFailure
 from petstore_client.models.vehicle import Vehicle as Vehicle
+from petstore_client.models.vessel import Vessel as Vessel
 from petstore_client.models.warehouse_stock_entry_cafe import (
     WarehouseStockEntryCafe as WarehouseStockEntryCafe,
 )

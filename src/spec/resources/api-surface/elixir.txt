@@ -619,6 +619,7 @@
 @type PetstoreClient.Models.Availability.t() :: :available | :sold | :on_hold | :oclock | :a_b | :eq | :x
 @type PetstoreClient.Models.BinaryVault.t() :: %PetstoreClient.Models.BinaryVault{labels: %{required(String.t()) => binary()} | nil, seal: binary() | nil, shards: [binary()] | nil}
 @type PetstoreClient.Models.Blobs.t() :: %PetstoreClient.Models.Blobs{additional_properties: %{required(String.t()) => binary()}, label: String.t() | nil}
+@type PetstoreClient.Models.Boat.t() :: %PetstoreClient.Models.Boat{oar_count: integer() | nil, registration: String.t(), vessel_type: String.t() | nil}
 @type PetstoreClient.Models.Bucket.t() :: :number_0 | :number_1 | :number_2 | :number_4 | :number_8 | :number_12
 @type PetstoreClient.Models.Car.t() :: %PetstoreClient.Models.Car{door_count: integer(), plate: String.t(), vehicle_type: String.t()}
 @type PetstoreClient.Models.CatalogEntry.t() :: term()
@@ -798,6 +799,7 @@
 @type PetstoreClient.Models.ShelfCounts.t() :: %PetstoreClient.Models.ShelfCounts{by_bin: %{required(String.t()) => integer()} | nil, counts: [integer()] | nil}
 @type PetstoreClient.Models.ShelfLabel.t() :: %PetstoreClient.Models.ShelfLabel{text: String.t() | nil}
 @type PetstoreClient.Models.ShelfSlot.t() :: %PetstoreClient.Models.ShelfSlot{aisle: String.t() | nil}
+@type PetstoreClient.Models.Ship.t() :: %PetstoreClient.Models.Ship{registration: String.t(), tonnage: integer(), vessel_type: String.t() | nil}
 @type PetstoreClient.Models.Shipment.t() :: %PetstoreClient.Models.Shipment{customs_code: String.t() | nil, kind: String.t(), postcode: String.t() | nil}
 @type PetstoreClient.Models.Slot.t() :: %PetstoreClient.Models.Slot{choice: PetstoreClient.Models.SlotChoice2.t() | nil}
 @type PetstoreClient.Models.SlotChoice.t() :: term()
@@ -852,6 +854,7 @@
 @type PetstoreClient.Models.UploadPetDocumentRequest.t() :: %PetstoreClient.Models.UploadPetDocumentRequest{document_type: PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum.t() | nil, file: binary(), is_primary: boolean() | nil, notes: String.t() | nil, page_count: integer() | nil, swatch: PetstoreClient.Models.Swatch.t() | nil, taken_at: DateTime.t() | nil}
 @type PetstoreClient.Models.UpstreamFailure.t() :: %PetstoreClient.Models.UpstreamFailure{code: integer() | nil, message: String.t() | nil}
 @type PetstoreClient.Models.Vehicle.t() :: %PetstoreClient.Models.Vehicle{plate: String.t(), vehicle_type: String.t()}
+@type PetstoreClient.Models.Vessel.t() :: %PetstoreClient.Models.Vessel{registration: String.t(), vessel_type: String.t() | nil}
 @type PetstoreClient.Models.WarehouseStockEntryCafe.t() :: %PetstoreClient.Models.WarehouseStockEntryCafe{label: String.t() | nil}
 @type PetstoreClient.Models.WeeklyRestriction.t() :: %PetstoreClient.Models.WeeklyRestriction{start_day_of_week: integer() | nil}
 @type PetstoreClient.Models.WetFood.t() :: %PetstoreClient.Models.WetFood{food_type: String.t(), volume_ml: integer()}
@@ -1611,6 +1614,12 @@ def PetstoreClient.Models.Blobs.json_key_order/0 () :: [String.t()]
 def PetstoreClient.Models.Blobs.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.Blobs.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.Blobs.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.Boat.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.Boat.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.Boat.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.Boat.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.Boat.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.Boat.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.Bucket.all_values/0 () :: [t(), ...]
 def PetstoreClient.Models.Bucket.from_value/1 (term()) :: t() | {:error, term()}
 def PetstoreClient.Models.Bucket.number_0/0
@@ -2683,6 +2692,12 @@ def PetstoreClient.Models.ShelfSlot.json_key_order/0 () :: [String.t()]
 def PetstoreClient.Models.ShelfSlot.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.ShelfSlot.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.ShelfSlot.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.Ship.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.Ship.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.Ship.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.Ship.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.Ship.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.Ship.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.Shipment.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.Shipment.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.Shipment.json_key_order/0 () :: [String.t()]
@@ -3011,6 +3026,15 @@ def PetstoreClient.Models.Vehicle.openapi_discriminator_name/0 () :: :vehicleTyp
 def PetstoreClient.Models.Vehicle.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.Vehicle.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.Vehicle.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.Vessel.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.Vessel.build/1 (map() | list() | nil) :: term()
+def PetstoreClient.Models.Vessel.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.Vessel.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.Vessel.openapi_discriminator_mapping/0 () :: %{required(String.t()) => :Boat | :Ship}
+def PetstoreClient.Models.Vessel.openapi_discriminator_name/0 () :: :vesselType
+def PetstoreClient.Models.Vessel.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.Vessel.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.Vessel.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.WarehouseStockEntryCafe.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.WarehouseStockEntryCafe.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.WarehouseStockEntryCafe.json_key_order/0 () :: [String.t()]
@@ -3409,6 +3433,7 @@ defmodule PetstoreClient.Models.AuditShelvesResponse
 defmodule PetstoreClient.Models.Availability
 defmodule PetstoreClient.Models.BinaryVault
 defmodule PetstoreClient.Models.Blobs
+defmodule PetstoreClient.Models.Boat
 defmodule PetstoreClient.Models.Bucket
 defmodule PetstoreClient.Models.Car
 defmodule PetstoreClient.Models.CatalogEntry
@@ -3588,6 +3613,7 @@ defmodule PetstoreClient.Models.Shape
 defmodule PetstoreClient.Models.ShelfCounts
 defmodule PetstoreClient.Models.ShelfLabel
 defmodule PetstoreClient.Models.ShelfSlot
+defmodule PetstoreClient.Models.Ship
 defmodule PetstoreClient.Models.Shipment
 defmodule PetstoreClient.Models.Slot
 defmodule PetstoreClient.Models.SlotChoice
@@ -3642,6 +3668,7 @@ defmodule PetstoreClient.Models.UploadPetDocumentRequest
 defmodule PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum
 defmodule PetstoreClient.Models.UpstreamFailure
 defmodule PetstoreClient.Models.Vehicle
+defmodule PetstoreClient.Models.Vessel
 defmodule PetstoreClient.Models.WarehouseStockEntryCafe
 defmodule PetstoreClient.Models.WeeklyRestriction
 defmodule PetstoreClient.Models.WetFood

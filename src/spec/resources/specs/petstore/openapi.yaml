@@ -4418,6 +4418,43 @@ components:
               type: integer
               format: int32
 
+    # A mapped allOf base whose discriminator property is optional (#430): the children give it
+    # a value, and none of them may narrow the inherited member from optional to required.
+    Vessel:
+      type: object
+      required:
+        - registration
+      properties:
+        vesselType:
+          type: string
+        registration:
+          type: string
+      discriminator:
+        propertyName: vesselType
+        mapping:
+          boat: '#/components/schemas/Boat'
+          ship: '#/components/schemas/Ship'
+
+    Boat:
+      allOf:
+        - $ref: '#/components/schemas/Vessel'
+        - type: object
+          properties:
+            oarCount:
+              type: integer
+              format: int32
+
+    Ship:
+      allOf:
+        - $ref: '#/components/schemas/Vessel'
+        - type: object
+          required:
+            - tonnage
+          properties:
+            tonnage:
+              type: integer
+              format: int32
+
     Shape:
       type: object
       required:

@@ -1752,6 +1752,15 @@ fn an_all_of_subtype_writes_its_discriminator_value_when_serialized() {
 }
 
 #[test]
+/* bhv: serializationobject302 */
+fn an_all_of_subtype_of_a_base_with_an_optional_discriminator_writes_its_mapping_value() {
+    let boat = Boat::new("R-1".to_string());
+    let json = serde_json::to_string(&boat).expect("failed to serialize Boat");
+
+    assert!(json.contains(r#""vesselType":"boat""#), "got: {json}");
+}
+
+#[test]
 /* bhv: misc045 */
 fn a_payload_that_breaks_a_variants_schema_is_not_accepted_as_that_variant_and_fails() {
     for json in [

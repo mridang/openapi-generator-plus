@@ -2079,6 +2079,17 @@ PetstoreClient\Models\Blobs::public function withAdditionalProperties(Ds\Map $ad
 PetstoreClient\Models\Blobs::public function withLabel(?string $label): PetstoreClient\Models\Blobs
 PetstoreClient\Models\Blobs::public readonly ?string $label
 PetstoreClient\Models\Blobs::public readonly Ds\Map $additionalProperties [doc Ds\Map<string,string>]
+PetstoreClient\Models\Boat::protected const INT32_PROPERTIES = [ 0 => 'oarCount']
+PetstoreClient\Models\Boat::public function __construct(string $registration, ?string $vesselType = 'boat', ?int $oarCount = NULL)
+PetstoreClient\Models\Boat::public function __toString(): string
+PetstoreClient\Models\Boat::public function equals(mixed $other): bool
+PetstoreClient\Models\Boat::public function hash(): mixed
+PetstoreClient\Models\Boat::public function withOarCount(?int $oarCount): PetstoreClient\Models\Boat
+PetstoreClient\Models\Boat::public function withRegistration(string $registration): PetstoreClient\Models\Boat
+PetstoreClient\Models\Boat::public function withVesselType(?string $vesselType): PetstoreClient\Models\Boat
+PetstoreClient\Models\Boat::public readonly ?int $oarCount
+PetstoreClient\Models\Boat::public readonly ?string $vesselType
+PetstoreClient\Models\Boat::public readonly string $registration
 PetstoreClient\Models\Bucket::case NUMBER_0 = 0
 PetstoreClient\Models\Bucket::case NUMBER_1 = 1
 PetstoreClient\Models\Bucket::case NUMBER_12 = 12
@@ -3789,6 +3800,17 @@ PetstoreClient\Models\ShelfSlot::public function equals(mixed $other): bool
 PetstoreClient\Models\ShelfSlot::public function hash(): mixed
 PetstoreClient\Models\ShelfSlot::public function withAisle(?string $aisle): PetstoreClient\Models\ShelfSlot
 PetstoreClient\Models\ShelfSlot::public readonly ?string $aisle
+PetstoreClient\Models\Ship::protected const INT32_PROPERTIES = [ 0 => 'tonnage']
+PetstoreClient\Models\Ship::public function __construct(string $registration, int $tonnage, ?string $vesselType = 'ship')
+PetstoreClient\Models\Ship::public function __toString(): string
+PetstoreClient\Models\Ship::public function equals(mixed $other): bool
+PetstoreClient\Models\Ship::public function hash(): mixed
+PetstoreClient\Models\Ship::public function withRegistration(string $registration): PetstoreClient\Models\Ship
+PetstoreClient\Models\Ship::public function withTonnage(int $tonnage): PetstoreClient\Models\Ship
+PetstoreClient\Models\Ship::public function withVesselType(?string $vesselType): PetstoreClient\Models\Ship
+PetstoreClient\Models\Ship::public readonly ?string $vesselType
+PetstoreClient\Models\Ship::public readonly int $tonnage
+PetstoreClient\Models\Ship::public readonly string $registration
 PetstoreClient\Models\Shipment::public function __construct(string $kind, ?string $customsCode = NULL, ?string $postcode = NULL)
 PetstoreClient\Models\Shipment::public function __toString(): string
 PetstoreClient\Models\Shipment::public function equals(mixed $other): bool
@@ -4268,6 +4290,15 @@ PetstoreClient\Models\Vehicle::public function withVehicleType(string $vehicleTy
 PetstoreClient\Models\Vehicle::public readonly string $plate
 PetstoreClient\Models\Vehicle::public readonly string $vehicleType
 PetstoreClient\Models\Vehicle::public static function subtypeClass(array $payload): string [doc $payload: array; return class-string; throws InvalidArgumentException]
+PetstoreClient\Models\Vessel::public function __construct(string $registration, ?string $vesselType = NULL)
+PetstoreClient\Models\Vessel::public function __toString(): string
+PetstoreClient\Models\Vessel::public function equals(mixed $other): bool
+PetstoreClient\Models\Vessel::public function hash(): mixed
+PetstoreClient\Models\Vessel::public function withRegistration(string $registration): PetstoreClient\Models\Vessel
+PetstoreClient\Models\Vessel::public function withVesselType(?string $vesselType): PetstoreClient\Models\Vessel
+PetstoreClient\Models\Vessel::public readonly ?string $vesselType
+PetstoreClient\Models\Vessel::public readonly string $registration
+PetstoreClient\Models\Vessel::public static function subtypeClass(array $payload): string [doc $payload: array; return class-string; throws InvalidArgumentException]
 PetstoreClient\Models\WarehouseStockEntryCafe::public function __construct(?string $label = NULL)
 PetstoreClient\Models\WarehouseStockEntryCafe::public function __toString(): string
 PetstoreClient\Models\WarehouseStockEntryCafe::public function equals(mixed $other): bool
@@ -4684,6 +4715,7 @@ class PetstoreClient\Models\Audit implements Ds\Hashable, Stringable
 class PetstoreClient\Models\AuditShelvesResponse implements Ds\Hashable
 class PetstoreClient\Models\BinaryVault implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Blobs implements Ds\Hashable, Stringable
+class PetstoreClient\Models\Boat extends PetstoreClient\Models\Vessel implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Car extends PetstoreClient\Models\Vehicle implements Ds\Hashable, Stringable
 class PetstoreClient\Models\CatalogEntry implements Ds\Hashable
 class PetstoreClient\Models\CatalogEntryBase implements Ds\Hashable, Stringable
@@ -4830,6 +4862,7 @@ class PetstoreClient\Models\Shape implements Ds\Hashable, Stringable
 class PetstoreClient\Models\ShelfCounts implements Ds\Hashable, Stringable
 class PetstoreClient\Models\ShelfLabel implements Ds\Hashable, Stringable
 class PetstoreClient\Models\ShelfSlot implements Ds\Hashable, Stringable
+class PetstoreClient\Models\Ship extends PetstoreClient\Models\Vessel implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Shipment implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Slot implements Ds\Hashable, Stringable
 class PetstoreClient\Models\SlotChoice implements Ds\Hashable
@@ -4873,6 +4906,7 @@ class PetstoreClient\Models\UploadPetCertificateRequest implements Ds\Hashable, 
 class PetstoreClient\Models\UploadPetDocumentRequest implements Ds\Hashable, Stringable
 class PetstoreClient\Models\UpstreamFailure implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Vehicle implements Ds\Hashable, Stringable
+class PetstoreClient\Models\Vessel implements Ds\Hashable, Stringable
 class PetstoreClient\Models\WarehouseStockEntryCafe implements Ds\Hashable, Stringable
 class PetstoreClient\Models\WeeklyRestriction implements Ds\Hashable, Stringable
 class PetstoreClient\Models\WetFood implements Ds\Hashable, Stringable

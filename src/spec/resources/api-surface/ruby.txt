@@ -1575,6 +1575,17 @@ Petstore::Client::Models::Blobs::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Blobs::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Blobs::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Blobs::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::Boat#attribute oar_count?: Integer
+Petstore::Client::Models::Boat#attribute registration: String
+Petstore::Client::Models::Boat#attribute vessel_type?: String
+Petstore::Client::Models::Boat#inspect() [doc return: String]
+Petstore::Client::Models::Boat#to_s()
+Petstore::Client::Models::Boat#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Boat]
+Petstore::Client::Models::Boat::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::Boat::JSON_KEY_MAP = Hash
+Petstore::Client::Models::Boat::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::Boat::OPENAPI_TYPES = Hash
+Petstore::Client::Models::Boat::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Bucket.all_vars()
 Petstore::Client::Models::Bucket.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
 Petstore::Client::Models::Bucket::NUMBER_0 = 0
@@ -3319,6 +3330,17 @@ Petstore::Client::Models::ShelfSlot::JSON_KEY_MAP = Hash
 Petstore::Client::Models::ShelfSlot::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::ShelfSlot::OPENAPI_TYPES = Hash
 Petstore::Client::Models::ShelfSlot::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::Ship#attribute registration: String
+Petstore::Client::Models::Ship#attribute tonnage: Integer
+Petstore::Client::Models::Ship#attribute vessel_type?: String
+Petstore::Client::Models::Ship#inspect() [doc return: String]
+Petstore::Client::Models::Ship#to_s()
+Petstore::Client::Models::Ship#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Ship]
+Petstore::Client::Models::Ship::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::Ship::JSON_KEY_MAP = Hash
+Petstore::Client::Models::Ship::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::Ship::OPENAPI_TYPES = Hash
+Petstore::Client::Models::Ship::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Shipment#attribute customs_code?: String
 Petstore::Client::Models::Shipment#attribute kind: String
 Petstore::Client::Models::Shipment#attribute postcode?: String
@@ -3815,6 +3837,19 @@ Petstore::Client::Models::Vehicle::OPENAPI_DISCRIMINATOR_NAME = "vehicleType"
 Petstore::Client::Models::Vehicle::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Vehicle::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Vehicle::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::Vessel#attribute registration: String
+Petstore::Client::Models::Vessel#attribute vessel_type?: String
+Petstore::Client::Models::Vessel#inspect() [doc return: String]
+Petstore::Client::Models::Vessel#to_s()
+Petstore::Client::Models::Vessel#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Vessel]
+Petstore::Client::Models::Vessel.build_subtype(data) [doc param data: Object; raise: Errors::SerializationException; return: Vessel]
+Petstore::Client::Models::Vessel::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::Vessel::JSON_KEY_MAP = Hash
+Petstore::Client::Models::Vessel::OPENAPI_DISCRIMINATOR_MAPPING = Hash
+Petstore::Client::Models::Vessel::OPENAPI_DISCRIMINATOR_NAME = "vesselType"
+Petstore::Client::Models::Vessel::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::Vessel::OPENAPI_TYPES = Hash
+Petstore::Client::Models::Vessel::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::WarehouseStockEntryCafe#attribute label?: String
 Petstore::Client::Models::WarehouseStockEntryCafe#inspect() [doc return: String]
 Petstore::Client::Models::WarehouseStockEntryCafe#to_s()
@@ -4288,6 +4323,7 @@ class Petstore::Client::Models::Audit < Dry::Struct
 class Petstore::Client::Models::Availability
 class Petstore::Client::Models::BinaryVault < Dry::Struct
 class Petstore::Client::Models::Blobs < Dry::Struct
+class Petstore::Client::Models::Boat < Petstore::Client::Models::Vessel
 class Petstore::Client::Models::Bucket
 class Petstore::Client::Models::Car < Petstore::Client::Models::Vehicle
 class Petstore::Client::Models::CatalogEntryBase < Dry::Struct
@@ -4454,6 +4490,7 @@ class Petstore::Client::Models::Shape < Dry::Struct
 class Petstore::Client::Models::ShelfCounts < Dry::Struct
 class Petstore::Client::Models::ShelfLabel < Dry::Struct
 class Petstore::Client::Models::ShelfSlot < Dry::Struct
+class Petstore::Client::Models::Ship < Petstore::Client::Models::Vessel
 class Petstore::Client::Models::Shipment < Dry::Struct
 class Petstore::Client::Models::Slot < Dry::Struct
 class Petstore::Client::Models::SlotChoice2::Composite
@@ -4502,6 +4539,7 @@ class Petstore::Client::Models::UploadPetDocumentRequest < Dry::Struct
 class Petstore::Client::Models::UploadPetDocumentRequest::DocumentTypeEnum
 class Petstore::Client::Models::UpstreamFailure < Dry::Struct
 class Petstore::Client::Models::Vehicle < Dry::Struct
+class Petstore::Client::Models::Vessel < Dry::Struct
 class Petstore::Client::Models::WarehouseStockEntryCafe < Dry::Struct
 class Petstore::Client::Models::WeeklyRestriction < Dry::Struct
 class Petstore::Client::Models::WetFood < Dry::Struct

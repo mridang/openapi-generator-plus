@@ -782,6 +782,19 @@ PetstoreClient.Blobs: init(from: any Decoder) throws
 PetstoreClient.Blobs: init(label: String? = nil, additionalProperties: [String: Data] = [:])
 PetstoreClient.Blobs: let additionalProperties: [String: Data]
 PetstoreClient.Blobs: let label: String?
+PetstoreClient.Boat: conforms to Swift.Decodable
+PetstoreClient.Boat: conforms to Swift.Encodable
+PetstoreClient.Boat: conforms to Swift.Equatable
+PetstoreClient.Boat: conforms to Swift.Hashable
+PetstoreClient.Boat: conforms to Swift.Sendable
+PetstoreClient.Boat: conforms to Swift.SendableMetatype
+PetstoreClient.Boat: func copy(registration: String? = nil, vesselType: String?? = .none, oarCount: Int?? = .none) -> Boat
+PetstoreClient.Boat: func encode(to: any Encoder) throws
+PetstoreClient.Boat: init(from: any Decoder) throws
+PetstoreClient.Boat: init(registration: String, vesselType: String? = "boat", oarCount: Int? = nil)
+PetstoreClient.Boat: let oarCount: Int?
+PetstoreClient.Boat: let registration: String
+PetstoreClient.Boat: let vesselType: String?
 PetstoreClient.BodySource: conforms to Swift.CustomDebugStringConvertible
 PetstoreClient.BodySource: conforms to Swift.CustomStringConvertible
 PetstoreClient.BodySource: conforms to Swift.Sendable
@@ -5348,6 +5361,19 @@ PetstoreClient.ShelfSlot: func encode(to: any Encoder) throws
 PetstoreClient.ShelfSlot: init(aisle: String? = nil)
 PetstoreClient.ShelfSlot: init(from: any Decoder) throws
 PetstoreClient.ShelfSlot: let aisle: String?
+PetstoreClient.Ship: conforms to Swift.Decodable
+PetstoreClient.Ship: conforms to Swift.Encodable
+PetstoreClient.Ship: conforms to Swift.Equatable
+PetstoreClient.Ship: conforms to Swift.Hashable
+PetstoreClient.Ship: conforms to Swift.Sendable
+PetstoreClient.Ship: conforms to Swift.SendableMetatype
+PetstoreClient.Ship: func copy(registration: String? = nil, tonnage: Int? = nil, vesselType: String?? = .none) -> Ship
+PetstoreClient.Ship: func encode(to: any Encoder) throws
+PetstoreClient.Ship: init(from: any Decoder) throws
+PetstoreClient.Ship: init(registration: String, tonnage: Int, vesselType: String? = "ship")
+PetstoreClient.Ship: let registration: String
+PetstoreClient.Ship: let tonnage: Int
+PetstoreClient.Ship: let vesselType: String?
 PetstoreClient.Shipment: conforms to Swift.Decodable
 PetstoreClient.Shipment: conforms to Swift.Encodable
 PetstoreClient.Shipment: conforms to Swift.Equatable
@@ -6670,6 +6696,27 @@ PetstoreClient.Vehicle: var asCar: Car? { get }
 PetstoreClient.Vehicle: var asTruck: Truck? { get }
 PetstoreClient.Vehicle: var isCar: Bool { get }
 PetstoreClient.Vehicle: var isTruck: Bool { get }
+PetstoreClient.Vessel: conforms to Swift.Copyable
+PetstoreClient.Vessel: conforms to Swift.Decodable
+PetstoreClient.Vessel: conforms to Swift.Encodable
+PetstoreClient.Vessel: conforms to Swift.Equatable
+PetstoreClient.Vessel: conforms to Swift.Hashable
+PetstoreClient.Vessel: conforms to Swift.Sendable
+PetstoreClient.Vessel: conforms to Swift.SendableMetatype
+PetstoreClient.Vessel: func actualInstance() -> Any
+PetstoreClient.Vessel: func actualInstance<T>(as: T.Type) -> T?
+PetstoreClient.Vessel: func encode(to: any Encoder) throws
+PetstoreClient.Vessel: func hash(into: inout Hasher)
+PetstoreClient.Vessel: init(_: Boat)
+PetstoreClient.Vessel: init(_: Ship)
+PetstoreClient.Vessel: init(from: any Decoder) throws
+PetstoreClient.Vessel: static func == (: Vessel,: Vessel) -> Bool
+PetstoreClient.Vessel: static func fromBoat(_: Boat) -> Vessel
+PetstoreClient.Vessel: static func fromShip(_: Ship) -> Vessel
+PetstoreClient.Vessel: var asBoat: Boat? { get }
+PetstoreClient.Vessel: var asShip: Ship? { get }
+PetstoreClient.Vessel: var isBoat: Bool { get }
+PetstoreClient.Vessel: var isShip: Bool { get }
 PetstoreClient.WarehouseStockEntryCafe: conforms to Swift.Decodable
 PetstoreClient.WarehouseStockEntryCafe: conforms to Swift.Encodable
 PetstoreClient.WarehouseStockEntryCafe: conforms to Swift.Equatable
@@ -7054,6 +7101,7 @@ PetstoreClient: struct AuditShelvesOptions
 PetstoreClient: struct AuditShelvesResponse
 PetstoreClient: struct BinaryVault
 PetstoreClient: struct Blobs
+PetstoreClient: struct Boat
 PetstoreClient: struct CallInfo
 PetstoreClient: struct CallOutcome
 PetstoreClient: struct Car
@@ -7315,6 +7363,7 @@ PetstoreClient: struct Shape
 PetstoreClient: struct ShelfCounts
 PetstoreClient: struct ShelfLabel
 PetstoreClient: struct ShelfSlot
+PetstoreClient: struct Ship
 PetstoreClient: struct Shipment
 PetstoreClient: struct Slot
 PetstoreClient: struct SlotChoice
@@ -7373,6 +7422,7 @@ PetstoreClient: struct UploadPetDocumentRequest
 PetstoreClient: struct UploadPetScanOptions
 PetstoreClient: struct UpstreamFailure
 PetstoreClient: struct Vehicle
+PetstoreClient: struct Vessel
 PetstoreClient: struct WarehouseStockEntryCafe
 PetstoreClient: struct WatchNoticesOptions
 PetstoreClient: struct WatchOrderEnvelopesOptions

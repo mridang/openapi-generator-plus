@@ -702,6 +702,16 @@ public class ComposedSchemaTest
         Assert.Contains("\"vehicleType\":\"car\"", serialized, StringComparison.Ordinal);
     }
 
+    [Fact(DisplayName = "an all of subtype of a base with an optional discriminator writes its mapping value")]
+    [Trait("bhv", "serializationobject302")]
+    public void AnAllOfSubtypeOfABaseWithAnOptionalDiscriminatorWritesItsMappingValue()
+    {
+        var boat = new Boat("R-1");
+
+        var serialized = _serializer.Serialize(boat);
+        Assert.Contains("\"vesselType\":\"boat\"", serialized, StringComparison.Ordinal);
+    }
+
     [Theory(DisplayName = "a payload that breaks a variants schema is not accepted as that variant and fails")]
     [Trait("bhv", "misc045")]
     [InlineData("{\"foodType\":\"dry\"}")]
