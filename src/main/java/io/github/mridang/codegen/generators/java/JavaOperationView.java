@@ -97,12 +97,12 @@ public final class JavaOperationView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(call());
+        return io.github.mridang.codegen.generators.DecidedFlags.when(call(), operation);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(call());
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(call(), operation);
     }
 
     /** One item when the operation is deprecated. */
@@ -316,10 +316,6 @@ public final class JavaOperationView {
         return when(sseTerminator.isEmpty());
     }
 
-    /** One item when the request body is the form. */
-    public List<Boolean> formBody() {
-        return when(operation.getHasFormParams());
-    }
 
     /** The request body parameter, when the operation sends it as it is. */
     public List<CodegenParameter> directBody() {

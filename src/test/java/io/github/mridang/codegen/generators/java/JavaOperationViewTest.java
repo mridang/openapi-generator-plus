@@ -204,7 +204,7 @@ class JavaOperationViewTest {
         operation.bodyParam = new CodegenParameter();
         assertEquals(List.of(operation.bodyParam), view.directBody());
         operation.formParams = List.of(new CodegenParameter());
-        assertEquals(YES, view.formBody());
+        assertEquals(YES, view.when().getOrDefault("getHasFormParams", List.of()));
         assertEquals(List.of(), view.directBody());
         assertEquals(NO, view.noBody());
     }

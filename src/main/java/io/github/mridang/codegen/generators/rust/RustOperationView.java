@@ -58,12 +58,12 @@ public final class RustOperationView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(decided());
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided(), op);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided());
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided(), op);
     }
 
 
@@ -263,9 +263,6 @@ public final class RustOperationView {
         return when(is(op.servers));
     }
 
-    public List<Boolean> cookies() {
-        return when(op.getHasCookieParams());
-    }
 
     private boolean form() {
         return decided().opFormFields();

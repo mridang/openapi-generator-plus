@@ -186,9 +186,9 @@ class RustOperationViewTest {
 
     @Test
     void cookiesAreBuiltOnlyWhenThereAreSome() {
-        assertEquals(NO, view.cookies());
+        assertEquals(NO, view.when().getOrDefault("getHasCookieParams", List.of()));
         op.cookieParams = List.of(parameter("c", false));
-        assertEquals(YES, view.cookies());
+        assertEquals(YES, view.when().getOrDefault("getHasCookieParams", List.of()));
     }
 
     @Test

@@ -1131,7 +1131,6 @@ collection vendorExtensions.javaOp.mediaRangePrefixes
 collection vendorExtensions.javaOp.resultTypeReferences
 collection vendorExtensions.javaOp.terminators
 collection vendorExtensions.javaOp.noTerminator
-collection vendorExtensions.javaOp.formBody
 collection vendorExtensions.javaOp.directBody
 collection vendorExtensions.javaOp.noBody
 collection vendorExtensions.javaOp.selectableContentType
@@ -2004,7 +2003,6 @@ collection vendorExtensions.rust.alwaysMore
 collection vendorExtensions.rust.array
 collection vendorExtensions.rust.clonedCursor
 collection vendorExtensions.rust.consumes
-collection vendorExtensions.rust.cookies
 collection vendorExtensions.rust.cursorPaged
 collection vendorExtensions.rust.deprecations
 collection vendorExtensions.rust.emptyResult

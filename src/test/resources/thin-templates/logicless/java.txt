@@ -193,7 +193,6 @@ loop vendorExtensions.javaOp.mediaRangePrefixes
 loop vendorExtensions.javaOp.resultTypeReferences
 loop vendorExtensions.javaOp.terminators
 loop vendorExtensions.javaOp.noTerminator
-loop vendorExtensions.javaOp.formBody
 loop vendorExtensions.javaOp.directBody
 loop vendorExtensions.javaOp.noBody
 loop vendorExtensions.javaOp.selectableContentType

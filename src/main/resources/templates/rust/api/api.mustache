@@ -714,7 +714,7 @@ impl {{classname}} {
 {{{vendorExtensions.decided.paramText.valueIndent}}}        }{{{vendorExtensions.decided.paramText.valueClose}}}
 {{/vendorExtensions.decided.unless.queryContent}}
 {{/headerParams}}
-{{#vendorExtensions.rust.cookies}}
+{{#vendorExtensions.rust.when.getHasCookieParams}}
         let mut cookie_parts: Vec<String> = Vec::new();
 {{#cookieParams}}
 {{#vendorExtensions.rust.required}}
@@ -825,7 +825,7 @@ impl {{classname}} {
         if !cookie_parts.is_empty() {
             header_params.insert("Cookie".to_string(), cookie_parts.join("; "));
         }
-{{/vendorExtensions.rust.cookies}}
+{{/vendorExtensions.rust.when.getHasCookieParams}}
 
 {{#vendorExtensions.rust.multipartBody}}
         /* multipart/form-data. Each form param is mapped to a MultipartValue so

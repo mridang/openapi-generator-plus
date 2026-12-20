@@ -324,7 +324,6 @@ loop vendorExtensions.rust.array
 loop vendorExtensions.rust.baseUnion
 loop vendorExtensions.rust.clonedCursor
 loop vendorExtensions.rust.consumes
-loop vendorExtensions.rust.cookies
 loop vendorExtensions.rust.cursorPaged
 loop vendorExtensions.rust.debugFields
 loop vendorExtensions.rust.decided
