@@ -220,6 +220,8 @@ The generated test suite round-trips every model in the specification (D220). Ea
 
 **Browser test.** The SDK has a browser target, and a browser test runs it in headless Chromium against the mock server: `DartBrowserSpec` runs the web client suite (`test/default_api_client_web_test.dart`) compiled to JavaScript and compiled to WebAssembly.
 
+**WebAssembly compile check.** `DartWasmSpec` runs `dart compile wasm` on a probe that imports the package and resolves the web transport, so a clean build proves the web variant pulls in no `dart:io`. It is an instance of the shared WebAssembly spec that every language with a wasm target subclasses. The spec is opt-in and never runs in CI: run it with `-Dwasm.dart=true`.
+
 ## Known limits
 
 - Model names: a schema key is named by the shared rule in all twelve SDKs: the whole key in PascalCase, accents removed, `Model` and a hash when no letter or digit is left, and at most 128 characters (D296, [comparison](../comparisons/model-names.md)).
