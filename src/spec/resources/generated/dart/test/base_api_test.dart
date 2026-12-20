@@ -3093,11 +3093,9 @@ void main() {
       'a multipart part whose encoding lists several content types is sent with the one the caller chose',
       tags: ['serializationwire504'],
       () async {
-        var requests = 0;
         String receivedBody = '';
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) async {
-          requests++;
           receivedBody = await latin1.decoder.bind(request).join();
           request.response
             ..statusCode = 200
@@ -3137,11 +3135,9 @@ void main() {
       'a multipart part whose encoding lists several content types is sent as before when the caller chooses none',
       tags: ['serializationwire505'],
       () async {
-        var requests = 0;
         String receivedBody = '';
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) async {
-          requests++;
           receivedBody = await latin1.decoder.bind(request).join();
           request.response
             ..statusCode = 200
@@ -3179,11 +3175,10 @@ void main() {
       tags: ['serializationwire506'],
       () async {
         var requests = 0;
-        String receivedBody = '';
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) async {
           requests++;
-          receivedBody = await latin1.decoder.bind(request).join();
+          await latin1.decoder.bind(request).join();
           request.response
             ..statusCode = 200
             ..headers.contentType = ContentType.json
@@ -3226,11 +3221,9 @@ void main() {
       'a supplied part header is sent after the fixed header of its part',
       tags: ['serializationwire507'],
       () async {
-        var requests = 0;
         String receivedBody = '';
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) async {
-          requests++;
           receivedBody = await latin1.decoder.bind(request).join();
           request.response
             ..statusCode = 200
@@ -3274,11 +3267,10 @@ void main() {
       tags: ['serializationwire508'],
       () async {
         var requests = 0;
-        String receivedBody = '';
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) async {
           requests++;
-          receivedBody = await latin1.decoder.bind(request).join();
+          await latin1.decoder.bind(request).join();
           request.response
             ..statusCode = 200
             ..headers.contentType = ContentType.json
@@ -3322,11 +3314,9 @@ void main() {
       'a part header the caller does not supply is not sent and the fixed one still is',
       tags: ['serializationwire509'],
       () async {
-        var requests = 0;
         String receivedBody = '';
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) async {
-          requests++;
           receivedBody = await latin1.decoder.bind(request).join();
           request.response
             ..statusCode = 200
