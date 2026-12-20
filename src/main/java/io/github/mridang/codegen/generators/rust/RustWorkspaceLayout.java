@@ -244,6 +244,8 @@ final class RustWorkspaceLayout {
                 queue(todo, content);
             }
             todo.push(BASE64);
+            // It implements the traits of the core for the exception types of the core, which only the core can do.
+            todo.push("errors::open_api_exception");
             final Set<String> seen = new HashSet<>();
             final Set<String> files = new TreeSet<>();
             while (!todo.isEmpty()) {

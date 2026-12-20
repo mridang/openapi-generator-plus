@@ -82,6 +82,7 @@ class RustWorkspaceLayoutTest {
     assertThat(out.resolve("crates/core/src/date_time.rs")).exists();
     assertThat(out.resolve("crates/core/src/object_serializer.rs")).exists();
     assertThat(out.resolve("crates/core/src/errors/api_exception.rs")).exists();
+    assertThat(out.resolve("crates/core/src/errors/open_api_exception.rs")).exists();
     assertThat(Files.readString(out.resolve("crates/core/src/object_serializer.rs"))).doesNotContain("pub(crate)");
     try (Stream<Path> files = Files.walk(out.resolve("crates"))) {
       assertThat(files.filter(f -> f.getFileName().toString().equals("owner.rs")).count()).isEqualTo(1);
