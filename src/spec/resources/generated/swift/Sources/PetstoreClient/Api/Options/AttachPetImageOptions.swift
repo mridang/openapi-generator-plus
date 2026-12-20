@@ -1,0 +1,39 @@
+import Foundation
+
+/// Options for the attachPetImage operation.
+public struct AttachPetImageOptions: Sendable {
+  public let image: BodySource
+  public let note: String?
+  /// The content type of the image part, one of those its encoding declares.
+  public let imageContentType: String?
+  /// The value of the X-Note-Id header of the note part.
+  public let noteXNoteId: String?
+  /// Per-call timeout in milliseconds, greater than zero. Replaces the
+  /// transport's timeout for this call; nil keeps it.
+  public let timeout: Int?
+  /// Per-call request headers. Sent after the default and authentication
+  /// headers and replacing a header of the same name, whatever its casing.
+  public let headers: [String: String]?
+  /// Per-call retry limit. Replaces the transport's `maxRetries` for this
+  /// call; 0 turns retries off and nil keeps the transport's value.
+  public let maxRetries: Int?
+  /// Query text appended after the encoded query parameters exactly as
+  /// written, for a parameter the specification does not declare. It may hold
+  /// only URL query characters and complete percent-encodings.
+  public let rawQuery: String?
+
+  public init(
+    image: BodySource, note: String? = nil, imageContentType: String? = nil,
+    noteXNoteId: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil,
+    maxRetries: Int? = nil, rawQuery: String? = nil
+  ) {
+    self.image = image
+    self.note = note
+    self.imageContentType = imageContentType
+    self.noteXNoteId = noteXNoteId
+    self.timeout = timeout
+    self.headers = headers
+    self.maxRetries = maxRetries
+    self.rawQuery = rawQuery
+  }
+}

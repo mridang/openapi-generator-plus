@@ -1212,6 +1212,118 @@ describe('PetApi multipart model-part serialization', () => {
       close();
     }
   });
+
+  // bhv: serializationwire504
+  test('a multipart part whose encoding lists several content types is sent with the one the caller picks', async () => {
+    const { api, getCapture, close } = await captureMultipartBody();
+    try {
+      try {
+        await api.attachPetImage(1n, { image: BodySource.of(Buffer.from('data')), imageContentType: 'image/jpeg' });
+      } catch {
+        // Only the outgoing body matters here, not the canned response.
+      }
+      expect(getCapture().body).toContain(
+        'Content-Disposition: form-data; name="image"; filename="image"\r\nContent-Type: image/jpeg\r\n\r\ndata'
+      );
+    } finally {
+      close();
+    }
+  });
+
+  // bhv: serializationwire505
+  test('a multipart part whose encoding lists several content types is sent with the default type when none is picked', async () => {
+    const { api, getCapture, close } = await captureMultipartBody();
+    try {
+      try {
+        await api.attachPetImage(1n, { image: BodySource.of(Buffer.from('data')) });
+      } catch {
+        // Only the outgoing body matters here, not the canned response.
+      }
+      expect(getCapture().body).toContain(
+        'Content-Disposition: form-data; name="image"; filename="image"\r\nContent-Type: application/octet-stream\r\n\r\ndata'
+      );
+    } finally {
+      close();
+    }
+  });
+
+  // bhv: serializationwire506
+  test('a content type a multipart part does not list is refused with the serialization error and nothing is sent', async () => {
+    const { api, getCapture, close } = await captureMultipartBody();
+    try {
+      const failure: unknown = await api
+        .attachPetImage(1n, { image: BodySource.of(Buffer.from('data')), imageContentType: 'text/html' })
+        .catch((error: unknown) => error);
+      expect(failure).toBeInstanceOf(SerializationException);
+      expect((failure as Error).message).toContain(
+        "Part 'image' content type 'text/html' is not one of: image/png, image/jpeg"
+      );
+      expect(getCapture().body).toBe('');
+    } finally {
+      close();
+    }
+  });
+
+  // bhv: serializationwire507
+  test('a supplied multipart part header is sent on its part after the fixed headers', async () => {
+    const { api, getCapture, close } = await captureMultipartBody();
+    try {
+      try {
+        await api.attachPetImage(1n, {
+          image: BodySource.of(Buffer.from('data')),
+          note: 'hello',
+          noteXNoteId: 'n-42',
+        });
+      } catch {
+        // Only the outgoing body matters here, not the canned response.
+      }
+      expect(getCapture().body).toContain(
+        'Content-Disposition: form-data; name="note"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\nX-Note-Id: n-42\r\n\r\nhello'
+      );
+    } finally {
+      close();
+    }
+  });
+
+  // bhv: serializationwire508
+  test('a multipart part header value holding a line break is refused with the serialization error and nothing is sent', async () => {
+    const { api, getCapture, close } = await captureMultipartBody();
+    try {
+      const failure: unknown = await api
+        .attachPetImage(1n, {
+          image: BodySource.of(Buffer.from('data')),
+          note: 'hello',
+          noteXNoteId: 'n-1\r\nX-Injected: yes',
+        })
+        .catch((error: unknown) => error);
+      expect(failure).toBeInstanceOf(SerializationException);
+      expect((failure as Error).message).toContain(
+        "Part header 'X-Note-Id' of part 'note' contains a line break or control character"
+      );
+      expect(getCapture().body).toBe('');
+    } finally {
+      close();
+    }
+  });
+
+  // bhv: serializationwire509
+  test('a multipart part header with no fixed value is not sent when the caller does not supply it', async () => {
+    const { api, getCapture, close } = await captureMultipartBody();
+    try {
+      try {
+        await api.attachPetImage(1n, { image: BodySource.of(Buffer.from('data')), note: 'hello' });
+      } catch {
+        // Only the outgoing body matters here, not the canned response.
+      }
+      const { body } = getCapture();
+      expect(body).not.toContain('X-Note-Id');
+      expect(body).toContain(
+        'Content-Disposition: form-data; name="note"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\n\r\nhello'
+      );
+    } finally {
+      close();
+    }
+  });
 });
 
 // Cross-SDK content-type-selector parity — uploadPetDocument declares MULTIPLE

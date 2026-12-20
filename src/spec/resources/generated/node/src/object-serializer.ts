@@ -62,6 +62,7 @@ const NESTED_MODELS: Readonly<
   AppendPetNoteRequest: [],
   ApprovedAdoption: [],
   AttachPetFilesRequest: [],
+  AttachPetImageRequest: [],
   Audit: [],
   AuditShelvesResponse: [],
   Availability: [],

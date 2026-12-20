@@ -231,6 +231,100 @@ internal static class ValueSerializer
     }
 
     /// <summary>
+    /// Checks the content type a caller chose for a multipart part against the types its Encoding Object
+    /// lists (D297). A listed entry may be a media range such as <c>image/*</c>; the comparison ignores case
+    /// and parameters.
+    /// </summary>
+    /// <param name="field">The name of the part, for the message.</param>
+    /// <param name="chosen">The type the caller chose, or <c>null</c> for the SDK's default.</param>
+    /// <param name="allowed">The listed types, lower case.</param>
+    /// <returns>The chosen type, or <c>null</c> when none was chosen.</returns>
+    /// <exception cref="SerializationException">The chosen type is not listed.</exception>
+    public static string? PartContentType(
+        string field,
+        string? chosen,
+        IReadOnlyList<string> allowed
+    )
+    {
+        if (string.IsNullOrEmpty(chosen))
+        {
+            return null;
+        }
+        string bare = chosen.Split(';')[0].Trim();
+        foreach (string entry in allowed)
+        {
+            if (
+                string.Equals(entry, bare, StringComparison.OrdinalIgnoreCase)
+                || entry == "*/*"
+                || (
+                    entry.EndsWith("/*", StringComparison.Ordinal)
+                    && bare.StartsWith(entry[..^1], StringComparison.OrdinalIgnoreCase)
+                )
+            )
+            {
+                return chosen;
+            }
+        }
+        throw new SerializationException(
+            "Part '"
+                + field
+                + "' content type '"
+                + chosen
+                + "' is not one of: "
+                + string.Join(", ", allowed)
+        );
+    }
+
+    /// <summary>A part header whose value the caller supplies (D298); a null value leaves the header out.</summary>
+    /// <param name="name">The header name.</param>
+    /// <param name="value">The value, or <c>null</c>.</param>
+    public static KeyValuePair<string, string?> PartHeader(string name, string? value)
+    {
+        return new KeyValuePair<string, string?>(name, value);
+    }
+
+    /// <summary>
+    /// Adds the caller-supplied part headers after the fixed ones, in declaration order, and leaves out those
+    /// the caller did not supply (D298).
+    /// </summary>
+    /// <param name="field">The name of the part, for the message.</param>
+    /// <param name="fixedHeaders">The headers the document fixes.</param>
+    /// <param name="supplied">The headers the caller may supply.</param>
+    /// <returns>The headers to send.</returns>
+    /// <exception cref="SerializationException">A supplied value holds a control character.</exception>
+    public static IReadOnlyList<KeyValuePair<string, string>> PartHeaders(
+        string field,
+        IReadOnlyList<KeyValuePair<string, string>> fixedHeaders,
+        params KeyValuePair<string, string?>[] supplied
+    )
+    {
+        List<KeyValuePair<string, string>> all = [.. fixedHeaders];
+        foreach (KeyValuePair<string, string?> header in supplied)
+        {
+            string? value = header.Value;
+            if (value is null)
+            {
+                continue;
+            }
+            foreach (char c in value)
+            {
+                if ((c < ' ' && c != '\t') || c == '\u007f')
+                {
+                    throw new SerializationException(
+                        "Part header '"
+                            + header.Key
+                            + "' of part '"
+                            + field
+                            + "' contains a line break or control character"
+                    );
+                }
+            }
+            all.Add(new KeyValuePair<string, string>(header.Key, value));
+        }
+        return all;
+    }
+
+    /// <summary>
     /// Removes the <see cref="EncodedPart"/> and <see cref="AllowReservedValue"/>
     /// wrappers from a form field value.
     /// </summary>

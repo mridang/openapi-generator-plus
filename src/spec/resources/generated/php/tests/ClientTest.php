@@ -623,6 +623,7 @@ test('every API group has an interface listing its operations and the with http 
     expect($petListed)->toContain('addPetTreatment')->toContain('addPetTreatmentWithHttpInfo');
     expect($petListed)->toContain('appendPetNote')->toContain('appendPetNoteWithHttpInfo');
     expect($petListed)->toContain('attachPetFiles')->toContain('attachPetFilesWithHttpInfo');
+    expect($petListed)->toContain('attachPetImage')->toContain('attachPetImageWithHttpInfo');
     expect($petListed)->toContain('createAdoption')->toContain('createAdoptionWithHttpInfo');
     expect($petListed)->toContain('deletePet')->toContain('deletePetWithHttpInfo');
     expect($petListed)->toContain('downloadPetDocument')->toContain('downloadPetDocumentWithHttpInfo');

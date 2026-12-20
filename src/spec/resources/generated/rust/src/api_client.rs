@@ -151,6 +151,22 @@ impl MultipartValue {
         }
     }
 
+    /// Wraps `value` with a part `Content-Type` and headers the caller chose,
+    /// already checked against the document (D297, D298). `None` keeps the
+    /// default Content-Type.
+    #[must_use]
+    pub fn encoded_chosen(
+        value: MultipartValue,
+        content_type: Option<String>,
+        headers: Vec<(String, String)>,
+    ) -> Self {
+        MultipartValue::Encoded {
+            value: Box::new(value),
+            content_type,
+            headers,
+        }
+    }
+
     /// Wraps `value` with the part `Content-Type` and headers an Encoding
     /// Object declares (D166).
     #[must_use]

@@ -32,6 +32,8 @@ mod approved_adoption;
 pub use approved_adoption::*;
 mod attach_pet_files_request;
 pub use attach_pet_files_request::*;
+mod attach_pet_image_request;
+pub use attach_pet_image_request::*;
 mod audit;
 pub use audit::*;
 mod audit_shelves_response;

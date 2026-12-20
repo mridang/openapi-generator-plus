@@ -768,6 +768,8 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("AppendPetNoteWithHttpInfoAsync", PetListed);
         Assert.Contains("AttachPetFilesAsync", PetListed);
         Assert.Contains("AttachPetFilesWithHttpInfoAsync", PetListed);
+        Assert.Contains("AttachPetImageAsync", PetListed);
+        Assert.Contains("AttachPetImageWithHttpInfoAsync", PetListed);
         Assert.Contains("CreateAdoptionAsync", PetListed);
         Assert.Contains("CreateAdoptionWithHttpInfoAsync", PetListed);
         Assert.Contains("DeletePetAsync", PetListed);

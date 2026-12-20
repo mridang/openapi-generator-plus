@@ -622,6 +622,85 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return try await invokeAPIForResult(params, as: ApiResponse.self)
   }
 
+  /// Upload an image whose content type the caller chooses
+  /// The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
+  ///
+  /// - Parameters:
+  ///   - petId: The petId path parameter.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  public func attachPetImage(petId: Int64, options: AttachPetImageOptions) async throws
+    -> ApiResponse
+  {
+    let result = try await attachPetImageWithHTTPInfo(petId: petId, options: options)
+    guard let data = result.data else {
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: "Expected a response body for attachPetImage but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Performs the attachPetImage operation and returns the full API result.
+  public func attachPetImageWithHTTPInfo(petId: Int64, options: AttachPetImageOptions) async throws
+    -> ApiResult<ApiResponse>
+  {
+
+    var path = "/pet/{petId}/images"
+    path = path.replacingOccurrences(
+      of: "{" + "petId" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    /* Form fields are stored as `Any` so array values survive as arrays
+     * (rather than being stringified to a Swift "[a, b]" description) and
+     * can be emitted as repeated keys by the form/multipart encoder.
+     * Optional nil fields are omitted entirely — never sent as an empty
+     * `name=` pair. */
+    var formBody: OrderedParams<Any> = [:]
+    formBody["image"] = ValueSerializer.encodedPart(
+      options.image,
+      contentType: try ValueSerializer.partContentType(
+        "image", chosen: options.imageContentType, allowed: ["image/png", "image/jpeg"]),
+      headers: try ValueSerializer.partHeaders("image", fixed: [], supplied: []))
+    if let val = options.note {
+      formBody["note"] = ValueSerializer.encodedPart(
+        val, contentType: "text/plain",
+        headers: try ValueSerializer.partHeaders(
+          "note", fixed: [(name: "X-Note-Format", value: "plain")],
+          supplied: [(name: "X-Note-Id", value: options.noteXNoteId)]))
+    }
+
+    let requestBody: Any? = formBody
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "multipart/form-data",
+      returnType: "ApiResponse",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "PetApi.attachPetImage",
+      operationId: "attachPetImage",
+      urlTemplate: "/pet/{petId}/images",
+      timeout: options.timeout,
+      requestHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery
+    )
+
+    return try await invokeAPIForResult(params, as: ApiResponse.self)
+  }
+
   /// Create an adoption request
   /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
   ///

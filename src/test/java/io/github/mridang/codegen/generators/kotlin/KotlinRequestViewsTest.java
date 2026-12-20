@@ -180,9 +180,8 @@ class KotlinRequestViewsTest {
                         ""),
                 render("form_write", Map.of(
                         "encoded", List.of(true),
-                        "contentTypes", List.of("text/csv"),
-                        "headers", KotlinRequestViews.partHeaders(List.of(
-                                Map.of("name", "X-A", "value", "a"), Map.of("name", "X-B", "value", "b"))))));
+                        "typeExpression", "\"text/csv\"",
+                        "headersExpression", "linkedMapOf(\"X-A\" to \"a\", \"X-B\" to \"b\")")));
     }
 
     @Test
@@ -199,7 +198,8 @@ class KotlinRequestViewsTest {
                         ""),
                 render("form_write", Map.of(
                         "encoded", List.of(true),
-                        "untyped", List.of(true),
+                        "typeExpression", "null",
+                        "headersExpression", "linkedMapOf()",
                         "nestedArguments", List.of("ValueSerializer.nestedEncoding(mapOf(), listOf(), null)"))));
     }
 }

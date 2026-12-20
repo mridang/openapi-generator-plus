@@ -1035,6 +1035,8 @@ void main() {
         expect(petInterface, contains(' appendPetNoteWithHttpInfo('));
         expect(petInterface, contains(' attachPetFiles('));
         expect(petInterface, contains(' attachPetFilesWithHttpInfo('));
+        expect(petInterface, contains(' attachPetImage('));
+        expect(petInterface, contains(' attachPetImageWithHttpInfo('));
         expect(petInterface, contains(' createAdoption('));
         expect(petInterface, contains(' createAdoptionWithHttpInfo('));
         expect(petInterface, contains(' deletePet('));

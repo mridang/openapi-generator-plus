@@ -199,6 +199,67 @@ public final class DecidedParameter {
         return partEncoded() ? parameter.vendorExtensions.get("partHeaders") : null;
     }
 
+    /**
+     * The media types the caller may choose between for this part, as its Encoding Object lists them (D297), or
+     * an empty list when the part has no choice.
+     */
+    public java.util.List<String> partChoices() {
+        Object choices = partEncoded() ? parameter.vendorExtensions.get("partChoices") : null;
+        java.util.List<String> out = new java.util.ArrayList<>();
+        if (choices instanceof java.util.List) {
+            for (Object choice : (java.util.List<?>) choices) {
+                out.add(String.valueOf(choice));
+            }
+        }
+        return out;
+    }
+
+    /** The Options argument that carries the chosen content type of this part, or null when the part has none. */
+    @Nullable
+    public DecidedParameter partTypeOption() {
+        Object option = partEncoded() ? parameter.vendorExtensions.get("partTypeOption") : null;
+        return option instanceof CodegenParameter ? decidedOf((CodegenParameter) option) : null;
+    }
+
+    /** One part header the caller supplies (D298): the header name and the Options argument that carries its value. */
+    public static final class PartHeaderOption {
+        private final String name;
+        private final DecidedParameter option;
+
+        PartHeaderOption(String name, DecidedParameter option) {
+            this.name = name;
+            this.option = option;
+        }
+
+        /** The name of the header as the document writes it. */
+        public String name() {
+            return name;
+        }
+
+        /** The Options argument that carries its value. */
+        public DecidedParameter option() {
+            return option;
+        }
+    }
+
+    /** The part headers whose value the caller supplies, in declaration order (D298). */
+    public java.util.List<PartHeaderOption> partHeaderOptions() {
+        Object rows = partEncoded() ? parameter.vendorExtensions.get("partHeaderOptions") : null;
+        java.util.List<PartHeaderOption> out = new java.util.ArrayList<>();
+        if (rows instanceof java.util.List) {
+            for (Object row : (java.util.List<?>) rows) {
+                Map<?, ?> entry = (Map<?, ?>) row;
+                CodegenParameter option = Objects.requireNonNull((CodegenParameter) entry.get("param"));
+                out.add(new PartHeaderOption(String.valueOf(entry.get("name")), decidedOf(option)));
+            }
+        }
+        return out;
+    }
+
+    private static DecidedParameter decidedOf(CodegenParameter option) {
+        return (DecidedParameter) Objects.requireNonNull(option.vendorExtensions.get("decided"));
+    }
+
     /** The described nested encoding of the part (OpenAPI 3.2, #69), or null when the part declares none. */
     @Nullable
     public Object partNested() {

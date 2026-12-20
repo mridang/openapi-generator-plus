@@ -22,6 +22,7 @@ import com.example.petstore.api.options.AddPetPhotosOptions
 import com.example.petstore.api.options.AddPetTreatmentOptions
 import com.example.petstore.api.options.AppendPetNoteOptions
 import com.example.petstore.api.options.AttachPetFilesOptions
+import com.example.petstore.api.options.AttachPetImageOptions
 import com.example.petstore.api.options.CreateAdoptionOptions
 import com.example.petstore.api.options.DeletePetOptions
 import com.example.petstore.api.options.DownloadPetDocumentOptions
@@ -184,6 +185,18 @@ interface PetApiInterface {
     suspend fun attachPetFilesWithHttpInfo(
         petId: Long,
         options: AttachPetFilesOptions,
+    ): ApiResult<ApiResponse>
+
+    /** The `attachPetImage` operation. */
+    suspend fun attachPetImage(
+        petId: Long,
+        options: AttachPetImageOptions,
+    ): ApiResponse
+
+    /** The `attachPetImage` operation with its status code, headers and body. */
+    suspend fun attachPetImageWithHttpInfo(
+        petId: Long,
+        options: AttachPetImageOptions,
     ): ApiResult<ApiResponse>
 
     /** The `createAdoption` operation. */

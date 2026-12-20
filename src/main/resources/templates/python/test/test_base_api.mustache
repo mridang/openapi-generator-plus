@@ -20,6 +20,7 @@ from {{packageName}}.api.pet_api import PetApi
 from {{packageName}}.api.store_api import StoreApi
 from {{packageName}}.api.options.find_pets_by_status_options import FindPetsByStatusOptions
 from {{packageName}}.api.options.attach_pet_files_options import AttachPetFilesOptions
+from {{packageName}}.api.options.attach_pet_image_options import AttachPetImageOptions
 from {{packageName}}.api.options.set_pet_preferences_options import SetPetPreferencesOptions
 from {{packageName}}.api.options.list_pet_catalog_options import ListPetCatalogOptions
 from {{packageName}}.api.options.list_pet_feed_options import ListPetFeedOptions
@@ -1953,6 +1954,86 @@ class TestDateOnlyParamsSerializeWithoutTime:
             b'Content-Disposition: form-data; name="file"; filename="file"\r\n'
             b'Content-Type: application/octet-stream\r\n\r\n\x89PNG\r\n'
         ) in wire
+
+    @pytest.mark.bhv("serializationwire504")
+    async def test_a_multipart_part_whose_encoding_lists_several_types_sends_the_type_the_caller_chose(self) -> None:
+        pool = _ScriptedPool(_FakeResponse(200, {'content-type': 'application/json'}, b'{}'))
+        api = PetApi(
+            api_client=DefaultApiClient(TransportOptions.builder().max_retries(0).build(), pool_manager=pool),
+            config=Configuration(base_url='https://example.test'),
+        )
+        await api.attach_pet_image(1, AttachPetImageOptions(image=BodySource.of(b'\x89PNG'), image_content_type='image/jpeg'))
+        assert (
+            b'Content-Disposition: form-data; name="image"; filename="image"\r\n'
+            b'Content-Type: image/jpeg\r\n\r\n\x89PNG\r\n'
+        ) in pool.seen_bodies[0]
+
+    @pytest.mark.bhv("serializationwire505")
+    async def test_a_multipart_part_with_no_content_type_chosen_is_sent_with_the_default_binary_type(self) -> None:
+        pool = _ScriptedPool(_FakeResponse(200, {'content-type': 'application/json'}, b'{}'))
+        api = PetApi(
+            api_client=DefaultApiClient(TransportOptions.builder().max_retries(0).build(), pool_manager=pool),
+            config=Configuration(base_url='https://example.test'),
+        )
+        await api.attach_pet_image(1, AttachPetImageOptions(image=BodySource.of(b'\x89PNG')))
+        assert (
+            b'Content-Disposition: form-data; name="image"; filename="image"\r\n'
+            b'Content-Type: application/octet-stream\r\n\r\n\x89PNG\r\n'
+        ) in pool.seen_bodies[0]
+
+    @pytest.mark.bhv("serializationwire506")
+    async def test_a_content_type_outside_the_declared_list_is_refused_and_nothing_is_sent(self) -> None:
+        pool = _ScriptedPool()
+        api = PetApi(
+            api_client=DefaultApiClient(TransportOptions.builder().max_retries(0).build(), pool_manager=pool),
+            config=Configuration(base_url='https://example.test'),
+        )
+        with pytest.raises(SerializationException, match=re.escape(
+            "Part 'image' content type 'text/html' is not one of: image/png, image/jpeg"
+        )):
+            await api.attach_pet_image(1, AttachPetImageOptions(image=BodySource.of(b'\x89PNG'), image_content_type='text/html'))
+        assert pool.calls == 0
+
+    @pytest.mark.bhv("serializationwire507")
+    async def test_a_supplied_part_header_is_sent_after_the_fixed_header(self) -> None:
+        pool = _ScriptedPool(_FakeResponse(200, {'content-type': 'application/json'}, b'{}'))
+        api = PetApi(
+            api_client=DefaultApiClient(TransportOptions.builder().max_retries(0).build(), pool_manager=pool),
+            config=Configuration(base_url='https://example.test'),
+        )
+        await api.attach_pet_image(1, AttachPetImageOptions(image=BodySource.of(b'\x89PNG'), note='hello', note_x_note_id='n-1'))
+        assert (
+            b'Content-Disposition: form-data; name="note"\r\n'
+            b'Content-Type: text/plain\r\nX-Note-Format: plain\r\nX-Note-Id: n-1\r\n\r\nhello'
+        ) in pool.seen_bodies[0]
+
+    @pytest.mark.bhv("serializationwire508")
+    async def test_a_part_header_value_holding_a_line_break_is_refused_and_nothing_is_sent(self) -> None:
+        pool = _ScriptedPool()
+        api = PetApi(
+            api_client=DefaultApiClient(TransportOptions.builder().max_retries(0).build(), pool_manager=pool),
+            config=Configuration(base_url='https://example.test'),
+        )
+        with pytest.raises(SerializationException, match=re.escape(
+            "Part header 'X-Note-Id' of part 'note' contains a line break or control character"
+        )):
+            await api.attach_pet_image(1, AttachPetImageOptions(
+                image=BodySource.of(b'\x89PNG'), note='hello', note_x_note_id='a\r\nb',
+            ))
+        assert pool.calls == 0
+
+    @pytest.mark.bhv("serializationwire509")
+    async def test_a_part_header_the_caller_does_not_supply_is_not_sent_and_the_fixed_header_still_is(self) -> None:
+        pool = _ScriptedPool(_FakeResponse(200, {'content-type': 'application/json'}, b'{}'))
+        api = PetApi(
+            api_client=DefaultApiClient(TransportOptions.builder().max_retries(0).build(), pool_manager=pool),
+            config=Configuration(base_url='https://example.test'),
+        )
+        await api.attach_pet_image(1, AttachPetImageOptions(image=BodySource.of(b'\x89PNG'), note='hello'))
+        assert (
+            b'Content-Disposition: form-data; name="note"\r\n'
+            b'Content-Type: text/plain\r\nX-Note-Format: plain\r\n\r\nhello'
+        ) in pool.seen_bodies[0]
 
 
 class TestHeaderFlowThrough:

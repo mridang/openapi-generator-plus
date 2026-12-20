@@ -36,6 +36,9 @@ public protocol PetApiProtocol: Sendable {
   func attachPetFiles(petId: Int64, options: AttachPetFilesOptions) async throws -> ApiResponse
   func attachPetFilesWithHTTPInfo(petId: Int64, options: AttachPetFilesOptions) async throws
     -> ApiResult<ApiResponse>
+  func attachPetImage(petId: Int64, options: AttachPetImageOptions) async throws -> ApiResponse
+  func attachPetImageWithHTTPInfo(petId: Int64, options: AttachPetImageOptions) async throws
+    -> ApiResult<ApiResponse>
   func createAdoption(adoption: Adoption, options: CreateAdoptionOptions?) async throws -> Adoption
   func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions?) async throws
     -> ApiResult<Adoption>
@@ -329,6 +332,20 @@ extension PetApiProtocol {
     -> ApiResult<ApiResponse>
   {
     try await self.attachPetFilesWithHTTPInfo(petId: petId, options: options)
+  }
+
+  /// The `attachPetImage` operation with every optional parameter left out.
+  public func attachPetImage(petId: Int64, options: AttachPetImageOptions) async throws
+    -> ApiResponse
+  {
+    try await self.attachPetImage(petId: petId, options: options)
+  }
+
+  /// The `attachPetImageWithHTTPInfo` operation with every optional parameter left out.
+  public func attachPetImageWithHTTPInfo(petId: Int64, options: AttachPetImageOptions) async throws
+    -> ApiResult<ApiResponse>
+  {
+    try await self.attachPetImageWithHTTPInfo(petId: petId, options: options)
   }
 
   /// The `createAdoption` operation with every optional parameter left out.

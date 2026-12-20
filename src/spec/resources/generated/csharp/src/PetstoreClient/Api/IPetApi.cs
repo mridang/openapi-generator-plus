@@ -122,6 +122,20 @@ public interface IPetApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>AttachPetImage</c> operation.</summary>
+    global::System.Threading.Tasks.Task<ApiResponse> AttachPetImageAsync(
+        long petId,
+        AttachPetImageOptions options,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>AttachPetImage</c> operation with its status code, headers and body.</summary>
+    global::System.Threading.Tasks.Task<ApiResult<ApiResponse>> AttachPetImageWithHttpInfoAsync(
+        long petId,
+        AttachPetImageOptions options,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>CreateAdoption</c> operation.</summary>
     global::System.Threading.Tasks.Task<Adoption> CreateAdoptionAsync(
         Adoption adoption,

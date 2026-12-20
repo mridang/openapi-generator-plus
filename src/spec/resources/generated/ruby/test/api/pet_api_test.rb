@@ -1937,6 +1937,110 @@ describe Petstore::Client::Api::PetApi do
       end
     end
 
+    # A multipart part whose Encoding Object lists several types sends the one
+    # the caller chose as its Content-Type.
+    # bhv: serializationwire504
+    it 'a multipart part sends the content type the caller chose from its encoding' do
+      api, server, thread, captured = capture_request_body
+      begin
+        options = Petstore::Client::Api::Options::AttachPetImageOptions.new(
+          image: Petstore::Client::BodySource.once(StringIO.new('bin')), image_content_type: 'image/jpeg'
+        )
+        api.attach_pet_image(1, options)
+        sent = captured.pop
+        _(sent).must_include "name=\"image\"; filename=\"image\"\r\nContent-Type: image/jpeg\r\n\r\nbin\r\n"
+      ensure
+        server.close
+        thread.join(2)
+      end
+    end
+
+    # With no content type chosen, the multipart part is sent as it was before.
+    # bhv: serializationwire505
+    it 'a multipart part with no content type chosen keeps the SDK default' do
+      api, server, thread, captured = capture_request_body
+      begin
+        options = Petstore::Client::Api::Options::AttachPetImageOptions.new(
+          image: Petstore::Client::BodySource.once(StringIO.new('bin'))
+        )
+        api.attach_pet_image(1, options)
+        sent = captured.pop
+        _(sent).must_include "name=\"image\"; filename=\"image\"\r\nContent-Type: application/octet-stream\r\n\r\nbin\r\n"
+      ensure
+        server.close
+        thread.join(2)
+      end
+    end
+
+    # A content type the Encoding Object does not list is refused before anything is sent.
+    # bhv: serializationwire506
+    it 'a multipart part refuses a content type its encoding does not list and sends nothing' do
+      api, server, thread, captured = capture_request_body
+      begin
+        options = Petstore::Client::Api::Options::AttachPetImageOptions.new(
+          image: Petstore::Client::BodySource.once(StringIO.new('bin')), image_content_type: 'text/html'
+        )
+        error = _(-> { api.attach_pet_image(1, options) }).must_raise Petstore::Client::Errors::SerializationException
+        _(error.message).must_equal "Part 'image' content type 'text/html' is not one of: image/png, image/jpeg"
+        _(captured.empty?).must_equal true
+      ensure
+        server.close
+        thread.join(2)
+      end
+    end
+
+    # A supplied part header is sent after the fixed header of the same part.
+    # bhv: serializationwire507
+    it 'a supplied part header is sent after the fixed headers of its part' do
+      api, server, thread, captured = capture_request_body
+      begin
+        options = Petstore::Client::Api::Options::AttachPetImageOptions.new(
+          image: Petstore::Client::BodySource.once(StringIO.new('bin')), note: 'hello', note_x_note_id: 'n-1'
+        )
+        api.attach_pet_image(1, options)
+        sent = captured.pop
+        _(sent).must_include "name=\"note\"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\nX-Note-Id: n-1\r\n\r\nhello\r\n"
+      ensure
+        server.close
+        thread.join(2)
+      end
+    end
+
+    # A supplied part header holding a line break is refused before anything is sent.
+    # bhv: serializationwire508
+    it 'a supplied part header holding a line break is refused and sends nothing' do
+      api, server, thread, captured = capture_request_body
+      begin
+        options = Petstore::Client::Api::Options::AttachPetImageOptions.new(
+          image: Petstore::Client::BodySource.once(StringIO.new('bin')), note: 'hello', note_x_note_id: "a\r\nb"
+        )
+        error = _(-> { api.attach_pet_image(1, options) }).must_raise Petstore::Client::Errors::SerializationException
+        _(error.message).must_equal "Part header 'X-Note-Id' of part 'note' contains a line break or control character"
+        _(captured.empty?).must_equal true
+      ensure
+        server.close
+        thread.join(2)
+      end
+    end
+
+    # A part header the caller does not supply is left out, and the fixed header stays.
+    # bhv: serializationwire509
+    it 'a part header the caller does not supply is left out and the fixed header is kept' do
+      api, server, thread, captured = capture_request_body
+      begin
+        options = Petstore::Client::Api::Options::AttachPetImageOptions.new(
+          image: Petstore::Client::BodySource.once(StringIO.new('bin')), note: 'hello'
+        )
+        api.attach_pet_image(1, options)
+        sent = captured.pop
+        _(sent).must_include "name=\"note\"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\n\r\nhello\r\n"
+        _(sent).wont_include 'X-Note-Id'
+      ensure
+        server.close
+        thread.join(2)
+      end
+    end
+
     # bhv: operations900
     it 'a multipart file part is streamed from a single-use source' do
       api, server, thread, captured = capture_request_body
