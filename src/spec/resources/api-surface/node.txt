@@ -373,6 +373,18 @@ Blobs.static readonly __requiredNullableFields: ReadonlySet<string>
 Blobs.static readonly __stringDecimalFields: ReadonlySet<string>
 Blobs.static readonly __uuidFields: ReadonlySet<string>
 Blobs.with(patch: Partial<Blobs>): Blobs
+Boat.__validate(): void
+Boat.constructor(data?: Partial<Boat>)
+Boat.equals(other: unknown): boolean
+Boat.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Boat.readonly oarCount?: number | undefined
+Boat.readonly vesselType?: string | undefined
+Boat.static readonly __decimalFields: ReadonlySet<string>
+Boat.static readonly __propertyNames: ReadonlySet<string>
+Boat.static readonly __requiredNullableFields: ReadonlySet<string>
+Boat.static readonly __stringDecimalFields: ReadonlySet<string>
+Boat.static readonly __uuidFields: ReadonlySet<string>
+Boat.with(patch: Partial<Boat>): Boat
 BodySource.get length: number | null
 BodySource.get replayable: boolean
 BodySource.open(): Promise<OpenedBody>
@@ -2885,6 +2897,18 @@ ShelfSlot.static readonly __requiredNullableFields: ReadonlySet<string>
 ShelfSlot.static readonly __stringDecimalFields: ReadonlySet<string>
 ShelfSlot.static readonly __uuidFields: ReadonlySet<string>
 ShelfSlot.with(patch: Partial<ShelfSlot>): ShelfSlot
+Ship.__validate(): void
+Ship.constructor(data?: Partial<Ship>)
+Ship.equals(other: unknown): boolean
+Ship.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Ship.readonly tonnage: number
+Ship.readonly vesselType?: string | undefined
+Ship.static readonly __decimalFields: ReadonlySet<string>
+Ship.static readonly __propertyNames: ReadonlySet<string>
+Ship.static readonly __requiredNullableFields: ReadonlySet<string>
+Ship.static readonly __stringDecimalFields: ReadonlySet<string>
+Ship.static readonly __uuidFields: ReadonlySet<string>
+Ship.with(patch: Partial<Ship>): Ship
 Shipment.__validate(): void
 Shipment.constructor(data?: Partial<Shipment>)
 Shipment.equals(other: unknown): boolean
@@ -3637,6 +3661,20 @@ Vehicle.static readonly __requiredNullableFields: ReadonlySet<string>
 Vehicle.static readonly __stringDecimalFields: ReadonlySet<string>
 Vehicle.static readonly __uuidFields: ReadonlySet<string>
 Vehicle.with(patch: Partial<Vehicle>): Vehicle
+Vessel.__validate(): void
+Vessel.constructor(data?: Partial<Vessel>)
+Vessel.equals(other: unknown): boolean
+Vessel.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Vessel.readonly registration: string
+Vessel.readonly vesselType?: string | undefined
+Vessel.static readonly DISCRIMINATOR_MAPPING: Record<string, string>
+Vessel.static readonly DISCRIMINATOR_PROPERTY: "vesselType"
+Vessel.static readonly __decimalFields: ReadonlySet<string>
+Vessel.static readonly __propertyNames: ReadonlySet<string>
+Vessel.static readonly __requiredNullableFields: ReadonlySet<string>
+Vessel.static readonly __stringDecimalFields: ReadonlySet<string>
+Vessel.static readonly __uuidFields: ReadonlySet<string>
+Vessel.with(patch: Partial<Vessel>): Vessel
 WarehouseStockEntryCafe.__validate(): void
 WarehouseStockEntryCafe.constructor(data?: Partial<WarehouseStockEntryCafe>)
 WarehouseStockEntryCafe.equals(other: unknown): boolean
@@ -3781,6 +3819,7 @@ class BasicAuthenticator extends BaseAuthenticator
 class BearerAuthenticator extends BaseAuthenticator
 class BinaryVault
 class Blobs
+class Boat extends Vessel
 class BodySource
 class BrowserAuthImplicitAuthenticator extends OAuth2ImplicitAuthenticator
 class ByteStream extends ReadableStream<Uint8Array>
@@ -3997,6 +4036,7 @@ class Shape
 class ShelfCounts
 class ShelfLabel
 class ShelfSlot
+class Ship extends Vessel
 class Shipment
 class Slot
 class SlotChoice
@@ -4053,6 +4093,7 @@ class UpstreamFailure
 class UpstreamFailureException extends ServerException<UpstreamFailure>
 class UserAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
 class Vehicle
+class Vessel
 class WarehouseStockEntryCafe
 class WeeklyRestriction
 class WetFood
