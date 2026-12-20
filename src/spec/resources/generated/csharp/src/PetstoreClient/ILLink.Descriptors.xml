@@ -29,6 +29,7 @@
         <type fullname="PetstoreClient.Models.AppendPetNoteRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.ApprovedAdoption" preserve="all" />
         <type fullname="PetstoreClient.Models.AttachPetFilesRequest" preserve="all" />
+        <type fullname="PetstoreClient.Models.AttachPetImageRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.Audit" preserve="all" />
         <type fullname="PetstoreClient.Models.AuditShelvesResponse" preserve="all" />
         <type fullname="PetstoreClient.Models.Availability" preserve="all" />

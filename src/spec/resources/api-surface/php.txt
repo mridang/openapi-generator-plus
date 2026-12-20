@@ -218,6 +218,16 @@ PetstoreClient\Api\Options\AttachPetFilesOptions::public readonly ?int $timeout
 PetstoreClient\Api\Options\AttachPetFilesOptions::public readonly ?string $caption
 PetstoreClient\Api\Options\AttachPetFilesOptions::public readonly ?string $rawQuery
 PetstoreClient\Api\Options\AttachPetFilesOptions::public readonly PetstoreClient\BodySource $file
+PetstoreClient\Api\Options\AttachPetImageOptions::public function __construct(promoted PetstoreClient\BodySource $image, promoted ?string $note = NULL, promoted ?string $imageContentType = NULL, promoted ?string $noteXNoteId = NULL, promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
+PetstoreClient\Api\Options\AttachPetImageOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
+PetstoreClient\Api\Options\AttachPetImageOptions::public readonly ?array $headers
+PetstoreClient\Api\Options\AttachPetImageOptions::public readonly ?int $maxRetries
+PetstoreClient\Api\Options\AttachPetImageOptions::public readonly ?int $timeout
+PetstoreClient\Api\Options\AttachPetImageOptions::public readonly ?string $imageContentType
+PetstoreClient\Api\Options\AttachPetImageOptions::public readonly ?string $note
+PetstoreClient\Api\Options\AttachPetImageOptions::public readonly ?string $noteXNoteId
+PetstoreClient\Api\Options\AttachPetImageOptions::public readonly ?string $rawQuery
+PetstoreClient\Api\Options\AttachPetImageOptions::public readonly PetstoreClient\BodySource $image
 PetstoreClient\Api\Options\AuditShelvesOptions::public function __construct(promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
 PetstoreClient\Api\Options\AuditShelvesOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
 PetstoreClient\Api\Options\AuditShelvesOptions::public readonly ?array $headers
@@ -983,6 +993,8 @@ PetstoreClient\Api\PetApi::public function appendPetNote(int $petId, ?PetstoreCl
 PetstoreClient\Api\PetApi::public function appendPetNoteWithHttpInfo(int $petId, ?PetstoreClient\Api\Options\AppendPetNoteOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\AppendPetNoteOptions|null; return PetstoreClient\ApiResult<null>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\PetApi::public function attachPetFiles(int $petId, PetstoreClient\Api\Options\AttachPetFilesOptions $options): PetstoreClient\Models\ApiResponse [doc $options: PetstoreClient\Api\Options\AttachPetFilesOptions; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\PetApi::public function attachPetFilesWithHttpInfo(int $petId, PetstoreClient\Api\Options\AttachPetFilesOptions $options): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\AttachPetFilesOptions; return PetstoreClient\ApiResult<PetstoreClient\Models\ApiResponse>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\PetApi::public function attachPetImage(int $petId, PetstoreClient\Api\Options\AttachPetImageOptions $options): PetstoreClient\Models\ApiResponse [doc $options: PetstoreClient\Api\Options\AttachPetImageOptions; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\PetApi::public function attachPetImageWithHttpInfo(int $petId, PetstoreClient\Api\Options\AttachPetImageOptions $options): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\AttachPetImageOptions; return PetstoreClient\ApiResult<PetstoreClient\Models\ApiResponse>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\PetApi::public function createAdoption(PetstoreClient\Models\Adoption $adoption, ?PetstoreClient\Api\Options\CreateAdoptionOptions $options = NULL): PetstoreClient\Models\Adoption [doc $options: PetstoreClient\Api\Options\CreateAdoptionOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\PetApi::public function createAdoptionWithHttpInfo(PetstoreClient\Models\Adoption $adoption, ?PetstoreClient\Api\Options\CreateAdoptionOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\CreateAdoptionOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\Adoption>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\PetApi::public function deletePet(int $petId, ?PetstoreClient\Api\Options\DeletePetOptions $options = NULL): void [doc $petId: int; $options: PetstoreClient\Api\Options\DeletePetOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\BadRequestException]
@@ -1098,6 +1110,8 @@ PetstoreClient\Api\PetApiInterface::abstract public function appendPetNote(int $
 PetstoreClient\Api\PetApiInterface::abstract public function appendPetNoteWithHttpInfo(int $petId, ?PetstoreClient\Api\Options\AppendPetNoteOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\AppendPetNoteOptions|null; return PetstoreClient\ApiResult<null>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\PetApiInterface::abstract public function attachPetFiles(int $petId, PetstoreClient\Api\Options\AttachPetFilesOptions $options): PetstoreClient\Models\ApiResponse [doc $options: PetstoreClient\Api\Options\AttachPetFilesOptions; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\PetApiInterface::abstract public function attachPetFilesWithHttpInfo(int $petId, PetstoreClient\Api\Options\AttachPetFilesOptions $options): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\AttachPetFilesOptions; return PetstoreClient\ApiResult<PetstoreClient\Models\ApiResponse>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\PetApiInterface::abstract public function attachPetImage(int $petId, PetstoreClient\Api\Options\AttachPetImageOptions $options): PetstoreClient\Models\ApiResponse [doc $options: PetstoreClient\Api\Options\AttachPetImageOptions; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\PetApiInterface::abstract public function attachPetImageWithHttpInfo(int $petId, PetstoreClient\Api\Options\AttachPetImageOptions $options): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\AttachPetImageOptions; return PetstoreClient\ApiResult<PetstoreClient\Models\ApiResponse>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\PetApiInterface::abstract public function createAdoption(PetstoreClient\Models\Adoption $adoption, ?PetstoreClient\Api\Options\CreateAdoptionOptions $options = NULL): PetstoreClient\Models\Adoption [doc $options: PetstoreClient\Api\Options\CreateAdoptionOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\PetApiInterface::abstract public function createAdoptionWithHttpInfo(PetstoreClient\Models\Adoption $adoption, ?PetstoreClient\Api\Options\CreateAdoptionOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\CreateAdoptionOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\Adoption>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\PetApiInterface::abstract public function deletePet(int $petId, ?PetstoreClient\Api\Options\DeletePetOptions $options = NULL): void [doc $petId: int; $options: PetstoreClient\Api\Options\DeletePetOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\BadRequestException]
@@ -2009,6 +2023,14 @@ PetstoreClient\Models\AttachPetFilesRequest::public function withCaption(?string
 PetstoreClient\Models\AttachPetFilesRequest::public function withFile(SplFileObject $file): PetstoreClient\Models\AttachPetFilesRequest
 PetstoreClient\Models\AttachPetFilesRequest::public readonly ?string $caption
 PetstoreClient\Models\AttachPetFilesRequest::public readonly SplFileObject $file
+PetstoreClient\Models\AttachPetImageRequest::public function __construct(SplFileObject $image, ?string $note = NULL)
+PetstoreClient\Models\AttachPetImageRequest::public function __toString(): string
+PetstoreClient\Models\AttachPetImageRequest::public function equals(mixed $other): bool
+PetstoreClient\Models\AttachPetImageRequest::public function hash(): mixed
+PetstoreClient\Models\AttachPetImageRequest::public function withImage(SplFileObject $image): PetstoreClient\Models\AttachPetImageRequest
+PetstoreClient\Models\AttachPetImageRequest::public function withNote(?string $note): PetstoreClient\Models\AttachPetImageRequest
+PetstoreClient\Models\AttachPetImageRequest::public readonly ?string $note
+PetstoreClient\Models\AttachPetImageRequest::public readonly SplFileObject $image
 PetstoreClient\Models\Audit::protected const INT32_PROPERTIES = [ 0 => 'score']
 PetstoreClient\Models\Audit::public function __construct(?Ds\Vector $tags = NULL, ?int $score = NULL, ?string $payload = NULL) [doc $tags: Ds\Vector<string>|null]
 PetstoreClient\Models\Audit::public function __toString(): string
@@ -4512,6 +4534,7 @@ class PetstoreClient\Api\Options\AddPetTreatmentOptions
 class PetstoreClient\Api\Options\AppendPetNoteOptions
 class PetstoreClient\Api\Options\AttachNoticeImageOptions
 class PetstoreClient\Api\Options\AttachPetFilesOptions
+class PetstoreClient\Api\Options\AttachPetImageOptions
 class PetstoreClient\Api\Options\AuditShelvesOptions
 class PetstoreClient\Api\Options\CountShelvesOptions
 class PetstoreClient\Api\Options\CreateAccountOptions
@@ -4687,6 +4710,7 @@ class PetstoreClient\Models\ApiResponse implements Ds\Hashable, Stringable
 class PetstoreClient\Models\AppendPetNoteRequest implements Ds\Hashable, Stringable
 class PetstoreClient\Models\ApprovedAdoption implements Ds\Hashable, Stringable
 class PetstoreClient\Models\AttachPetFilesRequest implements Ds\Hashable, Stringable
+class PetstoreClient\Models\AttachPetImageRequest implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Audit implements Ds\Hashable, Stringable
 class PetstoreClient\Models\AuditShelvesResponse implements Ds\Hashable
 class PetstoreClient\Models\BinaryVault implements Ds\Hashable, Stringable

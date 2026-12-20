@@ -2209,6 +2209,107 @@ public class PetApiTest
             handler.Body);
     }
 
+    [Fact(DisplayName = "a multipart part whose encoding lists several content types is sent with the one the caller picks")]
+    [Trait("bhv", "serializationwire504")]
+    public async {{builtin.Task}} AMultipartPartWhoseEncodingListsSeveralContentTypesIsSentWithThePickedOne()
+    {
+        using var handler = new MultipartCapturingHandler();
+        var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
+        var api = new PetApi(new DefaultApiClient(transport), Configuration.Builder().BaseUrl("http://localhost").Build());
+        var imageData = BodySource.Of(new byte[] { 0x89, 0x50, 0x4E, 0x47 });
+
+        await api.AttachPetImageAsync(1L, new AttachPetImageOptions { Image = imageData, ImageContentType = "image/jpeg" });
+
+        Assert.Matches(
+            "Content-Disposition: form-data; name=\"image\"; [^\r\n]*\r\nContent-Type: image/jpeg\r\n\r\n",
+            handler.Body);
+    }
+
+    [Fact(DisplayName = "a multipart part whose encoding lists several content types is sent with the default type when none is picked")]
+    [Trait("bhv", "serializationwire505")]
+    public async {{builtin.Task}} AMultipartPartWhoseEncodingListsSeveralContentTypesIsSentWithTheDefaultWhenNoneIsPicked()
+    {
+        using var handler = new MultipartCapturingHandler();
+        var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
+        var api = new PetApi(new DefaultApiClient(transport), Configuration.Builder().BaseUrl("http://localhost").Build());
+        var imageData = BodySource.Of(new byte[] { 0x89, 0x50, 0x4E, 0x47 });
+
+        await api.AttachPetImageAsync(1L, new AttachPetImageOptions { Image = imageData });
+
+        Assert.Matches(
+            "Content-Disposition: form-data; name=\"image\"; [^\r\n]*\r\nContent-Type: application/octet-stream\r\n\r\n",
+            handler.Body);
+    }
+
+    [Fact(DisplayName = "a multipart part content type outside the declared list is refused and nothing is sent")]
+    [Trait("bhv", "serializationwire506")]
+    public async {{builtin.Task}} AMultipartPartContentTypeOutsideTheDeclaredListIsRefusedAndNothingIsSent()
+    {
+        using var handler = new MultipartCapturingHandler();
+        var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
+        var api = new PetApi(new DefaultApiClient(transport), Configuration.Builder().BaseUrl("http://localhost").Build());
+        var imageData = BodySource.Of(new byte[] { 0x89, 0x50, 0x4E, 0x47 });
+
+        SerializationException failure = await Assert.ThrowsAsync<SerializationException>(
+            async () => await api.AttachPetImageAsync(1L, new AttachPetImageOptions { Image = imageData, ImageContentType = "text/html" }));
+
+        Assert.Equal("Part 'image' content type 'text/html' is not one of: image/png, image/jpeg", failure.Message);
+        Assert.Equal(string.Empty, handler.Body);
+    }
+
+    [Fact(DisplayName = "a supplied part header with no fixed value is sent after the fixed headers")]
+    [Trait("bhv", "serializationwire507")]
+    public async {{builtin.Task}} ASuppliedPartHeaderWithNoFixedValueIsSentAfterTheFixedHeaders()
+    {
+        using var handler = new MultipartCapturingHandler();
+        var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
+        var api = new PetApi(new DefaultApiClient(transport), Configuration.Builder().BaseUrl("http://localhost").Build());
+        var imageData = BodySource.Of(new byte[] { 0x89, 0x50, 0x4E, 0x47 });
+
+        await api.AttachPetImageAsync(1L, new AttachPetImageOptions { Image = imageData, Note = "hi", NoteXNoteId = "n-42" });
+
+        Assert.Contains(
+            "Content-Disposition: form-data; name=\"note\"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\nX-Note-Id: n-42\r\n\r\nhi",
+            handler.Body,
+            StringComparison.Ordinal);
+    }
+
+    [Fact(DisplayName = "a supplied part header value holding a line break is refused and nothing is sent")]
+    [Trait("bhv", "serializationwire508")]
+    public async {{builtin.Task}} ASuppliedPartHeaderValueHoldingALineBreakIsRefusedAndNothingIsSent()
+    {
+        using var handler = new MultipartCapturingHandler();
+        var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
+        var api = new PetApi(new DefaultApiClient(transport), Configuration.Builder().BaseUrl("http://localhost").Build());
+        var imageData = BodySource.Of(new byte[] { 0x89, 0x50, 0x4E, 0x47 });
+
+        SerializationException failure = await Assert.ThrowsAsync<SerializationException>(
+            async () => await api.AttachPetImageAsync(
+                1L,
+                new AttachPetImageOptions { Image = imageData, Note = "hi", NoteXNoteId = "a\r\nX-Injected: b" }));
+
+        Assert.Equal("Part header 'X-Note-Id' of part 'note' contains a line break or control character", failure.Message);
+        Assert.Equal(string.Empty, handler.Body);
+    }
+
+    [Fact(DisplayName = "a part header with no fixed value that is not supplied is left out and the fixed headers are still sent")]
+    [Trait("bhv", "serializationwire509")]
+    public async {{builtin.Task}} APartHeaderWithNoFixedValueThatIsNotSuppliedIsLeftOutAndTheFixedHeadersStillSent()
+    {
+        using var handler = new MultipartCapturingHandler();
+        var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
+        var api = new PetApi(new DefaultApiClient(transport), Configuration.Builder().BaseUrl("http://localhost").Build());
+        var imageData = BodySource.Of(new byte[] { 0x89, 0x50, 0x4E, 0x47 });
+
+        await api.AttachPetImageAsync(1L, new AttachPetImageOptions { Image = imageData, Note = "hi" });
+
+        Assert.DoesNotContain("X-Note-Id", handler.Body, StringComparison.Ordinal);
+        Assert.Contains(
+            "Content-Disposition: form-data; name=\"note\"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\n\r\nhi",
+            handler.Body,
+            StringComparison.Ordinal);
+    }
+
     [Fact(DisplayName = "a multipart file part is streamed from a single-use source")]
     [Trait("bhv", "operations900")]
     public async {{builtin.Task}} AMultipartFilePartIsStreamedFromASingleUseSource()

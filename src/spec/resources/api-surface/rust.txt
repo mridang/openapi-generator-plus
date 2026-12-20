@@ -35,6 +35,8 @@ async fn petstore::api::PetApi::append_pet_note(&self, i64, Option<&petstore::ap
 async fn petstore::api::PetApi::append_pet_note_with_http_info(&self, i64, Option<&petstore::api::options::AppendPetNoteOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
 async fn petstore::api::PetApi::attach_pet_files(&self, i64, Option<&petstore::api::options::AttachPetFilesOptions>) -> Result<petstore::models::ApiResponse, petstore::errors::Error>
 async fn petstore::api::PetApi::attach_pet_files_with_http_info(&self, i64, Option<&petstore::api::options::AttachPetFilesOptions>) -> Result<petstore::ApiResult<petstore::models::ApiResponse>, petstore::errors::Error>
+async fn petstore::api::PetApi::attach_pet_image(&self, i64, Option<&petstore::api::options::AttachPetImageOptions>) -> Result<petstore::models::ApiResponse, petstore::errors::Error>
+async fn petstore::api::PetApi::attach_pet_image_with_http_info(&self, i64, Option<&petstore::api::options::AttachPetImageOptions>) -> Result<petstore::ApiResult<petstore::models::ApiResponse>, petstore::errors::Error>
 async fn petstore::api::PetApi::create_adoption(&self, petstore::models::Adoption, Option<&petstore::api::options::CreateAdoptionOptions>) -> Result<petstore::models::Adoption, petstore::errors::Error>
 async fn petstore::api::PetApi::create_adoption_with_http_info(&self, petstore::models::Adoption, Option<&petstore::api::options::CreateAdoptionOptions>) -> Result<petstore::ApiResult<petstore::models::Adoption>, petstore::errors::Error>
 async fn petstore::api::PetApi::delete_pet(&self, i64, Option<&petstore::api::options::DeletePetOptions>) -> Result<(), petstore::errors::Error>
@@ -412,6 +414,14 @@ field petstore::api::options::AttachPetFilesOptions::headers: HashMap<String, St
 field petstore::api::options::AttachPetFilesOptions::max_retries: Option<u32>
 field petstore::api::options::AttachPetFilesOptions::raw_query: Option<String>
 field petstore::api::options::AttachPetFilesOptions::timeout: Option<Duration>
+field petstore::api::options::AttachPetImageOptions::headers: HashMap<String, String>
+field petstore::api::options::AttachPetImageOptions::image: petstore::BodySource
+field petstore::api::options::AttachPetImageOptions::image_content_type: Option<String>
+field petstore::api::options::AttachPetImageOptions::max_retries: Option<u32>
+field petstore::api::options::AttachPetImageOptions::note: Option<String>
+field petstore::api::options::AttachPetImageOptions::note_x_note_id: Option<String>
+field petstore::api::options::AttachPetImageOptions::raw_query: Option<String>
+field petstore::api::options::AttachPetImageOptions::timeout: Option<Duration>
 field petstore::api::options::AuditShelvesOptions::headers: HashMap<String, String>
 field petstore::api::options::AuditShelvesOptions::max_retries: Option<u32>
 field petstore::api::options::AuditShelvesOptions::raw_query: Option<String>
@@ -1000,6 +1010,8 @@ field petstore::models::ApprovedAdoption::approved_at: petstore::date_time::Date
 field petstore::models::ApprovedAdoption::outcome: String
 field petstore::models::AttachPetFilesRequest::caption: Option<String>
 field petstore::models::AttachPetFilesRequest::file: Vec<u8>
+field petstore::models::AttachPetImageRequest::image: Vec<u8>
+field petstore::models::AttachPetImageRequest::note: Option<String>
 field petstore::models::Audit::payload: Option<String>
 field petstore::models::Audit::score: Option<i32>
 field petstore::models::Audit::tags: Option<Vec<String>>
@@ -1724,6 +1736,8 @@ fn petstore::api::PetApiTrait::append_pet_note(&self, i64, Option<&petstore::api
 fn petstore::api::PetApiTrait::append_pet_note_with_http_info(&self, i64, Option<&petstore::api::options::AppendPetNoteOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::attach_pet_files(&self, i64, Option<&petstore::api::options::AttachPetFilesOptions>) -> impl Future<Output = Result<petstore::models::ApiResponse, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::attach_pet_files_with_http_info(&self, i64, Option<&petstore::api::options::AttachPetFilesOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::ApiResponse>, petstore::errors::Error>>
+fn petstore::api::PetApiTrait::attach_pet_image(&self, i64, Option<&petstore::api::options::AttachPetImageOptions>) -> impl Future<Output = Result<petstore::models::ApiResponse, petstore::errors::Error>>
+fn petstore::api::PetApiTrait::attach_pet_image_with_http_info(&self, i64, Option<&petstore::api::options::AttachPetImageOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::ApiResponse>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::create_adoption(&self, petstore::models::Adoption, Option<&petstore::api::options::CreateAdoptionOptions>) -> impl Future<Output = Result<petstore::models::Adoption, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::create_adoption_with_http_info(&self, petstore::models::Adoption, Option<&petstore::api::options::CreateAdoptionOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::Adoption>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::delete_pet(&self, i64, Option<&petstore::api::options::DeletePetOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
@@ -1977,6 +1991,14 @@ fn petstore::api::options::AttachPetFilesOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::AttachPetFilesOptions::new(petstore::BodySource) -> Self
 fn petstore::api::options::AttachPetFilesOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::AttachPetFilesOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::AttachPetImageOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::AttachPetImageOptions::image_content_type(self, String) -> Self
+fn petstore::api::options::AttachPetImageOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::AttachPetImageOptions::new(petstore::BodySource) -> Self
+fn petstore::api::options::AttachPetImageOptions::note(self, String) -> Self
+fn petstore::api::options::AttachPetImageOptions::note_x_note_id(self, String) -> Self
+fn petstore::api::options::AttachPetImageOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::AttachPetImageOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::AuditShelvesOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::AuditShelvesOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::AuditShelvesOptions::new() -> Self
@@ -2599,6 +2621,7 @@ fn petstore::api::options::WatchOrdersOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::WatchOrdersOptions::status(self, String) -> Self
 fn petstore::api::options::WatchOrdersOptions::timeout(self, Duration) -> Self
 fn petstore::api_client::MultipartValue::encoded(petstore::api_client::MultipartValue, Option<&str>, &[(&str, &str)]) -> Self
+fn petstore::api_client::MultipartValue::encoded_chosen(petstore::api_client::MultipartValue, Option<String>, Vec<(String, String)>) -> Self
 fn petstore::api_client::RequestOptions::cancellation_token(self, Option<tokio_util::CancellationToken>) -> Self
 fn petstore::api_client::RequestOptions::deadline(self, Option<Instant>) -> Self
 fn petstore::api_client::RequestOptions::idle_timeout(self, Option<Duration>) -> Self
@@ -2852,6 +2875,9 @@ fn petstore::models::ApprovedAdoption::with_approved_at(self, petstore::date_tim
 fn petstore::models::AttachPetFilesRequest::new(Vec<u8>) -> Self
 fn petstore::models::AttachPetFilesRequest::with_caption(self, String) -> Self
 fn petstore::models::AttachPetFilesRequest::with_file(self, Vec<u8>) -> Self
+fn petstore::models::AttachPetImageRequest::new(Vec<u8>) -> Self
+fn petstore::models::AttachPetImageRequest::with_image(self, Vec<u8>) -> Self
+fn petstore::models::AttachPetImageRequest::with_note(self, String) -> Self
 fn petstore::models::Audit::new() -> Self
 fn petstore::models::Audit::with_payload(self, String) -> Self
 fn petstore::models::Audit::with_score(self, i32) -> Self
@@ -3541,6 +3567,7 @@ impl Clone for petstore::api::options::AddPetTreatmentOptions
 impl Clone for petstore::api::options::AppendPetNoteOptions
 impl Clone for petstore::api::options::AttachNoticeImageOptions
 impl Clone for petstore::api::options::AttachPetFilesOptions
+impl Clone for petstore::api::options::AttachPetImageOptions
 impl Clone for petstore::api::options::AuditShelvesOptions
 impl Clone for petstore::api::options::Auditr153Options
 impl Clone for petstore::api::options::CountShelvesOptions
@@ -3725,6 +3752,7 @@ impl Clone for petstore::models::ApiResponse
 impl Clone for petstore::models::AppendPetNoteRequest
 impl Clone for petstore::models::ApprovedAdoption
 impl Clone for petstore::models::AttachPetFilesRequest
+impl Clone for petstore::models::AttachPetImageRequest
 impl Clone for petstore::models::Audit
 impl Clone for petstore::models::AuditShelvesResponse
 impl Clone for petstore::models::Availability
@@ -4028,6 +4056,7 @@ impl Debug for petstore::api::options::AddPetTreatmentOptions
 impl Debug for petstore::api::options::AppendPetNoteOptions
 impl Debug for petstore::api::options::AttachNoticeImageOptions
 impl Debug for petstore::api::options::AttachPetFilesOptions
+impl Debug for petstore::api::options::AttachPetImageOptions
 impl Debug for petstore::api::options::AuditShelvesOptions
 impl Debug for petstore::api::options::Auditr153Options
 impl Debug for petstore::api::options::CountShelvesOptions
@@ -4248,6 +4277,7 @@ impl Debug for petstore::models::ApiResponse
 impl Debug for petstore::models::AppendPetNoteRequest
 impl Debug for petstore::models::ApprovedAdoption
 impl Debug for petstore::models::AttachPetFilesRequest
+impl Debug for petstore::models::AttachPetImageRequest
 impl Debug for petstore::models::Audit
 impl Debug for petstore::models::AuditShelvesResponse
 impl Debug for petstore::models::Availability
@@ -4651,6 +4681,7 @@ impl Default for petstore::models::ApiResponse
 impl Default for petstore::models::AppendPetNoteRequest
 impl Default for petstore::models::ApprovedAdoption
 impl Default for petstore::models::AttachPetFilesRequest
+impl Default for petstore::models::AttachPetImageRequest
 impl Default for petstore::models::Audit
 impl Default for petstore::models::Availability
 impl Default for petstore::models::BinaryVault
@@ -5023,6 +5054,7 @@ impl Eq for petstore::models::ApiResponse
 impl Eq for petstore::models::AppendPetNoteRequest
 impl Eq for petstore::models::ApprovedAdoption
 impl Eq for petstore::models::AttachPetFilesRequest
+impl Eq for petstore::models::AttachPetImageRequest
 impl Eq for petstore::models::Audit
 impl Eq for petstore::models::Availability
 impl Eq for petstore::models::Boat
@@ -5342,6 +5374,7 @@ impl Hash for petstore::models::ApiResponse
 impl Hash for petstore::models::AppendPetNoteRequest
 impl Hash for petstore::models::ApprovedAdoption
 impl Hash for petstore::models::AttachPetFilesRequest
+impl Hash for petstore::models::AttachPetImageRequest
 impl Hash for petstore::models::Audit
 impl Hash for petstore::models::Availability
 impl Hash for petstore::models::Boat
@@ -5584,6 +5617,7 @@ impl PartialEq for petstore::models::ApiResponse
 impl PartialEq for petstore::models::AppendPetNoteRequest
 impl PartialEq for petstore::models::ApprovedAdoption
 impl PartialEq for petstore::models::AttachPetFilesRequest
+impl PartialEq for petstore::models::AttachPetImageRequest
 impl PartialEq for petstore::models::Audit
 impl PartialEq for petstore::models::AuditShelvesResponse
 impl PartialEq for petstore::models::Availability
@@ -5883,6 +5917,7 @@ impl StructuralPartialEq for petstore::models::ApiResponse
 impl StructuralPartialEq for petstore::models::AppendPetNoteRequest
 impl StructuralPartialEq for petstore::models::ApprovedAdoption
 impl StructuralPartialEq for petstore::models::AttachPetFilesRequest
+impl StructuralPartialEq for petstore::models::AttachPetImageRequest
 impl StructuralPartialEq for petstore::models::Audit
 impl StructuralPartialEq for petstore::models::AuditShelvesResponse
 impl StructuralPartialEq for petstore::models::Availability
@@ -6357,6 +6392,7 @@ impl serde::Serialize for petstore::models::ApiResponse
 impl serde::Serialize for petstore::models::AppendPetNoteRequest
 impl serde::Serialize for petstore::models::ApprovedAdoption
 impl serde::Serialize for petstore::models::AttachPetFilesRequest
+impl serde::Serialize for petstore::models::AttachPetImageRequest
 impl serde::Serialize for petstore::models::Audit
 impl serde::Serialize for petstore::models::AuditShelvesResponse
 impl serde::Serialize for petstore::models::Availability
@@ -6641,6 +6677,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::ApiResponse
 impl<'de> serde::Deserialize<'de> for petstore::models::AppendPetNoteRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::ApprovedAdoption
 impl<'de> serde::Deserialize<'de> for petstore::models::AttachPetFilesRequest
+impl<'de> serde::Deserialize<'de> for petstore::models::AttachPetImageRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::Audit
 impl<'de> serde::Deserialize<'de> for petstore::models::AuditShelvesResponse
 impl<'de> serde::Deserialize<'de> for petstore::models::Availability
@@ -7066,6 +7103,7 @@ struct petstore::api::options::AddPetTreatmentOptions
 struct petstore::api::options::AppendPetNoteOptions
 struct petstore::api::options::AttachNoticeImageOptions
 struct petstore::api::options::AttachPetFilesOptions
+struct petstore::api::options::AttachPetImageOptions
 struct petstore::api::options::AuditShelvesOptions
 struct petstore::api::options::Auditr153Options
 struct petstore::api::options::CountShelvesOptions
@@ -7270,6 +7308,7 @@ struct petstore::models::ApiResponse
 struct petstore::models::AppendPetNoteRequest
 struct petstore::models::ApprovedAdoption
 struct petstore::models::AttachPetFilesRequest
+struct petstore::models::AttachPetImageRequest
 struct petstore::models::Audit
 struct petstore::models::BinaryVault
 struct petstore::models::Blobs

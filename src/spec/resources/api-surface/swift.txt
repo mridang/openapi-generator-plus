@@ -613,6 +613,29 @@ PetstoreClient.AttachPetFilesRequest: init(file: Data, caption: String? = nil)
 PetstoreClient.AttachPetFilesRequest: init(from: any Decoder) throws
 PetstoreClient.AttachPetFilesRequest: let caption: String?
 PetstoreClient.AttachPetFilesRequest: let file: Data
+PetstoreClient.AttachPetImageOptions: conforms to Swift.Sendable
+PetstoreClient.AttachPetImageOptions: conforms to Swift.SendableMetatype
+PetstoreClient.AttachPetImageOptions: init(image: BodySource, note: String? = nil, imageContentType: String? = nil, noteXNoteId: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.AttachPetImageOptions: let headers: [String: String]?
+PetstoreClient.AttachPetImageOptions: let image: BodySource
+PetstoreClient.AttachPetImageOptions: let imageContentType: String?
+PetstoreClient.AttachPetImageOptions: let maxRetries: Int?
+PetstoreClient.AttachPetImageOptions: let note: String?
+PetstoreClient.AttachPetImageOptions: let noteXNoteId: String?
+PetstoreClient.AttachPetImageOptions: let rawQuery: String?
+PetstoreClient.AttachPetImageOptions: let timeout: Int?
+PetstoreClient.AttachPetImageRequest: conforms to Swift.Decodable
+PetstoreClient.AttachPetImageRequest: conforms to Swift.Encodable
+PetstoreClient.AttachPetImageRequest: conforms to Swift.Equatable
+PetstoreClient.AttachPetImageRequest: conforms to Swift.Hashable
+PetstoreClient.AttachPetImageRequest: conforms to Swift.Sendable
+PetstoreClient.AttachPetImageRequest: conforms to Swift.SendableMetatype
+PetstoreClient.AttachPetImageRequest: func copy(image: Data? = nil, note: String?? = .none) -> AttachPetImageRequest
+PetstoreClient.AttachPetImageRequest: func encode(to: any Encoder) throws
+PetstoreClient.AttachPetImageRequest: init(from: any Decoder) throws
+PetstoreClient.AttachPetImageRequest: init(image: Data, note: String? = nil)
+PetstoreClient.AttachPetImageRequest: let image: Data
+PetstoreClient.AttachPetImageRequest: let note: String?
 PetstoreClient.Audit: conforms to Swift.Decodable
 PetstoreClient.Audit: conforms to Swift.Encodable
 PetstoreClient.Audit: conforms to Swift.Equatable
@@ -3727,6 +3750,8 @@ PetstoreClient.PetApi: func appendPetNote(petId: Int64, options: AppendPetNoteOp
 PetstoreClient.PetApi: func appendPetNoteWithHTTPInfo(petId: Int64, options: AppendPetNoteOptions? = nil) async throws -> ApiResult<Void>
 PetstoreClient.PetApi: func attachPetFiles(petId: Int64, options: AttachPetFilesOptions) async throws -> ApiResponse
 PetstoreClient.PetApi: func attachPetFilesWithHTTPInfo(petId: Int64, options: AttachPetFilesOptions) async throws -> ApiResult<ApiResponse>
+PetstoreClient.PetApi: func attachPetImage(petId: Int64, options: AttachPetImageOptions) async throws -> ApiResponse
+PetstoreClient.PetApi: func attachPetImageWithHTTPInfo(petId: Int64, options: AttachPetImageOptions) async throws -> ApiResult<ApiResponse>
 PetstoreClient.PetApi: func createAdoption(adoption: Adoption, options: CreateAdoptionOptions? = nil) async throws -> Adoption
 PetstoreClient.PetApi: func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions? = nil) async throws -> ApiResult<Adoption>
 PetstoreClient.PetApi: func deletePet(petId: Int64, options: DeletePetOptions? = nil) async throws
@@ -3854,6 +3879,8 @@ PetstoreClient.PetApiProtocol: func appendPetNoteWithHTTPInfo(petId: Int64) asyn
 PetstoreClient.PetApiProtocol: func appendPetNoteWithHTTPInfo(petId: Int64, options: AppendPetNoteOptions?) async throws -> ApiResult<Void>
 PetstoreClient.PetApiProtocol: func attachPetFiles(petId: Int64, options: AttachPetFilesOptions) async throws -> ApiResponse
 PetstoreClient.PetApiProtocol: func attachPetFilesWithHTTPInfo(petId: Int64, options: AttachPetFilesOptions) async throws -> ApiResult<ApiResponse>
+PetstoreClient.PetApiProtocol: func attachPetImage(petId: Int64, options: AttachPetImageOptions) async throws -> ApiResponse
+PetstoreClient.PetApiProtocol: func attachPetImageWithHTTPInfo(petId: Int64, options: AttachPetImageOptions) async throws -> ApiResult<ApiResponse>
 PetstoreClient.PetApiProtocol: func createAdoption(adoption: Adoption) async throws -> Adoption
 PetstoreClient.PetApiProtocol: func createAdoption(adoption: Adoption, options: CreateAdoptionOptions?) async throws -> Adoption
 PetstoreClient.PetApiProtocol: func createAdoptionWithHTTPInfo(adoption: Adoption) async throws -> ApiResult<Adoption>
@@ -7067,6 +7094,8 @@ PetstoreClient: struct ApprovedAdoption
 PetstoreClient: struct AttachNoticeImageOptions
 PetstoreClient: struct AttachPetFilesOptions
 PetstoreClient: struct AttachPetFilesRequest
+PetstoreClient: struct AttachPetImageOptions
+PetstoreClient: struct AttachPetImageRequest
 PetstoreClient: struct Audit
 PetstoreClient: struct AuditShelvesOptions
 PetstoreClient: struct AuditShelvesResponse

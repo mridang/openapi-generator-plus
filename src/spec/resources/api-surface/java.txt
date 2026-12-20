@@ -569,6 +569,7 @@ com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<com.examp
 com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<com.example.petstore.models.Adoption> createAdoptionWithHttpInfo(com.example.petstore.models.Adoption)
 com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<com.example.petstore.models.Adoption> createAdoptionWithHttpInfo(com.example.petstore.models.Adoption, com.example.petstore.api.options.CreateAdoptionOptions)
 com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> attachPetFilesWithHttpInfo(java.lang.Long, com.example.petstore.api.options.AttachPetFilesOptions)
+com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> attachPetImageWithHttpInfo(java.lang.Long, com.example.petstore.api.options.AttachPetImageOptions)
 com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> setPetPreferencesWithHttpInfo(java.lang.Long, com.example.petstore.api.options.SetPetPreferencesOptions)
 com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> uploadPetCertificateWithHttpInfo(java.lang.Long, com.example.petstore.api.options.UploadPetCertificateOptions)
 com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> uploadPetDocumentOctetWithHttpInfo(java.lang.Long, com.example.petstore.BodySource)
@@ -687,6 +688,7 @@ com.example.petstore.api.PetApi: public com.example.petstore.api.PetApi(com.exam
 com.example.petstore.api.PetApi: public com.example.petstore.models.Adoption createAdoption(com.example.petstore.models.Adoption)
 com.example.petstore.api.PetApi: public com.example.petstore.models.Adoption createAdoption(com.example.petstore.models.Adoption, com.example.petstore.api.options.CreateAdoptionOptions)
 com.example.petstore.api.PetApi: public com.example.petstore.models.ApiResponse attachPetFiles(java.lang.Long, com.example.petstore.api.options.AttachPetFilesOptions)
+com.example.petstore.api.PetApi: public com.example.petstore.models.ApiResponse attachPetImage(java.lang.Long, com.example.petstore.api.options.AttachPetImageOptions)
 com.example.petstore.api.PetApi: public com.example.petstore.models.ApiResponse setPetPreferences(java.lang.Long, com.example.petstore.api.options.SetPetPreferencesOptions)
 com.example.petstore.api.PetApi: public com.example.petstore.models.ApiResponse uploadPetCertificate(java.lang.Long, com.example.petstore.api.options.UploadPetCertificateOptions)
 com.example.petstore.api.PetApi: public com.example.petstore.models.ApiResponse uploadPetDocument(java.lang.Long, com.example.petstore.api.options.UploadPetDocumentOptions)
@@ -779,6 +781,7 @@ com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.A
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.ByteStream> uploadPetScanWithHttpInfo(java.lang.Long, com.example.petstore.BodySource, com.example.petstore.api.options.UploadPetScanOptions, java.lang.String)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.Adoption> createAdoptionWithHttpInfo(com.example.petstore.models.Adoption, com.example.petstore.api.options.CreateAdoptionOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> attachPetFilesWithHttpInfo(java.lang.Long, com.example.petstore.api.options.AttachPetFilesOptions)
+com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> attachPetImageWithHttpInfo(java.lang.Long, com.example.petstore.api.options.AttachPetImageOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> setPetPreferencesWithHttpInfo(java.lang.Long, com.example.petstore.api.options.SetPetPreferencesOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> uploadPetCertificateWithHttpInfo(java.lang.Long, com.example.petstore.api.options.UploadPetCertificateOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> uploadPetDocumentOctetWithHttpInfo(java.lang.Long, com.example.petstore.BodySource, com.example.petstore.api.options.UploadPetDocumentOctetOptions)
@@ -841,6 +844,7 @@ com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.P
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.Paginator<java.lang.String, java.lang.String> searchPetsByOwnerPages(com.example.petstore.api.options.SearchPetsByOwnerOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.models.Adoption createAdoption(com.example.petstore.models.Adoption, com.example.petstore.api.options.CreateAdoptionOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.models.ApiResponse attachPetFiles(java.lang.Long, com.example.petstore.api.options.AttachPetFilesOptions)
+com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.models.ApiResponse attachPetImage(java.lang.Long, com.example.petstore.api.options.AttachPetImageOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.models.ApiResponse setPetPreferences(java.lang.Long, com.example.petstore.api.options.SetPetPreferencesOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.models.ApiResponse uploadPetCertificate(java.lang.Long, com.example.petstore.api.options.UploadPetCertificateOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.models.ApiResponse uploadPetDocument(java.lang.Long, com.example.petstore.api.options.UploadPetDocumentOptions)
@@ -1487,6 +1491,22 @@ com.example.petstore.api.options.AttachPetFilesOptions: public java.lang.Integer
 com.example.petstore.api.options.AttachPetFilesOptions: public java.lang.String caption()
 com.example.petstore.api.options.AttachPetFilesOptions: public java.lang.String rawQuery()
 com.example.petstore.api.options.AttachPetFilesOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
+com.example.petstore.api.options.AttachPetImageOptions: public com.example.petstore.BodySource image()
+com.example.petstore.api.options.AttachPetImageOptions: public com.example.petstore.api.options.AttachPetImageOptions headers(java.util.Map<java.lang.String, java.lang.String>)
+com.example.petstore.api.options.AttachPetImageOptions: public com.example.petstore.api.options.AttachPetImageOptions imageContentType(java.lang.String)
+com.example.petstore.api.options.AttachPetImageOptions: public com.example.petstore.api.options.AttachPetImageOptions maxRetries(java.lang.Integer)
+com.example.petstore.api.options.AttachPetImageOptions: public com.example.petstore.api.options.AttachPetImageOptions note(java.lang.String)
+com.example.petstore.api.options.AttachPetImageOptions: public com.example.petstore.api.options.AttachPetImageOptions noteXNoteId(java.lang.String)
+com.example.petstore.api.options.AttachPetImageOptions: public com.example.petstore.api.options.AttachPetImageOptions rawQuery(java.lang.String)
+com.example.petstore.api.options.AttachPetImageOptions: public com.example.petstore.api.options.AttachPetImageOptions timeout(java.lang.Integer)
+com.example.petstore.api.options.AttachPetImageOptions: public com.example.petstore.api.options.AttachPetImageOptions(com.example.petstore.BodySource)
+com.example.petstore.api.options.AttachPetImageOptions: public java.lang.Integer maxRetries()
+com.example.petstore.api.options.AttachPetImageOptions: public java.lang.Integer timeout()
+com.example.petstore.api.options.AttachPetImageOptions: public java.lang.String imageContentType()
+com.example.petstore.api.options.AttachPetImageOptions: public java.lang.String note()
+com.example.petstore.api.options.AttachPetImageOptions: public java.lang.String noteXNoteId()
+com.example.petstore.api.options.AttachPetImageOptions: public java.lang.String rawQuery()
+com.example.petstore.api.options.AttachPetImageOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
 com.example.petstore.api.options.AuditShelvesOptions: public com.example.petstore.api.options.AuditShelvesOptions headers(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.api.options.AuditShelvesOptions: public com.example.petstore.api.options.AuditShelvesOptions maxRetries(java.lang.Integer)
 com.example.petstore.api.options.AuditShelvesOptions: public com.example.petstore.api.options.AuditShelvesOptions rawQuery(java.lang.String)
@@ -3322,6 +3342,17 @@ com.example.petstore.models.AttachPetFilesRequest: public final java.lang.String
 com.example.petstore.models.AttachPetFilesRequest: public int hashCode()
 com.example.petstore.models.AttachPetFilesRequest: public java.lang.String toString()
 com.example.petstore.models.AttachPetFilesRequest: public static com.example.petstore.models.AttachPetFilesRequest$Builder builder()
+com.example.petstore.models.AttachPetImageRequest$Builder: public com.example.petstore.models.AttachPetImageRequest build()
+com.example.petstore.models.AttachPetImageRequest$Builder: public com.example.petstore.models.AttachPetImageRequest$Builder image(java.io.InputStream)
+com.example.petstore.models.AttachPetImageRequest$Builder: public com.example.petstore.models.AttachPetImageRequest$Builder note(java.lang.String)
+com.example.petstore.models.AttachPetImageRequest: public boolean equals(java.lang.Object)
+com.example.petstore.models.AttachPetImageRequest: public com.example.petstore.models.AttachPetImageRequest$Builder toBuilder()
+com.example.petstore.models.AttachPetImageRequest: public com.example.petstore.models.AttachPetImageRequest(java.io.InputStream)
+com.example.petstore.models.AttachPetImageRequest: public final java.io.InputStream image
+com.example.petstore.models.AttachPetImageRequest: public final java.lang.String note
+com.example.petstore.models.AttachPetImageRequest: public int hashCode()
+com.example.petstore.models.AttachPetImageRequest: public java.lang.String toString()
+com.example.petstore.models.AttachPetImageRequest: public static com.example.petstore.models.AttachPetImageRequest$Builder builder()
 com.example.petstore.models.Audit$Builder: public com.example.petstore.models.Audit build()
 com.example.petstore.models.Audit$Builder: public com.example.petstore.models.Audit$Builder payload(java.lang.String)
 com.example.petstore.models.Audit$Builder: public com.example.petstore.models.Audit$Builder score(java.lang.Integer)
@@ -6188,6 +6219,7 @@ public class com.example.petstore.models.ApiResponse
 public class com.example.petstore.models.AppendPetNoteRequest
 public class com.example.petstore.models.ApprovedAdoption extends com.example.petstore.models.AdoptionResult
 public class com.example.petstore.models.AttachPetFilesRequest
+public class com.example.petstore.models.AttachPetImageRequest
 public class com.example.petstore.models.Audit
 public class com.example.petstore.models.AuditShelvesResponse
 public class com.example.petstore.models.BinaryVault
@@ -6445,6 +6477,7 @@ public final class com.example.petstore.api.options.AddPetTreatmentOptions
 public final class com.example.petstore.api.options.AppendPetNoteOptions
 public final class com.example.petstore.api.options.AttachNoticeImageOptions
 public final class com.example.petstore.api.options.AttachPetFilesOptions
+public final class com.example.petstore.api.options.AttachPetImageOptions
 public final class com.example.petstore.api.options.AuditShelvesOptions
 public final class com.example.petstore.api.options.CountShelvesOptions
 public final class com.example.petstore.api.options.CreateAccountOptions
@@ -6605,6 +6638,7 @@ public final class com.example.petstore.models.ApiResponse$Builder
 public final class com.example.petstore.models.AppendPetNoteRequest$Builder
 public final class com.example.petstore.models.ApprovedAdoption$Builder
 public final class com.example.petstore.models.AttachPetFilesRequest$Builder
+public final class com.example.petstore.models.AttachPetImageRequest$Builder
 public final class com.example.petstore.models.Audit$Builder
 public final class com.example.petstore.models.Availability extends java.lang.Enum<com.example.petstore.models.Availability>
 public final class com.example.petstore.models.BinaryVault$Builder

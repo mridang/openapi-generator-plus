@@ -166,6 +166,60 @@ final class ValueSerializer
     }
 
     /**
+     * Checks the content type a caller chose for a multipart part against the types its Encoding Object
+     * lists (D297). A listed entry may be a media range (`image/*`); the comparison ignores case and
+     * parameters.
+     *
+     * @param list<string> $allowed the listed types, lower case
+     * @return string|null the chosen type, or null when none was chosen
+     * @throws SerializationException when the chosen type is not listed
+     */
+    public static function partContentType(string $field, ?string $chosen, array $allowed): ?string
+    {
+        if ($chosen === null || $chosen === '') {
+            return null;
+        }
+        $bare = strtolower(trim(explode(';', $chosen, 2)[0]));
+        foreach ($allowed as $entry) {
+            if ($entry === $bare || $entry === '*/*'
+                || (str_ends_with($entry, '/*') && str_starts_with($bare, substr($entry, 0, -1)))) {
+                return $chosen;
+            }
+        }
+
+        throw new SerializationException(
+            "Part '$field' content type '$chosen' is not one of: " . implode(', ', $allowed)
+        );
+    }
+
+    /**
+     * Adds the caller-supplied part headers after the fixed ones, in declaration order, and leaves out
+     * those the caller did not supply (D298).
+     *
+     * @param array<string, string>  $fixed    the headers the document fixes
+     * @param array<string, ?string> $supplied the headers the caller may supply, by name
+     * @return array<string, string> the headers to send
+     * @throws SerializationException when a supplied value holds a line break or control character
+     */
+    public static function partHeaders(string $field, array $fixed, array $supplied): array
+    {
+        $headers = $fixed;
+        foreach ($supplied as $name => $value) {
+            if ($value === null) {
+                continue;
+            }
+            if (preg_match('/[\x00-\x08\x0A-\x1F\x7F]/', $value) === 1) {
+                throw new SerializationException(
+                    "Part header '$name' of part '$field' contains a line break or control character"
+                );
+            }
+            $headers[$name] = $value;
+        }
+
+        return $headers;
+    }
+
+    /**
      * Percent-encodes the JSON text of a `content:` cookie parameter. Only
      * A-Za-z0-9 - _ ~ stay literal: rawurlencode keeps the dot, so it is encoded too.
      */

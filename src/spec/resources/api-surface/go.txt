@@ -368,6 +368,8 @@ field petstore/pkg/models.ApprovedAdoption.ApprovedAt petstore/pkg/models.DateTi
 field petstore/pkg/models.ApprovedAdoption.Outcome string `json:"outcome"`
 field petstore/pkg/models.AttachPetFilesRequest.Caption *string `json:"caption,omitempty"`
 field petstore/pkg/models.AttachPetFilesRequest.File io.Reader `json:"file"`
+field petstore/pkg/models.AttachPetImageRequest.Image io.Reader `json:"image"`
+field petstore/pkg/models.AttachPetImageRequest.Note *string `json:"note,omitempty"`
 field petstore/pkg/models.Audit.Payload *string `json:"payload,omitempty"`
 field petstore/pkg/models.Audit.Score *int32 `json:"score,omitempty"`
 field petstore/pkg/models.Audit.Tags *[]string `json:"tags,omitempty"`
@@ -812,6 +814,10 @@ field petstore/pkg/options.AppendPetNoteOptions.Note *string
 field petstore/pkg/options.AppendPetNoteOptions.Pinned *bool
 field petstore/pkg/options.AttachPetFilesOptions.Caption *string
 field petstore/pkg/options.AttachPetFilesOptions.File *petstore/pkg/internal/bodysource.BodySource
+field petstore/pkg/options.AttachPetImageOptions.Image *petstore/pkg/internal/bodysource.BodySource
+field petstore/pkg/options.AttachPetImageOptions.ImageContentType *string
+field petstore/pkg/options.AttachPetImageOptions.Note *string
+field petstore/pkg/options.AttachPetImageOptions.NoteXNoteId *string
 field petstore/pkg/options.DeletePetOptions.ApiKey *string
 field petstore/pkg/options.FindPetsByStatusOptions.BornAfter *cloud.google.com/go/civil.Date
 field petstore/pkg/options.FindPetsByStatusOptions.Filter *map[string]string
@@ -1130,6 +1136,7 @@ func petstore/pkg/models.NewApiResponse() *petstore/pkg/models.ApiResponse
 func petstore/pkg/models.NewAppendPetNoteRequest() *petstore/pkg/models.AppendPetNoteRequest
 func petstore/pkg/models.NewApprovedAdoption(github.com/google/uuid.UUID, petstore/pkg/models.DateTime) *petstore/pkg/models.ApprovedAdoption
 func petstore/pkg/models.NewAttachPetFilesRequest(io.Reader) *petstore/pkg/models.AttachPetFilesRequest
+func petstore/pkg/models.NewAttachPetImageRequest(io.Reader) *petstore/pkg/models.AttachPetImageRequest
 func petstore/pkg/models.NewAudit() *petstore/pkg/models.Audit
 func petstore/pkg/models.NewAuditShelvesResponse(any) petstore/pkg/models.AuditShelvesResponse
 func petstore/pkg/models.NewAuditShelvesResponseFromAnyMap(map[string]any) petstore/pkg/models.AuditShelvesResponse
@@ -1503,6 +1510,8 @@ method (*petstore/pkg.PetApi).AppendPetNote(context.Context, int64, *petstore/pk
 method (*petstore/pkg.PetApi).AppendPetNoteWithHTTPInfo(context.Context, int64, *petstore/pkg/options.AppendPetNoteOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method (*petstore/pkg.PetApi).AttachPetFiles(context.Context, int64, *petstore/pkg/options.AttachPetFilesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ApiResponse, error)
 method (*petstore/pkg.PetApi).AttachPetFilesWithHTTPInfo(context.Context, int64, *petstore/pkg/options.AttachPetFilesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ApiResponse], error)
+method (*petstore/pkg.PetApi).AttachPetImage(context.Context, int64, *petstore/pkg/options.AttachPetImageOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ApiResponse, error)
+method (*petstore/pkg.PetApi).AttachPetImageWithHTTPInfo(context.Context, int64, *petstore/pkg/options.AttachPetImageOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ApiResponse], error)
 method (*petstore/pkg.PetApi).CreateAdoption(context.Context, petstore/pkg/models.Adoption, *petstore/pkg/options.CreateAdoptionOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Adoption, error)
 method (*petstore/pkg.PetApi).CreateAdoptionWithHTTPInfo(context.Context, petstore/pkg/models.Adoption, *petstore/pkg/options.CreateAdoptionOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Adoption], error)
 method (*petstore/pkg.PetApi).DeletePet(context.Context, int64, *petstore/pkg/options.DeletePetOptions, ...petstore/pkg.RequestOption) error
@@ -1936,6 +1945,8 @@ method (*petstore/pkg/models.ApprovedAdoption).Equal(*petstore/pkg/models.Approv
 method (*petstore/pkg/models.ApprovedAdoption).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.AttachPetFilesRequest).Equal(*petstore/pkg/models.AttachPetFilesRequest) bool
 method (*petstore/pkg/models.AttachPetFilesRequest).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.AttachPetImageRequest).Equal(*petstore/pkg/models.AttachPetImageRequest) bool
+method (*petstore/pkg/models.AttachPetImageRequest).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Audit).Equal(*petstore/pkg/models.Audit) bool
 method (*petstore/pkg/models.Audit).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.AuditShelvesResponse).Equal(*petstore/pkg/models.AuditShelvesResponse) bool
@@ -2674,6 +2685,11 @@ method (petstore/pkg/models.AttachPetFilesRequest).String() string
 method (petstore/pkg/models.AttachPetFilesRequest).WithCaption(string) petstore/pkg/models.AttachPetFilesRequest
 method (petstore/pkg/models.AttachPetFilesRequest).WithFile(io.Reader) petstore/pkg/models.AttachPetFilesRequest
 method (petstore/pkg/models.AttachPetFilesRequest).WithoutCaption() petstore/pkg/models.AttachPetFilesRequest
+method (petstore/pkg/models.AttachPetImageRequest).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.AttachPetImageRequest).String() string
+method (petstore/pkg/models.AttachPetImageRequest).WithImage(io.Reader) petstore/pkg/models.AttachPetImageRequest
+method (petstore/pkg/models.AttachPetImageRequest).WithNote(string) petstore/pkg/models.AttachPetImageRequest
+method (petstore/pkg/models.AttachPetImageRequest).WithoutNote() petstore/pkg/models.AttachPetImageRequest
 method (petstore/pkg/models.Audit).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Audit).String() string
 method (petstore/pkg/models.Audit).WithPayload(string) petstore/pkg/models.Audit
@@ -4278,6 +4294,8 @@ method petstore/pkg.PetApiInterface.AppendPetNote(context.Context, int64, *petst
 method petstore/pkg.PetApiInterface.AppendPetNoteWithHTTPInfo(context.Context, int64, *petstore/pkg/options.AppendPetNoteOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method petstore/pkg.PetApiInterface.AttachPetFiles(context.Context, int64, *petstore/pkg/options.AttachPetFilesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ApiResponse, error)
 method petstore/pkg.PetApiInterface.AttachPetFilesWithHTTPInfo(context.Context, int64, *petstore/pkg/options.AttachPetFilesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ApiResponse], error)
+method petstore/pkg.PetApiInterface.AttachPetImage(context.Context, int64, *petstore/pkg/options.AttachPetImageOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ApiResponse, error)
+method petstore/pkg.PetApiInterface.AttachPetImageWithHTTPInfo(context.Context, int64, *petstore/pkg/options.AttachPetImageOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ApiResponse], error)
 method petstore/pkg.PetApiInterface.CreateAdoption(context.Context, petstore/pkg/models.Adoption, *petstore/pkg/options.CreateAdoptionOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Adoption, error)
 method petstore/pkg.PetApiInterface.CreateAdoptionWithHTTPInfo(context.Context, petstore/pkg/models.Adoption, *petstore/pkg/options.CreateAdoptionOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Adoption], error)
 method petstore/pkg.PetApiInterface.DeletePet(context.Context, int64, *petstore/pkg/options.DeletePetOptions, ...petstore/pkg.RequestOption) error
@@ -4714,6 +4732,7 @@ type petstore/pkg/models.ApiResponse struct
 type petstore/pkg/models.AppendPetNoteRequest struct
 type petstore/pkg/models.ApprovedAdoption struct
 type petstore/pkg/models.AttachPetFilesRequest struct
+type petstore/pkg/models.AttachPetImageRequest struct
 type petstore/pkg/models.Audit struct
 type petstore/pkg/models.AuditShelvesResponse struct
 type petstore/pkg/models.Availability string
@@ -4980,6 +4999,7 @@ type petstore/pkg/options.AddPetPhotosOptions struct
 type petstore/pkg/options.AddPetTreatmentOptions struct
 type petstore/pkg/options.AppendPetNoteOptions struct
 type petstore/pkg/options.AttachPetFilesOptions struct
+type petstore/pkg/options.AttachPetImageOptions struct
 type petstore/pkg/options.CreateAdoptionOptions struct
 type petstore/pkg/options.DeletePetOptions struct
 type petstore/pkg/options.FindPetsByStatusOptions struct

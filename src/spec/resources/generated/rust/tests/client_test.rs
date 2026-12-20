@@ -1176,6 +1176,33 @@ impl PetApiTrait for FakePetApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn attach_pet_image(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetImageOptions>,
+    ) -> impl Future<Output = Result<ApiResponse, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "attach_pet_image({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn attach_pet_image_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetImageOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ApiResponse>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "attach_pet_image_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn create_adoption(
         &self,
         adoption: Adoption,
@@ -4003,6 +4030,8 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(pet_listed.contains(&"append_pet_note_with_http_info".to_string()));
     assert!(pet_listed.contains(&"attach_pet_files".to_string()));
     assert!(pet_listed.contains(&"attach_pet_files_with_http_info".to_string()));
+    assert!(pet_listed.contains(&"attach_pet_image".to_string()));
+    assert!(pet_listed.contains(&"attach_pet_image_with_http_info".to_string()));
     assert!(pet_listed.contains(&"create_adoption".to_string()));
     assert!(pet_listed.contains(&"create_adoption_with_http_info".to_string()));
     assert!(pet_listed.contains(&"delete_pet".to_string()));

@@ -2211,6 +2211,30 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func attachPetImage(petId: Int64, options: AttachPetImageOptions) async throws
+    -> ApiResponse
+  {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "attachPetImage(" + parts.joined(separator: ",") + ")"
+    call += " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func attachPetImageWithHTTPInfo(petId: Int64, options: AttachPetImageOptions) async throws
+    -> ApiResult<ApiResponse>
+  {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "attachPetImageWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
   public func createAdoption(adoption: Adoption, options: CreateAdoptionOptions?) async throws
     -> Adoption
   {
@@ -4522,6 +4546,8 @@ private func environmentClient(
     #expect(petListed.contains("appendPetNoteWithHTTPInfo"))
     #expect(petListed.contains("attachPetFiles"))
     #expect(petListed.contains("attachPetFilesWithHTTPInfo"))
+    #expect(petListed.contains("attachPetImage"))
+    #expect(petListed.contains("attachPetImageWithHTTPInfo"))
     #expect(petListed.contains("createAdoption"))
     #expect(petListed.contains("createAdoptionWithHTTPInfo"))
     #expect(petListed.contains("deletePet"))

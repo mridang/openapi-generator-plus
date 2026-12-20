@@ -2638,6 +2638,114 @@ defmodule {{moduleName}}.Api.BaseApiTest do
                "Content-Type: application/octet-stream\r\n\r\n" <> <<1, 2, 3>>
   end
 
+  @tag bhv: "serializationwire504"
+  test "a multipart part whose caller picks one of its listed content types sends the picked type" do
+    state = capture_state()
+    api = {{moduleName}}.Api.PetApi.new(state.api_client, state.config)
+
+    options = %{{moduleName}}.Api.Options.AttachPetImageOptions{
+      image: {{moduleName}}.BodySource.of(<<1, 2, 3>>),
+      image_content_type: "image/jpeg"
+    }
+
+    _result = {{moduleName}}.Api.PetApi.attach_pet_image(api, 1, options)
+    wire = captured_body() |> Enum.to_list() |> IO.iodata_to_binary()
+
+    assert wire =~
+             ~s(Content-Disposition: form-data; name="image"; filename="image"\r\n) <>
+               "Content-Type: image/jpeg\r\n\r\n" <> <<1, 2, 3>>
+  end
+
+  @tag bhv: "serializationwire505"
+  test "a multipart part whose caller picks no content type is sent with the SDK default" do
+    state = capture_state()
+    api = {{moduleName}}.Api.PetApi.new(state.api_client, state.config)
+
+    options = %{{moduleName}}.Api.Options.AttachPetImageOptions{image: {{moduleName}}.BodySource.of(<<1, 2, 3>>)}
+
+    _result = {{moduleName}}.Api.PetApi.attach_pet_image(api, 1, options)
+    wire = captured_body() |> Enum.to_list() |> IO.iodata_to_binary()
+
+    assert wire =~
+             ~s(Content-Disposition: form-data; name="image"; filename="image"\r\n) <>
+               "Content-Type: application/octet-stream\r\n\r\n" <> <<1, 2, 3>>
+  end
+
+  @tag bhv: "serializationwire506"
+  test "a multipart part whose picked content type is not listed is refused and nothing is sent" do
+    state = capture_state()
+    api = {{moduleName}}.Api.PetApi.new(state.api_client, state.config)
+
+    options = %{{moduleName}}.Api.Options.AttachPetImageOptions{
+      image: {{moduleName}}.BodySource.of(<<1, 2, 3>>),
+      image_content_type: "text/html"
+    }
+
+    error =
+      assert_raise {{moduleName}}.Errors.SerializationException, fn ->
+        {{moduleName}}.Api.PetApi.attach_pet_image(api, 1, options)
+      end
+
+    assert error.message == "Part 'image' content type 'text/html' is not one of: image/png, image/jpeg"
+    refute_received {:captured, _request}
+  end
+
+  @tag bhv: "serializationwire507"
+  test "a part header the caller supplies is sent on its part after the fixed headers" do
+    state = capture_state()
+    api = {{moduleName}}.Api.PetApi.new(state.api_client, state.config)
+
+    options = %{{moduleName}}.Api.Options.AttachPetImageOptions{
+      image: {{moduleName}}.BodySource.of(<<1, 2, 3>>),
+      note: "hello",
+      note_x_note_id: "n-1"
+    }
+
+    _result = {{moduleName}}.Api.PetApi.attach_pet_image(api, 1, options)
+    wire = captured_body() |> Enum.to_list() |> IO.iodata_to_binary()
+
+    assert wire =~ "Content-Type: text/plain\r\nX-Note-Format: plain\r\nX-Note-Id: n-1\r\n\r\nhello"
+  end
+
+  @tag bhv: "serializationwire508"
+  test "a part header value holding a line break is refused and nothing is sent" do
+    state = capture_state()
+    api = {{moduleName}}.Api.PetApi.new(state.api_client, state.config)
+
+    options = %{{moduleName}}.Api.Options.AttachPetImageOptions{
+      image: {{moduleName}}.BodySource.of(<<1, 2, 3>>),
+      note: "hello",
+      note_x_note_id: "n-1\r\nX-Injected: 1"
+    }
+
+    error =
+      assert_raise {{moduleName}}.Errors.SerializationException, fn ->
+        {{moduleName}}.Api.PetApi.attach_pet_image(api, 1, options)
+      end
+
+    assert error.message ==
+             "Part header 'X-Note-Id' of part 'note' contains a line break or control character"
+
+    refute_received {:captured, _request}
+  end
+
+  @tag bhv: "serializationwire509"
+  test "a part header the caller does not supply is not sent and the fixed headers still are" do
+    state = capture_state()
+    api = {{moduleName}}.Api.PetApi.new(state.api_client, state.config)
+
+    options = %{{moduleName}}.Api.Options.AttachPetImageOptions{
+      image: {{moduleName}}.BodySource.of(<<1, 2, 3>>),
+      note: "hello"
+    }
+
+    _result = {{moduleName}}.Api.PetApi.attach_pet_image(api, 1, options)
+    wire = captured_body() |> Enum.to_list() |> IO.iodata_to_binary()
+
+    assert wire =~ "Content-Type: text/plain\r\nX-Note-Format: plain\r\n\r\nhello"
+    refute wire =~ "X-Note-Id"
+  end
+
   # Behavior #3: a space in a form-body value encodes as `+`, not %20
   # (form-urlencoded media type).
   @tag bhv: "serializationwire012"

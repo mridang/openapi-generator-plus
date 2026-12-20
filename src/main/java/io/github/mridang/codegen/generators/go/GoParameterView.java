@@ -134,22 +134,86 @@ public final class GoParameterView {
 
     /** One item when a required form field is styled by its encoding. */
     public List<Boolean> requiredStyledFields() {
-        return OptionalBlock.when(parameter.required && decided().formStyled());
+        return OptionalBlock.when(parameter.required && decided().formStyled() && !checked());
     }
 
     /** One item when a required form field is written as it is. */
     public List<Boolean> requiredPlainFields() {
-        return OptionalBlock.when(parameter.required && !decided().formStyled());
+        return OptionalBlock.when(parameter.required && !decided().formStyled() && !checked());
     }
 
     /** One item when an optional form field is a file. */
     public List<Boolean> optionalFileFields() {
-        return OptionalBlock.when(!parameter.required && decided().paramFile());
+        return OptionalBlock.when(!parameter.required && decided().paramFile() && !checked());
     }
 
     /** One item when an optional form field is not a file. */
     public List<Boolean> optionalValueFields() {
-        return OptionalBlock.when(!parameter.required && !decided().paramFile());
+        return OptionalBlock.when(!parameter.required && !decided().paramFile() && !checked());
+    }
+
+    /**
+     * Whether a multipart part lets the caller choose its content type or supply a header (D297, D298). Such a
+     * part is written by {@code checkedPart}, which checks the choice and the supplied values.
+     */
+    private boolean checked() {
+        return decided().partTypeOption() != null || !decided().partHeaderOptions().isEmpty();
+    }
+
+    /** One item when a required form field is checked: its content type or a supplied header is checked. */
+    public List<Boolean> requiredCheckedFields() {
+        return OptionalBlock.when(parameter.required && checked());
+    }
+
+    /** One item when an optional form field is checked: its content type or a supplied header is checked. */
+    public List<Boolean> optionalCheckedFields() {
+        return OptionalBlock.when(!parameter.required && checked());
+    }
+
+    /**
+     * The checked part of the field (D297, D298): the value, the declared type, the content type option, the
+     * allowed types, the fixed headers and the supplied headers, each as a Go expression.
+     */
+    public List<Map<String, Object>> checkedParts() {
+        if (!checked()) {
+            return List.of();
+        }
+        final DecidedParameter decided = decided();
+        final Object nested = decided.valuePartNested();
+        final String name = "options." + parameter.nameInPascalCase;
+        final List<String> choices = decided.partChoices();
+        final StringBuilder allowed = new StringBuilder();
+        for (final String choice : choices) {
+            allowed.append(allowed.length() == 0 ? "" : ", ").append('"')
+                    .append(BetterGoCodegen.goStringBody(choice)).append('"');
+        }
+        final StringBuilder fixed = new StringBuilder();
+        final Object headers = decided.partHeaders();
+        if (headers instanceof List) {
+            for (final Object header : (List<?>) headers) {
+                final Map<?, ?> row = (Map<?, ?>) header;
+                fixed.append(fixed.length() == 0 ? "" : ", ").append("{\"")
+                        .append(BetterGoCodegen.goStringBody(String.valueOf(row.get("name")))).append("\", \"")
+                        .append(BetterGoCodegen.goStringBody(String.valueOf(row.get("value")))).append("\"}");
+            }
+        }
+        final StringBuilder supplied = new StringBuilder();
+        for (final DecidedParameter.PartHeaderOption header : decided.partHeaderOptions()) {
+            supplied.append(", partHeader{name: \"")
+                    .append(BetterGoCodegen.goStringBody(header.name())).append("\", value: options.")
+                    .append(BetterGoCodegen.optionsFieldName(header.option().getterName())).append('}');
+        }
+        final DecidedParameter typeOption = decided.partTypeOption();
+        return List.of(Map.of(
+                "checkedValue", parameter.required || decided().paramFile() ? name : "*" + name,
+                "declaredType", Objects.toString(decided.partContentType(), ""),
+                "chosenOption", typeOption == null ? "nil"
+                        : "options." + BetterGoCodegen.optionsFieldName(typeOption.getterName()),
+                "allowedTypes", choices.isEmpty() ? "nil" : "[]string{" + allowed + "}",
+                "fixedHeaders", fixed.length() == 0 ? "nil" : "[][2]string{" + fixed + "}",
+                "suppliedHeaders", supplied.toString(),
+                "nestedPrefix", nested == null ? "" : "withNestedEncoding(",
+                "nestedSuffix", nested == null ? "" : ", " + GoOperationView.nestedExpression(nested) + ")"));
     }
 
     /** One item when a form field is styled by its encoding. */

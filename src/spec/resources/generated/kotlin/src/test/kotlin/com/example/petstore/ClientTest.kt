@@ -761,6 +761,8 @@ class ClientTest {
         assertTrue("appendPetNoteWithHttpInfo" in petListed)
         assertTrue("attachPetFiles" in petListed)
         assertTrue("attachPetFilesWithHttpInfo" in petListed)
+        assertTrue("attachPetImage" in petListed)
+        assertTrue("attachPetImageWithHttpInfo" in petListed)
         assertTrue("createAdoption" in petListed)
         assertTrue("createAdoptionWithHttpInfo" in petListed)
         assertTrue("deletePet" in petListed)

@@ -603,6 +603,8 @@ class ClientTest {
     assertTrue(petListed.contains("appendPetNoteWithHttpInfo"));
     assertTrue(petListed.contains("attachPetFiles"));
     assertTrue(petListed.contains("attachPetFilesWithHttpInfo"));
+    assertTrue(petListed.contains("attachPetImage"));
+    assertTrue(petListed.contains("attachPetImageWithHttpInfo"));
     assertTrue(petListed.contains("createAdoption"));
     assertTrue(petListed.contains("createAdoptionWithHttpInfo"));
     assertTrue(petListed.contains("deletePet"));

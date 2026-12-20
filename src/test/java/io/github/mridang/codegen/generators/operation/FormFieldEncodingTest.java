@@ -91,6 +91,28 @@ class FormFieldEncodingTest {
     }
 
     @Test
+    void aListOrRangeOfContentTypesIsKeptAsTheCallersChoices() {
+        CodegenParameter list = decided(MULTIPART, new Encoding().contentType("Image/PNG, image/jpeg"));
+        assertEquals(List.of("image/png", "image/jpeg"), list.vendorExtensions.get("partChoices"));
+        assertNull(list.vendorExtensions.get("partContentType"));
+        assertEquals(List.of("image/*"),
+                decided(MULTIPART, new Encoding().contentType("image/*")).vendorExtensions.get("partChoices"));
+    }
+
+    @Test
+    void aSingleContentTypeIsNotAChoice() {
+        assertNull(decided(MULTIPART, new Encoding().contentType("image/png")).vendorExtensions.get("partChoices"));
+    }
+
+    @Test
+    void aPartHeaderWithoutAFixedValueIsLeftToTheCaller() {
+        CodegenParameter part = decided(MULTIPART, new Encoding().headers(Map.of("X-Note-Id",
+                new Header().schema(new StringSchema()))));
+        assertEquals(List.of(Map.of("name", "X-Note-Id")), part.vendorExtensions.get("partVariableHeaders"));
+        assertEquals(List.of(), part.vendorExtensions.get("partHeaders"));
+    }
+
+    @Test
     void aJsonContentTypeMakesAUrlencodedFieldOneJsonText() {
         for (String contentType : List.of("application/json", "application/vnd.example+json")) {
             CodegenParameter field = decided(FORM, new Encoding().contentType(contentType));
@@ -126,8 +148,12 @@ class FormFieldEncodingTest {
     }
 
     @Test
-    void aListARangeOrAnUnwritableContentTypeIsNotTaken() {
+    void aListARangeOrAnUnwritableContentTypeIsNotTakenAsTheContentType() {
         for (String contentType : List.of("image/png, image/jpeg", "image/*", "  ", "a\"b")) {
+            assertNull(decided(MULTIPART, new Encoding().contentType(contentType)).vendorExtensions
+                    .get("partContentType"));
+        }
+        for (String contentType : List.of("  ", "a\"b")) {
             assertNull(decided(MULTIPART, new Encoding().contentType(contentType)).vendorExtensions.get("partEncoded"));
         }
     }
@@ -162,9 +188,10 @@ class FormFieldEncodingTest {
     }
 
     @Test
-    void aHeaderWithoutAFixedValueIsNotSent() {
-        assertNull(decided(MULTIPART, new Encoding().headers(Map.of("X-Free", new Header().schema(new StringSchema()))))
-                .vendorExtensions.get("partEncoded"));
+    void aHeaderWithoutAFixedValueIsNotSentByTheDocument() {
+        assertEquals(List.of(), decided(MULTIPART,
+                new Encoding().headers(Map.of("X-Free", new Header().schema(new StringSchema()))))
+                .vendorExtensions.get("partHeaders"));
     }
 
     @Test

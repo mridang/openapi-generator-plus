@@ -59,6 +59,7 @@ from .options.add_pet_photos_options import AddPetPhotosOptions
 from .options.add_pet_treatment_options import AddPetTreatmentOptions
 from .options.append_pet_note_options import AppendPetNoteOptions
 from .options.attach_pet_files_options import AttachPetFilesOptions
+from .options.attach_pet_image_options import AttachPetImageOptions
 from .options.create_adoption_options import CreateAdoptionOptions
 from .options.delete_pet_options import DeletePetOptions
 from .options.download_pet_document_options import DownloadPetDocumentOptions
@@ -368,6 +369,22 @@ class PetApiProtocol(Protocol):
         options: AttachPetFilesOptions,
     ) -> "ApiResult[ApiResponse]":
         """The ``attach_pet_files`` operation with its status code, headers and body."""
+        ...
+
+    async def attach_pet_image(
+        self,
+        pet_id: StrictInt,
+        options: AttachPetImageOptions,
+    ) -> ApiResponse:
+        """The ``attach_pet_image`` operation."""
+        ...
+
+    async def attach_pet_image_with_http_info(
+        self,
+        pet_id: StrictInt,
+        options: AttachPetImageOptions,
+    ) -> "ApiResult[ApiResponse]":
+        """The ``attach_pet_image`` operation with its status code, headers and body."""
         ...
 
     async def create_adoption(
@@ -1742,6 +1759,108 @@ class PetApi(BaseApi):
             operation_name="attach_pet_files",
             operation_id="attachPetFiles",
             url_template="/pet/{petId}/attachments",
+            request_options=options,
+        )
+
+    async def attach_pet_image(
+        self,
+        pet_id: StrictInt,
+        options: AttachPetImageOptions,
+    ) -> ApiResponse:
+        """Upload an image whose content type the caller chooses
+        The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
+        :param pet_id:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResponse
+        :raises ApiException: if fails to make API call
+        """
+        result = await self.attach_pet_image_with_http_info(
+            pet_id,
+            options=options,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for attach_pet_image but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def attach_pet_image_with_http_info(
+        self,
+        pet_id: StrictInt,
+        options: AttachPetImageOptions,
+    ) -> "ApiResult[ApiResponse]":
+        """Upload an image whose content type the caller chooses (with HTTP info)
+        The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
+        :param pet_id:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        if pet_id is None:
+            raise ValueError(
+                "Missing the required parameter 'pet_id' when calling PetApi.attach_pet_image"
+            )
+
+        if options is None or options.image is None:
+            raise ValueError(
+                "Missing the required parameter 'image' when calling PetApi.attach_pet_image"
+            )
+
+        path = "/pet/{petId}/images"
+        path = path.replace(
+            "{" + "petId" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "petId", pet_id, "path", "StrictInt", None, "simple", False
+                )
+            ),
+        )
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body: Dict[str, Any] = {}
+        if options is not None:
+            # The caller may choose the content type or supply the headers of this part (D297, D298).
+            body["image"] = ValueSerializer.encoded_part(
+                options.image,
+                ValueSerializer.part_content_type(
+                    "image", options.image_content_type, ["image/png", "image/jpeg"]
+                ),
+                {},
+                None,
+            )
+        if options is not None and options.note is not None:
+            # The caller may choose the content type or supply the headers of this part (D297, D298).
+            body["note"] = ValueSerializer.encoded_part(
+                options.note,
+                "text/plain",
+                ValueSerializer.part_headers(
+                    "note",
+                    {"X-Note-Format": "plain"},
+                    [("X-Note-Id", options.note_x_note_id)],
+                ),
+                None,
+            )
+        return await self._invoke_api_for_result(
+            "POST",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["application/json"],
+            "multipart/form-data",
+            "ApiResponse",
+            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            operation_name="attach_pet_image",
+            operation_id="attachPetImage",
+            url_template="/pet/{petId}/images",
             request_options=options,
         )
 

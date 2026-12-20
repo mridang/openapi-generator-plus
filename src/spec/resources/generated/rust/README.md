@@ -277,6 +277,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `add_pet_treatment` | `POST /pet/{petId}/treatment` | none |
 | `append_pet_note` | `POST /pet/{petId}/notes/append` | none |
 | `attach_pet_files` | `POST /pet/{petId}/attachments` | none |
+| `attach_pet_image` | `POST /pet/{petId}/images` | none |
 | `create_adoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `delete_pet` | `DELETE /pet/{petId}` | `pets:write` of `machineAuth` |
 | `download_pet_document` | `GET /pet/{petId}/documents/{documentId}` | none |

@@ -253,8 +253,8 @@
 {{#vendorExtensions.phpView.requiredPart}}
         $requestBody['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer::encodedPart(
             {{{vendorExtensions.phpFormValue}}},
-            {{{vendorExtensions.phpPartContentType}}},
-            [{{#vendorExtensions.phpView.partHeaders}}{{{separator}}}'{{{name}}}' => '{{{value}}}'{{/vendorExtensions.phpView.partHeaders}}], {{{vendorExtensions.phpView.partNestedLiteral}}},
+            {{{vendorExtensions.phpView.partTypeExpression}}},
+            {{{vendorExtensions.phpView.partHeadersExpression}}}, {{{vendorExtensions.phpView.partNestedLiteral}}},
         );
 {{/vendorExtensions.phpView.requiredPart}}
 {{#vendorExtensions.phpView.requiredPlain}}
@@ -277,8 +277,8 @@
 {{#vendorExtensions.phpView.optionalPart}}
             $requestBody['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer::encodedPart(
                 {{{vendorExtensions.phpFormValue}}},
-                {{{vendorExtensions.phpPartContentType}}},
-                [{{#vendorExtensions.phpView.partHeaders}}{{{separator}}}'{{{name}}}' => '{{{value}}}'{{/vendorExtensions.phpView.partHeaders}}], {{{vendorExtensions.phpView.partNestedLiteral}}},
+                {{{vendorExtensions.phpView.partTypeExpression}}},
+                {{{vendorExtensions.phpView.partHeadersExpression}}}, {{{vendorExtensions.phpView.partNestedLiteral}}},
             );
 {{/vendorExtensions.phpView.optionalPart}}
 {{#vendorExtensions.phpView.optionalPlain}}

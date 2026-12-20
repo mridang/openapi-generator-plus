@@ -3289,6 +3289,12 @@ serializationparam503 | A path value with allowReserved keeps '/' and the other 
 serializationwire501 | A form-urlencoded field whose Encoding Object sets allowReserved keeps the query-legal reserved characters literal, while the other fields of the form are encoded as before
 serializationwire502 | A form-urlencoded field whose Encoding Object declares a style, such as pipeDelimited, is written with that style's separator and the form rules, while the other fields of the form are encoded as before
 serializationwire503 | A multipart part whose Encoding Object declares a Content-Type and a part header with a fixed value is sent with that Content-Type and that header after its Content-Disposition
+serializationwire504 | A multipart part whose Encoding Object lists several content types, when the caller picks one, is sent with the picked content type as its Content-Type
+serializationwire505 | A multipart part whose Encoding Object lists several content types, when the caller picks none, is sent with the default content type the SDK chooses for it, as before
+serializationwire506 | A multipart part whose caller-picked content type is outside the declared list is refused with the serialization error that names the part and lists the declared types, and nothing is sent
+serializationwire507 | A multipart part header with no fixed value that the caller supplies is sent on its part after the fixed headers
+serializationwire508 | A multipart part header value holding a line break or other control character is refused with the serialization error that names the header and the part, and nothing is sent
+serializationwire509 | A multipart part header with no fixed value that the caller does not supply is not sent, and the part's fixed headers are still sent
 operations501 | An operation that declares several response media types is answered in the one the caller names in the per-call Accept header, which replaces the declared list on the wire
 operations502 | An operation whose success response declares a media type with a schema other than the primary type's has a method named for that media type, which sends only that type in Accept
 operations503 | The method of an operation that keeps the plain name still sends every declared success media type in Accept, in declaration order, beside the methods named for the other types

@@ -96,6 +96,7 @@ __all__ = [
     "AppendPetNoteRequest",
     "ApprovedAdoption",
     "AttachPetFilesRequest",
+    "AttachPetImageRequest",
     "Audit",
     "AuditShelvesResponse",
     "Availability",
@@ -465,6 +466,9 @@ from petstore_client.models.approved_adoption import (
 )
 from petstore_client.models.attach_pet_files_request import (
     AttachPetFilesRequest as AttachPetFilesRequest,
+)
+from petstore_client.models.attach_pet_image_request import (
+    AttachPetImageRequest as AttachPetImageRequest,
 )
 from petstore_client.models.audit import (
     Audit as Audit,

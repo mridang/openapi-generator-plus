@@ -546,3 +546,6 @@ template go/secret/secret_string.mustache
 template go/secret_string.mustache
 template go/test/secret_string_test.mustache
 loop vendorExtensions.go.orderedTable
+loop vendorExtensions.go.checkedParts
+loop vendorExtensions.go.optionalCheckedFields
+loop vendorExtensions.go.requiredCheckedFields

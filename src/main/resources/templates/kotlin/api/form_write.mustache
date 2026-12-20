@@ -8,8 +8,8 @@
 {{indent}}formBody["{{{wire}}}"] =
 {{indent}}    ValueSerializer.encodedPart(
 {{indent}}        {{{value}}},
-{{indent}}        {{#contentTypes}}"{{{.}}}"{{/contentTypes}}{{#untyped}}null{{/untyped}},
-{{indent}}        linkedMapOf({{#headers}}{{separator}}"{{{name}}}" to "{{{value}}}"{{/headers}}),
+{{indent}}        {{{typeExpression}}},
+{{indent}}        {{{headersExpression}}},
 {{#nestedArguments}}
 {{indent}}        {{{.}}},
 {{/nestedArguments}}

@@ -875,6 +875,148 @@ async fn a_multipart_part_whose_encoding_declares_a_content_type_sends_it_after_
     );
 }
 
+/* The image part is sent with the content type the caller picked from the two its encoding lists. */
+#[tokio::test]
+/* bhv: serializationwire504 */
+async fn a_multipart_part_sends_the_content_type_the_caller_picked_from_its_encoding_list() {
+    let (api, rx, _) = new_pet_api_for_byte_capture();
+    let options = AttachPetImageOptions::new(vec![1, 2, 3].into())
+        .image_content_type("image/jpeg".to_string());
+    let _ = api.attach_pet_image(1, Some(&options)).await;
+
+    let raw = rx.recv().expect("expected a captured request");
+    let (_, body) = split_http_request(&raw);
+    let body_text = String::from_utf8_lossy(body).to_string();
+    assert!(
+        body_text.contains(
+            "Content-Disposition: form-data; name=\"image\"; filename=\"image\"\r\nContent-Type: image/jpeg\r\n\r\n"
+        ),
+        "{:?}",
+        body_text
+    );
+}
+
+/* With no content type picked the image part is sent with the default one the SDK chooses, as before. */
+#[tokio::test]
+/* bhv: serializationwire505 */
+async fn a_multipart_part_without_a_picked_content_type_keeps_the_default_one() {
+    let (api, rx, _) = new_pet_api_for_byte_capture();
+    let options = AttachPetImageOptions::new(vec![1, 2, 3].into());
+    let _ = api.attach_pet_image(1, Some(&options)).await;
+
+    let raw = rx.recv().expect("expected a captured request");
+    let (_, body) = split_http_request(&raw);
+    let body_text = String::from_utf8_lossy(body).to_string();
+    assert!(
+        body_text.contains(
+            "Content-Disposition: form-data; name=\"image\"; filename=\"image\"\r\nContent-Type: application/octet-stream\r\n\r\n"
+        ),
+        "{:?}",
+        body_text
+    );
+}
+
+/* A content type the caller picks that the encoding does not list is refused, and nothing is sent. */
+#[tokio::test]
+/* bhv: serializationwire506 */
+async fn a_picked_content_type_outside_the_encoding_list_is_refused_and_nothing_is_sent() {
+    let (api, rx, _) = new_pet_api_for_byte_capture();
+    let options = AttachPetImageOptions::new(vec![1, 2, 3].into())
+        .image_content_type("text/html".to_string());
+    let err = api
+        .attach_pet_image(1, Some(&options))
+        .await
+        .expect_err("a content type outside the list must be refused");
+    assert!(
+        err.downcast_ref::<petstore::errors::serialization_exception::SerializationException>()
+            .is_some(),
+        "expected a SerializationException, got {err}"
+    );
+    assert!(
+        err.to_string()
+            .contains("Part 'image' content type 'text/html' is not one of: image/png, image/jpeg"),
+        "{err}"
+    );
+    assert!(
+        rx.recv_timeout(std::time::Duration::from_millis(500))
+            .is_err(),
+        "nothing must be sent"
+    );
+}
+
+/* A header the caller supplies is sent on its part after the fixed header the document declares. */
+#[tokio::test]
+/* bhv: serializationwire507 */
+async fn a_supplied_part_header_is_sent_after_the_fixed_part_headers() {
+    let (api, rx, _) = new_pet_api_for_byte_capture();
+    let options = AttachPetImageOptions::new(vec![1, 2, 3].into())
+        .note("hello".to_string())
+        .note_x_note_id("abc-123".to_string());
+    let _ = api.attach_pet_image(1, Some(&options)).await;
+
+    let raw = rx.recv().expect("expected a captured request");
+    let (_, body) = split_http_request(&raw);
+    let body_text = String::from_utf8_lossy(body).to_string();
+    assert!(
+        body_text.contains(
+            "Content-Disposition: form-data; name=\"note\"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\nX-Note-Id: abc-123\r\n\r\nhello"
+        ),
+        "{:?}",
+        body_text
+    );
+}
+
+/* A supplied header value holding a line break is refused with a serialization error, and nothing is sent. */
+#[tokio::test]
+/* bhv: serializationwire508 */
+async fn a_supplied_part_header_holding_a_line_break_is_refused_and_nothing_is_sent() {
+    let (api, rx, _) = new_pet_api_for_byte_capture();
+    let options = AttachPetImageOptions::new(vec![1, 2, 3].into())
+        .note("hello".to_string())
+        .note_x_note_id("abc\r\nX-Injected: yes".to_string());
+    let err = api
+        .attach_pet_image(1, Some(&options))
+        .await
+        .expect_err("a header value with a line break must be refused");
+    assert!(
+        err.downcast_ref::<petstore::errors::serialization_exception::SerializationException>()
+            .is_some(),
+        "expected a SerializationException, got {err}"
+    );
+    assert!(
+        err.to_string().contains(
+            "Part header 'X-Note-Id' of part 'note' contains a line break or control character"
+        ),
+        "{err}"
+    );
+    assert!(
+        rx.recv_timeout(std::time::Duration::from_millis(500))
+            .is_err(),
+        "nothing must be sent"
+    );
+}
+
+/* A header the caller does not supply is left out, and the fixed header of the same part is still sent. */
+#[tokio::test]
+/* bhv: serializationwire509 */
+async fn a_part_header_the_caller_does_not_supply_is_left_out_and_the_fixed_one_is_still_sent() {
+    let (api, rx, _) = new_pet_api_for_byte_capture();
+    let options = AttachPetImageOptions::new(vec![1, 2, 3].into()).note("hello".to_string());
+    let _ = api.attach_pet_image(1, Some(&options)).await;
+
+    let raw = rx.recv().expect("expected a captured request");
+    let (_, body) = split_http_request(&raw);
+    let body_text = String::from_utf8_lossy(body).to_string();
+    assert!(
+        body_text.contains(
+            "Content-Disposition: form-data; name=\"note\"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\n\r\nhello"
+        ),
+        "{:?}",
+        body_text
+    );
+    assert!(!body_text.contains("X-Note-Id"), "{:?}", body_text);
+}
+
 /* The options the caller passes by reference keep their parts after the call fails. */
 /// A file part given as a single-use stream is read as the request is sent and
 /// arrives byte for byte, beside the caption.
@@ -2999,6 +3141,33 @@ impl PetApiTrait for FakePetApi {
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, petstore::Error>> {
         self.calls.lock().expect("calls lock").push(format!(
             "attach_pet_files_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn attach_pet_image(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetImageOptions>,
+    ) -> impl Future<Output = Result<ApiResponse, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "attach_pet_image({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn attach_pet_image_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetImageOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ApiResponse>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "attach_pet_image_with_http_info({:?}, options={})",
             pet_id,
             options.is_some()
         ));
