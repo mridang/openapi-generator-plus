@@ -31,9 +31,6 @@ public final class PythonGuideView {
         return OptionalBlock.isSet(data.get(key));
     }
 
-    private List<Boolean> when(String key) {
-        return OptionalBlock.when(has(key));
-    }
 
     private List<?> list(String key) {
         final Object value = data.get(key);
@@ -45,9 +42,6 @@ public final class PythonGuideView {
         return OptionalBlock.of(value != null && has(key) ? value.toString() : null);
     }
 
-    public List<Boolean> infoBlock() {
-        return when("hasInfoBlock");
-    }
 
     public List<String> summaries() {
         return text("appSummary");
@@ -77,21 +71,9 @@ public final class PythonGuideView {
         return List.of(Map.of("name", String.valueOf(data.get("licenseName")), "pyUrls", text("licenseUrl")));
     }
 
-    public List<Boolean> binaryStream() {
-        return when("hasBinaryStreamOperation");
-    }
 
-    public List<Boolean> jsonLinesStream() {
-        return when("hasJsonLinesStreamOperation");
-    }
 
-    public List<Boolean> sseStream() {
-        return when("hasSseStreamOperation");
-    }
 
-    public List<Boolean> paged() {
-        return when("hasPagedOperation");
-    }
 
     private List<Object> one(String key) {
         return OptionalBlock.of(data.get(key));
@@ -151,9 +133,6 @@ public final class PythonGuideView {
         return imports instanceof List ? (List<?>) imports : List.of();
     }
 
-    public List<Boolean> schemeDescriptions() {
-        return when("hasSecuritySchemeDescriptions");
-    }
 
     /** The described security schemes, each description folded onto one line. */
     public List<Map<String, String>> schemeDescriptionRows() {
@@ -168,9 +147,6 @@ public final class PythonGuideView {
         return out;
     }
 
-    public List<Boolean> envVars() {
-        return when("hasSecuritySchemeEnvVars");
-    }
 
     public List<Boolean> noEnvVars() {
         return OptionalBlock.when(!has("hasSecuritySchemeEnvVars"));
@@ -180,9 +156,6 @@ public final class PythonGuideView {
         return list("securitySchemeEnvVars");
     }
 
-    public List<Boolean> servers() {
-        return when("hasServers");
-    }
 
     /** The first operation of the first API group, as no item or one, with what its example imports. */
     public List<Map<String, Object>> firstOperations() {

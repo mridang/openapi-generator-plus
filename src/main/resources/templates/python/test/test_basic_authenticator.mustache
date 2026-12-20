@@ -4,9 +4,9 @@ from typing import Any
 import pytest
 
 from {{packageName}}.auth.basic_authenticator import BasicAuthenticator
-{{#pySdk.digestAuth}}
+{{#decided.clientWhen.hasDigestAuth}}
 from {{packageName}}.auth.digest_authenticator import DigestAuthenticator
-{{/pySdk.digestAuth}}
+{{/decided.clientWhen.hasDigestAuth}}
 from {{packageName}}.auth.bearer_authenticator import BearerAuthenticator
 from {{packageName}}.auth.api_key_authenticator import ApiKeyAuthenticator
 from {{packageName}}.auth.api_key_location import ApiKeyLocation
@@ -220,7 +220,7 @@ class TestBasicBehaviours:
     def test_a_refused_password_is_named_as_the_fault(self) -> None:
         with pytest.raises(ValueError, match='password'):
             BasicAuthenticator(host='https://api.example.com', username='alice', password='s3c\x00ret')
-{{#pySdk.digestAuth}}
+{{#decided.clientWhen.hasDigestAuth}}
 
 
 _DIGEST_HOST = 'https://api.example.com'
@@ -326,4 +326,4 @@ class TestDigestAuthenticator:
         auth = DigestAuthenticator(_DIGEST_HOST, 'Mufasa', _DIGEST_SECRET)
         assert repr(auth) == "DigestAuthenticator(host='https://api.example.com', username='Mufasa', password='***')"
         assert _DIGEST_SECRET not in str(auth)
-{{/pySdk.digestAuth}}
+{{/decided.clientWhen.hasDigestAuth}}

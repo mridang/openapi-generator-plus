@@ -1962,11 +1962,11 @@ mod tests {
     };
     use crate::api_client::MultipartValue;
     use crate::body_source::BodySource;
-{{#rustClient.tests}}
+{{#decided.clientWhen.generateTests}}
     /* Model-typed cases below are fixture-spec specific and are emitted only
      * for the generator's own golden suite, never for a real client SDK. */
     use crate::models::PhotoMetadata;
-{{/rustClient.tests}}
+{{/decided.clientWhen.generateTests}}
     use crate::object_serializer;
 
     use super::race_clock;
@@ -2024,7 +2024,7 @@ mod tests {
         assert_eq!(Duration::ZERO, clock.elapsed());
     }
 
-{{#rustClient.tests}}
+{{#decided.clientWhen.generateTests}}
     #[test]
     /* bhv: transport066 */
     fn a_ca_bundle_file_trusts_every_certificate_it_contains() {
@@ -2037,7 +2037,7 @@ mod tests {
         assert_eq!(root_certificates(&ca).len(), 1);
         assert_eq!(root_certificates(&bundle).len(), 2);
     }
-{{/rustClient.tests}}
+{{/decided.clientWhen.generateTests}}
 
     /* F861: a query-parameter API key or a password in the user information must
      * not reach a redirect refusal message. */
@@ -2502,7 +2502,7 @@ mod tests {
         );
     }
 
-{{#rustClient.tests}}
+{{#decided.clientWhen.generateTests}}
     /* ── multipart-model-part-serialized-through-configured-serializer ──
      *
      * Cross-SDK parity: a generated multipart operation sends a multipart/form-data
@@ -2655,7 +2655,7 @@ mod tests {
         let text = String::from_utf8_lossy(&body);
         assert!(text.contains("Content-Type: application/json\r\n"), "{}", text);
     }
-    {{/rustClient.tests}}
+    {{/decided.clientWhen.generateTests}}
 
     /* ── multipart-non-ascii-field-name-preserved-utf8 (behavior 5) ──
      *
@@ -2908,7 +2908,7 @@ mod tests {
             assert_eq!(*n, n.to_lowercase(), "all entries must be lowercase: {}", n);
         }
     }
-{{#decided.clientWhenApiKeyHeaderNames}}
+{{#decided.clientWhen.hasApiKeyHeaderNames}}
 
     /* ── spec-declared API-key header names are sensitive ── */
 
@@ -2922,7 +2922,7 @@ mod tests {
             names
         );
 {{/decided.clientApiKeyHeaderNames}}    }
-{{/decided.clientWhenApiKeyHeaderNames}}
+{{/decided.clientWhen.hasApiKeyHeaderNames}}
     #[test]
     /* bhv: misc095 */
     fn a_response_body_with_bytes_invalid_in_its_charset_decodes_each_bad_byte_to_u_fffd() {

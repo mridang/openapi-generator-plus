@@ -500,9 +500,3 @@ template swift/secret_string.mustache
 template swift/test/SecretStringTests.mustache
 loop checkedParts
 loop uncheckedParts
-loop decided.clientWhenApiKeyHeaderNames
-loop decided.clientWhenClientSchemes
-loop decided.clientWhenDigestAuth
-loop decided.clientWhenOAuth2AuthorizationCode
-loop decided.clientWhenOAuth2DeviceAuthorization
-loop decided.clientWhenSecuritySchemeEnvVars

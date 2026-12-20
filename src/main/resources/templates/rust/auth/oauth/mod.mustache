@@ -1,45 +1,45 @@
 {{>api_info}}
 
-{{#decided.clientWhenAnyOAuth2}}
+{{#decided.clientWhen.hasAnyOAuth2}}
 mod oauth2_token_manager;
 pub use oauth2_token_manager::*;
-{{/decided.clientWhenAnyOAuth2}}
+{{/decided.clientWhen.hasAnyOAuth2}}
 
-{{#decided.clientWhenOAuth2ClientCredentials}}
+{{#decided.clientWhen.hasOAuth2ClientCredentials}}
 pub mod client_auth_method;
 pub use client_auth_method::*;
 mod oauth2_client_credentials_authenticator;
 pub use oauth2_client_credentials_authenticator::*;
-{{/decided.clientWhenOAuth2ClientCredentials}}
+{{/decided.clientWhen.hasOAuth2ClientCredentials}}
 
 {{#rustClient.passwordOnly}}
 pub mod client_auth_method;
 pub use client_auth_method::*;
 {{/rustClient.passwordOnly}}
-{{#decided.clientWhenOAuth2Password}}
+{{#decided.clientWhen.hasOAuth2Password}}
 mod oauth2_password_authenticator;
 pub use oauth2_password_authenticator::*;
-{{/decided.clientWhenOAuth2Password}}
+{{/decided.clientWhen.hasOAuth2Password}}
 
-{{#decided.clientWhenOAuth2AuthorizationCode}}
+{{#decided.clientWhen.hasOAuth2AuthorizationCode}}
 mod oauth2_authorization_code_authenticator;
 pub use oauth2_authorization_code_authenticator::*;
-{{/decided.clientWhenOAuth2AuthorizationCode}}
+{{/decided.clientWhen.hasOAuth2AuthorizationCode}}
 
-{{#decided.clientWhenOAuth2Implicit}}
+{{#decided.clientWhen.hasOAuth2Implicit}}
 mod oauth2_implicit_authenticator;
 pub use oauth2_implicit_authenticator::*;
-{{/decided.clientWhenOAuth2Implicit}}
+{{/decided.clientWhen.hasOAuth2Implicit}}
 
-{{#decided.clientWhenOAuth2DeviceAuthorization}}
+{{#decided.clientWhen.hasOAuth2DeviceAuthorization}}
 mod oauth2_device_authorization_authenticator;
 pub use oauth2_device_authorization_authenticator::*;
-{{/decided.clientWhenOAuth2DeviceAuthorization}}
+{{/decided.clientWhen.hasOAuth2DeviceAuthorization}}
 
-{{#decided.clientWhenOpenIdConnect}}
+{{#decided.clientWhen.hasOpenIdConnect}}
 mod openid_connect_authenticator;
 pub use openid_connect_authenticator::*;
-{{/decided.clientWhenOpenIdConnect}}
+{{/decided.clientWhen.hasOpenIdConnect}}
 
 {{! Per-scheme (named) OAuth authenticators generated from the spec's security
     schemes, e.g. machine_auth_client_credentials_authenticator. Rust needs an

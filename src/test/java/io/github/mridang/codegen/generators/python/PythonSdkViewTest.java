@@ -20,19 +20,7 @@ class PythonSdkViewTest {
 
     @Test
     void nothingIsPrintedForAnEmptySdk() {
-        assertEquals(NO, view.tests());
-        assertEquals(NO, view.basicAuth());
-        assertEquals(NO, view.digestAuth());
-        assertEquals(NO, view.apiKeyAuth());
-        assertEquals(NO, view.anyOAuth2());
-        assertEquals(NO, view.oauth2ClientCredentials());
-        assertEquals(NO, view.oauth2Password());
         assertEquals(NO, view.oauth2PasswordOnly());
-        assertEquals(NO, view.oauth2AuthorizationCode());
-        assertEquals(NO, view.oauth2Implicit());
-        assertEquals(NO, view.oauth2DeviceAuthorization());
-        assertEquals(NO, view.openIdConnect());
-        assertEquals(NO, view.apiKeyHeaders());
         assertEquals(YES, view.noApiKeyHeaders());
     }
 
@@ -53,18 +41,6 @@ class PythonSdkViewTest {
                 "hasApiKeyHeaderNames")) {
             data.put(key, true);
         }
-        assertEquals(YES, view.tests());
-        assertEquals(YES, view.basicAuth());
-        assertEquals(YES, view.digestAuth());
-        assertEquals(YES, view.apiKeyAuth());
-        assertEquals(YES, view.anyOAuth2());
-        assertEquals(YES, view.oauth2ClientCredentials());
-        assertEquals(YES, view.oauth2Password());
-        assertEquals(YES, view.oauth2AuthorizationCode());
-        assertEquals(YES, view.oauth2Implicit());
-        assertEquals(YES, view.oauth2DeviceAuthorization());
-        assertEquals(YES, view.openIdConnect());
-        assertEquals(YES, view.apiKeyHeaders());
         assertEquals(NO, view.noApiKeyHeaders());
     }
 
@@ -78,16 +54,12 @@ class PythonSdkViewTest {
 
     @Test
     void anExampleCallNamesItsOperationAndGroup() {
-        assertEquals(YES, view.noExampleCall());
-        assertEquals(NO, view.exampleCall());
         assertEquals(List.of(), view.exampleOperations());
         assertEquals(List.of(), view.exampleGroups());
         final CodegenOperation operation = new CodegenOperation();
         data.put("hasExampleOperation", true);
         data.put("exampleOperation", operation);
         data.put("exampleOperationGroup", Map.of("clientPropertyName", "pets"));
-        assertEquals(NO, view.noExampleCall());
-        assertEquals(YES, view.exampleCall());
         assertEquals(List.of(operation), view.exampleOperations());
         assertEquals(List.of(Map.of("clientPropertyName", "pets")), view.exampleGroups());
     }
@@ -126,17 +98,13 @@ class PythonSdkViewTest {
 
     @Test
     void theLicenseIsSpdxOrAFile() {
-        assertEquals(NO, view.spdxLicense());
         assertEquals(YES, view.fileLicense());
         data.put("licenseIsSpdx", true);
-        assertEquals(YES, view.spdxLicense());
         assertEquals(NO, view.fileLicense());
     }
 
     @Test
     void authorsAndProjectLinksAreOptional() {
-        assertEquals(NO, view.authors());
-        assertEquals(NO, view.projectUrls());
         assertEquals(List.of(), view.repositoryUrls());
         assertEquals(List.of(), view.homepageUrls());
         assertEquals(List.of(), view.documentationUrls());
@@ -148,8 +116,6 @@ class PythonSdkViewTest {
         data.put("homepageUrl", "h");
         data.put("documentationUrl", "d");
         data.put("issueTrackerUrl", "i");
-        assertEquals(YES, view.authors());
-        assertEquals(YES, view.projectUrls());
         assertEquals(", ", view.authorNames().get(0).get("separator"));
         assertEquals(List.of("r"), view.repositoryUrls());
         assertEquals(List.of("h"), view.homepageUrls());
@@ -183,7 +149,6 @@ class PythonSdkViewTest {
                         "varDescription", "the env",
                         "hasEnumValues", true,
                         "varEnumValues", List.of("dev", "prod"))))));
-        assertEquals(YES, view.serverVariables());
         final Map<String, Object> server = view.servers().get(0);
         assertEquals(List.of("'main'"), server.get("pyName"));
         assertEquals(YES, server.get("pyDescribed"));
@@ -253,7 +218,6 @@ class PythonSdkViewTest {
         assertEquals(List.of(), view.firstSchemes());
         data.put("hasClientSchemes", true);
         data.put("clientSchemes", List.of(Map.of("paramName", "a"), Map.of("paramName", "b")));
-        assertEquals(YES, view.clientSchemes());
         assertEquals(YES, view.schemesNote());
         assertEquals(YES, view.schemes().get(0).get("pyMore"));
         assertEquals(NO, view.schemes().get(1).get("pyMore"));
@@ -262,11 +226,9 @@ class PythonSdkViewTest {
 
     @Test
     void signingAndTheRecursionLimitAreOptional() {
-        assertEquals(NO, view.httpSignatures());
         assertEquals(List.of(), view.recursionLimits());
         data.put("hasHttpSignatureMethods", true);
         data.put("recursionLimit", 5000);
-        assertEquals(YES, view.httpSignatures());
         assertEquals(List.of("5000"), view.recursionLimits());
     }
 

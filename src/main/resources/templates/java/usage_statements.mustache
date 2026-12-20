@@ -11,7 +11,7 @@ try ({{clientClassName}} client = {{clientClassName}}.withToken(host, token)) {
 {{/voiding}}
 }
 {{/javaFiles.exampleCalls}}
-{{#javaFiles.noExampleCall}}
+{{#decided.clientUnless.hasExampleOperation}}
 {{clientClassName}} client = {{clientClassName}}.withToken(host, token);
 client.close();
-{{/javaFiles.noExampleCall}}
+{{/decided.clientUnless.hasExampleOperation}}

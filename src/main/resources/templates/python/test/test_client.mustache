@@ -241,7 +241,7 @@ class TestClientSchemeCredentials:
         client = {{clientClassName}}(authenticator=BearerAuthenticator('https://only-default.example.com', 'tok'))
 
         assert _host(client) == 'https://only-default.example.com'
-{{#pySdk.clientSchemes}}
+{{#decided.clientWhen.hasClientSchemes}}
 
     @pytest.mark.bhv("lifecycle015")
     def test_takes_one_optional_keyword_credential_per_security_scheme_named_after_it(self) -> None:
@@ -351,7 +351,7 @@ class TestClientSchemeCredentials:
         client = {{clientClassName}}({{#pySdk.firstSchemes}}{{paramName}}=credential{{/pySdk.firstSchemes}})
 
         assert credential.api_client is client._api_client
-{{/pySdk.clientSchemes}}
+{{/decided.clientWhen.hasClientSchemes}}
 
 
 class _Reply:

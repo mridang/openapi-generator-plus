@@ -47,13 +47,18 @@ public final class LogiclessTemplates {
         problems.add(path + ": inverted section {{^" + name + "}}");
       } else if ("=".equals(kind)) {
         problems.add(path + ": the delimiters are changed, so the template cannot be checked");
-      } else if ("#".equals(kind) && !loops.contains(name)) {
+      } else if ("#".equals(kind) && !loops.contains(name) && !decidedLoop(name)) {
         problems.add(path + ": section {{#" + name + "}} is not a listed loop over a prepared list");
       } else if (">".equals(kind) && !finished.contains(language + name + ".mustache")) {
         problems.add(path + ": partial {{>" + name + "}} is not marked finished");
       }
     }
     return problems;
+  }
+
+  /** A loop over a decided view, which is shared Java with unit tests, needs no entry in a list. */
+  private static boolean decidedLoop(String name) {
+    return name.startsWith("decided.") || name.startsWith("vendorExtensions.decided.");
   }
 
   /**

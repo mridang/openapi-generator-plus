@@ -2,18 +2,18 @@
 name = "{{projectName}}"
 version = "{{packageVersion}}"
 description = "{{#pySdk.manifestDescriptions}}{{{.}}}{{/pySdk.manifestDescriptions}}{{#pySdk.manifestProjectNames}}{{{.}}} - OpenAPI client{{/pySdk.manifestProjectNames}}"
-{{#pySdk.spdxLicense}}license = "{{licenseId}}"{{/pySdk.spdxLicense}}{{#pySdk.fileLicense}}license = {file = "LICENSE"}{{/pySdk.fileLicense}}
+{{#decided.clientWhen.licenseIsSpdx}}license = "{{licenseId}}"{{/decided.clientWhen.licenseIsSpdx}}{{#pySdk.fileLicense}}license = {file = "LICENSE"}{{/pySdk.fileLicense}}
 requires-python = ">=3.10"
-{{#pySdk.authors}}
+{{#decided.clientWhen.hasAuthors}}
 authors = [{{#pySdk.authorNames}}{ name = "{{{name}}}" }{{{separator}}}{{/pySdk.authorNames}}]
-{{/pySdk.authors}}
+{{/decided.clientWhen.hasAuthors}}
 dependencies = [
     "urllib3>=2.8.0,<3.0.0",
     "python_dateutil>=2.8.2",
     "pydantic>=2.11,<3",
 ]
 
-{{#pySdk.projectUrls}}
+{{#decided.clientWhen.hasProjectUrls}}
 [project.urls]
 {{#pySdk.repositoryUrls}}
 Repository = "{{{.}}}"
@@ -28,7 +28,7 @@ Documentation = "{{{.}}}"
 "Issue Tracker" = "{{{.}}}"
 {{/pySdk.issueTrackerUrls}}
 
-{{/pySdk.projectUrls}}
+{{/decided.clientWhen.hasProjectUrls}}
 [project.optional-dependencies]
 # Response decompression for the br/zstd codecs is OPTIONAL: the client imports
 # brotli and zstandard behind try/except ImportError and advertises a codec in
@@ -49,10 +49,10 @@ opentelemetry = [
 
 [dependency-groups]
 dev = [
-{{#pySdk.tests}}
+{{#decided.clientWhen.generateTests}}
     "pytest>=7.0.0",
     "pytest-asyncio>=0.21.0",
-{{/pySdk.tests}}
+{{/decided.clientWhen.generateTests}}
     # The optional compression extra is installed in dev so the test suite
     # exercises the br/zstd decompression paths (they are optional at runtime).
     "brotli>=1.0.0",
@@ -60,16 +60,16 @@ dev = [
     "mypy>=1,<3",
     "ruff>=0.15,<0.16",
     "types-python-dateutil>=2.8.0",
-{{#pySdk.tests}}
+{{#decided.clientWhen.generateTests}}
     # test/test_object_serializer.py draws the D220 round-trip values from it.
     "faker>=30.0",
     "testcontainers>=4.0.0",
     # conftest.py imports docker itself to join the containers to one network.
     "docker>=7.0.0",
-{{/pySdk.tests}}
-{{#pySdk.tests}}
+{{/decided.clientWhen.generateTests}}
+{{#decided.clientWhen.generateTests}}
     "pytest-cov>=4.0.0",
-{{/pySdk.tests}}
+{{/decided.clientWhen.generateTests}}
     "pip-audit>=2.7",
     # tomllib joined the standard library in Python 3.11; the tests read the
     # manifest through the backport on 3.10, and mypy checks that branch too.
@@ -116,7 +116,7 @@ python_version = "3.10"
 module = ["brotli"]
 ignore_missing_imports = true
 
-{{#pySdk.tests}}
+{{#decided.clientWhen.generateTests}}
 [tool.pytest.ini_options]
 cache_dir = ".pytest"
 testpaths = ["test", "spec"]
@@ -124,4 +124,4 @@ python_files = "test_*.py *_spec.py"
 asyncio_mode = "auto"
 markers = ["bhv(id): the parity catalogue behaviour id the test covers"]
 addopts = "--cov={{packageName}} --cov-report=xml:.out/coverage.xml --cov-report=term-missing --junitxml=.out/reports/junit.xml"
-{{/pySdk.tests}}
+{{/decided.clientWhen.generateTests}}

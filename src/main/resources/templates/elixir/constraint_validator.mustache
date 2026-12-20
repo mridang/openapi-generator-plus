@@ -21,13 +21,13 @@ defmodule {{moduleName}}.ConstraintValidator do
   end
 
   def validate!(body), do: validate_value(body, "")
-{{#decided.clientWhenConstraintModels}}
+{{#decided.clientWhen.hasConstraintModels}}
 
   # The struct is matched exactly, so each model is checked by its own rules.
 {{#ex.constraintModels}}
   defp validate_value(%{{moduleName}}.Models.{{classname}}{} = value, prefix), do: check_{{classFilename}}(value, prefix)
 {{/ex.constraintModels}}
-{{/decided.clientWhenConstraintModels}}
+{{/decided.clientWhen.hasConstraintModels}}
   defp validate_value(_value, _prefix), do: :ok
 {{#ex.constraintModels}}
 
@@ -53,12 +53,12 @@ defmodule {{moduleName}}.ConstraintValidator do
     :ok
   end
 {{/ex.constraintModels}}
-{{#decided.clientWhenConstraintModels}}
+{{#decided.clientWhen.hasConstraintModels}}
 
   # Runs the checks of one property; a nil (absent) value is not checked.
   defp check_field(nil, _path, _checks), do: :ok
   defp check_field(field, path, checks), do: checks.(field, path)
-{{/decided.clientWhenConstraintModels}}
+{{/decided.clientWhen.hasConstraintModels}}
 {{#ex.patternChecks}}
 
   # Whether a schema pattern finds no match in the text. A pattern the regular
@@ -88,9 +88,9 @@ defmodule {{moduleName}}.ConstraintValidator do
   # Whether a length or a size is above its maximum.
   defp longer?(size, maximum), do: size > maximum
 {{/ex.maxSizeChecks}}
-{{#decided.clientWhenConstraintModels}}
+{{#decided.clientWhen.hasConstraintModels}}
 
   @spec fail(String.t(), String.t()) :: no_return()
   defp fail(path, message), do: raise(ArgumentError, "Invalid request body: #{path} #{message}")
-{{/decided.clientWhenConstraintModels}}
+{{/decided.clientWhen.hasConstraintModels}}
 end

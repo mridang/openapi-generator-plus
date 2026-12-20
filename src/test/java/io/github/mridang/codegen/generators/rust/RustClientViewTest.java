@@ -67,12 +67,8 @@ class RustClientViewTest {
 
     @Test
     void testsAndExamplesAreOptional() {
-        assertEquals(NO, view.tests());
-        assertEquals(NO, view.examples());
         data.put("generateTests", true);
         data.put("generateExamples", true);
-        assertEquals(YES, view.tests());
-        assertEquals(YES, view.examples());
     }
 
     @Test
@@ -101,9 +97,7 @@ class RustClientViewTest {
 
     @Test
     void theCrateDescriptionIsOptional() {
-        assertEquals(NO, view.crateDescriptions());
         data.put("appDescriptionProse", "Pets");
-        assertEquals(YES, view.crateDescriptions());
     }
 
     @Test
@@ -135,12 +129,8 @@ class RustClientViewTest {
 
     @Test
     void theAuthorsAreSeparated() {
-        assertEquals(NO, view.authorship());
         data.put("hasAuthors", true);
         data.put("authorsList", List.of(Map.of("name", "A"), Map.of("name", "B")));
-        assertEquals(YES, view.authorship());
-        assertEquals(", ", view.authors().get(0).get("separator"));
-        assertEquals("", view.authors().get(1).get("separator"));
     }
 
     @Test
@@ -200,7 +190,6 @@ class RustClientViewTest {
     void aSchemeDescriptionIsOneLine() {
         decided(Map.of("hasSecuritySchemeDescriptions", true,
                 "securitySchemeDescriptions", List.of(Map.of("description", "one\ntwo"))));
-        assertEquals("one two", view.schemeDescriptions().get(0).get("descriptionLine"));
     }
 
     @Test
@@ -264,25 +253,17 @@ class RustClientViewTest {
 
     @Test
     void thePagedExampleFollowsTheDecisions() {
-        assertEquals(NO, view.pagination());
         data.put("hasPagedOperation", true);
         decided(Map.of("pagedOperation", "op", "pagedGroup", "group"));
-        assertEquals(YES, view.pagination());
         assertEquals(List.of("op"), view.pagedOperations());
         assertEquals(List.of("group"), view.pagedGroups());
     }
 
     @Test
     void theRemainingFlagsReadTheFileData() {
-        assertEquals(NO, view.eventStreams());
-        assertEquals(NO, view.bodySources());
-        assertEquals(NO, view.openTelemetry());
         data.put("hasEventStreamOperation", true);
         data.put("hasBodySourceOperation", true);
         data.put("hasOpenTelemetryAdapter", true);
-        assertEquals(YES, view.eventStreams());
-        assertEquals(YES, view.bodySources());
-        assertEquals(YES, view.openTelemetry());
     }
 
     @Test

@@ -1670,7 +1670,7 @@ class OAuth2TokenManagerTest {
                 () -> manager.getAccessToken("https://auth.example.com/token", params));
         assertEquals(1, callCount.get());
     }
-{{#javaFiles.deviceAuthorization}}
+{{#decided.clientWhen.hasOAuth2DeviceAuthorization}}
 
     private static final String DEVICE_URL = "https://auth.example.com/device";
 
@@ -1932,5 +1932,5 @@ class OAuth2TokenManagerTest {
                 "https://auth.example.com/oauth/token"), urls);
         assertEquals("client_id=my-client&scope=pets%3Aread+pets%3Awrite", bodies.get(0));
     }
-{{/javaFiles.deviceAuthorization}}
+{{/decided.clientWhen.hasOAuth2DeviceAuthorization}}
 }

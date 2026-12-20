@@ -30,22 +30,13 @@ public final class RustApiView {
         return file.containsKey(key) ? file.get(key) : client.get(key);
     }
 
-    private List<Boolean> when(String key) {
-        return OptionalBlock.when(OptionalBlock.isSet(value(key)));
-    }
 
     /** The operations of the file, as the one group the file is written for. */
     public List<Map<String, Object>> groups() {
         return List.of(operations);
     }
 
-    public List<Boolean> bodySourceImports() {
-        return when("hasBodySource");
-    }
 
-    public List<Boolean> pagedImports() {
-        return when("hasPagedOps");
-    }
 
     private List<Boolean> pagedAnd(String key) {
         return OptionalBlock.when(OptionalBlock.isSet(value("hasPagedOps")) && OptionalBlock.isSet(value(key)));
@@ -63,37 +54,13 @@ public final class RustApiView {
         return pagedAnd("hasBodyPagedOps");
     }
 
-    public List<Boolean> binaryStreamImports() {
-        return when("hasBinaryStream");
-    }
 
-    public List<Boolean> jsonLinesImports() {
-        return when("hasJsonLinesStream");
-    }
 
-    public List<Boolean> sseImports() {
-        return when("hasSseStream");
-    }
 
-    public List<Boolean> streamOptionsImports() {
-        return when("hasEventStream");
-    }
 
-    public List<Boolean> modelImports() {
-        return when("usesModels");
-    }
 
-    public List<Boolean> objectSerializerImports() {
-        return when("usesObjectSerializer");
-    }
 
-    public List<Boolean> valueSerializerImports() {
-        return when("usesValueSerializer");
-    }
 
-    public List<Boolean> serializedValueImports() {
-        return when("usesSerializedValue");
-    }
 
     /** The end marker of an event stream, when the client is generated with one. */
     public List<Object> terminators() {

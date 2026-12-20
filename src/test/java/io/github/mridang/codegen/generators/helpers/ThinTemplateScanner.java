@@ -71,6 +71,7 @@ public final class ThinTemplateScanner {
           "decidedDoc.",
           "decidedSlot.",
           "decided.");
+  private static final Set<String> FLAG_BLOCKS = Set.of("clientWhen", "clientUnless");
   private static final Set<String> SCOPES = Set.of("decided", "vendorExtensions.decided");
   private static final Pattern TAG =
       Pattern.compile("\\{\\{\\{\\s*(.*?)\\s*}}}|\\{\\{\\s*([#^/>!&=]?)(.*?)\\s*}}", Pattern.DOTALL);
@@ -332,7 +333,17 @@ public final class ThinTemplateScanner {
     if (!DECIDED_ROOTS.stream().anyMatch(name::startsWith) && !inDecided) {
       return false;
     }
-    return decidedLists.contains(lastSegment(name));
+    return decidedLists.contains(lastSegment(name)) || isFlagBlock(name);
+  }
+
+  /** A flag read by key from a decided view: {@code decided.clientWhen.hasServers}. */
+  private static boolean isFlagBlock(String name) {
+    final int last = name.lastIndexOf('.');
+    if (last < 0) {
+      return false;
+    }
+    final String parent = name.substring(0, last);
+    return FLAG_BLOCKS.contains(parent.substring(parent.lastIndexOf('.') + 1));
   }
 
   private static String lastSegment(String name) {

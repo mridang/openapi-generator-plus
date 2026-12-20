@@ -57,8 +57,8 @@ __all__ = [
     'SerializationException',
     'OAuth2ServerException',
     'OAuth2TokenException',
-    {{#pySdk.httpSignatures}}'HttpSigningConfiguration',
-    {{/pySdk.httpSignatures}}{{#pySdk.modelExports}}'{{classname}}',{{#pyMore}}
+    {{#decided.clientWhen.hasHttpSignatureMethods}}'HttpSigningConfiguration',
+    {{/decided.clientWhen.hasHttpSignatureMethods}}{{#pySdk.modelExports}}'{{classname}}',{{#pyMore}}
     {{/pyMore}}{{/pySdk.modelExports}}
 ]
 
@@ -121,9 +121,9 @@ from {{packageName}}.errors import PaginationException as PaginationException
 from {{packageName}}.errors import SerializationException as SerializationException
 from {{packageName}}.errors import OAuth2ServerException as OAuth2ServerException
 from {{packageName}}.errors import OAuth2TokenException as OAuth2TokenException
-{{#pySdk.httpSignatures}}
+{{#decided.clientWhen.hasHttpSignatureMethods}}
 from {{packageName}}.signing import HttpSigningConfiguration as HttpSigningConfiguration
-{{/pySdk.httpSignatures}}
+{{/decided.clientWhen.hasHttpSignatureMethods}}
 
 # import models into sdk package
 {{#models}}

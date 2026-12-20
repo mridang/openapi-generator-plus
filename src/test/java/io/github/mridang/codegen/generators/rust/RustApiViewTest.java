@@ -26,29 +26,11 @@ class RustApiViewTest {
 
     @Test
     void anImportIsPrintedOnlyWhenTheFileUsesIt() {
-        assertEquals(NO, view.bodySourceImports());
-        assertEquals(NO, view.binaryStreamImports());
-        assertEquals(NO, view.jsonLinesImports());
-        assertEquals(NO, view.sseImports());
-        assertEquals(NO, view.streamOptionsImports());
-        assertEquals(NO, view.modelImports());
-        assertEquals(NO, view.objectSerializerImports());
-        assertEquals(NO, view.valueSerializerImports());
-        assertEquals(NO, view.serializedValueImports());
         for (final String key : List.of("hasBodySource", "hasBinaryStream", "hasJsonLinesStream", "hasSseStream",
                 "hasEventStream", "usesModels", "usesObjectSerializer", "usesValueSerializer",
                 "usesSerializedValue")) {
             file.put(key, true);
         }
-        assertEquals(YES, view.bodySourceImports());
-        assertEquals(YES, view.binaryStreamImports());
-        assertEquals(YES, view.jsonLinesImports());
-        assertEquals(YES, view.sseImports());
-        assertEquals(YES, view.streamOptionsImports());
-        assertEquals(YES, view.modelImports());
-        assertEquals(YES, view.objectSerializerImports());
-        assertEquals(YES, view.valueSerializerImports());
-        assertEquals(YES, view.serializedValueImports());
     }
 
     @Test
@@ -57,12 +39,10 @@ class RustApiViewTest {
         operations.put("hasMorePagedOps", true);
         operations.put("hasBodyPagedOps", true);
         assertEquals(NO, view.cursorImports());
-        assertEquals(NO, view.pagedImports());
         operations.put("hasPagedOps", true);
         assertEquals(YES, view.cursorImports());
         assertEquals(YES, view.moreImports());
         assertEquals(YES, view.urlImports());
-        assertEquals(YES, view.pagedImports());
     }
 
     @Test

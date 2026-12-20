@@ -5,24 +5,24 @@ use std::future::Future;
 use {{packageName}}::{{clientClassName}};
 use {{packageName}}::{{clientClassName}}Trait;
 use {{packageName}}::ApiResult;
-{{#rustClient.bodySources}}
+{{#decided.clientWhen.hasBodySourceOperation}}
 use {{packageName}}::BodySource;
-{{/rustClient.bodySources}}
-{{#rustClient.pagination}}
+{{/decided.clientWhen.hasBodySourceOperation}}
+{{#decided.clientWhen.hasPagedOperation}}
 use {{packageName}}::Paginator;
-{{/rustClient.pagination}}
-{{#decided.clientWhenBinaryStreamOperation}}
+{{/decided.clientWhen.hasPagedOperation}}
+{{#decided.clientWhen.hasBinaryStreamOperation}}
 use {{packageName}}::ByteStream;
-{{/decided.clientWhenBinaryStreamOperation}}
-{{#decided.clientWhenJsonLinesStreamOperation}}
+{{/decided.clientWhen.hasBinaryStreamOperation}}
+{{#decided.clientWhen.hasJsonLinesStreamOperation}}
 use {{packageName}}::JsonLinesStream;
-{{/decided.clientWhenJsonLinesStreamOperation}}
-{{#decided.clientWhenSseStreamOperation}}
+{{/decided.clientWhen.hasJsonLinesStreamOperation}}
+{{#decided.clientWhen.hasSseStreamOperation}}
 use {{packageName}}::SseStream;
-{{/decided.clientWhenSseStreamOperation}}
-{{#rustClient.eventStreams}}
+{{/decided.clientWhen.hasSseStreamOperation}}
+{{#decided.clientWhen.hasEventStreamOperation}}
 use {{packageName}}::StreamOptions;
-{{/rustClient.eventStreams}}
+{{/decided.clientWhen.hasEventStreamOperation}}
 use {{packageName}}::api::*;
 use {{packageName}}::api::options::*;
 use {{packageName}}::models::*;
@@ -381,7 +381,7 @@ async fn closing_a_client_never_closes_a_transport_the_caller_supplied() {
     assert_eq!(status.as_u16(), 200);
 }
 
-{{#decided.clientWhenSecuritySchemeEnvVars}}
+{{#decided.clientWhen.hasSecuritySchemeEnvVars}}
 /* One optional credential per security scheme, each setter named after the scheme:
  * a client built with the credential of the first scheme is constructed. */
 #[test]
@@ -471,7 +471,7 @@ fn an_environment_variable_set_to_an_empty_value_is_treated_as_unset_by_the_impl
     });
 }
 
-{{/decided.clientWhenSecuritySchemeEnvVars}}
+{{/decided.clientWhen.hasSecuritySchemeEnvVars}}
 
 
 {{#rustClient.groups}}
