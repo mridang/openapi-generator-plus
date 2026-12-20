@@ -335,6 +335,7 @@ test('round trip preserves all fields', function (): void {
 
 // -- 4.7 discriminator non-listed $ref --
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a discriminator value that is not a listed mapping name raises a clear error not a fall through', function (): void {
     /* 4.7: a discriminator value that doesn't appear in DISCRIMINATOR_MAPPING
      * — including the case where the spec's oneOf lists a $ref without a
@@ -345,6 +346,7 @@ test('a discriminator value that is not a listed mapping name raises a clear err
         ->toThrow(\InvalidArgumentException::class, 'Unknown discriminator');
 })->group('unions047');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a union body that cannot be decoded raises the serialization error such as a bad discriminator', function (): void {
     /* 4.7: a non-string discriminator value must throw deterministically
      * rather than silently fall through to a wrap-the-raw-payload path. */
@@ -524,6 +526,7 @@ test('unions with equal content compare and hash equally and unequal content com
     expect($a->equals($c))->toBeFalse();
 })->group('misc046');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('serializing a union holding a value outside its variants fails with an error naming it', function (array $data): void {
     expect(fn () => PetFood::build($data))->toThrow(\InvalidArgumentException::class, 'PetFood');
 })->group('misc047')->with([
@@ -547,6 +550,7 @@ test('when a payload matches several union variants decoding picks the first dec
     expect($record->getActualInstance())->toBeInstanceOf(\PetstoreClient\Models\Surgery::class);
 })->group('misc291');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a union wrapper serializes to the bare variant payload and reading it back restores the value', function (): void {
     $medication = new \PetstoreClient\Models\Medication('Amoxicillin', notes: 'from-medication');
     $treatment = \PetstoreClient\Models\PetTreatment::fromMedication($medication);

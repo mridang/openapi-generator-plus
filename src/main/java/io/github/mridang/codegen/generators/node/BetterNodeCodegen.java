@@ -1932,7 +1932,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         ctx.put("constructorParams", constructorParams);
         ctx.put("superArgs", buildNodeSuperArgs(spec, envNames));
-        recordOAuth2MetadataUrl(ctx, spec.isPrimary());
+        recordOAuth2MetadataUrl(ctx, spec.isPrimary(), BetterNodeCodegen::toStringLiteral,
+                c -> Map.of("className", c.get("className")));
         if (spec.isPrimary()) {
             recordDeviceAuthorizationScheme(spec, String.valueOf(ctx.get("className")));
         }
@@ -1970,30 +1971,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 ? "" : String.join(" ", spec.scopes().keySet())));
         deviceAuthorizationSchemes.add(entry);
         additionalProperties.put("deviceAuthorizationSchemes", deviceAuthorizationSchemes);
-    }
-
-    /** The per-scheme authenticators that declare an oauth2MetadataUrl, for the test template (D190). */
-    private final List<Map<String, Object>> oauth2MetadataUrlSchemes = new ArrayList<>();
-
-    /**
-     * Adds the quoted {@code oauth2MetadataUrlLiteral} to a scheme context that declares a metadata
-     * URL, for every flow's class (the template reads it there), and lists only the primary
-     * authenticator of the scheme under {@code oauth2MetadataUrlSchemes} for the generated test (D190).
-     */
-    private void recordOAuth2MetadataUrl(Map<String, Object> ctx, boolean primary) {
-        if (!Boolean.TRUE.equals(ctx.get("hasOAuth2MetadataUrl"))) {
-            return;
-        }
-        final String literal = toStringLiteral(String.valueOf(ctx.get("oauth2MetadataUrl")));
-        ctx.put("oauth2MetadataUrlLiteral", literal);
-        if (!primary) {
-            return;
-        }
-        final Map<String, Object> entry = new HashMap<>();
-        entry.put("className", ctx.get("className"));
-        entry.put("oauth2MetadataUrlLiteral", literal);
-        oauth2MetadataUrlSchemes.add(entry);
-        additionalProperties.put("oauth2MetadataUrlSchemes", oauth2MetadataUrlSchemes);
     }
 
     /**

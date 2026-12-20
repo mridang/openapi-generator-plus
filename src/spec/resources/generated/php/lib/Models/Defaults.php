@@ -1,6 +1,8 @@
 <?php
+
 /**
  * Swagger Petstore - OpenAPI 3.0
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -11,6 +13,7 @@
  */
 
 declare(strict_types=1);
+
 namespace PetstoreClient\Models;
 
 use PetstoreClient\SecretString;
@@ -186,6 +189,7 @@ class Defaults implements \Ds\Hashable, \Stringable
         $swatchesDefault = new \Ds\Vector([\PetstoreClient\Models\Swatch::RED, \PetstoreClient\Models\Swatch::BLUE]);
         $this->swatches = $swatches ?? $swatchesDefault;
         /** @var \Ds\Vector<\DateTime> $datesDefault */
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $datesDefault = new \Ds\Vector([new \DateTime('2024-01-02T00:00:00+00:00'), new \DateTime('2024-03-04T00:00:00+00:00')]);
         $this->dates = $dates ?? $datesDefault;
         /** @var \Ds\Vector<\DateTime> $stampsDefault */
@@ -195,6 +199,7 @@ class Defaults implements \Ds\Hashable, \Stringable
         $categoriesDefault = new \Ds\Vector([new \PetstoreClient\Models\Category(id: 1, name: 'first')]);
         $this->categories = $categories ?? $categoriesDefault;
         /** @var \Ds\Vector<\PetstoreClient\Models\DefaultsModesEnum> $modesDefault */
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $modesDefault = new \Ds\Vector([\PetstoreClient\Models\DefaultsModesEnum::LOW, \PetstoreClient\Models\DefaultsModesEnum::HIGH]);
         $this->modes = $modes ?? $modesDefault;
         $this->amounts = $amounts;
@@ -894,5 +899,4 @@ class Defaults implements \Ds\Hashable, \Stringable
 
         return md5(implode("\0", $parts));
     }
-
 }

@@ -227,6 +227,7 @@ test('psr18 follows redirect when not suppressed', function (): void {
     expect($response->statusCode)->toBe(200);
 })->group('redirects017');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a relative redirect Location is resolved against the request URL per RFC 3986', function (string $location, string $expected): void {
     $stub = new StubPsr18Client(
         psr18Response(302, '', ['Location' => $location]),
@@ -421,6 +422,7 @@ test('connect deadline raises network timeout exception', function (): void {
         public function sendRequest(RequestInterface $request): ResponseInterface
         {
             $timeout = new \Symfony\Component\HttpClient\Exception\TimeoutException('Idle timeout reached');
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
             throw new class ('Idle timeout reached', 0, $timeout) extends \RuntimeException implements ClientExceptionInterface {
             };
         }
@@ -667,7 +669,9 @@ test('primitive multipart parts are plain text and only model parts are sent as 
     expect($sent)->toContain("Content-Disposition: form-data; name=\"total\"\r\n\r\n3\r\n");
     expect($sent)->toContain("Content-Disposition: form-data; name=\"at\"\r\n\r\n2024-01-15T10:30:00.000+00:00\r\n");
     expect($sent)->toContain("Content-Disposition: form-data; name=\"choice\"\r\n\r\nquery\r\n");
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect($sent)->toContain("Content-Disposition: form-data; name=\"id\"\r\n\r\ne621e1f8-c36c-495a-93fc-0c247a3e6e5f\r\n");
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect($sent)->toContain("Content-Disposition: form-data; name=\"model\"\r\nContent-Type: application/json\r\n\r\n{\"isEnabled\":true}\r\n");
     expect(substr_count($sent, 'Content-Type:'))->toBe(1);
 })->group('langphp024');
@@ -682,6 +686,7 @@ test('an allow Reserved query value is sent exactly as supplied with no re encod
     expect($stub->requests[0]->getUri()->getQuery())->toBe("revision=v1.0/beta:rc1%5Bx%5D'y");
 })->group('langphp025');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a redirect chain past the configured limit raises a too many redirects error with the 3xx status', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(302, '', ['Location' => 'https://api.example.com/hop-1']),
@@ -728,6 +733,7 @@ test('a 307 or 308 repeats the request with the same method and body and redirec
     expect((string) $stub->requests[1]->getBody())->toBe('payload');
 })->group('redirects049');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('for redirects 301 302 303 307 and 308 the follow up method and body match RFC 9110', function (int $status, string $expected): void {
     $stub = new StubPsr18Client(
         psr18Response($status, '', ['Location' => 'https://api.example.com/moved']),
@@ -746,6 +752,7 @@ test('for redirects 301 302 303 307 and 308 the follow up method and body match 
     '308 keeps post' => [308, 'POST'],
 ]);
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a 301 or 302 turns a POST follow up into a GET with no body other methods keep theirs', function (string $method, string $expected): void {
     $stub = new StubPsr18Client(
         psr18Response(302, '', ['Location' => 'https://api.example.com/moved']),
@@ -765,6 +772,7 @@ test('a 301 or 302 turns a POST follow up into a GET with no body other methods 
     'get is kept' => ['GET', 'GET'],
 ]);
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a 303 turns a follow up request into a GET except that a HEAD request stays HEAD', function (string $method, string $expected): void {
     $stub = new StubPsr18Client(
         psr18Response(303, '', ['Location' => 'https://api.example.com/moved']),

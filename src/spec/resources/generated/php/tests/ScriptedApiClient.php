@@ -42,6 +42,7 @@ final class ScriptedApiClient implements ApiClient, StreamingApiClient
         bool $noDefaultHeaders = false,
     ): ApiHttpResponse {
         $this->requests[] = ['method' => $method, 'url' => $url, 'headers' => $headers, 'body' => $body];
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $next = array_shift($this->script) ?? new ApiHttpResponse(200, '', new ResponseHeaders(['Content-Type' => 'application/json']));
         if ($next instanceof \Throwable) {
             throw $next;

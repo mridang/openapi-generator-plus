@@ -228,6 +228,7 @@ test('changing the variables map a server configuration was built from does not 
 test('the generated server list and its variables cannot be changed after creation', function (): void {
     $server = Servers::all()[2];
     expect(function () use ($server): void {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         (new \ReflectionProperty(ServerConfiguration::class, 'urlTemplate'))->setValue($server, 'https://evil.example.com');
     })->toThrow(\Error::class);
     expect(function () use ($server): void {

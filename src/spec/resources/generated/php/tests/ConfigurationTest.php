@@ -361,6 +361,7 @@ test('the README names the published package and the proxy setter that exists', 
 test('file upload parameters are typed as the file object the options require', function (): void {
     $skills = (string) file_get_contents(__DIR__ . '/../SKILLS.md');
 
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect($skills)->toContain('Multipart file parameters are typed as `BodySource` (`BodySource[]` for a multi-file field)');
     expect($skills)->not->toContain('SplFileInfo');
 })->group('langphp043');
@@ -423,6 +424,7 @@ test('a call hook set on the builder is returned by the configuration', function
 test('a configuration has no call hook unless one was set', function (): void {
     expect(Configuration::builder()->build()->getCallHook())->toBeNull();
     expect((new Configuration())->getCallHook())->toBeNull();
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(Configuration::builder()->callHook(new RecordingCallHook())->callHook(null)->build()->getCallHook())->toBeNull();
 })->group('langphp046');
 
@@ -580,6 +582,7 @@ test('no fence tagged with the SDK language holds a placeholder line', function 
             foreach (explode("\n", $body) as $line) {
                 $stripped = trim($line);
                 expect($stripped === '...' || str_contains($line, '(...)'))->toBeFalse($name . ': ' . $line);
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
                 expect(str_starts_with($stripped, '<') && str_ends_with($stripped, '>'))->toBeFalse($name . ': ' . $line);
                 expect($line)->not->toContain('$api->');
                 expect($line)->not->toContain('$body');

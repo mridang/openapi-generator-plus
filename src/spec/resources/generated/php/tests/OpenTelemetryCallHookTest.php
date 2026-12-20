@@ -36,6 +36,7 @@ function hookTelemetryRun(
     $observer?->finish($outcome);
 
     /** @var list<SpanDataInterface> $exported */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $exported = $spans instanceof \OpenTelemetry\SDK\Trace\SpanExporter\InMemoryExporter ? array_values($spans->getSpans()) : [];
 
     return $exported;
@@ -100,6 +101,7 @@ test('a 2xx response sets the method URL template server address and status code
     expect($exported[0]->getStatus()->getCode())->toBe('Unset');
 })->group('telemetry002');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a 4xx or 5xx response sets the error type to the status code and marks the span as an error', function (int $status): void {
     [$tracer, $spans, $meter] = HookTelemetry::providers();
     $headers = [];
@@ -117,6 +119,7 @@ test('a 4xx or 5xx response sets the error type to the status code and marks the
     expect($exported[0]->getStatus()->getCode())->toBe('Error');
 })->group('telemetry003')->with([404, 500]);
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('the error type is timeout network error serialization error cancelled or OTHER as matched', function (\Throwable $error, string $token): void {
     [$tracer, $spans, $meter] = HookTelemetry::providers();
     $headers = [];
@@ -301,6 +304,7 @@ test('no attribute carries a query string a header value or a credential', funct
     [$tracer, $spans, $meter, $reader, $metrics] = HookTelemetry::providers();
     $headers = ['Authorization' => 'Bearer s3cret-token', 'X-Api-Key' => 's3cret-key'];
     $observer = OpenTelemetryCallHook::create($tracer, $meter)->start(hookTelemetryInfo(), $headers);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $observer?->finish(new CallOutcome(200, new ResponseHeaders(['authorization' => 'Bearer s3cret-token']), null, hookTelemetryDuration()));
 
     $span = array_values($spans->getSpans())[0];

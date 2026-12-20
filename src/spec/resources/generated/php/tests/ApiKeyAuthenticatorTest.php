@@ -1,6 +1,8 @@
 <?php
+
 /**
  * Swagger Petstore - OpenAPI 3.0
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -89,6 +91,7 @@ test('crlf in cookie key throws at construction', function (): void {
 
 test('rejects a CR in a header API key value at construction', function (): void {
     // RFC 7230 §3.2.6 — header field-value is HTAB / SP / VCHAR.
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'X-Api-Key', "abc\r\nInjected: yes", ApiKeyLocation::HEADER))
         ->toThrow(\InvalidArgumentException::class);
 })->group('authapikey018');
@@ -184,6 +187,7 @@ test('every API key wrapper validates eagerly and redacts the key', function ():
 })->group('authapikey020');
 
 /**
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * Runs $body with the API key environment variable of ApiKeyHeaderAuthenticator set to $value (null unsets it), then restores it.
  */
 function withApiKeyEnvironment(?string $value, callable $body): void
@@ -247,6 +251,7 @@ test('reads the environment once when the authenticator is built', function (): 
     }
 })->group('lifecycle025');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('an empty API key scheme environment variable counts as unset and fails naming it', function (?string $value): void {
     withApiKeyEnvironment($value, function (): void {
         expect(fn () => new ApiKeyHeaderAuthenticator('https://api.example.com'))
@@ -585,6 +590,7 @@ test('the API key query wrapper sends its key as the api key query parameter on 
 })->group('misc189');
 
 test('a secret key is accepted like the plain key and sent as its value', function (): void {
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'api_key', new \PetstoreClient\SecretString('abc123'), ApiKeyLocation::QUERY);
     expect($auth->getQueryParams())->toBe(['api_key' => 'abc123']);
     expect(print_r($auth, true))->not->toContain('abc123');

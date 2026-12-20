@@ -37,6 +37,7 @@ test('with TLS verification disabled a certificate that fails validation is acce
         ->build();
 
     $client = new DefaultApiClient($transport);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $response = $client->sendRequest('GET', 'https://' . $address . ':' . ($parts['port'] ?? 443) . '/test/echo', [], null);
 
     expect($response->statusCode)->toBe(200);
@@ -190,6 +191,7 @@ test('percent escapes in a proxy URLs user information are decoded before the cr
     expect($pass)->toBe('p+ss+x');
 })->group('transport076');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a cross-origin redirect keeps the proxy credential on every request through the shared transport', function (): void {
     $proxy = RawServer::serve(<<<'PHP'
         if ($hit === 1) {
@@ -350,6 +352,7 @@ test('injects request id header', function (): void {
     $json = json_decode($response->body, true);
     expect($json['headers'])->toHaveKey('x-request-id');
     expect($json['headers']['x-request-id'])->toBeString();
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect($json['headers']['x-request-id'])->toMatch('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/');
 })->group('transport013');
 
@@ -415,6 +418,7 @@ test('set-cookie lines stay unjoined in order', function (): void {
         'a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/',
         'b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/',
     ]);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect($response->headers->getFirstHeader('set-cookie'))->toBe('a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/');
 })->group('transport097');
 
@@ -470,6 +474,7 @@ test('returns redirect when disabled', function (): void {
 test('a redirect that turns the follow up into a GET drops the body and its length', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
     $transport = TransportOptions::builder()->followRedirects(true)->maxRedirects(5)->build();
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $response = (new DefaultApiClient($transport))->sendRequest('POST', $chasmUrl . '/test/redirect/303', ['Content-Type' => 'application/json'], 'hello-body');
     /** @var array<string, mixed> $json */
     $json = json_decode($response->body, true);
@@ -928,6 +933,7 @@ test('the default transport rejects a certificate from an untrusted CA', functio
 
 test('per call options override the options object and unset ones fall through to its value', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client = new DefaultApiClient(TransportOptions::builder()->defaultHeader('Accept', 'text/plain')->maxRetries(0)->build());
 
     $overridden = $client->sendRequest('GET', $chasmUrl . '/test/echo', ['Accept' => 'application/json'], null);
@@ -953,6 +959,7 @@ test('a multipart form upload sends its file part with the file content in the r
     $response = (new DefaultApiClient())->sendRequest('POST', $chasmUrl . '/test/echo', [], ['file' => 'file content']);
     expect($response->body)->toContain('file content');
 })->group('misc240');
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a server certificate signed by another CA than the configured one is rejected as a network error', function (): void {
     $chasmUrl = getenv('CHASM_HTTPS_URL') ?: '';
 
@@ -998,6 +1005,7 @@ test('a server certificate from a trusted CA is still rejected when the hostname
         ->build();
     $client = new DefaultApiClient($transport);
 
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(fn (): mixed => $client->sendRequest('GET', 'https://' . $address . ':' . ($parts['port'] ?? 443) . '/test/echo', [], null))
         ->toThrow(\PetstoreClient\Errors\NetworkException::class);
 })->group('misc268');

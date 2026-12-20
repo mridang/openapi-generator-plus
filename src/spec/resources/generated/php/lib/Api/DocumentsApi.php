@@ -1,6 +1,8 @@
 <?php
+
 /**
  * Swagger Petstore - OpenAPI 3.0
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -32,6 +34,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface
      *
      * @param SearchDocumentsOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
@@ -60,6 +63,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface
      * @param SearchDocumentsOptions|null $options Options for query, header, form, and cookie parameters
      * @return ApiResult<\PetstoreClient\Models\DocumentShapes>
      * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
@@ -75,6 +79,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface
          * unchanged. */
         $allowReservedKeys = [];
         if ($options instanceof \PetstoreClient\Api\Options\SearchDocumentsOptions && $options->contentTypes !== null) {
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'contentTypes', ValueSerializer::serializeStyled(
                 'contentTypes',
                 $options->contentTypes,

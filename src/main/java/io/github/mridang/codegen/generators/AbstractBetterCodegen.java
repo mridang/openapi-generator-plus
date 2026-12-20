@@ -9247,6 +9247,38 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return null;
     }
 
+    /** The per-scheme authenticators that declare an oauth2MetadataUrl, for the test template (D190). */
+    private final List<Map<String, Object>> oauth2MetadataUrlSchemes = new ArrayList<>();
+
+    /**
+     * Adds the {@code oauth2MetadataUrlLiteral} to a scheme context that declares a metadata URL, for every
+     * flow's class (the template reads it there), and lists only the primary authenticator of the scheme under
+     * {@code oauth2MetadataUrlSchemes} for the generated test (D190).
+     *
+     * @param ctx the scheme authenticator's context
+     * @param primary whether this is the scheme's primary authenticator
+     * @param literalOf how the language writes a URL inside a string literal
+     * @param entryOf the fields that name the class in the test row, as the language's test template reads them
+     */
+    protected final void recordOAuth2MetadataUrl(
+            final Map<String, Object> ctx,
+            final boolean primary,
+            final java.util.function.UnaryOperator<String> literalOf,
+            final java.util.function.Function<Map<String, Object>, Map<String, Object>> entryOf) {
+        if (!Boolean.TRUE.equals(ctx.get("hasOAuth2MetadataUrl"))) {
+            return;
+        }
+        final String literal = literalOf.apply(String.valueOf(ctx.get("oauth2MetadataUrl")));
+        ctx.put("oauth2MetadataUrlLiteral", literal);
+        if (!primary) {
+            return;
+        }
+        final Map<String, Object> entry = new HashMap<>(entryOf.apply(ctx));
+        entry.put("oauth2MetadataUrlLiteral", literal);
+        oauth2MetadataUrlSchemes.add(entry);
+        additionalProperties.put("oauth2MetadataUrlSchemes", oauth2MetadataUrlSchemes);
+    }
+
     /**
      * The library imports the printed types of one file need, by the import table of the language's descriptor.
      * Every identifier of every printed type must be a generated model, a library type or a built-in name, so

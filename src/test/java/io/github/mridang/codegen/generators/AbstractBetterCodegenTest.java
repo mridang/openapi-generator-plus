@@ -5478,4 +5478,26 @@ class AbstractBetterCodegenTest {
   }
 
 
+
+    @Test
+    @DisplayName("a scheme with a metadata URL gets its literal and only the primary one is a test row")
+    void metadataUrlIsRecordedOncePerScheme() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        final Map<String, Object> primary = new java.util.HashMap<>(Map.of(
+                "hasOAuth2MetadataUrl", true, "oauth2MetadataUrl", "https://x/\"a\"", "className", "A"));
+        final Map<String, Object> secondary = new java.util.HashMap<>(primary);
+        final Map<String, Object> none = new java.util.HashMap<>(Map.of("className", "B"));
+        for (final Object[] call : new Object[][] {{primary, true}, {secondary, false}, {none, true}}) {
+            @SuppressWarnings("unchecked")
+            final Map<String, Object> ctx = (Map<String, Object>) call[0];
+            codegen.recordOAuth2MetadataUrl(ctx, (Boolean) call[1], text -> text.replace("\"", "'"),
+                    c -> Map.of("className", c.get("className")));
+        }
+        assertEquals("https://x/'a'", primary.get("oauth2MetadataUrlLiteral"));
+        assertEquals("https://x/'a'", secondary.get("oauth2MetadataUrlLiteral"));
+        assertEquals(false, none.containsKey("oauth2MetadataUrlLiteral"));
+        assertEquals(
+                List.of(Map.of("className", "A", "oauth2MetadataUrlLiteral", "https://x/'a'")),
+                codegen.additionalProperties().get("oauth2MetadataUrlSchemes"));
+    }
 }

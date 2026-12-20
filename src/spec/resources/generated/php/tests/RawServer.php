@@ -11,6 +11,7 @@ namespace PetstoreClient\Test;
  * connection), `$hit` (1 for the first connection) and `$head` (the request head), and writes the
  * reply with `reply()`, `chunk()` and `endChunks()`. Leaving the script closes the connection, so a
  * script that returns early cuts the body short. `awaitRelease()` blocks the script until the test
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * calls {@see release()}, `holdUntilGone()` waits silently until the client drops the connection, and `gone()` tells the test that the client dropped the connection.
  * `recordBody()` reads the request body and {@see body()} hands it to the test. Connections are served
  * one at a time.
