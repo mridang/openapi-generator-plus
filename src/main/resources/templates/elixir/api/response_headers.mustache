@@ -13,13 +13,13 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
   @typedoc """
 {{#elixirHeaders.rows}}
   * `{{fieldName}}` - The `{{wireName}}` header.{{#exDescriptions}} {{{.}}}{{/exDescriptions}}
-{{#decided.when.hasExample}}
+{{#exExamples}}
 
     Example:
 
         {{{headerExampleDoc}}}
 
-{{/decided.when.hasExample}}
+{{/exExamples}}
 {{/elixirHeaders.rows}}
   """
   @type t :: %__MODULE__{

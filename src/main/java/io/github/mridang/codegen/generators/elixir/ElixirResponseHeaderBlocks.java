@@ -79,6 +79,10 @@ public final class ElixirResponseHeaderBlocks {
             return header;
         }
 
+        public List<Boolean> exExamples() {
+            return OptionalBlock.when(header.hasExample());
+        }
+
         public String fieldName() {
             return header.fieldName();
         }

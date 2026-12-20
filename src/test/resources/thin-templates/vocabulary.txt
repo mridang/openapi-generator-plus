@@ -763,6 +763,7 @@ collection exEnforcedFields
 collection exEnumerations
 collection exEnvironments
 collection exExampleSets
+collection exExamples
 collection exExclusiveUnions
 collection exExternalDocs
 collection exFieldless
@@ -3609,3 +3610,4 @@ collection rustApi.serializedValueImports
 collection rustApi.sseImports
 collection rustApi.streamOptionsImports
 collection rustApi.valueSerializerImports
+

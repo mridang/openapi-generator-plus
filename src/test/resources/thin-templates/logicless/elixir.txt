@@ -240,6 +240,7 @@ loop exEnforcedFields
 loop exEnumerations
 loop exEnvironments
 loop exExampleSets
+loop exExamples
 loop exExclusiveUnions
 loop exExternalDocs
 loop exFieldless
