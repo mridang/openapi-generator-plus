@@ -1,8 +1,6 @@
 <?php
-
 /**
  * Swagger Petstore - OpenAPI 3.0
- * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -36,7 +34,6 @@ interface NoticesApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function acknowledgeNotice(?AcknowledgeNoticeOptions $options = null): \PetstoreClient\Models\NoticeAcknowledgement;
 
     /**
@@ -50,22 +47,18 @@ interface NoticesApiInterface
     /**
      * Attach an image to the notice board
      * @param AttachNoticeImageOptions|null $options Options carrying the per-call timeout, headers and retry count
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/octet-stream)
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function attachNoticeImage(\PetstoreClient\BodySource $body, ?AttachNoticeImageOptions $options = null, ?string $requestContentType = null): void;
 
     /**
      * @param AttachNoticeImageOptions|null $options Options carrying the per-call timeout, headers and retry count
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/octet-stream)
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function attachNoticeImageWithHttpInfo(\PetstoreClient\BodySource $body, ?AttachNoticeImageOptions $options = null, ?string $requestContentType = null): ApiResult;
 }

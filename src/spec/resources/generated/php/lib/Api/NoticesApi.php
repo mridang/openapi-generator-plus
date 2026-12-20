@@ -1,8 +1,6 @@
 <?php
-
 /**
  * Swagger Petstore - OpenAPI 3.0
- * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -38,11 +36,9 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * {"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}
      * @param AcknowledgeNoticeOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function acknowledgeNotice(?AcknowledgeNoticeOptions $options = null): \PetstoreClient\Models\NoticeAcknowledgement
     {
         $apiResult = $this->acknowledgeNoticeWithHttpInfo($options);
@@ -68,7 +64,6 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * @param AcknowledgeNoticeOptions|null $options Options for query, header, form, and cookie parameters
      * @return ApiResult<\PetstoreClient\Models\NoticeAcknowledgement>
      * @throws \PetstoreClient\Errors\ApiException
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
@@ -119,14 +114,11 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
     /**
      * Attach an image to the notice board
      * @param AttachNoticeImageOptions|null $options Options carrying the per-call timeout, headers and retry count
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/octet-stream)
      * @throws \PetstoreClient\Errors\ApiException
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function attachNoticeImage(\PetstoreClient\BodySource $body, ?AttachNoticeImageOptions $options = null, ?string $requestContentType = null): void
     {
         $this->attachNoticeImageWithHttpInfo($body, $options, $requestContentType);
@@ -134,15 +126,12 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
 
     /**
      * @param AttachNoticeImageOptions|null $options Options carrying the per-call timeout, headers and retry count
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/octet-stream)
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function attachNoticeImageWithHttpInfo(\PetstoreClient\BodySource $body, ?AttachNoticeImageOptions $options = null, ?string $requestContentType = null): ApiResult
     {
         $path = '/notices/attachment';
@@ -177,10 +166,8 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
                 }
             }
         }
-        if (
-            $requestContentType !== null && (str_contains($requestContentType, '*')
-            || (!in_array($requestContentType, $declaredConsumes, true) && !$inDeclaredRange))
-        ) {
+        if ($requestContentType !== null && (str_contains($requestContentType, '*')
+            || (!in_array($requestContentType, $declaredConsumes, true) && !$inDeclaredRange))) {
             throw new \InvalidArgumentException(
                 "Unsupported request content-type '" . $requestContentType
                     . "' for attachNoticeImage; declared types are [" . implode(', ', $declaredConsumes) . ']'

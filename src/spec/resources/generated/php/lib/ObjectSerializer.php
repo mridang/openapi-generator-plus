@@ -1,8 +1,6 @@
 <?php
-
 /**
  * Swagger Petstore - OpenAPI 3.0
- * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -109,7 +107,6 @@ class ObjectSerializer
     /** @var string|null the per-process marker of a number-shaped decimal on its way to json_encode */
     private static ?string $decimalMarker = null;
 
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     /** @var array<class-string, array<string, array{0: string, 1: string, 2: bool}>> the decimal and model properties of each class */
     private static array $decimalPlans = [];
 
@@ -134,7 +131,7 @@ class ObjectSerializer
                 new BackedEnumNormalizer(),
                 /* A pure enum (no backing type) is a JSON number or boolean, read and written
                  * through ValueSerializer. Symfony's BackedEnumNormalizer covers the rest. */
-                new class () implements NormalizerInterface, DenormalizerInterface {
+                new class implements NormalizerInterface, DenormalizerInterface {
                     /** @param array<string, mixed> $context */
                     public function normalize(mixed $object, ?string $format = null, array $context = []): float|bool
                     {
@@ -142,22 +139,18 @@ class ObjectSerializer
                     }
 
                     /** @param array<string, mixed> $context */
-                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
                     public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
                     {
-                        /* phpcs:ignore Generic.Files.LineLength.TooLong */
                         return $data instanceof \UnitEnum && !$data instanceof \BackedEnum && method_exists($data, 'value');
                     }
 
                     /** @param array<string, mixed> $context */
-                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
                     public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): \UnitEnum
                     {
                         return ValueSerializer::pureEnumFromWire($type, $data);
                     }
 
                     /** @param array<string, mixed> $context */
-                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
                     public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
                     {
                         $class = ltrim($type, '\\');
@@ -195,7 +188,7 @@ class ObjectSerializer
                  * offset-less text read in the host zone). Encode, and the
                  * \DateTimeImmutable `format: time` fields, stay with
                  * DateTimeNormalizer. */
-                new class () implements DenormalizerInterface {
+                new class implements DenormalizerInterface {
                     /** @param array<string, mixed> $context */
                     public function denormalize(
                         mixed $data,
@@ -232,7 +225,7 @@ class ObjectSerializer
                  * partial-time on the wire (H:i:s, plus .SSS only when the
                  * milliseconds are non-zero), never a full date-time. Registered
                  * before DateTimeNormalizer so it wins for both directions. */
-                new class () implements NormalizerInterface, DenormalizerInterface {
+                new class implements NormalizerInterface, DenormalizerInterface {
                     /** @param array<string, mixed> $context */
                     public function normalize(mixed $data, ?string $format = null, array $context = []): string
                     {
@@ -290,7 +283,7 @@ class ObjectSerializer
                 new UidNormalizer(),
                 /* A tuple model nested in another model is written as its JSON array and read back
                  * through the same length-checked path as a top-level tuple. */
-                new class () implements NormalizerInterface, DenormalizerInterface {
+                new class implements NormalizerInterface, DenormalizerInterface {
                     /** @return array<mixed> */
                     public function normalize(mixed $data, ?string $format = null, array $context = []): array
                     {
@@ -299,19 +292,16 @@ class ObjectSerializer
                         return (array) ObjectSerializer::tupleToWire($data);
                     }
 
-                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
                     public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
                     {
                         return ObjectSerializer::isTupleValue($data);
                     }
 
-                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
                     public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): mixed
                     {
                         return ObjectSerializer::deserialize($data, ltrim($type, '\\'));
                     }
 
-                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
                     public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
                     {
                         return ObjectSerializer::isTupleClass(ltrim($type, '\\'));
@@ -612,7 +602,6 @@ class ObjectSerializer
                 $normalized[$wireName] = $day->format('Y-m-d');
             } elseif ($day instanceof \Ds\Collection) {
                 $normalized[$wireName] = array_map(
-                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
                     static fn (mixed $each): mixed => $each instanceof \DateTimeInterface ? $each->format('Y-m-d') : $each,
                     $day->toArray()
                 );
@@ -2923,7 +2912,6 @@ class ObjectSerializer
                     if ($kind === 'decimals') {
                         $value[$key] = self::readDecimal($item, $stringShaped, $itemAt, $wireName);
                     } elseif (is_array($item)) {
-                        /* phpcs:ignore Generic.Files.LineLength.TooLong */
                         $value[$key] = self::liftDecimals($item, self::concreteClass($target, $item), $itemAt, $depth + 1);
                     }
                 }
@@ -2997,7 +2985,6 @@ class ObjectSerializer
             }
             if (str_starts_with($typeName, 'Ds\\')) {
                 $doc = (string) $property->getDocComment();
-                /* phpcs:ignore Generic.Files.LineLength.TooLong */
                 if (preg_match('/@var\s+\\\\?Ds\\\\(?:Vector|Set|Map)<(?:[^<>,]+,\s*)?\\\\?([A-Za-z0-9_\\\\]+)>/', $doc, $inner) !== 1) {
                     continue;
                 }
@@ -3223,10 +3210,8 @@ class ObjectSerializer
 
         /* D88: the protobuf range is +-315576000000 s. The bound itself is
          * accepted only with a zero fraction; anything past it is rejected. */
-        if (
-            (int) $digits > 315576000000
-            || ((int) $digits === 315576000000 && isset($m[3]) && (int) $m[3] !== 0)
-        ) {
+        if ((int) $digits > 315576000000
+            || ((int) $digits === 315576000000 && isset($m[3]) && (int) $m[3] !== 0)) {
             throw new SerializationException(
                 "Invalid protobuf-JSON duration '$value': outside the protobuf range of +-315576000000 seconds"
             );

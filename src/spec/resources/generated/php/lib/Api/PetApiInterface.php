@@ -1,8 +1,6 @@
 <?php
-
 /**
  * Swagger Petstore - OpenAPI 3.0
- * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -108,7 +106,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function addPetLabel(int $petId, \PetstoreClient\Models\PetLabel $petLabel, ?AddPetLabelOptions $options = null): void;
 
     /**
@@ -118,7 +115,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function addPetLabelWithHttpInfo(int $petId, \PetstoreClient\Models\PetLabel $petLabel, ?AddPetLabelOptions $options = null): ApiResult;
 
     /**
@@ -142,7 +138,6 @@ interface PetApiInterface
 
     /**
      * Add photos to the pet's gallery
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
      * @param AddPetPhotosOptions $options Options for query, header, form, and cookie parameters
      * @return \Ds\Vector<\PetstoreClient\Models\Photo>
@@ -167,7 +162,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function addPetTreatment(int $petId, \PetstoreClient\Models\PetTreatment $petTreatment, ?AddPetTreatmentOptions $options = null): \PetstoreClient\Models\PetTreatment;
 
     /**
@@ -176,7 +170,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function addPetTreatmentWithHttpInfo(int $petId, \PetstoreClient\Models\PetTreatment $petTreatment, ?AddPetTreatmentOptions $options = null): ApiResult;
 
     /**
@@ -219,7 +212,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function createAdoption(\PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options = null): \PetstoreClient\Models\Adoption;
 
     /**
@@ -228,7 +220,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function createAdoptionWithHttpInfo(\PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options = null): ApiResult;
 
     /**
@@ -254,14 +245,12 @@ interface PetApiInterface
 
     /**
      * Download a vet document
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
      * @param DownloadPetDocumentOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function downloadPetDocument(int $petId, int $documentId, ?DownloadPetDocumentOptions $options = null): ByteStream;
 
     /**
@@ -271,7 +260,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function downloadPetDocumentWithHttpInfo(int $petId, int $documentId, ?DownloadPetDocumentOptions $options = null): ApiResult;
 
     /**
@@ -321,7 +309,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getExternalPetInfo(int $petId, ?GetExternalPetInfoServer $server = null, ?GetExternalPetInfoOptions $options = null): \PetstoreClient\Models\Pet;
 
     /**
@@ -330,7 +317,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getExternalPetInfoWithHttpInfo(int $petId, ?GetExternalPetInfoServer $server = null, ?GetExternalPetInfoOptions $options = null): ApiResult;
 
     /**
@@ -339,7 +325,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getMultiServerPetInfo(int $petId, ?GetMultiServerPetInfoServer $server = null, ?GetMultiServerPetInfoOptions $options = null): \PetstoreClient\Models\Pet;
 
     /**
@@ -348,7 +333,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getMultiServerPetInfoWithHttpInfo(int $petId, ?GetMultiServerPetInfoServer $server = null, ?GetMultiServerPetInfoOptions $options = null): ApiResult;
 
     /**
@@ -372,7 +356,6 @@ interface PetApiInterface
 
     /**
      * Get the pet's avatar thumbnail as base64
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
      * @param GetPetAvatarThumbnailOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
@@ -388,13 +371,11 @@ interface PetApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetAvatarThumbnailWithHttpInfo(int $petId, ?GetPetAvatarThumbnailOptions $options = null): ApiResult;
 
     /**
      * Find pet by ID
      * Returns a single pet
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param int $petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @example 1 Small breed ID
      * @example 42 Large breed ID
@@ -405,11 +386,9 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      * @deprecated This operation is deprecated.
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetById(int $petId, ?GetPetByIdServer $server = null, ?GetPetByIdOptions $options = null): \PetstoreClient\Models\Pet;
 
     /**
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param int $petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @param GetPetByIdOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @return ApiResult<\PetstoreClient\Models\Pet>
@@ -419,7 +398,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      * @deprecated This operation is deprecated.
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetByIdWithHttpInfo(int $petId, ?GetPetByIdServer $server = null, ?GetPetByIdOptions $options = null): ApiResult;
 
     /**
@@ -456,14 +434,12 @@ interface PetApiInterface
 
     /**
      * Get the pet's passport
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
      * @param GetPetPassportOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetPassport(int $petId, ?GetPetPassportOptions $options = null): \PetstoreClient\Models\PetPassport;
 
     /**
@@ -511,7 +487,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetPhotoJpegWithHttpInfo(int $petId, int $photoId, ?GetPetPhotoJpegOptions $options = null): ApiResult;
 
     /**
@@ -531,7 +506,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetPhotoPngWithHttpInfo(int $petId, int $photoId, ?GetPetPhotoPngOptions $options = null): ApiResult;
 
     /**
@@ -564,7 +538,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetTag(int $petId, string $tagName, ?GetPetTagOptions $options = null): \PetstoreClient\Models\Pet;
 
     /**
@@ -581,7 +554,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getStagingPetInfo(int $petId, ?GetStagingPetInfoServer $server = null, ?GetStagingPetInfoOptions $options = null): \PetstoreClient\Models\Pet;
 
     /**
@@ -590,7 +562,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getStagingPetInfoWithHttpInfo(int $petId, ?GetStagingPetInfoServer $server = null, ?GetStagingPetInfoOptions $options = null): ApiResult;
 
     /**
@@ -840,7 +811,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function listPetPageNumbers(?ListPetPageNumbersOptions $options = null): \PetstoreClient\Models\PetPageNumberPage;
 
     /**
@@ -911,7 +881,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function postNote(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteOptions $options = null): void;
 
     /**
@@ -920,7 +889,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function postNoteWithHttpInfo(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteOptions $options = null): ApiResult;
 
     /**
@@ -929,7 +897,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function postNoteXml(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteXmlOptions $options = null): void;
 
     /**
@@ -938,7 +905,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function postNoteXmlWithHttpInfo(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteXmlOptions $options = null): ApiResult;
 
     /**
@@ -967,7 +933,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function recordPetCatalogEntry(int $petId, \PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields $petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, ?RecordPetCatalogEntryOptions $options = null): void;
 
     /**
@@ -976,7 +941,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function recordPetCatalogEntryWithHttpInfo(int $petId, \PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields $petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, ?RecordPetCatalogEntryOptions $options = null): ApiResult;
 
     /**
@@ -1002,7 +966,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function schedulePetReminder(int $petId, SchedulePetReminderOptions $options, \PetstoreClient\Models\PetLabel|null $petLabel = null): void;
 
     /**
@@ -1012,7 +975,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function schedulePetReminderWithHttpInfo(int $petId, SchedulePetReminderOptions $options, \PetstoreClient\Models\PetLabel|null $petLabel = null): ApiResult;
 
     /**
@@ -1052,14 +1014,12 @@ interface PetApiInterface
 
     /**
      * Set the pet's profile photo
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @param SetPetAvatarOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatar(int $petId, \PetstoreClient\Models\SetPetAvatarRequest $setPetAvatarRequest, ?SetPetAvatarOptions $options = null): void;
 
     /**
@@ -1069,19 +1029,16 @@ interface PetApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatarWithHttpInfo(int $petId, \PetstoreClient\Models\SetPetAvatarRequest $setPetAvatarRequest, ?SetPetAvatarOptions $options = null): ApiResult;
 
     /**
      * Set the pet's profile photo
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @param SetPetAvatarJpegOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatarJpeg(int $petId, \PetstoreClient\BodySource $body, ?SetPetAvatarJpegOptions $options = null): void;
 
     /**
@@ -1091,19 +1048,16 @@ interface PetApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatarJpegWithHttpInfo(int $petId, \PetstoreClient\BodySource $body, ?SetPetAvatarJpegOptions $options = null): ApiResult;
 
     /**
      * Set the pet's profile photo
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @param SetPetAvatarPngOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatarPng(int $petId, \PetstoreClient\BodySource $body, ?SetPetAvatarPngOptions $options = null): void;
 
     /**
@@ -1113,19 +1067,16 @@ interface PetApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatarPngWithHttpInfo(int $petId, \PetstoreClient\BodySource $body, ?SetPetAvatarPngOptions $options = null): ApiResult;
 
     /**
      * Set the pet's avatar thumbnail as base64
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
      * @param SetPetAvatarThumbnailOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatarThumbnail(int $petId, \PetstoreClient\Models\SetPetAvatarThumbnailRequest $setPetAvatarThumbnailRequest, ?SetPetAvatarThumbnailOptions $options = null): void;
 
     /**
@@ -1135,19 +1086,16 @@ interface PetApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatarThumbnailWithHttpInfo(int $petId, \PetstoreClient\Models\SetPetAvatarThumbnailRequest $setPetAvatarThumbnailRequest, ?SetPetAvatarThumbnailOptions $options = null): ApiResult;
 
     /**
      * Update a pet's notification preferences
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
      * @param SetPetPreferencesOptions $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetPreferences(int $petId, SetPetPreferencesOptions $options): \PetstoreClient\Models\ApiResponse;
 
     /**
@@ -1169,7 +1117,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function updatePet(int $petId, \PetstoreClient\Models\Pet $pet, ?UpdatePetOptions $options = null): \PetstoreClient\Models\Pet;
 
     /**
@@ -1182,7 +1129,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function updatePetWithHttpInfo(int $petId, \PetstoreClient\Models\Pet $pet, ?UpdatePetOptions $options = null): ApiResult;
 
     /**
@@ -1193,7 +1139,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function uploadPetCertificate(int $petId, UploadPetCertificateOptions $options): \PetstoreClient\Models\ApiResponse;
 
     /**
@@ -1207,14 +1152,12 @@ interface PetApiInterface
 
     /**
      * Attach a vet document or health record
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
      * @param UploadPetDocumentOptions $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function uploadPetDocument(int $petId, UploadPetDocumentOptions $options): \PetstoreClient\Models\ApiResponse;
 
     /**
@@ -1228,14 +1171,12 @@ interface PetApiInterface
 
     /**
      * Attach a vet document or health record
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
      * @param UploadPetDocumentOctetOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function uploadPetDocumentOctet(int $petId, \PetstoreClient\BodySource $body, ?UploadPetDocumentOctetOptions $options = null): \PetstoreClient\Models\ApiResponse;
 
     /**
@@ -1245,7 +1186,6 @@ interface PetApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function uploadPetDocumentOctetWithHttpInfo(int $petId, \PetstoreClient\BodySource $body, ?UploadPetDocumentOctetOptions $options = null): ApiResult;
 
     /**
@@ -1253,25 +1193,21 @@ interface PetApiInterface
      * Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
      * @param \PetstoreClient\BodySource $body The scanned paperwork
      * @param UploadPetScanOptions|null $options Options carrying the per-call timeout, headers and retry count
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/octet-stream)
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function uploadPetScan(int $petId, \PetstoreClient\BodySource $body, ?UploadPetScanOptions $options = null, ?string $requestContentType = null): ByteStream;
 
     /**
      * @param \PetstoreClient\BodySource $body The scanned paperwork
      * @param UploadPetScanOptions|null $options Options carrying the per-call timeout, headers and retry count
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/octet-stream)
      * @return ApiResult<ByteStream>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function uploadPetScanWithHttpInfo(int $petId, \PetstoreClient\BodySource $body, ?UploadPetScanOptions $options = null, ?string $requestContentType = null): ApiResult;
 }

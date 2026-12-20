@@ -1,8 +1,6 @@
 <?php
-
 /**
  * Swagger Petstore - OpenAPI 3.0
- * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -181,7 +179,7 @@ test('the redacted repr shows the non secret fields', function (): void {
 
 test('an empty implicit scheme environment variable counts as unset and fails naming it', function (): void {
     $wrappers = 0;
-    foreach (glob(__DIR__ . '/../lib/Auth/OAuth/*.php') ?: [] as $file) {
+    foreach (glob(dirname(__DIR__) . '/lib/Auth/OAuth/*.php') ?: [] as $file) {
         $class = 'PetstoreClient\\Auth\\OAuth\\' . basename($file, '.php');
         if (!is_subclass_of($class, OAuth2ImplicitAuthenticator::class)) {
             continue;
@@ -214,17 +212,14 @@ test('an empty implicit scheme environment variable counts as unset and fails na
 })->group('authscheme016');
 
 test('the implicit flow builds an exact authorize URL with response type token and 20 scopes', function (): void {
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $authenticator = new OAuth2ImplicitAuthenticator('https://api.example.com', 'my-client-id', 'https://auth.example.com/authorize', ['read', 'write']);
 
     expect($authenticator->buildAuthorizationUrl('csrf-state'))->toBe(
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         'https://auth.example.com/authorize?response_type=token&client_id=my-client-id&scope=read%20write&state=csrf-state'
     );
 })->group('auth049');
 
 test('an OAuth authenticator with no token refuses to produce headers', function (): void {
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $authenticator = new OAuth2ImplicitAuthenticator('https://api.example.com', 'my-client-id', 'https://auth.example.com/authorize', []);
 
     expect(fn () => $authenticator->getAuthHeaders())

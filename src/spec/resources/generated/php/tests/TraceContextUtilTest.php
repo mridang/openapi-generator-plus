@@ -181,7 +181,6 @@ test('formats trace flags correctly on the active span', function (): void {
 test('a trace propagator the caller registers injects trace context and keeps existing headers', function (): void {
     $propagator = new class implements TextMapPropagatorInterface {
         /** @param mixed $carrier */
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         public function inject(&$carrier, ?PropagationSetterInterface $setter = null, ?ContextInterface $context = null): void
         {
             \assert(is_array($carrier));
@@ -189,7 +188,6 @@ test('a trace propagator the caller registers injects trace context and keeps ex
         }
 
         /** @param mixed $carrier */
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         public function extract($carrier, ?PropagationGetterInterface $getter = null, ?ContextInterface $context = null): ContextInterface
         {
             return $context ?? Context::getRoot();

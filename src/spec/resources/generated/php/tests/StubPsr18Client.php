@@ -44,8 +44,7 @@ final class StubPsr18Client implements ClientInterface
         $this->requests[] = $request->withBody(\Nyholm\Psr7\Stream::create($sent));
         if ($this->responses === []) {
             throw new class ('no stubbed response remaining') extends \RuntimeException implements
-                ClientExceptionInterface
-            {
+                ClientExceptionInterface {
             };
         }
 

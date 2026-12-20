@@ -1,8 +1,6 @@
 <?php
-
 /**
  * Swagger Petstore - OpenAPI 3.0
- * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -13,7 +11,6 @@
  */
 
 declare(strict_types=1);
-
 namespace PetstoreClient\Models;
 
 class CatalogEntry implements \Ds\Hashable
@@ -150,4 +147,5 @@ class CatalogEntry implements \Ds\Hashable
 
         return md5(implode("\0", $parts));
     }
+
 }

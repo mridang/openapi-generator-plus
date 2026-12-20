@@ -1,8 +1,6 @@
 <?php
-
 /**
  * Swagger Petstore - OpenAPI 3.0
- * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -128,7 +126,6 @@ interface StoreApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function createAccount(\PetstoreClient\Models\Account $account, ?CreateAccountOptions $options = null): \PetstoreClient\Models\Account;
 
     /**
@@ -137,7 +134,6 @@ interface StoreApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function createAccountWithHttpInfo(\PetstoreClient\Models\Account $account, ?CreateAccountOptions $options = null): ApiResult;
 
     /**
@@ -165,49 +161,41 @@ interface StoreApiInterface
     /**
      * Exports every order as JSON Lines, with an item schema beside the array schema
      * @param ExportOrderLinesOptions|null $options Options carrying the per-call timeout, headers and retry count
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
      * @return \Generator<int, \PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function exportOrderLinesStream(?ExportOrderLinesOptions $options = null, ?StreamOptions $streamOptions = null): \Generator;
 
     /**
      * Exports every order as a multipart/mixed body, one order per part
      * @param ExportOrderPartsOptions|null $options Options carrying the per-call timeout, headers and retry count
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
      * @return \Generator<int, \PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function exportOrderPartsStream(?ExportOrderPartsOptions $options = null, ?StreamOptions $streamOptions = null): \Generator;
 
     /**
      * Exports every order as JSON Lines
      * @param ExportOrdersOptions|null $options Options carrying the per-call timeout, headers and retry count
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
      * @return \Generator<int, \PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function exportOrdersStream(?ExportOrdersOptions $options = null, ?StreamOptions $streamOptions = null): \Generator;
 
     /**
      * Exports every order as a JSON text sequence
      * @param ExportOrdersSequenceOptions|null $options Options carrying the per-call timeout, headers and retry count
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
      * @return \Generator<int, \PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function exportOrdersSequenceStream(?ExportOrdersSequenceOptions $options = null, ?StreamOptions $streamOptions = null): \Generator;
 
     /**
@@ -229,13 +217,11 @@ interface StoreApiInterface
     /**
      * Returns the latest order change, or streams the changes as server-sent events
      * @param FollowOrdersOptions|null $options Options carrying the per-call timeout, headers and retry count
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
      * @return SseStream<\PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function followOrdersStream(?FollowOrdersOptions $options = null, ?StreamOptions $streamOptions = null): SseStream;
 
     /**
@@ -261,7 +247,6 @@ interface StoreApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getBySwatch(Swatch $pathSwatch, ?GetBySwatchOptions $options = null): \PetstoreClient\Models\Category;
 
     /**
@@ -345,7 +330,6 @@ interface StoreApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getLedgerEntry(string $accountId, string $path, ?GetLedgerEntryOptions $options = null): \PetstoreClient\Models\ApiResponse;
 
     /**
@@ -354,7 +338,6 @@ interface StoreApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getLedgerEntryWithHttpInfo(string $accountId, string $path, ?GetLedgerEntryOptions $options = null): ApiResult;
 
     /**
@@ -389,7 +372,6 @@ interface StoreApiInterface
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      * @throws \PetstoreClient\Errors\ServerException on HTTP 5XX
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getMemo(string $memoId, ?GetMemoServer $server = null, ?GetMemoOptions $options = null): \PetstoreClient\Models\Memo;
 
     /**
@@ -401,7 +383,6 @@ interface StoreApiInterface
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      * @throws \PetstoreClient\Errors\ServerException on HTTP 5XX
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getMemoWithHttpInfo(string $memoId, ?GetMemoServer $server = null, ?GetMemoOptions $options = null): ApiResult;
 
     /**
@@ -464,7 +445,6 @@ interface StoreApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getOrderByTrackingId(\Symfony\Component\Uid\Uuid $trackingId, GetOrderByTrackingIdOptions $options): \PetstoreClient\Models\Order;
 
     /**
@@ -473,7 +453,6 @@ interface StoreApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getOrderByTrackingIdWithHttpInfo(\Symfony\Component\Uid\Uuid $trackingId, GetOrderByTrackingIdOptions $options): ApiResult;
 
     /**
@@ -667,7 +646,6 @@ interface StoreApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function patchMemo(string $memoId, \PetstoreClient\Models\Memo $memo, ?PatchMemoOptions $options = null): \PetstoreClient\Models\Memo;
 
     /**
@@ -678,7 +656,6 @@ interface StoreApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function patchMemoWithHttpInfo(string $memoId, \PetstoreClient\Models\Memo $memo, ?PatchMemoOptions $options = null): ApiResult;
 
     /**
@@ -688,7 +665,6 @@ interface StoreApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function placeOrder(\PetstoreClient\Models\Order|null $order = null, ?PlaceOrderOptions $options = null): \PetstoreClient\Models\Order;
 
     /**
@@ -698,7 +674,6 @@ interface StoreApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function placeOrderWithHttpInfo(\PetstoreClient\Models\Order|null $order = null, ?PlaceOrderOptions $options = null): ApiResult;
 
     /**
@@ -719,7 +694,6 @@ interface StoreApiInterface
 
     /**
      * Reserve stock, answering with the existing or a new reservation
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
      * @param ReserveStockOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
@@ -760,7 +734,6 @@ interface StoreApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function submitAllowance(\PetstoreClient\Models\Allowance $allowance, ?SubmitAllowanceOptions $options = null): void;
 
     /**
@@ -769,7 +742,6 @@ interface StoreApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function submitAllowanceWithHttpInfo(\PetstoreClient\Models\Allowance $allowance, ?SubmitAllowanceOptions $options = null): ApiResult;
 
     /**
@@ -781,14 +753,10 @@ interface StoreApiInterface
      * @param SubmitTicketOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\AccessRefusalException on HTTP 403 with a {@see \PetstoreClient\Models\AccessRefusal} body
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\NotImplementedModelException on HTTP 501 with a {@see \PetstoreClient\Models\NotImplemented} body
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\ResponseTooLargeModelException on HTTP 503 with a {@see \PetstoreClient\Models\ResponseTooLarge} body
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function submitTicket(\PetstoreClient\Models\SubmitTicket $submitTicket, ?SubmitTicketOptions $options = null): \PetstoreClient\Models\SubmitTicket;
 
     /**
@@ -796,14 +764,10 @@ interface StoreApiInterface
      * @return ApiResult<\PetstoreClient\Models\SubmitTicket>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\AccessRefusalException on HTTP 403 with a {@see \PetstoreClient\Models\AccessRefusal} body
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\NotImplementedModelException on HTTP 501 with a {@see \PetstoreClient\Models\NotImplemented} body
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\ResponseTooLargeModelException on HTTP 503 with a {@see \PetstoreClient\Models\ResponseTooLarge} body
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function submitTicketWithHttpInfo(\PetstoreClient\Models\SubmitTicket $submitTicket, ?SubmitTicketOptions $options = null): ApiResult;
 
     /**
@@ -828,7 +792,6 @@ interface StoreApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function ticketsSettings(string $ticketCode, ?TicketsSettingsOptions $options = null): \PetstoreClient\Models\TicketSettings;
 
     /**
@@ -862,36 +825,31 @@ interface StoreApiInterface
     /**
      * Streams plain text notices as server-sent events
      * @param WatchNoticesOptions|null $options Options carrying the per-call timeout, headers and retry count
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
      * @return SseStream<string>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function watchNoticesStream(?WatchNoticesOptions $options = null, ?StreamOptions $streamOptions = null): SseStream;
 
     /**
      * Streams order changes as server-sent events whose data is JSON
      * @param WatchOrderEnvelopesOptions|null $options Options carrying the per-call timeout, headers and retry count
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
      * @return SseStream<\PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function watchOrderEnvelopesStream(?WatchOrderEnvelopesOptions $options = null, ?StreamOptions $streamOptions = null): SseStream;
 
     /**
      * Streams order changes as server-sent events
      * @param WatchOrdersOptions|null $options Options for query, header, form, and cookie parameters
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
      * @return SseStream<\PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function watchOrdersStream(?WatchOrdersOptions $options = null, ?StreamOptions $streamOptions = null): SseStream;
+
 }

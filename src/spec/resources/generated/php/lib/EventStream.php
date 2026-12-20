@@ -1,8 +1,6 @@
 <?php
-
 /**
  * Swagger Petstore - OpenAPI 3.0
- * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -77,7 +75,6 @@ final class EventStream
      *
      * @return \Generator<int, mixed> the items, in order
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public static function jsonLines(ByteStream $source, ?\Closure $decoder, int $maxLineBytes, string $method, string $path, bool $recordSeparated = false): \Generator
     {
         if ($recordSeparated) {
@@ -135,7 +132,6 @@ final class EventStream
      *
      * @return \Generator<int, mixed> the items, in order
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     private static function records(ByteStream $source, ?\Closure $decoder, int $maxLineBytes, string $method, string $path): \Generator
     {
         $lines = new self($source, $maxLineBytes);
@@ -193,7 +189,6 @@ final class EventStream
      *
      * @return \Generator<int, mixed> the items, in order
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     private static function parts(ByteStream $source, ?\Closure $decoder, int $maxLineBytes, string $method, string $path, string $boundary): \Generator
     {
         $lines = new self($source, $maxLineBytes);
@@ -223,7 +218,6 @@ final class EventStream
                         $inHeaders = true;
                     }
                     if ($previous !== null && trim(implode("\n", $previous)) !== '') {
-                        /* phpcs:ignore Generic.Files.LineLength.TooLong */
                         yield self::decodeRecord(implode("\n", $previous), $previousNumber, $decoder, $source, $method, $path, 'Part ' . $previousNumber . ' of the multipart');
                     }
                     if ($closing) {
@@ -245,12 +239,10 @@ final class EventStream
                 $part[] = $line;
             }
             if ($part !== null && trim(implode("\n", $part)) !== '') {
-                /* phpcs:ignore Generic.Files.LineLength.TooLong */
                 yield self::decodeRecord(implode("\n", $part), $number, $decoder, $source, $method, $path, 'Part ' . $number . ' of the multipart');
             }
         } catch (\LengthException $tooLong) {
             throw (new SerializationException(
-                /* phpcs:ignore Generic.Files.LineLength.TooLong */
                 'Part ' . ($part !== null ? $number : $number + 1) . ' of the multipart response is too long: ' . $tooLong->getMessage(),
                 0,
                 $tooLong
@@ -262,14 +254,12 @@ final class EventStream
         }
     }
 
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     private static function decodeRecord(string $text, int $number, ?\Closure $decoder, ByteStream $source, string $method, string $path, ?string $unit = null): mixed
     {
         try {
             return $decoder instanceof \Closure ? $decoder($text) : $text;
         } catch (SerializationException $failure) {
             throw (new SerializationException(
-                /* phpcs:ignore Generic.Files.LineLength.TooLong */
                 ($unit ?? 'Record ' . $number . ' of the JSON sequence') . ' response does not decode: ' . $failure->getMessage(),
                 0,
                 $failure

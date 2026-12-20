@@ -35,7 +35,6 @@ class PetMockApiClient implements ApiClient, StreamingApiClient
         bool $noRedirect = false,
         bool $noDefaultHeaders = false,
     ): ApiHttpResponse {
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         return new ApiHttpResponse($this->statusCode, $this->body, new ResponseHeaders(['Content-Type' => $this->contentType]));
     }
 

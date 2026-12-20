@@ -1,8 +1,6 @@
 <?php
-
 /**
  * Swagger Petstore - OpenAPI 3.0
- * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -31,7 +29,6 @@ final readonly class DeviceAuthorization
      * @param string      $deviceCode              the device verification code, sent back while polling
      * @param string      $userCode                the code the user enters at the verification URI
      * @param string      $verificationUri         the page where the user enters the code
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param string|null $verificationUriComplete the verification URI with the user code included, when the server sends one
      * @param int         $expiresIn               the lifetime of the device code and user code, in seconds
      * @param int         $interval                the seconds to wait between polls (5 when the server names none)

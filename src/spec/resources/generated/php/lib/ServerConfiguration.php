@@ -1,8 +1,6 @@
 <?php
-
 /**
  * Swagger Petstore - OpenAPI 3.0
- * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -37,7 +35,6 @@ final class ServerConfiguration
      * @param string                         $urlTemplate the URL template, possibly containing {variable} placeholders
      * @param string|null                    $description human-readable description of this server, or null
      * @param array<string, ServerVariable>  $variables   map of variable names to their definitions
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param string|null                    $name        the name the specification gives this server (OpenAPI 3.2), or null
      */
     public function __construct(

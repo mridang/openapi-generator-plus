@@ -1,8 +1,6 @@
 <?php
-
 /**
  * Swagger Petstore - OpenAPI 3.0
- * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -227,7 +225,6 @@ class BaseApi
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
      *                                            are configured.
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException> $errorSchemas
      *                                            Factory of the error type of each error schema
      *                                            the operation declares, by declared status (404,
@@ -339,7 +336,6 @@ class BaseApi
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
      *                                            are configured.
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException> $errorSchemas
      *                                            Factory of the error type of each error schema
      *                                            the operation declares, by declared status (404,
@@ -449,7 +445,6 @@ class BaseApi
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
      *                                            are configured.
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException> $errorSchemas
      *                                            Factory of the error type of each error schema
      *                                            the operation declares, by declared status (404,
@@ -522,7 +517,6 @@ class BaseApi
             ? null
             : static fn (string $line): mixed => ObjectSerializer::deserialize($line, $itemType, []);
 
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         return EventStream::jsonLines($source, $decoder, $options->maxEventBytes ?? 1048576, $method, $path, $recordSeparated);
     }
 
@@ -574,7 +568,6 @@ class BaseApi
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
      *                                            are configured.
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException> $errorSchemas
      *                                            Factory of the error type of each error schema
      *                                            the operation declares, by declared status (404,
@@ -619,7 +612,6 @@ class BaseApi
         $sseHeaders = $headerParams;
         foreach (['Cache-Control' => 'no-cache', 'Accept-Encoding' => 'identity'] as $name => $value) {
             $set = false;
-            /* phpcs:ignore Generic.Files.LineLength.TooLong */
             foreach ([array_keys($sseHeaders), array_keys($this->config->defaultHeaders), array_keys($headers ?? [])] as $names) {
                 foreach ($names as $existing) {
                     if (strcasecmp((string) $existing, $name) === 0) {
@@ -721,7 +713,6 @@ class BaseApi
      * @param array<string, string>|null $headers
      * @param array<int|string, string> $successTypes
      * @param array<array-key, mixed> $securityRequirements
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException> $errorSchemas
      * @param CancellationToken|null $cancellationToken the token of this call, or null for none
      *
@@ -792,7 +783,6 @@ class BaseApi
     }
 
     /**
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * The call path behind {@see invokeCall()}, for {@see invokeApiForResult()} and {@see invokeApiForStream()}: it builds
      * the URL and the headers, runs the call hook and the authentication, and then sends the request
      * either buffered or as a stream.
@@ -848,7 +838,6 @@ class BaseApi
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
      *                                            are configured.
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException> $errorSchemas
      *                                            Factory of the error type of each error schema
      *                                            the operation declares, by declared status (404,
@@ -897,7 +886,6 @@ class BaseApi
                 "Invalid maxRetries: must not be negative (got $maxRetries)"
             );
         }
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         if ($rawQuery !== null && preg_match('/\A(?:[A-Za-z0-9\-._~!$&\'()*+,;=:@\/?]|%[0-9A-Fa-f]{2})*\z/', $rawQuery) !== 1) {
             throw new \InvalidArgumentException(
                 'Invalid raw query: must hold only URL query characters and complete percent-encodings'
@@ -1072,7 +1060,6 @@ class BaseApi
             $startedAt = $this->microseconds($clock);
             $rebuildHeaders = $headersForAttempt;
             $attempts = 0;
-            /* phpcs:ignore Generic.Files.LineLength.TooLong */
             $headersForAttempt = function () use ($rebuildHeaders, $headersBeforeHook, $initialHeaders, &$attempts): array {
                 if ($attempts++ === 0) {
                     return $initialHeaders;
@@ -1118,8 +1105,7 @@ class BaseApi
                 $statusCode = $response->statusCode;
                 $responseHeaders = $response->headers;
 
-                if (
-                    $response->statusCode === 401
+                if ($response->statusCode === 401
                     && $effectiveAuth instanceof Authenticator
                     && method_exists($effectiveAuth, 'invalidateAccessToken')
                     && $this->isReplayableBody($serializedBody)
@@ -1146,8 +1132,7 @@ class BaseApi
                     }
                 }
 
-                if (
-                    $response->statusCode === 401
+                if ($response->statusCode === 401
                     && $effectiveAuth instanceof DigestAuthenticator
                     && $this->isReplayableBody($serializedBody)
                     && $this->acceptsChallenge($effectiveAuth, $response->headers)
@@ -1201,7 +1186,6 @@ class BaseApi
      * reads a bounded part of its body, closes it and raises the typed error of a buffered call.
      *
      * @param \Closure(): array<string, string> $headersForAttempt builds the request headers for one attempt
-     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException> $errorSchemas
      * @param int                         $statusCode      set to the status that arrived
      * @param ResponseHeaders|null     $responseHeaders set to the headers that arrived
@@ -1237,8 +1221,7 @@ class BaseApi
         $statusCode = $stream->statusCode;
         $responseHeaders = $stream->headers;
 
-        if (
-            $stream->statusCode === 401
+        if ($stream->statusCode === 401
             && $effectiveAuth instanceof Authenticator
             && method_exists($effectiveAuth, 'invalidateAccessToken')
             && $this->isReplayableBody($serializedBody)
@@ -1267,8 +1250,7 @@ class BaseApi
             }
         }
 
-        if (
-            $stream->statusCode === 401
+        if ($stream->statusCode === 401
             && $effectiveAuth instanceof DigestAuthenticator
             && $this->isReplayableBody($serializedBody)
             && $this->acceptsChallenge($effectiveAuth, $stream->headers)
@@ -1334,7 +1316,6 @@ class BaseApi
             );
         }
         if ($this->apiClient instanceof StreamingApiClient) {
-            /* phpcs:ignore Generic.Files.LineLength.TooLong */
             return $this->apiClient->sendStreaming($method, $url, $headers(), $body, $timeout, $maxRetries, $idleTimeoutMs);
         }
 
@@ -1357,8 +1338,7 @@ class BaseApi
         if ($mediaType !== '' && !$this->isTextMediaType($mediaType)) {
             return base64_encode($bytes);
         }
-        if (
-            preg_match('/charset\s*=\s*"?([^";\s]+)/i', $contentType, $found) === 1
+        if (preg_match('/charset\s*=\s*"?([^";\s]+)/i', $contentType, $found) === 1
             && !in_array(strtolower($found[1]), ['utf-8', 'utf8'], true)
             && function_exists('mb_convert_encoding')
         ) {
@@ -1491,7 +1471,6 @@ class BaseApi
      * @return mixed the decoded body, or null for an empty body
      * @throws SerializationException when the body cannot be decoded as the return type
      */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     private function decodeSuccessBody(ApiHttpResponse $response, ?string $returnType, array $successTypes, ?string $operationId = null): mixed
     {
         $data = null;
@@ -1505,8 +1484,7 @@ class BaseApi
             $isNonJson = $respContentType !== null
                 && !$this->headerSelector->isJsonMime($respContentType);
 
-            if (
-                $isNonJson && $returnType !== null && $returnType !== 'string'
+            if ($isNonJson && $returnType !== null && $returnType !== 'string'
                 && $this->isTextMediaType((string) $respContentType)
             ) {
                 /* A model, number or collection cannot be built from a
@@ -1791,7 +1769,8 @@ class BaseApi
         bool $isMultipart,
         bool $rawBody = false,
         array $allowReservedKeys = []
-    ): mixed {
+    ): mixed
+    {
         if ($body === null) {
             return null;
         }
