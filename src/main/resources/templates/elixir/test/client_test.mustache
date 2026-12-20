@@ -365,7 +365,7 @@ defmodule {{moduleName}}.ClientTest do
     assert {:ok, %{status_code: 200}} = Task.await(task)
   end
 
-{{#ex.schemeCredentials}}
+{{#decided.clientWhenClientSchemes}}
   @tag bhv: "lifecycle015"
   test "takes one optional keyword credential per security scheme named after it" do
     credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "scheme-token")
@@ -473,7 +473,7 @@ defmodule {{moduleName}}.ClientTest do
     refute_received {:released, _label}
   end
 
-{{/ex.schemeCredentials}}
+{{/decided.clientWhenClientSchemes}}
   @tag bhv: "lifecycle002"
   test "api key header rejects crlf and non ascii" do
     for key <- ["abc\r", "abc\n", "kéy"] do
@@ -705,7 +705,7 @@ defmodule {{moduleName}}.ClientTest do
     end
   end
 
-{{#ex.schemeCredentials}}
+{{#decided.clientWhenClientSchemes}}
   @tag bhv: "misc065"
   test "scheme credentials are copied when the API is built so later map changes do not reach it" do
     credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "first-token")
@@ -719,7 +719,7 @@ defmodule {{moduleName}}.ClientTest do
     assert credential != client.schemes["{{{elixirFirstSchemeId}}}"]
   end
 
-{{/ex.schemeCredentials}}
+{{/decided.clientWhenClientSchemes}}
 
   @tag bhv: "misc071"
   test "a client level credential that needs the HTTP transport receives the clients own transport" do
@@ -737,7 +737,7 @@ defmodule {{moduleName}}.ClientTest do
     assert Agent.get(authenticator.token_manager, & &1.api_client) == client.api_client
   end
 
-{{#ex.schemeCredentials}}
+{{#decided.clientWhenClientSchemes}}
   @tag bhv: "misc072"
   test "each API group of a client holds the default and scheme credentials it was built with" do
     authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "default-token")
@@ -752,7 +752,7 @@ defmodule {{moduleName}}.ClientTest do
 {{/ex.firstGroups}}
   end
 
-{{/ex.schemeCredentials}}
+{{/decided.clientWhenClientSchemes}}
 
   @tag bhv: "misc075"
   test "a credential keyed to a scheme the API does not declare is refused when the client is built" do

@@ -48,8 +48,8 @@ defmodule {{moduleName}}.MixProject do
   defp package do
     [
       description: {{{ex.manifestDescriptionLiteral}}},
-      licenses: ["{{licenseId}}"]{{#ex.authors}},
-      maintainers: [{{#ex.authorNames}}{{{literal}}}{{spacedComma}}{{/ex.authorNames}}]{{/ex.authors}}{{#ex.packageLinks}},
+      licenses: ["{{licenseId}}"]{{#decided.clientWhenAuthors}},
+      maintainers: [{{#ex.authorNames}}{{{literal}}}{{spacedComma}}{{/ex.authorNames}}]{{/decided.clientWhenAuthors}}{{#ex.packageLinks}},
       links: {{ex.mapOpen}}{{#ex.manifestLinks}}{{{label}}} => {{{url}}}{{spacedComma}}{{/ex.manifestLinks}}}{{/ex.packageLinks}}
     ]
   end

@@ -35,41 +35,16 @@ public final class RustClientView {
         return decided instanceof DecidedClient ? read.apply((DecidedClient) decided) : null;
     }
 
-    private List<Boolean> flag(Function<DecidedClient, Object> read) {
-        return OptionalBlock.when(OptionalBlock.isSet(decided(read)));
-    }
-
     private List<Boolean> given(String key) {
         return OptionalBlock.when(OptionalBlock.isSet(data.get(key)));
     }
 
-    public List<Boolean> digestAuth() {
-        return flag(DecidedClient::clientHasDigestAuth);
-    }
 
-    public List<Boolean> apiKeyAuth() {
-        return flag(DecidedClient::clientHasApiKeyAuth);
-    }
 
-    public List<Boolean> basicAuth() {
-        return flag(DecidedClient::clientHasBasicAuth);
-    }
 
-    public List<Boolean> apiKeyHeaders() {
-        return flag(DecidedClient::clientHasApiKeyHeaderNames);
-    }
 
-    public List<Boolean> oauthModules() {
-        return flag(DecidedClient::clientHasAnyOAuth2);
-    }
 
-    public List<Boolean> clientCredentials() {
-        return flag(DecidedClient::clientHasOAuth2ClientCredentials);
-    }
 
-    public List<Boolean> password() {
-        return flag(DecidedClient::clientHasOAuth2Password);
-    }
 
     /** The password grant declares the shared client auth method only without client credentials. */
     public List<Boolean> passwordOnly() {
@@ -77,37 +52,16 @@ public final class RustClientView {
                 && !OptionalBlock.isSet(decided(DecidedClient::clientHasOAuth2ClientCredentials)));
     }
 
-    public List<Boolean> authorizationCode() {
-        return flag(DecidedClient::clientHasOAuth2AuthorizationCode);
-    }
 
-    public List<Boolean> implicit() {
-        return flag(DecidedClient::clientHasOAuth2Implicit);
-    }
 
-    public List<Boolean> deviceAuthorization() {
-        return flag(DecidedClient::clientHasOAuth2DeviceAuthorization);
-    }
 
-    public List<Boolean> openIdConnect() {
-        return flag(DecidedClient::clientHasOpenIdConnect);
-    }
 
-    public List<Boolean> environmentCredentials() {
-        return flag(DecidedClient::clientHasSecuritySchemeEnvVars);
-    }
 
     public List<Boolean> noEnvironmentCredentials() {
         return OptionalBlock.when(!OptionalBlock.isSet(decided(DecidedClient::clientHasSecuritySchemeEnvVars)));
     }
 
-    public List<Boolean> infoBlock() {
-        return flag(DecidedClient::clientHasInfoBlock);
-    }
 
-    public List<Boolean> schemeDocs() {
-        return flag(DecidedClient::clientHasSecuritySchemeDescriptions);
-    }
 
     /** The described security schemes, each with its description on one line. */
     public List<Map<String, Object>> schemeDescriptions() {
@@ -120,9 +74,6 @@ public final class RustClientView {
         return rows;
     }
 
-    public List<Boolean> servers() {
-        return flag(DecidedClient::clientHasServers);
-    }
 
     /** The server factories of the servers file, with their optional parts decided. */
     public List<Map<String, Object>> serverFactories() {
@@ -166,9 +117,6 @@ public final class RustClientView {
         return rows;
     }
 
-    public List<Boolean> constrained() {
-        return flag(DecidedClient::clientHasConstraintModels);
-    }
 
     public List<Boolean> unconstrained() {
         return OptionalBlock.when(!OptionalBlock.isSet(decided(DecidedClient::clientHasConstraintModels)));
@@ -184,9 +132,6 @@ public final class RustClientView {
         return models;
     }
 
-    public List<Boolean> binaryStreams() {
-        return flag(DecidedClient::clientHasBinaryStreamOperation);
-    }
 
     public List<Object> binaryOperations() {
         return sectionOf(decided(DecidedClient::clientBinaryStreamOperation));
@@ -196,9 +141,6 @@ public final class RustClientView {
         return sectionOf(decided(DecidedClient::clientBinaryStreamGroup));
     }
 
-    public List<Boolean> jsonLinesStreams() {
-        return flag(DecidedClient::clientHasJsonLinesStreamOperation);
-    }
 
     public List<Object> jsonLinesOperations() {
         return sectionOf(decided(DecidedClient::clientJsonLinesStreamOperation));
@@ -208,9 +150,6 @@ public final class RustClientView {
         return sectionOf(decided(DecidedClient::clientJsonLinesStreamGroup));
     }
 
-    public List<Boolean> sseStreams() {
-        return flag(DecidedClient::clientHasSseStreamOperation);
-    }
 
     public List<Object> sseOperations() {
         return sectionOf(decided(DecidedClient::clientSseStreamOperation));

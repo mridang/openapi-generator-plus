@@ -1,7 +1,7 @@
 host = System.fetch_env!("{{envBaseUrlVariable}}")
 token = System.fetch_env!("{{envTokenVariable}}")
 client = {{moduleName}}.{{clientClassName}}.with_token(host, token)
-{{#ex.examples}}
+{{#decided.clientWhenExampleOperation}}
 {{#ex.exampleCalls}}
 
 try do
@@ -13,7 +13,7 @@ after
   :ok = {{moduleName}}.{{clientClassName}}.close(client)
 end
 {{/ex.exampleCalls}}
-{{/ex.examples}}
+{{/decided.clientWhenExampleOperation}}
 {{#ex.noExamples}}
 :ok = {{moduleName}}.{{clientClassName}}.close(client)
 {{/ex.noExamples}}

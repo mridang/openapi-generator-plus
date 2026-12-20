@@ -60,25 +60,9 @@ public final class SwiftClientView {
         return value instanceof List ? (List<?>) value : List.of();
     }
 
-    /** One item when a scheme uses the OAuth2 device authorization grant. */
-    public List<Boolean> deviceAuthorization() {
-        return when("hasOAuth2DeviceAuthorization");
-    }
 
-    /** One item when a scheme uses the OAuth2 authorization code grant. */
-    public List<Boolean> authorizationCode() {
-        return when("hasOAuth2AuthorizationCode");
-    }
 
-    /** One item when a scheme is HTTP Digest. */
-    public List<Boolean> digestAuth() {
-        return when("hasDigestAuth");
-    }
 
-    /** One item when the client takes a credential per security scheme. */
-    public List<Boolean> schemeBlocks() {
-        return when("hasClientSchemes");
-    }
 
 
     private String literalOf(@Nullable Object value) {
@@ -199,10 +183,6 @@ public final class SwiftClientView {
         return OptionalBlock.when(exampleCalls().isEmpty());
     }
 
-    /** One item when a security scheme reads a credential from the environment. */
-    public List<Boolean> environmentVariableBlocks() {
-        return when("hasSecuritySchemeEnvVars");
-    }
 
     private List<Map<String, Object>> schemes(String flag) {
         final List<Map<String, Object>> schemes = new ArrayList<>();
@@ -392,10 +372,6 @@ public final class SwiftClientView {
         return wrappers;
     }
 
-    /** One item when a scheme sends an API key in a header. */
-    public List<Boolean> apiKeyHeaderBlocks() {
-        return when("hasApiKeyHeaderNames");
-    }
 
     /** The headers that carry an API key, each name as the inside of a string literal. */
     public List<Map<String, String>> apiKeyHeaders() {
