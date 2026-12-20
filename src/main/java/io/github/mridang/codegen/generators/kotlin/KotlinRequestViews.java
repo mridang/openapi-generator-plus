@@ -134,7 +134,7 @@ final class KotlinRequestViews {
         for (final String name : List.of("deepObject", "content", "emptyForNull", "styledAllowEmpty", "styled")) {
             row.put(name, OptionalBlock.when(name.equals(kind)));
         }
-        final boolean joined = truthy(decided.paramCollectionFormat());
+        final boolean joined = OptionalBlock.isSet(decided.paramCollectionFormat());
         row.put("joined", OptionalBlock.when(joined));
         row.put("unjoined", OptionalBlock.when(!joined));
         row.put("collectionFormat", String.valueOf(param.collectionFormat));
@@ -174,17 +174,17 @@ final class KotlinRequestViews {
 
     private static Map<String, Object> form(DecidedParameter decided, CodegenParameter param) {
         final Map<String, Object> row = common(param);
-        final boolean nullableOptions = truthy(decided.optionsMayBeAbsent());
+        final boolean nullableOptions = OptionalBlock.isSet(decided.optionsMayBeAbsent());
         row.put("guards", param.required ? List.of() : List.of(Map.of(
                 "probe", "options" + (nullableOptions ? "?." : ".") + param.paramName)));
         row.put("indent", param.required ? "        " : "            ");
         row.put("value", (param.required || !nullableOptions ? "options." : "options!!.") + param.paramName);
-        final boolean reserved = truthy(decided.formAllowReserved());
+        final boolean reserved = OptionalBlock.isSet(decided.formAllowReserved());
         row.put("reserved", String.valueOf(reserved));
         row.put("reservedValue", OptionalBlock.when(reserved));
         row.put("rawValue", OptionalBlock.when(!reserved));
-        final boolean styled = truthy(decided.formStyled());
-        final boolean encoded = !styled && truthy(decided.partEncoded());
+        final boolean styled = OptionalBlock.isSet(decided.formStyled());
+        final boolean encoded = !styled && OptionalBlock.isSet(decided.partEncoded());
         row.put("styled", OptionalBlock.when(styled));
         row.put("encoded", OptionalBlock.when(encoded));
         row.put("plain", OptionalBlock.when(!styled && !encoded));
@@ -202,7 +202,7 @@ final class KotlinRequestViews {
         final DecidedParameter option = decided.partTypeOption();
         if (option == null) {
             final Object contentType = decided.partContentType();
-            return truthy(contentType)
+            return OptionalBlock.isSet(contentType)
                     ? "\"" + BetterKotlinCodegen.escapeKotlinString(String.valueOf(contentType)) + "\"" : "null";
         }
         final StringBuilder allowed = new StringBuilder();

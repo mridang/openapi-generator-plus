@@ -108,11 +108,11 @@ public final class PythonParameterView {
     }
 
     public List<Boolean> collectionFormats() {
-        return when(decided(d -> present(d.paramCollectionFormat())));
+        return when(decided(d -> OptionalBlock.isSet(d.paramCollectionFormat())));
     }
 
     public List<Boolean> noCollectionFormat() {
-        return when(!decided(d -> present(d.paramCollectionFormat())));
+        return when(!decided(d -> OptionalBlock.isSet(d.paramCollectionFormat())));
     }
 
     /** Whether reserved characters stay literal. */
@@ -126,11 +126,11 @@ public final class PythonParameterView {
 
     /** Whether reserved characters of the form field stay literal. */
     public List<Boolean> formReservedAllowed() {
-        return when(decided(d -> present(d.formAllowReserved())));
+        return when(decided(d -> OptionalBlock.isSet(d.formAllowReserved())));
     }
 
     public List<Boolean> formReservedEncoded() {
-        return when(!decided(d -> present(d.formAllowReserved())));
+        return when(!decided(d -> OptionalBlock.isSet(d.formAllowReserved())));
     }
 
     public List<Boolean> cookieStyle() {
@@ -142,11 +142,11 @@ public final class PythonParameterView {
     }
 
     public List<Boolean> formStyled() {
-        return when(decided(d -> present(d.formStyled())));
+        return when(decided(d -> OptionalBlock.isSet(d.formStyled())));
     }
 
     public List<Boolean> formField() {
-        return when(!decided(d -> present(d.formStyled())) && !chosenPart());
+        return when(!decided(d -> OptionalBlock.isSet(d.formStyled())) && !chosenPart());
     }
 
     /** Whether the part takes a content type or part headers the caller supplies (D297, D298). */
@@ -226,23 +226,23 @@ public final class PythonParameterView {
     }
 
     public List<Boolean> partEncoded() {
-        return when(decided(d -> present(d.partEncoded())));
+        return when(decided(d -> OptionalBlock.isSet(d.partEncoded())));
     }
 
     public List<Boolean> formReservedValue() {
-        return when(decided(d -> present(d.formAllowReserved())));
+        return when(decided(d -> OptionalBlock.isSet(d.formAllowReserved())));
     }
 
     public List<Boolean> formPlainValue() {
-        return when(!decided(d -> present(d.formAllowReserved())));
+        return when(!decided(d -> OptionalBlock.isSet(d.formAllowReserved())));
     }
 
     public List<Boolean> partTyped() {
-        return when(decided(d -> present(d.partContentType())));
+        return when(decided(d -> OptionalBlock.isSet(d.partContentType())));
     }
 
     public List<Boolean> partUntyped() {
-        return when(!decided(d -> present(d.partContentType())));
+        return when(!decided(d -> OptionalBlock.isSet(d.partContentType())));
     }
 
     /** The Python expression of the nested encoding of a multipart part, or {@code None} when it declares none (#69). */

@@ -146,7 +146,7 @@ final class RubyDocValues {
 
     static Map<String, Object> scopeRow(final CodegenOperation operation) {
         final Object call = operation.vendorExtensions.get("decided");
-        final boolean scoped = call instanceof DecidedOperationView && truthy(((DecidedOperationView) call).callScopeSummary());
+        final boolean scoped = call instanceof DecidedOperationView && OptionalBlock.isSet(((DecidedOperationView) call).callScopeSummary());
         return Map.of("operationId", text(operation.operationId), "httpMethod", text(operation.httpMethod),
                 "path", text(operation.path), "unscoped", OptionalBlock.when(!scoped),
                 "scopes", OptionalBlock.of(

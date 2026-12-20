@@ -537,7 +537,7 @@ final class RubyOperationValues {
         final boolean cookieStyle = isSet(decided.cookieStyle());
         view.put("styledCookies", when(cookieStyle));
         view.put("plainCookies", when(!cookieStyle));
-        final boolean styledForm = truthy(decided.formStyled());
+        final boolean styledForm = OptionalBlock.isSet(decided.formStyled());
         view.put("requiredStyledForms", when(parameter.required && styledForm));
         view.put("requiredPlainForms", when(parameter.required && !styledForm));
         view.put("optionalStyledForms", when(!parameter.required && styledForm));
@@ -545,7 +545,7 @@ final class RubyOperationValues {
         final boolean formReserved = Boolean.TRUE.equals(decided.formAllowReserved());
         view.put("formAllowReserved", String.valueOf(formReserved));
         view.put("formReservedMarks", when(formReserved));
-        final boolean encoded = truthy(decided.partEncoded());
+        final boolean encoded = OptionalBlock.isSet(decided.partEncoded());
         view.put("partMarks", when(encoded));
         List<Map<String, Object>> parts = List.of();
         if (encoded) {

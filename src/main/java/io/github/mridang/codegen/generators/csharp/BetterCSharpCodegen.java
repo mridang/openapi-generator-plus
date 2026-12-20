@@ -2194,7 +2194,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The collection format argument of the value serializer. */
         public String collectionFormatArgument() {
-            return truthy(decided().paramCollectionFormat()) ? "\"" + p.collectionFormat + "\"" : "null";
+            return OptionalBlock.isSet(decided().paramCollectionFormat()) ? "\"" + p.collectionFormat + "\"" : "null";
         }
 
         /** Whether reserved characters are kept, as a C# literal. */
@@ -2238,34 +2238,34 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** A form field written by the value serializer. */
         public List<Boolean> styledFields() {
-            return OptionalBlock.when(truthy(decided().formStyled()));
+            return OptionalBlock.when(OptionalBlock.isSet(decided().formStyled()));
         }
 
         /** Whether a form field keeps reserved characters, as a C# literal. */
         public String formReservedLiteral() {
-            return String.valueOf(truthy(decided().formAllowReserved()));
+            return String.valueOf(OptionalBlock.isSet(decided().formAllowReserved()));
         }
 
         /** A form field that keeps reserved characters and is not styled. */
         public List<Boolean> reservedFields() {
-            return OptionalBlock.when(!truthy(decided().formStyled())
-                    && truthy(decided().formAllowReserved()));
+            return OptionalBlock.when(!OptionalBlock.isSet(decided().formStyled())
+                    && OptionalBlock.isSet(decided().formAllowReserved()));
         }
 
         /** A form field taken as it is. */
         public List<Boolean> plainFields() {
-            return OptionalBlock.when(!truthy(decided().formStyled())
-                    && !truthy(decided().formAllowReserved()));
+            return OptionalBlock.when(!OptionalBlock.isSet(decided().formStyled())
+                    && !OptionalBlock.isSet(decided().formAllowReserved()));
         }
 
         /** The opening of a multipart part that declares a content type or headers. */
         public List<Boolean> encodedParts() {
-            return OptionalBlock.when(truthy(decided().partEncoded()));
+            return OptionalBlock.when(OptionalBlock.isSet(decided().partEncoded()));
         }
 
         /** The content type and headers of a multipart part that declares any. */
         public List<Map<String, Object>> partTails() {
-            if (!truthy(decided().partEncoded())) {
+            if (!OptionalBlock.isSet(decided().partEncoded())) {
                 return List.of();
             }
             final Object contentType = decided().partContentType();

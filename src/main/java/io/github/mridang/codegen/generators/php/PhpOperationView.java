@@ -430,11 +430,11 @@ public final class PhpOperationView {
         }
         for (final CodegenParameter p : op.formParams) {
             final DecidedParameter d = decided(p);
-            final boolean styled = truthy(d.formStyled());
-            final boolean part = truthy(d.partEncoded());
+            final boolean styled = OptionalBlock.isSet(d.formStyled());
+            final boolean part = OptionalBlock.isSet(d.partEncoded());
             final boolean plain = !styled && !part;
             final Map<String, Object> out = new HashMap<>();
-            out.put("allowReserved", OptionalBlock.when(truthy(d.formAllowReserved())));
+            out.put("allowReserved", OptionalBlock.when(OptionalBlock.isSet(d.formAllowReserved())));
             out.put("requiredStyled", OptionalBlock.when(p.required && styled));
             out.put("requiredPart", OptionalBlock.when(p.required && part));
             out.put("requiredPlain", OptionalBlock.when(p.required && plain));
