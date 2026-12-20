@@ -10539,6 +10539,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put(
                 "constraintModelsBySubtype", ConstraintChecks.bySubtypeFirst(constraintModels));
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
+        int modelCount = 0;
+        for (final ModelsMap modelsMap : result.values()) {
+            modelCount += modelsMap.getModels().size();
+        }
+        additionalProperties.put("modelCount", modelCount);
         noteModels(result);
         final ModelDescriptor unionDescriptor = modelDescriptor();
         if (unionDescriptor.parentForm() == ModelDescriptor.ParentForm.UNION) {
