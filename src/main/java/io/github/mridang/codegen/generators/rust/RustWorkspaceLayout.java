@@ -36,14 +36,68 @@ final class RustWorkspaceLayout {
 
     private static final Pattern DECLARED = Pattern.compile("(?m)^pub (?:struct|enum|type|trait) ([A-Za-z0-9_]+)");
     private static final Pattern SIBLING = Pattern.compile("super::([A-Za-z0-9_]+)");
-    private static final Pattern CRATE_PATH = Pattern.compile("crate::([a-z_0-9]+(?:::[a-z_0-9]+)*)(::\\{([^}]*)\\})?");
-    private static final Pattern MODULE_LINE =
-            Pattern.compile("^((?:pub(?:\\(crate\\))? )?)mod ([a-z_0-9]+);$");
-    private static final Pattern ERRORS_LINE =
-            Pattern.compile("^((?:pub(?:\\(crate\\))? )?)(mod|use) ([a-z_0-9]+)(.*)$");
+    private static final Pattern CRATE_PATH = Pattern.compile("crate::[a-z_0-9:]+");
+    private static final Pattern NAME = Pattern.compile("[a-z_0-9]+");
     private static final String BASE64 = "base64_serde";
 
     private RustWorkspaceLayout() {}
+
+    /** One line of a module index: its visibility, whether it declares or re-exports, and the module it names. */
+    private static final class Declaration {
+        private final String visibility;
+        private final String kind;
+        private final String name;
+        private final String rest;
+
+        private Declaration(String visibility, String kind, String name, String rest) {
+            this.visibility = visibility;
+            this.kind = kind;
+            this.name = name;
+            this.rest = rest;
+        }
+
+        String visibility() {
+            return visibility;
+        }
+
+        String kind() {
+            return kind;
+        }
+
+        String name() {
+            return name;
+        }
+
+        String rest() {
+            return rest;
+        }
+
+        @Nullable
+        static Declaration of(String line) {
+            String visibility = "";
+            String text = line;
+            for (final String prefix : List.of("pub(crate) ", "pub ")) {
+                if (text.startsWith(prefix)) {
+                    visibility = prefix;
+                    text = text.substring(prefix.length());
+                    break;
+                }
+            }
+            for (final String kind : List.of("mod", "use")) {
+                if (text.startsWith(kind + " ")) {
+                    final String after = text.substring(kind.length() + 1);
+                    int end = 0;
+                    while (end < after.length() && (Character.isLowerCase(after.charAt(end)) || Character.isDigit(after.charAt(end)) || after.charAt(end) == '_')) {
+                        end++;
+                    }
+                    if (end > 0 && NAME.matcher(after.substring(0, end)).matches()) {
+                        return new Declaration(visibility, kind, after.substring(0, end), after.substring(end));
+                    }
+                }
+            }
+            return null;
+        }
+    }
 
     /**
      * Splits the crate under {@code out} when its models need more than one crate.
@@ -144,7 +198,7 @@ final class RustWorkspaceLayout {
         private List<String> modelStems(Path models) throws IOException {
             final List<String> stems = new ArrayList<>();
             try (Stream<Path> files = Files.list(models)) {
-                files.map(p -> p.getFileName().toString())
+                files.map(p -> Objects.requireNonNull(p.getFileName()).toString())
                         .filter(n -> n.endsWith(".rs") && !n.equals("mod.rs") && !n.equals(BASE64 + ".rs"))
                         .map(n -> n.substring(0, n.length() - 3))
                         .sorted()
@@ -267,12 +321,25 @@ final class RustWorkspaceLayout {
         private static void queue(Deque<String> todo, String content) {
             final Matcher m = CRATE_PATH.matcher(content);
             while (m.find()) {
-                final String base = m.group(1);
-                if (m.group(3) == null) {
+                String base = m.group().substring("crate::".length());
+                while (base.endsWith(":")) {
+                    base = base.substring(0, base.length() - 1);
+                }
+                if (m.end() >= content.length() || content.charAt(m.end()) != '{') {
                     todo.push(base);
                     continue;
                 }
-                for (final String item : topLevelItems(m.group(3))) {
+                int depth = 0;
+                int close = m.end();
+                while (close < content.length()) {
+                    if (content.charAt(close) == '{') {
+                        depth++;
+                    } else if (content.charAt(close) == '}' && --depth == 0) {
+                        break;
+                    }
+                    close++;
+                }
+                for (final String item : topLevelItems(content.substring(m.end() + 1, Math.min(close, content.length())))) {
                     todo.push(item.equals("self") ? base : base + "::" + item);
                 }
             }
@@ -330,7 +397,7 @@ final class RustWorkspaceLayout {
             for (final String stem : chunk) {
                 final Matcher m = CRATE_PATH.matcher(Objects.requireNonNull(text.get(stem)));
                 while (m.find()) {
-                    used.add(m.group(1).split("::", -1)[0]);
+                    used.add(m.group().substring("crate::".length()).split("::", -1)[0].replace(":", ""));
                 }
             }
             return used;
@@ -365,7 +432,7 @@ final class RustWorkspaceLayout {
                     continue;
                 }
                 final Path target = core.resolve("src").resolve(file);
-                Files.createDirectories(target.getParent());
+                Files.createDirectories(Objects.requireNonNull(target.getParent()));
                 Files.move(src.resolve(file), target);
             }
             moveErrors(core);
@@ -397,8 +464,8 @@ final class RustWorkspaceLayout {
             Files.createDirectories(target);
             final List<String> keep = new ArrayList<>();
             for (final String line : Files.readAllLines(errors.resolve("mod.rs"), StandardCharsets.UTF_8)) {
-                final Matcher m = ERRORS_LINE.matcher(line);
-                if (m.matches() && movedErrors.contains(m.group(3))) {
+                final Declaration d = Declaration.of(line);
+                if (d != null && movedErrors.contains(d.name())) {
                     keep.add(line);
                 }
             }
@@ -413,9 +480,10 @@ final class RustWorkspaceLayout {
             final Path lib = src.resolve("lib.rs");
             final List<String> lines = new ArrayList<>();
             for (final String line : Files.readAllLines(lib, StandardCharsets.UTF_8)) {
-                final Matcher m = MODULE_LINE.matcher(line);
-                if (m.matches() && moved.contains(m.group(2)) && !m.group(2).equals("errors")) {
-                    lines.add(m.group(1) + "use " + crateName + "_core::" + m.group(2) + ";");
+                final Declaration d = Declaration.of(line);
+                if (d != null && d.kind().equals("mod") && d.rest().equals(";") && moved.contains(d.name())
+                        && !d.name().equals("errors")) {
+                    lines.add(d.visibility() + "use " + crateName + "_core::" + d.name() + ";");
                 } else {
                     lines.add(line);
                 }
@@ -430,10 +498,10 @@ final class RustWorkspaceLayout {
             }
             final List<String> lines = new ArrayList<>();
             for (final String line : Files.readAllLines(mod, StandardCharsets.UTF_8)) {
-                final Matcher m = ERRORS_LINE.matcher(line);
-                if (m.matches() && m.group(2).equals("mod") && movedErrors.contains(m.group(3))) {
-                    if (!m.group(1).isEmpty()) {
-                        lines.add("pub use " + crateName + "_core::errors::" + m.group(3) + ";");
+                final Declaration d = Declaration.of(line);
+                if (d != null && d.kind().equals("mod") && movedErrors.contains(d.name())) {
+                    if (!d.visibility().isEmpty()) {
+                        lines.add("pub use " + crateName + "_core::errors::" + d.name() + ";");
                     }
                 } else {
                     lines.add(line);
