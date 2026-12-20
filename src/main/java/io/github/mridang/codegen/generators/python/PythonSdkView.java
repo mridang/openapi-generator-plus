@@ -31,7 +31,7 @@ public final class PythonSdkView {
     }
 
     private boolean has(String key) {
-        return PythonParameterView.present(data.get(key));
+        return OptionalBlock.isSet(data.get(key));
     }
 
     private List<Boolean> when(String key) {
@@ -212,8 +212,8 @@ public final class PythonSdkView {
             row.put("pyUrl", literal.apply(String.valueOf(row.get("serverUrl"))));
             optional(row, "pyDescription", row.get("serverDescription"));
             optional(row, "pyName", row.get("serverName"));
-            row.put("pyDescribed", OptionalBlock.when(PythonParameterView.present(row.get("serverDescription"))));
-            final boolean variables = PythonParameterView.present(row.get("hasVariables"));
+            row.put("pyDescribed", OptionalBlock.when(OptionalBlock.isSet(row.get("serverDescription"))));
+            final boolean variables = OptionalBlock.isSet(row.get("hasVariables"));
             row.put("pyWithVariables", OptionalBlock.when(variables));
             row.put("pyWithoutVariables", OptionalBlock.when(!variables));
             final List<Map<String, Object>> rows = new ArrayList<>();
@@ -233,7 +233,7 @@ public final class PythonSdkView {
         optional(row, "pyDescription", row.get("varDescription"));
         final List<Map<String, String>> values = new ArrayList<>();
         final Object declared = row.get("varEnumValues");
-        final List<?> items = PythonParameterView.present(row.get("hasEnumValues")) && declared instanceof List
+        final List<?> items = OptionalBlock.isSet(row.get("hasEnumValues")) && declared instanceof List
                 ? (List<?>) declared
                 : List.of();
         for (int i = 0; i < items.size(); i++) {
@@ -247,7 +247,7 @@ public final class PythonSdkView {
 
     /** Puts the literal of a value under {@code key}, and whether there is none under {@code keyMissing}. */
     private void optional(Map<String, Object> row, String key, @Nullable Object value) {
-        final boolean present = value != null && PythonParameterView.present(value);
+        final boolean present = value != null && OptionalBlock.isSet(value);
         row.put(key, OptionalBlock.of(present ? literal.apply(String.valueOf(value)) : null));
         row.put(key + "Missing", OptionalBlock.when(!present));
     }
@@ -288,8 +288,8 @@ public final class PythonSdkView {
             checks.add(copied);
         }
         row.put("pyChecks", checks);
-        row.put("pyNested", OptionalBlock.when(PythonParameterView.present(row.get("hasNestedModel"))));
-        row.put("pyNestedItems", OptionalBlock.when(PythonParameterView.present(row.get("hasNestedItemsModel"))));
+        row.put("pyNested", OptionalBlock.when(OptionalBlock.isSet(row.get("hasNestedModel"))));
+        row.put("pyNestedItems", OptionalBlock.when(OptionalBlock.isSet(row.get("hasNestedItemsModel"))));
         return row;
     }
 
@@ -309,7 +309,7 @@ public final class PythonSdkView {
 
     /** Puts whether a flag is set under {@code key}, and whether it is not under {@code keyOff}. */
     private static void flag(Map<String, Object> row, String key, @Nullable Object value) {
-        final boolean set = PythonParameterView.present(value);
+        final boolean set = OptionalBlock.isSet(value);
         row.put(key, OptionalBlock.when(set));
         row.put(key + "Off", OptionalBlock.when(!set));
     }
@@ -353,7 +353,7 @@ public final class PythonSdkView {
         row.put("pyStreamOnly", OptionalBlock.when(streamOnly));
         row.put("pyNotStreamOnly", OptionalBlock.when(!streamOnly));
         final boolean scoped =
-                call instanceof DecidedOperationView && PythonParameterView.present(((DecidedOperationView) call).callScopeSummary());
+                call instanceof DecidedOperationView && OptionalBlock.isSet(((DecidedOperationView) call).callScopeSummary());
         row.put("pyScoped", OptionalBlock.when(scoped));
         row.put("pyUnscoped", OptionalBlock.when(!scoped));
         final Object view = operation.vendorExtensions.get("op");
@@ -417,7 +417,7 @@ public final class PythonSdkView {
         for (final Object item : list("roundTripModels")) {
             final Object model = ((Map<?, ?>) item).get("model");
             if (model instanceof CodegenModel
-                    && !PythonParameterView.present(((CodegenModel) model).vendorExtensions.get("isTuple"))) {
+                    && !OptionalBlock.isSet(((CodegenModel) model).vendorExtensions.get("isTuple"))) {
                 out.add(((CodegenModel) model).classname);
             }
         }

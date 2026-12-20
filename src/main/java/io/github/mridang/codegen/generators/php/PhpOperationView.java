@@ -58,18 +58,9 @@ public final class PhpOperationView {
         view.parameters();
     }
 
-    static boolean truthy(@Nullable Object value) {
-        if (value == null || Boolean.FALSE.equals(value)) {
-            return false;
-        }
-        if (value instanceof Collection) {
-            return !((Collection<?>) value).isEmpty();
-        }
-        return !"".equals(value);
-    }
 
     private boolean flag(String key) {
-        return truthy(decorators.get(key));
+        return OptionalBlock.isSet(decorators.get(key));
     }
 
     private List<?> list(String key) {
@@ -107,7 +98,7 @@ public final class PhpOperationView {
             final Map<String, Object> row = new HashMap<>();
             row.put("heading", text.comment(field(example, "heading")));
             row.put("summaries", filled(text.comment(field(example, "summary"))));
-            row.put("descriptions", truthy(example.get("hasDescription"))
+            row.put("descriptions", OptionalBlock.isSet(example.get("hasDescription"))
                     ? List.of(text.comment(field(example, "description")))
                     : List.of());
             row.put("value", text.comment(field(example, "value")));
@@ -137,13 +128,13 @@ public final class PhpOperationView {
             final List<Map<String, Object>> method = new ArrayList<>();
             final List<Map<String, Object>> info = new ArrayList<>();
             for (final CodegenParameter p : op.pathParams) {
-                final boolean bare = truthy(p.vendorExtensions.get("needsPhpDoc"));
+                final boolean bare = OptionalBlock.isSet(p.vendorExtensions.get("needsPhpDoc"));
                 method.add(parameterTag(p, contract, "", bare, true));
                 info.add(parameterTag(p, contract, "", bare, false));
             }
             final CodegenParameter body = op.bodyParam;
             if (body != null) {
-                final boolean bare = contract ? truthy(body.vendorExtensions.get("needsPhpDoc")) : body.isArray;
+                final boolean bare = contract ? OptionalBlock.isSet(body.vendorExtensions.get("needsPhpDoc")) : body.isArray;
                 final String orNull = body.required ? "" : "|null";
                 method.add(parameterTag(body, contract, orNull, bare, true));
                 info.add(parameterTag(body, contract, orNull, bare, false));
@@ -263,7 +254,7 @@ public final class PhpOperationView {
     /** How the success type of an operation is named to the deserializer. */
     static String returnTypeSpelling(CodegenOperation op) {
         final CodegenProperty property = op.returnProperty;
-        if (truthy(op.returnContainer)) {
+        if (OptionalBlock.isSet(op.returnContainer)) {
             final String items = property == null || property.items == null ? "" : deserializedAs(property.items);
             return "'" + op.returnType + "<" + items + ">'";
         }
@@ -339,22 +330,22 @@ public final class PhpOperationView {
     }
 
     private static boolean guarded(CodegenParameter p) {
-        return p.required && !p.isUuid && truthy(p.vendorExtensions.get("phpStringTyped"));
+        return p.required && !p.isUuid && OptionalBlock.isSet(p.vendorExtensions.get("phpStringTyped"));
     }
 
     private void pages(Map<String, Object> out) {
         final Object value = decorators.get("pagination");
         final Map<?, ?> pagination = value instanceof Map ? (Map<?, ?>) value : Map.of();
         out.put("paged", OptionalBlock.when(returns() && flag("hasPagesMethod")));
-        final boolean urlPaged = truthy(pagination.get("isUrlPaged"));
+        final boolean urlPaged = OptionalBlock.isSet(pagination.get("isUrlPaged"));
         out.put("urlPaged", OptionalBlock.when(urlPaged));
         for (final String style : List.of("Token", "Id", "Offset", "Page", "Link", "Body")) {
-            out.put("paged" + style, OptionalBlock.when(truthy(pagination.get("is" + style))));
+            out.put("paged" + style, OptionalBlock.when(OptionalBlock.isSet(pagination.get("is" + style))));
         }
-        final boolean more = truthy(pagination.get("hasHasMore"));
+        final boolean more = OptionalBlock.isSet(pagination.get("hasHasMore"));
         out.put("hasMore", OptionalBlock.when(more));
         out.put("noHasMore", OptionalBlock.when(!more));
-        final boolean fromBody = truthy(pagination.get("itemsFromBody"));
+        final boolean fromBody = OptionalBlock.isSet(pagination.get("itemsFromBody"));
         out.put("itemsFromBody", OptionalBlock.when(fromBody));
         out.put("itemsFromProperty", OptionalBlock.when(!fromBody));
 
@@ -370,8 +361,8 @@ public final class PhpOperationView {
                 forwards.computeIfAbsent(kind, k -> new ArrayList<>()).add(field(argument, "phpForward" + kind));
             }
             leadingUrl.append(field(argument, "phpForwardUrl")).append(", ");
-            if (truthy(argument.get("isOptions"))) {
-                final boolean optional = truthy(argument.get("nullable"));
+            if (OptionalBlock.isSet(argument.get("isOptions"))) {
+                final boolean optional = OptionalBlock.isSet(argument.get("nullable"));
                 optionsDefaults = OptionalBlock.of(optional ? field(argument, "dataType") : null);
                 optionsPassed = OptionalBlock.when(!optional);
             }
@@ -439,11 +430,11 @@ public final class PhpOperationView {
         }
         for (final CodegenParameter p : op.formParams) {
             final DecidedParameter d = decided(p);
-            final boolean styled = truthy(d.formStyled());
-            final boolean part = truthy(d.partEncoded());
+            final boolean styled = OptionalBlock.isSet(d.formStyled());
+            final boolean part = OptionalBlock.isSet(d.partEncoded());
             final boolean plain = !styled && !part;
             final Map<String, Object> out = new HashMap<>();
-            out.put("allowReserved", OptionalBlock.when(truthy(d.formAllowReserved())));
+            out.put("allowReserved", OptionalBlock.when(OptionalBlock.isSet(d.formAllowReserved())));
             out.put("requiredStyled", OptionalBlock.when(p.required && styled));
             out.put("requiredPart", OptionalBlock.when(p.required && part));
             out.put("requiredPlain", OptionalBlock.when(p.required && plain));

@@ -31,20 +31,17 @@ final class CSharpSupportingText {
         this.singleLine = singleLine;
     }
 
-    private static boolean truthy(@Nullable Object value) {
-        return value != null && !Boolean.FALSE.equals(value);
-    }
 
     private static List<?> rows(@Nullable Object value) {
         return value instanceof List ? (List<?>) value : List.of();
     }
 
     private List<Boolean> when(String key) {
-        return OptionalBlock.when(truthy(lookup.apply(key)));
+        return OptionalBlock.when(OptionalBlock.isSet(lookup.apply(key)));
     }
 
     private List<Boolean> unless(String key) {
-        return OptionalBlock.when(!truthy(lookup.apply(key)));
+        return OptionalBlock.when(!OptionalBlock.isSet(lookup.apply(key)));
     }
 
     /** Adds every list and value the client-wide templates read to {@code out}. */
@@ -66,7 +63,7 @@ final class CSharpSupportingText {
         final List<Object> groups = apiGroups();
         out.put("csFirstApiGroups", groups.isEmpty() ? List.of() : List.of(groups.get(0)));
         final List<?> errors = rows(lookup.apply("errorSchemas"));
-        out.put("csFirstErrorSchemas", truthy(lookup.apply("hasErrorSchemas")) && !errors.isEmpty()
+        out.put("csFirstErrorSchemas", OptionalBlock.isSet(lookup.apply("hasErrorSchemas")) && !errors.isEmpty()
                 ? List.of(errors.get(0)) : List.of());
         completeSchemeTests();
         putDocs(out);
@@ -119,7 +116,7 @@ final class CSharpSupportingText {
         out.put("csBinaryExamples", example("binaryStream", CSharpSupportingText::bodyIsModel));
         out.put("csJsonLinesExamples", example("jsonLinesStream", CSharpSupportingText::streamUsesModels));
         out.put("csSseExamples", example("sseStream", CSharpSupportingText::streamUsesModels));
-        out.put("csPagedExamples", example("paged", op -> truthy(decided(op).callPagination() instanceof Map
+        out.put("csPagedExamples", example("paged", op -> OptionalBlock.isSet(decided(op).callPagination() instanceof Map
                 ? ((Map<?, ?>) Objects.requireNonNull(decided(op).callPagination())).get("itemModel") : null)));
         out.put("csFirstModels", firstModels());
     }
@@ -137,7 +134,7 @@ final class CSharpSupportingText {
     }
 
     private static Map<String, Object> scopeRow(CodegenOperation op) {
-        final boolean scoped = truthy(decided(op).callScopeSummary());
+        final boolean scoped = OptionalBlock.isSet(decided(op).callScopeSummary());
         final Object summary = op.vendorExtensions.get("op") instanceof Map
                 ? ((Map<?, ?>) Objects.requireNonNull(op.vendorExtensions.get("op"))).get("scopeSummary") : null;
         final Map<String, Object> row = new HashMap<>();
@@ -153,7 +150,7 @@ final class CSharpSupportingText {
         final Object found = lookup.apply(kind + "Operation");
         final Object group = lookup.apply(kind + "Group");
         final String flag = "has" + Character.toUpperCase(kind.charAt(0)) + kind.substring(1) + "Operation";
-        if (!truthy(lookup.apply(flag)) || !(found instanceof CodegenOperation) || !(group instanceof Map)) {
+        if (!OptionalBlock.isSet(lookup.apply(flag)) || !(found instanceof CodegenOperation) || !(group instanceof Map)) {
             return List.of();
         }
         final CodegenOperation op = (CodegenOperation) found;
@@ -209,14 +206,14 @@ final class CSharpSupportingText {
         for (final Object entry : rows(lookup.apply("schemeAuthTests"))) {
             final Map<String, Object> scheme = (Map<String, Object>) entry;
             SCHEME_TEST_FLAGS.forEach(
-                    (flag, list) -> scheme.put(list, OptionalBlock.when(truthy(scheme.get(flag)))));
-            scheme.put("csNotBasics", OptionalBlock.when(!truthy(scheme.get("isBasic"))));
+                    (flag, list) -> scheme.put(list, OptionalBlock.when(OptionalBlock.isSet(scheme.get(flag)))));
+            scheme.put("csNotBasics", OptionalBlock.when(!OptionalBlock.isSet(scheme.get("isBasic"))));
             final List<?> variables = rows(scheme.get("envVars"));
             for (int i = 0; i < variables.size(); i++) {
                 final Map<String, Object> variable = (Map<String, Object>) variables.get(i);
                 variable.put("separators", OptionalBlock.when(i < variables.size() - 1));
-                variable.put("csUris", OptionalBlock.when(truthy(variable.get("isUri"))));
-                variable.put("csStrings", OptionalBlock.when(!truthy(variable.get("isUri"))));
+                variable.put("csUris", OptionalBlock.when(OptionalBlock.isSet(variable.get("isUri"))));
+                variable.put("csStrings", OptionalBlock.when(!OptionalBlock.isSet(variable.get("isUri"))));
             }
         }
     }
@@ -226,7 +223,7 @@ final class CSharpSupportingText {
         final Object group = lookup.apply("exampleOperationGroup");
         final List<Map<String, Object>> returning = new ArrayList<>();
         final List<Map<String, Object>> plain = new ArrayList<>();
-        if (truthy(lookup.apply("hasExampleOperation")) && example instanceof CodegenOperation
+        if (OptionalBlock.isSet(lookup.apply("hasExampleOperation")) && example instanceof CodegenOperation
                 && group instanceof Map) {
             final CodegenOperation op = (CodegenOperation) example;
             final Map<String, Object> call = Map.of(
@@ -278,11 +275,11 @@ final class CSharpSupportingText {
     private void putPackage(Map<String, Object> out) {
         final Object appName = lookup.apply("appName");
         final Object description = lookup.apply("appDescription");
-        out.put("csTitle", truthy(appName) ? appName : lookup.apply("packageName"));
+        out.put("csTitle", OptionalBlock.isSet(appName) ? appName : lookup.apply("packageName"));
         out.put("csAppNames", OptionalBlock.of(appName));
         out.put("csDescribed", when("appDescription"));
         out.put("csUndescribed", unless("appDescription"));
-        out.put("csDescriptionLines", truthy(description)
+        out.put("csDescriptionLines", OptionalBlock.isSet(description)
                 ? List.of(singleLine.apply(String.valueOf(description))) : List.of());
         out.put("csSpdxLicenses", when("licenseIsSpdx"));
         out.put("csLicenseFiles", unless("licenseIsSpdx"));
@@ -293,7 +290,7 @@ final class CSharpSupportingText {
     }
 
     private List<String> literals(@Nullable Object value) {
-        return truthy(value) ? List.of(literal.apply(String.valueOf(value))) : List.of();
+        return OptionalBlock.isSet(value) ? List.of(literal.apply(String.valueOf(value))) : List.of();
     }
 
     private void putServers(Map<String, Object> out) {
@@ -309,9 +306,9 @@ final class CSharpSupportingText {
             row.put("descriptionTexts", CSharpXmlText.ifPresent(description));
             row.put("urlLiteral", literal.apply(url == null ? "" : String.valueOf(url)));
             row.put("descriptionLiterals", literals(description));
-            row.put("nullDescriptions", OptionalBlock.when(!truthy(description)));
+            row.put("nullDescriptions", OptionalBlock.when(!OptionalBlock.isSet(description)));
             row.put("nameLiterals", literals(server.get("serverName")));
-            final boolean variables = truthy(server.get("hasVariables"));
+            final boolean variables = OptionalBlock.isSet(server.get("hasVariables"));
             row.put("plains", OptionalBlock.when(!variables));
             row.put("templated", OptionalBlock.when(variables));
             final List<Map<String, Object>> declared = new ArrayList<>();
@@ -322,7 +319,7 @@ final class CSharpSupportingText {
                 final Object value = variable.get("varDefault");
                 printed.put("defaultLiteral", literal.apply(value == null ? "" : String.valueOf(value)));
                 printed.put("descriptionLiterals", literals(variable.get("varDescription")));
-                printed.put("nullDescriptions", OptionalBlock.when(!truthy(variable.get("varDescription"))));
+                printed.put("nullDescriptions", OptionalBlock.when(!OptionalBlock.isSet(variable.get("varDescription"))));
                 printed.put("varEnumValuesLiteral", variable.get("varEnumValuesLiteral"));
                 declared.add(printed);
             }
@@ -361,8 +358,8 @@ final class CSharpSupportingText {
         for (final Object model : rows(lookup.apply("constraintModels"))) {
             for (final Object entry : rows(((CodegenModel) model).vendorExtensions.get("constraintProps"))) {
                 final Map<String, Object> view = (Map<String, Object>) entry;
-                view.put("csNested", OptionalBlock.when(truthy(view.get("hasNestedModel"))));
-                view.put("csNestedItems", OptionalBlock.when(truthy(view.get("hasNestedItemsModel"))));
+                view.put("csNested", OptionalBlock.when(OptionalBlock.isSet(view.get("hasNestedModel"))));
+                view.put("csNestedItems", OptionalBlock.when(OptionalBlock.isSet(view.get("hasNestedItemsModel"))));
                 for (final Object check : rows(view.get("checks"))) {
                     final Map<String, Object> row = (Map<String, Object>) check;
                     row.put("csMessageLiteral", literal.apply(String.valueOf(row.get("message"))));
@@ -376,19 +373,19 @@ final class CSharpSupportingText {
         final List<String> statuses = new ArrayList<>();
         rows(schema.get("statuses")).forEach(status -> statuses.add(String.valueOf(status)));
         schema.put("csStatuses", String.join(", ", statuses));
-        schema.put("csFamilies", OptionalBlock.when(truthy(schema.get("parentIsFamily"))));
+        schema.put("csFamilies", OptionalBlock.when(OptionalBlock.isSet(schema.get("parentIsFamily"))));
     }
 
     /** Decides what the template of a per-scheme authenticator prints. */
     @SuppressWarnings("unchecked")
     static void completeScheme(Map<String, Object> context) {
-        context.put("csDeprecations", OptionalBlock.when(truthy(context.get("schemeDeprecated"))));
-        context.put("csMetadataUrls", OptionalBlock.when(truthy(context.get("hasOAuth2MetadataUrl"))));
-        context.put("csBearers", OptionalBlock.when(truthy(context.get("isBearer"))));
+        context.put("csDeprecations", OptionalBlock.when(OptionalBlock.isSet(context.get("schemeDeprecated"))));
+        context.put("csMetadataUrls", OptionalBlock.when(OptionalBlock.isSet(context.get("hasOAuth2MetadataUrl"))));
+        context.put("csBearers", OptionalBlock.when(OptionalBlock.isSet(context.get("isBearer"))));
         for (final Object entry : rows(Objects.requireNonNull(context.get("credentialParams")))) {
             final Map<String, Object> param = (Map<String, Object>) entry;
-            param.put("csUris", OptionalBlock.when(truthy(param.get("isUri"))));
-            param.put("csStrings", OptionalBlock.when(!truthy(param.get("isUri"))));
+            param.put("csUris", OptionalBlock.when(OptionalBlock.isSet(param.get("isUri"))));
+            param.put("csStrings", OptionalBlock.when(!OptionalBlock.isSet(param.get("isUri"))));
         }
     }
 }

@@ -1,6 +1,6 @@
 package io.github.mridang.codegen.generators.go;
 
-import static io.github.mridang.codegen.generators.go.GoOperationView.set;
+import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
@@ -28,7 +28,7 @@ public final class GoParameterView {
     }
 
     private boolean content() {
-        return set(decided().paramGoContent());
+        return isSet(decided().paramGoContent());
     }
 
     /** One item when the value is encoded by the serializer of the media type it declares. */

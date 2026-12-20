@@ -33,25 +33,25 @@ final class KotlinOptionsViews {
                 }
             }
         }
-        context.put("uuidOptIns", OptionalBlock.when(KotlinApiViews.present(context.get("usesUuid"))));
-        context.put("copies", OptionalBlock.when(KotlinApiViews.present(context.get("hasCopy"))));
+        context.put("uuidOptIns", OptionalBlock.when(OptionalBlock.isSet(context.get("usesUuid"))));
+        context.put("copies", OptionalBlock.when(OptionalBlock.isSet(context.get("hasCopy"))));
     }
 
     static void parameter(Map<String, Object> row, UnaryOperator<String> comment) {
-        final boolean deprecated = KotlinApiViews.present(row.get("deprecated"));
-        final boolean exampled = KotlinApiViews.present(row.get("hasPluralExamples"));
+        final boolean deprecated = OptionalBlock.isSet(row.get("deprecated"));
+        final boolean exampled = OptionalBlock.isSet(row.get("hasPluralExamples"));
         final Object description = row.get("description");
-        final String text = KotlinApiViews.present(description) ? comment.apply(String.valueOf(description)) : null;
+        final String text = OptionalBlock.isSet(description) ? comment.apply(String.valueOf(description)) : null;
         row.put("deprecatedDocs", OptionalBlock.of(deprecated ? text : null));
         row.put("bareDeprecatedDocs", OptionalBlock.when(deprecated && text == null));
         row.put("deprecations", OptionalBlock.when(deprecated));
         row.put("exampleDocs", OptionalBlock.when(!deprecated && exampled));
         row.put("exampleDescriptions", OptionalBlock.of(!deprecated && exampled ? text : null));
         row.put("plainDocs", OptionalBlock.of(!deprecated && !exampled ? text : null));
-        row.put("nullMarks", OptionalBlock.when(KotlinApiViews.present(row.get("requiredNullable"))));
+        row.put("nullMarks", OptionalBlock.when(OptionalBlock.isSet(row.get("requiredNullable"))));
         final Object value = row.get("defaultValue");
-        final boolean defaulted = KotlinApiViews.present(row.get("isBodyParam")) && KotlinApiViews.present(value);
-        final boolean string = KotlinApiViews.present(row.get("isString"));
+        final boolean defaulted = OptionalBlock.isSet(row.get("isBodyParam")) && OptionalBlock.isSet(value);
+        final boolean string = OptionalBlock.isSet(row.get("isString"));
         row.put("stringDefaults", OptionalBlock.of(defaulted && string ? value : null));
         row.put("literalDefaults", OptionalBlock.of(defaulted && !string ? value : null));
         row.put("nullDefaults", OptionalBlock.when(!defaulted));

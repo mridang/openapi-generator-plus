@@ -42,7 +42,7 @@ public final class PythonPropertyView {
     }
 
     private static boolean defaulted(DecidedModel.Field field) {
-        return PythonParameterView.present(field.defaultText());
+        return OptionalBlock.isSet(field.defaultText());
     }
 
     /** The decided field, as the context its declaration is written in. */

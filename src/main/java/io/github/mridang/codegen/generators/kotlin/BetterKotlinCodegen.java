@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
@@ -1244,8 +1245,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     static void spellRequest(CodegenOperation op, String classname) {
         final Object view = op.vendorExtensions.get("decided");
         final boolean passed = view instanceof DecidedOperationView
-                && truthy(((DecidedOperationView) view).callHasOptions())
-                && truthy(((DecidedOperationView) view).callOptionsRequired());
+                && OptionalBlock.isSet(((DecidedOperationView) view).callHasOptions())
+                && OptionalBlock.isSet(((DecidedOperationView) view).callOptionsRequired());
         op.vendorExtensions.put("kotlinOptionsAccess", passed ? "." : "?.");
         op.vendorExtensions.put("ktRequest", KotlinRequestViews.of(op, classname));
     }
@@ -1350,9 +1351,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return "ValueSerializer.partEncoding(" + type + ", listOf(" + String.join(", ", pairs) + ")" + nested + ")";
     }
 
-    private static boolean truthy(@Nullable Object value) {
-        return value != null && !Boolean.FALSE.equals(value) && !"".equals(value);
-    }
 
 
     /**

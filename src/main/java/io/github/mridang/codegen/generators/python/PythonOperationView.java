@@ -54,16 +54,16 @@ public final class PythonOperationView {
     }
 
     private boolean flag(String key) {
-        return PythonParameterView.present(decorators.get(key));
+        return OptionalBlock.isSet(decorators.get(key));
     }
 
     private boolean extension(String key) {
-        return PythonParameterView.present(operation.vendorExtensions.get(key));
+        return OptionalBlock.isSet(operation.vendorExtensions.get(key));
     }
 
     private boolean paged(String key) {
         final Object pagination = decorators.get("pagination");
-        return pagination instanceof Map && PythonParameterView.present(((Map<?, ?>) pagination).get(key));
+        return pagination instanceof Map && OptionalBlock.isSet(((Map<?, ?>) pagination).get(key));
     }
 
     private static List<Boolean> when(boolean printed) {
@@ -103,7 +103,7 @@ public final class PythonOperationView {
     }
 
     public List<Boolean> sseTerminators() {
-        return when(flag("streamsSse") && PythonParameterView.present(properties.get("hasSseTerminator")));
+        return when(flag("streamsSse") && OptionalBlock.isSet(properties.get("hasSseTerminator")));
     }
 
     /** The suffix of the base method that opens the stream. */
@@ -128,7 +128,7 @@ public final class PythonOperationView {
     public List<Map<String, Object>> successResponses() {
         final List<Map<String, Object>> rows = separated(decorators.get("successResponses"), "");
         for (final Map<String, Object> row : rows) {
-            final boolean range = PythonParameterView.present(row.get("isRange"));
+            final boolean range = OptionalBlock.isSet(row.get("isRange"));
             row.put("pyRanges", when(range));
             row.put("pyExacts", when(!range));
         }
@@ -359,7 +359,7 @@ public final class PythonOperationView {
     public List<Map<String, Object>> examples() {
         final List<Map<String, Object>> rows = separated(decorators.get("operationExamples"), "");
         for (final Map<String, Object> row : rows) {
-            row.put("pyDescribed", when(PythonParameterView.present(row.get("hasDescription"))));
+            row.put("pyDescribed", when(OptionalBlock.isSet(row.get("hasDescription"))));
         }
         return rows;
     }

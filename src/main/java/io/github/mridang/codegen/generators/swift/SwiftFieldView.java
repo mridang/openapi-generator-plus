@@ -46,7 +46,7 @@ public final class SwiftFieldView {
     }
 
     private boolean defaulted() {
-        return SwiftOperationView.truthy(field.defaultText());
+        return OptionalBlock.isSet(field.defaultText());
     }
 
     /** The name of the property. */
@@ -111,7 +111,7 @@ public final class SwiftFieldView {
 
     /** The checked number reader of the property, when it has one. */
     private boolean checked() {
-        return SwiftOperationView.truthy(field.checkedNumber());
+        return OptionalBlock.isSet(field.checkedNumber());
     }
 
     /** The arity of the tuple the property holds, when it holds one. */

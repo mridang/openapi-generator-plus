@@ -14,11 +14,11 @@ public final class RustSchemaErrorView {
     }
 
     private List<Boolean> when(String key) {
-        return OptionalBlock.when(RustTexts.given(schema.get(key)));
+        return OptionalBlock.when(OptionalBlock.isSet(schema.get(key)));
     }
 
     public List<Boolean> parentImported() {
-        return OptionalBlock.when(!RustTexts.given(schema.get("parentIsApi")));
+        return OptionalBlock.when(!OptionalBlock.isSet(schema.get("parentIsApi")));
     }
 
     public List<Boolean> isApi() {

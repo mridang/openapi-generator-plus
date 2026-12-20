@@ -48,11 +48,11 @@ final class PhpSupportView {
         final DecidedClient client = data.get("decided") instanceof DecidedClient
                 ? (DecidedClient) data.get("decided")
                 : null;
-        out.put("digests", OptionalBlock.when(client != null && truthy(client.clientHasDigestAuth())));
+        out.put("digests", OptionalBlock.when(client != null && OptionalBlock.isSet(client.clientHasDigestAuth())));
         out.put("apiKeyRedirects",
-                OptionalBlock.when(client != null && truthy(client.clientHasApiKeyHeaderNames())));
+                OptionalBlock.when(client != null && OptionalBlock.isSet(client.clientHasApiKeyHeaderNames())));
         out.put("deviceAuthorizations",
-                OptionalBlock.when(client != null && truthy(client.clientHasOAuth2DeviceAuthorization())));
+                OptionalBlock.when(client != null && OptionalBlock.isSet(client.clientHasOAuth2DeviceAuthorization())));
         for (final String[] scheme : new String[][] {
                 {"apiKeySchemes", "apiKeyScheme"}, {"bearerSchemes", "bearerScheme"}, {"basicSchemes", "basicScheme"},
                 {"authCodeSchemes", "oauthAuthCodeScheme"}, {"clientCredentialsSchemes", "oauthClientCredentialsScheme"},
@@ -65,30 +65,30 @@ final class PhpSupportView {
                 ? Map.of("schemes", metadata)
                 : null));
         final Object errors = data.get("errorSchemas");
-        out.put("firstErrorSchemas", OptionalBlock.of(truthy(data.get("hasErrorSchemas"))
+        out.put("firstErrorSchemas", OptionalBlock.of(OptionalBlock.isSet(data.get("hasErrorSchemas"))
                 && errors instanceof List && !((List<?>) errors).isEmpty()
                 ? ((List<?>) errors).get(0)
                 : null));
-        out.put("examples", OptionalBlock.when(truthy(data.get("generateExamples"))));
+        out.put("examples", OptionalBlock.when(OptionalBlock.isSet(data.get("generateExamples"))));
         out.put("exampleCalls", OptionalBlock.of(exampleCall()));
-        out.put("noExampleCalls", OptionalBlock.when(!truthy(data.get("hasExampleOperation"))));
-        final boolean unitTests = truthy(data.get("emitUnitTests"));
+        out.put("noExampleCalls", OptionalBlock.when(!OptionalBlock.isSet(data.get("hasExampleOperation"))));
+        final boolean unitTests = OptionalBlock.isSet(data.get("emitUnitTests"));
         out.put("unitTests", OptionalBlock.when(unitTests));
         out.put("noUnitTests", OptionalBlock.when(!unitTests));
-        out.put("integrationTests", OptionalBlock.when(truthy(data.get("generateTests"))));
+        out.put("integrationTests", OptionalBlock.when(OptionalBlock.isSet(data.get("generateTests"))));
         final Object description = data.get("appDescription");
         out.put("descriptions", OptionalBlock.of(description == null ? null : jsonText.apply(description.toString())));
         out.put("defaultDescriptions", OptionalBlock.when(description == null));
         out.put("roundTripClasses", roundTripClasses());
-        final boolean clientSchemes = client != null && truthy(client.clientHasClientSchemes());
+        final boolean clientSchemes = client != null && OptionalBlock.isSet(client.clientHasClientSchemes());
         out.put("clientSchemes", OptionalBlock.when(clientSchemes));
         out.put("noClientSchemes", OptionalBlock.when(!clientSchemes));
-        out.put("wrapperTests", OptionalBlock.when(truthy(data.get("hasSchemeCredentials"))));
+        out.put("wrapperTests", OptionalBlock.when(OptionalBlock.isSet(data.get("hasSchemeCredentials"))));
         out.put("firstSchemeCredentials", first(data.get("schemeCredentials")));
         out.put("firstGroups", firstGroup());
         final Object constrained = data.get("constraintModelsBySubtype");
-        out.put("constrained", OptionalBlock.when(truthy(data.get("hasConstraintModels"))));
-        out.put("unconstrained", OptionalBlock.when(!truthy(constrained)));
+        out.put("constrained", OptionalBlock.when(OptionalBlock.isSet(data.get("hasConstraintModels"))));
+        out.put("unconstrained", OptionalBlock.when(!OptionalBlock.isSet(constrained)));
         out.put("servers", servers());
         return out;
     }
@@ -108,15 +108,6 @@ final class PhpSupportView {
         return operations == null ? List.of() : List.of(operations);
     }
 
-    static boolean truthy(@Nullable final Object value) {
-        if (value instanceof Boolean) {
-            return (Boolean) value;
-        }
-        if (value instanceof Collection) {
-            return !((Collection<?>) value).isEmpty();
-        }
-        return value != null;
-    }
 
     private static List<Map<String, Object>> scheme(@Nullable final Object scheme) {
         if (!(scheme instanceof Map)) {
@@ -124,14 +115,14 @@ final class PhpSupportView {
         }
         final Map<String, Object> out = new HashMap<>();
         ((Map<?, ?>) scheme).forEach((key, value) -> out.put(String.valueOf(key), value));
-        out.put("scoped", OptionalBlock.when(truthy(out.get("hasScopes"))));
+        out.put("scoped", OptionalBlock.when(OptionalBlock.isSet(out.get("hasScopes"))));
         return List.of(out);
     }
 
     @Nullable
     private Map<String, Object> exampleCall() {
         final Object operation = data.get("exampleOperation");
-        if (!truthy(data.get("hasExampleOperation")) || !(operation instanceof CodegenOperation)) {
+        if (!OptionalBlock.isSet(data.get("hasExampleOperation")) || !(operation instanceof CodegenOperation)) {
             return null;
         }
         final Object group = data.get("exampleOperationGroup");
@@ -153,7 +144,7 @@ final class PhpSupportView {
                 final Map<?, ?> map = (Map<?, ?>) row;
                 final Object model = map instanceof ModelMap ? ((ModelMap) map).getModel() : map.get("model");
                 final boolean tuple = model instanceof org.openapitools.codegen.CodegenModel
-                        && truthy(((org.openapitools.codegen.CodegenModel) model).vendorExtensions.get("isTuple"));
+                        && OptionalBlock.isSet(((org.openapitools.codegen.CodegenModel) model).vendorExtensions.get("isTuple"));
                 if (!tuple) {
                     out.add(model instanceof org.openapitools.codegen.CodegenModel && map.get("classname") == null
                             ? ((org.openapitools.codegen.CodegenModel) model).classname
@@ -187,7 +178,7 @@ final class PhpSupportView {
             row.put("noDescriptions", OptionalBlock.when(description == null));
             row.put("names", OptionalBlock.of(name == null ? null : literal(name)));
             row.put("noNames", OptionalBlock.when(name == null));
-            final boolean variables = truthy(server.get("hasVariables"));
+            final boolean variables = OptionalBlock.isSet(server.get("hasVariables"));
             row.put("variableSets", OptionalBlock.of(variables
                     ? Map.of("variables", variables(server.get("serverVariables")))
                     : null));
@@ -205,7 +196,7 @@ final class PhpSupportView {
         for (final Object each : (List<?>) variables) {
             final Map<?, ?> variable = (Map<?, ?>) each;
             final Object description = variable.get("varDescription");
-            final boolean enumerated = truthy(variable.get("hasEnumValues"));
+            final boolean enumerated = OptionalBlock.isSet(variable.get("hasEnumValues"));
             final List<Map<String, Object>> values = new ArrayList<>();
             final Object declared = variable.get("varEnumValues");
             if (enumerated && declared instanceof List) {

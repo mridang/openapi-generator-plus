@@ -1,6 +1,6 @@
 package io.github.mridang.codegen.generators.go;
 
-import static io.github.mridang.codegen.generators.go.GoOperationView.set;
+import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.files.DecidedClient;
@@ -64,7 +64,7 @@ public final class GoClientView {
     public List<Map<String, Object>> errorSchemaTests() {
         final Object declared = decided.clientErrorSchemas();
         final List<?> schemas = declared instanceof List ? (List<?>) declared : List.of();
-        if (!set(decided.clientHasErrorSchemas()) || schemas.isEmpty()) {
+        if (!isSet(decided.clientHasErrorSchemas()) || schemas.isEmpty()) {
             return List.of();
         }
         return List.of(Map.of("first", List.of(schemas.get(0)), "schemas", schemas));
@@ -72,17 +72,17 @@ public final class GoClientView {
 
     /** One item when the API declares a Digest scheme. */
     public List<Boolean> digest() {
-        return OptionalBlock.when(set(decided.clientHasDigestAuth()));
+        return OptionalBlock.when(isSet(decided.clientHasDigestAuth()));
     }
 
     /** One item when the API declares a header that carries an API key. */
     public List<Boolean> apiKeyHeaderTests() {
-        return OptionalBlock.when(set(decided.clientHasApiKeyHeaderNames()));
+        return OptionalBlock.when(isSet(decided.clientHasApiKeyHeaderNames()));
     }
 
     /** One item when the API declares the OAuth2 device authorization flow. */
     public List<Boolean> deviceFlows() {
-        return OptionalBlock.when(set(decided.clientHasOAuth2DeviceAuthorization()));
+        return OptionalBlock.when(isSet(decided.clientHasOAuth2DeviceAuthorization()));
     }
 
     /** The models the round trip test covers, each with the way its values are compared. */
@@ -102,12 +102,12 @@ public final class GoClientView {
 
     /** One item when some model declares a validation keyword. */
     public List<Boolean> constrained() {
-        return OptionalBlock.when(set(decided.clientHasConstraintModels()));
+        return OptionalBlock.when(isSet(decided.clientHasConstraintModels()));
     }
 
     /** One item when no model declares a validation keyword. */
     public List<Boolean> unconstrained() {
-        return OptionalBlock.when(!set(decided.clientHasConstraintModels()));
+        return OptionalBlock.when(!isSet(decided.clientHasConstraintModels()));
     }
 
     /**
@@ -128,13 +128,13 @@ public final class GoClientView {
                 final Map<?, ?> extensions = (Map<?, ?>) Objects.requireNonNull(prop.get("vendorExtensions"));
                 final String wire = literal.apply(Objects.toString(extensions.get("wireLiteral"), ""));
                 final List<Object> nested = new ArrayList<>();
-                if (set(prop.get("hasNestedModel"))) {
+                if (isSet(prop.get("hasNestedModel"))) {
                     nested.add(true);
                 }
-                if (set(prop.get("hasNestedItemsModel"))) {
+                if (isSet(prop.get("hasNestedItemsModel"))) {
                     nested.add(true);
                 }
-                final boolean hasChecks = set(prop.get("hasChecks"));
+                final boolean hasChecks = isSet(prop.get("hasChecks"));
                 if (hasChecks) {
                     checked.add(Map.of("name", Objects.requireNonNull(name), "checks", checks(Objects.requireNonNull(prop.get("checks")))));
                 }
@@ -183,39 +183,39 @@ public final class GoClientView {
     /** The name of the application as a comment, when the document gives one. */
     public List<String> appNames() {
         final Object name = data.get("appName");
-        return OptionalBlock.of(set(name) ? doc.comment(String.valueOf(name)) : null);
+        return OptionalBlock.of(isSet(name) ? doc.comment(String.valueOf(name)) : null);
     }
 
     /** One item when the document gives the application no name. */
     public List<Boolean> unnamed() {
-        return OptionalBlock.when(!set(data.get("appName")));
+        return OptionalBlock.when(!isSet(data.get("appName")));
     }
 
     /** The description of the application as a comment, when the document gives one. */
     public List<String> descriptions() {
         final Object prose = data.get("appDescriptionProse");
-        return OptionalBlock.of(set(prose) ? doc.comment(String.valueOf(prose)) : null);
+        return OptionalBlock.of(isSet(prose) ? doc.comment(String.valueOf(prose)) : null);
     }
 
     /** One item when some operation declares an error schema. */
     public List<Boolean> errorSchemaFactories() {
-        return OptionalBlock.when(set(decided.clientHasErrorSchemas()));
+        return OptionalBlock.when(isSet(decided.clientHasErrorSchemas()));
     }
 
     /** One item when the tests of the SDK are generated. */
     public List<Boolean> tests() {
-        return OptionalBlock.when(set(data.get("generateTests")));
+        return OptionalBlock.when(isSet(data.get("generateTests")));
     }
 
     /** The licence when it is an SPDX identifier. */
     public List<Object> spdxLicences() {
-        return set(data.get("licenseIsSpdx"))
+        return isSet(data.get("licenseIsSpdx"))
                 ? List.of(Objects.toString(data.get("licenseId"), "")) : List.of();
     }
 
     /** The licence when it is not an SPDX identifier. */
     public List<Object> otherLicences() {
-        return set(data.get("licenseIsSpdx")) ? List.of() : List.of(Objects.toString(data.get("licenseId"), ""));
+        return isSet(data.get("licenseIsSpdx")) ? List.of() : List.of(Objects.toString(data.get("licenseId"), ""));
     }
 
     /** The Go template token the documentation tool replaces with the directory of a package. */
@@ -226,12 +226,12 @@ public final class GoClientView {
     /** The operation the quickstart calls, when one needs no input. */
     public List<Object> exampleOperations() {
         final Object operation = decided.clientExampleOperation();
-        return set(decided.clientHasExampleOperation()) && operation != null ? List.of(operation) : List.of();
+        return isSet(decided.clientHasExampleOperation()) && operation != null ? List.of(operation) : List.of();
     }
 
     /** One item when the quickstart calls an operation. */
     public List<Boolean> exampleCalls() {
-        return OptionalBlock.when(set(decided.clientHasExampleOperation()));
+        return OptionalBlock.when(isSet(decided.clientHasExampleOperation()));
     }
 
     /**
@@ -246,7 +246,7 @@ public final class GoClientView {
         for (int i = 0; i < declared.size(); i++) {
             statuses.add(Map.of("status", declared.get(i), "separator", i + 1 < declared.size() ? ", " : ""));
         }
-        final boolean family = set(schema.get("parentIsFamily"));
+        final boolean family = isSet(schema.get("parentIsFamily"));
         return Map.of("statusList", statuses, "familyParents", OptionalBlock.when(family),
                 "statusParents", OptionalBlock.when(!family));
     }

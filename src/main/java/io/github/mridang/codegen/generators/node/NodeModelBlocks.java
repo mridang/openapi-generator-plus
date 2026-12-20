@@ -41,9 +41,6 @@ final class NodeModelBlocks {
         return OptionalBlock.when(value);
     }
 
-    private static boolean set(@Nullable Object value) {
-        return NodeTemplateBlocks.truthy(value);
-    }
 
     private static String text(@Nullable Object value) {
         return NodeTemplateBlocks.string(value);
@@ -221,14 +218,14 @@ final class NodeModelBlocks {
         view.put("classVariantRows", classVariants);
         final Map<String, Object> discriminator = new HashMap<>();
         final Object fallback = model.vendorExtensions.get("discriminatorDefault");
-        discriminator.put("defaults", set(fallback) ? List.of(text(fallback)) : List.of());
+        discriminator.put("defaults", OptionalBlock.isSet(fallback) ? List.of(text(fallback)) : List.of());
         final List<Map<String, Object>> mapping = new ArrayList<>();
         for (final DecidedModel.Mapping entry : decided.allMapping()) {
             mapping.add(Map.of("value", text(entry.value()), "typeName", text(entry.typeName()),
                     "separator", entry.last() ? "" : ","));
         }
         discriminator.put("mapping", mapping);
-        view.put("wrapperDiscriminators", set(decided.discriminator()) ? List.of(discriminator) : List.of());
+        view.put("wrapperDiscriminators", OptionalBlock.isSet(decided.discriminator()) ? List.of(discriminator) : List.of());
         view.put("baseDiscriminators", decided.discriminatedBase() ? List.of(discriminator) : List.of());
     }
 
@@ -282,7 +279,7 @@ final class NodeModelBlocks {
         view.put("uuidNames", uuids);
         view.put("writesNullNames", writesNull);
         view.put("renameTables", decided.renamesAny() ? List.of(Map.of("fieldRows", renamed)) : List.of());
-        view.put("parentNames", OptionalBlock.of(set(decided.parent()) ? decided.parent() : null));
+        view.put("parentNames", OptionalBlock.of(OptionalBlock.isSet(decided.parent()) ? decided.parent() : null));
         view.put("openBlocks", when(decided.openProperties()));
         view.put("closedOverBlocks", when(!decided.openProperties()));
         view.put("closedBlocks", when(decided.closed()));
@@ -314,7 +311,7 @@ final class NodeModelBlocks {
         final DecidedModel.Field field = found instanceof DecidedModel.Field ? (DecidedModel.Field) found : null;
         final boolean redeclared = field != null && field.redeclared();
         view.put("declarations", redeclared && field != null ? List.of(declaration(property, field)) : List.of());
-        view.put("defaults", OptionalBlock.of(field != null && set(field.defaultText()) ? field.defaultText() : null));
+        view.put("defaults", OptionalBlock.of(field != null && OptionalBlock.isSet(field.defaultText()) ? field.defaultText() : null));
         final Shape shape = field == null ? null : field.shape();
         view.put("listCopyBlocks", when(shape != null && shape.list()));
         view.put("mapCopyBlocks", when(shape != null && shape.map()));

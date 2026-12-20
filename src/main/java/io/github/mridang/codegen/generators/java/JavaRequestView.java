@@ -159,9 +159,6 @@ public final class JavaRequestView {
         return OptionalBlock.when(operation.getHasFormParams());
     }
 
-    private static boolean truthy(@Nullable Object value) {
-        return JavaOperationView.truthy(value);
-    }
 
     /** The form fields, each under the way it is put into the form, with the literals of an encoded part. */
     public List<Map<String, Object>> formValues() {
@@ -173,17 +170,17 @@ public final class JavaRequestView {
             final DecidedParameter d = decided(p);
             final String kind;
             final Map<String, Object> item = new HashMap<>();
-            if (truthy(d.formStyled())) {
+            if (OptionalBlock.isSet(d.formStyled())) {
                 kind = "StyledField";
-            } else if (truthy(d.partEncoded())) {
-                kind = truthy(d.partContentType()) ? "TypedPart" : "UntypedPart";
+            } else if (OptionalBlock.isSet(d.partEncoded())) {
+                kind = OptionalBlock.isSet(d.partContentType()) ? "TypedPart" : "UntypedPart";
                 final Object param = p.vendorExtensions.get("param");
                 item.put("partContentTypeLiteral", BetterJavaCodegen.escapeForJavaString(
                         param instanceof Map ? Objects.toString(((Map<?, ?>) param).get("partContentType"), "") : ""));
                 item.put("partHeaderLiterals", headerLiterals(d.partHeaders()));
                 item.put("partNestedLiteral", JavaOperationView.nestedExpression(d.partNested()));
             } else {
-                kind = truthy(d.formAllowReserved()) ? "ReservedField" : "PlainField";
+                kind = OptionalBlock.isSet(d.formAllowReserved()) ? "ReservedField" : "PlainField";
             }
             item.put((p.required ? "required" : "optional") + kind, List.of(p));
             out.add(item);

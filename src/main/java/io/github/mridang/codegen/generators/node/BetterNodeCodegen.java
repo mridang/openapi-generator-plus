@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.node;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.model.TypeNode;
@@ -1189,7 +1190,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     /** The arguments of the request call that follow from the body and the declared error responses. */
     void writeRequestText(CodegenOperation op, Map<String, String> text) {
         final boolean form = op.getHasFormParams();
-        final boolean selector = truthy(nodeOpFlag(op, "hasContentTypeSelector"));
+        final boolean selector = OptionalBlock.isSet(nodeOpFlag(op, "hasContentTypeSelector"));
         final Object consumes = nodeOpFlag(op, "effectiveConsumes");
         final String first = "'" + (consumes == null ? "" : consumes.toString()) + "'";
         text.put("contentType", selector ? "requestContentType ?? " + first : first);
@@ -1277,9 +1278,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** The condition and the two decoding expressions of one of several success responses. */
     static void writeMemberText(Map<String, Object> member) {
-        member.put("nodeCondition", truthy(member.get("isRange"))
+        member.put("nodeCondition", OptionalBlock.isSet(member.get("isRange"))
                 ? "statusCode >= 200 && statusCode < 300" : "statusCode === " + member.get("statusCode"));
-        final boolean wraps = truthy(member.get("wrapsReturn"));
+        final boolean wraps = OptionalBlock.isSet(member.get("wrapsReturn"));
         final String open = wraps ? "new " + member.get("wrapClass") + "(" : "";
         final String close = wraps ? ")" : "";
         member.put("nodeFromJson", open + orEmpty(member.get("decodeJson")) + close);
@@ -1291,9 +1292,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
 
-    private static boolean truthy(@Nullable Object value) {
-        return value != null && !Boolean.FALSE.equals(value);
-    }
 
     /** How a parameter's value is written into each part of a request, by the name a template prints. */
     static Map<String, String> requestValues(CodegenParameter parameter) {

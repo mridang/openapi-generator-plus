@@ -1,7 +1,7 @@
 package io.github.mridang.codegen.generators.ruby;
 
 import static io.github.mridang.codegen.generators.ruby.RubyClientValues.list;
-import static io.github.mridang.codegen.generators.ruby.RubyClientValues.truthy;
+import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
@@ -36,7 +36,7 @@ final class RubyOperationValues {
     }
 
     private List<String> comments(@Nullable final Object value) {
-        return OptionalBlock.of(truthy(value) ? doc.comment(String.valueOf(value)) : null);
+        return OptionalBlock.of(isSet(value) ? doc.comment(String.valueOf(value)) : null);
     }
 
     private String line(@Nullable final Object value) {
@@ -56,7 +56,7 @@ final class RubyOperationValues {
     void putGroup(final Map<String, Object> operations) {
         operations.put("rubyTagSummaries", lines(operations.get("tagSummary")));
         operations.put("rubyTagDescriptions", lines(operations.get("tagDescription")));
-        operations.put("rubyTagParents", OptionalBlock.of(truthy(operations.get("tagParent"))
+        operations.put("rubyTagParents", OptionalBlock.of(isSet(operations.get("tagParent"))
                 ? line(operations.get("tagParent"))
                 : null));
         final Object docs = operations.get("tagExternalDocs");
@@ -73,7 +73,7 @@ final class RubyOperationValues {
     }
 
     private List<String> lines(@Nullable final Object value) {
-        return OptionalBlock.of(truthy(value) ? line(value) : null);
+        return OptionalBlock.of(isSet(value) ? line(value) : null);
     }
 
     private Map<String, Object> link(@Nullable final Object url, @Nullable final Object description) {
@@ -89,10 +89,10 @@ final class RubyOperationValues {
     }
 
     void putVariant(final Map<String, Object> variant) {
-        final boolean described = truthy(variant.get("hasDescription"));
+        final boolean described = isSet(variant.get("hasDescription"));
         variant.put("rubyDescriptions", OptionalBlock.of(described ? line(variant.get("description")) : null));
         variant.put("rubyUndescribed", when(!described));
-        final boolean variables = truthy(variant.get("hasVariables"));
+        final boolean variables = isSet(variant.get("hasVariables"));
         variant.put("rubyVariableBlocks", when(variables));
         variant.put("rubyFixedUrls", when(!variables));
         final List<?> vars = list(variant.get("serverVariables"));
@@ -101,7 +101,7 @@ final class RubyOperationValues {
             final boolean last = i == vars.size() - 1;
             variable.put("rubyListSeparator", last ? "" : ", ");
             variable.put("rubyLineSeparator", last ? "" : ",");
-            variable.put("rubyEnumBlocks", when(truthy(variable.get("hasEnumValues"))));
+            variable.put("rubyEnumBlocks", when(isSet(variable.get("hasEnumValues"))));
             final List<?> values = list(variable.get("enumValues"));
             for (int j = 0; j < values.size(); j++) {
                 asMap(values.get(j)).put("rubyListSeparator", j == values.size() - 1 ? "" : ", ");
@@ -145,7 +145,7 @@ final class RubyOperationValues {
             final Map<?, ?> decorators) {
         view.put("summary", comment(op.summary));
         view.put("notes", comments(op.notes));
-        view.put("scopeNotes", OptionalBlock.of(truthy(call.callScopeSummary()) ? decorators.get("scopesNote") : null));
+        view.put("scopeNotes", OptionalBlock.of(isSet(call.callScopeSummary()) ? decorators.get("scopesNote") : null));
         final List<String> summaries = new ArrayList<>();
         for (final Object summary : list(call.callResponseSummaries())) {
             summaries.add(comment(summary));
@@ -154,20 +154,20 @@ final class RubyOperationValues {
         view.put("deprecations", when(call.callDeprecated()));
         final ExternalDocumentation docs = op.externalDocs;
         view.put("links", docs == null ? List.of() : List.of(link(docs.getUrl(), docs.getDescription())));
-        view.put("exampleBreaks", when(truthy(decorators.get("hasOperationExamples"))));
+        view.put("exampleBreaks", when(isSet(decorators.get("hasOperationExamples"))));
         final List<Map<String, Object>> examples = new ArrayList<>();
         for (final Object entry : list(call.callExamples())) {
             final Map<?, ?> example = (Map<?, ?>) entry;
             final Map<String, Object> row = new HashMap<>();
             row.put("heading", line(example.get("heading")));
             row.put("summary", line(example.get("summary")));
-            row.put("descriptions", OptionalBlock.of(truthy(example.get("hasDescription"))
+            row.put("descriptions", OptionalBlock.of(isSet(example.get("hasDescription"))
                     ? line(example.get("description")) : null));
             row.put("value", line(example.get("value")));
             examples.add(row);
         }
         view.put("examples", examples);
-        view.put("extensionBreaks", when(truthy(decorators.get("hasExposedExtensions"))));
+        view.put("extensionBreaks", when(isSet(decorators.get("hasExposedExtensions"))));
         final List<Map<String, Object>> extensions = new ArrayList<>();
         for (final Object entry : list(call.callExposedExtensions())) {
             final Map<?, ?> extension = (Map<?, ?>) entry;
@@ -201,14 +201,14 @@ final class RubyOperationValues {
         final List<Map<String, Object>> options = new ArrayList<>();
         for (final DecidedOperationView.Argument argument : call.callSignature()) {
             if (argument.argOptions()) {
-                options.add(optionsRow(argument, truthy(decorators.get("hasOptionsParam"))));
+                options.add(optionsRow(argument, isSet(decorators.get("hasOptionsParam"))));
             }
         }
         view.put("options", options);
         final List<Map<String, Object>> pagedOptions = new ArrayList<>();
         for (final DecidedOperationView.Argument argument : signature) {
             if (argument.argOptions()) {
-                pagedOptions.add(optionsRow(argument, truthy(decorators.get("hasOptionsParam"))));
+                pagedOptions.add(optionsRow(argument, isSet(decorators.get("hasOptionsParam"))));
             }
         }
         view.put("pagedOptions", pagedOptions);
@@ -351,7 +351,7 @@ final class RubyOperationValues {
         for (int i = 0; i < schemas.size(); i++) {
             final Map<?, ?> schema = (Map<?, ?>) schemas.get(i);
             errors.add(Map.of("status", schema.get("status"), "schemaClassName", schema.get("schemaClassName"),
-                    "separator", truthy(schema.get("isLast")) ? "" : ","));
+                    "separator", isSet(schema.get("isLast")) ? "" : ","));
         }
         view.put("errorSchemas", errors);
         view.put("urlTemplate", BetterRubyCodegen.escapeSingleQuoted(String.valueOf(op.path)));
@@ -428,18 +428,18 @@ final class RubyOperationValues {
         view.put("pagedBlocks", when(call.callPaged()));
         final Map<?, ?> pagination = decorators.get("pagination") instanceof Map
                 ? (Map<?, ?>) decorators.get("pagination") : Map.of();
-        final boolean urlPaged = truthy(pagination.get("isUrlPaged"));
+        final boolean urlPaged = isSet(pagination.get("isUrlPaged"));
         view.put("urlPagedBlocks", when(urlPaged));
         view.put("directBlocks", when(!urlPaged));
-        view.put("tokenBlocks", when(truthy(pagination.get("isToken"))));
-        view.put("idBlocks", when(truthy(pagination.get("isId"))));
-        view.put("offsetBlocks", when(truthy(pagination.get("isOffset"))));
-        view.put("pageBlocks", when(truthy(pagination.get("isPage"))));
-        view.put("linkBlocks", when(truthy(pagination.get("isLink"))));
-        view.put("nextUrlBlocks", when(truthy(pagination.get("isBody"))));
-        view.put("hasMoreBlocks", when(truthy(pagination.get("hasHasMore"))));
-        view.put("bodyItemBlocks", when(truthy(pagination.get("itemsFromBody"))));
-        view.put("propertyItemBlocks", when(!truthy(pagination.get("itemsFromBody"))));
+        view.put("tokenBlocks", when(isSet(pagination.get("isToken"))));
+        view.put("idBlocks", when(isSet(pagination.get("isId"))));
+        view.put("offsetBlocks", when(isSet(pagination.get("isOffset"))));
+        view.put("pageBlocks", when(isSet(pagination.get("isPage"))));
+        view.put("linkBlocks", when(isSet(pagination.get("isLink"))));
+        view.put("nextUrlBlocks", when(isSet(pagination.get("isBody"))));
+        view.put("hasMoreBlocks", when(isSet(pagination.get("hasHasMore"))));
+        view.put("bodyItemBlocks", when(isSet(pagination.get("itemsFromBody"))));
+        view.put("propertyItemBlocks", when(!isSet(pagination.get("itemsFromBody"))));
     }
 
     /**
@@ -449,7 +449,7 @@ final class RubyOperationValues {
      */
     void putOptionRow(final Map<String, Object> row) {
         row.put("rubyDescriptions", comments(row.get("description")));
-        row.put("rubyDeprecations", when(truthy(row.get("deprecated"))));
+        row.put("rubyDeprecations", when(isSet(row.get("deprecated"))));
         final List<Map<String, Object>> examples = new ArrayList<>();
         for (final Object entry : list(row.get("pluralExamples"))) {
             final Map<?, ?> example = (Map<?, ?>) entry;
@@ -534,10 +534,10 @@ final class RubyOperationValues {
         view.put("styledValues", when(!decided.queryContent()));
         view.put("reservedPaths", when(!decided.queryContent() && decided.pathAllowReserved()));
         view.put("placeholder", "{" + parameter.vendorExtensions.get("wireLiteral") + "}");
-        final boolean cookieStyle = truthy(decided.cookieStyle());
+        final boolean cookieStyle = isSet(decided.cookieStyle());
         view.put("styledCookies", when(cookieStyle));
         view.put("plainCookies", when(!cookieStyle));
-        final boolean styledForm = truthy(decided.formStyled());
+        final boolean styledForm = isSet(decided.formStyled());
         view.put("requiredStyledForms", when(parameter.required && styledForm));
         view.put("requiredPlainForms", when(parameter.required && !styledForm));
         view.put("optionalStyledForms", when(!parameter.required && styledForm));
@@ -545,7 +545,7 @@ final class RubyOperationValues {
         final boolean formReserved = Boolean.TRUE.equals(decided.formAllowReserved());
         view.put("formAllowReserved", String.valueOf(formReserved));
         view.put("formReservedMarks", when(formReserved));
-        final boolean encoded = truthy(decided.partEncoded());
+        final boolean encoded = isSet(decided.partEncoded());
         view.put("partMarks", when(encoded));
         List<Map<String, Object>> parts = List.of();
         if (encoded) {
@@ -558,8 +558,8 @@ final class RubyOperationValues {
                         "separator", i == declared.size() - 1 ? "" : ", "));
             }
             parts = List.of(Map.of(
-                    "contentTypes", OptionalBlock.of(truthy(type) ? type : null),
-                    "noContentTypes", when(!truthy(type)),
+                    "contentTypes", OptionalBlock.of(isSet(type) ? type : null),
+                    "noContentTypes", when(!isSet(type)),
                     "headers", headers,
                     "nestedLiteral", nestedExpression(decided.partNested())));
         }

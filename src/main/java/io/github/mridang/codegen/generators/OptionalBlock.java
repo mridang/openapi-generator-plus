@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -33,5 +34,29 @@ public final class OptionalBlock {
      */
     public static List<Boolean> when(boolean printed) {
         return printed ? Collections.singletonList(true) : Collections.emptyList();
+    }
+
+    /**
+     * Whether a decided value says yes: not null, not {@code false}, not an empty text and not an empty
+     * collection. Every language reads the decided flags, lists and texts of a template through this one
+     * rule.
+     *
+     * @param value the value, or null
+     * @return {@code true} when the value is set
+     */
+    public static boolean isSet(@Nullable Object value) {
+        if (value == null) {
+            return false;
+        }
+        if (value instanceof Boolean) {
+            return (Boolean) value;
+        }
+        if (value instanceof Collection) {
+            return !((Collection<?>) value).isEmpty();
+        }
+        if (value instanceof CharSequence) {
+            return ((CharSequence) value).length() > 0;
+        }
+        return true;
     }
 }

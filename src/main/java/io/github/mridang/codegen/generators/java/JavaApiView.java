@@ -58,7 +58,7 @@ final class JavaApiView {
 
     @SuppressWarnings("unchecked")
     static void variant(Map<String, Object> variant, DocText docText) {
-        final boolean described = JavaOperationView.truthy(variant.get("hasDescription"));
+        final boolean described = OptionalBlock.isSet(variant.get("hasDescription"));
         variant.put("describedVariants", OptionalBlock.when(described));
         variant.put("undescribedVariants", OptionalBlock.when(!described));
         final Object variables = variant.get("serverVariables");
@@ -83,7 +83,7 @@ final class JavaApiView {
                             "end", i == rows.size() - 1 ? ";" : ","));
                 }
             }
-            variable.put("javaEnums", JavaOperationView.truthy(variable.get("hasEnumValues"))
+            variable.put("javaEnums", OptionalBlock.isSet(variable.get("hasEnumValues"))
                     ? List.of(Map.of("constants", constants))
                     : List.of());
         }

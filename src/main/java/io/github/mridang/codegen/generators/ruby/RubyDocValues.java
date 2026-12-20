@@ -1,7 +1,7 @@
 package io.github.mridang.codegen.generators.ruby;
 
 import static io.github.mridang.codegen.generators.ruby.RubyClientValues.list;
-import static io.github.mridang.codegen.generators.ruby.RubyClientValues.truthy;
+import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
@@ -51,12 +51,12 @@ final class RubyDocValues {
     }
 
     private void flag(final String key, final String property) {
-        data.put(key, when(truthy(read.apply(property))));
+        data.put(key, when(isSet(read.apply(property))));
     }
 
     private void value(final String key, final String property) {
         final Object value = read.apply(property);
-        data.put(key, OptionalBlock.of(truthy(value) ? value : null));
+        data.put(key, OptionalBlock.of(isSet(value) ? value : null));
     }
 
     private void putInfo() {
@@ -68,8 +68,8 @@ final class RubyDocValues {
         value("rubyTerms", "infoTermsOfService");
         final Object license = read.apply("licenseName");
         final Object address = read.apply("licenseUrl");
-        data.put("rubyLicenseLines", OptionalBlock.of(truthy(license)
-                ? Map.of("name", license, "urls", OptionalBlock.of(truthy(address) ? address : null))
+        data.put("rubyLicenseLines", OptionalBlock.of(isSet(license)
+                ? Map.of("name", license, "urls", OptionalBlock.of(isSet(address) ? address : null))
                 : null));
         value("rubyRepositoryLinks", "repositoryUrl");
         value("rubyHomepageLinks", "homepageUrl");
@@ -146,7 +146,7 @@ final class RubyDocValues {
 
     static Map<String, Object> scopeRow(final CodegenOperation operation) {
         final Object call = operation.vendorExtensions.get("decided");
-        final boolean scoped = call instanceof DecidedOperationView && truthy(((DecidedOperationView) call).callScopeSummary());
+        final boolean scoped = call instanceof DecidedOperationView && isSet(((DecidedOperationView) call).callScopeSummary());
         return Map.of("operationId", text(operation.operationId), "httpMethod", text(operation.httpMethod),
                 "path", text(operation.path), "unscoped", OptionalBlock.when(!scoped),
                 "scopes", OptionalBlock.of(
@@ -193,7 +193,7 @@ final class RubyDocValues {
             for (final Object variant : variants) {
                 for (final Object variable : list(((Map<?, ?>) variant).get("serverVariables"))) {
                     final Map<?, ?> values = (Map<?, ?>) variable;
-                    if (truthy(values.get("hasEnumValues"))) {
+                    if (isSet(values.get("hasEnumValues"))) {
                         rows.add(Map.of("name", name, "suffix", text(values.get("enumTypeName"))));
                     }
                 }
@@ -218,13 +218,13 @@ final class RubyDocValues {
      * row whose {@code operations} hold the operation to show.
      */
     private List<Map<String, Object>> example(final String present, final String kind) {
-        if (!truthy(read.apply(present))) {
+        if (!isSet(read.apply(present))) {
             return List.of();
         }
         final boolean main = "example".equals(kind);
         final Object operation = read.apply(main ? "exampleOperation" : kind + "Operation");
         final Object group = read.apply(main ? "exampleOperationGroup" : kind + "Group");
-        if (!truthy(operation)) {
+        if (!isSet(operation)) {
             return List.of(Map.of("operations", List.of()));
         }
         return List.of(Map.of("operations", List.of(exampleRow(operation, group))));

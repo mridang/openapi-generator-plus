@@ -48,30 +48,30 @@ public final class RustEnumView {
     /** The property that declares the enum, when a property does. */
     public List<String> declaringFields() {
         final String field = decided.declaringField();
-        return OptionalBlock.of(RustTexts.given(field) ? field : null);
+        return OptionalBlock.of(OptionalBlock.isSet(field) ? field : null);
     }
 
     public List<Boolean> standalone() {
-        return OptionalBlock.when(!RustTexts.given(decided.declaringField()));
+        return OptionalBlock.when(!OptionalBlock.isSet(decided.declaringField()));
     }
 
     public List<String> descriptions() {
         return OptionalBlock.of(
-                RustTexts.given(model.description) ? docText.comment(RustTexts.text(model.description)) : null);
+                OptionalBlock.isSet(model.description) ? docText.comment(RustTexts.text(model.description)) : null);
     }
 
     public List<Boolean> undescribed() {
-        return OptionalBlock.when(!RustTexts.given(model.description));
+        return OptionalBlock.when(!OptionalBlock.isSet(model.description));
     }
 
     /** The description of an enum no property declares; a declared one is documented by its property. */
     public List<String> standaloneDescriptions() {
-        return RustTexts.given(decided.declaringField()) ? List.of() : descriptions();
+        return OptionalBlock.isSet(decided.declaringField()) ? List.of() : descriptions();
     }
 
     public List<Boolean> standaloneUndescribed() {
         return OptionalBlock.when(
-                !RustTexts.given(decided.declaringField()) && !RustTexts.given(model.description));
+                !OptionalBlock.isSet(decided.declaringField()) && !OptionalBlock.isSet(model.description));
     }
 
     /** The members, each with its doc line or none, and the first marked as the default. */
@@ -88,8 +88,8 @@ public final class RustEnumView {
         final Map<String, Object> row = new HashMap<>();
         row.put("name", name);
         row.put("literal", literal);
-        row.put("docs", OptionalBlock.of(RustTexts.given(doc) ? docText.line(RustTexts.text(doc)) : null));
-        row.put("undocumented", OptionalBlock.when(!RustTexts.given(doc)));
+        row.put("docs", OptionalBlock.of(OptionalBlock.isSet(doc) ? docText.line(RustTexts.text(doc)) : null));
+        row.put("undocumented", OptionalBlock.when(!OptionalBlock.isSet(doc)));
         row.put("defaulted", OptionalBlock.when(first));
         return row;
     }

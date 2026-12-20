@@ -1,6 +1,6 @@
 package io.github.mridang.codegen.generators.go;
 
-import static io.github.mridang.codegen.generators.go.GoOperationView.set;
+import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import java.util.ArrayList;
@@ -30,22 +30,22 @@ public final class GoSchemeTestsView {
 
     /** One item when some scheme is HTTP Basic. */
     public List<Boolean> basic() {
-        return OptionalBlock.when(set(data.get("hasSchemeBasic")));
+        return OptionalBlock.when(isSet(data.get("hasSchemeBasic")));
     }
 
     /** One item when some scheme is a Bearer scheme. */
     public List<Boolean> bearer() {
-        return OptionalBlock.when(set(data.get("hasSchemeBearer")));
+        return OptionalBlock.when(isSet(data.get("hasSchemeBearer")));
     }
 
     /** One item when some scheme carries an API key. */
     public List<Boolean> apiKey() {
-        return OptionalBlock.when(set(data.get("hasSchemeApiKey")));
+        return OptionalBlock.when(isSet(data.get("hasSchemeApiKey")));
     }
 
     /** One item when some scheme is OAuth2 or OpenID Connect. */
     public List<Boolean> oauth() {
-        return OptionalBlock.when(set(data.get("hasSchemeOAuth")));
+        return OptionalBlock.when(isSet(data.get("hasSchemeOAuth")));
     }
 
     /** One row per scheme under test, with the blocks it is printed in. */
@@ -67,18 +67,18 @@ public final class GoSchemeTestsView {
     private Map<String, Object> row(Map<?, ?> scheme) {
         final Map<String, Object> row = new HashMap<>();
         scheme.forEach((key, value) -> row.put(String.valueOf(key), value));
-        final boolean firstBasic = set(scheme.get("firstBasic"));
-        final boolean firstBearer = set(scheme.get("firstBearer"));
-        final boolean firstApiKey = set(scheme.get("firstApiKey"));
-        final boolean firstEnvScheme = set(scheme.get("firstEnvScheme"));
-        final boolean bearer = set(scheme.get("isBearer"));
-        final boolean apiKey = set(scheme.get("isApiKey"));
+        final boolean firstBasic = isSet(scheme.get("firstBasic"));
+        final boolean firstBearer = isSet(scheme.get("firstBearer"));
+        final boolean firstApiKey = isSet(scheme.get("firstApiKey"));
+        final boolean firstEnvScheme = isSet(scheme.get("firstEnvScheme"));
+        final boolean bearer = isSet(scheme.get("isBearer"));
+        final boolean apiKey = isSet(scheme.get("isApiKey"));
         final Object failsId = scheme.get("failsId");
         final Object failsNamingId = scheme.get("failsNamingId");
-        row.put("basics", OptionalBlock.when(set(scheme.get("isBasic"))));
+        row.put("basics", OptionalBlock.when(isSet(scheme.get("isBasic"))));
         row.put("bearers", OptionalBlock.when(bearer));
         row.put("apiKeys", OptionalBlock.when(apiKey));
-        row.put("oauths", OptionalBlock.when(set(scheme.get("isOAuth"))));
+        row.put("oauths", OptionalBlock.when(isSet(scheme.get("isOAuth"))));
         row.put("firstBasics", OptionalBlock.when(firstBasic));
         row.put("firstBearers", OptionalBlock.when(firstBearer));
         row.put("firstApiKeys", OptionalBlock.when(firstApiKey));
@@ -89,11 +89,11 @@ public final class GoSchemeTestsView {
         row.put("notFirstEnvSchemes", OptionalBlock.when(!firstEnvScheme));
         row.put("neitherFirstBasicNorFirstEnv", OptionalBlock.when(!firstBasic && !firstEnvScheme));
         row.put("notFirstOfItsKind", OptionalBlock.when(!firstBasic && !firstBearer && !firstApiKey));
-        row.put("unnamedFailures", OptionalBlock.when(!firstBasic && !firstBearer && !set(failsNamingId)));
-        row.put("unidentifiedFailures", OptionalBlock.when(!set(failsId)));
-        row.put("failsIds", failsId != null && set(failsId) ? List.of(failsId) : List.of());
-        row.put("failsNamingIds", failsNamingId != null && set(failsNamingId) ? List.of(failsNamingId) : List.of());
-        row.put("metadataUrls", OptionalBlock.of(set(scheme.get("metadataUrlTest"))
+        row.put("unnamedFailures", OptionalBlock.when(!firstBasic && !firstBearer && !isSet(failsNamingId)));
+        row.put("unidentifiedFailures", OptionalBlock.when(!isSet(failsId)));
+        row.put("failsIds", failsId != null && isSet(failsId) ? List.of(failsId) : List.of());
+        row.put("failsNamingIds", failsNamingId != null && isSet(failsNamingId) ? List.of(failsNamingId) : List.of());
+        row.put("metadataUrls", OptionalBlock.of(isSet(scheme.get("metadataUrlTest"))
                 ? quote.apply(String.valueOf(scheme.get("oauth2MetadataUrl"))) : null));
         final List<Map<String, Object>> variables = new ArrayList<>();
         final Object envVars = scheme.get("envVars");

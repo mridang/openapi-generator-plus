@@ -37,7 +37,7 @@ public final class RustFieldView {
     }
 
     private boolean defaulted() {
-        return RustTexts.given(field().defaultText());
+        return OptionalBlock.isSet(field().defaultText());
     }
 
     private boolean enumShaped() {
@@ -45,7 +45,7 @@ public final class RustFieldView {
     }
 
     private boolean bytes() {
-        return RustTexts.given(field().bytesKind());
+        return OptionalBlock.isSet(field().bytesKind());
     }
 
     /** The decisions of the property, as the one context its block is written in. */
@@ -83,12 +83,12 @@ public final class RustFieldView {
 
     public List<String> descriptions() {
         return OptionalBlock.of(
-                RustTexts.given(property.description) ? docText.comment(RustTexts.text(property.description)) : null);
+                OptionalBlock.isSet(property.description) ? docText.comment(RustTexts.text(property.description)) : null);
     }
 
     public List<String> examples() {
         return OptionalBlock.of(
-                RustTexts.given(property.example) ? docText.comment(RustTexts.text(property.example)) : null);
+                OptionalBlock.isSet(property.example) ? docText.comment(RustTexts.text(property.example)) : null);
     }
 
     public List<Boolean> readOnly() {

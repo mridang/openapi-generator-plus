@@ -52,22 +52,22 @@ final class PhpDocsView {
     private Map<String, Object> view() {
         final Map<String, Object> out = new HashMap<>();
         for (final String section : SECTIONS) {
-            out.put(section, OptionalBlock.when(PhpSupportView.truthy(data.get(section))));
+            out.put(section, OptionalBlock.when(OptionalBlock.isSet(data.get(section))));
         }
         final Object name = data.get("packageName");
-        out.put("packageLabel", PhpSupportView.truthy(name)
+        out.put("packageLabel", OptionalBlock.isSet(name)
                 ? String.valueOf(name)
                 : "openapi/" + Objects.toString(data.get("invokerPackage"), "").toLowerCase(Locale.ROOT));
-        out.put("noEnvVars", OptionalBlock.when(!PhpSupportView.truthy(data.get("credentialSchemeEnvVars"))));
+        out.put("noEnvVars", OptionalBlock.when(!OptionalBlock.isSet(data.get("credentialSchemeEnvVars"))));
         out.put("schemeParams", schemeParams());
         out.put("schemeDescriptions", schemeDescriptions());
-        sample(out, "example", PhpSupportView.truthy(data.get("hasExampleOperation")), "exampleOperation",
+        sample(out, "example", OptionalBlock.isSet(data.get("hasExampleOperation")), "exampleOperation",
                 "exampleOperationGroup");
-        sample(out, "binary", PhpSupportView.truthy(data.get("hasBinaryStreamOperation")), "binaryStreamOperation",
+        sample(out, "binary", OptionalBlock.isSet(data.get("hasBinaryStreamOperation")), "binaryStreamOperation",
                 "binaryStreamGroup");
-        sample(out, "jsonLines", PhpSupportView.truthy(data.get("hasJsonLinesStreamOperation")),
+        sample(out, "jsonLines", OptionalBlock.isSet(data.get("hasJsonLinesStreamOperation")),
                 "jsonLinesStreamOperation", "jsonLinesStreamGroup");
-        sample(out, "sse", PhpSupportView.truthy(data.get("hasSseStreamOperation")), "sseStreamOperation",
+        sample(out, "sse", OptionalBlock.isSet(data.get("hasSseStreamOperation")), "sseStreamOperation",
                 "sseStreamGroup");
         sample(out, "paged", true, "pagedOperation", "pagedGroup");
         final CodegenOperation first = firstOperation();

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.php;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -44,12 +45,12 @@ class PhpOperationViewTest {
 
     @Test
     void truthFollowsTheTemplateEngine() {
-        assertFalse(PhpOperationView.truthy(null));
-        assertFalse(PhpOperationView.truthy(false));
-        assertFalse(PhpOperationView.truthy(""));
-        assertFalse(PhpOperationView.truthy(List.of()));
-        assertTrue(PhpOperationView.truthy("x"));
-        assertTrue(PhpOperationView.truthy(Map.of()));
+        assertFalse(OptionalBlock.isSet(null));
+        assertFalse(OptionalBlock.isSet(false));
+        assertFalse(OptionalBlock.isSet(""));
+        assertFalse(OptionalBlock.isSet(List.of()));
+        assertTrue(OptionalBlock.isSet("x"));
+        assertTrue(OptionalBlock.isSet(Map.of()));
     }
 
     @Test

@@ -35,27 +35,18 @@ public final class JavaFilesView {
         return own != null ? own : properties.get(key);
     }
 
-    private static boolean truthy(@Nullable Object value) {
-        if (value instanceof Boolean) {
-            return (Boolean) value;
-        }
-        if (value instanceof Collection) {
-            return !((Collection<?>) value).isEmpty();
-        }
-        return value != null && !"".equals(value);
-    }
 
     private List<Boolean> when(String key) {
-        return OptionalBlock.when(truthy(value(key)));
+        return OptionalBlock.when(OptionalBlock.isSet(value(key)));
     }
 
     private List<Boolean> unless(String key) {
-        return OptionalBlock.when(!truthy(value(key)));
+        return OptionalBlock.when(!OptionalBlock.isSet(value(key)));
     }
 
     private List<Object> present(String key) {
         final Object found = value(key);
-        return truthy(found) ? List.of(found) : List.of();
+        return OptionalBlock.isSet(found) ? List.of(found) : List.of();
     }
 
     private List<?> rows(String key) {
@@ -103,7 +94,7 @@ public final class JavaFilesView {
 
     /** One item when a header carries an API key, holding all of them. */
     public List<Map<String, Object>> apiKeyHeaderSets() {
-        if (!truthy(value("hasApiKeyHeaderNames"))) {
+        if (!OptionalBlock.isSet(value("hasApiKeyHeaderNames"))) {
             return List.of();
         }
         final List<Map<String, Object>> names = new ArrayList<>();
@@ -134,7 +125,7 @@ public final class JavaFilesView {
     /** The description of the package, when the document has one. */
     public List<String> descriptions() {
         final Object description = value("appDescription");
-        return truthy(description) ? List.of(unescaped(description)) : List.of();
+        return OptionalBlock.isSet(description) ? List.of(unescaped(description)) : List.of();
     }
 
     /** One item when the document has no description. */
@@ -160,7 +151,7 @@ public final class JavaFilesView {
     /** The organization of the document's contact, when it names one. */
     public List<Map<String, Object>> organizations() {
         final Object name = value("infoContactName");
-        if (!truthy(name)) {
+        if (!OptionalBlock.isSet(name)) {
             return List.of();
         }
         return List.of(Map.of("name", String.valueOf(name), "urls", present("infoContactUrl")));
@@ -214,7 +205,7 @@ public final class JavaFilesView {
     static Map<String, Object> listing(CodegenOperation operation) {
         final Object decorators = operation.vendorExtensions.get("op");
         final Map<?, ?> op = decorators instanceof Map ? (Map<?, ?>) decorators : Map.of();
-        final boolean streamOnly = truthy(op.get("streamOnly"));
+        final boolean streamOnly = OptionalBlock.isSet(op.get("streamOnly"));
         final Map<String, Object> row = new HashMap<>();
         row.put("streamed", streamOnly ? List.of(String.valueOf(op.get("streamMethodName"))) : List.of());
         row.put("called", streamOnly ? List.of() : List.of(operation.operationId));
@@ -235,7 +226,7 @@ public final class JavaFilesView {
 
     /** One item when a security scheme reads a credential from the environment, holding the rows. */
     public List<Map<String, Object>> environmentTables() {
-        if (!truthy(value("hasSecuritySchemeEnvVars"))) {
+        if (!OptionalBlock.isSet(value("hasSecuritySchemeEnvVars"))) {
             return List.of();
         }
         return List.of(Map.of("credentialRows", rows("securitySchemeEnvVars")));
@@ -293,13 +284,13 @@ public final class JavaFilesView {
             row.put("serverUrl", server.get("serverUrl"));
             row.put("urlLiteral", literal(server.get("serverUrl")));
             final Object description = server.get("serverDescription");
-            row.put("docs", truthy(description) ? List.of(String.valueOf(server.get("serverDescriptionDoc"))) : List.of());
-            row.put("described", truthy(description) ? List.of(literal(unescaped(description))) : List.of());
-            row.put("undescribed", OptionalBlock.when(!truthy(description)));
+            row.put("docs", OptionalBlock.isSet(description) ? List.of(String.valueOf(server.get("serverDescriptionDoc"))) : List.of());
+            row.put("described", OptionalBlock.isSet(description) ? List.of(literal(unescaped(description))) : List.of());
+            row.put("undescribed", OptionalBlock.when(!OptionalBlock.isSet(description)));
             final Object name = server.get("serverName");
-            row.put("named", truthy(name) ? List.of(literal(name)) : List.of());
-            row.put("unnamed", OptionalBlock.when(!truthy(name)));
-            final boolean variable = truthy(server.get("hasVariables"));
+            row.put("named", OptionalBlock.isSet(name) ? List.of(literal(name)) : List.of());
+            row.put("unnamed", OptionalBlock.when(!OptionalBlock.isSet(name)));
+            final boolean variable = OptionalBlock.isSet(server.get("hasVariables"));
             row.put("withVariables", variable ? List.of(Map.of("variables", variables(server))) : List.of());
             row.put("withoutVariables", OptionalBlock.when(!variable));
             row.put("end", i == configs.size() - 1 ? "" : ",");
@@ -318,8 +309,8 @@ public final class JavaFilesView {
             row.put("varName", variable.get("varName"));
             row.put("defaultLiteral", literal(variable.get("varDefault")));
             final Object description = variable.get("varDescription");
-            row.put("described", truthy(description) ? List.of(literal(unescaped(description))) : List.of());
-            row.put("undescribed", OptionalBlock.when(!truthy(description)));
+            row.put("described", OptionalBlock.isSet(description) ? List.of(literal(unescaped(description))) : List.of());
+            row.put("undescribed", OptionalBlock.when(!OptionalBlock.isSet(description)));
             row.put("varEnumValuesLiteral", variable.get("varEnumValuesLiteral"));
             row.put("end", i == variables.size() - 1 ? "" : ",");
             out.add(row);
@@ -330,7 +321,7 @@ public final class JavaFilesView {
     /** The operation the quickstart calls, when the document has one it can call. */
     public List<Map<String, Object>> exampleCalls() {
         final Object found = value("exampleOperation");
-        if (!truthy(value("hasExampleOperation")) || found == null) {
+        if (!OptionalBlock.isSet(value("hasExampleOperation")) || found == null) {
             return List.of();
         }
         final Object group = value("exampleOperationGroup");
@@ -404,8 +395,8 @@ public final class JavaFilesView {
             checks.add(call);
         }
         row.put("checks", checks);
-        row.put("nested", OptionalBlock.when(truthy(entry.get("hasNestedModel"))));
-        row.put("nestedItems", OptionalBlock.when(truthy(entry.get("hasNestedItemsModel"))));
+        row.put("nested", OptionalBlock.when(OptionalBlock.isSet(entry.get("hasNestedModel"))));
+        row.put("nestedItems", OptionalBlock.when(OptionalBlock.isSet(entry.get("hasNestedItemsModel"))));
         return row;
     }
 }

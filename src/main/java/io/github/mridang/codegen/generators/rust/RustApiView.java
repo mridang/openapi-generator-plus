@@ -31,7 +31,7 @@ public final class RustApiView {
     }
 
     private List<Boolean> when(String key) {
-        return OptionalBlock.when(RustTexts.given(value(key)));
+        return OptionalBlock.when(OptionalBlock.isSet(value(key)));
     }
 
     /** The operations of the file, as the one group the file is written for. */
@@ -48,7 +48,7 @@ public final class RustApiView {
     }
 
     private List<Boolean> pagedAnd(String key) {
-        return OptionalBlock.when(RustTexts.given(value("hasPagedOps")) && RustTexts.given(value(key)));
+        return OptionalBlock.when(OptionalBlock.isSet(value("hasPagedOps")) && OptionalBlock.isSet(value(key)));
     }
 
     public List<Boolean> cursorImports() {
@@ -97,16 +97,16 @@ public final class RustApiView {
 
     /** The end marker of an event stream, when the client is generated with one. */
     public List<Object> terminators() {
-        return OptionalBlock.of(RustTexts.given(value("hasSseTerminator")) ? value("sseTerminator") : null);
+        return OptionalBlock.of(OptionalBlock.isSet(value("hasSseTerminator")) ? value("sseTerminator") : null);
     }
 
     public List<Boolean> noTerminator() {
-        return OptionalBlock.when(!RustTexts.given(value("hasSseTerminator")));
+        return OptionalBlock.when(!OptionalBlock.isSet(value("hasSseTerminator")));
     }
 
     private List<String> docs(String key) {
         final Object text = value(key);
-        return OptionalBlock.of(RustTexts.given(text) ? docText.comment(RustTexts.text(text)) : null);
+        return OptionalBlock.of(OptionalBlock.isSet(text) ? docText.comment(RustTexts.text(text)) : null);
     }
 
     public List<String> tagSummaries() {
@@ -123,7 +123,7 @@ public final class RustApiView {
 
     public List<Map<String, Object>> tagExternalDocs() {
         final Object docs = value("tagExternalDocs");
-        if (!RustTexts.given(docs)) {
+        if (!OptionalBlock.isSet(docs)) {
             return List.of();
         }
         final Object url;
@@ -159,7 +159,7 @@ public final class RustApiView {
         final List<Map<String, Object>> variables = new ArrayList<>();
         for (final Object variableRow : RustTexts.items(variant.get("serverVariables"))) {
             final Map<String, Object> variable = RustTexts.copy(variableRow);
-            final boolean enumerated = RustTexts.given(variable.get("hasEnumValues"));
+            final boolean enumerated = OptionalBlock.isSet(variable.get("hasEnumValues"));
             variable.put("enumerated", OptionalBlock.when(enumerated));
             variable.put("freeText", OptionalBlock.when(!enumerated));
             variables.add(variable);
@@ -170,7 +170,7 @@ public final class RustApiView {
         }
         variant.put("serverVariables", variables);
         variant.put("fixed", OptionalBlock.when(variables.isEmpty()));
-        final boolean described = RustTexts.given(variant.get("hasDescription"));
+        final boolean described = OptionalBlock.isSet(variant.get("hasDescription"));
         variant.put(
                 "descriptions",
                 OptionalBlock.of(described ? docText.comment(RustTexts.text(variant.get("description"))) : null));

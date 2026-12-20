@@ -168,7 +168,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     }
 
     private List<String> tagLines(@Nullable Object value) {
-        return OptionalBlock.of(ElixirTemplateView.isSet(value) ? docText().singleLine(String.valueOf(value)) : null);
+        return OptionalBlock.of(OptionalBlock.isSet(value) ? docText().singleLine(String.valueOf(value)) : null);
     }
 
     /**
@@ -179,18 +179,18 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
      */
     @SuppressWarnings("unchecked")
     static void decideServerVariant(Map<String, Object> variant, UnaryOperator<String> literal) {
-        final boolean described = ElixirTemplateView.isSet(variant.get("hasDescription"));
+        final boolean described = OptionalBlock.isSet(variant.get("hasDescription"));
         variant.put("elixirDescriptions",
                 OptionalBlock.of(described ? literal.apply(String.valueOf(variant.get("description"))) : null));
         variant.put("elixirDefaultDescriptions", OptionalBlock.when(!described));
-        final boolean variables = ElixirTemplateView.isSet(variant.get("hasVariables"));
+        final boolean variables = OptionalBlock.isSet(variant.get("hasVariables"));
         variant.put("elixirStructs", OptionalBlock.when(variables));
         variant.put("elixirPlain", OptionalBlock.when(!variables));
         final List<Map<String, Object>> vars = variant.get("serverVariables") instanceof List
                 ? (List<Map<String, Object>>) variant.get("serverVariables") : List.of();
         putSeparators(vars);
         for (final Map<String, Object> variable : vars) {
-            variable.put("elixirEnums", OptionalBlock.when(ElixirTemplateView.isSet(variable.get("hasEnumValues"))));
+            variable.put("elixirEnums", OptionalBlock.when(OptionalBlock.isSet(variable.get("hasEnumValues"))));
             if (variable.get("enumValues") instanceof List) {
                 putSeparators((List<Map<String, Object>>) variable.get("enumValues"));
             }
@@ -1208,15 +1208,15 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
     /** Adds the blocks and the separated lists the logicless scheme authenticator template loops over. */
     static void putSchemeBlocks(final Map<String, Object> ctx) {
-        ctx.put("exDeprecations", OptionalBlock.when(ElixirTemplateView.isSet(ctx.get("schemeDeprecated"))));
-        ctx.put("exEnvironments", OptionalBlock.when(ElixirTemplateView.isSet(ctx.get("hasEnvVars"))));
-        ctx.put("exMetadataUrls", ElixirTemplateView.isSet(ctx.get("hasOAuth2MetadataUrl"))
+        ctx.put("exDeprecations", OptionalBlock.when(OptionalBlock.isSet(ctx.get("schemeDeprecated"))));
+        ctx.put("exEnvironments", OptionalBlock.when(OptionalBlock.isSet(ctx.get("hasEnvVars"))));
+        ctx.put("exMetadataUrls", OptionalBlock.isSet(ctx.get("hasOAuth2MetadataUrl"))
                 ? OptionalBlock.of(ctx.get("metadataUrlLiteral")) : List.of());
         final List<Map<String, Object>> parameters =
                 ElixirClientBlocks.separated((List<?>) Objects.requireNonNull(ctx.get("constructorParams")));
         final List<Map<String, Object>> credentials = new ArrayList<>();
         for (final Map<String, Object> parameter : parameters) {
-            final boolean credential = ElixirTemplateView.isSet(parameter.get("isCredential"));
+            final boolean credential = OptionalBlock.isSet(parameter.get("isCredential"));
             parameter.put("exDefaults", OptionalBlock.when(credential));
             if (credential) {
                 credentials.add(parameter);
