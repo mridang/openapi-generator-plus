@@ -47,9 +47,9 @@ impl {{className}} {
 {{#rust.fallible}}
         Ok(Self({{baseClass}}::new({{{rust.superArguments}}})?))
 {{/rust.fallible}}
-{{#rust.infallible}}
+{{#rust.when.infallible}}
         Ok(Self({{baseClass}}::new({{{rust.superArguments}}})))
-{{/rust.infallible}}
+{{/rust.when.infallible}}
     }
 {{#rust.bearer}}
 

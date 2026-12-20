@@ -64,7 +64,7 @@ class SwiftResponseHeaderTest {
         assertEquals(1, row.decided().when().getOrDefault("isBoolean", java.util.List.of()).size());
         assertEquals(List.of(), row.integralValues());
         assertEquals(List.of(), row.floatingValues());
-        assertEquals(0, row.decimalValues().size());
+        assertEquals(0, row.when().getOrDefault("decimalValues", java.util.List.of()).size());
         assertEquals(0, row.decided().when().getOrDefault("isDateTime", java.util.List.of()).size());
     }
 

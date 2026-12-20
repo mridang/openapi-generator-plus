@@ -343,9 +343,9 @@ public class {{classname}} : BaseApi, I{{classname}}
     "Missing the required parameter" message. A missing path parameter is
     checked first, so a call missing both names the path parameter. }}
 {{#pathParams}}
-{{#vendorExtensions.cs.nullGuards}}
+{{#vendorExtensions.cs.when.nullGuards}}
         ArgumentNullException.ThrowIfNull({{paramName}}, nameof({{paramName}}));
-{{/vendorExtensions.cs.nullGuards}}
+{{/vendorExtensions.cs.when.nullGuards}}
 {{#vendorExtensions.cs.emptyGuards}}
         if (string.IsNullOrEmpty({{paramName}}))
         {
@@ -389,9 +389,9 @@ public class {{classname}} : BaseApi, I{{classname}}
         {{#pathParams}}
         path = path.Replace(
             "{" + {{{vendorExtensions.pathNameExpression}}} + "}",
-{{#vendorExtensions.cs.jsonContents}}
+{{#vendorExtensions.cs.when.jsonContents}}
             SerializeContentParameter({{paramName}}, "path"),
-{{/vendorExtensions.cs.jsonContents}}
+{{/vendorExtensions.cs.when.jsonContents}}
 {{#vendorExtensions.cs.reservedPaths}}
             ValueSerializer.AllowReservedInPath(
                 (string)ValueSerializer.SerializeStyled({{{vendorExtensions.pathNameExpression}}}, {{paramName}}, "path", "{{{dataType}}}", null, "{{{vendorExtensions.cs.styleText}}}", {{isExplode}})!
@@ -432,10 +432,10 @@ public class {{classname}} : BaseApi, I{{classname}}
         {
             Dictionary<string, string> deepObj = ValueSerializer.SerializeDeepObject(
                 "{{{vendorExtensions.wireLiteral}}}",
-                {{#vendorExtensions.cs.mapFields}}options.{{vendorExtensions.pascalName}}.ToDictionary(
+                {{#vendorExtensions.cs.when.mapFields}}options.{{vendorExtensions.pascalName}}.ToDictionary(
                     entry => entry.Key,
                     entry => (object?)entry.Value
-                ){{/vendorExtensions.cs.mapFields}}{{#vendorExtensions.cs.objectFields}}ToDeepObjectFields(options.{{vendorExtensions.pascalName}}){{/vendorExtensions.cs.objectFields}}
+                ){{/vendorExtensions.cs.when.mapFields}}{{#vendorExtensions.cs.when.objectFields}}ToDeepObjectFields(options.{{vendorExtensions.pascalName}}){{/vendorExtensions.cs.when.objectFields}}
             );
             foreach (KeyValuePair<string, string> entry in deepObj)
             {
@@ -503,10 +503,10 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#headerParams}}
         if ({{{vendorExtensions.decided.paramText.optionPresent}}})
         {
-            headerParams["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.cs.jsonContents}}SerializeContentParameter(
+            headerParams["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.cs.when.jsonContents}}SerializeContentParameter(
                 options.{{vendorExtensions.pascalName}},
                 "header"
-            );{{/vendorExtensions.cs.jsonContents}}{{#vendorExtensions.cs.styledValues}}(string)
+            );{{/vendorExtensions.cs.when.jsonContents}}{{#vendorExtensions.cs.styledValues}}(string)
                 ValueSerializer.SerializeStyled(
                     "{{{vendorExtensions.wireLiteral}}}",
                     options.{{vendorExtensions.pascalName}},
@@ -548,10 +548,10 @@ public class {{classname}} : BaseApi, I{{classname}}
                splice an extra header into the request — fail closed with
                the identical ArgumentException the auth-cookie path raises. */
             string cookieName = "{{{vendorExtensions.wireLiteral}}}";
-            string cookieValue = {{#vendorExtensions.cs.jsonContents}}SerializeContentParameter(
+            string cookieValue = {{#vendorExtensions.cs.when.jsonContents}}SerializeContentParameter(
                 options.{{vendorExtensions.pascalName}},
                 "cookie"
-            );{{/vendorExtensions.cs.jsonContents}}{{#vendorExtensions.cs.styledValues}}(string)
+            );{{/vendorExtensions.cs.when.jsonContents}}{{#vendorExtensions.cs.styledValues}}(string)
                 ValueSerializer.SerializeStyled(
                     "{{{vendorExtensions.wireLiteral}}}",
                     options.{{vendorExtensions.pascalName}},

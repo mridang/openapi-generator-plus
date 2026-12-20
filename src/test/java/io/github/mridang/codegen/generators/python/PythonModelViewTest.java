@@ -95,9 +95,9 @@ class PythonModelViewTest {
 
     @Test
     void aModelWithoutAParentExtendsTheSdkBase() {
-        assertEquals(YES, objectModel().noParent());
+        assertEquals(YES, objectModel().when().getOrDefault("noParent", java.util.List.of()));
         assertEquals(List.of(), objectModel().parents());
-        assertEquals(YES, view(new CodegenModel()).noParent());
+        assertEquals(YES, view(new CodegenModel()).when().getOrDefault("noParent", java.util.List.of()));
     }
 
     @Test
@@ -124,7 +124,7 @@ class PythonModelViewTest {
         assertEquals(NO, view.discriminatedBases());
         assertEquals(NO, view.nullWriters());
         assertEquals(NO, view.closed());
-        assertEquals(YES, view.untypedAdditional());
+        assertEquals(YES, view.when().getOrDefault("untypedAdditional", java.util.List.of()));
     }
 
     @Test
@@ -178,7 +178,7 @@ class PythonModelViewTest {
         components.put("Dog", child);
         assertEquals(YES, in("Animal", components).discriminatedBases());
         assertEquals(List.of("Animal"), in("Dog", components).parents());
-        assertEquals(NO, in("Dog", components).noParent());
+        assertEquals(NO, in("Dog", components).when().getOrDefault("noParent", java.util.List.of()));
     }
 
     @Test
@@ -189,7 +189,7 @@ class PythonModelViewTest {
         assertEquals(YES, view.openProperties());
         assertEquals(NO, view.declaredProperties());
         assertEquals(List.of("String"), view.additionalTypes());
-        assertEquals(NO, view.untypedAdditional());
+        assertEquals(NO, view.when().getOrDefault("untypedAdditional", java.util.List.of()));
     }
 
     @Test

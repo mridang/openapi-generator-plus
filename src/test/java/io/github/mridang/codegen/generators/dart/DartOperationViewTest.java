@@ -146,7 +146,7 @@ class DartOperationViewTest {
     assertThat(view.argumentNames()).isEqualTo("id, options");
     assertThat(view.leadingParameters()).hasSize(2);
     assertThat(view.leadingPageArguments()).hasSize(2);
-    assertThat(view.optionsArgument()).hasSize(1);
+    assertThat(view.when().getOrDefault("optionsArgument", java.util.List.of())).hasSize(1);
   }
 
   @Test
@@ -168,7 +168,7 @@ class DartOperationViewTest {
   @Test
   void anOperationWithoutArgumentsHasNoParameters() {
     assertThat(view.parameters()).isEmpty();
-    assertThat(view.optionsArgument()).isEmpty();
+    assertThat(view.when().getOrDefault("optionsArgument", java.util.List.of())).isEmpty();
   }
 
   @Test
@@ -324,13 +324,13 @@ class DartOperationViewTest {
   @Test
   void theItemDecoderOfATypedStreamIsOneOfThree() {
     keys.put("streamTyped", true);
-    assertThat(view.rawItemDecoder()).hasSize(1);
+    assertThat(view.when().getOrDefault("rawItemDecoder", java.util.List.of())).hasSize(1);
     deco.put("streamItemIsModel", true);
-    assertThat(view.factoryItemDecoder()).hasSize(1);
-    assertThat(view.rawItemDecoder()).isEmpty();
+    assertThat(view.when().getOrDefault("factoryItemDecoder", java.util.List.of())).hasSize(1);
+    assertThat(view.when().getOrDefault("rawItemDecoder", java.util.List.of())).isEmpty();
     deco.put("streamItemDecode", "decodePet");
     assertThat(view.ownItemDecoders()).containsExactly("decodePet");
-    assertThat(view.factoryItemDecoder()).isEmpty();
+    assertThat(view.when().getOrDefault("factoryItemDecoder", java.util.List.of())).isEmpty();
   }
 
   @Test
@@ -347,10 +347,10 @@ class DartOperationViewTest {
     op.returnType = "Pet";
     deco.put("returnDeserialize", "decodePet");
     assertThat(view.returnDeserializers()).containsExactly("decodePet");
-    assertThat(view.decodedByStatus()).isEmpty();
+    assertThat(view.when().getOrDefault("decodedByStatus", java.util.List.of())).isEmpty();
     keys.put("hasMultiple2xx", true);
     assertThat(view.returnDeserializers()).isEmpty();
-    assertThat(view.decodedByStatus()).hasSize(1);
+    assertThat(view.when().getOrDefault("decodedByStatus", java.util.List.of())).hasSize(1);
   }
 
   @Test
@@ -383,14 +383,14 @@ class DartOperationViewTest {
 
   @Test
   void securedServerAndCookiePartsFollowTheOperation() {
-    assertThat(view.schemeSecured()).isEmpty();
-    assertThat(view.serverSelection()).isEmpty();
+    assertThat(view.when().getOrDefault("schemeSecured", java.util.List.of())).isEmpty();
+    assertThat(view.when().getOrDefault("serverSelection", java.util.List.of())).isEmpty();
     assertThat(view.cookies()).isEmpty();
     op.hasAuthMethods = true;
     op.servers = List.of(new org.openapitools.codegen.CodegenServer());
     op.cookieParams = List.of(new CodegenParameter());
-    assertThat(view.schemeSecured()).hasSize(1);
-    assertThat(view.serverSelection()).hasSize(1);
+    assertThat(view.when().getOrDefault("schemeSecured", java.util.List.of())).hasSize(1);
+    assertThat(view.when().getOrDefault("serverSelection", java.util.List.of())).hasSize(1);
     assertThat(view.cookies()).hasSize(1);
   }
 

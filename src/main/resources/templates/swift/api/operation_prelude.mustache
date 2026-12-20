@@ -78,9 +78,9 @@
         let declaredRequestContentTypes = [{{#vendorExtensions.swiftView.consumedTypes}}"{{{mediaType}}}"{{separator}}{{/vendorExtensions.swiftView.consumedTypes}}]
         let effectiveRequestContentType: String
         if let requestContentType {
-{{#vendorExtensions.swiftView.exactContentTypes}}
+{{#vendorExtensions.swiftView.when.exactContentTypes}}
             guard declaredRequestContentTypes.contains(requestContentType) else {
-{{/vendorExtensions.swiftView.exactContentTypes}}
+{{/vendorExtensions.swiftView.when.exactContentTypes}}
 {{#vendorExtensions.swiftView.rangedContentTypes}}
             /* D216: a concrete type inside a declared media range is accepted; a
              * range itself is never sent as a Content-Type. */
@@ -100,16 +100,16 @@
             effectiveRequestContentType = "{{{vendorExtensions.op.effectiveConsumes}}}"
         }
 {{/vendorExtensions.swiftView.contentTypeChoices}}
-{{#vendorExtensions.swiftView.bodylessRequests}}
+{{#vendorExtensions.swiftView.when.bodylessRequests}}
         let requestBody: Any? = nil
-{{/vendorExtensions.swiftView.bodylessRequests}}
+{{/vendorExtensions.swiftView.when.bodylessRequests}}
 {{#vendorExtensions.swiftView.bodyRequests}}
         let requestBody: Any? = {{{.}}}
 {{/vendorExtensions.swiftView.bodyRequests}}
-{{#vendorExtensions.swiftView.formRequests}}
+{{#vendorExtensions.swiftView.when.formRequests}}
         let requestBody: Any? = formBody
-{{/vendorExtensions.swiftView.formRequests}}
-{{#vendorExtensions.swiftView.formOrBinaryRequests}}
+{{/vendorExtensions.swiftView.when.formRequests}}
+{{#vendorExtensions.swiftView.when.formOrBinaryRequests}}
         /* This operation accepts multipart/form-data alongside a raw binary
          * content-type (e.g. application/octet-stream). When the caller
          * selects multipart, send the assembled form fields as a multipart
@@ -121,17 +121,17 @@
         } else {
             requestBody = {{#vendorExtensions.swiftView.binaryFields}}{{{optionsMember}}}{{{name}}}{{/vendorExtensions.swiftView.binaryFields}}
         }
-{{/vendorExtensions.swiftView.formOrBinaryRequests}}
+{{/vendorExtensions.swiftView.when.formOrBinaryRequests}}
         let params = InvokeAPIParams(
             method: "{{httpMethod}}",
-{{#vendorExtensions.swiftView.plainRequests}}
+{{#vendorExtensions.swiftView.when.plainRequests}}
             path: path,
             queryParams: queryParams,
-{{/vendorExtensions.swiftView.plainRequests}}
-{{#vendorExtensions.swiftView.pageRequests}}
+{{/vendorExtensions.swiftView.when.plainRequests}}
+{{#vendorExtensions.swiftView.when.pageRequests}}
             path: pageURL ?? path,
             queryParams: pageURL == nil ? queryParams : [:],
-{{/vendorExtensions.swiftView.pageRequests}}
+{{/vendorExtensions.swiftView.when.pageRequests}}
             headerParams: headerParams,
             body: requestBody,
             accepts: [{{#vendorExtensions.swiftView.producedTypes}}"{{{mediaType}}}"{{separator}}{{/vendorExtensions.swiftView.producedTypes}}],
@@ -145,7 +145,7 @@
             timeout: {{{optionsMember}}}timeout,
             requestHeaders: {{{optionsMember}}}headers,
             maxRetries: {{{optionsMember}}}maxRetries,
-            rawQuery: {{#vendorExtensions.swiftView.pageRequests}}pageURL != nil ? nil : {{/vendorExtensions.swiftView.pageRequests}}{{{optionsMember}}}rawQuery{{/vendorExtensions.swiftView.optionsArguments}}{{#vendorExtensions.swiftView.errorSchemaBlocks}},
+            rawQuery: {{#vendorExtensions.swiftView.when.pageRequests}}pageURL != nil ? nil : {{/vendorExtensions.swiftView.when.pageRequests}}{{{optionsMember}}}rawQuery{{/vendorExtensions.swiftView.optionsArguments}}{{#vendorExtensions.swiftView.errorSchemaBlocks}},
             errorSchemas: [
 {{#vendorExtensions.swiftView.errorSchemas}}
                 "{{status}}": {{{schemaClassName}}}.fromErrorResponse{{lineSeparator}}

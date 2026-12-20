@@ -18,11 +18,11 @@ import (
 
 {{/vendorExtensions.goImports}}
 {{#vendorExtensions.goDecided}}
-{{#vendorExtensions.go.genericTuples}}
+{{#vendorExtensions.go.when.genericTuples}}
 // {{classname}} is a tuple of {{arity}} elements, written and read as a JSON array of exactly that length.
 type {{classname}} = tuple.Tuple{{genericArity}}[{{#vendorExtensions.go.elements}}{{{type}}}{{separator}}{{/vendorExtensions.go.elements}}]
-{{/vendorExtensions.go.genericTuples}}
-{{#vendorExtensions.go.structTuples}}
+{{/vendorExtensions.go.when.genericTuples}}
+{{#vendorExtensions.go.when.structTuples}}
 // {{classname}} is a tuple of {{arity}} elements, written and read as a JSON array of exactly that length. It is a struct because the tuple has a length the generic tuple types do not cover.
 type {{classname}} struct {
 {{#fields}}
@@ -70,7 +70,7 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 	}
 	return string(a) == string(b)
 }
-{{/vendorExtensions.go.structTuples}}
+{{/vendorExtensions.go.when.structTuples}}
 {{#vendorExtensions.go.enums}}
 // {{classname}} {{#vendorExtensions.go.descriptions}}{{{.}}}{{/vendorExtensions.go.descriptions}}{{#vendorExtensions.go.undescribed}}is an enumeration of allowed values.{{/vendorExtensions.go.undescribed}}
 type {{classname}} {{{rawType}}}
@@ -315,22 +315,22 @@ func (o {{classname}}) With{{name}}(value {{{valueTypeText}}}) {{classname}} {
 {{{fieldText.with}}}
 	return o
 }
-{{#nulling}}
+{{#when.nulling}}
 
 // Without{{name}} returns a copy of the model with {{name}} set to null; the receiver is unchanged.
 func (o {{classname}}) Without{{name}}() {{classname}} {
 	o.{{name}} = nil
 	return o
 }
-{{/nulling}}
-{{#unsetting}}
+{{/when.nulling}}
+{{#when.unsetting}}
 
 // Without{{name}} returns a copy of the model with {{name}} left unset; the receiver is unchanged.
 func (o {{classname}}) Without{{name}}() {{classname}} {
 {{{fieldText.without}}}
 	return o
 }
-{{/unsetting}}
+{{/when.unsetting}}
 
 {{/vendorExtensions.go.fieldViews}}
 {{#vendorExtensions.go.open}}
@@ -400,7 +400,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 {{/vendorExtensions.decided.when.hasDurations}}
 {{#vendorExtensions.decided.when.hasDecimals}}
 	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
-	if b, err = exactdecimal.EncodeFields(b{{#vendorExtensions.go.decimalFields}}, exactdecimal.Field{Key: "{{{wireLiteral}}}", Value: o.{{name}}{{{fieldText.access}}}{{#quoted}}, Quoted: true{{/quoted}}}{{/vendorExtensions.go.decimalFields}}); err != nil {
+	if b, err = exactdecimal.EncodeFields(b{{#vendorExtensions.go.decimalFields}}, exactdecimal.Field{Key: "{{{wireLiteral}}}", Value: o.{{name}}{{{fieldText.access}}}{{#when.quoted}}, Quoted: true{{/when.quoted}}}{{/vendorExtensions.go.decimalFields}}); err != nil {
 		return nil, err
 	}
 {{/vendorExtensions.decided.when.hasDecimals}}
@@ -457,7 +457,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 {{/vendorExtensions.decided.when.hasDurations}}
 {{#vendorExtensions.decided.when.hasDecimals}}
 	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
-	if b, err = exactdecimal.EncodeFields(b{{#vendorExtensions.go.decimalFields}}, exactdecimal.Field{Key: "{{{wireLiteral}}}", Value: o.{{name}}{{{fieldText.access}}}{{#quoted}}, Quoted: true{{/quoted}}}{{/vendorExtensions.go.decimalFields}}); err != nil {
+	if b, err = exactdecimal.EncodeFields(b{{#vendorExtensions.go.decimalFields}}, exactdecimal.Field{Key: "{{{wireLiteral}}}", Value: o.{{name}}{{{fieldText.access}}}{{#when.quoted}}, Quoted: true{{/when.quoted}}}{{/vendorExtensions.go.decimalFields}}); err != nil {
 		return nil, err
 	}
 {{/vendorExtensions.decided.when.hasDecimals}}
@@ -566,7 +566,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	o.value = fallback
 	return nil
 {{/vendorExtensions.go.defaultVariants}}
-{{#vendorExtensions.go.strictDiscriminators}}
+{{#vendorExtensions.go.when.strictDiscriminators}}
 	if discriminator == "" {
 		return fmt.Errorf("missing discriminator property %q for {{classname}}", "{{{vendorExtensions.go.discriminatorProperty}}}")
 	}
@@ -575,7 +575,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	// and producing a hard-to-debug `nil` downstream. Align by surfacing
 	// the error so callers see the malformed server response.
 	return fmt.Errorf("unknown discriminator value %q for {{classname}}", discriminator)
-{{/vendorExtensions.go.strictDiscriminators}}
+{{/vendorExtensions.go.when.strictDiscriminators}}
 {{/vendorExtensions.decided.when.discriminatedByMapping}}
 {{#vendorExtensions.decided.unless.discriminatedByMapping}}
 	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
@@ -611,7 +611,7 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 	return string(a) == string(b)
 }
 {{/vendorExtensions.go.exclusiveUnions}}
-{{#vendorExtensions.go.bases}}
+{{#vendorExtensions.go.when.bases}}
 {{#vendorExtensions.go.descriptions}}
 // {{classname}} {{{.}}}
 {{/vendorExtensions.go.descriptions}}
@@ -700,7 +700,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	o.value = fallback
 	return nil
 {{/vendorExtensions.go.defaultVariants}}
-{{#vendorExtensions.go.strictDiscriminators}}
+{{#vendorExtensions.go.when.strictDiscriminators}}
 	if discriminator == "" {
 		return fmt.Errorf("missing discriminator property %q for {{classname}}", "{{{vendorExtensions.go.discriminatorProperty}}}")
 	}
@@ -709,7 +709,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	// and producing a hard-to-debug `nil` downstream. Align by surfacing
 	// the error so callers see the malformed server response.
 	return fmt.Errorf("unknown discriminator value %q for {{classname}}", discriminator)
-{{/vendorExtensions.go.strictDiscriminators}}
+{{/vendorExtensions.go.when.strictDiscriminators}}
 {{/vendorExtensions.decided.when.discriminatedByMapping}}
 {{#vendorExtensions.decided.unless.discriminatedByMapping}}
 	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
@@ -744,7 +744,7 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 	}
 	return string(a) == string(b)
 }
-{{/vendorExtensions.go.bases}}
+{{/vendorExtensions.go.when.bases}}
 {{#vendorExtensions.go.inclusiveUnions}}
 {{#vendorExtensions.go.descriptions}}
 // {{classname}} {{{.}}}

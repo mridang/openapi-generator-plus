@@ -49,10 +49,10 @@ class PythonParameterViewTest {
         parameter.isString = true;
         parameter.isDeprecated = true;
         assertEquals(YES, of(parameter).required());
-        assertEquals(YES, of(parameter).stringChecks());
+        assertEquals(YES, of(parameter).when().getOrDefault("stringChecks", java.util.List.of()));
         assertEquals(YES, of(parameter).deprecations());
         assertEquals(NO, of(new CodegenParameter()).required());
-        assertEquals(NO, of(new CodegenParameter()).stringChecks());
+        assertEquals(NO, of(new CodegenParameter()).when().getOrDefault("stringChecks", java.util.List.of()));
         assertEquals(NO, of(new CodegenParameter()).deprecations());
     }
 
@@ -70,9 +70,9 @@ class PythonParameterViewTest {
     void aRequiredParameterIsCheckedForAValue() {
         final CodegenParameter parameter = query();
         parameter.required = true;
-        assertEquals(YES, of(parameter).requiredValueChecks());
-        assertEquals(NO, of(parameter).requiredNullableChecks());
-        assertEquals(NO, of(query()).requiredValueChecks());
+        assertEquals(YES, of(parameter).when().getOrDefault("requiredValueChecks", java.util.List.of()));
+        assertEquals(NO, of(parameter).when().getOrDefault("requiredNullableChecks", java.util.List.of()));
+        assertEquals(NO, of(query()).when().getOrDefault("requiredValueChecks", java.util.List.of()));
     }
 
     @Test
@@ -80,21 +80,21 @@ class PythonParameterViewTest {
         final PythonParameterView view = of(new CodegenParameter());
         assertEquals(YES, view.styledValue());
         assertEquals(NO, view.content());
-        assertEquals(YES, view.pathPlain());
-        assertEquals(NO, view.pathReserved());
-        assertEquals(YES, view.noCollectionFormat());
+        assertEquals(YES, view.when().getOrDefault("pathPlain", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("pathReserved", java.util.List.of()));
+        assertEquals(YES, view.when().getOrDefault("noCollectionFormat", java.util.List.of()));
         assertEquals(NO, view.collectionFormats());
-        assertEquals(List.of(true), view.reservedEncoded());
-        assertEquals(List.of(), view.formReservedAllowed());
-        assertEquals(List.of(true), view.formReservedEncoded());
+        assertEquals(List.of(true), view.when().getOrDefault("reservedEncoded", java.util.List.of()));
+        assertEquals(List.of(), view.when().getOrDefault("formReservedAllowed", java.util.List.of()));
+        assertEquals(List.of(true), view.when().getOrDefault("formReservedEncoded", java.util.List.of()));
         assertEquals(YES, view.cookieValue());
         assertEquals(NO, view.cookieStyle());
-        assertEquals(YES, view.formField());
+        assertEquals(YES, view.when().getOrDefault("formField", java.util.List.of()));
         assertEquals(NO, view.formStyled());
-        assertEquals(YES, view.formPlainValue());
-        assertEquals(NO, view.formReservedValue());
-        assertEquals(YES, view.partUntyped());
-        assertEquals(NO, view.partTyped());
+        assertEquals(YES, view.when().getOrDefault("formPlainValue", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("formReservedValue", java.util.List.of()));
+        assertEquals(YES, view.when().getOrDefault("partUntyped", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("partTyped", java.util.List.of()));
         assertEquals(NO, view.partEncoded());
         assertEquals(List.of(), view.partHeaders());
     }
@@ -104,7 +104,7 @@ class PythonParameterViewTest {
         final CodegenParameter parameter = query();
         parameter.collectionFormat = "csv";
         assertEquals(YES, of(parameter).collectionFormats());
-        assertEquals(NO, of(parameter).noCollectionFormat());
+        assertEquals(NO, of(parameter).when().getOrDefault("noCollectionFormat", java.util.List.of()));
     }
 
     @Test

@@ -21,9 +21,9 @@ use std::time::Duration;
 {{#rustOptions.withoutDefault}}
 #[derive(Debug, Clone)]
 {{/rustOptions.withoutDefault}}
-{{#rustOptions.withDefault}}
+{{#rustOptions.when.withDefault}}
 #[derive(Debug, Clone, Default)]
-{{/rustOptions.withDefault}}
+{{/rustOptions.when.withDefault}}
 pub struct {{className}} {
 {{#rustOptions.fields}}
 {{#descriptions}}
@@ -39,12 +39,12 @@ pub struct {{className}} {
 {{#deprecations}}
     #[deprecated]
 {{/deprecations}}
-{{#asOption}}
+{{#when.asOption}}
     pub {{name}}: Option<{{{dataType}}}>,
-{{/asOption}}
-{{#asValue}}
+{{/when.asOption}}
+{{#when.asValue}}
     pub {{name}}: {{{dataType}}},
-{{/asValue}}
+{{/when.asValue}}
 {{/rustOptions.fields}}
     /// Replaces the client's end-to-end timeout for this call. Zero is refused
     /// with `ConfigurationException::InvalidTimeout` before anything is sent.
@@ -63,18 +63,18 @@ pub struct {{className}} {
 }
 
 impl {{className}} {
-{{#rustOptions.someRequired}}
+{{#rustOptions.when.someRequired}}
 {{>api/options_new_some_required}}
-{{/rustOptions.someRequired}}
-{{#rustOptions.allRequired}}
+{{/rustOptions.when.someRequired}}
+{{#rustOptions.when.allRequired}}
 {{>api/options_new_all_required}}
-{{/rustOptions.allRequired}}
-{{#rustOptions.withDefault}}
+{{/rustOptions.when.allRequired}}
+{{#rustOptions.when.withDefault}}
     /// Creates a new {{className}} with default values.
     pub fn new() -> Self {
         Self::default()
     }
-{{/rustOptions.withDefault}}
+{{/rustOptions.when.withDefault}}
 {{#rustOptions.optionalFields}}
 
     /// Sets the {{name}} field.

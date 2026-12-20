@@ -21,9 +21,9 @@ class RustConstraintViewTest {
         model.classname = "Pet";
         assertEquals("Pet", view.constraintModel());
         assertEquals(YES, view.named());
-        assertEquals(NO, view.tupleModel());
+        assertEquals(NO, view.when().getOrDefault("tupleModel", java.util.List.of()));
         model.vendorExtensions.put("isTuple", true);
-        assertEquals(YES, view.tupleModel());
+        assertEquals(YES, view.when().getOrDefault("tupleModel", java.util.List.of()));
         assertEquals(NO, view.named());
     }
 

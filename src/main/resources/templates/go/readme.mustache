@@ -131,12 +131,12 @@ import (
 
 	"{{packageName}}/pkg"
 {{#operations}}
-{{#vendorExtensions.go.snippetModelImports}}
+{{#vendorExtensions.go.when.snippetModelImports}}
 	"{{packageName}}/pkg/models"
-{{/vendorExtensions.go.snippetModelImports}}
-{{#vendorExtensions.go.snippetOptionsImports}}
+{{/vendorExtensions.go.when.snippetModelImports}}
+{{#vendorExtensions.go.when.snippetOptionsImports}}
 	opts "{{packageName}}/pkg/options"
-{{/vendorExtensions.go.snippetOptionsImports}}
+{{/vendorExtensions.go.when.snippetOptionsImports}}
 )
 
 func saveTo(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{#pointers}}*{{/pointers}}{{#modelPrefixes}}models.{{/modelPrefixes}}{{{type}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}, target string) error {
@@ -172,12 +172,12 @@ import (
 
 	"{{packageName}}/pkg"
 {{#operations}}
-{{#vendorExtensions.go.snippetModelImports}}
+{{#vendorExtensions.go.when.snippetModelImports}}
 	"{{packageName}}/pkg/models"
-{{/vendorExtensions.go.snippetModelImports}}
-{{#vendorExtensions.go.snippetOptionsImports}}
+{{/vendorExtensions.go.when.snippetModelImports}}
+{{#vendorExtensions.go.when.snippetOptionsImports}}
 	opts "{{packageName}}/pkg/options"
-{{/vendorExtensions.go.snippetOptionsImports}}
+{{/vendorExtensions.go.when.snippetOptionsImports}}
 )
 
 func readItems(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{#pointers}}*{{/pointers}}{{#modelPrefixes}}models.{{/modelPrefixes}}{{{type}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}) error {
@@ -206,12 +206,12 @@ import (
 
 	"{{packageName}}/pkg"
 {{#operations}}
-{{#vendorExtensions.go.snippetModelImports}}
+{{#vendorExtensions.go.when.snippetModelImports}}
 	"{{packageName}}/pkg/models"
-{{/vendorExtensions.go.snippetModelImports}}
-{{#vendorExtensions.go.snippetOptionsImports}}
+{{/vendorExtensions.go.when.snippetModelImports}}
+{{#vendorExtensions.go.when.snippetOptionsImports}}
 	opts "{{packageName}}/pkg/options"
-{{/vendorExtensions.go.snippetOptionsImports}}
+{{/vendorExtensions.go.when.snippetOptionsImports}}
 )
 
 func readEvents(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{#pointers}}*{{/pointers}}{{#modelPrefixes}}models.{{/modelPrefixes}}{{{type}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}) error {
@@ -246,9 +246,9 @@ import (
 
 	"{{packageName}}/pkg"
 {{#operations}}
-{{#vendorExtensions.go.snippetOptionsImports}}
+{{#vendorExtensions.go.when.snippetOptionsImports}}
 	opts "{{packageName}}/pkg/options"
-{{/vendorExtensions.go.snippetOptionsImports}}
+{{/vendorExtensions.go.when.snippetOptionsImports}}
 )
 
 func listEverything(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#options}}options *opts.{{{type}}}{{/options}}{{/vendorExtensions.go.snippetParameters}}) error {
@@ -327,7 +327,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
 {{#goDocs.operations}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.go.scopes}}{{{.}}}{{/vendorExtensions.go.scopes}}{{#vendorExtensions.go.scopeless}}none{{/vendorExtensions.go.scopeless}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.go.scopes}}{{{.}}}{{/vendorExtensions.go.scopes}}{{#vendorExtensions.go.when.scopeless}}none{{/vendorExtensions.go.when.scopeless}} |
 {{/goDocs.operations}}
 
 ### Security schemes

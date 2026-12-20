@@ -259,7 +259,7 @@ const CHECKS_{{tableId}}: &[Check] = &[
 ];
 {{/rustClient.constraintTables}}
 {{#rustClient.constraintModels}}
-{{#tupleModel}}
+{{#when.tupleModel}}
 
 impl Validated for crate::models::{{constraintModel}} {
     /// A tuple has no named properties, so the element positions are not
@@ -268,7 +268,7 @@ impl Validated for crate::models::{{constraintModel}} {
         Ok(())
     }
 }
-{{/tupleModel}}
+{{/when.tupleModel}}
 {{#named}}
 
 impl Validated for crate::models::{{constraintModel}} {

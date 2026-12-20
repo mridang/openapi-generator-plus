@@ -40,16 +40,16 @@ public sealed class {{className}}
 {{#decided.when.isSetCookie}}
             {{fieldName}} = headers.GetValues("{{{wireName}}}") is { Count: > 0 } header{{index}} ? [.. header{{index}}] : null,
 {{/decided.when.isSetCookie}}
-{{#listReads}}
+{{#when.listReads}}
             {{fieldName}} = headers.GetValues("{{{wireName}}}") is { Count: > 0 } header{{index}}
                 ? [.. header{{index}}.SelectMany(line => line.Split(',')).Select(item => item.Trim()){{#decided.unless.isString}}.Select(item => {{#decided.when.isInteger}}{{{itemType}}}.TryParse({{value}}, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out {{{itemType}}} header{{index}}Value) ? header{{index}}Value : throw Invalid("{{{wireName}}}", "integer", {{value}}){{/decided.when.isInteger}}{{#decided.when.isLong}}{{{itemType}}}.TryParse({{value}}, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out {{{itemType}}} header{{index}}Value) ? header{{index}}Value : throw Invalid("{{{wireName}}}", "long", {{value}}){{/decided.when.isLong}}{{#decided.when.isNumber}}{{{itemType}}}.TryParse({{value}}, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out {{{itemType}}} header{{index}}Value) ? header{{index}}Value : throw Invalid("{{{wireName}}}", "number", {{value}}){{/decided.when.isNumber}}{{#decided.when.isBoolean}}{{value}} switch { "true" => true, "false" => false, _ => throw Invalid("{{{wireName}}}", "boolean", {{value}}) }{{/decided.when.isBoolean}}{{#decided.when.isDateTime}}{{packageName}}.ObjectSerializer.ParseDateTimeOrNull({{value}}) ?? throw Invalid("{{{wireName}}}", "date-time", {{value}}){{/decided.when.isDateTime}}){{/decided.unless.isString}}]
                 : null,
-{{/listReads}}
-{{#valueReads}}
+{{/when.listReads}}
+{{#when.valueReads}}
             {{fieldName}} = ResponseHeaders.FirstOf(headers.GetValues("{{{wireName}}}")) is string header{{index}}
                 ? {{#decided.when.isString}}header{{index}}{{/decided.when.isString}}{{#decided.unless.isString}}{{#decided.when.isInteger}}{{{itemType}}}.TryParse({{value}}, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out {{{itemType}}} header{{index}}Value) ? header{{index}}Value : throw Invalid("{{{wireName}}}", "integer", {{value}}){{/decided.when.isInteger}}{{#decided.when.isLong}}{{{itemType}}}.TryParse({{value}}, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out {{{itemType}}} header{{index}}Value) ? header{{index}}Value : throw Invalid("{{{wireName}}}", "long", {{value}}){{/decided.when.isLong}}{{#decided.when.isNumber}}{{{itemType}}}.TryParse({{value}}, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out {{{itemType}}} header{{index}}Value) ? header{{index}}Value : throw Invalid("{{{wireName}}}", "number", {{value}}){{/decided.when.isNumber}}{{#decided.when.isBoolean}}{{value}} switch { "true" => true, "false" => false, _ => throw Invalid("{{{wireName}}}", "boolean", {{value}}) }{{/decided.when.isBoolean}}{{#decided.when.isDateTime}}{{packageName}}.ObjectSerializer.ParseDateTimeOrNull({{value}}) ?? throw Invalid("{{{wireName}}}", "date-time", {{value}}){{/decided.when.isDateTime}}{{/decided.unless.isString}}
                 : null,
-{{/valueReads}}
+{{/when.valueReads}}
 {{/csHeaders}}
         };
     }

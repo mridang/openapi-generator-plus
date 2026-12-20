@@ -25,11 +25,11 @@ class RustClientViewTest {
 
     @Test
     void withoutDecisionsNoFeatureIsPrinted() {
-        assertEquals(NO, view.passwordOnly());
+        assertEquals(NO, view.when().getOrDefault("passwordOnly", java.util.List.of()));
         assertEquals(List.of(), view.firstErrorSchemas());
         assertEquals(List.of(), view.exampleOperations());
         assertEquals(List.of(), view.exampleGroups());
-        assertEquals(YES, view.noExampleOperation());
+        assertEquals(YES, view.when().getOrDefault("noExampleOperation", java.util.List.of()));
     }
 
     @Test
@@ -42,13 +42,13 @@ class RustClientViewTest {
             values.put(key, true);
         }
         decided(values);
-        assertEquals(NO, view.passwordOnly());
+        assertEquals(NO, view.when().getOrDefault("passwordOnly", java.util.List.of()));
     }
 
     @Test
     void thePasswordGrantAloneDeclaresTheClientAuthMethod() {
         decided(Map.of("hasOAuth2Password", true));
-        assertEquals(YES, view.passwordOnly());
+        assertEquals(YES, view.when().getOrDefault("passwordOnly", java.util.List.of()));
     }
 
     @Test
@@ -62,7 +62,7 @@ class RustClientViewTest {
         decided(Map.of("hasExampleOperation", true, "exampleOperation", "op", "exampleOperationGroup", "group"));
         assertEquals(List.of("op"), view.exampleOperations());
         assertEquals(List.of("group"), view.exampleGroups());
-        assertEquals(NO, view.noExampleOperation());
+        assertEquals(NO, view.when().getOrDefault("noExampleOperation", java.util.List.of()));
     }
 
     @Test
@@ -155,9 +155,9 @@ class RustClientViewTest {
 
     @Test
     void theCredentialSectionIsOneOfTwo() {
-        assertEquals(YES, view.noEnvironmentCredentials());
+        assertEquals(YES, view.when().getOrDefault("noEnvironmentCredentials", java.util.List.of()));
         decided(Map.of("hasSecuritySchemeEnvVars", true));
-        assertEquals(NO, view.noEnvironmentCredentials());
+        assertEquals(NO, view.when().getOrDefault("noEnvironmentCredentials", java.util.List.of()));
     }
 
     @Test

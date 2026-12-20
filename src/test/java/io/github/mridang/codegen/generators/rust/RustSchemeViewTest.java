@@ -66,16 +66,16 @@ class RustSchemeViewTest {
 
     @Test
     void theConstructorIsFallibleOrNot() {
-        assertEquals(YES, view.infallible());
+        assertEquals(YES, view.when().getOrDefault("infallible", java.util.List.of()));
         on("fallible");
         assertEquals(YES, view.fallible());
-        assertEquals(NO, view.infallible());
+        assertEquals(NO, view.when().getOrDefault("infallible", java.util.List.of()));
     }
 
     @Test
     void theTestsOfASchemeFollowItsFlags() {
         assertEquals(NO, view.tested());
-        assertEquals(YES, view.unusedHelpers());
+        assertEquals(YES, view.when().getOrDefault("unusedHelpers", java.util.List.of()));
         assertEquals(NO, view.commonTests());
         assertEquals(NO, view.metadataUrlTest());
         assertEquals(NO, view.mixedTest());
@@ -86,7 +86,7 @@ class RustSchemeViewTest {
         on("hasSchemeTests", "commonBhvOnce", "metadataUrlTest", "mixedOnce", "bearerIdOnce", "emptyVariableBhv",
                 "isBasic", "isApiKey");
         assertEquals(YES, view.tested());
-        assertEquals(NO, view.unusedHelpers());
+        assertEquals(NO, view.when().getOrDefault("unusedHelpers", java.util.List.of()));
         assertEquals(YES, view.commonTests());
         assertEquals(YES, view.metadataUrlTest());
         assertEquals(YES, view.mixedTest());
@@ -99,21 +99,21 @@ class RustSchemeViewTest {
     @Test
     void onlyOneOfTheTwoExplicitTestsIsPrinted() {
         on("explicitNotOverriddenOnce");
-        assertEquals(YES, view.explicitNotOverriddenTest());
+        assertEquals(YES, view.when().getOrDefault("explicitNotOverriddenTest", java.util.List.of()));
         assertEquals(NO, view.explicitWinsTest());
         on("explicitWinsOnce");
-        assertEquals(NO, view.explicitNotOverriddenTest());
+        assertEquals(NO, view.when().getOrDefault("explicitNotOverriddenTest", java.util.List.of()));
         assertEquals(YES, view.explicitWinsTest());
     }
 
     @Test
     void aBearerSchemeHasItsTestsOrOnlyTheirSpacing() {
-        assertEquals(NO, view.bearerWithTests());
-        assertEquals(NO, view.bearerWithoutTests());
+        assertEquals(NO, view.when().getOrDefault("bearerWithTests", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("bearerWithoutTests", java.util.List.of()));
         on("isBearer");
-        assertEquals(YES, view.bearerWithoutTests());
+        assertEquals(YES, view.when().getOrDefault("bearerWithoutTests", java.util.List.of()));
         on("bearerIdOnce");
-        assertEquals(YES, view.bearerWithTests());
-        assertEquals(NO, view.bearerWithoutTests());
+        assertEquals(YES, view.when().getOrDefault("bearerWithTests", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("bearerWithoutTests", java.util.List.of()));
     }
 }

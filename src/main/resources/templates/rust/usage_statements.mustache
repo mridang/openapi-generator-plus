@@ -4,14 +4,14 @@ let client = {{clientClassName}}::with_token(Some(&host), Some(&token), None)?;
 {{#rustClient.exampleOperations}}
 let result = client.{{#rustClient.exampleGroups}}{{clientPropertyName}}{{/rustClient.exampleGroups}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}).await;
 client.close();
-{{#vendorExtensions.rust.returnsValue}}
+{{#vendorExtensions.rust.when.returnsValue}}
 let value = result?;
 println!("{value:?}");
-{{/vendorExtensions.rust.returnsValue}}
-{{#vendorExtensions.rust.returnsNothing}}
+{{/vendorExtensions.rust.when.returnsValue}}
+{{#vendorExtensions.rust.when.returnsNothing}}
 result?;
-{{/vendorExtensions.rust.returnsNothing}}
+{{/vendorExtensions.rust.when.returnsNothing}}
 {{/rustClient.exampleOperations}}
-{{#rustClient.noExampleOperation}}
+{{#rustClient.when.noExampleOperation}}
 client.close();
-{{/rustClient.noExampleOperation}}
+{{/rustClient.when.noExampleOperation}}

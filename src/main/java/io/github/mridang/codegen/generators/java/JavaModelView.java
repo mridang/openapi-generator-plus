@@ -194,8 +194,8 @@ public final class JavaModelView {
     }
 
     /** One item when the doc comment is only the name of the class. */
-    public List<Boolean> nameDoc() {
-        return when(!deprecated() && descriptions().isEmpty() && links().isEmpty());
+    public boolean nameDoc() {
+        return !deprecated() && descriptions().isEmpty() && links().isEmpty();
     }
 
     private List<CodegenProperty> vars() {
@@ -229,12 +229,12 @@ public final class JavaModelView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(decided());
+        return io.github.mridang.codegen.generators.DecidedFlags.when(model.vendorExtensions.get("decided"), this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided());
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(model.vendorExtensions.get("decided"), this);
     }
 
 
@@ -283,8 +283,8 @@ public final class JavaModelView {
     }
 
     /** One item when the parent has no discriminator of its own to declare here. */
-    public List<Boolean> plainSubtype() {
-        return when(!parents().isEmpty() && parentDiscriminators().isEmpty());
+    public boolean plainSubtype() {
+        return !parents().isEmpty() && parentDiscriminators().isEmpty();
     }
 
     /** The discriminator of the parent, when it has one. */
@@ -360,13 +360,13 @@ public final class JavaModelView {
     }
 
     /** One item when a property has to be given to construct the class. */
-    public List<Boolean> requiredConstructor() {
-        return when(!decided().notedRequired().isEmpty());
+    public boolean requiredConstructor() {
+        return !decided().notedRequired().isEmpty();
     }
 
     /** One item when the class is constructed with no arguments. */
-    public List<Boolean> emptyConstructor() {
-        return when(decided().notedRequired().isEmpty());
+    public boolean emptyConstructor() {
+        return decided().notedRequired().isEmpty();
     }
 
     /** The properties the constructor takes, in order. */
@@ -439,8 +439,8 @@ public final class JavaModelView {
     }
 
     /** One item when the class has no properties to compare. */
-    public List<Boolean> propertyless() {
-        return when(vars().isEmpty());
+    public boolean propertyless() {
+        return vars().isEmpty();
     }
 
     /** What separates the undeclared properties from the properties before them. */

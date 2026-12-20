@@ -1964,8 +1964,18 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The check that reports a null Options object through this field. */
-        public List<Boolean> nullOptionsChecks() {
-            return OptionalBlock.when(p.required);
+        public boolean nullOptionsChecks() {
+            return p.required;
+        }
+
+        /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+        public java.util.Map<String, List<Boolean>> when() {
+            return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+        }
+
+        /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+        public java.util.Map<String, List<Boolean>> unless() {
+            return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
         }
 
         private boolean nullableQuery() {
@@ -1978,13 +1988,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The check that a required query value that may be null is not the empty text. */
-        public List<Boolean> emptyNullableChecks() {
-            return OptionalBlock.when(p.required && flagged("guardsEmpty") && nullableQuery());
+        public boolean emptyNullableChecks() {
+            return p.required && flagged("guardsEmpty") && nullableQuery();
         }
 
         /** The check that a required value is not the empty text. */
-        public List<Boolean> emptyTextChecks() {
-            return OptionalBlock.when(p.required && flagged("guardsEmpty") && !nullableQuery());
+        public boolean emptyTextChecks() {
+            return p.required && flagged("guardsEmpty") && !nullableQuery();
         }
 
         private boolean flagged(String key) {
@@ -1992,8 +2002,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The null check of a path parameter of a reference type. */
-        public List<Boolean> nullGuards() {
-            return OptionalBlock.when(flagged("guardsNull"));
+        public boolean nullGuards() {
+            return flagged("guardsNull");
         }
 
         /** The empty-text check of a path parameter. */
@@ -2055,8 +2065,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** A value written as the JSON of its content type. */
-        public List<Boolean> jsonContents() {
-            return OptionalBlock.when(contentJson());
+        public boolean jsonContents() {
+            return contentJson();
         }
 
         /** A header or cookie value written by the value serializer. */
@@ -2075,13 +2085,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** A deep object read from a dictionary. */
-        public List<Boolean> mapFields() {
-            return OptionalBlock.when(p.isMap);
+        public boolean mapFields() {
+            return p.isMap;
         }
 
         /** A deep object read from a model. */
-        public List<Boolean> objectFields() {
-            return OptionalBlock.when(!p.isMap);
+        public boolean objectFields() {
+            return !p.isMap;
         }
 
 
@@ -2091,9 +2101,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** A form field that keeps reserved characters and is not styled. */
-        public List<Boolean> reservedFields() {
-            return OptionalBlock.when(!OptionalBlock.isSet(decided().formStyled())
-                    && OptionalBlock.isSet(decided().formAllowReserved()));
+        public boolean reservedFields() {
+            return !OptionalBlock.isSet(decided().formStyled())
+                    && OptionalBlock.isSet(decided().formAllowReserved());
         }
 
         /** A form field taken as it is. */

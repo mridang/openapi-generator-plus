@@ -183,13 +183,13 @@ public final class {{operations.classname}}: BaseApi, {{operations.classname}}Pr
 {{>api/operation_doc_throws}}
 {{>api/deprecation}}
     public func {{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.contentTypeChoices}}, requestContentType: String? = nil{{/vendorExtensions.swiftView.contentTypeChoices}}) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {
-{{#vendorExtensions.swiftView.pageRequests}}
+{{#vendorExtensions.swiftView.when.pageRequests}}
         return try await {{operationId}}Page({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}, {{/vendorExtensions.swiftView.signature}}pageURL: nil)
     }
 
     /* One page of the list: the first when `pageURL` is nil, else the URL the Link header or the body named. */
     func {{operationId}}Page({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.swiftView.signature}}pageURL: String?) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {
-{{/vendorExtensions.swiftView.pageRequests}}
+{{/vendorExtensions.swiftView.when.pageRequests}}
 {{>api/operation_prelude}}
 
 {{#vendorExtensions.swiftView.returns}}
@@ -221,7 +221,7 @@ public final class {{operations.classname}}: BaseApi, {{operations.classname}}Pr
             }
         }
 {{/vendorExtensions.swiftView.multipleSuccesses}}
-{{#vendorExtensions.swiftView.singleSuccesses}}
+{{#vendorExtensions.swiftView.when.singleSuccesses}}
 {{#vendorExtensions.swiftView.binaryStreams}}
         return try await invokeAPIForStream(params)
 {{/vendorExtensions.swiftView.binaryStreams}}
@@ -235,7 +235,7 @@ public final class {{operations.classname}}: BaseApi, {{operations.classname}}Pr
         return try await invokeAPIForResult(params, as: {{{.}}}.self)
 {{/vendorExtensions.swiftView.plainReturns}}
 {{/vendorExtensions.swiftView.decodedResults}}
-{{/vendorExtensions.swiftView.singleSuccesses}}
+{{/vendorExtensions.swiftView.when.singleSuccesses}}
 {{/vendorExtensions.swiftView.returns}}
 {{#vendorExtensions.swiftView.voids}}
         return try await invokeAPIForEmptyResult(params)

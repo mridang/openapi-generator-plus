@@ -2,19 +2,19 @@
 {{#when.integerEnum}}
 {{>integer_enum}}
 {{/when.integerEnum}}
-{{#rawForm}}
+{{#when.rawForm}}
 {{>raw_enum}}
-{{/rawForm}}
-{{#stringForm}}
+{{/when.rawForm}}
+{{#when.stringForm}}
 {{#declaringFields}}
 /// Typed enum for {{classname}}.{{.}}.
 {{/declaringFields}}
 {{#standaloneDescriptions}}
 /// {{{.}}}
 {{/standaloneDescriptions}}
-{{#standaloneUndescribed}}
+{{#when.standaloneUndescribed}}
 /// {{typeName}} is an enumeration of allowed values.
-{{/standaloneUndescribed}}
+{{/when.standaloneUndescribed}}
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum {{typeName}} {
 {{#members}}
@@ -67,5 +67,5 @@ impl {{typeName}} {
     }
 }
 {{/unless.declaringField}}
-{{/stringForm}}
+{{/when.stringForm}}
 

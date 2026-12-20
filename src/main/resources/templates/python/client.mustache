@@ -51,7 +51,7 @@ class {{clientClassName}}:
 
     Takes credentials and optionally :class:`TransportOptions`, then exposes
     each API group as a typed property. Each security scheme of the API has one
-    optional credential, a keyword argument named after the scheme{{#pySdk.schemesNote}} (``{{#pySdk.schemes}}{{paramName}}{{#pyMore}}``, ``{{/pyMore}}{{/pySdk.schemes}}``){{/pySdk.schemesNote}}.
+    optional credential, a keyword argument named after the scheme{{#pySdk.when.schemesNote}} (``{{#pySdk.schemes}}{{paramName}}{{#pyMore}}``, ``{{/pyMore}}{{/pySdk.schemes}}``){{/pySdk.when.schemesNote}}.
     An operation uses the credential of the first scheme its spec lists that
     you configured; there is no per-call override. A single ``authenticator``
     is the default for an operation none of whose schemes you configured. If a

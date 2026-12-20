@@ -560,9 +560,9 @@ public class {{classname}} {
 public abstract class {{classname}} {
 {{/vendorExtensions.javaModel.when.discriminatedBase}}
 {{#vendorExtensions.javaModel.unless.discriminatedBase}}
-{{#vendorExtensions.javaModel.plainSubtype}}
+{{#vendorExtensions.javaModel.when.plainSubtype}}
 @com.fasterxml.jackson.annotation.JsonTypeInfo(use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NONE)
-{{/vendorExtensions.javaModel.plainSubtype}}
+{{/vendorExtensions.javaModel.when.plainSubtype}}
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = {{classname}}.Builder.class)
 {{#vendorExtensions.javaModel.parentDiscriminators}}
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
@@ -573,10 +573,10 @@ public abstract class {{classname}} {
     defaultImpl = {{classname}}.class)
 {{/vendorExtensions.javaModel.parentDiscriminators}}
 public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}}{{/vendorExtensions.javaModel.parents}} {
-{{#vendorExtensions.javaModel.plainSubtype}}
+{{#vendorExtensions.javaModel.when.plainSubtype}}
   /* A subtype reads its own discriminator as an ordinary property, so an absent key falls back to the
    * builder default (the mapping value) instead of failing as a missing type id. */
-{{/vendorExtensions.javaModel.plainSubtype}}
+{{/vendorExtensions.javaModel.when.plainSubtype}}
 {{/vendorExtensions.javaModel.unless.discriminatedBase}}
 {{>nested_enums}}
 
@@ -685,7 +685,7 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
     return java.util.Collections.unmodifiableMap(extras);
   }
 {{/vendorExtensions.javaModel.extras}}
-{{#vendorExtensions.javaModel.requiredConstructor}}
+{{#vendorExtensions.javaModel.when.requiredConstructor}}
 
   /**
    * Creates an instance with all required properties.
@@ -710,14 +710,14 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
     this(new Builder(){{#vendorExtensions.javaModel.constructorArguments}}.{{name}}({{name}}){{/vendorExtensions.javaModel.constructorArguments}});
   }
 {{/vendorExtensions.javaModel.plainSecretConstructor}}
-{{/vendorExtensions.javaModel.requiredConstructor}}
-{{#vendorExtensions.javaModel.emptyConstructor}}
+{{/vendorExtensions.javaModel.when.requiredConstructor}}
+{{#vendorExtensions.javaModel.when.emptyConstructor}}
 
   /** Creates an instance with every property at its default. */
   public {{classname}}() {
     this(new Builder());
   }
-{{/vendorExtensions.javaModel.emptyConstructor}}
+{{/vendorExtensions.javaModel.when.emptyConstructor}}
 
   /* The one place an instance is made, so the required properties are checked for the
    * constructor, the builder and deserialization alike. A collection is copied into an
@@ -963,7 +963,7 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
     if (!(o instanceof {{classname}}{{vendorExtensions.javaModel.otherBinding}})) {
       return false;
     }
-    return {{#vendorExtensions.javaModel.propertyless}}true{{/vendorExtensions.javaModel.propertyless}}{{#vendorExtensions.javaModel.properties}}{{{andLead}}}{{{equality.equalsText}}}{{/vendorExtensions.javaModel.properties}}{{#vendorExtensions.javaModel.extras}}
+    return {{#vendorExtensions.javaModel.when.propertyless}}true{{/vendorExtensions.javaModel.when.propertyless}}{{#vendorExtensions.javaModel.properties}}{{{andLead}}}{{{equality.equalsText}}}{{/vendorExtensions.javaModel.properties}}{{#vendorExtensions.javaModel.extras}}
         && {{invokerPackage}}.ObjectSerializer.structuralEquals(this.additionalProperties, other.additionalProperties){{/vendorExtensions.javaModel.extras}};
   }
 

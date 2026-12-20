@@ -56,13 +56,23 @@ public final class CSharpResponseHeader {
 
 
     /** The read of a list split on commas. */
-    public List<Boolean> listReads() {
-        return OptionalBlock.when(!header.isSetCookie() && header.isArray());
+    public boolean listReads() {
+        return !header.isSetCookie() && header.isArray();
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
     /** The read of one value. */
-    public List<Boolean> valueReads() {
-        return OptionalBlock.when(!header.isSetCookie() && !header.isArray());
+    public boolean valueReads() {
+        return !header.isSetCookie() && !header.isArray();
     }
 
 

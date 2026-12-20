@@ -141,9 +141,9 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.dartOp.parameterDocs}}
   /// `{{paramName}}` {{{text}}}
 {{/vendorExtensions.dartOp.parameterDocs}}
-{{#vendorExtensions.dartOp.optionsArgument}}
+{{#vendorExtensions.dartOp.when.optionsArgument}}
   /// `options` {{#vendorExtensions.decided.when.opHasOptionsParam}}options for query, header, form, and cookie parameters{{/vendorExtensions.decided.when.opHasOptionsParam}}{{#vendorExtensions.decided.unless.opHasOptionsParam}}options carrying the per-call timeout, headers and retry budget{{/vendorExtensions.decided.unless.opHasOptionsParam}}
-{{/vendorExtensions.dartOp.optionsArgument}}
+{{/vendorExtensions.dartOp.when.optionsArgument}}
   /// `streamOptions` the stream settings, or null for the defaults
 {{#vendorExtensions.dartOp.namedExampleDocs}}
   /// ### `{{paramName}}` — {{{summary}}}
@@ -187,13 +187,13 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
       recordSeparated: true,
 {{/vendorExtensions.dartOp.when.opStreamRecordSeparated}}
       auth: {{vendorExtensions.dartOp.authArgument}},
-{{#vendorExtensions.dartOp.optionsArgument}}
+{{#vendorExtensions.dartOp.when.optionsArgument}}
       timeout: options{{{vendorExtensions.op.optionsSafeAccess}}}.timeout,
       callHeaders: options{{{vendorExtensions.op.optionsSafeAccess}}}.headers,
       maxRetries: options{{{vendorExtensions.op.optionsSafeAccess}}}.maxRetries,
       rawQuery: options{{{vendorExtensions.op.optionsSafeAccess}}}.rawQuery,
       cancellationToken: options{{{vendorExtensions.op.optionsSafeAccess}}}.cancellationToken,
-{{/vendorExtensions.dartOp.optionsArgument}}
+{{/vendorExtensions.dartOp.when.optionsArgument}}
 {{#vendorExtensions.dartOp.when.opHasErrorSchemaResponses}}
       errorSchemas: const {
 {{#vendorExtensions.decided.opErrorSchemaResponses}}
@@ -204,12 +204,12 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.dartOp.ownItemDecoders}}
       decoder: (data) => {{{.}}},
 {{/vendorExtensions.dartOp.ownItemDecoders}}
-{{#vendorExtensions.dartOp.factoryItemDecoder}}
+{{#vendorExtensions.dartOp.when.factoryItemDecoder}}
       decoder: (data) => deserialize(data, {{{vendorExtensions.op.streamItem}}}.fromJson) as {{{vendorExtensions.op.streamItem}}},
-{{/vendorExtensions.dartOp.factoryItemDecoder}}
-{{#vendorExtensions.dartOp.rawItemDecoder}}
+{{/vendorExtensions.dartOp.when.factoryItemDecoder}}
+{{#vendorExtensions.dartOp.when.rawItemDecoder}}
       decoder: (data) => deserializeRaw(data) as {{{vendorExtensions.op.streamItem}}},
-{{/vendorExtensions.dartOp.rawItemDecoder}}
+{{/vendorExtensions.dartOp.when.rawItemDecoder}}
 {{#vendorExtensions.dartOp.terminators}}
       terminator: '{{{.}}}',
 {{/vendorExtensions.dartOp.terminators}}
@@ -234,9 +234,9 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.dartOp.parameterDocs}}
   /// `{{paramName}}` {{{text}}}
 {{/vendorExtensions.dartOp.parameterDocs}}
-{{#vendorExtensions.dartOp.optionsArgument}}
+{{#vendorExtensions.dartOp.when.optionsArgument}}
   /// `options` {{#vendorExtensions.decided.when.opHasOptionsParam}}options for query, header, form, and cookie parameters{{/vendorExtensions.decided.when.opHasOptionsParam}}{{#vendorExtensions.decided.unless.opHasOptionsParam}}options carrying the per-call timeout, headers and retry budget{{/vendorExtensions.decided.unless.opHasOptionsParam}}
-{{/vendorExtensions.dartOp.optionsArgument}}
+{{/vendorExtensions.dartOp.when.optionsArgument}}
 {{#vendorExtensions.dartOp.namedExampleDocs}}
   /// ### `{{paramName}}` — {{{summary}}}
   /// {{{prose}}}
@@ -342,13 +342,13 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
       {{! entirely. A secured op passes its per-call override (`auth`, possibly }}
       {{! null for "use the client credential") unchanged. }}
       auth: {{vendorExtensions.dartOp.authArgument}},
-{{#vendorExtensions.dartOp.optionsArgument}}
+{{#vendorExtensions.dartOp.when.optionsArgument}}
       timeout: options{{{vendorExtensions.op.optionsSafeAccess}}}.timeout,
       callHeaders: options{{{vendorExtensions.op.optionsSafeAccess}}}.headers,
       maxRetries: options{{{vendorExtensions.op.optionsSafeAccess}}}.maxRetries,
       rawQuery: {{#vendorExtensions.dartOp.when.pagingUrlPaged}}pageUrl != null ? null : {{/vendorExtensions.dartOp.when.pagingUrlPaged}}options{{{vendorExtensions.op.optionsSafeAccess}}}.rawQuery,
       cancellationToken: options{{{vendorExtensions.op.optionsSafeAccess}}}.cancellationToken,
-{{/vendorExtensions.dartOp.optionsArgument}}
+{{/vendorExtensions.dartOp.when.optionsArgument}}
 {{#vendorExtensions.dartOp.when.opHasErrorSchemaResponses}}
       errorSchemas: const {
 {{#vendorExtensions.decided.opErrorSchemaResponses}}
@@ -356,7 +356,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.decided.opErrorSchemaResponses}}
       },
 {{/vendorExtensions.dartOp.when.opHasErrorSchemaResponses}}
-{{#vendorExtensions.dartOp.decodedByStatus}}
+{{#vendorExtensions.dartOp.when.decodedByStatus}}
 {{! Several distinct 2xx schemas: a status a row declares is decoded by that row. }}
 {{! A success status no row names decodes as the first declared success type the }}
 {{! body fits, in declaration order; when none fits the last refusal is raised. }}
@@ -376,7 +376,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.dartOp.successRows}}
         throw failures.last;
       },
-{{/vendorExtensions.dartOp.decodedByStatus}}
+{{/vendorExtensions.dartOp.when.decodedByStatus}}
 {{#vendorExtensions.dartOp.returnDeserializers}}
 {{{.}}}
 {{/vendorExtensions.dartOp.returnDeserializers}}

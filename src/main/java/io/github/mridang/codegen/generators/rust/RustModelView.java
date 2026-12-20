@@ -45,12 +45,12 @@ public final class RustModelView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(model());
+        return io.github.mridang.codegen.generators.DecidedFlags.when(model(), this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(model());
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(model(), this);
     }
 
     /** The fields of a tuple as the items of its type. */
@@ -133,8 +133,8 @@ public final class RustModelView {
 
 
 
-    public List<Boolean> defaultDerive() {
-        return when(!model().seedsDefaults() && model().defaultable());
+    public boolean defaultDerive() {
+        return !model().seedsDefaults() && model().defaultable();
     }
 
 
@@ -144,16 +144,16 @@ public final class RustModelView {
         return shape != null && shape.bytes();
     }
 
-    public List<Boolean> additionalBytesAttribute() {
-        return when(additionalBytes());
+    public boolean additionalBytesAttribute() {
+        return additionalBytes();
     }
 
-    public List<Boolean> openBytes() {
-        return when(model().openProperties() && additionalBytes());
+    public boolean openBytes() {
+        return model().openProperties() && additionalBytes();
     }
 
-    public List<Boolean> openPlain() {
-        return when(model().openProperties() && !additionalBytes());
+    public boolean openPlain() {
+        return model().openProperties() && !additionalBytes();
     }
 
 
@@ -175,8 +175,8 @@ public final class RustModelView {
     }
 
 
-    public List<Boolean> writtenDefault() {
-        return when(model().hasFields() && model().seedsDefaults() && model().defaultable());
+    public boolean writtenDefault() {
+        return model().hasFields() && model().seedsDefaults() && model().defaultable();
     }
 
     /** The property that selects the variant of a mapped union. */

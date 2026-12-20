@@ -46,12 +46,22 @@ public final class RustParameterView {
     }
 
 
-    public List<Boolean> requiredString() {
-        return when(parameter.required && decided().stringTyped());
+    public boolean requiredString() {
+        return parameter.required && decided().stringTyped();
     }
 
-    public List<Boolean> requiredStyledString() {
-        return when(parameter.required && !decided().queryContent() && decided().stringTyped());
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
+    }
+
+    public boolean requiredStyledString() {
+        return parameter.required && !decided().queryContent() && decided().stringTyped();
     }
 
 
@@ -70,20 +80,20 @@ public final class RustParameterView {
 
 
 
-    public List<Boolean> requiredDeepObject() {
-        return when(parameter.required && decided().queryDeepObject());
+    public boolean requiredDeepObject() {
+        return parameter.required && decided().queryDeepObject();
     }
 
-    public List<Boolean> optionalDeepObject() {
-        return when(!parameter.required && decided().queryDeepObject());
+    public boolean optionalDeepObject() {
+        return !parameter.required && decided().queryDeepObject();
     }
 
-    public List<Boolean> requiredQueryContent() {
-        return when(parameter.required && decided().queryContent());
+    public boolean requiredQueryContent() {
+        return parameter.required && decided().queryContent();
     }
 
-    public List<Boolean> optionalQueryContent() {
-        return when(!parameter.required && decided().queryContent());
+    public boolean optionalQueryContent() {
+        return !parameter.required && decided().queryContent();
     }
 
 
@@ -92,8 +102,8 @@ public final class RustParameterView {
 
 
 
-    public List<Boolean> formPlain() {
-        return when(!decided().formStyled() && !decided().partEncoded());
+    public boolean formPlain() {
+        return !decided().formStyled() && !decided().partEncoded();
     }
 
     private boolean file() {
@@ -122,35 +132,35 @@ public final class RustParameterView {
         return value instanceof java.util.Map ? (java.util.Map<?, ?>) value : java.util.Map.of();
     }
 
-    public List<Boolean> fileListPart() {
-        return when(parameter.isArray && fileItems() && !nested());
+    public boolean fileListPart() {
+        return parameter.isArray && fileItems() && !nested();
     }
 
-    public List<Boolean> textListPart() {
-        return when(parameter.isArray && !fileItems() && !nested());
+    public boolean textListPart() {
+        return parameter.isArray && !fileItems() && !nested();
     }
 
-    public List<Boolean> filePart() {
-        return when(!parameter.isArray && file() && !nested());
+    public boolean filePart() {
+        return !parameter.isArray && file() && !nested();
     }
 
-    public List<Boolean> textPart() {
-        return when(!parameter.isArray && !file() && textValue() && !nested());
+    public boolean textPart() {
+        return !parameter.isArray && !file() && textValue() && !nested();
     }
 
     /** One item when a single named body is nested (OpenAPI 3.2, #69). */
-    public List<Boolean> nestedNamedPart() {
-        return when(!parameter.isArray && nested() && !nestedByPosition());
+    public boolean nestedNamedPart() {
+        return !parameter.isArray && nested() && !nestedByPosition();
     }
 
     /** One item when a list of named bodies is nested, one body per element. */
-    public List<Boolean> nestedNamedList() {
-        return when(parameter.isArray && nested() && !nestedByPosition());
+    public boolean nestedNamedList() {
+        return parameter.isArray && nested() && !nestedByPosition();
     }
 
     /** One item when a positional body is nested, its value being the list of its items. */
-    public List<Boolean> nestedPositional() {
-        return when(nestedByPosition());
+    public boolean nestedPositional() {
+        return nestedByPosition();
     }
 
     /** The (name, PartEncoding) literals of the named properties of the nested body. */
@@ -173,8 +183,8 @@ public final class RustParameterView {
         return parameter.items == null ? "" : RustOperationView.itemPart(parameter.items, "element");
     }
 
-    public List<Boolean> jsonPart() {
-        return when(!parameter.isArray && !file() && !textValue() && !nested());
+    public boolean jsonPart() {
+        return !parameter.isArray && !file() && !textValue() && !nested();
     }
 
     public List<Boolean> encoded() {
@@ -198,12 +208,12 @@ public final class RustParameterView {
                 && (decided().partTypeOption() != null || !decided().partHeaderOptions().isEmpty());
     }
 
-    public List<Boolean> staticEncoded() {
-        return when(decided().partEncoded() && !choosesPart());
+    public boolean staticEncoded() {
+        return decided().partEncoded() && !choosesPart();
     }
 
-    public List<Boolean> dynamicEncoded() {
-        return when(choosesPart());
+    public boolean dynamicEncoded() {
+        return choosesPart();
     }
 
     /**

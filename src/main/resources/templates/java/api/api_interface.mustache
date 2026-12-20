@@ -122,7 +122,7 @@ public interface {{classname}}Interface {
         return {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});
     }
 {{/vendorExtensions.javaOp.when.callOptionsOptional}}
-{{#vendorExtensions.javaOp.optionalBodyOnly}}
+{{#vendorExtensions.javaOp.when.optionalBodyOnly}}
     /**
      * {{{vendorExtensions.decided.opSummaryDoc}}}
      *
@@ -157,13 +157,13 @@ public interface {{classname}}Interface {
         return {{operationId}}WithHttpInfo(null);
     }
 
-{{/vendorExtensions.javaOp.optionalBodyOnly}}
+{{/vendorExtensions.javaOp.when.optionalBodyOnly}}
 {{>api/operation_doc}}
 {{#vendorExtensions.javaOp.deprecated}}
     @Deprecated
 {{/vendorExtensions.javaOp.deprecated}}
     {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}});
-{{#vendorExtensions.javaOp.selectableContentType}}
+{{#vendorExtensions.javaOp.when.selectableContentType}}
 
     /**
      * {{{vendorExtensions.decided.opSummaryDoc}}}
@@ -209,7 +209,7 @@ public interface {{classname}}Interface {
     @Deprecated
 {{/vendorExtensions.javaOp.deprecated}}
     ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable String requestContentType);
-{{/vendorExtensions.javaOp.selectableContentType}}
+{{/vendorExtensions.javaOp.when.selectableContentType}}
 
 
 {{>api/operation_doc_result}}

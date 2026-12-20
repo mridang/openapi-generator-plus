@@ -42,8 +42,18 @@ public final class GoParameterView {
     }
 
     /** One item when a path value is a date that is styled by its declared style. */
-    public List<Boolean> datePaths() {
-        return OptionalBlock.when(!content() && decided().paramDate());
+    public boolean datePaths() {
+        return !content() && decided().paramDate();
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
     /** One item when a path value is styled as it is. */
@@ -63,33 +73,33 @@ public final class GoParameterView {
 
 
     /** One item when a required query parameter is styled. */
-    public List<Boolean> requiredStyledQueries() {
-        return OptionalBlock.when(decided().queryStyled() && parameter.required);
+    public boolean requiredStyledQueries() {
+        return decided().queryStyled() && parameter.required;
     }
 
     /** One item when an optional query parameter is styled. */
-    public List<Boolean> optionalStyledQueries() {
-        return OptionalBlock.when(decided().queryStyled() && !parameter.required);
+    public boolean optionalStyledQueries() {
+        return decided().queryStyled() && !parameter.required;
     }
 
     /** One item when a required value is encoded by a media type. */
-    public List<Boolean> requiredContentValues() {
-        return OptionalBlock.when(content() && parameter.required);
+    public boolean requiredContentValues() {
+        return content() && parameter.required;
     }
 
     /** One item when an optional value is encoded by a media type. */
-    public List<Boolean> optionalContentValues() {
-        return OptionalBlock.when(content() && !parameter.required);
+    public boolean optionalContentValues() {
+        return content() && !parameter.required;
     }
 
     /** One item when a required value is styled. */
-    public List<Boolean> requiredStyledValues() {
-        return OptionalBlock.when(!content() && parameter.required);
+    public boolean requiredStyledValues() {
+        return !content() && parameter.required;
     }
 
     /** One item when an optional value is styled. */
-    public List<Boolean> optionalStyledValues() {
-        return OptionalBlock.when(!content() && !parameter.required);
+    public boolean optionalStyledValues() {
+        return !content() && !parameter.required;
     }
 
     /** One item when the parameter must be given. */
@@ -98,30 +108,30 @@ public final class GoParameterView {
     }
 
     /** One item when the parameter may be left out. */
-    public List<Boolean> optionalValues() {
-        return OptionalBlock.when(!parameter.required);
+    public boolean optionalValues() {
+        return !parameter.required;
     }
 
 
 
     /** One item when a required form field is styled by its encoding. */
-    public List<Boolean> requiredStyledFields() {
-        return OptionalBlock.when(parameter.required && decided().formStyled() && !checked());
+    public boolean requiredStyledFields() {
+        return parameter.required && decided().formStyled() && !checked();
     }
 
     /** One item when a required form field is written as it is. */
-    public List<Boolean> requiredPlainFields() {
-        return OptionalBlock.when(parameter.required && !decided().formStyled() && !checked());
+    public boolean requiredPlainFields() {
+        return parameter.required && !decided().formStyled() && !checked();
     }
 
     /** One item when an optional form field is a file. */
-    public List<Boolean> optionalFileFields() {
-        return OptionalBlock.when(!parameter.required && decided().paramFile() && !checked());
+    public boolean optionalFileFields() {
+        return !parameter.required && decided().paramFile() && !checked();
     }
 
     /** One item when an optional form field is not a file. */
-    public List<Boolean> optionalValueFields() {
-        return OptionalBlock.when(!parameter.required && !decided().paramFile() && !checked());
+    public boolean optionalValueFields() {
+        return !parameter.required && !decided().paramFile() && !checked();
     }
 
     /**
@@ -133,13 +143,13 @@ public final class GoParameterView {
     }
 
     /** One item when a required form field is checked: its content type or a supplied header is checked. */
-    public List<Boolean> requiredCheckedFields() {
-        return OptionalBlock.when(parameter.required && checked());
+    public boolean requiredCheckedFields() {
+        return parameter.required && checked();
     }
 
     /** One item when an optional form field is checked: its content type or a supplied header is checked. */
-    public List<Boolean> optionalCheckedFields() {
-        return OptionalBlock.when(!parameter.required && checked());
+    public boolean optionalCheckedFields() {
+        return !parameter.required && checked();
     }
 
     /**

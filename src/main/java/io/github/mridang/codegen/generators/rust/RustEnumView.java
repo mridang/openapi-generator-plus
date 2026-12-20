@@ -35,20 +35,20 @@ public final class RustEnumView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(decided);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided, this);
     }
 
-    public List<Boolean> rawForm() {
-        return OptionalBlock.when(!decided.integerEnum() && !decided.stringValued());
+    public boolean rawForm() {
+        return !decided.integerEnum() && !decided.stringValued();
     }
 
-    public List<Boolean> stringForm() {
-        return OptionalBlock.when(!decided.integerEnum() && decided.stringValued());
+    public boolean stringForm() {
+        return !decided.integerEnum() && decided.stringValued();
     }
 
     /** The property that declares the enum, when a property does. */
@@ -72,9 +72,8 @@ public final class RustEnumView {
         return OptionalBlock.isSet(decided.declaringField()) ? List.of() : descriptions();
     }
 
-    public List<Boolean> standaloneUndescribed() {
-        return OptionalBlock.when(
-                !OptionalBlock.isSet(decided.declaringField()) && !OptionalBlock.isSet(model.description));
+    public boolean standaloneUndescribed() {
+        return !OptionalBlock.isSet(decided.declaringField()) && !OptionalBlock.isSet(model.description);
     }
 
     /** The members, each with its doc line or none, and the first marked as the default. */

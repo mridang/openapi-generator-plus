@@ -45,18 +45,28 @@ public final class RustOptionsView {
         return OptionalBlock.when(is("hasRequiredParams"));
     }
 
-    public List<Boolean> withDefault() {
-        return OptionalBlock.when(!is("hasRequiredParams"));
+    public boolean withDefault() {
+        return !is("hasRequiredParams");
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
     /** The constructor of a struct with required and optional fields. */
-    public List<Boolean> someRequired() {
-        return OptionalBlock.when(is("hasRequiredParams") && is("hasOptionalParams"));
+    public boolean someRequired() {
+        return is("hasRequiredParams") && is("hasOptionalParams");
     }
 
     /** The constructor of a struct whose fields are all required. */
-    public List<Boolean> allRequired() {
-        return OptionalBlock.when(is("hasRequiredParams") && !is("hasOptionalParams"));
+    public boolean allRequired() {
+        return is("hasRequiredParams") && !is("hasOptionalParams");
     }
 
     public List<Field> fields() {
@@ -122,20 +132,30 @@ public final class RustOptionsView {
         }
 
         /** The field is an {@code Option}: it may be left out, or has to be given but may be null. */
-        public List<Boolean> asOption() {
-            return OptionalBlock.when(!required || nullable());
+        public boolean asOption() {
+            return !required || nullable();
         }
 
-        public List<Boolean> asValue() {
-            return OptionalBlock.when(required && !nullable());
+        /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+        public java.util.Map<String, List<Boolean>> when() {
+            return io.github.mridang.codegen.generators.DecidedFlags.when(this);
         }
 
-        public List<Boolean> takenByConstructor() {
-            return OptionalBlock.when(required);
+        /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+        public java.util.Map<String, List<Boolean>> unless() {
+            return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
         }
 
-        public List<Boolean> startsEmpty() {
-            return OptionalBlock.when(!required);
+        public boolean asValue() {
+            return required && !nullable();
+        }
+
+        public boolean takenByConstructor() {
+            return required;
+        }
+
+        public boolean startsEmpty() {
+            return !required;
         }
     }
 }

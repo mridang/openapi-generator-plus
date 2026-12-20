@@ -97,12 +97,12 @@ public final class JavaOperationView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(call(), operation);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(call(), operation, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(call(), operation);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(call(), operation, this);
     }
 
     /** One item when the operation is deprecated. */
@@ -134,13 +134,13 @@ public final class JavaOperationView {
     }
 
     /** One item when the operation declares a parameter that travels on the options object. */
-    public List<Boolean> declaredOptions() {
-        return when(hasDeclaredOptions());
+    public boolean declaredOptions() {
+        return hasDeclaredOptions();
     }
 
     /** One item when the options object exists only for the per-call settings. */
-    public List<Boolean> settingsOptions() {
-        return when(!hasDeclaredOptions() && OptionalBlock.isSet(decorators().get("optionsForEveryOperation")));
+    public boolean settingsOptions() {
+        return !hasDeclaredOptions() && OptionalBlock.isSet(decorators().get("optionsForEveryOperation"));
     }
 
     @SuppressWarnings("unchecked")
@@ -300,8 +300,8 @@ public final class JavaOperationView {
 
 
     /** One item when the operation keeps the type of its decoded result. */
-    public List<Boolean> resultTypeReferences() {
-        return when(call().callReturns() && !call().callStreamsBinary() && !call().callStreamOnly());
+    public boolean resultTypeReferences() {
+        return call().callReturns() && !call().callStreamsBinary() && !call().callStreamOnly();
     }
 
 
@@ -400,8 +400,8 @@ public final class JavaOperationView {
     }
 
     /** One item when the caller chooses the request content type. */
-    public List<Boolean> selectableContentType() {
-        return when(selectsContentType());
+    public boolean selectableContentType() {
+        return selectsContentType();
     }
 
     /** One item when the request content type is fixed. */
@@ -410,13 +410,13 @@ public final class JavaOperationView {
     }
 
     /** One item when the chosen content type is checked against media ranges. */
-    public List<Boolean> mediaRangeCheck() {
-        return when(selectsContentType() && call().callMediaRanges());
+    public boolean mediaRangeCheck() {
+        return selectsContentType() && call().callMediaRanges();
     }
 
     /** One item when the chosen content type is checked against the declared types alone. */
-    public List<Boolean> exactContentTypeCheck() {
-        return when(selectsContentType() && !call().callMediaRanges());
+    public boolean exactContentTypeCheck() {
+        return selectsContentType() && !call().callMediaRanges();
     }
 
 
@@ -439,13 +439,13 @@ public final class JavaOperationView {
 
 
     /** One item when the options object must be given. */
-    public List<Boolean> mandatoryOptions() {
-        return when(!call().callOptionsOptional() && call().callOptionsRequired());
+    public boolean mandatoryOptions() {
+        return !call().callOptionsOptional() && call().callOptionsRequired();
     }
 
     /** One item when the operation gets the overload without its optional body. */
-    public List<Boolean> optionalBodyOnly() {
-        return when(OptionalBlock.isSet(operation.vendorExtensions.get("hasOptionalBodyOnly")));
+    public boolean optionalBodyOnly() {
+        return OptionalBlock.isSet(operation.vendorExtensions.get("hasOptionalBodyOnly"));
     }
 
 
@@ -464,24 +464,24 @@ public final class JavaOperationView {
 
 
     /** One item when the answer is decoded as the kept result type. */
-    public List<Boolean> decodedValue() {
-        return when(!call().callStreamsBinary() && call().callReturns());
+    public boolean decodedValue() {
+        return !call().callStreamsBinary() && call().callReturns();
     }
 
     /** One item when the answer is decoded and holds nothing. */
-    public List<Boolean> decodedNothing() {
-        return when(!call().callStreamsBinary() && !call().callReturns());
+    public boolean decodedNothing() {
+        return !call().callStreamsBinary() && !call().callReturns();
     }
 
 
     /** One item when a decoded answer picks its schema by status. */
-    public List<Boolean> statusDecoder() {
-        return when(!call().callStreamsBinary() && call().callMultipleSuccesses());
+    public boolean statusDecoder() {
+        return !call().callStreamsBinary() && call().callMultipleSuccesses();
     }
 
     /** One item when a decoded answer has one schema. */
-    public List<Boolean> noStatusDecoder() {
-        return when(!call().callStreamsBinary() && !call().callMultipleSuccesses());
+    public boolean noStatusDecoder() {
+        return !call().callStreamsBinary() && !call().callMultipleSuccesses();
     }
 
     /** The success responses, each under the kind of branch that decodes it. */
@@ -502,18 +502,18 @@ public final class JavaOperationView {
     }
 
     /** One item when following a page URL clears the raw query of the options. */
-    public List<Boolean> rawQueryReset() {
-        return when(call().callOptionsOptional() || call().callOptionsRequired());
+    public boolean rawQueryReset() {
+        return call().callOptionsOptional() || call().callOptionsRequired();
     }
 
     /** One item when the info method delegates to the method that takes a page URL. */
-    public List<Boolean> urlPagedInfoMethod() {
-        return when(!selectsContentType() && paging("isUrlPaged"));
+    public boolean urlPagedInfoMethod() {
+        return !selectsContentType() && paging("isUrlPaged");
     }
 
     /** One item when the info method sends the request itself. */
-    public List<Boolean> plainInfoMethod() {
-        return when(!selectsContentType() && !paging("isUrlPaged"));
+    public boolean plainInfoMethod() {
+        return !selectsContentType() && !paging("isUrlPaged");
     }
 
     /** One item for a list paged by a token. */
@@ -527,23 +527,23 @@ public final class JavaOperationView {
     }
 
     /** One item for a list paged by offset that says whether more follows. */
-    public List<Boolean> offsetPagingWithMore() {
-        return when(paging("isOffset") && paging("hasHasMore"));
+    public boolean offsetPagingWithMore() {
+        return paging("isOffset") && paging("hasHasMore");
     }
 
     /** One item for a list paged by offset that ends only on an empty page. */
-    public List<Boolean> offsetPagingWithoutMore() {
-        return when(paging("isOffset") && !paging("hasHasMore"));
+    public boolean offsetPagingWithoutMore() {
+        return paging("isOffset") && !paging("hasHasMore");
     }
 
     /** One item for a list paged by number that says whether more follows. */
-    public List<Boolean> numberPagingWithMore() {
-        return when(paging("isPage") && paging("hasHasMore"));
+    public boolean numberPagingWithMore() {
+        return paging("isPage") && paging("hasHasMore");
     }
 
     /** One item for a list paged by number that ends only on an empty page. */
-    public List<Boolean> numberPagingWithoutMore() {
-        return when(paging("isPage") && !paging("hasHasMore"));
+    public boolean numberPagingWithoutMore() {
+        return paging("isPage") && !paging("hasHasMore");
     }
 
     /** One item for a list paged by the Link header. */
@@ -552,13 +552,13 @@ public final class JavaOperationView {
     }
 
     /** One item for a list paged by the Link header whose body is the items. */
-    public List<Boolean> linkPagingOfBody() {
-        return when(paging("isLink") && paging("itemsFromBody"));
+    public boolean linkPagingOfBody() {
+        return paging("isLink") && paging("itemsFromBody");
     }
 
     /** One item for a list paged by the Link header whose items are a property. */
-    public List<Boolean> linkPagingOfProperty() {
-        return when(paging("isLink") && !paging("itemsFromBody"));
+    public boolean linkPagingOfProperty() {
+        return paging("isLink") && !paging("itemsFromBody");
     }
 
     /** One item for a list paged by a URL in the body. */
@@ -567,13 +567,13 @@ public final class JavaOperationView {
     }
 
     /** One item for a list paged by a URL in the body that is typed as a URI. */
-    public List<Boolean> bodyPagingByUri() {
-        return when(paging("isBody") && paging("nextUrlIsUri"));
+    public boolean bodyPagingByUri() {
+        return paging("isBody") && paging("nextUrlIsUri");
     }
 
     /** One item for a list paged by a URL in the body that is typed as text. */
-    public List<Boolean> bodyPagingByText() {
-        return when(paging("isBody") && !paging("nextUrlIsUri"));
+    public boolean bodyPagingByText() {
+        return paging("isBody") && !paging("nextUrlIsUri");
     }
 
     /** An argument with the separator that goes before it. */

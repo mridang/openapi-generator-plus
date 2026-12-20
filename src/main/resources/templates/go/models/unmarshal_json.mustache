@@ -8,9 +8,9 @@
 {{#vendorExtensions.decided.when.closed}}
 // An undeclared key is rejected (unevaluatedProperties:false).
 {{/vendorExtensions.decided.when.closed}}
-{{#vendorExtensions.go.skipping}}
+{{#vendorExtensions.go.when.skipping}}
 // An undeclared key is skipped.
-{{/vendorExtensions.go.skipping}}
+{{/vendorExtensions.go.when.skipping}}
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
 func (o *{{classname}}) UnmarshalJSON(data []byte) error {
@@ -19,18 +19,18 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	var out {{classname}}
-{{#vendorExtensions.go.unread}}
+{{#vendorExtensions.go.when.unread}}
 	/* A model with no declared property and no open or closed rule reads no member; the map is named
 	 * here so that the variable is used and the file compiles. */
 	_ = members
-{{/vendorExtensions.go.unread}}
+{{/vendorExtensions.go.when.unread}}
 {{#vendorExtensions.go.fieldViews}}
 	if value, ok := members["{{{wireLiteral}}}"]; ok {
-{{#nullRefusals}}
+{{#when.nullRefusals}}
 		if isJSONNull(value) {
 			return fmt.Errorf("required field '{{{wireLiteral}}}' must not be null in {{classname}}")
 		}
-{{/nullRefusals}}
+{{/when.nullRefusals}}
 {{#wireChecks}}
 		if err := decodeChecked(value, &out.{{name}}, "{{{wireLiteral}}}", check{{.}}); err != nil {
 			return err
@@ -46,18 +46,18 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 {{#vendorExtensions.go.open}}
 	for _, key := range undeclaredKeys(members{{#fields}}, "{{{wireLiteral}}}"{{/fields}}) {
 		value := members[key]
-{{#vendorExtensions.go.nonNullExtras}}
+{{#vendorExtensions.go.when.nonNullExtras}}
 		/* A typed extra decodes like an element of a map of the same type:
 		 * a null is rejected unless the value schema is nullable. */
 		if isJSONNull(value) {
 			return fmt.Errorf("additional property '%s' must not be null in {{classname}}", key)
 		}
-{{/vendorExtensions.go.nonNullExtras}}
-{{#vendorExtensions.go.byteExtras}}
+{{/vendorExtensions.go.when.nonNullExtras}}
+{{#vendorExtensions.go.when.byteExtras}}
 		if err := checkBase64(key, value); err != nil {
 			return err
 		}
-{{/vendorExtensions.go.byteExtras}}
+{{/vendorExtensions.go.when.byteExtras}}
 		var extra {{{additionalPropertiesType}}}
 		if err := unmarshalValue(value, &extra); err != nil {
 			return err
@@ -80,11 +80,11 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	 * keeps what it decoded to, matching the other SDKs. */
 {{/vendorExtensions.decided.when.defaultsOptionalFields}}
 {{#vendorExtensions.go.fieldViews}}
-{{#missingRefusals}}
+{{#when.missingRefusals}}
 	if _, ok := members["{{{wireLiteral}}}"]; !ok {
 		return fmt.Errorf("required field '{{{wireLiteral}}}' is missing in {{classname}}")
 	}
-{{/missingRefusals}}
+{{/when.missingRefusals}}
 {{#requiredDefaults}}
 	if _, ok := members["{{{wireLiteral}}}"]; !ok {
 		/* A required property that carries a default (the synthetic discriminator

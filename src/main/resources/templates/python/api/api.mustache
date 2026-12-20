@@ -82,9 +82,9 @@ class {{classname}}Protocol(Protocol):
 {{#vendorExtensions.decided.callSignature}}
         {{{decidedSlot.slotText.parameter}}},
 {{/vendorExtensions.decided.callSignature}}
-{{#vendorExtensions.py.contentTypeChoice}}
+{{#vendorExtensions.py.when.contentTypeChoice}}
         request_content_type: Optional[str] = None,
-{{/vendorExtensions.py.contentTypeChoice}}
+{{/vendorExtensions.py.when.contentTypeChoice}}
     ) -> {{{vendorExtensions.decided.callReturnOrNone}}}:
         """The ``{{operationId}}`` operation."""
         ...
@@ -94,9 +94,9 @@ class {{classname}}Protocol(Protocol):
 {{#vendorExtensions.decided.callSignature}}
         {{{decidedSlot.slotText.parameter}}},
 {{/vendorExtensions.decided.callSignature}}
-{{#vendorExtensions.py.contentTypeChoice}}
+{{#vendorExtensions.py.when.contentTypeChoice}}
         request_content_type: Optional[str] = None,
-{{/vendorExtensions.py.contentTypeChoice}}
+{{/vendorExtensions.py.when.contentTypeChoice}}
     ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
         """The ``{{operationId}}`` operation with its status code, headers and body."""
         ...
@@ -110,9 +110,9 @@ class {{classname}}Protocol(Protocol):
         """The ``{{operationId}}_stream`` operation: its {{#vendorExtensions.py.sse}}server-sent events{{/vendorExtensions.py.sse}}{{#vendorExtensions.py.jsonLines}}JSON Lines items{{/vendorExtensions.py.jsonLines}} as a stream."""
         ...
 {{/vendorExtensions.py.streamOnly}}
-{{#vendorExtensions.py.paginated}}
+{{#vendorExtensions.py.when.paginated}}
 {{>api/operation_pages_protocol}}
-{{/vendorExtensions.py.paginated}}
+{{/vendorExtensions.py.when.paginated}}
 {{/operation}}
 
 
@@ -187,8 +187,8 @@ class {{classname}}(BaseApi):
             header_params,
             body,
             [{{#vendorExtensions.py.produces}}'{{{mediaType}}}'{{{separator}}}{{/vendorExtensions.py.produces}}],
-            {{#vendorExtensions.py.contentTypeChoice}}content_type{{/vendorExtensions.py.contentTypeChoice}}{{#vendorExtensions.py.fixedContentType}}'{{{vendorExtensions.op.effectiveConsumes}}}'{{/vendorExtensions.py.fixedContentType}},
-            {{#vendorExtensions.py.anonymous}}NO_AUTH{{/vendorExtensions.py.anonymous}}{{#vendorExtensions.py.combinedSchemes}}self._requirement_authenticator({{#vendorExtensions.py.securityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{{separator}}}{{/schemeIds}}){{{separator}}}{{/vendorExtensions.py.securityAlternatives}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.combinedSchemes}}{{#vendorExtensions.py.singleSchemes}}self._scheme_authenticator({{#vendorExtensions.py.schemeOrder}}"{{{schemeLiteral}}}"{{{separator}}}{{/vendorExtensions.py.schemeOrder}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.singleSchemes}}{{#vendorExtensions.py.unnamedSchemes}}None{{/vendorExtensions.py.unnamedSchemes}},
+            {{#vendorExtensions.py.when.contentTypeChoice}}content_type{{/vendorExtensions.py.when.contentTypeChoice}}{{#vendorExtensions.py.fixedContentType}}'{{{vendorExtensions.op.effectiveConsumes}}}'{{/vendorExtensions.py.fixedContentType}},
+            {{#vendorExtensions.py.anonymous}}NO_AUTH{{/vendorExtensions.py.anonymous}}{{#vendorExtensions.py.when.combinedSchemes}}self._requirement_authenticator({{#vendorExtensions.py.securityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{{separator}}}{{/schemeIds}}){{{separator}}}{{/vendorExtensions.py.securityAlternatives}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.combinedSchemes}}{{#vendorExtensions.py.when.singleSchemes}}self._scheme_authenticator({{#vendorExtensions.py.schemeOrder}}"{{{schemeLiteral}}}"{{{separator}}}{{/vendorExtensions.py.schemeOrder}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.singleSchemes}}{{#vendorExtensions.py.when.unnamedSchemes}}None{{/vendorExtensions.py.when.unnamedSchemes}},
 {{#vendorExtensions.py.rawBodies}}
             raw_body=True,
 {{/vendorExtensions.py.rawBodies}}
@@ -222,9 +222,9 @@ class {{classname}}(BaseApi):
 {{#vendorExtensions.decided.callSignature}}
         {{{decidedSlot.slotText.parameter}}},
 {{/vendorExtensions.decided.callSignature}}
-{{#vendorExtensions.py.contentTypeChoice}}
+{{#vendorExtensions.py.when.contentTypeChoice}}
         request_content_type: Optional[str] = None,
-{{/vendorExtensions.py.contentTypeChoice}}
+{{/vendorExtensions.py.when.contentTypeChoice}}
     ) -> {{{vendorExtensions.decided.callReturnOrNone}}}:
         """{{{vendorExtensions.decided.opSummaryDoc}}}
 {{#vendorExtensions.py.notes}}
@@ -253,9 +253,9 @@ class {{classname}}(BaseApi):
 {{/vendorExtensions.py.examples}}
 {{/vendorExtensions.py.bodies}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-{{#vendorExtensions.py.contentTypeChoice}}
+{{#vendorExtensions.py.when.contentTypeChoice}}
         :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types ({{#vendorExtensions.py.consumes}}``{{{mediaType}}}``{{{separator}}}{{/vendorExtensions.py.consumes}}); defaults to the first declared type when omitted.
-{{/vendorExtensions.py.contentTypeChoice}}
+{{/vendorExtensions.py.when.contentTypeChoice}}
 {{#vendorExtensions.py.returning}}
         :return: {{{returnType}}}
 {{/vendorExtensions.py.returning}}
@@ -275,12 +275,12 @@ class {{classname}}(BaseApi):
 {{#vendorExtensions.decided.callSignatureNoServer}}
             {{{decidedSlot.slotText.forward}}},
 {{/vendorExtensions.decided.callSignatureNoServer}}
-{{#vendorExtensions.py.serverSelected}}
+{{#vendorExtensions.py.when.serverSelected}}
             server=server,
-{{/vendorExtensions.py.serverSelected}}
-{{#vendorExtensions.py.contentTypeChoice}}
+{{/vendorExtensions.py.when.serverSelected}}
+{{#vendorExtensions.py.when.contentTypeChoice}}
             request_content_type=request_content_type,
-{{/vendorExtensions.py.contentTypeChoice}}
+{{/vendorExtensions.py.when.contentTypeChoice}}
         )
 
 {{#vendorExtensions.py.returning}}
@@ -303,9 +303,9 @@ class {{classname}}(BaseApi):
 {{#vendorExtensions.decided.callSignature}}
         {{{decidedSlot.slotText.parameter}}},
 {{/vendorExtensions.decided.callSignature}}
-{{#vendorExtensions.py.contentTypeChoice}}
+{{#vendorExtensions.py.when.contentTypeChoice}}
         request_content_type: Optional[str] = None,
-{{/vendorExtensions.py.contentTypeChoice}}
+{{/vendorExtensions.py.when.contentTypeChoice}}
     ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
         """{{{vendorExtensions.decided.opSummaryDoc}}} (with HTTP info)
 {{#vendorExtensions.py.notes}}
@@ -324,9 +324,9 @@ class {{classname}}(BaseApi):
         :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}
 {{/vendorExtensions.py.bodies}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-{{#vendorExtensions.py.contentTypeChoice}}
+{{#vendorExtensions.py.when.contentTypeChoice}}
         :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types ({{#vendorExtensions.py.consumes}}``{{{mediaType}}}``{{{separator}}}{{/vendorExtensions.py.consumes}}); defaults to the first declared type when omitted.
-{{/vendorExtensions.py.contentTypeChoice}}
+{{/vendorExtensions.py.when.contentTypeChoice}}
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
 {{>api/operation_doc_raises}}{{#vendorExtensions.py.deprecations}}
@@ -340,9 +340,9 @@ class {{classname}}(BaseApi):
 {{#vendorExtensions.decided.callSignatureNoServer}}
             {{{decidedSlot.slotText.forward}}},
 {{/vendorExtensions.decided.callSignatureNoServer}}
-{{#vendorExtensions.py.contentTypeChoice}}
+{{#vendorExtensions.py.when.contentTypeChoice}}
             request_content_type=request_content_type,
-{{/vendorExtensions.py.contentTypeChoice}}
+{{/vendorExtensions.py.when.contentTypeChoice}}
         )
 
     async def _{{operationId}}_page(
@@ -381,11 +381,11 @@ class {{classname}}(BaseApi):
             header_params,
             body,
             [{{#vendorExtensions.py.produces}}'{{{mediaType}}}'{{{separator}}}{{/vendorExtensions.py.produces}}],
-            {{#vendorExtensions.py.contentTypeChoice}}content_type{{/vendorExtensions.py.contentTypeChoice}}{{#vendorExtensions.py.fixedContentType}}'{{{vendorExtensions.op.effectiveConsumes}}}'{{/vendorExtensions.py.fixedContentType}},
+            {{#vendorExtensions.py.when.contentTypeChoice}}content_type{{/vendorExtensions.py.when.contentTypeChoice}}{{#vendorExtensions.py.fixedContentType}}'{{{vendorExtensions.op.effectiveConsumes}}}'{{/vendorExtensions.py.fixedContentType}},
 {{#vendorExtensions.py.decoded}}
             {{#vendorExtensions.py.returning}}'{{{returnType}}}'{{/vendorExtensions.py.returning}}{{#vendorExtensions.py.returningNothing}}None{{/vendorExtensions.py.returningNothing}},
 {{/vendorExtensions.py.decoded}}
-            {{#vendorExtensions.py.anonymous}}NO_AUTH{{/vendorExtensions.py.anonymous}}{{#vendorExtensions.py.combinedSchemes}}self._requirement_authenticator({{#vendorExtensions.py.securityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{{separator}}}{{/schemeIds}}){{{separator}}}{{/vendorExtensions.py.securityAlternatives}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.combinedSchemes}}{{#vendorExtensions.py.singleSchemes}}self._scheme_authenticator({{#vendorExtensions.py.schemeOrder}}"{{{schemeLiteral}}}"{{{separator}}}{{/vendorExtensions.py.schemeOrder}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.singleSchemes}}{{#vendorExtensions.py.unnamedSchemes}}None{{/vendorExtensions.py.unnamedSchemes}},
+            {{#vendorExtensions.py.anonymous}}NO_AUTH{{/vendorExtensions.py.anonymous}}{{#vendorExtensions.py.when.combinedSchemes}}self._requirement_authenticator({{#vendorExtensions.py.securityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{{separator}}}{{/schemeIds}}){{{separator}}}{{/vendorExtensions.py.securityAlternatives}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.combinedSchemes}}{{#vendorExtensions.py.when.singleSchemes}}self._scheme_authenticator({{#vendorExtensions.py.schemeOrder}}"{{{schemeLiteral}}}"{{{separator}}}{{/vendorExtensions.py.schemeOrder}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.singleSchemes}}{{#vendorExtensions.py.when.unnamedSchemes}}None{{/vendorExtensions.py.when.unnamedSchemes}},
 {{#vendorExtensions.py.rawBodies}}
             raw_body=True,
 {{/vendorExtensions.py.rawBodies}}
@@ -405,8 +405,8 @@ class {{classname}}(BaseApi):
 {{/vendorExtensions.py.typedErrors}}
         )
 {{/vendorExtensions.py.standard}}
-{{#vendorExtensions.py.paginated}}
+{{#vendorExtensions.py.when.paginated}}
 {{>api/operation_pages}}
-{{/vendorExtensions.py.paginated}}
+{{/vendorExtensions.py.when.paginated}}
 {{/operation}}
 {{/pyFile.groups}}

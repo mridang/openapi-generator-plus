@@ -55,36 +55,36 @@ public final class RustFieldView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(field(), shape());
+        return io.github.mridang.codegen.generators.DecidedFlags.when(field(), shape(), this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(field(), shape());
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(field(), shape(), this);
     }
 
     public List<Boolean> plain() {
         return when(!field().holdsDiscriminator());
     }
 
-    public List<Boolean> enumShape() {
-        return when(enumShaped());
+    public boolean enumShape() {
+        return enumShaped();
     }
 
-    public List<Boolean> valueShape() {
-        return when(!enumShaped());
+    public boolean valueShape() {
+        return !enumShaped();
     }
 
     private boolean serdeDefault() {
         return !field().holdsDiscriminator() && !field().required() && defaulted();
     }
 
-    public List<Boolean> enumSerdeDefault() {
-        return when(serdeDefault() && enumShaped());
+    public boolean enumSerdeDefault() {
+        return serdeDefault() && enumShaped();
     }
 
-    public List<Boolean> valueSerdeDefault() {
-        return when(serdeDefault() && !enumShaped());
+    public boolean valueSerdeDefault() {
+        return serdeDefault() && !enumShaped();
     }
 
     public List<String> descriptions() {
@@ -113,28 +113,28 @@ public final class RustFieldView {
         return when(field().deprecated());
     }
 
-    public List<Boolean> requiredDiscriminator() {
-        return when(field().required() && field().holdsDiscriminator());
+    public boolean requiredDiscriminator() {
+        return field().required() && field().holdsDiscriminator();
     }
 
     public List<Boolean> requiredPlain() {
         return when(field().required() && !field().holdsDiscriminator());
     }
 
-    public List<Boolean> optionalDiscriminator() {
-        return when(!field().required() && field().holdsDiscriminator());
+    public boolean optionalDiscriminator() {
+        return !field().required() && field().holdsDiscriminator();
     }
 
-    public List<Boolean> optionalSeeded() {
-        return when(serdeDefault());
+    public boolean optionalSeeded() {
+        return serdeDefault();
     }
 
-    public List<Boolean> optionalSeededEnum() {
-        return when(serdeDefault() && enumShaped());
+    public boolean optionalSeededEnum() {
+        return serdeDefault() && enumShaped();
     }
 
-    public List<Boolean> optionalEmpty() {
-        return when(!field().required() && !field().holdsDiscriminator() && !defaulted());
+    public boolean optionalEmpty() {
+        return !field().required() && !field().holdsDiscriminator() && !defaulted();
     }
 
     /** The type a wither takes: an optional field is set to a value, never to None. */
@@ -146,8 +146,8 @@ public final class RustFieldView {
         return when(field().required() && field().nullable());
     }
 
-    public List<Boolean> requiredValue() {
-        return when(field().required() && !field().nullable());
+    public boolean requiredValue() {
+        return field().required() && !field().nullable();
     }
 
     public List<Boolean> optional() {
@@ -165,25 +165,25 @@ public final class RustFieldView {
                 && !(item != null && item.declaredDecimal()));
     }
 
-    public List<Boolean> sortedSet() {
-        return when(shape().unique() && !bytes());
+    public boolean sortedSet() {
+        return shape().unique() && !bytes();
     }
 
-    public List<Boolean> sortedListSet() {
-        return when(shape().uniqueAsList() && !bytes());
+    public boolean sortedListSet() {
+        return shape().uniqueAsList() && !bytes();
     }
 
-    public List<Boolean> sortedMap() {
-        return when(shape().map() && !shape().freeForm() && !bytes());
+    public boolean sortedMap() {
+        return shape().map() && !shape().freeForm() && !bytes();
     }
 
 
-    public List<Boolean> uuidWithoutDefault() {
-        return when(shape().uuid() && !defaulted());
+    public boolean uuidWithoutDefault() {
+        return shape().uuid() && !defaulted();
     }
 
-    public List<Boolean> namedDefault() {
-        return when(defaulted());
+    public boolean namedDefault() {
+        return defaulted();
     }
 
     public List<Boolean> withoutDefault() {

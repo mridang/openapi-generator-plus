@@ -55,8 +55,18 @@ public final class PythonParameterView {
         return when(parameter.required);
     }
 
-    public List<Boolean> stringChecks() {
-        return when(parameter.isString);
+    public boolean stringChecks() {
+        return parameter.isString;
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
     public List<Boolean> deprecations() {
@@ -67,12 +77,12 @@ public final class PythonParameterView {
         return examplesOf(parameter.vendorExtensions.get("pluralExamples"), comment);
     }
 
-    public List<Boolean> requiredNullableChecks() {
-        return when(parameter.required && decided(DecidedParameter::queryRequiredNullable));
+    public boolean requiredNullableChecks() {
+        return parameter.required && decided(DecidedParameter::queryRequiredNullable);
     }
 
-    public List<Boolean> requiredValueChecks() {
-        return when(parameter.required && !decided(DecidedParameter::queryRequiredNullable));
+    public boolean requiredValueChecks() {
+        return parameter.required && !decided(DecidedParameter::queryRequiredNullable);
     }
 
     public List<Boolean> content() {
@@ -83,12 +93,12 @@ public final class PythonParameterView {
         return when(!decided(DecidedParameter::queryContent));
     }
 
-    public List<Boolean> pathReserved() {
-        return when(!decided(DecidedParameter::queryContent) && decided(DecidedParameter::pathAllowReserved));
+    public boolean pathReserved() {
+        return !decided(DecidedParameter::queryContent) && decided(DecidedParameter::pathAllowReserved);
     }
 
-    public List<Boolean> pathPlain() {
-        return when(!decided(DecidedParameter::queryContent) && !decided(DecidedParameter::pathAllowReserved));
+    public boolean pathPlain() {
+        return !decided(DecidedParameter::queryContent) && !decided(DecidedParameter::pathAllowReserved);
     }
 
     public List<Boolean> deepObject() {
@@ -111,26 +121,26 @@ public final class PythonParameterView {
         return when(decided(d -> OptionalBlock.isSet(d.paramCollectionFormat())));
     }
 
-    public List<Boolean> noCollectionFormat() {
-        return when(!decided(d -> OptionalBlock.isSet(d.paramCollectionFormat())));
+    public boolean noCollectionFormat() {
+        return !decided(d -> OptionalBlock.isSet(d.paramCollectionFormat()));
     }
 
     /** Whether reserved characters stay literal. */
-    public List<Boolean> reservedAllowed() {
-        return when(decided(DecidedParameter::allowReserved));
+    public boolean reservedAllowed() {
+        return decided(DecidedParameter::allowReserved);
     }
 
-    public List<Boolean> reservedEncoded() {
-        return when(!decided(DecidedParameter::allowReserved));
+    public boolean reservedEncoded() {
+        return !decided(DecidedParameter::allowReserved);
     }
 
     /** Whether reserved characters of the form field stay literal. */
-    public List<Boolean> formReservedAllowed() {
-        return when(decided(d -> OptionalBlock.isSet(d.formAllowReserved())));
+    public boolean formReservedAllowed() {
+        return decided(d -> OptionalBlock.isSet(d.formAllowReserved()));
     }
 
-    public List<Boolean> formReservedEncoded() {
-        return when(!decided(d -> OptionalBlock.isSet(d.formAllowReserved())));
+    public boolean formReservedEncoded() {
+        return !decided(d -> OptionalBlock.isSet(d.formAllowReserved()));
     }
 
     public List<Boolean> cookieStyle() {
@@ -145,8 +155,8 @@ public final class PythonParameterView {
         return when(decided(d -> OptionalBlock.isSet(d.formStyled())));
     }
 
-    public List<Boolean> formField() {
-        return when(!decided(d -> OptionalBlock.isSet(d.formStyled())) && !chosenPart());
+    public boolean formField() {
+        return !decided(d -> OptionalBlock.isSet(d.formStyled())) && !chosenPart();
     }
 
     /** Whether the part takes a content type or part headers the caller supplies (D297, D298). */
@@ -156,8 +166,8 @@ public final class PythonParameterView {
     }
 
     /** As {@code dynamicPart}: a multipart part whose content type or headers the caller may supply (D297, D298). */
-    public List<Boolean> dynamicPart() {
-        return when(chosenPart());
+    public boolean dynamicPart() {
+        return chosenPart();
     }
 
     /**
@@ -229,20 +239,20 @@ public final class PythonParameterView {
         return when(decided(d -> OptionalBlock.isSet(d.partEncoded())));
     }
 
-    public List<Boolean> formReservedValue() {
-        return when(decided(d -> OptionalBlock.isSet(d.formAllowReserved())));
+    public boolean formReservedValue() {
+        return decided(d -> OptionalBlock.isSet(d.formAllowReserved()));
     }
 
-    public List<Boolean> formPlainValue() {
-        return when(!decided(d -> OptionalBlock.isSet(d.formAllowReserved())));
+    public boolean formPlainValue() {
+        return !decided(d -> OptionalBlock.isSet(d.formAllowReserved()));
     }
 
-    public List<Boolean> partTyped() {
-        return when(decided(d -> OptionalBlock.isSet(d.partContentType())));
+    public boolean partTyped() {
+        return decided(d -> OptionalBlock.isSet(d.partContentType()));
     }
 
-    public List<Boolean> partUntyped() {
-        return when(!decided(d -> OptionalBlock.isSet(d.partContentType())));
+    public boolean partUntyped() {
+        return !decided(d -> OptionalBlock.isSet(d.partContentType()));
     }
 
     /** The Python expression of the nested encoding of a multipart part, or {@code None} when it declares none (#69). */

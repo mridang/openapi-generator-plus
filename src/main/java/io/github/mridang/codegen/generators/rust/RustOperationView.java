@@ -58,12 +58,12 @@ public final class RustOperationView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(decided(), op);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided(), op, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided(), op);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided(), op, this);
     }
 
 
@@ -107,8 +107,8 @@ public final class RustOperationView {
         return when(is(op.returnType));
     }
 
-    public List<Boolean> untypedResult() {
-        return when(!is(op.returnType));
+    public boolean untypedResult() {
+        return !is(op.returnType);
     }
 
 
@@ -182,12 +182,12 @@ public final class RustOperationView {
     }
 
 
-    public List<Boolean> multipleConsumes() {
-        return when(multipleConsumesValue());
+    public boolean multipleConsumes() {
+        return multipleConsumesValue();
     }
 
-    public List<Boolean> singleConsumes() {
-        return when(!multipleConsumesValue());
+    public boolean singleConsumes() {
+        return !multipleConsumesValue();
     }
 
     public List<Map<String, Object>> consumes() {
@@ -227,12 +227,12 @@ public final class RustOperationView {
         return RustTexts.text(decided().opReturns());
     }
 
-    public List<Boolean> returnsValue() {
-        return when(returns());
+    public boolean returnsValue() {
+        return returns();
     }
 
-    public List<Boolean> returnsNothing() {
-        return when(!returns());
+    public boolean returnsNothing() {
+        return !returns();
     }
 
     public List<Boolean> urlPaged() {
@@ -249,8 +249,8 @@ public final class RustOperationView {
         return when(!is(decided().opAuthMethods()) && is(decided().opSecurityNone()));
     }
 
-    public List<Boolean> securityInherited() {
-        return when(!is(decided().opAuthMethods()) && !is(decided().opSecurityNone()));
+    public boolean securityInherited() {
+        return !is(decided().opAuthMethods()) && !is(decided().opSecurityNone());
     }
 
     public List<Map<String, Object>> securityAlternatives() {
@@ -259,8 +259,8 @@ public final class RustOperationView {
         return alternatives;
     }
 
-    public List<Boolean> serverOverride() {
-        return when(is(op.servers));
+    public boolean serverOverride() {
+        return is(op.servers);
     }
 
 
@@ -268,8 +268,8 @@ public final class RustOperationView {
         return decided().opFormFields();
     }
 
-    public List<Boolean> multipartBody() {
-        return when(form() && op.isMultipart);
+    public boolean multipartBody() {
+        return form() && op.isMultipart;
     }
 
     /**
@@ -420,8 +420,8 @@ public final class RustOperationView {
         return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
-    public List<Boolean> urlencodedBody() {
-        return when(form() && !op.isMultipart);
+    public boolean urlencodedBody() {
+        return form() && !op.isMultipart;
     }
 
 
@@ -487,12 +487,12 @@ public final class RustOperationView {
         return is(decided().opUploadsBodySource()) || (op.isMultipart && multipleConsumesValue());
     }
 
-    public List<Boolean> streamedSource() {
-        return when(streamedBody());
+    public boolean streamedSource() {
+        return streamedBody();
     }
 
-    public List<Boolean> noSource() {
-        return when(!streamedBody());
+    public boolean noSource() {
+        return !streamedBody();
     }
 
 
@@ -506,16 +506,16 @@ public final class RustOperationView {
         return !is(decided().opStreamOnly()) && !is(decided().opStreamsBinary());
     }
 
-    public List<Boolean> statusUnionResult() {
-        return when(decodes() && returns() && is(decided().opHasMultiple2xx()));
+    public boolean statusUnionResult() {
+        return decodes() && returns() && is(decided().opHasMultiple2xx());
     }
 
-    public List<Boolean> plainResult() {
-        return when(decodes() && returns() && !is(decided().opHasMultiple2xx()));
+    public boolean plainResult() {
+        return decodes() && returns() && !is(decided().opHasMultiple2xx());
     }
 
-    public List<Boolean> emptyResult() {
-        return when(decodes() && !returns());
+    public boolean emptyResult() {
+        return decodes() && !returns();
     }
 
     public List<Map<String, Object>> statusArms() {
@@ -541,15 +541,15 @@ public final class RustOperationView {
         return when(!is(decided().pagingToken()) && is(decided().pagingHasHasMore()));
     }
 
-    public List<Boolean> alwaysMore() {
-        return when(is(decided().pagingToken()) || !is(decided().pagingHasHasMore()));
+    public boolean alwaysMore() {
+        return is(decided().pagingToken()) || !is(decided().pagingHasHasMore());
     }
 
 
 
     /** A cursor that is a string is cloned out of the options. */
-    public List<Boolean> clonedCursor() {
-        return when(is(RustTexts.copy(decorators().get("pagination")).get("cursorIsString")));
+    public boolean clonedCursor() {
+        return is(RustTexts.copy(decorators().get("pagination")).get("cursorIsString"));
     }
 
     private List<Object> optionsSlots(boolean required) {

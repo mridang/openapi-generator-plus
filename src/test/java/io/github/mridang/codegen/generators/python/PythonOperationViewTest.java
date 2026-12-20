@@ -65,7 +65,7 @@ class PythonOperationViewTest {
         decorators.put("hasPagesMethod", true);
         assertEquals(YES, view().streamTyped());
         assertEquals(YES, view().recordSeparated());
-        assertEquals(YES, view().paginated());
+        assertEquals(YES, view().when().getOrDefault("paginated", java.util.List.of()));
     }
 
     @Test
@@ -102,8 +102,8 @@ class PythonOperationViewTest {
         assertEquals(YES, view().deprecations());
         assertEquals(YES, view().scopeNotes());
         assertEquals(YES, view().typedErrors());
-        assertEquals(YES, view().extensionGaps());
-        assertEquals(YES, view().exampleGaps());
+        assertEquals(YES, view().when().getOrDefault("extensionGaps", java.util.List.of()));
+        assertEquals(YES, view().when().getOrDefault("exampleGaps", java.util.List.of()));
         assertEquals(List.of(), view().notes());
         assertEquals(List.of(), view().responseSummaries());
     }
@@ -133,9 +133,9 @@ class PythonOperationViewTest {
     @Test
     void serversAddTheSelector() {
         op.servers = List.of();
-        assertEquals(NO, view().serverSelected());
+        assertEquals(NO, view().when().getOrDefault("serverSelected", java.util.List.of()));
         op.servers = List.of(new CodegenServer());
-        assertEquals(YES, view().serverSelected());
+        assertEquals(YES, view().when().getOrDefault("serverSelected", java.util.List.of()));
     }
 
     @Test
@@ -161,8 +161,8 @@ class PythonOperationViewTest {
     void theContentTypeIsChosenOrFixed() {
         assertEquals(YES, view().fixedContentType());
         op.vendorExtensions.put("hasMultipleConsumes", true);
-        assertEquals(YES, view().contentTypeChoice());
-        assertEquals(YES, view().exactMediaTypes());
+        assertEquals(YES, view().when().getOrDefault("contentTypeChoice", java.util.List.of()));
+        assertEquals(YES, view().when().getOrDefault("exactMediaTypes", java.util.List.of()));
         decorators.put("hasMediaRangeConsumes", true);
         decorators.put("mediaRangePrefixes", List.of(Map.of("prefix", "image/")));
         assertEquals(YES, view().mediaRanges());
@@ -171,24 +171,24 @@ class PythonOperationViewTest {
 
     @Test
     void theAuthenticatorIsOneOfFourForms() {
-        assertEquals(YES, view().unnamedSchemes());
+        assertEquals(YES, view().when().getOrDefault("unnamedSchemes", java.util.List.of()));
         decorators.put("hasSecuritySchemes", true);
         decorators.put("securitySchemeOrder", List.of(Map.of("schemeLiteral", "a")));
-        assertEquals(YES, view().singleSchemes());
+        assertEquals(YES, view().when().getOrDefault("singleSchemes", java.util.List.of()));
         assertEquals("a", view().schemeOrder().get(0).get("schemeLiteral"));
         decorators.put("hasAllOfGroup", true);
         decorators.put(
                 "securityAlternatives",
                 List.of(Map.of("schemeIds", List.of(Map.of("schemeLiteral", "a"), Map.of("schemeLiteral", "b")))));
-        assertEquals(YES, view().combinedSchemes());
+        assertEquals(YES, view().when().getOrDefault("combinedSchemes", java.util.List.of()));
         assertEquals(
                 List.of(Map.of("schemeLiteral", "a", "separator", " "), Map.of("schemeLiteral", "b", "separator", "")),
                 view().securityAlternatives().get(0).get("schemeIds"));
         decorators.put("securityNone", true);
         assertEquals(YES, view().anonymous());
-        assertEquals(NO, view().combinedSchemes());
-        assertEquals(NO, view().singleSchemes());
-        assertEquals(NO, view().unnamedSchemes());
+        assertEquals(NO, view().when().getOrDefault("combinedSchemes", java.util.List.of()));
+        assertEquals(NO, view().when().getOrDefault("singleSchemes", java.util.List.of()));
+        assertEquals(NO, view().when().getOrDefault("unnamedSchemes", java.util.List.of()));
     }
 
     @Test
@@ -210,30 +210,30 @@ class PythonOperationViewTest {
 
     @Test
     void theOptionsAreRequiredOrDefaulted() {
-        assertEquals(YES, view().optionsDefaulted());
+        assertEquals(YES, view().when().getOrDefault("optionsDefaulted", java.util.List.of()));
         decorators.put("optionsParamRequired", true);
-        assertEquals(YES, view().optionsRequired());
+        assertEquals(YES, view().when().getOrDefault("optionsRequired", java.util.List.of()));
     }
 
     @Test
     void thePaginationKindChoosesTheBlocks() {
-        assertEquals(YES, view().valuePaged());
+        assertEquals(YES, view().when().getOrDefault("valuePaged", java.util.List.of()));
         assertEquals(YES, view().noHasMore());
         assertEquals(YES, view().itemsFromProperty());
         decorators.put(
                 "pagination",
                 Map.of("isToken", true, "isId", true, "isOffset", true, "isPage", true, "isLink", true,
                         "isBody", true, "isUrlPaged", true, "hasHasMore", true, "itemsFromBody", true));
-        assertEquals(YES, view().tokenPaged());
-        assertEquals(YES, view().idPaged());
-        assertEquals(YES, view().offsetPaged());
-        assertEquals(YES, view().pagePaged());
-        assertEquals(YES, view().linkPaged());
-        assertEquals(YES, view().bodyPaged());
+        assertEquals(YES, view().when().getOrDefault("tokenPaged", java.util.List.of()));
+        assertEquals(YES, view().when().getOrDefault("idPaged", java.util.List.of()));
+        assertEquals(YES, view().when().getOrDefault("offsetPaged", java.util.List.of()));
+        assertEquals(YES, view().when().getOrDefault("pagePaged", java.util.List.of()));
+        assertEquals(YES, view().when().getOrDefault("linkPaged", java.util.List.of()));
+        assertEquals(YES, view().when().getOrDefault("bodyPaged", java.util.List.of()));
         assertEquals(YES, view().urlPaged());
         assertEquals(YES, view().hasMore());
         assertEquals(YES, view().itemsFromBody());
-        assertEquals(NO, view().valuePaged());
+        assertEquals(NO, view().when().getOrDefault("valuePaged", java.util.List.of()));
     }
 
     @Test

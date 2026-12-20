@@ -657,11 +657,11 @@ class BetterCSharpCodegenTest {
     final Map<String, Object> none = new HashMap<>();
     final BetterCSharpCodegen.ParameterText plain = formField(none);
     assertEquals(List.of(true), plain.plainFields());
-    assertEquals(List.of(), plain.reservedFields());
+    assertEquals(List.of(), plain.when().getOrDefault("reservedFields", java.util.List.of()));
     assertEquals(List.of(), plain.partTails());
 
     final BetterCSharpCodegen.ParameterText reserved = formField(Map.of("allowReserved", true));
-    assertEquals(List.of(true), reserved.reservedFields());
+    assertEquals(List.of(true), reserved.when().getOrDefault("reservedFields", java.util.List.of()));
     assertEquals("true", reserved.formReservedLiteral());
 
     final BetterCSharpCodegen.ParameterText part = formField(Map.of(
@@ -777,7 +777,7 @@ class BetterCSharpCodegenTest {
         io.github.mridang.codegen.generators.operation.DecidedParameter.of(id, "string", "Id", true));
     assertEquals(List.of(true), text.reservedPaths());
     id.vendorExtensions.put("contentJson", true);
-    assertEquals(List.of(true), text.jsonContents());
+    assertEquals(List.of(true), text.when().getOrDefault("jsonContents", java.util.List.of()));
     assertEquals(List.of(), text.styledPaths());
     assertEquals(List.of(), text.styledValues());
   }
@@ -796,14 +796,14 @@ class BetterCSharpCodegenTest {
         new BetterCSharpCodegen.ParameterText(limit, "ThingsApi.ListThings");
 
     assertEquals(List.of(), text.requiredChecks());
-    assertEquals(List.of(), text.nullOptionsChecks());
+    assertEquals(List.of(), text.when().getOrDefault("nullOptionsChecks", java.util.List.of()));
     limit.required = true;
     assertEquals(List.of(true), text.requiredChecks());
-    assertEquals(List.of(true), text.nullOptionsChecks());
-    assertEquals(List.of(), text.emptyTextChecks());
+    assertEquals(List.of(true), text.when().getOrDefault("nullOptionsChecks", java.util.List.of()));
+    assertEquals(List.of(), text.when().getOrDefault("emptyTextChecks", java.util.List.of()));
     limit.vendorExtensions.put("guardsEmpty", true);
-    assertEquals(List.of(true), text.emptyTextChecks());
-    assertEquals(List.of(), text.emptyNullableChecks());
+    assertEquals(List.of(true), text.when().getOrDefault("emptyTextChecks", java.util.List.of()));
+    assertEquals(List.of(), text.when().getOrDefault("emptyNullableChecks", java.util.List.of()));
     assertEquals("ThingsApi.ListThings", text.callName());
   }
 

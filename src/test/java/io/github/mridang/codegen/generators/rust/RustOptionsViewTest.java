@@ -34,18 +34,18 @@ class RustOptionsViewTest {
     @Test
     void aStructWithoutRequiredFieldsDerivesDefault() {
         final RustOptionsView view = view(parameter("a", false));
-        assertEquals(YES, view.withDefault());
+        assertEquals(YES, view.when().getOrDefault("withDefault", java.util.List.of()));
         assertEquals(NO, view.withoutDefault());
-        assertEquals(NO, view.someRequired());
-        assertEquals(NO, view.allRequired());
+        assertEquals(NO, view.when().getOrDefault("someRequired", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("allRequired", java.util.List.of()));
     }
 
     @Test
     void aStructWithBothKindsDocumentsItsSetters() {
         final RustOptionsView view = view(parameter("a", true), parameter("b", false));
         assertEquals(YES, view.withoutDefault());
-        assertEquals(YES, view.someRequired());
-        assertEquals(NO, view.allRequired());
+        assertEquals(YES, view.when().getOrDefault("someRequired", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("allRequired", java.util.List.of()));
         assertEquals(1, view.requiredFields().size());
         assertEquals(1, view.optionalFields().size());
         assertEquals(2, view.fields().size());
@@ -54,8 +54,8 @@ class RustOptionsViewTest {
     @Test
     void aStructWithOnlyRequiredFieldsSaysSo() {
         final RustOptionsView view = view(parameter("a", true));
-        assertEquals(YES, view.allRequired());
-        assertEquals(NO, view.someRequired());
+        assertEquals(YES, view.when().getOrDefault("allRequired", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("someRequired", java.util.List.of()));
     }
 
     @Test
@@ -74,10 +74,10 @@ class RustOptionsViewTest {
     @Test
     void aRequiredFieldIsAValue() {
         final RustOptionsView.Field field = view(parameter("a", true)).fields().get(0);
-        assertEquals(YES, field.asValue());
-        assertEquals(NO, field.asOption());
-        assertEquals(YES, field.takenByConstructor());
-        assertEquals(NO, field.startsEmpty());
+        assertEquals(YES, field.when().getOrDefault("asValue", java.util.List.of()));
+        assertEquals(NO, field.when().getOrDefault("asOption", java.util.List.of()));
+        assertEquals(YES, field.when().getOrDefault("takenByConstructor", java.util.List.of()));
+        assertEquals(NO, field.when().getOrDefault("startsEmpty", java.util.List.of()));
     }
 
     @Test
@@ -85,15 +85,15 @@ class RustOptionsViewTest {
         final CodegenParameter parameter = parameter("a", true);
         parameter.isNullable = true;
         final RustOptionsView.Field field = view(parameter).fields().get(0);
-        assertEquals(YES, field.asOption());
-        assertEquals(YES, field.takenByConstructor());
+        assertEquals(YES, field.when().getOrDefault("asOption", java.util.List.of()));
+        assertEquals(YES, field.when().getOrDefault("takenByConstructor", java.util.List.of()));
     }
 
     @Test
     void anOptionalFieldStartsEmpty() {
         final RustOptionsView.Field field = view(parameter("a", false)).fields().get(0);
-        assertEquals(YES, field.asOption());
-        assertEquals(YES, field.startsEmpty());
+        assertEquals(YES, field.when().getOrDefault("asOption", java.util.List.of()));
+        assertEquals(YES, field.when().getOrDefault("startsEmpty", java.util.List.of()));
     }
 
     @Test

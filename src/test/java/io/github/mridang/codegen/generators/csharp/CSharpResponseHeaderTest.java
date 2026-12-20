@@ -39,7 +39,7 @@ class CSharpResponseHeaderTest {
     @Test
     void aStringIsTakenAsItIs() {
         final CSharpResponseHeader header = header(typed("string"));
-        assertEquals(List.of(true), header.valueReads());
+        assertEquals(List.of(true), header.when().getOrDefault("valueReads", java.util.List.of()));
         assertEquals(List.of(true), header.decided().when().getOrDefault("isString", java.util.List.of()));
         assertEquals(List.of(), header.decided().unless().getOrDefault("isString", java.util.List.of()));
         assertEquals("header0", header.value());
@@ -71,8 +71,8 @@ class CSharpResponseHeaderTest {
         property.items = typed("int");
         property.items.isInteger = true;
         final CSharpResponseHeader header = header(property);
-        assertEquals(List.of(true), header.listReads());
-        assertEquals(List.of(), header.valueReads());
+        assertEquals(List.of(true), header.when().getOrDefault("listReads", java.util.List.of()));
+        assertEquals(List.of(), header.when().getOrDefault("valueReads", java.util.List.of()));
         assertEquals("item", header.value());
     }
 
@@ -80,7 +80,7 @@ class CSharpResponseHeaderTest {
     void setCookieIsReadAsLines() {
         final CSharpResponseHeader header = header("Set-Cookie", typed("string"), null);
         assertEquals(List.of(true), header.decided().when().getOrDefault("isSetCookie", java.util.List.of()));
-        assertEquals(List.of(), header.listReads());
+        assertEquals(List.of(), header.when().getOrDefault("listReads", java.util.List.of()));
     }
 
     @Test

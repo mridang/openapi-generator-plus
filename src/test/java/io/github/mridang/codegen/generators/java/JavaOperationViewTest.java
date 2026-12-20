@@ -96,13 +96,13 @@ class JavaOperationViewTest {
 
     @Test
     void declaredOptionsWinOverSettingsOnlyOptions() {
-        assertEquals(NO, view.declaredOptions());
-        assertEquals(NO, view.settingsOptions());
+        assertEquals(NO, view.when().getOrDefault("declaredOptions", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("settingsOptions", java.util.List.of()));
         decorators.put("optionsForEveryOperation", true);
-        assertEquals(YES, view.settingsOptions());
+        assertEquals(YES, view.when().getOrDefault("settingsOptions", java.util.List.of()));
         operation.headerParams = List.of(new CodegenParameter());
-        assertEquals(YES, view.declaredOptions());
-        assertEquals(NO, view.settingsOptions());
+        assertEquals(YES, view.when().getOrDefault("declaredOptions", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("settingsOptions", java.util.List.of()));
     }
 
     @Test
@@ -212,14 +212,14 @@ class JavaOperationViewTest {
     @Test
     void theContentTypeIsFixedUnlessTheCallerChooses() {
         assertEquals(YES, view.fixedContentType());
-        assertEquals(NO, view.selectableContentType());
-        assertEquals(NO, view.exactContentTypeCheck());
+        assertEquals(NO, view.when().getOrDefault("selectableContentType", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("exactContentTypeCheck", java.util.List.of()));
         operation.vendorExtensions.put("hasMultipleConsumes", true);
-        assertEquals(YES, view.selectableContentType());
-        assertEquals(YES, view.exactContentTypeCheck());
+        assertEquals(YES, view.when().getOrDefault("selectableContentType", java.util.List.of()));
+        assertEquals(YES, view.when().getOrDefault("exactContentTypeCheck", java.util.List.of()));
         decorators.put("hasMediaRangeConsumes", true);
-        assertEquals(YES, view.mediaRangeCheck());
-        assertEquals(NO, view.exactContentTypeCheck());
+        assertEquals(YES, view.when().getOrDefault("mediaRangeCheck", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("exactContentTypeCheck", java.util.List.of()));
     }
 
     @Test
@@ -252,32 +252,32 @@ class JavaOperationViewTest {
 
     @Test
     void theResultTypeIsKeptOnlyForADecodedValue() {
-        assertEquals(NO, view.resultTypeReferences());
-        assertEquals(YES, view.decodedNothing());
+        assertEquals(NO, view.when().getOrDefault("resultTypeReferences", java.util.List.of()));
+        assertEquals(YES, view.when().getOrDefault("decodedNothing", java.util.List.of()));
         operation.returnType = "Pet";
-        assertEquals(YES, view.resultTypeReferences());
-        assertEquals(YES, view.decodedValue());
-        assertEquals(NO, view.decodedNothing());
+        assertEquals(YES, view.when().getOrDefault("resultTypeReferences", java.util.List.of()));
+        assertEquals(YES, view.when().getOrDefault("decodedValue", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("decodedNothing", java.util.List.of()));
     }
 
     @Test
     void settingsAndOptionsCases() {
         assertEquals(YES, view.unless().getOrDefault("callPassesSettings", List.of()));
-        assertEquals(NO, view.rawQueryReset());
+        assertEquals(NO, view.when().getOrDefault("rawQueryReset", java.util.List.of()));
         decorators.put("optionsParamRequired", true);
         assertEquals(YES, view.when().getOrDefault("callPassesSettings", List.of()));
-        assertEquals(YES, view.mandatoryOptions());
-        assertEquals(YES, view.rawQueryReset());
+        assertEquals(YES, view.when().getOrDefault("mandatoryOptions", java.util.List.of()));
+        assertEquals(YES, view.when().getOrDefault("rawQueryReset", java.util.List.of()));
         decorators.put("optionsArgOptional", true);
         assertEquals(YES, view.when().getOrDefault("callOptionsOptional", List.of()));
-        assertEquals(NO, view.mandatoryOptions());
+        assertEquals(NO, view.when().getOrDefault("mandatoryOptions", java.util.List.of()));
     }
 
     @Test
     void theBodylessOverloadFollowsTheDecision() {
-        assertEquals(NO, view.optionalBodyOnly());
+        assertEquals(NO, view.when().getOrDefault("optionalBodyOnly", java.util.List.of()));
         operation.vendorExtensions.put("hasOptionalBodyOnly", true);
-        assertEquals(YES, view.optionalBodyOnly());
+        assertEquals(YES, view.when().getOrDefault("optionalBodyOnly", java.util.List.of()));
     }
 
     @Test
@@ -299,16 +299,16 @@ class JavaOperationViewTest {
         decorators.put("successResponses", List.of(range, status, last));
         assertEquals(List.of(Map.of("rangeBranch", List.of(range)), Map.of("statusBranch", List.of(status)),
                 Map.of("lastBranch", List.of(last))), view.successBranches());
-        assertEquals(YES, view.noStatusDecoder());
+        assertEquals(YES, view.when().getOrDefault("noStatusDecoder", java.util.List.of()));
         decorators.put("hasMultiple2xx", true);
         assertEquals(YES, view.when().getOrDefault("callMultipleSuccesses", List.of()));
-        assertEquals(YES, view.statusDecoder());
+        assertEquals(YES, view.when().getOrDefault("statusDecoder", java.util.List.of()));
     }
 
     @Test
     void pagingCasesFollowTheDecidedPagination() {
         assertEquals(NO, view.when().getOrDefault("callPaged", List.of()));
-        assertEquals(YES, view.plainInfoMethod());
+        assertEquals(YES, view.when().getOrDefault("plainInfoMethod", java.util.List.of()));
         decorators.put("hasPagesMethod", true);
         assertEquals(YES, view.when().getOrDefault("callPaged", List.of()));
         decorators.put("pagination", Map.of("isToken", true));
@@ -316,26 +316,26 @@ class JavaOperationViewTest {
         decorators.put("pagination", Map.of("isId", true));
         assertEquals(YES, view.idPaging());
         decorators.put("pagination", Map.of("isOffset", true));
-        assertEquals(YES, view.offsetPagingWithoutMore());
+        assertEquals(YES, view.when().getOrDefault("offsetPagingWithoutMore", java.util.List.of()));
         decorators.put("pagination", Map.of("isOffset", true, "hasHasMore", true));
-        assertEquals(YES, view.offsetPagingWithMore());
+        assertEquals(YES, view.when().getOrDefault("offsetPagingWithMore", java.util.List.of()));
         decorators.put("pagination", Map.of("isPage", true));
-        assertEquals(YES, view.numberPagingWithoutMore());
+        assertEquals(YES, view.when().getOrDefault("numberPagingWithoutMore", java.util.List.of()));
         decorators.put("pagination", Map.of("isPage", true, "hasHasMore", true));
-        assertEquals(YES, view.numberPagingWithMore());
+        assertEquals(YES, view.when().getOrDefault("numberPagingWithMore", java.util.List.of()));
         decorators.put("pagination", Map.of("isLink", true, "isUrlPaged", true));
         assertEquals(YES, view.linkPaging());
-        assertEquals(YES, view.linkPagingOfProperty());
+        assertEquals(YES, view.when().getOrDefault("linkPagingOfProperty", java.util.List.of()));
         assertEquals(YES, view.urlPaged());
-        assertEquals(YES, view.urlPagedInfoMethod());
-        assertEquals(NO, view.plainInfoMethod());
+        assertEquals(YES, view.when().getOrDefault("urlPagedInfoMethod", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("plainInfoMethod", java.util.List.of()));
         decorators.put("pagination", Map.of("isLink", true, "itemsFromBody", true));
-        assertEquals(YES, view.linkPagingOfBody());
+        assertEquals(YES, view.when().getOrDefault("linkPagingOfBody", java.util.List.of()));
         decorators.put("pagination", Map.of("isBody", true));
         assertEquals(YES, view.bodyPaging());
-        assertEquals(YES, view.bodyPagingByText());
+        assertEquals(YES, view.when().getOrDefault("bodyPagingByText", java.util.List.of()));
         decorators.put("pagination", Map.of("isBody", true, "nextUrlIsUri", true));
-        assertEquals(YES, view.bodyPagingByUri());
+        assertEquals(YES, view.when().getOrDefault("bodyPagingByUri", java.util.List.of()));
     }
 
     @Test

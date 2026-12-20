@@ -52,12 +52,12 @@ class JavaRequestViewTest {
 
     @Test
     void aPathIsALiteralUntilItHasParameters() {
-        assertEquals(List.of(true), view.literalPath());
-        assertEquals(List.of(), view.templatedPath());
+        assertEquals(List.of(true), view.when().getOrDefault("literalPath", java.util.List.of()));
+        assertEquals(List.of(), view.when().getOrDefault("templatedPath", java.util.List.of()));
         final CodegenParameter id = parameter(true, "String");
         operation.pathParams = List.of(id);
-        assertEquals(List.of(), view.literalPath());
-        assertEquals(List.of(true), view.templatedPath());
+        assertEquals(List.of(), view.when().getOrDefault("literalPath", java.util.List.of()));
+        assertEquals(List.of(true), view.when().getOrDefault("templatedPath", java.util.List.of()));
         assertEquals(List.of(Map.of("styledValue", List.of(id))), view.pathValues());
     }
 

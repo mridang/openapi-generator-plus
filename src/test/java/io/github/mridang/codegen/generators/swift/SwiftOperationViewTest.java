@@ -111,24 +111,24 @@ class SwiftOperationViewTest {
 
     @Test
     void theRequestBodyIsOneOfFourForms() {
-        assertEquals(1, view.bodylessRequests().size());
+        assertEquals(1, view.when().getOrDefault("bodylessRequests", java.util.List.of()).size());
         operation.bodyParam = new org.openapitools.codegen.CodegenParameter();
         operation.bodyParam.paramName = "pet";
         assertEquals(List.of("pet"), view.bodyRequests());
-        assertEquals(0, view.bodylessRequests().size());
+        assertEquals(0, view.when().getOrDefault("bodylessRequests", java.util.List.of()).size());
         operation.formParams.add(new org.openapitools.codegen.CodegenParameter());
-        assertEquals(1, view.formRequests().size());
+        assertEquals(1, view.when().getOrDefault("formRequests", java.util.List.of()).size());
         decorators.put("hasMultipleConsumes", true);
-        assertEquals(1, view.formOrBinaryRequests().size());
-        assertEquals(0, view.formRequests().size());
+        assertEquals(1, view.when().getOrDefault("formOrBinaryRequests", java.util.List.of()).size());
+        assertEquals(0, view.when().getOrDefault("formRequests", java.util.List.of()).size());
     }
 
     @Test
     void aUrlPagedOperationRequestsThePageUrl() {
-        assertEquals(1, view.plainRequests().size());
+        assertEquals(1, view.when().getOrDefault("plainRequests", java.util.List.of()).size());
         decorators.put("pagination", Map.of("isUrlPaged", true));
-        assertEquals(1, view.pageRequests().size());
-        assertEquals(0, view.plainRequests().size());
+        assertEquals(1, view.when().getOrDefault("pageRequests", java.util.List.of()).size());
+        assertEquals(0, view.when().getOrDefault("plainRequests", java.util.List.of()).size());
     }
 
     @Test
@@ -183,7 +183,7 @@ class SwiftOperationViewTest {
 
     @Test
     void theStreamDecoderFollowsTheItemType() {
-        assertEquals(1, view.untypedStreams().size());
+        assertEquals(1, view.when().getOrDefault("untypedStreams", java.util.List.of()).size());
         decorators.put("streamTyped", true);
         decorators.put("streamItem", "Pair");
         assertEquals(List.of("Pair"), view.typedStreams());

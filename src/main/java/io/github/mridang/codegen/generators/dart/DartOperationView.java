@@ -154,8 +154,8 @@ public final class DartOperationView {
     }
 
     /** Printed when the signature has an Options argument. */
-    public List<Boolean> optionsArgument() {
-        return OptionalBlock.when(arguments().stream().anyMatch(a -> slot(a).slotOptions()));
+    public boolean optionsArgument() {
+        return arguments().stream().anyMatch(a -> slot(a).slotOptions());
     }
 
     /** The type of the Options argument, when the caller may leave it out. */
@@ -352,12 +352,12 @@ public final class DartOperationView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(decided());
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided(), this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided());
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided(), this);
     }
 
     /** What the call passes as its authenticator. */
@@ -382,14 +382,14 @@ public final class DartOperationView {
     }
 
     /** Printed when the stream items are models that decode through their factory. */
-    public List<Boolean> factoryItemDecoder() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opStreamTyped()) && OptionalBlock.isSet(deco().get("streamItemIsModel"))
-                && !OptionalBlock.isSet(deco().get("streamItemDecode")));
+    public boolean factoryItemDecoder() {
+        return OptionalBlock.isSet(decided().opStreamTyped()) && OptionalBlock.isSet(deco().get("streamItemIsModel"))
+                && !OptionalBlock.isSet(deco().get("streamItemDecode"));
     }
 
     /** Printed when the stream items are not models. */
-    public List<Boolean> rawItemDecoder() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opStreamTyped()) && !OptionalBlock.isSet(deco().get("streamItemIsModel")));
+    public boolean rawItemDecoder() {
+        return OptionalBlock.isSet(decided().opStreamTyped()) && !OptionalBlock.isSet(deco().get("streamItemIsModel"));
     }
 
     /** The event that ends a server-sent event stream, when one is configured. */
@@ -402,9 +402,8 @@ public final class DartOperationView {
 
 
     /** Printed when each success status decodes as its own type. */
-    public List<Boolean> decodedByStatus() {
-        return OptionalBlock.when(
-                !OptionalBlock.isSet(decided().opStreamsBinary()) && OptionalBlock.isSet(decided().opHasMultiple2xx()));
+    public boolean decodedByStatus() {
+        return !OptionalBlock.isSet(decided().opStreamsBinary()) && OptionalBlock.isSet(decided().opHasMultiple2xx());
     }
 
     /** The statement that decodes the one success type, when there is one. */
@@ -447,8 +446,8 @@ public final class DartOperationView {
     }
 
     /** Printed when the operation declares security schemes. */
-    public List<Boolean> schemeSecured() {
-        return OptionalBlock.when(op.hasAuthMethods);
+    public boolean schemeSecured() {
+        return op.hasAuthMethods;
     }
 
     /** The requirement groups of an operation that needs several schemes at once. */
@@ -476,8 +475,8 @@ public final class DartOperationView {
     }
 
     /** Printed when the operation has servers of its own to choose from. */
-    public List<Boolean> serverSelection() {
-        return OptionalBlock.when(op.servers != null && !op.servers.isEmpty());
+    public boolean serverSelection() {
+        return op.servers != null && !op.servers.isEmpty();
     }
 
     /** Printed when the operation has cookie parameters. */

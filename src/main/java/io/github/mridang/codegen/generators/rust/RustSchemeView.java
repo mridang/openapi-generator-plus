@@ -98,8 +98,18 @@ public final class RustSchemeView {
         return when("fallible");
     }
 
-    public List<Boolean> infallible() {
-        return OptionalBlock.when(!is("fallible"));
+    public boolean infallible() {
+        return !is("fallible");
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
     public List<Boolean> tested() {
@@ -107,8 +117,8 @@ public final class RustSchemeView {
     }
 
     /** Helpers that only the common tests call are dead code in the other modules. */
-    public List<Boolean> unusedHelpers() {
-        return OptionalBlock.when(!is("commonBhvOnce"));
+    public boolean unusedHelpers() {
+        return !is("commonBhvOnce");
     }
 
     public List<Boolean> commonTests() {
@@ -123,8 +133,8 @@ public final class RustSchemeView {
         return when("explicitWinsOnce");
     }
 
-    public List<Boolean> explicitNotOverriddenTest() {
-        return OptionalBlock.when(!is("explicitWinsOnce") && is("explicitNotOverriddenOnce"));
+    public boolean explicitNotOverriddenTest() {
+        return !is("explicitWinsOnce") && is("explicitNotOverriddenOnce");
     }
 
     public List<Boolean> mixedTest() {
@@ -147,11 +157,11 @@ public final class RustSchemeView {
         return when("isApiKey");
     }
 
-    public List<Boolean> bearerWithTests() {
-        return OptionalBlock.when(is("isBearer") && is("bearerIdOnce"));
+    public boolean bearerWithTests() {
+        return is("isBearer") && is("bearerIdOnce");
     }
 
-    public List<Boolean> bearerWithoutTests() {
-        return OptionalBlock.when(is("isBearer") && !is("bearerIdOnce"));
+    public boolean bearerWithoutTests() {
+        return is("isBearer") && !is("bearerIdOnce");
     }
 }

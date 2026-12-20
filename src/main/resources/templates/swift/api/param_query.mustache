@@ -5,19 +5,19 @@
             queryParams["{{{wire}}}"] = ValueSerializer.allowEmptyQuery("")
         }
 {{/when.queryRequiredNullable}}
-{{#absentOptionsQueries}}
+{{#when.absentOptionsQueries}}
         if let options = options, let val = options.{{{name}}} {
 {{>api/param_query_statement}}
         }
-{{/absentOptionsQueries}}
-{{#requiredQueries}}
+{{/when.absentOptionsQueries}}
+{{#when.requiredQueries}}
         do {
             let val = options.{{{name}}}
 {{>api/param_query_statement}}
         }
-{{/requiredQueries}}
-{{#optionalQueries}}
+{{/when.requiredQueries}}
+{{#when.optionalQueries}}
         if let val = options.{{{name}}} {
 {{>api/param_query_statement}}
         }
-{{/optionalQueries}}
+{{/when.optionalQueries}}

@@ -52,18 +52,18 @@ mod {{module}} {
     use super::*;
     use {{packageName}}::{{{path}}}::{{className}};
 
-{{#rust.unusedHelpers}}    #[allow(dead_code)]
-{{/rust.unusedHelpers}}    fn set_all() -> Vec<(&'static str, Option<&'static str>)> {
+{{#rust.when.unusedHelpers}}    #[allow(dead_code)]
+{{/rust.when.unusedHelpers}}    fn set_all() -> Vec<(&'static str, Option<&'static str>)> {
         vec![{{#envParams}}("{{envName}}", Some("value-{{name}}")), {{/envParams}}]
     }
 
-{{#rust.unusedHelpers}}    #[allow(dead_code)]
-{{/rust.unusedHelpers}}    fn unset_all() -> Vec<(&'static str, Option<&'static str>)> {
+{{#rust.when.unusedHelpers}}    #[allow(dead_code)]
+{{/rust.when.unusedHelpers}}    fn unset_all() -> Vec<(&'static str, Option<&'static str>)> {
         vec![{{#envParams}}("{{envName}}", None), {{/envParams}}]
     }
 
-{{#rust.unusedHelpers}}    #[allow(dead_code)]
-{{/rust.unusedHelpers}}    fn empty_all() -> Vec<(&'static str, Option<&'static str>)> {
+{{#rust.when.unusedHelpers}}    #[allow(dead_code)]
+{{/rust.when.unusedHelpers}}    fn empty_all() -> Vec<(&'static str, Option<&'static str>)> {
         vec![{{#envParams}}("{{envName}}", Some("")), {{/envParams}}]
     }
 
@@ -182,7 +182,7 @@ mod {{module}} {
     }
 {{/rust.emptyVariableTest}}
 
-{{#rust.explicitNotOverriddenTest}}
+{{#rust.when.explicitNotOverriddenTest}}
     #[test]
     /* bhv: auth041 */
     fn a_value_passed_explicitly_to_a_constructor_takes_precedence_over_the_same_environment_variable() {
@@ -193,7 +193,7 @@ mod {{module}} {
             assert!({{className}}::new({{#rust.explicitArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.explicitArguments}}).is_ok());
         });
     }
-{{/rust.explicitNotOverriddenTest}}
+{{/rust.when.explicitNotOverriddenTest}}
 {{#rust.basicTests}}
 
     #[test]
@@ -364,7 +364,7 @@ mod {{module}} {
         }
     }
 {{/rust.bearerIdTests}}
-{{#rust.bearerWithTests}}
+{{#rust.when.bearerWithTests}}
 
     #[tokio::test(flavor = "multi_thread")]
     /* bhv: langrust082 */
@@ -401,12 +401,12 @@ mod {{module}} {
             Some("Bearer from-provider")
         );
     }
-{{/rust.bearerWithTests}}
-{{#rust.bearerWithoutTests}}
+{{/rust.when.bearerWithTests}}
+{{#rust.when.bearerWithoutTests}}
 
 
 
-{{/rust.bearerWithoutTests}}
+{{/rust.when.bearerWithoutTests}}
 }
 {{/rust.tested}}
 {{/decided.clientPerSchemeAuthEntries}}

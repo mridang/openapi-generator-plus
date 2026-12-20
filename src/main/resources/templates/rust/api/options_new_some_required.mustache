@@ -3,15 +3,15 @@
     /// Required fields are taken as constructor arguments so they cannot be
     /// silently omitted; optional fields start as `None` and are populated via
     /// the chained setters below.
-    pub fn new({{#rustOptions.requiredFields}}{{name}}: {{#asOption}}Option<{{{dataType}}}>, {{/asOption}}{{#asValue}}{{{dataType}}}, {{/asValue}}{{/rustOptions.requiredFields}}) -> Self {
+    pub fn new({{#rustOptions.requiredFields}}{{name}}: {{#when.asOption}}Option<{{{dataType}}}>, {{/when.asOption}}{{#when.asValue}}{{{dataType}}}, {{/when.asValue}}{{/rustOptions.requiredFields}}) -> Self {
         Self {
 {{#rustOptions.fields}}
-{{#takenByConstructor}}
+{{#when.takenByConstructor}}
             {{name}},
-{{/takenByConstructor}}
-{{#startsEmpty}}
+{{/when.takenByConstructor}}
+{{#when.startsEmpty}}
             {{name}}: None,
-{{/startsEmpty}}
+{{/when.startsEmpty}}
 {{/rustOptions.fields}}
             timeout: None,
             max_retries: None,

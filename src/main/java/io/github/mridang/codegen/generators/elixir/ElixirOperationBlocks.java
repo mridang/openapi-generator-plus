@@ -544,8 +544,18 @@ public final class ElixirOperationBlocks {
             return classname;
         }
 
-        public List<Boolean> exQueryComments() {
-            return OptionalBlock.when(!param.isBodyParam && !param.isPathParam && param.isQueryParam);
+        public boolean exQueryComments() {
+            return !param.isBodyParam && !param.isPathParam && param.isQueryParam;
+        }
+
+        /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+        public java.util.Map<String, List<Boolean>> when() {
+            return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+        }
+
+        /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+        public java.util.Map<String, List<Boolean>> unless() {
+            return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
         }
 
         /** One item when the parameter is an argument of the function itself. */
@@ -553,12 +563,12 @@ public final class ElixirOperationBlocks {
             return OptionalBlock.when(param.isBodyParam || param.isPathParam);
         }
 
-        public List<Boolean> exEmptyArguments() {
-            return OptionalBlock.when(!param.isBodyParam && param.isPathParam && param.isString);
+        public boolean exEmptyArguments() {
+            return !param.isBodyParam && param.isPathParam && param.isString;
         }
 
-        public List<Boolean> exOptions() {
-            return OptionalBlock.when(!param.isBodyParam && !param.isPathParam);
+        public boolean exOptions() {
+            return !param.isBodyParam && !param.isPathParam;
         }
 
         /** One item unless nil is a value the parameter may hold. */

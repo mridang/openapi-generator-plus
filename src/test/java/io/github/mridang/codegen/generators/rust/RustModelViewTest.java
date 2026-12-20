@@ -133,8 +133,8 @@ class RustModelViewTest {
     @Test
     void aStructWithoutDefaultsDerivesDefault() {
         final RustModelView view = view(struct(string(null)));
-        assertEquals(YES, view.defaultDerive());
-        assertEquals(NO, view.writtenDefault());
+        assertEquals(YES, view.when().getOrDefault("defaultDerive", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("writtenDefault", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("hasFields", List.of()));
         assertEquals(1, view.declaredFields().size());
         assertEquals(YES, view.when().getOrDefault("hashable", List.of()));
@@ -144,8 +144,8 @@ class RustModelViewTest {
     @Test
     void aSchemaDefaultWritesTheDefaultImpl() {
         final RustModelView view = view(struct(withDefault(primitive("boolean", null), true)));
-        assertEquals(NO, view.defaultDerive());
-        assertEquals(YES, view.writtenDefault());
+        assertEquals(NO, view.when().getOrDefault("defaultDerive", java.util.List.of()));
+        assertEquals(YES, view.when().getOrDefault("writtenDefault", java.util.List.of()));
     }
 
     @Test
@@ -163,12 +163,12 @@ class RustModelViewTest {
         open.setAdditionalProperties(primitive("string", "byte"));
         final RustModelView view = view(open);
         assertEquals(YES, view.when().getOrDefault("openProperties", List.of()));
-        assertEquals(YES, view.additionalBytesAttribute());
-        assertEquals(YES, view.openBytes());
-        assertEquals(NO, view.openPlain());
+        assertEquals(YES, view.when().getOrDefault("additionalBytesAttribute", java.util.List.of()));
+        assertEquals(YES, view.when().getOrDefault("openBytes", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("openPlain", java.util.List.of()));
         final Schema<?> plain = struct(string(null));
         plain.setAdditionalProperties(string(null));
-        assertEquals(YES, view(plain).openPlain());
+        assertEquals(YES, view(plain).when().getOrDefault("openPlain", java.util.List.of()));
     }
 
     @Test

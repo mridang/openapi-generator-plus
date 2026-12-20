@@ -441,7 +441,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{/vendorExtensions.ex.when.queryStyledAllowEmpty}}
 {{#vendorExtensions.ex.when.queryStyled}}
     query_params =
-      if not is_nil(options) and not is_nil(options.{{paramName}}){{#vendorExtensions.ex.emptyListGuards}} and options.{{paramName}} != []{{/vendorExtensions.ex.emptyListGuards}} do
+      if not is_nil(options) and not is_nil(options.{{paramName}}){{#vendorExtensions.ex.when.emptyListGuards}} and options.{{paramName}} != []{{/vendorExtensions.ex.when.emptyListGuards}} do
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
           {{{vendorExtensions.elixirText.value}}}}]
       else

@@ -40,8 +40,8 @@ class GoResponseHeadersViewTest {
     });
     final GoResponseHeadersView.Header header = view.all().get(0);
     assertEquals(ON, header.decided().unless().getOrDefault("isArray", java.util.List.of()));
-    assertEquals(ON, header.textScalars());
-    assertEquals(OFF, header.parsedScalars());
+    assertEquals(ON, header.when().getOrDefault("textScalars", java.util.List.of()));
+    assertEquals(OFF, header.when().getOrDefault("parsedScalars", java.util.List.of()));
     assertEquals(OFF, header.decided().when().getOrDefault("isArray", java.util.List.of()));
     assertEquals(List.of(), view.parsed());
     assertEquals(OFF, view.when().getOrDefault("usesParser", List.of()));
@@ -54,7 +54,7 @@ class GoResponseHeadersViewTest {
       h.dataType = "int32";
     });
     final GoResponseHeadersView.Header header = view.parsed().get(0);
-    assertEquals(ON, header.parsedScalars());
+    assertEquals(ON, header.when().getOrDefault("parsedScalars", java.util.List.of()));
     assertEquals(ON, header.decided().when().getOrDefault("isInteger", java.util.List.of()));
     assertEquals(OFF, header.decided().when().getOrDefault("isLong", java.util.List.of()));
     assertEquals(ON, view.when().getOrDefault("usesParser", List.of()));
@@ -82,14 +82,14 @@ class GoResponseHeadersViewTest {
     assertEquals(ON, plain.decided().when().getOrDefault("isArray", java.util.List.of()));
     assertEquals(ON, plain.decided().unless().getOrDefault("isSetCookie", java.util.List.of()));
     assertEquals(OFF, plain.decided().when().getOrDefault("isSetCookie", java.util.List.of()));
-    assertEquals(ON, plain.textItems());
-    assertEquals(OFF, plain.parsedItems());
+    assertEquals(ON, plain.when().getOrDefault("textItems", java.util.List.of()));
+    assertEquals(OFF, plain.when().getOrDefault("parsedItems", java.util.List.of()));
     assertEquals(ON, view("Set-Cookie", strings).all().get(0).decided().when().getOrDefault("isSetCookie", java.util.List.of()));
     assertEquals(ON, view("X-Ids", h -> {
       h.isArray = true;
       h.items = new CodegenProperty();
       h.items.isLong = true;
-    }).all().get(0).parsedItems());
+    }).all().get(0).when().getOrDefault("parsedItems", java.util.List.of()));
   }
 
   @Test

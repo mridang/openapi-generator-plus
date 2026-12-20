@@ -101,4 +101,9 @@ class DecidedFlagsTest {
     assertEquals(List.of(true), DecidedFlags.unless(data).get("absent"));
     assertEquals(List.of(true), DecidedFlags.when(new View(), data).get("yes"));
   }
+
+  @Test
+  void aViewThatIsNullIsLeftOut() {
+    assertEquals(List.of(true), DecidedFlags.when(null, new View()).get("yes"));
+  }
 }

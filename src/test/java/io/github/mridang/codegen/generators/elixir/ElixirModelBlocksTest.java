@@ -48,30 +48,30 @@ class ElixirModelBlocksTest {
     @Test
     void aSchemaIsWrittenAsExactlyOneKindOfModule() {
         final ElixirModelBlocks mode = blocks("Mode");
-        assertThat(mode.exEnumerations()).containsExactly(true);
-        assertThat(mode.exRecords()).isEmpty();
-        assertThat(mode.exFieldless()).isEmpty();
-        assertThat(mode.exTuples()).isEmpty();
-        assertThat(mode.exExclusiveUnions()).isEmpty();
-        assertThat(mode.exInclusiveUnions()).isEmpty();
-        assertThat(blocks("Owner").exRecords()).containsExactly(true);
+        assertThat(mode.when().getOrDefault("exEnumerations", java.util.List.of())).containsExactly(true);
+        assertThat(mode.when().getOrDefault("exRecords", java.util.List.of())).isEmpty();
+        assertThat(mode.when().getOrDefault("exFieldless", java.util.List.of())).isEmpty();
+        assertThat(mode.when().getOrDefault("exTuples", java.util.List.of())).isEmpty();
+        assertThat(mode.when().getOrDefault("exExclusiveUnions", java.util.List.of())).isEmpty();
+        assertThat(mode.when().getOrDefault("exInclusiveUnions", java.util.List.of())).isEmpty();
+        assertThat(blocks("Owner").when().getOrDefault("exRecords", java.util.List.of())).containsExactly(true);
         blocks("Owner");
         model.vendorExtensions.put("decided",
                 ((DecidedModel) Objects.requireNonNull(model.vendorExtensions.get("decided"))).withFields(List.of()));
-        assertThat(new ElixirModelBlocks(model, text -> text).exFieldless()).containsExactly(true);
+        assertThat(new ElixirModelBlocks(model, text -> text).when().getOrDefault("exFieldless", java.util.List.of())).containsExactly(true);
     }
 
     @Test
     void aSchemaWithoutADecidedViewIsFieldless() {
-        assertThat(new ElixirModelBlocks(new CodegenModel(), text -> text).exFieldless()).containsExactly(true);
+        assertThat(new ElixirModelBlocks(new CodegenModel(), text -> text).when().getOrDefault("exFieldless", java.util.List.of())).containsExactly(true);
     }
 
     @Test
     void theDescriptionIsEitherWrittenOrReplaced() {
-        assertThat(blocks("Mode").exUndescribed()).containsExactly(true);
+        assertThat(blocks("Mode").when().getOrDefault("exUndescribed", java.util.List.of())).containsExactly(true);
         assertThat(blocks("Mode").exDescriptionLines()).isEmpty();
         model.description = "a mode";
-        assertThat(blocks("Mode").exUndescribed()).isEmpty();
+        assertThat(blocks("Mode").when().getOrDefault("exUndescribed", java.util.List.of())).isEmpty();
         assertThat(blocks("Mode").exDescriptions()).containsExactly("a mode");
         assertThat(blocks("Mode").exDescriptionLines()).containsExactly("<a mode>");
     }
@@ -130,15 +130,15 @@ class ElixirModelBlocksTest {
     void anObjectWithoutADiscriminatorHasNoMappingOrBase() {
         final ElixirModelBlocks owner = blocks("Owner");
         assertThat(owner.exDiscriminators()).isEmpty();
-        assertThat(owner.exUndiscriminated()).containsExactly(true);
-        assertThat(owner.exNoMappings()).containsExactly(true);
-        assertThat(owner.exMappingBlocks()).isEmpty();
+        assertThat(owner.when().getOrDefault("exUndiscriminated", java.util.List.of())).containsExactly(true);
+        assertThat(owner.when().getOrDefault("exNoMappings", java.util.List.of())).containsExactly(true);
+        assertThat(owner.when().getOrDefault("exMappingBlocks", java.util.List.of())).isEmpty();
         assertThat(owner.exMappings()).isEmpty();
         assertThat(owner.when().getOrDefault("discriminatedBase", List.of())).isEmpty();
-        assertThat(owner.exNoDiscriminatorDefaults()).containsExactly(true);
+        assertThat(owner.when().getOrDefault("exNoDiscriminatorDefaults", java.util.List.of())).containsExactly(true);
         assertThat(owner.variants()).isEmpty();
         assertThat(owner.exClassVariants()).isEmpty();
-        assertThat(owner.exVariantLists()).isEmpty();
+        assertThat(owner.when().getOrDefault("exVariantLists", java.util.List.of())).isEmpty();
     }
 
     @Test

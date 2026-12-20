@@ -189,12 +189,12 @@ public final class SwiftModelView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(required());
+        return io.github.mridang.codegen.generators.DecidedFlags.when(required(), this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(required());
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(required(), this);
     }
 
 
@@ -209,18 +209,18 @@ public final class SwiftModelView {
     }
 
     /** One item when the model keeps undeclared keys and refuses none. */
-    public List<Boolean> openModels() {
-        return when(open());
+    public boolean openModels() {
+        return open();
     }
 
     /** One item when undeclared keys are refused. */
-    public List<Boolean> closedModels() {
-        return when(!open() && required().closed());
+    public boolean closedModels() {
+        return !open() && required().closed();
     }
 
     /** One item when undeclared keys are ignored. */
-    public List<Boolean> ignoringModels() {
-        return when(!open() && !required().closed());
+    public boolean ignoringModels() {
+        return !open() && !required().closed();
     }
 
     /** The additional properties of the model, when it keeps them. */

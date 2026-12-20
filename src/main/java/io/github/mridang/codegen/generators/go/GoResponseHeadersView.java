@@ -112,20 +112,30 @@ public final class GoResponseHeadersView {
 
 
 
-        public List<Boolean> textItems() {
-            return OptionalBlock.when(header.isArray() && header.isTextValue());
+        public boolean textItems() {
+            return header.isArray() && header.isTextValue();
         }
 
-        public List<Boolean> parsedItems() {
-            return OptionalBlock.when(header.isArray() && !header.isTextValue());
+        /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+        public java.util.Map<String, List<Boolean>> when() {
+            return io.github.mridang.codegen.generators.DecidedFlags.when(this);
         }
 
-        public List<Boolean> textScalars() {
-            return OptionalBlock.when(!header.isArray() && header.isTextValue());
+        /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+        public java.util.Map<String, List<Boolean>> unless() {
+            return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
         }
 
-        public List<Boolean> parsedScalars() {
-            return OptionalBlock.when(!header.isArray() && !header.isTextValue());
+        public boolean parsedItems() {
+            return header.isArray() && !header.isTextValue();
+        }
+
+        public boolean textScalars() {
+            return !header.isArray() && header.isTextValue();
+        }
+
+        public boolean parsedScalars() {
+            return !header.isArray() && !header.isTextValue();
         }
 
 

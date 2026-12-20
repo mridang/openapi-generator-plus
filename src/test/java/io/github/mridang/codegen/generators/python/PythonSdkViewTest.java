@@ -20,8 +20,8 @@ class PythonSdkViewTest {
 
     @Test
     void nothingIsPrintedForAnEmptySdk() {
-        assertEquals(NO, view.oauth2PasswordOnly());
-        assertEquals(YES, view.noApiKeyHeaders());
+        assertEquals(NO, view.when().getOrDefault("oauth2PasswordOnly", java.util.List.of()));
+        assertEquals(YES, view.when().getOrDefault("noApiKeyHeaders", java.util.List.of()));
     }
 
     @Test
@@ -41,15 +41,15 @@ class PythonSdkViewTest {
                 "hasApiKeyHeaderNames")) {
             data.put(key, true);
         }
-        assertEquals(NO, view.noApiKeyHeaders());
+        assertEquals(NO, view.when().getOrDefault("noApiKeyHeaders", java.util.List.of()));
     }
 
     @Test
     void thePasswordGrantStandsAloneOnlyWithoutClientCredentials() {
         data.put("hasOAuth2Password", true);
-        assertEquals(YES, view.oauth2PasswordOnly());
+        assertEquals(YES, view.when().getOrDefault("oauth2PasswordOnly", java.util.List.of()));
         data.put("hasOAuth2ClientCredentials", true);
-        assertEquals(NO, view.oauth2PasswordOnly());
+        assertEquals(NO, view.when().getOrDefault("oauth2PasswordOnly", java.util.List.of()));
     }
 
     @Test
@@ -98,9 +98,9 @@ class PythonSdkViewTest {
 
     @Test
     void theLicenseIsSpdxOrAFile() {
-        assertEquals(YES, view.fileLicense());
+        assertEquals(YES, view.when().getOrDefault("fileLicense", java.util.List.of()));
         data.put("licenseIsSpdx", true);
-        assertEquals(NO, view.fileLicense());
+        assertEquals(NO, view.when().getOrDefault("fileLicense", java.util.List.of()));
     }
 
     @Test
@@ -214,11 +214,11 @@ class PythonSdkViewTest {
 
     @Test
     void theSchemeCredentialsAreListedWithTheirPosition() {
-        assertEquals(NO, view.schemesNote());
+        assertEquals(NO, view.when().getOrDefault("schemesNote", java.util.List.of()));
         assertEquals(List.of(), view.firstSchemes());
         data.put("hasClientSchemes", true);
         data.put("clientSchemes", List.of(Map.of("paramName", "a"), Map.of("paramName", "b")));
-        assertEquals(YES, view.schemesNote());
+        assertEquals(YES, view.when().getOrDefault("schemesNote", java.util.List.of()));
         assertEquals(YES, view.schemes().get(0).get("pyMore"));
         assertEquals(NO, view.schemes().get(1).get("pyMore"));
         assertEquals(List.of(Map.of("paramName", "a")), view.firstSchemes());

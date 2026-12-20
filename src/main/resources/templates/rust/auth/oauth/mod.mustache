@@ -12,10 +12,10 @@ mod oauth2_client_credentials_authenticator;
 pub use oauth2_client_credentials_authenticator::*;
 {{/decided.clientWhen.hasOAuth2ClientCredentials}}
 
-{{#rustClient.passwordOnly}}
+{{#rustClient.when.passwordOnly}}
 pub mod client_auth_method;
 pub use client_auth_method::*;
-{{/rustClient.passwordOnly}}
+{{/rustClient.when.passwordOnly}}
 {{#decided.clientWhen.hasOAuth2Password}}
 mod oauth2_password_authenticator;
 pub use oauth2_password_authenticator::*;

@@ -1,6 +1,5 @@
 package io.github.mridang.codegen.generators.swift;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Method;
@@ -16,20 +15,12 @@ class SwiftFieldViewTest {
         for (Method method : SwiftFieldView.class.getDeclaredMethods()) {
             if (method.getName().endsWith("Reads") || method.getName().endsWith("Writes")
                     || method.getName().endsWith("Checks") || method.getName().endsWith("Containers")) {
-                assertTrue(List.class.isAssignableFrom(method.getReturnType()), method.getName());
+                assertTrue(
+                        List.class.isAssignableFrom(method.getReturnType()) || method.getReturnType() == boolean.class,
+                        method.getName());
                 choices++;
             }
         }
         assertTrue(choices > 25);
-    }
-
-    @Test
-    void noChoiceIsABoolean() {
-        for (Method method : SwiftFieldView.class.getMethods()) {
-            if (method.getDeclaringClass() == SwiftFieldView.class) {
-                assertFalse(method.getReturnType() == boolean.class && !"equals".equals(method.getName()),
-                        method.getName());
-            }
-        }
     }
 }

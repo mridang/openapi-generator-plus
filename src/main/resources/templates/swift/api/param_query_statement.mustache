@@ -1,6 +1,6 @@
-{{#emptyValueQueries}}
+{{#when.emptyValueQueries}}
             queryParams["{{{wire}}}"] = ValueSerializer.allowEmptyQuery(ValueSerializer.maybeAllowReserved({{>api/styled_query_value}}, allowReserved: {{allowReserved}}))
-{{/emptyValueQueries}}
+{{/when.emptyValueQueries}}
 {{#deepObjectQueries}}
             for (k, v) in try ValueSerializer.serializeDeepObjectValue("{{{wire}}}", value: val) {
                 queryParams[k] = v

@@ -93,13 +93,13 @@ public final class JavaRequestView {
     }
 
     /** One item when the path template has no parameters. */
-    public List<Boolean> literalPath() {
-        return OptionalBlock.when(operation.pathParams == null || operation.pathParams.isEmpty());
+    public boolean literalPath() {
+        return operation.pathParams == null || operation.pathParams.isEmpty();
     }
 
     /** One item when the path template has parameters to fill in. */
-    public List<Boolean> templatedPath() {
-        return OptionalBlock.when(operation.pathParams != null && !operation.pathParams.isEmpty());
+    public boolean templatedPath() {
+        return operation.pathParams != null && !operation.pathParams.isEmpty();
     }
 
     /** The path parameters, each under the way its value is written into the path. */
@@ -141,12 +141,12 @@ public final class JavaRequestView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(operation);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(operation, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(operation);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(operation, this);
     }
 
     /** The cookie parameters, each under the way its value is written. */

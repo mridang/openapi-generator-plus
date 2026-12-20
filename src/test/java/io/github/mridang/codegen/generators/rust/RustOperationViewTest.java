@@ -109,10 +109,10 @@ class RustOperationViewTest {
 
     @Test
     void theContentTypeIsChosenOnlyWhenSeveralAreDeclared() {
-        assertEquals(YES, view.singleConsumes());
+        assertEquals(YES, view.when().getOrDefault("singleConsumes", java.util.List.of()));
         decisions.put("hasMultipleConsumes", true);
-        assertEquals(YES, view.multipleConsumes());
-        assertEquals(NO, view.singleConsumes());
+        assertEquals(YES, view.when().getOrDefault("multipleConsumes", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("singleConsumes", java.util.List.of()));
     }
 
     @Test
@@ -146,20 +146,20 @@ class RustOperationViewTest {
     void theResultTypeIsTheUnitTypeWithoutAReturnValue() {
         assertEquals(List.of(), view.resultTypes());
         assertEquals("", view.returnTypeName());
-        assertEquals(YES, view.returnsNothing());
+        assertEquals(YES, view.when().getOrDefault("returnsNothing", java.util.List.of()));
         op.returnType = "Pet";
         assertEquals(List.of("Pet"), view.resultTypes());
         assertEquals("Pet", view.returnTypeName());
-        assertEquals(YES, view.returnsValue());
+        assertEquals(YES, view.when().getOrDefault("returnsValue", java.util.List.of()));
     }
 
     @Test
     void theAuthenticationLines() {
         assertEquals(YES, view.unless().getOrDefault("opAuthMethods", List.of()));
-        assertEquals(YES, view.securityInherited());
+        assertEquals(YES, view.when().getOrDefault("securityInherited", java.util.List.of()));
         decisions.put("securityNone", true);
         assertEquals(YES, view.securityNone());
-        assertEquals(NO, view.securityInherited());
+        assertEquals(NO, view.when().getOrDefault("securityInherited", java.util.List.of()));
         op.hasAuthMethods = true;
         assertEquals(YES, view.when().getOrDefault("opAuthMethods", List.of()));
         assertEquals(NO, view.securityNone());
@@ -179,9 +179,9 @@ class RustOperationViewTest {
 
     @Test
     void theServerArgumentIsUsedOnlyWhenTheOperationHasServers() {
-        assertEquals(NO, view.serverOverride());
+        assertEquals(NO, view.when().getOrDefault("serverOverride", java.util.List.of()));
         op.servers = List.of();
-        assertEquals(NO, view.serverOverride());
+        assertEquals(NO, view.when().getOrDefault("serverOverride", java.util.List.of()));
     }
 
     @Test
@@ -193,12 +193,12 @@ class RustOperationViewTest {
 
     @Test
     void theKindOfFormBody() {
-        assertEquals(NO, view.multipartBody());
-        assertEquals(NO, view.urlencodedBody());
+        assertEquals(NO, view.when().getOrDefault("multipartBody", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("urlencodedBody", java.util.List.of()));
         op.formParams = List.of(parameter("f", false));
-        assertEquals(YES, view.urlencodedBody());
+        assertEquals(YES, view.when().getOrDefault("urlencodedBody", java.util.List.of()));
         op.isMultipart = true;
-        assertEquals(YES, view.multipartBody());
+        assertEquals(YES, view.when().getOrDefault("multipartBody", java.util.List.of()));
     }
 
     @Test
@@ -251,14 +251,14 @@ class RustOperationViewTest {
 
     @Test
     void theSourceIsTheStreamedBodyOrNone() {
-        assertEquals(YES, view.noSource());
+        assertEquals(YES, view.when().getOrDefault("noSource", java.util.List.of()));
         decisions.put("uploadsBodySource", true);
-        assertEquals(YES, view.streamedSource());
+        assertEquals(YES, view.when().getOrDefault("streamedSource", java.util.List.of()));
         decisions.clear();
         op.isMultipart = true;
         decisions.put("hasMultipleConsumes", true);
-        assertEquals(YES, view.streamedSource());
-        assertEquals(NO, view.noSource());
+        assertEquals(YES, view.when().getOrDefault("streamedSource", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("noSource", java.util.List.of()));
     }
 
     @Test
@@ -288,15 +288,15 @@ class RustOperationViewTest {
 
     @Test
     void howTheResponseIsDecoded() {
-        assertEquals(YES, view.emptyResult());
+        assertEquals(YES, view.when().getOrDefault("emptyResult", java.util.List.of()));
         op.returnType = "Pet";
-        assertEquals(YES, view.plainResult());
+        assertEquals(YES, view.when().getOrDefault("plainResult", java.util.List.of()));
         decisions.put("hasMultiple2xx", true);
-        assertEquals(YES, view.statusUnionResult());
-        assertEquals(NO, view.plainResult());
+        assertEquals(YES, view.when().getOrDefault("statusUnionResult", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("plainResult", java.util.List.of()));
         decisions.put("streamsBinary", true);
-        assertEquals(NO, view.statusUnionResult());
-        assertEquals(NO, view.emptyResult());
+        assertEquals(NO, view.when().getOrDefault("statusUnionResult", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("emptyResult", java.util.List.of()));
     }
 
     @Test
@@ -316,7 +316,7 @@ class RustOperationViewTest {
         paging("isToken");
         assertEquals(YES, view.when().getOrDefault("pagingToken", List.of()));
         assertEquals(YES, view.cursorPaged());
-        assertEquals(YES, view.alwaysMore());
+        assertEquals(YES, view.when().getOrDefault("alwaysMore", java.util.List.of()));
         paging("isId");
         assertEquals(YES, view.when().getOrDefault("pagingId", List.of()));
         paging("isOffset");
@@ -339,7 +339,7 @@ class RustOperationViewTest {
         paging("hasHasMore");
         assertEquals(YES, view.when().getOrDefault("pagingHasHasMore", List.of()));
         assertEquals(YES, view.readsHasMore());
-        assertEquals(NO, view.alwaysMore());
+        assertEquals(NO, view.when().getOrDefault("alwaysMore", java.util.List.of()));
     }
 
     @Test
@@ -351,9 +351,9 @@ class RustOperationViewTest {
 
     @Test
     void aStringCursorIsCloned() {
-        assertEquals(NO, view.clonedCursor());
+        assertEquals(NO, view.when().getOrDefault("clonedCursor", java.util.List.of()));
         op.vendorExtensions.put("op", Map.of("pagination", Map.of("cursorIsString", true)));
-        assertEquals(YES, view.clonedCursor());
+        assertEquals(YES, view.when().getOrDefault("clonedCursor", java.util.List.of()));
     }
 
     @Test
@@ -398,10 +398,10 @@ class RustOperationViewTest {
 
     @Test
     void theExampleMatchesOnAValueOrTheUnit() {
-        assertEquals(YES, view.untypedResult());
+        assertEquals(YES, view.when().getOrDefault("untypedResult", java.util.List.of()));
         op.returnType = "Pet";
         assertEquals(YES, view.typedResult());
-        assertEquals(NO, view.untypedResult());
+        assertEquals(NO, view.when().getOrDefault("untypedResult", java.util.List.of()));
     }
 
     @Test

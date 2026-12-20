@@ -1,4 +1,4 @@
-{{#vendorExtensions.dartOp.schemeSecured}}
+{{#vendorExtensions.dartOp.when.schemeSecured}}
     {{! The credential of the security scheme this operation's spec names, set }}
     {{! on the client; a scheme without a credential fails the call. }}
 {{#vendorExtensions.dartOp.requirementAuth}}
@@ -7,7 +7,7 @@
 {{#vendorExtensions.dartOp.schemeAuth}}
     final Authenticator? auth = schemeAuthenticator(const [{{#schemes}}'{{name}}'{{separator}}{{/schemes}}]{{#vendorExtensions.op.scopedCalls}}, scopes: const { {{#schemes}}'{{{schemeLiteral}}}': [{{#scopes}}'{{{literal}}}'{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}} }{{/vendorExtensions.op.scopedCalls}});
 {{/vendorExtensions.dartOp.schemeAuth}}
-{{/vendorExtensions.dartOp.schemeSecured}}
+{{/vendorExtensions.dartOp.when.schemeSecured}}
 {{! Cross-cutting `required-nested-param-validation`: a REQUIRED query/header/ }}
 {{! form/cookie param carried on the Options object must be rejected at }}
 {{! runtime when missing, for parity with the SDKs that throw. }}
@@ -46,14 +46,14 @@
      * before it flows through serializeStyled. */
     path = path.replaceAll('{' + '{{{vendorExtensions.wireLiteral}}}' + '}', {{{vendorExtensions.decided.paramText.pathExpression}}});
 {{/pathParams}}
-{{#vendorExtensions.dartOp.serverSelection}}
+{{#vendorExtensions.dartOp.when.serverSelection}}
     if (server != null) {
       final serverUrl = server.getUrl();
       if (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) {
         path = serverUrl + path;
       }
     }
-{{/vendorExtensions.dartOp.serverSelection}}
+{{/vendorExtensions.dartOp.when.serverSelection}}
 
     final queryParams = <String, Object?>{};
 {{#queryParams}}

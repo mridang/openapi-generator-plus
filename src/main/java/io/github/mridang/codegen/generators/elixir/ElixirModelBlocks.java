@@ -35,34 +35,34 @@ public final class ElixirModelBlocks {
         this.singleLine = singleLine;
     }
 
-    public List<Boolean> exEnumerations() {
-        return OptionalBlock.when(decided != null && decided.enumeration());
+    public boolean exEnumerations() {
+        return decided != null && decided.enumeration();
     }
 
-    public List<Boolean> exExclusiveUnions() {
-        return OptionalBlock.when(decided != null && !decided.enumeration() && decided.exclusiveUnion());
+    public boolean exExclusiveUnions() {
+        return decided != null && !decided.enumeration() && decided.exclusiveUnion();
     }
 
-    public List<Boolean> exInclusiveUnions() {
-        return OptionalBlock.when(decided != null && !decided.enumeration() && !decided.exclusiveUnion()
-                && decided.inclusiveUnion());
+    public boolean exInclusiveUnions() {
+        return decided != null && !decided.enumeration() && !decided.exclusiveUnion()
+                && decided.inclusiveUnion();
     }
 
     private boolean plain() {
         return decided != null && !decided.enumeration() && !decided.exclusiveUnion() && !decided.inclusiveUnion();
     }
 
-    public List<Boolean> exTuples() {
-        return OptionalBlock.when(plain() && decided != null && decided.positional());
+    public boolean exTuples() {
+        return plain() && decided != null && decided.positional();
     }
 
-    public List<Boolean> exRecords() {
-        return OptionalBlock.when(plain() && decided != null && !decided.positional() && decided.hasFields());
+    public boolean exRecords() {
+        return plain() && decided != null && !decided.positional() && decided.hasFields();
     }
 
     /** A schema with no fields, and one that only renames another and so has no decided view. */
-    public List<Boolean> exFieldless() {
-        return OptionalBlock.when(decided == null || (plain() && !decided.positional() && !decided.hasFields()));
+    public boolean exFieldless() {
+        return decided == null || (plain() && !decided.positional() && !decided.hasFields());
     }
 
     public List<Boolean> exDeprecations() {
@@ -73,8 +73,8 @@ public final class ElixirModelBlocks {
         return OptionalBlock.of(model.description);
     }
 
-    public List<Boolean> exUndescribed() {
-        return OptionalBlock.when(model.description == null);
+    public boolean exUndescribed() {
+        return model.description == null;
     }
 
     public List<String> exDescriptionLines() {
@@ -180,40 +180,40 @@ public final class ElixirModelBlocks {
         return rows;
     }
 
-    public List<Boolean> exMappedVariantLists() {
-        return OptionalBlock.when(view().discriminator() != null && !view().variants().isEmpty());
+    public boolean exMappedVariantLists() {
+        return view().discriminator() != null && !view().variants().isEmpty();
     }
 
-    public List<Boolean> exOpenVariantLists() {
-        return OptionalBlock.when(view().discriminator() == null && !view().variants().isEmpty());
+    public boolean exOpenVariantLists() {
+        return view().discriminator() == null && !view().variants().isEmpty();
     }
 
-    public List<Boolean> exVariantLists() {
-        return OptionalBlock.when(!view().variants().isEmpty());
+    public boolean exVariantLists() {
+        return !view().variants().isEmpty();
     }
 
     public List<String> exDiscriminators() {
         return OptionalBlock.of(view().discriminator());
     }
 
-    public List<Boolean> exUndiscriminated() {
-        return OptionalBlock.when(view().discriminator() == null);
+    public boolean exUndiscriminated() {
+        return view().discriminator() == null;
     }
 
     public List<String> exDiscriminatorDefaults() {
         return OptionalBlock.of(view().discriminatorDefault());
     }
 
-    public List<Boolean> exNoDiscriminatorDefaults() {
-        return OptionalBlock.when(view().discriminatorDefault() == null);
+    public boolean exNoDiscriminatorDefaults() {
+        return view().discriminatorDefault() == null;
     }
 
-    public List<Boolean> exMappingBlocks() {
-        return OptionalBlock.when(!view().allMapping().isEmpty());
+    public boolean exMappingBlocks() {
+        return !view().allMapping().isEmpty();
     }
 
-    public List<Boolean> exNoMappings() {
-        return OptionalBlock.when(view().allMapping().isEmpty());
+    public boolean exNoMappings() {
+        return view().allMapping().isEmpty();
     }
 
     public List<Map<String, Object>> exMappings() {
@@ -236,12 +236,12 @@ public final class ElixirModelBlocks {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(view());
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(view());
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided, this);
     }
 
     public int arity() {

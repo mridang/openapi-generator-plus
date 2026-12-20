@@ -92,8 +92,8 @@ public final class GoOperationView {
     }
 
     /** One item when the call options include the reconnection options of an event stream. */
-    public List<Boolean> reconnectionOptions() {
-        return OptionalBlock.when(OptionalBlock.isSet(decisions().get("streamOnly")) && OptionalBlock.isSet(decisions().get("streamsSse")));
+    public boolean reconnectionOptions() {
+        return OptionalBlock.isSet(decisions().get("streamOnly")) && OptionalBlock.isSet(decisions().get("streamsSse"));
     }
 
     /** The type each item of the stream is decoded as, when the stream is typed. */
@@ -103,28 +103,28 @@ public final class GoOperationView {
     }
 
     /** One item when the items of the stream are delivered as text. */
-    public List<Boolean> textDecoders() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decisions().get("streamTyped")));
+    public boolean textDecoders() {
+        return !OptionalBlock.isSet(decisions().get("streamTyped"));
     }
 
     /** One item when the transport returns the response as an unread stream. */
-    public List<Boolean> streamedCalls() {
-        return OptionalBlock.when(OptionalBlock.isSet(decisions().get("streamsBinary")));
+    public boolean streamedCalls() {
+        return OptionalBlock.isSet(decisions().get("streamsBinary"));
     }
 
     /** One item when the transport returns the response read into memory. */
-    public List<Boolean> bufferedCalls() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decisions().get("streamsBinary")));
+    public boolean bufferedCalls() {
+        return !OptionalBlock.isSet(decisions().get("streamsBinary"));
     }
 
     /** One item when the success body is decoded by the status that arrived. */
-    public List<Boolean> statusDecoding() {
-        return OptionalBlock.when(OptionalBlock.isSet(decisions().get("hasMultiple2xx")));
+    public boolean statusDecoding() {
+        return OptionalBlock.isSet(decisions().get("hasMultiple2xx"));
     }
 
     /** One item when the success body has one schema. */
-    public List<Boolean> plainDecoding() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decisions().get("hasMultiple2xx")));
+    public boolean plainDecoding() {
+        return !OptionalBlock.isSet(decisions().get("hasMultiple2xx"));
     }
 
     private Map<?, ?> pagination() {
@@ -141,18 +141,18 @@ public final class GoOperationView {
     }
 
     /** One item when a page does not say whether another page exists. */
-    public List<Boolean> unflaggedPages() {
-        return OptionalBlock.when(!OptionalBlock.isSet(pagination().get("hasHasMore")));
+    public boolean unflaggedPages() {
+        return !OptionalBlock.isSet(pagination().get("hasHasMore"));
     }
 
     /** One item when the operation returns a value. */
-    public List<Boolean> valueResults() {
-        return OptionalBlock.when(op.returnType != null);
+    public boolean valueResults() {
+        return op.returnType != null;
     }
 
     /** One item when the operation returns only an error. */
-    public List<Boolean> voidResults() {
-        return OptionalBlock.when(op.returnType == null);
+    public boolean voidResults() {
+        return op.returnType == null;
     }
 
     /** The name of the stream method, when the operation only streams. */
@@ -173,8 +173,8 @@ public final class GoOperationView {
     }
 
     /** One item when the security requirement of the operation names no scope. */
-    public List<Boolean> scopeless() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decisions().get("hasScopeSummary")));
+    public boolean scopeless() {
+        return !OptionalBlock.isSet(decisions().get("hasScopeSummary"));
     }
 
     private List<Map<?, ?>> signature() {
@@ -191,13 +191,13 @@ public final class GoOperationView {
     }
 
     /** One item when a usage snippet of the operation imports the models. */
-    public List<Boolean> snippetModelImports() {
-        return OptionalBlock.when(modelBody());
+    public boolean snippetModelImports() {
+        return modelBody();
     }
 
     /** One item when a usage snippet of the operation imports the options structs. */
-    public List<Boolean> snippetOptionsImports() {
-        return OptionalBlock.when(signature().stream().anyMatch(arg -> "options".equals(arg.get("kind"))));
+    public boolean snippetOptionsImports() {
+        return signature().stream().anyMatch(arg -> "options".equals(arg.get("kind")));
     }
 
     /**
@@ -238,13 +238,13 @@ public final class GoOperationView {
     }
 
     /** One item when the zero value the method returns with an error is the empty value of the type. */
-    public List<Boolean> emptyZeros() {
-        return OptionalBlock.when(byValue());
+    public boolean emptyZeros() {
+        return byValue();
     }
 
     /** One item when the zero value the method returns with an error is nil. */
-    public List<Boolean> nilZeros() {
-        return OptionalBlock.when(!byValue());
+    public boolean nilZeros() {
+        return !byValue();
     }
 
     private boolean unauthenticated() {
@@ -257,13 +257,13 @@ public final class GoOperationView {
     }
 
     /** One item when the operation takes the authentication of the client. */
-    public List<Boolean> clientAuth() {
-        return OptionalBlock.when(!unauthenticated());
+    public boolean clientAuth() {
+        return !unauthenticated();
     }
 
     /** One item when the caller chooses the content type of the request. */
-    public List<Boolean> chosenContentTypes() {
-        return OptionalBlock.when(OptionalBlock.isSet(op.vendorExtensions.get("hasMultipleConsumes")));
+    public boolean chosenContentTypes() {
+        return OptionalBlock.isSet(op.vendorExtensions.get("hasMultipleConsumes"));
     }
 
     /** The content type of the request, when the operation fixes it. */
@@ -273,18 +273,18 @@ public final class GoOperationView {
     }
 
     /** One item when the operation has no summary to describe its paging method with. */
-    public List<Boolean> unsummarised() {
-        return OptionalBlock.when(text(op.summary) == null);
+    public boolean unsummarised() {
+        return text(op.summary) == null;
     }
 
     /** One item when the operation only streams. */
-    public List<Boolean> streaming() {
-        return OptionalBlock.when(isStream());
+    public boolean streaming() {
+        return isStream();
     }
 
     /** One item when the operation is an ordinary call. */
-    public List<Boolean> unary() {
-        return OptionalBlock.when(!isStream());
+    public boolean unary() {
+        return !isStream();
     }
 
 
@@ -310,8 +310,8 @@ public final class GoOperationView {
     }
 
     /** One item when no data value ends the event stream. */
-    public List<Boolean> sseUnterminated() {
-        return OptionalBlock.when(sseTerminator == null);
+    public boolean sseUnterminated() {
+        return sseTerminator == null;
     }
 
     /** The summary of the operation, when it has one. */
@@ -389,8 +389,8 @@ public final class GoOperationView {
     }
 
     /** One item when the signature takes options that hold no parameters. */
-    public List<Boolean> emptyOptionsDocs() {
-        return OptionalBlock.when(takesOptions() && !OptionalBlock.isSet(decided().opHasOptionsParam()));
+    public boolean emptyOptionsDocs() {
+        return takesOptions() && !OptionalBlock.isSet(decided().opHasOptionsParam());
     }
 
 
@@ -468,8 +468,8 @@ public final class GoOperationView {
     }
 
     /** One item when the body is buffered and the operation returns nothing. */
-    public List<Boolean> emptyResults() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decided().opStreamsBinary()) && returned() == null);
+    public boolean emptyResults() {
+        return !OptionalBlock.isSet(decided().opStreamsBinary()) && returned() == null;
     }
 
     /** One item when the request is sent by the method that fetches one page of a URL-paged list. */
@@ -478,8 +478,8 @@ public final class GoOperationView {
     }
 
     /** One item when the request is sent by the WithHTTPInfo method itself. */
-    public List<Boolean> directlySent() {
-        return OptionalBlock.when(!isUrlPaged());
+    public boolean directlySent() {
+        return !isUrlPaged();
     }
 
 
@@ -646,8 +646,8 @@ public final class GoOperationView {
     }
 
     /** One item when the operation sends no body. */
-    public List<Boolean> absentBodies() {
-        return OptionalBlock.when(!decided().opFormFields() && !op.getHasFormParams() && op.bodyParam == null);
+    public boolean absentBodies() {
+        return !decided().opFormFields() && !op.getHasFormParams() && op.bodyParam == null;
     }
 
     /** One item when the request body is sent as raw bytes. */
@@ -679,12 +679,12 @@ public final class GoOperationView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(op);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(op, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(op);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(op, this);
     }
 
 

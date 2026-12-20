@@ -82,8 +82,8 @@ public final class PythonOperationView {
         return when(flag("streamOnly"));
     }
 
-    public List<Boolean> paginated() {
-        return when(flag("hasPagesMethod"));
+    public boolean paginated() {
+        return flag("hasPagesMethod");
     }
 
     public List<Boolean> sse() {
@@ -268,18 +268,18 @@ public final class PythonOperationView {
         return List.of(link);
     }
 
-    public List<Boolean> serverSelected() {
-        return when(operation.servers != null && !operation.servers.isEmpty());
+    public boolean serverSelected() {
+        return operation.servers != null && !operation.servers.isEmpty();
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(operation);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(operation, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(operation);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(operation, this);
     }
 
 
@@ -292,8 +292,8 @@ public final class PythonOperationView {
         return separated(operation.consumes, ", ");
     }
 
-    public List<Boolean> contentTypeChoice() {
-        return when(extension("hasMultipleConsumes"));
+    public boolean contentTypeChoice() {
+        return extension("hasMultipleConsumes");
     }
 
     public List<Boolean> fixedContentType() {
@@ -304,8 +304,8 @@ public final class PythonOperationView {
         return when(flag("hasMediaRangeConsumes"));
     }
 
-    public List<Boolean> exactMediaTypes() {
-        return when(!flag("hasMediaRangeConsumes"));
+    public boolean exactMediaTypes() {
+        return !flag("hasMediaRangeConsumes");
     }
 
     public List<Map<String, Object>> mediaRangePrefixes() {
@@ -316,16 +316,16 @@ public final class PythonOperationView {
         return when(flag("securityNone"));
     }
 
-    public List<Boolean> combinedSchemes() {
-        return when(!flag("securityNone") && flag("hasSecuritySchemes") && flag("hasAllOfGroup"));
+    public boolean combinedSchemes() {
+        return !flag("securityNone") && flag("hasSecuritySchemes") && flag("hasAllOfGroup");
     }
 
-    public List<Boolean> singleSchemes() {
-        return when(!flag("securityNone") && flag("hasSecuritySchemes") && !flag("hasAllOfGroup"));
+    public boolean singleSchemes() {
+        return !flag("securityNone") && flag("hasSecuritySchemes") && !flag("hasAllOfGroup");
     }
 
-    public List<Boolean> unnamedSchemes() {
-        return when(!flag("securityNone") && !flag("hasSecuritySchemes"));
+    public boolean unnamedSchemes() {
+        return !flag("securityNone") && !flag("hasSecuritySchemes");
     }
 
     public List<Map<String, Object>> schemeOrder() {
@@ -351,8 +351,8 @@ public final class PythonOperationView {
         return literal.apply(operation.path);
     }
 
-    public List<Boolean> exampleGaps() {
-        return when(flag("hasOperationExamples"));
+    public boolean exampleGaps() {
+        return flag("hasOperationExamples");
     }
 
     /** The examples of the operation, each saying whether it has a description. */
@@ -364,48 +364,48 @@ public final class PythonOperationView {
         return rows;
     }
 
-    public List<Boolean> extensionGaps() {
-        return when(flag("hasExposedExtensions"));
+    public boolean extensionGaps() {
+        return flag("hasExposedExtensions");
     }
 
-    public List<Boolean> optionsRequired() {
-        return when(flag("optionsParamRequired"));
+    public boolean optionsRequired() {
+        return flag("optionsParamRequired");
     }
 
-    public List<Boolean> optionsDefaulted() {
-        return when(!flag("optionsParamRequired"));
+    public boolean optionsDefaulted() {
+        return !flag("optionsParamRequired");
     }
 
     public List<Boolean> urlPaged() {
         return when(paged("isUrlPaged"));
     }
 
-    public List<Boolean> valuePaged() {
-        return when(!paged("isUrlPaged"));
+    public boolean valuePaged() {
+        return !paged("isUrlPaged");
     }
 
-    public List<Boolean> tokenPaged() {
-        return when(paged("isToken"));
+    public boolean tokenPaged() {
+        return paged("isToken");
     }
 
-    public List<Boolean> idPaged() {
-        return when(paged("isId"));
+    public boolean idPaged() {
+        return paged("isId");
     }
 
-    public List<Boolean> offsetPaged() {
-        return when(paged("isOffset"));
+    public boolean offsetPaged() {
+        return paged("isOffset");
     }
 
-    public List<Boolean> pagePaged() {
-        return when(paged("isPage"));
+    public boolean pagePaged() {
+        return paged("isPage");
     }
 
-    public List<Boolean> linkPaged() {
-        return when(paged("isLink"));
+    public boolean linkPaged() {
+        return paged("isLink");
     }
 
-    public List<Boolean> bodyPaged() {
-        return when(paged("isBody"));
+    public boolean bodyPaged() {
+        return paged("isBody");
     }
 
     public List<Boolean> hasMore() {

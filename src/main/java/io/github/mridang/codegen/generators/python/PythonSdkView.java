@@ -48,8 +48,18 @@ public final class PythonSdkView {
 
 
     /** The password grant in an SDK that has no client-credentials grant. */
-    public List<Boolean> oauth2PasswordOnly() {
-        return OptionalBlock.when(!has("hasOAuth2ClientCredentials") && has("hasOAuth2Password"));
+    public boolean oauth2PasswordOnly() {
+        return !has("hasOAuth2ClientCredentials") && has("hasOAuth2Password");
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
 
@@ -67,13 +77,13 @@ public final class PythonSdkView {
         return OptionalBlock.of(data.get("exampleOperationGroup"));
     }
 
-    public List<Boolean> noExampleCall() {
-        return OptionalBlock.when(!has("hasExampleOperation"));
+    public boolean noExampleCall() {
+        return !has("hasExampleOperation");
     }
 
 
-    public List<Boolean> noApiKeyHeaders() {
-        return OptionalBlock.when(!has("hasApiKeyHeaderNames"));
+    public boolean noApiKeyHeaders() {
+        return !has("hasApiKeyHeaderNames");
     }
 
     /** The API-key header names of the spec, each with the comma that separates it from the next. */
@@ -118,8 +128,8 @@ public final class PythonSdkView {
     }
 
 
-    public List<Boolean> fileLicense() {
-        return OptionalBlock.when(!has("licenseIsSpdx"));
+    public boolean fileLicense() {
+        return !has("licenseIsSpdx");
     }
 
 
@@ -310,8 +320,8 @@ public final class PythonSdkView {
 
 
     /** Whether there is at least one scheme credential to name in prose. */
-    public List<Boolean> schemesNote() {
-        return OptionalBlock.when(!list("clientSchemes").isEmpty());
+    public boolean schemesNote() {
+        return !list("clientSchemes").isEmpty();
     }
 
     /** The scheme credentials of the client, each marked when another one follows it. */

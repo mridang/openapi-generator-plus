@@ -34,13 +34,23 @@ public final class GoModelView {
     }
 
     /** One item when the model is a tuple written with a generic tuple type. */
-    public List<Boolean> genericTuples() {
-        return OptionalBlock.when(isSet(decided.genericArity()));
+    public boolean genericTuples() {
+        return isSet(decided.genericArity());
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
     /** One item when the model is a tuple written as a struct. */
-    public List<Boolean> structTuples() {
-        return OptionalBlock.when(decided.positional() && !isSet(decided.genericArity()));
+    public boolean structTuples() {
+        return decided.positional() && !isSet(decided.genericArity());
     }
 
     /** The elements of a generic tuple, each with the separator that follows its type. */
@@ -69,8 +79,8 @@ public final class GoModelView {
     }
 
     /** One item when the model is the union of the subtypes of a discriminated base. */
-    public List<Boolean> bases() {
-        return OptionalBlock.when(!decided.positional() && decided.discriminatedBase());
+    public boolean bases() {
+        return !decided.positional() && decided.discriminatedBase();
     }
 
     /** One item when the model is an anyOf union. */
@@ -144,8 +154,8 @@ public final class GoModelView {
     }
 
     /** One item when a missing or unlisted discriminator value is an error. */
-    public List<Boolean> strictDiscriminators() {
-        return OptionalBlock.when(!isSet(decided.discriminatorDefault()));
+    public boolean strictDiscriminators() {
+        return !isSet(decided.discriminatorDefault());
     }
 
     /** One item when the model keeps undeclared keys. */
@@ -156,24 +166,24 @@ public final class GoModelView {
 
 
     /** One item when the model skips undeclared keys. */
-    public List<Boolean> skipping() {
-        return OptionalBlock.when(!decided.openProperties() && !decided.closed());
+    public boolean skipping() {
+        return !decided.openProperties() && !decided.closed();
     }
 
     /** One item when the decoder reads no member at all. */
-    public List<Boolean> unread() {
-        return OptionalBlock.when(decided.fields().isEmpty() && !decided.openProperties() && !decided.closed());
+    public boolean unread() {
+        return decided.fields().isEmpty() && !decided.openProperties() && !decided.closed();
     }
 
     /** One item when an extra property refuses null. */
-    public List<Boolean> nonNullExtras() {
-        return OptionalBlock.when(decided.openProperties() && decided.typedAdditionalProperties()
-                && !decided.additionalNullable());
+    public boolean nonNullExtras() {
+        return decided.openProperties() && decided.typedAdditionalProperties()
+                && !decided.additionalNullable();
     }
 
     /** One item when an extra property holds base64 data. */
-    public List<Boolean> byteExtras() {
-        return OptionalBlock.when(decided.typedAdditionalProperties() && decided.additionalBytes());
+    public boolean byteExtras() {
+        return decided.typedAdditionalProperties() && decided.additionalBytes();
     }
 
 
@@ -373,18 +383,28 @@ public final class GoModelView {
         }
 
         /** One item when the field is required and may be set to null. */
-        public List<Boolean> nulling() {
-            return OptionalBlock.when(field.required() && field.nullable());
+        public boolean nulling() {
+            return field.required() && field.nullable();
+        }
+
+        /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+        public java.util.Map<String, List<Boolean>> when() {
+            return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+        }
+
+        /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+        public java.util.Map<String, List<Boolean>> unless() {
+            return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
         }
 
         /** One item when the field may be left unset. */
-        public List<Boolean> unsetting() {
-            return OptionalBlock.when(!field.required());
+        public boolean unsetting() {
+            return !field.required();
         }
 
         /** One item when a null under the key is an error. */
-        public List<Boolean> nullRefusals() {
-            return OptionalBlock.when(field.required() && !field.nullable());
+        public boolean nullRefusals() {
+            return field.required() && !field.nullable();
         }
 
         /** The name of the check the value on the wire must pass, when it has one. */
@@ -398,8 +418,8 @@ public final class GoModelView {
         }
 
         /** One item when a missing key is an error. */
-        public List<Boolean> missingRefusals() {
-            return OptionalBlock.when(field.required() && !isSet(field.defaultText()));
+        public boolean missingRefusals() {
+            return field.required() && !isSet(field.defaultText());
         }
 
         /** The default a missing required key takes, when it has one. */
@@ -415,8 +435,8 @@ public final class GoModelView {
         }
 
         /** One item when a decimal field is written as a quoted string. */
-        public List<Boolean> quoted() {
-            return OptionalBlock.when(field.holdsDecimalString());
+        public boolean quoted() {
+            return field.holdsDecimalString();
         }
     }
 

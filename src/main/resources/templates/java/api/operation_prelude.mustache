@@ -87,7 +87,7 @@
         }
 {{/plainCheck}}
 {{/vendorExtensions.javaRequest.cookieChecks}}
-        String path{{#vendorExtensions.javaRequest.literalPath}} = "{{{path}}}";{{/vendorExtensions.javaRequest.literalPath}}{{#vendorExtensions.javaRequest.templatedPath}} =
+        String path{{#vendorExtensions.javaRequest.when.literalPath}} = "{{{path}}}";{{/vendorExtensions.javaRequest.when.literalPath}}{{#vendorExtensions.javaRequest.when.templatedPath}} =
                 "{{{path}}}"{{#vendorExtensions.javaRequest.pathValues}}{{#contentValue}}
                         .replace(
                                 "{" + "{{{vendorExtensions.wireLiteral}}}" + "}",
@@ -97,7 +97,7 @@
                                 ValueSerializer.allowReservedInPath((String) ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{{paramName}}}, "path", "{{{dataType}}}", null, "{{style}}", {{isExplode}}))){{/reservedValue}}{{#styledValue}}
                         .replace(
                                 "{" + "{{{vendorExtensions.wireLiteral}}}" + "}",
-                                (String) ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{{paramName}}}, "path", "{{{dataType}}}", null, "{{style}}", {{isExplode}})){{/styledValue}}{{/vendorExtensions.javaRequest.pathValues}};{{/vendorExtensions.javaRequest.templatedPath}}
+                                (String) ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{{paramName}}}, "path", "{{{dataType}}}", null, "{{style}}", {{isExplode}})){{/styledValue}}{{/vendorExtensions.javaRequest.pathValues}};{{/vendorExtensions.javaRequest.when.templatedPath}}
 {{#vendorExtensions.javaOp.firstServers}}
         if (server != null) {
             String serverUrl = server.getUrl();
@@ -267,7 +267,7 @@
 {{/vendorExtensions.javaRequest.formValues}}
 
 {{/vendorExtensions.javaRequest.form}}
-{{#vendorExtensions.javaOp.selectableContentType}}
+{{#vendorExtensions.javaOp.when.selectableContentType}}
         /* This operation declares more than one request content-type. The
          * optional {@code requestContentType} selector lets the caller pick
          * among the declared types; when unset (null) it defaults to the first
@@ -278,7 +278,7 @@
         if (requestContentType != null) {
             java.util.List<String> declaredContentTypes =
                     java.util.List.of({{#vendorExtensions.javaOp.requestTypes}}{{lead}}"{{{mediaType}}}"{{/vendorExtensions.javaOp.requestTypes}});
-{{#vendorExtensions.javaOp.mediaRangeCheck}}
+{{#vendorExtensions.javaOp.when.mediaRangeCheck}}
             /* D216: a concrete type inside a declared media range is accepted;
              * a range itself is never sent as a Content-Type. */
             String chosenEssence = requestContentType.split(";", 2)[0].trim().toLowerCase(java.util.Locale.ROOT);
@@ -290,10 +290,10 @@
                     && java.util.stream.Stream.of({{#vendorExtensions.javaOp.mediaRangePrefixes}}{{lead}}"{{prefix}}"{{/vendorExtensions.javaOp.mediaRangePrefixes}}).anyMatch(chosenEssence::startsWith);
             if (requestContentType.indexOf('*') >= 0
                     || !(declaredContentTypes.contains(requestContentType) || inDeclaredRange)) {
-{{/vendorExtensions.javaOp.mediaRangeCheck}}
-{{#vendorExtensions.javaOp.exactContentTypeCheck}}
+{{/vendorExtensions.javaOp.when.mediaRangeCheck}}
+{{#vendorExtensions.javaOp.when.exactContentTypeCheck}}
             if (!declaredContentTypes.contains(requestContentType)) {
-{{/vendorExtensions.javaOp.exactContentTypeCheck}}
+{{/vendorExtensions.javaOp.when.exactContentTypeCheck}}
                 throw new IllegalArgumentException(
                         "Unsupported request content-type '"
                                 + requestContentType
@@ -302,7 +302,7 @@
             }
             effectiveRequestContentType = requestContentType;
         }
-{{/vendorExtensions.javaOp.selectableContentType}}
+{{/vendorExtensions.javaOp.when.selectableContentType}}
 {{#vendorExtensions.javaOp.when.callOptionsOptional}}
         Integer callTimeout = options != null ? options.timeout() : null;
         Integer callMaxRetries = options != null ? options.maxRetries() : null;
@@ -312,7 +312,7 @@
             headerParams.putAll(callHeaders);
         }
 {{/vendorExtensions.javaOp.when.callOptionsOptional}}
-{{#vendorExtensions.javaOp.mandatoryOptions}}
+{{#vendorExtensions.javaOp.when.mandatoryOptions}}
         Integer callTimeout = options.timeout();
         Integer callMaxRetries = options.maxRetries();
         Map<String, String> callHeaders = options.headers();
@@ -320,4 +320,4 @@
         if (callHeaders != null) {
             headerParams.putAll(callHeaders);
         }
-{{/vendorExtensions.javaOp.mandatoryOptions}}
+{{/vendorExtensions.javaOp.when.mandatoryOptions}}

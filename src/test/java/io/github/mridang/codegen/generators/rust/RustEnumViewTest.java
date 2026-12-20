@@ -35,9 +35,9 @@ class RustEnumViewTest {
     @Test
     void aStringEnumIsWrittenInTheStringForm() {
         final RustEnumView view = view(enumOf("on", "off"));
-        assertEquals(YES, view.stringForm());
+        assertEquals(YES, view.when().getOrDefault("stringForm", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("integerEnum", List.of()));
-        assertEquals(NO, view.rawForm());
+        assertEquals(NO, view.when().getOrDefault("rawForm", java.util.List.of()));
         assertEquals("Status", view.typeName());
     }
 
@@ -52,7 +52,7 @@ class RustEnumViewTest {
     void anUndescribedEnumGetsTheStockText() {
         final RustEnumView view = view(enumOf("on"));
         assertEquals(YES, view.undescribed());
-        assertEquals(YES, view.standaloneUndescribed());
+        assertEquals(YES, view.when().getOrDefault("standaloneUndescribed", java.util.List.of()));
         assertEquals(List.of(), view.descriptions());
         assertEquals(List.of(), view.standaloneDescriptions());
     }

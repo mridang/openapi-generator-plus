@@ -3,13 +3,13 @@
 {{#models}}
 {{#model}}
 {{#vendorExtensions.ex}}
-{{#exEnumerations}}
+{{#when.exEnumerations}}
 defmodule {{moduleName}}.Models.{{classname}} do
   {{#exDeprecations}}
   @moduledoc deprecated: "This schema is deprecated."
   {{/exDeprecations}}
   @moduledoc """
-  {{#exDescriptionLines}}{{{.}}}{{/exDescriptionLines}}{{#exUndescribed}}Enumeration of allowed values for {{classname}}.{{/exUndescribed}}
+  {{#exDescriptionLines}}{{{.}}}{{/exDescriptionLines}}{{#when.exUndescribed}}Enumeration of allowed values for {{classname}}.{{/when.exUndescribed}}
 
   Values are exposed as atoms (e.g. `:{{#exFirstMembers}}{{name}}{{/exFirstMembers}}`) and as the canonical
   wire value via `value/1` when wire interop is needed.
@@ -56,8 +56,8 @@ defmodule {{moduleName}}.Models.{{classname}} do
 {{/members}}
   def from_value(value), do: {:error, value}
 end
-{{/exEnumerations}}
-{{#exExclusiveUnions}}
+{{/when.exEnumerations}}
+{{#when.exExclusiveUnions}}
 defmodule {{moduleName}}.Models.{{classname}} do
   {{#exDeprecations}}
   @moduledoc deprecated: "This schema is deprecated."
@@ -65,14 +65,14 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{#exDescriptions}}
   @moduledoc "{{{.}}}"
   {{/exDescriptions}}
-  {{#exUndescribed}}
+  {{#when.exUndescribed}}
   @moduledoc "Union type for {{classname}} (oneOf)."
-  {{/exUndescribed}}
+  {{/when.exUndescribed}}
 
   @typedoc "A value of any of the oneOf variants."
   @type t :: term()
 
-  {{#exMappedVariantLists}}
+  {{#when.exMappedVariantLists}}
   @doc "List of types defined in oneOf (OpenAPI v3)."
   @spec openapi_one_of() :: [{{#variants}}:"{{typeText}}"{{pipe}}{{/variants}}, ...]
   def openapi_one_of do
@@ -83,9 +83,9 @@ defmodule {{moduleName}}.Models.{{classname}} do
     ]
   end
 
-  {{/exMappedVariantLists}}
+  {{/when.exMappedVariantLists}}
   {{! Variants are tried in schema declaration order, as the shared generator lists them. }}
-  {{#exOpenVariantLists}}
+  {{#when.exOpenVariantLists}}
   @doc "List of types defined in oneOf (OpenAPI v3), in declaration order."
   @dialyzer {:nowarn_function, openapi_one_of: 0}
   @spec openapi_one_of() :: [atom(), ...]
@@ -97,12 +97,12 @@ defmodule {{moduleName}}.Models.{{classname}} do
     ]
   end
 
-  {{/exOpenVariantLists}}
+  {{/when.exOpenVariantLists}}
   {{#exDiscriminators}}
   @doc "Discriminator property name."
   def openapi_discriminator_name, do: :{{.}}
 
-  {{#exMappingBlocks}}
+  {{#when.exMappingBlocks}}
   @doc "Discriminator mapping."
   def openapi_discriminator_mapping do
     %{
@@ -112,7 +112,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
     }
   end
 
-  {{/exMappingBlocks}}
+  {{/when.exMappingBlocks}}
   {{/exDiscriminators}}
 {{#exClassVariants}}
   @doc """
@@ -142,7 +142,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
 {{/exClassVariants}}
   @doc "Build the appropriate type from data."
-  @spec build({{#exDiscriminators}}map() | list() | nil{{/exDiscriminators}}{{#exUndiscriminated}}term(){{/exUndiscriminated}}) :: term()
+  @spec build({{#exDiscriminators}}map() | list() | nil{{/exDiscriminators}}{{#when.exUndiscriminated}}term(){{/when.exUndiscriminated}}) :: term()
   {{#exDiscriminators}}
   # The discriminator is read by key, which only a JSON object supports; any
   # other non-nil value is a wire-shape failure, not a raw Access error.
@@ -164,7 +164,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
       do_build_discriminated(data, discriminator_value)
     end
   {{/exDiscriminatorDefaults}}
-  {{#exNoDiscriminatorDefaults}}
+  {{#when.exNoDiscriminatorDefaults}}
     # Raise on missing/unknown discriminator instead of silently
     # returning nil. Aligns with Python, Swift, Dart, Go, Rust
     # which throw on union no-match (5 of 12 SDKs already strict;
@@ -175,9 +175,9 @@ defmodule {{moduleName}}.Models.{{classname}} do
     end
 
     do_build_discriminated(data, discriminator_value)
-  {{/exNoDiscriminatorDefaults}}
+  {{/when.exNoDiscriminatorDefaults}}
   {{/exDiscriminators}}
-  {{#exUndiscriminated}}
+  {{#when.exUndiscriminated}}
     result =
       Enum.reduce_while(openapi_one_of(), nil, fn type_name, _acc ->
         if type_name == :AnyType do
@@ -200,10 +200,10 @@ defmodule {{moduleName}}.Models.{{classname}} do
         raise {{moduleName}}.Errors.SerializationException,
               message: "JSON did not match any schema in the {{classname}} oneOf union"
     end
-  {{/exUndiscriminated}}
+  {{/when.exUndiscriminated}}
   end
 
-  {{#exUndiscriminated}}
+  {{#when.exUndiscriminated}}
   @doc false
   @spec serialize(term()) :: term()
   def serialize(value) do
@@ -244,10 +244,10 @@ defmodule {{moduleName}}.Models.{{classname}} do
   defp encode_byte_variant(value),
     do: {{moduleName}}.ObjectSerializer.sanitize_for_serialization(value)
 
-  {{/exUndiscriminated}}
+  {{/when.exUndiscriminated}}
   {{#exDiscriminators}}
   defp do_build_discriminated(data, discriminator_value) do
-    {{#exMappingBlocks}}
+    {{#when.exMappingBlocks}}
     klass_name = Map.get(openapi_discriminator_mapping(), to_string(discriminator_value))
 
     if is_nil(klass_name) do
@@ -267,8 +267,8 @@ defmodule {{moduleName}}.Models.{{classname}} do
     end
 
     {{moduleName}}.ObjectSerializer.convert_to_type(data, to_string(klass_name))
-    {{/exMappingBlocks}}
-    {{#exNoMappings}}
+    {{/when.exMappingBlocks}}
+    {{#when.exNoMappings}}
     # With no explicit mapping a variant's schema name is a discriminator value. A value that names
     # no variant leaves the discriminator unable to pick one, so the variants are matched by shape.
     candidate = to_string(discriminator_value)
@@ -283,12 +283,12 @@ defmodule {{moduleName}}.Models.{{classname}} do
         end)
       )
     end
-    {{/exNoMappings}}
+    {{/when.exNoMappings}}
   end
   {{/exDiscriminators}}
 end
-{{/exExclusiveUnions}}
-{{#exInclusiveUnions}}
+{{/when.exExclusiveUnions}}
+{{#when.exInclusiveUnions}}
 defmodule {{moduleName}}.Models.{{classname}} do
   {{#exDeprecations}}
   @moduledoc deprecated: "This schema is deprecated."
@@ -296,15 +296,15 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{#exDescriptions}}
   @moduledoc "{{{.}}}"
   {{/exDescriptions}}
-  {{#exUndescribed}}
+  {{#when.exUndescribed}}
   @moduledoc "Union type for {{classname}} (anyOf)."
-  {{/exUndescribed}}
+  {{/when.exUndescribed}}
 
   @typedoc "A value of any of the anyOf variants."
   @type t :: term()
 
   {{! Variants are kept in schema declaration order (composedSchemas); the bare anyOf set is alphabetical. }}
-  {{#exVariantLists}}
+  {{#when.exVariantLists}}
   @doc "List of types defined in anyOf (OpenAPI v3), in declaration order."
   @spec openapi_any_of() :: [String.t()]
   def openapi_any_of do
@@ -315,7 +315,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
     ]
   end
 
-  {{/exVariantLists}}
+  {{/when.exVariantLists}}
 {{#exClassVariants}}
   @doc """
   Wraps a `{{{typeText}}}` as a `{{classname}}`: the union value is the variant itself, so
@@ -378,14 +378,14 @@ defmodule {{moduleName}}.Models.{{classname}} do
   def matched_instances(nil), do: []
   def matched_instances(value), do: [value]
 end
-{{/exInclusiveUnions}}
-{{#exTuples}}
+{{/when.exInclusiveUnions}}
+{{#when.exTuples}}
 defmodule {{moduleName}}.Models.{{classname}} do
   {{#exDeprecations}}
   @moduledoc deprecated: "This schema is deprecated."
   {{/exDeprecations}}
   @moduledoc """
-  {{#exDescriptionLines}}{{{.}}}{{/exDescriptionLines}}{{#exUndescribed}}Tuple model for {{classname}}: a JSON array of exactly {{arity}} elements, held as an Elixir tuple of the same arity.{{/exUndescribed}}
+  {{#exDescriptionLines}}{{{.}}}{{/exDescriptionLines}}{{#when.exUndescribed}}Tuple model for {{classname}}: a JSON array of exactly {{arity}} elements, held as an Elixir tuple of the same arity.{{/when.exUndescribed}}
   """
 
   @typedoc "A JSON array of exactly {{arity}} elements, held as a tuple."
@@ -447,8 +447,8 @@ defmodule {{moduleName}}.Models.{{classname}} do
           message: "Expected a {{arity}}-element tuple for {{classname}}, got #{inspect(value)}"
   end
 end
-{{/exTuples}}
-{{#exRecords}}
+{{/when.exTuples}}
+{{#when.exRecords}}
 defmodule {{moduleName}}.Models.{{classname}} do
   {{#exDeprecations}}
   @moduledoc deprecated: "This schema is deprecated."
@@ -479,7 +479,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{/exExternalDocs}}
   """
   {{/exDescriptions}}
-  {{#exUndescribed}}
+  {{#when.exUndescribed}}
   @moduledoc """
   Model for {{classname}}.
 {{#exExampleSets}}{{#exExamples}}
@@ -504,7 +504,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   See [{{{text}}}]({{{url}}})
   {{/exExternalDocs}}
   """
-  {{/exUndescribed}}
+  {{/when.exUndescribed}}
 
   {{#when.hasSecrets}}
   alias {{moduleName}}.SecretString
@@ -717,7 +717,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
     {{moduleName}}.ObjectSerializer.convert_to_type(data, to_string(klass_name))
   end
 {{/exDiscriminatorDefaults}}
-{{#exNoDiscriminatorDefaults}}
+{{#when.exNoDiscriminatorDefaults}}
 
     if is_nil(discriminator_value) do
       raise {{moduleName}}.Errors.SerializationException,
@@ -733,7 +733,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
     {{moduleName}}.ObjectSerializer.convert_to_type(data, to_string(klass_name))
   end
-{{/exNoDiscriminatorDefaults}}
+{{/when.exNoDiscriminatorDefaults}}
 
 {{/when.discriminatedBase}}
 {{#when.openProperties}}
@@ -761,11 +761,11 @@ defmodule {{moduleName}}.Models.{{classname}} do
   def strict_properties?, do: true
 {{/when.closed}}
 end
-{{/exRecords}}
+{{/when.exRecords}}
 {{! A schema with no fields, or one that only renames another, is an empty struct. }}
-{{#exFieldless}}
+{{#when.exFieldless}}
 {{>models/model_fieldless}}
-{{/exFieldless}}
+{{/when.exFieldless}}
 {{/vendorExtensions.ex}}
 {{/model}}
 {{/models}}

@@ -44,10 +44,10 @@ class RustParameterViewTest {
     void aRequiredStringIsCheckedForEmptiness() {
         parameter.dataType = "String";
         parameter.isString = true;
-        assertEquals(NO, view().requiredString());
+        assertEquals(NO, view().when().getOrDefault("requiredString", java.util.List.of()));
         parameter.required = true;
-        assertEquals(YES, view().requiredString());
-        assertEquals(YES, view().requiredStyledString());
+        assertEquals(YES, view().when().getOrDefault("requiredString", java.util.List.of()));
+        assertEquals(YES, view().when().getOrDefault("requiredStyledString", java.util.List.of()));
     }
 
     @Test
@@ -73,10 +73,10 @@ class RustParameterViewTest {
     void aPlainParameterIsNoneOfTheSpecialQueryKinds() {
         parameter.required = true;
         final RustParameterView view = view();
-        assertEquals(NO, view.requiredDeepObject());
-        assertEquals(NO, view.optionalDeepObject());
-        assertEquals(NO, view.requiredQueryContent());
-        assertEquals(NO, view.optionalQueryContent());
+        assertEquals(NO, view.when().getOrDefault("requiredDeepObject", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("optionalDeepObject", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("requiredQueryContent", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("optionalQueryContent", java.util.List.of()));
     }
 
     @Test
@@ -86,16 +86,16 @@ class RustParameterViewTest {
     @Test
     void aFormFieldIsStyledOnlyWhenItsEncodingSaysSo() {
         parameter.isFormParam = true;
-        assertEquals(YES, view().formPlain());
+        assertEquals(YES, view().when().getOrDefault("formPlain", java.util.List.of()));
         parameter.vendorExtensions.put("formStyled", true);
-        assertEquals(NO, view().formPlain());
+        assertEquals(NO, view().when().getOrDefault("formPlain", java.util.List.of()));
     }
 
     @Test
     void aFormFieldWithAJsonContentTypeIsOneJsonText() {
         parameter.isFormParam = true;
         parameter.vendorExtensions.put("partEncoded", true);
-        assertEquals(NO, view().formPlain());
+        assertEquals(NO, view().when().getOrDefault("formPlain", java.util.List.of()));
     }
 
     @Test
@@ -103,35 +103,35 @@ class RustParameterViewTest {
         parameter.isArray = true;
         parameter.items = new CodegenProperty();
         parameter.items.isFile = true;
-        assertEquals(YES, view().fileListPart());
-        assertEquals(NO, view().textListPart());
+        assertEquals(YES, view().when().getOrDefault("fileListPart", java.util.List.of()));
+        assertEquals(NO, view().when().getOrDefault("textListPart", java.util.List.of()));
     }
 
     @Test
     void aListOfValuesIsATextListPart() {
         parameter.isArray = true;
-        assertEquals(YES, view().textListPart());
-        assertEquals(NO, view().fileListPart());
+        assertEquals(YES, view().when().getOrDefault("textListPart", java.util.List.of()));
+        assertEquals(NO, view().when().getOrDefault("fileListPart", java.util.List.of()));
     }
 
     @Test
     void aFileIsAFilePart() {
         parameter.isFile = true;
-        assertEquals(YES, view().filePart());
-        assertEquals(NO, view().jsonPart());
+        assertEquals(YES, view().when().getOrDefault("filePart", java.util.List.of()));
+        assertEquals(NO, view().when().getOrDefault("jsonPart", java.util.List.of()));
     }
 
     @Test
     void aPrimitiveIsATextPart() {
         parameter.isPrimitiveType = true;
-        assertEquals(YES, view().textPart());
-        assertEquals(NO, view().jsonPart());
+        assertEquals(YES, view().when().getOrDefault("textPart", java.util.List.of()));
+        assertEquals(NO, view().when().getOrDefault("jsonPart", java.util.List.of()));
     }
 
     @Test
     void anObjectIsAJsonPart() {
-        assertEquals(YES, view().jsonPart());
-        assertEquals(NO, view().textPart());
+        assertEquals(YES, view().when().getOrDefault("jsonPart", java.util.List.of()));
+        assertEquals(NO, view().when().getOrDefault("textPart", java.util.List.of()));
     }
 
     @Test

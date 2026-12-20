@@ -44,9 +44,9 @@ public final class RustClientView {
 
 
     /** The password grant declares the shared client auth method only without client credentials. */
-    public List<Boolean> passwordOnly() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided(DecidedClient::clientHasOAuth2Password))
-                && !OptionalBlock.isSet(decided(DecidedClient::clientHasOAuth2ClientCredentials)));
+    public boolean passwordOnly() {
+        return OptionalBlock.isSet(decided(DecidedClient::clientHasOAuth2Password))
+                && !OptionalBlock.isSet(decided(DecidedClient::clientHasOAuth2ClientCredentials));
     }
 
 
@@ -54,8 +54,8 @@ public final class RustClientView {
 
 
 
-    public List<Boolean> noEnvironmentCredentials() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decided(DecidedClient::clientHasSecuritySchemeEnvVars)));
+    public boolean noEnvironmentCredentials() {
+        return !OptionalBlock.isSet(decided(DecidedClient::clientHasSecuritySchemeEnvVars));
     }
 
 
@@ -280,8 +280,8 @@ public final class RustClientView {
         return sectionOf(decided(DecidedClient::clientExampleOperationGroup));
     }
 
-    public List<Boolean> noExampleOperation() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decided(DecidedClient::clientHasExampleOperation)));
+    public boolean noExampleOperation() {
+        return !OptionalBlock.isSet(decided(DecidedClient::clientHasExampleOperation));
     }
 
     public List<Object> petGroups() {
@@ -331,12 +331,12 @@ public final class RustClientView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(data);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(data, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(data);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(data, this);
     }
 
     /** The description of the API as the manifest quotes it, when it has one. */

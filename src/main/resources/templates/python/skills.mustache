@@ -37,7 +37,7 @@ All authentication is handled via `Authenticator` implementations passed to the 
 
 ### Credentials per security scheme
 
-`{{clientClassName}}` takes one optional credential for each security scheme of the API, as a keyword argument named after the scheme{{#pySdk.schemesNote}}: `{{#pySdk.schemes}}{{paramName}}{{#pyMore}}`, `{{/pyMore}}{{/pySdk.schemes}}`{{/pySdk.schemesNote}}. Each operation uses the credential of the first scheme its spec lists that you configured; there is no per-call override. A single `authenticator` is the default for an operation none of whose schemes you configured, and a call with no matching credential and no default sends none. The client is refused (`ValueError`) when it gets no credential at all.
+`{{clientClassName}}` takes one optional credential for each security scheme of the API, as a keyword argument named after the scheme{{#pySdk.when.schemesNote}}: `{{#pySdk.schemes}}{{paramName}}{{#pyMore}}`, `{{/pyMore}}{{/pySdk.schemes}}`{{/pySdk.when.schemesNote}}. Each operation uses the credential of the first scheme its spec lists that you configured; there is no per-call override. A single `authenticator` is the default for an operation none of whose schemes you configured, and a call with no matching credential and no default sends none. The client is refused (`ValueError`) when it gets no credential at all.
 
 ### Bearer Token
 

@@ -56,7 +56,7 @@ from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set, Tuple, U
 {{/vendorExtensions.typeImports}}
 
 
-class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{#vendorExtensions.py.noParent}}ApiModel{{/vendorExtensions.py.noParent}}):
+class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{#vendorExtensions.py.when.noParent}}ApiModel{{/vendorExtensions.py.when.noParent}}):
     """
     {{{vendorExtensions.classDocstring}}}
 {{#vendorExtensions.py.deprecations}}
@@ -241,7 +241,7 @@ from {{packageName}}._types import ApiModel, hash_model, lenient_init
 {{/vendorExtensions.typeImports}}
 
 
-class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{#vendorExtensions.py.noParent}}ApiModel{{/vendorExtensions.py.noParent}}):
+class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{#vendorExtensions.py.when.noParent}}ApiModel{{/vendorExtensions.py.when.noParent}}):
     """
     {{{vendorExtensions.classDocstring}}}
 {{#vendorExtensions.py.deprecations}}
@@ -409,7 +409,7 @@ from typing import Any, Callable, ClassVar, Dict, List, Optional, Set, Union
 {{{.}}}
 {{/vendorExtensions.typeImports}}
 {{#vendorExtensions.py.composedBases}}
-from {{packageName}}.models.{{parentFile}} import {{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{#vendorExtensions.py.noParent}}ApiModel{{/vendorExtensions.py.noParent}}
+from {{packageName}}.models.{{parentFile}} import {{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{#vendorExtensions.py.when.noParent}}ApiModel{{/vendorExtensions.py.when.noParent}}
 {{/vendorExtensions.py.composedBases}}
 {{! A bare number default is built as a Decimal; ruff prunes it when unused. }}
 from decimal import Decimal
@@ -444,7 +444,7 @@ class {{typeName}}({{{enumClause}}}):
 {{/vars}}
 
 
-class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{#vendorExtensions.py.noParent}}ApiModel{{/vendorExtensions.py.noParent}}):
+class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{#vendorExtensions.py.when.noParent}}ApiModel{{/vendorExtensions.py.when.noParent}}):
     """
     {{{vendorExtensions.classDocstring}}}
 {{#vendorExtensions.py.deprecations}}
@@ -476,7 +476,7 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
 {{/vendorExtensions.py.fields}}
 {{/vars}}
 {{#vendorExtensions.py.openProperties}}
-    additional_properties: Dict[str, {{#vendorExtensions.py.additionalTypes}}{{{.}}}{{/vendorExtensions.py.additionalTypes}}{{#vendorExtensions.py.untypedAdditional}}Any{{/vendorExtensions.py.untypedAdditional}}] = Field(default_factory=dict)
+    additional_properties: Dict[str, {{#vendorExtensions.py.additionalTypes}}{{{.}}}{{/vendorExtensions.py.additionalTypes}}{{#vendorExtensions.py.when.untypedAdditional}}Any{{/vendorExtensions.py.when.untypedAdditional}}] = Field(default_factory=dict)
 
     @model_validator(mode='before')
     @classmethod

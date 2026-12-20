@@ -33,17 +33,17 @@
   /// The page after each one is the URL in its `{{vendorExtensions.op.pagination.nextUrlProperty}}` property,
   /// followed only within the origin of the client.
 {{/vendorExtensions.dartOp.when.pagingBody}}
-{{#vendorExtensions.dartOp.optionsArgument}}
+{{#vendorExtensions.dartOp.when.optionsArgument}}
   /// `options` {{#vendorExtensions.decided.when.opHasOptionsParam}}options for query, header, form, and cookie parameters{{/vendorExtensions.decided.when.opHasOptionsParam}}{{#vendorExtensions.decided.unless.opHasOptionsParam}}options carrying the per-call timeout, headers and retry budget{{/vendorExtensions.decided.unless.opHasOptionsParam}}
-{{/vendorExtensions.dartOp.optionsArgument}}
+{{/vendorExtensions.dartOp.when.optionsArgument}}
 {{#vendorExtensions.dartOp.deprecated}}
   @Deprecated('This operation is deprecated.')
 {{/vendorExtensions.dartOp.deprecated}}
   @override
   {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.dartOp.parameters}}}) {
-{{#vendorExtensions.dartOp.optionsArgument}}
+{{#vendorExtensions.dartOp.when.optionsArgument}}
     final pageOptions = options{{#vendorExtensions.dartOp.defaultedOptionsTypes}} ?? const {{{.}}}(){{/vendorExtensions.dartOp.defaultedOptionsTypes}};
-{{/vendorExtensions.dartOp.optionsArgument}}
+{{/vendorExtensions.dartOp.when.optionsArgument}}
 {{#vendorExtensions.dartOp.when.pagingToken}}
     return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
       start: pageOptions.{{vendorExtensions.op.pagination.requestParamName}},

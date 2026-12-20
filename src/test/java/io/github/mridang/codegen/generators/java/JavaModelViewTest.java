@@ -36,13 +36,13 @@ class JavaModelViewTest {
     @Test
     void withoutPropertiesNothingSeparatesTheUndeclaredOnes() {
         assertEquals("", view.extrasLead());
-        assertEquals(YES, view.propertyless());
+        assertEquals(YES, view.when().getOrDefault("propertyless", java.util.List.of()));
         assertEquals(List.of(), view.properties());
         assertEquals(List.of(), view.elements());
         model.vars.add(new org.openapitools.codegen.CodegenProperty());
         assertEquals(", ", view.extrasLead());
         assertEquals(" other", view.otherBinding());
-        assertEquals(NO, view.propertyless());
+        assertEquals(NO, view.when().getOrDefault("propertyless", java.util.List.of()));
     }
 
     @Test

@@ -86,8 +86,18 @@ public final class PythonModelView {
         return OptionalBlock.of(parent == null || parent.isEmpty() ? null : parent);
     }
 
-    public List<Boolean> noParent() {
-        return OptionalBlock.when(parents().isEmpty());
+    public boolean noParent() {
+        return parents().isEmpty();
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
     /** The wire name of the property that tells the variants of the model apart. */
@@ -219,8 +229,8 @@ public final class PythonModelView {
                         : null);
     }
 
-    public List<Boolean> untypedAdditional() {
-        return OptionalBlock.when(additionalTypes().isEmpty());
+    public boolean untypedAdditional() {
+        return additionalTypes().isEmpty();
     }
 
     public List<Boolean> nullWriters() {

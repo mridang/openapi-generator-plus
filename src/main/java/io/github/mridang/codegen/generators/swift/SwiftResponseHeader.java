@@ -117,8 +117,18 @@ public final class SwiftResponseHeader {
     }
 
     /** One item when the value is parsed as an exact decimal. */
-    public List<Boolean> decimalValues() {
-        return OptionalBlock.when(header.isNumber() && header.isDecimal());
+    public boolean decimalValues() {
+        return header.isNumber() && header.isDecimal();
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
     /** The floating point type the value is parsed as, when it is one. */

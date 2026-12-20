@@ -32,9 +32,9 @@ class ElixirParameterBlocksTest {
 
     @Test
     void anExplodedParameterGuardsAgainstAnEmptyList() {
-        assertThat(blocks().emptyListGuards()).isEmpty();
+        assertThat(blocks().when().getOrDefault("emptyListGuards", java.util.List.of())).isEmpty();
         param.isExplode = true;
-        assertThat(blocks().emptyListGuards()).containsExactly(true);
+        assertThat(blocks().when().getOrDefault("emptyListGuards", java.util.List.of())).containsExactly(true);
     }
 
     @Test

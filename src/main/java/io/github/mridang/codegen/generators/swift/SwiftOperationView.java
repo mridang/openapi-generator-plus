@@ -151,12 +151,12 @@ public final class SwiftOperationView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(operation);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(operation, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(operation);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(operation, this);
     }
 
     private boolean hasServers() {
@@ -199,8 +199,8 @@ public final class SwiftOperationView {
     }
 
     /** One item when only a declared request content type is accepted. */
-    public List<Boolean> exactContentTypes() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decorators.get("hasMediaRangeConsumes")));
+    public boolean exactContentTypes() {
+        return !OptionalBlock.isSet(decorators.get("hasMediaRangeConsumes"));
     }
 
     /** One item when a declared request content type is a media range. */
@@ -221,8 +221,8 @@ public final class SwiftOperationView {
     }
 
     /** One item when the request has neither a body nor form fields. */
-    public List<Boolean> bodylessRequests() {
-        return OptionalBlock.when(!operation.getHasFormParams() && operation.bodyParam == null);
+    public boolean bodylessRequests() {
+        return !operation.getHasFormParams() && operation.bodyParam == null;
     }
 
     /** The name of the body argument, when the request has one and no form fields. */
@@ -307,13 +307,13 @@ public final class SwiftOperationView {
     }
 
     /** One item when the request body is always the form fields. */
-    public List<Boolean> formRequests() {
-        return OptionalBlock.when(operation.getHasFormParams() && !OptionalBlock.isSet(decorators.get("hasMultipleConsumes")));
+    public boolean formRequests() {
+        return operation.getHasFormParams() && !OptionalBlock.isSet(decorators.get("hasMultipleConsumes"));
     }
 
     /** One item when the caller chooses between the form fields and a raw binary body. */
-    public List<Boolean> formOrBinaryRequests() {
-        return OptionalBlock.when(operation.getHasFormParams() && OptionalBlock.isSet(decorators.get("hasMultipleConsumes")));
+    public boolean formOrBinaryRequests() {
+        return operation.getHasFormParams() && OptionalBlock.isSet(decorators.get("hasMultipleConsumes"));
     }
 
     /** The binary form fields, each with the way its options value is reached. */
@@ -337,13 +337,13 @@ public final class SwiftOperationView {
     }
 
     /** One item when the request goes to the path of the operation. */
-    public List<Boolean> plainRequests() {
-        return OptionalBlock.when(!urlPaged());
+    public boolean plainRequests() {
+        return !urlPaged();
     }
 
     /** One item when the request may go to the URL a page named. */
-    public List<Boolean> pageRequests() {
-        return OptionalBlock.when(urlPaged());
+    public boolean pageRequests() {
+        return urlPaged();
     }
 
     private List<Boolean> auths(boolean printed) {
@@ -584,8 +584,8 @@ public final class SwiftOperationView {
     }
 
     /** One item when the operation answers with at most one success schema. */
-    public List<Boolean> singleSuccesses() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decorators.get("hasMultiple2xx")));
+    public boolean singleSuccesses() {
+        return !OptionalBlock.isSet(decorators.get("hasMultiple2xx"));
     }
 
     /** The success responses, each with whether its type is read through a tuple box. */
@@ -642,8 +642,8 @@ public final class SwiftOperationView {
     }
 
     /** One item when the items of a stream are text. */
-    public List<Boolean> untypedStreams() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decorators.get("streamTyped")));
+    public boolean untypedStreams() {
+        return !OptionalBlock.isSet(decorators.get("streamTyped"));
     }
 
     /** The type of the items of a stream, when they are decoded as it is. */

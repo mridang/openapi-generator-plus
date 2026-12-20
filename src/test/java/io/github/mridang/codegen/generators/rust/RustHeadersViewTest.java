@@ -49,8 +49,8 @@ class RustHeadersViewTest {
         final RustHeadersView.Header header = header(property("trace", "String"));
         assertEquals(YES, header.decided().when().getOrDefault("isPlainText", java.util.List.of()));
         assertEquals(NO, header.decided().when().getOrDefault("isParsedScalar", java.util.List.of()));
-        assertEquals(YES, header.textGetters());
-        assertEquals(NO, header.valueGetters());
+        assertEquals(YES, header.when().getOrDefault("textGetters", java.util.List.of()));
+        assertEquals(NO, header.when().getOrDefault("valueGetters", java.util.List.of()));
         assertEquals(NO, view(property("trace", "String")).when().getOrDefault("declaresParsedKinds", List.of()));
     }
 
@@ -60,9 +60,9 @@ class RustHeadersViewTest {
         property.isInteger = true;
         final RustHeadersView.Header header = header(property);
         assertEquals(YES, header.decided().when().getOrDefault("isParsedScalar", java.util.List.of()));
-        assertEquals(YES, header.fromStr());
+        assertEquals(YES, header.when().getOrDefault("fromStr", java.util.List.of()));
         assertEquals(NO, header.decided().when().getOrDefault("isNumber", java.util.List.of()));
-        assertEquals(YES, header.valueGetters());
+        assertEquals(YES, header.when().getOrDefault("valueGetters", java.util.List.of()));
         assertEquals(YES, view(property).when().getOrDefault("declaresParsedKinds", List.of()));
     }
 
@@ -71,7 +71,7 @@ class RustHeadersViewTest {
         final CodegenProperty property = property("rate", "f64");
         property.isNumber = true;
         assertEquals(YES, header(property).decided().when().getOrDefault("isNumber", java.util.List.of()));
-        assertEquals(NO, header(property).fromStr());
+        assertEquals(NO, header(property).when().getOrDefault("fromStr", java.util.List.of()));
     }
 
     @Test
@@ -98,7 +98,7 @@ class RustHeadersViewTest {
         property.items = property("id", "i64");
         property.items.isLong = true;
         assertEquals(YES, header(property).decided().when().getOrDefault("isParsedList", java.util.List.of()));
-        assertEquals(YES, header(property).fromStr());
+        assertEquals(YES, header(property).when().getOrDefault("fromStr", java.util.List.of()));
     }
 
     @Test
