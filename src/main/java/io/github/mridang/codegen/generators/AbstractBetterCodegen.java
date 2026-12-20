@@ -7803,6 +7803,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         op.authMethods = null;
                         op.hasAuthMethods = false;
                     }
+                    if (op.authMethods != null && op.vendorExtensions != null) {
+                        @SuppressWarnings("unchecked")
+                        final List<Map<String, Object>> order = (List<Map<String, Object>>)
+                                decoratorMap(op.vendorExtensions, OP_DECORATOR_NS).get("securitySchemeOrder");
+                        op.authMethods = SecurityRequirements.inSchemeOrder(op.authMethods, order);
+                    }
                     if (!op.hasAuthMethods
                             && op.vendorExtensions != null
                             && Boolean.TRUE.equals(
@@ -8714,7 +8720,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final List<Map<String, Object>> schemeOrder = securityRequirements.securitySchemeOrder(operation, openAPI);
         final Map<String, Object> opDecorator = decoratorMap(op.vendorExtensions, OP_DECORATOR_NS);
         opDecorator.put("securitySchemeOrder", schemeOrder);
-        op.authMethods = SecurityRequirements.inSchemeOrder(op.authMethods, schemeOrder);
         opDecorator.put("hasSecuritySchemes", !schemeOrder.isEmpty());
         final List<Map<String, Object>> alternatives = securityRequirements.securityAlternatives(operation, openAPI);
         opDecorator.put("securityAlternatives", alternatives);
