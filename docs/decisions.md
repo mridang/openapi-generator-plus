@@ -1188,7 +1188,7 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 **Consequences.** Large specifications only. The peak memory of the largest crate is about 4.5 GB. `cargo fmt --all` formats the workspace. Unit tests in `RustModelChunksTest` and `RustWorkspaceLayoutTest`.
 
-## D301: The Java SDK builds with GraalVM native-image, and its reflection metadata covers every class Jackson and the codecs load
+## D302: The Java SDK builds with GraalVM native-image, and its reflection metadata covers every class Jackson and the codecs load
 
 **Context.** [#514](https://github.com/mridang/openapi-generator-plus/issues/514) asked whether the Java SDK builds ahead of time with GraalVM native-image and whether Graal's experimental wasm backend builds it. The reflection metadata the generator shipped listed the models and their inline enums only. A native binary of the petstore then failed at run time: Jackson could not find the `build` method of a model's nested `Builder`, could not construct a nested tuple or union codec, and `Class.forName` of the zstd codec loaded its native library, whose failure is a `LinkageError` and not the `ClassNotFoundException` the code caught, so a client crashed on its first request.
 
@@ -1198,4 +1198,4 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 ## Decision numbers in use
 
-D293 and D302 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293 and D303 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
