@@ -29,7 +29,7 @@ public final class KotlinInfo {
      * @return one item when the document has a title
      */
     public List<Boolean> appNames() {
-        return OptionalBlock.when(KotlinApiViews.present(properties.get("appName")));
+        return OptionalBlock.when(OptionalBlock.isSet(properties.get("appName")));
     }
 
     /**
@@ -38,7 +38,7 @@ public final class KotlinInfo {
      * @return one item when the document has a description
      */
     public List<Boolean> descriptions() {
-        return OptionalBlock.when(KotlinApiViews.present(properties.get("appDescriptionProse")));
+        return OptionalBlock.when(OptionalBlock.isSet(properties.get("appDescriptionProse")));
     }
 
     /**
@@ -65,8 +65,8 @@ public final class KotlinInfo {
                 final Map<String, Object> row = new LinkedHashMap<>();
                 row.put("property", property);
                 row.put("checks", checks);
-                row.put("nestedModels", OptionalBlock.when(KotlinApiViews.present(property.get("hasNestedModel"))));
-                row.put("nestedItems", OptionalBlock.when(KotlinApiViews.present(property.get("hasNestedItemsModel"))));
+                row.put("nestedModels", OptionalBlock.when(OptionalBlock.isSet(property.get("hasNestedModel"))));
+                row.put("nestedItems", OptionalBlock.when(OptionalBlock.isSet(property.get("hasNestedItemsModel"))));
                 props.add(row);
             }
             final Map<String, Object> row = new LinkedHashMap<>();
@@ -105,6 +105,6 @@ public final class KotlinInfo {
      */
     public String version() {
         final Object version = properties.get("version");
-        return KotlinApiViews.present(version) ? comment.apply(String.valueOf(version)) : "";
+        return OptionalBlock.isSet(version) ? comment.apply(String.valueOf(version)) : "";
     }
 }

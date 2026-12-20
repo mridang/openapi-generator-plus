@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.dart;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
@@ -225,13 +226,13 @@ class DartOperationViewTest {
 
   @Test
   void presenceIsFalseForNullFalseEmptyListAndEmptyText() {
-    assertThat(DartOperationView.present(null)).isFalse();
-    assertThat(DartOperationView.present(false)).isFalse();
-    assertThat(DartOperationView.present(List.of())).isFalse();
-    assertThat(DartOperationView.present("")).isFalse();
-    assertThat(DartOperationView.present(true)).isTrue();
-    assertThat(DartOperationView.present(List.of(1))).isTrue();
-    assertThat(DartOperationView.present("x")).isTrue();
+    assertThat(OptionalBlock.isSet(null)).isFalse();
+    assertThat(OptionalBlock.isSet(false)).isFalse();
+    assertThat(OptionalBlock.isSet(List.of())).isFalse();
+    assertThat(OptionalBlock.isSet("")).isFalse();
+    assertThat(OptionalBlock.isSet(true)).isTrue();
+    assertThat(OptionalBlock.isSet(List.of(1))).isTrue();
+    assertThat(OptionalBlock.isSet("x")).isTrue();
   }
 
   @Test

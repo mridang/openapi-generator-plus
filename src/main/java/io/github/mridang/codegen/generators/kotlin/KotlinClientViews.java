@@ -37,14 +37,14 @@ final class KotlinClientViews {
                 "hasClientSchemes", "hasBasicAuth", "hasApiKeyAuth", "hasOAuth2ClientCredentials",
                 "hasOAuth2AuthorizationCode", "hasOAuth2Password", "hasOAuth2DeviceAuthorization",
                 "hasOAuth2Implicit", "hasOpenIdConnect", "hasAnyOAuth2", "hasServers", "hasApiKeyHeaderNames")) {
-            out.put(flag, OptionalBlock.when(KotlinApiViews.present(data.get(flag))));
+            out.put(flag, OptionalBlock.when(OptionalBlock.isSet(data.get(flag))));
         }
         schemes(out, data, singleLine);
         final List<Map<String, Object>> headers = apiKeyHeaders(rows(data.get("apiKeyHeaderNames")));
         out.put("apiKeyHeaders", headers);
         out.put("firstApiKeyHeaders", headers.isEmpty() ? List.of() : List.of(headers.get(0)));
         final List<Map<?, ?>> errors =
-                KotlinApiViews.present(data.get("hasErrorSchemas")) ? rows(data.get("errorSchemas")) : List.of();
+                OptionalBlock.isSet(data.get("hasErrorSchemas")) ? rows(data.get("errorSchemas")) : List.of();
         out.put("firstErrorSchemas", errors.isEmpty() ? List.of() : List.of(errors.get(0)));
         out.put("servers", servers(rows(data.get("serverConfigs"))));
         groups(out, data);
@@ -54,11 +54,11 @@ final class KotlinClientViews {
     }
 
     private static List<Object> ofValue(@Nullable Object value) {
-        return value != null && KotlinApiViews.present(value) ? List.of(value) : List.of();
+        return value != null && OptionalBlock.isSet(value) ? List.of(value) : List.of();
     }
 
     private static List<Object> ofEscaped(@Nullable Object value) {
-        return value != null && KotlinApiViews.present(value) ? List.of(escape(value)) : List.of();
+        return value != null && OptionalBlock.isSet(value) ? List.of(escape(value)) : List.of();
     }
 
     private static String escape(@Nullable Object value) {
@@ -87,9 +87,9 @@ final class KotlinClientViews {
             named.put("name", license);
             named.put("urls", ofValue(data.get("licenseUrl")));
         }
-        out.put("licenses", KotlinApiViews.present(license) ? List.of(named) : List.of());
+        out.put("licenses", OptionalBlock.isSet(license) ? List.of(named) : List.of());
         final List<Map<?, ?>> authors =
-                KotlinApiViews.present(data.get("hasAuthors")) ? rows(data.get("authorList")) : List.of();
+                OptionalBlock.isSet(data.get("hasAuthors")) ? rows(data.get("authorList")) : List.of();
         final List<Map<String, Object>> names = new ArrayList<>();
         for (final Map<?, ?> author : authors) {
             final Map<String, Object> row = new LinkedHashMap<>();
@@ -102,7 +102,7 @@ final class KotlinClientViews {
     }
 
     private static void buildFile(Map<String, Object> out, Map<String, Object> data) {
-        final boolean spdx = KotlinApiViews.present(data.get("licenseIsSpdx"));
+        final boolean spdx = OptionalBlock.isSet(data.get("licenseIsSpdx"));
         out.put("spdxLicenses", OptionalBlock.when(spdx));
         out.put("otherLicenses", OptionalBlock.when(!spdx));
         final Object contact = data.get("infoContactName");
@@ -111,16 +111,16 @@ final class KotlinClientViews {
             developer.put("name", escape(contact));
             developer.put("urls", ofEscaped(data.get("infoContactUrl")));
         }
-        out.put("contacts", KotlinApiViews.present(contact) ? List.of(developer) : List.of());
+        out.put("contacts", OptionalBlock.isSet(contact) ? List.of(developer) : List.of());
         out.put("homepageLiterals", ofEscaped(data.get("homepageUrl")));
         out.put("repositoryLiterals", ofEscaped(data.get("repositoryUrl")));
         out.put("issueTrackerLiterals", ofEscaped(data.get("issueTrackerUrl")));
         final List<String> extra = new ArrayList<>();
-        if (KotlinApiViews.present(data.get("generateTests"))) {
+        if (OptionalBlock.isSet(data.get("generateTests"))) {
             extra.add("src/test/kotlin");
             extra.add("src/spec/kotlin");
         }
-        if (KotlinApiViews.present(data.get("generateExamples"))) {
+        if (OptionalBlock.isSet(data.get("generateExamples"))) {
             extra.add("src/examples/kotlin");
         }
         final List<Map<String, Object>> directories = new ArrayList<>();
@@ -143,7 +143,7 @@ final class KotlinClientViews {
         out.put("schemes", schemes);
         out.put("firstSchemes", schemes.isEmpty() ? List.of() : List.of(schemes.get(0)));
         final List<Map<String, Object>> descriptions = new ArrayList<>();
-        final boolean described = KotlinApiViews.present(data.get("hasSecuritySchemeDescriptions"));
+        final boolean described = OptionalBlock.isSet(data.get("hasSecuritySchemeDescriptions"));
         if (described) {
             for (final Map<?, ?> scheme : rows(data.get("securitySchemeDescriptions"))) {
                 final Map<String, Object> row = new LinkedHashMap<>();
@@ -155,7 +155,7 @@ final class KotlinClientViews {
         }
         out.put("schemeDescriptions",
                 described ? List.of(Map.of("rows", descriptions)) : List.of());
-        out.put("schemeVariables", KotlinApiViews.present(data.get("hasSecuritySchemeEnvVars"))
+        out.put("schemeVariables", OptionalBlock.isSet(data.get("hasSecuritySchemeEnvVars"))
                 ? List.of(Map.of("rows", rows(data.get("securitySchemeEnvVars")))) : List.of());
     }
 
@@ -176,13 +176,13 @@ final class KotlinClientViews {
             row.put("separator", i == configs.size() - 1 ? "" : ",");
             row.put("urlLiteral", escape(config.get("serverUrl")));
             final Object description = config.get("serverDescription");
-            final boolean described = KotlinApiViews.present(description);
+            final boolean described = OptionalBlock.isSet(description);
             row.put("descriptions", OptionalBlock.when(described));
             row.put("descriptionLiterals", ofEscaped(description));
             row.put("undescribed", OptionalBlock.when(!described));
             row.put("nameLiterals", ofEscaped(config.get("serverName")));
-            row.put("unnamed", OptionalBlock.when(!KotlinApiViews.present(config.get("serverName"))));
-            final boolean variable = KotlinApiViews.present(config.get("hasVariables"));
+            row.put("unnamed", OptionalBlock.when(!OptionalBlock.isSet(config.get("serverName"))));
+            final boolean variable = OptionalBlock.isSet(config.get("hasVariables"));
             row.put("variableMaps", variable
                     ? List.of(Map.of("variables", variables(rows(config.get("serverVariables"))))) : List.of());
             row.put("noVariables", OptionalBlock.when(!variable));
@@ -199,7 +199,7 @@ final class KotlinClientViews {
             row.put("nameLiteral", escape(variable.get("varName")));
             row.put("defaultLiteral", escape(variable.get("varDefault")));
             row.put("descriptionLiterals", ofEscaped(variable.get("varDescription")));
-            row.put("undescribed", OptionalBlock.when(!KotlinApiViews.present(variable.get("varDescription"))));
+            row.put("undescribed", OptionalBlock.when(!OptionalBlock.isSet(variable.get("varDescription"))));
             row.put("values", variable.get("varEnumValuesLiteral"));
             row.put("separator", i == variables.size() - 1 ? "" : ",");
             out.add(row);
@@ -263,7 +263,7 @@ final class KotlinClientViews {
         row.put("operation", op);
         final Object call = op.vendorExtensions.get("decided");
         final boolean scopes = call instanceof DecidedOperationView
-                && KotlinApiViews.present(((DecidedOperationView) call).callScopeSummary());
+                && OptionalBlock.isSet(((DecidedOperationView) call).callScopeSummary());
         row.put("scope", scopes ? decorator(op, "scopeSummary") : "none");
         return row;
     }
@@ -275,18 +275,18 @@ final class KotlinClientViews {
     }
 
     private static void examples(Map<String, Object> out, Map<String, Object> data) {
-        final boolean plain = KotlinApiViews.present(data.get("hasExampleOperation"));
+        final boolean plain = OptionalBlock.isSet(data.get("hasExampleOperation"));
         out.put("examples", example(data, plain, "exampleOperation", "exampleOperationGroup"));
         out.put("noExamples", OptionalBlock.when(!plain));
         out.put("binaryStreams", guarded(data, "hasBinaryStreamOperation", "binaryStream"));
         out.put("jsonLinesStreams", guarded(data, "hasJsonLinesStreamOperation", "jsonLinesStream"));
         out.put("sseStreams", guarded(data, "hasSseStreamOperation", "sseStream"));
-        out.put("pagedSections", KotlinApiViews.present(data.get("hasPagedOperation"))
+        out.put("pagedSections", OptionalBlock.isSet(data.get("hasPagedOperation"))
                 ? List.of(Map.of("calls", example(data, true, "pagedOperation", "pagedGroup"))) : List.of());
     }
 
     private static List<Map<String, Object>> guarded(Map<String, Object> data, String flag, String stem) {
-        return KotlinApiViews.present(data.get(flag))
+        return OptionalBlock.isSet(data.get(flag))
                 ? List.of(Map.of("calls", example(data, true, stem + "Operation", stem + "Group"))) : List.of();
     }
 
@@ -301,8 +301,8 @@ final class KotlinClientViews {
         final Map<String, Object> out = new LinkedHashMap<>();
         out.put("operation", op);
         out.put("property", group instanceof Map ? ((Map<?, ?>) group).get("clientPropertyName") : null);
-        out.put("returning", OptionalBlock.when(KotlinApiViews.present(op.returnType)));
-        out.put("returningNothing", OptionalBlock.when(!KotlinApiViews.present(op.returnType)));
+        out.put("returning", OptionalBlock.when(OptionalBlock.isSet(op.returnType)));
+        out.put("returningNothing", OptionalBlock.when(!OptionalBlock.isSet(op.returnType)));
         out.put("bodyModels", OptionalBlock.of(
                 op.bodyParam != null && op.bodyParam.isModel ? op.bodyParam.dataType : null));
         final Object call = op.vendorExtensions.get("decided");
@@ -324,7 +324,7 @@ final class KotlinClientViews {
         final Object pagination = decorator(op, "pagination");
         final Map<?, ?> paged = pagination instanceof Map ? (Map<?, ?>) pagination : Map.of();
         out.put("itemModels", ofValue(paged.get("itemModel")));
-        final boolean url = KotlinApiViews.present(paged.get("isUrlPaged"));
+        final boolean url = OptionalBlock.isSet(paged.get("isUrlPaged"));
         out.put("urlPaged", OptionalBlock.when(url));
         out.put("cursorPaged", OptionalBlock.when(!url));
         return out;

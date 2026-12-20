@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.rust;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,18 +13,18 @@ class RustTextsTest {
 
     @Test
     void nullFalseAndEmptyAreNotGiven() {
-        assertFalse(RustTexts.given(null));
-        assertFalse(RustTexts.given(false));
-        assertFalse(RustTexts.given(""));
-        assertFalse(RustTexts.given(List.of()));
+        assertFalse(OptionalBlock.isSet(null));
+        assertFalse(OptionalBlock.isSet(false));
+        assertFalse(OptionalBlock.isSet(""));
+        assertFalse(OptionalBlock.isSet(List.of()));
     }
 
     @Test
     void valuesAreGiven() {
-        assertTrue(RustTexts.given(true));
-        assertTrue(RustTexts.given("a"));
-        assertTrue(RustTexts.given(List.of(1)));
-        assertTrue(RustTexts.given(new Object()));
+        assertTrue(OptionalBlock.isSet(true));
+        assertTrue(OptionalBlock.isSet("a"));
+        assertTrue(OptionalBlock.isSet(List.of(1)));
+        assertTrue(OptionalBlock.isSet(new Object()));
     }
 
     @Test

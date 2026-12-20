@@ -31,7 +31,7 @@ public final class GoApiFileView {
 
     /** One item when an operation of the file takes an Options object. */
     public List<Boolean> optionsImports() {
-        return OptionalBlock.when(GoOperationView.set(value("optionsImports")));
+        return OptionalBlock.when(OptionalBlock.isSet(value("optionsImports")));
     }
 
     /** The summary of the tag as a comment, when it has one. */
@@ -46,7 +46,7 @@ public final class GoApiFileView {
 
     /** One item when the tag has a parent. */
     public List<Boolean> tagParents() {
-        return OptionalBlock.when(GoOperationView.set(value("tagParent")));
+        return OptionalBlock.when(OptionalBlock.isSet(value("tagParent")));
     }
 
     /** The external documentation of the tag, when it declares some. */
@@ -63,6 +63,6 @@ public final class GoApiFileView {
 
     private List<String> comment(String key) {
         final Object text = value(key);
-        return OptionalBlock.of(GoOperationView.set(text) ? doc.comment(String.valueOf(text)) : null);
+        return OptionalBlock.of(OptionalBlock.isSet(text) ? doc.comment(String.valueOf(text)) : null);
     }
 }

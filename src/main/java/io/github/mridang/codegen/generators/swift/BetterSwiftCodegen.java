@@ -810,7 +810,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         final Map<String, Object> context = options.context();
         context.put("packageName", packageName);
         decideOptionRows(options.rows(), text -> docText().comment(text));
-        context.put("swiftCursorCopies", OptionalBlock.when(SwiftOperationView.truthy(context.get("hasCursorCopy"))));
+        context.put("swiftCursorCopies", OptionalBlock.when(OptionalBlock.isSet(context.get("hasCursorCopy"))));
         return true;
     }
 
@@ -825,12 +825,12 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     static void decideOptionRows(List<Map<String, Object>> rows, UnaryOperator<String> comment) {
         for (final Map<String, Object> row : rows) {
             final Object description = row.get("description");
-            final boolean required = SwiftOperationView.truthy(row.get("required"));
+            final boolean required = OptionalBlock.isSet(row.get("required"));
             row.put("swiftDocs", OptionalBlock.of(description == null ? null : comment.apply(description.toString())));
-            row.put("swiftDeprecations", OptionalBlock.when(SwiftOperationView.truthy(row.get("deprecated"))));
-            row.put("swiftOptionalMark", !required || SwiftOperationView.truthy(row.get("requiredNullable")) ? "?" : "");
+            row.put("swiftDeprecations", OptionalBlock.when(OptionalBlock.isSet(row.get("deprecated"))));
+            row.put("swiftOptionalMark", !required || OptionalBlock.isSet(row.get("requiredNullable")) ? "?" : "");
             row.put("swiftNilDefaults", OptionalBlock.when(!required));
-            row.put("swiftCopyValue", SwiftOperationView.truthy(row.get("isCursor")) ? "cursor" : row.get("name"));
+            row.put("swiftCopyValue", OptionalBlock.isSet(row.get("isCursor")) ? "cursor" : row.get("name"));
         }
     }
 

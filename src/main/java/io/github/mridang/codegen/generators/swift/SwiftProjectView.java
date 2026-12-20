@@ -17,7 +17,7 @@ public final class SwiftProjectView {
     }
 
     private List<Boolean> when(String key, boolean expected) {
-        return OptionalBlock.when(SwiftOperationView.truthy(properties.get(key)) == expected);
+        return OptionalBlock.when(OptionalBlock.isSet(properties.get(key)) == expected);
     }
 
     /** One item when the package has tests. */

@@ -1,7 +1,7 @@
 package io.github.mridang.codegen.generators.ruby;
 
 import static io.github.mridang.codegen.generators.ruby.RubyClientValues.list;
-import static io.github.mridang.codegen.generators.ruby.RubyClientValues.truthy;
+import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -37,7 +37,7 @@ final class RubyModelValues {
     }
 
     private List<String> comments(@Nullable final Object value) {
-        return OptionalBlock.of(truthy(value) ? doc.comment(text(value)) : null);
+        return OptionalBlock.of(isSet(value) ? doc.comment(text(value)) : null);
     }
 
     private String line(@Nullable final Object value) {
@@ -62,11 +62,11 @@ final class RubyModelValues {
         final Map<String, Object> view = new HashMap<>();
         view.put("defaultedFiles", decided.defaultedFiles());
         final String parentFile = decided.parentFile();
-        view.put("parentFiles", OptionalBlock.of(truthy(parentFile) ? parentFile : null));
+        view.put("parentFiles", OptionalBlock.of(isSet(parentFile) ? parentFile : null));
         putDocs(view, model, decided);
         final String parent = decided.parent();
-        view.put("plainStructs", when(!truthy(parent)));
-        view.put("parents", OptionalBlock.of(truthy(parent) ? parent : null));
+        view.put("plainStructs", when(!isSet(parent)));
+        view.put("parents", OptionalBlock.of(isSet(parent) ? parent : null));
         view.put("enumerations", OptionalBlock.of(decided.enumeration() ? enumeration(model, decided) : null));
         view.put("exclusiveUnions", when(decided.exclusiveUnion()));
         view.put("inclusiveUnions", when(decided.inclusiveUnion()));
@@ -90,7 +90,7 @@ final class RubyModelValues {
 
     private void putDocs(final Map<String, Object> view, final CodegenModel model, final DecidedModel decided) {
         view.put("descriptions", comments(model.description));
-        view.put("undescribed", when(!truthy(model.description)));
+        view.put("undescribed", when(!isSet(model.description)));
         view.put("deprecations", when(decided.notedDeprecated()));
         view.put("links", model.externalDocumentation == null ? List.of() : List.of(Map.of(
                 "url", text(model.externalDocumentation.getUrl()),
@@ -101,7 +101,7 @@ final class RubyModelValues {
         final Map<String, Object> view = new HashMap<>();
         view.put("typeName", decided.typeName());
         view.put("descriptions", comments(model.description));
-        view.put("undescribed", when(!truthy(model.description)));
+        view.put("undescribed", when(!isSet(model.description)));
         view.put("members", members(decided));
         view.put("rawType", text(decided.rawType()));
         return view;
@@ -134,7 +134,7 @@ final class RubyModelValues {
                     variant.freeForm() || variant.anyType() ? null : text(variant.compactTypeText())));
             row.put("byteScalars", when(variant.bytesScalar()));
             row.put("byteLists", when(variant.bytesList()));
-            row.put("named", when(!truthy(variant.bytesKind())));
+            row.put("named", when(!isSet(variant.bytesKind())));
             rows.add(row);
             if (variant.hasClass()) {
                 classes.add(Map.of("typeText", text(variant.typeText()), "snakeName", text(variant.snakeName())));
@@ -146,7 +146,7 @@ final class RubyModelValues {
 
     private static void putDiscriminator(final Map<String, Object> view, final DecidedModel decided) {
         final String discriminator = decided.discriminator();
-        view.put("discriminators", OptionalBlock.of(truthy(discriminator) ? discriminator : null));
+        view.put("discriminators", OptionalBlock.of(isSet(discriminator) ? discriminator : null));
         final List<DecidedModel.Mapping> mapping = decided.allMapping();
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (int i = 0; i < mapping.size(); i++) {
@@ -157,7 +157,7 @@ final class RubyModelValues {
         view.put("mappingBlocks", when(!rows.isEmpty()));
         view.put("mappedBlocks", when(decided.mapped()));
         final String fallback = decided.discriminatorDefault();
-        final boolean defaulted = truthy(fallback);
+        final boolean defaulted = isSet(fallback);
         final boolean byMapping = decided.discriminatedByMapping();
         view.put("defaultedBuilds", OptionalBlock.of(byMapping && defaulted ? fallback : null));
         view.put("strictBuilds", when(byMapping && !defaulted));
@@ -317,7 +317,7 @@ final class RubyModelValues {
         view.put("closedBlocks", when(decided.closed()));
         final String additional = decided.additionalPropertiesType();
         List<Map<String, Object>> open = List.of();
-        if (truthy(additional)) {
+        if (isSet(additional)) {
             open = List.of(additional(decided));
         }
         view.put("additionals", open);
@@ -375,7 +375,7 @@ final class RubyModelValues {
         row.put("optionalTypes", when(!field.required() || (tuple && field.nullable())));
         row.put("omittableTypes", when(!field.required()));
         final String declared = field.defaultText();
-        final boolean defaulted = truthy(declared);
+        final boolean defaulted = isSet(declared);
         row.put("storedDefaults", when(defaulted && field.emptyDefault()));
         row.put("literalDefaults", OptionalBlock.of(defaulted && !field.emptyDefault() ? declared : null));
         return row;

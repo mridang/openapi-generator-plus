@@ -35,7 +35,7 @@ public final class DartApiGroupText {
     }
 
     static void decorateVariant(Map<String, Object> variant) {
-        final boolean described = DartOperationView.present(variant.get("hasDescription"));
+        final boolean described = OptionalBlock.isSet(variant.get("hasDescription"));
         variant.put("dartDescriptions", described
                 ? List.of(BetterDartCodegen.toDartDocProse(Objects.toString(variant.get("description"), "")))
                 : List.of());
@@ -45,7 +45,7 @@ public final class DartApiGroupText {
         for (int i = 0; i < variables.size(); i++) {
             final Map<String, Object> variable = variables.get(i);
             variable.put("dartSeparator", i == variables.size() - 1 ? "" : ", ");
-            variable.put("dartEnumBlocks", OptionalBlock.when(DartOperationView.present(variable.get("hasEnumValues"))));
+            variable.put("dartEnumBlocks", OptionalBlock.when(OptionalBlock.isSet(variable.get("hasEnumValues"))));
         }
     }
 

@@ -53,7 +53,7 @@ public final class SwiftClientView {
     }
 
     private List<Boolean> when(String key) {
-        return OptionalBlock.when(SwiftOperationView.truthy(data.get(key)));
+        return OptionalBlock.when(OptionalBlock.isSet(data.get(key)));
     }
 
     private static List<?> listOf(@Nullable Object value) {
@@ -82,7 +82,7 @@ public final class SwiftClientView {
 
 
     private String literalOf(@Nullable Object value) {
-        return literal.apply(SwiftOperationView.truthy(value) ? String.valueOf(value) : "");
+        return literal.apply(OptionalBlock.isSet(value) ? String.valueOf(value) : "");
     }
 
     /** The declared servers as the servers file prints them. */
@@ -102,7 +102,7 @@ public final class SwiftClientView {
                         "varEnumValuesLiteral", Objects.toString(variable.get("varEnumValuesLiteral"), ""),
                         "separator", k == declared.size() - 1 ? "" : ","));
             }
-            final boolean hasVariables = SwiftOperationView.truthy(server.get("hasVariables"));
+            final boolean hasVariables = OptionalBlock.isSet(server.get("hasVariables"));
             final Object description = server.get("serverDescription");
             servers.add(Map.of(
                     "serverIndex", Objects.toString(server.get("serverIndex"), ""),
@@ -110,7 +110,7 @@ public final class SwiftClientView {
                     "urlLiteral", literalOf(server.get("serverUrl")),
                     "descriptionLiteral", literalOf(description),
                     "nameLiteral", literalOf(server.get("serverName")),
-                    "descriptions", OptionalBlock.of(SwiftOperationView.truthy(description)
+                    "descriptions", OptionalBlock.of(OptionalBlock.isSet(description)
                             ? line.apply(String.valueOf(description))
                             : null),
                     "variables", variables,
@@ -123,7 +123,7 @@ public final class SwiftClientView {
 
     /** The constraint checks of the document, when a model has any. */
     public List<Map<String, Object>> constraints() {
-        if (!SwiftOperationView.truthy(data.get("hasConstraintModels"))) {
+        if (!OptionalBlock.isSet(data.get("hasConstraintModels"))) {
             return List.of();
         }
         final List<Map<String, Object>> models = new ArrayList<>();
@@ -140,7 +140,7 @@ public final class SwiftClientView {
             final Function<String, Object> property = reader(row);
             final Object extensions = property.apply("vendorExtensions");
             final Object wire = extensions instanceof Map ? ((Map<?, ?>) extensions).get("wireLiteral") : null;
-            final boolean hasChecks = SwiftOperationView.truthy(property.apply("hasChecks"));
+            final boolean hasChecks = OptionalBlock.isSet(property.apply("hasChecks"));
             if (hasChecks) {
                 final List<Map<String, Object>> checks = new ArrayList<>();
                 for (final Object check : listOf(property.apply("checks"))) {
@@ -157,8 +157,8 @@ public final class SwiftClientView {
                     "name", Objects.toString(property.apply("name"), ""),
                     "wire", Objects.toString(wire, ""),
                     "checked", OptionalBlock.when(hasChecks),
-                    "nested", OptionalBlock.when(SwiftOperationView.truthy(property.apply("hasNestedModel"))),
-                    "nestedItems", OptionalBlock.when(SwiftOperationView.truthy(property.apply("hasNestedItemsModel")))));
+                    "nested", OptionalBlock.when(OptionalBlock.isSet(property.apply("hasNestedModel"))),
+                    "nestedItems", OptionalBlock.when(OptionalBlock.isSet(property.apply("hasNestedItemsModel")))));
         }
         return Map.of("classname", model.classname, "checkedProperties", checked, "validations", validations);
     }
@@ -178,7 +178,7 @@ public final class SwiftClientView {
 
     /** The call the usage examples make, when the document has an operation fit for one. */
     public List<Map<String, Object>> exampleCalls() {
-        if (!SwiftOperationView.truthy(data.get("hasExampleOperation"))) {
+        if (!OptionalBlock.isSet(data.get("hasExampleOperation"))) {
             return List.of();
         }
         final CodegenOperation operation = (CodegenOperation) Objects.requireNonNull(data.get("exampleOperation"));
@@ -208,7 +208,7 @@ public final class SwiftClientView {
         final List<Map<String, Object>> schemes = new ArrayList<>();
         for (final Object row : listOf(data.get("perSchemeAuthEntries"))) {
             final Map<?, ?> entry = (Map<?, ?>) row;
-            if (SwiftOperationView.truthy(entry.get(flag))) {
+            if (OptionalBlock.isSet(entry.get(flag))) {
                 schemes.add(Map.of(
                         "className", Objects.toString(entry.get("className"), ""),
                         "envVars", SwiftOperationView.items(listOf(entry.get("envVars")), v -> ((Map<?, ?>) v)::get)));
@@ -247,13 +247,13 @@ public final class SwiftClientView {
         final Map<String, List<Object>> texts = new HashMap<>();
         for (final String key : TEXTS) {
             final Object value = data.get(key);
-            texts.put(key, OptionalBlock.of(SwiftOperationView.truthy(value) ? value : null));
+            texts.put(key, OptionalBlock.of(OptionalBlock.isSet(value) ? value : null));
         }
         return texts;
     }
 
     private List<Map<String, Object>> call(String flag, String key, String methodKey) {
-        if (!SwiftOperationView.truthy(data.get(flag))) {
+        if (!OptionalBlock.isSet(data.get(flag))) {
             return List.of();
         }
         final CodegenOperation operation = (CodegenOperation) Objects.requireNonNull(data.get(key + "Operation"));
@@ -337,7 +337,7 @@ public final class SwiftClientView {
                 final CodegenOperation operation = (CodegenOperation) row;
                 final Object decorator = operation.vendorExtensions.get("op");
                 final Map<?, ?> decorators = decorator instanceof Map ? (Map<?, ?>) decorator : Map.of();
-                final boolean scoped = SwiftOperationView.truthy(decorators.get("hasScopeSummary"));
+                final boolean scoped = OptionalBlock.isSet(decorators.get("hasScopeSummary"));
                 rows.add(Map.of(
                         "operationId", operation.operationId,
                         "httpMethod", Objects.toString(operation.httpMethod, ""),
@@ -382,10 +382,10 @@ public final class SwiftClientView {
                     "className", Objects.toString(entry.get("className"), ""),
                     "envVars", variables,
                     "firstEnvVars", variables.isEmpty() ? List.of() : OptionalBlock.of(variables.get(0)),
-                    "metadataUrlTests", OptionalBlock.of(SwiftOperationView.truthy(entry.get("metadataUrlTest"))
+                    "metadataUrlTests", OptionalBlock.of(OptionalBlock.isSet(entry.get("metadataUrlTest"))
                             ? literalOf(entry.get("oauth2MetadataUrl"))
                             : null),
-                    "emptyVariableTests", OptionalBlock.of(SwiftOperationView.truthy(entry.get("hasEmptyVariableBhv"))
+                    "emptyVariableTests", OptionalBlock.of(OptionalBlock.isSet(entry.get("hasEmptyVariableBhv"))
                             ? entry.get("emptyVariableBhv")
                             : null)));
         }
@@ -417,12 +417,12 @@ public final class SwiftClientView {
     /** The first error schema of the document, when it has one. */
     public List<Map<String, Object>> firstErrorSchemas() {
         final List<?> schemas = listOf(data.get("errorSchemas"));
-        if (schemas.isEmpty() || !SwiftOperationView.truthy(data.get("hasErrorSchemas"))) {
+        if (schemas.isEmpty() || !OptionalBlock.isSet(data.get("hasErrorSchemas"))) {
             return List.of();
         }
         final Map<String, Object> schema = new HashMap<>();
         ((Map<?, ?>) schemas.get(0)).forEach((key, value) -> schema.put(String.valueOf(key), value));
-        schema.put("familyParents", OptionalBlock.when(SwiftOperationView.truthy(schema.get("parentIsFamily"))));
+        schema.put("familyParents", OptionalBlock.when(OptionalBlock.isSet(schema.get("parentIsFamily"))));
         return List.of(schema);
     }
 
@@ -430,7 +430,7 @@ public final class SwiftClientView {
     public List<Object> firstApiKeySchemes() {
         final List<Object> schemes = new ArrayList<>();
         for (final Object row : listOf(data.get("perSchemeAuthEntries"))) {
-            if (SwiftOperationView.truthy(((Map<?, ?>) row).get("isFirstApiKeyScheme"))) {
+            if (OptionalBlock.isSet(((Map<?, ?>) row).get("isFirstApiKeyScheme"))) {
                 schemes.add(Objects.requireNonNull(row));
             }
         }

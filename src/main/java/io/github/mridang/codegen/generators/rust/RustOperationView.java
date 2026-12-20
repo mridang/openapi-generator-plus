@@ -37,7 +37,7 @@ public final class RustOperationView {
     }
 
     private static boolean is(@javax.annotation.Nullable Object value) {
-        return RustTexts.given(value);
+        return OptionalBlock.isSet(value);
     }
 
     private Map<String, Object> decorators() {

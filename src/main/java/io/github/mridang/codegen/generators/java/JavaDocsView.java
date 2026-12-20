@@ -34,23 +34,14 @@ public final class JavaDocsView {
         return own != null ? own : properties.get(key);
     }
 
-    private static boolean truthy(@Nullable Object value) {
-        if (value instanceof Boolean) {
-            return (Boolean) value;
-        }
-        if (value instanceof Collection) {
-            return !((Collection<?>) value).isEmpty();
-        }
-        return value != null && !"".equals(value);
-    }
 
     private List<Boolean> when(String key) {
-        return OptionalBlock.when(truthy(value(key)));
+        return OptionalBlock.when(OptionalBlock.isSet(value(key)));
     }
 
     private List<Object> present(String key) {
         final Object found = value(key);
-        return truthy(found) ? List.of(found) : List.of();
+        return OptionalBlock.isSet(found) ? List.of(found) : List.of();
     }
 
     private List<?> rows(String key) {
@@ -91,7 +82,7 @@ public final class JavaDocsView {
     /** The license of the API, with its address when there is one. */
     public List<Map<String, Object>> licenses() {
         final Object name = value("licenseName");
-        if (!truthy(name)) {
+        if (!OptionalBlock.isSet(name)) {
             return List.of();
         }
         return List.of(Map.of("name", String.valueOf(name), "urls", present("licenseUrl")));
@@ -209,7 +200,7 @@ public final class JavaDocsView {
             for (final Object item : operationsOf(group)) {
                 final CodegenOperation operation = (CodegenOperation) item;
                 final Map<?, ?> op = decorators(operation);
-                final boolean scoped = truthy(op.get("hasScopeSummary"));
+                final boolean scoped = OptionalBlock.isSet(op.get("hasScopeSummary"));
                 final Map<String, Object> row = new HashMap<>();
                 row.put("operationId", operation.operationId);
                 row.put("httpMethod", operation.httpMethod);
@@ -231,7 +222,7 @@ public final class JavaDocsView {
         out.put("bodyModels", operation.bodyParam != null && operation.bodyParam.isModel
                 ? List.of(operation.bodyParam.dataType)
                 : List.of());
-        out.put("typedItems", OptionalBlock.when(truthy(op.get("streamTyped"))));
+        out.put("typedItems", OptionalBlock.when(OptionalBlock.isSet(op.get("streamTyped"))));
         out.put("returning", OptionalBlock.when(operation.returnType != null));
         out.put("voiding", OptionalBlock.when(operation.returnType == null));
         final List<Map<String, Object>> passed = new ArrayList<>();
@@ -246,15 +237,15 @@ public final class JavaDocsView {
         final Object paging = op.get("pagination");
         final Map<?, ?> pagination = paging instanceof Map ? (Map<?, ?>) paging : Map.of();
         final Object itemModel = pagination.get("itemModel");
-        out.put("itemModels", truthy(itemModel) ? List.of(String.valueOf(itemModel)) : List.of());
-        out.put("tokenPages", OptionalBlock.when(truthy(pagination.get("isToken"))));
-        out.put("linkPages", OptionalBlock.when(truthy(pagination.get("isLink"))));
+        out.put("itemModels", OptionalBlock.isSet(itemModel) ? List.of(String.valueOf(itemModel)) : List.of());
+        out.put("tokenPages", OptionalBlock.when(OptionalBlock.isSet(pagination.get("isToken"))));
+        out.put("linkPages", OptionalBlock.when(OptionalBlock.isSet(pagination.get("isLink"))));
         return out;
     }
 
     private List<Map<String, Object>> example(String flag, String operationKey, String groupKey) {
         final Object found = value(operationKey);
-        if (!truthy(value(flag)) || !(found instanceof CodegenOperation)) {
+        if (!OptionalBlock.isSet(value(flag)) || !(found instanceof CodegenOperation)) {
             return List.of();
         }
         final Object group = value(groupKey);

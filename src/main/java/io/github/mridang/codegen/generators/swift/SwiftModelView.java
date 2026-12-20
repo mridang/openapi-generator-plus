@@ -77,7 +77,7 @@ public final class SwiftModelView {
     }
 
     private boolean described() {
-        return SwiftOperationView.truthy(model.description);
+        return OptionalBlock.isSet(model.description);
     }
 
     /** The description as comment text, when the schema has one. */
@@ -156,9 +156,9 @@ public final class SwiftModelView {
         }
         return Map.of(
                 "descriptions", OptionalBlock.of(
-                        SwiftOperationView.truthy(var.description) ? comment.apply(var.description) : null),
+                        OptionalBlock.isSet(var.description) ? comment.apply(var.description) : null),
                 "examples", OptionalBlock.of(
-                        SwiftOperationView.truthy(var.example) ? comment.apply(var.example) : null),
+                        OptionalBlock.isSet(var.example) ? comment.apply(var.example) : null),
                 "pluralExamples", examples,
                 "readOnlyNotes", when(field.notedReadOnly()),
                 "writeOnlyNotes", when(field.notedWriteOnly()),
@@ -284,7 +284,7 @@ public final class SwiftModelView {
             return List.of();
         }
         final String fallback = d.discriminatorDefault();
-        final boolean defaulted = SwiftOperationView.truthy(fallback);
+        final boolean defaulted = OptionalBlock.isSet(fallback);
         final List<Map<String, Object>> cases = new ArrayList<>();
         for (final var mapping : d.allMapping()) {
             cases.add(Map.of("value", mapping.value(), "typeName", mapping.typeName()));

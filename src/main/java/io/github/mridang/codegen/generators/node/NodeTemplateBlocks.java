@@ -46,16 +46,13 @@ final class NodeTemplateBlocks {
      * @param literal how a text is written as a TypeScript string literal
      */
     static void putProjectBlocks(Map<String, Object> data, UnaryOperator<String> literal) {
-        data.put("exampleBlocks", OptionalBlock.when(truthy(data.get("generateExamples"))));
-        data.put("testBlocks", OptionalBlock.when(truthy(data.get("generateTests"))));
-        data.put("optionsBarrelBlocks", OptionalBlock.when(truthy(data.get("hasAnyOptionsClasses"))));
+        data.put("exampleBlocks", OptionalBlock.when(OptionalBlock.isSet(data.get("generateExamples"))));
+        data.put("testBlocks", OptionalBlock.when(OptionalBlock.isSet(data.get("generateTests"))));
+        data.put("optionsBarrelBlocks", OptionalBlock.when(OptionalBlock.isSet(data.get("hasAnyOptionsClasses"))));
         data.put("npmNameLiteral", literal.apply(string(data.get("npmName"))));
         data.put("packageVersionLiteral", literal.apply(string(data.get("packageVersion"))));
     }
 
-    static boolean truthy(@Nullable Object value) {
-        return value != null && !Boolean.FALSE.equals(value) && !"".equals(value.toString());
-    }
 
     static String string(@Nullable Object value) {
         return value == null ? "" : value.toString();
