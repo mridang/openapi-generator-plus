@@ -187,25 +187,22 @@ public final class SwiftModelView {
         return rows(required().requiredThenOptional());
     }
 
-    /** One item when a stored field is a tuple, so equality is written out. */
-    public List<Boolean> tupleFields() {
-        return when(required().hasTupleField());
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(required());
     }
 
-    /** One item when the model declares properties. */
-    public List<Boolean> keyed() {
-        return when(required().hasFields());
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(required());
     }
+
 
     /** One item when the model reads and writes itself. */
     public List<Boolean> coded() {
         return when(required().coded());
     }
 
-    /** One item when a property is a password. */
-    public List<Boolean> passwords() {
-        return when(required().hasPassword());
-    }
 
     private boolean open() {
         return required().openProperties();
@@ -267,15 +264,7 @@ public final class SwiftModelView {
         return variants;
     }
 
-    /** One item when a variant of the union is a tuple. */
-    public List<Boolean> tupleVariants() {
-        return when(required().hasTupleVariant());
-    }
 
-    /** One item when no variant of the union is a tuple. */
-    public List<Boolean> plainVariants() {
-        return when(!required().hasTupleVariant());
-    }
 
     /** The discriminator the union is read by, when it declares a mapping. */
     public List<Map<String, Object>> mappings() {
@@ -296,8 +285,4 @@ public final class SwiftModelView {
                 "undefaulted", when(!defaulted)));
     }
 
-    /** One item when the union is read by trying each variant. */
-    public List<Boolean> unmapped() {
-        return when(!required().discriminatedByMapping());
-    }
 }

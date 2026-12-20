@@ -314,7 +314,6 @@ loop vendorExtensions.go.nonNullExtras
 loop vendorExtensions.go.objects
 loop vendorExtensions.go.omitted
 loop vendorExtensions.go.open
-loop vendorExtensions.go.readOnlyNotes
 loop vendorExtensions.go.seededFields
 loop vendorExtensions.go.skipping
 loop vendorExtensions.go.strictDiscriminators
@@ -323,7 +322,6 @@ loop vendorExtensions.go.undescribed
 loop vendorExtensions.go.unread
 loop vendorExtensions.go.variantTypes
 loop vendorExtensions.go.variants
-loop vendorExtensions.go.writeOnlyNotes
 loop vendorExtensions.goDecided
 loop vendorExtensions.goImports
 loop vendorExtensions.pluralExamples

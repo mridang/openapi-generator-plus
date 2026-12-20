@@ -297,7 +297,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | --- | --- | --- |
 {{#rustClient.groups}}
 {{#operation}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.rust.scopeNotes}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.rust.scopeNotes}}{{#vendorExtensions.rust.noScopeNotes}}none{{/vendorExtensions.rust.noScopeNotes}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.rust.when.opHasScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.rust.when.opHasScopeSummary}}{{#vendorExtensions.rust.unless.opHasScopeSummary}}none{{/vendorExtensions.rust.unless.opHasScopeSummary}} |
 {{/operation}}
 {{/rustClient.groups}}
 

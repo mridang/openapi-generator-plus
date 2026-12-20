@@ -36,8 +36,9 @@ class DartOperationViewTest {
     try {
       return (List<?>) DartOperationView.class.getMethod(name).invoke(view);
     } catch (NoSuchMethodException absent) {
-      final DecidedOperationView decided = (DecidedOperationView) op.vendorExtensions.get("decided");
-      return negated ? decided.unless().get(name) : decided.when().get(name);
+      return negated
+          ? view.unless().getOrDefault(name, List.of())
+          : view.when().getOrDefault(name, List.of());
     } catch (ReflectiveOperationException e) {
       throw new IllegalStateException(e);
     }
@@ -51,10 +52,10 @@ class DartOperationViewTest {
     new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opHasOptionsParam", "hasOptionsParam");
     new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opHasOperationExamples", "hasOperationExamples");
     new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opHasExposedExtensions", "hasExposedExtensions");
-    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("recordSeparated", "streamRecordSeparated");
-    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("errorSchemas", "hasErrorSchemaResponses");
-    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("binary", "streamsBinary");
-    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("mediaRangeConsumes", "hasMediaRangeConsumes");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opStreamRecordSeparated", "streamRecordSeparated");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opHasErrorSchemaResponses", "hasErrorSchemaResponses");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opStreamsBinary", "streamsBinary");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opHasMediaRangeConsumes", "hasMediaRangeConsumes");
   }
 
   private void aListHasAnItemExactlyWhenItsDecisionIsTrue(String method, String key) throws ReflectiveOperationException {
@@ -68,8 +69,8 @@ class DartOperationViewTest {
     new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("opStreamOnly", "streamOnly");
     new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("opHasMultipleConsumes", "hasMultipleConsumes");
     new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("opHasOptionsParam", "hasOptionsParam");
-    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("buffered", "streamsBinary");
-    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("exactConsumes", "hasMediaRangeConsumes");
+    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("opStreamsBinary", "streamsBinary");
+    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("opHasMediaRangeConsumes", "hasMediaRangeConsumes");
   }
 
   private void anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse(String method, String key) throws ReflectiveOperationException {
@@ -80,15 +81,15 @@ class DartOperationViewTest {
 
   @Test
   void aPagingListFollowsThePaginationForEachCase() throws ReflectiveOperationException {
-    new DartOperationViewTest().aPagingListFollowsThePagination("urlPaged", "isUrlPaged");
-    new DartOperationViewTest().aPagingListFollowsThePagination("tokenPaged", "isToken");
-    new DartOperationViewTest().aPagingListFollowsThePagination("idPaged", "isId");
-    new DartOperationViewTest().aPagingListFollowsThePagination("offsetPaged", "isOffset");
-    new DartOperationViewTest().aPagingListFollowsThePagination("numberPaged", "isPage");
-    new DartOperationViewTest().aPagingListFollowsThePagination("linkPaged", "isLink");
-    new DartOperationViewTest().aPagingListFollowsThePagination("bodyPaged", "isBody");
-    new DartOperationViewTest().aPagingListFollowsThePagination("hasMore", "hasHasMore");
-    new DartOperationViewTest().aPagingListFollowsThePagination("itemsAreBody", "itemsFromBody");
+    new DartOperationViewTest().aPagingListFollowsThePagination("pagingUrlPaged", "isUrlPaged");
+    new DartOperationViewTest().aPagingListFollowsThePagination("pagingToken", "isToken");
+    new DartOperationViewTest().aPagingListFollowsThePagination("pagingId", "isId");
+    new DartOperationViewTest().aPagingListFollowsThePagination("pagingOffset", "isOffset");
+    new DartOperationViewTest().aPagingListFollowsThePagination("pagingPage", "isPage");
+    new DartOperationViewTest().aPagingListFollowsThePagination("pagingLink", "isLink");
+    new DartOperationViewTest().aPagingListFollowsThePagination("pagingBody", "isBody");
+    new DartOperationViewTest().aPagingListFollowsThePagination("pagingHasHasMore", "hasHasMore");
+    new DartOperationViewTest().aPagingListFollowsThePagination("pagingItemsFromBody", "itemsFromBody");
   }
 
   private void aPagingListFollowsThePagination(String method, String key) throws ReflectiveOperationException {
@@ -99,9 +100,9 @@ class DartOperationViewTest {
 
   @Test
   void itemsAreAPropertyUnlessTheyAreTheBody() {
-    assertThat(view.itemsAreProperty()).hasSize(1);
+    assertThat(view.unless().getOrDefault("pagingItemsFromBody", List.of())).hasSize(1);
     keys.put("pagination", Map.of("itemsFromBody", true));
-    assertThat(view.itemsAreProperty()).isEmpty();
+    assertThat(view.unless().getOrDefault("pagingItemsFromBody", List.of())).isEmpty();
   }
 
   @Test

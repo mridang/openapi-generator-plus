@@ -128,7 +128,7 @@ public class {{classname}} : BaseApi, I{{classname}}
     )
         : base(apiClient, config, authenticator, schemeAuthenticators) { }
     {{#operation}}
-{{#vendorExtensions.cs.bufferedMethods}}
+{{#vendorExtensions.cs.unless.callStreamOnly}}
 
     /// <summary>
     /// {{#vendorExtensions.cs.summaryTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.summaryTexts}}
@@ -136,9 +136,9 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#vendorExtensions.cs.noteTexts}}
     /// <remarks>{{{open}}}{{{first}}}{{{close}}}</remarks>
 {{/vendorExtensions.cs.noteTexts}}
-{{#vendorExtensions.cs.scopeNotes}}
+{{#vendorExtensions.cs.when.callScopeSummary}}
     /// <para>{{{vendorExtensions.op.scopesNote}}}</para>
-{{/vendorExtensions.cs.scopeNotes}}
+{{/vendorExtensions.cs.when.callScopeSummary}}
 {{#vendorExtensions.cs.responseRemarks}}
     /// <remarks>
 {{/vendorExtensions.cs.responseRemarks}}
@@ -203,9 +203,9 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#vendorExtensions.cs.extensionTexts}}
     /// <remarks>{{{open}}}Extension {{{first}}}: {{{second}}}{{{close}}}</remarks>
 {{/vendorExtensions.cs.extensionTexts}}
-    {{#vendorExtensions.cs.returning}}
+    {{#vendorExtensions.cs.when.callReturns}}
     /// <returns><![CDATA[{{{returnType}}}]]></returns>
-    {{/vendorExtensions.cs.returning}}
+    {{/vendorExtensions.cs.when.callReturns}}
 {{#vendorExtensions.cs.externalLinks}}
     /// <seealso href="{{url}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
 {{/vendorExtensions.cs.externalLinks}}
@@ -214,10 +214,10 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#vendorExtensions.cs.deprecations}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.cs.deprecations}}
-    public async {{builtin.Task}}{{#vendorExtensions.cs.taskResults}}<{{{.}}}>{{/vendorExtensions.cs.taskResults}} {{operationId}}Async({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.contentSelectors}}, string? requestContentType = null{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}CancellationToken cancellationToken = default)
+    public async {{builtin.Task}}{{#vendorExtensions.cs.taskResults}}<{{{.}}}>{{/vendorExtensions.cs.taskResults}} {{operationId}}Async({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.when.callSelectsContentType}}, string? requestContentType = null{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}CancellationToken cancellationToken = default)
     {
-        {{#vendorExtensions.cs.returning}}
-        {{builtin.Task}}<ApiResult<{{{returnType}}}>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.forwardedArguments}}{{{separator}}}{{{name}}}{{/vendorExtensions.cs.forwardedArguments}}{{#vendorExtensions.cs.contentSelectors}}, requestContentType{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}cancellationToken);
+        {{#vendorExtensions.cs.when.callReturns}}
+        {{builtin.Task}}<ApiResult<{{{returnType}}}>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.forwardedArguments}}{{{separator}}}{{{name}}}{{/vendorExtensions.cs.forwardedArguments}}{{#vendorExtensions.cs.when.callSelectsContentType}}, requestContentType{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}cancellationToken);
         ApiResult<{{{returnType}}}> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -231,7 +231,7 @@ public class {{classname}} : BaseApi, I{{classname}}
          * JSON null payload is an absent body too: its raw text is non-empty
          * but it decodes to a null reference, so reference-type returns also
          * check the decoded value (boxed, so a value-type return compiles). */
-{{#vendorExtensions.cs.bodyChecks}}
+{{#vendorExtensions.cs.unless.callStreamsBinary}}
         if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
         {
             throw new ApiException(
@@ -240,26 +240,26 @@ public class {{classname}} : BaseApi, I{{classname}}
                 result.Headers,
                 result.RawBody);
         }
-{{/vendorExtensions.cs.bodyChecks}}
+{{/vendorExtensions.cs.unless.callStreamsBinary}}
         return result.Data!;
-        {{/vendorExtensions.cs.returning}}
-        {{#vendorExtensions.cs.voiding}}
-        {{builtin.Task}}<ApiResult<object?>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.forwardedArguments}}{{{separator}}}{{{name}}}{{/vendorExtensions.cs.forwardedArguments}}{{#vendorExtensions.cs.contentSelectors}}, requestContentType{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}cancellationToken);
+        {{/vendorExtensions.cs.when.callReturns}}
+        {{#vendorExtensions.cs.unless.callReturns}}
+        {{builtin.Task}}<ApiResult<object?>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.forwardedArguments}}{{{separator}}}{{{name}}}{{/vendorExtensions.cs.forwardedArguments}}{{#vendorExtensions.cs.when.callSelectsContentType}}, requestContentType{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}cancellationToken);
         _ = await task.ConfigureAwait(false);
-        {{/vendorExtensions.cs.voiding}}
+        {{/vendorExtensions.cs.unless.callReturns}}
     }
 
-{{/vendorExtensions.cs.bufferedMethods}}
+{{/vendorExtensions.cs.unless.callStreamOnly}}
 
     /// <summary>
-    /// {{#vendorExtensions.cs.summaryTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.summaryTexts}}{{#vendorExtensions.cs.bufferedMethods}} (with HTTP info){{/vendorExtensions.cs.bufferedMethods}}
+    /// {{#vendorExtensions.cs.summaryTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.summaryTexts}}{{#vendorExtensions.cs.unless.callStreamOnly}} (with HTTP info){{/vendorExtensions.cs.unless.callStreamOnly}}
     /// </summary>
 {{#vendorExtensions.cs.noteTexts}}
     /// <remarks>{{{open}}}{{{first}}}{{{close}}}</remarks>
 {{/vendorExtensions.cs.noteTexts}}
-{{#vendorExtensions.cs.scopeNotes}}
+{{#vendorExtensions.cs.when.callScopeSummary}}
     /// <para>{{{vendorExtensions.op.scopesNote}}}</para>
-{{/vendorExtensions.cs.scopeNotes}}
+{{/vendorExtensions.cs.when.callScopeSummary}}
 {{#vendorExtensions.cs.responseRemarks}}
     /// <remarks>
 {{/vendorExtensions.cs.responseRemarks}}
@@ -291,9 +291,9 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#vendorExtensions.cs.selectorDocs}}
     /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types ({{{.}}}). Defaults to the first declared type when null.</param>
 {{/vendorExtensions.cs.selectorDocs}}
-{{#vendorExtensions.cs.streamOnlyMethods}}
+{{#vendorExtensions.cs.when.callStreamOnly}}
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
-{{/vendorExtensions.cs.streamOnlyMethods}}
+{{/vendorExtensions.cs.when.callStreamOnly}}
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
 {{#vendorExtensions.cs.exampleMarkers}}
     ///
@@ -313,7 +313,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#vendorExtensions.cs.extensionTexts}}
     /// <remarks>{{{open}}}Extension {{{first}}}: {{{second}}}{{{close}}}</remarks>
 {{/vendorExtensions.cs.extensionTexts}}
-    /// <returns>{{#vendorExtensions.cs.streamOnlyMethods}}The open stream; dispose it (<c>await using</c>) when you stop early.{{/vendorExtensions.cs.streamOnlyMethods}}{{#vendorExtensions.cs.bufferedMethods}}ApiResult containing the response data, status code, raw body, and headers.{{/vendorExtensions.cs.bufferedMethods}}</returns>
+    /// <returns>{{#vendorExtensions.cs.when.callStreamOnly}}The open stream; dispose it (<c>await using</c>) when you stop early.{{/vendorExtensions.cs.when.callStreamOnly}}{{#vendorExtensions.cs.unless.callStreamOnly}}ApiResult containing the response data, status code, raw body, and headers.{{/vendorExtensions.cs.unless.callStreamOnly}}</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>{{#vendorExtensions.cs.errorDocs}}
     /// <exception cref="{{{cref}}}">Thrown on HTTP {{{status}}}{{#schemas}} with a <see cref="{{{.}}}"/> body{{/schemas}}.</exception>{{/vendorExtensions.cs.errorDocs}}
 {{#vendorExtensions.cs.deprecations}}
@@ -329,7 +329,7 @@ public class {{classname}} : BaseApi, I{{classname}}
     private async {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{operationId}}PageAsync({{#vendorExtensions.cs.pageArguments}}{{>api/declared_argument}}, {{/vendorExtensions.cs.pageArguments}}string? pageUrl, CancellationToken cancellationToken)
 {{/vendorExtensions.cs.urlPagedMethods}}
 {{#vendorExtensions.cs.plainMethods}}
-    public async {{builtin.Task}}<{{#vendorExtensions.cs.streamOnlyMethods}}{{{returnType}}}{{/vendorExtensions.cs.streamOnlyMethods}}{{#vendorExtensions.cs.bufferedMethods}}ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>{{/vendorExtensions.cs.bufferedMethods}}> {{operationId}}{{#vendorExtensions.cs.streamOnlyMethods}}StreamAsync{{/vendorExtensions.cs.streamOnlyMethods}}{{#vendorExtensions.cs.bufferedMethods}}WithHttpInfoAsync{{/vendorExtensions.cs.bufferedMethods}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.contentSelectors}}, string? requestContentType = null{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}{{#vendorExtensions.cs.streamOnlyMethods}}StreamOptions? streamOptions = null, {{/vendorExtensions.cs.streamOnlyMethods}}CancellationToken cancellationToken = default)
+    public async {{builtin.Task}}<{{#vendorExtensions.cs.when.callStreamOnly}}{{{returnType}}}{{/vendorExtensions.cs.when.callStreamOnly}}{{#vendorExtensions.cs.unless.callStreamOnly}}ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>{{/vendorExtensions.cs.unless.callStreamOnly}}> {{operationId}}{{#vendorExtensions.cs.when.callStreamOnly}}StreamAsync{{/vendorExtensions.cs.when.callStreamOnly}}{{#vendorExtensions.cs.unless.callStreamOnly}}WithHttpInfoAsync{{/vendorExtensions.cs.unless.callStreamOnly}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.when.callSelectsContentType}}, string? requestContentType = null{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}{{#vendorExtensions.cs.when.callStreamOnly}}StreamOptions? streamOptions = null, {{/vendorExtensions.cs.when.callStreamOnly}}CancellationToken cancellationToken = default)
 {{/vendorExtensions.cs.plainMethods}}
     {
 {{! L10: only guard `options` against null when the Options arg is non-nullable
@@ -353,7 +353,7 @@ public class {{classname}} : BaseApi, I{{classname}}
         }
 {{/vendorExtensions.cs.emptyGuards}}
 {{/pathParams}}
-{{#vendorExtensions.cs.requiredOptions}}
+{{#vendorExtensions.cs.when.callOptionsRequired}}
         if (options is null)
         {
             /* A null Options object reads as its first missing required
@@ -372,7 +372,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/cookieParams}}
         }
         ArgumentNullException.ThrowIfNull(options);
-{{/vendorExtensions.cs.requiredOptions}}
+{{/vendorExtensions.cs.when.callOptionsRequired}}
 {{#queryParams}}
 {{>api/required_guard}}
 {{/queryParams}}
@@ -597,7 +597,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/vendorExtensions.cs.optionalFields}}
 {{/formParams}}
 {{/vendorExtensions.cs.formBlocks}}
-{{#vendorExtensions.cs.contentSelectors}}
+{{#vendorExtensions.cs.when.callSelectsContentType}}
         /* Multi-consume operation: reject an unrecognised requestContentType
          * client-side so a typo never rides the wire as an undeclared
          * Content-Type (matching java/elixir and the other SDKs); null defaults
@@ -606,7 +606,7 @@ public class {{classname}} : BaseApi, I{{classname}}
         if (requestContentType != null)
         {
             string[] declaredContentTypes = { {{{vendorExtensions.cs.declaredContentTypes}}} };
-{{#vendorExtensions.cs.mediaRangeChecks}}
+{{#vendorExtensions.cs.when.callMediaRanges}}
             /* D216: a concrete type inside a declared media range is accepted;
              * a range itself is never sent as a Content-Type. */
             string chosenEssence = requestContentType.Split(';', 2)[0].Trim();
@@ -618,17 +618,17 @@ public class {{classname}} : BaseApi, I{{classname}}
                 && System.Array.Exists({{vendorExtensions.op.helperName}}MediaRangePrefixes, prefix => chosenEssence.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase));
             if (requestContentType.Contains('*', System.StringComparison.Ordinal)
                 || (System.Array.IndexOf(declaredContentTypes, requestContentType) < 0 && !inDeclaredRange))
-{{/vendorExtensions.cs.mediaRangeChecks}}
-{{#vendorExtensions.cs.exactTypeChecks}}
+{{/vendorExtensions.cs.when.callMediaRanges}}
+{{#vendorExtensions.cs.unless.callMediaRanges}}
             if (System.Array.IndexOf(declaredContentTypes, requestContentType) < 0)
-{{/vendorExtensions.cs.exactTypeChecks}}
+{{/vendorExtensions.cs.unless.callMediaRanges}}
             {
                 throw new System.ArgumentException(
                     $"Unsupported request content-type '{requestContentType}' for {{operationId}}; declared types are [{string.Join(", ", declaredContentTypes)}]");
             }
             effectiveRequestContentType = requestContentType;
         }
-{{/vendorExtensions.cs.contentSelectors}}
+{{/vendorExtensions.cs.when.callSelectsContentType}}
 {{#vendorExtensions.cs.urlPagedMethods}}
         if (pageUrl != null)
         {
@@ -643,7 +643,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                 headerParams,
                 {{#vendorExtensions.cs.formBlocks}}formBody{{/vendorExtensions.cs.formBlocks}}{{#vendorExtensions.cs.bodyNames}}{{{.}}}{{/vendorExtensions.cs.bodyNames}}{{#vendorExtensions.cs.orderedNames}}{{{.}}}{{/vendorExtensions.cs.orderedNames}}{{#vendorExtensions.cs.noBodies}}null{{/vendorExtensions.cs.noBodies}},
                 {{#vendorExtensions.cs.acceptLists}}{{vendorExtensions.op.helperName}}Accepts{{/vendorExtensions.cs.acceptLists}}{{#vendorExtensions.cs.noAccepts}}[]{{/vendorExtensions.cs.noAccepts}},
-                {{#vendorExtensions.cs.contentSelectors}}effectiveRequestContentType{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.cs.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.cs.fixedContentTypes}},
+                {{#vendorExtensions.cs.when.callSelectsContentType}}effectiveRequestContentType{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.cs.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.cs.fixedContentTypes}},
 {{#vendorExtensions.cs.typedResults}}
                 typeof({{{returnType}}}),
 {{/vendorExtensions.cs.typedResults}}
@@ -687,25 +687,25 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/fallbacks}}
                 }{{/vendorExtensions.cs.statusDecoders}}{{#vendorExtensions.cs.terminators}},
                 terminator: {{{.}}}{{/vendorExtensions.cs.terminators}}{{#vendorExtensions.cs.textStreams}},
-                text: true{{/vendorExtensions.cs.textStreams}}{{#vendorExtensions.cs.streamOnlyMethods}},
-                streamOptions: streamOptions{{/vendorExtensions.cs.streamOnlyMethods}}{{#vendorExtensions.cs.recordSeparatedStreams}},
+                text: true{{/vendorExtensions.cs.textStreams}}{{#vendorExtensions.cs.when.callStreamOnly}},
+                streamOptions: streamOptions{{/vendorExtensions.cs.when.callStreamOnly}}{{#vendorExtensions.cs.recordSeparatedStreams}},
                 recordSeparated: true{{/vendorExtensions.cs.recordSeparatedStreams}},
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
-                rawQuery: {{#vendorExtensions.cs.urlPagedMethods}}pageUrl == null ? options?.RawQuery : null{{/vendorExtensions.cs.urlPagedMethods}}{{#vendorExtensions.cs.plainMethods}}options?.RawQuery{{/vendorExtensions.cs.plainMethods}}{{#vendorExtensions.cs.typedErrors}},
+                rawQuery: {{#vendorExtensions.cs.urlPagedMethods}}pageUrl == null ? options?.RawQuery : null{{/vendorExtensions.cs.urlPagedMethods}}{{#vendorExtensions.cs.plainMethods}}options?.RawQuery{{/vendorExtensions.cs.plainMethods}}{{#vendorExtensions.cs.when.callTypedErrors}},
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
 {{#vendorExtensions.decided.callErrorSchemaResponses}}
                     ["{{{status}}}"] = {{{schemaClassName}}}.FromErrorResponse,
 {{/vendorExtensions.decided.callErrorSchemaResponses}}
-                }{{/vendorExtensions.cs.typedErrors}}
+                }{{/vendorExtensions.cs.when.callTypedErrors}}
             )
             .ConfigureAwait(false);
     }
-{{#vendorExtensions.cs.pagedMethods}}
+{{#vendorExtensions.cs.when.callPaged}}
 {{>api/operation_pages}}
-{{/vendorExtensions.cs.pagedMethods}}
+{{/vendorExtensions.cs.when.callPaged}}
     {{/operation}}
 }
 {{/csOperationGroups}}

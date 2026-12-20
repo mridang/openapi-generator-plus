@@ -53,8 +53,14 @@ public final class RustFieldView {
         return List.of(field());
     }
 
-    public List<Boolean> holdsTag() {
-        return when(field().holdsDiscriminator());
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(field(), shape());
+    }
+
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(field(), shape());
     }
 
     public List<Boolean> plain() {
@@ -91,13 +97,7 @@ public final class RustFieldView {
                 OptionalBlock.isSet(property.example) ? docText.comment(RustTexts.text(property.example)) : null);
     }
 
-    public List<Boolean> readOnly() {
-        return when(field().readOnly());
-    }
 
-    public List<Boolean> writeOnly() {
-        return when(field().writeOnly());
-    }
 
     public List<Map<String, Object>> namedExamples() {
         final List<Map<String, Object>> examples = new ArrayList<>();
@@ -177,9 +177,6 @@ public final class RustFieldView {
         return when(shape().map() && !shape().freeForm() && !bytes());
     }
 
-    public List<Boolean> uuid() {
-        return when(shape().uuid());
-    }
 
     public List<Boolean> uuidWithoutDefault() {
         return when(shape().uuid() && !defaulted());
@@ -193,7 +190,4 @@ public final class RustFieldView {
         return when(!defaulted());
     }
 
-    public List<Boolean> skippedWhenNone() {
-        return when(!field().writesNull());
-    }
 }

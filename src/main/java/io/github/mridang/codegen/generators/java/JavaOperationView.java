@@ -95,9 +95,14 @@ public final class JavaOperationView {
         return when(call().callReturns());
     }
 
-    /** One item when the operation returns nothing. */
-    public List<Boolean> returningNothing() {
-        return when(!call().callReturns());
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(call());
+    }
+
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(call());
     }
 
     /** One item when the operation is deprecated. */
@@ -290,40 +295,16 @@ public final class JavaOperationView {
         return BetterJavaCodegen.escapeForJavaString(operation.path);
     }
 
-    /** One item when the only method of the operation is its stream method. */
-    public List<Boolean> streamOnly() {
-        return when(call().callStreamOnly());
-    }
 
-    /** One item when the operation has its ordinary methods. */
-    public List<Boolean> ordinary() {
-        return when(!call().callStreamOnly());
-    }
 
-    /** One item when the streamed items have a declared type. */
-    public List<Boolean> streamTyped() {
-        return when(call().callStreamTyped());
-    }
 
-    /** One item when the streamed items have no declared type. */
-    public List<Boolean> streamUntyped() {
-        return when(!call().callStreamTyped());
-    }
 
     /** One item when the operation keeps the type of its decoded result. */
     public List<Boolean> resultTypeReferences() {
         return when(call().callReturns() && !call().callStreamsBinary() && !call().callStreamOnly());
     }
 
-    /** One item when the operation streams server-sent events. */
-    public List<Boolean> serverSentEvents() {
-        return when(call().callStreamsSse());
-    }
 
-    /** One item when the operation streams something other than server-sent events. */
-    public List<Boolean> jsonLines() {
-        return when(!call().callStreamsSse());
-    }
 
     /** The terminating event, when one is configured. */
     public List<String> terminators() {
@@ -442,10 +423,6 @@ public final class JavaOperationView {
         return when(selectsContentType() && !call().callMediaRanges());
     }
 
-    /** One item when the operation is called without credentials. */
-    public List<Boolean> anonymousAuth() {
-        return when(call().callAnonymous());
-    }
 
     /** One item when a requirement of the operation needs several schemes at once. */
     public List<Boolean> requirementAuth() {
@@ -462,20 +439,8 @@ public final class JavaOperationView {
         return when(!call().callAnonymous() && !call().callNamesSchemes());
     }
 
-    /** One item when the call takes per-call settings. */
-    public List<Boolean> settings() {
-        return when(call().callPassesSettings());
-    }
 
-    /** One item when the call takes no per-call settings. */
-    public List<Boolean> noSettings() {
-        return when(!call().callPassesSettings());
-    }
 
-    /** One item when the options object may be left out. */
-    public List<Boolean> optionalOptions() {
-        return when(call().callOptionsOptional());
-    }
 
     /** One item when the options object must be given. */
     public List<Boolean> mandatoryOptions() {
@@ -487,15 +452,7 @@ public final class JavaOperationView {
         return when(OptionalBlock.isSet(operation.vendorExtensions.get("hasOptionalBodyOnly")));
     }
 
-    /** One item when a declared error response has a class of its own. */
-    public List<Boolean> typedErrors() {
-        return when(call().callTypedErrors());
-    }
 
-    /** One item when no declared error response has a class of its own. */
-    public List<Boolean> untypedErrors() {
-        return when(!call().callTypedErrors());
-    }
 
     /** The error responses with a class of their own, each with the separator that follows it. */
     public List<Map<String, Object>> errorFactories() {
@@ -508,15 +465,7 @@ public final class JavaOperationView {
         return out;
     }
 
-    /** One item when the answer is a byte stream. */
-    public List<Boolean> binary() {
-        return when(call().callStreamsBinary());
-    }
 
-    /** One item when the answer is decoded. */
-    public List<Boolean> decoded() {
-        return when(!call().callStreamsBinary());
-    }
 
     /** One item when the answer is decoded as the kept result type. */
     public List<Boolean> decodedValue() {
@@ -528,10 +477,6 @@ public final class JavaOperationView {
         return when(!call().callStreamsBinary() && !call().callReturns());
     }
 
-    /** One item when several success responses declare their own schema. */
-    public List<Boolean> multipleSuccesses() {
-        return when(call().callMultipleSuccesses());
-    }
 
     /** One item when a decoded answer picks its schema by status. */
     public List<Boolean> statusDecoder() {
@@ -554,10 +499,6 @@ public final class JavaOperationView {
         return out;
     }
 
-    /** One item when the operation gets a paged method. */
-    public List<Boolean> paged() {
-        return when(call().callPaged());
-    }
 
     /** One item when the next page is a URL the answer names. */
     public List<Boolean> urlPaged() {

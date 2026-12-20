@@ -120,15 +120,16 @@ public final class SwiftRequestParameter {
         return java.util.Collections.nCopies(count, true);
     }
 
-    /** One item when the checked value may be null. */
-    public List<Boolean> nullableGuards() {
-        return when(decided().queryRequiredNullable());
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided());
     }
 
-    /** One item when the checked value is never null. */
-    public List<Boolean> presentGuards() {
-        return when(!decided().queryRequiredNullable());
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided());
     }
+
 
     /** One item when a path value declared with content is serialized as a document. */
     public List<Boolean> contentValues() {
@@ -140,15 +141,7 @@ public final class SwiftRequestParameter {
         return when(!content());
     }
 
-    /** One item when a path value keeps its reserved characters. */
-    public List<Boolean> reservedPaths() {
-        return when(decided().pathAllowReserved());
-    }
 
-    /** One item when the query parameter is required and may be null. */
-    public List<Boolean> nullableQueries() {
-        return when(decided().queryRequiredNullable());
-    }
 
     private boolean plainQuery() {
         return !decided().queryRequiredNullable();
@@ -206,10 +199,6 @@ public final class SwiftRequestParameter {
         return when(!optionsRequired());
     }
 
-    /** One item when a cookie is written as the pairs of its style. */
-    public List<Boolean> pairCookies() {
-        return when(decided().cookieStyle());
-    }
 
     /** One item when a cookie is written as one value declared with content. */
     public List<Boolean> contentCookies() {
@@ -221,10 +210,6 @@ public final class SwiftRequestParameter {
         return when(!decided().cookieStyle() && !content());
     }
 
-    /** One item when a cookie is written as one checked value. */
-    public List<Boolean> valueCookies() {
-        return when(!decided().cookieStyle());
-    }
 
     /** The variable that holds a form field where it is written. */
     public String formValue() {
@@ -251,10 +236,6 @@ public final class SwiftRequestParameter {
         return when(!parameter.required && mayBeAbsent());
     }
 
-    /** One item when a form field is serialized with its style. */
-    public List<Boolean> styledFields() {
-        return when(decided().formStyled());
-    }
 
     /** One item when a form field is a calendar date. */
     public List<Boolean> dateFields() {
@@ -266,15 +247,7 @@ public final class SwiftRequestParameter {
         return when(!decided().formStyled() && !parameter.isDate);
     }
 
-    /** One item when a form field keeps its reserved characters. */
-    public List<Boolean> reservedFields() {
-        return when(decided().formAllowReserved());
-    }
 
-    /** One item when a form field is wrapped with the encoding of its part. */
-    public List<Boolean> encodedParts() {
-        return when(decided().partEncoded());
-    }
 
     /** The declared content type of the part, when it has one. */
     public List<Object> partContentTypes() {

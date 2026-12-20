@@ -67,4 +67,28 @@ class DecidedFlagsTest {
             .compile("{{#when.yes}}a{{/when.yes}}{{#when.no}}x{{/when.no}}-{{#unless.no}}b{{/unless.no}}")
             .execute(data));
   }
+
+  /** A second view, so that a flag can come from either of two. */
+  public static final class Other {
+    public boolean other() {
+      return true;
+    }
+
+    public boolean yes() {
+      return true;
+    }
+  }
+
+  @Test
+  void aFlagCanComeFromEitherOfSeveralViews() {
+    final Map<String, List<Boolean>> when = DecidedFlags.when(new View(), new Other());
+    assertEquals(List.of(true), when.get("other"));
+    assertEquals(List.of(true), when.get("text"));
+  }
+
+  @Test
+  void aFlagOnTwoViewsIsRefused() {
+    assertThrows(
+        IllegalArgumentException.class, () -> DecidedFlags.when(new View(), new Other()).get("yes"));
+  }
 }

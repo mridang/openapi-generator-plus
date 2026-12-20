@@ -6,33 +6,33 @@
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
   /// call of [{{vendorExtensions.op.httpInfoName}}], with the same options on each page.
-{{#vendorExtensions.dartOp.tokenPaged}}
+{{#vendorExtensions.dartOp.when.pagingToken}}
   /// The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is where the list starts, and the
   /// page after each one is requested with the `{{vendorExtensions.op.pagination.responseProperty}}` it returned.
-{{/vendorExtensions.dartOp.tokenPaged}}
-{{#vendorExtensions.dartOp.idPaged}}
+{{/vendorExtensions.dartOp.when.pagingToken}}
+{{#vendorExtensions.dartOp.when.pagingId}}
   /// The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is where the list starts, the
   /// page after each one is requested with the `{{vendorExtensions.op.pagination.responseProperty}}` it returned,
   /// and the list ends when its `{{vendorExtensions.op.pagination.hasMoreProperty}}` is false.
-{{/vendorExtensions.dartOp.idPaged}}
-{{#vendorExtensions.dartOp.offsetPaged}}
+{{/vendorExtensions.dartOp.when.pagingId}}
+{{#vendorExtensions.dartOp.when.pagingOffset}}
   /// The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is the offset of the first
   /// item, and each page after one is requested at the offset past the items it received. The list ends on an
-  /// empty page{{#vendorExtensions.dartOp.hasMore}} or when its `{{vendorExtensions.op.pagination.hasMoreProperty}}` is false{{/vendorExtensions.dartOp.hasMore}}.
-{{/vendorExtensions.dartOp.offsetPaged}}
-{{#vendorExtensions.dartOp.numberPaged}}
+  /// empty page{{#vendorExtensions.dartOp.when.pagingHasHasMore}} or when its `{{vendorExtensions.op.pagination.hasMoreProperty}}` is false{{/vendorExtensions.dartOp.when.pagingHasHasMore}}.
+{{/vendorExtensions.dartOp.when.pagingOffset}}
+{{#vendorExtensions.dartOp.when.pagingPage}}
   /// The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is the page number of the first
   /// request, and each page after one is requested with the next page number. The list ends on an empty
-  /// page{{#vendorExtensions.dartOp.hasMore}} or when its `{{vendorExtensions.op.pagination.hasMoreProperty}}` is false{{/vendorExtensions.dartOp.hasMore}}.
-{{/vendorExtensions.dartOp.numberPaged}}
-{{#vendorExtensions.dartOp.linkPaged}}
+  /// page{{#vendorExtensions.dartOp.when.pagingHasHasMore}} or when its `{{vendorExtensions.op.pagination.hasMoreProperty}}` is false{{/vendorExtensions.dartOp.when.pagingHasHasMore}}.
+{{/vendorExtensions.dartOp.when.pagingPage}}
+{{#vendorExtensions.dartOp.when.pagingLink}}
   /// The page after each one is the `rel="next"` link of its `Link` header, followed only within
   /// the origin of the client.
-{{/vendorExtensions.dartOp.linkPaged}}
-{{#vendorExtensions.dartOp.bodyPaged}}
+{{/vendorExtensions.dartOp.when.pagingLink}}
+{{#vendorExtensions.dartOp.when.pagingBody}}
   /// The page after each one is the URL in its `{{vendorExtensions.op.pagination.nextUrlProperty}}` property,
   /// followed only within the origin of the client.
-{{/vendorExtensions.dartOp.bodyPaged}}
+{{/vendorExtensions.dartOp.when.pagingBody}}
 {{#vendorExtensions.dartOp.optionsArgument}}
   /// `options` {{#vendorExtensions.decided.when.opHasOptionsParam}}options for query, header, form, and cookie parameters{{/vendorExtensions.decided.when.opHasOptionsParam}}{{#vendorExtensions.decided.unless.opHasOptionsParam}}options carrying the per-call timeout, headers and retry budget{{/vendorExtensions.decided.unless.opHasOptionsParam}}
 {{/vendorExtensions.dartOp.optionsArgument}}

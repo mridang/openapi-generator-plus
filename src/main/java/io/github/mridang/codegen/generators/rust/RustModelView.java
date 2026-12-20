@@ -43,8 +43,14 @@ public final class RustModelView {
         return when(OptionalBlock.isSet(model.vendorExtensions.get("hasModelImportLines")));
     }
 
-    public List<Boolean> positional() {
-        return when(model().positional());
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(model());
+    }
+
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(model());
     }
 
     /** The fields of a tuple as the items of its type. */
@@ -125,25 +131,13 @@ public final class RustModelView {
         return when(model().notedDeprecated());
     }
 
-    public List<Boolean> debugDerive() {
-        return when(!model().hasSecrets());
-    }
 
-    public List<Boolean> hashable() {
-        return when(model().hashable());
-    }
 
     public List<Boolean> defaultDerive() {
         return when(!model().seedsDefaults() && model().defaultable());
     }
 
-    public List<Boolean> closed() {
-        return when(model().closed());
-    }
 
-    public List<Boolean> open() {
-        return when(model().openProperties());
-    }
 
     private boolean additionalBytes() {
         final Shape shape = model().additionalShape();
@@ -162,9 +156,6 @@ public final class RustModelView {
         return when(model().openProperties() && !additionalBytes());
     }
 
-    public List<Boolean> secrets() {
-        return when(model().hasSecrets());
-    }
 
     /** The fields of a hand-written Debug impl, each shown or masked. */
     public List<Map<String, Object>> debugFields() {
@@ -183,9 +174,6 @@ public final class RustModelView {
         return model().fields();
     }
 
-    public List<Boolean> withFields() {
-        return when(model().hasFields());
-    }
 
     public List<Boolean> writtenDefault() {
         return when(model().hasFields() && model().seedsDefaults() && model().defaultable());
@@ -202,9 +190,6 @@ public final class RustModelView {
         return OptionalBlock.of(OptionalBlock.isSet(variant) ? variant : null);
     }
 
-    public List<Boolean> noDefaultVariant() {
-        return when(!OptionalBlock.isSet(model().discriminatorDefault()));
-    }
 
     /** The variants of an undiscriminated oneOf, each with how its value is decoded. */
     public List<Map<String, Object>> decodedVariants() {

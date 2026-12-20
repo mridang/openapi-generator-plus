@@ -1129,9 +1129,14 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return when(model.vars.isEmpty());
         }
 
-        /** The separator before the undeclared properties in the string form. */
-        public List<Boolean> additionalSeparators() {
-            return when(decided().hasFields());
+        /** The flags of the shared views this view reads, by name, printed when they are set. */
+        public java.util.Map<String, List<Boolean>> when() {
+            return io.github.mridang.codegen.generators.DecidedFlags.when(decided());
+        }
+
+        /** The flags of the shared views this view reads, by name, printed when they are not set. */
+        public java.util.Map<String, List<Boolean>> unless() {
+            return io.github.mridang.codegen.generators.DecidedFlags.unless(decided());
         }
     }
 
@@ -1228,9 +1233,14 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return when(!decided().inherited() && decided().guarded());
         }
 
-        /** The property's own declaration, which an inherited property does not have. */
-        public List<Boolean> declared() {
-            return when(!decided().inherited());
+        /** The flags of the shared views this view reads, by name, printed when they are set. */
+        public java.util.Map<String, List<Boolean>> when() {
+            return io.github.mridang.codegen.generators.DecidedFlags.when(decided());
+        }
+
+        /** The flags of the shared views this view reads, by name, printed when they are not set. */
+        public java.util.Map<String, List<Boolean>> unless() {
+            return io.github.mridang.codegen.generators.DecidedFlags.unless(decided());
         }
 
         public List<CSharpXmlText> descriptionTexts() {
@@ -1253,21 +1263,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return out;
         }
 
-        public List<Boolean> readOnlys() {
-            return when(decided().readOnly());
-        }
 
-        public List<Boolean> writeOnlys() {
-            return when(decided().writeOnly());
-        }
 
         public List<Boolean> deprecations() {
             return when(decided().deprecated());
         }
 
-        public List<Boolean> obsoletes() {
-            return when(decided().obsolete());
-        }
 
         public List<String> annotationLines() {
             return decided().annotationLines();
@@ -1301,9 +1302,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return when(decided().defaultText() == null && !decided().guarded());
         }
 
-        public List<Boolean> requiredModifiers() {
-            return when(decided().required());
-        }
 
         /** The enum member an optional property takes from a default declared beside its reference. */
         public List<Map<String, Object>> enumDefaults() {
@@ -1334,13 +1332,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return when(model.vars.indexOf(property) != 0);
         }
 
-        public List<Boolean> redactions() {
-            return when(decided().redacted());
-        }
 
-        public List<Boolean> describedValues() {
-            return when(!decided().redacted());
-        }
     }
 
     @Override
@@ -1739,9 +1731,14 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return CSharpXmlText.ifPresent(op.notes);
         }
 
-        /** The paragraph that names the scopes the operation needs. */
-        public List<Boolean> scopeNotes() {
-            return when(OptionalBlock.isSet(call().callScopeSummary()));
+        /** The flags of the shared views this view reads, by name, printed when they are set. */
+        public java.util.Map<String, List<Boolean>> when() {
+            return io.github.mridang.codegen.generators.DecidedFlags.when(call());
+        }
+
+        /** The flags of the shared views this view reads, by name, printed when they are not set. */
+        public java.util.Map<String, List<Boolean>> unless() {
+            return io.github.mridang.codegen.generators.DecidedFlags.unless(call());
         }
 
         /** The tags around the descriptions of the responses, when there is any. */
@@ -1806,20 +1803,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     : List.of(externalLink(op.externalDocs.getUrl(), op.externalDocs.getDescription()));
         }
 
-        /** The members of an operation that returns a value. */
-        public List<Boolean> returning() {
-            return when(call().callReturns());
-        }
 
-        /** The members of an operation that returns nothing. */
-        public List<Boolean> voiding() {
-            return when(!call().callReturns());
-        }
 
-        /** The check that a response carried a body, which a stream of bytes does not need. */
-        public List<Boolean> bodyChecks() {
-            return when(!call().callStreamsBinary());
-        }
 
         /** The quoted response types the operation accepts, joined, when it declares any. */
         public List<String> acceptLists() {
@@ -1839,20 +1824,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return List.of(String.join(", ", out));
         }
 
-        /** The selection of the request content type, when the operation offers one. */
-        public List<Boolean> contentSelectors() {
-            return when(call().callSelectsContentType());
-        }
 
-        /** The check of a chosen content type against declared media ranges. */
-        public List<Boolean> mediaRangeChecks() {
-            return when(call().callMediaRanges());
-        }
 
-        /** The check of a chosen content type against the declared types alone. */
-        public List<Boolean> exactTypeChecks() {
-            return when(!call().callMediaRanges());
-        }
 
         /** What an operation with cookie parameters adds. */
         public List<Boolean> cookieBlocks() {
@@ -1864,10 +1837,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return when(!op.formParams.isEmpty());
         }
 
-        /** The error classes of an operation that declares error schemas. */
-        public List<Boolean> typedErrors() {
-            return when(call().callTypedErrors());
-        }
 
         /** The operation id of the document as the body of a string literal. */
         public String specIdLiteral() {
@@ -1884,30 +1853,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return when(call().callDeprecated());
         }
 
-        /** The members of an operation that is only offered as a stream. */
-        public List<Boolean> streamOnlyMethods() {
-            return when(call().callStreamOnly());
-        }
 
-        /** The members of an operation that answers with a whole response. */
-        public List<Boolean> bufferedMethods() {
-            return when(!call().callStreamOnly());
-        }
 
-        /** The words for a stream of server-sent events. */
-        public List<Boolean> sseStreams() {
-            return when(call().callStreamsSse());
-        }
 
-        /** The words for a stream of JSON Lines. */
-        public List<Boolean> jsonLinesStreams() {
-            return when(call().callStreamsJsonLines());
-        }
 
-        /** The paginator members of a paged operation. */
-        public List<Boolean> pagedMethods() {
-            return when(call().callPaged());
-        }
 
         /** The text of a list that pages by token. */
         public List<Boolean> tokenPages() {
@@ -1944,15 +1893,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return when(call().callSignature().stream().anyMatch(DecidedOperationView.Argument::argOptions));
         }
 
-        /** The check of an Options object that must be passed. */
-        public List<Boolean> requiredOptions() {
-            return when(call().callOptionsRequired());
-        }
 
-        /** The default of an Options object that may be left out. */
-        public List<Boolean> optionalOptions() {
-            return when(!call().callOptionsRequired());
-        }
 
         /** The Options object of the first page, for a list that sends a cursor in it. */
         public List<Boolean> cursorOptions() {

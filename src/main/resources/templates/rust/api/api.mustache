@@ -168,7 +168,7 @@ impl {{classname}} {
         self
     }
 {{#operation}}
-{{#vendorExtensions.rust.streamOnly}}
+{{#vendorExtensions.rust.when.opStreamOnly}}
 
 {{#vendorExtensions.rust.summaries}}
     /// {{{vendorExtensions.decided.opSummaryDoc}}}
@@ -176,9 +176,9 @@ impl {{classname}} {
 {{#vendorExtensions.rust.notes}}
     /// {{{.}}}
 {{/vendorExtensions.rust.notes}}
-{{#vendorExtensions.rust.scopeNotes}}
+{{#vendorExtensions.rust.when.opHasScopeSummary}}
     /// {{{vendorExtensions.decided.opScopesNoteDoc}}}
-{{/vendorExtensions.rust.scopeNotes}}
+{{/vendorExtensions.rust.when.opHasScopeSummary}}
 {{#vendorExtensions.rust.responseSummaries}}
     /// {{{.}}}
 {{/vendorExtensions.rust.responseSummaries}}
@@ -197,9 +197,9 @@ impl {{classname}} {
     /// * `{{paramName}}`: {{{descriptionDoc}}}
 {{/vendorExtensions.rust.parameterDocs}}
 {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.optionsDoc}}}{{/vendorExtensions.decided.opSignatureArgs}}    /// * `stream_options`: the stream settings, or `None` for the defaults.
-{{#vendorExtensions.rust.exampleBreaks}}
+{{#vendorExtensions.rust.when.opHasOperationExamples}}
     ///
-{{/vendorExtensions.rust.exampleBreaks}}
+{{/vendorExtensions.rust.when.opHasOperationExamples}}
 {{#vendorExtensions.rust.operationExamples}}
     /// {{heading}} example: {{{decidedDoc.docSummary}}}
 {{#descriptions}}
@@ -209,9 +209,9 @@ impl {{classname}} {
     /// {{{decidedDoc.docValue}}}
     /// ```
 {{/vendorExtensions.rust.operationExamples}}
-{{#vendorExtensions.rust.extensionBreaks}}
+{{#vendorExtensions.rust.when.opHasExposedExtensions}}
     ///
-{{/vendorExtensions.rust.extensionBreaks}}
+{{/vendorExtensions.rust.when.opHasExposedExtensions}}
 {{#vendorExtensions.decided.opExposedExtensions}}
     /// Extension {{{name}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
@@ -236,8 +236,8 @@ impl {{classname}} {
         .await
         .map_err(crate::Error::from)
     }
-{{/vendorExtensions.rust.streamOnly}}
-{{#vendorExtensions.rust.buffered}}
+{{/vendorExtensions.rust.when.opStreamOnly}}
+{{#vendorExtensions.rust.unless.opStreamOnly}}
 
 {{#vendorExtensions.rust.summaries}}
     /// {{{vendorExtensions.decided.opSummaryDoc}}}
@@ -245,9 +245,9 @@ impl {{classname}} {
 {{#vendorExtensions.rust.notes}}
     /// {{{.}}}
 {{/vendorExtensions.rust.notes}}
-{{#vendorExtensions.rust.scopeNotes}}
+{{#vendorExtensions.rust.when.opHasScopeSummary}}
     /// {{{vendorExtensions.decided.opScopesNoteDoc}}}
-{{/vendorExtensions.rust.scopeNotes}}
+{{/vendorExtensions.rust.when.opHasScopeSummary}}
 {{#vendorExtensions.rust.responseSummaries}}
     /// {{{.}}}
 {{/vendorExtensions.rust.responseSummaries}}
@@ -268,14 +268,14 @@ impl {{classname}} {
 {{#vendorExtensions.rust.optionsSlots}}
     /// * `options`: Options for query, header, form, and cookie parameters.
 {{/vendorExtensions.rust.optionsSlots}}
-{{#vendorExtensions.rust.errorSection}}
+{{#vendorExtensions.rust.when.opHasErrorResponses}}
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
 {{#vendorExtensions.rust.errorResponses}}
     /// * HTTP {{status}}: {{#withSchema}}[`{{{schemaClassName}}}`](crate::errors::{{{schemaClassName}}}), a {{{statusClassName}}} with a [`{{{schemaName}}}`](crate::models::{{{schemaName}}}) body{{/withSchema}}{{#withoutSchema}}[`{{{statusClassName}}}`](crate::errors::{{{statusClassName}}}){{/withoutSchema}}
 {{/vendorExtensions.rust.errorResponses}}
-{{/vendorExtensions.rust.errorSection}}
+{{/vendorExtensions.rust.when.opHasErrorResponses}}
 {{#vendorExtensions.rust.parameterExamples}}
     /// ### `{{paramName}}` — {{{decidedDoc.docSummary}}}
     /// {{{descriptionDoc}}}
@@ -283,9 +283,9 @@ impl {{classname}} {
     /// {{{decidedDoc.docValue}}}
     /// ```
 {{/vendorExtensions.rust.parameterExamples}}
-{{#vendorExtensions.rust.exampleBreaks}}
+{{#vendorExtensions.rust.when.opHasOperationExamples}}
     ///
-{{/vendorExtensions.rust.exampleBreaks}}
+{{/vendorExtensions.rust.when.opHasOperationExamples}}
 {{#vendorExtensions.rust.operationExamples}}
     /// {{heading}} example: {{{decidedDoc.docSummary}}}
 {{#descriptions}}
@@ -295,9 +295,9 @@ impl {{classname}} {
     /// {{{decidedDoc.docValue}}}
     /// ```
 {{/vendorExtensions.rust.operationExamples}}
-{{#vendorExtensions.rust.extensionBreaks}}
+{{#vendorExtensions.rust.when.opHasExposedExtensions}}
     ///
-{{/vendorExtensions.rust.extensionBreaks}}
+{{/vendorExtensions.rust.when.opHasExposedExtensions}}
 {{#vendorExtensions.decided.opExposedExtensions}}
     /// Extension {{{name}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
@@ -373,7 +373,7 @@ impl {{classname}} {
         .map_err(crate::Error::from)
     }
 
-{{/vendorExtensions.rust.buffered}}
+{{/vendorExtensions.rust.unless.opStreamOnly}}
 
     /// Shared implementation for the {{operationId}} operation. The request
     /// Content-Type the caller chose, if any, is checked here; without one the
@@ -386,13 +386,13 @@ impl {{classname}} {
 {{#vendorExtensions.rust.urlPaged}}
         page_url: Option<&str>,
 {{/vendorExtensions.rust.urlPaged}}
-{{#vendorExtensions.rust.streamOnly}}
+{{#vendorExtensions.rust.when.opStreamOnly}}
         stream_options: Option<&StreamOptions>,
     ) -> Result<{{{returnType}}}, Box<dyn std::error::Error + Send + Sync>> {
-{{/vendorExtensions.rust.streamOnly}}
-{{#vendorExtensions.rust.buffered}}
+{{/vendorExtensions.rust.when.opStreamOnly}}
+{{#vendorExtensions.rust.unless.opStreamOnly}}
     ) -> Result<ApiResult<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}>, Box<dyn std::error::Error + Send + Sync>> {
-{{/vendorExtensions.rust.buffered}}
+{{/vendorExtensions.rust.unless.opStreamOnly}}
 {{#vendorExtensions.rust.multipleConsumes}}
         /* Reject an unrecognised request content-type client-side so a typo
          * never rides the wire as an undeclared Content-Type (matching
@@ -400,10 +400,10 @@ impl {{classname}} {
          * checked; without one the default below is sent. */
         if let Some(request_content_type) = request_content_type {
         const DECLARED_CONSUMES: &[&str] = &[{{#vendorExtensions.rust.consumes}}"{{{mediaType}}}"{{{separator}}}{{/vendorExtensions.rust.consumes}}];
-{{#vendorExtensions.rust.exactConsumes}}
+{{#vendorExtensions.rust.unless.opHasMediaRangeConsumes}}
         if !DECLARED_CONSUMES.contains(&request_content_type) {
-{{/vendorExtensions.rust.exactConsumes}}
-{{#vendorExtensions.rust.mediaRangeConsumes}}
+{{/vendorExtensions.rust.unless.opHasMediaRangeConsumes}}
+{{#vendorExtensions.rust.when.opHasMediaRangeConsumes}}
         /* D216: a concrete type inside a declared media range is accepted; a
          * range itself is never sent as a Content-Type. */
         let chosen = request_content_type.split(';').next().unwrap_or("").trim().to_lowercase();
@@ -417,7 +417,7 @@ impl {{classname}} {
         if request_content_type.contains('*')
             || (!DECLARED_CONSUMES.contains(&request_content_type) && !in_declared_range)
         {
-{{/vendorExtensions.rust.mediaRangeConsumes}}
+{{/vendorExtensions.rust.when.opHasMediaRangeConsumes}}
             return Err(Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!(
                     "Unsupported request content-type '{}' for {{operationId}}; declared types are [{}]",
@@ -429,7 +429,7 @@ impl {{classname}} {
         }
 {{/vendorExtensions.rust.multipleConsumes}}
         let request_content_type = request_content_type.unwrap_or("{{{vendorExtensions.op.effectiveConsumes}}}");
-{{#vendorExtensions.rust.authenticated}}
+{{#vendorExtensions.rust.when.opAuthMethods}}
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
@@ -441,7 +441,7 @@ impl {{classname}} {
         let credential = self.base.authenticator_for_scoped_alternatives(&[{{#vendorExtensions.rust.securityAlternatives}}&[{{#schemes}}"{{schemeId}}"{{{separator}}}{{/schemes}}]{{{separator}}}{{/vendorExtensions.rust.securityAlternatives}}], &[{{#schemes}}("{{{schemeLiteral}}}", &[{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]){{{separator}}}{{/schemes}}]);
 {{/vendorExtensions.op.scopedCalls}}
         let auth: Option<&dyn Authenticator> = credential.as_deref();
-{{/vendorExtensions.rust.authenticated}}
+{{/vendorExtensions.rust.when.opAuthMethods}}
 {{#pathParams}}
 {{#vendorExtensions.rust.requiredString}}
         if {{paramName}}.is_empty() {
@@ -842,7 +842,7 @@ impl {{classname}} {
          * in place of the Content-Type it would choose (D166).
          * Field names are emitted as UTF-8 by the client (non-ASCII preserved). */
         let mut multipart: Vec<(String, MultipartValue)> = Vec::new();
-{{#vendorExtensions.rust.requiredMultipartBody}}
+{{#vendorExtensions.rust.when.opRequiredMultipartBody}}
         /* Required multipart request body: the parts come from the Options
          * struct, so a missing Options would emit a body-less request. Reject it
          * up front (matching the required path/query/header param validation)
@@ -850,16 +850,16 @@ impl {{classname}} {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{vendorExtensions.op.firstRequiredFormParam}}")))
         })?;
-{{/vendorExtensions.rust.requiredMultipartBody}}
-{{#vendorExtensions.rust.optionalMultipartBody}}
+{{/vendorExtensions.rust.when.opRequiredMultipartBody}}
+{{#vendorExtensions.rust.unless.opRequiredMultipartBody}}
         if let Some(opts) = options {
-{{/vendorExtensions.rust.optionalMultipartBody}}
+{{/vendorExtensions.rust.unless.opRequiredMultipartBody}}
 {{#formParams}}
 {{{vendorExtensions.decided.paramText.partOpen}}}multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.rust.staticEncoded}}MultipartValue::encoded({{/vendorExtensions.rust.staticEncoded}}{{#vendorExtensions.rust.dynamicEncoded}}MultipartValue::encoded_chosen({{/vendorExtensions.rust.dynamicEncoded}}{{#vendorExtensions.rust.fileListPart}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|b| MultipartValue::File(b.clone())).collect()){{/vendorExtensions.rust.fileListPart}}{{#vendorExtensions.rust.textListPart}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|v| MultipartValue::Text(object_serializer::stringify(v))).collect()){{/vendorExtensions.rust.textListPart}}{{#vendorExtensions.rust.filePart}}MultipartValue::File({{{vendorExtensions.decided.paramText.partValue}}}.clone()){{/vendorExtensions.rust.filePart}}{{#vendorExtensions.rust.textPart}}MultipartValue::Text(object_serializer::stringify({{{vendorExtensions.decided.paramText.partBorrowed}}})){{/vendorExtensions.rust.textPart}}{{#vendorExtensions.rust.jsonPart}}MultipartValue::Json(object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?){{/vendorExtensions.rust.jsonPart}}{{#vendorExtensions.rust.nestedNamedPart}}MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?, named: &[{{{vendorExtensions.rust.nestedNamed}}}] } }{{/vendorExtensions.rust.nestedNamedPart}}{{#vendorExtensions.rust.nestedNamedList}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|element| -> Result<MultipartValue, crate::errors::configuration_exception::ConfigurationException> { Ok(MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: object_serializer::serialize(element)?, named: &[{{{vendorExtensions.rust.nestedNamed}}}] } }) }).collect::<Result<Vec<_>, _>>()?){{/vendorExtensions.rust.nestedNamedList}}{{#vendorExtensions.rust.nestedPositional}}MultipartValue::Nested { body: crate::api_client::NestedBody::Ordered { items: {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|element| -> Result<MultipartValue, crate::errors::configuration_exception::ConfigurationException> { Ok({{{vendorExtensions.rust.nestedElementPart}}}) }).collect::<Result<Vec<_>, _>>()?, prefix: &[{{{vendorExtensions.rust.nestedPrefix}}}], item: {{{vendorExtensions.rust.nestedItem}}} } }{{/vendorExtensions.rust.nestedPositional}}{{#vendorExtensions.rust.staticEncoded}}, {{#vendorExtensions.rust.partContentTypes}}Some("{{{.}}}"){{/vendorExtensions.rust.partContentTypes}}{{#vendorExtensions.decided.unless.partContentType}}None{{/vendorExtensions.decided.unless.partContentType}}, &[{{#vendorExtensions.rust.partHeaders}}("{{name}}", r#"{{{value}}}"#){{{separator}}}{{/vendorExtensions.rust.partHeaders}}]){{/vendorExtensions.rust.staticEncoded}}{{#vendorExtensions.rust.dynamicEncoded}}, {{{vendorExtensions.rust.partContentTypeArgument}}}, {{{vendorExtensions.rust.partHeadersArgument}}}){{/vendorExtensions.rust.dynamicEncoded}}));{{{vendorExtensions.decided.paramText.partClose}}}
 {{/formParams}}
-{{#vendorExtensions.rust.optionalMultipartBody}}
+{{#vendorExtensions.rust.unless.opRequiredMultipartBody}}
         }
-{{/vendorExtensions.rust.optionalMultipartBody}}
+{{/vendorExtensions.rust.unless.opRequiredMultipartBody}}
 {{#vendorExtensions.rust.multipleConsumes}}
         /* multi-content-type-multipart-or-raw: this operation also declares a
          * non-multipart binary request content-type (e.g.
@@ -1018,22 +1018,22 @@ impl {{classname}} {
             content_type: request_content_type,
             return_type: "{{{vendorExtensions.rust.returnTypeName}}}",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-{{#vendorExtensions.rust.errorSchemas}}
+{{#vendorExtensions.rust.when.opHasErrorSchemaResponses}}
             error_schemas: &[
 {{#vendorExtensions.decided.opErrorSchemaResponses}}
                 ("{{{status}}}", crate::errors::{{{schemaClassName}}}::from_error_response as crate::errors::api_exception::ErrorFactory),
 {{/vendorExtensions.decided.opErrorSchemaResponses}}
             ],
-{{/vendorExtensions.rust.errorSchemas}}
-{{#vendorExtensions.rust.noErrorSchemas}}
+{{/vendorExtensions.rust.when.opHasErrorSchemaResponses}}
+{{#vendorExtensions.rust.unless.opHasErrorSchemaResponses}}
             error_schemas: &[],
-{{/vendorExtensions.rust.noErrorSchemas}}
-{{#vendorExtensions.rust.authenticated}}
+{{/vendorExtensions.rust.unless.opHasErrorSchemaResponses}}
+{{#vendorExtensions.rust.when.opAuthMethods}}
             /* Secured operation: pass the resolved per-call authenticator (or
              * None for no override, which lets BaseApi fall back to the
              * client-level authenticator). */
             auth,
-{{/vendorExtensions.rust.authenticated}}
+{{/vendorExtensions.rust.when.opAuthMethods}}
 {{#vendorExtensions.rust.securityNone}}
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). Pass the no-auth
@@ -1055,37 +1055,37 @@ impl {{classname}} {
         }
 {{/vendorExtensions.rust.urlPaged}}
 
-{{#vendorExtensions.rust.streamsBinary}}
+{{#vendorExtensions.rust.when.opStreamsBinary}}
         /* A binary response is returned as a stream, not read yet; the call
          * returns once the response headers have arrived. */
         self.base.invoke_api_for_stream(params).await
-{{/vendorExtensions.rust.streamsBinary}}
-{{#vendorExtensions.rust.streamsJsonLines}}
+{{/vendorExtensions.rust.when.opStreamsBinary}}
+{{#vendorExtensions.rust.when.opStreamsJsonLines}}
         /* A JSON Lines response is returned as a stream of decoded items, not
          * read yet; the call returns once the response headers have arrived. */
         self.base
-            .invoke_api_for_json_lines::<{{{vendorExtensions.op.streamItem}}}>(params, stream_options, {{#vendorExtensions.rust.rawItems}}true{{/vendorExtensions.rust.rawItems}}{{#vendorExtensions.rust.typedItems}}false{{/vendorExtensions.rust.typedItems}}, {{vendorExtensions.decided.opStreamRecordSeparated}})
+            .invoke_api_for_json_lines::<{{{vendorExtensions.op.streamItem}}}>(params, stream_options, {{#vendorExtensions.rust.unless.opStreamTyped}}true{{/vendorExtensions.rust.unless.opStreamTyped}}{{#vendorExtensions.rust.when.opStreamTyped}}false{{/vendorExtensions.rust.when.opStreamTyped}}, {{vendorExtensions.decided.opStreamRecordSeparated}})
             .await
-{{/vendorExtensions.rust.streamsJsonLines}}
-{{#vendorExtensions.rust.streamsSse}}
+{{/vendorExtensions.rust.when.opStreamsJsonLines}}
+{{#vendorExtensions.rust.when.opStreamsSse}}
         /* An event stream is returned as a stream of events that reconnects when
          * the connection is lost; the call returns once the response headers of
          * the first connection have arrived. */
         self.base
             .invoke_api_for_sse::<{{{vendorExtensions.op.streamItem}}}>(
                 params,
-{{#vendorExtensions.rust.authenticated}}
+{{#vendorExtensions.rust.when.opAuthMethods}}
                 credential.clone(),
-{{/vendorExtensions.rust.authenticated}}
-{{#vendorExtensions.rust.unauthenticated}}
+{{/vendorExtensions.rust.when.opAuthMethods}}
+{{#vendorExtensions.rust.unless.opAuthMethods}}
                 None,
-{{/vendorExtensions.rust.unauthenticated}}
+{{/vendorExtensions.rust.unless.opAuthMethods}}
                 stream_options,
                 {{#rustApi.terminators}}Some("{{{.}}}"){{/rustApi.terminators}}{{#rustApi.noTerminator}}None{{/rustApi.noTerminator}},
-                {{#vendorExtensions.rust.rawItems}}true{{/vendorExtensions.rust.rawItems}}{{#vendorExtensions.rust.typedItems}}false{{/vendorExtensions.rust.typedItems}},
+                {{#vendorExtensions.rust.unless.opStreamTyped}}true{{/vendorExtensions.rust.unless.opStreamTyped}}{{#vendorExtensions.rust.when.opStreamTyped}}false{{/vendorExtensions.rust.when.opStreamTyped}},
             )
             .await
-{{/vendorExtensions.rust.streamsSse}}
+{{/vendorExtensions.rust.when.opStreamsSse}}
 {{#vendorExtensions.rust.statusUnionResult}}
         /* Several 2xx responses with different schemas: the body is decoded as
          * the variant the ACTUAL status code declares. A 2xx status the
@@ -1108,37 +1108,37 @@ impl {{classname}} {
 {{/vendorExtensions.rust.emptyResult}}
     }
 
-{{#vendorExtensions.rust.pagesMethod}}
+{{#vendorExtensions.rust.when.opHasPagesMethod}}
     /// Lists the items of {{operationId}} as a lazy [`Paginator`] instead of one page.
     ///
     /// No request is sent until you first poll the items or the pages, and each
     /// next page is requested only when you ask for more. Every page is an
     /// ordinary call of [`{{operationId}}_with_http_info`](Self::{{operationId}}_with_http_info),
     /// with the same options on each page.
-{{#vendorExtensions.rust.pagingToken}}
+{{#vendorExtensions.rust.when.pagingToken}}
     /// The `{{vendorExtensions.op.pagination.requestParamName}}` of the options is where the list starts, and
     /// the page after each one is requested with the `{{vendorExtensions.op.pagination.responsePropertyName}}` it returned.
-{{/vendorExtensions.rust.pagingToken}}
-{{#vendorExtensions.rust.pagingId}}
+{{/vendorExtensions.rust.when.pagingToken}}
+{{#vendorExtensions.rust.when.pagingId}}
     /// The `{{vendorExtensions.op.pagination.requestParamName}}` of the options is where the list starts, and
     /// the page after each one is requested with the `{{vendorExtensions.op.pagination.responsePropertyName}}` it returned.
     /// The list ends when `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false.
-{{/vendorExtensions.rust.pagingId}}
-{{#vendorExtensions.rust.pagingOffset}}
+{{/vendorExtensions.rust.when.pagingId}}
+{{#vendorExtensions.rust.when.pagingOffset}}
     /// The `{{vendorExtensions.op.pagination.requestParamName}}` of the options is the offset where the list starts,
-    /// and the offset of each next page is the offset plus the items received. The list ends on an empty page{{#vendorExtensions.rust.hasMore}} or when `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.rust.hasMore}}.
-{{/vendorExtensions.rust.pagingOffset}}
-{{#vendorExtensions.rust.pagingPage}}
+    /// and the offset of each next page is the offset plus the items received. The list ends on an empty page{{#vendorExtensions.rust.when.pagingHasHasMore}} or when `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.rust.when.pagingHasHasMore}}.
+{{/vendorExtensions.rust.when.pagingOffset}}
+{{#vendorExtensions.rust.when.pagingPage}}
     /// The `{{vendorExtensions.op.pagination.requestParamName}}` of the options is the page where the list starts,
-    /// and the page after each one is the page after the one just read. The list ends on an empty page{{#vendorExtensions.rust.hasMore}} or when `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.rust.hasMore}}.
-{{/vendorExtensions.rust.pagingPage}}
-{{#vendorExtensions.rust.pagingLink}}
+    /// and the page after each one is the page after the one just read. The list ends on an empty page{{#vendorExtensions.rust.when.pagingHasHasMore}} or when `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.rust.when.pagingHasHasMore}}.
+{{/vendorExtensions.rust.when.pagingPage}}
+{{#vendorExtensions.rust.when.pagingLink}}
     /// The page after each one is the `rel="next"` link of its `Link` header,
     /// followed only within the origin of the client.
-{{/vendorExtensions.rust.pagingLink}}
-{{#vendorExtensions.rust.pagingBody}}
+{{/vendorExtensions.rust.when.pagingLink}}
+{{#vendorExtensions.rust.when.pagingBody}}
     /// The page after each one is the URL that its body names, followed only within the origin of the client.
-{{/vendorExtensions.rust.pagingBody}}
+{{/vendorExtensions.rust.when.pagingBody}}
 {{#vendorExtensions.rust.deprecations}}
     #[deprecated]
 {{/vendorExtensions.rust.deprecations}}
@@ -1183,18 +1183,18 @@ impl {{classname}} {
                 })
             },
             |page: &{{{returnType}}}| page.{{vendorExtensions.op.pagination.itemsPropertyName}}.items_of(),
-{{#vendorExtensions.rust.pagingToken}}
+{{#vendorExtensions.rust.when.pagingToken}}
             |page: &{{{returnType}}}, _: Option<&{{{vendorExtensions.op.pagination.cursorType}}}>, _: usize| page.{{vendorExtensions.op.pagination.responsePropertyName}}.cursor_of(),
-{{/vendorExtensions.rust.pagingToken}}
-{{#vendorExtensions.rust.pagingId}}
+{{/vendorExtensions.rust.when.pagingToken}}
+{{#vendorExtensions.rust.when.pagingId}}
             |page: &{{{returnType}}}, _: Option<&{{{vendorExtensions.op.pagination.cursorType}}}>, _: usize| page.{{vendorExtensions.op.pagination.responsePropertyName}}.cursor_of(),
-{{/vendorExtensions.rust.pagingId}}
-{{#vendorExtensions.rust.pagingOffset}}
+{{/vendorExtensions.rust.when.pagingId}}
+{{#vendorExtensions.rust.when.pagingOffset}}
             |_: &{{{returnType}}}, sent: Option<&{{{vendorExtensions.op.pagination.cursorType}}}>, count: usize| if count == 0 { None } else { Some(sent.copied().unwrap_or(0) + count as {{{vendorExtensions.op.pagination.cursorType}}}) },
-{{/vendorExtensions.rust.pagingOffset}}
-{{#vendorExtensions.rust.pagingPage}}
+{{/vendorExtensions.rust.when.pagingOffset}}
+{{#vendorExtensions.rust.when.pagingPage}}
             |_: &{{{returnType}}}, sent: Option<&{{{vendorExtensions.op.pagination.cursorType}}}>, count: usize| if count == 0 { None } else { Some(sent.copied().unwrap_or(1) + 1) },
-{{/vendorExtensions.rust.pagingPage}}
+{{/vendorExtensions.rust.when.pagingPage}}
 {{#vendorExtensions.rust.readsHasMore}}
             |page: &{{{returnType}}}| page.{{vendorExtensions.op.pagination.hasMorePropertyName}}.more_of(),
 {{/vendorExtensions.rust.readsHasMore}}
@@ -1205,7 +1205,7 @@ impl {{classname}} {
         )
 {{/vendorExtensions.rust.cursorPaged}}
 {{#vendorExtensions.rust.urlPaged}}
-        Paginator::{{#vendorExtensions.rust.pagingLink}}of_link{{/vendorExtensions.rust.pagingLink}}{{#vendorExtensions.rust.pagingBody}}of_next_url{{/vendorExtensions.rust.pagingBody}}(
+        Paginator::{{#vendorExtensions.rust.when.pagingLink}}of_link{{/vendorExtensions.rust.when.pagingLink}}{{#vendorExtensions.rust.when.pagingBody}}of_next_url{{/vendorExtensions.rust.when.pagingBody}}(
             self.base.base_url().to_string(),
             move |page_url: Option<String>| -> PageFuture<{{{returnType}}}> {
                 let api = api.clone();{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.cloneLine}}}{{/vendorExtensions.decided.opSignatureArgs}}
@@ -1227,20 +1227,20 @@ impl {{classname}} {
                     .map_err(crate::Error::from)
                 })
             },
-{{#vendorExtensions.rust.itemsFromBody}}
+{{#vendorExtensions.rust.when.pagingItemsFromBody}}
             |page: &{{{returnType}}}| page.items_of(),
-{{/vendorExtensions.rust.itemsFromBody}}
-{{#vendorExtensions.rust.itemsFromProperty}}
+{{/vendorExtensions.rust.when.pagingItemsFromBody}}
+{{#vendorExtensions.rust.unless.pagingItemsFromBody}}
             |page: &{{{returnType}}}| page.{{vendorExtensions.op.pagination.itemsPropertyName}}.items_of(),
-{{/vendorExtensions.rust.itemsFromProperty}}
-{{#vendorExtensions.rust.pagingBody}}
+{{/vendorExtensions.rust.unless.pagingItemsFromBody}}
+{{#vendorExtensions.rust.when.pagingBody}}
             |page: &{{{returnType}}}| page.{{vendorExtensions.op.pagination.nextUrlPropertyName}}.url_of(),
-{{/vendorExtensions.rust.pagingBody}}
+{{/vendorExtensions.rust.when.pagingBody}}
             "{{{vendorExtensions.rust.pathInString}}}".to_string(),
         )
 {{/vendorExtensions.rust.urlPaged}}
     }
-{{/vendorExtensions.rust.pagesMethod}}
+{{/vendorExtensions.rust.when.opHasPagesMethod}}
 {{/operation}}
 }
 
@@ -1250,7 +1250,7 @@ impl {{classname}} {
 /// per-operation server traits are not.
 pub trait {{classname}}Trait {
 {{#operation}}
-{{#vendorExtensions.rust.streamOnly}}
+{{#vendorExtensions.rust.when.opStreamOnly}}
 {{#vendorExtensions.rust.deprecations}}
     #[deprecated]
 {{/vendorExtensions.rust.deprecations}}
@@ -1262,8 +1262,8 @@ pub trait {{classname}}Trait {
 {{/vendorExtensions.rust.multipleConsumes}}
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<{{{returnType}}}, crate::Error>>;
-{{/vendorExtensions.rust.streamOnly}}
-{{#vendorExtensions.rust.buffered}}
+{{/vendorExtensions.rust.when.opStreamOnly}}
+{{#vendorExtensions.rust.unless.opStreamOnly}}
 {{#vendorExtensions.rust.deprecations}}
     #[deprecated]
 {{/vendorExtensions.rust.deprecations}}
@@ -1284,7 +1284,7 @@ pub trait {{classname}}Trait {
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.multipleConsumes}}
     ) -> impl Future<Output = Result<ApiResult<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}>, crate::Error>>;
-{{#vendorExtensions.rust.pagesMethod}}
+{{#vendorExtensions.rust.when.opHasPagesMethod}}
 {{#vendorExtensions.rust.deprecations}}
     #[deprecated]
 {{/vendorExtensions.rust.deprecations}}
@@ -1295,14 +1295,14 @@ pub trait {{classname}}Trait {
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.multipleConsumes}}
     ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{#vendorExtensions.rust.urlPaged}}(){{/vendorExtensions.rust.urlPaged}}{{#vendorExtensions.rust.cursorPaged}}{{{vendorExtensions.op.pagination.paginatorCursor}}}{{/vendorExtensions.rust.cursorPaged}}, {{{returnType}}}>;
-{{/vendorExtensions.rust.pagesMethod}}
-{{/vendorExtensions.rust.buffered}}
+{{/vendorExtensions.rust.when.opHasPagesMethod}}
+{{/vendorExtensions.rust.unless.opStreamOnly}}
 {{/operation}}
 }
 
 impl {{classname}}Trait for {{classname}} {
 {{#operation}}
-{{#vendorExtensions.rust.streamOnly}}
+{{#vendorExtensions.rust.when.opStreamOnly}}
 {{#vendorExtensions.rust.deprecations}}
     #[allow(deprecated)]
 {{/vendorExtensions.rust.deprecations}}
@@ -1323,8 +1323,8 @@ impl {{classname}}Trait for {{classname}} {
             stream_options,
         )
     }
-{{/vendorExtensions.rust.streamOnly}}
-{{#vendorExtensions.rust.buffered}}
+{{/vendorExtensions.rust.when.opStreamOnly}}
+{{#vendorExtensions.rust.unless.opStreamOnly}}
 {{#vendorExtensions.rust.deprecations}}
     #[allow(deprecated)]
 {{/vendorExtensions.rust.deprecations}}
@@ -1362,7 +1362,7 @@ impl {{classname}}Trait for {{classname}} {
 {{/vendorExtensions.rust.multipleConsumes}}
         )
     }
-{{#vendorExtensions.rust.pagesMethod}}
+{{#vendorExtensions.rust.when.opHasPagesMethod}}
 
 {{#vendorExtensions.rust.deprecations}}
     #[allow(deprecated)]
@@ -1382,8 +1382,8 @@ impl {{classname}}Trait for {{classname}} {
 {{/vendorExtensions.rust.multipleConsumes}}
         )
     }
-{{/vendorExtensions.rust.pagesMethod}}
-{{/vendorExtensions.rust.buffered}}
+{{/vendorExtensions.rust.when.opHasPagesMethod}}
+{{/vendorExtensions.rust.unless.opStreamOnly}}
 {{/operation}}
 }
 {{/rustApi.groups}}

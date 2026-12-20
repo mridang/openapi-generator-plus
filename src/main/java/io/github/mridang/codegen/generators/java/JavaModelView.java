@@ -227,15 +227,16 @@ public final class JavaModelView {
         return String.valueOf(decided().arity());
     }
 
-    /** One item when the variants of the union extend it. */
-    public List<Boolean> baseUnion() {
-        return when(decided().variantsExtendIt());
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided());
     }
 
-    /** One item when the union wraps its variants. */
-    public List<Boolean> wrappingUnion() {
-        return when(!decided().variantsExtendIt());
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided());
     }
+
 
     /** The property that carries the discriminator. */
     @Nullable
@@ -274,15 +275,7 @@ public final class JavaModelView {
         return out;
     }
 
-    /** One item when the class is the base the models of a composition extend. */
-    public List<Boolean> discriminatedBase() {
-        return when(decided().discriminatedBase());
-    }
 
-    /** One item when the class holds its own properties. */
-    public List<Boolean> concrete() {
-        return when(!decided().discriminatedBase());
-    }
 
     /** The class this one extends, when there is one. */
     public List<String> parents() {
@@ -439,10 +432,6 @@ public final class JavaModelView {
         return when(textExtras().isEmpty());
     }
 
-    /** One item when the class refuses a property its schema does not declare. */
-    public List<Boolean> closed() {
-        return when(decided().closed());
-    }
 
     /** What names the other object in equals, when anything of it is compared. */
     public String otherBinding() {

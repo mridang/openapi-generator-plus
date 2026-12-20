@@ -119,10 +119,10 @@ class ElixirModelBlocksTest {
 
     @Test
     void onlyRequiredSchemasEnforceKeys() {
-        assertThat(blocks("Owner").exRequiredBlocks()).containsExactly(true);
+        assertThat(blocks("Owner").when().getOrDefault("hasRequired", List.of())).containsExactly(true);
         assertThat(blocks("Owner").exEnforcedFields()).extracting(row -> row.get("name")).containsExactly("name");
-        assertThat(blocks("Owner").exSecretBlocks()).isEmpty();
-        assertThat(blocks("Owner").exClosures()).isEmpty();
+        assertThat(blocks("Owner").when().getOrDefault("hasSecrets", List.of())).isEmpty();
+        assertThat(blocks("Owner").when().getOrDefault("closed", List.of())).isEmpty();
         assertThat(blocks("Owner").exTypedAdditionalProperties()).isEmpty();
     }
 
@@ -134,7 +134,7 @@ class ElixirModelBlocksTest {
         assertThat(owner.exNoMappings()).containsExactly(true);
         assertThat(owner.exMappingBlocks()).isEmpty();
         assertThat(owner.exMappings()).isEmpty();
-        assertThat(owner.exDiscriminatedBases()).isEmpty();
+        assertThat(owner.when().getOrDefault("discriminatedBase", List.of())).isEmpty();
         assertThat(owner.exNoDiscriminatorDefaults()).containsExactly(true);
         assertThat(owner.variants()).isEmpty();
         assertThat(owner.exClassVariants()).isEmpty();

@@ -1,4 +1,4 @@
-    {{#vars}}{{#vendorExtensions.cs.declared}}
+    {{#vars}}{{#vendorExtensions.cs.unless.inherited}}
     {{#vendorExtensions.cs.descriptionTexts}}
     /// <summary>
     /// {{{open}}}{{{first}}}{{{close}}}
@@ -10,18 +10,18 @@
 {{#vendorExtensions.cs.pluralExampleTexts}}
     /// <example>{{{open}}}{{{first}}}: {{{second}}}{{{close}}}</example>
 {{/vendorExtensions.cs.pluralExampleTexts}}
-{{#vendorExtensions.cs.readOnlys}}
+{{#vendorExtensions.cs.when.readOnly}}
     /// <remarks>This property is read-only.</remarks>
-{{/vendorExtensions.cs.readOnlys}}
-{{#vendorExtensions.cs.writeOnlys}}
+{{/vendorExtensions.cs.when.readOnly}}
+{{#vendorExtensions.cs.when.writeOnly}}
     /// <remarks>This property is write-only.</remarks>
-{{/vendorExtensions.cs.writeOnlys}}
+{{/vendorExtensions.cs.when.writeOnly}}
 {{#vendorExtensions.cs.deprecations}}
     /// <remarks>Deprecated.</remarks>
 {{/vendorExtensions.cs.deprecations}}
-{{#vendorExtensions.cs.obsoletes}}
+{{#vendorExtensions.cs.when.obsolete}}
     [Obsolete("This property is deprecated.")]
-{{/vendorExtensions.cs.obsoletes}}
+{{/vendorExtensions.cs.when.obsolete}}
 {{#vendorExtensions.cs.annotationLines}}
     {{{.}}}
 {{/vendorExtensions.cs.annotationLines}}
@@ -45,8 +45,8 @@
     private readonly {{{vendorExtensions.cs.typeText}}} _{{{vendorExtensions.cs.camelName}}} = null!;
 {{/vendorExtensions.cs.guardedBodies}}
 {{#vendorExtensions.cs.plainBodies}}
-    public {{#vendorExtensions.cs.requiredModifiers}}required {{/vendorExtensions.cs.requiredModifiers}}{{{vendorExtensions.cs.typeText}}} {{{vendorExtensions.cs.name}}} { get; init; }{{#vendorExtensions.cs.enumDefaults}} = global::{{{namespace}}}.Models.{{{type}}}.{{{member}}};{{/vendorExtensions.cs.enumDefaults}}
+    public {{#vendorExtensions.cs.when.required}}required {{/vendorExtensions.cs.when.required}}{{{vendorExtensions.cs.typeText}}} {{{vendorExtensions.cs.name}}} { get; init; }{{#vendorExtensions.cs.enumDefaults}} = global::{{{namespace}}}.Models.{{{type}}}.{{{member}}};{{/vendorExtensions.cs.enumDefaults}}
 {{/vendorExtensions.cs.plainBodies}}
 {{#vendorExtensions.cs.separators}}{{! keeps the line break }}
 {{/vendorExtensions.cs.separators}}
-    {{/vendorExtensions.cs.declared}}{{/vars}}
+    {{/vendorExtensions.cs.unless.inherited}}{{/vars}}

@@ -513,13 +513,13 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     is_{{clientPropertyName}}_group(&client.{{clientPropertyName}});
     let ({{clientPropertyName}}_listed, _) = read_group("src/api/{{classFilename}}.rs", "{{classname}}Trait");
 {{#operation}}
-{{#vendorExtensions.rust.streamOnly}}
+{{#vendorExtensions.rust.when.opStreamOnly}}
     assert!({{clientPropertyName}}_listed.contains(&"{{vendorExtensions.op.streamMethodName}}".to_string()));
-{{/vendorExtensions.rust.streamOnly}}
-{{#vendorExtensions.rust.buffered}}
+{{/vendorExtensions.rust.when.opStreamOnly}}
+{{#vendorExtensions.rust.unless.opStreamOnly}}
     assert!({{clientPropertyName}}_listed.contains(&"{{operationId}}".to_string()));
     assert!({{clientPropertyName}}_listed.contains(&"{{operationId}}_with_http_info".to_string()));
-{{/vendorExtensions.rust.buffered}}
+{{/vendorExtensions.rust.unless.opStreamOnly}}
 {{/operation}}
 {{/rustClient.groups}}
 }

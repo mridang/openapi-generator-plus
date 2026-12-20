@@ -136,7 +136,7 @@
                 "{{{vendorExtensions.javaOp.pathLiteral}}}");
 {{/vendorExtensions.javaOp.bodyPagingByText}}
     }
-{{#vendorExtensions.javaOp.optionalOptions}}
+{{#vendorExtensions.javaOp.when.callOptionsOptional}}
 
     /**
      * {{{vendorExtensions.decided.opSummaryDoc}}}
@@ -157,4 +157,4 @@
     public {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.javaOp.signatureNoServerNoOptions}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServerNoOptions}}) {
         return {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});
     }
-{{/vendorExtensions.javaOp.optionalOptions}}
+{{/vendorExtensions.javaOp.when.callOptionsOptional}}

@@ -425,7 +425,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
           {{{vendorExtensions.elixirText.value}}}}]
       end
 {{/vendorExtensions.decided.when.queryRequiredNullable}}
-{{#vendorExtensions.ex.allowEmpties}}
+{{#vendorExtensions.ex.when.queryStyledAllowEmpty}}
     # allowEmptyValue means the server tolerates an empty value IF the caller
     # chooses to send the key — it does NOT mean the SDK must always emit the
     # key. An omitted optional param is dropped entirely (bare presence check,
@@ -438,8 +438,8 @@ defmodule {{moduleName}}.Api.{{classname}} do
       else
         query_params
       end
-{{/vendorExtensions.ex.allowEmpties}}
-{{#vendorExtensions.ex.styled}}
+{{/vendorExtensions.ex.when.queryStyledAllowEmpty}}
+{{#vendorExtensions.ex.when.queryStyled}}
     query_params =
       if not is_nil(options) and not is_nil(options.{{paramName}}){{#vendorExtensions.ex.emptyListGuards}} and options.{{paramName}} != []{{/vendorExtensions.ex.emptyListGuards}} do
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
@@ -447,7 +447,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       else
         query_params
       end
-{{/vendorExtensions.ex.styled}}
+{{/vendorExtensions.ex.when.queryStyled}}
 {{/queryParams}}
     header_params = %{}
 {{#headerParams}}
@@ -461,7 +461,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{#vendorExtensions.ex.cookies}}
     cookie_parts = []
 {{#cookieParams}}
-{{#vendorExtensions.ex.styledCookies}}
+{{#vendorExtensions.ex.when.cookieStyle}}
     # OpenAPI 3.2 style: cookie; cookie_pairs/4 writes the name=value pairs and
     # applies the RFC 6265 cookie-octet check to every item, key and value.
     cookie_parts =
@@ -473,8 +473,8 @@ defmodule {{moduleName}}.Api.{{classname}} do
       else
         cookie_parts
       end
-{{/vendorExtensions.ex.styledCookies}}
-{{#vendorExtensions.ex.plainCookies}}
+{{/vendorExtensions.ex.when.cookieStyle}}
+{{#vendorExtensions.ex.unless.cookieStyle}}
     cookie_parts =
       if not is_nil(options) and not is_nil(options.{{paramName}}) do
         # RFC 6265 — operation-level cookie params are interpolated raw into the
@@ -495,7 +495,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       else
         cookie_parts
       end
-{{/vendorExtensions.ex.plainCookies}}
+{{/vendorExtensions.ex.unless.cookieStyle}}
 {{/cookieParams}}
     header_params = if cookie_parts != [], do: Map.put(header_params, "Cookie", Enum.join(cookie_parts, "; ")), else: header_params
 {{/vendorExtensions.ex.cookies}}

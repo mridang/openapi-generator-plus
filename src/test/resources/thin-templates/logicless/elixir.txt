@@ -219,7 +219,6 @@ loop exBodyNames
 loop exBreaks
 loop exCallSettingsOnlyNotes
 loop exClassVariants
-loop exClosures
 loop exConstraintProps
 loop exCredentials
 loop exDeclared
@@ -231,7 +230,6 @@ loop exDescriptionLines
 loop exDescriptionLiterals
 loop exDescriptions
 loop exDeviceTests
-loop exDiscriminatedBases
 loop exDiscriminatorDefaults
 loop exDiscriminators
 loop exDocs
@@ -267,7 +265,6 @@ loop exNoName
 loop exNoVariables
 loop exNullWrittenFields
 loop exNullables
-loop exOpenProperties
 loop exOpenVariantLists
 loop exOptions
 loop exPathNames
@@ -276,7 +273,6 @@ loop exPrefixes
 loop exQueryComments
 loop exReadOnlys
 loop exRecords
-loop exRequiredBlocks
 loop exRequiredNullableFields
 loop exRequiredOptions
 loop exRequiredValueFields
@@ -284,7 +280,6 @@ loop exRows
 loop exSchemaNames
 loop exSchemes
 loop exScopes
-loop exSecretBlocks
 loop exSecretFields
 loop exStatusesSeparated
 loop exStructFields
@@ -316,7 +311,6 @@ loop serverTypeDefs
 loop serverVariables
 loop variants
 loop vendorExtensions.ex
-loop vendorExtensions.ex.allowEmpties
 loop vendorExtensions.ex.binaryBodies
 loop vendorExtensions.ex.binaryStreams
 loop vendorExtensions.ex.bodyPaged
@@ -370,7 +364,6 @@ loop vendorExtensions.ex.pageMethods
 loop vendorExtensions.ex.pageOptions
 loop vendorExtensions.ex.pagesMethods
 loop vendorExtensions.ex.plainBodies
-loop vendorExtensions.ex.plainCookies
 loop vendorExtensions.ex.plainOkClauses
 loop vendorExtensions.ex.produces
 loop vendorExtensions.ex.rawBodyDispatches
@@ -387,8 +380,6 @@ loop vendorExtensions.ex.singleReturns
 loop vendorExtensions.ex.singleUseBodies
 loop vendorExtensions.ex.sseStreams
 loop vendorExtensions.ex.streams
-loop vendorExtensions.ex.styled
-loop vendorExtensions.ex.styledCookies
 loop vendorExtensions.ex.terminators
 loop vendorExtensions.ex.tokenPaged
 loop vendorExtensions.ex.typedItems

@@ -224,11 +224,11 @@
      * rides the wire as an undeclared Content-Type (matching java/elixir and
      * the other SDKs); null defaults to the first declared type below. */
     const declaredConsumes = [{{#vendorExtensions.dartOp.declaredTypes}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.dartOp.declaredTypes}}];
-{{#vendorExtensions.dartOp.exactConsumes}}
+{{#vendorExtensions.dartOp.unless.opHasMediaRangeConsumes}}
     if (requestContentType != null &&
         !declaredConsumes.contains(requestContentType)) {
-{{/vendorExtensions.dartOp.exactConsumes}}
-{{#vendorExtensions.dartOp.mediaRangeConsumes}}
+{{/vendorExtensions.dartOp.unless.opHasMediaRangeConsumes}}
+{{#vendorExtensions.dartOp.when.opHasMediaRangeConsumes}}
     /* D216: a concrete type inside a declared media range is accepted; a
      * range itself is never sent as a Content-Type. */
     final chosen = (requestContentType ?? '').split(';').first.trim().toLowerCase();
@@ -242,7 +242,7 @@
     if (requestContentType != null &&
         (requestContentType.contains('*') ||
             (!declaredConsumes.contains(requestContentType) && !inDeclaredRange))) {
-{{/vendorExtensions.dartOp.mediaRangeConsumes}}
+{{/vendorExtensions.dartOp.when.opHasMediaRangeConsumes}}
       throw ArgumentError(
           "Unsupported request content-type '$requestContentType' for {{operationId}}; declared types are $declaredConsumes");
     }

@@ -56,13 +56,16 @@ public final class RustOperationView {
         return is(decided().opHasMultipleConsumes());
     }
 
-    public List<Boolean> streamOnly() {
-        return when(is(decided().opStreamOnly()));
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided());
     }
 
-    public List<Boolean> buffered() {
-        return when(!is(decided().opStreamOnly()));
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided());
     }
+
 
     public List<Boolean> summaries() {
         return when(is(op.summary));
@@ -72,9 +75,6 @@ public final class RustOperationView {
         return OptionalBlock.of(is(op.notes) ? docText.comment(op.notes) : null);
     }
 
-    public List<Boolean> noScopeNotes() {
-        return when(!is(decided().opHasScopeSummary()));
-    }
 
     /** The body parameter the operation sends, when it is a model an example has to import. */
     public List<Object> sentModels() {
@@ -111,9 +111,6 @@ public final class RustOperationView {
         return when(!is(op.returnType));
     }
 
-    public List<Boolean> scopeNotes() {
-        return when(is(decided().opHasScopeSummary()));
-    }
 
     public List<String> responseSummaries() {
         final List<String> summaries = new ArrayList<>();
@@ -168,9 +165,6 @@ public final class RustOperationView {
         return examples;
     }
 
-    public List<Boolean> exampleBreaks() {
-        return when(is(decided().opHasOperationExamples()));
-    }
 
     public List<Map<String, Object>> operationExamples() {
         final List<Map<String, Object>> examples = new ArrayList<>();
@@ -187,9 +181,6 @@ public final class RustOperationView {
         return examples;
     }
 
-    public List<Boolean> extensionBreaks() {
-        return when(is(decided().opHasExposedExtensions()));
-    }
 
     public List<Boolean> multipleConsumes() {
         return when(multipleConsumesValue());
@@ -207,21 +198,12 @@ public final class RustOperationView {
         return RustTexts.separated(op.produces);
     }
 
-    public List<Boolean> mediaRangeConsumes() {
-        return when(is(decided().opHasMediaRangeConsumes()));
-    }
 
-    public List<Boolean> exactConsumes() {
-        return when(!is(decided().opHasMediaRangeConsumes()));
-    }
 
     public List<Map<String, Object>> mediaRangePrefixes() {
         return RustTexts.separated(decided().opMediaRangePrefixes());
     }
 
-    public List<Boolean> errorSection() {
-        return when(is(decided().opHasErrorResponses()));
-    }
 
     public List<Map<String, Object>> errorResponses() {
         final List<Map<String, Object>> rows = new ArrayList<>();
@@ -261,13 +243,7 @@ public final class RustOperationView {
         return when(!urlPagedValue());
     }
 
-    public List<Boolean> authenticated() {
-        return when(is(decided().opAuthMethods()));
-    }
 
-    public List<Boolean> unauthenticated() {
-        return when(!is(decided().opAuthMethods()));
-    }
 
     public List<Boolean> securityNone() {
         return when(!is(decided().opAuthMethods()) && is(decided().opSecurityNone()));
@@ -451,13 +427,7 @@ public final class RustOperationView {
         return when(form() && !op.isMultipart);
     }
 
-    public List<Boolean> requiredMultipartBody() {
-        return when(is(decided().opRequiredMultipartBody()));
-    }
 
-    public List<Boolean> optionalMultipartBody() {
-        return when(!is(decided().opRequiredMultipartBody()));
-    }
 
     /** The required single file parts, which are sent raw when a binary content type is chosen. */
     public List<CodegenParameter> rawFileParts() {
@@ -528,33 +498,12 @@ public final class RustOperationView {
         return when(!streamedBody());
     }
 
-    public List<Boolean> errorSchemas() {
-        return when(is(decided().opHasErrorSchemaResponses()));
-    }
 
-    public List<Boolean> noErrorSchemas() {
-        return when(!is(decided().opHasErrorSchemaResponses()));
-    }
 
-    public List<Boolean> streamsBinary() {
-        return when(is(decided().opStreamsBinary()));
-    }
 
-    public List<Boolean> streamsJsonLines() {
-        return when(is(decided().opStreamsJsonLines()));
-    }
 
-    public List<Boolean> streamsSse() {
-        return when(is(decided().opStreamsSse()));
-    }
 
-    public List<Boolean> rawItems() {
-        return when(!is(decided().opStreamTyped()));
-    }
 
-    public List<Boolean> typedItems() {
-        return when(is(decided().opStreamTyped()));
-    }
 
     private boolean decodes() {
         return !is(decided().opStreamOnly()) && !is(decided().opStreamsBinary());
@@ -583,37 +532,13 @@ public final class RustOperationView {
         return arms;
     }
 
-    public List<Boolean> pagesMethod() {
-        return when(is(decided().opHasPagesMethod()));
-    }
 
-    public List<Boolean> pagingToken() {
-        return when(is(decided().pagingToken()));
-    }
 
-    public List<Boolean> pagingId() {
-        return when(is(decided().pagingId()));
-    }
 
-    public List<Boolean> pagingOffset() {
-        return when(is(decided().pagingOffset()));
-    }
 
-    public List<Boolean> pagingPage() {
-        return when(is(decided().pagingPage()));
-    }
 
-    public List<Boolean> pagingLink() {
-        return when(is(decided().pagingLink()));
-    }
 
-    public List<Boolean> pagingBody() {
-        return when(is(decided().pagingBody()));
-    }
 
-    public List<Boolean> hasMore() {
-        return when(is(decided().pagingHasHasMore()));
-    }
 
     public List<Boolean> readsHasMore() {
         return when(!is(decided().pagingToken()) && is(decided().pagingHasHasMore()));
@@ -623,13 +548,7 @@ public final class RustOperationView {
         return when(is(decided().pagingToken()) || !is(decided().pagingHasHasMore()));
     }
 
-    public List<Boolean> itemsFromBody() {
-        return when(is(decided().pagingItemsFromBody()));
-    }
 
-    public List<Boolean> itemsFromProperty() {
-        return when(!is(decided().pagingItemsFromBody()));
-    }
 
     /** A cursor that is a string is cloned out of the options. */
     public List<Boolean> clonedCursor() {

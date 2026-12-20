@@ -17,32 +17,32 @@ import javax.annotation.Nullable;
  */
 public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
 
-  private final Object view;
+  private final Object[] views;
   private final boolean negated;
 
-  private DecidedFlags(Object view, boolean negated) {
-    this.view = view;
+  private DecidedFlags(Object[] views, boolean negated) {
+    this.views = views.clone();
     this.negated = negated;
   }
 
   /**
    * The flags of a view, printed when they are set.
    *
-   * @param view the decided view
+   * @param views the decided views, which answer one flag each by name
    * @return the blocks by flag name
    */
-  public static Map<String, List<Boolean>> when(Object view) {
-    return new DecidedFlags(view, false);
+  public static Map<String, List<Boolean>> when(Object... views) {
+    return new DecidedFlags(views, false);
   }
 
   /**
    * The flags of a view, printed when they are not set.
    *
-   * @param view the decided view
+   * @param views the decided views, which answer one flag each by name
    * @return the blocks by flag name
    */
-  public static Map<String, List<Boolean>> unless(Object view) {
-    return new DecidedFlags(view, true);
+  public static Map<String, List<Boolean>> unless(Object... views) {
+    return new DecidedFlags(views, true);
   }
 
   @Override
@@ -55,15 +55,49 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
     if (!(key instanceof String)) {
       throw new IllegalArgumentException("a flag is named by a text, not " + key);
     }
-    try {
-      final Method flag = view.getClass().getMethod((String) key);
-      return OptionalBlock.when(OptionalBlock.isSet(flag.invoke(view)) != negated);
-    } catch (NoSuchMethodException | IllegalAccessException e) {
+    Object found = null;
+    Object owner = null;
+    for (final Object view : views) {
+      final Method flag = flagOf(view, (String) key);
+      if (flag == null) {
+        continue;
+      }
+      if (owner != null) {
+        throw new IllegalArgumentException(
+            "the flag " + key + " is on both " + name(owner) + " and " + name(view));
+      }
+      owner = view;
+      found = invoke(flag, view);
+    }
+    if (owner == null) {
       throw new IllegalArgumentException(
-          view.getClass().getSimpleName() + " has no flag named " + key, e);
+          name(views.length == 0 ? "no view" : views[0]) + " has no flag named " + key);
+    }
+    return OptionalBlock.when(OptionalBlock.isSet(found) != negated);
+  }
+
+  @Nullable
+  private static Method flagOf(Object view, String key) {
+    try {
+      return view.getClass().getMethod(key);
+    } catch (NoSuchMethodException e) {
+      return null;
+    }
+  }
+
+  @Nullable
+  private static Object invoke(Method flag, Object view) {
+    try {
+      return flag.invoke(view);
+    } catch (IllegalAccessException e) {
+      throw new IllegalArgumentException(name(view) + " cannot be read for " + flag.getName(), e);
     } catch (InvocationTargetException e) {
       throw new IllegalStateException(e.getCause());
     }
+  }
+
+  private static String name(Object view) {
+    return view.getClass().getSimpleName();
   }
 
   @Override
