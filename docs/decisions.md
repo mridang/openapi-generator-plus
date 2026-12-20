@@ -1168,7 +1168,7 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 **Consequences.** Additive. The petstore `attachPetImage` note part declares `X-Note-Id` (variable) and `X-Note-Format` (fixed); tests `serializationwire507` to `serializationwire509` in all twelve.
 
-## D299: A Rust SDK with more than 3000 models is split into a workspace of crates
+## D300: A Rust SDK with more than 3000 models is split into a workspace of crates
 
 **Context.** rustc keeps a whole crate in memory while it expands the serde derives. The Cloudflare specification has 10,273 models, and `cargo check` of one crate was killed by the out-of-memory killer at about 15 GiB (#493). Without the serde derives the same models need a third of the memory, and dropping `Hash`, `PartialEq` or `Default` saves only 7 to 13 percent each, so a smaller derive set does not fix it.
 
@@ -1180,4 +1180,4 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 ## Decision numbers in use
 
-D293 and D300 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293 and D301 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
