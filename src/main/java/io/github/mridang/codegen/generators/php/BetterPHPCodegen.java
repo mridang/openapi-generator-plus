@@ -551,6 +551,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     ? property.get("nestedModel")
                     : null));
             property.put("phpNestedItems", OptionalBlock.when(PhpSupportView.truthy(property.get("hasNestedItemsModel"))));
+            property.put("phpHeld", OptionalBlock.when(PhpSupportView.truthy(property.get("hasNestedModel"))
+                    || PhpSupportView.truthy(property.get("hasNestedItemsModel"))));
             final Object checks = property.get("checks");
             if (!(checks instanceof List)) {
                 continue;
@@ -598,17 +600,11 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         final String value = "pattern".equals(keyword)
                 ? PhpModelDescriptor.DESCRIPTOR.escapeString(Objects.toString(check.get("patternText"), ""))
                 : limit;
-        final Map<String, Object> forms = new HashMap<>();
-        for (final String name : CONSTRAINT_FORMS) {
-            forms.put(name, OptionalBlock.of(name.equals(form) ? value : null));
-        }
-        check.put("phpCondition", forms);
+        // The helper of ConstraintValidator that tests the form, and the limit as a PHP literal: a pattern and a
+        // decimal bound are strings, every other bound is a number.
+        check.put("phpHelper", form);
+        check.put("phpLimit", "pattern".equals(form) || form.startsWith("decimal") ? "'" + value + "'" : value);
     }
-
-    private static final List<String> CONSTRAINT_FORMS = List.of(
-            "minLength", "maxLength", "pattern", "multipleOf", "minCount", "maxCount",
-            "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum",
-            "decimalMinimum", "decimalMaximum", "decimalExclusiveMinimum", "decimalExclusiveMaximum");
 
     /**
      * Wraps a pattern in the {@code /} delimiters of PCRE with the {@code u} modifier, escaping

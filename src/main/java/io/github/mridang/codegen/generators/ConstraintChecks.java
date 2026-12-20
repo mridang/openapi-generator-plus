@@ -49,10 +49,29 @@ public final class ConstraintChecks {
      * @return the models that carry {@code hasConstraintValidation}
      */
     public static List<CodegenModel> mark(Map<String, ModelsMap> models, @Nullable OpenAPI openAPI) {
+        return mark(models, openAPI, null);
+    }
+
+    /**
+     * Marks the models that have a constraint check, directly or through a model they hold, among
+     * the models a request body can carry.
+     *
+     * @param models the processed models
+     * @param openAPI the document being generated, for the raw property schemas
+     * @param carried the schema names a request body can carry (see {@link RequestBodyReach}), or null
+     *     to consider every model
+     * @return the models that carry {@code hasConstraintValidation}
+     */
+    public static List<CodegenModel> mark(
+            Map<String, ModelsMap> models, @Nullable OpenAPI openAPI, @Nullable Set<String> carried) {
         final Map<String, CodegenModel> byClass = new LinkedHashMap<>();
         for (final ModelsMap modelsMap : models.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
+                if (carried != null && !carried.contains(model.schemaName)) {
+                    model.vendorExtensions.put("hasConstraintValidation", false);
+                    continue;
+                }
                 if (isPlainObject(model)) {
                     byClass.put(model.classname, model);
                 }

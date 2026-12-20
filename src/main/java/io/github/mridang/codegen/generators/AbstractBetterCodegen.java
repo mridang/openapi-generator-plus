@@ -10533,7 +10533,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // field with a default is declared without the null that the same field has before its default.
         SpelledDefaults.overlay(result, modelDescriptor(), this::expandModelLayout);
         // D189: the models the opt-in constraint validator checks, for its supporting file.
-        final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
+        final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI, RequestBodyReach.schemaNames(openAPI));
         constraintSyntax().spell(constraintModels);
         additionalProperties.put("constraintModels", constraintModels);
         additionalProperties.put(

@@ -97,6 +97,41 @@ class ConstraintChecksTest {
   }
 
   @Test
+  @DisplayName("a model no request body carries gets no validator, one it carries does")
+  void onlyModelsARequestBodyCarriesAreValidated() {
+    final StringSchema code = new StringSchema();
+    code.setMaxLength(3);
+    final ObjectSchema schema = new ObjectSchema();
+    schema.addProperty("code", code);
+    final Map<String, ModelsMap> models = new java.util.LinkedHashMap<>();
+    for (final String name : List.of("Sent", "Received")) {
+      final CodegenProperty prop = new CodegenProperty();
+      prop.baseName = "code";
+      prop.name = "code";
+      prop.isString = true;
+      prop.maxLength = 3;
+      final CodegenModel model = new CodegenModel();
+      model.classname = name;
+      model.schemaName = name;
+      model.allVars = List.of(prop);
+      model.vars = List.of(prop);
+      final ModelMap modelMap = new ModelMap();
+      modelMap.setModel(model);
+      final ModelsMap modelsMap = new ModelsMap();
+      modelsMap.setModels(List.of(modelMap));
+      models.put(name, modelsMap);
+    }
+    final Components components = new Components();
+    components.addSchemas("Sent", schema);
+    components.addSchemas("Received", schema);
+
+    final List<CodegenModel> validated =
+        ConstraintChecks.mark(models, new OpenAPI().components(components), java.util.Set.of("Sent"));
+
+    assertEquals(List.of("Sent"), validated.stream().map(m -> m.classname).collect(Collectors.toList()));
+  }
+
+  @Test
   @DisplayName("a schema that wraps one anyOf in an allOf is a union, so it gets no validator of its own")
   void wrappedUnionIsNotAPlainStruct() {
     final StringSchema code = new StringSchema();

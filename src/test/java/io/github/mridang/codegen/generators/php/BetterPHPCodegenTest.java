@@ -408,6 +408,7 @@ class BetterPHPCodegenTest {
         assertEquals(List.of("Tag"), property.get("phpNestedModels"));
         assertEquals(List.of(), property.get("phpNestedItems"));
         assertEquals("it\\'s short", check.get("phpMessage"));
+        assertEquals(List.of(true), property.get("phpHeld"));
     }
 
     private static Map<String, Object> condition(boolean decimal, Map<String, Object> entries) {
@@ -417,11 +418,7 @@ class BetterPHPCodegenTest {
                 List.of(new HashMap<>(Map.of("decimalNumber", decimal, "checks", List.of(check)))));
         BetterPHPCodegen.printConstraintConditions(model);
         Map<String, Object> chosen = new HashMap<>();
-        ((Map<?, ?>) java.util.Objects.requireNonNull(check.get("phpCondition"))).forEach((form, rows) -> {
-            if (!((List<?>) rows).isEmpty()) {
-                chosen.put(String.valueOf(form), ((List<?>) rows).get(0));
-            }
-        });
+        chosen.put(String.valueOf(check.get("phpHelper")), check.get("phpLimit"));
         return chosen;
     }
 
@@ -435,14 +432,14 @@ class BetterPHPCodegenTest {
         assertEquals(Map.of("maxCount", "2"), condition(false, Map.of("keyword", "maxItems", "limit", 2)));
         assertEquals(Map.of("minCount", "2"), condition(false, Map.of("keyword", "minProperties", "limit", 2)));
         assertEquals(Map.of("maxCount", "2"), condition(false, Map.of("keyword", "maxProperties", "limit", 2)));
-        assertEquals(Map.of("pattern", "/a\\'b/u"),
+        assertEquals(Map.of("pattern", "'/a\\'b/u'"),
                 condition(false, Map.of("keyword", "pattern", "patternText", "/a'b/u")));
     }
 
     @Test
     void theBoundsOfADecimalPropertyAreComparedAsDecimals() {
         for (String keyword : List.of("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum")) {
-            assertEquals(Map.of("decimal" + Character.toUpperCase(keyword.charAt(0)) + keyword.substring(1), "1.5"),
+            assertEquals(Map.of("decimal" + Character.toUpperCase(keyword.charAt(0)) + keyword.substring(1), "'1.5'"),
                     condition(true, Map.of("keyword", keyword, "limit", "1.5")));
         }
     }
