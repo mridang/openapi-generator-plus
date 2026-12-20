@@ -143,10 +143,14 @@ template go/test/server_configuration_test.mustache
 template go/test/server_variable_test.mustache
 template go/test/skills_test.mustache
 template go/test/testcontainers_helper_test.mustache
+template go/test/tls_failure_test.mustache
+template go/test/tls_failure_tinygo_test.mustache
 template go/test/trace_context_util_test.mustache
 template go/test/transport_options_test.mustache
 template go/test/tuple_test.mustache
 template go/test/value_serializer_test.mustache
+template go/tls_failure.mustache
+template go/tls_failure_tinygo.mustache
 template go/trace_context_util.mustache
 template go/transport_options.mustache
 template go/usage_statements.mustache

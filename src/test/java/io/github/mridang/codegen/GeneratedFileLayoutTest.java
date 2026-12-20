@@ -176,6 +176,8 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_EXTRA, "node", "bytes", "the Uint8Array helpers (base64, UTF-8, concatenation) that replace Buffer, because the SDK runs without Node's Buffer");
     allow(ALLOWED_EXTRA, "dart", "retryafter", "the Retry-After parser shared by the retry loop and the server-sent events reconnect");
     allow(ALLOWED_EXTRA, "go", "doc", "a go package description can only live in a package comment file");
+    allow(ALLOWED_EXTRA, "go", "tlsfailure", "the TLS failure check that decides a send is never retried, in a file tagged !tinygo because the standard crypto/tls error types are the check");
+    allow(ALLOWED_EXTRA, "go", "tlsfailuretinygo", "the same check for TinyGo, whose crypto/tls does not declare those error types, in a file tagged tinygo");
     allow(
         ALLOWED_EXTRA,
         "php",
