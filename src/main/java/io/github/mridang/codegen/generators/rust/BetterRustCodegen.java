@@ -90,6 +90,9 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 CodegenConstants.PACKAGE_NAME_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
                 "Version of the generated Rust crate (default: 1.0.0).").defaultValue("1.0.0"));
+        cliOptions.add(CliOption.newString("modelsPerCrate",
+                "Splits an SDK with more models than this into crates of at most this many (default: split above"
+                        + " 3000 models, into crates of about 2600)."));
         cliOptions.add(CliOption.newString(OPTION_REPOSITORY_URL,
                 "Source repository URL, written to the manifest and README."));
         cliOptions.add(CliOption.newString(OPTION_HOMEPAGE_URL,
@@ -157,7 +160,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
 
     @Override
     protected String[] getFormatterCommands() {
-        return new String[] {"rustup component add rustfmt", "cargo fmt"};
+        return new String[] {"rustup component add rustfmt", "cargo fmt --all"};
     }
 
     /**
@@ -324,6 +327,8 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         "errors/oauth2_authorization_code_error.mustache",
                         "src/errors",
                         "oauth2_authorization_code_exception.rs");
+                filePlan.add(
+                        "errors/api_error_info.mustache", "src/errors", "api_error_info.rs");
                 filePlan.add(
                         "errors/root_error.mustache", "src/errors", errorPrefixSnake() + "_exception.rs");
                 filePlan.add(
@@ -1359,7 +1364,16 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      */
     @Override
     public void postProcess() {
-        writeModFile(Path.of(getOutputDir(), "src", "models"));
+        final Object perCrate = additionalProperties.get("modelsPerCrate");
+        final int limit = perCrate == null ? RustModelChunks.MAX_IN_ONE_CRATE : Integer.parseInt(perCrate.toString());
+        final boolean split = RustWorkspaceLayout.split(
+                Path.of(getOutputDir()),
+                limit,
+                perCrate == null ? RustModelChunks.PER_CRATE : limit,
+                this::renderOptionsTemplate);
+        if (!split) {
+            writeModFile(Path.of(getOutputDir(), "src", "models"));
+        }
         writeModFile(Path.of(getOutputDir(), "src", "api"));
         super.postProcess();
     }

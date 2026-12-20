@@ -3372,3 +3372,8 @@ collection rustApi.valueSerializerImports
 collection valuesBlock
 collection rustClient.constraintTables
 collection checkTables
+collection earlierCrates
+collection coreModules
+collection modelCrates
+collection hasRustVersion
+collection hasBase64

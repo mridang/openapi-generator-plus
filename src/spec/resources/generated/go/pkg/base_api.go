@@ -14,8 +14,6 @@ package petstore
 import (
 	"bytes"
 	"context"
-	"crypto/tls"
-	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -861,14 +859,7 @@ func isRetryableTransportError(err error) bool {
 	if errors.As(err, &tooLarge) {
 		return false
 	}
-	var certErr *tls.CertificateVerificationError
-	var unknownAuthority x509.UnknownAuthorityError
-	var hostnameErr x509.HostnameError
-	var invalidCert x509.CertificateInvalidError
-	var recordErr tls.RecordHeaderError
-	var alertErr tls.AlertError
-	if errors.As(err, &certErr) || errors.As(err, &unknownAuthority) || errors.As(err, &hostnameErr) ||
-		errors.As(err, &invalidCert) || errors.As(err, &recordErr) || errors.As(err, &alertErr) {
+	if isTLSFailure(err) {
 		return false
 	}
 	var timeoutErr *errors_pkg.NetworkTimeoutException

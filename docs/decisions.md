@@ -1168,6 +1168,16 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 **Consequences.** Additive. The petstore `attachPetImage` note part declares `X-Note-Id` (variable) and `X-Note-Format` (fixed); tests `serializationwire507` to `serializationwire509` in all twelve.
 
+## D300: A Rust SDK with more than 3000 models is split into a workspace of crates
+
+**Context.** rustc keeps a whole crate in memory while it expands the serde derives. The Cloudflare specification has 10,273 models, and `cargo check` of one crate was killed by the out-of-memory killer at about 15 GiB (#493). Without the serde derives the same models need a third of the memory, and dropping `Hash`, `PartialEq` or `Default` saves only 7 to 13 percent each, so a smaller derive set does not fix it.
+
+**Options.** (a) Box large fields or drop derives, which does not bring the memory under the limit and changes the types of every SDK. (b) Put the models behind Cargo features, which still compiles one crate when a user turns them all on. (c) Split the models into dependency-ordered crates, as the AWS SDK for Rust, the Google Cloud SDK for Rust and async-stripe split theirs.
+
+**Decision.** Option (c), in the shared Rust layout, for a specification with more than 3000 models (`modelsPerCrate` sets the size). Models go into crates of about 2600 models. Models that name each other in a cycle stay together, and a crate depends only on the crates before it (`RustModelChunks`). The modules the models read (`date_time`, `json_value`, `object_serializer`, `secret_string`, `proto_duration`, `base64_serde` and the generic exception types) go into one core crate. The SDK crate re-exports all of them, so every public path stays the one a single crate has. A model file is moved as it is: each model crate re-exports the core modules and the earlier model crates at its root, so `crate::date_time` and `super::Pet` name the same items. A specification with 3000 models or fewer stays one crate and its output does not change.
+
+**Consequences.** Large specifications only. The peak memory of the largest crate is about 4.5 GB. `cargo fmt --all` formats the workspace. Unit tests in `RustModelChunksTest` and `RustWorkspaceLayoutTest`.
+
 ## Decision numbers in use
 
-D293 and D299 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293 and D301 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

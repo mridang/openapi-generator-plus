@@ -161,6 +161,13 @@ class GeneratedFileLayoutTest {
         "secretstringnormalizer",
         "the Symfony serializer normalizer that wraps a password string in SecretString on decode and"
             + " writes its plain value on encode (D288)");
+    allow(
+        ALLOWED_EXTRA,
+        "rust",
+        "error:apierrorinfo",
+        "the error facts of the standard errors, kept next to their trait because Rust lets only the"
+            + " crate that defines a trait or a type implement the trait for the type, and a very large"
+            + " SDK splits them into two crates (D300)");
     allow(ALLOWED_EXTRA, "elixir", "streambody", "the process that owns an open response body, because Req can be read only by the process that sent the request");
     allow(ALLOWED_EXTRA, "ruby", "streambody", "the open response body fed by the producer thread that runs the Faraday request");
     allow(
@@ -176,6 +183,8 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_EXTRA, "node", "bytes", "the Uint8Array helpers (base64, UTF-8, concatenation) that replace Buffer, because the SDK runs without Node's Buffer");
     allow(ALLOWED_EXTRA, "dart", "retryafter", "the Retry-After parser shared by the retry loop and the server-sent events reconnect");
     allow(ALLOWED_EXTRA, "go", "doc", "a go package description can only live in a package comment file");
+    allow(ALLOWED_EXTRA, "go", "tlsfailure", "the TLS failure check that decides a send is never retried, in a file tagged !tinygo because the standard crypto/tls error types are the check");
+    allow(ALLOWED_EXTRA, "go", "tlsfailuretinygo", "the same check for TinyGo, whose crypto/tls does not declare those error types, in a file tagged tinygo");
     allow(
         ALLOWED_EXTRA,
         "php",
