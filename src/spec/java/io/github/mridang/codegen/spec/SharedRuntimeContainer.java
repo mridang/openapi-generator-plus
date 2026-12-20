@@ -179,7 +179,13 @@ final class SharedRuntimeContainer {
                       BindMode.READ_ONLY)
                   .withWorkingDirectory("/app")
                   .withCommand("tail", "-f", "/dev/null")
-                  .withCreateContainerCmdModifier(cmd -> cmd.withUser("root"))
+                  .withCreateContainerCmdModifier(
+                      cmd -> {
+                        cmd.withUser("root");
+                        if (!spec.getEntrypoint().isEmpty()) {
+                          cmd.withEntrypoint(spec.getEntrypoint());
+                        }
+                      })
                   .withLogConsumer(new Slf4jLogConsumer(logger).withPrefix(name));
 
           /* Persist the toolchain caches outside /work so they survive

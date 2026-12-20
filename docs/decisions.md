@@ -1188,6 +1188,14 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 **Consequences.** Large specifications only. The peak memory of the largest crate is about 4.5 GB. `cargo fmt --all` formats the workspace. Unit tests in `RustModelChunksTest` and `RustWorkspaceLayoutTest`.
 
+## D301: The Java SDK builds with GraalVM native-image, and its reflection metadata covers every class Jackson and the codecs load
+
+**Context.** [#514](https://github.com/mridang/openapi-generator-plus/issues/514) asked whether the Java SDK builds ahead of time with GraalVM native-image and whether Graal's experimental wasm backend builds it. The reflection metadata the generator shipped listed the models and their inline enums only. A native binary of the petstore then failed at run time: Jackson could not find the `build` method of a model's nested `Builder`, could not construct a nested tuple or union codec, and `Class.forName` of the zstd codec loaded its native library, whose failure is a `LinkageError` and not the `ClassNotFoundException` the code caught, so a client crashed on its first request.
+
+**Decision.** The reflection metadata registers, for every model, its nested `Builder`; for a tuple, its serializer and deserializer; for a union that is not a discriminated base and does not extend its variants, its deserializer; and the optional brotli and zstd codec classes. A codec whose class or native library cannot load is unavailable: the client does not advertise it and a response in that encoding fails with the usual unavailable-library error, whether the failure is a `ClassNotFoundException` or a `LinkageError`. `JavaGraalWasmSpec` builds the petstore with native-image and runs the binary, opt-in with `-Dwasm.graal=true`.
+
+**Consequences.** Native-image works for the SDK's own types. zstd is not available in a native image, because its native library cannot be loaded there. The Graal wasm backend (`native-image --tool:svm-wasm`, Oracle GraalVM 25, binaryen 120) builds a program that uses only the models and the object mapper, and it does not build the client: it cannot analyse `Thread.isInterrupted` reached through the JDK's HTTP client and its threads. That failure is Graal's, is recorded on #514, and does not block. No public type or signature changes.
+
 ## Decision numbers in use
 
-D293 and D301 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293 and D302 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

@@ -290,20 +290,65 @@ public final class JavaFilesView {
     }
 
 
-    /** The models registered for reflection, with the enums declared inside each. */
+    /**
+     * The models registered for reflection, each with the classes nested in it: the builder Jackson
+     * deserializes through, the codecs of a tuple or a union, and the enums declared inside it. Each
+     * nested class carries the suffix it is named by and the member flags it is registered with.
+     */
     public List<Map<String, Object>> reflected() {
         final List<?> models = rows("models");
         final List<Map<String, Object>> out = new ArrayList<>();
-        for (int i = 0; i < models.size(); i++) {
-            final CodegenModel model = ((ModelMap) models.get(i)).getModel();
+        for (final Object item : models) {
+            final CodegenModel model = ((ModelMap) item).getModel();
             final Object decided = model.vendorExtensions.get("decided");
+            final Object shape = model.vendorExtensions.get("javaModel");
+            final boolean base = decided instanceof DecidedModel && ((DecidedModel) decided).discriminatedBase();
+            final boolean tuple = shape instanceof JavaModelView && !((JavaModelView) shape).tuple().isEmpty();
+            /* A oneOf that extends its variants declares no deserializer, as model.mustache does. */
+            final boolean union = shape instanceof JavaModelView && decided instanceof DecidedModel
+                    && ((!((JavaModelView) shape).exclusiveUnion().isEmpty()
+                                    && !((DecidedModel) decided).variantsExtendIt())
+                            || !((JavaModelView) shape).inclusiveUnion().isEmpty());
+            final boolean builder = shape instanceof JavaModelView
+                    && !((JavaModelView) shape).object().isEmpty() && !base;
+            final List<Map<String, Object>> nested = new ArrayList<>();
+            if (builder) {
+                nested.add(nestedClass("$Builder", REFLECTED_MEMBERS));
+            }
+            if (tuple) {
+                nested.add(nestedClass("$" + model.vendorExtensions.get("serializerName"), REFLECTED_MEMBERS));
+            }
+            if (tuple || union) {
+                nested.add(nestedClass("$" + model.vendorExtensions.get("deserializerName"), REFLECTED_MEMBERS));
+            }
+            for (final String name : decided instanceof DecidedModel
+                    ? ((DecidedModel) decided).declaredEnumNames() : List.<String>of()) {
+                nested.add(nestedClass("$" + name, REFLECTED_ENUM_MEMBERS));
+            }
             final Map<String, Object> row = new HashMap<>();
             row.put("classname", model.classname);
-            row.put("enums", decided instanceof DecidedModel ? ((DecidedModel) decided).declaredEnumNames() : List.of());
-            row.put("end", i == models.size() - 1 ? "" : ",\n");
+            row.put("nestedClasses", nested);
+            /* Every row is followed by a comma: the optional codec entries come last in the template. */
+            row.put("end", ",\n");
             out.add(row);
         }
         return out;
+    }
+
+    /** The member flags of a class registered with its constructors and methods. */
+    private static final String REFLECTED_MEMBERS = "    \"allDeclaredConstructors\": true,\n"
+            + "    \"allDeclaredMethods\": true,\n"
+            + "    \"allPublicConstructors\": true,\n"
+            + "    \"allPublicMethods\": true\n";
+
+    /** The member flags of an enum: its fields and methods. */
+    private static final String REFLECTED_ENUM_MEMBERS = "    \"allDeclaredFields\": true,\n"
+            + "    \"allDeclaredMethods\": true,\n"
+            + "    \"allPublicFields\": true,\n"
+            + "    \"allPublicMethods\": true\n";
+
+    private static Map<String, Object> nestedClass(String suffix, String members) {
+        return Map.of("suffix", suffix, "members", members);
     }
 
     /** The models whose request bodies are checked, with the checks of each property. */

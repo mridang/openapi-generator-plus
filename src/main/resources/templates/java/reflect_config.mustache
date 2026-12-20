@@ -7,12 +7,22 @@
     "allPublicConstructors": true,
     "allPublicFields": true,
     "allPublicMethods": true
-  }{{#enums}},
+  }{{#nestedClasses}},
   {
-    "name": "{{invokerPackage}}.models.{{classname}}${{{.}}}",
-    "allDeclaredFields": true,
-    "allDeclaredMethods": true,
-    "allPublicFields": true,
+    "name": "{{invokerPackage}}.models.{{classname}}{{suffix}}",
+{{{members}}}  }{{/nestedClasses}}{{end}}{{/javaFiles.reflected}}  {
+    "name": "org.brotli.dec.BrotliInputStream",
+    "allPublicConstructors": true,
     "allPublicMethods": true
-  }{{/enums}}{{end}}{{/javaFiles.reflected}}
+  },
+  {
+    "name": "com.github.luben.zstd.Zstd",
+    "allPublicConstructors": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.github.luben.zstd.ZstdInputStream",
+    "allPublicConstructors": true,
+    "allPublicMethods": true
+  }
 ]

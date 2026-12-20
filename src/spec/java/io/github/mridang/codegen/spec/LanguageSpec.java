@@ -29,6 +29,15 @@ public interface LanguageSpec {
   }
 
   /**
+   * The entrypoint the shared container starts with, when the image's own is not a shell: a
+   * GraalVM image starts {@code native-image}, which would take the container's keep-alive
+   * command as its arguments and exit. Empty (the default) keeps the image's entrypoint.
+   */
+  default List<String> getEntrypoint() {
+    return List.of();
+  }
+
+  /**
    * Per-language env vars that point the toolchain's cache (and where the
    * toolchain supports it, the build artifact path) at a stable directory
    * outside {@code /work}. SharedRuntimeContainer wipes and restores
