@@ -581,7 +581,6 @@ vendor/bin/pest
 - Namespace: `PetstoreClient`
 - Version: `2.4.1`
 - License: Apache-2.0
-- Authors: 
 
 ### Versioning
 
