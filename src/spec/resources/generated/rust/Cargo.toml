@@ -47,11 +47,8 @@ serde_repr = "0.1"
 # `raw_value` lets a `format: decimal` number be read from, and written as, its
 # exact source text instead of passing through an `f64`.
 serde_json = { version = "1", features = ["unbounded_depth", "preserve_order", "raw_value"] }
-reqwest = { version = "0.13", default-features = false, features = ["json", "multipart", "stream", "http2", "charset", "rustls"] }
-flate2 = "1"
-brotli = "7"
-zstd = "0.13"
-tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "fs", "io-util"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "multipart", "stream", "charset"] }
+tokio = { version = "1", features = ["macros", "time", "sync", "io-util"] }
 # CancellationToken: the per-call and client-level cancellation (D202).
 tokio-util = { version = "0.7", default-features = false }
 bytes = "1"
@@ -67,6 +64,24 @@ rust_decimal = { version = "1", default-features = false, features = ["std", "se
 regex = "1"
 urlencoding = "2"
 encoding_rs = "0.8"
+
+# The transport differs by target (`src/platform_native.rs` and `src/platform_wasm.rs`).
+# A native build runs reqwest on hyper and Tokio's multi-threaded runtime with
+# rustls, decodes gzip, deflate, brotli and zstd itself, and reads files.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+reqwest = { version = "0.13", default-features = false, features = ["http2", "rustls"] }
+tokio = { version = "1", features = ["rt-multi-thread", "fs"] }
+flate2 = "1"
+brotli = "7"
+zstd = "0.13"
+
+# A browser build runs reqwest on `fetch`, which owns TLS, proxies, redirects and
+# content decoding. `send_wrapper` marks its single-threaded futures `Send`, and
+# `uuid/js` takes random bytes from the browser.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+tokio = { version = "1", features = ["rt"] }
+uuid = { version = "1", features = ["js"] }
+send_wrapper = { version = "0.6", features = ["futures"] }
 
 # The crate of a large document holds thousands of models. Incremental data and full debug
 # information multiply the memory the compiler needs for it, so the SDK's own dev build keeps neither.

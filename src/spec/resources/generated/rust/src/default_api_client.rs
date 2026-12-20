@@ -17,20 +17,23 @@ use std::sync::{Arc, Mutex};
 
 use std::time::Duration;
 
-use reqwest::Proxy;
-use reqwest::{Client, ClientBuilder};
+use reqwest::Client;
+
 use uuid::Uuid;
 
 use crate::api_client::{
     insert_header, ordered_multipart_part, remove_header, ApiClient, MultipartValue, NestedBody,
     PartEncoding, RequestBody, RequestOptions,
 };
-use crate::api_http_response::{ApiHttpResponse, ResponseHeaders};
-use crate::api_stream_response::{ApiStreamResponse, BodyStream};
-use crate::body_source::{BodySource, MultipartPiece};
 use crate::clock::{Clock, SystemClock};
 use crate::errors::api_exception::{ApiException, TransportFailure};
 use crate::errors::configuration_exception::ConfigurationException;
+use crate::platform;
+use crate::platform::StreamDecoder;
+
+use crate::api_http_response::{ApiHttpResponse, ResponseHeaders};
+use crate::api_stream_response::{ApiStreamResponse, BodyStream};
+use crate::body_source::{BodySource, MultipartPiece};
 use crate::errors::{
     CancelledException, NetworkException, NetworkTimeoutException, ResponseTooLargeException,
     StreamException,
@@ -89,7 +92,7 @@ impl DefaultApiClient {
     /// If `transport_options` is `None`, default transport settings are used.
     pub fn new(transport_options: Option<TransportOptions>) -> Self {
         let opts = transport_options.unwrap_or_default();
-        let http_client = build_http_client(&opts);
+        let http_client = platform::build_http_client(&opts);
         Self {
             transport_options: opts,
             http_client: Mutex::new(Some(http_client)),
@@ -182,7 +185,7 @@ impl DefaultApiClient {
         options: RequestOptions,
         streaming: bool,
     ) -> Result<
-        (reqwest::Response, Option<std::time::Instant>),
+        (platform::Response, Option<std::time::Instant>),
         Box<dyn std::error::Error + Send + Sync>,
     > {
         /* Use-after-close is a wrong call order, reported as
@@ -225,7 +228,7 @@ impl DefaultApiClient {
              * registered decoder decodes a whole buffered body, so a streamed
              * call advertises only the built-in codecs. */
             let accept_encoding = if streaming {
-                BUILT_IN_ENCODINGS.to_string()
+                platform::BUILT_IN_ENCODINGS.join(", ")
             } else {
                 self.supported_encodings()
             };
@@ -724,8 +727,7 @@ impl ApiClient for DefaultApiClient {
                  * instead of draining the rest. */
                 let limit = self.transport_options.max_response_bytes();
                 let raw_bytes: Vec<u8> = match limit {
-                    None => response
-                        .bytes()
+                    None => platform::read_all(response)
                         .await
                         .map_err(|e| {
                             transport_error_before(
@@ -743,7 +745,8 @@ impl ApiClient for DefaultApiClient {
                             return Err(too_large(status_code, resp_headers, limit));
                         }
                         let mut read = Vec::new();
-                        while let Some(chunk) = response.chunk().await.map_err(|e| {
+                        let mut chunks = platform::into_chunks(response);
+                        while let Some(chunk) = next_chunk(&mut chunks).await.map_err(|e| {
                             transport_error_before(
                                 e,
                                 deadline,
@@ -892,14 +895,11 @@ impl ApiClient for DefaultApiClient {
     }
 }
 
-/// The codecs this client decodes without a registered decoder, as advertised.
-const BUILT_IN_ENCODINGS: &str = "gzip, deflate, br, zstd";
-
 impl DefaultApiClient {
     /// The `Accept-Encoding` of a buffered call: the built-in codecs, then each
     /// registered decoder not already listed, in registration order.
     fn supported_encodings(&self) -> String {
-        let mut listed: Vec<&str> = BUILT_IN_ENCODINGS.split(", ").collect();
+        let mut listed: Vec<&str> = platform::BUILT_IN_ENCODINGS.to_vec();
         for (registered, _) in self.transport_options.content_decoders() {
             if !listed.contains(&registered.as_str()) {
                 listed.push(registered);
@@ -923,21 +923,6 @@ fn too_large(
     Box::new(ResponseTooLargeException::new(status_code, headers, limit))
 }
 
-/// Reads a decoder to its end, or only its first `max_output` bytes when a cap
-/// is given, so the decoder stops there instead of inflating the whole body.
-fn read_decoded(
-    mut decoder: impl std::io::Read,
-    max_output: Option<u64>,
-    decoded: &mut Vec<u8>,
-) -> std::io::Result<()> {
-    use std::io::Read;
-    match max_output {
-        Some(cap) => decoder.take(cap).read_to_end(decoded)?,
-        None => decoder.read_to_end(decoded)?,
-    };
-    Ok(())
-}
-
 /// Decodes a fully read response body according to its `Content-Encoding`.
 /// Returns `Ok(None)` when the body is not encoded, and an error when it is
 /// encoded but corrupt. With `max_output` the decoded bytes stop at that many,
@@ -958,52 +943,20 @@ fn decompress_body(
     if let Some((_, registered)) = decoders.iter().find(|(name, _)| *name == token) {
         return registered(raw).map(Some);
     }
-    let mut decoded = Vec::new();
+    if let Some(decoded) = platform::decode_buffered(&token, raw, max_output) {
+        return decoded;
+    }
     match token.as_str() {
-        "gzip" | "x-gzip" => {
-            read_decoded(
-                flate2::read::MultiGzDecoder::new(raw),
-                max_output,
-                &mut decoded,
-            )?;
-        }
-        "deflate" => {
-            read_decoded(
-                flate2::read::ZlibDecoder::new(raw),
-                max_output,
-                &mut decoded,
-            )?;
-        }
-        "br" => {
-            read_decoded(
-                brotli::Decompressor::new(raw, 4096),
-                max_output,
-                &mut decoded,
-            )?;
-        }
-        "zstd" => match max_output {
-            Some(_) => {
-                read_decoded(
-                    zstd::stream::read::Decoder::with_buffer(raw)?,
-                    max_output,
-                    &mut decoded,
-                )?;
-            }
-            None => decoded = zstd::stream::decode_all(raw)?,
-        },
-        "" | "identity" => return Ok(None),
+        "" | "identity" => Ok(None),
         /* An unrecognised (or multi-value) Content-Encoding is a response the
          * client cannot honour. Return an error — the caller wraps it in an
          * ApiException carrying the response status (matching csharp/elixir and the
          * documented contract) rather than returning the body still encoded. */
-        other => {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
-                format!("Unsupported Content-Encoding '{other}'"),
-            ));
-        }
+        other => Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            format!("Unsupported Content-Encoding '{other}'"),
+        )),
     }
-    Ok(Some(decoded))
 }
 
 /// The body of a response as the SDK hands it on: decoded text for a text media
@@ -1083,13 +1036,17 @@ async fn attach_payload(
                     e
                 ))) as Box<dyn std::error::Error + Send + Sync>
             })?;
-            match length {
-                Some(0) => Ok(builder.body(Vec::<u8>::new())),
-                Some(length) => Ok(builder
-                    .header("Content-Length", length.to_string())
-                    .body(reqwest::Body::wrap_stream(chunks))),
-                None => Ok(builder.body(reqwest::Body::wrap_stream(chunks))),
+            if length == Some(0) {
+                return Ok(builder.body(Vec::<u8>::new()));
             }
+            platform::attach_chunks(builder, chunks, length)
+                .await
+                .map_err(|e| {
+                    Box::new(ConfigurationException::InvalidArgument(format!(
+                        "the request body could not be opened: {}",
+                        e
+                    ))) as Box<dyn std::error::Error + Send + Sync>
+                })
         }
     }
 }
@@ -1119,21 +1076,32 @@ async fn send_hop(
     deadline: Option<std::time::Instant>,
     streaming: bool,
     clock: &dyn Clock,
-) -> Result<reqwest::Response, Box<dyn std::error::Error + Send + Sync>> {
+) -> Result<platform::Response, Box<dyn std::error::Error + Send + Sync>> {
     match deadline.filter(|_| streaming) {
-        None => builder
-            .send()
+        None => platform::send(builder)
             .await
             .map_err(|e| transport_error_before(e, deadline, clock)),
-        Some(limit) => {
-            match race_clock(builder.send(), remaining_budget(clock, limit), clock).await {
-                Some(sent) => sent.map_err(|e| transport_error_before(e, deadline, clock)),
-                None => Err(timed_out_error(
-                    "the response headers did not arrive in time",
-                )),
-            }
-        }
+        Some(limit) => match race_clock(
+            platform::send(builder),
+            remaining_budget(clock, limit),
+            clock,
+        )
+        .await
+        {
+            Some(sent) => sent.map_err(|e| transport_error_before(e, deadline, clock)),
+            None => Err(timed_out_error(
+                "the response headers did not arrive in time",
+            )),
+        },
     }
+}
+
+/// The next chunk of a response body, `None` once it has ended.
+async fn next_chunk(
+    chunks: &mut platform::ChunkStream,
+) -> Result<Option<bytes::Bytes>, reqwest::Error> {
+    use futures_util::StreamExt as _;
+    chunks.next().await.transpose()
 }
 
 /// The body of a streamed response as the stream the SDK hands out: one item
@@ -1144,145 +1112,74 @@ async fn send_hop(
 /// `ConfigurationException::InvalidState`. A failure is the last item, and dropping
 /// the stream drops the response, which aborts the connection.
 fn wire_body(
-    response: reqwest::Response,
+    response: platform::Response,
     idle: Option<Duration>,
     closed: Arc<AtomicBool>,
     signal: Arc<tokio::sync::Notify>,
     tokens: Vec<tokio_util::sync::CancellationToken>,
     clock: Arc<dyn Clock>,
 ) -> BodyStream {
-    Box::pin(futures_util::stream::unfold(Some(response), move |state| {
-        let closed = closed.clone();
-        let signal = signal.clone();
-        let tokens = tokens.clone();
-        let clock = clock.clone();
-        async move {
-            let mut response = state?;
-            /* Created before the flag is read, so a close in between still wakes it. */
-            let cancelled = signal.notified();
-            if closed.load(Ordering::SeqCst) {
-                return Some((Err(stream_closed_error()), None));
-            }
-            if tokens
-                .iter()
-                .any(tokio_util::sync::CancellationToken::is_cancelled)
-            {
-                return Some((
-                    Err(Box::new(CancelledException::new())
-                        as Box<dyn std::error::Error + Send + Sync>),
-                    None,
-                ));
-            }
-            /* A token cancelled while the read waits ends it with the cancellation;
-             * dropping the response then aborts the connection. */
-            let call_cancelled = async {
-                if tokens.is_empty() {
-                    std::future::pending::<()>().await;
-                } else {
-                    futures_util::future::select_all(
-                        tokens.iter().map(|token| Box::pin(token.cancelled())),
-                    )
-                    .await;
+    Box::pin(futures_util::stream::unfold(
+        Some(platform::into_chunks(response)),
+        move |state| {
+            let closed = closed.clone();
+            let signal = signal.clone();
+            let tokens = tokens.clone();
+            let clock = clock.clone();
+            async move {
+                let mut chunks = state?;
+
+                /* Created before the flag is read, so a close in between still wakes it. */
+                let cancelled = signal.notified();
+                if closed.load(Ordering::SeqCst) {
+                    return Some((Err(stream_closed_error()), None));
                 }
-            };
-            let read = async {
-                match idle {
-                    Some(gap) => match race_clock(response.chunk(), gap, clock.as_ref()).await {
-                        Some(chunk) => chunk.map_err(body_failure),
-                        None => Err(idle_failure(gap)),
-                    },
-                    None => response.chunk().await.map_err(body_failure),
+                if tokens
+                    .iter()
+                    .any(tokio_util::sync::CancellationToken::is_cancelled)
+                {
+                    return Some((
+                        Err(Box::new(CancelledException::new())
+                            as Box<dyn std::error::Error + Send + Sync>),
+                        None,
+                    ));
                 }
-            };
-            let step: Result<Option<bytes::Bytes>, Box<dyn std::error::Error + Send + Sync>> = tokio::select! {
-                _ = cancelled => Err(stream_closed_error()),
-                _ = call_cancelled => Err(Box::new(CancelledException::new()) as Box<dyn std::error::Error + Send + Sync>),
-                chunk = read => chunk,
-            };
-            match step {
-                Ok(Some(chunk)) => Some((Ok(chunk), Some(response))),
-                Ok(None) => None,
-                Err(failure) => Some((Err(failure), None)),
+                /* A token cancelled while the read waits ends it with the cancellation;
+                 * dropping the response then aborts the connection. */
+                let call_cancelled = async {
+                    if tokens.is_empty() {
+                        std::future::pending::<()>().await;
+                    } else {
+                        futures_util::future::select_all(
+                            tokens.iter().map(|token| Box::pin(token.cancelled())),
+                        )
+                        .await;
+                    }
+                };
+                let read = async {
+                    match idle {
+                        Some(gap) => {
+                            match race_clock(next_chunk(&mut chunks), gap, clock.as_ref()).await {
+                                Some(chunk) => chunk.map_err(body_failure),
+                                None => Err(idle_failure(gap)),
+                            }
+                        }
+                        None => next_chunk(&mut chunks).await.map_err(body_failure),
+                    }
+                };
+                let step: Result<Option<bytes::Bytes>, Box<dyn std::error::Error + Send + Sync>> = tokio::select! {
+                    _ = cancelled => Err(stream_closed_error()),
+                    _ = call_cancelled => Err(Box::new(CancelledException::new()) as Box<dyn std::error::Error + Send + Sync>),
+                    chunk = read => chunk,
+                };
+                match step {
+                    Ok(Some(chunk)) => Some((Ok(chunk), Some(chunks))),
+                    Ok(None) => None,
+                    Err(failure) => Some((Err(failure), None)),
+                }
             }
-        }
-    }))
-}
-
-/// A decoder that takes the compressed body in pieces and hands out what each
-/// piece decodes to, so a stream is decoded as it arrives.
-enum StreamDecoder {
-    Gzip(flate2::write::MultiGzDecoder<Vec<u8>>),
-    Deflate(flate2::write::ZlibDecoder<Vec<u8>>),
-    Brotli(Box<brotli::DecompressorWriter<Vec<u8>>>),
-    Zstd(Box<zstd::stream::write::Decoder<'static, Vec<u8>>>),
-}
-
-impl StreamDecoder {
-    /// The decoder for a `Content-Encoding` value: `None` when the body is not
-    /// encoded, an error naming an encoding the client cannot decode.
-    fn for_encoding(encoding: &str) -> Result<Option<Self>, String> {
-        match encoding.trim().to_ascii_lowercase().as_str() {
-            "gzip" | "x-gzip" => Ok(Some(Self::Gzip(flate2::write::MultiGzDecoder::new(
-                Vec::new(),
-            )))),
-            "deflate" => Ok(Some(Self::Deflate(flate2::write::ZlibDecoder::new(
-                Vec::new(),
-            )))),
-            "br" => Ok(Some(Self::Brotli(Box::new(
-                brotli::DecompressorWriter::new(Vec::new(), 4096),
-            )))),
-            "zstd" => zstd::stream::write::Decoder::new(Vec::new())
-                .map(|decoder| Some(Self::Zstd(Box::new(decoder))))
-                .map_err(|e| e.to_string()),
-            "" | "identity" => Ok(None),
-            other => Err(format!("Unsupported Content-Encoding '{other}'")),
-        }
-    }
-
-    /// Feeds a piece of the compressed body and returns what it decoded to.
-    fn push(&mut self, chunk: &[u8]) -> std::io::Result<Vec<u8>> {
-        use std::io::Write;
-        match self {
-            Self::Gzip(d) => {
-                d.write_all(chunk)?;
-                d.flush()?;
-                Ok(std::mem::take(d.get_mut()))
-            }
-            Self::Deflate(d) => {
-                d.write_all(chunk)?;
-                d.flush()?;
-                Ok(std::mem::take(d.get_mut()))
-            }
-            Self::Brotli(d) => {
-                d.write_all(chunk)?;
-                d.flush()?;
-                Ok(std::mem::take(d.get_mut()))
-            }
-            Self::Zstd(d) => {
-                d.write_all(chunk)?;
-                d.flush()?;
-                Ok(std::mem::take(d.get_mut()))
-            }
-        }
-    }
-
-    /// Ends the body and returns what is left to hand out.
-    fn finish(self) -> std::io::Result<Vec<u8>> {
-        match self {
-            Self::Gzip(d) => d.finish(),
-            Self::Deflate(d) => d.finish(),
-            Self::Brotli(mut d) => {
-                use std::io::Write;
-                d.flush()?;
-                Ok(std::mem::take(d.get_mut()))
-            }
-            Self::Zstd(mut d) => {
-                use std::io::Write;
-                d.flush()?;
-                Ok(std::mem::take(d.get_mut()))
-            }
-        }
-    }
+        },
+    ))
 }
 
 /// The failure of a body that does not decode: the real status, the response
@@ -1515,66 +1412,6 @@ pub(crate) fn redacted_url(url: &reqwest::Url) -> String {
 /// Returns true when `headers` holds `name` under ASCII case-folding.
 fn has_header(headers: &HashMap<String, String>, name: &str) -> bool {
     headers.keys().any(|k| k.eq_ignore_ascii_case(name))
-}
-
-/* Parses every certificate in a PEM bundle: `Certificate::from_pem` reads only
- * the first block, which would leave the rest of a multi-certificate bundle
- * untrusted. */
-fn root_certificates(pem: &[u8]) -> Vec<reqwest::Certificate> {
-    reqwest::Certificate::from_pem_bundle(pem).unwrap_or_default()
-}
-
-fn build_http_client(opts: &TransportOptions) -> Client {
-    /* `TransportOptions::proxy` is the only proxy source: reqwest would
-     * otherwise honour HTTP(S)_PROXY / ALL_PROXY / NO_PROXY and the system
-     * settings, silently routing traffic through a proxy the caller never
-     * configured. The explicit proxy, when set, is added below. */
-    let mut builder = ClientBuilder::new().no_proxy();
-
-    /* F-W5-5: response bodies are decompressed by `decompress_body` after the
-     * raw bytes are read, not by reqwest, so a body that arrived but cannot be
-     * decoded is told apart from a body that never fully arrived. gzip, deflate,
-     * br and zstd are all advertised and decoded (see `decompress_body`). */
-
-    /* `verify_ssl=false` must skip BOTH the certificate-chain check
-     * and the hostname check, matching `curl -k` and the other SDKs. reqwest
-     * gates these independently: `danger_accept_invalid_certs` alone still
-     * enforces hostname verification, so a `verify_ssl=false` client would
-     * reject a self-signed cert whose CN/SAN does not match the host. Disable
-     * both so insecure mode is consistent across the suite. */
-    builder = builder.danger_accept_invalid_certs(!opts.verify_ssl());
-    builder = builder.danger_accept_invalid_hostnames(!opts.verify_ssl());
-
-    /* The CA bundle was read and parsed by TransportOptionsBuilder::build,
-     * which reports an unreadable file as ConfigurationException::InvalidCaCertificate
-     * rather than silently falling back to the system trust store.
-     * A configured CA is the only trust anchor: the built-in (native) roots are
-     * turned off so a certificate from any public or OS-installed CA is refused,
-     * matching the SDKs that pin to the given CA. */
-    if let Some(pem) = opts.ca_cert_pem() {
-        builder = builder.tls_certs_only(root_certificates(pem));
-    }
-
-    if let Some(proxy_url) = opts.proxy() {
-        if let Ok(proxy) = Proxy::all(proxy_url) {
-            builder = builder.proxy(proxy);
-        }
-    }
-
-    /* No client-level timeout: the end-to-end budget is a deadline that
-     * `send_request_with_options` applies to every request of a buffered call
-     * and `send_streaming` applies to the wait for the headers, so a timeout
-     * set here would also cut off the body of a stream. */
-
-    /* Reqwest re-sends Authorization / Cookie / Proxy-Authorization
-     * across cross-origin 3xx redirects by default, which leaks bearer
-     * tokens to attacker-controlled hosts via malicious 302. We disable
-     * reqwest's built-in redirect following entirely and implement a manual
-     * loop in send_request that strips sensitive headers when the next
-     * URL's origin (scheme + host + port) differs from the original. */
-    builder = builder.redirect(reqwest::redirect::Policy::none());
-
-    builder.build().expect("failed to build HTTP client")
 }
 
 /// Returns true for HTTP 3xx redirect status codes that carry a Location header.
@@ -2221,7 +2058,8 @@ mod tests {
     #[test]
     /* bhv: transport066 */
     fn a_ca_bundle_file_trusts_every_certificate_it_contains() {
-        use super::root_certificates;
+        use crate::platform::root_certificates;
+
         let ca = std::fs::read(concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/tests/fixtures/certs/ca.pem"

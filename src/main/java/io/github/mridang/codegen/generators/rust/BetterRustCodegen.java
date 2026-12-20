@@ -396,6 +396,8 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         "proto_duration.mustache", "src", "proto_duration.rs");
                 filePlan.add("date_time.mustache", "src", "date_time.rs");
                 filePlan.add("clock.mustache", "src", "clock.rs");
+                filePlan.add("platform_native.mustache", "src", "platform_native.rs");
+                filePlan.add("platform_wasm.mustache", "src", "platform_wasm.rs");
                 filePlan.add("json_value.mustache", "src", "json_value.rs");
                 filePlan.add("header_selector.mustache", "src", "header_selector.rs");
                 filePlan.add(
