@@ -288,18 +288,6 @@ class GoOperationViewTest {
     assertEquals(ON, view().rawFileSelections());
   }
 
-  @Test
-  void noPagingKindMeansNoPagingBlock() {
-    final GoOperationView v = view();
-    assertEquals(OFF, v.tokenPaging());
-    assertEquals(OFF, v.idPaging());
-    assertEquals(OFF, v.offsetPaging());
-    assertEquals(OFF, v.pagePaging());
-    assertEquals(OFF, v.linkPaging());
-    assertEquals(OFF, v.bodyPaging());
-    assertEquals(OFF, v.itemsFromBody());
-  }
-
   private static GoOperationView decidedBy(java.util.Map<String, Object> decisions, @javax.annotation.Nullable String returns,
       boolean modelBody) {
     final org.openapitools.codegen.CodegenOperation operation = new org.openapitools.codegen.CodegenOperation();

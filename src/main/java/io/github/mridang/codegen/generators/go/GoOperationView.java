@@ -682,43 +682,12 @@ public final class GoOperationView {
         return OptionalBlock.when(op.getHasFormParams());
     }
 
-    private List<Boolean> paging(@Nullable Object kind) {
-        return OptionalBlock.when(OptionalBlock.isSet(kind));
-    }
 
-    /** One item when the list is paged by a token. */
-    public List<Boolean> tokenPaging() {
-        return paging(decided().pagingToken());
-    }
 
-    /** One item when the list is paged by the id of the last item. */
-    public List<Boolean> idPaging() {
-        return paging(decided().pagingId());
-    }
 
-    /** One item when the list is paged by an offset. */
-    public List<Boolean> offsetPaging() {
-        return paging(decided().pagingOffset());
-    }
 
-    /** One item when the list is paged by a page number. */
-    public List<Boolean> pagePaging() {
-        return paging(decided().pagingPage());
-    }
 
-    /** One item when the list is paged by the Link header. */
-    public List<Boolean> linkPaging() {
-        return paging(decided().pagingLink());
-    }
 
-    /** One item when the list is paged by a URL in the body. */
-    public List<Boolean> bodyPaging() {
-        return paging(decided().pagingBody());
-    }
 
-    /** One item when the body of a Link-paged list is the items. */
-    public List<Boolean> itemsFromBody() {
-        return paging(decided().pagingItemsFromBody());
-    }
 
 }

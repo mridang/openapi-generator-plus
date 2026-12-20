@@ -194,7 +194,6 @@ loop vendorExtensions.go.accepts
 loop vendorExtensions.go.argumentBodies
 loop vendorExtensions.go.argumentDocs
 loop vendorExtensions.go.binaryStreams
-loop vendorExtensions.go.bodyPaging
 loop vendorExtensions.go.collectionFormats
 loop vendorExtensions.go.consumes
 loop vendorExtensions.go.contentTypeSelections
@@ -212,13 +211,9 @@ loop vendorExtensions.go.exactSuccesses
 loop vendorExtensions.go.examples
 loop vendorExtensions.go.externalDocs
 loop vendorExtensions.go.files
-loop vendorExtensions.go.idPaging
-loop vendorExtensions.go.itemsFromBody
 loop vendorExtensions.go.jsonLinesStreams
-loop vendorExtensions.go.linkPaging
 loop vendorExtensions.go.mediaRangePrefixes
 loop vendorExtensions.go.notesComments
-loop vendorExtensions.go.offsetPaging
 loop vendorExtensions.go.optionalContentValues
 loop vendorExtensions.go.optionalFileFields
 loop vendorExtensions.go.optionalStyledQueries
@@ -226,7 +221,6 @@ loop vendorExtensions.go.optionalStyledValues
 loop vendorExtensions.go.optionalValueFields
 loop vendorExtensions.go.optionalValues
 loop vendorExtensions.go.optionsDocs
-loop vendorExtensions.go.pagePaging
 loop vendorExtensions.go.rangeSuccesses
 loop vendorExtensions.go.rawBodies
 loop vendorExtensions.go.rawFileSelections
@@ -250,7 +244,6 @@ loop vendorExtensions.go.streaming
 loop vendorExtensions.go.styledPaths
 loop vendorExtensions.go.styledValues
 loop vendorExtensions.go.summaries
-loop vendorExtensions.go.tokenPaging
 loop vendorExtensions.go.unary
 loop vendorExtensions.go.urlPaged
 loop booleanParsers
