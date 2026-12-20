@@ -36,6 +36,11 @@ class PhpDocsViewTest {
     }
 
     @Test
+    void anEmptyTextLeavesItsSectionOut() {
+        assertEquals(List.of(), view("authorsText", "").get("authorsText"));
+    }
+
+    @Test
     void aSectionSwitchedOffIsLeftOut() {
         assertEquals(List.of(), view("hasServers", false).get("hasServers"));
     }
