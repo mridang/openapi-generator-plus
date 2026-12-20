@@ -243,7 +243,11 @@ profile() {
       ;;
     kotlin)
       IMAGE="gradle:9-jdk21@sha256:4a011ed0edfe2feb7dace27d1fedf22caf217918b59932a95605cb7beec142c4"
-      BUILD="export GRADLE_OPTS=\"-Dorg.gradle.jvmargs=-Xmx${KOTLIN_HEAP:-6g} -Dkotlin.daemon.jvmargs=-Xmx${KOTLIN_HEAP:-6g}\"; gradle assemble compileTestKotlinJvm --console=plain"
+      # The generated gradle.properties sizes the heap from the number of models; KOTLIN_HEAP overrides it.
+      BUILD="gradle assemble compileTestKotlinJvm --console=plain"
+      if [ -n "${KOTLIN_HEAP:-}" ]; then
+        BUILD="export GRADLE_OPTS=\"-Dorg.gradle.jvmargs=-Xmx${KOTLIN_HEAP} -Dkotlin.daemon.jvmargs=-Xmx${KOTLIN_HEAP}\"; $BUILD"
+      fi
       SMOKE_FILE="kotlin.kt"
       # The examples source set is compiled with the tests; the smoke program takes the place of the
       # quickstart there, so runQuickstart runs it with the SDK's own test runtime class path.
