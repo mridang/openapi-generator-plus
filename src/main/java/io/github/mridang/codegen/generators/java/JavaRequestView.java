@@ -170,10 +170,10 @@ public final class JavaRequestView {
             final DecidedParameter d = decided(p);
             final String kind;
             final Map<String, Object> item = new HashMap<>();
-            if (OptionalBlock.isSet(d.formStyled())) {
+            if (truthy(d.formStyled())) {
                 kind = "StyledField";
-            } else if (OptionalBlock.isSet(d.partEncoded())) {
-                kind = OptionalBlock.isSet(d.partContentType()) ? "TypedPart" : "UntypedPart";
+            } else if (truthy(d.partEncoded())) {
+                kind = truthy(d.partContentType()) ? "TypedPart" : "UntypedPart";
                 final Object param = p.vendorExtensions.get("param");
                 item.put("partContentTypeLiteral", BetterJavaCodegen.escapeForJavaString(
                         param instanceof Map ? Objects.toString(((Map<?, ?>) param).get("partContentType"), "") : ""));
@@ -181,7 +181,7 @@ public final class JavaRequestView {
                 item.put("partHeadersExpression", headersExpression(p, d));
                 item.put("partNestedLiteral", JavaOperationView.nestedExpression(d.partNested()));
             } else {
-                kind = OptionalBlock.isSet(d.formAllowReserved()) ? "ReservedField" : "PlainField";
+                kind = truthy(d.formAllowReserved()) ? "ReservedField" : "PlainField";
             }
             item.put((p.required ? "required" : "optional") + kind, List.of(p));
             out.add(item);

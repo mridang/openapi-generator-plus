@@ -353,7 +353,7 @@ public final class PythonSdkView {
         row.put("pyStreamOnly", OptionalBlock.when(streamOnly));
         row.put("pyNotStreamOnly", OptionalBlock.when(!streamOnly));
         final boolean scoped =
-                call instanceof DecidedOperationView && OptionalBlock.isSet(((DecidedOperationView) call).callScopeSummary());
+                call instanceof DecidedOperationView && PythonParameterView.present(((DecidedOperationView) call).callScopeSummary());
         row.put("pyScoped", OptionalBlock.when(scoped));
         row.put("pyUnscoped", OptionalBlock.when(!scoped));
         final Object view = operation.vendorExtensions.get("op");

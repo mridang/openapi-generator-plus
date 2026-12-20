@@ -1245,8 +1245,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     static void spellRequest(CodegenOperation op, String classname) {
         final Object view = op.vendorExtensions.get("decided");
         final boolean passed = view instanceof DecidedOperationView
-                && OptionalBlock.isSet(((DecidedOperationView) view).callHasOptions())
-                && OptionalBlock.isSet(((DecidedOperationView) view).callOptionsRequired());
+                && truthy(((DecidedOperationView) view).callHasOptions())
+                && truthy(((DecidedOperationView) view).callOptionsRequired());
         op.vendorExtensions.put("kotlinOptionsAccess", passed ? "." : "?.");
         op.vendorExtensions.put("ktRequest", KotlinRequestViews.of(op, classname));
     }

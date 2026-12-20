@@ -263,7 +263,7 @@ final class KotlinClientViews {
         row.put("operation", op);
         final Object call = op.vendorExtensions.get("decided");
         final boolean scopes = call instanceof DecidedOperationView
-                && OptionalBlock.isSet(((DecidedOperationView) call).callScopeSummary());
+                && KotlinApiViews.present(((DecidedOperationView) call).callScopeSummary());
         row.put("scope", scopes ? decorator(op, "scopeSummary") : "none");
         return row;
     }
