@@ -206,6 +206,34 @@ public class BasicAuthenticatorTest
             auth.Authorization("GET", "/dir/index.html")
         );
         Assert.Empty(digest.GetAuthHeaders());
+        Assert.Equal(
+            "d41d8cd98f00b204e9800998ecf8427e",
+            Convert.ToHexStringLower(DigestAuthenticator.Md5Managed([]))
+        );
+        Assert.Equal(
+            "900150983cd24fb0d6963f7d28e17f72",
+            Convert.ToHexStringLower(DigestAuthenticator.Md5Managed("abc"u8.ToArray()))
+        );
+        Assert.Equal(
+            "f96b697d7cb7938d525a2f31aaf161d0",
+            Convert.ToHexStringLower(DigestAuthenticator.Md5Managed("message digest"u8.ToArray()))
+        );
+        Assert.Equal(
+            "d174ab98d277d9f5a5611c2c9f419d9f",
+            Convert.ToHexStringLower(
+                DigestAuthenticator.Md5Managed(
+                    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"u8.ToArray()
+                )
+            )
+        );
+        Assert.Equal(
+            "57edf4a22be3c955ac49da2e2107b67a",
+            Convert.ToHexStringLower(
+                DigestAuthenticator.Md5Managed(
+                    "12345678901234567890123456789012345678901234567890123456789012345678901234567890"u8.ToArray()
+                )
+            )
+        );
     }
 
     [Fact(
