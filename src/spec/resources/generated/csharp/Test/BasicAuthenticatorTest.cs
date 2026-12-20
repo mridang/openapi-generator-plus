@@ -209,6 +209,37 @@ public class BasicAuthenticatorTest
     }
 
     [Fact(
+        DisplayName = "the managed MD 5 used on the browser matches the RFC 1321 vectors and the system MD 5"
+    )]
+    public void TheManagedMD5UsedOnTheBrowserMatchesTheRFC1321VectorsAndTheSystemMD5()
+    {
+        Assert.Equal(
+            "d41d8cd98f00b204e9800998ecf8427e",
+            Convert.ToHexStringLower(DigestAuthenticator.Md5Managed([]))
+        );
+        Assert.Equal(
+            "900150983cd24fb0d6963f7d28e17f72",
+            Convert.ToHexStringLower(DigestAuthenticator.Md5Managed("abc"u8.ToArray()))
+        );
+        Assert.Equal(
+            "f96b697d7cb7938d525a2f31aaf161d0",
+            Convert.ToHexStringLower(DigestAuthenticator.Md5Managed("message digest"u8.ToArray()))
+        );
+        foreach (int length in new[] { 55, 56, 63, 64, 119, 120, 1000 })
+        {
+            byte[] message = new byte[length];
+            for (int i = 0; i < length; i++)
+            {
+                message[i] = (byte)(i * 31);
+            }
+            Assert.Equal(
+                System.Security.Cryptography.MD5.HashData(message),
+                DigestAuthenticator.Md5Managed(message)
+            );
+        }
+    }
+
+    [Fact(
         DisplayName = "the SHA 256 digest answer to the RFC 7616 example challenge has the expected response"
     )]
     [Trait("bhv", "authdigest701")]
