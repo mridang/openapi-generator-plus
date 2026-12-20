@@ -815,6 +815,8 @@
     def self.encode_query_allowing_reserved: (String?) -> String
     def self.maybe_allow_reserved: (untyped, bool) -> untyped
     def self.encoded_part: (untyped, String?, Array[[String, String]], ?NestedEncoding?) -> untyped
+    def self.part_content_type: (String, String?, Array[String]) -> String?
+    def self.part_headers: (String, Array[[String, String]], *[String, String?]) -> Array[[String, String]]
     def self.encode_path_segment: (String str) -> String
     def self.encode_content_cookie: (String?) -> String
     def self.cookie_pairs: (String, untyped, bool) -> String

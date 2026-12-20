@@ -843,6 +843,58 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
 
+  /pet/{petId}/images:
+    post:
+      tags:
+        - pet
+      summary: Upload an image whose content type the caller chooses
+      description: >-
+        The image part lists two content types, so the caller picks one (D297). The note part has a header
+        with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
+      operationId: attachPetImage
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - image
+              properties:
+                image:
+                  type: string
+                  format: binary
+                note:
+                  type: string
+            encoding:
+              image:
+                contentType: image/png, image/jpeg
+              note:
+                contentType: text/plain
+                headers:
+                  X-Note-Id:
+                    description: The id of the note
+                    schema:
+                      type: string
+                  X-Note-Format:
+                    schema:
+                      type: string
+                      default: plain
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
   # ─── Vet documents ───────────────────────────────────────────────────────────
   # Case 2: binary request,  octet-stream  (POST application/octet-stream)
   # Case 4: binary request,  multipart file + scalar companions

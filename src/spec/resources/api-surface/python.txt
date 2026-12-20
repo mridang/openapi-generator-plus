@@ -14,6 +14,7 @@ class petstore_client.api.options.add_pet_treatment_options.AddPetTreatmentOptio
 class petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions
 class petstore_client.api.options.attach_notice_image_options.AttachNoticeImageOptions
 class petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions
+class petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions
 class petstore_client.api.options.audit_shelves_options.AuditShelvesOptions
 class petstore_client.api.options.auditr153_options.Auditr153Options
 class petstore_client.api.options.count_shelves_options.CountShelvesOptions
@@ -211,6 +212,7 @@ class petstore_client.models.api_response.ApiResponse(petstore_client._types.Api
 class petstore_client.models.append_pet_note_request.AppendPetNoteRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.approved_adoption.ApprovedAdoption(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.attach_pet_files_request.AttachPetFilesRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.attach_pet_image_request.AttachPetImageRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.audit.Audit(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.audit_shelves_response.AuditShelvesResponse(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.availability.Availability(str, enum.Enum)
@@ -462,6 +464,7 @@ export petstore_client.ApiResponse = petstore_client.models.api_response.ApiResp
 export petstore_client.AppendPetNoteRequest = petstore_client.models.append_pet_note_request.AppendPetNoteRequest
 export petstore_client.ApprovedAdoption = petstore_client.models.approved_adoption.ApprovedAdoption
 export petstore_client.AttachPetFilesRequest = petstore_client.models.attach_pet_files_request.AttachPetFilesRequest
+export petstore_client.AttachPetImageRequest = petstore_client.models.attach_pet_image_request.AttachPetImageRequest
 export petstore_client.Audit = petstore_client.models.audit.Audit
 export petstore_client.AuditShelvesResponse = petstore_client.models.audit_shelves_response.AuditShelvesResponse
 export petstore_client.Authenticator = petstore_client.auth.authenticator.Authenticator
@@ -764,6 +767,7 @@ export petstore_client.api.options.AddPetTreatmentOptions = petstore_client.api.
 export petstore_client.api.options.AppendPetNoteOptions = petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions
 export petstore_client.api.options.AttachNoticeImageOptions = petstore_client.api.options.attach_notice_image_options.AttachNoticeImageOptions
 export petstore_client.api.options.AttachPetFilesOptions = petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions
+export petstore_client.api.options.AttachPetImageOptions = petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions
 export petstore_client.api.options.AuditShelvesOptions = petstore_client.api.options.audit_shelves_options.AuditShelvesOptions
 export petstore_client.api.options.Auditr153Options = petstore_client.api.options.auditr153_options.Auditr153Options
 export petstore_client.api.options.CountShelvesOptions = petstore_client.api.options.count_shelves_options.CountShelvesOptions
@@ -952,6 +956,7 @@ export petstore_client.models.ApiResponse = petstore_client.models.api_response.
 export petstore_client.models.AppendPetNoteRequest = petstore_client.models.append_pet_note_request.AppendPetNoteRequest
 export petstore_client.models.ApprovedAdoption = petstore_client.models.approved_adoption.ApprovedAdoption
 export petstore_client.models.AttachPetFilesRequest = petstore_client.models.attach_pet_files_request.AttachPetFilesRequest
+export petstore_client.models.AttachPetImageRequest = petstore_client.models.attach_pet_image_request.AttachPetImageRequest
 export petstore_client.models.Audit = petstore_client.models.audit.Audit
 export petstore_client.models.AuditShelvesResponse = petstore_client.models.audit_shelves_response.AuditShelvesResponse
 export petstore_client.models.Availability = petstore_client.models.availability.Availability
@@ -1315,6 +1320,20 @@ petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.heade
 petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.max_retries: int | None
 petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.raw_query: str | None
 petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.timeout: int | None
+petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.__delattr__(self, name)
+petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.__eq__(self, other)
+petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.__init__(self, image: petstore_client.body_source.BodySource, note: str | None = None, image_content_type: str | None = None, note_x_note_id: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
+petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.__post_init__(self) -> None
+petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.__repr__(self)
+petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.__setattr__(self, name, value)
+petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.headers: collections.abc.Mapping[str, str] | None
+petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.image: petstore_client.body_source.BodySource
+petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.image_content_type: str | None
+petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.max_retries: int | None
+petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.note: str | None
+petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.note_x_note_id: str | None
+petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.raw_query: str | None
+petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.timeout: int | None
 petstore_client.api.options.audit_shelves_options.AuditShelvesOptions.__delattr__(self, name)
 petstore_client.api.options.audit_shelves_options.AuditShelvesOptions.__eq__(self, other)
 petstore_client.api.options.audit_shelves_options.AuditShelvesOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
@@ -2528,6 +2547,8 @@ petstore_client.api.pet_api.PetApi.append_pet_note(self, pet_id: int, options: p
 petstore_client.api.pet_api.PetApi.append_pet_note_with_http_info(self, pet_id: int, options: petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions | None = None) -> petstore_client.api_result.ApiResult[None]
 petstore_client.api.pet_api.PetApi.attach_pet_files(self, pet_id: int, options: petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions) -> petstore_client.models.api_response.ApiResponse
 petstore_client.api.pet_api.PetApi.attach_pet_files_with_http_info(self, pet_id: int, options: petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions) -> petstore_client.api_result.ApiResult[petstore_client.models.api_response.ApiResponse]
+petstore_client.api.pet_api.PetApi.attach_pet_image(self, pet_id: int, options: petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions) -> petstore_client.models.api_response.ApiResponse
+petstore_client.api.pet_api.PetApi.attach_pet_image_with_http_info(self, pet_id: int, options: petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions) -> petstore_client.api_result.ApiResult[petstore_client.models.api_response.ApiResponse]
 petstore_client.api.pet_api.PetApi.create_adoption(self, adoption: petstore_client.models.adoption.Adoption, options: petstore_client.api.options.create_adoption_options.CreateAdoptionOptions | None = None) -> petstore_client.models.adoption.Adoption
 petstore_client.api.pet_api.PetApi.create_adoption_with_http_info(self, adoption: petstore_client.models.adoption.Adoption, options: petstore_client.api.options.create_adoption_options.CreateAdoptionOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.adoption.Adoption]
 petstore_client.api.pet_api.PetApi.delete_pet(self, pet_id: int, options: petstore_client.api.options.delete_pet_options.DeletePetOptions | None = None) -> None
@@ -2644,6 +2665,8 @@ petstore_client.api.pet_api.PetApiProtocol.append_pet_note(self, pet_id: int, op
 petstore_client.api.pet_api.PetApiProtocol.append_pet_note_with_http_info(self, pet_id: int, options: petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions | None = None) -> petstore_client.api_result.ApiResult[None]
 petstore_client.api.pet_api.PetApiProtocol.attach_pet_files(self, pet_id: int, options: petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions) -> petstore_client.models.api_response.ApiResponse
 petstore_client.api.pet_api.PetApiProtocol.attach_pet_files_with_http_info(self, pet_id: int, options: petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions) -> petstore_client.api_result.ApiResult[petstore_client.models.api_response.ApiResponse]
+petstore_client.api.pet_api.PetApiProtocol.attach_pet_image(self, pet_id: int, options: petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions) -> petstore_client.models.api_response.ApiResponse
+petstore_client.api.pet_api.PetApiProtocol.attach_pet_image_with_http_info(self, pet_id: int, options: petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions) -> petstore_client.api_result.ApiResult[petstore_client.models.api_response.ApiResponse]
 petstore_client.api.pet_api.PetApiProtocol.create_adoption(self, adoption: petstore_client.models.adoption.Adoption, options: petstore_client.api.options.create_adoption_options.CreateAdoptionOptions | None = None) -> petstore_client.models.adoption.Adoption
 petstore_client.api.pet_api.PetApiProtocol.create_adoption_with_http_info(self, adoption: petstore_client.models.adoption.Adoption, options: petstore_client.api.options.create_adoption_options.CreateAdoptionOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.adoption.Adoption]
 petstore_client.api.pet_api.PetApiProtocol.delete_pet(self, pet_id: int, options: petstore_client.api.options.delete_pet_options.DeletePetOptions | None = None) -> None
@@ -3390,6 +3413,11 @@ petstore_client.models.attach_pet_files_request.AttachPetFilesRequest.caption: s
 petstore_client.models.attach_pet_files_request.AttachPetFilesRequest.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.attach_pet_files_request.AttachPetFilesRequest.file: bytes
 petstore_client.models.attach_pet_files_request.AttachPetFilesRequest.model_config: dict
+petstore_client.models.attach_pet_image_request.AttachPetImageRequest.__init__(self, /, **data: Any) -> None
+petstore_client.models.attach_pet_image_request.AttachPetImageRequest.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.attach_pet_image_request.AttachPetImageRequest.image: bytes
+petstore_client.models.attach_pet_image_request.AttachPetImageRequest.model_config: dict
+petstore_client.models.attach_pet_image_request.AttachPetImageRequest.note: str | None
 petstore_client.models.audit.Audit.__init__(self, /, **data: Any) -> None
 petstore_client.models.audit.Audit.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.audit.Audit.model_config: dict

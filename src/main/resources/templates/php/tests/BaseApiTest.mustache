@@ -52,6 +52,7 @@ use {{apiPackage}}\StoreApi;
 use {{apiPackage}}\Options\FindPetsByStatusOptions;
 use {{apiPackage}}\Options\AddPetOptions;
 use {{apiPackage}}\Options\AttachPetFilesOptions;
+use {{apiPackage}}\Options\AttachPetImageOptions;
 use {{apiPackage}}\Options\DeletePetOptions;
 use {{apiPackage}}\Options\GetPetTagOptions;
 use {{apiPackage}}\Options\SetPetPreferencesOptions;
@@ -1331,6 +1332,196 @@ test('a multipart part whose encoding declares a content type sends it after its
     expect(substr_count($sent, 'X-Caption-Format'))->toBe(1);
     expect(substr_count($sent, 'text/markdown'))->toBe(1);
 })->group('serializationwire503');
+
+test('a multipart part whose encoding lists several content types sends the one the caller picks', function (): void {
+    $sent = '';
+    $mock = new MockHttpClient(
+        function (string $method, string $url, array $options) use (&$sent): MockResponse {
+            $body = $options['body'] ?? '';
+            if ($body instanceof \Closure) {
+                while (is_string($chunk = $body(16384)) && $chunk !== '') {
+                    $sent .= $chunk;
+                }
+            } elseif (is_iterable($body)) {
+                foreach ($body as $chunk) {
+                    $sent .= is_string($chunk) ? $chunk : '';
+                }
+            } elseif (is_string($body)) {
+                $sent = $body;
+            }
+            return new MockResponse('{"code":200}', ['http_code' => 200, 'response_headers' => ['Content-Type: application/json']]);
+        }
+    );
+    $path = (string) tempnam(sys_get_temp_dir(), 'image_');
+    file_put_contents($path, 'image-bytes');
+    try {
+        $api = new PetApi(new StubbedDefaultApiClient($mock), new Configuration('http://localhost'));
+        $api->attachPetImage(1, new AttachPetImageOptions(image: \{{invokerPackage}}\BodySource::ofFile($path), imageContentType: 'image/jpeg'));
+    } catch (\Exception $e) {
+        /* Response deserialization may fail; only the sent body matters. */
+    } finally {
+        @unlink($path);
+    }
+    expect($sent)->toContain("Content-Type: image/jpeg\r\n\r\nimage-bytes");
+})->group('serializationwire504');
+
+test('a multipart part whose encoding lists several content types sends the SDK default when none is picked', function (): void {
+    $sent = '';
+    $mock = new MockHttpClient(
+        function (string $method, string $url, array $options) use (&$sent): MockResponse {
+            $body = $options['body'] ?? '';
+            if ($body instanceof \Closure) {
+                while (is_string($chunk = $body(16384)) && $chunk !== '') {
+                    $sent .= $chunk;
+                }
+            } elseif (is_iterable($body)) {
+                foreach ($body as $chunk) {
+                    $sent .= is_string($chunk) ? $chunk : '';
+                }
+            } elseif (is_string($body)) {
+                $sent = $body;
+            }
+            return new MockResponse('{"code":200}', ['http_code' => 200, 'response_headers' => ['Content-Type: application/json']]);
+        }
+    );
+    $path = (string) tempnam(sys_get_temp_dir(), 'image_');
+    file_put_contents($path, 'image-bytes');
+    try {
+        $api = new PetApi(new StubbedDefaultApiClient($mock), new Configuration('http://localhost'));
+        $api->attachPetImage(1, new AttachPetImageOptions(image: \{{invokerPackage}}\BodySource::ofFile($path)));
+    } catch (\Exception $e) {
+        /* Response deserialization may fail; only the sent body matters. */
+    } finally {
+        @unlink($path);
+    }
+    expect($sent)->toContain("Content-Type: application/octet-stream\r\n\r\nimage-bytes");
+})->group('serializationwire505');
+
+test('a multipart part content type the encoding does not list is refused and nothing is sent', function (): void {
+    $sent = '';
+    $mock = new MockHttpClient(
+        function (string $method, string $url, array $options) use (&$sent): MockResponse {
+            $body = $options['body'] ?? '';
+            if ($body instanceof \Closure) {
+                while (is_string($chunk = $body(16384)) && $chunk !== '') {
+                    $sent .= $chunk;
+                }
+            } elseif (is_iterable($body)) {
+                foreach ($body as $chunk) {
+                    $sent .= is_string($chunk) ? $chunk : '';
+                }
+            } elseif (is_string($body)) {
+                $sent = $body;
+            }
+            return new MockResponse('{"code":200}', ['http_code' => 200, 'response_headers' => ['Content-Type: application/json']]);
+        }
+    );
+    $path = (string) tempnam(sys_get_temp_dir(), 'image_');
+    file_put_contents($path, 'image-bytes');
+    try {
+        $api = new PetApi(new StubbedDefaultApiClient($mock), new Configuration('http://localhost'));
+        expect(fn (): mixed => $api->attachPetImage(1, new AttachPetImageOptions(image: \{{invokerPackage}}\BodySource::ofFile($path), imageContentType: 'text/html')))
+            ->toThrow(SerializationException::class, "Part 'image' content type 'text/html' is not one of: image/png, image/jpeg");
+    } finally {
+        @unlink($path);
+    }
+    expect($sent)->toBe('');
+})->group('serializationwire506');
+
+test('a multipart part header with no fixed value that the caller supplies is sent after the fixed headers', function (): void {
+    $sent = '';
+    $mock = new MockHttpClient(
+        function (string $method, string $url, array $options) use (&$sent): MockResponse {
+            $body = $options['body'] ?? '';
+            if ($body instanceof \Closure) {
+                while (is_string($chunk = $body(16384)) && $chunk !== '') {
+                    $sent .= $chunk;
+                }
+            } elseif (is_iterable($body)) {
+                foreach ($body as $chunk) {
+                    $sent .= is_string($chunk) ? $chunk : '';
+                }
+            } elseif (is_string($body)) {
+                $sent = $body;
+            }
+            return new MockResponse('{"code":200}', ['http_code' => 200, 'response_headers' => ['Content-Type: application/json']]);
+        }
+    );
+    $path = (string) tempnam(sys_get_temp_dir(), 'image_');
+    file_put_contents($path, 'image-bytes');
+    try {
+        $api = new PetApi(new StubbedDefaultApiClient($mock), new Configuration('http://localhost'));
+        $api->attachPetImage(1, new AttachPetImageOptions(image: \{{invokerPackage}}\BodySource::ofFile($path), note: 'hi', noteXNoteId: 'n-42'));
+    } catch (\Exception $e) {
+        /* Response deserialization may fail; only the sent body matters. */
+    } finally {
+        @unlink($path);
+    }
+    expect($sent)->toContain("Content-Disposition: form-data; name=\"note\"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\nX-Note-Id: n-42\r\n\r\nhi\r\n");
+})->group('serializationwire507');
+
+test('a multipart part header value holding a line break is refused and nothing is sent', function (): void {
+    $sent = '';
+    $mock = new MockHttpClient(
+        function (string $method, string $url, array $options) use (&$sent): MockResponse {
+            $body = $options['body'] ?? '';
+            if ($body instanceof \Closure) {
+                while (is_string($chunk = $body(16384)) && $chunk !== '') {
+                    $sent .= $chunk;
+                }
+            } elseif (is_iterable($body)) {
+                foreach ($body as $chunk) {
+                    $sent .= is_string($chunk) ? $chunk : '';
+                }
+            } elseif (is_string($body)) {
+                $sent = $body;
+            }
+            return new MockResponse('{"code":200}', ['http_code' => 200, 'response_headers' => ['Content-Type: application/json']]);
+        }
+    );
+    $path = (string) tempnam(sys_get_temp_dir(), 'image_');
+    file_put_contents($path, 'image-bytes');
+    try {
+        $api = new PetApi(new StubbedDefaultApiClient($mock), new Configuration('http://localhost'));
+        expect(fn (): mixed => $api->attachPetImage(1, new AttachPetImageOptions(image: \{{invokerPackage}}\BodySource::ofFile($path), note: 'hi', noteXNoteId: "a\r\nX-Evil: 1")))
+            ->toThrow(SerializationException::class, "Part header 'X-Note-Id' of part 'note' contains a line break or control character");
+    } finally {
+        @unlink($path);
+    }
+    expect($sent)->toBe('');
+})->group('serializationwire508');
+
+test('a multipart part header with no fixed value that the caller does not supply is not sent', function (): void {
+    $sent = '';
+    $mock = new MockHttpClient(
+        function (string $method, string $url, array $options) use (&$sent): MockResponse {
+            $body = $options['body'] ?? '';
+            if ($body instanceof \Closure) {
+                while (is_string($chunk = $body(16384)) && $chunk !== '') {
+                    $sent .= $chunk;
+                }
+            } elseif (is_iterable($body)) {
+                foreach ($body as $chunk) {
+                    $sent .= is_string($chunk) ? $chunk : '';
+                }
+            } elseif (is_string($body)) {
+                $sent = $body;
+            }
+            return new MockResponse('{"code":200}', ['http_code' => 200, 'response_headers' => ['Content-Type: application/json']]);
+        }
+    );
+    $path = (string) tempnam(sys_get_temp_dir(), 'image_');
+    file_put_contents($path, 'image-bytes');
+    try {
+        $api = new PetApi(new StubbedDefaultApiClient($mock), new Configuration('http://localhost'));
+        $api->attachPetImage(1, new AttachPetImageOptions(image: \{{invokerPackage}}\BodySource::ofFile($path), note: 'hi'));
+    } catch (\Exception $e) {
+        /* Response deserialization may fail; only the sent body matters. */
+    } finally {
+        @unlink($path);
+    }
+    expect($sent)->toContain("Content-Type: text/plain\r\nX-Note-Format: plain\r\n\r\nhi\r\n");
+})->group('serializationwire509');
 
 test('form urlencoded body writes a nested object field as JSON', function (): void {
     $cases = [

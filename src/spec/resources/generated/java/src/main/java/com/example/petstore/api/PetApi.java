@@ -23,6 +23,7 @@ import com.example.petstore.api.options.AddPetPhotosOptions;
 import com.example.petstore.api.options.AddPetTreatmentOptions;
 import com.example.petstore.api.options.AppendPetNoteOptions;
 import com.example.petstore.api.options.AttachPetFilesOptions;
+import com.example.petstore.api.options.AttachPetImageOptions;
 import com.example.petstore.api.options.CreateAdoptionOptions;
 import com.example.petstore.api.options.DeletePetOptions;
 import com.example.petstore.api.options.DownloadPetDocumentOptions;
@@ -119,6 +120,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
       new TypeReference<PetTreatment>() {}.getType();
 
   private static final java.lang.reflect.Type attachPetFilesTypeRef =
+      new TypeReference<ApiResponse>() {}.getType();
+
+  private static final java.lang.reflect.Type attachPetImageTypeRef =
       new TypeReference<ApiResponse>() {}.getType();
 
   private static final java.lang.reflect.Type createAdoptionTypeRef =
@@ -1136,6 +1140,100 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "attachPetFiles",
         "/pet/{petId}/attachments",
+        callRawQuery);
+  }
+
+  /**
+   * Upload an image whose content type the caller chooses The image part lists two content types,
+   * so the caller picks one (D297). The note part has a header with no fixed value, which the
+   * caller supplies (D298), and one header whose value the document fixes.
+   *
+   * @param petId (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return {@code ApiResponse}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResponse attachPetImage(Long petId, AttachPetImageOptions options) {
+    return requireBody(attachPetImageWithHttpInfo(petId, options), "attachPetImage");
+  }
+
+  /**
+   * Upload an image whose content type the caller chooses The image part lists two content types,
+   * so the caller picks one (D297). The note part has a header with no fixed value, which the
+   * caller supplies (D298), and one header whose value the document fixes.
+   *
+   * @param petId (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping {@code ApiResponse}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<ApiResponse> attachPetImageWithHttpInfo(
+      Long petId, AttachPetImageOptions options) {
+    if (petId == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'petId' when calling PetApi.attachPetImage");
+    }
+    if (java.util.Objects.isNull(options) || options.image() == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'image' when calling PetApi.attachPetImage");
+    }
+    String path =
+        "/pet/{petId}/images"
+            .replace(
+                "{" + "petId" + "}",
+                (String)
+                    ValueSerializer.serializeStyled(
+                        "petId", petId, "path", "Long", null, "simple", false));
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Map<String, Object> formBody = new LinkedHashMap<>();
+    formBody.put(
+        "image",
+        ValueSerializer.encodedPart(
+            options.image(),
+            ValueSerializer.partContentType(
+                "image", options.imageContentType(), java.util.List.of("image/png", "image/jpeg")),
+            java.util.List.of(),
+            null));
+    if (options.note() != null) {
+      formBody.put(
+          "note",
+          ValueSerializer.encodedPart(
+              options.note(),
+              "text/plain",
+              ValueSerializer.partHeaders(
+                  "note",
+                  java.util.List.of(java.util.Map.entry("X-Note-Format", "plain")),
+                  ValueSerializer.partHeader("X-Note-Id", options.noteXNoteId())),
+              null));
+    }
+
+    Integer callTimeout = options.timeout();
+    Integer callMaxRetries = options.maxRetries();
+    Map<String, String> callHeaders = options.headers();
+    String callRawQuery = options.rawQuery();
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "attachPetImage",
+        "POST",
+        path,
+        queryParams,
+        headerParams,
+        formBody,
+        new String[] {"application/json"},
+        "multipart/form-data",
+        attachPetImageTypeRef,
+        resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+        callTimeout,
+        callMaxRetries,
+        null,
+        null,
+        "attachPetImage",
+        "/pet/{petId}/images",
         callRawQuery);
   }
 

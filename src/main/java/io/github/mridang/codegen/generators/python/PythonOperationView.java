@@ -247,7 +247,7 @@ public final class PythonOperationView {
     }
 
     /** Escapes a value for a single-quoted Python string literal. */
-    private static String escapePythonLiteral(String value) {
+    static String escapePythonLiteral(String value) {
         return value.replace("\\", "\\\\").replace("'", "\\'");
     }
 

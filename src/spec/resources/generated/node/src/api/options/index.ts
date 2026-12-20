@@ -6,6 +6,7 @@ export * from "./add-pet-label-form-options.js";
 export * from "./add-pet-photos-options.js";
 export * from "./append-pet-note-options.js";
 export * from "./attach-pet-files-options.js";
+export * from "./attach-pet-image-options.js";
 export * from "./delete-pet-options.js";
 export * from "./find-pets-by-status-options.js";
 export * from "./get-pet-by-name-options.js";

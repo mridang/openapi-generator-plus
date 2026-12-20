@@ -4,6 +4,7 @@ package {{invokerPackage}}.api;
 
 import {{invokerPackage}}.ObjectSerializer;
 import {{invokerPackage}}.{{secretTypeName}};
+import {{invokerPackage}}.errors.SerializationException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -356,6 +357,77 @@ final class ValueSerializer {
             return value;
         }
         return new AllowReservedValue(value);
+    }
+
+    /**
+     * Checks the content type a caller chose for a multipart part against the types its Encoding Object lists
+     * (D297). A listed entry may be a media range ({@code image/*}); the comparison ignores case and parameters.
+     *
+     * @param field   the name of the part, for the message
+     * @param chosen  the type the caller chose, or {@code null} for the SDK's default
+     * @param allowed the listed types, lower case
+     * @return the chosen type, or {@code null} when none was chosen
+     * @throws SerializationException when the chosen type is not listed
+     */
+    @Nullable
+    public static String partContentType(String field, @Nullable String chosen, List<String> allowed)
+            throws SerializationException {
+        if (chosen == null || chosen.isEmpty()) {
+            return null;
+        }
+        String bare = chosen.split(";", 2)[0].trim().toLowerCase(java.util.Locale.ROOT);
+        for (String entry : allowed) {
+            if (entry.equals(bare)
+                    || (entry.endsWith("/*") && bare.startsWith(entry.substring(0, entry.length() - 1)))
+                    || entry.equals("*/*")) {
+                return chosen;
+            }
+        }
+        throw new SerializationException(
+                "Part '" + field + "' content type '" + chosen + "' is not one of: " + String.join(", ", allowed));
+    }
+
+    /**
+     * A part header whose value the caller supplies (D298).
+     *
+     * @param name  the header name
+     * @param value the value, or {@code null} to leave the header out
+     * @return the pair, which {@link #partHeaders} checks and keeps when the value is present
+     */
+    public static Map.Entry<String, String> partHeader(String name, @Nullable String value) {
+        return new java.util.AbstractMap.SimpleImmutableEntry<>(name, value);
+    }
+
+    /**
+     * Adds the caller-supplied part headers after the fixed ones, in declaration order, and leaves out those the
+     * caller did not supply.
+     *
+     * @param field    the name of the part, for the message
+     * @param fixed    the headers the document fixes
+     * @param supplied the headers the caller may supply
+     * @return the headers to send
+     * @throws SerializationException when a supplied value holds a control character
+     */
+    @SafeVarargs
+    public static List<Map.Entry<String, String>> partHeaders(
+            String field, List<Map.Entry<String, String>> fixed, Map.Entry<String, String>... supplied)
+            throws SerializationException {
+        List<Map.Entry<String, String>> all = new ArrayList<>(fixed);
+        for (Map.Entry<String, String> header : supplied) {
+            String value = header.getValue();
+            if (value == null) {
+                continue;
+            }
+            for (int i = 0; i < value.length(); i++) {
+                char c = value.charAt(i);
+                if ((c < 0x20 && c != '\t') || c == 0x7f) {
+                    throw new SerializationException("Part header '" + header.getKey() + "' of part '" + field
+                            + "' contains a line break or control character");
+                }
+            }
+            all.add(header);
+        }
+        return all;
     }
 
     /**

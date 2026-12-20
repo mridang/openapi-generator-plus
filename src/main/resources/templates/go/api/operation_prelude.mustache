@@ -338,6 +338,19 @@
 {{#vendorExtensions.go.requiredPlainFields}}
 		formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}{{{nestedPrefix}}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{#vendorExtensions.go.reservedFields}}maybeAllowReserved({{/vendorExtensions.go.reservedFields}}options.{{nameInPascalCase}}{{#vendorExtensions.go.reservedFields}}, true){{/vendorExtensions.go.reservedFields}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{{nestedSuffix}}}{{/vendorExtensions.go.encodedParts}}
 {{/vendorExtensions.go.requiredPlainFields}}
+{{#vendorExtensions.go.requiredCheckedFields}}
+{{#vendorExtensions.go.checkedParts}}
+		{
+			/* D297, D298: the caller's content type is checked against the declared types, and the caller's
+			 * headers are checked for control characters, before the part is written. */
+			checked, checkedErr := checkedPart("{{{vendorExtensions.wireLiteral}}}", {{{checkedValue}}}, "{{{declaredType}}}", {{{chosenOption}}}, {{{allowedTypes}}}, {{{fixedHeaders}}}{{{suppliedHeaders}}})
+			if checkedErr != nil {
+				return nil, checkedErr
+			}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{nestedPrefix}}}checked{{{nestedSuffix}}}
+		}
+{{/vendorExtensions.go.checkedParts}}
+{{/vendorExtensions.go.requiredCheckedFields}}
 {{#vendorExtensions.go.optionalFileFields}}
 		if options.{{nameInPascalCase}} != nil {
 			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}{{{nestedPrefix}}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{#vendorExtensions.go.reservedFields}}maybeAllowReserved({{/vendorExtensions.go.reservedFields}}options.{{nameInPascalCase}}{{#vendorExtensions.go.reservedFields}}, true){{/vendorExtensions.go.reservedFields}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{{nestedSuffix}}}{{/vendorExtensions.go.encodedParts}}
@@ -362,6 +375,17 @@
 {{/vendorExtensions.go.plainFields}}
 		}
 {{/vendorExtensions.go.optionalValueFields}}
+{{#vendorExtensions.go.optionalCheckedFields}}
+		if options.{{nameInPascalCase}} != nil {
+{{#vendorExtensions.go.checkedParts}}
+			checked, checkedErr := checkedPart("{{{vendorExtensions.wireLiteral}}}", {{{checkedValue}}}, "{{{declaredType}}}", {{{chosenOption}}}, {{{allowedTypes}}}, {{{fixedHeaders}}}{{{suppliedHeaders}}})
+			if checkedErr != nil {
+				return nil, checkedErr
+			}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{nestedPrefix}}}checked{{{nestedSuffix}}}
+{{/vendorExtensions.go.checkedParts}}
+		}
+{{/vendorExtensions.go.optionalCheckedFields}}
 {{/formParams}}
 	}
 	var requestBody any = formBody

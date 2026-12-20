@@ -956,6 +956,8 @@ class TestMocking:
         assert "append_pet_note_with_http_info" in pet_listed
         assert "attach_pet_files" in pet_listed
         assert "attach_pet_files_with_http_info" in pet_listed
+        assert "attach_pet_image" in pet_listed
+        assert "attach_pet_image_with_http_info" in pet_listed
         assert "create_adoption" in pet_listed
         assert "create_adoption_with_http_info" in pet_listed
         assert "delete_pet" in pet_listed

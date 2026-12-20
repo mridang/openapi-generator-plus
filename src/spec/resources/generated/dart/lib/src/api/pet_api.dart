@@ -45,6 +45,7 @@ import 'options/add_pet_photos_options.dart';
 import 'options/add_pet_treatment_options.dart';
 import 'options/append_pet_note_options.dart';
 import 'options/attach_pet_files_options.dart';
+import 'options/attach_pet_image_options.dart';
 import 'options/create_adoption_options.dart';
 import 'options/delete_pet_options.dart';
 import 'options/download_pet_document_options.dart';
@@ -327,6 +328,12 @@ abstract interface class PetApiInterface {
   Future<ApiResult<ApiResponse>> attachPetFilesWithHttpInfo(
     int petId,
     AttachPetFilesOptions options,
+  );
+  Future<ApiResponse> attachPetImage(int petId, AttachPetImageOptions options);
+
+  Future<ApiResult<ApiResponse>> attachPetImageWithHttpInfo(
+    int petId,
+    AttachPetImageOptions options,
   );
   Future<Adoption> createAdoption(
     Adoption adoption,
@@ -1436,6 +1443,127 @@ class PetApi extends BaseApi implements PetApiInterface {
       body: requestBody,
       accepts: ['application/json'],
       contentType: 'multipart/mixed',
+      returnType: 'ApiResponse',
+      auth: null,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      cancellationToken: options.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, ApiResponse.fromJson) as ApiResponse,
+    );
+  }
+
+  /// Upload an image whose content type the caller chooses
+  /// The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
+  /// `options` options for query, header, form, and cookie parameters
+  @override
+  Future<ApiResponse> attachPetImage(
+    int petId,
+    AttachPetImageOptions options,
+  ) async {
+    final result = await attachPetImageWithHttpInfo(petId, options);
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as ApiResponse` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message:
+            'Expected a response body for attachPetImage but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Performs the attachPetImage operation and returns the full API result.
+  @override
+  Future<ApiResult<ApiResponse>> attachPetImageWithHttpInfo(
+    int petId,
+    AttachPetImageOptions options,
+  ) async {
+    ArgumentError.checkNotNull(options.image, 'image');
+
+    var path = '/pet/{petId}/images';
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'petId'
+      '}',
+      serializeStyled(
+        'petId',
+        petId,
+        'path',
+        'int',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    /* The form body is a `Map<String, Object?>` (NOT `Map<String, String>`)
+     * so values reach the serializer in their native shape:
+     *   - a `List` stays a list, which the form-urlencoded encoder expands
+     *     into repeated keys (`tags=a&tags=b`) and the multipart builder
+     *     emits as repeated parts (form-array-repeated-keys);
+     *   - a binary file (`Uint8List`/`List<int>`) stays bytes so the
+     *     multipart builder routes it through the binary branch with a
+     *     filename-derived Content-Type instead of stringifying the bytes;
+     *   - a scalar is stringified at the edge by the serializer.
+     * Optional null/absent fields are never added, so they are omitted on
+     * the wire (form-optional-null-omitted). A form-urlencoded field whose
+     * Encoding Object sets style or explode is written with the query
+     * styling, and a multipart field whose Encoding Object declares a part
+     * Content-Type or part headers is wrapped by encodedPart. */
+    final formBody = <String, Object?>{};
+    formBody['image'] = encodedPart(
+      options.image,
+      checkedPartContentType(r'image', options.imageContentType, const <String>[
+        r'image/png',
+        r'image/jpeg',
+      ]),
+      const <String, String>{},
+    );
+    if (options.note != null) {
+      formBody['note'] = encodedPart(
+        options.note,
+        r'text/plain',
+        withSuppliedPartHeaders(
+          r'note',
+          const <String, String>{r'X-Note-Format': r'plain'},
+          <String, String?>{r'X-Note-Id': options.noteXNoteId},
+        ),
+      );
+    }
+    final Object requestBody = formBody;
+
+    return invokeApiForResult<ApiResponse>(
+      method: 'POST',
+      operation: 'PetApi.attachPetImage',
+      operationId: 'attachPetImage',
+      urlTemplate: '/pet/{petId}/images',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'multipart/form-data',
       returnType: 'ApiResponse',
       auth: null,
       timeout: options.timeout,

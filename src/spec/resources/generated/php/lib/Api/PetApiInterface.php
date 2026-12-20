@@ -26,6 +26,7 @@ use PetstoreClient\Api\Options\AddPetPhotosOptions;
 use PetstoreClient\Api\Options\AddPetTreatmentOptions;
 use PetstoreClient\Api\Options\AppendPetNoteOptions;
 use PetstoreClient\Api\Options\AttachPetFilesOptions;
+use PetstoreClient\Api\Options\AttachPetImageOptions;
 use PetstoreClient\Api\Options\CreateAdoptionOptions;
 use PetstoreClient\Api\Options\DeletePetOptions;
 use PetstoreClient\Api\Options\DownloadPetDocumentOptions;
@@ -211,6 +212,24 @@ interface PetApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function attachPetFilesWithHttpInfo(int $petId, AttachPetFilesOptions $options): ApiResult;
+
+    /**
+     * Upload an image whose content type the caller chooses
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
+     * @param AttachPetImageOptions $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function attachPetImage(int $petId, AttachPetImageOptions $options): \PetstoreClient\Models\ApiResponse;
+
+    /**
+     * @param AttachPetImageOptions $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<\PetstoreClient\Models\ApiResponse>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function attachPetImageWithHttpInfo(int $petId, AttachPetImageOptions $options): ApiResult;
 
     /**
      * Create an adoption request

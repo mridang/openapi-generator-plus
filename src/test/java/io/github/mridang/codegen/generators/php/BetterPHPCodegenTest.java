@@ -173,15 +173,13 @@ class BetterPHPCodegenTest {
     }
 
     @Test
-    void aFormFieldTakesItsGuardAndPartTypeFromItsDecorators() {
+    void aFormFieldTakesItsGuardFromItsDecorators() {
         CodegenParameter p = new CodegenParameter();
         p.vendorExtensions.put("param", Map.of("optionsNullable", true, "partContentType", "text/x'y"));
         printedParameter(p, Map.of());
         assertEquals("$options !== null && ", p.vendorExtensions.get("phpFormGuard"));
-        assertEquals("'text/x\\'y'", p.vendorExtensions.get("phpPartContentType"));
         CodegenParameter plain = printedParameter(new CodegenParameter(), Map.of());
         assertEquals("", plain.vendorExtensions.get("phpFormGuard"));
-        assertEquals("null", plain.vendorExtensions.get("phpPartContentType"));
     }
 
     @Test

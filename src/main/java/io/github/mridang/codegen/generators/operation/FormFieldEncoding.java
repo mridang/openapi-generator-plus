@@ -133,14 +133,18 @@ public final class FormFieldEncoding {
                 continue;
             }
             String contentType = null;
+            List<String> choices = new ArrayList<>();
             if (encoding.getContentType() != null) {
                 String declared = encoding.getContentType().trim();
                 if (!declared.isEmpty() && !declared.contains(",") && !declared.contains("*")
                         && isHeaderValue(declared)) {
                     contentType = declared;
+                } else if (declared.contains(",") || declared.contains("*")) {
+                    choices = typeChoices(declared);
                 }
             }
             List<Map<String, Object>> headers = new ArrayList<>();
+            List<Map<String, Object>> variable = new ArrayList<>();
             if (encoding.getHeaders() != null) {
                 for (Map.Entry<String, Header> entry : encoding.getHeaders().entrySet()) {
                     String name = entry.getKey();
@@ -150,7 +154,13 @@ public final class FormFieldEncoding {
                         continue;
                     }
                     String value = fixedHeaderValue(openAPI, entry.getValue());
-                    if (value == null || !isHeaderValue(value)) {
+                    if (value == null) {
+                        Map<String, Object> open = new LinkedHashMap<>();
+                        open.put("name", name);
+                        variable.add(open);
+                        continue;
+                    }
+                    if (!isHeaderValue(value)) {
                         continue;
                     }
                     Map<String, Object> header = new LinkedHashMap<>();
@@ -167,7 +177,8 @@ public final class FormFieldEncoding {
                 carried.put("contentType", contentType);
             }
             final Map<String, Object> nested = PositionalParts.nestedOf(carried);
-            if (contentType == null && headers.isEmpty() && nested == null) {
+            if (contentType == null && headers.isEmpty() && nested == null && choices.isEmpty()
+                    && variable.isEmpty()) {
                 continue;
             }
             if (part.vendorExtensions == null) {
@@ -178,10 +189,33 @@ public final class FormFieldEncoding {
                 part.vendorExtensions.put("partContentType", contentType);
             }
             part.vendorExtensions.put("partHeaders", headers);
+            if (!choices.isEmpty()) {
+                part.vendorExtensions.put("partChoices", choices);
+            }
+            if (!variable.isEmpty()) {
+                part.vendorExtensions.put("partVariableHeaders", variable);
+            }
             if (nested != null) {
                 part.vendorExtensions.put(PositionalParts.NESTED, nested);
             }
         }
+    }
+
+    /**
+     * The media types a caller may choose between when the Encoding Object lists several types or a range
+     * ({@code image/png, image/jpeg} or {@code image/*}, D297): each one lower-cased and trimmed. Empty when
+     * an entry cannot be written as a header value or is not a type, so the part keeps its default.
+     */
+    static List<String> typeChoices(String declared) {
+        List<String> choices = new ArrayList<>();
+        for (String entry : declared.split(",", -1)) {
+            String type = entry.trim().toLowerCase(Locale.ROOT);
+            if (!type.matches("[a-z0-9!#$&^_.+*-]+/[a-z0-9!#$&^_.+*-]+") || !isHeaderValue(type)) {
+                return new ArrayList<>();
+            }
+            choices.add(type);
+        }
+        return choices;
     }
 
     /** The value a header's schema fixes: its default, const or single enum value. */

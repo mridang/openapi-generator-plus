@@ -2973,8 +2973,12 @@ class AbstractBetterCodegenTest {
                 () -> assertEquals(List.of(
                         Map.of("name", "X-Format", "value", "commonmark"),
                         Map.of("name", "X-Level", "value", "2")), headers),
-                () -> assertNull(Objects.requireNonNull(params.get("image")).vendorExtensions.get("partEncoded")),
-                () -> assertNull(Objects.requireNonNull(params.get("free")).vendorExtensions.get("partEncoded")));
+                () -> assertEquals(List.of(Map.of("name", "X-Open")), note.vendorExtensions.get("partVariableHeaders")),
+                () -> assertEquals(List.of("image/png", "image/jpeg"),
+                        Objects.requireNonNull(params.get("image")).vendorExtensions.get("partChoices")),
+                () -> assertNull(Objects.requireNonNull(params.get("image")).vendorExtensions.get("partContentType")),
+                () -> assertEquals(List.of("text/*"),
+                        Objects.requireNonNull(params.get("free")).vendorExtensions.get("partChoices")));
     }
 
     @Test

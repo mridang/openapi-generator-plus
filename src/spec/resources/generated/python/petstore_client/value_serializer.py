@@ -289,6 +289,71 @@ class ValueSerializer:
         return EncodedPart(value, content_type, headers, nested)
 
     @staticmethod
+    def part_content_type(
+        field: str, chosen: Optional[str], allowed: List[str]
+    ) -> Optional[str]:
+        """Check the content type a caller chose for a multipart part against the types its Encoding
+        Object lists (D297). A listed entry may be a media range such as ``image/*``; the comparison
+        ignores case and parameters.
+
+        Args:
+            field: The name of the part, for the message.
+            chosen: The type the caller chose, or ``None`` for the SDK's default.
+            allowed: The listed types, lower case.
+
+        Returns:
+            The chosen type, or ``None`` when none was chosen.
+
+        Raises:
+            SerializationException: When the chosen type is not listed.
+        """
+        if not chosen:
+            return None
+        bare = chosen.split(";", 1)[0].strip().lower()
+        for entry in allowed:
+            if (
+                entry == bare
+                or entry == "*/*"
+                or (entry.endswith("/*") and bare.startswith(entry[:-1]))
+            ):
+                return chosen
+        raise SerializationException(
+            f"Part '{field}' content type '{chosen}' is not one of: {', '.join(allowed)}"
+        )
+
+    @staticmethod
+    def part_headers(
+        field: str, fixed: Dict[str, str], supplied: List[Tuple[str, Optional[str]]]
+    ) -> Dict[str, str]:
+        """Add the part headers the caller supplies (D298) after the fixed ones, in declaration order.
+        A header whose value is ``None`` is left out.
+
+        Args:
+            field: The name of the part, for the message.
+            fixed: The headers the document fixes.
+            supplied: The headers the caller may supply, as (name, value) pairs.
+
+        Returns:
+            The headers to send.
+
+        Raises:
+            SerializationException: When a supplied value holds a control character.
+        """
+        headers = dict(fixed)
+        for name, value in supplied:
+            if value is None:
+                continue
+            if any(
+                (ord(char) < 0x20 and char != "\t") or ord(char) == 0x7F
+                for char in value
+            ):
+                raise SerializationException(
+                    f"Part header '{name}' of part '{field}' contains a line break or control character"
+                )
+            headers[name] = value
+        return headers
+
+    @staticmethod
     def nested_encoding(
         named: Dict[str, "PartEncoding"],
         prefix: List["PartEncoding"],

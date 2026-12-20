@@ -372,12 +372,36 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                             + toStringLiteralBody(String.valueOf(entry.get("value"))) + "\"}");
                 }
             }
+            final String name = toStringLiteralBody(param.baseName);
+            final DecidedParameter typeOption = decided.partTypeOption();
+            final String type;
+            if (typeOption != null) {
+                final List<String> choices = new ArrayList<>();
+                for (final String choice : decided.partChoices()) {
+                    choices.add("\"" + toStringLiteralBody(choice) + "\"");
+                }
+                type = values + ".part_content_type(\"" + name + "\", options." + typeOption.getterName() + ", ["
+                        + String.join(", ", choices) + "])";
+            } else {
+                type = contentType == null || contentType.toString().isEmpty()
+                        ? "nil" : "\"" + toStringLiteralBody(contentType.toString()) + "\"";
+            }
+            final List<DecidedParameter.PartHeaderOption> supplied = decided.partHeaderOptions();
+            final String headerList;
+            if (supplied.isEmpty()) {
+                headerList = "[" + String.join(", ", headers) + "]";
+            } else {
+                final List<String> given = new ArrayList<>();
+                for (final DecidedParameter.PartHeaderOption header : supplied) {
+                    given.add("{\"" + toStringLiteralBody(header.name()) + "\", options."
+                            + header.option().getterName() + "}");
+                }
+                headerList = values + ".part_headers(\"" + name + "\", [" + String.join(", ", headers) + "], ["
+                        + String.join(", ", given) + "])";
+            }
             final Object nested = decided.valuePartNested();
-            value = values + ".encoded_part(" + value + ", "
-                    + (contentType == null || contentType.toString().isEmpty()
-                            ? "nil" : "\"" + toStringLiteralBody(contentType.toString()) + "\"")
-                    + ", [" + String.join(", ", headers) + "]" + (nested == null ? ""
-                            : ", " + ElixirOperationBlocks.nestedExpression(nested)) + ")";
+            value = values + ".encoded_part(" + value + ", " + type + ", " + headerList
+                    + (nested == null ? "" : ", " + ElixirOperationBlocks.nestedExpression(nested)) + ")";
         }
         return value;
     }

@@ -398,6 +398,67 @@ internal enum ValueSerializer {
     return EncodedPart(value: value, contentType: contentType, headers: headers, nested: nested)
   }
 
+  /// Checks the content type a caller chose for a multipart part against the types its Encoding Object lists
+  /// (D297). A listed entry may be a media range (`image/*`) or `*/*`; the comparison ignores case and parameters.
+  ///
+  /// - Parameters:
+  ///   - field: The name of the part, for the message.
+  ///   - chosen: The type the caller chose, or nil for the SDK's default.
+  ///   - allowed: The listed types, lower case.
+  /// - Returns: The chosen type, or nil when none was chosen.
+  /// - Throws: ``SerializationException`` when the chosen type is not listed.
+  static func partContentType(_ field: String, chosen: String?, allowed: [String]) throws -> String?
+  {
+    guard let chosen = chosen, !chosen.isEmpty else {
+      return nil
+    }
+    let bare = String(
+      chosen.split(separator: ";", maxSplits: 1, omittingEmptySubsequences: false)[0]
+    )
+    .trimmingCharacters(in: .whitespaces).lowercased()
+    for entry in allowed {
+      if entry == bare || entry == "*/*"
+        || (entry.hasSuffix("/*") && bare.hasPrefix(String(entry.dropLast())))
+      {
+        return chosen
+      }
+    }
+    throw SerializationException(
+      message:
+        "Part '\(field)' content type '\(chosen)' is not one of: \(allowed.joined(separator: ", "))"
+    )
+  }
+
+  /// Adds the caller-supplied part headers after the fixed ones (D298), in declaration order. A supplied header
+  /// whose value is nil is left out; a value holding a control character other than tab, or DEL, is refused.
+  ///
+  /// - Parameters:
+  ///   - field: The name of the part, for the message.
+  ///   - fixed: The headers the document fixes.
+  ///   - supplied: The headers the caller may supply, with their values.
+  /// - Returns: The headers to send.
+  /// - Throws: ``SerializationException`` when a supplied value holds a line break or control character.
+  static func partHeaders(
+    _ field: String, fixed: [(name: String, value: String)],
+    supplied: [(name: String, value: String?)]
+  ) throws -> [(name: String, value: String)] {
+    var all = fixed
+    for header in supplied {
+      guard let value = header.value else {
+        continue
+      }
+      for scalar in value.unicodeScalars
+      where (scalar.value < 0x20 && scalar.value != 0x09) || scalar.value == 0x7f {
+        throw SerializationException(
+          message:
+            "Part header '\(header.name)' of part '\(field)' contains a line break or control character"
+        )
+      }
+      all.append((name: header.name, value: value))
+    }
+    return all
+  }
+
   /// Returns the value inside the ``EncodedPart`` and ``AllowReservedValue``
   /// wrappers of a form field, with the part encoding when there is one.
   ///
