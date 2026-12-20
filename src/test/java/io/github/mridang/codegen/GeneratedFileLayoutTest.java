@@ -161,6 +161,13 @@ class GeneratedFileLayoutTest {
         "secretstringnormalizer",
         "the Symfony serializer normalizer that wraps a password string in SecretString on decode and"
             + " writes its plain value on encode (D288)");
+    allow(
+        ALLOWED_EXTRA,
+        "rust",
+        "error:apierrorinfo",
+        "the error facts of the standard errors, kept next to their trait because Rust lets only the"
+            + " crate that defines a trait or a type implement the trait for the type, and a very large"
+            + " SDK splits them into two crates (D300)");
     allow(ALLOWED_EXTRA, "elixir", "streambody", "the process that owns an open response body, because Req can be read only by the process that sent the request");
     allow(ALLOWED_EXTRA, "ruby", "streambody", "the open response body fed by the producer thread that runs the Faraday request");
     allow(

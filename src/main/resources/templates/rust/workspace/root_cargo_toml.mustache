@@ -1,0 +1,14 @@
+# The models and the modules they read are in the crates of this workspace, because one crate of
+# this size needs more memory than the compiler can have.
+[workspace]
+members = ["crates/*"]
+
+[dependencies.{{{coreName}}}]
+path = "crates/core"
+version = "{{{version}}}"
+{{#modelCrates}}
+
+[dependencies.{{{name}}}]
+path = "crates/{{{dir}}}"
+version = "{{{version}}}"
+{{/modelCrates}}

@@ -10,6 +10,7 @@
  */
 
 pub mod access_refusal_exception;
+mod api_error_info;
 pub mod api_exception;
 pub mod bad_gateway_exception;
 pub mod bad_request_exception;
