@@ -25,19 +25,7 @@ class RustClientViewTest {
 
     @Test
     void withoutDecisionsNoFeatureIsPrinted() {
-        assertEquals(NO, view.digestAuth());
-        assertEquals(NO, view.apiKeyAuth());
-        assertEquals(NO, view.basicAuth());
-        assertEquals(NO, view.apiKeyHeaders());
-        assertEquals(NO, view.oauthModules());
-        assertEquals(NO, view.clientCredentials());
-        assertEquals(NO, view.password());
         assertEquals(NO, view.passwordOnly());
-        assertEquals(NO, view.authorizationCode());
-        assertEquals(NO, view.implicit());
-        assertEquals(NO, view.deviceAuthorization());
-        assertEquals(NO, view.openIdConnect());
-        assertEquals(NO, view.environmentCredentials());
         assertEquals(List.of(), view.firstErrorSchemas());
         assertEquals(List.of(), view.exampleOperations());
         assertEquals(List.of(), view.exampleGroups());
@@ -54,19 +42,7 @@ class RustClientViewTest {
             values.put(key, true);
         }
         decided(values);
-        assertEquals(YES, view.digestAuth());
-        assertEquals(YES, view.apiKeyAuth());
-        assertEquals(YES, view.basicAuth());
-        assertEquals(YES, view.apiKeyHeaders());
-        assertEquals(YES, view.oauthModules());
-        assertEquals(YES, view.clientCredentials());
-        assertEquals(YES, view.password());
         assertEquals(NO, view.passwordOnly());
-        assertEquals(YES, view.authorizationCode());
-        assertEquals(YES, view.implicit());
-        assertEquals(YES, view.deviceAuthorization());
-        assertEquals(YES, view.openIdConnect());
-        assertEquals(YES, view.environmentCredentials());
     }
 
     @Test
@@ -196,7 +172,6 @@ class RustClientViewTest {
 
     @Test
     void theInfoBlockAndItsLinesAreOptional() {
-        assertEquals(NO, view.infoBlock());
         assertEquals(List.of(), view.summaries());
         assertEquals(List.of(), view.contactNames());
         assertEquals(List.of(), view.contactEmails());
@@ -223,10 +198,8 @@ class RustClientViewTest {
 
     @Test
     void aSchemeDescriptionIsOneLine() {
-        assertEquals(NO, view.schemeDocs());
         decided(Map.of("hasSecuritySchemeDescriptions", true,
                 "securitySchemeDescriptions", List.of(Map.of("description", "one\ntwo"))));
-        assertEquals(YES, view.schemeDocs());
         assertEquals("one two", view.schemeDescriptions().get(0).get("descriptionLine"));
     }
 
@@ -247,7 +220,6 @@ class RustClientViewTest {
                 "serverVariables", List.of(
                         Map.of("hasEnumValues", true, "varEnumValues", List.of("a", "b")),
                         Map.of("hasEnumValues", false, "varDescription", "free"))))));
-        assertEquals(YES, view.servers());
         final Map<String, Object> server = view.serverFactories().get(0);
         assertEquals(List.of("say \"hi\""), server.get("descriptions"));
         assertEquals("say \\\"hi\\\"", server.get("descriptionInString"));
@@ -266,18 +238,13 @@ class RustClientViewTest {
     @Test
     void theValidatorIsWrittenOnlyForModelsWithChecks() {
         assertEquals(YES, view.unconstrained());
-        assertEquals(NO, view.constrained());
         decided(Map.of("hasConstraintModels", true,
                 "constraintModels", List.of(new org.openapitools.codegen.CodegenModel())));
-        assertEquals(YES, view.constrained());
         assertEquals(1, view.constraintModels().size());
     }
 
     @Test
     void theStreamExamplesFollowTheDecisions() {
-        assertEquals(NO, view.binaryStreams());
-        assertEquals(NO, view.jsonLinesStreams());
-        assertEquals(NO, view.sseStreams());
         final Map<String, Object> values = new HashMap<>();
         for (final String kind : List.of("binaryStream", "jsonLinesStream", "sseStream")) {
             values.put(kind + "Operation", kind + " op");
@@ -287,9 +254,6 @@ class RustClientViewTest {
         values.put("hasJsonLinesStreamOperation", true);
         values.put("hasSseStreamOperation", true);
         decided(values);
-        assertEquals(YES, view.binaryStreams());
-        assertEquals(YES, view.jsonLinesStreams());
-        assertEquals(YES, view.sseStreams());
         assertEquals(List.of("binaryStream op"), view.binaryOperations());
         assertEquals(List.of("binaryStream group"), view.binaryGroups());
         assertEquals(List.of("jsonLinesStream op"), view.jsonLinesOperations());

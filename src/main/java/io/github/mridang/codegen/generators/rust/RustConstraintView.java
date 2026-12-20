@@ -23,7 +23,7 @@ public final class RustConstraintView {
     }
 
     private boolean isTuple() {
-        return RustTexts.given(model.vendorExtensions.get("isTuple"));
+        return OptionalBlock.isSet(model.vendorExtensions.get("isTuple"));
     }
 
     public List<Boolean> tupleModel() {
@@ -39,9 +39,9 @@ public final class RustConstraintView {
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (final Object property : RustTexts.items(model.vendorExtensions.get("constraintProps"))) {
             final Map<String, Object> row = RustTexts.copy(property);
-            row.put("checked", OptionalBlock.when(RustTexts.given(row.get("hasChecks"))));
-            row.put("nested", OptionalBlock.when(RustTexts.given(row.get("hasNestedModel"))));
-            row.put("nestedItems", OptionalBlock.when(RustTexts.given(row.get("hasNestedItemsModel"))));
+            row.put("checked", OptionalBlock.when(OptionalBlock.isSet(row.get("hasChecks"))));
+            row.put("nested", OptionalBlock.when(OptionalBlock.isSet(row.get("hasNestedModel"))));
+            row.put("nestedItems", OptionalBlock.when(OptionalBlock.isSet(row.get("hasNestedItemsModel"))));
             final List<Map<String, Object>> checks = new ArrayList<>();
             for (final Object check : RustTexts.items(row.get("checks"))) {
                 final Map<String, Object> decided = new HashMap<>(RustTexts.copy(check));

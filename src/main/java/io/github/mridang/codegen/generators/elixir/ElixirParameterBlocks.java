@@ -1,6 +1,6 @@
 package io.github.mridang.codegen.generators.elixir;
 
-import static io.github.mridang.codegen.generators.elixir.ElixirTemplateView.isSet;
+import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;

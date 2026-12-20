@@ -1,6 +1,6 @@
 package io.github.mridang.codegen.generators.go;
 
-import static io.github.mridang.codegen.generators.go.GoOperationView.set;
+import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import java.util.ArrayList;
@@ -26,33 +26,33 @@ public final class GoSchemeView {
 
     /** One item when the API marks the scheme deprecated. */
     public List<Boolean> deprecations() {
-        return OptionalBlock.when(set(context.get("schemeDeprecated")));
+        return OptionalBlock.when(isSet(context.get("schemeDeprecated")));
     }
 
     /** The metadata URL of the scheme as a Go string literal, when it declares one. */
     public List<String> metadataUrls() {
-        return OptionalBlock.of(set(context.get("hasOAuth2MetadataUrl"))
+        return OptionalBlock.of(isSet(context.get("hasOAuth2MetadataUrl"))
                 ? quote.apply(String.valueOf(context.get("oauth2MetadataUrl"))) : null);
     }
 
     /** One item when the scheme is a Bearer scheme. */
     public List<Boolean> bearers() {
-        return OptionalBlock.when(set(context.get("isBearer")));
+        return OptionalBlock.when(isSet(context.get("isBearer")));
     }
 
     /** One item when the base constructor returns an error. */
     public List<Boolean> fallibleConstructors() {
-        return OptionalBlock.when(set(context.get("fallible")));
+        return OptionalBlock.when(isSet(context.get("fallible")));
     }
 
     /** One item when the base constructor cannot fail. */
     public List<Boolean> infallibleConstructors() {
-        return OptionalBlock.when(!set(context.get("fallible")));
+        return OptionalBlock.when(!isSet(context.get("fallible")));
     }
 
     /** One item when some credential can be read from the environment. */
     public List<Boolean> environmentReads() {
-        return OptionalBlock.when(set(context.get("hasEnvVars")));
+        return OptionalBlock.when(isSet(context.get("hasEnvVars")));
     }
 
     private List<?> list(String key) {
@@ -74,12 +74,12 @@ public final class GoSchemeView {
 
     /** The parameters that fall back to an environment variable, with the error each returns. */
     public List<Map<String, Object>> resolvedParameters() {
-        final boolean bearer = set(context.get("isBearer"));
+        final boolean bearer = isSet(context.get("isBearer"));
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (final Object declared : list("constructorParams")) {
             final Map<?, ?> param = (Map<?, ?>) declared;
             final Object envName = param.get("envName");
-            if (envName != null && set(envName)) {
+            if (envName != null && isSet(envName)) {
                 rows.add(Map.of("name", Objects.requireNonNull(param.get("name")), "envName", envName,
                         "bearerFailures", OptionalBlock.when(bearer), "plainFailures", OptionalBlock.when(!bearer)));
             }

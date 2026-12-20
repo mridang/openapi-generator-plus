@@ -1,6 +1,6 @@
 package io.github.mridang.codegen.generators.elixir;
 
-import static io.github.mridang.codegen.generators.elixir.ElixirTemplateView.isSet;
+import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.files.DecidedClient;
@@ -99,9 +99,6 @@ public final class ElixirClientBlocks {
         return groups.isEmpty() ? groups : groups.subList(0, 1);
     }
 
-    public List<Boolean> schemeCredentials() {
-        return when("hasClientSchemes");
-    }
 
     public List<Map<String, Object>> clientSchemes() {
         return separated(list(data.get("clientSchemes")));
@@ -112,9 +109,6 @@ public final class ElixirClientBlocks {
         return schemes.isEmpty() ? schemes : schemes.subList(0, 1);
     }
 
-    public List<Boolean> apiKeyHeaders() {
-        return when("hasApiKeyHeaderNames");
-    }
 
     public List<Map<String, Object>> apiKeyHeaderNames() {
         return separated(list(data.get("apiKeyHeaderNames")));
@@ -130,53 +124,17 @@ public final class ElixirClientBlocks {
                 : schemas.subList(0, 1);
     }
 
-    public List<Boolean> digestAuth() {
-        return when("hasDigestAuth");
-    }
 
-    public List<Boolean> basicAuth() {
-        return when("hasBasicAuth");
-    }
 
-    public List<Boolean> apiKeyAuth() {
-        return when("hasApiKeyAuth");
-    }
 
-    public List<Boolean> clientCredentials() {
-        return when("hasOAuth2ClientCredentials");
-    }
 
-    public List<Boolean> authorizationCode() {
-        return when("hasOAuth2AuthorizationCode");
-    }
 
-    public List<Boolean> passwordGrant() {
-        return when("hasOAuth2Password");
-    }
 
-    public List<Boolean> implicitGrant() {
-        return when("hasOAuth2Implicit");
-    }
 
-    public List<Boolean> deviceAuthorization() {
-        return when("hasOAuth2DeviceAuthorization");
-    }
 
-    public List<Boolean> openIdConnect() {
-        return when("hasOpenIdConnect");
-    }
 
-    public List<Boolean> anyOAuth2() {
-        return when("hasAnyOAuth2");
-    }
 
-    public List<Boolean> servers() {
-        return when("hasServers");
-    }
 
-    public List<Boolean> schemeDescriptions() {
-        return when("hasSecuritySchemeDescriptions");
-    }
 
     public List<Map<String, Object>> securitySchemeDescriptions() {
         final List<Map<String, Object>> rows = separated(list(data.get("securitySchemeDescriptions")));
@@ -186,9 +144,6 @@ public final class ElixirClientBlocks {
         return rows;
     }
 
-    public List<Boolean> schemeEnvVars() {
-        return when("hasSecuritySchemeEnvVars");
-    }
 
     public List<Boolean> noSchemeEnvVars() {
         return OptionalBlock.when(!isSet(data.get("hasSecuritySchemeEnvVars")));
@@ -261,9 +216,6 @@ public final class ElixirClientBlocks {
                 : Collections.emptyList();
     }
 
-    public List<Boolean> examples() {
-        return when("hasExampleOperation");
-    }
 
     public List<Boolean> noExamples() {
         return OptionalBlock.when(!isSet(data.get("hasExampleOperation")));
@@ -284,33 +236,21 @@ public final class ElixirClientBlocks {
         return Collections.emptyList();
     }
 
-    public List<Boolean> binaryStreams() {
-        return when("hasBinaryStreamOperation");
-    }
 
     public List<Map<String, Object>> binaryStreamCalls() {
         return callOf("binaryStreamOperation", "binaryStreamGroup");
     }
 
-    public List<Boolean> jsonLinesStreams() {
-        return when("hasJsonLinesStreamOperation");
-    }
 
     public List<Map<String, Object>> jsonLinesStreamCalls() {
         return callOf("jsonLinesStreamOperation", "jsonLinesStreamGroup");
     }
 
-    public List<Boolean> sseStreams() {
-        return when("hasSseStreamOperation");
-    }
 
     public List<Map<String, Object>> sseStreamCalls() {
         return callOf("sseStreamOperation", "sseStreamGroup");
     }
 
-    public List<Boolean> paging() {
-        return when("hasPagedOperation");
-    }
 
     public List<Map<String, Object>> pagedCalls() {
         return callOf("pagedOperation", "pagedGroup");
@@ -348,9 +288,6 @@ public final class ElixirClientBlocks {
         return list(data.get("roundTripModels"));
     }
 
-    public List<Boolean> constraints() {
-        return when("hasConstraintModels");
-    }
 
     public List<Map<String, Object>> constraintModels() {
         final List<Map<String, Object>> rows = new ArrayList<>();
@@ -434,9 +371,6 @@ public final class ElixirClientBlocks {
         return spelling.literal.apply(decided().clientManifestDescription());
     }
 
-    public List<Boolean> authors() {
-        return when("hasAuthors");
-    }
 
     public List<Map<String, Object>> authorNames() {
         return separated(list(data.get("authorList")));
@@ -463,9 +397,6 @@ public final class ElixirClientBlocks {
         return text(data.get("homepageUrlLiteral"));
     }
 
-    public List<Boolean> infoBlock() {
-        return when("hasInfoBlock");
-    }
 
     public List<String> summaries() {
         return text(data.get("appSummary"));

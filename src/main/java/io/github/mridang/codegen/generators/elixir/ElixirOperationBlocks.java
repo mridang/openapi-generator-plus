@@ -1,6 +1,6 @@
 package io.github.mridang.codegen.generators.elixir;
 
-import static io.github.mridang.codegen.generators.elixir.ElixirTemplateView.isSet;
+import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
@@ -70,7 +70,7 @@ public final class ElixirOperationBlocks {
 
     /** Whether the operation has a function that reads it page by page. */
     public List<Boolean> pagesMethods() {
-        return OptionalBlock.when(ElixirTemplateView.isSet(view.opHasPagesMethod()));
+        return OptionalBlock.when(OptionalBlock.isSet(view.opHasPagesMethod()));
     }
 
     /** The exposed specification extensions of the operation, none when it has none. */

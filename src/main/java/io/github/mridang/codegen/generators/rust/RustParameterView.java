@@ -67,7 +67,7 @@ public final class RustParameterView {
 
     /** The collection format a styled value is serialized with, empty when it has none. */
     public String collectionFormat() {
-        return RustTexts.given(decided().paramCollectionFormat()) ? RustTexts.text(parameter.collectionFormat) : "";
+        return OptionalBlock.isSet(decided().paramCollectionFormat()) ? RustTexts.text(parameter.collectionFormat) : "";
     }
 
     /** The placeholder of a path parameter in the path template. */
@@ -221,11 +221,11 @@ public final class RustParameterView {
     /** The declared Content-Type of an encoded part, when it has one. */
     public List<Object> partContentTypes() {
         final Object type = decided().partContentType();
-        return OptionalBlock.of(RustTexts.given(type) ? type : null);
+        return OptionalBlock.of(OptionalBlock.isSet(type) ? type : null);
     }
 
     public List<Boolean> noPartContentType() {
-        return when(!RustTexts.given(decided().partContentType()));
+        return when(!OptionalBlock.isSet(decided().partContentType()));
     }
 
     public List<Map<String, Object>> partHeaders() {
@@ -253,7 +253,7 @@ public final class RustParameterView {
     public String partContentTypeArgument() {
         if (decided().partTypeOption() == null) {
             final Object type = decided().partContentType();
-            return RustTexts.given(type)
+            return OptionalBlock.isSet(type)
                     ? "Some(\"" + RustTexts.inString(RustTexts.text(type)) + "\".to_string())"
                     : "None";
         }

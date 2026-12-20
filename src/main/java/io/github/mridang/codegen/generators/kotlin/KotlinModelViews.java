@@ -73,7 +73,7 @@ final class KotlinModelViews {
         out.put("ktByteAdditionals", OptionalBlock.when(open && bytes));
         out.put("ktPlainAdditionals", OptionalBlock.when(open && !bytes));
         final String parent = view.parent();
-        out.put("ktParents", OptionalBlock.of(KotlinApiViews.present(parent) ? parent : null));
+        out.put("ktParents", OptionalBlock.of(OptionalBlock.isSet(parent) ? parent : null));
         return out;
     }
 
@@ -87,7 +87,7 @@ final class KotlinModelViews {
 
     void documentation(Map<String, Object> out, CodegenModel model, boolean deprecated) {
         final String description = model.description;
-        final boolean described = KotlinApiViews.present(description);
+        final boolean described = OptionalBlock.isSet(description);
         final String text = described ? comment.apply(String.valueOf(description)) : null;
         final List<Map<String, Object>> links = links(model);
         final boolean linked = !links.isEmpty();
@@ -119,7 +119,7 @@ final class KotlinModelViews {
             final Map<String, Object> row = new LinkedHashMap<>();
             row.put("member", members.get(i));
             row.put("terminator", i == members.size() - 1 ? ";" : ",");
-            row.put("ktMemberDocs", OptionalBlock.when(KotlinApiViews.present(members.get(i).doc())));
+            row.put("ktMemberDocs", OptionalBlock.when(OptionalBlock.isSet(members.get(i).doc())));
             out.add(row);
         }
         return out;
@@ -224,18 +224,18 @@ final class KotlinModelViews {
         final Map<String, Object> row = new LinkedHashMap<>();
         row.put("property", property);
         row.put("decided", field);
-        final boolean described = KotlinApiViews.present(property.description);
+        final boolean described = OptionalBlock.isSet(property.description);
         row.put("ktPropertyDescriptions",
                 OptionalBlock.of(described ? comment.apply(String.valueOf(property.description)) : null));
         row.put("ktNamedProperties", OptionalBlock.when(!described));
         row.put("ktPropertyExamples", OptionalBlock.of(
-                KotlinApiViews.present(property.example) ? comment.apply(String.valueOf(property.example)) : null));
+                OptionalBlock.isSet(property.example) ? comment.apply(String.valueOf(property.example)) : null));
         row.put("ktReadOnly", OptionalBlock.when(field.notedReadOnly()));
         row.put("ktWriteOnly", OptionalBlock.when(field.notedWriteOnly()));
         row.put("ktDeprecatedProperty", OptionalBlock.when(field.notedDeprecated()));
         row.put("ktPluralExamples", pluralExamples(property.vendorExtensions.get("pluralExamples")));
         final Object deserializer = field.annotations().get("itemDeserializer");
-        row.put("ktItemDeserializers", OptionalBlock.of(KotlinApiViews.present(deserializer) ? deserializer : null));
+        row.put("ktItemDeserializers", OptionalBlock.of(OptionalBlock.isSet(deserializer) ? deserializer : null));
         row.put("ktWritesNulls", OptionalBlock.of(writesNull(field)));
         row.put("ktOverrides", OptionalBlock.when(field.inherited()));
         final String text = field.defaultText();

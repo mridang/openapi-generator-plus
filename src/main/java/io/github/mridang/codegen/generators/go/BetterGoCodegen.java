@@ -590,25 +590,25 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     @SuppressWarnings("unchecked")
     static void prepareOptionsParameter(final Map<String, Object> param, final boolean required,
             final DocText doc) {
-        final boolean reader = isSet(param.get("isReader"));
+        final boolean reader = OptionalBlock.isSet(param.get("isReader"));
         param.put("goRequiredFields", OptionalBlock.when(required));
-        param.put("goPointerMarks", OptionalBlock.when(required && isSet(param.get("requiredNullable"))));
+        param.put("goPointerMarks", OptionalBlock.when(required && OptionalBlock.isSet(param.get("requiredNullable"))));
         param.put("goReaderFields", OptionalBlock.when(!required && reader));
         param.put("goPointerFields", OptionalBlock.when(!required && !reader));
         final Object description = param.get("description");
-        param.put("goDescriptions", OptionalBlock.of(isSet(description) ? description : null));
-        param.put("goDeprecations", OptionalBlock.when(isSet(param.get("deprecated"))));
+        param.put("goDescriptions", OptionalBlock.of(OptionalBlock.isSet(description) ? description : null));
+        param.put("goDeprecations", OptionalBlock.when(OptionalBlock.isSet(param.get("deprecated"))));
         param.put("goDeprecationSeparators",
-                OptionalBlock.when(isSet(param.get("deprecated")) && isSet(description)));
-        final boolean enumerated = isSet(param.get("enumTypeName"));
+                OptionalBlock.when(OptionalBlock.isSet(param.get("deprecated")) && OptionalBlock.isSet(description)));
+        final boolean enumerated = OptionalBlock.isSet(param.get("enumTypeName"));
         param.put("goEnums", OptionalBlock.when(enumerated));
-        param.put("goStringEnums", OptionalBlock.when(enumerated && isSet(param.get("isStringEnum"))));
-        param.put("goIntegerEnums", OptionalBlock.when(enumerated && !isSet(param.get("isStringEnum"))));
+        param.put("goStringEnums", OptionalBlock.when(enumerated && OptionalBlock.isSet(param.get("isStringEnum"))));
+        param.put("goIntegerEnums", OptionalBlock.when(enumerated && !OptionalBlock.isSet(param.get("isStringEnum"))));
         final Object values = param.get("enumValues");
         for (final Object value : values instanceof List ? (List<?>) values : List.of()) {
             final Map<String, Object> constant = (Map<String, Object>) value;
             final Object note = constant.get("enumDescription");
-            constant.put("goComments", OptionalBlock.of(isSet(note)
+            constant.put("goComments", OptionalBlock.of(OptionalBlock.isSet(note)
                     ? doc.line(DocText.Unescape.DOUBLE_QUOTED.apply(String.valueOf(note))) : null));
         }
     }
@@ -1179,7 +1179,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         if (ops == null) {
             return;
         }
-        final String terminator = isSet(additionalProperties.get("hasSseTerminator"))
+        final String terminator = OptionalBlock.isSet(additionalProperties.get("hasSseTerminator"))
                 ? Objects.toString(additionalProperties.get("sseTerminator"), "") : null;
         for (final CodegenOperation op : ops) {
             op.vendorExtensions.put("go", new GoOperationView(op, docText(), terminator));
@@ -1201,12 +1201,12 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     @SuppressWarnings("unchecked")
     static void prepareServerTypeDef(final Map<String, Object> typeDef, final DocText doc) {
         for (final Map<String, Object> variant : (List<Map<String, Object>>) Objects.requireNonNull(typeDef.get("variants"))) {
-            variant.put("goDescriptionComments", OptionalBlock.of(isSet(variant.get("hasDescription"))
+            variant.put("goDescriptionComments", OptionalBlock.of(OptionalBlock.isSet(variant.get("hasDescription"))
                     ? doc.comment(Objects.toString(variant.get("description"), "")) : null));
             final Object variables = variant.get("serverVariables");
             for (final Object entry : variables instanceof List ? (List<?>) variables : List.of()) {
                 final Map<String, Object> variable = (Map<String, Object>) entry;
-                final boolean hasEnum = isSet(variable.get("hasEnumValues"));
+                final boolean hasEnum = OptionalBlock.isSet(variable.get("hasEnumValues"));
                 variable.put("goEnums", OptionalBlock.when(hasEnum));
                 variable.put("goPlains", OptionalBlock.when(!hasEnum));
                 final String fallback = Objects.toString(variable.get("defaultValue"), "");
@@ -1249,12 +1249,12 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      */
     static Map<String, Object> operationTexts(final CodegenOperation op, final Map<String, Object> d) {
         final Map<String, Object> texts = new LinkedHashMap<>();
-                texts.put("goRecordSeparated", String.valueOf(isSet(d.get("streamRecordSeparated"))));
+                texts.put("goRecordSeparated", String.valueOf(OptionalBlock.isSet(d.get("streamRecordSeparated"))));
         final String specId = op.operationIdOriginal == null || op.operationIdOriginal.isEmpty()
                 ? op.operationId : op.operationIdOriginal;
         texts.put("goOperationIdLiteral", goStringBody(Objects.toString(specId, "")));
         texts.put("goUrlTemplateLiteral", goStringBody(Objects.toString(op.path, "")));
-        texts.put("goMethodName", isSet(d.get("streamOnly"))
+        texts.put("goMethodName", OptionalBlock.isSet(d.get("streamOnly"))
                 ? Objects.toString(d.get("streamMethodName"), "") : Objects.toString(op.operationId, ""));
         return texts;
     }
@@ -1291,10 +1291,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
 
-    /** Whether a decided value counts as set, the way a mustache section reads it. */
-    private static boolean isSet(@Nullable final Object value) {
-        return value != null && !Boolean.FALSE.equals(value) && !"".equals(value);
-    }
 
     /**
      * The type under its leading pointer, slice and string-keyed map wrappers. A regular expression for the
@@ -1795,7 +1791,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
 
     /** The description of a server as a block comment prints it, when the server has one. */
     static List<String> serverDescriptions(final Map<String, Object> server) {
-        return OptionalBlock.of(GoOperationView.set(server.get("serverDescription"))
+        return OptionalBlock.of(OptionalBlock.isSet(server.get("serverDescription"))
                 ? ((DecidedClient.Row) Objects.requireNonNull(server.get("decided"))).rowDescriptionBlockComment()
                 : null);
     }

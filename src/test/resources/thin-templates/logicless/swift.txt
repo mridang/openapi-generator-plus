@@ -380,15 +380,12 @@ template swift/swiftlint_yml.mustache
 loop swiftProject.tests
 template swift/dev_dependencies.mustache
 template swift/test/OAuth2TokenManagerTests.mustache
-loop swiftClient.deviceAuthorization
 template swift/test/TestContainersHelper.mustache
 loop swiftAppleRuntimeAliases
 loop swiftClient.petGroups
 template swift/default_api_client.mustache
 loop swiftClient.apiKeyHeaders
 template swift/test/BaseApiTests.mustache
-loop swiftClient.digestAuth
-loop swiftClient.authorizationCode
 template swift/test/ObjectSerializerTests.mustache
 loop decided.clientRoundTripModels
 loop decided.clientRoundTripSchemaChunks
@@ -396,7 +393,6 @@ template swift/test/ServerConfigurationTests.mustache
 loop swiftClient.protocolParts
 loop swiftClient.serverConfigs
 template swift/test/DefaultApiClientUnitTests.mustache
-loop swiftClient.apiKeyHeaderBlocks
 template swift/makefile.mustache
 loop swiftProject.examples
 template swift/errors/schema_error.mustache
@@ -416,7 +412,6 @@ template swift/test/FakeGroup.mustache
 loop operation
 template swift/test/api/PetApiTests.mustache
 template swift/client.mustache
-loop swiftClient.schemeBlocks
 loop decided.clientClientSchemes
 template swift/servers.mustache
 loop swiftClient.servers
@@ -449,7 +444,6 @@ loop voids
 loop swiftClient.noExampleCalls
 template swift/examples/quickstart.mustache
 template swift/test/MetadataTests.mustache
-loop swiftClient.environmentVariableBlocks
 loop decided.clientSecuritySchemeEnvVars
 template swift/test/BasicAuthenticatorTests.mustache
 loop swiftClient.basicSchemes
@@ -511,3 +505,9 @@ template swift/test/SecretStringTests.mustache
 loop checkedParts
 loop uncheckedParts
 loop checkTables
+loop decided.clientWhenApiKeyHeaderNames
+loop decided.clientWhenClientSchemes
+loop decided.clientWhenDigestAuth
+loop decided.clientWhenOAuth2AuthorizationCode
+loop decided.clientWhenOAuth2DeviceAuthorization
+loop decided.clientWhenSecuritySchemeEnvVars

@@ -26,7 +26,7 @@ public final class SwiftApiFile {
 
     private List<String> lineOf(String key) {
         final Object value = operations.get(key);
-        return OptionalBlock.of(SwiftOperationView.truthy(value) ? line.apply(String.valueOf(value)) : null);
+        return OptionalBlock.of(OptionalBlock.isSet(value) ? line.apply(String.valueOf(value)) : null);
     }
 
     /** The summary of the tag, when it has one. */
@@ -86,11 +86,11 @@ public final class SwiftApiFile {
                     "variableValueSuffix", Objects.toString(variable.get("variableValueSuffix"), ""),
                     "enumTypeName", Objects.toString(variable.get("enumTypeName"), ""),
                     "enumValues", listOf(variable.get("enumValues")),
-                    "enums", OptionalBlock.when(SwiftOperationView.truthy(variable.get("hasEnumValues"))),
+                    "enums", OptionalBlock.when(OptionalBlock.isSet(variable.get("hasEnumValues"))),
                     "separator", i == declared.size() - 1 ? "" : ", "));
         }
         final Object description = variant.get("description");
-        final boolean described = SwiftOperationView.truthy(variant.get("hasDescription"));
+        final boolean described = OptionalBlock.isSet(variant.get("hasDescription"));
         return Map.of(
                 "serverTypeName", Objects.toString(typeName, ""),
                 "variantName", Objects.toString(variant.get("variantName"), ""),

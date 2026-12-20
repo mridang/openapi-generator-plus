@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.python;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -32,13 +33,13 @@ class PythonParameterViewTest {
 
     @Test
     void valuesCountAsPresentUnlessNullFalseOrEmpty() {
-        assertFalse(PythonParameterView.present(null));
-        assertFalse(PythonParameterView.present(false));
-        assertFalse(PythonParameterView.present(""));
-        assertFalse(PythonParameterView.present(List.of()));
-        assertTrue(PythonParameterView.present("x"));
-        assertTrue(PythonParameterView.present(List.of(1)));
-        assertTrue(PythonParameterView.present(1));
+        assertFalse(OptionalBlock.isSet(null));
+        assertFalse(OptionalBlock.isSet(false));
+        assertFalse(OptionalBlock.isSet(""));
+        assertFalse(OptionalBlock.isSet(List.of()));
+        assertTrue(OptionalBlock.isSet("x"));
+        assertTrue(OptionalBlock.isSet(List.of(1)));
+        assertTrue(OptionalBlock.isSet(1));
     }
 
     @Test

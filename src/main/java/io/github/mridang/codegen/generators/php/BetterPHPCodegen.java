@@ -546,13 +546,13 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         }
         for (final Map<String, Object> property : (List<Map<String, Object>>) properties) {
             final boolean decimal = Boolean.TRUE.equals(property.get("decimalNumber"));
-            property.put("phpNullables", OptionalBlock.when(PhpSupportView.truthy(property.get("admitsNull"))));
-            property.put("phpNestedModels", OptionalBlock.of(PhpSupportView.truthy(property.get("hasNestedModel"))
+            property.put("phpNullables", OptionalBlock.when(OptionalBlock.isSet(property.get("admitsNull"))));
+            property.put("phpNestedModels", OptionalBlock.of(OptionalBlock.isSet(property.get("hasNestedModel"))
                     ? property.get("nestedModel")
                     : null));
-            property.put("phpNestedItems", OptionalBlock.when(PhpSupportView.truthy(property.get("hasNestedItemsModel"))));
-            property.put("phpHeld", OptionalBlock.when(PhpSupportView.truthy(property.get("hasNestedModel"))
-                    || PhpSupportView.truthy(property.get("hasNestedItemsModel"))));
+            property.put("phpNestedItems", OptionalBlock.when(OptionalBlock.isSet(property.get("hasNestedItemsModel"))));
+            property.put("phpHeld", OptionalBlock.when(OptionalBlock.isSet(property.get("hasNestedModel"))
+                    || OptionalBlock.isSet(property.get("hasNestedItemsModel"))));
             final Object checks = property.get("checks");
             if (!(checks instanceof List)) {
                 continue;
@@ -1168,11 +1168,11 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
      * that separates it from the member after it.
      */
     static Map<String, Object> schemeAuthenticatorView(Map<String, Object> ctx) {
-        final boolean environment = PhpSupportView.truthy(ctx.get("hasCredentialEnvVars"));
-        final boolean constructor = PhpSupportView.truthy(ctx.get("hasCustomConstructor"));
+        final boolean environment = OptionalBlock.isSet(ctx.get("hasCredentialEnvVars"));
+        final boolean constructor = OptionalBlock.isSet(ctx.get("hasCustomConstructor"));
         final Map<String, Object> out = new HashMap<>();
-        out.put("deprecations", OptionalBlock.when(PhpSupportView.truthy(ctx.get("schemeDeprecated"))));
-        out.put("metadata", OptionalBlock.of(PhpSupportView.truthy(ctx.get("hasOAuth2MetadataUrl"))
+        out.put("deprecations", OptionalBlock.when(OptionalBlock.isSet(ctx.get("schemeDeprecated"))));
+        out.put("metadata", OptionalBlock.of(OptionalBlock.isSet(ctx.get("hasOAuth2MetadataUrl"))
                 ? Map.of("literal", Objects.toString(ctx.get("oauth2MetadataUrlLiteral"), ""),
                         "gaps", OptionalBlock.when(environment || constructor))
                 : null));
@@ -1400,9 +1400,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
      */
     static Map<String, Object> optionsView(Map<String, Object> context, List<Map<String, Object>> rows,
             DocText text) {
-        final boolean auth = PhpSupportView.truthy(context.get("hasAuthField"));
+        final boolean auth = OptionalBlock.isSet(context.get("hasAuthField"));
         final Map<String, Object> out = new HashMap<>();
-        out.put("imports", OptionalBlock.of(PhpSupportView.truthy(context.get("hasModelImports"))
+        out.put("imports", OptionalBlock.of(OptionalBlock.isSet(context.get("hasModelImports"))
                 ? Map.of("models", Objects.requireNonNull(context.get("modelImports")))
                 : null));
         out.put("auth", OptionalBlock.when(auth));
@@ -1412,8 +1412,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         final List<Map<String, Object>> arguments = new ArrayList<>();
         for (final Map<String, Object> row : rows) {
             final String name = Objects.toString(row.get("paramName"), "");
-            final boolean requiredNullable = PhpSupportView.truthy(row.get("requiredNullable"));
-            if (PhpSupportView.truthy(row.get("hasDocType"))) {
+            final boolean requiredNullable = OptionalBlock.isSet(row.get("requiredNullable"));
+            if (OptionalBlock.isSet(row.get("hasDocType"))) {
                 final Object description = row.get("description");
                 final Object lines = row.get("exampleLines");
                 final List<String> examples = new ArrayList<>();
@@ -1424,7 +1424,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 }
                 docs.add(Map.of(
                         "type", Objects.toString(row.get("phpDocType"), ""),
-                        "nullSuffix", (PhpSupportView.truthy(row.get("required")) ? "" : "|null")
+                        "nullSuffix", (OptionalBlock.isSet(row.get("required")) ? "" : "|null")
                                 + (requiredNullable ? "|null" : ""),
                         "paramName", name,
                         "descriptions", OptionalBlock.of(description == null
@@ -1432,22 +1432,22 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                                 : text.line(DocText.Unescape.DOUBLE_QUOTED.apply(description.toString()))),
                         "examples", examples));
             }
-            final boolean mixed = PhpSupportView.truthy(row.get("untypedMixed"));
-            final boolean isRequired = PhpSupportView.truthy(row.get("required"));
+            final boolean mixed = OptionalBlock.isSet(row.get("untypedMixed"));
+            final boolean isRequired = OptionalBlock.isSet(row.get("required"));
             final Map<String, Object> field = Map.of(
-                    "deprecations", OptionalBlock.when(PhpSupportView.truthy(row.get("deprecated"))),
+                    "deprecations", OptionalBlock.when(OptionalBlock.isSet(row.get("deprecated"))),
                     "nullMark", !mixed && (!isRequired || requiredNullable) ? "?" : "",
                     "phpType", Objects.toString(row.get("phpType"), ""),
                     "paramName", name);
             (isRequired ? required : optional).add(field);
-            final boolean cursor = PhpSupportView.truthy(row.get("isPageCursor"));
+            final boolean cursor = OptionalBlock.isSet(row.get("isPageCursor"));
             arguments.add(Map.of("paramName", name,
                     "replaced", OptionalBlock.when(cursor), "kept", OptionalBlock.when(!cursor)));
         }
         out.put("docs", docs);
         out.put("required", required);
         out.put("optional", optional);
-        out.put("cursors", OptionalBlock.of(PhpSupportView.truthy(context.get("hasPageCursor"))
+        out.put("cursors", OptionalBlock.of(OptionalBlock.isSet(context.get("hasPageCursor"))
                 ? Map.of("arguments", arguments, "auth", OptionalBlock.when(auth))
                 : null));
         return out;
@@ -2089,10 +2089,10 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
      */
     static Map<String, Object> serverVariantView(Map<String, Object> variant, DocText text) {
         final Map<String, Object> out = new HashMap<>();
-        out.put("docs", OptionalBlock.of(PhpSupportView.truthy(variant.get("hasDescription"))
+        out.put("docs", OptionalBlock.of(OptionalBlock.isSet(variant.get("hasDescription"))
                 ? text.comment(Objects.toString(variant.get("description"), ""))
                 : null));
-        final boolean templated = PhpSupportView.truthy(variant.get("hasVariables"));
+        final boolean templated = OptionalBlock.isSet(variant.get("hasVariables"));
         final Object declared = variant.get("serverVariables");
         final List<?> variables = declared instanceof List ? (List<?>) declared : List.of();
         final int last = variables.size() - 1;
@@ -2116,7 +2116,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         for (int i = 0; i < statuses.size(); i++) {
             rows.add(Map.of("status", statuses.get(i), "separator", i + 1 < statuses.size() ? ", " : ""));
         }
-        return Map.of("statusRows", rows, "families", OptionalBlock.when(PhpSupportView.truthy(schema.get("parentIsFamily"))));
+        return Map.of("statusRows", rows, "families", OptionalBlock.when(OptionalBlock.isSet(schema.get("parentIsFamily"))));
     }
 
     /** {@inheritDoc} A per-schema exception class also gets its view. */

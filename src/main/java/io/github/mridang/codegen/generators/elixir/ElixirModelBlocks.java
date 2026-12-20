@@ -129,9 +129,9 @@ public final class ElixirModelBlocks {
             row.put("pipe", last ? "" : " | ");
             row.put("comma", last ? "" : ",");
             row.put("spacedComma", last ? "" : ", ");
-            row.put("exDocs", ElixirTemplateView.isSet(member.doc()) ? OptionalBlock.of(member.docLine())
+            row.put("exDocs", OptionalBlock.isSet(member.doc()) ? OptionalBlock.of(member.docLine())
                     : Collections.emptyList());
-            row.put("exUndocumented", OptionalBlock.when(!ElixirTemplateView.isSet(member.doc())));
+            row.put("exUndocumented", OptionalBlock.when(!OptionalBlock.isSet(member.doc())));
             rows.add(row);
         }
         return rows;
@@ -274,7 +274,7 @@ public final class ElixirModelBlocks {
         }
         for (final CodegenProperty property : model.vars) {
             final Object examples = property.vendorExtensions.get("pluralExamples");
-            if (examples != null && ElixirTemplateView.isSet(examples)) {
+            if (examples != null && OptionalBlock.isSet(examples)) {
                 rows.add(Map.of("exExamples", examples));
             }
         }
@@ -305,9 +305,9 @@ public final class ElixirModelBlocks {
             row.put("exReadOnlys", OptionalBlock.when(field.readOnly()));
             row.put("exWriteOnlys", OptionalBlock.when(field.writeOnly()));
             final String defaultText = field.defaultText();
-            row.put("exDefaults", ElixirTemplateView.isSet(defaultText) ? OptionalBlock.of(defaultText)
+            row.put("exDefaults", OptionalBlock.isSet(defaultText) ? OptionalBlock.of(defaultText)
                     : Collections.emptyList());
-            row.put("exUndefaulted", OptionalBlock.when(!ElixirTemplateView.isSet(defaultText)));
+            row.put("exUndefaulted", OptionalBlock.when(!OptionalBlock.isSet(defaultText)));
             final DecidedModel inline = field.inlineEnum();
             if (inline == null) {
                 row.put("exInlineTypes", Collections.emptyList());

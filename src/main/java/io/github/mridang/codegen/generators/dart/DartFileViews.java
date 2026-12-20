@@ -60,7 +60,7 @@ public final class DartFileViews {
     }
 
     private static boolean present(Map<String, Object> map, String key) {
-        return DartOperationView.present(map.get(key));
+        return OptionalBlock.isSet(map.get(key));
     }
 
     /**

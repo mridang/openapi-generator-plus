@@ -8,9 +8,9 @@ use crate::auth::{BearerAuthenticator, TokenProvider};
 use crate::errors::configuration_exception::ConfigurationException;
 use crate::auth::Authenticator;
 use crate::configuration::ConfigurationBuilder;
-{{#rustClient.environmentCredentials}}
+{{#decided.clientWhenSecuritySchemeEnvVars}}
 use crate::credentials::Credentials;
-{{/rustClient.environmentCredentials}}
+{{/decided.clientWhenSecuritySchemeEnvVars}}
 use crate::default_api_client::DefaultApiClient;
 use crate::transport_options::TransportOptions;
 {{#rustClient.groups}}
@@ -84,7 +84,7 @@ impl {{clientClassName}} {
         Self::from_api_client(authenticator, api_client)
     }
 
-{{#rustClient.environmentCredentials}}
+{{#decided.clientWhenSecuritySchemeEnvVars}}
     /// Creates a client that holds one optional credential per security scheme.
     ///
     /// Each operation uses the credential of the first scheme its specification
@@ -109,7 +109,7 @@ impl {{clientClassName}} {
         }
     }
 
-{{/rustClient.environmentCredentials}}
+{{/decided.clientWhenSecuritySchemeEnvVars}}
     /// Wires the API groups to an already-built [`ApiClient`].
     fn from_api_client(
         mut authenticator: Box<dyn Authenticator>,

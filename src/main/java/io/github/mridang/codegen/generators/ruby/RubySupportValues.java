@@ -1,7 +1,7 @@
 package io.github.mridang.codegen.generators.ruby;
 
 import static io.github.mridang.codegen.generators.ruby.RubyClientValues.list;
-import static io.github.mridang.codegen.generators.ruby.RubyClientValues.truthy;
+import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -61,12 +61,12 @@ final class RubySupportValues {
     }
 
     private void flag(final String key, final String property) {
-        data.put(key, when(truthy(read.apply(property))));
+        data.put(key, when(isSet(read.apply(property))));
     }
 
     private void value(final String key, final String property) {
         final Object value = read.apply(property);
-        data.put(key, OptionalBlock.of(truthy(value) ? value : null));
+        data.put(key, OptionalBlock.of(isSet(value) ? value : null));
     }
 
     private void putGemspec() {
@@ -77,17 +77,17 @@ final class RubySupportValues {
             final Object name = author instanceof Map ? ((Map<?, ?>) author).get("name") : author;
             rows.add(Map.of("name", text(name), "separator", separator(i, authors.size(), ", ")));
         }
-        final boolean listed = truthy(read.apply("hasAuthorList"));
+        final boolean listed = isSet(read.apply("hasAuthorList"));
         data.put("rubyAuthorBlocks", when(listed));
         data.put("rubyAuthors", rows);
         final Object contact = read.apply("infoContactName");
         data.put("rubyFallbackAuthors",
-                OptionalBlock.of(listed ? null : text(truthy(contact) ? contact : read.apply("appNameBase"))));
+                OptionalBlock.of(listed ? null : text(isSet(contact) ? contact : read.apply("appNameBase"))));
         value("rubyEmails", "infoContactEmail");
         final Object description = read.apply("appDescription");
-        data.put("rubyQuotedDescriptions", OptionalBlock.of(truthy(description) ? quoted(description) : null));
-        data.put("rubyStockDescriptions", when(!truthy(description)));
-        final boolean spdx = truthy(read.apply("licenseIsSpdx"));
+        data.put("rubyQuotedDescriptions", OptionalBlock.of(isSet(description) ? quoted(description) : null));
+        data.put("rubyStockDescriptions", when(!isSet(description)));
+        final boolean spdx = isSet(read.apply("licenseIsSpdx"));
         data.put("rubyLicenses", OptionalBlock.of(spdx ? text(read.apply("licenseId")) : null));
         data.put("rubyNonstandardLicenses", when(!spdx));
         url("rubyHomepages", "homepageUrl");
@@ -97,7 +97,7 @@ final class RubySupportValues {
     }
 
     private void url(final String key, final String property) {
-        data.put(key, OptionalBlock.of(truthy(read.apply(property)) ? text(read.apply(property + "Literal")) : null));
+        data.put(key, OptionalBlock.of(isSet(read.apply(property)) ? text(read.apply(property + "Literal")) : null));
     }
 
     private void putGem() {
@@ -106,8 +106,8 @@ final class RubySupportValues {
         flag("rubyAnyOAuthBlocks", "hasAnyOAuth2");
         flag("rubyClientCredentialBlocks", "hasOAuth2ClientCredentials");
         flag("rubyPasswordBlocks", "hasOAuth2Password");
-        data.put("rubyPasswordOnlyBlocks", when(truthy(read.apply("hasOAuth2Password"))
-                && !truthy(read.apply("hasOAuth2ClientCredentials"))));
+        data.put("rubyPasswordOnlyBlocks", when(isSet(read.apply("hasOAuth2Password"))
+                && !isSet(read.apply("hasOAuth2ClientCredentials"))));
         flag("rubyAuthorizationCodeBlocks", "hasOAuth2AuthorizationCode");
         flag("rubyImplicitBlocks", "hasOAuth2Implicit");
         flag("rubyDeviceAuthBlocks", "hasOAuth2DeviceAuthorization");
@@ -155,11 +155,11 @@ final class RubySupportValues {
             row.put("quotedUrl", quoted(server.get("serverUrl")));
             putDescription(row, server.get("serverDescription"));
             final Object description = server.get("serverDescription");
-            row.put("docLines", OptionalBlock.of(truthy(description) ? doc.line(text(description)) : null));
+            row.put("docLines", OptionalBlock.of(isSet(description) ? doc.line(text(description)) : null));
             final Object name = server.get("serverName");
-            row.put("names", OptionalBlock.of(truthy(name) ? quoted(name) : null));
-            row.put("unnamed", when(!truthy(name)));
-            final boolean variable = truthy(server.get("hasVariables"));
+            row.put("names", OptionalBlock.of(isSet(name) ? quoted(name) : null));
+            row.put("unnamed", when(!isSet(name)));
+            final boolean variable = isSet(server.get("hasVariables"));
             row.put("noVariables", when(!variable));
             row.put("variableBlocks", OptionalBlock.of(variable ? variables(list(server.get("serverVariables"))) : null));
             row.put("separator", separator(i, servers.size(), ","));
@@ -169,8 +169,8 @@ final class RubySupportValues {
     }
 
     private static void putDescription(final Map<String, Object> row, @Nullable final Object description) {
-        row.put("descriptions", OptionalBlock.of(truthy(description) ? quoted(description) : null));
-        row.put("undescribed", when(!truthy(description)));
+        row.put("descriptions", OptionalBlock.of(isSet(description) ? quoted(description) : null));
+        row.put("undescribed", when(!isSet(description)));
     }
 
     private static Map<String, Object> variables(final List<?> variables) {
@@ -181,7 +181,7 @@ final class RubySupportValues {
             row.put("name", quoted(variable.get("varName")));
             row.put("defaultValue", quoted(variable.get("varDefault")));
             putDescription(row, variable.get("varDescription"));
-            final boolean enumerated = truthy(variable.get("hasEnumValues"));
+            final boolean enumerated = isSet(variable.get("hasEnumValues"));
             final List<?> declared = list(variable.get("varEnumValues"));
             final List<Map<String, Object>> words = new ArrayList<>();
             for (int j = 0; j < declared.size(); j++) {
@@ -196,7 +196,7 @@ final class RubySupportValues {
     }
 
     private void putClient() {
-        final boolean schemes = truthy(read.apply("hasClientSchemes"));
+        final boolean schemes = isSet(read.apply("hasClientSchemes"));
         data.put("rubySchemeClientBlocks", when(schemes));
         data.put("rubyPlainClientBlocks", when(!schemes));
         final List<Map<String, Object>> rows = new ArrayList<>();
@@ -213,14 +213,14 @@ final class RubySupportValues {
 
     @SuppressWarnings("unchecked")
     private void putConstraints() {
-        final boolean constrained = truthy(read.apply("hasConstraintModels"));
+        final boolean constrained = isSet(read.apply("hasConstraintModels"));
         data.put("rubyConstraintBlocks", when(constrained));
         data.put("rubyNoConstraintBlocks", when(!constrained));
         for (final Object model : list(read.apply("constraintModels"))) {
             for (final Object entry : list(((CodegenModel) model).vendorExtensions.get("constraintProps"))) {
                 final Map<String, Object> property = (Map<String, Object>) entry;
-                property.put("rubyNestedBlocks", when(truthy(property.get("hasNestedModel"))));
-                property.put("rubyNestedItemsBlocks", when(truthy(property.get("hasNestedItemsModel"))));
+                property.put("rubyNestedBlocks", when(isSet(property.get("hasNestedModel"))));
+                property.put("rubyNestedItemsBlocks", when(isSet(property.get("hasNestedItemsModel"))));
                 for (final Object check : list(property.get("checks"))) {
                     putCheck((Map<String, Object>) check);
                 }
@@ -232,7 +232,7 @@ final class RubySupportValues {
         check.put("rubyMessage", quoted(check.get("message")));
         check.put("rubyPattern", quoted(check.get("pattern")));
         for (final String kind : CHECK_KINDS) {
-            check.put("ruby" + kind + "Blocks", when(truthy(check.get("is" + kind))));
+            check.put("ruby" + kind + "Blocks", when(isSet(check.get("is" + kind))));
         }
     }
 }

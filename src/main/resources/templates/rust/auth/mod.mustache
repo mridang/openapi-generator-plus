@@ -6,30 +6,30 @@ pub use authenticator::*;
 mod http_aware_authenticator;
 pub use http_aware_authenticator::*;
 
-{{#rustClient.basicAuth}}
+{{#decided.clientWhenBasicAuth}}
 mod basic_authenticator;
 pub use basic_authenticator::*;
-{{/rustClient.basicAuth}}
+{{/decided.clientWhenBasicAuth}}
 
 mod bearer_authenticator;
 pub use bearer_authenticator::*;
 
-{{#rustClient.digestAuth}}
+{{#decided.clientWhenDigestAuth}}
 mod digest_authenticator;
 pub use digest_authenticator::*;
-{{/rustClient.digestAuth}}
+{{/decided.clientWhenDigestAuth}}
 
-{{#rustClient.apiKeyAuth}}
+{{#decided.clientWhenApiKeyAuth}}
 pub mod api_key_authenticator;
 pub use api_key_authenticator::*;
 
 pub mod api_key_location;
 pub use api_key_location::*;
-{{/rustClient.apiKeyAuth}}
+{{/decided.clientWhenApiKeyAuth}}
 
-{{#rustClient.oauthModules}}
+{{#decided.clientWhenAnyOAuth2}}
 pub mod oauth;
-{{/rustClient.oauthModules}}
+{{/decided.clientWhenAnyOAuth2}}
 
 {{! Per-scheme (named) authenticators generated from the spec's security
     schemes, e.g. admin_basic_authenticator / api_key_header_authenticator.
@@ -40,7 +40,7 @@ pub mod {{module}};
 pub use {{module}}::*;
 {{/perSchemeAuthModules}}
 
-{{#rustClient.environmentCredentials}}
+{{#decided.clientWhenSecuritySchemeEnvVars}}
 
 /// Resolves one credential of a per-scheme authenticator: the explicit argument
 /// wins (an empty one is kept and rejected by the authenticator itself), then the
@@ -64,4 +64,4 @@ pub(crate) fn resolve_credential(
             ))
         })
 }
-{{/rustClient.environmentCredentials}}
+{{/decided.clientWhenSecuritySchemeEnvVars}}

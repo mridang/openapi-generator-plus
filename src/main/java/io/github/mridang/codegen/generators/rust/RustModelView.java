@@ -40,7 +40,7 @@ public final class RustModelView {
     }
 
     public List<Boolean> imports() {
-        return when(RustTexts.given(model.vendorExtensions.get("hasModelImportLines")));
+        return when(OptionalBlock.isSet(model.vendorExtensions.get("hasModelImportLines")));
     }
 
     public List<Boolean> positional() {
@@ -105,11 +105,11 @@ public final class RustModelView {
 
     public List<String> descriptions() {
         return OptionalBlock.of(
-                RustTexts.given(model.description) ? docText.comment(RustTexts.text(model.description)) : null);
+                OptionalBlock.isSet(model.description) ? docText.comment(RustTexts.text(model.description)) : null);
     }
 
     public List<Boolean> undescribed() {
-        return when(!RustTexts.given(model.description));
+        return when(!OptionalBlock.isSet(model.description));
     }
 
     public List<Map<String, Object>> externalDocs() {
@@ -199,11 +199,11 @@ public final class RustModelView {
     /** The variant a missing or unlisted discriminator value decodes as, when the schema names one. */
     public List<String> defaultVariants() {
         final String variant = model().discriminatorDefault();
-        return OptionalBlock.of(RustTexts.given(variant) ? variant : null);
+        return OptionalBlock.of(OptionalBlock.isSet(variant) ? variant : null);
     }
 
     public List<Boolean> noDefaultVariant() {
-        return when(!RustTexts.given(model().discriminatorDefault()));
+        return when(!OptionalBlock.isSet(model().discriminatorDefault()));
     }
 
     /** The variants of an undiscriminated oneOf, each with how its value is decoded. */
@@ -215,7 +215,7 @@ public final class RustModelView {
             row.put("typeText", variant.typeText());
             row.put("bytesScalar", when(variant.bytesScalar()));
             row.put("bytesList", when(variant.bytesList()));
-            row.put("plain", when(!RustTexts.given(variant.bytesKind())));
+            row.put("plain", when(!OptionalBlock.isSet(variant.bytesKind())));
             rows.add(row);
         }
         return rows;

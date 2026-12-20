@@ -1,6 +1,6 @@
 package io.github.mridang.codegen.generators.go;
 
-import static io.github.mridang.codegen.generators.go.GoOperationView.set;
+import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.files.DecidedClient;
@@ -38,7 +38,7 @@ public final class GoDocsView {
         final Map<String, List<Object>> texts = new LinkedHashMap<>();
         for (final String key : TEXTS) {
             final Object value = data.get(key);
-            texts.put(key, value != null && set(value) ? List.of(value) : List.of());
+            texts.put(key, value != null && isSet(value) ? List.of(value) : List.of());
         }
         return texts;
     }
@@ -61,13 +61,13 @@ public final class GoDocsView {
         flags.put("digest", decided.clientHasDigestAuth());
         flags.put("servers", decided.clientHasServers());
         final Map<String, List<Boolean>> sections = new LinkedHashMap<>();
-        flags.forEach((name, flag) -> sections.put(name, OptionalBlock.when(set(flag))));
+        flags.forEach((name, flag) -> sections.put(name, OptionalBlock.when(isSet(flag))));
         return sections;
     }
 
     private static List<Map<String, Object>> snippet(
             @Nullable Object shown, @Nullable Object operation) {
-        if (shown == null || !set(shown) || operation == null) {
+        if (shown == null || !isSet(shown) || operation == null) {
             return List.of();
         }
         return List.of(Map.of("operations", List.of(operation)));
@@ -155,7 +155,7 @@ public final class GoDocsView {
 
     /** The authors line, when the package names its authors. */
     public List<Map<String, Object>> authorLines() {
-        if (!set(data.get("hasAuthors"))) {
+        if (!isSet(data.get("hasAuthors"))) {
             return List.of();
         }
         final List<Map<String, Object>> names = new ArrayList<>();

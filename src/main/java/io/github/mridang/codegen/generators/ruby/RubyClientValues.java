@@ -24,8 +24,8 @@ final class RubyClientValues {
      * @param read reads a property of the generation by name
      */
     static void put(final Map<String, Object> data, final Function<String, Object> read) {
-        data.put("rubyDigestBlocks", OptionalBlock.when(truthy(read.apply("hasDigestAuth"))));
-        data.put("rubyDeviceBlocks", OptionalBlock.when(truthy(read.apply("hasOAuth2DeviceAuthorization"))));
+        data.put("rubyDigestBlocks", OptionalBlock.when(OptionalBlock.isSet(read.apply("hasDigestAuth"))));
+        data.put("rubyDeviceBlocks", OptionalBlock.when(OptionalBlock.isSet(read.apply("hasOAuth2DeviceAuthorization"))));
         final List<?> headers = list(read.apply("apiKeyHeaderNames"));
         data.put("rubyApiKeyHeaders", headers);
         data.put("rubyApiKeyHeaderBlocks", OptionalBlock.when(!headers.isEmpty()));
@@ -49,7 +49,7 @@ final class RubyClientValues {
         final Object group = read.apply("exampleOperationGroup");
         List<Map<String, Object>> returning = List.of();
         List<Map<String, Object>> silent = List.of();
-        final boolean present = truthy(read.apply("hasExampleOperation")) && operation != null;
+        final boolean present = OptionalBlock.isSet(read.apply("hasExampleOperation")) && operation != null;
         if (present) {
             final Map<String, Object> call = new HashMap<>();
             call.put("exampleGroup", group instanceof Map ? ((Map<?, ?>) group).get("clientPropertyName") : "");
@@ -61,7 +61,7 @@ final class RubyClientValues {
                 call.put("exampleMethod", ((Map<?, ?>) operation).get("operationId"));
                 returnType = ((Map<?, ?>) operation).get("returnType");
             }
-            if (truthy(returnType)) {
+            if (OptionalBlock.isSet(returnType)) {
                 returning = List.of(call);
             } else {
                 silent = List.of(call);
@@ -78,11 +78,11 @@ final class RubyClientValues {
      * @param context the context the two templates are rendered with, read and extended
      */
     static void putScheme(final Map<String, Object> context) {
-        final boolean oauth = truthy(context.get("isOAuth"));
+        final boolean oauth = OptionalBlock.isSet(context.get("isOAuth"));
         context.put("rubyOAuthSchemes", OptionalBlock.when(oauth));
         context.put("rubyPlainSchemes", OptionalBlock.when(!oauth));
-        context.put("rubyDeprecatedSchemes", OptionalBlock.when(truthy(context.get("schemeDeprecated"))));
-        context.put("rubyMetadataUrls", OptionalBlock.when(truthy(context.get("hasOAuth2MetadataUrl"))));
+        context.put("rubyDeprecatedSchemes", OptionalBlock.when(OptionalBlock.isSet(context.get("schemeDeprecated"))));
+        context.put("rubyMetadataUrls", OptionalBlock.when(OptionalBlock.isSet(context.get("hasOAuth2MetadataUrl"))));
         context.put("rubyResolutionBreaks", OptionalBlock.when(!list(context.get("resolutions")).isEmpty()));
         context.put("rubySuperArguments", separated(list(context.get("superArgs"))));
     }
@@ -106,11 +106,4 @@ final class RubyClientValues {
         return value instanceof List ? (List<?>) value : List.of();
     }
 
-    /** Whether a mustache section on the value would have been printed. */
-    static boolean truthy(@Nullable final Object value) {
-        if (value instanceof List) {
-            return !((List<?>) value).isEmpty();
-        }
-        return value != null && !Boolean.FALSE.equals(value) && !"".equals(value);
-    }
 }

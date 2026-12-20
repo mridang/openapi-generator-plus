@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.go;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -271,7 +272,7 @@ class GoOperationViewTest {
     header.vendorExtensions.put("decided", DecidedParameter.of(header, "string", "getX", false));
     final DecidedParameter decided = (DecidedParameter) header.vendorExtensions.get("decided");
     op.headerParams = new ArrayList<>(List.of(header));
-    assertEquals(GoOperationView.set(decided.emptyTextGuard()) ? 1 : 0, view().requiredGuards().size());
+    assertEquals(OptionalBlock.isSet(decided.emptyTextGuard()) ? 1 : 0, view().requiredGuards().size());
   }
 
   @Test
@@ -284,7 +285,7 @@ class GoOperationViewTest {
     assertEquals(OFF, view().rawBodies());
     op.bodyParam.isBinary = true;
     op.bodyParam.vendorExtensions.put("decided", DecidedParameter.of(op.bodyParam, "string", "getX", false));
-    assertEquals(GoOperationView.set(((DecidedParameter) op.bodyParam.vendorExtensions.get("decided")).paramBinary())
+    assertEquals(OptionalBlock.isSet(((DecidedParameter) op.bodyParam.vendorExtensions.get("decided")).paramBinary())
         ? ON : OFF, view().rawBodies());
   }
 

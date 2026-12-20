@@ -61,12 +61,6 @@ public final class JavaOperationView {
         return op instanceof Map ? (Map<?, ?>) op : Map.of();
     }
 
-    static boolean truthy(@Nullable Object value) {
-        if (value instanceof List) {
-            return !((List<?>) value).isEmpty();
-        }
-        return value != null && !Boolean.FALSE.equals(value) && !"".equals(value);
-    }
 
     private static boolean some(@Nullable List<?> list) {
         return list != null && !list.isEmpty();
@@ -93,7 +87,7 @@ public final class JavaOperationView {
 
     /** One item when the documentation names the scopes the operation needs. */
     public List<Boolean> scopeNotes() {
-        return when(truthy(decorators().get("hasScopeSummary")));
+        return when(OptionalBlock.isSet(decorators().get("hasScopeSummary")));
     }
 
     /** One item when the operation returns a value. */
@@ -141,7 +135,7 @@ public final class JavaOperationView {
 
     /** One item when the options object exists only for the per-call settings. */
     public List<Boolean> settingsOptions() {
-        return when(!hasDeclaredOptions() && truthy(decorators().get("optionsForEveryOperation")));
+        return when(!hasDeclaredOptions() && OptionalBlock.isSet(decorators().get("optionsForEveryOperation")));
     }
 
     @SuppressWarnings("unchecked")
@@ -157,7 +151,7 @@ public final class JavaOperationView {
             final Map<String, Object> item = new HashMap<>(row);
             item.put("openingExamples", when(out.isEmpty()));
             item.put("followingExamples", when(!out.isEmpty()));
-            item.put("exampleDescriptions", when(truthy(row.get("hasDescription"))));
+            item.put("exampleDescriptions", when(OptionalBlock.isSet(row.get("hasDescription"))));
             out.add(item);
         }
         return out;
@@ -193,12 +187,12 @@ public final class JavaOperationView {
 
 
     private boolean selectsContentType() {
-        return truthy(call().callContentTypeChoice());
+        return OptionalBlock.isSet(call().callContentTypeChoice());
     }
 
     private boolean paging(String flag) {
         final Object paged = decorators().get("pagination");
-        return paged instanceof Map && truthy(((Map<?, ?>) paged).get(flag));
+        return paged instanceof Map && OptionalBlock.isSet(((Map<?, ?>) paged).get(flag));
     }
 
     private List<Led> led(String key) {
@@ -490,7 +484,7 @@ public final class JavaOperationView {
 
     /** One item when the operation gets the overload without its optional body. */
     public List<Boolean> optionalBodyOnly() {
-        return when(truthy(operation.vendorExtensions.get("hasOptionalBodyOnly")));
+        return when(OptionalBlock.isSet(operation.vendorExtensions.get("hasOptionalBodyOnly")));
     }
 
     /** One item when a declared error response has a class of its own. */
@@ -508,7 +502,7 @@ public final class JavaOperationView {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final Map<String, Object> row : rows("errorSchemaResponses")) {
             final Map<String, Object> item = new HashMap<>(row);
-            item.put("trail", truthy(row.get("isLast")) ? "" : ",");
+            item.put("trail", OptionalBlock.isSet(row.get("isLast")) ? "" : ",");
             out.add(item);
         }
         return out;
@@ -553,8 +547,8 @@ public final class JavaOperationView {
     public List<Map<String, Object>> successBranches() {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final Map<String, Object> row : rows("successResponses")) {
-            final String kind = truthy(row.get("isLast")) ? "lastBranch"
-                    : truthy(row.get("isRange")) ? "rangeBranch" : "statusBranch";
+            final String kind = OptionalBlock.isSet(row.get("isLast")) ? "lastBranch"
+                    : OptionalBlock.isSet(row.get("isRange")) ? "rangeBranch" : "statusBranch";
             out.add(Map.of(kind, List.of(row)));
         }
         return out;
@@ -662,9 +656,9 @@ public final class JavaOperationView {
                 case "lead":
                     return lead;
                 case "serverQualifiers":
-                    return OptionalBlock.when(truthy(values.get("isServer")));
+                    return OptionalBlock.when(OptionalBlock.isSet(values.get("isServer")));
                 case "optionsArguments":
-                    return OptionalBlock.when(truthy(values.get("isOptions")));
+                    return OptionalBlock.when(OptionalBlock.isSet(values.get("isOptions")));
                 default:
                     return values.get(name);
             }

@@ -323,7 +323,7 @@ import Testing
         }
 {{/swiftClient.bearerSchemes}}
     }
-{{#swiftClient.digestAuth}}
+{{#decided.clientWhenDigestAuth}}
 
     // MARK: - HTTP Digest (D192)
 
@@ -431,7 +431,7 @@ import Testing
         #expect(String(describing: auth) == "DigestAuthenticator(host: https://api.example.com, username: alice, password: ***)")
         #expect(String(reflecting: auth) == String(describing: auth))
     }
-{{/swiftClient.digestAuth}}
+{{/decided.clientWhenDigestAuth}}
 
     // bhv: authsecret001
     @Test("a secret password is sent as its value and never printed")

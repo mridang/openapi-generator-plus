@@ -50,19 +50,9 @@ public final class SwiftOperationView {
         this.decorators = decorator instanceof Map ? (Map<String, Object>) decorator : Map.of();
     }
 
-    /** Whether a template engine would have opened a section on the value. */
-    static boolean truthy(@Nullable Object value) {
-        if (value instanceof Boolean) {
-            return (Boolean) value;
-        }
-        if (value instanceof Collection) {
-            return !((Collection<?>) value).isEmpty();
-        }
-        return value != null && !value.toString().isEmpty();
-    }
 
     private List<Boolean> when(String key) {
-        return OptionalBlock.when(truthy(decorators.get(key)));
+        return OptionalBlock.when(OptionalBlock.isSet(decorators.get(key)));
     }
 
     /** One item when the operation is deprecated. */
@@ -77,7 +67,7 @@ public final class SwiftOperationView {
 
     /** One item when the operation answers with one result. */
     public List<Boolean> calls() {
-        return OptionalBlock.when(!truthy(decorators.get("streamOnly")));
+        return OptionalBlock.when(!OptionalBlock.isSet(decorators.get("streamOnly")));
     }
 
     /** One item when the operation has a paged method. */
@@ -205,7 +195,7 @@ public final class SwiftOperationView {
 
     /** One item when only a declared request content type is accepted. */
     public List<Boolean> exactContentTypes() {
-        return OptionalBlock.when(!truthy(decorators.get("hasMediaRangeConsumes")));
+        return OptionalBlock.when(!OptionalBlock.isSet(decorators.get("hasMediaRangeConsumes")));
     }
 
     /** One item when a declared request content type is a media range. */
@@ -220,7 +210,7 @@ public final class SwiftOperationView {
 
     /** The one request content type, when the caller does not choose it. */
     public List<String> fixedContentTypes() {
-        return OptionalBlock.of(truthy(decorators.get("hasMultipleConsumes"))
+        return OptionalBlock.of(OptionalBlock.isSet(decorators.get("hasMultipleConsumes"))
                 ? null
                 : Objects.toString(decorators.get("effectiveConsumes"), ""));
     }
@@ -313,12 +303,12 @@ public final class SwiftOperationView {
 
     /** One item when the request body is always the form fields. */
     public List<Boolean> formRequests() {
-        return OptionalBlock.when(operation.getHasFormParams() && !truthy(decorators.get("hasMultipleConsumes")));
+        return OptionalBlock.when(operation.getHasFormParams() && !OptionalBlock.isSet(decorators.get("hasMultipleConsumes")));
     }
 
     /** One item when the caller chooses between the form fields and a raw binary body. */
     public List<Boolean> formOrBinaryRequests() {
-        return OptionalBlock.when(operation.getHasFormParams() && truthy(decorators.get("hasMultipleConsumes")));
+        return OptionalBlock.when(operation.getHasFormParams() && OptionalBlock.isSet(decorators.get("hasMultipleConsumes")));
     }
 
     /** The binary form fields, each with the way its options value is reached. */
@@ -338,7 +328,7 @@ public final class SwiftOperationView {
 
     private boolean urlPaged() {
         final Object pagination = decorators.get("pagination");
-        return pagination instanceof Map && truthy(((Map<?, ?>) pagination).get("isUrlPaged"));
+        return pagination instanceof Map && OptionalBlock.isSet(((Map<?, ?>) pagination).get("isUrlPaged"));
     }
 
     /** One item when the request goes to the path of the operation. */
@@ -357,24 +347,24 @@ public final class SwiftOperationView {
 
     /** One item when the operation is declared to send no credentials. */
     public List<Boolean> noAuths() {
-        return auths(!truthy(decorators.get("hasSecuritySchemes")) && truthy(decorators.get("securityNone")));
+        return auths(!OptionalBlock.isSet(decorators.get("hasSecuritySchemes")) && OptionalBlock.isSet(decorators.get("securityNone")));
     }
 
     /** One item when the operation says nothing about credentials. */
     public List<Boolean> nilAuths() {
-        return auths(!truthy(decorators.get("hasSecuritySchemes")) && !truthy(decorators.get("securityNone")));
+        return auths(!OptionalBlock.isSet(decorators.get("hasSecuritySchemes")) && !OptionalBlock.isSet(decorators.get("securityNone")));
     }
 
     /** The scheme names as literals, when any one of them authenticates the operation. */
     public List<String> schemeAuths() {
-        return OptionalBlock.of(truthy(decorators.get("hasSecuritySchemes")) && !truthy(decorators.get("hasAllOfGroup"))
+        return OptionalBlock.of(OptionalBlock.isSet(decorators.get("hasSecuritySchemes")) && !OptionalBlock.isSet(decorators.get("hasAllOfGroup"))
                 ? schemeIds(decorators.get("securitySchemeOrder"))
                 : null);
     }
 
     /** The requirement alternatives, when one of them needs several schemes together. */
     public List<Map<String, Object>> requirementAuths() {
-        if (!truthy(decorators.get("hasSecuritySchemes")) || !truthy(decorators.get("hasAllOfGroup"))) {
+        if (!OptionalBlock.isSet(decorators.get("hasSecuritySchemes")) || !OptionalBlock.isSet(decorators.get("hasAllOfGroup"))) {
             return List.of();
         }
         final List<Map<String, Object>> alternatives = new ArrayList<>();
@@ -417,12 +407,12 @@ public final class SwiftOperationView {
 
     /** How a field of the options argument is reached, when the signature has the argument. */
     public List<Map<String, Object>> optionsArguments() {
-        return truthy(decorators.get("hasOptionsObject")) ? List.of(Map.of("optionsMember", optionsMember())) : List.of();
+        return OptionalBlock.isSet(decorators.get("hasOptionsObject")) ? List.of(Map.of("optionsMember", optionsMember())) : List.of();
     }
 
     /** How a field of the options argument is reached. */
     public String optionsMember() {
-        return truthy(decorators.get("optionsParamRequired")) ? "options." : "options?.";
+        return OptionalBlock.isSet(decorators.get("optionsParamRequired")) ? "options." : "options?.";
     }
 
     /** One item when some error response has a schema. */
@@ -438,14 +428,14 @@ public final class SwiftOperationView {
             schemas.add(Map.of(
                     "status", Objects.toString(values.get("status"), ""),
                     "schemaClassName", Objects.toString(values.get("schemaClassName"), ""),
-                    "lineSeparator", truthy(values.get("isLast")) ? "" : ","));
+                    "lineSeparator", OptionalBlock.isSet(values.get("isLast")) ? "" : ","));
         }
         return schemas;
     }
 
 
     private List<String> lineOf(@Nullable Object value) {
-        return OptionalBlock.of(truthy(value) ? line.apply(String.valueOf(value)) : null);
+        return OptionalBlock.of(OptionalBlock.isSet(value) ? line.apply(String.valueOf(value)) : null);
     }
 
     /** The summary as one line of a doc comment, when there is one. */
@@ -460,7 +450,7 @@ public final class SwiftOperationView {
 
     /** The note on the scopes of the operation, when it has one. */
     public List<String> scopeNotes() {
-        return OptionalBlock.of(truthy(decorators.get("hasScopeSummary"))
+        return OptionalBlock.of(OptionalBlock.isSet(decorators.get("hasScopeSummary"))
                 ? Objects.toString(decorators.get("scopesNote"), "")
                 : null);
     }
@@ -496,7 +486,7 @@ public final class SwiftOperationView {
             if (!p.isPathParam && !p.isBodyParam) {
                 continue;
             }
-            final boolean described = truthy(p.description);
+            final boolean described = OptionalBlock.isSet(p.description);
             docs.add(Map.of(
                     "paramName", p.paramName,
                     "descriptions", OptionalBlock.of(described
@@ -553,7 +543,7 @@ public final class SwiftOperationView {
             examples.add(Map.of(
                     "heading", line.apply(Objects.toString(example.get("heading"), "")),
                     "summary", line.apply(Objects.toString(example.get("summary"), "")),
-                    "descriptions", OptionalBlock.of(truthy(example.get("hasDescription"))
+                    "descriptions", OptionalBlock.of(OptionalBlock.isSet(example.get("hasDescription"))
                             ? line.apply(Objects.toString(example.get("description"), ""))
                             : null),
                     "value", line.apply(Objects.toString(example.get("value"), ""))));
@@ -590,7 +580,7 @@ public final class SwiftOperationView {
 
     /** One item when the operation answers with at most one success schema. */
     public List<Boolean> singleSuccesses() {
-        return OptionalBlock.when(!truthy(decorators.get("hasMultiple2xx")));
+        return OptionalBlock.when(!OptionalBlock.isSet(decorators.get("hasMultiple2xx")));
     }
 
     /** The success responses, each with whether its type is read through a tuple box. */
@@ -601,7 +591,7 @@ public final class SwiftOperationView {
             responses.add(Map.of(
                     "statusCode", Objects.toString(response.get("statusCode"), ""),
                     "returnType", Objects.toString(response.get("returnType"), ""),
-                    "tuples", OptionalBlock.when(truthy(response.get("swiftTuple")))));
+                    "tuples", OptionalBlock.when(OptionalBlock.isSet(response.get("swiftTuple")))));
         }
         return responses;
     }
@@ -613,17 +603,17 @@ public final class SwiftOperationView {
 
     /** One item when the response body is decoded. */
     public List<Boolean> decodedResults() {
-        return OptionalBlock.when(!truthy(decorators.get("streamsBinary")));
+        return OptionalBlock.when(!OptionalBlock.isSet(decorators.get("streamsBinary")));
     }
 
     /** The return type, when it is a tuple. */
     public List<String> tupleReturns() {
-        return truthy(decorators.get("returnsTuple")) ? returns() : List.of();
+        return OptionalBlock.isSet(decorators.get("returnsTuple")) ? returns() : List.of();
     }
 
     /** The return type, when it is not a tuple. */
     public List<String> plainReturns() {
-        return truthy(decorators.get("returnsTuple")) ? List.of() : returns();
+        return OptionalBlock.isSet(decorators.get("returnsTuple")) ? List.of() : returns();
     }
 
     /** One item when the stream is one of server-sent events. */
@@ -643,31 +633,31 @@ public final class SwiftOperationView {
 
     /** The data that ends an event stream, when one is configured. */
     public List<Object> sseTerminators() {
-        return OptionalBlock.of(truthy(properties.get("hasSseTerminator")) ? properties.get("sseTerminator") : null);
+        return OptionalBlock.of(OptionalBlock.isSet(properties.get("hasSseTerminator")) ? properties.get("sseTerminator") : null);
     }
 
     /** One item when the items of a stream are text. */
     public List<Boolean> untypedStreams() {
-        return OptionalBlock.when(!truthy(decorators.get("streamTyped")));
+        return OptionalBlock.when(!OptionalBlock.isSet(decorators.get("streamTyped")));
     }
 
     /** The type of the items of a stream, when they are decoded as it is. */
     public List<String> typedStreams() {
-        return OptionalBlock.of(truthy(decorators.get("streamTyped")) && !truthy(decorators.get("streamsTuple"))
+        return OptionalBlock.of(OptionalBlock.isSet(decorators.get("streamTyped")) && !OptionalBlock.isSet(decorators.get("streamsTuple"))
                 ? Objects.toString(decorators.get("streamItem"), "")
                 : null);
     }
 
     /** The type of the items of a stream, when they are decoded through a tuple box. */
     public List<String> tupleStreams() {
-        return OptionalBlock.of(truthy(decorators.get("streamTyped")) && truthy(decorators.get("streamsTuple"))
+        return OptionalBlock.of(OptionalBlock.isSet(decorators.get("streamTyped")) && OptionalBlock.isSet(decorators.get("streamsTuple"))
                 ? Objects.toString(decorators.get("streamItem"), "")
                 : null);
     }
 
     private List<Boolean> pagedAs(String style) {
         final Object pagination = decorators.get("pagination");
-        return OptionalBlock.when(pagination instanceof Map && truthy(((Map<?, ?>) pagination).get(style)));
+        return OptionalBlock.when(pagination instanceof Map && OptionalBlock.isSet(((Map<?, ?>) pagination).get(style)));
     }
 
     /** One item when the list is paged by a token. */
@@ -728,7 +718,7 @@ public final class SwiftOperationView {
 
     /** The name of the options struct, when the argument may be left out. */
     public List<String> defaultedOptions() {
-        return OptionalBlock.of(truthy(decorators.get("optionsParamRequired"))
+        return OptionalBlock.of(OptionalBlock.isSet(decorators.get("optionsParamRequired"))
                 ? null
                 : Objects.toString(decorators.get("optionsClassName"), ""));
     }
