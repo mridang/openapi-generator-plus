@@ -1,0 +1,5 @@
+//! The code the models of the SDK and the SDK itself share. The SDK crate re-exports every module, so
+//! a path that names one in the SDK names the same item here.
+{{#modules}}
+pub mod {{{name}}};
+{{/modules}}

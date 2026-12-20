@@ -513,3 +513,15 @@ loop rustApi.objectSerializerImports
 loop rustApi.valueSerializerImports
 loop rustApi.serializedValueImports
 loop rustClient.constraintTables
+loop earlierCrates
+loop coreModules
+loop modelCrates
+loop hasRustVersion
+loop hasBase64
+template rust/errors/api_error_info.mustache
+template rust/workspace/chunk_cargo_toml.mustache
+template rust/workspace/chunk_lib.mustache
+template rust/workspace/core_cargo_toml.mustache
+template rust/workspace/core_lib.mustache
+template rust/workspace/root_cargo_toml.mustache
+template rust/workspace/root_models_mod.mustache
