@@ -138,7 +138,6 @@ loop pyFile.tagDescriptions
 loop pyFile.tagLinks
 loop pyFile.tagParents
 loop pyFile.tagSummaries
-loop pyLists
 loop pyNullableTypes
 loop pyPlainTypes
 loop pyRanges

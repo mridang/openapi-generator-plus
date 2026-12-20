@@ -17,6 +17,11 @@ public final class PythonResponseHeaderView {
         this.comment = comment;
     }
 
+    /** The shared header, for its flags by name. */
+    public DecidedResponseHeaders.Header decided() {
+        return header;
+    }
+
     public String varName() {
         return header.varName();
     }
@@ -47,7 +52,4 @@ public final class PythonResponseHeaderView {
         return OptionalBlock.of(header.hasExample() ? header.example() : null);
     }
 
-    public List<Boolean> pyLists() {
-        return OptionalBlock.when(header.isArray());
-    }
 }

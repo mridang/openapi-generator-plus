@@ -9,12 +9,12 @@ defmodule {{moduleName}}.Api.Options.{{className}} do
   only the per-call settings `timeout`, `headers`, `max_retries` and `raw_query`.
 {{/exCallSettingsOnlyNotes}}
 {{#params}}
-{{#exExamples}}
+{{#decided.when.hasExample}}
 
   ### `{{name}}` example — {{{summary}}}
 
       {{{value}}}
-{{/exExamples}}
+{{/decided.when.hasExample}}
 {{/params}}
   """
 

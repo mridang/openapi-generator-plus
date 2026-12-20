@@ -74,6 +74,11 @@ public final class ElixirResponseHeaderBlocks {
             this.comment = comment;
         }
 
+        /** The shared header, for its flags by name. */
+        public DecidedResponseHeaders.Header decided() {
+            return header;
+        }
+
         public String fieldName() {
             return header.fieldName();
         }
@@ -106,28 +111,10 @@ public final class ElixirResponseHeaderBlocks {
             return OptionalBlock.of(header.hasDescription() ? comment.apply(header.description()) : null);
         }
 
-        public List<Boolean> exExamples() {
-            return OptionalBlock.when(header.hasExample());
-        }
 
-        public List<Boolean> exSetCookies() {
-            return OptionalBlock.when(header.isSetCookie());
-        }
 
-        public List<Boolean> exPlainTexts() {
-            return OptionalBlock.when(header.isPlainText());
-        }
 
-        public List<Boolean> exTextLists() {
-            return OptionalBlock.when(header.isTextList());
-        }
 
-        public List<Boolean> exParsedScalars() {
-            return OptionalBlock.when(header.isParsedScalar());
-        }
 
-        public List<Boolean> exParsedLists() {
-            return OptionalBlock.when(header.isParsedList());
-        }
     }
 }

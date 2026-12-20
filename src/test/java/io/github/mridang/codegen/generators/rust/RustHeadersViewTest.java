@@ -47,8 +47,8 @@ class RustHeadersViewTest {
     @Test
     void aTextHeaderIsReadAsItIs() {
         final RustHeadersView.Header header = header(property("trace", "String"));
-        assertEquals(YES, header.plainTexts());
-        assertEquals(NO, header.parsedScalars());
+        assertEquals(YES, header.decided().when().getOrDefault("isPlainText", java.util.List.of()));
+        assertEquals(NO, header.decided().when().getOrDefault("isParsedScalar", java.util.List.of()));
         assertEquals(YES, header.textGetters());
         assertEquals(NO, header.valueGetters());
         assertEquals(NO, view(property("trace", "String")).parseErrors());
@@ -59,9 +59,9 @@ class RustHeadersViewTest {
         final CodegenProperty property = property("count", "i32");
         property.isInteger = true;
         final RustHeadersView.Header header = header(property);
-        assertEquals(YES, header.parsedScalars());
+        assertEquals(YES, header.decided().when().getOrDefault("isParsedScalar", java.util.List.of()));
         assertEquals(YES, header.fromStr());
-        assertEquals(NO, header.finite());
+        assertEquals(NO, header.decided().when().getOrDefault("isNumber", java.util.List.of()));
         assertEquals(YES, header.valueGetters());
         assertEquals(YES, view(property).parseErrors());
     }
@@ -70,7 +70,7 @@ class RustHeadersViewTest {
     void aFractionalNumberHasToBeFinite() {
         final CodegenProperty property = property("rate", "f64");
         property.isNumber = true;
-        assertEquals(YES, header(property).finite());
+        assertEquals(YES, header(property).decided().when().getOrDefault("isNumber", java.util.List.of()));
         assertEquals(NO, header(property).fromStr());
     }
 
@@ -78,7 +78,7 @@ class RustHeadersViewTest {
     void aBooleanIsReadFromItsTwoWords() {
         final CodegenProperty property = property("on", "bool");
         property.isBoolean = true;
-        assertEquals(YES, header(property).trueOrFalse());
+        assertEquals(YES, header(property).decided().when().getOrDefault("isBoolean", java.util.List.of()));
     }
 
     @Test
@@ -86,9 +86,9 @@ class RustHeadersViewTest {
         final CodegenProperty property = property("tags", "Vec<String>");
         property.isArray = true;
         property.items = property("tag", "String");
-        assertEquals(YES, header(property).textLists());
-        assertEquals(NO, header(property).parsedLists());
-        assertEquals(YES, header(property).listGetters());
+        assertEquals(YES, header(property).decided().when().getOrDefault("isTextList", java.util.List.of()));
+        assertEquals(NO, header(property).decided().when().getOrDefault("isParsedList", java.util.List.of()));
+        assertEquals(YES, header(property).decided().when().getOrDefault("isArray", java.util.List.of()));
     }
 
     @Test
@@ -97,20 +97,20 @@ class RustHeadersViewTest {
         property.isArray = true;
         property.items = property("id", "i64");
         property.items.isLong = true;
-        assertEquals(YES, header(property).parsedLists());
+        assertEquals(YES, header(property).decided().when().getOrDefault("isParsedList", java.util.List.of()));
         assertEquals(YES, header(property).fromStr());
     }
 
     @Test
     void setCookieIsReadLineByLine() {
         final RustHeadersView.Header header = header(property("Set-Cookie", "String"));
-        assertEquals(YES, header.cookieLines());
-        assertEquals(NO, header.plainTexts());
+        assertEquals(YES, header.decided().when().getOrDefault("isSetCookie", java.util.List.of()));
+        assertEquals(NO, header.decided().when().getOrDefault("isPlainText", java.util.List.of()));
     }
 
     @Test
     void aHeaderWithoutADescriptionIsDocumentedByItsName() {
-        assertEquals(NO, header(property("trace", "String")).described());
+        assertEquals(NO, header(property("trace", "String")).decided().when().getOrDefault("hasDescription", java.util.List.of()));
         assertEquals(YES, header(property("trace", "String")).undescribed());
         assertEquals(List.of(), header(property("trace", "String")).examples());
     }
@@ -119,7 +119,7 @@ class RustHeadersViewTest {
     void aDescribedHeaderIsDocumentedWithItsDescription() {
         final CodegenProperty property = property("trace", "String");
         property.description = "The trace.";
-        assertEquals(YES, header(property).described());
+        assertEquals(YES, header(property).decided().when().getOrDefault("hasDescription", java.util.List.of()));
         assertEquals("The trace.", header(property).descriptionDoc());
     }
 }

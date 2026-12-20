@@ -246,8 +246,6 @@ loop vendorExtensions.go.styledValues
 loop vendorExtensions.go.summaries
 loop vendorExtensions.go.unary
 loop vendorExtensions.go.urlPaged
-loop booleanParsers
-loop dateTimeParsers
 loop decided.clientExternalImports
 loop decided.clientOwnImports
 loop decided.clientStandardImports
@@ -268,18 +266,11 @@ loop goPointerMarks
 loop goReaderFields
 loop goRequiredFields
 loop goStringEnums
-loop integerParsers
-loop lists
-loop longParsers
-loop numberParsers
 loop params
 loop parsedItems
 loop parsedScalars
-loop scalars
-loop splitLines
 loop textItems
 loop textScalars
-loop wholeLines
 loop constructorFields
 loop allMapping
 loop distinctVariantTypes

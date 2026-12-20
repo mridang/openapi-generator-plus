@@ -38,6 +38,11 @@ public final class RustHeadersView {
             this.docText = docText;
         }
 
+        /** The shared header, for its flags by name. */
+        public DecidedResponseHeaders.Header decided() {
+            return header;
+        }
+
         public String varName() {
             return header.varName();
         }
@@ -62,9 +67,6 @@ public final class RustHeadersView {
             return header.fieldType();
         }
 
-        public List<Boolean> described() {
-            return OptionalBlock.when(header.hasDescription());
-        }
 
         public List<Boolean> undescribed() {
             return OptionalBlock.when(!header.hasDescription());
@@ -78,43 +80,18 @@ public final class RustHeadersView {
             return OptionalBlock.of(header.hasExample() ? header.headerExampleDoc() : null);
         }
 
-        public List<Boolean> cookieLines() {
-            return OptionalBlock.when(header.isSetCookie());
-        }
 
-        public List<Boolean> textLists() {
-            return OptionalBlock.when(header.isTextList());
-        }
 
-        public List<Boolean> parsedLists() {
-            return OptionalBlock.when(header.isParsedList());
-        }
 
-        public List<Boolean> plainTexts() {
-            return OptionalBlock.when(header.isPlainText());
-        }
 
-        public List<Boolean> parsedScalars() {
-            return OptionalBlock.when(header.isParsedScalar());
-        }
 
         /** A value the type parses from text as it is: a whole number or a timestamp. */
         public List<Boolean> fromStr() {
             return OptionalBlock.when(header.isInteger() || header.isLong() || header.isDateTime());
         }
 
-        /** A number with a fraction, which has to be finite. */
-        public List<Boolean> finite() {
-            return OptionalBlock.when(header.isNumber());
-        }
 
-        public List<Boolean> trueOrFalse() {
-            return OptionalBlock.when(header.isBoolean());
-        }
 
-        public List<Boolean> listGetters() {
-            return OptionalBlock.when(header.isArray());
-        }
 
         public List<Boolean> textGetters() {
             return OptionalBlock.when(!header.isArray() && header.isString());

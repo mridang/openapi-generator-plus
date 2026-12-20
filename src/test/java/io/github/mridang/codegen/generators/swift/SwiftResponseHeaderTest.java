@@ -40,7 +40,7 @@ class SwiftResponseHeaderTest {
         assertEquals(0, row.textListReads().size());
         assertEquals(0, row.parsedReads().size());
         assertEquals(0, row.parsedListReads().size());
-        assertEquals(0, row.cookieReads().size());
+        assertEquals(0, row.decided().when().getOrDefault("isSetCookie", java.util.List.of()).size());
     }
 
     @Test
@@ -61,11 +61,11 @@ class SwiftResponseHeaderTest {
         flag.isBoolean = true;
         final SwiftResponseHeader row = rows(flag).get(0);
         assertEquals(1, row.parsedReads().size());
-        assertEquals(1, row.booleanValues().size());
+        assertEquals(1, row.decided().when().getOrDefault("isBoolean", java.util.List.of()).size());
         assertEquals(List.of(), row.integralValues());
         assertEquals(List.of(), row.floatingValues());
         assertEquals(0, row.decimalValues().size());
-        assertEquals(0, row.dateValues().size());
+        assertEquals(0, row.decided().when().getOrDefault("isDateTime", java.util.List.of()).size());
     }
 
     @Test

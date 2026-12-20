@@ -157,7 +157,6 @@ loop callbackUrl
 loop checked
 loop checks
 loop closing
-loop cookieLines
 loop cookieParams
 loop credential
 loop decided.clientApiKeyHeaderNames
@@ -170,7 +169,6 @@ loop decided.clientServerConfigs
 loop declaringFields
 loop defaulted
 loop deprecations
-loop described
 loop descriptions
 loop allMapping
 loop docs
@@ -182,7 +180,6 @@ loop exact
 loop examples
 loop explicitly
 loop exports
-loop finite
 loop fixed
 loop formParams
 loop freeText
@@ -191,7 +188,6 @@ loop headerParams
 loop hostUrl
 loop integerForm
 loop internal
-loop listGetters
 loop masked
 loop members
 loop model
@@ -205,13 +201,10 @@ loop opening
 loop operation
 loop optionModules
 loop options
-loop parsedLists
-loop parsedScalars
 loop pathParams
 loop perSchemeAuthModules
 loop perSchemeOAuthModules
 loop plain
-loop plainTexts
 loop properties
 loop queryParams
 loop range
@@ -321,8 +314,6 @@ loop startsEmpty
 loop stringForm
 loop takenByConstructor
 loop textGetters
-loop textLists
-loop trueOrFalse
 loop tupleModel
 loop typed
 loop undescribed

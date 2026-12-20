@@ -39,10 +39,10 @@ class GoResponseHeadersViewTest {
       h.dataType = "string";
     });
     final GoResponseHeadersView.Header header = view.all().get(0);
-    assertEquals(ON, header.scalars());
+    assertEquals(ON, header.decided().unless().getOrDefault("isArray", java.util.List.of()));
     assertEquals(ON, header.textScalars());
     assertEquals(OFF, header.parsedScalars());
-    assertEquals(OFF, header.lists());
+    assertEquals(OFF, header.decided().when().getOrDefault("isArray", java.util.List.of()));
     assertEquals(List.of(), view.parsed());
     assertEquals(OFF, view.fmtImports());
   }
@@ -55,8 +55,8 @@ class GoResponseHeadersViewTest {
     });
     final GoResponseHeadersView.Header header = view.parsed().get(0);
     assertEquals(ON, header.parsedScalars());
-    assertEquals(ON, header.integerParsers());
-    assertEquals(OFF, header.longParsers());
+    assertEquals(ON, header.decided().when().getOrDefault("isInteger", java.util.List.of()));
+    assertEquals(OFF, header.decided().when().getOrDefault("isLong", java.util.List.of()));
     assertEquals(ON, view.fmtImports());
     assertEquals(ON, view.strconvImports());
     assertEquals(OFF, view.modelsImports());
@@ -64,10 +64,10 @@ class GoResponseHeadersViewTest {
 
   @Test
   void eachKindHasItsOwnParser() {
-    assertEquals(ON, view("A", h -> h.isLong = true).all().get(0).longParsers());
-    assertEquals(ON, view("A", h -> h.isNumber = true).all().get(0).numberParsers());
-    assertEquals(ON, view("A", h -> h.isBoolean = true).all().get(0).booleanParsers());
-    assertEquals(ON, view("A", h -> h.isDateTime = true).all().get(0).dateTimeParsers());
+    assertEquals(ON, view("A", h -> h.isLong = true).all().get(0).decided().when().getOrDefault("isLong", java.util.List.of()));
+    assertEquals(ON, view("A", h -> h.isNumber = true).all().get(0).decided().when().getOrDefault("isNumber", java.util.List.of()));
+    assertEquals(ON, view("A", h -> h.isBoolean = true).all().get(0).decided().when().getOrDefault("isBoolean", java.util.List.of()));
+    assertEquals(ON, view("A", h -> h.isDateTime = true).all().get(0).decided().when().getOrDefault("isDateTime", java.util.List.of()));
     assertEquals(ON, view("A", h -> h.isDateTime = true).modelsImports());
   }
 
@@ -79,12 +79,12 @@ class GoResponseHeadersViewTest {
       h.items.isString = true;
     };
     final GoResponseHeadersView.Header plain = view("X-Tags", strings).all().get(0);
-    assertEquals(ON, plain.lists());
-    assertEquals(ON, plain.splitLines());
-    assertEquals(OFF, plain.wholeLines());
+    assertEquals(ON, plain.decided().when().getOrDefault("isArray", java.util.List.of()));
+    assertEquals(ON, plain.decided().unless().getOrDefault("isSetCookie", java.util.List.of()));
+    assertEquals(OFF, plain.decided().when().getOrDefault("isSetCookie", java.util.List.of()));
     assertEquals(ON, plain.textItems());
     assertEquals(OFF, plain.parsedItems());
-    assertEquals(ON, view("Set-Cookie", strings).all().get(0).wholeLines());
+    assertEquals(ON, view("Set-Cookie", strings).all().get(0).decided().when().getOrDefault("isSetCookie", java.util.List.of()));
     assertEquals(ON, view("X-Ids", h -> {
       h.isArray = true;
       h.items = new CodegenProperty();

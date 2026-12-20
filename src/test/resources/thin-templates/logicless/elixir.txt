@@ -240,7 +240,6 @@ loop exEnforcedFields
 loop exEnumerations
 loop exEnvironments
 loop exExampleSets
-loop exExamples
 loop exExclusiveUnions
 loop exExternalDocs
 loop exFieldless
@@ -270,10 +269,7 @@ loop exNullables
 loop exOpenProperties
 loop exOpenVariantLists
 loop exOptions
-loop exParsedLists
-loop exParsedScalars
 loop exPathNames
-loop exPlainTexts
 loop exPlainTypes
 loop exPrefixes
 loop exQueryComments
@@ -289,11 +285,9 @@ loop exSchemes
 loop exScopes
 loop exSecretBlocks
 loop exSecretFields
-loop exSetCookies
 loop exStatusesSeparated
 loop exStructFields
 loop exSuperArguments
-loop exTextLists
 loop exTuples
 loop exTypedAdditionalProperties
 loop exUndefaulted

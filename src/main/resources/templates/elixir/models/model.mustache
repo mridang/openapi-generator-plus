@@ -456,12 +456,12 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{#exDescriptions}}
   @moduledoc """
   {{{.}}}
-{{#exExampleSets}}{{#exExamples}}
+{{#exExampleSets}}{{#decided.when.hasExample}}
 
   ## {{{decidedDoc.docSummary}}}
 
       {{{decidedDoc.docValue}}}
-{{/exExamples}}{{/exExampleSets}}
+{{/decided.when.hasExample}}{{/exExampleSets}}
 {{#exStructFields}}{{#exDeprecations}}
 
   **Deprecated field** `{{name}}` — this property is deprecated.
@@ -482,12 +482,12 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{#exUndescribed}}
   @moduledoc """
   Model for {{classname}}.
-{{#exExampleSets}}{{#exExamples}}
+{{#exExampleSets}}{{#decided.when.hasExample}}
 
   ## {{{decidedDoc.docSummary}}}
 
       {{{decidedDoc.docValue}}}
-{{/exExamples}}{{/exExampleSets}}
+{{/decided.when.hasExample}}{{/exExampleSets}}
 {{#exStructFields}}{{#exDeprecations}}
 
   **Deprecated field** `{{name}}` — this property is deprecated.

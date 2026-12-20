@@ -52,7 +52,7 @@ class PythonResponseHeaderViewTest {
 
     @Test
     void aListHeaderGetsTheListReader() {
-        assertEquals(List.of(), of(false, "", "").pyLists());
-        assertEquals(List.of(true), of(true, "", "").pyLists());
+        assertEquals(List.of(), of(false, "", "").decided().when().getOrDefault("isArray", java.util.List.of()));
+        assertEquals(List.of(true), of(true, "", "").decided().when().getOrDefault("isArray", java.util.List.of()));
     }
 }
