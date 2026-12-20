@@ -3723,3 +3723,13 @@ collection vendorExtensions.rust.dynamicEncoded
 collection vendorExtensions.rust.staticEncoded
 collection checkedParts
 collection uncheckedParts
+collection rustApi.binaryStreamImports
+collection rustApi.bodySourceImports
+collection rustApi.jsonLinesImports
+collection rustApi.modelImports
+collection rustApi.objectSerializerImports
+collection rustApi.pagedImports
+collection rustApi.serializedValueImports
+collection rustApi.sseImports
+collection rustApi.streamOptionsImports
+collection rustApi.valueSerializerImports

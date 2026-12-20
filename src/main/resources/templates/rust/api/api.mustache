@@ -8,9 +8,9 @@ use crate::api::base_api::BaseApi;
 use crate::api::base_api::InvokeApiParams;
 use crate::api_client::ApiClient;
 use crate::api_client::MultipartValue;
-{{#decided.clientWhen.hasBodySource}}
+{{#rustApi.bodySourceImports}}
 use crate::body_source::BodySource;
-{{/decided.clientWhen.hasBodySource}}
+{{/rustApi.bodySourceImports}}
 {{#rustApi.cursorImports}}
 use crate::paginator::CursorOf;
 {{/rustApi.cursorImports}}
@@ -20,38 +20,38 @@ use crate::paginator::MoreOf;
 {{#rustApi.urlImports}}
 use crate::paginator::UrlOf;
 {{/rustApi.urlImports}}
-{{#decided.clientWhen.hasPagedOps}}
+{{#rustApi.pagedImports}}
 use crate::paginator::{ItemsOf, PageFuture, Paginator};
-{{/decided.clientWhen.hasPagedOps}}
+{{/rustApi.pagedImports}}
 use crate::errors::api_exception::ApiException;
 use crate::api_result::ApiResult;
 use crate::auth::Authenticator;
-{{#decided.clientWhen.hasBinaryStream}}
+{{#rustApi.binaryStreamImports}}
 use crate::byte_stream::ByteStream;
-{{/decided.clientWhen.hasBinaryStream}}
-{{#decided.clientWhen.hasJsonLinesStream}}
+{{/rustApi.binaryStreamImports}}
+{{#rustApi.jsonLinesImports}}
 use crate::json_lines_stream::JsonLinesStream;
-{{/decided.clientWhen.hasJsonLinesStream}}
-{{#decided.clientWhen.hasSseStream}}
+{{/rustApi.jsonLinesImports}}
+{{#rustApi.sseImports}}
 use crate::sse_stream::SseStream;
-{{/decided.clientWhen.hasSseStream}}
-{{#decided.clientWhen.hasEventStream}}
+{{/rustApi.sseImports}}
+{{#rustApi.streamOptionsImports}}
 use crate::stream_options::StreamOptions;
-{{/decided.clientWhen.hasEventStream}}
+{{/rustApi.streamOptionsImports}}
 use crate::configuration::Configuration;
-{{#decided.clientWhen.usesModels}}
+{{#rustApi.modelImports}}
 use crate::models::*;
-{{/decided.clientWhen.usesModels}}
-{{#decided.clientWhen.usesObjectSerializer}}
+{{/rustApi.modelImports}}
+{{#rustApi.objectSerializerImports}}
 use crate::object_serializer;
-{{/decided.clientWhen.usesObjectSerializer}}
-{{#decided.clientWhen.usesValueSerializer}}
+{{/rustApi.objectSerializerImports}}
+{{#rustApi.valueSerializerImports}}
 use crate::value_serializer;
-{{/decided.clientWhen.usesValueSerializer}}
+{{/rustApi.valueSerializerImports}}
 use crate::api::options::*;
-{{#decided.clientWhen.usesSerializedValue}}
+{{#rustApi.serializedValueImports}}
 use crate::value_serializer::SerializedValue;
-{{/decided.clientWhen.usesSerializedValue}}
+{{/rustApi.serializedValueImports}}
 {{#rustApi.groups}}
 {{#rustApi.serverTypes}}
 

@@ -522,3 +522,13 @@ loop vendorExtensions.rust.nestedNamedPart
 loop vendorExtensions.rust.nestedPositional
 loop vendorExtensions.rust.dynamicEncoded
 loop vendorExtensions.rust.staticEncoded
+loop rustApi.bodySourceImports
+loop rustApi.pagedImports
+loop rustApi.binaryStreamImports
+loop rustApi.jsonLinesImports
+loop rustApi.sseImports
+loop rustApi.streamOptionsImports
+loop rustApi.modelImports
+loop rustApi.objectSerializerImports
+loop rustApi.valueSerializerImports
+loop rustApi.serializedValueImports
