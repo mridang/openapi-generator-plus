@@ -6,7 +6,7 @@ The `go-plus` generator (`BetterGoCodegen`) produces a Go module with one file p
 
 The generated `go.mod` declares `go 1.26.0`, and the generated README says Go 1.26 or newer. The floor follows one rule: it is never newer than the oldest Go release that has not reached end of life. When that release reaches end of life the floor moves up. The generator itself builds and checks the golden module in a Go 1.26 toolchain image.
 
-The module also builds for `GOOS=wasip1 GOARCH=wasm`.
+The module also builds for `GOOS=js GOARCH=wasm` (the browser, where Go runs `net/http` on top of `fetch`), `GOOS=wasip1 GOARCH=wasm` and, with TinyGo 0.42 or later, for TinyGo's `wasm` and `wasip1` targets. Retry classification is the same on every target: a TLS or certificate failure is never retried. TinyGo's `crypto/tls` does not declare `CertificateVerificationError`, `RecordHeaderError` or `AlertError`, so on TinyGo the check recognises those failures by the `tls: ` prefix of the error text, and the x509 errors by type. Runtime HTTP from a WASI host is not checked.
 
 ## Type mapping
 

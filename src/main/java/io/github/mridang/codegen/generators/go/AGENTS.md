@@ -8,7 +8,7 @@
 - Repository root: `/AGENTS.md` (workflow, commands, guardrails)
 - Codegen class: `BetterGoCodegen.java` (this folder)
 - Templates: `src/main/resources/templates/go/`
-- Specs: `src/spec/java/io/github/mridang/codegen/spec/go/` (`GoSpec`, `GoBuildSpec`, `GoClientSpec`, `GoExamplesSpec`, `GoFormattingSpec`, `GoLintingSpec`, `GoReservedWordsSpec`, `GoWasmSpec`)
+- Specs: `src/spec/java/io/github/mridang/codegen/spec/go/` (`GoSpec`, `GoBuildSpec`, `GoClientSpec`, `GoExamplesSpec`, `GoFormattingSpec`, `GoLintingSpec`, `GoReservedWordsSpec`, `GoWasmSpec`, `GoTinyGoWasmSpec`)
 - Golden: `src/spec/resources/generated/go/`
 
 ## Layout
@@ -348,7 +348,7 @@ Not harmonised on purpose: the OAuth2 token decode is typed, so a numeric `acces
 - `go vet ./...` and `go tool staticcheck ./...` must pass (`GoLintingSpec`), so an error string must start lower case and a deprecated call must be marked.
 - `gofmt -s` and `gofumpt` must produce no diff (`GoFormattingSpec`); the generator formats in the pinned `golang:1.26-alpine` image.
 - Comments in templates are `/* */` blocks; a `//` inline comment inside a function is banned by the shared comment rule. A mustache `{{! }}` comment must not contain a literal `{{tag}}`.
-- The module must build for `GOOS=wasip1 GOARCH=wasm` (`GoWasmSpec`), so no cgo and no OS-specific dependency.
+- The module must build for `GOOS=js GOARCH=wasm` and `GOOS=wasip1 GOARCH=wasm` (`GoWasmSpec`) and for TinyGo `wasm` and `wasip1` (`GoTinyGoWasmSpec`, opt-in with `-Dwasm.tinygo=true` because the TinyGo image is about 2.4 GB), so no cgo and no OS-specific dependency. TinyGo's `crypto/tls` lacks `CertificateVerificationError`, `RecordHeaderError` and `AlertError`, so `isTLSFailure` is declared twice: `tls_failure.go` (`!tinygo`, by type) and `tls_failure_tinygo.go` (`tinygo`, x509 by type and the `tls: ` error prefix). Both answer the same question for `isRetryableTransportError`; change them together. `go test -tags tinygo` runs the tinygo file's unit test on the standard toolchain.
 - Tests run with `-race` and CPU is bounded; golangci-lint and the Go build cache live under `/root/.cache/go`.
 - The generator and the golden must be regenerated together; the golden formatters run in Docker and can be flaky (see the root AGENTS.md).
 

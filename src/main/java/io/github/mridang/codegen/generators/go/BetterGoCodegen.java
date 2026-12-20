@@ -358,6 +358,12 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                             "pkg",
                             "default_api_client_unit_test.go");
             filePlan.add(
+                            "test/tls_failure_test.mustache", "pkg", "tls_failure_test.go");
+            filePlan.add(
+                            "test/tls_failure_tinygo_test.mustache",
+                            "pkg",
+                            "tls_failure_tinygo_test.go");
+            filePlan.add(
                             "test/base_api_unit_test.mustache",
                             "pkg",
                             "base_api_test.go");
@@ -494,6 +500,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 filePlan.add(
                         "default_api_client.mustache", "pkg", "default_api_client.go");
                 filePlan.add("base_api.mustache", "pkg", "base_api.go");
+                filePlan.add("tls_failure.mustache", "pkg", "tls_failure.go");
+                filePlan.add(
+                        "tls_failure_tinygo.mustache", "pkg", "tls_failure_tinygo.go");
                 filePlan.add(
                         "constraint_validator.mustache", "pkg", "constraint_validator.go");
                 filePlan.add("request_option.mustache", "pkg", "request_option.go");
