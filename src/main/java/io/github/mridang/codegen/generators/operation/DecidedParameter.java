@@ -98,7 +98,7 @@ public final class DecidedParameter {
 
     /** The parameter in each form the language declares by presence, by form name. */
     public Map<String, String> paramText() {
-        return syntax.write(parameter.required, parameter.isNullable, Boolean.TRUE.equals(valueOptionsNullable()),
+        return syntax.write(parameter.required, parameter.isNullable, Boolean.TRUE.equals(optionsMayBeAbsent()),
                 this::placeholder);
     }
 
@@ -193,10 +193,10 @@ public final class DecidedParameter {
         return partEncoded() ? parameter.vendorExtensions.get("partContentType") : null;
     }
 
-    /** The fixed headers a multipart part declares, or null when it declares none. */
+    /** The fixed headers a multipart part declares, or an empty list when it declares none. */
     @Nullable
     public Object partHeaders() {
-        return partEncoded() ? parameter.vendorExtensions.get("partHeaders") : null;
+        return partEncoded() ? parameter.vendorExtensions.get("partHeaders") : java.util.Collections.emptyList();
     }
 
     /**
@@ -390,77 +390,13 @@ public final class DecidedParameter {
                 && !parameter.isFreeFormObject && !parameter.isAnyType;
     }
 
-    /** Whether the value is binary data, sent as base64. */
-    public boolean valueBase64() {
-        return parameter.isByteArray;
-    }
-
     /** Whether the items of the value are binary data, each sent as base64. */
     public boolean valueBase64Items() {
         return parameter.items != null && parameter.items.isByteArray;
     }
 
-    /** Whether the value is a full date, written without a time. */
-    public boolean valueDate() {
-        return parameter.isDate;
-    }
-
     /** Whether the items of the value are full dates. */
     public boolean valueDateItems() {
         return parameter.items != null && parameter.items.isDate;
-    }
-
-    /** How the items of a list value are joined, absent when the value is not a list. */
-    @Nullable
-    public String valueCollectionFormat() {
-        return parameter.collectionFormat;
-    }
-
-    /** Whether reserved characters of a form field stay literal (D164). */
-    @Nullable
-    public Object valueFormAllowReserved() {
-        return decorator("formAllowReserved");
-    }
-
-    /** Whether a form field is written with the query rules of its Encoding Object (D165). */
-    @Nullable
-    public Object valueFormStyled() {
-        return decorator("formStyled");
-    }
-
-    /** Whether a multipart part declares its Content-Type or part headers (D166). */
-    @Nullable
-    public Object valuePartEncoded() {
-        return decorator("partEncoded");
-    }
-
-    /** The Content-Type declared for a multipart part. */
-    @Nullable
-    public Object valuePartContentType() {
-        return decorator("partContentType");
-    }
-
-    /** The fixed headers declared for a multipart part. */
-    @Nullable
-    public Object valuePartHeaders() {
-        return decorator("partHeaders");
-    }
-
-    /** The described nested encoding of a multipart part, or null when the part declares none (#69). */
-    @Nullable
-    public Object valuePartNested() {
-        return decorator("partNested");
-    }
-
-    /** Whether the field of the options object for this parameter may be left out. */
-    @Nullable
-    public Object valueOptionsNullable() {
-        return decorator("optionsNullable");
-    }
-
-    @Nullable
-    private Object decorator(String key) {
-        final Object decorators = parameter.vendorExtensions.get("param");
-        return decorators instanceof Map ? ((Map<?, ?>) decorators).get(key) : null;
     }
 }

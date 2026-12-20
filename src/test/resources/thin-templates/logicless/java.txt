@@ -174,7 +174,7 @@ loop vendorExtensions.javaOp.pathParameterDocs
 loop vendorExtensions.javaOp.bodyParameterDocs
 loop deprecatedMarks
 loop vendorExtensions.pluralExamples
-loop vendorExtensions.decidedCall.callErrorResponses
+loop vendorExtensions.decided.callErrorResponses
 loop schemaBodies
 loop openingExamples
 loop followingExamples
@@ -538,7 +538,7 @@ loop scoped
 loop unscoped
 loop nestedTypes
 loop plainTypes
-loop vendorExtensions.decidedCall.callSignatureNoServer
+loop vendorExtensions.decided.callSignatureNoServer
 loop vendorExtensions.op.scopedCalls
 loop schemes
 loop scopes

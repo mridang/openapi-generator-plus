@@ -225,7 +225,7 @@
         Map<String, Object> formBody = new LinkedHashMap<>();
 {{#vendorExtensions.javaRequest.formValues}}
 {{#requiredStyledField}}
-        ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{vendorExtensions.decided.valueFormAllowReserved}});
+        ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{vendorExtensions.decided.formAllowReserved}});
 {{/requiredStyledField}}
 {{#requiredTypedPart}}
         formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), "{{{partContentTypeLiteral}}}", {{{partHeadersExpression}}}, {{{partNestedLiteral}}}));
@@ -241,7 +241,7 @@
 {{/requiredPlainField}}
 {{#optionalStyledField}}
         if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
-            ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{vendorExtensions.decided.valueFormAllowReserved}});
+            ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{vendorExtensions.decided.formAllowReserved}});
         }
 {{/optionalStyledField}}
 {{#optionalTypedPart}}

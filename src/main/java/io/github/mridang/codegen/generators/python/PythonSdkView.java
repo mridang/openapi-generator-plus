@@ -1,7 +1,7 @@
 package io.github.mridang.codegen.generators.python;
 
 import io.github.mridang.codegen.generators.model.DocText;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -348,12 +348,12 @@ public final class PythonSdkView {
         row.put("path", operation.path);
         row.put("vendorExtensions", operation.vendorExtensions);
         row.put("pyOperation", List.of(operation));
-        final Object call = operation.vendorExtensions.get("decidedCall");
-        final boolean streamOnly = call instanceof DecidedCall && ((DecidedCall) call).callStreamOnly();
+        final Object call = operation.vendorExtensions.get("decided");
+        final boolean streamOnly = call instanceof DecidedOperationView && ((DecidedOperationView) call).callStreamOnly();
         row.put("pyStreamOnly", OptionalBlock.when(streamOnly));
         row.put("pyNotStreamOnly", OptionalBlock.when(!streamOnly));
         final boolean scoped =
-                call instanceof DecidedCall && PythonParameterView.present(((DecidedCall) call).callScopeSummary());
+                call instanceof DecidedOperationView && PythonParameterView.present(((DecidedOperationView) call).callScopeSummary());
         row.put("pyScoped", OptionalBlock.when(scoped));
         row.put("pyUnscoped", OptionalBlock.when(!scoped));
         final Object view = operation.vendorExtensions.get("op");

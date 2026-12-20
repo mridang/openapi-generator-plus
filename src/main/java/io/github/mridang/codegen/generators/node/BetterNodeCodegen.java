@@ -1357,7 +1357,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final List<DecidedParameter.PartHeaderOption> supplied = decided.partHeaderOptions();
         final String headerArg = supplied.isEmpty() ? headerList
                 : partHeadersExpression(parameter, headerList, supplied);
-        final Object nested = decided.valuePartNested();
+        final Object nested = decided.partNested();
         final String nestedArg = nested == null ? "" : ", " + nestedExpression(nested);
         return "ValueSerializer.encodedPart(" + value + ", " + type + ", " + headerArg + nestedArg + ")";
     }

@@ -1,7 +1,7 @@
 package io.github.mridang.codegen.generators.python;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -204,10 +204,10 @@ public final class PythonGuideView {
         ((Map<?, ?>) operations).forEach((key, value) -> row.put(String.valueOf(key), value));
         row.put("pyOperation", List.of(operation));
         row.put("pyPathParams", OptionalBlock.when(operation.getHasPathParams()));
-        final List<DecidedCall.Argument> options = new ArrayList<>();
-        final Object call = operation.vendorExtensions.get("decidedCall");
-        if (call instanceof DecidedCall) {
-            for (final DecidedCall.Argument argument : ((DecidedCall) call).callSignature()) {
+        final List<DecidedOperationView.Argument> options = new ArrayList<>();
+        final Object call = operation.vendorExtensions.get("decided");
+        if (call instanceof DecidedOperationView) {
+            for (final DecidedOperationView.Argument argument : ((DecidedOperationView) call).callSignature()) {
                 if (argument.argOptions()) {
                     options.add(argument);
                 }

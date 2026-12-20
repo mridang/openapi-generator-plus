@@ -137,7 +137,7 @@ final class KotlinRequestViews {
         for (final String name : List.of("deepObject", "content", "emptyForNull", "styledAllowEmpty", "styled")) {
             row.put(name, OptionalBlock.when(name.equals(kind)));
         }
-        final boolean joined = truthy(decided.valueCollectionFormat());
+        final boolean joined = truthy(decided.paramCollectionFormat());
         row.put("joined", OptionalBlock.when(joined));
         row.put("unjoined", OptionalBlock.when(!joined));
         row.put("collectionFormat", String.valueOf(param.collectionFormat));
@@ -177,24 +177,24 @@ final class KotlinRequestViews {
 
     private static Map<String, Object> form(DecidedParameter decided, CodegenParameter param) {
         final Map<String, Object> row = common(param);
-        final boolean nullableOptions = truthy(decided.valueOptionsNullable());
+        final boolean nullableOptions = truthy(decided.optionsMayBeAbsent());
         row.put("guards", param.required ? List.of() : List.of(Map.of(
                 "probe", "options" + (nullableOptions ? "?." : ".") + param.paramName)));
         row.put("indent", param.required ? "        " : "            ");
         row.put("value", (param.required || !nullableOptions ? "options." : "options!!.") + param.paramName);
-        final boolean reserved = truthy(decided.valueFormAllowReserved());
+        final boolean reserved = truthy(decided.formAllowReserved());
         row.put("reserved", String.valueOf(reserved));
         row.put("reservedValue", OptionalBlock.when(reserved));
         row.put("rawValue", OptionalBlock.when(!reserved));
-        final boolean styled = truthy(decided.valueFormStyled());
-        final boolean encoded = !styled && truthy(decided.valuePartEncoded());
+        final boolean styled = truthy(decided.formStyled());
+        final boolean encoded = !styled && truthy(decided.partEncoded());
         row.put("styled", OptionalBlock.when(styled));
         row.put("encoded", OptionalBlock.when(encoded));
         row.put("plain", OptionalBlock.when(!styled && !encoded));
         final String access = param.required || !nullableOptions ? "options." : "options!!.";
         row.put("typeExpression", typeExpression(param, decided, access));
         row.put("headersExpression", headersExpression(param, decided, access));
-        final Object nested = decided.valuePartNested();
+        final Object nested = decided.partNested();
         row.put("nestedArguments", nested == null ? List.of() : List.of(BetterKotlinCodegen.nestedExpression(nested)));
         return row;
     }
@@ -204,7 +204,7 @@ final class KotlinRequestViews {
             final CodegenParameter part, final DecidedParameter decided, final String access) {
         final DecidedParameter option = decided.partTypeOption();
         if (option == null) {
-            final Object contentType = decided.valuePartContentType();
+            final Object contentType = decided.partContentType();
             return truthy(contentType)
                     ? "\"" + BetterKotlinCodegen.escapeKotlinString(String.valueOf(contentType)) + "\"" : "null";
         }
@@ -221,7 +221,7 @@ final class KotlinRequestViews {
     private static String headersExpression(
             final CodegenParameter part, final DecidedParameter decided, final String access) {
         final StringBuilder fixed = new StringBuilder("linkedMapOf(");
-        for (final Map<String, Object> header : partHeaders(decided.valuePartHeaders())) {
+        for (final Map<String, Object> header : partHeaders(decided.partHeaders())) {
             fixed.append(header.get("separator")).append('"').append(header.get("name")).append("\" to \"")
                     .append(header.get("value")).append('"');
         }

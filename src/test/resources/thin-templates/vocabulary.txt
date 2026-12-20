@@ -464,7 +464,7 @@ collection vendorExtensions.cs.requiredOptions
 collection vendorExtensions.cs.cursorOptions
 collection vendorExtensions.cs.optionalOptions
 collection vendorExtensions.cs.noHasMoreFlags
-collection vendorExtensions.decidedCall.callSignature
+collection vendorExtensions.decided.callSignature
 collection vendorExtensions.cs.itemsMembers
 collection vendorExtensions.cs.uriNextUrls
 collection vendorExtensions.cs.encodedParts
@@ -551,7 +551,7 @@ collection vendorExtensions.cs.terminators
 collection vendorExtensions.cs.textStreams
 collection vendorExtensions.cs.recordSeparatedStreams
 collection vendorExtensions.cs.typedErrors
-collection vendorExtensions.decidedCall.callErrorSchemaResponses
+collection vendorExtensions.decided.callErrorSchemaResponses
 collection linkTexts
 collection exampleHeadings
 collection exampleValues
@@ -1348,7 +1348,7 @@ collection vendorExtensions.javaOp.extensions
 collection vendorExtensions.javaOp.pathParameterDocs
 collection vendorExtensions.javaOp.bodyParameterDocs
 collection deprecatedMarks
-collection vendorExtensions.decidedCall.callErrorResponses
+collection vendorExtensions.decided.callErrorResponses
 collection openingExamples
 collection followingExamples
 collection exampleDescriptions
@@ -1683,7 +1683,7 @@ collection linkPages
 collection scoped
 collection nestedTypes
 collection plainTypes
-collection vendorExtensions.decidedCall.callSignatureNoServer
+collection vendorExtensions.decided.callSignatureNoServer
 # Lists the logicless Kotlin templates loop over.
 collection classes
 collection kotlinApi.groups
@@ -1989,7 +1989,7 @@ collection phpTag.externalDocs
 collection phpTag.parents
 collection phpTag.summaries
 collection summaries
-collection vendorExtensions.decidedCall.callSuccessResponses
+collection vendorExtensions.decided.callSuccessResponses
 collection vendorExtensions.phpView.allowEmptyNullableOptions
 collection vendorExtensions.phpView.allowEmptyRequiredOptions
 collection vendorExtensions.phpView.allowReserved
@@ -3799,7 +3799,7 @@ collection credentialEnvVars
 collection metadataUrlSchemes
 collection deviceSchemes
 collection vendorExtensions.op.successVariants
-collection vendorExtensions.decidedCall.callExposedExtensions
+collection vendorExtensions.decided.callExposedExtensions
 collection decided.clientConstraintModels
 collection javaFiles.constrainedParts
 collection kotlinInfo.constraintParts

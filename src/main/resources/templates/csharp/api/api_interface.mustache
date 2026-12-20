@@ -34,7 +34,7 @@ public interface I{{classname}}
 {{#vendorExtensions.cs.deprecations}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.cs.deprecations}}
-    {{builtin.Task}}<ApiResult<{{{vendorExtensions.decidedCall.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.contentSelectors}}, string? requestContentType = null{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.cs.commas}}, {{/vendorExtensions.cs.commas}}CancellationToken cancellationToken = default);
+    {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.contentSelectors}}, string? requestContentType = null{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.cs.commas}}, {{/vendorExtensions.cs.commas}}CancellationToken cancellationToken = default);
 {{#vendorExtensions.cs.pagedMethods}}
 {{>api/operation_pages_interface}}
 {{/vendorExtensions.cs.pagedMethods}}

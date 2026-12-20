@@ -429,7 +429,7 @@ loop variableMaps
 loop variables
 loop variants
 loop vendorExtensions.decided.opResponseSummaryDocs
-loop vendorExtensions.decidedCall.callExposedExtensions
+loop vendorExtensions.decided.callExposedExtensions
 loop vendorExtensions.kt.binary
 loop vendorExtensions.kt.body
 loop vendorExtensions.kt.buffered

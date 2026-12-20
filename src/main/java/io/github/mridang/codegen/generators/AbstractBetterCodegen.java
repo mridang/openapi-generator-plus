@@ -124,7 +124,7 @@ import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.files.DecidedClient;
 import io.github.mridang.codegen.generators.files.DecidedViews;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
 import io.github.mridang.codegen.generators.operation.DecidedPagination;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
@@ -133,7 +133,6 @@ import io.github.mridang.codegen.generators.operation.FormFieldEncoding;
 import io.github.mridang.codegen.generators.operation.PaginationDetector;
 import io.github.mridang.codegen.generators.operation.OperationTypes;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
-import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.OperationExamples;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
@@ -6167,25 +6166,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 .withSignatureType(this::signatureTypeSpelling)
                 .withDocSpelling(this::docProseText, this::docBlockText)
                 .withCodeSpelling(this::urlTemplateText));
-        final DecidedCall call = DecidedCall.of(op, d);
-        op.vendorExtensions.put("decidedCall", call);
-        mirrorDecidedCall(op, call);
         attachDocViews(op);
-    }
-
-    /**
-     * Puts the decided call on the servers and parameters of the operation. Each carries vendor
-     * extensions of its own, so a template inside their loops would otherwise not find it.
-     */
-    private void mirrorDecidedCall(CodegenOperation op, DecidedCall call) {
-        if (op.servers != null) {
-            for (final CodegenServer s : op.servers) {
-                if (s != null) {
-                    s.vendorExtensions.put("decidedCall", call);
-                }
-            }
-        }
-        parametersOf(op).forEach(p -> p.vendorExtensions.put("decidedCall", call));
     }
 
     /**

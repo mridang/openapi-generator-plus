@@ -4,9 +4,9 @@
 template python/api/operation_args.mustache
 template python/api/operation_doc_raises.mustache
 template python/api/operation_pages_protocol.mustache
-loop vendorExtensions.decidedCall.callSignature
-loop vendorExtensions.decidedCall.callContentTypeArguments
-loop vendorExtensions.decidedCall.callErrorResponses
+loop vendorExtensions.decided.callSignature
+loop vendorExtensions.decided.callContentTypeArguments
+loop vendorExtensions.decided.callErrorResponses
 loop schemaBodies
 loop pyHeader.appNames
 loop pyHeader.descriptions
@@ -148,9 +148,9 @@ loop requiredParams
 loop schemeIds
 loop serverVariables
 loop variants
-loop vendorExtensions.decidedCall.callExposedExtensions
-loop vendorExtensions.decidedCall.callSignatureNoServer
-loop vendorExtensions.decidedCall.callSignatureNoServerNoOptions
+loop vendorExtensions.decided.callExposedExtensions
+loop vendorExtensions.decided.callSignatureNoServer
+loop vendorExtensions.decided.callSignatureNoServerNoOptions
 loop vendorExtensions.op.errorSchemaResponses
 loop vendorExtensions.py.anonymous
 loop vendorExtensions.py.bodies

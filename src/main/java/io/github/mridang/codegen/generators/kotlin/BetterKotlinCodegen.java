@@ -1,7 +1,7 @@
 package io.github.mridang.codegen.generators.kotlin;
 
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
@@ -1242,10 +1242,10 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
      * @param classname the API class the operation is declared in
      */
     static void spellRequest(CodegenOperation op, String classname) {
-        final Object view = op.vendorExtensions.get("decidedCall");
-        final boolean passed = view instanceof DecidedCall
-                && truthy(((DecidedCall) view).callHasOptions())
-                && truthy(((DecidedCall) view).callOptionsRequired());
+        final Object view = op.vendorExtensions.get("decided");
+        final boolean passed = view instanceof DecidedOperationView
+                && truthy(((DecidedOperationView) view).callHasOptions())
+                && truthy(((DecidedOperationView) view).callOptionsRequired());
         op.vendorExtensions.put("kotlinOptionsAccess", passed ? "." : "?.");
         op.vendorExtensions.put("ktRequest", KotlinRequestViews.of(op, classname));
     }
@@ -1256,11 +1256,11 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
      * @param op the operation, after its decorators were populated
      */
     void viewCall(CodegenOperation op) {
-        final Object found = op.vendorExtensions.get("decidedCall");
-        if (!(found instanceof DecidedCall)) {
+        final Object found = op.vendorExtensions.get("decided");
+        if (!(found instanceof DecidedOperationView)) {
             return;
         }
-        final DecidedCall call = (DecidedCall) found;
+        final DecidedOperationView call = (DecidedOperationView) found;
         final Object decorators = op.vendorExtensions.get("op");
         final Map<?, ?> view = decorators instanceof Map ? (Map<?, ?>) decorators : Map.of();
         op.vendorExtensions.put("kotlinBodyArgument", bodyArgument(op));

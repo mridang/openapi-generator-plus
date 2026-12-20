@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import java.util.HashMap;
 import java.util.List;
@@ -27,7 +27,7 @@ class KotlinApiViewsTest {
         op.operationId = "find";
         arrange.accept(op);
         op.vendorExtensions.put("op", decorators);
-        return views.operation(op, DecidedCall.of(op, decorators), end);
+        return views.operation(op, new DecidedOperationView(op, decorators::get), end);
     }
 
     private Map<String, Object> view(Map<String, Object> decorators) {

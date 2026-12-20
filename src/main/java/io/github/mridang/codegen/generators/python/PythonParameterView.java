@@ -118,11 +118,11 @@ public final class PythonParameterView {
     }
 
     public List<Boolean> collectionFormats() {
-        return when(decided(d -> present(d.valueCollectionFormat())));
+        return when(decided(d -> present(d.paramCollectionFormat())));
     }
 
     public List<Boolean> noCollectionFormat() {
-        return when(!decided(d -> present(d.valueCollectionFormat())));
+        return when(!decided(d -> present(d.paramCollectionFormat())));
     }
 
     /** Whether reserved characters stay literal. */
@@ -136,11 +136,11 @@ public final class PythonParameterView {
 
     /** Whether reserved characters of the form field stay literal. */
     public List<Boolean> formReservedAllowed() {
-        return when(decided(d -> present(d.valueFormAllowReserved())));
+        return when(decided(d -> present(d.formAllowReserved())));
     }
 
     public List<Boolean> formReservedEncoded() {
-        return when(!decided(d -> present(d.valueFormAllowReserved())));
+        return when(!decided(d -> present(d.formAllowReserved())));
     }
 
     public List<Boolean> cookieStyle() {
@@ -152,11 +152,11 @@ public final class PythonParameterView {
     }
 
     public List<Boolean> formStyled() {
-        return when(decided(d -> present(d.valueFormStyled())));
+        return when(decided(d -> present(d.formStyled())));
     }
 
     public List<Boolean> formField() {
-        return when(!decided(d -> present(d.valueFormStyled())) && !chosenPart());
+        return when(!decided(d -> present(d.formStyled())) && !chosenPart());
     }
 
     /** Whether the part takes a content type or part headers the caller supplies (D297, D298). */
@@ -184,7 +184,7 @@ public final class PythonParameterView {
             return "ValueSerializer.part_content_type('" + PythonOperationView.escapePythonLiteral(parameter.baseName)
                     + "', options." + ((CodegenParameter) option).paramName + ", [" + String.join(", ", allowed) + "])";
         }
-        final Object type = decidedView() == null ? null : decidedView().valuePartContentType();
+        final Object type = decidedView() == null ? null : decidedView().partContentType();
         return type == null ? "None" : "'" + PythonOperationView.escapePythonLiteral(String.valueOf(type)) + "'";
     }
 
@@ -195,8 +195,8 @@ public final class PythonParameterView {
     public String partHeadersExpression() {
         final List<String> fixed = new ArrayList<>();
         final DecidedParameter decided = decidedView();
-        if (decided != null && decided.valuePartHeaders() instanceof List) {
-            for (final Object row : (List<?>) decided.valuePartHeaders()) {
+        if (decided != null && decided.partHeaders() instanceof List) {
+            for (final Object row : (List<?>) decided.partHeaders()) {
                 final Map<?, ?> header = (Map<?, ?>) row;
                 fixed.add("'" + PythonOperationView.escapePythonLiteral(String.valueOf(header.get("name"))) + "': '"
                         + PythonOperationView.escapePythonLiteral(String.valueOf(header.get("value"))) + "'");
@@ -236,36 +236,36 @@ public final class PythonParameterView {
     }
 
     public List<Boolean> partEncoded() {
-        return when(decided(d -> present(d.valuePartEncoded())));
+        return when(decided(d -> present(d.partEncoded())));
     }
 
     public List<Boolean> formReservedValue() {
-        return when(decided(d -> present(d.valueFormAllowReserved())));
+        return when(decided(d -> present(d.formAllowReserved())));
     }
 
     public List<Boolean> formPlainValue() {
-        return when(!decided(d -> present(d.valueFormAllowReserved())));
+        return when(!decided(d -> present(d.formAllowReserved())));
     }
 
     public List<Boolean> partTyped() {
-        return when(decided(d -> present(d.valuePartContentType())));
+        return when(decided(d -> present(d.partContentType())));
     }
 
     public List<Boolean> partUntyped() {
-        return when(!decided(d -> present(d.valuePartContentType())));
+        return when(!decided(d -> present(d.partContentType())));
     }
 
     /** The Python expression of the nested encoding of a multipart part, or {@code None} when it declares none (#69). */
     public String partNestedLiteral() {
         final Object view = parameter.vendorExtensions.get("decided");
         return PythonOperationView.nestedExpression(
-                view instanceof DecidedParameter ? ((DecidedParameter) view).valuePartNested() : null);
+                view instanceof DecidedParameter ? ((DecidedParameter) view).partNested() : null);
     }
 
     /** The fixed headers of a multipart part, each with the separator that follows it. */
     public List<Map<String, Object>> partHeaders() {
         final Object view = parameter.vendorExtensions.get("decided");
         return PythonOperationView.separated(
-                view instanceof DecidedParameter ? ((DecidedParameter) view).valuePartHeaders() : null, ", ");
+                view instanceof DecidedParameter ? ((DecidedParameter) view).partHeaders() : null, ", ");
     }
 }

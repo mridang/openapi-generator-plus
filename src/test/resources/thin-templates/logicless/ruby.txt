@@ -222,7 +222,7 @@ loop queryParams
 loop headerParams
 loop cookieParams
 loop formParams
-loop vendorExtensions.decidedCall.callErrorResponses
+loop vendorExtensions.decided.callErrorResponses
 loop schemaBodies
 loop descriptions
 loop entries

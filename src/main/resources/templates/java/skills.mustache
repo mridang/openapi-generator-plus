@@ -303,9 +303,9 @@ import {{invokerPackage}}.errors.ServerException;
 {{#bodyModels}}
 import {{modelPackage}}.{{{.}}};
 {{/bodyModels}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}
+{{#vendorExtensions.decided.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decided.callSignatureNoServer}}
 class ErrorHandling {
-    static void {{operationId}}OrReport({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
+    static void {{operationId}}OrReport({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}) {
         try {
 {{#returning}}
             var result = client.{{group}}.{{operationId}}({{#passed}}{{lead}}{{paramName}}{{/passed}});
@@ -373,13 +373,13 @@ import {{invokerPackage}}.{{clientClassName}};
 {{#bodyModels}}
 import {{modelPackage}}.{{{.}}};
 {{/bodyModels}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}import java.io.IOException;
+{{#vendorExtensions.decided.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decided.callSignatureNoServer}}import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
 class Download {
-    static void saveTo({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}, Path target)
+    static void saveTo({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}, Path target)
             throws IOException {
         try (ByteStream stream = client.{{group}}.{{operationId}}({{#passed}}{{lead}}{{paramName}}{{/passed}})) {
             System.out.println(stream.getStatusCode());
@@ -408,9 +408,9 @@ import {{modelPackage}}.{{{vendorExtensions.op.streamItem}}};
 {{#bodyModels}}
 import {{modelPackage}}.{{{.}}};
 {{/bodyModels}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}
+{{#vendorExtensions.decided.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decided.callSignatureNoServer}}
 class JsonLinesFeed {
-    static void read({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
+    static void read({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}) {
         try (JsonLinesStream<{{{vendorExtensions.op.streamItem}}}> feed = client.{{group}}.{{vendorExtensions.op.streamMethodName}}({{#passed}}{{lead}}{{paramName}}{{/passed}})) {
             while (feed.hasNext()) {
                 System.out.println(feed.next());
@@ -433,9 +433,9 @@ import {{modelPackage}}.{{{vendorExtensions.op.streamItem}}};
 {{#bodyModels}}
 import {{modelPackage}}.{{{.}}};
 {{/bodyModels}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}
+{{#vendorExtensions.decided.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decided.callSignatureNoServer}}
 class SseFeed {
-    static void read({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
+    static void read({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}) {
         try (SseStream<{{{vendorExtensions.op.streamItem}}}> feed = client.{{group}}.{{vendorExtensions.op.streamMethodName}}({{#passed}}{{lead}}{{paramName}}{{/passed}})) {
             while (feed.hasNext()) {
                 System.out.println(feed.next().data());
@@ -462,9 +462,9 @@ import {{invokerPackage}}.{{clientClassName}};
 {{#itemModels}}
 import {{modelPackage}}.{{{.}}};
 {{/itemModels}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}
+{{#vendorExtensions.decided.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decided.callSignatureNoServer}}
 class ListEverything {
-    static void read({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
+    static void read({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}) {
         {{{vendorExtensions.op.pagination.paginatorType}}} list = client.{{group}}.{{vendorExtensions.op.pagesMethodName}}({{#passed}}{{lead}}{{paramName}}{{/passed}});
         for ({{{vendorExtensions.op.pagination.itemType}}} item : list) {
             System.out.println(item);
@@ -514,10 +514,10 @@ import {{invokerPackage}}.{{clientClassName}};
 {{#bodyModels}}
 import {{modelPackage}}.{{{.}}};
 {{/bodyModels}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}import java.util.concurrent.Executors;
+{{#vendorExtensions.decided.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decided.callSignatureNoServer}}import java.util.concurrent.Executors;
 
 class Cancellation {
-    static void {{operationId}}ThenCancel({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
+    static void {{operationId}}ThenCancel({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}) {
         var executor = Executors.newSingleThreadExecutor();
         var task = executor.submit(() -> client.{{group}}.{{operationId}}({{#passed}}{{lead}}{{paramName}}{{/passed}}));
         task.cancel(true);

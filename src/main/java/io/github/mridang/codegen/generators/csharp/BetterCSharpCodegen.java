@@ -11,7 +11,7 @@ import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
@@ -1461,8 +1461,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     : sseTerminator.isEmpty() ? "null" : "\"" + sseTerminator + "\"");
         }
 
-        private DecidedCall call() {
-            return Objects.requireNonNull((DecidedCall) op.vendorExtensions.get("decidedCall"));
+        private DecidedOperationView call() {
+            return Objects.requireNonNull((DecidedOperationView) op.vendorExtensions.get("decided"));
         }
 
         private Map<?, ?> decorators() {
@@ -1474,7 +1474,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         private static Map<String, Object> declared(
-                DecidedCall.Argument arg, boolean withDefault, String separator) {
+                DecidedOperationView.Argument arg, boolean withDefault, String separator) {
             final boolean optional = Boolean.TRUE.equals(arg.get("nullable"));
             final Object type = arg.get("dataType");
             return Map.of("separator", separator,
@@ -1487,7 +1487,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The parameters of the method, as the caller passes them. */
         public List<Map<String, Object>> arguments() {
             final List<Map<String, Object>> out = new ArrayList<>();
-            for (final DecidedCall.Argument arg : call().callSignature()) {
+            for (final DecidedOperationView.Argument arg : call().callSignature()) {
                 out.add(declared(arg, !arg.argBody() || !call().callOptionsRequired(), separator(out)));
             }
             return out;
@@ -1503,7 +1503,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The parameters of the paginator method; an optional body has no default. */
         public List<Map<String, Object>> paginatorArguments() {
             final List<Map<String, Object>> out = new ArrayList<>();
-            for (final DecidedCall.Argument arg : call().callSignature()) {
+            for (final DecidedOperationView.Argument arg : call().callSignature()) {
                 out.add(declared(arg, !arg.argBody(), separator(out)));
             }
             return out;
@@ -1527,7 +1527,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
          */
         public List<Map<String, Object>> forwardedArguments() {
             final List<Map<String, Object>> out = new ArrayList<>();
-            for (final DecidedCall.Argument arg : call().callSignature()) {
+            for (final DecidedOperationView.Argument arg : call().callSignature()) {
                 out.add(Map.of("separator", separator(out), "name", String.valueOf(arg.get("paramName")),
                         "plains", OptionalBlock.when(!arg.argOptions()),
                         "cursors", OptionalBlock.when(arg.argOptions())));
@@ -1555,7 +1555,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         private boolean hasOptions() {
-            return call().callSignature().stream().anyMatch(DecidedCall.Argument::argOptions);
+            return call().callSignature().stream().anyMatch(DecidedOperationView.Argument::argOptions);
         }
 
         private boolean hasFields() {
@@ -1790,7 +1790,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The type of the Options object, nothing without one. */
         public String optionsType() {
-            for (final DecidedCall.Argument arg : call().callSignature()) {
+            for (final DecidedOperationView.Argument arg : call().callSignature()) {
                 if (arg.argOptions()) {
                     return String.valueOf(arg.get("dataType"));
                 }
@@ -2009,7 +2009,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The text for a method that takes an Options object. */
         public List<Boolean> optionsArguments() {
-            return when(call().callSignature().stream().anyMatch(DecidedCall.Argument::argOptions));
+            return when(call().callSignature().stream().anyMatch(DecidedOperationView.Argument::argOptions));
         }
 
         /** The check of an Options object that must be passed. */
@@ -2201,7 +2201,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The collection format argument of the value serializer. */
         public String collectionFormatArgument() {
-            return truthy(decided().valueCollectionFormat()) ? "\"" + p.collectionFormat + "\"" : "null";
+            return truthy(decided().paramCollectionFormat()) ? "\"" + p.collectionFormat + "\"" : "null";
         }
 
         /** Whether reserved characters are kept, as a C# literal. */
@@ -2245,37 +2245,37 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** A form field written by the value serializer. */
         public List<Boolean> styledFields() {
-            return OptionalBlock.when(truthy(decided().valueFormStyled()));
+            return OptionalBlock.when(truthy(decided().formStyled()));
         }
 
         /** Whether a form field keeps reserved characters, as a C# literal. */
         public String formReservedLiteral() {
-            return String.valueOf(truthy(decided().valueFormAllowReserved()));
+            return String.valueOf(truthy(decided().formAllowReserved()));
         }
 
         /** A form field that keeps reserved characters and is not styled. */
         public List<Boolean> reservedFields() {
-            return OptionalBlock.when(!truthy(decided().valueFormStyled())
-                    && truthy(decided().valueFormAllowReserved()));
+            return OptionalBlock.when(!truthy(decided().formStyled())
+                    && truthy(decided().formAllowReserved()));
         }
 
         /** A form field taken as it is. */
         public List<Boolean> plainFields() {
-            return OptionalBlock.when(!truthy(decided().valueFormStyled())
-                    && !truthy(decided().valueFormAllowReserved()));
+            return OptionalBlock.when(!truthy(decided().formStyled())
+                    && !truthy(decided().formAllowReserved()));
         }
 
         /** The opening of a multipart part that declares a content type or headers. */
         public List<Boolean> encodedParts() {
-            return OptionalBlock.when(truthy(decided().valuePartEncoded()));
+            return OptionalBlock.when(truthy(decided().partEncoded()));
         }
 
         /** The content type and headers of a multipart part that declares any. */
         public List<Map<String, Object>> partTails() {
-            if (!truthy(decided().valuePartEncoded())) {
+            if (!truthy(decided().partEncoded())) {
                 return List.of();
             }
-            final Object contentType = decided().valuePartContentType();
+            final Object contentType = decided().partContentType();
             final String contentTypeExpression = decided().partTypeOption() != null
                     ? partTypeExpression()
                     : truthy(contentType)
@@ -2283,7 +2283,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return List.of(Map.of(
                     "contentType", contentTypeExpression,
                     "headersExpression", partHeadersExpression(),
-                    "nestedLiteral", OperationText.nestedExpression(decided().valuePartNested())));
+                    "nestedLiteral", OperationText.nestedExpression(decided().partNested())));
         }
 
         /** The content type of a part: the choice the caller made among those the encoding lists, or none (D297). */
@@ -2301,7 +2301,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The headers of a part: those the document fixes, then those the caller supplies (D298). */
         private String partHeadersExpression() {
             final StringBuilder fixed = new StringBuilder("[");
-            final Object declared = decided().valuePartHeaders();
+            final Object declared = decided().partHeaders();
             if (declared instanceof List) {
                 for (final Object header : (List<?>) declared) {
                     final Map<?, ?> entry = (Map<?, ?>) header;

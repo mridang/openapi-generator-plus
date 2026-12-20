@@ -116,7 +116,7 @@ public final class JavaRequestView {
     public List<Map<String, Object>> queryValues() {
         return cases(operation.queryParams, p -> {
             final DecidedParameter d = decided(p);
-            final String format = d.valueCollectionFormat();
+            final String format = d.paramCollectionFormat();
             final String suffix = format == null || format.isEmpty() ? "" : "Formatted";
             if (d.queryDeepObject()) {
                 return "deepObjectQuery";
@@ -173,18 +173,18 @@ public final class JavaRequestView {
             final DecidedParameter d = decided(p);
             final String kind;
             final Map<String, Object> item = new HashMap<>();
-            if (truthy(d.valueFormStyled())) {
+            if (truthy(d.formStyled())) {
                 kind = "StyledField";
-            } else if (truthy(d.valuePartEncoded())) {
-                kind = truthy(d.valuePartContentType()) ? "TypedPart" : "UntypedPart";
+            } else if (truthy(d.partEncoded())) {
+                kind = truthy(d.partContentType()) ? "TypedPart" : "UntypedPart";
                 final Object param = p.vendorExtensions.get("param");
                 item.put("partContentTypeLiteral", BetterJavaCodegen.escapeForJavaString(
                         param instanceof Map ? Objects.toString(((Map<?, ?>) param).get("partContentType"), "") : ""));
                 item.put("partTypeExpression", typeExpression(p, d));
                 item.put("partHeadersExpression", headersExpression(p, d));
-                item.put("partNestedLiteral", JavaOperationView.nestedExpression(d.valuePartNested()));
+                item.put("partNestedLiteral", JavaOperationView.nestedExpression(d.partNested()));
             } else {
-                kind = truthy(d.valueFormAllowReserved()) ? "ReservedField" : "PlainField";
+                kind = truthy(d.formAllowReserved()) ? "ReservedField" : "PlainField";
             }
             item.put((p.required ? "required" : "optional") + kind, List.of(p));
             out.add(item);
@@ -210,7 +210,7 @@ public final class JavaRequestView {
     /** The headers of a part: those the document fixes, then those the caller supplies. */
     private static String headersExpression(final CodegenParameter part, final DecidedParameter decided) {
         final StringBuilder fixed = new StringBuilder("java.util.List.of(");
-        for (final Map<String, String> header : headerLiterals(decided.valuePartHeaders())) {
+        for (final Map<String, String> header : headerLiterals(decided.partHeaders())) {
             fixed.append(header.get("lead")).append("java.util.Map.entry(\"").append(header.get("name"))
                     .append("\", \"").append(header.get("value")).append("\")");
         }

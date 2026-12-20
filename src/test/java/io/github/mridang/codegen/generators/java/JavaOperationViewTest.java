@@ -5,9 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import io.github.mridang.codegen.generators.model.DocText;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
-import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import java.util.HashMap;
 import java.util.List;
@@ -29,7 +28,7 @@ class JavaOperationViewTest {
 
     JavaOperationViewTest() {
         operation.vendorExtensions.put("op", decorators);
-        operation.vendorExtensions.put("decidedCall", DecidedCall.of(operation, decorators));
+        operation.vendorExtensions.put("decided", new DecidedOperationView(operation, decorators::get));
         operation.vendorExtensions.put("decided", new DecidedOperationView(operation, decorators::get));
         view = new JavaOperationView(operation, new DocText(JavaModelDescriptor.DESCRIPTOR), "");
     }

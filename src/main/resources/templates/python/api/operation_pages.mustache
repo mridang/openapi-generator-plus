@@ -1,7 +1,7 @@
 
     def {{vendorExtensions.op.pagesMethodName}}(
         self,
-{{>api/operation_args}}    ) -> 'Paginator[{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.decidedCall.callPagination.cursorTypeArgument}}}]':
+{{>api/operation_args}}    ) -> 'Paginator[{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.decided.callPagination.cursorTypeArgument}}}]':
         """{{{summary}}} (as a paginator)
 
         Returns the items as a lazy :class:`Paginator`: no request is sent until you first read an
@@ -57,11 +57,11 @@
 {{/vendorExtensions.py.optionsDefaulted}}
 {{#vendorExtensions.py.valuePaged}}
 
-        async def fetch(cursor: Optional[{{{vendorExtensions.decidedCall.callPagination.cursorTypeArgument}}}]) -> 'ApiResult[{{{returnType}}}]':
+        async def fetch(cursor: Optional[{{{vendorExtensions.decided.callPagination.cursorTypeArgument}}}]) -> 'ApiResult[{{{returnType}}}]':
             return await self.{{operationId}}_with_http_info(
-{{#vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}
+{{#vendorExtensions.decided.callSignatureNoServerNoOptions}}
                 {{{decidedSlot.slotText.forward}}},
-{{/vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}
+{{/vendorExtensions.decided.callSignatureNoServerNoOptions}}
                 options=_replace_options(page_options, {{vendorExtensions.op.pagination.requestParamName}}=cursor),
 {{#vendorExtensions.py.contentTypeChoice}}
                 request_content_type=request_content_type,
@@ -123,9 +123,9 @@
 
         async def fetch(page_url: Optional[str]) -> 'ApiResult[{{{returnType}}}]':
             return await self._{{operationId}}_page(
-{{#vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}
+{{#vendorExtensions.decided.callSignatureNoServerNoOptions}}
                 {{{decidedSlot.slotText.forward}}},
-{{/vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}
+{{/vendorExtensions.decided.callSignatureNoServerNoOptions}}
                 options=page_options,
 {{#vendorExtensions.py.contentTypeChoice}}
                 request_content_type=request_content_type,

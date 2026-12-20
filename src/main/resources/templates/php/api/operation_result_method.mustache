@@ -68,9 +68,9 @@
 {{>per_call_arguments}}
 {{#vendorExtensions.phpView.successMaps}}
             successTypes: [
-{{#vendorExtensions.decidedCall.callSuccessResponses}}
+{{#vendorExtensions.decided.callSuccessResponses}}
                 '{{statusCode}}' => '{{{returnType}}}',
-{{/vendorExtensions.decidedCall.callSuccessResponses}}
+{{/vendorExtensions.decided.callSuccessResponses}}
             ],
 {{/vendorExtensions.phpView.successMaps}}
         );

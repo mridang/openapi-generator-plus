@@ -56,7 +56,7 @@ loop vendorExtensions.cs.requiredOptions
 loop vendorExtensions.cs.cursorOptions
 loop vendorExtensions.cs.optionalOptions
 loop vendorExtensions.cs.noHasMoreFlags
-loop vendorExtensions.decidedCall.callSignature
+loop vendorExtensions.decided.callSignature
 loop vendorExtensions.cs.itemsMembers
 loop vendorExtensions.cs.uriNextUrls
 template csharp/api/form_value.mustache
@@ -158,7 +158,7 @@ loop vendorExtensions.cs.terminators
 loop vendorExtensions.cs.textStreams
 loop vendorExtensions.cs.recordSeparatedStreams
 loop vendorExtensions.cs.typedErrors
-loop vendorExtensions.decidedCall.callErrorSchemaResponses
+loop vendorExtensions.decided.callErrorSchemaResponses
 loop linkTexts
 loop exampleHeadings
 loop exampleValues

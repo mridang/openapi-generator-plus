@@ -1,7 +1,7 @@
 package io.github.mridang.codegen.generators.kotlin;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -244,8 +244,8 @@ final class KotlinClientViews {
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (final Object item : operations) {
             final CodegenOperation op = (CodegenOperation) item;
-            final Object call = op.vendorExtensions.get("decidedCall");
-            final boolean streamOnly = call instanceof DecidedCall && ((DecidedCall) call).callStreamOnly();
+            final Object call = op.vendorExtensions.get("decided");
+            final boolean streamOnly = call instanceof DecidedOperationView && ((DecidedOperationView) call).callStreamOnly();
             final Map<String, Object> row = new LinkedHashMap<>();
             row.put("operation", op);
             row.put("streamOnly", OptionalBlock.when(streamOnly));
@@ -261,9 +261,9 @@ final class KotlinClientViews {
     static Map<String, Object> scoped(CodegenOperation op) {
         final Map<String, Object> row = new LinkedHashMap<>();
         row.put("operation", op);
-        final Object call = op.vendorExtensions.get("decidedCall");
-        final boolean scopes = call instanceof DecidedCall
-                && KotlinApiViews.present(((DecidedCall) call).callScopeSummary());
+        final Object call = op.vendorExtensions.get("decided");
+        final boolean scopes = call instanceof DecidedOperationView
+                && KotlinApiViews.present(((DecidedOperationView) call).callScopeSummary());
         row.put("scope", scopes ? decorator(op, "scopeSummary") : "none");
         return row;
     }
@@ -305,11 +305,11 @@ final class KotlinClientViews {
         out.put("returningNothing", OptionalBlock.when(!KotlinApiViews.present(op.returnType)));
         out.put("bodyModels", OptionalBlock.of(
                 op.bodyParam != null && op.bodyParam.isModel ? op.bodyParam.dataType : null));
-        final Object call = op.vendorExtensions.get("decidedCall");
+        final Object call = op.vendorExtensions.get("decided");
         final List<Map<String, Object>> arguments = new ArrayList<>();
         final List<Object> options = new ArrayList<>();
-        if (call instanceof DecidedCall) {
-            for (final DecidedCall.Argument argument : ((DecidedCall) call).callSignatureNoServer()) {
+        if (call instanceof DecidedOperationView) {
+            for (final DecidedOperationView.Argument argument : ((DecidedOperationView) call).callSignatureNoServer()) {
                 final Map<String, Object> row = new LinkedHashMap<>();
                 row.put("argument", argument);
                 row.put("separator", arguments.isEmpty() ? "" : ", ");
