@@ -145,8 +145,8 @@ public final class SwiftOperationView {
     }
 
     /** One item when the operation sends cookies. */
-    public List<Boolean> cookies() {
-        return OptionalBlock.when(!operation.cookieParams.isEmpty());
+    public boolean cookiesFlag() {
+        return !operation.cookieParams.isEmpty();
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
@@ -164,8 +164,8 @@ public final class SwiftOperationView {
     }
 
     /** One item when the caller can send the operation to another server. */
-    public List<Boolean> serverOverrides() {
-        return OptionalBlock.when(hasServers());
+    public boolean serverOverridesFlag() {
+        return hasServers();
     }
 
     /** Whether the path is declared as a constant or a variable. */
@@ -406,8 +406,8 @@ public final class SwiftOperationView {
     }
 
     /** One item when the request body is sent as raw bytes. */
-    public List<Boolean> rawBodies() {
-        return OptionalBlock.when(operation.bodyParam != null && operation.bodyParam.isBinary);
+    public boolean rawBodiesFlag() {
+        return operation.bodyParam != null && operation.bodyParam.isBinary;
     }
 
     /** How a field of the options argument is reached, when the signature has the argument. */
@@ -607,8 +607,8 @@ public final class SwiftOperationView {
     }
 
     /** One item when the response body is decoded. */
-    public List<Boolean> decodedResults() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decorators.get("streamsBinary")));
+    public boolean decodedResultsFlag() {
+        return !OptionalBlock.isSet(decorators.get("streamsBinary"));
     }
 
     /** The return type, when it is a tuple. */

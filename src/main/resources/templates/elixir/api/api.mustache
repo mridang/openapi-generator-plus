@@ -530,12 +530,12 @@ defmodule {{moduleName}}.Api.{{classname}} do
     A field whose Encoding Object declares a style is serialized here like a
     query parameter, and a multipart field with a declared part Content-Type or
     part headers is wrapped by ValueSerializer.encoded_part/3. }}
-{{#vendorExtensions.ex.requiredFields}}
+{{#vendorExtensions.ex.when.requiredFieldsFlag}}
     request_body = request_body ++ [{"{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.elixirText.formValue}}}}]
-{{/vendorExtensions.ex.requiredFields}}
-{{#vendorExtensions.ex.optionalFields}}
+{{/vendorExtensions.ex.when.requiredFieldsFlag}}
+{{#vendorExtensions.ex.when.optionalFieldsFlag}}
     request_body = if not is_nil(options) and not is_nil(options.{{{paramName}}}), do: request_body ++ [{"{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.elixirText.formValue}}}}], else: request_body
-{{/vendorExtensions.ex.optionalFields}}
+{{/vendorExtensions.ex.when.optionalFieldsFlag}}
 {{/formParams}}
 {{#vendorExtensions.ex.when.opHasMultipleConsumes}}
     # multiple-declared-consumes: this operation declares more than one request

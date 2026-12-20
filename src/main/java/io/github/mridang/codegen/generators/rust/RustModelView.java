@@ -39,8 +39,8 @@ public final class RustModelView {
         return decided instanceof DecidedModel ? List.of((DecidedModel) decided) : List.of();
     }
 
-    public List<Boolean> imports() {
-        return when(OptionalBlock.isSet(model.vendorExtensions.get("hasModelImportLines")));
+    public boolean importsFlag() {
+        return OptionalBlock.isSet(model.vendorExtensions.get("hasModelImportLines"));
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */

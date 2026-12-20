@@ -75,7 +75,7 @@ class {{classname}}Protocol(Protocol):
     in your own tests; the class satisfies it structurally.
     """
 {{#operation}}
-{{#vendorExtensions.py.standard}}
+{{#vendorExtensions.py.when.standard}}
 
     async def {{operationId}}(
         self,
@@ -100,16 +100,16 @@ class {{classname}}Protocol(Protocol):
     ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
         """The ``{{operationId}}`` operation with its status code, headers and body."""
         ...
-{{/vendorExtensions.py.standard}}
-{{#vendorExtensions.py.streamOnly}}
+{{/vendorExtensions.py.when.standard}}
+{{#vendorExtensions.py.when.streamOnly}}
 
     async def {{operationId}}_stream(
         self,
 {{>api/operation_args}}        stream_options: Optional[StreamOptions] = None,
     ) -> {{{returnType}}}:
-        """The ``{{operationId}}_stream`` operation: its {{#vendorExtensions.py.sse}}server-sent events{{/vendorExtensions.py.sse}}{{#vendorExtensions.py.jsonLines}}JSON Lines items{{/vendorExtensions.py.jsonLines}} as a stream."""
+        """The ``{{operationId}}_stream`` operation: its {{#vendorExtensions.py.when.sseFlag}}server-sent events{{/vendorExtensions.py.when.sseFlag}}{{#vendorExtensions.py.when.jsonLinesFlag}}JSON Lines items{{/vendorExtensions.py.when.jsonLinesFlag}} as a stream."""
         ...
-{{/vendorExtensions.py.streamOnly}}
+{{/vendorExtensions.py.when.streamOnly}}
 {{#vendorExtensions.py.when.paginated}}
 {{>api/operation_pages_protocol}}
 {{/vendorExtensions.py.when.paginated}}
@@ -143,7 +143,7 @@ class {{classname}}(BaseApi):
     ):
         super().__init__(api_client, config, authenticator, scheme_authenticators)
 {{#operation}}
-{{#vendorExtensions.py.streamOnly}}
+{{#vendorExtensions.py.when.streamOnly}}
 
     async def {{operationId}}_stream(
         self,
@@ -153,9 +153,9 @@ class {{classname}}(BaseApi):
 {{#vendorExtensions.py.notes}}
         {{{.}}}
 {{/vendorExtensions.py.notes}}
-{{#vendorExtensions.py.scopeNotes}}
+{{#vendorExtensions.py.when.scopeNotesFlag}}
         {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.py.scopeNotes}}
+{{/vendorExtensions.py.when.scopeNotesFlag}}
 {{#vendorExtensions.py.responseSummaries}}
         {{{.}}}
 {{/vendorExtensions.py.responseSummaries}}
@@ -176,10 +176,10 @@ class {{classname}}(BaseApi):
 {{/vendorExtensions.py.deprecations}}
         """
 {{>api/operation_prelude}}
-{{#vendorExtensions.py.typedErrors}}
+{{#vendorExtensions.py.when.typedErrors}}
         from .. import errors as _errors
 
-{{/vendorExtensions.py.typedErrors}}
+{{/vendorExtensions.py.when.typedErrors}}
         return await self._invoke_api_for_{{vendorExtensions.py.streamInvoker}}(
             '{{httpMethod}}',
             path,
@@ -187,35 +187,35 @@ class {{classname}}(BaseApi):
             header_params,
             body,
             [{{#vendorExtensions.py.produces}}'{{{mediaType}}}'{{{separator}}}{{/vendorExtensions.py.produces}}],
-            {{#vendorExtensions.py.when.contentTypeChoice}}content_type{{/vendorExtensions.py.when.contentTypeChoice}}{{#vendorExtensions.py.fixedContentType}}'{{{vendorExtensions.op.effectiveConsumes}}}'{{/vendorExtensions.py.fixedContentType}},
-            {{#vendorExtensions.py.anonymous}}NO_AUTH{{/vendorExtensions.py.anonymous}}{{#vendorExtensions.py.when.combinedSchemes}}self._requirement_authenticator({{#vendorExtensions.py.securityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{{separator}}}{{/schemeIds}}){{{separator}}}{{/vendorExtensions.py.securityAlternatives}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.combinedSchemes}}{{#vendorExtensions.py.when.singleSchemes}}self._scheme_authenticator({{#vendorExtensions.py.schemeOrder}}"{{{schemeLiteral}}}"{{{separator}}}{{/vendorExtensions.py.schemeOrder}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.singleSchemes}}{{#vendorExtensions.py.when.unnamedSchemes}}None{{/vendorExtensions.py.when.unnamedSchemes}},
-{{#vendorExtensions.py.rawBodies}}
+            {{#vendorExtensions.py.when.contentTypeChoice}}content_type{{/vendorExtensions.py.when.contentTypeChoice}}{{#vendorExtensions.py.when.fixedContentTypeFlag}}'{{{vendorExtensions.op.effectiveConsumes}}}'{{/vendorExtensions.py.when.fixedContentTypeFlag}},
+            {{#vendorExtensions.py.when.anonymous}}NO_AUTH{{/vendorExtensions.py.when.anonymous}}{{#vendorExtensions.py.when.combinedSchemes}}self._requirement_authenticator({{#vendorExtensions.py.securityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{{separator}}}{{/schemeIds}}){{{separator}}}{{/vendorExtensions.py.securityAlternatives}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.combinedSchemes}}{{#vendorExtensions.py.when.singleSchemes}}self._scheme_authenticator({{#vendorExtensions.py.schemeOrder}}"{{{schemeLiteral}}}"{{{separator}}}{{/vendorExtensions.py.schemeOrder}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.singleSchemes}}{{#vendorExtensions.py.when.unnamedSchemes}}None{{/vendorExtensions.py.when.unnamedSchemes}},
+{{#vendorExtensions.py.when.rawBodiesFlag}}
             raw_body=True,
-{{/vendorExtensions.py.rawBodies}}
+{{/vendorExtensions.py.when.rawBodiesFlag}}
             operation_name='{{operationId}}',
             operation_id={{{vendorExtensions.py.operationIdLiteral}}},
             url_template={{{vendorExtensions.py.pathLiteral}}},
             request_options=options,
-{{#vendorExtensions.py.streamTyped}}
+{{#vendorExtensions.py.when.streamTyped}}
             item_type='{{{vendorExtensions.op.streamItem}}}',
-{{/vendorExtensions.py.streamTyped}}
-{{#vendorExtensions.py.recordSeparated}}
+{{/vendorExtensions.py.when.streamTyped}}
+{{#vendorExtensions.py.when.recordSeparatedFlag}}
             record_separated=True,
-{{/vendorExtensions.py.recordSeparated}}
-{{#vendorExtensions.py.sseTerminators}}
+{{/vendorExtensions.py.when.recordSeparatedFlag}}
+{{#vendorExtensions.py.when.sseTerminatorsFlag}}
             terminator='{{{sseTerminator}}}',
-{{/vendorExtensions.py.sseTerminators}}
+{{/vendorExtensions.py.when.sseTerminatorsFlag}}
             stream_options=stream_options,
-{{#vendorExtensions.py.typedErrors}}
+{{#vendorExtensions.py.when.typedErrors}}
             error_schemas={
 {{#vendorExtensions.op.errorSchemaResponses}}
                 '{{{status}}}': _errors.{{{schemaClassName}}}.from_error_response,
 {{/vendorExtensions.op.errorSchemaResponses}}
             },
-{{/vendorExtensions.py.typedErrors}}
+{{/vendorExtensions.py.when.typedErrors}}
         )
-{{/vendorExtensions.py.streamOnly}}
-{{#vendorExtensions.py.standard}}
+{{/vendorExtensions.py.when.streamOnly}}
+{{#vendorExtensions.py.when.standard}}
 
     async def {{operationId}}(
         self,
@@ -230,9 +230,9 @@ class {{classname}}(BaseApi):
 {{#vendorExtensions.py.notes}}
         {{{.}}}
 {{/vendorExtensions.py.notes}}
-{{#vendorExtensions.py.scopeNotes}}
+{{#vendorExtensions.py.when.scopeNotesFlag}}
         {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.py.scopeNotes}}
+{{/vendorExtensions.py.when.scopeNotesFlag}}
 {{#vendorExtensions.py.responseSummaries}}
         {{{.}}}
 {{/vendorExtensions.py.responseSummaries}}
@@ -256,9 +256,9 @@ class {{classname}}(BaseApi):
 {{#vendorExtensions.py.when.contentTypeChoice}}
         :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types ({{#vendorExtensions.py.consumes}}``{{{mediaType}}}``{{{separator}}}{{/vendorExtensions.py.consumes}}); defaults to the first declared type when omitted.
 {{/vendorExtensions.py.when.contentTypeChoice}}
-{{#vendorExtensions.py.returning}}
+{{#vendorExtensions.py.when.returningFlag}}
         :return: {{{returnType}}}
-{{/vendorExtensions.py.returning}}
+{{/vendorExtensions.py.when.returningFlag}}
         :raises ApiException: if fails to make API call
 {{>api/operation_doc_raises}}{{>api/operation_doc_examples}}{{#vendorExtensions.py.deprecations}}
 
@@ -283,7 +283,7 @@ class {{classname}}(BaseApi):
 {{/vendorExtensions.py.when.contentTypeChoice}}
         )
 
-{{#vendorExtensions.py.returning}}
+{{#vendorExtensions.py.when.returningFlag}}
         if result.data is None:
             # This operation declares a non-void return type, so an empty /
             # undecodable response body is a contract violation. Raise the
@@ -295,7 +295,7 @@ class {{classname}}(BaseApi):
                 response_body=result.raw_body,
                 response_headers=result.headers,
             )
-{{/vendorExtensions.py.returning}}
+{{/vendorExtensions.py.when.returningFlag}}
         return result.data
 
     async def {{operationId}}_with_http_info(
@@ -311,9 +311,9 @@ class {{classname}}(BaseApi):
 {{#vendorExtensions.py.notes}}
         {{{.}}}
 {{/vendorExtensions.py.notes}}
-{{#vendorExtensions.py.scopeNotes}}
+{{#vendorExtensions.py.when.scopeNotesFlag}}
         {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.py.scopeNotes}}
+{{/vendorExtensions.py.when.scopeNotesFlag}}
 {{#vendorExtensions.py.responseSummaries}}
         {{{.}}}
 {{/vendorExtensions.py.responseSummaries}}
@@ -335,7 +335,7 @@ class {{classname}}(BaseApi):
             This operation is deprecated.
 {{/vendorExtensions.py.deprecations}}
         """
-{{#vendorExtensions.py.urlPaged}}
+{{#vendorExtensions.py.when.urlPagedFlag}}
         return await self._{{operationId}}_page(
 {{#vendorExtensions.decided.callSignatureNoServer}}
             {{{decidedSlot.slotText.forward}}},
@@ -350,17 +350,17 @@ class {{classname}}(BaseApi):
 {{>api/operation_args}}        page_url: Optional[str] = None,
     ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
         """One page of the list: the first when ``page_url`` is ``None``, else the URL the previous page named."""
-{{/vendorExtensions.py.urlPaged}}
+{{/vendorExtensions.py.when.urlPagedFlag}}
 {{>api/operation_prelude}}
-{{#vendorExtensions.py.urlPaged}}
+{{#vendorExtensions.py.when.urlPagedFlag}}
         if page_url is not None:
             path = page_url
             query_params.clear()
             if options is not None and options.raw_query:
                 # The next URL is used as given, so the raw query is not appended again.
                 options = _replace_options(options, raw_query=None)
-{{/vendorExtensions.py.urlPaged}}
-{{#vendorExtensions.py.multipleSuccesses}}
+{{/vendorExtensions.py.when.urlPagedFlag}}
+{{#vendorExtensions.py.when.multipleSuccessesFlag}}
         def decode_success(status_code: int, body: str) -> Any:
             """Decode the body by the status code the server answered with."""
 {{#vendorExtensions.py.successResponses}}
@@ -369,11 +369,11 @@ class {{classname}}(BaseApi):
 {{/vendorExtensions.py.successResponses}}
             return self._object_serializer.deserialize(body, '{{{vendorExtensions.op.successUnionType}}}')
 
-{{/vendorExtensions.py.multipleSuccesses}}
-{{#vendorExtensions.py.typedErrors}}
+{{/vendorExtensions.py.when.multipleSuccessesFlag}}
+{{#vendorExtensions.py.when.typedErrors}}
         from .. import errors as _errors
 
-{{/vendorExtensions.py.typedErrors}}
+{{/vendorExtensions.py.when.typedErrors}}
         return await self._invoke_api_for_{{vendorExtensions.py.resultInvoker}}(
             '{{httpMethod}}',
             path,
@@ -381,30 +381,30 @@ class {{classname}}(BaseApi):
             header_params,
             body,
             [{{#vendorExtensions.py.produces}}'{{{mediaType}}}'{{{separator}}}{{/vendorExtensions.py.produces}}],
-            {{#vendorExtensions.py.when.contentTypeChoice}}content_type{{/vendorExtensions.py.when.contentTypeChoice}}{{#vendorExtensions.py.fixedContentType}}'{{{vendorExtensions.op.effectiveConsumes}}}'{{/vendorExtensions.py.fixedContentType}},
-{{#vendorExtensions.py.decoded}}
-            {{#vendorExtensions.py.returning}}'{{{returnType}}}'{{/vendorExtensions.py.returning}}{{#vendorExtensions.py.returningNothing}}None{{/vendorExtensions.py.returningNothing}},
-{{/vendorExtensions.py.decoded}}
-            {{#vendorExtensions.py.anonymous}}NO_AUTH{{/vendorExtensions.py.anonymous}}{{#vendorExtensions.py.when.combinedSchemes}}self._requirement_authenticator({{#vendorExtensions.py.securityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{{separator}}}{{/schemeIds}}){{{separator}}}{{/vendorExtensions.py.securityAlternatives}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.combinedSchemes}}{{#vendorExtensions.py.when.singleSchemes}}self._scheme_authenticator({{#vendorExtensions.py.schemeOrder}}"{{{schemeLiteral}}}"{{{separator}}}{{/vendorExtensions.py.schemeOrder}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.singleSchemes}}{{#vendorExtensions.py.when.unnamedSchemes}}None{{/vendorExtensions.py.when.unnamedSchemes}},
-{{#vendorExtensions.py.rawBodies}}
+            {{#vendorExtensions.py.when.contentTypeChoice}}content_type{{/vendorExtensions.py.when.contentTypeChoice}}{{#vendorExtensions.py.when.fixedContentTypeFlag}}'{{{vendorExtensions.op.effectiveConsumes}}}'{{/vendorExtensions.py.when.fixedContentTypeFlag}},
+{{#vendorExtensions.py.when.decoded}}
+            {{#vendorExtensions.py.when.returningFlag}}'{{{returnType}}}'{{/vendorExtensions.py.when.returningFlag}}{{#vendorExtensions.py.when.returningNothingFlag}}None{{/vendorExtensions.py.when.returningNothingFlag}},
+{{/vendorExtensions.py.when.decoded}}
+            {{#vendorExtensions.py.when.anonymous}}NO_AUTH{{/vendorExtensions.py.when.anonymous}}{{#vendorExtensions.py.when.combinedSchemes}}self._requirement_authenticator({{#vendorExtensions.py.securityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{{separator}}}{{/schemeIds}}){{{separator}}}{{/vendorExtensions.py.securityAlternatives}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.combinedSchemes}}{{#vendorExtensions.py.when.singleSchemes}}self._scheme_authenticator({{#vendorExtensions.py.schemeOrder}}"{{{schemeLiteral}}}"{{{separator}}}{{/vendorExtensions.py.schemeOrder}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.singleSchemes}}{{#vendorExtensions.py.when.unnamedSchemes}}None{{/vendorExtensions.py.when.unnamedSchemes}},
+{{#vendorExtensions.py.when.rawBodiesFlag}}
             raw_body=True,
-{{/vendorExtensions.py.rawBodies}}
+{{/vendorExtensions.py.when.rawBodiesFlag}}
             operation_name='{{operationId}}',
             operation_id={{{vendorExtensions.py.operationIdLiteral}}},
             url_template={{{vendorExtensions.py.pathLiteral}}},
             request_options=options,
-{{#vendorExtensions.py.multipleSuccesses}}
+{{#vendorExtensions.py.when.multipleSuccessesFlag}}
             decode_success=decode_success,
-{{/vendorExtensions.py.multipleSuccesses}}
-{{#vendorExtensions.py.typedErrors}}
+{{/vendorExtensions.py.when.multipleSuccessesFlag}}
+{{#vendorExtensions.py.when.typedErrors}}
             error_schemas={
 {{#vendorExtensions.op.errorSchemaResponses}}
                 '{{{status}}}': _errors.{{{schemaClassName}}}.from_error_response,
 {{/vendorExtensions.op.errorSchemaResponses}}
             },
-{{/vendorExtensions.py.typedErrors}}
+{{/vendorExtensions.py.when.typedErrors}}
         )
-{{/vendorExtensions.py.standard}}
+{{/vendorExtensions.py.when.standard}}
 {{#vendorExtensions.py.when.paginated}}
 {{>api/operation_pages}}
 {{/vendorExtensions.py.when.paginated}}

@@ -226,7 +226,7 @@ class RustClientViewTest {
 
     @Test
     void theValidatorIsWrittenOnlyForModelsWithChecks() {
-        assertEquals(YES, view.unconstrained());
+        assertEquals(YES, view.when().getOrDefault("unconstrained", java.util.List.of()));
         decided(Map.of("hasConstraintModels", true,
                 "constraintModels", List.of(new org.openapitools.codegen.CodegenModel())));
         assertEquals(1, view.constraintModels().size());

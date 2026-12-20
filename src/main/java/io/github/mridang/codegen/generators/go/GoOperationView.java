@@ -82,13 +82,13 @@ public final class GoOperationView {
     }
 
     /** One item when the call options include the request content type. */
-    public List<Boolean> contentTypeOptions() {
-        return OptionalBlock.when(OptionalBlock.isSet(op.vendorExtensions.get("hasMultipleConsumes")));
+    public boolean contentTypeOptions() {
+        return OptionalBlock.isSet(op.vendorExtensions.get("hasMultipleConsumes"));
     }
 
     /** One item when the call options include the options of every stream. */
-    public List<Boolean> streamOptions() {
-        return OptionalBlock.when(OptionalBlock.isSet(decisions().get("streamOnly")));
+    public boolean streamOptions() {
+        return OptionalBlock.isSet(decisions().get("streamOnly"));
     }
 
     /** One item when the call options include the reconnection options of an event stream. */
@@ -162,8 +162,8 @@ public final class GoOperationView {
     }
 
     /** One item when the operation has the plain method and its WithHTTPInfo variant. */
-    public List<Boolean> plainMethods() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decisions().get("streamOnly")));
+    public boolean plainMethodsFlag() {
+        return !OptionalBlock.isSet(decisions().get("streamOnly"));
     }
 
     /** The OAuth scopes of the operation, when its security requirement names some. */
@@ -252,8 +252,8 @@ public final class GoOperationView {
     }
 
     /** One item when the operation is declared to take no authentication. */
-    public List<Boolean> noAuth() {
-        return OptionalBlock.when(unauthenticated());
+    public boolean noAuth() {
+        return unauthenticated();
     }
 
     /** One item when the operation takes the authentication of the client. */
@@ -384,8 +384,8 @@ public final class GoOperationView {
     }
 
     /** One item when the signature takes options that hold parameters. */
-    public List<Boolean> optionsDocs() {
-        return OptionalBlock.when(takesOptions() && OptionalBlock.isSet(decided().opHasOptionsParam()));
+    public boolean optionsDocsFlag() {
+        return takesOptions() && OptionalBlock.isSet(decided().opHasOptionsParam());
     }
 
     /** One item when the signature takes options that hold no parameters. */
@@ -453,8 +453,8 @@ public final class GoOperationView {
     }
 
     /** One item when the operation returns nothing. */
-    public List<Boolean> returningNothing() {
-        return OptionalBlock.when(returned() == null);
+    public boolean returningNothingFlag() {
+        return returned() == null;
     }
 
     /** The type whose zero value needs a variable, when the result is returned by value. */
@@ -473,8 +473,8 @@ public final class GoOperationView {
     }
 
     /** One item when the request is sent by the method that fetches one page of a URL-paged list. */
-    public List<Boolean> urlPaged() {
-        return OptionalBlock.when(isUrlPaged());
+    public boolean urlPagedFlag() {
+        return isUrlPaged();
     }
 
     /** One item when the request is sent by the WithHTTPInfo method itself. */
@@ -500,13 +500,13 @@ public final class GoOperationView {
     }
 
     /** One item when the operation takes a server override. */
-    public List<Boolean> serverOverrides() {
-        return OptionalBlock.when(op.servers != null && !op.servers.isEmpty());
+    public boolean serverOverridesFlag() {
+        return op.servers != null && !op.servers.isEmpty();
     }
 
     /** One item when a required parameter is carried on the options. */
-    public List<Boolean> requiredOptions() {
-        return OptionalBlock.when(OptionalBlock.isSet(op.vendorExtensions.get("hasRequiredOptionsParam")));
+    public boolean requiredOptionsFlag() {
+        return OptionalBlock.isSet(op.vendorExtensions.get("hasRequiredOptionsParam"));
     }
 
     private static Map<String, Object> guard(CodegenParameter p, boolean nullableText, boolean text,
@@ -563,8 +563,8 @@ public final class GoOperationView {
     }
 
     /** One item when the operation has cookie parameters. */
-    public List<Boolean> cookies() {
-        return OptionalBlock.when(!op.cookieParams.isEmpty());
+    public boolean cookiesFlag() {
+        return !op.cookieParams.isEmpty();
     }
 
 
@@ -651,14 +651,14 @@ public final class GoOperationView {
     }
 
     /** One item when the request body is sent as raw bytes. */
-    public List<Boolean> rawBodies() {
-        return OptionalBlock.when(!op.getHasFormParams() && op.bodyParam != null
-                && decided(op.bodyParam).paramBinary());
+    public boolean rawBodiesFlag() {
+        return !op.getHasFormParams() && op.bodyParam != null
+                && decided(op.bodyParam).paramBinary();
     }
 
     /** One item when the caller chooses among several request content types. */
-    public List<Boolean> contentTypeSelections() {
-        return OptionalBlock.when(OptionalBlock.isSet(op.vendorExtensions.get("hasMultipleConsumes")));
+    public boolean contentTypeSelections() {
+        return OptionalBlock.isSet(op.vendorExtensions.get("hasMultipleConsumes"));
     }
 
     /** The declared request media types, each with the separator that follows it. */

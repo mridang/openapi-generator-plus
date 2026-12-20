@@ -114,20 +114,20 @@ class DartOperationViewTest {
 
   @Test
   void aDeprecatedOperationIsMarked() {
-    assertThat(view.deprecated()).isEmpty();
+    assertThat(view.when().getOrDefault("deprecatedFlag", java.util.List.of())).isEmpty();
     op.isDeprecated = true;
-    assertThat(view.deprecated()).hasSize(1);
+    assertThat(view.when().getOrDefault("deprecatedFlag", java.util.List.of())).hasSize(1);
   }
 
   @Test
   void theReturnTypeDecidesTheResult() {
     assertThat(view.resultType()).isEqualTo("void");
     assertThat(view.returnTypeName()).isEmpty();
-    assertThat(view.returningNothing()).hasSize(1);
+    assertThat(view.when().getOrDefault("returningNothingFlag", java.util.List.of())).hasSize(1);
     op.returnType = "Pet";
     assertThat(view.resultType()).isEqualTo("Pet");
     assertThat(view.returning()).hasSize(1);
-    assertThat(view.returningNothing()).isEmpty();
+    assertThat(view.when().getOrDefault("returningNothingFlag", java.util.List.of())).isEmpty();
   }
 
   private void arguments(String... names) {
@@ -385,26 +385,26 @@ class DartOperationViewTest {
   void securedServerAndCookiePartsFollowTheOperation() {
     assertThat(view.when().getOrDefault("schemeSecured", java.util.List.of())).isEmpty();
     assertThat(view.when().getOrDefault("serverSelection", java.util.List.of())).isEmpty();
-    assertThat(view.cookies()).isEmpty();
+    assertThat(view.when().getOrDefault("cookiesFlag", java.util.List.of())).isEmpty();
     op.hasAuthMethods = true;
     op.servers = List.of(new org.openapitools.codegen.CodegenServer());
     op.cookieParams = List.of(new CodegenParameter());
     assertThat(view.when().getOrDefault("schemeSecured", java.util.List.of())).hasSize(1);
     assertThat(view.when().getOrDefault("serverSelection", java.util.List.of())).hasSize(1);
-    assertThat(view.cookies()).hasSize(1);
+    assertThat(view.when().getOrDefault("cookiesFlag", java.util.List.of())).hasSize(1);
   }
 
   @Test
   void theRequestBodyIsAFormOneArgumentOrNothing() {
-    assertThat(view.noBody()).hasSize(1);
+    assertThat(view.when().getOrDefault("noBodyFlag", java.util.List.of())).hasSize(1);
     assertThat(view.bodyNames()).isEmpty();
     op.bodyParam = new CodegenParameter();
     op.bodyParam.paramName = "pet";
     assertThat(view.bodyNames()).containsExactly("pet");
-    assertThat(view.noBody()).isEmpty();
+    assertThat(view.when().getOrDefault("noBodyFlag", java.util.List.of())).isEmpty();
     op.bodyParam = null;
     op.formParams = List.of(new CodegenParameter());
-    assertThat(view.form()).hasSize(1);
+    assertThat(view.when().getOrDefault("formFlag", java.util.List.of())).hasSize(1);
     assertThat(view.bodyNames()).isEmpty();
     assertThat(view.binaryFormFields()).isEmpty();
   }

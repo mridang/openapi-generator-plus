@@ -225,7 +225,7 @@ public final class {{operations.classname}}: BaseApi, {{operations.classname}}Pr
 {{#vendorExtensions.swiftView.binaryStreams}}
         return try await invokeAPIForStream(params)
 {{/vendorExtensions.swiftView.binaryStreams}}
-{{#vendorExtensions.swiftView.decodedResults}}
+{{#vendorExtensions.swiftView.when.decodedResultsFlag}}
 {{#vendorExtensions.swiftView.tupleReturns}}
         let boxed = try await invokeAPIForResult(params, as: {{{.}}}TupleBox.self)
         return ApiResult(
@@ -234,7 +234,7 @@ public final class {{operations.classname}}: BaseApi, {{operations.classname}}Pr
 {{#vendorExtensions.swiftView.plainReturns}}
         return try await invokeAPIForResult(params, as: {{{.}}}.self)
 {{/vendorExtensions.swiftView.plainReturns}}
-{{/vendorExtensions.swiftView.decodedResults}}
+{{/vendorExtensions.swiftView.when.decodedResultsFlag}}
 {{/vendorExtensions.swiftView.when.singleSuccesses}}
 {{/vendorExtensions.swiftView.returns}}
 {{#vendorExtensions.swiftView.voids}}

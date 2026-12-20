@@ -57,9 +57,9 @@ class JavaOperationViewTest {
 
     @Test
     void scopesAreNotedWhenTheOperationSummarisesThem() {
-        assertEquals(NO, view.scopeNotes());
+        assertEquals(NO, view.when().getOrDefault("scopeNotesFlag", java.util.List.of()));
         decorators.put("hasScopeSummary", true);
-        assertEquals(YES, view.scopeNotes());
+        assertEquals(YES, view.when().getOrDefault("scopeNotesFlag", java.util.List.of()));
     }
 
     @Test
@@ -73,9 +73,9 @@ class JavaOperationViewTest {
 
     @Test
     void deprecationIsPrintedForADeprecatedOperation() {
-        assertEquals(NO, view.deprecated());
+        assertEquals(NO, view.when().getOrDefault("deprecatedFlag", java.util.List.of()));
         operation.isDeprecated = true;
-        assertEquals(YES, view.deprecated());
+        assertEquals(YES, view.when().getOrDefault("deprecatedFlag", java.util.List.of()));
     }
 
     @Test
@@ -186,32 +186,32 @@ class JavaOperationViewTest {
 
     @Test
     void theAuthenticationCaseIsExactlyOne() {
-        assertEquals(YES, view.defaultAuth());
+        assertEquals(YES, view.when().getOrDefault("defaultAuth", java.util.List.of()));
         decorators.put("hasSecuritySchemes", true);
-        assertEquals(YES, view.schemeAuth());
-        assertEquals(NO, view.defaultAuth());
+        assertEquals(YES, view.when().getOrDefault("schemeAuthFlag", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("defaultAuth", java.util.List.of()));
         decorators.put("hasAllOfGroup", true);
-        assertEquals(YES, view.requirementAuth());
-        assertEquals(NO, view.schemeAuth());
+        assertEquals(YES, view.when().getOrDefault("requirementAuthFlag", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("schemeAuthFlag", java.util.List.of()));
         decorators.put("securityNone", true);
         assertEquals(YES, view.when().getOrDefault("callAnonymous", List.of()));
-        assertEquals(NO, view.requirementAuth());
+        assertEquals(NO, view.when().getOrDefault("requirementAuthFlag", java.util.List.of()));
     }
 
     @Test
     void theBodyArgumentIsTheFormTheParameterOrNothing() {
-        assertEquals(YES, view.noBody());
+        assertEquals(YES, view.when().getOrDefault("noBodyFlag", java.util.List.of()));
         operation.bodyParam = new CodegenParameter();
         assertEquals(List.of(operation.bodyParam), view.directBody());
         operation.formParams = List.of(new CodegenParameter());
         assertEquals(YES, view.when().getOrDefault("getHasFormParams", List.of()));
         assertEquals(List.of(), view.directBody());
-        assertEquals(NO, view.noBody());
+        assertEquals(NO, view.when().getOrDefault("noBodyFlag", java.util.List.of()));
     }
 
     @Test
     void theContentTypeIsFixedUnlessTheCallerChooses() {
-        assertEquals(YES, view.fixedContentType());
+        assertEquals(YES, view.when().getOrDefault("fixedContentTypeFlag", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("selectableContentType", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("exactContentTypeCheck", java.util.List.of()));
         operation.vendorExtensions.put("hasMultipleConsumes", true);
@@ -242,12 +242,12 @@ class JavaOperationViewTest {
 
     @Test
     void theTerminatorIsPrintedWhenConfigured() {
-        assertEquals(YES, view.noTerminator());
+        assertEquals(YES, view.when().getOrDefault("noTerminatorFlag", java.util.List.of()));
         assertEquals(List.of(), view.terminators());
         final JavaOperationView configured =
                 new JavaOperationView(operation, new DocText(JavaModelDescriptor.DESCRIPTOR), "[DONE]");
         assertEquals(List.of("[DONE]"), configured.terminators());
-        assertEquals(NO, configured.noTerminator());
+        assertEquals(NO, configured.when().getOrDefault("noTerminatorFlag", java.util.List.of()));
     }
 
     @Test
@@ -312,9 +312,9 @@ class JavaOperationViewTest {
         decorators.put("hasPagesMethod", true);
         assertEquals(YES, view.when().getOrDefault("callPaged", List.of()));
         decorators.put("pagination", Map.of("isToken", true));
-        assertEquals(YES, view.tokenPaging());
+        assertEquals(YES, view.when().getOrDefault("tokenPagingFlag", java.util.List.of()));
         decorators.put("pagination", Map.of("isId", true));
-        assertEquals(YES, view.idPaging());
+        assertEquals(YES, view.when().getOrDefault("idPagingFlag", java.util.List.of()));
         decorators.put("pagination", Map.of("isOffset", true));
         assertEquals(YES, view.when().getOrDefault("offsetPagingWithoutMore", java.util.List.of()));
         decorators.put("pagination", Map.of("isOffset", true, "hasHasMore", true));
@@ -324,15 +324,15 @@ class JavaOperationViewTest {
         decorators.put("pagination", Map.of("isPage", true, "hasHasMore", true));
         assertEquals(YES, view.when().getOrDefault("numberPagingWithMore", java.util.List.of()));
         decorators.put("pagination", Map.of("isLink", true, "isUrlPaged", true));
-        assertEquals(YES, view.linkPaging());
+        assertEquals(YES, view.when().getOrDefault("linkPagingFlag", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("linkPagingOfProperty", java.util.List.of()));
-        assertEquals(YES, view.urlPaged());
+        assertEquals(YES, view.when().getOrDefault("urlPagedFlag", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("urlPagedInfoMethod", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("plainInfoMethod", java.util.List.of()));
         decorators.put("pagination", Map.of("isLink", true, "itemsFromBody", true));
         assertEquals(YES, view.when().getOrDefault("linkPagingOfBody", java.util.List.of()));
         decorators.put("pagination", Map.of("isBody", true));
-        assertEquals(YES, view.bodyPaging());
+        assertEquals(YES, view.when().getOrDefault("bodyPagingFlag", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("bodyPagingByText", java.util.List.of()));
         decorators.put("pagination", Map.of("isBody", true, "nextUrlIsUri", true));
         assertEquals(YES, view.when().getOrDefault("bodyPagingByUri", java.util.List.of()));

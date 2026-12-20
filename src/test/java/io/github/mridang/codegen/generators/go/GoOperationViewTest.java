@@ -108,12 +108,12 @@ class GoOperationViewTest {
 
   @Test
   void theOptionsLineSaysWhetherTheOptionsHoldParameters() {
-    assertEquals(OFF, view().optionsDocs());
+    assertEquals(OFF, view().when().getOrDefault("optionsDocsFlag", java.util.List.of()));
     assertEquals(OFF, view().when().getOrDefault("emptyOptionsDocs", java.util.List.of()));
     decisions.put("signatureArgs", List.of(Map.of("decidedSlot", DecidedArgumentSlot.class.cast(slot()))));
     assertEquals(ON, view().when().getOrDefault("emptyOptionsDocs", java.util.List.of()));
     decisions.put("hasOptionsParam", true);
-    assertEquals(ON, view().optionsDocs());
+    assertEquals(ON, view().when().getOrDefault("optionsDocsFlag", java.util.List.of()));
     assertEquals(OFF, view().when().getOrDefault("emptyOptionsDocs", java.util.List.of()));
   }
 
@@ -181,7 +181,7 @@ class GoOperationViewTest {
   @Test
   void theResultIsDecodedStreamedOrEmpty() {
     assertEquals(ON, view().when().getOrDefault("emptyResults", java.util.List.of()));
-    assertEquals(ON, view().returningNothing());
+    assertEquals(ON, view().when().getOrDefault("returningNothingFlag", java.util.List.of()));
     op.returnType = "Pet";
     assertEquals(List.of("Pet"), view().returning());
     assertEquals(List.of("Pet"), view().decodedResults());
@@ -204,7 +204,7 @@ class GoOperationViewTest {
     assertEquals(ON, view().when().getOrDefault("directlySent", java.util.List.of()));
     decisions.put("pagination", Map.of("urlPaged", true));
     op.vendorExtensions.put("decided", new DecidedOperationView(op, decisions::get));
-    assertEquals(view().urlPaged().isEmpty(), !view().when().getOrDefault("directlySent", java.util.List.of()).isEmpty());
+    assertEquals(view().when().getOrDefault("urlPagedFlag", java.util.List.of()).isEmpty(), !view().when().getOrDefault("directlySent", java.util.List.of()).isEmpty());
   }
 
   @Test
@@ -218,15 +218,15 @@ class GoOperationViewTest {
 
   @Test
   void serversRequiredOptionsAndCookiesAreOptionalBlocks() {
-    assertEquals(OFF, view().serverOverrides());
-    assertEquals(OFF, view().requiredOptions());
-    assertEquals(OFF, view().cookies());
+    assertEquals(OFF, view().when().getOrDefault("serverOverridesFlag", java.util.List.of()));
+    assertEquals(OFF, view().when().getOrDefault("requiredOptionsFlag", java.util.List.of()));
+    assertEquals(OFF, view().when().getOrDefault("cookiesFlag", java.util.List.of()));
     op.servers = List.of(new CodegenServer());
     op.vendorExtensions.put("hasRequiredOptionsParam", true);
     op.cookieParams = new ArrayList<>(List.of(param("Session", false)));
-    assertEquals(ON, view().serverOverrides());
-    assertEquals(ON, view().requiredOptions());
-    assertEquals(ON, view().cookies());
+    assertEquals(ON, view().when().getOrDefault("serverOverridesFlag", java.util.List.of()));
+    assertEquals(ON, view().when().getOrDefault("requiredOptionsFlag", java.util.List.of()));
+    assertEquals(ON, view().when().getOrDefault("cookiesFlag", java.util.List.of()));
   }
 
   @Test
@@ -266,19 +266,19 @@ class GoOperationViewTest {
     op.bodyParam = param("Pet", true);
     assertEquals(OFF, view().when().getOrDefault("absentBodies", java.util.List.of()));
     assertEquals(List.of("pet"), view().argumentBodies());
-    assertEquals(OFF, view().rawBodies());
+    assertEquals(OFF, view().when().getOrDefault("rawBodiesFlag", java.util.List.of()));
     op.bodyParam.isBinary = true;
     op.bodyParam.vendorExtensions.put("decided", DecidedParameter.of(op.bodyParam, "string", "getX", false));
     assertEquals(OptionalBlock.isSet(((DecidedParameter) op.bodyParam.vendorExtensions.get("decided")).paramBinary())
-        ? ON : OFF, view().rawBodies());
+        ? ON : OFF, view().when().getOrDefault("rawBodiesFlag", java.util.List.of()));
   }
 
   @Test
   void contentTypeSelectionIsExactUnlessARangeIsDeclared() {
-    assertEquals(OFF, view().contentTypeSelections());
+    assertEquals(OFF, view().when().getOrDefault("contentTypeSelections", java.util.List.of()));
     op.vendorExtensions.put("hasMultipleConsumes", true);
     decisions.put("hasMediaRangeConsumes", true);
-    assertEquals(ON, view().contentTypeSelections());
+    assertEquals(ON, view().when().getOrDefault("contentTypeSelections", java.util.List.of()));
   }
 
   @Test
@@ -304,12 +304,12 @@ class GoOperationViewTest {
   @Test
   void theCallOptionsFollowTheStreamKindAndTheContentTypes() {
     final GoOperationView plain = decidedBy(java.util.Map.of(), null, false);
-    assertThat(plain.contentTypeOptions()).isEmpty();
-    assertThat(plain.streamOptions()).isEmpty();
+    assertThat(plain.when().getOrDefault("contentTypeOptions", java.util.List.of())).isEmpty();
+    assertThat(plain.when().getOrDefault("streamOptions", java.util.List.of())).isEmpty();
     assertThat(plain.when().getOrDefault("reconnectionOptions", java.util.List.of())).isEmpty();
     final GoOperationView events = decidedBy(java.util.Map.of("streamOnly", true, "streamsSse", true), null, true);
-    assertThat(events.contentTypeOptions()).hasSize(1);
-    assertThat(events.streamOptions()).hasSize(1);
+    assertThat(events.when().getOrDefault("contentTypeOptions", java.util.List.of())).hasSize(1);
+    assertThat(events.when().getOrDefault("streamOptions", java.util.List.of())).hasSize(1);
     assertThat(events.when().getOrDefault("reconnectionOptions", java.util.List.of())).hasSize(1);
   }
 
@@ -347,7 +347,7 @@ class GoOperationViewTest {
     final GoOperationView plain = decidedBy(java.util.Map.of(), null, false);
     assertThat(plain.when().getOrDefault("voidResults", java.util.List.of())).hasSize(1);
     assertThat(plain.when().getOrDefault("valueResults", java.util.List.of())).isEmpty();
-    assertThat(plain.plainMethods()).hasSize(1);
+    assertThat(plain.when().getOrDefault("plainMethodsFlag", java.util.List.of())).hasSize(1);
     assertThat(plain.streamMethods()).isEmpty();
     assertThat(plain.when().getOrDefault("scopeless", java.util.List.of())).hasSize(1);
     assertThat(plain.scopes()).isEmpty();
@@ -356,7 +356,7 @@ class GoOperationViewTest {
     assertThat(other.when().getOrDefault("valueResults", java.util.List.of())).hasSize(1);
     assertThat(other.when().getOrDefault("voidResults", java.util.List.of())).isEmpty();
     assertThat(other.streamMethods()).containsExactly("PingStream");
-    assertThat(other.plainMethods()).isEmpty();
+    assertThat(other.when().getOrDefault("plainMethodsFlag", java.util.List.of())).isEmpty();
     assertThat(other.scopes()).containsExactly("read");
     assertThat(other.when().getOrDefault("scopeless", java.util.List.of())).isEmpty();
   }
@@ -408,13 +408,13 @@ class GoOperationViewTest {
   void theAuthContentTypeAndPagingSummaryFollowTheOperation() {
     final GoOperationView open = decidedBy(
         java.util.Map.of("securityNone", true, "effectiveConsumes", "application/json"), null, false);
-    assertThat(open.noAuth()).hasSize(1);
+    assertThat(open.when().getOrDefault("noAuth", java.util.List.of())).hasSize(1);
     assertThat(open.when().getOrDefault("clientAuth", java.util.List.of())).isEmpty();
     assertThat(open.fixedContentTypes()).containsExactly("application/json");
     assertThat(open.when().getOrDefault("chosenContentTypes", java.util.List.of())).isEmpty();
     assertThat(open.when().getOrDefault("unsummarised", java.util.List.of())).hasSize(1);
     final GoOperationView chosen = decidedBy(java.util.Map.of(), null, true);
-    assertThat(chosen.noAuth()).isEmpty();
+    assertThat(chosen.when().getOrDefault("noAuth", java.util.List.of())).isEmpty();
     assertThat(chosen.when().getOrDefault("clientAuth", java.util.List.of())).hasSize(1);
     assertThat(chosen.fixedContentTypes()).isEmpty();
     assertThat(chosen.when().getOrDefault("chosenContentTypes", java.util.List.of())).hasSize(1);

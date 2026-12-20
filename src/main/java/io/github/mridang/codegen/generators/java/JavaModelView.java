@@ -63,33 +63,33 @@ public final class JavaModelView {
     }
 
     /** One item when the file declares imports. */
-    public List<Boolean> importBlocks() {
-        return when(Boolean.TRUE.equals(model.vendorExtensions.get("hasImportLines")));
+    public boolean importBlocks() {
+        return Boolean.TRUE.equals(model.vendorExtensions.get("hasImportLines"));
     }
 
     /** One item when the model is an enum. */
-    public List<Boolean> enumeration() {
-        return when(isEnumeration());
+    public boolean enumerationFlag() {
+        return isEnumeration();
     }
 
     /** One item when the model is a tuple written as a record. */
-    public List<Boolean> tuple() {
-        return when(isPositional());
+    public boolean tupleFlag() {
+        return isPositional();
     }
 
     /** One item when the model is a oneOf union. */
-    public List<Boolean> exclusiveUnion() {
-        return when(plain() && decided().exclusiveUnion());
+    public boolean exclusiveUnionFlag() {
+        return plain() && decided().exclusiveUnion();
     }
 
     /** One item when the model is an anyOf union. */
-    public List<Boolean> inclusiveUnion() {
-        return when(plain() && decided().inclusiveUnion());
+    public boolean inclusiveUnionFlag() {
+        return plain() && decided().inclusiveUnion();
     }
 
     /** One item when the model is an object. */
-    public List<Boolean> object() {
-        return when(plain() && decided().object());
+    public boolean objectFlag() {
+        return plain() && decided().object();
     }
 
     /** The description of an enum that has one. */
@@ -428,8 +428,8 @@ public final class JavaModelView {
     }
 
     /** One item when the undeclared properties are read by their declared type. */
-    public List<Boolean> typedExtras() {
-        return when(textExtras().isEmpty());
+    public boolean typedExtras() {
+        return textExtras().isEmpty();
     }
 
 

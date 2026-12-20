@@ -15,9 +15,9 @@ import (
 {{#operations.decided.clientOwnImports}}
 	. "{{packageName}}/pkg/{{{.}}}"
 {{/operations.decided.clientOwnImports}}
-{{#goFile.optionsImports}}
+{{#goFile.when.optionsImportsFlag}}
 	opts "{{packageName}}/pkg/options"
-{{/goFile.optionsImports}}
+{{/goFile.when.optionsImportsFlag}}
 )
 
 {{#operations.serverTypeDefs}}
@@ -76,9 +76,9 @@ func (s {{serverTypeName}}{{variantName}}) GetUrl() string {
 {{#goFile.tagDescriptionComments}}
 // {{{.}}}
 {{/goFile.tagDescriptionComments}}
-{{#goFile.tagParents}}
+{{#goFile.when.tagParentsFlag}}
 // It belongs to the {{{operations.decided.clientTagParentComment}}} API group.
-{{/goFile.tagParents}}
+{{/goFile.when.tagParentsFlag}}
 {{#goFile.tagExternalDocs}}
 // See {{url}} {{{line}}}
 {{/goFile.tagExternalDocs}}
@@ -139,13 +139,13 @@ var _ {{operations.classname}}Interface = (*{{operations.classname}})(nil)
 {{#vendorExtensions.go.argumentDocs}}
 // param {{paramName}}: {{{line}}}
 {{/vendorExtensions.go.argumentDocs}}
-{{#vendorExtensions.go.optionsDocs}}
+{{#vendorExtensions.go.when.optionsDocsFlag}}
 // param options: Options for query, header, form, and cookie parameters.
-{{/vendorExtensions.go.optionsDocs}}
+{{/vendorExtensions.go.when.optionsDocsFlag}}
 {{#vendorExtensions.go.when.emptyOptionsDocs}}
 // param options: Options for this operation; it has no parameters of its own, so pass nil.
 {{/vendorExtensions.go.when.emptyOptionsDocs}}
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries{{#vendorExtensions.go.contentTypeOptions}} and WithRequestContentType{{/vendorExtensions.go.contentTypeOptions}}{{#vendorExtensions.go.streamOptions}}, WithIdleTimeout and WithMaxEventBytes{{/vendorExtensions.go.streamOptions}}{{#vendorExtensions.go.when.reconnectionOptions}}, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID{{/vendorExtensions.go.when.reconnectionOptions}}.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries{{#vendorExtensions.go.when.contentTypeOptions}} and WithRequestContentType{{/vendorExtensions.go.when.contentTypeOptions}}{{#vendorExtensions.go.when.streamOptions}}, WithIdleTimeout and WithMaxEventBytes{{/vendorExtensions.go.when.streamOptions}}{{#vendorExtensions.go.when.reconnectionOptions}}, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID{{/vendorExtensions.go.when.reconnectionOptions}}.
 {{#allParams}}
 {{#vendorExtensions.decided.namedExamples}}
 // Example for `{{paramName}}` — {{{summary}}}: {{{value}}}
@@ -207,7 +207,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.streamMethodName}}(ctx 
 		body:         requestBody,
 		accepts:      []string{ {{#vendorExtensions.go.accepts}}"{{{mediaType}}}"{{separator}}{{/vendorExtensions.go.accepts}} },
 		contentType:  {{#vendorExtensions.go.when.chosenContentTypes}}requestContentTypeValue{{/vendorExtensions.go.when.chosenContentTypes}}{{#vendorExtensions.go.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.go.fixedContentTypes}},
-		auth:         {{#vendorExtensions.go.noAuth}}noAuth{{/vendorExtensions.go.noAuth}}{{#vendorExtensions.go.when.clientAuth}}nil{{/vendorExtensions.go.when.clientAuth}},
+		auth:         {{#vendorExtensions.go.when.noAuth}}noAuth{{/vendorExtensions.go.when.noAuth}}{{#vendorExtensions.go.when.clientAuth}}nil{{/vendorExtensions.go.when.clientAuth}},
 		schemes:      []string{ {{#vendorExtensions.go.schemes}}"{{{name}}}"{{separator}}{{/vendorExtensions.go.schemes}} },
 		schemeGroups: [][]string{ {{#vendorExtensions.go.schemeGroups}}{ {{#schemeIds}}"{{{schemeId}}}"{{separator}}{{/schemeIds}} }, {{/vendorExtensions.go.schemeGroups}} },{{#vendorExtensions.op.scopedCalls}}
 		scopes:       map[string][]string{ {{#schemes}}"{{{schemeLiteral}}}": { {{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}} }{{{separator}}}{{/schemes}} },{{/vendorExtensions.op.scopedCalls}}
@@ -251,10 +251,10 @@ func (a *{{operations.classname}}) {{operationId}}(ctx context.Context, {{#vendo
 	}
 	return {{#vendorExtensions.go.when.emptyZeros}}*{{/vendorExtensions.go.when.emptyZeros}}result.Data, nil
 {{/vendorExtensions.go.returning}}
-{{#vendorExtensions.go.returningNothing}}
+{{#vendorExtensions.go.when.returningNothingFlag}}
 	_ = result
 	return nil
-{{/vendorExtensions.go.returningNothing}}
+{{/vendorExtensions.go.when.returningNothingFlag}}
 }
 
 // {{operationId}}WithHTTPInfo performs the {{operationId}} operation and returns the full API result.
@@ -262,7 +262,7 @@ func (a *{{operations.classname}}) {{operationId}}(ctx context.Context, {{#vendo
 //
 // Deprecated: This operation is deprecated.
 {{/vendorExtensions.go.deprecations}}
-{{#vendorExtensions.go.urlPaged}}
+{{#vendorExtensions.go.when.urlPagedFlag}}
 func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{#vendorExtensions.go.when.valueResults}}{{{returnType}}}{{/vendorExtensions.go.when.valueResults}}{{#vendorExtensions.go.when.voidResults}}any{{/vendorExtensions.go.when.voidResults}}], error) {
 	return a.fetch{{operationId}}Page(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}nil, callOptions...)
 }
@@ -270,19 +270,19 @@ func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Conte
 /* fetch{{operationId}}Page sends one page of the list: the first when pageURL is nil,
  * else the URL the Link header of the page before it named. */
 func (a *{{operations.classname}}) fetch{{operationId}}Page(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL *string, callOptions ...RequestOption) (_ *ApiResult[{{#vendorExtensions.go.when.valueResults}}{{{returnType}}}{{/vendorExtensions.go.when.valueResults}}{{#vendorExtensions.go.when.voidResults}}any{{/vendorExtensions.go.when.voidResults}}], callErr error) {
-{{/vendorExtensions.go.urlPaged}}
+{{/vendorExtensions.go.when.urlPagedFlag}}
 {{#vendorExtensions.go.when.directlySent}}
 func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (_ *ApiResult[{{#vendorExtensions.go.when.valueResults}}{{{returnType}}}{{/vendorExtensions.go.when.valueResults}}{{#vendorExtensions.go.when.voidResults}}any{{/vendorExtensions.go.when.voidResults}}], callErr error) {
 {{/vendorExtensions.go.when.directlySent}}
 {{>api/operation_prelude}}
-{{#vendorExtensions.go.urlPaged}}
+{{#vendorExtensions.go.when.urlPagedFlag}}
 	if pageURL != nil {
 		path = *pageURL
 		queryParams = make(map[string]any)
 		/* The URL a Link header or a body named already holds the whole query. */
 		settings.rawQuery = ""
 	}
-{{/vendorExtensions.go.urlPaged}}
+{{/vendorExtensions.go.when.urlPagedFlag}}
 	{{#vendorExtensions.go.when.streamedCalls}}streamed, err := a.invokeApiForStream({{/vendorExtensions.go.when.streamedCalls}}{{#vendorExtensions.go.when.bufferedCalls}}response, err := a.invokeApi({{/vendorExtensions.go.when.bufferedCalls}}invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
@@ -303,10 +303,10 @@ func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Conte
 		    NO authentication instead of falling back to the client-level
 		    authenticator and leaking its credential. A secured op passes the
 		    per-call override (or nil for no-override), unchanged. }}
-{{#vendorExtensions.go.rawBodies}}
+{{#vendorExtensions.go.when.rawBodiesFlag}}
 		rawBody:      true,
-{{/vendorExtensions.go.rawBodies}}
-		auth:         {{#vendorExtensions.go.noAuth}}noAuth{{/vendorExtensions.go.noAuth}}{{#vendorExtensions.go.when.clientAuth}}nil{{/vendorExtensions.go.when.clientAuth}},
+{{/vendorExtensions.go.when.rawBodiesFlag}}
+		auth:         {{#vendorExtensions.go.when.noAuth}}noAuth{{/vendorExtensions.go.when.noAuth}}{{#vendorExtensions.go.when.clientAuth}}nil{{/vendorExtensions.go.when.clientAuth}},
 		schemes:      []string{ {{#vendorExtensions.go.schemes}}"{{{name}}}"{{separator}}{{/vendorExtensions.go.schemes}} },
 		schemeGroups: [][]string{ {{#vendorExtensions.go.schemeGroups}}{ {{#schemeIds}}"{{{schemeId}}}"{{separator}}{{/schemeIds}} }, {{/vendorExtensions.go.schemeGroups}} },{{#vendorExtensions.op.scopedCalls}}
 		scopes:       map[string][]string{ {{#schemes}}"{{{schemeLiteral}}}": { {{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}} }{{{separator}}}{{/schemes}} },{{/vendorExtensions.op.scopedCalls}}

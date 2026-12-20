@@ -184,9 +184,9 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.javaOp.deprecated}}
+{{#vendorExtensions.javaOp.when.deprecatedFlag}}
     @Deprecated
-{{/vendorExtensions.javaOp.deprecated}}
+{{/vendorExtensions.javaOp.when.deprecatedFlag}}
     @Override
     public {{{returnType}}} {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable StreamOptions streamOptions) {
 {{>api/operation_prelude}}
@@ -196,10 +196,10 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
                 path,
                 queryParams,
                 headerParams,
-                {{#vendorExtensions.javaOp.when.getHasFormParams}}formBody{{/vendorExtensions.javaOp.when.getHasFormParams}}{{#vendorExtensions.javaOp.positionalBody}}{{argName}}Ordered{{/vendorExtensions.javaOp.positionalBody}}{{#vendorExtensions.javaOp.directBody}}{{paramName}}{{/vendorExtensions.javaOp.directBody}}{{#vendorExtensions.javaOp.noBody}}null{{/vendorExtensions.javaOp.noBody}},
+                {{#vendorExtensions.javaOp.when.getHasFormParams}}formBody{{/vendorExtensions.javaOp.when.getHasFormParams}}{{#vendorExtensions.javaOp.positionalBody}}{{argName}}Ordered{{/vendorExtensions.javaOp.positionalBody}}{{#vendorExtensions.javaOp.directBody}}{{paramName}}{{/vendorExtensions.javaOp.directBody}}{{#vendorExtensions.javaOp.when.noBodyFlag}}null{{/vendorExtensions.javaOp.when.noBodyFlag}},
                 new String[] { {{#vendorExtensions.javaOp.responseTypes}}{{lead}}"{{{mediaType}}}"{{/vendorExtensions.javaOp.responseTypes}}},
-                {{#vendorExtensions.javaOp.when.selectableContentType}}effectiveRequestContentType{{/vendorExtensions.javaOp.when.selectableContentType}}{{#vendorExtensions.javaOp.fixedContentType}}"{{{vendorExtensions.op.effectiveConsumes}}}"{{/vendorExtensions.javaOp.fixedContentType}},
-                {{#vendorExtensions.javaOp.when.callAnonymous}}NO_AUTH{{/vendorExtensions.javaOp.when.callAnonymous}}{{#vendorExtensions.javaOp.requirementAuth}}resolveRequirementAuth({{#vendorExtensions.op.scopedCalls}}java.util.Map.of({{#schemes}}"{{{schemeLiteral}}}", java.util.List.of({{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}){{{separator}}}{{/schemes}}), {{/vendorExtensions.op.scopedCalls}}{{#vendorExtensions.javaOp.securityAlternatives}}{{lead}}new String[] { {{#alternativeSchemes}}{{lead}}"{{{schemeId}}}"{{/alternativeSchemes}} }{{/vendorExtensions.javaOp.securityAlternatives}}){{/vendorExtensions.javaOp.requirementAuth}}{{#vendorExtensions.javaOp.schemeAuth}}resolveSchemeAuth({{#vendorExtensions.op.scopedCalls}}java.util.Map.of({{#schemes}}"{{{schemeLiteral}}}", java.util.List.of({{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}){{{separator}}}{{/schemes}}), {{/vendorExtensions.op.scopedCalls}}{{#vendorExtensions.javaOp.schemeOrder}}{{lead}}"{{{schemeId}}}"{{/vendorExtensions.javaOp.schemeOrder}}){{/vendorExtensions.javaOp.schemeAuth}}{{#vendorExtensions.javaOp.defaultAuth}}null{{/vendorExtensions.javaOp.defaultAuth}},
+                {{#vendorExtensions.javaOp.when.selectableContentType}}effectiveRequestContentType{{/vendorExtensions.javaOp.when.selectableContentType}}{{#vendorExtensions.javaOp.when.fixedContentTypeFlag}}"{{{vendorExtensions.op.effectiveConsumes}}}"{{/vendorExtensions.javaOp.when.fixedContentTypeFlag}},
+                {{#vendorExtensions.javaOp.when.callAnonymous}}NO_AUTH{{/vendorExtensions.javaOp.when.callAnonymous}}{{#vendorExtensions.javaOp.when.requirementAuthFlag}}resolveRequirementAuth({{#vendorExtensions.op.scopedCalls}}java.util.Map.of({{#schemes}}"{{{schemeLiteral}}}", java.util.List.of({{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}){{{separator}}}{{/schemes}}), {{/vendorExtensions.op.scopedCalls}}{{#vendorExtensions.javaOp.securityAlternatives}}{{lead}}new String[] { {{#alternativeSchemes}}{{lead}}"{{{schemeId}}}"{{/alternativeSchemes}} }{{/vendorExtensions.javaOp.securityAlternatives}}){{/vendorExtensions.javaOp.when.requirementAuthFlag}}{{#vendorExtensions.javaOp.when.schemeAuthFlag}}resolveSchemeAuth({{#vendorExtensions.op.scopedCalls}}java.util.Map.of({{#schemes}}"{{{schemeLiteral}}}", java.util.List.of({{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}){{{separator}}}{{/schemes}}), {{/vendorExtensions.op.scopedCalls}}{{#vendorExtensions.javaOp.schemeOrder}}{{lead}}"{{{schemeId}}}"{{/vendorExtensions.javaOp.schemeOrder}}){{/vendorExtensions.javaOp.when.schemeAuthFlag}}{{#vendorExtensions.javaOp.when.defaultAuth}}null{{/vendorExtensions.javaOp.when.defaultAuth}},
                 {{#vendorExtensions.javaOp.when.callPassesSettings}}callTimeout,
                 callMaxRetries,{{/vendorExtensions.javaOp.when.callPassesSettings}}{{#vendorExtensions.javaOp.unless.callPassesSettings}}null,
                 null,{{/vendorExtensions.javaOp.unless.callPassesSettings}}
@@ -218,7 +218,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
                 {{#vendorExtensions.javaOp.when.callPassesSettings}}callRawQuery{{/vendorExtensions.javaOp.when.callPassesSettings}}{{#vendorExtensions.javaOp.unless.callPassesSettings}}null{{/vendorExtensions.javaOp.unless.callPassesSettings}},
                 {{#vendorExtensions.javaOp.when.callStreamTyped}}{{operationId}}ItemType{{/vendorExtensions.javaOp.when.callStreamTyped}}{{#vendorExtensions.javaOp.unless.callStreamTyped}}null{{/vendorExtensions.javaOp.unless.callStreamTyped}},
 {{#vendorExtensions.javaOp.when.callStreamsSse}}
-                {{#vendorExtensions.javaOp.terminators}}"{{{.}}}"{{/vendorExtensions.javaOp.terminators}}{{#vendorExtensions.javaOp.noTerminator}}null{{/vendorExtensions.javaOp.noTerminator}},
+                {{#vendorExtensions.javaOp.terminators}}"{{{.}}}"{{/vendorExtensions.javaOp.terminators}}{{#vendorExtensions.javaOp.when.noTerminatorFlag}}null{{/vendorExtensions.javaOp.when.noTerminatorFlag}},
                 streamOptions);
 {{/vendorExtensions.javaOp.when.callStreamsSse}}
 {{#vendorExtensions.javaOp.unless.callStreamsSse}}
@@ -231,18 +231,18 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 
 {{#vendorExtensions.javaOp.firstServers}}{{!}}
 {{>api/operation_doc_noserver}}
-{{#vendorExtensions.javaOp.deprecated}}
+{{#vendorExtensions.javaOp.when.deprecatedFlag}}
     @Deprecated
-{{/vendorExtensions.javaOp.deprecated}}
+{{/vendorExtensions.javaOp.when.deprecatedFlag}}
     @Override
     public {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServer}}) {
         {{#vendorExtensions.javaOp.returning}}return {{operationId}}({{#vendorExtensions.javaOp.nullServerArguments}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.nullServerArguments}});{{/vendorExtensions.javaOp.returning}}{{#vendorExtensions.javaOp.unless.callReturns}}{{operationId}}({{#vendorExtensions.javaOp.nullServerArguments}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.nullServerArguments}});{{/vendorExtensions.javaOp.unless.callReturns}}
     }
 
 {{>api/operation_doc_result_noserver}}
-{{#vendorExtensions.javaOp.deprecated}}
+{{#vendorExtensions.javaOp.when.deprecatedFlag}}
     @Deprecated
-{{/vendorExtensions.javaOp.deprecated}}
+{{/vendorExtensions.javaOp.when.deprecatedFlag}}
     @Override
     public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServer}}) {
         return {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.nullServerArguments}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.nullServerArguments}});
@@ -263,9 +263,9 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.javaOp.deprecated}}
+{{#vendorExtensions.javaOp.when.deprecatedFlag}}
     @Deprecated
-{{/vendorExtensions.javaOp.deprecated}}
+{{/vendorExtensions.javaOp.when.deprecatedFlag}}
     @Override
     public {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signatureNoServerNoOptions}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServerNoOptions}}) {
         {{#vendorExtensions.javaOp.returning}}return {{operationId}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});{{/vendorExtensions.javaOp.returning}}{{#vendorExtensions.javaOp.unless.callReturns}}{{operationId}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});{{/vendorExtensions.javaOp.unless.callReturns}}
@@ -283,9 +283,9 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.javaOp.deprecated}}
+{{#vendorExtensions.javaOp.when.deprecatedFlag}}
     @Deprecated
-{{/vendorExtensions.javaOp.deprecated}}
+{{/vendorExtensions.javaOp.when.deprecatedFlag}}
     @Override
     public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signatureNoServerNoOptions}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServerNoOptions}}) {
         return {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});
@@ -303,9 +303,9 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.javaOp.deprecated}}
+{{#vendorExtensions.javaOp.when.deprecatedFlag}}
     @Deprecated
-{{/vendorExtensions.javaOp.deprecated}}
+{{/vendorExtensions.javaOp.when.deprecatedFlag}}
     @Override
     public {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}() {
         {{#vendorExtensions.javaOp.returning}}return {{operationId}}(null);{{/vendorExtensions.javaOp.returning}}{{#vendorExtensions.javaOp.unless.callReturns}}{{operationId}}(null);{{/vendorExtensions.javaOp.unless.callReturns}}
@@ -320,9 +320,9 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.javaOp.deprecated}}
+{{#vendorExtensions.javaOp.when.deprecatedFlag}}
     @Deprecated
-{{/vendorExtensions.javaOp.deprecated}}
+{{/vendorExtensions.javaOp.when.deprecatedFlag}}
     @Override
     public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo() {
         return {{operationId}}WithHttpInfo(null);
@@ -330,9 +330,9 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 
 {{/vendorExtensions.javaOp.when.optionalBodyOnly}}
 {{>api/operation_doc}}
-{{#vendorExtensions.javaOp.deprecated}}
+{{#vendorExtensions.javaOp.when.deprecatedFlag}}
     @Deprecated
-{{/vendorExtensions.javaOp.deprecated}}
+{{/vendorExtensions.javaOp.when.deprecatedFlag}}
     @Override
     public {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
         {{#vendorExtensions.javaOp.returning}}return requireBody({{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}}), "{{operationId}}");{{/vendorExtensions.javaOp.returning}}{{#vendorExtensions.javaOp.unless.callReturns}}{{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}});{{/vendorExtensions.javaOp.unless.callReturns}}
@@ -358,9 +358,9 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.javaOp.deprecated}}
+{{#vendorExtensions.javaOp.when.deprecatedFlag}}
     @Deprecated
-{{/vendorExtensions.javaOp.deprecated}}
+{{/vendorExtensions.javaOp.when.deprecatedFlag}}
     @Override
     public {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable String requestContentType) {
         {{#vendorExtensions.javaOp.returning}}return requireBody({{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}}, requestContentType), "{{operationId}}");{{/vendorExtensions.javaOp.returning}}{{#vendorExtensions.javaOp.unless.callReturns}}{{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}}, requestContentType);{{/vendorExtensions.javaOp.unless.callReturns}}
@@ -382,9 +382,9 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.javaOp.deprecated}}
+{{#vendorExtensions.javaOp.when.deprecatedFlag}}
     @Deprecated
-{{/vendorExtensions.javaOp.deprecated}}
+{{/vendorExtensions.javaOp.when.deprecatedFlag}}
     @Override
     public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable String requestContentType) {
         return {{operationId}}Internal({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}}, requestContentType);
@@ -392,9 +392,9 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.javaOp.when.selectableContentType}}
 
 {{>api/operation_doc_result}}
-{{#vendorExtensions.javaOp.deprecated}}
+{{#vendorExtensions.javaOp.when.deprecatedFlag}}
     @Deprecated
-{{/vendorExtensions.javaOp.deprecated}}
+{{/vendorExtensions.javaOp.when.deprecatedFlag}}
 {{#vendorExtensions.javaOp.when.selectableContentType}}
     @Override
     public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
@@ -417,7 +417,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
 {{/vendorExtensions.javaOp.when.plainInfoMethod}}
 {{>api/operation_prelude}}
-{{#vendorExtensions.javaOp.urlPaged}}
+{{#vendorExtensions.javaOp.when.urlPagedFlag}}
         if (pageUrl != null) {
             path = pageUrl;
             queryParams.clear();
@@ -425,7 +425,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
             callRawQuery = null;
 {{/vendorExtensions.javaOp.when.rawQueryReset}}
         }
-{{/vendorExtensions.javaOp.urlPaged}}
+{{/vendorExtensions.javaOp.when.urlPagedFlag}}
 {{#vendorExtensions.javaOp.when.callMultipleSuccesses}}
         /* More than one 2xx response is declared with its own schema, so the body is
          * decoded as the schema of the status that arrived and wrapped in the union. */
@@ -463,16 +463,16 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
                 path,
                 queryParams,
                 headerParams,
-                {{#vendorExtensions.javaOp.when.getHasFormParams}}formBody{{/vendorExtensions.javaOp.when.getHasFormParams}}{{#vendorExtensions.javaOp.positionalBody}}{{argName}}Ordered{{/vendorExtensions.javaOp.positionalBody}}{{#vendorExtensions.javaOp.directBody}}{{paramName}}{{/vendorExtensions.javaOp.directBody}}{{#vendorExtensions.javaOp.noBody}}null{{/vendorExtensions.javaOp.noBody}},
+                {{#vendorExtensions.javaOp.when.getHasFormParams}}formBody{{/vendorExtensions.javaOp.when.getHasFormParams}}{{#vendorExtensions.javaOp.positionalBody}}{{argName}}Ordered{{/vendorExtensions.javaOp.positionalBody}}{{#vendorExtensions.javaOp.directBody}}{{paramName}}{{/vendorExtensions.javaOp.directBody}}{{#vendorExtensions.javaOp.when.noBodyFlag}}null{{/vendorExtensions.javaOp.when.noBodyFlag}},
                 new String[] { {{#vendorExtensions.javaOp.responseTypes}}{{lead}}"{{{mediaType}}}"{{/vendorExtensions.javaOp.responseTypes}}},
-                {{#vendorExtensions.javaOp.when.selectableContentType}}effectiveRequestContentType{{/vendorExtensions.javaOp.when.selectableContentType}}{{#vendorExtensions.javaOp.fixedContentType}}"{{{vendorExtensions.op.effectiveConsumes}}}"{{/vendorExtensions.javaOp.fixedContentType}},
+                {{#vendorExtensions.javaOp.when.selectableContentType}}effectiveRequestContentType{{/vendorExtensions.javaOp.when.selectableContentType}}{{#vendorExtensions.javaOp.when.fixedContentTypeFlag}}"{{{vendorExtensions.op.effectiveConsumes}}}"{{/vendorExtensions.javaOp.when.fixedContentTypeFlag}},
 {{#vendorExtensions.javaOp.when.decodedValue}}
                 {{operationId}}TypeRef,
 {{/vendorExtensions.javaOp.when.decodedValue}}
 {{#vendorExtensions.javaOp.when.decodedNothing}}
                 null,
 {{/vendorExtensions.javaOp.when.decodedNothing}}
-                {{#vendorExtensions.javaOp.when.callAnonymous}}NO_AUTH{{/vendorExtensions.javaOp.when.callAnonymous}}{{#vendorExtensions.javaOp.requirementAuth}}resolveRequirementAuth({{#vendorExtensions.op.scopedCalls}}java.util.Map.of({{#schemes}}"{{{schemeLiteral}}}", java.util.List.of({{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}){{{separator}}}{{/schemes}}), {{/vendorExtensions.op.scopedCalls}}{{#vendorExtensions.javaOp.securityAlternatives}}{{lead}}new String[] { {{#alternativeSchemes}}{{lead}}"{{{schemeId}}}"{{/alternativeSchemes}} }{{/vendorExtensions.javaOp.securityAlternatives}}){{/vendorExtensions.javaOp.requirementAuth}}{{#vendorExtensions.javaOp.schemeAuth}}resolveSchemeAuth({{#vendorExtensions.op.scopedCalls}}java.util.Map.of({{#schemes}}"{{{schemeLiteral}}}", java.util.List.of({{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}){{{separator}}}{{/schemes}}), {{/vendorExtensions.op.scopedCalls}}{{#vendorExtensions.javaOp.schemeOrder}}{{lead}}"{{{schemeId}}}"{{/vendorExtensions.javaOp.schemeOrder}}){{/vendorExtensions.javaOp.schemeAuth}}{{#vendorExtensions.javaOp.defaultAuth}}null{{/vendorExtensions.javaOp.defaultAuth}},
+                {{#vendorExtensions.javaOp.when.callAnonymous}}NO_AUTH{{/vendorExtensions.javaOp.when.callAnonymous}}{{#vendorExtensions.javaOp.when.requirementAuthFlag}}resolveRequirementAuth({{#vendorExtensions.op.scopedCalls}}java.util.Map.of({{#schemes}}"{{{schemeLiteral}}}", java.util.List.of({{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}){{{separator}}}{{/schemes}}), {{/vendorExtensions.op.scopedCalls}}{{#vendorExtensions.javaOp.securityAlternatives}}{{lead}}new String[] { {{#alternativeSchemes}}{{lead}}"{{{schemeId}}}"{{/alternativeSchemes}} }{{/vendorExtensions.javaOp.securityAlternatives}}){{/vendorExtensions.javaOp.when.requirementAuthFlag}}{{#vendorExtensions.javaOp.when.schemeAuthFlag}}resolveSchemeAuth({{#vendorExtensions.op.scopedCalls}}java.util.Map.of({{#schemes}}"{{{schemeLiteral}}}", java.util.List.of({{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}){{{separator}}}{{/schemes}}), {{/vendorExtensions.op.scopedCalls}}{{#vendorExtensions.javaOp.schemeOrder}}{{lead}}"{{{schemeId}}}"{{/vendorExtensions.javaOp.schemeOrder}}){{/vendorExtensions.javaOp.when.schemeAuthFlag}}{{#vendorExtensions.javaOp.when.defaultAuth}}null{{/vendorExtensions.javaOp.when.defaultAuth}},
                 {{#vendorExtensions.javaOp.when.callPassesSettings}}callTimeout,
                 callMaxRetries,{{/vendorExtensions.javaOp.when.callPassesSettings}}{{#vendorExtensions.javaOp.unless.callPassesSettings}}null,
                 null,{{/vendorExtensions.javaOp.unless.callPassesSettings}}

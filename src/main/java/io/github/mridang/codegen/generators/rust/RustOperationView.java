@@ -103,8 +103,8 @@ public final class RustOperationView {
         return rows;
     }
 
-    public List<Boolean> typedResult() {
-        return when(is(op.returnType));
+    public boolean typedResult() {
+        return is(op.returnType);
     }
 
     public boolean untypedResult() {
@@ -235,18 +235,18 @@ public final class RustOperationView {
         return !returns();
     }
 
-    public List<Boolean> urlPaged() {
-        return when(urlPagedValue());
+    public boolean urlPagedFlag() {
+        return urlPagedValue();
     }
 
-    public List<Boolean> cursorPaged() {
-        return when(!urlPagedValue());
+    public boolean cursorPaged() {
+        return !urlPagedValue();
     }
 
 
 
-    public List<Boolean> securityNone() {
-        return when(!is(decided().opAuthMethods()) && is(decided().opSecurityNone()));
+    public boolean securityNone() {
+        return !is(decided().opAuthMethods()) && is(decided().opSecurityNone());
     }
 
     public boolean securityInherited() {
@@ -469,8 +469,8 @@ public final class RustOperationView {
         return body(false, true);
     }
 
-    public List<Boolean> noBody() {
-        return when(!form() && !is(decided().opBodyParameter()));
+    public boolean noBodyFlag() {
+        return !form() && !is(decided().opBodyParameter());
     }
 
     /** The operation id as the document writes it, inside a string literal. */
@@ -537,8 +537,8 @@ public final class RustOperationView {
 
 
 
-    public List<Boolean> readsHasMore() {
-        return when(!is(decided().pagingToken()) && is(decided().pagingHasHasMore()));
+    public boolean readsHasMoreFlag() {
+        return !is(decided().pagingToken()) && is(decided().pagingHasHasMore());
     }
 
     public boolean alwaysMore() {

@@ -13,9 +13,9 @@
      * @return the API result wrapping {{#vendorExtensions.javaOp.returning}}{@code {{{returnType}}}}{{/vendorExtensions.javaOp.returning}}{{#vendorExtensions.javaOp.unless.callReturns}}no body{{/vendorExtensions.javaOp.unless.callReturns}}
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
-{{#vendorExtensions.javaOp.deprecated}}
+{{#vendorExtensions.javaOp.when.deprecatedFlag}}
      * @deprecated This operation is deprecated.
-{{/vendorExtensions.javaOp.deprecated}}
+{{/vendorExtensions.javaOp.when.deprecatedFlag}}
 {{#vendorExtensions.javaOp.externalDocumentation}}
      * {{{commentText}}}
      * @see <a href="{{{url}}}">{{{commentText}}}</a>

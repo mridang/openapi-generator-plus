@@ -21,11 +21,11 @@
     param produced duplicate, unreachable guards when an operation had two or
     more required non-string params of the same kind. The per-field presence
     checks below run after it, so they can safely dereference `options`. }}
-{{#vendorExtensions.go.requiredOptions}}
+{{#vendorExtensions.go.when.requiredOptionsFlag}}
 	if options == nil {
 		return nil, fmt.Errorf("%w: options are required when calling {{operations.classname}}.{{operationId}}", ErrMissingRequiredParameter)
 	}
-{{/vendorExtensions.go.requiredOptions}}
+{{/vendorExtensions.go.when.requiredOptionsFlag}}
 {{#vendorExtensions.go.requiredGuards}}
 {{#nullableTexts}}
 	if options.{{{field}}} != nil && *options.{{{field}}} == "" {
@@ -45,7 +45,7 @@
 
 	path := "{{{path}}}"
 {{#pathParams}}
-{{#vendorExtensions.go.contentValues}}
+{{#vendorExtensions.go.when.contentValuesFlag}}
 	/* A parameter declared with content (not schema) is encoded through the
 	 * SDK's own object serializer, exactly like a request body. */
 	{
@@ -55,7 +55,7 @@
 		}
 		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", encodePathSegment(string(contentBytes)))
 	}
-{{/vendorExtensions.go.contentValues}}
+{{/vendorExtensions.go.when.contentValuesFlag}}
 {{#vendorExtensions.go.when.datePaths}}
 	/* A date is formatted as YYYY-MM-DD first and then styled like any other
 	 * path value, so a matrix or label style on a date parameter applies too. */
@@ -67,7 +67,7 @@
 		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.when.pathAllowReserved}}allowReservedInPath({{/vendorExtensions.decided.when.pathAllowReserved}}fmt.Sprintf("%v", styledValue){{#vendorExtensions.decided.when.pathAllowReserved}}){{/vendorExtensions.decided.when.pathAllowReserved}})
 	}
 {{/vendorExtensions.go.when.datePaths}}
-{{#vendorExtensions.go.styledPaths}}
+{{#vendorExtensions.go.when.styledPathsFlag}}
 	/* Path params route through serializeStyled so OAS path styles
 	 * (simple/matrix/label) and arrays are applied, and each value is
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
@@ -79,16 +79,16 @@
 		}
 		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.when.pathAllowReserved}}allowReservedInPath({{/vendorExtensions.decided.when.pathAllowReserved}}fmt.Sprintf("%v", styledValue){{#vendorExtensions.decided.when.pathAllowReserved}}){{/vendorExtensions.decided.when.pathAllowReserved}})
 	}
-{{/vendorExtensions.go.styledPaths}}
+{{/vendorExtensions.go.when.styledPathsFlag}}
 {{/pathParams}}
-{{#vendorExtensions.go.serverOverrides}}
+{{#vendorExtensions.go.when.serverOverridesFlag}}
 	if server != nil {
 		serverUrl := server.GetUrl()
 		if strings.HasPrefix(serverUrl, "http://") || strings.HasPrefix(serverUrl, "https://") {
 			path = serverUrl + path
 		}
 	}
-{{/vendorExtensions.go.serverOverrides}}
+{{/vendorExtensions.go.when.serverOverridesFlag}}
 
 	queryParams := make(map[string]any)
 {{#queryParams}}
@@ -214,10 +214,10 @@
 	}
 {{/vendorExtensions.go.when.optionalStyledValues}}
 {{/headerParams}}
-{{#vendorExtensions.go.cookies}}
+{{#vendorExtensions.go.when.cookiesFlag}}
 	var cookieParts []string
 {{#cookieParams}}
-{{#vendorExtensions.go.requiredValues}}
+{{#vendorExtensions.go.when.requiredValues}}
 {{#vendorExtensions.decided.when.cookieStyle}}
 	/* A style: cookie parameter (OAS 3.2) is written as its own
 	 * name=value pairs by cookiePairs, which applies the same RFC 6265
@@ -242,7 +242,7 @@
 	 * how this function reports every other invalid-parameter condition. */
 	{
 		var cookieValue string
-{{#vendorExtensions.go.contentValues}}
+{{#vendorExtensions.go.when.contentValuesFlag}}
 		{
 			contentBytes, cerr := serialize(options.{{nameInPascalCase}})
 			if cerr != nil {
@@ -250,8 +250,8 @@
 			}
 			cookieValue = encodeContentCookieValue(contentBytes)
 		}
-{{/vendorExtensions.go.contentValues}}
-{{#vendorExtensions.go.styledValues}}
+{{/vendorExtensions.go.when.contentValuesFlag}}
+{{#vendorExtensions.go.when.styledValuesFlag}}
 		{
 			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "cookie", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
 			if styledErr != nil {
@@ -259,14 +259,14 @@
 			}
 			cookieValue = fmt.Sprintf("%v", styledValue)
 		}
-{{/vendorExtensions.go.styledValues}}
+{{/vendorExtensions.go.when.styledValuesFlag}}
 		if !isValidCookieValue(cookieValue) {
 			return nil, fmt.Errorf("%w: cookie value for '%s' contains characters forbidden by RFC 6265", ErrInvalidCookie, "{{{vendorExtensions.wireLiteral}}}")
 		}
 		cookieParts = append(cookieParts, fmt.Sprintf("{{{vendorExtensions.wireLiteral}}}=%s", cookieValue))
 	}
 {{/vendorExtensions.decided.unless.cookieStyle}}
-{{/vendorExtensions.go.requiredValues}}
+{{/vendorExtensions.go.when.requiredValues}}
 {{#vendorExtensions.go.when.optionalValues}}
 	if options != nil && options.{{nameInPascalCase}} != nil {
 {{#vendorExtensions.decided.when.cookieStyle}}
@@ -288,7 +288,7 @@
 		 * branch above. Fail closed by returning an error so a CR/LF or
 		 * control-char value cannot be injected into the Cookie header. */
 		var cookieValue string
-{{#vendorExtensions.go.contentValues}}
+{{#vendorExtensions.go.when.contentValuesFlag}}
 		{
 			contentBytes, cerr := serialize(options.{{nameInPascalCase}})
 			if cerr != nil {
@@ -296,8 +296,8 @@
 			}
 			cookieValue = encodeContentCookieValue(contentBytes)
 		}
-{{/vendorExtensions.go.contentValues}}
-{{#vendorExtensions.go.styledValues}}
+{{/vendorExtensions.go.when.contentValuesFlag}}
+{{#vendorExtensions.go.when.styledValuesFlag}}
 		{
 			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "cookie", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
 			if styledErr != nil {
@@ -305,7 +305,7 @@
 			}
 			cookieValue = fmt.Sprintf("%v", styledValue)
 		}
-{{/vendorExtensions.go.styledValues}}
+{{/vendorExtensions.go.when.styledValuesFlag}}
 		if !isValidCookieValue(cookieValue) {
 			return nil, fmt.Errorf("%w: cookie value for '%s' contains characters forbidden by RFC 6265", ErrInvalidCookie, "{{{vendorExtensions.wireLiteral}}}")
 		}
@@ -317,7 +317,7 @@
 	if len(cookieParts) > 0 {
 		headerParams["Cookie"] = strings.Join(cookieParts, "; ")
 	}
-{{/vendorExtensions.go.cookies}}
+{{/vendorExtensions.go.when.cookiesFlag}}
 
 {{#vendorExtensions.decided.when.opFormFields}}
 	formBody := make(map[string]any)
@@ -399,7 +399,7 @@
 {{#vendorExtensions.go.orderedTable}}
 	var requestBody any = pairOrderedParts({{argName}}, []partEncoding{ {{{prefixText}}} }, {{{itemText}}})
 {{/vendorExtensions.go.orderedTable}}
-{{#vendorExtensions.go.contentTypeSelections}}
+{{#vendorExtensions.go.when.contentTypeSelections}}
 	/* This operation declares more than one request Content-Type. The optional
 	 * WithRequestContentType call option lets the caller choose among the
 	 * declared types; when omitted it defaults to the first declared type,
@@ -477,5 +477,5 @@
 {{/formParams}}
 	}
 {{/vendorExtensions.go.when.getHasFormParams}}
-{{/vendorExtensions.go.contentTypeSelections}}
+{{/vendorExtensions.go.when.contentTypeSelections}}
 

@@ -39,11 +39,11 @@ class ElixirParameterBlocksTest {
 
     @Test
     void aFormFieldIsAddedAlwaysOrWhenSet() {
-        assertThat(blocks().optionalFields()).containsExactly(true);
-        assertThat(blocks().requiredFields()).isEmpty();
+        assertThat(blocks().when().getOrDefault("optionalFieldsFlag", java.util.List.of())).containsExactly(true);
+        assertThat(blocks().when().getOrDefault("requiredFieldsFlag", java.util.List.of())).isEmpty();
         param.required = true;
-        assertThat(blocks().requiredFields()).containsExactly(true);
-        assertThat(blocks().optionalFields()).isEmpty();
+        assertThat(blocks().when().getOrDefault("requiredFieldsFlag", java.util.List.of())).containsExactly(true);
+        assertThat(blocks().when().getOrDefault("optionalFieldsFlag", java.util.List.of())).isEmpty();
     }
 
     @Test

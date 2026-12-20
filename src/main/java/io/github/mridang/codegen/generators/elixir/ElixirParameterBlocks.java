@@ -53,12 +53,12 @@ public final class ElixirParameterBlocks {
 
 
 
-    public List<Boolean> requiredFields() {
-        return OptionalBlock.when(param.required);
+    public boolean requiredFieldsFlag() {
+        return param.required;
     }
 
-    public List<Boolean> optionalFields() {
-        return OptionalBlock.when(!param.required);
+    public boolean optionalFieldsFlag() {
+        return !param.required;
     }
 
     /** The named examples of the parameter, none when it has none. */

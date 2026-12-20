@@ -121,7 +121,7 @@
     }
 {{/vendorExtensions.dartGuarded}}
 {{/headerParams}}
-{{#vendorExtensions.dartOp.cookies}}
+{{#vendorExtensions.dartOp.when.cookiesFlag}}
     final cookieParts = <String>[];
     /* RFC 6265 cookie-value grammar, identical to the auth-cookie path in
        base_api. Operation cookie params are interpolated straight into the
@@ -153,9 +153,9 @@
     if (cookieParts.isNotEmpty) {
       headerParams['Cookie'] = cookieParts.join('; ');
     }
-{{/vendorExtensions.dartOp.cookies}}
+{{/vendorExtensions.dartOp.when.cookiesFlag}}
 
-{{#vendorExtensions.dartOp.form}}
+{{#vendorExtensions.dartOp.when.formFlag}}
     /* The form body is a `Map<String, Object?>` (NOT `Map<String, String>`)
      * so values reach the serializer in their native shape:
      *   - a `List` stays a list, which the form-urlencoded encoder expands
@@ -208,7 +208,7 @@
 {{#vendorExtensions.decided.unless.opHasMultipleConsumes}}
     final Object? requestBody = formBody;
 {{/vendorExtensions.decided.unless.opHasMultipleConsumes}}
-{{/vendorExtensions.dartOp.form}}
+{{/vendorExtensions.dartOp.when.formFlag}}
 {{#vendorExtensions.dartOp.bodyNames}}
     final Object? requestBody = {{.}};
 {{/vendorExtensions.dartOp.bodyNames}}
@@ -216,9 +216,9 @@
     final {{argName}}Ordered = orderedParts({{argName}}, <PartEncoding>[{{{prefixText}}}], {{{itemText}}});
     final Object? requestBody = {{argName}}Ordered;
 {{/vendorExtensions.dartOp.orderedTable}}
-{{#vendorExtensions.dartOp.noBody}}
+{{#vendorExtensions.dartOp.when.noBodyFlag}}
     final Object? requestBody = null;
-{{/vendorExtensions.dartOp.noBody}}
+{{/vendorExtensions.dartOp.when.noBodyFlag}}
 {{#vendorExtensions.decided.when.opHasMultipleConsumes}}
     /* Reject an unrecognised requestContentType client-side so a typo never
      * rides the wire as an undeclared Content-Type (matching java/elixir and

@@ -158,11 +158,11 @@ class RustOperationViewTest {
         assertEquals(YES, view.unless().getOrDefault("opAuthMethods", List.of()));
         assertEquals(YES, view.when().getOrDefault("securityInherited", java.util.List.of()));
         decisions.put("securityNone", true);
-        assertEquals(YES, view.securityNone());
+        assertEquals(YES, view.when().getOrDefault("securityNone", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("securityInherited", java.util.List.of()));
         op.hasAuthMethods = true;
         assertEquals(YES, view.when().getOrDefault("opAuthMethods", List.of()));
-        assertEquals(NO, view.securityNone());
+        assertEquals(NO, view.when().getOrDefault("securityNone", java.util.List.of()));
     }
 
     @Test
@@ -220,7 +220,7 @@ class RustOperationViewTest {
 
     @Test
     void theBodyIsOneOfFourKindsOrAbsent() {
-        assertEquals(YES, view.noBody());
+        assertEquals(YES, view.when().getOrDefault("noBodyFlag", java.util.List.of()));
         final CodegenParameter body = parameter("body", true);
         op.bodyParam = body;
         assertEquals(List.of(body), view.requiredSerializedBody());
@@ -232,7 +232,7 @@ class RustOperationViewTest {
         assertEquals(List.of(body), view.optionalBinaryBody());
         body.required = true;
         assertEquals(List.of(body), view.requiredBinaryBody());
-        assertEquals(NO, view.noBody());
+        assertEquals(NO, view.when().getOrDefault("noBodyFlag", java.util.List.of()));
     }
 
     @Test
@@ -315,7 +315,7 @@ class RustOperationViewTest {
     void theKindOfPagination() {
         paging("isToken");
         assertEquals(YES, view.when().getOrDefault("pagingToken", List.of()));
-        assertEquals(YES, view.cursorPaged());
+        assertEquals(YES, view.when().getOrDefault("cursorPaged", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("alwaysMore", java.util.List.of()));
         paging("isId");
         assertEquals(YES, view.when().getOrDefault("pagingId", List.of()));
@@ -328,7 +328,7 @@ class RustOperationViewTest {
         paging("isBody");
         assertEquals(YES, view.when().getOrDefault("pagingBody", List.of()));
         paging("isUrlPaged");
-        assertEquals(YES, view.urlPaged());
+        assertEquals(YES, view.when().getOrDefault("urlPagedFlag", java.util.List.of()));
     }
 
     @Test
@@ -338,7 +338,7 @@ class RustOperationViewTest {
         assertEquals(NO, view.when().getOrDefault("pagingHasHasMore", List.of()));
         paging("hasHasMore");
         assertEquals(YES, view.when().getOrDefault("pagingHasHasMore", List.of()));
-        assertEquals(YES, view.readsHasMore());
+        assertEquals(YES, view.when().getOrDefault("readsHasMoreFlag", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("alwaysMore", java.util.List.of()));
     }
 
@@ -400,7 +400,7 @@ class RustOperationViewTest {
     void theExampleMatchesOnAValueOrTheUnit() {
         assertEquals(YES, view.when().getOrDefault("untypedResult", java.util.List.of()));
         op.returnType = "Pet";
-        assertEquals(YES, view.typedResult());
+        assertEquals(YES, view.when().getOrDefault("typedResult", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("untypedResult", java.util.List.of()));
     }
 

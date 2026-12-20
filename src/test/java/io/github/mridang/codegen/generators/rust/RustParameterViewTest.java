@@ -24,20 +24,20 @@ class RustParameterViewTest {
     @Test
     void presence() {
         parameter.required = true;
-        assertEquals(YES, view().required());
-        assertEquals(NO, view().optional());
+        assertEquals(YES, view().when().getOrDefault("requiredFlag", java.util.List.of()));
+        assertEquals(NO, view().when().getOrDefault("optionalFlag", java.util.List.of()));
         parameter.required = false;
-        assertEquals(NO, view().required());
-        assertEquals(YES, view().optional());
+        assertEquals(NO, view().when().getOrDefault("requiredFlag", java.util.List.of()));
+        assertEquals(YES, view().when().getOrDefault("optionalFlag", java.util.List.of()));
     }
 
     @Test
     void arity() {
-        assertEquals(YES, view().single());
-        assertEquals(NO, view().array());
+        assertEquals(YES, view().when().getOrDefault("singleFlag", java.util.List.of()));
+        assertEquals(NO, view().when().getOrDefault("arrayFlag", java.util.List.of()));
         parameter.isArray = true;
-        assertEquals(YES, view().array());
-        assertEquals(NO, view().single());
+        assertEquals(YES, view().when().getOrDefault("arrayFlag", java.util.List.of()));
+        assertEquals(NO, view().when().getOrDefault("singleFlag", java.util.List.of()));
     }
 
     @Test

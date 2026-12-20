@@ -74,36 +74,36 @@ public final class PythonOperationView {
         return operation.returnType != null && !operation.returnType.isEmpty();
     }
 
-    public List<Boolean> standard() {
-        return when(!flag("streamOnly"));
+    public boolean standard() {
+        return !flag("streamOnly");
     }
 
-    public List<Boolean> streamOnly() {
-        return when(flag("streamOnly"));
+    public boolean streamOnly() {
+        return flag("streamOnly");
     }
 
     public boolean paginated() {
         return flag("hasPagesMethod");
     }
 
-    public List<Boolean> sse() {
-        return when(flag("streamsSse"));
+    public boolean sseFlag() {
+        return flag("streamsSse");
     }
 
-    public List<Boolean> jsonLines() {
-        return when(flag("streamsJsonLines"));
+    public boolean jsonLinesFlag() {
+        return flag("streamsJsonLines");
     }
 
-    public List<Boolean> streamTyped() {
-        return when(flag("streamTyped"));
+    public boolean streamTyped() {
+        return flag("streamTyped");
     }
 
-    public List<Boolean> recordSeparated() {
-        return when(flag("streamRecordSeparated"));
+    public boolean recordSeparatedFlag() {
+        return flag("streamRecordSeparated");
     }
 
-    public List<Boolean> sseTerminators() {
-        return when(flag("streamsSse") && OptionalBlock.isSet(properties.get("hasSseTerminator")));
+    public boolean sseTerminatorsFlag() {
+        return flag("streamsSse") && OptionalBlock.isSet(properties.get("hasSseTerminator"));
     }
 
     /** The suffix of the base method that opens the stream. */
@@ -116,12 +116,12 @@ public final class PythonOperationView {
         return flag("streamsBinary") ? "stream" : "result";
     }
 
-    public List<Boolean> decoded() {
-        return when(!flag("streamsBinary"));
+    public boolean decoded() {
+        return !flag("streamsBinary");
     }
 
-    public List<Boolean> multipleSuccesses() {
-        return when(!flag("streamsBinary") && flag("hasMultiple2xx"));
+    public boolean multipleSuccessesFlag() {
+        return !flag("streamsBinary") && flag("hasMultiple2xx");
     }
 
     /** The 2xx responses, each saying whether it matches a range or one status. */
@@ -135,24 +135,24 @@ public final class PythonOperationView {
         return rows;
     }
 
-    public List<Boolean> returning() {
-        return when(returnsValue());
+    public boolean returningFlag() {
+        return returnsValue();
     }
 
-    public List<Boolean> returningNothing() {
-        return when(!returnsValue());
+    public boolean returningNothingFlag() {
+        return !returnsValue();
     }
 
     public List<Boolean> deprecations() {
         return when(operation.isDeprecated);
     }
 
-    public List<Boolean> typedErrors() {
-        return when(flag("hasErrorSchemaResponses"));
+    public boolean typedErrors() {
+        return flag("hasErrorSchemaResponses");
     }
 
-    public List<Boolean> scopeNotes() {
-        return when(flag("hasScopeSummary"));
+    public boolean scopeNotesFlag() {
+        return flag("hasScopeSummary");
     }
 
     public List<String> notes() {
@@ -173,8 +173,8 @@ public final class PythonOperationView {
         return operation.bodyParam == null ? List.of() : List.of(operation.bodyParam);
     }
 
-    public List<Boolean> rawBodies() {
-        return when(operation.bodyParam != null && operation.bodyParam.isBinary);
+    public boolean rawBodiesFlag() {
+        return operation.bodyParam != null && operation.bodyParam.isBinary;
     }
 
     /** What is sent as the body of a call without form fields. */
@@ -251,8 +251,8 @@ public final class PythonOperationView {
         return value.replace("\\", "\\\\").replace("'", "\\'");
     }
 
-    public List<Boolean> noBody() {
-        return OptionalBlock.when(operation.bodyParam == null);
+    public boolean noBodyFlag() {
+        return operation.bodyParam == null;
     }
 
     /** The link to the external documentation, as no item or one. */
@@ -296,12 +296,12 @@ public final class PythonOperationView {
         return extension("hasMultipleConsumes");
     }
 
-    public List<Boolean> fixedContentType() {
-        return when(!extension("hasMultipleConsumes"));
+    public boolean fixedContentTypeFlag() {
+        return !extension("hasMultipleConsumes");
     }
 
-    public List<Boolean> mediaRanges() {
-        return when(flag("hasMediaRangeConsumes"));
+    public boolean mediaRangesFlag() {
+        return flag("hasMediaRangeConsumes");
     }
 
     public boolean exactMediaTypes() {
@@ -312,8 +312,8 @@ public final class PythonOperationView {
         return separated(decorators.get("mediaRangePrefixes"), ", ");
     }
 
-    public List<Boolean> anonymous() {
-        return when(flag("securityNone"));
+    public boolean anonymous() {
+        return flag("securityNone");
     }
 
     public boolean combinedSchemes() {
@@ -376,8 +376,8 @@ public final class PythonOperationView {
         return !flag("optionsParamRequired");
     }
 
-    public List<Boolean> urlPaged() {
-        return when(paged("isUrlPaged"));
+    public boolean urlPagedFlag() {
+        return paged("isUrlPaged");
     }
 
     public boolean valuePaged() {
@@ -408,19 +408,19 @@ public final class PythonOperationView {
         return paged("isBody");
     }
 
-    public List<Boolean> hasMore() {
-        return when(paged("hasHasMore"));
+    public boolean hasMore() {
+        return paged("hasHasMore");
     }
 
-    public List<Boolean> noHasMore() {
-        return when(!paged("hasHasMore"));
+    public boolean noHasMore() {
+        return !paged("hasHasMore");
     }
 
-    public List<Boolean> itemsFromBody() {
-        return when(paged("itemsFromBody"));
+    public boolean itemsFromBody() {
+        return paged("itemsFromBody");
     }
 
-    public List<Boolean> itemsFromProperty() {
-        return when(!paged("itemsFromBody"));
+    public boolean itemsFromProperty() {
+        return !paged("itemsFromBody");
     }
 }

@@ -81,10 +81,10 @@ class PythonGuideViewTest {
 
     @Test
     void environmentVariablesAreListedOrSaidToBeAbsent() {
-        assertEquals(YES, view.noEnvVars());
+        assertEquals(YES, view.when().getOrDefault("noEnvVars", java.util.List.of()));
         data.put("hasSecuritySchemeEnvVars", true);
         data.put("securitySchemeEnvVars", List.of("A"));
-        assertEquals(NO, view.noEnvVars());
+        assertEquals(NO, view.when().getOrDefault("noEnvVars", java.util.List.of()));
         assertEquals(List.of("A"), view.envVarRows());
     }
 

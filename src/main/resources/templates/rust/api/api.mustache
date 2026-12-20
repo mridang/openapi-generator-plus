@@ -365,9 +365,9 @@ impl {{classname}} {
 {{#vendorExtensions.rust.when.singleConsumes}}
             None,
 {{/vendorExtensions.rust.when.singleConsumes}}
-{{#vendorExtensions.rust.urlPaged}}
+{{#vendorExtensions.rust.when.urlPagedFlag}}
             None,
-{{/vendorExtensions.rust.urlPaged}}
+{{/vendorExtensions.rust.when.urlPagedFlag}}
         )
         .await
         .map_err(crate::Error::from)
@@ -383,9 +383,9 @@ impl {{classname}} {
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
         request_content_type: Option<&str>,
-{{#vendorExtensions.rust.urlPaged}}
+{{#vendorExtensions.rust.when.urlPagedFlag}}
         page_url: Option<&str>,
-{{/vendorExtensions.rust.urlPaged}}
+{{/vendorExtensions.rust.when.urlPagedFlag}}
 {{#vendorExtensions.rust.when.opStreamOnly}}
         stream_options: Option<&StreamOptions>,
     ) -> Result<{{{returnType}}}, Box<dyn std::error::Error + Send + Sync>> {
@@ -475,13 +475,13 @@ impl {{classname}} {
         }
 {{/vendorExtensions.decided.when.queryContent}}
 {{#vendorExtensions.decided.unless.queryContent}}
-{{#vendorExtensions.rust.array}}
+{{#vendorExtensions.rust.when.arrayFlag}}
         let items: Vec<String> = {{paramName}}.iter().map(|i| object_serializer::to_path_value(i)).collect();
-{{/vendorExtensions.rust.array}}
+{{/vendorExtensions.rust.when.arrayFlag}}
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "{{{vendorExtensions.wireLiteral}}}",
-            {{#vendorExtensions.rust.array}}None{{/vendorExtensions.rust.array}}{{#vendorExtensions.rust.single}}Some(&object_serializer::stringify_param(&{{paramName}}, "{{style}}", {{isExplode}})?){{/vendorExtensions.rust.single}},
-            {{#vendorExtensions.rust.array}}Some(&items){{/vendorExtensions.rust.array}}{{#vendorExtensions.rust.single}}None{{/vendorExtensions.rust.single}},
+            {{#vendorExtensions.rust.when.arrayFlag}}None{{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}Some(&object_serializer::stringify_param(&{{paramName}}, "{{style}}", {{isExplode}})?){{/vendorExtensions.rust.when.singleFlag}},
+            {{#vendorExtensions.rust.when.arrayFlag}}Some(&items){{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}None{{/vendorExtensions.rust.when.singleFlag}},
             "path",
             "{{dataType}}",
             "",
@@ -514,25 +514,25 @@ impl {{classname}} {
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
 {{#queryParams}}
 {{#vendorExtensions.decided.when.queryStyledAllowEmpty}}
-{{#vendorExtensions.rust.required}}
+{{#vendorExtensions.rust.when.requiredFlag}}
         /* Required query parameter (allowEmptyValue): a missing Options is a
          * programming error and is rejected up front. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
-{{/vendorExtensions.rust.required}}
-{{#vendorExtensions.rust.optional}}
+{{/vendorExtensions.rust.when.requiredFlag}}
+{{#vendorExtensions.rust.when.optionalFlag}}
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
-{{/vendorExtensions.rust.optional}}
-{{#vendorExtensions.rust.array}}
+{{/vendorExtensions.rust.when.optionalFlag}}
+{{#vendorExtensions.rust.when.arrayFlag}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}        let items: Vec<String> = {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(object_serializer::stringify).collect();
-{{/vendorExtensions.rust.array}}
+{{/vendorExtensions.rust.when.arrayFlag}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}        if let Some(serialized) = value_serializer::serialize_styled(
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.wireLiteral}}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            {{#vendorExtensions.rust.array}}None,
-{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/vendorExtensions.rust.array}}{{#vendorExtensions.rust.single}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
-{{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/vendorExtensions.rust.single}}
+{{{vendorExtensions.decided.paramText.valueIndent}}}            {{#vendorExtensions.rust.when.arrayFlag}}None,
+{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
+{{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/vendorExtensions.rust.when.singleFlag}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "query",
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{dataType}}}",
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.rust.collectionFormat}}}",
@@ -590,24 +590,24 @@ impl {{classname}} {
                     return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
                 }
 {{/vendorExtensions.decided.when.stringTyped}}
-{{#vendorExtensions.rust.array}}
+{{#vendorExtensions.rust.when.arrayFlag}}
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
-{{/vendorExtensions.rust.array}}
-{{#vendorExtensions.rust.single}}
+{{/vendorExtensions.rust.when.arrayFlag}}
+{{#vendorExtensions.rust.when.singleFlag}}
                 let object_pairs = object_serializer::object_query_pairs(val, "{{style}}", {{isExplode}})?;
-{{/vendorExtensions.rust.single}}
-{{#vendorExtensions.rust.array}}
+{{/vendorExtensions.rust.when.singleFlag}}
+{{#vendorExtensions.rust.when.arrayFlag}}
                 let object_pairs: Option<Vec<(String, String)>> = None;
-{{/vendorExtensions.rust.array}}
+{{/vendorExtensions.rust.when.arrayFlag}}
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, {{vendorExtensions.decided.allowReserved}}));
                     }
                 } else if let Some(serialized) = value_serializer::serialize_styled(
                     "{{{vendorExtensions.wireLiteral}}}",
-                    {{#vendorExtensions.rust.array}}None,
-                    Some(&items),{{/vendorExtensions.rust.array}}{{#vendorExtensions.rust.single}}Some(&object_serializer::stringify_param(val, "{{style}}", {{isExplode}})?),
-                    None,{{/vendorExtensions.rust.single}}
+                    {{#vendorExtensions.rust.when.arrayFlag}}None,
+                    Some(&items),{{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}Some(&object_serializer::stringify_param(val, "{{style}}", {{isExplode}})?),
+                    None,{{/vendorExtensions.rust.when.singleFlag}}
                     "query",
                     "{{{dataType}}}",
                     "{{{vendorExtensions.rust.collectionFormat}}}",
@@ -620,7 +620,7 @@ impl {{classname}} {
         }
 {{/vendorExtensions.decided.when.queryRequiredNullable}}
 {{#vendorExtensions.decided.when.queryStyled}}
-{{#vendorExtensions.rust.required}}
+{{#vendorExtensions.rust.when.requiredFlag}}
         /* Required query parameter: the caller must supply it via Options. A
          * missing Options is a programming error and is rejected up front,
          * matching the required-param validation the other SDKs perform. */
@@ -634,12 +634,12 @@ impl {{classname}} {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
 {{/vendorExtensions.decided.when.stringTyped}}
-{{/vendorExtensions.rust.required}}
-{{#vendorExtensions.rust.optional}}
+{{/vendorExtensions.rust.when.requiredFlag}}
+{{#vendorExtensions.rust.when.optionalFlag}}
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
-{{/vendorExtensions.rust.optional}}
-{{#vendorExtensions.rust.array}}
+{{/vendorExtensions.rust.when.optionalFlag}}
+{{#vendorExtensions.rust.when.arrayFlag}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}        let items: Vec<String> = {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(object_serializer::stringify).collect();
 {{{vendorExtensions.decided.paramText.valueIndent}}}        value_serializer::push_styled_query(
 {{{vendorExtensions.decided.paramText.valueIndent}}}            &mut query_params,
@@ -651,8 +651,8 @@ impl {{classname}} {
 {{{vendorExtensions.decided.paramText.valueIndent}}}            {{isExplode}},
 {{{vendorExtensions.decided.paramText.valueIndent}}}            {{vendorExtensions.decided.allowReserved}},
 {{{vendorExtensions.decided.paramText.valueIndent}}}        );{{{vendorExtensions.decided.paramText.valueClose}}}
-{{/vendorExtensions.rust.array}}
-{{#vendorExtensions.rust.single}}
+{{/vendorExtensions.rust.when.arrayFlag}}
+{{#vendorExtensions.rust.when.singleFlag}}
 {{{vendorExtensions.decided.paramText.objectPairsNote}}}{{{vendorExtensions.decided.paramText.valueIndent}}}        let object_pairs = object_serializer::object_query_pairs({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?;
 {{{vendorExtensions.decided.paramText.valueIndent}}}        if let Some(pairs) = object_pairs {
 {{{vendorExtensions.decided.paramText.valueIndent}}}            for (k, v) in pairs {
@@ -670,40 +670,40 @@ impl {{classname}} {
 {{{vendorExtensions.decided.paramText.valueIndent}}}                {{vendorExtensions.decided.allowReserved}},
 {{{vendorExtensions.decided.paramText.valueIndent}}}            );
 {{{vendorExtensions.decided.paramText.valueIndent}}}        }{{{vendorExtensions.decided.paramText.valueClose}}}
-{{/vendorExtensions.rust.single}}
+{{/vendorExtensions.rust.when.singleFlag}}
 {{/vendorExtensions.decided.when.queryStyled}}
 {{/queryParams}}
 
         let mut header_params: HashMap<String, String> = HashMap::new();
 {{#headerParams}}
-{{#vendorExtensions.rust.required}}
+{{#vendorExtensions.rust.when.requiredFlag}}
         /* Required header parameter: a missing Options is a programming error. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
-{{/vendorExtensions.rust.required}}
+{{/vendorExtensions.rust.when.requiredFlag}}
 {{#vendorExtensions.rust.when.requiredStyledString}}
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
 {{/vendorExtensions.rust.when.requiredStyledString}}
-{{#vendorExtensions.rust.optional}}
+{{#vendorExtensions.rust.when.optionalFlag}}
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
-{{/vendorExtensions.rust.optional}}
+{{/vendorExtensions.rust.when.optionalFlag}}
 {{#vendorExtensions.decided.when.queryContent}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}        header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?);{{{vendorExtensions.decided.paramText.valueClose}}}
 {{/vendorExtensions.decided.when.queryContent}}
 {{#vendorExtensions.decided.unless.queryContent}}
-{{#vendorExtensions.rust.array}}
+{{#vendorExtensions.rust.when.arrayFlag}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}        let items: Vec<String> = {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(object_serializer::stringify).collect();
-{{/vendorExtensions.rust.array}}
+{{/vendorExtensions.rust.when.arrayFlag}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.wireLiteral}}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            {{#vendorExtensions.rust.array}}None,
-{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/vendorExtensions.rust.array}}{{#vendorExtensions.rust.single}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
-{{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/vendorExtensions.rust.single}}
+{{{vendorExtensions.decided.paramText.valueIndent}}}            {{#vendorExtensions.rust.when.arrayFlag}}None,
+{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
+{{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/vendorExtensions.rust.when.singleFlag}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "header",
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{dataType}}}",
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "",
@@ -717,7 +717,7 @@ impl {{classname}} {
 {{#vendorExtensions.rust.when.getHasCookieParams}}
         let mut cookie_parts: Vec<String> = Vec::new();
 {{#cookieParams}}
-{{#vendorExtensions.rust.required}}
+{{#vendorExtensions.rust.when.requiredFlag}}
         /* Required cookie parameter: a missing Options is a programming error. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
@@ -772,8 +772,8 @@ impl {{classname}} {
             cookie_parts.push(format!("{{{vendorExtensions.wireLiteral}}}={}", v));
         }
 {{/vendorExtensions.decided.unless.cookieStyle}}
-{{/vendorExtensions.rust.required}}
-{{#vendorExtensions.rust.optional}}
+{{/vendorExtensions.rust.when.requiredFlag}}
+{{#vendorExtensions.rust.when.optionalFlag}}
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
 {{#vendorExtensions.decided.when.cookieStyle}}
@@ -820,7 +820,7 @@ impl {{classname}} {
 {{/vendorExtensions.decided.unless.cookieStyle}}
             }
         }
-{{/vendorExtensions.rust.optional}}
+{{/vendorExtensions.rust.when.optionalFlag}}
 {{/cookieParams}}
         if !cookie_parts.is_empty() {
             header_params.insert("Cookie".to_string(), cookie_parts.join("; "));
@@ -903,14 +903,14 @@ impl {{classname}} {
                 return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
             }
 {{/vendorExtensions.rust.when.requiredString}}
-{{#vendorExtensions.rust.required}}
+{{#vendorExtensions.rust.when.requiredFlag}}
 {{#vendorExtensions.decided.when.formStyled}}
             /* D165: the Encoding Object declares style/explode, so the field is
              * styled like a query parameter and the result goes in as text. */
-{{#vendorExtensions.rust.array}}
+{{#vendorExtensions.rust.when.arrayFlag}}
             let items: Vec<String> = opts.{{paramName}}.iter().map(object_serializer::stringify).collect();
-{{/vendorExtensions.rust.array}}
-            for (k, v) in value_serializer::styled_form_pairs("{{{vendorExtensions.wireLiteral}}}", &opts.{{paramName}}, {{#vendorExtensions.rust.array}}Some(&items){{/vendorExtensions.rust.array}}{{#vendorExtensions.rust.single}}None{{/vendorExtensions.rust.single}}, "{{style}}", {{isExplode}})? {
+{{/vendorExtensions.rust.when.arrayFlag}}
+            for (k, v) in value_serializer::styled_form_pairs("{{{vendorExtensions.wireLiteral}}}", &opts.{{paramName}}, {{#vendorExtensions.rust.when.arrayFlag}}Some(&items){{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}None{{/vendorExtensions.rust.when.singleFlag}}, "{{style}}", {{isExplode}})? {
                 form_pairs.push((k, serde_json::Value::String(v), {{vendorExtensions.decided.formAllowReserved}}));
             }
 {{/vendorExtensions.decided.when.formStyled}}
@@ -921,15 +921,15 @@ impl {{classname}} {
 {{#vendorExtensions.rust.when.formPlain}}
             form_pairs.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), serde_json::to_value(&opts.{{paramName}})?, {{vendorExtensions.decided.formAllowReserved}}));
 {{/vendorExtensions.rust.when.formPlain}}
-{{/vendorExtensions.rust.required}}
-{{#vendorExtensions.rust.optional}}
+{{/vendorExtensions.rust.when.requiredFlag}}
+{{#vendorExtensions.rust.when.optionalFlag}}
             if let Some(ref val) = opts.{{paramName}} {
 {{#vendorExtensions.decided.when.formStyled}}
                 /* D165: styled like a query parameter, see the required branch. */
-{{#vendorExtensions.rust.array}}
+{{#vendorExtensions.rust.when.arrayFlag}}
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
-{{/vendorExtensions.rust.array}}
-                for (k, v) in value_serializer::styled_form_pairs("{{{vendorExtensions.wireLiteral}}}", val, {{#vendorExtensions.rust.array}}Some(&items){{/vendorExtensions.rust.array}}{{#vendorExtensions.rust.single}}None{{/vendorExtensions.rust.single}}, "{{style}}", {{isExplode}})? {
+{{/vendorExtensions.rust.when.arrayFlag}}
+                for (k, v) in value_serializer::styled_form_pairs("{{{vendorExtensions.wireLiteral}}}", val, {{#vendorExtensions.rust.when.arrayFlag}}Some(&items){{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}None{{/vendorExtensions.rust.when.singleFlag}}, "{{style}}", {{isExplode}})? {
                     form_pairs.push((k, serde_json::Value::String(v), {{vendorExtensions.decided.formAllowReserved}}));
                 }
 {{/vendorExtensions.decided.when.formStyled}}
@@ -941,7 +941,7 @@ impl {{classname}} {
                 form_pairs.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), serde_json::to_value(val)?, {{vendorExtensions.decided.formAllowReserved}}));
 {{/vendorExtensions.rust.when.formPlain}}
             }
-{{/vendorExtensions.rust.optional}}
+{{/vendorExtensions.rust.when.optionalFlag}}
 {{/formParams}}
         }
         let request_body = Some(serde_json::to_vec(&form_pairs)?);
@@ -988,21 +988,21 @@ impl {{classname}} {
         let request_body = Some(object_serializer::serialize(&{{paramName}})?.into_bytes());
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 {{/vendorExtensions.rust.requiredSerializedBody}}
-{{#vendorExtensions.rust.noBody}}
+{{#vendorExtensions.rust.when.noBodyFlag}}
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
-{{/vendorExtensions.rust.noBody}}
+{{/vendorExtensions.rust.when.noBodyFlag}}
 
-{{#vendorExtensions.rust.urlPaged}}
+{{#vendorExtensions.rust.when.urlPagedFlag}}
         /* A page after the first is the URL the Link header or the body named: it replaces
          * the path, and its own query replaces the query of the operation. */
         if let Some(url) = page_url {
             path = url.to_string();
             query_params.clear();
         }
-{{/vendorExtensions.rust.urlPaged}}
+{{/vendorExtensions.rust.when.urlPagedFlag}}
         let ordered_multipart = {{{vendorExtensions.rust.orderedMultipart}}};
-        let {{#vendorExtensions.rust.urlPaged}}mut {{/vendorExtensions.rust.urlPaged}}params = InvokeApiParams {
+        let {{#vendorExtensions.rust.when.urlPagedFlag}}mut {{/vendorExtensions.rust.when.urlPagedFlag}}params = InvokeApiParams {
             operation: "{{classname}}.{{operationId}}",
             method: "{{httpMethod}}",
             path: &path,
@@ -1034,26 +1034,26 @@ impl {{classname}} {
              * client-level authenticator). */
             auth,
 {{/vendorExtensions.rust.when.opAuthMethods}}
-{{#vendorExtensions.rust.securityNone}}
+{{#vendorExtensions.rust.when.securityNone}}
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). Pass the no-auth
              * sentinel — NOT None — so BaseApi suppresses auth entirely rather
              * than falling back to the client-level authenticator, which would
              * leak the client credential on reflect-style endpoints. */
             auth: Some(crate::api::base_api::no_auth_sentinel()),
-{{/vendorExtensions.rust.securityNone}}
+{{/vendorExtensions.rust.when.securityNone}}
 {{#vendorExtensions.rust.when.securityInherited}}
             /* This operation inherits the global security requirement; pass
              * None so BaseApi falls back to the client-level authenticator. */
             auth: None,
 {{/vendorExtensions.rust.when.securityInherited}}
         };
-{{#vendorExtensions.rust.urlPaged}}
+{{#vendorExtensions.rust.when.urlPagedFlag}}
         /* The URL a Link header or a body named already holds the whole query. */
         if page_url.is_some() {
             params.call.raw_query = None;
         }
-{{/vendorExtensions.rust.urlPaged}}
+{{/vendorExtensions.rust.when.urlPagedFlag}}
 
 {{#vendorExtensions.rust.when.opStreamsBinary}}
         /* A binary response is returned as a stream, not read yet; the call
@@ -1081,7 +1081,7 @@ impl {{classname}} {
                 None,
 {{/vendorExtensions.rust.unless.opAuthMethods}}
                 stream_options,
-                {{#rustApi.terminators}}Some("{{{.}}}"){{/rustApi.terminators}}{{#rustApi.noTerminator}}None{{/rustApi.noTerminator}},
+                {{#rustApi.terminators}}Some("{{{.}}}"){{/rustApi.terminators}}{{#rustApi.when.noTerminatorFlag}}None{{/rustApi.when.noTerminatorFlag}},
                 {{#vendorExtensions.rust.unless.opStreamTyped}}true{{/vendorExtensions.rust.unless.opStreamTyped}}{{#vendorExtensions.rust.when.opStreamTyped}}false{{/vendorExtensions.rust.when.opStreamTyped}},
             )
             .await
@@ -1148,12 +1148,12 @@ impl {{classname}} {
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
-    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{#vendorExtensions.rust.urlPaged}}(){{/vendorExtensions.rust.urlPaged}}{{#vendorExtensions.rust.cursorPaged}}{{{vendorExtensions.op.pagination.paginatorCursor}}}{{/vendorExtensions.rust.cursorPaged}}, {{{returnType}}}> {
+    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{#vendorExtensions.rust.when.urlPagedFlag}}(){{/vendorExtensions.rust.when.urlPagedFlag}}{{#vendorExtensions.rust.when.cursorPaged}}{{{vendorExtensions.op.pagination.paginatorCursor}}}{{/vendorExtensions.rust.when.cursorPaged}}, {{{returnType}}}> {
         let api = self.clone();{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.baseOptionsLine}}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.rust.when.multipleConsumes}}
         let request_content_type: Option<String> = request_content_type.map(str::to_string);
 {{/vendorExtensions.rust.when.multipleConsumes}}
-{{#vendorExtensions.rust.cursorPaged}}
+{{#vendorExtensions.rust.when.cursorPaged}}
         Paginator::of_cursor(
             base_options.as_ref().and_then(|options| options.{{vendorExtensions.op.pagination.requestParamName}}{{#vendorExtensions.rust.when.clonedCursor}}.clone(){{/vendorExtensions.rust.when.clonedCursor}}),
             move |cursor: Option<{{{vendorExtensions.op.pagination.cursorType}}}>| -> PageFuture<{{{returnType}}}> {
@@ -1195,16 +1195,16 @@ impl {{classname}} {
 {{#vendorExtensions.rust.when.pagingPage}}
             |_: &{{{returnType}}}, sent: Option<&{{{vendorExtensions.op.pagination.cursorType}}}>, count: usize| if count == 0 { None } else { Some(sent.copied().unwrap_or(1) + 1) },
 {{/vendorExtensions.rust.when.pagingPage}}
-{{#vendorExtensions.rust.readsHasMore}}
+{{#vendorExtensions.rust.when.readsHasMoreFlag}}
             |page: &{{{returnType}}}| page.{{vendorExtensions.op.pagination.hasMorePropertyName}}.more_of(),
-{{/vendorExtensions.rust.readsHasMore}}
+{{/vendorExtensions.rust.when.readsHasMoreFlag}}
 {{#vendorExtensions.rust.when.alwaysMore}}
             |_: &{{{returnType}}}| true,
 {{/vendorExtensions.rust.when.alwaysMore}}
             "{{{vendorExtensions.rust.pathInString}}}".to_string(),
         )
-{{/vendorExtensions.rust.cursorPaged}}
-{{#vendorExtensions.rust.urlPaged}}
+{{/vendorExtensions.rust.when.cursorPaged}}
+{{#vendorExtensions.rust.when.urlPagedFlag}}
         Paginator::{{#vendorExtensions.rust.when.pagingLink}}of_link{{/vendorExtensions.rust.when.pagingLink}}{{#vendorExtensions.rust.when.pagingBody}}of_next_url{{/vendorExtensions.rust.when.pagingBody}}(
             self.base.base_url().to_string(),
             move |page_url: Option<String>| -> PageFuture<{{{returnType}}}> {
@@ -1238,7 +1238,7 @@ impl {{classname}} {
 {{/vendorExtensions.rust.when.pagingBody}}
             "{{{vendorExtensions.rust.pathInString}}}".to_string(),
         )
-{{/vendorExtensions.rust.urlPaged}}
+{{/vendorExtensions.rust.when.urlPagedFlag}}
     }
 {{/vendorExtensions.rust.when.opHasPagesMethod}}
 {{/operation}}
@@ -1294,7 +1294,7 @@ pub trait {{classname}}Trait {
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
-    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{#vendorExtensions.rust.urlPaged}}(){{/vendorExtensions.rust.urlPaged}}{{#vendorExtensions.rust.cursorPaged}}{{{vendorExtensions.op.pagination.paginatorCursor}}}{{/vendorExtensions.rust.cursorPaged}}, {{{returnType}}}>;
+    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{#vendorExtensions.rust.when.urlPagedFlag}}(){{/vendorExtensions.rust.when.urlPagedFlag}}{{#vendorExtensions.rust.when.cursorPaged}}{{{vendorExtensions.op.pagination.paginatorCursor}}}{{/vendorExtensions.rust.when.cursorPaged}}, {{{returnType}}}>;
 {{/vendorExtensions.rust.when.opHasPagesMethod}}
 {{/vendorExtensions.rust.unless.opStreamOnly}}
 {{/operation}}
@@ -1373,7 +1373,7 @@ impl {{classname}}Trait for {{classname}} {
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
-    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{#vendorExtensions.rust.urlPaged}}(){{/vendorExtensions.rust.urlPaged}}{{#vendorExtensions.rust.cursorPaged}}{{{vendorExtensions.op.pagination.paginatorCursor}}}{{/vendorExtensions.rust.cursorPaged}}, {{{returnType}}}> {
+    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{#vendorExtensions.rust.when.urlPagedFlag}}(){{/vendorExtensions.rust.when.urlPagedFlag}}{{#vendorExtensions.rust.when.cursorPaged}}{{{vendorExtensions.op.pagination.paginatorCursor}}}{{/vendorExtensions.rust.when.cursorPaged}}, {{{returnType}}}> {
         {{classname}}::{{vendorExtensions.op.pagesMethodName}}(
             self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 

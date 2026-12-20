@@ -77,12 +77,12 @@ public final class GoClientView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(decided);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided, this);
     }
 
 
@@ -180,8 +180,8 @@ public final class GoClientView {
     }
 
     /** One item when the document gives the application no name. */
-    public List<Boolean> unnamed() {
-        return OptionalBlock.when(!isSet(data.get("appName")));
+    public boolean unnamed() {
+        return !isSet(data.get("appName"));
     }
 
     /** The description of the application as a comment, when the document gives one. */
@@ -192,8 +192,8 @@ public final class GoClientView {
 
 
     /** One item when the tests of the SDK are generated. */
-    public List<Boolean> tests() {
-        return OptionalBlock.when(isSet(data.get("generateTests")));
+    public boolean testsFlag() {
+        return isSet(data.get("generateTests"));
     }
 
     /** The licence when it is an SPDX identifier. */

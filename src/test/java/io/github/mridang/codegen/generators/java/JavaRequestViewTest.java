@@ -88,6 +88,6 @@ class JavaRequestViewTest {
         final List<Map<String, Object>> fields = view.formValues();
         assertEquals(1, fields.get(0).keySet().stream().filter(k -> k.startsWith("required")).count());
         assertEquals(1, fields.get(1).keySet().stream().filter(k -> k.startsWith("optional")).count());
-        assertEquals(List.of(true), view.form());
+        assertEquals(List.of(true), view.when().getOrDefault("formFlag", java.util.List.of()));
     }
 }

@@ -136,9 +136,9 @@ class SwiftRequestParameterTest {
     @Test
     void aFormFieldHasOneValueForm() {
         final CodegenParameter p = parameter(true, true);
-        assertEquals(1, row(p).plainFields().size());
+        assertEquals(1, row(p).when().getOrDefault("plainFieldsFlag", java.util.List.of()).size());
         p.isDate = true;
         assertEquals(1, row(p).when().getOrDefault("dateFields", java.util.List.of()).size());
-        assertEquals(0, row(p).plainFields().size());
+        assertEquals(0, row(p).when().getOrDefault("plainFieldsFlag", java.util.List.of()).size());
     }
 }

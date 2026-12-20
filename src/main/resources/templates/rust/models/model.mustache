@@ -12,12 +12,12 @@
     `Serialize`/`Deserialize` are named in full inside each `derive`, because
     which of the two is derived and which is hand-rolled differs per model
     shape and a fixed import line would be unused in some of them. }}
-{{#vendorExtensions.rust.imports}}
+{{#vendorExtensions.rust.when.importsFlag}}
 {{#vendorExtensions.modelImportLines}}
 {{{.}}}
 {{/vendorExtensions.modelImportLines}}
 
-{{/vendorExtensions.rust.imports}}
+{{/vendorExtensions.rust.when.importsFlag}}
 {{! A prefixItems tuple (D188, #85) is a native Rust tuple, not a struct: the
     public type is an alias to `(A, B, ...)`, one element per index in order, and
     serde reads and writes it as a JSON array of exactly that length. An inline
@@ -196,9 +196,9 @@ impl {{classname}} {
             /* Auto-set discriminator from oneOf mapping. */
             {{name}}: {{{defaultText}}}.to_string(),
 {{/vendorExtensions.rust.when.requiredDiscriminator}}
-{{#vendorExtensions.rust.requiredPlain}}
+{{#vendorExtensions.rust.when.requiredPlain}}
             {{name}},
-{{/vendorExtensions.rust.requiredPlain}}
+{{/vendorExtensions.rust.when.requiredPlain}}
 {{/vendorExtensions.rust.decided}}
 {{/vars}}
 {{#vars}}
@@ -268,9 +268,9 @@ impl {{builtin.Default}} for {{classname}} {
             /* Auto-set discriminator from oneOf mapping. */
             {{name}}: {{{defaultText}}}.to_string(),
 {{/vendorExtensions.rust.when.requiredDiscriminator}}
-{{#vendorExtensions.rust.requiredPlain}}
+{{#vendorExtensions.rust.when.requiredPlain}}
             {{name}}: {{builtin.Default}}::default(),
-{{/vendorExtensions.rust.requiredPlain}}
+{{/vendorExtensions.rust.when.requiredPlain}}
 {{/vendorExtensions.rust.decided}}
 {{/vars}}
 {{#vars}}

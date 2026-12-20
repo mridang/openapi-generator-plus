@@ -32,13 +32,13 @@ public final class GoParameterView {
     }
 
     /** One item when the value is encoded by the serializer of the media type it declares. */
-    public List<Boolean> contentValues() {
-        return OptionalBlock.when(content());
+    public boolean contentValuesFlag() {
+        return content();
     }
 
     /** One item when the value is styled. */
-    public List<Boolean> styledValues() {
-        return OptionalBlock.when(!content());
+    public boolean styledValuesFlag() {
+        return !content();
     }
 
     /** One item when a path value is a date that is styled by its declared style. */
@@ -57,8 +57,8 @@ public final class GoParameterView {
     }
 
     /** One item when a path value is styled as it is. */
-    public List<Boolean> styledPaths() {
-        return OptionalBlock.when(!content() && !decided().paramDate());
+    public boolean styledPathsFlag() {
+        return !content() && !decided().paramDate();
     }
 
     /** How the values of an array are joined, when the parameter declares it. */
@@ -103,8 +103,8 @@ public final class GoParameterView {
     }
 
     /** One item when the parameter must be given. */
-    public List<Boolean> requiredValues() {
-        return OptionalBlock.when(parameter.required);
+    public boolean requiredValues() {
+        return parameter.required;
     }
 
     /** One item when the parameter may be left out. */

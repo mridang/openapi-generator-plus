@@ -298,10 +298,10 @@ The authenticator written for each security scheme in the API does the same for 
 
 Set `envVarPrefix` when generating to change the `{{envVarPrefix}}` prefix.
 {{/decided.clientWhen.hasSecuritySchemeEnvVars}}
-{{#pyGuide.noEnvVars}}
+{{#pyGuide.when.noEnvVars}}
 
 This API declares no security scheme, so there are none.
-{{/pyGuide.noEnvVars}}
+{{/pyGuide.when.noEnvVars}}
 
 ### Credentials per security scheme
 

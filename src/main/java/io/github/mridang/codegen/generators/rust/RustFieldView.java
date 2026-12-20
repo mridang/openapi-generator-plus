@@ -117,8 +117,8 @@ public final class RustFieldView {
         return field().required() && field().holdsDiscriminator();
     }
 
-    public List<Boolean> requiredPlain() {
-        return when(field().required() && !field().holdsDiscriminator());
+    public boolean requiredPlain() {
+        return field().required() && !field().holdsDiscriminator();
     }
 
     public boolean optionalDiscriminator() {
@@ -142,16 +142,16 @@ public final class RustFieldView {
         return field().required() ? field().typeText() : field().bareType();
     }
 
-    public List<Boolean> requiredNullable() {
-        return when(field().required() && field().nullable());
+    public boolean requiredNullableFlag() {
+        return field().required() && field().nullable();
     }
 
     public boolean requiredValue() {
         return field().required() && !field().nullable();
     }
 
-    public List<Boolean> optional() {
-        return when(!field().required());
+    public boolean optionalFlag() {
+        return !field().required();
     }
 
     public List<Boolean> nullableDeserializer() {

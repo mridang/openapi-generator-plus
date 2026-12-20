@@ -336,9 +336,9 @@ async fn {{operationId}}_or_report(
 {{/vendorExtensions.rust.when.multipleConsumes}}
 ) {
     match client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.rust.when.multipleConsumes}}, request_content_type{{/vendorExtensions.rust.when.multipleConsumes}}).await {
-{{#vendorExtensions.rust.typedResult}}
+{{#vendorExtensions.rust.when.typedResult}}
         Ok(value) => println!("Found: {value:?}"),
-{{/vendorExtensions.rust.typedResult}}
+{{/vendorExtensions.rust.when.typedResult}}
 {{#vendorExtensions.rust.when.untypedResult}}
         Ok(()) => println!("Done"),
 {{/vendorExtensions.rust.when.untypedResult}}

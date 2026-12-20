@@ -160,8 +160,8 @@ public final class JavaRequestView {
     }
 
     /** One item when the operation has form fields. */
-    public List<Boolean> form() {
-        return OptionalBlock.when(operation.getHasFormParams());
+    public boolean formFlag() {
+        return operation.getHasFormParams();
     }
 
 

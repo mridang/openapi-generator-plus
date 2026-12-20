@@ -180,8 +180,18 @@ public final class SwiftClientView {
     }
 
     /** One item when the usage examples make no call. */
-    public List<Boolean> noExampleCalls() {
-        return OptionalBlock.when(exampleCalls().isEmpty());
+    public boolean noExampleCalls() {
+        return exampleCalls().isEmpty();
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
 

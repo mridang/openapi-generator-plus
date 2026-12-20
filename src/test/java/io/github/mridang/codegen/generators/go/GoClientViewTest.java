@@ -71,8 +71,8 @@ class GoClientViewTest {
         .containsExactly(new DocText(new BetterGoCodegen().modelDescriptor()).comment("Shop"));
     assertThat(view(Map.of("appDescriptionProse", "Sells.")).descriptions())
         .containsExactly(new DocText(new BetterGoCodegen().modelDescriptor()).comment("Sells."));
-    assertThat(view(Map.of("appName", "Shop")).unnamed()).isEmpty();
-    assertThat(view(Map.of()).unnamed()).hasSize(1);
+    assertThat(view(Map.of("appName", "Shop")).when().getOrDefault("unnamed", java.util.List.of())).isEmpty();
+    assertThat(view(Map.of()).when().getOrDefault("unnamed", java.util.List.of())).hasSize(1);
     assertThat(view(Map.of()).appNames()).isEmpty();
     assertThat(view(Map.of()).descriptions()).isEmpty();
   }
@@ -85,8 +85,8 @@ class GoClientViewTest {
     spdx.put("licenseIsSpdx", false);
     assertThat(view(spdx).spdxLicences()).isEmpty();
     assertThat(view(spdx).otherLicences()).containsExactly("MIT");
-    assertThat(view(Map.of("generateTests", true)).tests()).hasSize(1);
-    assertThat(view(Map.of("generateTests", false)).tests()).isEmpty();
+    assertThat(view(Map.of("generateTests", true)).when().getOrDefault("testsFlag", java.util.List.of())).hasSize(1);
+    assertThat(view(Map.of("generateTests", false)).when().getOrDefault("testsFlag", java.util.List.of())).isEmpty();
     assertThat(view(Map.of()).dirToken()).isEqualTo("{{.Dir}}");
   }
 

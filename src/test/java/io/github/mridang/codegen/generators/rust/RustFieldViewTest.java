@@ -59,17 +59,17 @@ class RustFieldViewTest {
     @Test
     void aRequiredFieldIsAConstructorArgument() {
         final RustFieldView view = view(string(null), true);
-        assertEquals(YES, view.requiredPlain());
+        assertEquals(YES, view.when().getOrDefault("requiredPlain", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("requiredValue", java.util.List.of()));
-        assertEquals(NO, view.requiredNullable());
-        assertEquals(NO, view.optional());
+        assertEquals(NO, view.when().getOrDefault("requiredNullableFlag", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("optionalFlag", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("optionalEmpty", java.util.List.of()));
     }
 
     @Test
     void aRequiredNullableFieldKeepsItsKey() {
         final RustFieldView view = view(nullable(string(null)), true);
-        assertEquals(YES, view.requiredNullable());
+        assertEquals(YES, view.when().getOrDefault("requiredNullableFlag", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("requiredValue", java.util.List.of()));
         assertEquals(YES, view.nullableDeserializer());
     }
@@ -82,7 +82,7 @@ class RustFieldViewTest {
     @Test
     void anOptionalFieldWithoutADefaultStartsEmpty() {
         final RustFieldView view = view(string(null), false);
-        assertEquals(YES, view.optional());
+        assertEquals(YES, view.when().getOrDefault("optionalFlag", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("optionalEmpty", java.util.List.of()));
         assertEquals(YES, view.withoutDefault());
         assertEquals(YES, view.unless().getOrDefault("writesNull", List.of()));

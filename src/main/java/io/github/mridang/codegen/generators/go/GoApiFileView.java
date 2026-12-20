@@ -30,8 +30,18 @@ public final class GoApiFileView {
     }
 
     /** One item when an operation of the file takes an Options object. */
-    public List<Boolean> optionsImports() {
-        return OptionalBlock.when(OptionalBlock.isSet(value("optionsImports")));
+    public boolean optionsImportsFlag() {
+        return OptionalBlock.isSet(value("optionsImports"));
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
     /** The summary of the tag as a comment, when it has one. */
@@ -45,8 +55,8 @@ public final class GoApiFileView {
     }
 
     /** One item when the tag has a parent. */
-    public List<Boolean> tagParents() {
-        return OptionalBlock.when(OptionalBlock.isSet(value("tagParent")));
+    public boolean tagParentsFlag() {
+        return OptionalBlock.isSet(value("tagParent"));
     }
 
     /** The external documentation of the tag, when it declares some. */

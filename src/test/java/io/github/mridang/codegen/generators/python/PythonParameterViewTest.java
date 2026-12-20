@@ -48,10 +48,10 @@ class PythonParameterViewTest {
         parameter.required = true;
         parameter.isString = true;
         parameter.isDeprecated = true;
-        assertEquals(YES, of(parameter).required());
+        assertEquals(YES, of(parameter).when().getOrDefault("requiredFlag", java.util.List.of()));
         assertEquals(YES, of(parameter).when().getOrDefault("stringChecks", java.util.List.of()));
         assertEquals(YES, of(parameter).deprecations());
-        assertEquals(NO, of(new CodegenParameter()).required());
+        assertEquals(NO, of(new CodegenParameter()).when().getOrDefault("requiredFlag", java.util.List.of()));
         assertEquals(NO, of(new CodegenParameter()).when().getOrDefault("stringChecks", java.util.List.of()));
         assertEquals(NO, of(new CodegenParameter()).deprecations());
     }
@@ -78,24 +78,24 @@ class PythonParameterViewTest {
     @Test
     void aParameterWithoutADecidedViewGetsTheDefaultBlocks() {
         final PythonParameterView view = of(new CodegenParameter());
-        assertEquals(YES, view.styledValue());
-        assertEquals(NO, view.content());
+        assertEquals(YES, view.when().getOrDefault("styledValue", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("contentFlag", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("pathPlain", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("pathReserved", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("noCollectionFormat", java.util.List.of()));
-        assertEquals(NO, view.collectionFormats());
+        assertEquals(NO, view.when().getOrDefault("collectionFormatsFlag", java.util.List.of()));
         assertEquals(List.of(true), view.when().getOrDefault("reservedEncoded", java.util.List.of()));
         assertEquals(List.of(), view.when().getOrDefault("formReservedAllowed", java.util.List.of()));
         assertEquals(List.of(true), view.when().getOrDefault("formReservedEncoded", java.util.List.of()));
-        assertEquals(YES, view.cookieValue());
-        assertEquals(NO, view.cookieStyle());
+        assertEquals(YES, view.when().getOrDefault("cookieValue", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("cookieStyleFlag", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("formField", java.util.List.of()));
-        assertEquals(NO, view.formStyled());
+        assertEquals(NO, view.when().getOrDefault("formStyledFlag", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("formPlainValue", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("formReservedValue", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("partUntyped", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("partTyped", java.util.List.of()));
-        assertEquals(NO, view.partEncoded());
+        assertEquals(NO, view.when().getOrDefault("partEncodedFlag", java.util.List.of()));
         assertEquals(List.of(), view.partHeaders());
     }
 
@@ -103,15 +103,15 @@ class PythonParameterViewTest {
     void theCollectionFormatIsPrintedWhenThereIsOne() {
         final CodegenParameter parameter = query();
         parameter.collectionFormat = "csv";
-        assertEquals(YES, of(parameter).collectionFormats());
+        assertEquals(YES, of(parameter).when().getOrDefault("collectionFormatsFlag", java.util.List.of()));
         assertEquals(NO, of(parameter).when().getOrDefault("noCollectionFormat", java.util.List.of()));
     }
 
     @Test
     void exactlyOneQueryBlockIsChosen() {
         final PythonParameterView view = of(query());
-        final int chosen = view.deepObject().size() + view.content().size() + view.requiredNullable().size()
-                + view.styledAllowEmpty().size() + view.styled().size();
+        final int chosen = view.when().getOrDefault("deepObject", java.util.List.of()).size() + view.when().getOrDefault("contentFlag", java.util.List.of()).size() + view.when().getOrDefault("requiredNullableFlag", java.util.List.of()).size()
+                + view.when().getOrDefault("styledAllowEmpty", java.util.List.of()).size() + view.when().getOrDefault("styled", java.util.List.of()).size();
         assertEquals(1, chosen);
     }
 }

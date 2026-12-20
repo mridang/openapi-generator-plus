@@ -102,9 +102,9 @@ class RustModelViewTest {
     @Test
     void theImportsAreOptional() {
         final RustModelView view = view(struct(string(null)));
-        assertEquals(NO, view.imports());
+        assertEquals(NO, view.when().getOrDefault("importsFlag", java.util.List.of()));
         model.vendorExtensions.put("hasModelImportLines", true);
-        assertEquals(YES, view.imports());
+        assertEquals(YES, view.when().getOrDefault("importsFlag", java.util.List.of()));
     }
 
     @Test

@@ -68,11 +68,11 @@ class RustApiViewTest {
     @Test
     void theEndMarkerOfAnEventStreamIsOptional() {
         assertEquals(List.of(), view.terminators());
-        assertEquals(YES, view.noTerminator());
+        assertEquals(YES, view.when().getOrDefault("noTerminatorFlag", java.util.List.of()));
         client.put("hasSseTerminator", true);
         client.put("sseTerminator", "[DONE]");
         assertEquals(List.of("[DONE]"), view.terminators());
-        assertEquals(NO, view.noTerminator());
+        assertEquals(NO, view.when().getOrDefault("noTerminatorFlag", java.util.List.of()));
     }
 
     @Test

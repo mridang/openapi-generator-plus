@@ -51,8 +51,8 @@ public final class PythonParameterView {
         return OptionalBlock.when(printed);
     }
 
-    public List<Boolean> required() {
-        return when(parameter.required);
+    public boolean requiredFlag() {
+        return parameter.required;
     }
 
     public boolean stringChecks() {
@@ -85,12 +85,12 @@ public final class PythonParameterView {
         return parameter.required && !decided(DecidedParameter::queryRequiredNullable);
     }
 
-    public List<Boolean> content() {
-        return when(decided(DecidedParameter::queryContent));
+    public boolean contentFlag() {
+        return decided(DecidedParameter::queryContent);
     }
 
-    public List<Boolean> styledValue() {
-        return when(!decided(DecidedParameter::queryContent));
+    public boolean styledValue() {
+        return !decided(DecidedParameter::queryContent);
     }
 
     public boolean pathReserved() {
@@ -101,24 +101,24 @@ public final class PythonParameterView {
         return !decided(DecidedParameter::queryContent) && !decided(DecidedParameter::pathAllowReserved);
     }
 
-    public List<Boolean> deepObject() {
-        return when(decided(DecidedParameter::queryDeepObject));
+    public boolean deepObject() {
+        return decided(DecidedParameter::queryDeepObject);
     }
 
-    public List<Boolean> requiredNullable() {
-        return when(decided(DecidedParameter::queryRequiredNullable));
+    public boolean requiredNullableFlag() {
+        return decided(DecidedParameter::queryRequiredNullable);
     }
 
-    public List<Boolean> styledAllowEmpty() {
-        return when(decided(DecidedParameter::queryStyledAllowEmpty));
+    public boolean styledAllowEmpty() {
+        return decided(DecidedParameter::queryStyledAllowEmpty);
     }
 
-    public List<Boolean> styled() {
-        return when(decided(DecidedParameter::queryStyled));
+    public boolean styled() {
+        return decided(DecidedParameter::queryStyled);
     }
 
-    public List<Boolean> collectionFormats() {
-        return when(decided(d -> OptionalBlock.isSet(d.paramCollectionFormat())));
+    public boolean collectionFormatsFlag() {
+        return decided(d -> OptionalBlock.isSet(d.paramCollectionFormat()));
     }
 
     public boolean noCollectionFormat() {
@@ -143,16 +143,16 @@ public final class PythonParameterView {
         return !decided(d -> OptionalBlock.isSet(d.formAllowReserved()));
     }
 
-    public List<Boolean> cookieStyle() {
-        return when(decided(DecidedParameter::cookieStyle));
+    public boolean cookieStyleFlag() {
+        return decided(DecidedParameter::cookieStyle);
     }
 
-    public List<Boolean> cookieValue() {
-        return when(!decided(DecidedParameter::cookieStyle));
+    public boolean cookieValue() {
+        return !decided(DecidedParameter::cookieStyle);
     }
 
-    public List<Boolean> formStyled() {
-        return when(decided(d -> OptionalBlock.isSet(d.formStyled())));
+    public boolean formStyledFlag() {
+        return decided(d -> OptionalBlock.isSet(d.formStyled()));
     }
 
     public boolean formField() {
@@ -235,8 +235,8 @@ public final class PythonParameterView {
         return view instanceof DecidedParameter ? (DecidedParameter) view : null;
     }
 
-    public List<Boolean> partEncoded() {
-        return when(decided(d -> OptionalBlock.isSet(d.partEncoded())));
+    public boolean partEncodedFlag() {
+        return decided(d -> OptionalBlock.isSet(d.partEncoded()));
     }
 
     public boolean formReservedValue() {

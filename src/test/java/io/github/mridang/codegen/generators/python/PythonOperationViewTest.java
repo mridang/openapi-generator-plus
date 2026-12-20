@@ -34,28 +34,28 @@ class PythonOperationViewTest {
 
     @Test
     void anOperationIsEitherStandardOrStreamOnly() {
-        assertEquals(YES, view().standard());
-        assertEquals(NO, view().streamOnly());
+        assertEquals(YES, view().when().getOrDefault("standard", java.util.List.of()));
+        assertEquals(NO, view().when().getOrDefault("streamOnly", java.util.List.of()));
         decorators.put("streamOnly", true);
-        assertEquals(NO, view().standard());
-        assertEquals(YES, view().streamOnly());
+        assertEquals(NO, view().when().getOrDefault("standard", java.util.List.of()));
+        assertEquals(YES, view().when().getOrDefault("streamOnly", java.util.List.of()));
     }
 
     @Test
     void theStreamFlagsChooseTheBlocksAndInvokers() {
         assertEquals("json_lines", view().streamInvoker());
         assertEquals("result", view().resultInvoker());
-        assertEquals(YES, view().decoded());
+        assertEquals(YES, view().when().getOrDefault("decoded", java.util.List.of()));
         decorators.put("streamsSse", true);
         decorators.put("streamsBinary", true);
-        assertEquals(YES, view().sse());
-        assertEquals(NO, view().jsonLines());
+        assertEquals(YES, view().when().getOrDefault("sseFlag", java.util.List.of()));
+        assertEquals(NO, view().when().getOrDefault("jsonLinesFlag", java.util.List.of()));
         assertEquals("sse", view().streamInvoker());
         assertEquals("stream", view().resultInvoker());
-        assertEquals(NO, view().decoded());
-        assertEquals(NO, view().sseTerminators());
+        assertEquals(NO, view().when().getOrDefault("decoded", java.util.List.of()));
+        assertEquals(NO, view().when().getOrDefault("sseTerminatorsFlag", java.util.List.of()));
         properties.put("hasSseTerminator", true);
-        assertEquals(YES, view().sseTerminators());
+        assertEquals(YES, view().when().getOrDefault("sseTerminatorsFlag", java.util.List.of()));
     }
 
     @Test
@@ -63,17 +63,17 @@ class PythonOperationViewTest {
         decorators.put("streamTyped", true);
         decorators.put("streamRecordSeparated", true);
         decorators.put("hasPagesMethod", true);
-        assertEquals(YES, view().streamTyped());
-        assertEquals(YES, view().recordSeparated());
+        assertEquals(YES, view().when().getOrDefault("streamTyped", java.util.List.of()));
+        assertEquals(YES, view().when().getOrDefault("recordSeparatedFlag", java.util.List.of()));
         assertEquals(YES, view().when().getOrDefault("paginated", java.util.List.of()));
     }
 
     @Test
     void severalSuccessesAreDecodedUnlessTheResponseIsAStream() {
         decorators.put("hasMultiple2xx", true);
-        assertEquals(YES, view().multipleSuccesses());
+        assertEquals(YES, view().when().getOrDefault("multipleSuccessesFlag", java.util.List.of()));
         decorators.put("streamsBinary", true);
-        assertEquals(NO, view().multipleSuccesses());
+        assertEquals(NO, view().when().getOrDefault("multipleSuccessesFlag", java.util.List.of()));
     }
 
     @Test
@@ -86,10 +86,10 @@ class PythonOperationViewTest {
 
     @Test
     void aReturnTypeChoosesTheReturningBlocks() {
-        assertEquals(YES, view().returningNothing());
+        assertEquals(YES, view().when().getOrDefault("returningNothingFlag", java.util.List.of()));
         op.returnType = "Pet";
-        assertEquals(YES, view().returning());
-        assertEquals(NO, view().returningNothing());
+        assertEquals(YES, view().when().getOrDefault("returningFlag", java.util.List.of()));
+        assertEquals(NO, view().when().getOrDefault("returningNothingFlag", java.util.List.of()));
     }
 
     @Test
@@ -100,8 +100,8 @@ class PythonOperationViewTest {
         decorators.put("hasExposedExtensions", true);
         decorators.put("hasOperationExamples", true);
         assertEquals(YES, view().deprecations());
-        assertEquals(YES, view().scopeNotes());
-        assertEquals(YES, view().typedErrors());
+        assertEquals(YES, view().when().getOrDefault("scopeNotesFlag", java.util.List.of()));
+        assertEquals(YES, view().when().getOrDefault("typedErrors", java.util.List.of()));
         assertEquals(YES, view().when().getOrDefault("extensionGaps", java.util.List.of()));
         assertEquals(YES, view().when().getOrDefault("exampleGaps", java.util.List.of()));
         assertEquals(List.of(), view().notes());
@@ -111,16 +111,16 @@ class PythonOperationViewTest {
     @Test
     void theBodyIsAnOptionalBlockAndAnArgument() {
         assertEquals(List.of(), view().bodies());
-        assertEquals(List.of(true), view().noBody());
+        assertEquals(List.of(true), view().when().getOrDefault("noBodyFlag", java.util.List.of()));
         assertEquals(List.of(), view().bodyNames());
-        assertEquals(NO, view().rawBodies());
+        assertEquals(NO, view().when().getOrDefault("rawBodiesFlag", java.util.List.of()));
         op.bodyParam = new CodegenParameter();
         op.bodyParam.paramName = "pet";
         op.bodyParam.isBinary = true;
         assertEquals(List.of(op.bodyParam), view().bodies());
         assertEquals(List.of("pet"), view().bodyNames());
-        assertEquals(List.of(), view().noBody());
-        assertEquals(YES, view().rawBodies());
+        assertEquals(List.of(), view().when().getOrDefault("noBodyFlag", java.util.List.of()));
+        assertEquals(YES, view().when().getOrDefault("rawBodiesFlag", java.util.List.of()));
     }
 
     @Test
@@ -159,13 +159,13 @@ class PythonOperationViewTest {
 
     @Test
     void theContentTypeIsChosenOrFixed() {
-        assertEquals(YES, view().fixedContentType());
+        assertEquals(YES, view().when().getOrDefault("fixedContentTypeFlag", java.util.List.of()));
         op.vendorExtensions.put("hasMultipleConsumes", true);
         assertEquals(YES, view().when().getOrDefault("contentTypeChoice", java.util.List.of()));
         assertEquals(YES, view().when().getOrDefault("exactMediaTypes", java.util.List.of()));
         decorators.put("hasMediaRangeConsumes", true);
         decorators.put("mediaRangePrefixes", List.of(Map.of("prefix", "image/")));
-        assertEquals(YES, view().mediaRanges());
+        assertEquals(YES, view().when().getOrDefault("mediaRangesFlag", java.util.List.of()));
         assertEquals("image/", view().mediaRangePrefixes().get(0).get("prefix"));
     }
 
@@ -185,7 +185,7 @@ class PythonOperationViewTest {
                 List.of(Map.of("schemeLiteral", "a", "separator", " "), Map.of("schemeLiteral", "b", "separator", "")),
                 view().securityAlternatives().get(0).get("schemeIds"));
         decorators.put("securityNone", true);
-        assertEquals(YES, view().anonymous());
+        assertEquals(YES, view().when().getOrDefault("anonymous", java.util.List.of()));
         assertEquals(NO, view().when().getOrDefault("combinedSchemes", java.util.List.of()));
         assertEquals(NO, view().when().getOrDefault("singleSchemes", java.util.List.of()));
         assertEquals(NO, view().when().getOrDefault("unnamedSchemes", java.util.List.of()));
@@ -218,8 +218,8 @@ class PythonOperationViewTest {
     @Test
     void thePaginationKindChoosesTheBlocks() {
         assertEquals(YES, view().when().getOrDefault("valuePaged", java.util.List.of()));
-        assertEquals(YES, view().noHasMore());
-        assertEquals(YES, view().itemsFromProperty());
+        assertEquals(YES, view().when().getOrDefault("noHasMore", java.util.List.of()));
+        assertEquals(YES, view().when().getOrDefault("itemsFromProperty", java.util.List.of()));
         decorators.put(
                 "pagination",
                 Map.of("isToken", true, "isId", true, "isOffset", true, "isPage", true, "isLink", true,
@@ -230,9 +230,9 @@ class PythonOperationViewTest {
         assertEquals(YES, view().when().getOrDefault("pagePaged", java.util.List.of()));
         assertEquals(YES, view().when().getOrDefault("linkPaged", java.util.List.of()));
         assertEquals(YES, view().when().getOrDefault("bodyPaged", java.util.List.of()));
-        assertEquals(YES, view().urlPaged());
-        assertEquals(YES, view().hasMore());
-        assertEquals(YES, view().itemsFromBody());
+        assertEquals(YES, view().when().getOrDefault("urlPagedFlag", java.util.List.of()));
+        assertEquals(YES, view().when().getOrDefault("hasMore", java.util.List.of()));
+        assertEquals(YES, view().when().getOrDefault("itemsFromBody", java.util.List.of()));
         assertEquals(NO, view().when().getOrDefault("valuePaged", java.util.List.of()));
     }
 

@@ -115,8 +115,8 @@ public final class RustClientView {
     }
 
 
-    public List<Boolean> unconstrained() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decided(DecidedClient::clientHasConstraintModels)));
+    public boolean unconstrained() {
+        return !OptionalBlock.isSet(decided(DecidedClient::clientHasConstraintModels));
     }
 
     private final Map<String, Map<String, Object>> constraintTables = new java.util.LinkedHashMap<>();

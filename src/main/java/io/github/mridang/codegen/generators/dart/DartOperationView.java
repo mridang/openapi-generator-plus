@@ -60,8 +60,8 @@ public final class DartOperationView {
 
 
     /** Printed when the operation is deprecated. */
-    public List<Boolean> deprecated() {
-        return OptionalBlock.when(op.isDeprecated);
+    public boolean deprecatedFlag() {
+        return op.isDeprecated;
     }
 
 
@@ -84,8 +84,8 @@ public final class DartOperationView {
     }
 
     /** Printed when the operation returns nothing. */
-    public List<Boolean> returningNothing() {
-        return OptionalBlock.when(!OptionalBlock.isSet(op.returnType));
+    public boolean returningNothingFlag() {
+        return !OptionalBlock.isSet(op.returnType);
     }
 
     private List<Map<?, ?>> arguments() {
@@ -480,13 +480,13 @@ public final class DartOperationView {
     }
 
     /** Printed when the operation has cookie parameters. */
-    public List<Boolean> cookies() {
-        return OptionalBlock.when(op.cookieParams != null && !op.cookieParams.isEmpty());
+    public boolean cookiesFlag() {
+        return op.cookieParams != null && !op.cookieParams.isEmpty();
     }
 
     /** Printed when the request body is built from form fields. */
-    public List<Boolean> form() {
-        return OptionalBlock.when(op.getHasFormParams());
+    public boolean formFlag() {
+        return op.getHasFormParams();
     }
 
     /** The names of the form fields that are sent as raw bytes. */
@@ -577,8 +577,8 @@ public final class DartOperationView {
     }
 
     /** Printed when the operation sends no body. */
-    public List<Boolean> noBody() {
-        return OptionalBlock.when(!op.getHasFormParams() && op.bodyParam == null);
+    public boolean noBodyFlag() {
+        return !op.getHasFormParams() && op.bodyParam == null;
     }
 
 

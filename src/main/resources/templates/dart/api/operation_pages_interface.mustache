@@ -36,7 +36,7 @@
 {{#vendorExtensions.dartOp.when.optionsArgument}}
   /// `options` {{#vendorExtensions.decided.when.opHasOptionsParam}}options for query, header, form, and cookie parameters{{/vendorExtensions.decided.when.opHasOptionsParam}}{{#vendorExtensions.decided.unless.opHasOptionsParam}}options carrying the per-call timeout, headers and retry budget{{/vendorExtensions.decided.unless.opHasOptionsParam}}
 {{/vendorExtensions.dartOp.when.optionsArgument}}
-{{#vendorExtensions.dartOp.deprecated}}
+{{#vendorExtensions.dartOp.when.deprecatedFlag}}
   @Deprecated('This operation is deprecated.')
-{{/vendorExtensions.dartOp.deprecated}}
+{{/vendorExtensions.dartOp.when.deprecatedFlag}}
   {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.dartOp.parameters}}});

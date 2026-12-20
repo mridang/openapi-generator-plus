@@ -1,12 +1,12 @@
 package {{package}};
 
 import {{invokerPackage}}.ApiHttpResponse;
-{{#javaHeaders.parser}}
+{{#javaHeaders.when.parserFlag}}
 import {{invokerPackage}}.errors.SerializationException;
-{{/javaHeaders.parser}}
-{{#javaHeaders.decimal}}
+{{/javaHeaders.when.parserFlag}}
+{{#javaHeaders.when.decimalFlag}}
 import java.math.BigDecimal;
-{{/javaHeaders.decimal}}
+{{/javaHeaders.when.decimalFlag}}
 {{#javaHeaders.when.usesDateTime}}
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
@@ -14,9 +14,9 @@ import java.time.format.DateTimeParseException;
 {{#javaHeaders.when.hasSplitList}}
 import java.util.ArrayList;
 {{/javaHeaders.when.hasSplitList}}
-{{#javaHeaders.array}}
+{{#javaHeaders.when.arrayFlag}}
 import java.util.List;
-{{/javaHeaders.array}}
+{{/javaHeaders.when.arrayFlag}}
 {{#javaHeaders.when.hasReaders}}
 import java.util.function.BiFunction;
 {{/javaHeaders.when.hasReaders}}
@@ -74,9 +74,9 @@ public final class {{className}} {
      *
      * @param headers the response headers, as {@code ApiResult.headers()} returns them
      * @return the typed headers; a header the response does not carry is {@code null}
-{{#javaHeaders.parser}}
+{{#javaHeaders.when.parserFlag}}
      * @throws SerializationException if a header value does not parse as its declared type
-{{/javaHeaders.parser}}
+{{/javaHeaders.when.parserFlag}}
      */
     public static {{className}} from(ApiHttpResponse.ResponseHeaders headers) {
         return new {{className}}(headers);
@@ -143,7 +143,7 @@ public final class {{className}} {
         return lines.isEmpty() ? null : lines;
     }
 {{/javaHeaders.when.hasSetCookie}}
-{{#javaHeaders.parser}}
+{{#javaHeaders.when.parserFlag}}
 
     private static SerializationException invalid(String name, String kind, String value) {
         return invalid(name, kind, value, null);
@@ -155,8 +155,8 @@ public final class {{className}} {
                 "Response header '" + name + "' is not a valid " + kind + ": '" + value + "'",
                 cause, 0, null, null, null, null);
     }
-{{/javaHeaders.parser}}
-{{#javaHeaders.integer}}
+{{/javaHeaders.when.parserFlag}}
+{{#javaHeaders.when.integer}}
 
     private static Integer parseInteger(String name, String value) {
         if (!INTEGRAL.matcher(value).matches()) {
@@ -168,7 +168,7 @@ public final class {{className}} {
             throw invalid(name, "integer", value, e);
         }
     }
-{{/javaHeaders.integer}}
+{{/javaHeaders.when.integer}}
 {{#javaHeaders.when.usesLong}}
 
     private static Long parseLong(String name, String value) {
@@ -212,7 +212,7 @@ public final class {{className}} {
         return Double.valueOf(value);
     }
 {{/javaHeaders.when.usesDouble}}
-{{#javaHeaders.decimal}}
+{{#javaHeaders.when.decimalFlag}}
 
     private static BigDecimal parseBigDecimal(String name, String value) {
         if (!DECIMAL.matcher(value).matches()) {
@@ -220,7 +220,7 @@ public final class {{className}} {
         }
         return new BigDecimal(value);
     }
-{{/javaHeaders.decimal}}
+{{/javaHeaders.when.decimalFlag}}
 {{#javaHeaders.when.usesDateTime}}
 
     private static OffsetDateTime parseOffsetDateTime(String name, String value) {

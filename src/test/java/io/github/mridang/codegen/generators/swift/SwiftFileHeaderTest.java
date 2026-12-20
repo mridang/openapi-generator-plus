@@ -14,11 +14,11 @@ class SwiftFileHeaderTest {
 
     @Test
     void theTitleLineIsPrintedOnlyWithATitle() {
-        assertEquals(List.of(), header.appNames());
+        assertEquals(List.of(), header.when().getOrDefault("appNamesFlag", java.util.List.of()));
         properties.put("appName", "");
-        assertEquals(List.of(), header.appNames());
+        assertEquals(List.of(), header.when().getOrDefault("appNamesFlag", java.util.List.of()));
         properties.put("appName", "Pets");
-        assertEquals(1, header.appNames().size());
+        assertEquals(1, header.when().getOrDefault("appNamesFlag", java.util.List.of()).size());
     }
 
     @Test

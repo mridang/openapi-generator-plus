@@ -29,20 +29,20 @@ public final class RustParameterView {
         return OptionalBlock.when(printed);
     }
 
-    public List<Boolean> required() {
-        return when(parameter.required);
+    public boolean requiredFlag() {
+        return parameter.required;
     }
 
-    public List<Boolean> optional() {
-        return when(!parameter.required);
+    public boolean optionalFlag() {
+        return !parameter.required;
     }
 
-    public List<Boolean> array() {
-        return when(parameter.isArray);
+    public boolean arrayFlag() {
+        return parameter.isArray;
     }
 
-    public List<Boolean> single() {
-        return when(!parameter.isArray);
+    public boolean singleFlag() {
+        return !parameter.isArray;
     }
 
 

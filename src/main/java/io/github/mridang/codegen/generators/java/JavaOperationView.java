@@ -86,8 +86,8 @@ public final class JavaOperationView {
     }
 
     /** One item when the documentation names the scopes the operation needs. */
-    public List<Boolean> scopeNotes() {
-        return when(OptionalBlock.isSet(decorators().get("hasScopeSummary")));
+    public boolean scopeNotesFlag() {
+        return OptionalBlock.isSet(decorators().get("hasScopeSummary"));
     }
 
     /** One item when the operation returns a value. */
@@ -106,8 +106,8 @@ public final class JavaOperationView {
     }
 
     /** One item when the operation is deprecated. */
-    public List<Boolean> deprecated() {
-        return when(operation.isDeprecated);
+    public boolean deprecatedFlag() {
+        return operation.isDeprecated;
     }
 
     /** The external documentation of the operation, with its description escaped for Javadoc. */
@@ -312,8 +312,8 @@ public final class JavaOperationView {
     }
 
     /** One item when no terminating event is configured. */
-    public List<Boolean> noTerminator() {
-        return when(sseTerminator.isEmpty());
+    public boolean noTerminatorFlag() {
+        return sseTerminator.isEmpty();
     }
 
 
@@ -395,8 +395,8 @@ public final class JavaOperationView {
     }
 
     /** One item when the operation sends no body. */
-    public List<Boolean> noBody() {
-        return when(!operation.getHasFormParams() && operation.bodyParam == null);
+    public boolean noBodyFlag() {
+        return !operation.getHasFormParams() && operation.bodyParam == null;
     }
 
     /** One item when the caller chooses the request content type. */
@@ -405,8 +405,8 @@ public final class JavaOperationView {
     }
 
     /** One item when the request content type is fixed. */
-    public List<Boolean> fixedContentType() {
-        return when(!selectsContentType());
+    public boolean fixedContentTypeFlag() {
+        return !selectsContentType();
     }
 
     /** One item when the chosen content type is checked against media ranges. */
@@ -421,18 +421,18 @@ public final class JavaOperationView {
 
 
     /** One item when a requirement of the operation needs several schemes at once. */
-    public List<Boolean> requirementAuth() {
-        return when(!call().callAnonymous() && call().callNamesSchemes() && call().callCombinesSchemes());
+    public boolean requirementAuthFlag() {
+        return !call().callAnonymous() && call().callNamesSchemes() && call().callCombinesSchemes();
     }
 
     /** One item when the operation accepts single schemes in order. */
-    public List<Boolean> schemeAuth() {
-        return when(!call().callAnonymous() && call().callNamesSchemes() && !call().callCombinesSchemes());
+    public boolean schemeAuthFlag() {
+        return !call().callAnonymous() && call().callNamesSchemes() && !call().callCombinesSchemes();
     }
 
     /** One item when the operation names no scheme and is not anonymous. */
-    public List<Boolean> defaultAuth() {
-        return when(!call().callAnonymous() && !call().callNamesSchemes());
+    public boolean defaultAuth() {
+        return !call().callAnonymous() && !call().callNamesSchemes();
     }
 
 
@@ -497,8 +497,8 @@ public final class JavaOperationView {
 
 
     /** One item when the next page is a URL the answer names. */
-    public List<Boolean> urlPaged() {
-        return when(paging("isUrlPaged"));
+    public boolean urlPagedFlag() {
+        return paging("isUrlPaged");
     }
 
     /** One item when following a page URL clears the raw query of the options. */
@@ -517,13 +517,13 @@ public final class JavaOperationView {
     }
 
     /** One item for a list paged by a token. */
-    public List<Boolean> tokenPaging() {
-        return when(paging("isToken"));
+    public boolean tokenPagingFlag() {
+        return paging("isToken");
     }
 
     /** One item for a list paged by the id of an item. */
-    public List<Boolean> idPaging() {
-        return when(paging("isId"));
+    public boolean idPagingFlag() {
+        return paging("isId");
     }
 
     /** One item for a list paged by offset that says whether more follows. */
@@ -547,8 +547,8 @@ public final class JavaOperationView {
     }
 
     /** One item for a list paged by the Link header. */
-    public List<Boolean> linkPaging() {
-        return when(paging("isLink"));
+    public boolean linkPagingFlag() {
+        return paging("isLink");
     }
 
     /** One item for a list paged by the Link header whose body is the items. */
@@ -562,8 +562,8 @@ public final class JavaOperationView {
     }
 
     /** One item for a list paged by a URL in the body. */
-    public List<Boolean> bodyPaging() {
-        return when(paging("isBody"));
+    public boolean bodyPagingFlag() {
+        return paging("isBody");
     }
 
     /** One item for a list paged by a URL in the body that is typed as a URI. */

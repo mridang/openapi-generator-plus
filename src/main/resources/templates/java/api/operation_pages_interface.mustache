@@ -9,13 +9,13 @@
 {{>api/operation_doc_args}}
 {{>api/operation_doc_options}}
      * @return the paginator over the items
-{{#vendorExtensions.javaOp.deprecated}}
+{{#vendorExtensions.javaOp.when.deprecatedFlag}}
      * @deprecated This operation is deprecated.
-{{/vendorExtensions.javaOp.deprecated}}
+{{/vendorExtensions.javaOp.when.deprecatedFlag}}
      */
-{{#vendorExtensions.javaOp.deprecated}}
+{{#vendorExtensions.javaOp.when.deprecatedFlag}}
     @Deprecated
-{{/vendorExtensions.javaOp.deprecated}}
+{{/vendorExtensions.javaOp.when.deprecatedFlag}}
     {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}});
 {{#vendorExtensions.javaOp.when.callOptionsOptional}}
 
@@ -27,13 +27,13 @@
      *
 {{>api/operation_doc_args}}
      * @return the paginator over the items
-{{#vendorExtensions.javaOp.deprecated}}
+{{#vendorExtensions.javaOp.when.deprecatedFlag}}
      * @deprecated This operation is deprecated.
-{{/vendorExtensions.javaOp.deprecated}}
+{{/vendorExtensions.javaOp.when.deprecatedFlag}}
      */
-{{#vendorExtensions.javaOp.deprecated}}
+{{#vendorExtensions.javaOp.when.deprecatedFlag}}
     @Deprecated
-{{/vendorExtensions.javaOp.deprecated}}
+{{/vendorExtensions.javaOp.when.deprecatedFlag}}
     default {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.javaOp.signatureNoServerNoOptions}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServerNoOptions}}) {
         return {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});
     }

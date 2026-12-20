@@ -3,13 +3,13 @@
 package {{modelPackage}};
 
 {{#javaModels}}
-{{#vendorExtensions.javaModel.importBlocks}}
+{{#vendorExtensions.javaModel.when.importBlocks}}
 {{#vendorExtensions.importLines}}
 {{{.}}}
 {{/vendorExtensions.importLines}}
 
-{{/vendorExtensions.javaModel.importBlocks}}
-{{#vendorExtensions.javaModel.enumeration}}
+{{/vendorExtensions.javaModel.when.importBlocks}}
+{{#vendorExtensions.javaModel.when.enumerationFlag}}
 {{#vendorExtensions.javaModel.description}}
 /** {{{.}}} */
 {{/vendorExtensions.javaModel.description}}
@@ -70,8 +70,8 @@ public enum {{classname}} {
     throw new IllegalArgumentException("Unexpected value '" + value + "' for enum {{classname}}");
   }
 }
-{{/vendorExtensions.javaModel.enumeration}}
-{{#vendorExtensions.javaModel.tuple}}
+{{/vendorExtensions.javaModel.when.enumerationFlag}}
+{{#vendorExtensions.javaModel.when.tupleFlag}}
 /**
 {{#vendorExtensions.javaModel.description}}
  * {{{.}}}
@@ -133,8 +133,8 @@ public record {{classname}}(
     }
   }
 }
-{{/vendorExtensions.javaModel.tuple}}
-{{#vendorExtensions.javaModel.exclusiveUnion}}
+{{/vendorExtensions.javaModel.when.tupleFlag}}
+{{#vendorExtensions.javaModel.when.exclusiveUnionFlag}}
 {{>models/model_doc}}
 {{#vendorExtensions.javaModel.when.variantsExtendIt}}
 @JsonTypeInfo(
@@ -283,8 +283,8 @@ public class {{classname}} {
   }
 }
 {{/vendorExtensions.javaModel.unless.variantsExtendIt}}
-{{/vendorExtensions.javaModel.exclusiveUnion}}
-{{#vendorExtensions.javaModel.inclusiveUnion}}
+{{/vendorExtensions.javaModel.when.exclusiveUnionFlag}}
+{{#vendorExtensions.javaModel.when.inclusiveUnionFlag}}
 {{>models/model_doc}}
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = {{classname}}.{{vendorExtensions.deserializerName}}.class)
@@ -542,8 +542,8 @@ public class {{classname}} {
     }
   }
 }
-{{/vendorExtensions.javaModel.inclusiveUnion}}
-{{#vendorExtensions.javaModel.object}}
+{{/vendorExtensions.javaModel.when.inclusiveUnionFlag}}
+{{#vendorExtensions.javaModel.when.objectFlag}}
 {{>models/model_doc}}
 {{#vendorExtensions.javaModel.when.discriminatedBase}}
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
@@ -852,9 +852,9 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
      * @param value the property value
      * @return this builder
      */
-{{#vendorExtensions.javaModel.typedExtras}}
+{{#vendorExtensions.javaModel.when.typedExtras}}
     @com.fasterxml.jackson.annotation.JsonAnySetter
-{{/vendorExtensions.javaModel.typedExtras}}
+{{/vendorExtensions.javaModel.when.typedExtras}}
     public Builder putAdditionalProperty(String key, {{{.}}} value) {
 {{#vendorExtensions.javaModel.strictExtras}}
       /* A null extra is rejected unless the value schema is nullable, like a null element of a map. */
@@ -987,5 +987,5 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
   }
 {{/vendorExtensions.javaModel.unless.discriminatedBase}}
 }
-{{/vendorExtensions.javaModel.object}}
+{{/vendorExtensions.javaModel.when.objectFlag}}
 {{/javaModels}}

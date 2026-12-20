@@ -20,14 +20,14 @@
             of: "{" + "{{{wire}}}" + "}",
             with: {{#when.pathAllowReserved}}ValueSerializer.allowReservedInPath({{/when.pathAllowReserved}}{{#contentValues}}ValueSerializer.encodeStyledPathValue(try ObjectSerializer.serialize({{{name}}})){{/contentValues}}{{#styledValues}}"\({{>api/styled_path_value}} ?? "")"{{/styledValues}}{{#when.pathAllowReserved}}){{/when.pathAllowReserved}})
 {{/vendorExtensions.swiftView.pathParameters}}
-{{#vendorExtensions.swiftView.serverOverrides}}
+{{#vendorExtensions.swiftView.when.serverOverridesFlag}}
         if let server = server {
             let serverUrl = server.getUrl()
             if serverUrl.hasPrefix("http://") || serverUrl.hasPrefix("https://") {
                 path = serverUrl + path
             }
         }
-{{/vendorExtensions.swiftView.serverOverrides}}
+{{/vendorExtensions.swiftView.when.serverOverridesFlag}}
 
         {{{vendorExtensions.swiftView.queryKeyword}}} queryParams: OrderedParams<Any?> = [:]
 {{#vendorExtensions.swiftView.queryParameters}}
@@ -38,7 +38,7 @@
 {{#vendorExtensions.swiftView.headerParameters}}
 {{>api/param_header}}
 {{/vendorExtensions.swiftView.headerParameters}}
-{{#vendorExtensions.swiftView.cookies}}
+{{#vendorExtensions.swiftView.when.cookiesFlag}}
         var cookieParts: [String] = []
         /* Operation-level cookie params are interpolated straight into the
          * Cookie request header. A value made only of RFC 6265 cookie-octets
@@ -54,7 +54,7 @@
         if !cookieParts.isEmpty {
             headerParams["Cookie"] = cookieParts.joined(separator: "; ")
         }
-{{/vendorExtensions.swiftView.cookies}}
+{{/vendorExtensions.swiftView.when.cookiesFlag}}
 
 {{#vendorExtensions.swiftView.when.getHasFormParams}}
         /* Form fields are stored as `Any` so array values survive as arrays
@@ -140,8 +140,8 @@
             auth: {{#vendorExtensions.swiftView.noAuths}}BaseApi.noAuthSentinel{{/vendorExtensions.swiftView.noAuths}}{{#vendorExtensions.swiftView.nilAuths}}nil{{/vendorExtensions.swiftView.nilAuths}}{{#vendorExtensions.swiftView.schemeAuths}}schemeAuthenticator([{{{.}}}]{{#vendorExtensions.op.scopedCalls}}, scopes: [{{#schemes}}"{{{schemeLiteral}}}": [{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}}]{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.swiftView.schemeAuths}}{{#vendorExtensions.swiftView.requirementAuths}}requirementAuthenticator([{{#alternatives}}[{{{ids}}}]{{separator}}{{/alternatives}}]{{#vendorExtensions.op.scopedCalls}}, scopes: [{{#schemes}}"{{{schemeLiteral}}}": [{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}}]{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.swiftView.requirementAuths}},
             operation: "{{operations.classname}}.{{operationId}}",
             operationId: "{{{vendorExtensions.swiftView.operationIdLiteral}}}",
-            urlTemplate: "{{{vendorExtensions.swiftView.pathLiteral}}}"{{#vendorExtensions.swiftView.rawBodies}},
-            rawBody: true{{/vendorExtensions.swiftView.rawBodies}}{{#vendorExtensions.swiftView.optionsArguments}},
+            urlTemplate: "{{{vendorExtensions.swiftView.pathLiteral}}}"{{#vendorExtensions.swiftView.when.rawBodiesFlag}},
+            rawBody: true{{/vendorExtensions.swiftView.when.rawBodiesFlag}}{{#vendorExtensions.swiftView.optionsArguments}},
             timeout: {{{optionsMember}}}timeout,
             requestHeaders: {{{optionsMember}}}headers,
             maxRetries: {{{optionsMember}}}maxRetries,

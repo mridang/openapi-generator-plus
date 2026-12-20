@@ -23,22 +23,22 @@ class GoParameterViewTest {
 
   @Test
   void aValueIsEitherContentOrStyled() {
-    assertEquals(OFF, view().contentValues());
-    assertEquals(ON, view().styledValues());
+    assertEquals(OFF, view().when().getOrDefault("contentValuesFlag", java.util.List.of()));
+    assertEquals(ON, view().when().getOrDefault("styledValuesFlag", java.util.List.of()));
     p.vendorExtensions.put("goContent", true);
-    assertEquals(ON, view().contentValues());
-    assertEquals(OFF, view().styledValues());
+    assertEquals(ON, view().when().getOrDefault("contentValuesFlag", java.util.List.of()));
+    assertEquals(OFF, view().when().getOrDefault("styledValuesFlag", java.util.List.of()));
   }
 
   @Test
   void aPathValueIsADateOrStyledUnlessItIsContent() {
-    assertEquals(ON, view().styledPaths());
+    assertEquals(ON, view().when().getOrDefault("styledPathsFlag", java.util.List.of()));
     p.isDate = true;
     assertEquals(ON, view().when().getOrDefault("datePaths", java.util.List.of()));
-    assertEquals(OFF, view().styledPaths());
+    assertEquals(OFF, view().when().getOrDefault("styledPathsFlag", java.util.List.of()));
     p.vendorExtensions.put("goContent", true);
     assertEquals(OFF, view().when().getOrDefault("datePaths", java.util.List.of()));
-    assertEquals(OFF, view().styledPaths());
+    assertEquals(OFF, view().when().getOrDefault("styledPathsFlag", java.util.List.of()));
   }
 
   @Test
@@ -60,7 +60,7 @@ class GoParameterViewTest {
     assertEquals(OFF, view().when().getOrDefault("requiredStyledValues", java.util.List.of()));
     p.required = true;
     assertEquals(ON, view().when().getOrDefault("requiredStyledValues", java.util.List.of()));
-    assertEquals(ON, view().requiredValues());
+    assertEquals(ON, view().when().getOrDefault("requiredValues", java.util.List.of()));
     assertEquals(OFF, view().when().getOrDefault("requiredContentValues", java.util.List.of()));
     p.vendorExtensions.put("goContent", true);
     assertEquals(ON, view().when().getOrDefault("requiredContentValues", java.util.List.of()));

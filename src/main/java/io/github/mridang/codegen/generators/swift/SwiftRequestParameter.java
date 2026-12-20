@@ -243,8 +243,8 @@ public final class SwiftRequestParameter {
     }
 
     /** One item when a form field is passed on as it is. */
-    public List<Boolean> plainFields() {
-        return when(!decided().formStyled() && !parameter.isDate);
+    public boolean plainFieldsFlag() {
+        return !decided().formStyled() && !parameter.isDate;
     }
 
 
@@ -279,8 +279,8 @@ public final class SwiftRequestParameter {
     }
 
     /** One item when the part takes a chosen content type or supplied headers (D297, D298), so they are checked. */
-    public List<Boolean> checkedParts() {
-        return when(checked());
+    public boolean checkedPartsFlag() {
+        return checked();
     }
 
     /** One item when the part is written as before the options (D297, D298). */

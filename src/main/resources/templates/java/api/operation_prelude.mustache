@@ -221,7 +221,7 @@
 {{#vendorExtensions.javaOp.positionalBody}}
         ObjectSerializer.OrderedParts {{argName}}Ordered = ValueSerializer.orderedParts({{argName}}, java.util.List.of({{{prefixText}}}), {{{itemText}}});
 {{/vendorExtensions.javaOp.positionalBody}}
-{{#vendorExtensions.javaRequest.form}}
+{{#vendorExtensions.javaRequest.when.formFlag}}
         Map<String, Object> formBody = new LinkedHashMap<>();
 {{#vendorExtensions.javaRequest.formValues}}
 {{#requiredStyledField}}
@@ -266,7 +266,7 @@
 {{/optionalPlainField}}
 {{/vendorExtensions.javaRequest.formValues}}
 
-{{/vendorExtensions.javaRequest.form}}
+{{/vendorExtensions.javaRequest.when.formFlag}}
 {{#vendorExtensions.javaOp.when.selectableContentType}}
         /* This operation declares more than one request content-type. The
          * optional {@code requestContentType} selector lets the caller pick

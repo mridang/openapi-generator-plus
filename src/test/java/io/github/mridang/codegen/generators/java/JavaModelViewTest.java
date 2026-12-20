@@ -19,9 +19,9 @@ class JavaModelViewTest {
 
     @Test
     void theImportBlockIsPrintedOnlyWithImports() {
-        assertEquals(NO, view.importBlocks());
+        assertEquals(NO, view.when().getOrDefault("importBlocks", java.util.List.of()));
         model.vendorExtensions.put("hasImportLines", true);
-        assertEquals(YES, view.importBlocks());
+        assertEquals(YES, view.when().getOrDefault("importBlocks", java.util.List.of()));
     }
 
     @Test
