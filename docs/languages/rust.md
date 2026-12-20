@@ -226,7 +226,20 @@ Choose the operations with the normaliser rather than a generator option: the `F
 
 The generated test suite round-trips every model in the specification (D220). Each model is filled with random values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The seed is fixed, so a failure is reproducible, and each model is checked with five values. The values come from fake (`fake` 4 with `rand` 0.9 for the seeded generator), a test-only dependency. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left empty and `contains` is not applied.
 
-**Browser test.** The SDK has no browser target, so no browser test runs.
+**Browser target.** `src/platform_native.rs` and `src/platform_wasm.rs` hold everything that differs between a native build and `wasm32-unknown-unknown`, and `lib.rs` compiles one of them. The web build runs reqwest on the browser's `fetch`, and behaves as the Dart web client and the Node fetch client do (D299):
+
+| Setting | Native | `wasm32-unknown-unknown` |
+|---|---|---|
+| `proxy`, `ca_cert_path`, `verify_ssl(false)` | honoured | `TransportOptionsBuilder::build` returns `ConfigurationException::InvalidArgument`, so nothing is silently ignored |
+| `follow_redirects`, `max_redirects` | the SDK follows redirects itself | accepted; the browser follows redirects, so the SDK never sees a 3xx and the cap does not apply |
+| `BodySource::of_file` and a file part | streamed from disk | the constructor exists and opening it fails with an `io::Error` of kind `Unsupported` |
+| request bodies from a stream | sent as they are read | collected into memory first, because `fetch` cannot stream a request body |
+| `Accept-Encoding` and decompression | `gzip`, `deflate`, `br` and `zstd` are advertised and decoded by the SDK | none is advertised and the SDK decodes nothing itself; `fetch` decodes the body; a decoder registered for another encoding still runs |
+| `Send` futures and streams | native | the same bounds, kept by wrapping reqwest's single-threaded futures in `send_wrapper::SendWrapper` |
+
+The native-only dependencies (`flate2`, `brotli`, `zstd`, Tokio's multi-threaded runtime and `fs`, and rustls) are in a `cfg(not(target_arch = "wasm32"))` dependency table; `uuid/js` and `send_wrapper` are in the `wasm32` one. No public type or signature differs between the two builds.
+
+`RustWasmSpec` runs `cargo check --lib --target wasm32-unknown-unknown`. The Rust toolchain image is large, so the spec is opt-in: run it with `-Dwasm.rust=true`.
 
 ## Known limits
 
@@ -247,7 +260,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - Schema constraints (`pattern`, `minLength`, `maximum` and so on) are not enforced by the client unless `validate_constraints` is on (D189, see Idiom notes).
 - Callbacks and webhooks, XML bodies, Link Objects and mutual TLS are out of scope in every language.
 - An optional and nullable property has no third state: an absent value and an explicit `null` are the same, by decision D112. A three-state type for PATCH-style APIs is declined for now.
-- The `wasm32-unknown-unknown` browser target is not supported, by decision D110. The client is built on a native HTTP stack and a Tokio runtime, and nothing in the build or the tests targets the browser.
+- The crate compiles for `wasm32-unknown-unknown` (D299, which supersedes D110) and is not run in a browser: no test does that, and `std::time::Instant` and `tokio::time::sleep`, which the retry and timeout code use, do not work on that target. `wasm32-wasip1` is not supported, because reqwest has no web client for it. See "Browser target" below for what the web transport does with each setting.
 - Operations are asynchronous only, as `async fn` futures, by decision D111. There is no blocking variant of an operation, because each SDK follows the style of its own language. Call it from your language's async machinery.
 - An `integer` with no format is 64 bits, the same as `int64`, by decision D113 ([#159](https://github.com/mridang/openapi-generator-plus/issues/159)). A value above 2^31, such as a large identifier, decodes exactly.
 - A schema named like one of the SDK's own types, such as `ClientException`, `ConflictException` or the root error, is generated as the model `<Name>Model` (`ClientErrorModel`). The same holds for a schema named like the Options or Server class of an operation (`SubmitTicketOptions` beside the operation `submitTicket`, D275). The same name is used in all twelve SDKs (D253, #301). The wire name is unchanged.

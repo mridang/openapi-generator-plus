@@ -102,6 +102,8 @@ template rust/nextest_toml.mustache
 template rust/object_serializer.mustache
 template rust/open_telemetry_call_hook.mustache
 template rust/paginator.mustache
+template rust/platform_native.mustache
+template rust/platform_wasm.mustache
 template rust/proto_duration.mustache
 template rust/raw_enum.mustache
 template rust/readme.mustache

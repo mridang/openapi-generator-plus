@@ -710,9 +710,14 @@ through a local HTTP-CONNECT bridge or configure it at the OS level.
 
 ### WebAssembly in the browser
 
-The `wasm32-unknown-unknown` browser target is not supported. The SDK is built
-on `reqwest` with a Tokio runtime, and neither the build nor the tests target
-the browser. Use the SDK from a native process.
+The SDK compiles for `wasm32-unknown-unknown`, where `reqwest` runs on the
+browser's `fetch`. It is not run in a browser by any test, and the retry and
+timeout code uses `std::time::Instant` and `tokio::time`, which do not work on
+that target yet. In the browser `fetch` owns proxies, TLS roots, redirects and
+content decoding, so a proxy, a custom CA certificate or `verify_ssl(false)` is
+refused when the transport options are built, redirects are followed by the
+browser, a request body is read into memory before it is sent, and opening a
+file body fails. `wasm32-wasip1` is not supported.
 
 ### `LICENSE` file is not auto-emitted
 

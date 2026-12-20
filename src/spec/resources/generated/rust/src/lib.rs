@@ -47,6 +47,19 @@ pub mod date_time;
  * free functions traffic in `reqwest` types and must not leak into the public
  * API, so the module itself is crate-private. */
 pub(crate) mod default_api_client;
+/* The HTTP backend of the target. `platform_native.rs` is reqwest on hyper with
+ * its proxy, TLS and redirect settings; `platform_wasm.rs` is reqwest on the
+ * browser's `fetch`, which owns those settings. Exactly one is compiled, and the
+ * shared transport reaches the platform only through this module. */
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) mod platform_native;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod platform_wasm;
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) use platform_native as platform;
+#[cfg(target_arch = "wasm32")]
+pub(crate) use platform_wasm as platform;
+
 pub mod errors;
 /* Internal check of a request body against the validation keywords of its
  * schema, run by `base_api` when `validate_constraints` is on. */
