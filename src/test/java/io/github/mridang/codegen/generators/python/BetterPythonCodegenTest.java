@@ -464,10 +464,14 @@ class BetterPythonCodegenTest {
     }
 
     private static String pythonModel(Path tmp, String schemas, String file) throws IOException {
+        return pythonModel(tmp, "{}", schemas, file);
+    }
+
+    private static String pythonModel(Path tmp, String paths, String schemas, String file) throws IOException {
         final Path spec = tmp.resolve("openapi.yaml");
         Files.writeString(
                 spec,
-                "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
+                "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: " + paths + "\n"
                         + "components:\n  schemas:\n" + schemas);
         final Path out = tmp.resolve("out");
         ProbeGenerator.generate("python-plus", Map.of("skipFormatter", "true"), out, spec.toString());
@@ -536,6 +540,10 @@ class BetterPythonCodegenTest {
     void theConstraintCheckReadsAPropertyByItsDeclaredName(@TempDir Path tmp) throws IOException {
         final String validator = pythonModel(
                 tmp,
+                "\n  /holders:\n    post:\n      operationId: addHolder\n      requestBody:\n"
+                        + "        content:\n          application/json:\n"
+                        + "            schema: {$ref: '#/components/schemas/Holder'}\n"
+                        + "      responses:\n        '200': {description: ok}",
                 "    Holder:\n      type: object\n      properties:\n"
                         + "        Optional:\n          type: string\n          maxLength: 3\n",
                 "_constraint_validator.py");

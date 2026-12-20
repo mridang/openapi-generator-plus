@@ -37,9 +37,19 @@ class Task implements \Ds\Hashable, \Stringable
      */
     public function withTitle(?string $title): self
     {
-        return new self(
-            title: $title,
-        );
+        return new self(...[...$this->values(), 'title' => $title]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{title: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'title' => $this->title,
+        ];
     }
 
     /**

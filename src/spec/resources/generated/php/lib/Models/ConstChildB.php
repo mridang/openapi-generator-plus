@@ -37,9 +37,19 @@ class ConstChildB implements \Ds\Hashable, \Stringable
      */
     public function withObject(ConstChildBObjectEnum $object): self
     {
-        return new self(
-            object: $object,
-        );
+        return new self(...[...$this->values(), 'object' => $object]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{object: ConstChildBObjectEnum}
+     */
+    private function values(): array
+    {
+        return [
+            'object' => $this->object,
+        ];
     }
 
     /**

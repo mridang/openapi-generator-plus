@@ -85,18 +85,7 @@ class Adoption implements \Ds\Hashable, \Stringable
      */
     public function withId(\Symfony\Component\Uid\Uuid $id): self
     {
-        return new self(
-            id: $id,
-            petId: $this->petId,
-            adoptedAt: $this->adoptedAt,
-            homeVisit: $this->homeVisit,
-            status: $this->status,
-            feeUsd: $this->feeUsd,
-            coverage: $this->coverage,
-            object: $this->object,
-            type: $this->type,
-            class: $this->class,
-        );
+        return new self(...[...$this->values(), 'id' => $id]);
     }
 
     /**
@@ -104,18 +93,7 @@ class Adoption implements \Ds\Hashable, \Stringable
      */
     public function withPetId(int $petId): self
     {
-        return new self(
-            id: $this->id,
-            petId: $petId,
-            adoptedAt: $this->adoptedAt,
-            homeVisit: $this->homeVisit,
-            status: $this->status,
-            feeUsd: $this->feeUsd,
-            coverage: $this->coverage,
-            object: $this->object,
-            type: $this->type,
-            class: $this->class,
-        );
+        return new self(...[...$this->values(), 'petId' => $petId]);
     }
 
     /**
@@ -123,18 +101,7 @@ class Adoption implements \Ds\Hashable, \Stringable
      */
     public function withAdoptedAt(\DateTime $adoptedAt): self
     {
-        return new self(
-            id: $this->id,
-            petId: $this->petId,
-            adoptedAt: $adoptedAt,
-            homeVisit: $this->homeVisit,
-            status: $this->status,
-            feeUsd: $this->feeUsd,
-            coverage: $this->coverage,
-            object: $this->object,
-            type: $this->type,
-            class: $this->class,
-        );
+        return new self(...[...$this->values(), 'adoptedAt' => $adoptedAt]);
     }
 
     /**
@@ -142,18 +109,7 @@ class Adoption implements \Ds\Hashable, \Stringable
      */
     public function withHomeVisit(bool $homeVisit): self
     {
-        return new self(
-            id: $this->id,
-            petId: $this->petId,
-            adoptedAt: $this->adoptedAt,
-            homeVisit: $homeVisit,
-            status: $this->status,
-            feeUsd: $this->feeUsd,
-            coverage: $this->coverage,
-            object: $this->object,
-            type: $this->type,
-            class: $this->class,
-        );
+        return new self(...[...$this->values(), 'homeVisit' => $homeVisit]);
     }
 
     /**
@@ -161,18 +117,7 @@ class Adoption implements \Ds\Hashable, \Stringable
      */
     public function withStatus(AdoptionStatusEnum $status): self
     {
-        return new self(
-            id: $this->id,
-            petId: $this->petId,
-            adoptedAt: $this->adoptedAt,
-            homeVisit: $this->homeVisit,
-            status: $status,
-            feeUsd: $this->feeUsd,
-            coverage: $this->coverage,
-            object: $this->object,
-            type: $this->type,
-            class: $this->class,
-        );
+        return new self(...[...$this->values(), 'status' => $status]);
     }
 
     /**
@@ -180,18 +125,7 @@ class Adoption implements \Ds\Hashable, \Stringable
      */
     public function withFeeUsd(float $feeUsd): self
     {
-        return new self(
-            id: $this->id,
-            petId: $this->petId,
-            adoptedAt: $this->adoptedAt,
-            homeVisit: $this->homeVisit,
-            status: $this->status,
-            feeUsd: $feeUsd,
-            coverage: $this->coverage,
-            object: $this->object,
-            type: $this->type,
-            class: $this->class,
-        );
+        return new self(...[...$this->values(), 'feeUsd' => $feeUsd]);
     }
 
     /**
@@ -199,18 +133,7 @@ class Adoption implements \Ds\Hashable, \Stringable
      */
     public function withCoverage(?\PetstoreClient\Models\Coverage $coverage): self
     {
-        return new self(
-            id: $this->id,
-            petId: $this->petId,
-            adoptedAt: $this->adoptedAt,
-            homeVisit: $this->homeVisit,
-            status: $this->status,
-            feeUsd: $this->feeUsd,
-            coverage: $coverage,
-            object: $this->object,
-            type: $this->type,
-            class: $this->class,
-        );
+        return new self(...[...$this->values(), 'coverage' => $coverage]);
     }
 
     /**
@@ -218,18 +141,7 @@ class Adoption implements \Ds\Hashable, \Stringable
      */
     public function withObject(?string $object): self
     {
-        return new self(
-            id: $this->id,
-            petId: $this->petId,
-            adoptedAt: $this->adoptedAt,
-            homeVisit: $this->homeVisit,
-            status: $this->status,
-            feeUsd: $this->feeUsd,
-            coverage: $this->coverage,
-            object: $object,
-            type: $this->type,
-            class: $this->class,
-        );
+        return new self(...[...$this->values(), 'object' => $object]);
     }
 
     /**
@@ -237,18 +149,7 @@ class Adoption implements \Ds\Hashable, \Stringable
      */
     public function withType(?string $type): self
     {
-        return new self(
-            id: $this->id,
-            petId: $this->petId,
-            adoptedAt: $this->adoptedAt,
-            homeVisit: $this->homeVisit,
-            status: $this->status,
-            feeUsd: $this->feeUsd,
-            coverage: $this->coverage,
-            object: $this->object,
-            type: $type,
-            class: $this->class,
-        );
+        return new self(...[...$this->values(), 'type' => $type]);
     }
 
     /**
@@ -256,18 +157,29 @@ class Adoption implements \Ds\Hashable, \Stringable
      */
     public function withClass(?AdoptionClassEnum $class): self
     {
-        return new self(
-            id: $this->id,
-            petId: $this->petId,
-            adoptedAt: $this->adoptedAt,
-            homeVisit: $this->homeVisit,
-            status: $this->status,
-            feeUsd: $this->feeUsd,
-            coverage: $this->coverage,
-            object: $this->object,
-            type: $this->type,
-            class: $class,
-        );
+        return new self(...[...$this->values(), 'class' => $class]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{id: \Symfony\Component\Uid\Uuid, petId: int, adoptedAt: \DateTime, homeVisit: bool, status: AdoptionStatusEnum, feeUsd: float, coverage: ?\PetstoreClient\Models\Coverage, object: ?string, type: ?string, class: ?AdoptionClassEnum}
+     */
+    private function values(): array
+    {
+        return [
+            'id' => $this->id,
+            'petId' => $this->petId,
+            'adoptedAt' => $this->adoptedAt,
+            'homeVisit' => $this->homeVisit,
+            'status' => $this->status,
+            'feeUsd' => $this->feeUsd,
+            'coverage' => $this->coverage,
+            'object' => $this->object,
+            'type' => $this->type,
+            'class' => $this->class,
+        ];
     }
 
     /**

@@ -69,12 +69,7 @@ class WireNameShapes implements \Ds\Hashable, \Stringable
      */
     public function withParent(?string $parent): self
     {
-        return new self(
-            parent: $parent,
-            type: $this->type,
-            ab: $this->ab,
-            code: $this->code,
-        );
+        return new self(...[...$this->values(), 'parent' => $parent]);
     }
 
     /**
@@ -82,12 +77,7 @@ class WireNameShapes implements \Ds\Hashable, \Stringable
      */
     public function withType(?string $type): self
     {
-        return new self(
-            parent: $this->parent,
-            type: $type,
-            ab: $this->ab,
-            code: $this->code,
-        );
+        return new self(...[...$this->values(), 'type' => $type]);
     }
 
     /**
@@ -95,12 +85,7 @@ class WireNameShapes implements \Ds\Hashable, \Stringable
      */
     public function withAb(?string $ab): self
     {
-        return new self(
-            parent: $this->parent,
-            type: $this->type,
-            ab: $ab,
-            code: $this->code,
-        );
+        return new self(...[...$this->values(), 'ab' => $ab]);
     }
 
     /**
@@ -108,12 +93,22 @@ class WireNameShapes implements \Ds\Hashable, \Stringable
      */
     public function withCode(?string $code): self
     {
-        return new self(
-            parent: $this->parent,
-            type: $this->type,
-            ab: $this->ab,
-            code: $code,
-        );
+        return new self(...[...$this->values(), 'code' => $code]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{parent: ?string, type: ?string, ab: ?string, code: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'parent' => $this->parent,
+            'type' => $this->type,
+            'ab' => $this->ab,
+            'code' => $this->code,
+        ];
     }
 
     /**

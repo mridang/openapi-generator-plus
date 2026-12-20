@@ -147,26 +147,7 @@ class Allowance implements \Ds\Hashable, \Stringable
      */
     public function withLabel(?string $label): self
     {
-        return new self(
-            label: $label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            fee: $this->fee,
-            codes: $this->codes,
-            limits: $this->limits,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-            badges: $this->badges,
-        );
+        return new self(...[...$this->values(), 'label' => $label]);
     }
 
     /**
@@ -174,26 +155,7 @@ class Allowance implements \Ds\Hashable, \Stringable
      */
     public function withCount(?int $count): self
     {
-        return new self(
-            label: $this->label,
-            count: $count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            fee: $this->fee,
-            codes: $this->codes,
-            limits: $this->limits,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-            badges: $this->badges,
-        );
+        return new self(...[...$this->values(), 'count' => $count]);
     }
 
     /**
@@ -201,26 +163,7 @@ class Allowance implements \Ds\Hashable, \Stringable
      */
     public function withRatio(?float $ratio): self
     {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            fee: $this->fee,
-            codes: $this->codes,
-            limits: $this->limits,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-            badges: $this->badges,
-        );
+        return new self(...[...$this->values(), 'ratio' => $ratio]);
     }
 
     /**
@@ -228,26 +171,7 @@ class Allowance implements \Ds\Hashable, \Stringable
      */
     public function withGrade(?AllowanceGradeEnum $grade): self
     {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            fee: $this->fee,
-            codes: $this->codes,
-            limits: $this->limits,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-            badges: $this->badges,
-        );
+        return new self(...[...$this->values(), 'grade' => $grade]);
     }
 
     /**
@@ -255,26 +179,7 @@ class Allowance implements \Ds\Hashable, \Stringable
      */
     public function withOffset(?AllowanceOffsetEnum $offset): self
     {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $offset,
-            weight: $this->weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            fee: $this->fee,
-            codes: $this->codes,
-            limits: $this->limits,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-            badges: $this->badges,
-        );
+        return new self(...[...$this->values(), 'offset' => $offset]);
     }
 
     /**
@@ -282,26 +187,7 @@ class Allowance implements \Ds\Hashable, \Stringable
      */
     public function withWeight(AllowanceWeightEnum $weight): self
     {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            fee: $this->fee,
-            codes: $this->codes,
-            limits: $this->limits,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-            badges: $this->badges,
-        );
+        return new self(...[...$this->values(), 'weight' => $weight]);
     }
 
     /**
@@ -309,26 +195,7 @@ class Allowance implements \Ds\Hashable, \Stringable
      */
     public function withConfirmed(AllowanceConfirmedEnum $confirmed): self
     {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $confirmed,
-            step: $this->step,
-            fee: $this->fee,
-            codes: $this->codes,
-            limits: $this->limits,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-            badges: $this->badges,
-        );
+        return new self(...[...$this->values(), 'confirmed' => $confirmed]);
     }
 
     /**
@@ -336,26 +203,7 @@ class Allowance implements \Ds\Hashable, \Stringable
      */
     public function withStep(?int $step): self
     {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $this->confirmed,
-            step: $step,
-            fee: $this->fee,
-            codes: $this->codes,
-            limits: $this->limits,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-            badges: $this->badges,
-        );
+        return new self(...[...$this->values(), 'step' => $step]);
     }
 
     /**
@@ -363,26 +211,7 @@ class Allowance implements \Ds\Hashable, \Stringable
      */
     public function withFee(?float $fee): self
     {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            fee: $fee,
-            codes: $this->codes,
-            limits: $this->limits,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-            badges: $this->badges,
-        );
+        return new self(...[...$this->values(), 'fee' => $fee]);
     }
 
     /**
@@ -392,26 +221,7 @@ class Allowance implements \Ds\Hashable, \Stringable
      */
     public function withCodes(?\Ds\Vector $codes): self
     {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            fee: $this->fee,
-            codes: $codes,
-            limits: $this->limits,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-            badges: $this->badges,
-        );
+        return new self(...[...$this->values(), 'codes' => $codes]);
     }
 
     /**
@@ -421,26 +231,7 @@ class Allowance implements \Ds\Hashable, \Stringable
      */
     public function withLimits(?\Ds\Map $limits): self
     {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            fee: $this->fee,
-            codes: $this->codes,
-            limits: $limits,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-            badges: $this->badges,
-        );
+        return new self(...[...$this->values(), 'limits' => $limits]);
     }
 
     /**
@@ -448,26 +239,7 @@ class Allowance implements \Ds\Hashable, \Stringable
      */
     public function withTier(?\PetstoreClient\Models\AllowanceTier $tier): self
     {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            fee: $this->fee,
-            codes: $this->codes,
-            limits: $this->limits,
-            tier: $tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-            badges: $this->badges,
-        );
+        return new self(...[...$this->values(), 'tier' => $tier]);
     }
 
     /**
@@ -477,26 +249,7 @@ class Allowance implements \Ds\Hashable, \Stringable
      */
     public function withParts(?\Ds\Vector $parts): self
     {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            fee: $this->fee,
-            codes: $this->codes,
-            limits: $this->limits,
-            tier: $this->tier,
-            parts: $parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-            badges: $this->badges,
-        );
+        return new self(...[...$this->values(), 'parts' => $parts]);
     }
 
     /**
@@ -506,26 +259,7 @@ class Allowance implements \Ds\Hashable, \Stringable
      */
     public function withRows(?\Ds\Vector $rows): self
     {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            fee: $this->fee,
-            codes: $this->codes,
-            limits: $this->limits,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-            badges: $this->badges,
-        );
+        return new self(...[...$this->values(), 'rows' => $rows]);
     }
 
     /**
@@ -535,26 +269,7 @@ class Allowance implements \Ds\Hashable, \Stringable
      */
     public function withByGroup(?\Ds\Map $byGroup): self
     {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            fee: $this->fee,
-            codes: $this->codes,
-            limits: $this->limits,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-            badges: $this->badges,
-        );
+        return new self(...[...$this->values(), 'byGroup' => $byGroup]);
     }
 
     /**
@@ -562,26 +277,7 @@ class Allowance implements \Ds\Hashable, \Stringable
      */
     public function withReference(?\PetstoreClient\Models\Reference $reference): self
     {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            fee: $this->fee,
-            codes: $this->codes,
-            limits: $this->limits,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $reference,
-            referencesByName: $this->referencesByName,
-            badges: $this->badges,
-        );
+        return new self(...[...$this->values(), 'reference' => $reference]);
     }
 
     /**
@@ -591,26 +287,7 @@ class Allowance implements \Ds\Hashable, \Stringable
      */
     public function withReferencesByName(?\Ds\Map $referencesByName): self
     {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            fee: $this->fee,
-            codes: $this->codes,
-            limits: $this->limits,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $referencesByName,
-            badges: $this->badges,
-        );
+        return new self(...[...$this->values(), 'referencesByName' => $referencesByName]);
     }
 
     /**
@@ -620,26 +297,37 @@ class Allowance implements \Ds\Hashable, \Stringable
      */
     public function withBadges(?\Ds\Set $badges): self
     {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            fee: $this->fee,
-            codes: $this->codes,
-            limits: $this->limits,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-            badges: $badges,
-        );
+        return new self(...[...$this->values(), 'badges' => $badges]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{label: ?string, count: ?int, ratio: ?float, grade: ?AllowanceGradeEnum, offset: ?AllowanceOffsetEnum, weight: AllowanceWeightEnum, confirmed: AllowanceConfirmedEnum, step: ?int, fee: ?float, codes: \Ds\Vector<string>|null, limits: \Ds\Map<string, int>|null, tier: ?\PetstoreClient\Models\AllowanceTier, parts: \Ds\Vector<\PetstoreClient\Models\AllowanceTier>|null, rows: \Ds\Vector<\Ds\Vector<\PetstoreClient\Models\AllowanceTier>>|null, byGroup: \Ds\Map<string, \Ds\Vector<\PetstoreClient\Models\AllowanceTier>>|null, reference: ?\PetstoreClient\Models\Reference, referencesByName: \Ds\Map<string, \PetstoreClient\Models\Reference>|null, badges: \Ds\Set<\PetstoreClient\Models\AllowanceBadge>|null}
+     */
+    private function values(): array
+    {
+        return [
+            'label' => $this->label,
+            'count' => $this->count,
+            'ratio' => $this->ratio,
+            'grade' => $this->grade,
+            'offset' => $this->offset,
+            'weight' => $this->weight,
+            'confirmed' => $this->confirmed,
+            'step' => $this->step,
+            'fee' => $this->fee,
+            'codes' => $this->codes,
+            'limits' => $this->limits,
+            'tier' => $this->tier,
+            'parts' => $this->parts,
+            'rows' => $this->rows,
+            'byGroup' => $this->byGroup,
+            'reference' => $this->reference,
+            'referencesByName' => $this->referencesByName,
+            'badges' => $this->badges,
+        ];
     }
 
     /**

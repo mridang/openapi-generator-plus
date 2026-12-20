@@ -44,10 +44,7 @@ class LinesEntry implements \Ds\Hashable, \Stringable
      */
     public function withType(LinesEntryTypeEnum $type): self
     {
-        return new self(
-            lines: $this->lines,
-            type: $type,
-        );
+        return new self(...[...$this->values(), 'type' => $type]);
     }
 
     /**
@@ -57,10 +54,20 @@ class LinesEntry implements \Ds\Hashable, \Stringable
      */
     public function withLines(\Ds\Vector $lines): self
     {
-        return new self(
-            lines: $lines,
-            type: $this->type,
-        );
+        return new self(...[...$this->values(), 'lines' => $lines]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{type: LinesEntryTypeEnum, lines: \Ds\Vector<string>}
+     */
+    private function values(): array
+    {
+        return [
+            'type' => $this->type,
+            'lines' => $this->lines,
+        ];
     }
 
     /**

@@ -57,11 +57,7 @@ class Surgery implements \Ds\Hashable, \Stringable
      */
     public function withProcedureName(string $procedureName): self
     {
-        return new self(
-            procedureName: $procedureName,
-            durationMinutes: $this->durationMinutes,
-            notes: $this->notes,
-        );
+        return new self(...[...$this->values(), 'procedureName' => $procedureName]);
     }
 
     /**
@@ -69,11 +65,7 @@ class Surgery implements \Ds\Hashable, \Stringable
      */
     public function withDurationMinutes(?int $durationMinutes): self
     {
-        return new self(
-            procedureName: $this->procedureName,
-            durationMinutes: $durationMinutes,
-            notes: $this->notes,
-        );
+        return new self(...[...$this->values(), 'durationMinutes' => $durationMinutes]);
     }
 
     /**
@@ -81,11 +73,21 @@ class Surgery implements \Ds\Hashable, \Stringable
      */
     public function withNotes(?string $notes): self
     {
-        return new self(
-            procedureName: $this->procedureName,
-            durationMinutes: $this->durationMinutes,
-            notes: $notes,
-        );
+        return new self(...[...$this->values(), 'notes' => $notes]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{procedureName: string, durationMinutes: ?int, notes: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'procedureName' => $this->procedureName,
+            'durationMinutes' => $this->durationMinutes,
+            'notes' => $this->notes,
+        ];
     }
 
     /**

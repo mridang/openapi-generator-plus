@@ -102,22 +102,7 @@ class Workspace implements \Ds\Hashable, \Stringable
      */
     public function withAccept(?string $accept): self
     {
-        return new self(
-            accept: $accept,
-            attachment: $this->attachment,
-            worker: $this->worker,
-            stage: $this->stage,
-            fallback: $this->fallback,
-            channels: $this->channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $this->seal,
-            engine: $this->engine,
-            host: $this->host,
-            ipam: $this->ipam,
-            outcome: $this->outcome,
-        );
+        return new self(...[...$this->values(), 'accept' => $accept]);
     }
 
     /**
@@ -125,22 +110,7 @@ class Workspace implements \Ds\Hashable, \Stringable
      */
     public function withAttachment(?\PetstoreClient\Models\File $attachment): self
     {
-        return new self(
-            accept: $this->accept,
-            attachment: $attachment,
-            worker: $this->worker,
-            stage: $this->stage,
-            fallback: $this->fallback,
-            channels: $this->channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $this->seal,
-            engine: $this->engine,
-            host: $this->host,
-            ipam: $this->ipam,
-            outcome: $this->outcome,
-        );
+        return new self(...[...$this->values(), 'attachment' => $attachment]);
     }
 
     /**
@@ -148,22 +118,7 @@ class Workspace implements \Ds\Hashable, \Stringable
      */
     public function withWorker(?\PetstoreClient\Models\Thread $worker): self
     {
-        return new self(
-            accept: $this->accept,
-            attachment: $this->attachment,
-            worker: $worker,
-            stage: $this->stage,
-            fallback: $this->fallback,
-            channels: $this->channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $this->seal,
-            engine: $this->engine,
-            host: $this->host,
-            ipam: $this->ipam,
-            outcome: $this->outcome,
-        );
+        return new self(...[...$this->values(), 'worker' => $worker]);
     }
 
     /**
@@ -171,22 +126,7 @@ class Workspace implements \Ds\Hashable, \Stringable
      */
     public function withStage(?\PetstoreClient\Models\Environment $stage): self
     {
-        return new self(
-            accept: $this->accept,
-            attachment: $this->attachment,
-            worker: $this->worker,
-            stage: $stage,
-            fallback: $this->fallback,
-            channels: $this->channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $this->seal,
-            engine: $this->engine,
-            host: $this->host,
-            ipam: $this->ipam,
-            outcome: $this->outcome,
-        );
+        return new self(...[...$this->values(), 'stage' => $stage]);
     }
 
     /**
@@ -194,22 +134,7 @@ class Workspace implements \Ds\Hashable, \Stringable
      */
     public function withFallback(?\PetstoreClient\Models\ModelDefault $fallback): self
     {
-        return new self(
-            accept: $this->accept,
-            attachment: $this->attachment,
-            worker: $this->worker,
-            stage: $this->stage,
-            fallback: $fallback,
-            channels: $this->channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $this->seal,
-            engine: $this->engine,
-            host: $this->host,
-            ipam: $this->ipam,
-            outcome: $this->outcome,
-        );
+        return new self(...[...$this->values(), 'fallback' => $fallback]);
     }
 
     /**
@@ -217,22 +142,7 @@ class Workspace implements \Ds\Hashable, \Stringable
      */
     public function withChannels(?\PetstoreClient\Models\WorkspaceChannels $channels): self
     {
-        return new self(
-            accept: $this->accept,
-            attachment: $this->attachment,
-            worker: $this->worker,
-            stage: $this->stage,
-            fallback: $this->fallback,
-            channels: $channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $this->seal,
-            engine: $this->engine,
-            host: $this->host,
-            ipam: $this->ipam,
-            outcome: $this->outcome,
-        );
+        return new self(...[...$this->values(), 'channels' => $channels]);
     }
 
     /**
@@ -240,22 +150,7 @@ class Workspace implements \Ds\Hashable, \Stringable
      */
     public function withSpan(?\PetstoreClient\Models\Range $span): self
     {
-        return new self(
-            accept: $this->accept,
-            attachment: $this->attachment,
-            worker: $this->worker,
-            stage: $this->stage,
-            fallback: $this->fallback,
-            channels: $this->channels,
-            span: $span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $this->seal,
-            engine: $this->engine,
-            host: $this->host,
-            ipam: $this->ipam,
-            outcome: $this->outcome,
-        );
+        return new self(...[...$this->values(), 'span' => $span]);
     }
 
     /**
@@ -263,22 +158,7 @@ class Workspace implements \Ds\Hashable, \Stringable
      */
     public function withRoute(?\PetstoreClient\Models\Network $route): self
     {
-        return new self(
-            accept: $this->accept,
-            attachment: $this->attachment,
-            worker: $this->worker,
-            stage: $this->stage,
-            fallback: $this->fallback,
-            channels: $this->channels,
-            span: $this->span,
-            route: $route,
-            parcels: $this->parcels,
-            seal: $this->seal,
-            engine: $this->engine,
-            host: $this->host,
-            ipam: $this->ipam,
-            outcome: $this->outcome,
-        );
+        return new self(...[...$this->values(), 'route' => $route]);
     }
 
     /**
@@ -286,22 +166,7 @@ class Workspace implements \Ds\Hashable, \Stringable
      */
     public function withParcels(?\PetstoreClient\Models\ParcelList $parcels): self
     {
-        return new self(
-            accept: $this->accept,
-            attachment: $this->attachment,
-            worker: $this->worker,
-            stage: $this->stage,
-            fallback: $this->fallback,
-            channels: $this->channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $parcels,
-            seal: $this->seal,
-            engine: $this->engine,
-            host: $this->host,
-            ipam: $this->ipam,
-            outcome: $this->outcome,
-        );
+        return new self(...[...$this->values(), 'parcels' => $parcels]);
     }
 
     /**
@@ -309,22 +174,7 @@ class Workspace implements \Ds\Hashable, \Stringable
      */
     public function withSeal(?\PetstoreClient\Models\ParcelSeal $seal): self
     {
-        return new self(
-            accept: $this->accept,
-            attachment: $this->attachment,
-            worker: $this->worker,
-            stage: $this->stage,
-            fallback: $this->fallback,
-            channels: $this->channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $seal,
-            engine: $this->engine,
-            host: $this->host,
-            ipam: $this->ipam,
-            outcome: $this->outcome,
-        );
+        return new self(...[...$this->values(), 'seal' => $seal]);
     }
 
     /**
@@ -332,22 +182,7 @@ class Workspace implements \Ds\Hashable, \Stringable
      */
     public function withEngine(?\PetstoreClient\Models\Runtime $engine): self
     {
-        return new self(
-            accept: $this->accept,
-            attachment: $this->attachment,
-            worker: $this->worker,
-            stage: $this->stage,
-            fallback: $this->fallback,
-            channels: $this->channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $this->seal,
-            engine: $engine,
-            host: $this->host,
-            ipam: $this->ipam,
-            outcome: $this->outcome,
-        );
+        return new self(...[...$this->values(), 'engine' => $engine]);
     }
 
     /**
@@ -355,22 +190,7 @@ class Workspace implements \Ds\Hashable, \Stringable
      */
     public function withHost(?\PetstoreClient\Models\Platform $host): self
     {
-        return new self(
-            accept: $this->accept,
-            attachment: $this->attachment,
-            worker: $this->worker,
-            stage: $this->stage,
-            fallback: $this->fallback,
-            channels: $this->channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $this->seal,
-            engine: $this->engine,
-            host: $host,
-            ipam: $this->ipam,
-            outcome: $this->outcome,
-        );
+        return new self(...[...$this->values(), 'host' => $host]);
     }
 
     /**
@@ -378,22 +198,7 @@ class Workspace implements \Ds\Hashable, \Stringable
      */
     public function withIpam(?\PetstoreClient\Models\IPAM $ipam): self
     {
-        return new self(
-            accept: $this->accept,
-            attachment: $this->attachment,
-            worker: $this->worker,
-            stage: $this->stage,
-            fallback: $this->fallback,
-            channels: $this->channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $this->seal,
-            engine: $this->engine,
-            host: $this->host,
-            ipam: $ipam,
-            outcome: $this->outcome,
-        );
+        return new self(...[...$this->values(), 'ipam' => $ipam]);
     }
 
     /**
@@ -401,22 +206,33 @@ class Workspace implements \Ds\Hashable, \Stringable
      */
     public function withOutcome(?WorkspaceOutcomeEnum $outcome): self
     {
-        return new self(
-            accept: $this->accept,
-            attachment: $this->attachment,
-            worker: $this->worker,
-            stage: $this->stage,
-            fallback: $this->fallback,
-            channels: $this->channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $this->seal,
-            engine: $this->engine,
-            host: $this->host,
-            ipam: $this->ipam,
-            outcome: $outcome,
-        );
+        return new self(...[...$this->values(), 'outcome' => $outcome]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{accept: ?string, attachment: ?\PetstoreClient\Models\File, worker: ?\PetstoreClient\Models\Thread, stage: ?\PetstoreClient\Models\Environment, fallback: ?\PetstoreClient\Models\ModelDefault, channels: ?\PetstoreClient\Models\WorkspaceChannels, span: ?\PetstoreClient\Models\Range, route: ?\PetstoreClient\Models\Network, parcels: ?\PetstoreClient\Models\ParcelList, seal: ?\PetstoreClient\Models\ParcelSeal, engine: ?\PetstoreClient\Models\Runtime, host: ?\PetstoreClient\Models\Platform, ipam: ?\PetstoreClient\Models\IPAM, outcome: ?WorkspaceOutcomeEnum}
+     */
+    private function values(): array
+    {
+        return [
+            'accept' => $this->accept,
+            'attachment' => $this->attachment,
+            'worker' => $this->worker,
+            'stage' => $this->stage,
+            'fallback' => $this->fallback,
+            'channels' => $this->channels,
+            'span' => $this->span,
+            'route' => $this->route,
+            'parcels' => $this->parcels,
+            'seal' => $this->seal,
+            'engine' => $this->engine,
+            'host' => $this->host,
+            'ipam' => $this->ipam,
+            'outcome' => $this->outcome,
+        ];
     }
 
     /**

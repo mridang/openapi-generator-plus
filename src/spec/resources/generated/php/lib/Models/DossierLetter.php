@@ -42,10 +42,7 @@ class DossierLetter implements \Ds\Hashable, \Stringable
      */
     public function withSheets(int $sheets): self
     {
-        return new self(
-            sheets: $sheets,
-            signer: $this->signer,
-        );
+        return new self(...[...$this->values(), 'sheets' => $sheets]);
     }
 
     /**
@@ -53,10 +50,20 @@ class DossierLetter implements \Ds\Hashable, \Stringable
      */
     public function withSigner(?\PetstoreClient\Models\DossierSigner $signer): self
     {
-        return new self(
-            sheets: $this->sheets,
-            signer: $signer,
-        );
+        return new self(...[...$this->values(), 'signer' => $signer]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{sheets: int, signer: ?\PetstoreClient\Models\DossierSigner}
+     */
+    private function values(): array
+    {
+        return [
+            'sheets' => $this->sheets,
+            'signer' => $this->signer,
+        ];
     }
 
     /**

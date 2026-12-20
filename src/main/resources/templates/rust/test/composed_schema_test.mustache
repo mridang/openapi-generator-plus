@@ -851,6 +851,12 @@ fn integer_backed_enum_serializes_as_a_json_number_not_a_string() {
         "StockItem.priority must serialize as a JSON number, got: {}",
         nested
     );
+
+    assert_eq!(
+        Priority::Number2.to_string(),
+        "2",
+        "an integer-backed enum prints as its wire number"
+    );
 }
 
 #[test]

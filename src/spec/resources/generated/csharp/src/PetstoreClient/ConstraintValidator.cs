@@ -82,46 +82,6 @@ internal static class ConstraintValidator
             return;
         }
         if (
-            value is global::PetstoreClient.Models.DayRestriction dayRestrictionModel
-            && value.GetType() == typeof(global::PetstoreClient.Models.DayRestriction)
-        )
-        {
-            ValidateDayRestriction(dayRestrictionModel, prefix);
-            return;
-        }
-        if (
-            value is global::PetstoreClient.Models.DossierLetter dossierLetterModel
-            && value.GetType() == typeof(global::PetstoreClient.Models.DossierLetter)
-        )
-        {
-            ValidateDossierLetter(dossierLetterModel, prefix);
-            return;
-        }
-        if (
-            value is global::PetstoreClient.Models.DossierParcel dossierParcelModel
-            && value.GetType() == typeof(global::PetstoreClient.Models.DossierParcel)
-        )
-        {
-            ValidateDossierParcel(dossierParcelModel, prefix);
-            return;
-        }
-        if (
-            value is global::PetstoreClient.Models.DossierSigner dossierSignerModel
-            && value.GetType() == typeof(global::PetstoreClient.Models.DossierSigner)
-        )
-        {
-            ValidateDossierSigner(dossierSignerModel, prefix);
-            return;
-        }
-        if (
-            value is global::PetstoreClient.Models.EdgeCases edgeCasesModel
-            && value.GetType() == typeof(global::PetstoreClient.Models.EdgeCases)
-        )
-        {
-            ValidateEdgeCases(edgeCasesModel, prefix);
-            return;
-        }
-        if (
             value is global::PetstoreClient.Models.Memo memoModel
             && value.GetType() == typeof(global::PetstoreClient.Models.Memo)
         )
@@ -146,83 +106,6 @@ internal static class ConstraintValidator
             return;
         }
         if (
-            value is global::PetstoreClient.Models.PetAfterPage petAfterPageModel
-            && value.GetType() == typeof(global::PetstoreClient.Models.PetAfterPage)
-        )
-        {
-            ValidatePetAfterPage(petAfterPageModel, prefix);
-            return;
-        }
-        if (
-            value is global::PetstoreClient.Models.PetArchivePage petArchivePageModel
-            && value.GetType() == typeof(global::PetstoreClient.Models.PetArchivePage)
-        )
-        {
-            ValidatePetArchivePage(petArchivePageModel, prefix);
-            return;
-        }
-        if (
-            value is global::PetstoreClient.Models.PetCatalogPage petCatalogPageModel
-            && value.GetType() == typeof(global::PetstoreClient.Models.PetCatalogPage)
-        )
-        {
-            ValidatePetCatalogPage(petCatalogPageModel, prefix);
-            return;
-        }
-        if (
-            value is global::PetstoreClient.Models.PetMatchPage petMatchPageModel
-            && value.GetType() == typeof(global::PetstoreClient.Models.PetMatchPage)
-        )
-        {
-            ValidatePetMatchPage(petMatchPageModel, prefix);
-            return;
-        }
-        if (
-            value is global::PetstoreClient.Models.PetNextUrlPage petNextUrlPageModel
-            && value.GetType() == typeof(global::PetstoreClient.Models.PetNextUrlPage)
-        )
-        {
-            ValidatePetNextUrlPage(petNextUrlPageModel, prefix);
-            return;
-        }
-        if (
-            value is global::PetstoreClient.Models.PetOffsetPage petOffsetPageModel
-            && value.GetType() == typeof(global::PetstoreClient.Models.PetOffsetPage)
-        )
-        {
-            ValidatePetOffsetPage(petOffsetPageModel, prefix);
-            return;
-        }
-        if (
-            value is global::PetstoreClient.Models.PetPageNumberPage petPageNumberPageModel
-            && value.GetType() == typeof(global::PetstoreClient.Models.PetPageNumberPage)
-        )
-        {
-            ValidatePetPageNumberPage(petPageNumberPageModel, prefix);
-            return;
-        }
-        if (
-            value is global::PetstoreClient.Models.PetPassport petPassportModel
-            && value.GetType() == typeof(global::PetstoreClient.Models.PetPassport)
-        )
-        {
-            ValidatePetPassport(petPassportModel, prefix);
-            return;
-        }
-        if (
-            value
-                is global::PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries petStoreCatalogEntryBatchOfRevisionHistoryEntriesModel
-            && value.GetType()
-                == typeof(global::PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries)
-        )
-        {
-            ValidatePetStoreCatalogEntryBatchOfRevisionHistoryEntries(
-                petStoreCatalogEntryBatchOfRevisionHistoryEntriesModel,
-                prefix
-            );
-            return;
-        }
-        if (
             value
                 is global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsModel
             && value.GetType()
@@ -244,35 +127,11 @@ internal static class ConstraintValidator
             return;
         }
         if (
-            value is global::PetstoreClient.Models.PriceBounds priceBoundsModel
-            && value.GetType() == typeof(global::PetstoreClient.Models.PriceBounds)
-        )
-        {
-            ValidatePriceBounds(priceBoundsModel, prefix);
-            return;
-        }
-        if (
             value is global::PetstoreClient.Models.Quota quotaModel
             && value.GetType() == typeof(global::PetstoreClient.Models.Quota)
         )
         {
             ValidateQuota(quotaModel, prefix);
-            return;
-        }
-        if (
-            value is global::PetstoreClient.Models.WeeklyRestriction weeklyRestrictionModel
-            && value.GetType() == typeof(global::PetstoreClient.Models.WeeklyRestriction)
-        )
-        {
-            ValidateWeeklyRestriction(weeklyRestrictionModel, prefix);
-            return;
-        }
-        if (
-            value is global::PetstoreClient.Models.WireNameShapes wireNameShapesModel
-            && value.GetType() == typeof(global::PetstoreClient.Models.WireNameShapes)
-        )
-        {
-            ValidateWireNameShapes(wireNameShapesModel, prefix);
             return;
         }
     }
@@ -342,65 +201,6 @@ internal static class ConstraintValidator
         );
     }
 
-    private static void ValidateDayRestriction(
-        global::PetstoreClient.Models.DayRestriction model,
-        string prefix
-    )
-    {
-        Minimum(
-            (double?)model.StartDayOfWeek,
-            1.0,
-            prefix,
-            "start_day_of_week",
-            "must be greater than or equal to 1"
-        );
-        Maximum(
-            (double?)model.StartDayOfWeek,
-            7.0,
-            prefix,
-            "start_day_of_week",
-            "must be less than or equal to 7"
-        );
-    }
-
-    private static void ValidateDossierLetter(
-        global::PetstoreClient.Models.DossierLetter model,
-        string prefix
-    )
-    {
-        ValidateModel(model.Signer, prefix + "signer.");
-    }
-
-    private static void ValidateDossierParcel(
-        global::PetstoreClient.Models.DossierParcel model,
-        string prefix
-    )
-    {
-        ValidateModel(model.Signer, prefix + "signer.");
-    }
-
-    private static void ValidateDossierSigner(
-        global::PetstoreClient.Models.DossierSigner model,
-        string prefix
-    )
-    {
-        MaxLength(model.Initials, 10, prefix, "initials", "must be at most 10 characters long");
-    }
-
-    private static void ValidateEdgeCases(
-        global::PetstoreClient.Models.EdgeCases model,
-        string prefix
-    )
-    {
-        Pattern(
-            model.Slug,
-            "^\\d+/[a-z]+$",
-            prefix,
-            "slug",
-            "must match the pattern ^\\d+/[a-z]+$"
-        );
-    }
-
     private static void ValidateMemo(global::PetstoreClient.Models.Memo model, string prefix)
     {
         ValidateModel(model.Quota, prefix + "quota.");
@@ -437,78 +237,6 @@ internal static class ConstraintValidator
         );
     }
 
-    private static void ValidatePetAfterPage(
-        global::PetstoreClient.Models.PetAfterPage model,
-        string prefix
-    )
-    {
-        ValidateItems(model.Data, prefix, "data");
-    }
-
-    private static void ValidatePetArchivePage(
-        global::PetstoreClient.Models.PetArchivePage model,
-        string prefix
-    )
-    {
-        ValidateItems(model.Items, prefix, "items");
-    }
-
-    private static void ValidatePetCatalogPage(
-        global::PetstoreClient.Models.PetCatalogPage model,
-        string prefix
-    )
-    {
-        ValidateItems(model.Items, prefix, "items");
-    }
-
-    private static void ValidatePetMatchPage(
-        global::PetstoreClient.Models.PetMatchPage model,
-        string prefix
-    )
-    {
-        ValidateItems(model.Pets, prefix, "pets");
-    }
-
-    private static void ValidatePetNextUrlPage(
-        global::PetstoreClient.Models.PetNextUrlPage model,
-        string prefix
-    )
-    {
-        ValidateItems(model.Items, prefix, "items");
-    }
-
-    private static void ValidatePetOffsetPage(
-        global::PetstoreClient.Models.PetOffsetPage model,
-        string prefix
-    )
-    {
-        ValidateItems(model.Items, prefix, "items");
-    }
-
-    private static void ValidatePetPageNumberPage(
-        global::PetstoreClient.Models.PetPageNumberPage model,
-        string prefix
-    )
-    {
-        ValidateItems(model.Items, prefix, "items");
-    }
-
-    private static void ValidatePetPassport(
-        global::PetstoreClient.Models.PetPassport model,
-        string prefix
-    )
-    {
-        ValidateModel(model.Pet, prefix + "pet.");
-    }
-
-    private static void ValidatePetStoreCatalogEntryBatchOfRevisionHistoryEntries(
-        global::PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries model,
-        string prefix
-    )
-    {
-        ValidateItems(model.Entries, prefix, "entries");
-    }
-
     private static void ValidatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(
         global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields model,
         string prefix
@@ -534,53 +262,10 @@ internal static class ConstraintValidator
         );
     }
 
-    private static void ValidatePriceBounds(
-        global::PetstoreClient.Models.PriceBounds model,
-        string prefix
-    )
-    {
-        ExclusiveMinimum((double?)model.Amount, 0.0, prefix, "amount", "must be greater than 0");
-    }
-
     private static void ValidateQuota(global::PetstoreClient.Models.Quota model, string prefix)
     {
         MultipleOf((double?)model.Rate, 0.01, prefix, "rate", "must be a multiple of 0.01");
         ValidateItems(model.History, prefix, "history");
-    }
-
-    private static void ValidateWeeklyRestriction(
-        global::PetstoreClient.Models.WeeklyRestriction model,
-        string prefix
-    )
-    {
-        Minimum(
-            (double?)model.StartDayOfWeek,
-            1.0,
-            prefix,
-            "start_day_of_week",
-            "must be greater than or equal to 1"
-        );
-        Maximum(
-            (double?)model.StartDayOfWeek,
-            7.0,
-            prefix,
-            "start_day_of_week",
-            "must be less than or equal to 7"
-        );
-    }
-
-    private static void ValidateWireNameShapes(
-        global::PetstoreClient.Models.WireNameShapes model,
-        string prefix
-    )
-    {
-        Pattern(
-            model.Code,
-            "^[a-zA-Z-._%+-]+$",
-            prefix,
-            "code",
-            "must match the pattern ^[a-zA-Z-._%+-]+$"
-        );
     }
 
     private static ArgumentException Refused(string prefix, string name, string message)

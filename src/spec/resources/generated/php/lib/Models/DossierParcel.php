@@ -42,10 +42,7 @@ class DossierParcel implements \Ds\Hashable, \Stringable
      */
     public function withGrams(int $grams): self
     {
-        return new self(
-            grams: $grams,
-            signer: $this->signer,
-        );
+        return new self(...[...$this->values(), 'grams' => $grams]);
     }
 
     /**
@@ -53,10 +50,20 @@ class DossierParcel implements \Ds\Hashable, \Stringable
      */
     public function withSigner(?\PetstoreClient\Models\DossierSigner $signer): self
     {
-        return new self(
-            grams: $this->grams,
-            signer: $signer,
-        );
+        return new self(...[...$this->values(), 'signer' => $signer]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{grams: int, signer: ?\PetstoreClient\Models\DossierSigner}
+     */
+    private function values(): array
+    {
+        return [
+            'grams' => $this->grams,
+            'signer' => $this->signer,
+        ];
     }
 
     /**

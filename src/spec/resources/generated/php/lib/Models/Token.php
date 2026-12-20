@@ -37,9 +37,19 @@ class Token implements \Ds\Hashable, \Stringable
      */
     public function withToken(?string $token): self
     {
-        return new self(
-            token: $token,
-        );
+        return new self(...[...$this->values(), 'token' => $token]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{token: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'token' => $this->token,
+        ];
     }
 
     /**

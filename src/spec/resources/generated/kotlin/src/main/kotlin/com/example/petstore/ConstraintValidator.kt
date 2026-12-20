@@ -14,29 +14,12 @@ package com.example.petstore
 import com.example.petstore.models.Allowance
 import com.example.petstore.models.AllowanceBadge
 import com.example.petstore.models.AllowanceTier
-import com.example.petstore.models.DayRestriction
-import com.example.petstore.models.DossierLetter
-import com.example.petstore.models.DossierParcel
-import com.example.petstore.models.DossierSigner
-import com.example.petstore.models.EdgeCases
 import com.example.petstore.models.Memo
 import com.example.petstore.models.Order
 import com.example.petstore.models.Pet
-import com.example.petstore.models.PetAfterPage
-import com.example.petstore.models.PetArchivePage
-import com.example.petstore.models.PetCatalogPage
-import com.example.petstore.models.PetMatchPage
-import com.example.petstore.models.PetNextUrlPage
-import com.example.petstore.models.PetOffsetPage
-import com.example.petstore.models.PetPageNumberPage
-import com.example.petstore.models.PetPassport
-import com.example.petstore.models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries
 import com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 import com.example.petstore.models.PetWithOwner
-import com.example.petstore.models.PriceBounds
 import com.example.petstore.models.Quota
-import com.example.petstore.models.WeeklyRestriction
-import com.example.petstore.models.WireNameShapes
 
 /* Adapts the validator of one model to the common type of the map, casting once on entry. It is
  * outside the object so that the parts can build their maps while the object is still starting. */
@@ -281,26 +264,6 @@ private object ConstraintValidatorPart0 {
                 checked(
                     ::validateAllowanceTier,
                 ),
-            DayRestriction::class to
-                checked(
-                    ::validateDayRestriction,
-                ),
-            DossierLetter::class to
-                checked(
-                    ::validateDossierLetter,
-                ),
-            DossierParcel::class to
-                checked(
-                    ::validateDossierParcel,
-                ),
-            DossierSigner::class to
-                checked(
-                    ::validateDossierSigner,
-                ),
-            EdgeCases::class to
-                checked(
-                    ::validateEdgeCases,
-                ),
             Memo::class to
                 checked(
                     ::validateMemo,
@@ -313,42 +276,6 @@ private object ConstraintValidatorPart0 {
                 checked(
                     ::validatePet,
                 ),
-            PetAfterPage::class to
-                checked(
-                    ::validatePetAfterPage,
-                ),
-            PetArchivePage::class to
-                checked(
-                    ::validatePetArchivePage,
-                ),
-            PetCatalogPage::class to
-                checked(
-                    ::validatePetCatalogPage,
-                ),
-            PetMatchPage::class to
-                checked(
-                    ::validatePetMatchPage,
-                ),
-            PetNextUrlPage::class to
-                checked(
-                    ::validatePetNextUrlPage,
-                ),
-            PetOffsetPage::class to
-                checked(
-                    ::validatePetOffsetPage,
-                ),
-            PetPageNumberPage::class to
-                checked(
-                    ::validatePetPageNumberPage,
-                ),
-            PetPassport::class to
-                checked(
-                    ::validatePetPassport,
-                ),
-            PetStoreCatalogEntryBatchOfRevisionHistoryEntries::class to
-                checked(
-                    ::validatePetStoreCatalogEntryBatchOfRevisionHistoryEntries,
-                ),
             PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::class to
                 checked(
                     ::validatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
@@ -357,21 +284,9 @@ private object ConstraintValidatorPart0 {
                 checked(
                     ::validatePetWithOwner,
                 ),
-            PriceBounds::class to
-                checked(
-                    ::validatePriceBounds,
-                ),
             Quota::class to
                 checked(
                     ::validateQuota,
-                ),
-            WeeklyRestriction::class to
-                checked(
-                    ::validateWeeklyRestriction,
-                ),
-            WireNameShapes::class to
-                checked(
-                    ::validateWireNameShapes,
                 ),
         )
 
@@ -414,42 +329,6 @@ private object ConstraintValidatorPart0 {
         ConstraintValidator.maximum(model.serial, 1.8014398509481984E16, prefix, "serial", "must be less than or equal to 18014398509481983")
     }
 
-    private fun validateDayRestriction(
-        model: DayRestriction,
-        prefix: String,
-    ) {
-        ConstraintValidator.minimum(model.startDayOfWeek, 1.0, prefix, "start_day_of_week", "must be greater than or equal to 1")
-        ConstraintValidator.maximum(model.startDayOfWeek, 7.0, prefix, "start_day_of_week", "must be less than or equal to 7")
-    }
-
-    private fun validateDossierLetter(
-        model: DossierLetter,
-        prefix: String,
-    ) {
-        ConstraintValidator.validateModel(model.signer, prefix + "signer.")
-    }
-
-    private fun validateDossierParcel(
-        model: DossierParcel,
-        prefix: String,
-    ) {
-        ConstraintValidator.validateModel(model.signer, prefix + "signer.")
-    }
-
-    private fun validateDossierSigner(
-        model: DossierSigner,
-        prefix: String,
-    ) {
-        ConstraintValidator.maxLength(model.initials, 10, prefix, "initials", "must be at most 10 characters long")
-    }
-
-    private fun validateEdgeCases(
-        model: EdgeCases,
-        prefix: String,
-    ) {
-        ConstraintValidator.pattern(model.slug, "^\\d+/[a-z]+\$", prefix, "slug", "must match the pattern ^\\d+/[a-z]+\$")
-    }
-
     private fun validateMemo(
         model: Memo,
         prefix: String,
@@ -474,69 +353,6 @@ private object ConstraintValidatorPart0 {
         ConstraintValidator.pattern(model.nickname, "^(?!admin)[a-z']+\$", prefix, "nickname", "must match the pattern ^(?!admin)[a-z']+\$")
     }
 
-    private fun validatePetAfterPage(
-        model: PetAfterPage,
-        prefix: String,
-    ) {
-        ConstraintValidator.validateItems(model.data, prefix, "data")
-    }
-
-    private fun validatePetArchivePage(
-        model: PetArchivePage,
-        prefix: String,
-    ) {
-        ConstraintValidator.validateItems(model.items, prefix, "items")
-    }
-
-    private fun validatePetCatalogPage(
-        model: PetCatalogPage,
-        prefix: String,
-    ) {
-        ConstraintValidator.validateItems(model.items, prefix, "items")
-    }
-
-    private fun validatePetMatchPage(
-        model: PetMatchPage,
-        prefix: String,
-    ) {
-        ConstraintValidator.validateItems(model.pets, prefix, "pets")
-    }
-
-    private fun validatePetNextUrlPage(
-        model: PetNextUrlPage,
-        prefix: String,
-    ) {
-        ConstraintValidator.validateItems(model.items, prefix, "items")
-    }
-
-    private fun validatePetOffsetPage(
-        model: PetOffsetPage,
-        prefix: String,
-    ) {
-        ConstraintValidator.validateItems(model.items, prefix, "items")
-    }
-
-    private fun validatePetPageNumberPage(
-        model: PetPageNumberPage,
-        prefix: String,
-    ) {
-        ConstraintValidator.validateItems(model.items, prefix, "items")
-    }
-
-    private fun validatePetPassport(
-        model: PetPassport,
-        prefix: String,
-    ) {
-        ConstraintValidator.validateModel(model.pet, prefix + "pet.")
-    }
-
-    private fun validatePetStoreCatalogEntryBatchOfRevisionHistoryEntries(
-        model: PetStoreCatalogEntryBatchOfRevisionHistoryEntries,
-        prefix: String,
-    ) {
-        ConstraintValidator.validateItems(model.entries, prefix, "entries")
-    }
-
     private fun validatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(
         model: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         prefix: String,
@@ -554,33 +370,11 @@ private object ConstraintValidatorPart0 {
         ConstraintValidator.pattern(model.nickname, "^(?!admin)[a-z']+\$", prefix, "nickname", "must match the pattern ^(?!admin)[a-z']+\$")
     }
 
-    private fun validatePriceBounds(
-        model: PriceBounds,
-        prefix: String,
-    ) {
-        ConstraintValidator.exclusiveMinimum(model.amount, 0.0, prefix, "amount", "must be greater than 0")
-    }
-
     private fun validateQuota(
         model: Quota,
         prefix: String,
     ) {
         ConstraintValidator.multipleOf(model.rate, 0.01, prefix, "rate", "must be a multiple of 0.01")
         ConstraintValidator.validateItems(model.history, prefix, "history")
-    }
-
-    private fun validateWeeklyRestriction(
-        model: WeeklyRestriction,
-        prefix: String,
-    ) {
-        ConstraintValidator.minimum(model.startDayOfWeek, 1.0, prefix, "start_day_of_week", "must be greater than or equal to 1")
-        ConstraintValidator.maximum(model.startDayOfWeek, 7.0, prefix, "start_day_of_week", "must be less than or equal to 7")
-    }
-
-    private fun validateWireNameShapes(
-        model: WireNameShapes,
-        prefix: String,
-    ) {
-        ConstraintValidator.pattern(model.code, "^[a-zA-Z-._%+-]+\$", prefix, "code", "must match the pattern ^[a-zA-Z-._%+-]+\$")
     }
 }

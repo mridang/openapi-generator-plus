@@ -32,7 +32,7 @@ No. Decision D144: every model in all twelve SDKs has structural value equality 
 
 ## Does the SDK validate requests or responses against schema constraints?
 
-Only the request body, and only when you ask. Decision D189: the `validateConstraints` option of `Configuration`, off by default, checks the request body against keywords such as `pattern`, length and range before it is sent. Responses are never checked, because the server is the authority.
+Only the request body, and only when you ask. Decision D189: the `validateConstraints` option of `Configuration`, off by default, checks the request body against keywords such as `pattern`, length and range before it is sent. Responses are never checked, because the server is the authority. Only the models a request body can carry get a check, and a check is one call of a shared helper, so the validator grows with the number of checks and not with their text (the Cloudflare specification: about 125,000 lines before, 18,000 after, in PHP).
 
 ## What type is a duration, and what does it look like on the wire?
 

@@ -47,11 +47,7 @@ class Medication implements \Ds\Hashable, \Stringable
      */
     public function withDrugName(string $drugName): self
     {
-        return new self(
-            drugName: $drugName,
-            dosage: $this->dosage,
-            notes: $this->notes,
-        );
+        return new self(...[...$this->values(), 'drugName' => $drugName]);
     }
 
     /**
@@ -59,11 +55,7 @@ class Medication implements \Ds\Hashable, \Stringable
      */
     public function withDosage(?string $dosage): self
     {
-        return new self(
-            drugName: $this->drugName,
-            dosage: $dosage,
-            notes: $this->notes,
-        );
+        return new self(...[...$this->values(), 'dosage' => $dosage]);
     }
 
     /**
@@ -71,11 +63,21 @@ class Medication implements \Ds\Hashable, \Stringable
      */
     public function withNotes(?string $notes): self
     {
-        return new self(
-            drugName: $this->drugName,
-            dosage: $this->dosage,
-            notes: $notes,
-        );
+        return new self(...[...$this->values(), 'notes' => $notes]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{drugName: string, dosage: ?string, notes: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'drugName' => $this->drugName,
+            'dosage' => $this->dosage,
+            'notes' => $this->notes,
+        ];
     }
 
     /**

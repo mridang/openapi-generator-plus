@@ -20,7 +20,7 @@ class Parcel implements \Ds\Hashable
 {
     private const string DISCRIMINATOR_PROPERTY = 'kind';
 
-    /** @var array<string, class-string|'object'> */
+    /** @var array<int|string, class-string|'object'> */
     private const array DISCRIMINATOR_MAPPING = [
         'letter' => Letter::class,
         'packet' => Packet::class

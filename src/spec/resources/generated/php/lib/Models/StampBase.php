@@ -38,9 +38,19 @@ class StampBase implements \Ds\Hashable, \Stringable
      */
     public function withId(?string $id): self
     {
-        return new self(
-            id: $id,
-        );
+        return new self(...[...$this->values(), 'id' => $id]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{id: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'id' => $this->id,
+        ];
     }
 
     /**

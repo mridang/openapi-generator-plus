@@ -42,10 +42,7 @@ class Packet implements \Ds\Hashable, \Stringable
      */
     public function withKind(string $kind): self
     {
-        return new self(
-            kind: $kind,
-            weightKg: $this->weightKg,
-        );
+        return new self(...[...$this->values(), 'kind' => $kind]);
     }
 
     /**
@@ -53,10 +50,20 @@ class Packet implements \Ds\Hashable, \Stringable
      */
     public function withWeightKg(?float $weightKg): self
     {
-        return new self(
-            kind: $this->kind,
-            weightKg: $weightKg,
-        );
+        return new self(...[...$this->values(), 'weightKg' => $weightKg]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{kind: string, weightKg: ?float}
+     */
+    private function values(): array
+    {
+        return [
+            'kind' => $this->kind,
+            'weightKg' => $this->weightKg,
+        ];
     }
 
     /**

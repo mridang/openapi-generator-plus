@@ -47,10 +47,7 @@ class DossierLifetime implements \Ds\Hashable, \Stringable
      */
     public function withSeconds(?\PetstoreClient\Models\DossierSeconds $seconds): self
     {
-        return new self(
-            seconds: $seconds,
-            channels: $this->channels,
-        );
+        return new self(...[...$this->values(), 'seconds' => $seconds]);
     }
 
     /**
@@ -60,10 +57,21 @@ class DossierLifetime implements \Ds\Hashable, \Stringable
      */
     public function withChannels(\Ds\Vector $channels): self
     {
-        return new self(
-            seconds: $this->seconds,
-            channels: $channels,
-        );
+        return new self(...[...$this->values(), 'channels' => $channels]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{seconds: ?\PetstoreClient\Models\DossierSeconds, channels: \Ds\Vector<\PetstoreClient\Models\DossierLifetimeChannelsEnum>|null}
+     */
+    private function values(): array
+    {
+        return [
+            'seconds' => $this->seconds,
+            'channels' => $this->channels,
+        ];
     }
 
     /**

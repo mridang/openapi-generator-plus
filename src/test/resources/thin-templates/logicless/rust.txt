@@ -510,3 +510,4 @@ loop rustApi.modelImports
 loop rustApi.objectSerializerImports
 loop rustApi.valueSerializerImports
 loop rustApi.serializedValueImports
+loop rustClient.constraintTables

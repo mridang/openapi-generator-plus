@@ -55,12 +55,7 @@ class PackageRoots implements \Ds\Hashable, \Stringable
      */
     public function withJava(string $java): self
     {
-        return new self(
-            java: $java,
-            system: $this->system,
-            kind: $this->kind,
-            uiControl: $this->uiControl,
-        );
+        return new self(...[...$this->values(), 'java' => $java]);
     }
 
     /**
@@ -68,12 +63,7 @@ class PackageRoots implements \Ds\Hashable, \Stringable
      */
     public function withSystem(string $system): self
     {
-        return new self(
-            java: $this->java,
-            system: $system,
-            kind: $this->kind,
-            uiControl: $this->uiControl,
-        );
+        return new self(...[...$this->values(), 'system' => $system]);
     }
 
     /**
@@ -81,12 +71,7 @@ class PackageRoots implements \Ds\Hashable, \Stringable
      */
     public function withKind(?PackageRootsKindEnum $kind): self
     {
-        return new self(
-            java: $this->java,
-            system: $this->system,
-            kind: $kind,
-            uiControl: $this->uiControl,
-        );
+        return new self(...[...$this->values(), 'kind' => $kind]);
     }
 
     /**
@@ -94,12 +79,22 @@ class PackageRoots implements \Ds\Hashable, \Stringable
      */
     public function withUiControl(PackageRootsUiControlEnum $uiControl): self
     {
-        return new self(
-            java: $this->java,
-            system: $this->system,
-            kind: $this->kind,
-            uiControl: $uiControl,
-        );
+        return new self(...[...$this->values(), 'uiControl' => $uiControl]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{java: string, system: string, kind: ?PackageRootsKindEnum, uiControl: PackageRootsUiControlEnum}
+     */
+    private function values(): array
+    {
+        return [
+            'java' => $this->java,
+            'system' => $this->system,
+            'kind' => $this->kind,
+            'uiControl' => $this->uiControl,
+        ];
     }
 
     /**

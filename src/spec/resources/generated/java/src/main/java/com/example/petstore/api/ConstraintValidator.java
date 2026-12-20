@@ -95,31 +95,6 @@ final class ConstraintValidator {
         validateAllowanceTier(model, prefix);
         return true;
       }
-      if (value instanceof com.example.petstore.models.DayRestriction model
-          && value.getClass() == com.example.petstore.models.DayRestriction.class) {
-        validateDayRestriction(model, prefix);
-        return true;
-      }
-      if (value instanceof com.example.petstore.models.DossierLetter model
-          && value.getClass() == com.example.petstore.models.DossierLetter.class) {
-        validateDossierLetter(model, prefix);
-        return true;
-      }
-      if (value instanceof com.example.petstore.models.DossierParcel model
-          && value.getClass() == com.example.petstore.models.DossierParcel.class) {
-        validateDossierParcel(model, prefix);
-        return true;
-      }
-      if (value instanceof com.example.petstore.models.DossierSigner model
-          && value.getClass() == com.example.petstore.models.DossierSigner.class) {
-        validateDossierSigner(model, prefix);
-        return true;
-      }
-      if (value instanceof com.example.petstore.models.EdgeCases model
-          && value.getClass() == com.example.petstore.models.EdgeCases.class) {
-        validateEdgeCases(model, prefix);
-        return true;
-      }
       if (value instanceof com.example.petstore.models.Memo model
           && value.getClass() == com.example.petstore.models.Memo.class) {
         validateMemo(model, prefix);
@@ -133,55 +108,6 @@ final class ConstraintValidator {
       if (value instanceof com.example.petstore.models.Pet model
           && value.getClass() == com.example.petstore.models.Pet.class) {
         validatePet(model, prefix);
-        return true;
-      }
-      if (value instanceof com.example.petstore.models.PetAfterPage model
-          && value.getClass() == com.example.petstore.models.PetAfterPage.class) {
-        validatePetAfterPage(model, prefix);
-        return true;
-      }
-      if (value instanceof com.example.petstore.models.PetArchivePage model
-          && value.getClass() == com.example.petstore.models.PetArchivePage.class) {
-        validatePetArchivePage(model, prefix);
-        return true;
-      }
-      if (value instanceof com.example.petstore.models.PetCatalogPage model
-          && value.getClass() == com.example.petstore.models.PetCatalogPage.class) {
-        validatePetCatalogPage(model, prefix);
-        return true;
-      }
-      if (value instanceof com.example.petstore.models.PetMatchPage model
-          && value.getClass() == com.example.petstore.models.PetMatchPage.class) {
-        validatePetMatchPage(model, prefix);
-        return true;
-      }
-      if (value instanceof com.example.petstore.models.PetNextUrlPage model
-          && value.getClass() == com.example.petstore.models.PetNextUrlPage.class) {
-        validatePetNextUrlPage(model, prefix);
-        return true;
-      }
-      if (value instanceof com.example.petstore.models.PetOffsetPage model
-          && value.getClass() == com.example.petstore.models.PetOffsetPage.class) {
-        validatePetOffsetPage(model, prefix);
-        return true;
-      }
-      if (value instanceof com.example.petstore.models.PetPageNumberPage model
-          && value.getClass() == com.example.petstore.models.PetPageNumberPage.class) {
-        validatePetPageNumberPage(model, prefix);
-        return true;
-      }
-      if (value instanceof com.example.petstore.models.PetPassport model
-          && value.getClass() == com.example.petstore.models.PetPassport.class) {
-        validatePetPassport(model, prefix);
-        return true;
-      }
-      if (value
-              instanceof
-              com.example.petstore.models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries model
-          && value.getClass()
-              == com.example.petstore.models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries
-                  .class) {
-        validatePetStoreCatalogEntryBatchOfRevisionHistoryEntries(model, prefix);
         return true;
       }
       if (value
@@ -202,24 +128,9 @@ final class ConstraintValidator {
         validatePetWithOwner(model, prefix);
         return true;
       }
-      if (value instanceof com.example.petstore.models.PriceBounds model
-          && value.getClass() == com.example.petstore.models.PriceBounds.class) {
-        validatePriceBounds(model, prefix);
-        return true;
-      }
       if (value instanceof com.example.petstore.models.Quota model
           && value.getClass() == com.example.petstore.models.Quota.class) {
         validateQuota(model, prefix);
-        return true;
-      }
-      if (value instanceof com.example.petstore.models.WeeklyRestriction model
-          && value.getClass() == com.example.petstore.models.WeeklyRestriction.class) {
-        validateWeeklyRestriction(model, prefix);
-        return true;
-      }
-      if (value instanceof com.example.petstore.models.WireNameShapes model
-          && value.getClass() == com.example.petstore.models.WireNameShapes.class) {
-        validateWireNameShapes(model, prefix);
         return true;
       }
       return false;
@@ -263,42 +174,6 @@ final class ConstraintValidator {
           "must be less than or equal to 18014398509481983");
     }
 
-    private static void validateDayRestriction(
-        com.example.petstore.models.DayRestriction model, String prefix) {
-      minimum(
-          model.startDayOfWeek,
-          1.0,
-          prefix,
-          "start_day_of_week",
-          "must be greater than or equal to 1");
-      maximum(
-          model.startDayOfWeek,
-          7.0,
-          prefix,
-          "start_day_of_week",
-          "must be less than or equal to 7");
-    }
-
-    private static void validateDossierLetter(
-        com.example.petstore.models.DossierLetter model, String prefix) {
-      validateModel(model.signer, prefix + "signer.");
-    }
-
-    private static void validateDossierParcel(
-        com.example.petstore.models.DossierParcel model, String prefix) {
-      validateModel(model.signer, prefix + "signer.");
-    }
-
-    private static void validateDossierSigner(
-        com.example.petstore.models.DossierSigner model, String prefix) {
-      maxLength(model.initials, 10, prefix, "initials", "must be at most 10 characters long");
-    }
-
-    private static void validateEdgeCases(
-        com.example.petstore.models.EdgeCases model, String prefix) {
-      pattern(model.slug, "^\\d+/[a-z]+$", prefix, "slug", "must match the pattern ^\\d+/[a-z]+$");
-    }
-
     private static void validateMemo(com.example.petstore.models.Memo model, String prefix) {
       validateModel(model.quota, prefix + "quota.");
     }
@@ -317,52 +192,6 @@ final class ConstraintValidator {
           prefix,
           "nickname",
           "must match the pattern ^(?!admin)[a-z']+$");
-    }
-
-    private static void validatePetAfterPage(
-        com.example.petstore.models.PetAfterPage model, String prefix) {
-      validateItems(model.data, prefix, "data");
-    }
-
-    private static void validatePetArchivePage(
-        com.example.petstore.models.PetArchivePage model, String prefix) {
-      validateItems(model.items, prefix, "items");
-    }
-
-    private static void validatePetCatalogPage(
-        com.example.petstore.models.PetCatalogPage model, String prefix) {
-      validateItems(model.items, prefix, "items");
-    }
-
-    private static void validatePetMatchPage(
-        com.example.petstore.models.PetMatchPage model, String prefix) {
-      validateItems(model.pets, prefix, "pets");
-    }
-
-    private static void validatePetNextUrlPage(
-        com.example.petstore.models.PetNextUrlPage model, String prefix) {
-      validateItems(model.items, prefix, "items");
-    }
-
-    private static void validatePetOffsetPage(
-        com.example.petstore.models.PetOffsetPage model, String prefix) {
-      validateItems(model.items, prefix, "items");
-    }
-
-    private static void validatePetPageNumberPage(
-        com.example.petstore.models.PetPageNumberPage model, String prefix) {
-      validateItems(model.items, prefix, "items");
-    }
-
-    private static void validatePetPassport(
-        com.example.petstore.models.PetPassport model, String prefix) {
-      validateModel(model.pet, prefix + "pet.");
-    }
-
-    private static void validatePetStoreCatalogEntryBatchOfRevisionHistoryEntries(
-        com.example.petstore.models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries model,
-        String prefix) {
-      validateItems(model.entries, prefix, "entries");
     }
 
     private static void
@@ -387,40 +216,9 @@ final class ConstraintValidator {
           "must match the pattern ^(?!admin)[a-z']+$");
     }
 
-    private static void validatePriceBounds(
-        com.example.petstore.models.PriceBounds model, String prefix) {
-      exclusiveMinimum(model.amount, 0.0, prefix, "amount", "must be greater than 0");
-    }
-
     private static void validateQuota(com.example.petstore.models.Quota model, String prefix) {
       multipleOf(model.rate, 0.01, prefix, "rate", "must be a multiple of 0.01");
       validateItems(model.history, prefix, "history");
-    }
-
-    private static void validateWeeklyRestriction(
-        com.example.petstore.models.WeeklyRestriction model, String prefix) {
-      minimum(
-          model.startDayOfWeek,
-          1.0,
-          prefix,
-          "start_day_of_week",
-          "must be greater than or equal to 1");
-      maximum(
-          model.startDayOfWeek,
-          7.0,
-          prefix,
-          "start_day_of_week",
-          "must be less than or equal to 7");
-    }
-
-    private static void validateWireNameShapes(
-        com.example.petstore.models.WireNameShapes model, String prefix) {
-      pattern(
-          model.code,
-          "^[a-zA-Z-._%+-]+$",
-          prefix,
-          "code",
-          "must match the pattern ^[a-zA-Z-._%+-]+$");
     }
   }
 

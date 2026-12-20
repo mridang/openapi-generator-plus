@@ -1136,13 +1136,13 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Whether the operation matches on a {@code SerializedValue}: a path parameter, or a query,
-     * header or cookie parameter that is not sent as JSON content. A form field never does: a
-     * styled one goes through {@code styled_form_pairs}.
+     * Whether the operation matches on a {@code SerializedValue}: a path parameter, or a header or
+     * cookie parameter that is not sent as JSON content. A query parameter never does: the runtime
+     * helper {@code push_styled_query} appends its pairs. A form field never does: a styled one
+     * goes through {@code styled_form_pairs}.
      */
     private static boolean opUsesSerializedValue(final CodegenOperation op) {
         return !op.pathParams.isEmpty()
-                || op.queryParams.stream().anyMatch(p -> p.getContent() == null || p.getContent().isEmpty())
                 || op.headerParams.stream().anyMatch(p -> p.getContent() == null || p.getContent().isEmpty())
                 || op.cookieParams.stream().anyMatch(p -> p.getContent() == null || p.getContent().isEmpty());
     }

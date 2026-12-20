@@ -52,12 +52,7 @@ class Reading implements \Ds\Hashable, \Stringable
      */
     public function withLevel(\PetstoreClient\Models\ReadingLevel $level): self
     {
-        return new self(
-            level: $level,
-            shape: $this->shape,
-            inlineLevel: $this->inlineLevel,
-            nothing: $this->nothing,
-        );
+        return new self(...[...$this->values(), 'level' => $level]);
     }
 
     /**
@@ -65,12 +60,7 @@ class Reading implements \Ds\Hashable, \Stringable
      */
     public function withShape(?\PetstoreClient\Models\ReadingShape $shape): self
     {
-        return new self(
-            level: $this->level,
-            shape: $shape,
-            inlineLevel: $this->inlineLevel,
-            nothing: $this->nothing,
-        );
+        return new self(...[...$this->values(), 'shape' => $shape]);
     }
 
     /**
@@ -78,12 +68,7 @@ class Reading implements \Ds\Hashable, \Stringable
      */
     public function withInlineLevel(?\PetstoreClient\Models\ReadingInlineLevel $inlineLevel): self
     {
-        return new self(
-            level: $this->level,
-            shape: $this->shape,
-            inlineLevel: $inlineLevel,
-            nothing: $this->nothing,
-        );
+        return new self(...[...$this->values(), 'inlineLevel' => $inlineLevel]);
     }
 
     /**
@@ -91,12 +76,23 @@ class Reading implements \Ds\Hashable, \Stringable
      */
     public function withNothing(mixed $nothing): self
     {
-        return new self(
-            level: $this->level,
-            shape: $this->shape,
-            inlineLevel: $this->inlineLevel,
-            nothing: $nothing,
-        );
+        return new self(...[...$this->values(), 'nothing' => $nothing]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{level: \PetstoreClient\Models\ReadingLevel, shape: ?\PetstoreClient\Models\ReadingShape, inlineLevel: ?\PetstoreClient\Models\ReadingInlineLevel, nothing: mixed}
+     */
+    private function values(): array
+    {
+        return [
+            'level' => $this->level,
+            'shape' => $this->shape,
+            'inlineLevel' => $this->inlineLevel,
+            'nothing' => $this->nothing,
+        ];
     }
 
     /**

@@ -30,10 +30,8 @@ module Petstore::Client
     end
     ALLOWANCE_LABEL_PATTERN = compile('^[a-z]+$')
     ALLOWANCE_BADGE_CODE_PATTERN = compile('^[A-Z]+$')
-    EDGE_CASES_SLUG_PATTERN = compile('^\\d+/[a-z]+$')
     PET_NICKNAME_PATTERN = compile('^(?!admin)[a-z\']+$')
     PET_WITH_OWNER_NICKNAME_PATTERN = compile('^(?!admin)[a-z\']+$')
-    WIRE_NAME_SHAPES_CODE_PATTERN = compile('^[a-zA-Z-._%+-]+$')
 
     # Checks a request body. A list body is checked item by item; any other
     # value that is not a model with constraints passes.
@@ -57,29 +55,12 @@ module Petstore::Client
       return check_allowance(value, prefix) if value.instance_of?(::Petstore::Client::Models::Allowance)
       return check_allowance_badge(value, prefix) if value.instance_of?(::Petstore::Client::Models::AllowanceBadge)
       return check_allowance_tier(value, prefix) if value.instance_of?(::Petstore::Client::Models::AllowanceTier)
-      return check_day_restriction(value, prefix) if value.instance_of?(::Petstore::Client::Models::DayRestriction)
-      return check_dossier_letter(value, prefix) if value.instance_of?(::Petstore::Client::Models::DossierLetter)
-      return check_dossier_parcel(value, prefix) if value.instance_of?(::Petstore::Client::Models::DossierParcel)
-      return check_dossier_signer(value, prefix) if value.instance_of?(::Petstore::Client::Models::DossierSigner)
-      return check_edge_cases(value, prefix) if value.instance_of?(::Petstore::Client::Models::EdgeCases)
       return check_memo(value, prefix) if value.instance_of?(::Petstore::Client::Models::Memo)
       return check_order(value, prefix) if value.instance_of?(::Petstore::Client::Models::Order)
       return check_pet(value, prefix) if value.instance_of?(::Petstore::Client::Models::Pet)
-      return check_pet_after_page(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetAfterPage)
-      return check_pet_archive_page(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetArchivePage)
-      return check_pet_catalog_page(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetCatalogPage)
-      return check_pet_match_page(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetMatchPage)
-      return check_pet_next_url_page(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetNextUrlPage)
-      return check_pet_offset_page(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetOffsetPage)
-      return check_pet_page_number_page(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetPageNumberPage)
-      return check_pet_passport(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetPassport)
-      return check_pet_store_catalog_entry_batch_of_revision_history_entries(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries)
       return check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields)
       return check_pet_with_owner(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetWithOwner)
-      return check_price_bounds(value, prefix) if value.instance_of?(::Petstore::Client::Models::PriceBounds)
       return check_quota(value, prefix) if value.instance_of?(::Petstore::Client::Models::Quota)
-      return check_weekly_restriction(value, prefix) if value.instance_of?(::Petstore::Client::Models::WeeklyRestriction)
-      return check_wire_name_shapes(value, prefix) if value.instance_of?(::Petstore::Client::Models::WireNameShapes)
 
       nil
     end
@@ -185,72 +166,6 @@ module Petstore::Client
       nil
     end
 
-    # Checks the properties of a {Models::DayRestriction} in declaration order.
-    # @param value [Models::DayRestriction] the model
-    # @param prefix [String] the path of the model, ending in a dot when not empty
-    # @return [void]
-    def self.check_day_restriction(value, prefix)
-      field = value.start_day_of_week
-      unless field.nil?
-        path = "#{prefix}start_day_of_week"
-        fail_at(path, 'must be greater than or equal to 1') if below?(field, 1)
-        fail_at(path, 'must be less than or equal to 7') if above?(field, 7)
-      end
-      nil
-    end
-
-    # Checks the properties of a {Models::DossierLetter} in declaration order.
-    # @param value [Models::DossierLetter] the model
-    # @param prefix [String] the path of the model, ending in a dot when not empty
-    # @return [void]
-    def self.check_dossier_letter(value, prefix)
-      field = value.signer
-      unless field.nil?
-        path = "#{prefix}signer"
-        validate_value(field, "#{path}.")
-      end
-      nil
-    end
-
-    # Checks the properties of a {Models::DossierParcel} in declaration order.
-    # @param value [Models::DossierParcel] the model
-    # @param prefix [String] the path of the model, ending in a dot when not empty
-    # @return [void]
-    def self.check_dossier_parcel(value, prefix)
-      field = value.signer
-      unless field.nil?
-        path = "#{prefix}signer"
-        validate_value(field, "#{path}.")
-      end
-      nil
-    end
-
-    # Checks the properties of a {Models::DossierSigner} in declaration order.
-    # @param value [Models::DossierSigner] the model
-    # @param prefix [String] the path of the model, ending in a dot when not empty
-    # @return [void]
-    def self.check_dossier_signer(value, prefix)
-      field = value.initials
-      unless field.nil?
-        path = "#{prefix}initials"
-        fail_at(path, 'must be at most 10 characters long') if above?(field.length, 10)
-      end
-      nil
-    end
-
-    # Checks the properties of a {Models::EdgeCases} in declaration order.
-    # @param value [Models::EdgeCases] the model
-    # @param prefix [String] the path of the model, ending in a dot when not empty
-    # @return [void]
-    def self.check_edge_cases(value, prefix)
-      field = value.slug
-      unless field.nil?
-        path = "#{prefix}slug"
-        fail_at(path, 'must match the pattern ^\\d+/[a-z]+$') if mismatch?(EDGE_CASES_SLUG_PATTERN, field)
-      end
-      nil
-    end
-
     # Checks the properties of a {Models::Memo} in declaration order.
     # @param value [Models::Memo] the model
     # @param prefix [String] the path of the model, ending in a dot when not empty
@@ -293,123 +208,6 @@ module Petstore::Client
       nil
     end
 
-    # Checks the properties of a {Models::PetAfterPage} in declaration order.
-    # @param value [Models::PetAfterPage] the model
-    # @param prefix [String] the path of the model, ending in a dot when not empty
-    # @return [void]
-    def self.check_pet_after_page(value, prefix)
-      field = value.data
-      unless field.nil?
-        path = "#{prefix}data"
-        field.each_with_index { |item, index| validate_value(item, "#{path}[#{index}].") }
-      end
-      nil
-    end
-
-    # Checks the properties of a {Models::PetArchivePage} in declaration order.
-    # @param value [Models::PetArchivePage] the model
-    # @param prefix [String] the path of the model, ending in a dot when not empty
-    # @return [void]
-    def self.check_pet_archive_page(value, prefix)
-      field = value.items
-      unless field.nil?
-        path = "#{prefix}items"
-        field.each_with_index { |item, index| validate_value(item, "#{path}[#{index}].") }
-      end
-      nil
-    end
-
-    # Checks the properties of a {Models::PetCatalogPage} in declaration order.
-    # @param value [Models::PetCatalogPage] the model
-    # @param prefix [String] the path of the model, ending in a dot when not empty
-    # @return [void]
-    def self.check_pet_catalog_page(value, prefix)
-      field = value.items
-      unless field.nil?
-        path = "#{prefix}items"
-        field.each_with_index { |item, index| validate_value(item, "#{path}[#{index}].") }
-      end
-      nil
-    end
-
-    # Checks the properties of a {Models::PetMatchPage} in declaration order.
-    # @param value [Models::PetMatchPage] the model
-    # @param prefix [String] the path of the model, ending in a dot when not empty
-    # @return [void]
-    def self.check_pet_match_page(value, prefix)
-      field = value.pets
-      unless field.nil?
-        path = "#{prefix}pets"
-        field.each_with_index { |item, index| validate_value(item, "#{path}[#{index}].") }
-      end
-      nil
-    end
-
-    # Checks the properties of a {Models::PetNextUrlPage} in declaration order.
-    # @param value [Models::PetNextUrlPage] the model
-    # @param prefix [String] the path of the model, ending in a dot when not empty
-    # @return [void]
-    def self.check_pet_next_url_page(value, prefix)
-      field = value.items
-      unless field.nil?
-        path = "#{prefix}items"
-        field.each_with_index { |item, index| validate_value(item, "#{path}[#{index}].") }
-      end
-      nil
-    end
-
-    # Checks the properties of a {Models::PetOffsetPage} in declaration order.
-    # @param value [Models::PetOffsetPage] the model
-    # @param prefix [String] the path of the model, ending in a dot when not empty
-    # @return [void]
-    def self.check_pet_offset_page(value, prefix)
-      field = value.items
-      unless field.nil?
-        path = "#{prefix}items"
-        field.each_with_index { |item, index| validate_value(item, "#{path}[#{index}].") }
-      end
-      nil
-    end
-
-    # Checks the properties of a {Models::PetPageNumberPage} in declaration order.
-    # @param value [Models::PetPageNumberPage] the model
-    # @param prefix [String] the path of the model, ending in a dot when not empty
-    # @return [void]
-    def self.check_pet_page_number_page(value, prefix)
-      field = value.items
-      unless field.nil?
-        path = "#{prefix}items"
-        field.each_with_index { |item, index| validate_value(item, "#{path}[#{index}].") }
-      end
-      nil
-    end
-
-    # Checks the properties of a {Models::PetPassport} in declaration order.
-    # @param value [Models::PetPassport] the model
-    # @param prefix [String] the path of the model, ending in a dot when not empty
-    # @return [void]
-    def self.check_pet_passport(value, prefix)
-      field = value.pet
-      unless field.nil?
-        path = "#{prefix}pet"
-        validate_value(field, "#{path}.")
-      end
-      nil
-    end
-
-    # Checks the properties of a {Models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries} in declaration order.
-    # @param value [Models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries] the model
-    # @param prefix [String] the path of the model, ending in a dot when not empty
-    # @return [void]
-    def self.check_pet_store_catalog_entry_batch_of_revision_history_entries(value, prefix)
-      field = value.entries
-      unless field.nil?
-        path = "#{prefix}entries"
-        field.each_with_index { |item, index| validate_value(item, "#{path}[#{index}].") }
-      end
-      nil
-    end
-
     # Checks the properties of a {Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields} in declaration order.
     # @param value [Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields] the model
     # @param prefix [String] the path of the model, ending in a dot when not empty
@@ -443,19 +241,6 @@ module Petstore::Client
       nil
     end
 
-    # Checks the properties of a {Models::PriceBounds} in declaration order.
-    # @param value [Models::PriceBounds] the model
-    # @param prefix [String] the path of the model, ending in a dot when not empty
-    # @return [void]
-    def self.check_price_bounds(value, prefix)
-      field = value.amount
-      unless field.nil?
-        path = "#{prefix}amount"
-        fail_at(path, 'must be greater than 0') unless above?(field, 0)
-      end
-      nil
-    end
-
     # Checks the properties of a {Models::Quota} in declaration order.
     # @param value [Models::Quota] the model
     # @param prefix [String] the path of the model, ending in a dot when not empty
@@ -470,33 +255,6 @@ module Petstore::Client
       unless field.nil?
         path = "#{prefix}history"
         field.each_with_index { |item, index| validate_value(item, "#{path}[#{index}].") }
-      end
-      nil
-    end
-
-    # Checks the properties of a {Models::WeeklyRestriction} in declaration order.
-    # @param value [Models::WeeklyRestriction] the model
-    # @param prefix [String] the path of the model, ending in a dot when not empty
-    # @return [void]
-    def self.check_weekly_restriction(value, prefix)
-      field = value.start_day_of_week
-      unless field.nil?
-        path = "#{prefix}start_day_of_week"
-        fail_at(path, 'must be greater than or equal to 1') if below?(field, 1)
-        fail_at(path, 'must be less than or equal to 7') if above?(field, 7)
-      end
-      nil
-    end
-
-    # Checks the properties of a {Models::WireNameShapes} in declaration order.
-    # @param value [Models::WireNameShapes] the model
-    # @param prefix [String] the path of the model, ending in a dot when not empty
-    # @return [void]
-    def self.check_wire_name_shapes(value, prefix)
-      field = value.code
-      unless field.nil?
-        path = "#{prefix}code"
-        fail_at(path, 'must match the pattern ^[a-zA-Z-._%+-]+$') if mismatch?(WIRE_NAME_SHAPES_CODE_PATTERN, field)
       end
       nil
     end
@@ -548,28 +306,11 @@ module Petstore::Client
                          :check_allowance,
                          :check_allowance_badge,
                          :check_allowance_tier,
-                         :check_day_restriction,
-                         :check_dossier_letter,
-                         :check_dossier_parcel,
-                         :check_dossier_signer,
-                         :check_edge_cases,
                          :check_memo,
                          :check_order,
                          :check_pet,
-                         :check_pet_after_page,
-                         :check_pet_archive_page,
-                         :check_pet_catalog_page,
-                         :check_pet_match_page,
-                         :check_pet_next_url_page,
-                         :check_pet_offset_page,
-                         :check_pet_page_number_page,
-                         :check_pet_passport,
-                         :check_pet_store_catalog_entry_batch_of_revision_history_entries,
                          :check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
                          :check_pet_with_owner,
-                         :check_price_bounds,
-                         :check_quota,
-                         :check_weekly_restriction,
-                         :check_wire_name_shapes
+                         :check_quota
   end
 end

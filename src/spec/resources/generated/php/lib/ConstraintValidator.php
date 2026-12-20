@@ -29,6 +29,20 @@ namespace PetstoreClient;
  */
 final class ConstraintValidator
 {
+    /** The method that checks each model with a check, by class name. */
+    private const array CHECKS = [
+        \PetstoreClient\Models\Allowance::class => 'checkAllowance',
+        \PetstoreClient\Models\AllowanceBadge::class => 'checkAllowanceBadge',
+        \PetstoreClient\Models\AllowanceTier::class => 'checkAllowanceTier',
+        \PetstoreClient\Models\Memo::class => 'checkMemo',
+        \PetstoreClient\Models\Order::class => 'checkOrder',
+        \PetstoreClient\Models\Pet::class => 'checkPet',
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        \PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::class => 'checkPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields',
+        \PetstoreClient\Models\PetWithOwner::class => 'checkPetWithOwner',
+        \PetstoreClient\Models\Quota::class => 'checkQuota',
+    ];
+
     /**
      * Check a request body before it is serialized. A body that is not one of
      * the models with a check, or a list of them, passes unchecked.
@@ -58,111 +72,16 @@ final class ConstraintValidator
      */
     public static function checkModel(mixed $value, string $prefix): void
     {
-        if ($value instanceof \PetstoreClient\Models\Allowance) {
-            self::checkAllowance($value, $prefix);
+        if (!is_object($value)) {
             return;
         }
-        if ($value instanceof \PetstoreClient\Models\AllowanceBadge) {
-            self::checkAllowanceBadge($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\AllowanceTier) {
-            self::checkAllowanceTier($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\DayRestriction) {
-            self::checkDayRestriction($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\DossierLetter) {
-            self::checkDossierLetter($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\DossierParcel) {
-            self::checkDossierParcel($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\DossierSigner) {
-            self::checkDossierSigner($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\EdgeCases) {
-            self::checkEdgeCases($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\Memo) {
-            self::checkMemo($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\Order) {
-            self::checkOrder($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\Pet) {
-            self::checkPet($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\PetAfterPage) {
-            self::checkPetAfterPage($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\PetArchivePage) {
-            self::checkPetArchivePage($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\PetCatalogPage) {
-            self::checkPetCatalogPage($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\PetMatchPage) {
-            self::checkPetMatchPage($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\PetNextUrlPage) {
-            self::checkPetNextUrlPage($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\PetOffsetPage) {
-            self::checkPetOffsetPage($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\PetPageNumberPage) {
-            self::checkPetPageNumberPage($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\PetPassport) {
-            self::checkPetPassport($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\PetStoreCatalogEntryBatchOfRevisionHistoryEntries) {
-            self::checkPetStoreCatalogEntryBatchOfRevisionHistoryEntries($value, $prefix);
-            return;
-        }
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        if ($value instanceof \PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields) {
-            /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            self::checkPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\PetWithOwner) {
-            self::checkPetWithOwner($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\PriceBounds) {
-            self::checkPriceBounds($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\Quota) {
-            self::checkQuota($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\WeeklyRestriction) {
-            self::checkWeeklyRestriction($value, $prefix);
-            return;
-        }
-        if ($value instanceof \PetstoreClient\Models\WireNameShapes) {
-            self::checkWireNameShapes($value, $prefix);
-            return;
+        /* The model itself, else its nearest parent with a check. */
+        foreach ([$value::class, ...class_parents($value)] as $class) {
+            if (isset(self::CHECKS[$class])) {
+                $method = self::CHECKS[$class];
+                self::$method($value, $prefix);
+                return;
+            }
         }
     }
 
@@ -215,86 +134,192 @@ final class ConstraintValidator
     {
         return @preg_match($regex, $value) !== 0;
     }
+    /**
+     * Refuse a string shorter than a limit.
+     *
+     * @param string|null $value the value, not checked when null
+     * @param int         $limit the least length, in characters
+     * @param string      $path  the path of the value in the body
+     * @param string      $rule  the rule the value breaks
+     * @throws \InvalidArgumentException when the value is too short
+     */
+    public static function minLength(?string $value, int $limit, string $path, string $rule): void
+    {
+        if ($value !== null && mb_strlen($value, 'UTF-8') < $limit) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a string longer than a limit; the arguments are those of {@see minLength()}. */
+    public static function maxLength(?string $value, int $limit, string $path, string $rule): void
+    {
+        if ($value !== null && mb_strlen($value, 'UTF-8') > $limit) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a string that does not match a pattern; the arguments are those of {@see minLength()}. */
+    public static function pattern(?string $value, string $limit, string $path, string $rule): void
+    {
+        if ($value !== null && !self::matches($value, $limit)) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a number that is not a multiple of a limit; the arguments are those of {@see minLength()}. */
+    public static function multipleOf(int|float|null $value, int|float $limit, string $path, string $rule): void
+    {
+        if ($value !== null && !self::isMultipleOf($value, $limit)) {
+            self::refuse($path, $rule);
+        }
+    }
 
     /**
-     * Check a value of the Allowance model.
+     * Refuse a list or map with fewer entries than a limit.
      *
-     * @param \PetstoreClient\Models\Allowance $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
+     * @param array<mixed>|\Countable|null $value the value, not checked when null
+     * @param int                         $limit the least number of entries
+     * @param string                      $path  the path of the value in the body
+     * @param string                      $rule  the rule the value breaks
+     * @throws \InvalidArgumentException when the value has too few entries
+     */
+    public static function minCount(array|\Countable|null $value, int $limit, string $path, string $rule): void
+    {
+        if ($value !== null && count($value) < $limit) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /**
+     * Refuse a list or map with more entries than a limit.
+     *
+     * @param array<mixed>|\Countable|null $value the value, not checked when null
+     * @param int                         $limit the most entries
+     * @param string                      $path  the path of the value in the body
+     * @param string                      $rule  the rule the value breaks
+     * @throws \InvalidArgumentException when the value has too many entries
+     */
+    public static function maxCount(array|\Countable|null $value, int $limit, string $path, string $rule): void
+    {
+        if ($value !== null && count($value) > $limit) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a number below a limit; the arguments are those of {@see multipleOf()}. */
+    public static function minimum(int|float|null $value, int|float $limit, string $path, string $rule): void
+    {
+        if ($value !== null && $value < $limit) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a number above a limit; the arguments are those of {@see multipleOf()}. */
+    public static function maximum(int|float|null $value, int|float $limit, string $path, string $rule): void
+    {
+        if ($value !== null && $value > $limit) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a number at or below a limit; the arguments are those of {@see multipleOf()}. */
+    public static function exclusiveMinimum(int|float|null $value, int|float $limit, string $path, string $rule): void
+    {
+        if ($value !== null && $value <= $limit) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a number at or above a limit; the arguments are those of {@see multipleOf()}. */
+    public static function exclusiveMaximum(int|float|null $value, int|float $limit, string $path, string $rule): void
+    {
+        if ($value !== null && $value >= $limit) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /**
+     * Refuse a decimal below a limit.
+     *
+     * @param \Brick\Math\BigDecimal|null $value the value, not checked when null
+     * @param string                       $limit the limit, as its decimal text
+     * @param string                       $path  the path of the value in the body
+     * @param string                       $rule  the rule the value breaks
+     * @throws \InvalidArgumentException when the value is below the limit
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public static function decimalMinimum(?\Brick\Math\BigDecimal $value, string $limit, string $path, string $rule): void
+    {
+        if ($value instanceof \Brick\Math\BigDecimal && $value->isLessThan(\Brick\Math\BigDecimal::of($limit))) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a decimal above a limit; the arguments are those of {@see decimalMinimum()}. */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public static function decimalMaximum(?\Brick\Math\BigDecimal $value, string $limit, string $path, string $rule): void
+    {
+        if ($value instanceof \Brick\Math\BigDecimal && $value->isGreaterThan(\Brick\Math\BigDecimal::of($limit))) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a decimal at or below a limit; the arguments are those of {@see decimalMinimum()}. */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public static function decimalExclusiveMinimum(?\Brick\Math\BigDecimal $value, string $limit, string $path, string $rule): void
+    {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        if ($value instanceof \Brick\Math\BigDecimal && $value->isLessThanOrEqualTo(\Brick\Math\BigDecimal::of($limit))) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a decimal at or above a limit; the arguments are those of {@see decimalMinimum()}. */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public static function decimalExclusiveMaximum(?\Brick\Math\BigDecimal $value, string $limit, string $path, string $rule): void
+    {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        if ($value instanceof \Brick\Math\BigDecimal && $value->isGreaterThanOrEqualTo(\Brick\Math\BigDecimal::of($limit))) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /**
+     * Check the models of a list, each with its index in the path.
+     *
+     * @param iterable<mixed> $items the models
+     * @param string          $path  the path of the list in the body
      * @throws \InvalidArgumentException naming the path and the rule of the first violation
      */
-    private static function checkAllowance(\PetstoreClient\Models\Allowance $value, string $prefix): void
+    public static function checkItems(iterable $items, string $path): void
     {
-        $property = $value->label;
-        if ($property !== null) {
-            $path = self::join($prefix, 'label');
-            if (mb_strlen($property, 'UTF-8') < 2) {
-                self::refuse($path, 'must be at least 2 characters long');
-            }
-            if (mb_strlen($property, 'UTF-8') > 5) {
-                self::refuse($path, 'must be at most 5 characters long');
-            }
-            if (!self::matches($property, '/^[a-z]+$/u')) {
-                self::refuse($path, 'must match the pattern ^[a-z]+$');
-            }
+        $index = 0;
+        foreach ($items as $item) {
+            self::checkModel($item, $path . '[' . $index . ']');
+            ++$index;
         }
-        $property = $value->count;
-        if ($property !== null) {
-            $path = self::join($prefix, 'count');
-            if ($property < 1) {
-                self::refuse($path, 'must be greater than or equal to 1');
-            }
-            if ($property > 10) {
-                self::refuse($path, 'must be less than or equal to 10');
-            }
+    }
+
+    /** Check a value of the Allowance model; the arguments are those of {@see checkModel()}. */
+    public static function checkAllowance(object $value, string $prefix): void
+    {
+        if (!$value instanceof \PetstoreClient\Models\Allowance) {
+            return;
         }
-        $property = $value->ratio;
-        if ($property !== null) {
-            $path = self::join($prefix, 'ratio');
-            if ($property <= 0) {
-                self::refuse($path, 'must be greater than 0');
-            }
-            if ($property >= 1) {
-                self::refuse($path, 'must be less than 1');
-            }
-        }
-        $property = $value->step;
-        if ($property !== null) {
-            $path = self::join($prefix, 'step');
-            if (!self::isMultipleOf($property, 5)) {
-                self::refuse($path, 'must be a multiple of 5');
-            }
-        }
-        $property = $value->fee;
-        if ($property !== null) {
-            $path = self::join($prefix, 'fee');
-            if ($property > 100) {
-                self::refuse($path, 'must be less than or equal to 100');
-            }
-            if (!self::isMultipleOf($property, 0.01)) {
-                self::refuse($path, 'must be a multiple of 0.01');
-            }
-        }
-        $property = $value->codes;
-        if ($property instanceof \Ds\Vector) {
-            $path = self::join($prefix, 'codes');
-            if (count($property) < 1) {
-                self::refuse($path, 'must have at least 1 items');
-            }
-            if (count($property) > 3) {
-                self::refuse($path, 'must have at most 3 items');
-            }
-        }
-        $property = $value->limits;
-        if ($property instanceof \Ds\Map) {
-            $path = self::join($prefix, 'limits');
-            if (count($property) < 1) {
-                self::refuse($path, 'must have at least 1 properties');
-            }
-            if (count($property) > 2) {
-                self::refuse($path, 'must have at most 2 properties');
-            }
-        }
+        self::minLength($value->label, 2, self::join($prefix, 'label'), 'must be at least 2 characters long');
+        self::maxLength($value->label, 5, self::join($prefix, 'label'), 'must be at most 5 characters long');
+        self::pattern($value->label, '/^[a-z]+$/u', self::join($prefix, 'label'), 'must match the pattern ^[a-z]+$');
+        self::minimum($value->count, 1, self::join($prefix, 'count'), 'must be greater than or equal to 1');
+        self::maximum($value->count, 10, self::join($prefix, 'count'), 'must be less than or equal to 10');
+        self::exclusiveMinimum($value->ratio, 0, self::join($prefix, 'ratio'), 'must be greater than 0');
+        self::exclusiveMaximum($value->ratio, 1, self::join($prefix, 'ratio'), 'must be less than 1');
+        self::multipleOf($value->step, 5, self::join($prefix, 'step'), 'must be a multiple of 5');
+        self::maximum($value->fee, 100, self::join($prefix, 'fee'), 'must be less than or equal to 100');
+        self::multipleOf($value->fee, 0.01, self::join($prefix, 'fee'), 'must be a multiple of 0.01');
+        self::minCount($value->codes, 1, self::join($prefix, 'codes'), 'must have at least 1 items');
+        self::maxCount($value->codes, 3, self::join($prefix, 'codes'), 'must have at most 3 items');
+        self::minCount($value->limits, 1, self::join($prefix, 'limits'), 'must have at least 1 properties');
+        self::maxCount($value->limits, 2, self::join($prefix, 'limits'), 'must have at most 2 properties');
         $property = $value->tier;
         if ($property instanceof \PetstoreClient\Models\AllowanceTier) {
             $path = self::join($prefix, 'tier');
@@ -303,171 +328,42 @@ final class ConstraintValidator
         $property = $value->parts;
         if ($property instanceof \Ds\Vector) {
             $path = self::join($prefix, 'parts');
-            $index = 0;
-            foreach ($property as $item) {
-                self::checkModel($item, $path . '[' . $index . ']');
-                ++$index;
-            }
+            self::checkItems($property, $path);
         }
         $property = $value->badges;
         if ($property instanceof \Ds\Set) {
             $path = self::join($prefix, 'badges');
-            $index = 0;
-            foreach ($property as $item) {
-                self::checkModel($item, $path . '[' . $index . ']');
-                ++$index;
-            }
+            self::checkItems($property, $path);
         }
     }
 
-    /**
-     * Check a value of the AllowanceBadge model.
-     *
-     * @param \PetstoreClient\Models\AllowanceBadge $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkAllowanceBadge(\PetstoreClient\Models\AllowanceBadge $value, string $prefix): void
+    /** Check a value of the AllowanceBadge model; the arguments are those of {@see checkModel()}. */
+    public static function checkAllowanceBadge(object $value, string $prefix): void
     {
-        $property = $value->code;
-        if ($property !== null) {
-            $path = self::join($prefix, 'code');
-            if (!self::matches($property, '/^[A-Z]+$/u')) {
-                self::refuse($path, 'must match the pattern ^[A-Z]+$');
-            }
+        if (!$value instanceof \PetstoreClient\Models\AllowanceBadge) {
+            return;
         }
+        self::pattern($value->code, '/^[A-Z]+$/u', self::join($prefix, 'code'), 'must match the pattern ^[A-Z]+$');
     }
 
-    /**
-     * Check a value of the AllowanceTier model.
-     *
-     * @param \PetstoreClient\Models\AllowanceTier $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkAllowanceTier(\PetstoreClient\Models\AllowanceTier $value, string $prefix): void
+    /** Check a value of the AllowanceTier model; the arguments are those of {@see checkModel()}. */
+    public static function checkAllowanceTier(object $value, string $prefix): void
     {
-        $property = $value->level;
-        if ($property !== null) {
-            $path = self::join($prefix, 'level');
-            if ($property < 0) {
-                self::refuse($path, 'must be greater than or equal to 0');
-            }
+        if (!$value instanceof \PetstoreClient\Models\AllowanceTier) {
+            return;
         }
-        $property = $value->name;
-        if ($property !== null) {
-            $path = self::join($prefix, 'name');
-            if (mb_strlen($property, 'UTF-8') > 3) {
-                self::refuse($path, 'must be at most 3 characters long');
-            }
-        }
-        $property = $value->serial;
-        if ($property !== null) {
-            $path = self::join($prefix, 'serial');
-            if ($property > 18014398509481983) {
-                self::refuse($path, 'must be less than or equal to 18014398509481983');
-            }
-        }
+        self::minimum($value->level, 0, self::join($prefix, 'level'), 'must be greater than or equal to 0');
+        self::maxLength($value->name, 3, self::join($prefix, 'name'), 'must be at most 3 characters long');
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        self::maximum($value->serial, 18014398509481983, self::join($prefix, 'serial'), 'must be less than or equal to 18014398509481983');
     }
 
-    /**
-     * Check a value of the DayRestriction model.
-     *
-     * @param \PetstoreClient\Models\DayRestriction $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkDayRestriction(\PetstoreClient\Models\DayRestriction $value, string $prefix): void
+    /** Check a value of the Memo model; the arguments are those of {@see checkModel()}. */
+    public static function checkMemo(object $value, string $prefix): void
     {
-        $property = $value->startDayOfWeek;
-        if ($property !== null) {
-            $path = self::join($prefix, 'start_day_of_week');
-            if ($property < 1) {
-                self::refuse($path, 'must be greater than or equal to 1');
-            }
-            if ($property > 7) {
-                self::refuse($path, 'must be less than or equal to 7');
-            }
+        if (!$value instanceof \PetstoreClient\Models\Memo) {
+            return;
         }
-    }
-
-    /**
-     * Check a value of the DossierLetter model.
-     *
-     * @param \PetstoreClient\Models\DossierLetter $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkDossierLetter(\PetstoreClient\Models\DossierLetter $value, string $prefix): void
-    {
-        $property = $value->signer;
-        if ($property instanceof \PetstoreClient\Models\DossierSigner) {
-            $path = self::join($prefix, 'signer');
-            self::checkDossierSigner($property, $path);
-        }
-    }
-
-    /**
-     * Check a value of the DossierParcel model.
-     *
-     * @param \PetstoreClient\Models\DossierParcel $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkDossierParcel(\PetstoreClient\Models\DossierParcel $value, string $prefix): void
-    {
-        $property = $value->signer;
-        if ($property instanceof \PetstoreClient\Models\DossierSigner) {
-            $path = self::join($prefix, 'signer');
-            self::checkDossierSigner($property, $path);
-        }
-    }
-
-    /**
-     * Check a value of the DossierSigner model.
-     *
-     * @param \PetstoreClient\Models\DossierSigner $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkDossierSigner(\PetstoreClient\Models\DossierSigner $value, string $prefix): void
-    {
-        $property = $value->initials;
-        if ($property !== null) {
-            $path = self::join($prefix, 'initials');
-            if (mb_strlen($property, 'UTF-8') > 10) {
-                self::refuse($path, 'must be at most 10 characters long');
-            }
-        }
-    }
-
-    /**
-     * Check a value of the EdgeCases model.
-     *
-     * @param \PetstoreClient\Models\EdgeCases $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkEdgeCases(\PetstoreClient\Models\EdgeCases $value, string $prefix): void
-    {
-        $property = $value->slug;
-        if ($property !== null) {
-            $path = self::join($prefix, 'slug');
-            if (!self::matches($property, '/^\\d+\\/[a-z]+$/u')) {
-                self::refuse($path, 'must match the pattern ^\\d+/[a-z]+$');
-            }
-        }
-    }
-
-    /**
-     * Check a value of the Memo model.
-     *
-     * @param \PetstoreClient\Models\Memo $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkMemo(\PetstoreClient\Models\Memo $value, string $prefix): void
-    {
         $property = $value->quota;
         if ($property instanceof \PetstoreClient\Models\Quota) {
             $path = self::join($prefix, 'quota');
@@ -475,359 +371,62 @@ final class ConstraintValidator
         }
     }
 
-    /**
-     * Check a value of the Order model.
-     *
-     * @param \PetstoreClient\Models\Order $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkOrder(\PetstoreClient\Models\Order $value, string $prefix): void
+    /** Check a value of the Order model; the arguments are those of {@see checkModel()}. */
+    public static function checkOrder(object $value, string $prefix): void
     {
-        $property = $value->quantity;
-        if ($property !== null) {
-            $path = self::join($prefix, 'quantity');
-            if ($property < 1) {
-                self::refuse($path, 'must be greater than or equal to 1');
-            }
-            if ($property > 100) {
-                self::refuse($path, 'must be less than or equal to 100');
-            }
+        if (!$value instanceof \PetstoreClient\Models\Order) {
+            return;
         }
+        self::minimum($value->quantity, 1, self::join($prefix, 'quantity'), 'must be greater than or equal to 1');
+        self::maximum($value->quantity, 100, self::join($prefix, 'quantity'), 'must be less than or equal to 100');
     }
 
-    /**
-     * Check a value of the Pet model.
-     *
-     * @param \PetstoreClient\Models\Pet $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkPet(\PetstoreClient\Models\Pet $value, string $prefix): void
+    /** Check a value of the Pet model; the arguments are those of {@see checkModel()}. */
+    public static function checkPet(object $value, string $prefix): void
     {
-        $property = $value->nickname;
-        if ($property !== null) {
-            $path = self::join($prefix, 'nickname');
-            if (mb_strlen($property, 'UTF-8') < 2) {
-                self::refuse($path, 'must be at least 2 characters long');
-            }
-            if (mb_strlen($property, 'UTF-8') > 8) {
-                self::refuse($path, 'must be at most 8 characters long');
-            }
-            if (!self::matches($property, '/^(?!admin)[a-z\']+$/u')) {
-                self::refuse($path, 'must match the pattern ^(?!admin)[a-z\']+$');
-            }
+        if (!$value instanceof \PetstoreClient\Models\Pet) {
+            return;
         }
+        self::minLength($value->nickname, 2, self::join($prefix, 'nickname'), 'must be at least 2 characters long');
+        self::maxLength($value->nickname, 8, self::join($prefix, 'nickname'), 'must be at most 8 characters long');
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        self::pattern($value->nickname, '/^(?!admin)[a-z\']+$/u', self::join($prefix, 'nickname'), 'must match the pattern ^(?!admin)[a-z\']+$');
     }
 
-    /**
-     * Check a value of the PetAfterPage model.
-     *
-     * @param \PetstoreClient\Models\PetAfterPage $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkPetAfterPage(\PetstoreClient\Models\PetAfterPage $value, string $prefix): void
-    {
-        $property = $value->data;
-        if ($property instanceof \Ds\Vector) {
-            $path = self::join($prefix, 'data');
-            $index = 0;
-            foreach ($property as $item) {
-                self::checkModel($item, $path . '[' . $index . ']');
-                ++$index;
-            }
-        }
-    }
-
-    /**
-     * Check a value of the PetArchivePage model.
-     *
-     * @param \PetstoreClient\Models\PetArchivePage $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkPetArchivePage(\PetstoreClient\Models\PetArchivePage $value, string $prefix): void
-    {
-        $property = $value->items;
-        if ($property instanceof \Ds\Vector) {
-            $path = self::join($prefix, 'items');
-            $index = 0;
-            foreach ($property as $item) {
-                self::checkModel($item, $path . '[' . $index . ']');
-                ++$index;
-            }
-        }
-    }
-
-    /**
-     * Check a value of the PetCatalogPage model.
-     *
-     * @param \PetstoreClient\Models\PetCatalogPage $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkPetCatalogPage(\PetstoreClient\Models\PetCatalogPage $value, string $prefix): void
-    {
-        $property = $value->items;
-        if ($property instanceof \Ds\Vector) {
-            $path = self::join($prefix, 'items');
-            $index = 0;
-            foreach ($property as $item) {
-                self::checkModel($item, $path . '[' . $index . ']');
-                ++$index;
-            }
-        }
-    }
-
-    /**
-     * Check a value of the PetMatchPage model.
-     *
-     * @param \PetstoreClient\Models\PetMatchPage $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkPetMatchPage(\PetstoreClient\Models\PetMatchPage $value, string $prefix): void
-    {
-        $property = $value->pets;
-        if ($property instanceof \Ds\Vector) {
-            $path = self::join($prefix, 'pets');
-            $index = 0;
-            foreach ($property as $item) {
-                self::checkModel($item, $path . '[' . $index . ']');
-                ++$index;
-            }
-        }
-    }
-
-    /**
-     * Check a value of the PetNextUrlPage model.
-     *
-     * @param \PetstoreClient\Models\PetNextUrlPage $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkPetNextUrlPage(\PetstoreClient\Models\PetNextUrlPage $value, string $prefix): void
-    {
-        $property = $value->items;
-        if ($property instanceof \Ds\Vector) {
-            $path = self::join($prefix, 'items');
-            $index = 0;
-            foreach ($property as $item) {
-                self::checkModel($item, $path . '[' . $index . ']');
-                ++$index;
-            }
-        }
-    }
-
-    /**
-     * Check a value of the PetOffsetPage model.
-     *
-     * @param \PetstoreClient\Models\PetOffsetPage $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkPetOffsetPage(\PetstoreClient\Models\PetOffsetPage $value, string $prefix): void
-    {
-        $property = $value->items;
-        if ($property instanceof \Ds\Vector) {
-            $path = self::join($prefix, 'items');
-            $index = 0;
-            foreach ($property as $item) {
-                self::checkModel($item, $path . '[' . $index . ']');
-                ++$index;
-            }
-        }
-    }
-
-    /**
-     * Check a value of the PetPageNumberPage model.
-     *
-     * @param \PetstoreClient\Models\PetPageNumberPage $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    private static function checkPetPageNumberPage(\PetstoreClient\Models\PetPageNumberPage $value, string $prefix): void
-    {
-        $property = $value->items;
-        if ($property instanceof \Ds\Vector) {
-            $path = self::join($prefix, 'items');
-            $index = 0;
-            foreach ($property as $item) {
-                self::checkModel($item, $path . '[' . $index . ']');
-                ++$index;
-            }
-        }
-    }
-
-    /**
-     * Check a value of the PetPassport model.
-     *
-     * @param \PetstoreClient\Models\PetPassport $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkPetPassport(\PetstoreClient\Models\PetPassport $value, string $prefix): void
-    {
-        $property = $value->pet;
-        if ($property instanceof \PetstoreClient\Models\Pet) {
-            $path = self::join($prefix, 'pet');
-            self::checkPet($property, $path);
-        }
-    }
-
-    /**
-     * Check a value of the PetStoreCatalogEntryBatchOfRevisionHistoryEntries model.
-     *
-     * @param \PetstoreClient\Models\PetStoreCatalogEntryBatchOfRevisionHistoryEntries $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
+    /** Check a value of the PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields model; the arguments are those of {@see checkModel()}. */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    private static function checkPetStoreCatalogEntryBatchOfRevisionHistoryEntries(\PetstoreClient\Models\PetStoreCatalogEntryBatchOfRevisionHistoryEntries $value, string $prefix): void
+    public static function checkPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(object $value, string $prefix): void
     {
-        $property = $value->entries;
-        if ($property instanceof \Ds\Vector) {
-            $path = self::join($prefix, 'entries');
-            $index = 0;
-            foreach ($property as $item) {
-                self::checkModel($item, $path . '[' . $index . ']');
-                ++$index;
-            }
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        if (!$value instanceof \PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields) {
+            return;
         }
+        self::maxLength($value->label, 40, self::join($prefix, 'label'), 'must be at most 40 characters long');
+        self::maxLength($value->note, 120, self::join($prefix, 'note'), 'must be at most 120 characters long');
     }
 
-    /**
-     * phpcs:ignore Generic.Files.LineLength.TooLong
-     * Check a value of the PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields model.
-     *
-     * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param \PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    private static function checkPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(\PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields $value, string $prefix): void
+    /** Check a value of the PetWithOwner model; the arguments are those of {@see checkModel()}. */
+    public static function checkPetWithOwner(object $value, string $prefix): void
     {
-        $property = $value->label;
-        if ($property !== null) {
-            $path = self::join($prefix, 'label');
-            if (mb_strlen($property, 'UTF-8') > 40) {
-                self::refuse($path, 'must be at most 40 characters long');
-            }
+        if (!$value instanceof \PetstoreClient\Models\PetWithOwner) {
+            return;
         }
-        $property = $value->note;
-        if ($property !== null) {
-            $path = self::join($prefix, 'note');
-            if (mb_strlen($property, 'UTF-8') > 120) {
-                self::refuse($path, 'must be at most 120 characters long');
-            }
-        }
+        self::minLength($value->nickname, 2, self::join($prefix, 'nickname'), 'must be at least 2 characters long');
+        self::maxLength($value->nickname, 8, self::join($prefix, 'nickname'), 'must be at most 8 characters long');
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        self::pattern($value->nickname, '/^(?!admin)[a-z\']+$/u', self::join($prefix, 'nickname'), 'must match the pattern ^(?!admin)[a-z\']+$');
     }
 
-    /**
-     * Check a value of the PetWithOwner model.
-     *
-     * @param \PetstoreClient\Models\PetWithOwner $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkPetWithOwner(\PetstoreClient\Models\PetWithOwner $value, string $prefix): void
+    /** Check a value of the Quota model; the arguments are those of {@see checkModel()}. */
+    public static function checkQuota(object $value, string $prefix): void
     {
-        $property = $value->nickname;
-        if ($property !== null) {
-            $path = self::join($prefix, 'nickname');
-            if (mb_strlen($property, 'UTF-8') < 2) {
-                self::refuse($path, 'must be at least 2 characters long');
-            }
-            if (mb_strlen($property, 'UTF-8') > 8) {
-                self::refuse($path, 'must be at most 8 characters long');
-            }
-            if (!self::matches($property, '/^(?!admin)[a-z\']+$/u')) {
-                self::refuse($path, 'must match the pattern ^(?!admin)[a-z\']+$');
-            }
+        if (!$value instanceof \PetstoreClient\Models\Quota) {
+            return;
         }
-    }
-
-    /**
-     * Check a value of the PriceBounds model.
-     *
-     * @param \PetstoreClient\Models\PriceBounds $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkPriceBounds(\PetstoreClient\Models\PriceBounds $value, string $prefix): void
-    {
-        $property = $value->amount;
-        $path = self::join($prefix, 'amount');
-        if ($property->isLessThanOrEqualTo(\Brick\Math\BigDecimal::of('0'))) {
-            self::refuse($path, 'must be greater than 0');
-        }
-    }
-
-    /**
-     * Check a value of the Quota model.
-     *
-     * @param \PetstoreClient\Models\Quota $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkQuota(\PetstoreClient\Models\Quota $value, string $prefix): void
-    {
-        $property = $value->rate;
-        if ($property !== null) {
-            $path = self::join($prefix, 'rate');
-            if (!self::isMultipleOf($property, 0.01)) {
-                self::refuse($path, 'must be a multiple of 0.01');
-            }
-        }
+        self::multipleOf($value->rate, 0.01, self::join($prefix, 'rate'), 'must be a multiple of 0.01');
         $property = $value->history;
         $path = self::join($prefix, 'history');
-        $index = 0;
-        foreach ($property as $item) {
-            self::checkModel($item, $path . '[' . $index . ']');
-            ++$index;
-        }
-    }
-
-    /**
-     * Check a value of the WeeklyRestriction model.
-     *
-     * @param \PetstoreClient\Models\WeeklyRestriction $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    private static function checkWeeklyRestriction(\PetstoreClient\Models\WeeklyRestriction $value, string $prefix): void
-    {
-        $property = $value->startDayOfWeek;
-        if ($property !== null) {
-            $path = self::join($prefix, 'start_day_of_week');
-            if ($property < 1) {
-                self::refuse($path, 'must be greater than or equal to 1');
-            }
-            if ($property > 7) {
-                self::refuse($path, 'must be less than or equal to 7');
-            }
-        }
-    }
-
-    /**
-     * Check a value of the WireNameShapes model.
-     *
-     * @param \PetstoreClient\Models\WireNameShapes $value  the value
-     * @param string $prefix the path of the value in the body, empty at the root
-     * @throws \InvalidArgumentException naming the path and the rule of the first violation
-     */
-    private static function checkWireNameShapes(\PetstoreClient\Models\WireNameShapes $value, string $prefix): void
-    {
-        $property = $value->code;
-        if ($property !== null) {
-            $path = self::join($prefix, 'code');
-            if (!self::matches($property, '/^[a-zA-Z-._%+-]+$/u')) {
-                self::refuse($path, 'must match the pattern ^[a-zA-Z-._%+-]+$');
-            }
-        }
+        self::checkItems($property, $path);
     }
 }

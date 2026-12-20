@@ -37,9 +37,19 @@ class Measurement implements \Ds\Hashable, \Stringable
      */
     public function withValue(?float $value): self
     {
-        return new self(
-            value: $value,
-        );
+        return new self(...[...$this->values(), 'value' => $value]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{value: ?float}
+     */
+    private function values(): array
+    {
+        return [
+            'value' => $this->value,
+        ];
     }
 
     /**

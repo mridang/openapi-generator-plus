@@ -42,10 +42,7 @@ class ParcelSealKeyed implements \Ds\Hashable, \Stringable
      */
     public function withKind(string $kind): self
     {
-        return new self(
-            key: $this->key,
-            kind: $kind,
-        );
+        return new self(...[...$this->values(), 'kind' => $kind]);
     }
 
     /**
@@ -53,10 +50,20 @@ class ParcelSealKeyed implements \Ds\Hashable, \Stringable
      */
     public function withKey(string $key): self
     {
-        return new self(
-            key: $key,
-            kind: $this->kind,
-        );
+        return new self(...[...$this->values(), 'key' => $key]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{kind: string, key: string}
+     */
+    private function values(): array
+    {
+        return [
+            'kind' => $this->kind,
+            'key' => $this->key,
+        ];
     }
 
     /**

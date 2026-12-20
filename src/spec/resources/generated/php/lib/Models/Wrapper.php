@@ -37,9 +37,19 @@ class Wrapper implements \Ds\Hashable, \Stringable
      */
     public function withInner(?\PetstoreClient\Models\WrapperInner $inner): self
     {
-        return new self(
-            inner: $inner,
-        );
+        return new self(...[...$this->values(), 'inner' => $inner]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{inner: ?\PetstoreClient\Models\WrapperInner}
+     */
+    private function values(): array
+    {
+        return [
+            'inner' => $this->inner,
+        ];
     }
 
     /**

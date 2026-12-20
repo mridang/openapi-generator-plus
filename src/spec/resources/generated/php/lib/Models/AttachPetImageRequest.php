@@ -42,10 +42,7 @@ class AttachPetImageRequest implements \Ds\Hashable, \Stringable
      */
     public function withImage(\SplFileObject $image): self
     {
-        return new self(
-            image: $image,
-            note: $this->note,
-        );
+        return new self(...[...$this->values(), 'image' => $image]);
     }
 
     /**
@@ -53,10 +50,20 @@ class AttachPetImageRequest implements \Ds\Hashable, \Stringable
      */
     public function withNote(?string $note): self
     {
-        return new self(
-            image: $this->image,
-            note: $note,
-        );
+        return new self(...[...$this->values(), 'note' => $note]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{image: \SplFileObject, note: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'image' => $this->image,
+            'note' => $this->note,
+        ];
     }
 
     /**

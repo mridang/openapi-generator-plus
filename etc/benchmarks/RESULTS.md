@@ -14,5 +14,5 @@ Measured on 2026-12-15 at e9c35ee1ea, except where noted.
 | matrix | 653 | 1446 | no result |
 | github | 1301 | 1023 | no result |
 | pagerduty | 475 | 303 | passes in all 12, with no spec patch (6c33dcef75) |
-| cloudflare | 4021 | 7314 | no result |
+| cloudflare | 4021 | 7314 | passes in 11 of 12: only Rust does not compile, rustc is killed by out-of-memory at 15.6 GiB (#493). Compile times: elixir 189 s, dart 126 s, php 541 s, swift 660 s, kotlin 1676 s with the generated 13 GB heap. Measured on 2026-12-20 at 11f73875b7 |
 | lob | | | cannot generate, the spec is invalid |

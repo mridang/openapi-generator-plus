@@ -82,6 +82,13 @@ regex = "1"
 urlencoding = "2"
 encoding_rs = "0.8"
 
+# The crate of a large document holds thousands of models. Incremental data and full debug
+# information multiply the memory the compiler needs for it, so the SDK's own dev build keeps neither.
+# A crate that depends on this one uses its own profile, so nothing changes for its users.
+[profile.dev]
+incremental = false
+debug = "line-tables-only"
+
 [features]
 default = []
 opentelemetry = ["dep:opentelemetry"]
