@@ -23,15 +23,15 @@ class RustSchemeViewTest {
 
     @Test
     void theOptionalPartsOfTheWrapper() {
-        assertEquals(NO, view.apiKeyLocation());
+        assertEquals(NO, view.when().getOrDefault("needsApiKeyLocation", List.of()));
         assertEquals(NO, view.deprecations());
-        assertEquals(NO, view.metadataUrl());
-        assertEquals(NO, view.bearer());
+        assertEquals(NO, view.when().getOrDefault("hasOAuth2MetadataUrl", List.of()));
+        assertEquals(NO, view.when().getOrDefault("isBearer", List.of()));
         on("needsApiKeyLocation", "schemeDeprecated", "hasOAuth2MetadataUrl", "isBearer");
-        assertEquals(YES, view.apiKeyLocation());
+        assertEquals(YES, view.when().getOrDefault("needsApiKeyLocation", List.of()));
         assertEquals(YES, view.deprecations());
-        assertEquals(YES, view.metadataUrl());
-        assertEquals(YES, view.bearer());
+        assertEquals(YES, view.when().getOrDefault("hasOAuth2MetadataUrl", List.of()));
+        assertEquals(YES, view.when().getOrDefault("isBearer", List.of()));
     }
 
     @Test
@@ -68,42 +68,42 @@ class RustSchemeViewTest {
     void theConstructorIsFallibleOrNot() {
         assertEquals(YES, view.when().getOrDefault("infallible", java.util.List.of()));
         on("fallible");
-        assertEquals(YES, view.fallible());
+        assertEquals(YES, view.when().getOrDefault("fallible", List.of()));
         assertEquals(NO, view.when().getOrDefault("infallible", java.util.List.of()));
     }
 
     @Test
     void theTestsOfASchemeFollowItsFlags() {
-        assertEquals(NO, view.tested());
+        assertEquals(NO, view.when().getOrDefault("hasSchemeTests", List.of()));
         assertEquals(YES, view.when().getOrDefault("unusedHelpers", java.util.List.of()));
-        assertEquals(NO, view.commonTests());
-        assertEquals(NO, view.metadataUrlTest());
-        assertEquals(NO, view.mixedTest());
-        assertEquals(NO, view.bearerIdTests());
-        assertEquals(NO, view.emptyVariableTest());
-        assertEquals(NO, view.basicTests());
-        assertEquals(NO, view.apiKeyTests());
+        assertEquals(NO, view.when().getOrDefault("commonBhvOnce", List.of()));
+        assertEquals(NO, view.when().getOrDefault("metadataUrlTest", List.of()));
+        assertEquals(NO, view.when().getOrDefault("mixedOnce", List.of()));
+        assertEquals(NO, view.when().getOrDefault("bearerIdOnce", List.of()));
+        assertEquals(NO, view.when().getOrDefault("emptyVariableBhv", List.of()));
+        assertEquals(NO, view.when().getOrDefault("isBasic", List.of()));
+        assertEquals(NO, view.when().getOrDefault("isApiKey", List.of()));
         on("hasSchemeTests", "commonBhvOnce", "metadataUrlTest", "mixedOnce", "bearerIdOnce", "emptyVariableBhv",
                 "isBasic", "isApiKey");
-        assertEquals(YES, view.tested());
+        assertEquals(YES, view.when().getOrDefault("hasSchemeTests", List.of()));
         assertEquals(NO, view.when().getOrDefault("unusedHelpers", java.util.List.of()));
-        assertEquals(YES, view.commonTests());
-        assertEquals(YES, view.metadataUrlTest());
-        assertEquals(YES, view.mixedTest());
-        assertEquals(YES, view.bearerIdTests());
-        assertEquals(YES, view.emptyVariableTest());
-        assertEquals(YES, view.basicTests());
-        assertEquals(YES, view.apiKeyTests());
+        assertEquals(YES, view.when().getOrDefault("commonBhvOnce", List.of()));
+        assertEquals(YES, view.when().getOrDefault("metadataUrlTest", List.of()));
+        assertEquals(YES, view.when().getOrDefault("mixedOnce", List.of()));
+        assertEquals(YES, view.when().getOrDefault("bearerIdOnce", List.of()));
+        assertEquals(YES, view.when().getOrDefault("emptyVariableBhv", List.of()));
+        assertEquals(YES, view.when().getOrDefault("isBasic", List.of()));
+        assertEquals(YES, view.when().getOrDefault("isApiKey", List.of()));
     }
 
     @Test
     void onlyOneOfTheTwoExplicitTestsIsPrinted() {
         on("explicitNotOverriddenOnce");
         assertEquals(YES, view.when().getOrDefault("explicitNotOverriddenTest", java.util.List.of()));
-        assertEquals(NO, view.explicitWinsTest());
+        assertEquals(NO, view.when().getOrDefault("explicitWinsOnce", List.of()));
         on("explicitWinsOnce");
         assertEquals(NO, view.when().getOrDefault("explicitNotOverriddenTest", java.util.List.of()));
-        assertEquals(YES, view.explicitWinsTest());
+        assertEquals(YES, view.when().getOrDefault("explicitWinsOnce", List.of()));
     }
 
     @Test

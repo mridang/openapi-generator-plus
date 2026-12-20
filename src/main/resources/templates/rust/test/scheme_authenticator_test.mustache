@@ -46,7 +46,7 @@ fn an_authenticator_reads_only_the_environment_variables_it_is_told_to_read() {
     });
 }
 {{#decided.clientPerSchemeAuthEntries}}
-{{#rust.tested}}
+{{#rust.when.hasSchemeTests}}
 
 mod {{module}} {
     use super::*;
@@ -67,7 +67,7 @@ mod {{module}} {
         vec![{{#envParams}}("{{envName}}", Some("")), {{/envParams}}]
     }
 
-{{#rust.commonTests}}
+{{#rust.when.commonBhvOnce}}
     #[test]
     /* bhv: authbasic001 */
     fn basic_credentials_are_read_from_the_environment_when_none_are_passed() {
@@ -75,9 +75,9 @@ mod {{module}} {
             assert!({{className}}::new({{#rust.bareArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.bareArguments}}).is_ok());
         });
     }
-{{/rust.commonTests}}
+{{/rust.when.commonBhvOnce}}
 
-{{#rust.commonTests}}
+{{#rust.when.commonBhvOnce}}
     #[test]
     /* bhv: authscheme002 */
     fn explicit_arguments_need_no_environment() {
@@ -85,17 +85,17 @@ mod {{module}} {
             assert!({{className}}::new({{#rust.explicitArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.explicitArguments}}).is_ok());
         });
     }
-{{/rust.commonTests}}
+{{/rust.when.commonBhvOnce}}
 
-{{#rust.metadataUrlTest}}
+{{#rust.when.metadataUrlTest}}
     #[test]
     /* bhv: authscheme700 */
     fn a_scheme_that_declares_a_metadata_url_exposes_it_as_a_constant_on_its_wrapper() {
         assert_eq!({{className}}::METADATA_URL, {{{metadataUrlLiteral}}});
     }
 
-{{/rust.metadataUrlTest}}
-{{#rust.explicitWinsTest}}
+{{/rust.when.metadataUrlTest}}
+{{#rust.when.explicitWinsOnce}}
     #[test]
     /* bhv: authscheme009 */
     fn a_credential_passed_explicitly_wins_over_its_environment_variable() {
@@ -120,9 +120,9 @@ mod {{module}} {
             assert!({{className}}::new({{#rust.bareArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.bareArguments}}).is_err());
         });
     }
-{{/rust.explicitWinsTest}}
+{{/rust.when.explicitWinsOnce}}
 
-{{#rust.mixedTest}}
+{{#rust.when.mixedOnce}}
     #[test]
     /* bhv: auth024 */
     fn each_credential_field_takes_its_passed_value_or_else_its_own_environment_variable() {
@@ -136,9 +136,9 @@ mod {{module}} {
             assert!(text.contains("{{secondEnvName}}"), "{}", text);
         });
     }
-{{/rust.mixedTest}}
+{{/rust.when.mixedOnce}}
 
-{{#rust.bearerIdTests}}
+{{#rust.when.bearerIdOnce}}
     #[test]
     /* bhv: authscheme010 */
     fn an_empty_bearer_scheme_environment_variable_counts_as_unset_and_fails_naming_it() {
@@ -147,9 +147,9 @@ mod {{module}} {
             assert!(text.contains("{{firstEnvName}}"), "{}", text);
         });
     }
-{{/rust.bearerIdTests}}
+{{/rust.when.bearerIdOnce}}
 
-{{#rust.commonTests}}
+{{#rust.when.commonBhvOnce}}
     #[test]
     /* bhv: authscheme001 */
     fn a_scheme_reads_its_own_credential_variables_from_the_environment() {
@@ -158,9 +158,9 @@ mod {{module}} {
             assert!(text.contains("{{firstEnvName}}"), "{}", text);
         });
     }
-{{/rust.commonTests}}
+{{/rust.when.commonBhvOnce}}
 
-{{#rust.commonTests}}
+{{#rust.when.commonBhvOnce}}
     #[test]
     /* bhv: authbasic003 */
     fn missing_or_empty_credentials_fail_at_construction() {
@@ -169,9 +169,9 @@ mod {{module}} {
             assert!(text.contains("{{firstEnvName}}"), "{}", text);
         });
     }
-{{/rust.commonTests}}
+{{/rust.when.commonBhvOnce}}
 
-{{#rust.emptyVariableTest}}
+{{#rust.when.emptyVariableBhv}}
     #[test]
     /* bhv: {{emptyVariableToken}} */
     fn an_empty_variable_is_unset_and_fails_naming_it() {
@@ -180,7 +180,7 @@ mod {{module}} {
             assert!(text.contains("{{firstEnvName}}"), "{}", text);
         });
     }
-{{/rust.emptyVariableTest}}
+{{/rust.when.emptyVariableBhv}}
 
 {{#rust.when.explicitNotOverriddenTest}}
     #[test]
@@ -194,7 +194,7 @@ mod {{module}} {
         });
     }
 {{/rust.when.explicitNotOverriddenTest}}
-{{#rust.basicTests}}
+{{#rust.when.isBasic}}
 
     #[test]
     /* bhv: authbasic013 */
@@ -222,8 +222,8 @@ mod {{module}} {
             assert!(text.contains("{{firstEnvName}}"), "{}", text);
         });
     }
-{{/rust.basicTests}}
-{{#rust.apiKeyTests}}
+{{/rust.when.isBasic}}
+{{#rust.when.isApiKey}}
 
     #[test]
     /* bhv: serializationobject187 */
@@ -260,8 +260,8 @@ mod {{module}} {
             "the passed key was not emitted"
         );
     }
-{{/rust.apiKeyTests}}
-{{#rust.bearerIdTests}}
+{{/rust.when.isApiKey}}
+{{#rust.when.bearerIdOnce}}
 
     /// A token provider takes the place of the token the environment would supply, so the provider's value is sent.
     #[tokio::test(flavor = "multi_thread")]
@@ -363,7 +363,7 @@ mod {{module}} {
             );
         }
     }
-{{/rust.bearerIdTests}}
+{{/rust.when.bearerIdOnce}}
 {{#rust.when.bearerWithTests}}
 
     #[tokio::test(flavor = "multi_thread")]
@@ -408,5 +408,5 @@ mod {{module}} {
 
 {{/rust.when.bearerWithoutTests}}
 }
-{{/rust.tested}}
+{{/rust.when.hasSchemeTests}}
 {{/decided.clientPerSchemeAuthEntries}}

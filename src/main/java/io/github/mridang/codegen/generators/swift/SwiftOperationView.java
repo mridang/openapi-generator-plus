@@ -51,39 +51,19 @@ public final class SwiftOperationView {
     }
 
 
-    private List<Boolean> when(String key) {
-        return OptionalBlock.when(OptionalBlock.isSet(decorators.get(key)));
-    }
-
     /** One item when the operation is deprecated. */
     public List<Boolean> deprecations() {
         return OptionalBlock.when(operation.isDeprecated);
     }
 
-    /** One item when the operation is only offered as a stream of events. */
-    public List<Boolean> streams() {
-        return when("streamOnly");
-    }
 
     /** One item when the operation answers with one result. */
     public List<Boolean> calls() {
         return OptionalBlock.when(!OptionalBlock.isSet(decorators.get("streamOnly")));
     }
 
-    /** One item when the operation has a paged method. */
-    public List<Boolean> pages() {
-        return when("hasPagesMethod");
-    }
 
-    /** One item when the caller chooses the request content type. */
-    public List<Boolean> contentTypeChoices() {
-        return when("hasMultipleConsumes");
-    }
 
-    /** One item when the operation declares error responses. */
-    public List<Boolean> errorResponseHeadings() {
-        return when("hasErrorResponses");
-    }
 
     /** The return type, as a block of no items when the operation returns nothing. */
     public List<String> returns() {
@@ -151,12 +131,12 @@ public final class SwiftOperationView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(operation, this);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(operation, this, (java.util.function.Function<String, Object>) key -> decorators.get(key));
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(operation, this);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(operation, this, (java.util.function.Function<String, Object>) key -> decorators.get(key));
     }
 
     private boolean hasServers() {
@@ -203,10 +183,6 @@ public final class SwiftOperationView {
         return !OptionalBlock.isSet(decorators.get("hasMediaRangeConsumes"));
     }
 
-    /** One item when a declared request content type is a media range. */
-    public List<Boolean> rangedContentTypes() {
-        return when("hasMediaRangeConsumes");
-    }
 
     /** The prefixes of the declared media ranges, each with the separator that follows it. */
     public List<Item> mediaRangePrefixes() {
@@ -420,10 +396,6 @@ public final class SwiftOperationView {
         return OptionalBlock.isSet(decorators.get("optionsParamRequired")) ? "options." : "options?.";
     }
 
-    /** One item when some error response has a schema. */
-    public List<Boolean> errorSchemaBlocks() {
-        return when("hasErrorSchemaResponses");
-    }
 
     /** The error responses that have a schema, each with what follows it in the dictionary. */
     public List<Map<String, Object>> errorSchemas() {
@@ -479,10 +451,6 @@ public final class SwiftOperationView {
                 "prose", line.apply(Objects.toString(operation.externalDocs.getDescription(), ""))));
     }
 
-    /** One item when the signature has arguments to document. */
-    public List<Boolean> parameterHeadings() {
-        return when("signatureArgs");
-    }
 
     /** The path and body arguments as they are documented, in declaration order. */
     public List<Map<String, Object>> argumentDocs() {
@@ -535,10 +503,6 @@ public final class SwiftOperationView {
         return examples;
     }
 
-    /** One item when the operation has examples of its own. */
-    public List<Boolean> exampleHeadings() {
-        return when("hasOperationExamples");
-    }
 
     /** The examples of the operation as they are documented. */
     public List<Map<String, Object>> operationExamples() {
@@ -556,10 +520,6 @@ public final class SwiftOperationView {
         return examples;
     }
 
-    /** One item when the operation exposes extensions of the document. */
-    public List<Boolean> extensionHeadings() {
-        return when("hasExposedExtensions");
-    }
 
     /** The exposed extensions as they are documented. */
     public List<Map<String, Object>> exposedExtensions() {
@@ -578,10 +538,6 @@ public final class SwiftOperationView {
         return OptionalBlock.when(returns().isEmpty());
     }
 
-    /** One item when the operation answers with several success schemas. */
-    public List<Boolean> multipleSuccesses() {
-        return when("hasMultiple2xx");
-    }
 
     /** One item when the operation answers with at most one success schema. */
     public boolean singleSuccesses() {
@@ -601,10 +557,6 @@ public final class SwiftOperationView {
         return responses;
     }
 
-    /** One item when the response body is handed over as a stream of bytes. */
-    public List<Boolean> binaryStreams() {
-        return when("streamsBinary");
-    }
 
     /** One item when the response body is decoded. */
     public boolean decodedResultsFlag() {
@@ -621,20 +573,8 @@ public final class SwiftOperationView {
         return OptionalBlock.isSet(decorators.get("returnsTuple")) ? List.of() : returns();
     }
 
-    /** One item when the stream is one of server-sent events. */
-    public List<Boolean> sseStreams() {
-        return when("streamsSse");
-    }
 
-    /** One item when the stream is one of JSON lines. */
-    public List<Boolean> jsonLinesStreams() {
-        return when("streamsJsonLines");
-    }
 
-    /** One item when the records of the stream are separated by a record separator. */
-    public List<Boolean> recordSeparators() {
-        return when("streamRecordSeparated");
-    }
 
     /** The data that ends an event stream, when one is configured. */
     public List<Object> sseTerminators() {
@@ -716,10 +656,6 @@ public final class SwiftOperationView {
         return List.of();
     }
 
-    /** One item when the options argument must be passed. */
-    public List<Boolean> requiredOptions() {
-        return when("optionsParamRequired");
-    }
 
     /** The name of the options struct, when the argument may be left out. */
     public List<String> defaultedOptions() {

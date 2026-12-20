@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 
 /**
@@ -15,7 +16,7 @@ import javax.annotation.Nullable;
  * queryContent()} is set. A name that the view has no flag of is an error, so a typo in a template
  * fails the render instead of printing nothing. A map among the views answers by key, and a key it
  * does not hold is a flag that is not set. A view that is null, because the schema has none, is left
- * out.
+ * out. A function answers by key too, for the data a language reads by its own rule.
  */
 public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
 
@@ -61,7 +62,7 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
     Object owner = null;
     boolean keyed = false;
     for (final Object view : views) {
-      if (view instanceof Map) {
+      if (view instanceof Map || view instanceof Function) {
         keyed = true;
         continue;
       }
@@ -80,6 +81,12 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
       for (final Object view : views) {
         if (view instanceof Map && ((Map<?, ?>) view).containsKey(key)) {
           found = ((Map<?, ?>) view).get(key);
+          break;
+        }
+        if (view instanceof Function) {
+          @SuppressWarnings("unchecked")
+          final Function<String, Object> lookup = (Function<String, Object>) view;
+          found = lookup.apply((String) key);
           break;
         }
       }

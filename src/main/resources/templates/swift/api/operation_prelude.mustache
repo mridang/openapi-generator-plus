@@ -68,7 +68,7 @@
 {{/vendorExtensions.swiftView.formParameters}}
 {{/vendorExtensions.swiftView.when.getHasFormParams}}
 
-{{#vendorExtensions.swiftView.contentTypeChoices}}
+{{#vendorExtensions.swiftView.when.hasMultipleConsumes}}
         /* This operation declares more than one request content-type. The
          * optional `requestContentType` selector lets the caller pick one of
          * the declared types; a nil value defaults to the first declared type.
@@ -81,7 +81,7 @@
 {{#vendorExtensions.swiftView.when.exactContentTypes}}
             guard declaredRequestContentTypes.contains(requestContentType) else {
 {{/vendorExtensions.swiftView.when.exactContentTypes}}
-{{#vendorExtensions.swiftView.rangedContentTypes}}
+{{#vendorExtensions.swiftView.when.hasMediaRangeConsumes}}
             /* D216: a concrete type inside a declared media range is accepted; a
              * range itself is never sent as a Content-Type. */
             let chosen = (requestContentType.split(separator: ";", maxSplits: 1).first.map(String.init) ?? "")
@@ -91,7 +91,7 @@
             let inDeclaredRange = chosenConcrete && [{{#vendorExtensions.swiftView.mediaRangePrefixes}}"{{prefix}}"{{separator}}{{/vendorExtensions.swiftView.mediaRangePrefixes}}].contains { chosen.hasPrefix($0) }
             guard !requestContentType.contains("*"),
                   declaredRequestContentTypes.contains(requestContentType) || inDeclaredRange else {
-{{/vendorExtensions.swiftView.rangedContentTypes}}
+{{/vendorExtensions.swiftView.when.hasMediaRangeConsumes}}
                 throw ConfigurationException.invalidArgument(
                     "Unsupported request content-type '\(requestContentType)' for {{operationId}}; declared types are [\(declaredRequestContentTypes.joined(separator: ", "))]")
             }
@@ -99,7 +99,7 @@
         } else {
             effectiveRequestContentType = "{{{vendorExtensions.op.effectiveConsumes}}}"
         }
-{{/vendorExtensions.swiftView.contentTypeChoices}}
+{{/vendorExtensions.swiftView.when.hasMultipleConsumes}}
 {{#vendorExtensions.swiftView.when.bodylessRequests}}
         let requestBody: Any? = nil
 {{/vendorExtensions.swiftView.when.bodylessRequests}}
@@ -135,7 +135,7 @@
             headerParams: headerParams,
             body: requestBody,
             accepts: [{{#vendorExtensions.swiftView.producedTypes}}"{{{mediaType}}}"{{separator}}{{/vendorExtensions.swiftView.producedTypes}}],
-            contentType: {{#vendorExtensions.swiftView.contentTypeChoices}}effectiveRequestContentType{{/vendorExtensions.swiftView.contentTypeChoices}}{{#vendorExtensions.swiftView.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.swiftView.fixedContentTypes}},
+            contentType: {{#vendorExtensions.swiftView.when.hasMultipleConsumes}}effectiveRequestContentType{{/vendorExtensions.swiftView.when.hasMultipleConsumes}}{{#vendorExtensions.swiftView.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.swiftView.fixedContentTypes}},
             returnType: "{{#vendorExtensions.swiftView.returns}}{{{.}}}{{/vendorExtensions.swiftView.returns}}",
             auth: {{#vendorExtensions.swiftView.noAuths}}BaseApi.noAuthSentinel{{/vendorExtensions.swiftView.noAuths}}{{#vendorExtensions.swiftView.nilAuths}}nil{{/vendorExtensions.swiftView.nilAuths}}{{#vendorExtensions.swiftView.schemeAuths}}schemeAuthenticator([{{{.}}}]{{#vendorExtensions.op.scopedCalls}}, scopes: [{{#schemes}}"{{{schemeLiteral}}}": [{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}}]{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.swiftView.schemeAuths}}{{#vendorExtensions.swiftView.requirementAuths}}requirementAuthenticator([{{#alternatives}}[{{{ids}}}]{{separator}}{{/alternatives}}]{{#vendorExtensions.op.scopedCalls}}, scopes: [{{#schemes}}"{{{schemeLiteral}}}": [{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}}]{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.swiftView.requirementAuths}},
             operation: "{{operations.classname}}.{{operationId}}",
@@ -145,10 +145,10 @@
             timeout: {{{optionsMember}}}timeout,
             requestHeaders: {{{optionsMember}}}headers,
             maxRetries: {{{optionsMember}}}maxRetries,
-            rawQuery: {{#vendorExtensions.swiftView.when.pageRequests}}pageURL != nil ? nil : {{/vendorExtensions.swiftView.when.pageRequests}}{{{optionsMember}}}rawQuery{{/vendorExtensions.swiftView.optionsArguments}}{{#vendorExtensions.swiftView.errorSchemaBlocks}},
+            rawQuery: {{#vendorExtensions.swiftView.when.pageRequests}}pageURL != nil ? nil : {{/vendorExtensions.swiftView.when.pageRequests}}{{{optionsMember}}}rawQuery{{/vendorExtensions.swiftView.optionsArguments}}{{#vendorExtensions.swiftView.when.hasErrorSchemaResponses}},
             errorSchemas: [
 {{#vendorExtensions.swiftView.errorSchemas}}
                 "{{status}}": {{{schemaClassName}}}.fromErrorResponse{{lineSeparator}}
 {{/vendorExtensions.swiftView.errorSchemas}}
-            ]{{/vendorExtensions.swiftView.errorSchemaBlocks}}
+            ]{{/vendorExtensions.swiftView.when.hasErrorSchemaResponses}}
         )

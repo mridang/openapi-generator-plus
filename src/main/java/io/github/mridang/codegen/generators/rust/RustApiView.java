@@ -43,9 +43,6 @@ public final class RustApiView {
         return when("hasBodySource");
     }
 
-    public List<Boolean> pagedImports() {
-        return when("hasPagedOps");
-    }
 
     private List<Boolean> pagedAnd(String key) {
         return OptionalBlock.when(OptionalBlock.isSet(value("hasPagedOps")) && OptionalBlock.isSet(value(key)));
@@ -63,37 +60,16 @@ public final class RustApiView {
         return pagedAnd("hasBodyPagedOps");
     }
 
-    public List<Boolean> binaryStreamImports() {
-        return when("hasBinaryStream");
-    }
 
-    public List<Boolean> jsonLinesImports() {
-        return when("hasJsonLinesStream");
-    }
 
-    public List<Boolean> sseImports() {
-        return when("hasSseStream");
-    }
 
-    public List<Boolean> streamOptionsImports() {
-        return when("hasEventStream");
-    }
 
     public List<Boolean> modelImports() {
         return when("usesModels");
     }
 
-    public List<Boolean> objectSerializerImports() {
-        return when("usesObjectSerializer");
-    }
 
-    public List<Boolean> valueSerializerImports() {
-        return when("usesValueSerializer");
-    }
 
-    public List<Boolean> serializedValueImports() {
-        return when("usesSerializedValue");
-    }
 
     /** The end marker of an event stream, when the client is generated with one. */
     public List<Object> terminators() {
@@ -106,12 +82,12 @@ public final class RustApiView {
 
     /** The flags of this view and the shared views it reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this, (java.util.function.Function<String, Object>) key -> value(key));
     }
 
     /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this, (java.util.function.Function<String, Object>) key -> value(key));
     }
 
     private List<String> docs(String key) {

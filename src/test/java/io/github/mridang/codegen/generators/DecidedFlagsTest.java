@@ -106,4 +106,12 @@ class DecidedFlagsTest {
   void aViewThatIsNullIsLeftOut() {
     assertEquals(List.of(true), DecidedFlags.when(null, new View()).get("yes"));
   }
+
+  @Test
+  void aFunctionAnswersByKey() {
+    final java.util.function.Function<String, Object> lookup = key -> "hasFoo".equals(key);
+    assertEquals(List.of(true), DecidedFlags.when(lookup).get("hasFoo"));
+    assertEquals(List.of(), DecidedFlags.when(lookup).get("hasBar"));
+    assertEquals(List.of(true), DecidedFlags.unless(lookup).get("hasBar"));
+  }
 }

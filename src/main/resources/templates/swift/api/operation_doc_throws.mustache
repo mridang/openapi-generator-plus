@@ -1,7 +1,7 @@
-{{#vendorExtensions.swiftView.errorResponseHeadings}}
+{{#vendorExtensions.swiftView.when.hasErrorResponses}}
     ///
     /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
 {{#vendorExtensions.decided.opErrorResponses}}
     ///   - ``{{{raisedClassName}}}`` on HTTP {{status}}{{#schemaBodies}} with a ``{{{.}}}`` body{{/schemaBodies}}
 {{/vendorExtensions.decided.opErrorResponses}}
-{{/vendorExtensions.swiftView.errorResponseHeadings}}
+{{/vendorExtensions.swiftView.when.hasErrorResponses}}

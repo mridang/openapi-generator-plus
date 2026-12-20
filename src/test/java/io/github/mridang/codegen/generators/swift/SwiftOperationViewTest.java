@@ -42,32 +42,32 @@ class SwiftOperationViewTest {
 
     @Test
     void anOperationIsEitherAStreamOrACall() {
-        assertEquals(0, view.streams().size());
+        assertEquals(0, view.when().getOrDefault("streamOnly", List.of()).size());
         assertEquals(1, view.calls().size());
         decorators.put("streamOnly", true);
-        assertEquals(1, view.streams().size());
+        assertEquals(1, view.when().getOrDefault("streamOnly", List.of()).size());
         assertEquals(0, view.calls().size());
     }
 
     @Test
     void thePagedMethodIsOneItemOnlyWhenThereIsOne() {
-        assertEquals(0, view.pages().size());
+        assertEquals(0, view.when().getOrDefault("hasPagesMethod", List.of()).size());
         decorators.put("hasPagesMethod", true);
-        assertEquals(1, view.pages().size());
+        assertEquals(1, view.when().getOrDefault("hasPagesMethod", List.of()).size());
     }
 
     @Test
     void theContentTypeChoiceIsOneItemOnlyWhenTheCallerChooses() {
-        assertEquals(0, view.contentTypeChoices().size());
+        assertEquals(0, view.when().getOrDefault("hasMultipleConsumes", List.of()).size());
         decorators.put("hasMultipleConsumes", true);
-        assertEquals(1, view.contentTypeChoices().size());
+        assertEquals(1, view.when().getOrDefault("hasMultipleConsumes", List.of()).size());
     }
 
     @Test
     void theErrorHeadingIsOneItemOnlyWithErrorResponses() {
-        assertEquals(0, view.errorResponseHeadings().size());
+        assertEquals(0, view.when().getOrDefault("hasErrorResponses", List.of()).size());
         decorators.put("hasErrorResponses", true);
-        assertEquals(1, view.errorResponseHeadings().size());
+        assertEquals(1, view.when().getOrDefault("hasErrorResponses", List.of()).size());
     }
 
     @Test
@@ -210,7 +210,7 @@ class SwiftOperationViewTest {
         assertEquals(List.of("FooOptions"), view.defaultedOptions());
         decorators.put("optionsParamRequired", true);
         assertEquals(List.of(), view.defaultedOptions());
-        assertEquals(1, view.requiredOptions().size());
+        assertEquals(1, view.when().getOrDefault("optionsParamRequired", List.of()).size());
     }
 
     @Test

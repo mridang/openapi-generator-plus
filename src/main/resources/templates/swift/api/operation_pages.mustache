@@ -40,7 +40,7 @@
             start: {{{vendorExtensions.swiftView.optionsMember}}}{{vendorExtensions.op.pagination.requestParamName}},
             requestPath: "{{{vendorExtensions.swiftView.pathLiteral}}}",
             fetch: { cursor in
-                let pageOptions = cursor.map { ({{#vendorExtensions.swiftView.requiredOptions}}options{{/vendorExtensions.swiftView.requiredOptions}}{{#vendorExtensions.swiftView.defaultedOptions}}options ?? {{{.}}}(){{/vendorExtensions.swiftView.defaultedOptions}}).withCursor($0) } ?? options
+                let pageOptions = cursor.map { ({{#vendorExtensions.swiftView.when.optionsParamRequired}}options{{/vendorExtensions.swiftView.when.optionsParamRequired}}{{#vendorExtensions.swiftView.defaultedOptions}}options ?? {{{.}}}(){{/vendorExtensions.swiftView.defaultedOptions}}).withCursor($0) } ?? options
                 return try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.pageArgument}}}{{separator}}{{/vendorExtensions.swiftView.signature}})
             },
             items: { $0.{{vendorExtensions.op.pagination.itemsPropertyName}} },
@@ -51,7 +51,7 @@
             start: {{{vendorExtensions.swiftView.optionsMember}}}{{vendorExtensions.op.pagination.requestParamName}},
             requestPath: "{{{vendorExtensions.swiftView.pathLiteral}}}",
             fetch: { cursor in
-                let pageOptions = cursor.map { ({{#vendorExtensions.swiftView.requiredOptions}}options{{/vendorExtensions.swiftView.requiredOptions}}{{#vendorExtensions.swiftView.defaultedOptions}}options ?? {{{.}}}(){{/vendorExtensions.swiftView.defaultedOptions}}).withCursor($0) } ?? options
+                let pageOptions = cursor.map { ({{#vendorExtensions.swiftView.when.optionsParamRequired}}options{{/vendorExtensions.swiftView.when.optionsParamRequired}}{{#vendorExtensions.swiftView.defaultedOptions}}options ?? {{{.}}}(){{/vendorExtensions.swiftView.defaultedOptions}}).withCursor($0) } ?? options
                 return try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.pageArgument}}}{{separator}}{{/vendorExtensions.swiftView.signature}})
             },
             items: { $0.{{vendorExtensions.op.pagination.itemsPropertyName}} },
@@ -63,7 +63,7 @@
             start: {{{vendorExtensions.swiftView.optionsMember}}}{{vendorExtensions.op.pagination.requestParamName}},
             requestPath: "{{{vendorExtensions.swiftView.pathLiteral}}}",
             fetch: { offset in
-                let pageOptions = offset.map { ({{#vendorExtensions.swiftView.requiredOptions}}options{{/vendorExtensions.swiftView.requiredOptions}}{{#vendorExtensions.swiftView.defaultedOptions}}options ?? {{{.}}}(){{/vendorExtensions.swiftView.defaultedOptions}}).withCursor($0) } ?? options
+                let pageOptions = offset.map { ({{#vendorExtensions.swiftView.when.optionsParamRequired}}options{{/vendorExtensions.swiftView.when.optionsParamRequired}}{{#vendorExtensions.swiftView.defaultedOptions}}options ?? {{{.}}}(){{/vendorExtensions.swiftView.defaultedOptions}}).withCursor($0) } ?? options
                 return try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.pageArgument}}}{{separator}}{{/vendorExtensions.swiftView.signature}})
             },
             items: { $0.{{vendorExtensions.op.pagination.itemsPropertyName}} }{{#vendorExtensions.swiftView.hasMores}},
@@ -74,7 +74,7 @@
             start: {{{vendorExtensions.swiftView.optionsMember}}}{{vendorExtensions.op.pagination.requestParamName}},
             requestPath: "{{{vendorExtensions.swiftView.pathLiteral}}}",
             fetch: { page in
-                let pageOptions = page.map { ({{#vendorExtensions.swiftView.requiredOptions}}options{{/vendorExtensions.swiftView.requiredOptions}}{{#vendorExtensions.swiftView.defaultedOptions}}options ?? {{{.}}}(){{/vendorExtensions.swiftView.defaultedOptions}}).withCursor($0) } ?? options
+                let pageOptions = page.map { ({{#vendorExtensions.swiftView.when.optionsParamRequired}}options{{/vendorExtensions.swiftView.when.optionsParamRequired}}{{#vendorExtensions.swiftView.defaultedOptions}}options ?? {{{.}}}(){{/vendorExtensions.swiftView.defaultedOptions}}).withCursor($0) } ?? options
                 return try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.pageArgument}}}{{separator}}{{/vendorExtensions.swiftView.signature}})
             },
             items: { $0.{{vendorExtensions.op.pagination.itemsPropertyName}} }{{#vendorExtensions.swiftView.hasMores}},

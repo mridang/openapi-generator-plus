@@ -20,38 +20,38 @@ use crate::paginator::MoreOf;
 {{#rustApi.urlImports}}
 use crate::paginator::UrlOf;
 {{/rustApi.urlImports}}
-{{#rustApi.pagedImports}}
+{{#rustApi.when.hasPagedOps}}
 use crate::paginator::{ItemsOf, PageFuture, Paginator};
-{{/rustApi.pagedImports}}
+{{/rustApi.when.hasPagedOps}}
 use crate::errors::api_exception::ApiException;
 use crate::api_result::ApiResult;
 use crate::auth::Authenticator;
-{{#rustApi.binaryStreamImports}}
+{{#rustApi.when.hasBinaryStream}}
 use crate::byte_stream::ByteStream;
-{{/rustApi.binaryStreamImports}}
-{{#rustApi.jsonLinesImports}}
+{{/rustApi.when.hasBinaryStream}}
+{{#rustApi.when.hasJsonLinesStream}}
 use crate::json_lines_stream::JsonLinesStream;
-{{/rustApi.jsonLinesImports}}
-{{#rustApi.sseImports}}
+{{/rustApi.when.hasJsonLinesStream}}
+{{#rustApi.when.hasSseStream}}
 use crate::sse_stream::SseStream;
-{{/rustApi.sseImports}}
-{{#rustApi.streamOptionsImports}}
+{{/rustApi.when.hasSseStream}}
+{{#rustApi.when.hasEventStream}}
 use crate::stream_options::StreamOptions;
-{{/rustApi.streamOptionsImports}}
+{{/rustApi.when.hasEventStream}}
 use crate::configuration::Configuration;
 {{#rustApi.modelImports}}
 use crate::models::*;
 {{/rustApi.modelImports}}
-{{#rustApi.objectSerializerImports}}
+{{#rustApi.when.usesObjectSerializer}}
 use crate::object_serializer;
-{{/rustApi.objectSerializerImports}}
-{{#rustApi.valueSerializerImports}}
+{{/rustApi.when.usesObjectSerializer}}
+{{#rustApi.when.usesValueSerializer}}
 use crate::value_serializer;
-{{/rustApi.valueSerializerImports}}
+{{/rustApi.when.usesValueSerializer}}
 use crate::api::options::*;
-{{#rustApi.serializedValueImports}}
+{{#rustApi.when.usesSerializedValue}}
 use crate::value_serializer::SerializedValue;
-{{/rustApi.serializedValueImports}}
+{{/rustApi.when.usesSerializedValue}}
 {{#rustApi.groups}}
 {{#rustApi.serverTypes}}
 

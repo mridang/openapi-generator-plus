@@ -26,21 +26,12 @@ public final class RustSchemeView {
         return OptionalBlock.when(is(key));
     }
 
-    public List<Boolean> apiKeyLocation() {
-        return when("needsApiKeyLocation");
-    }
 
     public List<Boolean> deprecations() {
         return when("schemeDeprecated");
     }
 
-    public List<Boolean> metadataUrl() {
-        return when("hasOAuth2MetadataUrl");
-    }
 
-    public List<Boolean> bearer() {
-        return when("isBearer");
-    }
 
     /** The constructor parameters; a credential may be left to the environment. */
     public List<Map<String, Object>> parameters() {
@@ -94,9 +85,6 @@ public final class RustSchemeView {
         return rows;
     }
 
-    public List<Boolean> fallible() {
-        return when("fallible");
-    }
 
     public boolean infallible() {
         return !is("fallible");
@@ -104,58 +92,31 @@ public final class RustSchemeView {
 
     /** The flags of this view and the shared views it reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this, (java.util.function.Function<String, Object>) key -> is(key));
     }
 
     /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this, (java.util.function.Function<String, Object>) key -> is(key));
     }
 
-    public List<Boolean> tested() {
-        return when("hasSchemeTests");
-    }
 
     /** Helpers that only the common tests call are dead code in the other modules. */
     public boolean unusedHelpers() {
         return !is("commonBhvOnce");
     }
 
-    public List<Boolean> commonTests() {
-        return when("commonBhvOnce");
-    }
 
-    public List<Boolean> metadataUrlTest() {
-        return when("metadataUrlTest");
-    }
 
-    public List<Boolean> explicitWinsTest() {
-        return when("explicitWinsOnce");
-    }
 
     public boolean explicitNotOverriddenTest() {
         return !is("explicitWinsOnce") && is("explicitNotOverriddenOnce");
     }
 
-    public List<Boolean> mixedTest() {
-        return when("mixedOnce");
-    }
 
-    public List<Boolean> bearerIdTests() {
-        return when("bearerIdOnce");
-    }
 
-    public List<Boolean> emptyVariableTest() {
-        return when("emptyVariableBhv");
-    }
 
-    public List<Boolean> basicTests() {
-        return when("isBasic");
-    }
 
-    public List<Boolean> apiKeyTests() {
-        return when("isApiKey");
-    }
 
     public boolean bearerWithTests() {
         return is("isBearer") && is("bearerIdOnce");
