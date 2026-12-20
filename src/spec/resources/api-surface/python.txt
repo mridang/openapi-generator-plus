@@ -216,7 +216,6 @@ class petstore_client.models.audit_shelves_response.AuditShelvesResponse(petstor
 class petstore_client.models.availability.Availability(str, enum.Enum)
 class petstore_client.models.binary_vault.BinaryVault(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.blobs.Blobs(petstore_client._types.ApiModel(pydantic.main.BaseModel))
-class petstore_client.models.boat.Boat(petstore_client.models.vessel.Vessel)
 class petstore_client.models.bucket.Bucket(int, enum.Enum)
 class petstore_client.models.car.Car(petstore_client.models.vehicle.Vehicle)
 class petstore_client.models.catalog_entry.CatalogEntry(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -376,7 +375,6 @@ class petstore_client.models.shape.Shape(petstore_client._types.ApiModel(pydanti
 class petstore_client.models.shelf_counts.ShelfCounts(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.shelf_label.ShelfLabel(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.shelf_slot.ShelfSlot(petstore_client._types.ApiModel(pydantic.main.BaseModel))
-class petstore_client.models.ship.Ship(petstore_client.models.vessel.Vessel)
 class petstore_client.models.shipment.Shipment(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.slot.Slot(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.slot_choice.SlotChoice(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -425,7 +423,7 @@ class petstore_client.models.upload_pet_certificate_request.UploadPetCertificate
 class petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.upstream_failure.UpstreamFailure(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.vehicle.Vehicle(petstore_client._types.ApiModel(pydantic.main.BaseModel))
-class petstore_client.models.vessel.Vessel(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.warehouse_stock_entry_cafe.WarehouseStockEntryCafe(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.weekly_restriction.WeeklyRestriction(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.wet_food.WetFood(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.wire_name_shapes.WireNameShapes(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -472,7 +470,6 @@ export petstore_client.BadGatewayException = petstore_client.errors.bad_gateway_
 export petstore_client.BadRequestException = petstore_client.errors.bad_request_exception.BadRequestException
 export petstore_client.BinaryVault = petstore_client.models.binary_vault.BinaryVault
 export petstore_client.Blobs = petstore_client.models.blobs.Blobs
-export petstore_client.Boat = petstore_client.models.boat.Boat
 export petstore_client.BodySource = petstore_client.body_source.BodySource
 export petstore_client.Bucket = petstore_client.models.bucket.Bucket
 export petstore_client.ByteStream = petstore_client.byte_stream.ByteStream
@@ -682,7 +679,6 @@ export petstore_client.Shape = petstore_client.models.shape.Shape
 export petstore_client.ShelfCounts = petstore_client.models.shelf_counts.ShelfCounts
 export petstore_client.ShelfLabel = petstore_client.models.shelf_label.ShelfLabel
 export petstore_client.ShelfSlot = petstore_client.models.shelf_slot.ShelfSlot
-export petstore_client.Ship = petstore_client.models.ship.Ship
 export petstore_client.Shipment = petstore_client.models.shipment.Shipment
 export petstore_client.Slot = petstore_client.models.slot.Slot
 export petstore_client.SlotChoice = petstore_client.models.slot_choice.SlotChoice
@@ -743,7 +739,7 @@ export petstore_client.UploadPetCertificateRequest = petstore_client.models.uplo
 export petstore_client.UploadPetDocumentRequest = petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest
 export petstore_client.UpstreamFailure = petstore_client.models.upstream_failure.UpstreamFailure
 export petstore_client.Vehicle = petstore_client.models.vehicle.Vehicle
-export petstore_client.Vessel = petstore_client.models.vessel.Vessel
+export petstore_client.WarehouseStockEntryCafe = petstore_client.models.warehouse_stock_entry_cafe.WarehouseStockEntryCafe
 export petstore_client.WeeklyRestriction = petstore_client.models.weekly_restriction.WeeklyRestriction
 export petstore_client.WetFood = petstore_client.models.wet_food.WetFood
 export petstore_client.WireNameShapes = petstore_client.models.wire_name_shapes.WireNameShapes
@@ -961,7 +957,6 @@ export petstore_client.models.AuditShelvesResponse = petstore_client.models.audi
 export petstore_client.models.Availability = petstore_client.models.availability.Availability
 export petstore_client.models.BinaryVault = petstore_client.models.binary_vault.BinaryVault
 export petstore_client.models.Blobs = petstore_client.models.blobs.Blobs
-export petstore_client.models.Boat = petstore_client.models.boat.Boat
 export petstore_client.models.Bucket = petstore_client.models.bucket.Bucket
 export petstore_client.models.Car = petstore_client.models.car.Car
 export petstore_client.models.CatalogEntry = petstore_client.models.catalog_entry.CatalogEntry
@@ -1121,7 +1116,6 @@ export petstore_client.models.Shape = petstore_client.models.shape.Shape
 export petstore_client.models.ShelfCounts = petstore_client.models.shelf_counts.ShelfCounts
 export petstore_client.models.ShelfLabel = petstore_client.models.shelf_label.ShelfLabel
 export petstore_client.models.ShelfSlot = petstore_client.models.shelf_slot.ShelfSlot
-export petstore_client.models.Ship = petstore_client.models.ship.Ship
 export petstore_client.models.Shipment = petstore_client.models.shipment.Shipment
 export petstore_client.models.Slot = petstore_client.models.slot.Slot
 export petstore_client.models.SlotChoice = petstore_client.models.slot_choice.SlotChoice
@@ -1170,7 +1164,7 @@ export petstore_client.models.UploadPetCertificateRequest = petstore_client.mode
 export petstore_client.models.UploadPetDocumentRequest = petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest
 export petstore_client.models.UpstreamFailure = petstore_client.models.upstream_failure.UpstreamFailure
 export petstore_client.models.Vehicle = petstore_client.models.vehicle.Vehicle
-export petstore_client.models.Vessel = petstore_client.models.vessel.Vessel
+export petstore_client.models.WarehouseStockEntryCafe = petstore_client.models.warehouse_stock_entry_cafe.WarehouseStockEntryCafe
 export petstore_client.models.WeeklyRestriction = petstore_client.models.weekly_restriction.WeeklyRestriction
 export petstore_client.models.WetFood = petstore_client.models.wet_food.WetFood
 export petstore_client.models.WireNameShapes = petstore_client.models.wire_name_shapes.WireNameShapes
@@ -3432,12 +3426,6 @@ petstore_client.models.blobs.Blobs.additional_properties: dict[str, bytes]
 petstore_client.models.blobs.Blobs.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.blobs.Blobs.label: str | None
 petstore_client.models.blobs.Blobs.model_config: dict
-petstore_client.models.boat.Boat.__init__(self, /, **data: Any) -> None
-petstore_client.models.boat.Boat.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
-petstore_client.models.boat.Boat.model_config: dict
-petstore_client.models.boat.Boat.oar_count: int | None (alias 'oarCount')
-petstore_client.models.boat.Boat.registration: str
-petstore_client.models.boat.Boat.vessel_type: str | None (alias 'vesselType')
 petstore_client.models.bucket.Bucket.NUMBER_0 = 0
 petstore_client.models.bucket.Bucket.NUMBER_1 = 1
 petstore_client.models.bucket.Bucket.NUMBER_12 = 12
@@ -4451,12 +4439,6 @@ petstore_client.models.shelf_slot.ShelfSlot.__init__(self, /, **data: Any) -> No
 petstore_client.models.shelf_slot.ShelfSlot.aisle: str | None
 petstore_client.models.shelf_slot.ShelfSlot.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.shelf_slot.ShelfSlot.model_config: dict
-petstore_client.models.ship.Ship.__init__(self, /, **data: Any) -> None
-petstore_client.models.ship.Ship.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
-petstore_client.models.ship.Ship.model_config: dict
-petstore_client.models.ship.Ship.registration: str
-petstore_client.models.ship.Ship.tonnage: int
-petstore_client.models.ship.Ship.vessel_type: str | None (alias 'vesselType')
 petstore_client.models.shipment.Shipment.__init__(self, /, **data: Any) -> None
 petstore_client.models.shipment.Shipment.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.shipment.Shipment.customs_code: str | None (alias 'customsCode')
@@ -4747,12 +4729,10 @@ petstore_client.models.vehicle.Vehicle.copy_with(self: ~_ModelT, /, **changes: A
 petstore_client.models.vehicle.Vehicle.model_config: dict
 petstore_client.models.vehicle.Vehicle.plate: str
 petstore_client.models.vehicle.Vehicle.vehicle_type: str (alias 'vehicleType')
-petstore_client.models.vessel.Vessel.__init__(self, /, **data: Any) -> None
-petstore_client.models.vessel.Vessel.classmethod get_discriminator_value(cls, obj: dict[str, Any]) -> str
-petstore_client.models.vessel.Vessel.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
-petstore_client.models.vessel.Vessel.model_config: dict
-petstore_client.models.vessel.Vessel.registration: str
-petstore_client.models.vessel.Vessel.vessel_type: str | None (alias 'vesselType')
+petstore_client.models.warehouse_stock_entry_cafe.WarehouseStockEntryCafe.__init__(self, /, **data: Any) -> None
+petstore_client.models.warehouse_stock_entry_cafe.WarehouseStockEntryCafe.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.warehouse_stock_entry_cafe.WarehouseStockEntryCafe.label: str | None
+petstore_client.models.warehouse_stock_entry_cafe.WarehouseStockEntryCafe.model_config: dict
 petstore_client.models.weekly_restriction.WeeklyRestriction.__init__(self, /, **data: Any) -> None
 petstore_client.models.weekly_restriction.WeeklyRestriction.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.weekly_restriction.WeeklyRestriction.model_config: dict

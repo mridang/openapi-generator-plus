@@ -70,6 +70,15 @@ import Testing
     #expect(metadata != nil)
   }
 
+  // bhv: models030
+  @Test("a schema named with dots, a hyphen and an accent is one model with a plain name")
+  func testASchemaNamedWithDotsAHyphenAndAnAccentIsOneModel() throws {
+    let jsonData = Data("{\"label\":\"x\"}".utf8)
+
+    let model = try ObjectSerializer.deserialize(jsonData, as: WarehouseStockEntryCafe.self)
+    #expect(model?.label == "x")
+  }
+
   // bhv: models004
   @Test("deserializes additional string properties")
   func testDeserializesAdditionalStringProperties() throws {
@@ -629,7 +638,7 @@ import Testing
       "AddPetPhotosRequest", "Adoption", "AdoptionOutcome", "AdoptionResult", "AliasContainers",
       "AliasOfUnion", "Allowance", "AllowanceBadge", "AllowanceTier", "ApiResponse",
       "AppendPetNoteRequest", "ApprovedAdoption", "AttachPetFilesRequest", "Audit",
-      "AuditShelvesResponse", "Availability", "BinaryVault", "Blobs", "Boat", "Bucket", "Car",
+      "AuditShelvesResponse", "Availability", "BinaryVault", "Blobs", "Bucket", "Car",
       "CatalogEntry", "CatalogEntryBase", "Category", "Circle", "ClientErrorModel", "Color",
       "ConflictErrorModel", "ConstChildA", "ConstChildB", "ConstUnion", "CountShelvesResponse",
       "Counters", "Coverage", "CrewRoster", "DayRestriction", "DecimalContainers",
@@ -661,7 +670,7 @@ import Testing
       "ReserveStockResponse", "ReservedWordFields", "ReservedWordRequired", "ResponseTooLarge",
       "RetentionLength", "Roster", "Runtime", "Sensors", "Separator", "SetPetAvatarRequest",
       "SetPetAvatarThumbnailRequest", "SetPetPreferencesRequest", "Shape", "ShelfCounts",
-      "ShelfLabel", "ShelfSlot", "Ship", "Shipment", "Slot", "SlotChoice", "SlotChoice2", "Sparse",
+      "ShelfLabel", "ShelfSlot", "Shipment", "Slot", "SlotChoice", "SlotChoice2", "Sparse",
       "Square", "Stage", "StampBase", "StampedRecord", "StateConflict", "StockItem", "StrictTag",
       "SubmitTicket", "SubmitTicketOptionsModel", "Subscription", "Surgery", "Swatch", "Tag",
       "Tagged", "Tally", "Task", "TextChoice", "TextEntry", "Thread", "TicketKeyProof",
@@ -669,8 +678,9 @@ import Testing
       "TitledDiscriminatedMembers", "TitledMembers", "Token", "TracingConfiguration",
       "TracingConfiguration2", "TrackEntry", "TreatmentChoice", "TreatmentRecord", "TreeNode",
       "Truck", "UnexpectedFailure", "UniqueRanking", "UniqueRosters", "UploadPetCertificateRequest",
-      "UploadPetDocumentRequest", "UpstreamFailure", "Vehicle", "Vessel", "WeeklyRestriction",
-      "WetFood", "WireNameShapes", "Workspace", "WorkspaceChannels", "Wrapper", "WrapperInner",
+      "UploadPetDocumentRequest", "UpstreamFailure", "Vehicle", "WarehouseStockEntryCafe",
+      "WeeklyRestriction", "WetFood", "WireNameShapes", "Workspace", "WorkspaceChannels", "Wrapper",
+      "WrapperInner",
     ]
     for name in ["README.md", "SKILLS.md"] {
       for fence in swiftFences(try rootFile(name)) {

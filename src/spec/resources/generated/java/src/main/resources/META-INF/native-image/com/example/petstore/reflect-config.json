@@ -240,15 +240,6 @@
     "allPublicMethods": true
   },
   {
-    "name": "com.example.petstore.models.Boat",
-    "allDeclaredConstructors": true,
-    "allDeclaredFields": true,
-    "allDeclaredMethods": true,
-    "allPublicConstructors": true,
-    "allPublicFields": true,
-    "allPublicMethods": true
-  },
-  {
     "name": "com.example.petstore.models.Bucket",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -1889,15 +1880,6 @@
     "allPublicMethods": true
   },
   {
-    "name": "com.example.petstore.models.Ship",
-    "allDeclaredConstructors": true,
-    "allDeclaredFields": true,
-    "allDeclaredMethods": true,
-    "allPublicConstructors": true,
-    "allPublicFields": true,
-    "allPublicMethods": true
-  },
-  {
     "name": "com.example.petstore.models.Shipment",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -2384,7 +2366,7 @@
     "allPublicMethods": true
   },
   {
-    "name": "com.example.petstore.models.Vessel",
+    "name": "com.example.petstore.models.WarehouseStockEntryCafe",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
     "allDeclaredMethods": true,

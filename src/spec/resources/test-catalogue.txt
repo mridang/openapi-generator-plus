@@ -1392,6 +1392,7 @@ models021 | Each member of an integer-backed enum carries its declared number as
 models022 | A generated model whose schema allows undeclared properties reports that it does.
 models023 | Undeclared keys whose names match the SDK's own method or internal names are kept as additional properties and not treated as methods or internals.
 models024 | A newly built model leaves its optional properties unset.
+models030 | A schema whose key has dots, a hyphen and an accented letter is one model with a plain ASCII name, and it reads its JSON.
 metadata001 | The README carries an API information section with the spec metadata.
 misc001 | Replacing the access token while other callers read authentication headers is race-free, and each read gets one complete token that was set, which is then the token used.
 misc002 | A trace propagator the caller registers is the one used to inject trace context into requests, and headers already present on the request are kept.

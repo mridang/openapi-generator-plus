@@ -234,6 +234,7 @@ class PetstoreClient\Models\Employee implements Ds\Hashable, Stringable | models
 class PetstoreClient\Models\Environment implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Error implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Freeform implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\WarehouseStockEntryCafe implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\GetWorkspaceWindowParameter implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\IPAM implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\LabelFilter implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections

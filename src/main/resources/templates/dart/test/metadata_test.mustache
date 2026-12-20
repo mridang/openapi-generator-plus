@@ -264,6 +264,13 @@ void main() {
       expect(parsed, isEmpty);
     });
 
+    test('a schema named with dots, a hyphen and an accent is one model with a plain name', tags: ['models030'], () {
+      final model = WarehouseStockEntryCafe.fromJson(
+        jsonDecode('{"label":"x"}') as Map<String, dynamic>,
+      );
+      expect(model.label, 'x');
+    });
+
     test('deserializes additional string properties', tags: ['models004'], () {
       final jsonData =
           '{"createdAt":"2024-01-15T10:30:00+00:00","customField":"customValue","count":"42"}';

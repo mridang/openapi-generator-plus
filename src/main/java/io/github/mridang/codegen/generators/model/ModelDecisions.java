@@ -89,7 +89,11 @@ public final class ModelDecisions {
             typeOrder.add(id);
             typeBases.add(NamePipeline.typeName(rawTypeName(id, graph.models().get(id), descriptor), descriptor, input));
         }
-        List<String> uniqueTypes = NamePipeline.uniqueTypes(typeBases);
+        List<String> typeKeys = new ArrayList<>(typeOrder.size());
+        for (ModelId id : typeOrder) {
+            typeKeys.add(id.key());
+        }
+        List<String> uniqueTypes = NamePipeline.uniqueTypes(typeBases, typeKeys);
         Map<String, String> resolvedTypes = new HashMap<>();
         for (int i = 0; i < uniqueTypes.size(); i++) {
             resolvedTypes.put(typeOrder.get(i).key(), uniqueTypes.get(i));

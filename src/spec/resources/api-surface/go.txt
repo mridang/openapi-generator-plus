@@ -376,9 +376,6 @@ field petstore/pkg/models.BinaryVault.Seal *[]byte `json:"seal,omitempty"`
 field petstore/pkg/models.BinaryVault.Shards *[][]byte `json:"shards,omitempty"`
 field petstore/pkg/models.Blobs.AdditionalProperties map[string][]byte `json:"-"`
 field petstore/pkg/models.Blobs.Label *string `json:"label,omitempty"`
-field petstore/pkg/models.Boat.OarCount *int32 `json:"oarCount,omitempty"`
-field petstore/pkg/models.Boat.Registration string `json:"registration"`
-field petstore/pkg/models.Boat.VesselType *string `json:"vesselType,omitempty"`
 field petstore/pkg/models.Car.DoorCount int32 `json:"doorCount"`
 field petstore/pkg/models.Car.Plate string `json:"plate"`
 field petstore/pkg/models.Car.VehicleType string `json:"vehicleType"`
@@ -706,9 +703,6 @@ field petstore/pkg/models.ShelfCounts.ByBin *map[string]int64 `json:"byBin,omite
 field petstore/pkg/models.ShelfCounts.Counts *[]int64 `json:"counts,omitempty"`
 field petstore/pkg/models.ShelfLabel.Text *string `json:"text,omitempty"`
 field petstore/pkg/models.ShelfSlot.Aisle *string `json:"aisle,omitempty"`
-field petstore/pkg/models.Ship.Registration string `json:"registration"`
-field petstore/pkg/models.Ship.Tonnage int32 `json:"tonnage"`
-field petstore/pkg/models.Ship.VesselType *string `json:"vesselType,omitempty"`
 field petstore/pkg/models.Shipment.CustomsCode *string `json:"customsCode,omitempty"`
 field petstore/pkg/models.Shipment.Kind string `json:"kind"`
 field petstore/pkg/models.Shipment.Postcode *string `json:"postcode,omitempty"`
@@ -779,6 +773,7 @@ field petstore/pkg/models.UploadPetDocumentRequest.Swatch *petstore/pkg/models.S
 field petstore/pkg/models.UploadPetDocumentRequest.TakenAt *petstore/pkg/models.DateTime `json:"takenAt,omitempty"`
 field petstore/pkg/models.UpstreamFailure.Code *int32 `json:"code,omitempty"`
 field petstore/pkg/models.UpstreamFailure.Message *string `json:"message,omitempty"`
+field petstore/pkg/models.WarehouseStockEntryCafe.Label *string `json:"label,omitempty"`
 field petstore/pkg/models.WeeklyRestriction.StartDayOfWeek *int64 `json:"start_day_of_week,omitempty"`
 field petstore/pkg/models.WetFood.FoodType string `json:"foodType"`
 field petstore/pkg/models.WetFood.VolumeMl int32 `json:"volumeMl"`
@@ -1135,7 +1130,6 @@ func petstore/pkg/models.NewAuditShelvesResponseFromAnyMap(map[string]any) petst
 func petstore/pkg/models.NewAuditShelvesResponseFromShelfSlotSlice([]petstore/pkg/models.ShelfSlot) petstore/pkg/models.AuditShelvesResponse
 func petstore/pkg/models.NewBinaryVault() *petstore/pkg/models.BinaryVault
 func petstore/pkg/models.NewBlobs() *petstore/pkg/models.Blobs
-func petstore/pkg/models.NewBoat(string) *petstore/pkg/models.Boat
 func petstore/pkg/models.NewCar(string, int32) *petstore/pkg/models.Car
 func petstore/pkg/models.NewCatalogEntry(any) petstore/pkg/models.CatalogEntry
 func petstore/pkg/models.NewCatalogEntryBase(string) *petstore/pkg/models.CatalogEntryBase
@@ -1338,7 +1332,6 @@ func petstore/pkg/models.NewShapeFromSquare(petstore/pkg/models.Square) petstore
 func petstore/pkg/models.NewShelfCounts() *petstore/pkg/models.ShelfCounts
 func petstore/pkg/models.NewShelfLabel() *petstore/pkg/models.ShelfLabel
 func petstore/pkg/models.NewShelfSlot() *petstore/pkg/models.ShelfSlot
-func petstore/pkg/models.NewShip(string, int32) *petstore/pkg/models.Ship
 func petstore/pkg/models.NewShipment(string) *petstore/pkg/models.Shipment
 func petstore/pkg/models.NewSlot() *petstore/pkg/models.Slot
 func petstore/pkg/models.NewSlotChoice(any) petstore/pkg/models.SlotChoice
@@ -1404,9 +1397,7 @@ func petstore/pkg/models.NewUpstreamFailure() *petstore/pkg/models.UpstreamFailu
 func petstore/pkg/models.NewVehicle(any) petstore/pkg/models.Vehicle
 func petstore/pkg/models.NewVehicleFromCar(petstore/pkg/models.Car) petstore/pkg/models.Vehicle
 func petstore/pkg/models.NewVehicleFromTruck(petstore/pkg/models.Truck) petstore/pkg/models.Vehicle
-func petstore/pkg/models.NewVessel(any) petstore/pkg/models.Vessel
-func petstore/pkg/models.NewVesselFromBoat(petstore/pkg/models.Boat) petstore/pkg/models.Vessel
-func petstore/pkg/models.NewVesselFromShip(petstore/pkg/models.Ship) petstore/pkg/models.Vessel
+func petstore/pkg/models.NewWarehouseStockEntryCafe() *petstore/pkg/models.WarehouseStockEntryCafe
 func petstore/pkg/models.NewWeeklyRestriction() *petstore/pkg/models.WeeklyRestriction
 func petstore/pkg/models.NewWetFood(int32) *petstore/pkg/models.WetFood
 func petstore/pkg/models.NewWireNameShapes() *petstore/pkg/models.WireNameShapes
@@ -1943,8 +1934,6 @@ method (*petstore/pkg/models.BinaryVault).Equal(*petstore/pkg/models.BinaryVault
 method (*petstore/pkg/models.BinaryVault).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Blobs).Equal(*petstore/pkg/models.Blobs) bool
 method (*petstore/pkg/models.Blobs).UnmarshalJSON([]byte) error
-method (*petstore/pkg/models.Boat).Equal(*petstore/pkg/models.Boat) bool
-method (*petstore/pkg/models.Boat).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Bucket).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Car).Equal(*petstore/pkg/models.Car) bool
 method (*petstore/pkg/models.Car).UnmarshalJSON([]byte) error
@@ -2275,8 +2264,6 @@ method (*petstore/pkg/models.ShelfLabel).Equal(*petstore/pkg/models.ShelfLabel) 
 method (*petstore/pkg/models.ShelfLabel).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.ShelfSlot).Equal(*petstore/pkg/models.ShelfSlot) bool
 method (*petstore/pkg/models.ShelfSlot).UnmarshalJSON([]byte) error
-method (*petstore/pkg/models.Ship).Equal(*petstore/pkg/models.Ship) bool
-method (*petstore/pkg/models.Ship).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Shipment).Equal(*petstore/pkg/models.Shipment) bool
 method (*petstore/pkg/models.Shipment).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Slot).Equal(*petstore/pkg/models.Slot) bool
@@ -2376,8 +2363,8 @@ method (*petstore/pkg/models.UpstreamFailure).Equal(*petstore/pkg/models.Upstrea
 method (*petstore/pkg/models.UpstreamFailure).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Vehicle).Equal(*petstore/pkg/models.Vehicle) bool
 method (*petstore/pkg/models.Vehicle).UnmarshalJSON([]byte) error
-method (*petstore/pkg/models.Vessel).Equal(*petstore/pkg/models.Vessel) bool
-method (*petstore/pkg/models.Vessel).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.WarehouseStockEntryCafe).Equal(*petstore/pkg/models.WarehouseStockEntryCafe) bool
+method (*petstore/pkg/models.WarehouseStockEntryCafe).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.WeeklyRestriction).Equal(*petstore/pkg/models.WeeklyRestriction) bool
 method (*petstore/pkg/models.WeeklyRestriction).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.WetFood).Equal(*petstore/pkg/models.WetFood) bool
@@ -2701,13 +2688,6 @@ method (petstore/pkg/models.Blobs).String() string
 method (petstore/pkg/models.Blobs).WithAdditionalProperties(map[string][]byte) petstore/pkg/models.Blobs
 method (petstore/pkg/models.Blobs).WithLabel(string) petstore/pkg/models.Blobs
 method (petstore/pkg/models.Blobs).WithoutLabel() petstore/pkg/models.Blobs
-method (petstore/pkg/models.Boat).MarshalJSON() ([]byte, error)
-method (petstore/pkg/models.Boat).String() string
-method (petstore/pkg/models.Boat).WithOarCount(int32) petstore/pkg/models.Boat
-method (petstore/pkg/models.Boat).WithRegistration(string) petstore/pkg/models.Boat
-method (petstore/pkg/models.Boat).WithVesselType(string) petstore/pkg/models.Boat
-method (petstore/pkg/models.Boat).WithoutOarCount() petstore/pkg/models.Boat
-method (petstore/pkg/models.Boat).WithoutVesselType() petstore/pkg/models.Boat
 method (petstore/pkg/models.Bucket).IsValid() bool
 method (petstore/pkg/models.Bucket).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Bucket).String() string
@@ -3823,12 +3803,6 @@ method (petstore/pkg/models.ShelfSlot).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.ShelfSlot).String() string
 method (petstore/pkg/models.ShelfSlot).WithAisle(string) petstore/pkg/models.ShelfSlot
 method (petstore/pkg/models.ShelfSlot).WithoutAisle() petstore/pkg/models.ShelfSlot
-method (petstore/pkg/models.Ship).MarshalJSON() ([]byte, error)
-method (petstore/pkg/models.Ship).String() string
-method (petstore/pkg/models.Ship).WithRegistration(string) petstore/pkg/models.Ship
-method (petstore/pkg/models.Ship).WithTonnage(int32) petstore/pkg/models.Ship
-method (petstore/pkg/models.Ship).WithVesselType(string) petstore/pkg/models.Ship
-method (petstore/pkg/models.Ship).WithoutVesselType() petstore/pkg/models.Ship
 method (petstore/pkg/models.Shipment).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Shipment).String() string
 method (petstore/pkg/models.Shipment).WithCustomsCode(string) petstore/pkg/models.Shipment
@@ -4121,12 +4095,10 @@ method (petstore/pkg/models.Vehicle).AsTruck() (petstore/pkg/models.Truck, bool)
 method (petstore/pkg/models.Vehicle).IsCar() bool
 method (petstore/pkg/models.Vehicle).IsTruck() bool
 method (petstore/pkg/models.Vehicle).MarshalJSON() ([]byte, error)
-method (petstore/pkg/models.Vessel).ActualInstance() any
-method (petstore/pkg/models.Vessel).AsBoat() (petstore/pkg/models.Boat, bool)
-method (petstore/pkg/models.Vessel).AsShip() (petstore/pkg/models.Ship, bool)
-method (petstore/pkg/models.Vessel).IsBoat() bool
-method (petstore/pkg/models.Vessel).IsShip() bool
-method (petstore/pkg/models.Vessel).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.WarehouseStockEntryCafe).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.WarehouseStockEntryCafe).String() string
+method (petstore/pkg/models.WarehouseStockEntryCafe).WithLabel(string) petstore/pkg/models.WarehouseStockEntryCafe
+method (petstore/pkg/models.WarehouseStockEntryCafe).WithoutLabel() petstore/pkg/models.WarehouseStockEntryCafe
 method (petstore/pkg/models.WeeklyRestriction).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.WeeklyRestriction).String() string
 method (petstore/pkg/models.WeeklyRestriction).WithStartDayOfWeek(int64) petstore/pkg/models.WeeklyRestriction
@@ -4711,7 +4683,6 @@ type petstore/pkg/models.AuditShelvesResponse struct
 type petstore/pkg/models.Availability string
 type petstore/pkg/models.BinaryVault struct
 type petstore/pkg/models.Blobs struct
-type petstore/pkg/models.Boat struct
 type petstore/pkg/models.Bucket int
 type petstore/pkg/models.Car struct
 type petstore/pkg/models.CatalogEntry struct
@@ -4897,7 +4868,6 @@ type petstore/pkg/models.Shape struct
 type petstore/pkg/models.ShelfCounts struct
 type petstore/pkg/models.ShelfLabel struct
 type petstore/pkg/models.ShelfSlot struct
-type petstore/pkg/models.Ship struct
 type petstore/pkg/models.Shipment struct
 type petstore/pkg/models.Slot struct
 type petstore/pkg/models.SlotChoice struct
@@ -4954,7 +4924,7 @@ type petstore/pkg/models.UploadPetDocumentRequest struct
 type petstore/pkg/models.UploadPetDocumentRequestDocumentTypeEnum string
 type petstore/pkg/models.UpstreamFailure struct
 type petstore/pkg/models.Vehicle struct
-type petstore/pkg/models.Vessel struct
+type petstore/pkg/models.WarehouseStockEntryCafe struct
 type petstore/pkg/models.WeeklyRestriction struct
 type petstore/pkg/models.WetFood struct
 type petstore/pkg/models.WireNameShapes struct

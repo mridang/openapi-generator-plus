@@ -62,6 +62,7 @@ what this project does (link the decision), what the other tool does, and the ve
 | Generated docs and examples | | | |
 | Runtime dependencies | | | |
 | Portability targets (wasm, AOT, browser) | | | |
+| Model names for dotted, long and symbol keys | | | |
 
 ## Method log
 
@@ -72,3 +73,9 @@ what this project does (link the decision), what the other tool does, and the ve
 * swift-openapi-generator, commit a800057 (Swift): `swift-openapi-generator.md`; docs and source read
   from a shallow clone. The generator was not run (the dependency fetch stalled in the swift:6.2.4
   container), so every row about its generated output is not verified.
+* Model names (#282): OpenAPI Generator 7.14.0, Kiota, oapi-codegen, openapi-typescript and
+  openapi-python-client read at source level from their raw files at the versions on `model-names.md`
+  (read, not run); Fern, Speakeasy and Stainless from their public docs only. Not verified: Kiota for
+  hyphens, `$` and accents, OpenAPI Generator for `$` and accents, any length limit in any tool, and
+  Stainless's rules. Our own side was run: every ASCII punctuation key, accented and non-Latin keys and
+  over-long keys through `toModelName` of all twelve generators.

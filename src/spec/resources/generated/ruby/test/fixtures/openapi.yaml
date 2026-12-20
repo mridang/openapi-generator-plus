@@ -5187,6 +5187,14 @@ components:
           - string
           - "null"
 
+    # A schema key with dots, a hyphen and an accented letter is one model with a plain name in every
+    # language (WarehouseStockEntryCafe), as the stock generator names it.
+    Warehouse.stock-entry.Café:
+      type: object
+      properties:
+        label:
+          type: string
+
     Freeform:
       type: object
       properties:

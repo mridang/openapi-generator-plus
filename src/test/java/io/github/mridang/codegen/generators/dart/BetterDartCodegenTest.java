@@ -497,7 +497,7 @@ class BetterDartCodegenTest {
         .contains("pairFromJson(deserializeRaw(body))")
         .contains("enumWithHttpInfo(");
     assertThat(Files.readString(out.resolve("lib/src/models/holder.dart")))
-        .contains("import 'gap_widget.dart';");
+        .contains("import 'gap_widget2.dart';");
     assertThat(Files.readString(out.resolve("lib/src/models/loose.dart"))).doesNotContain("v is Object ||");
   }
 
