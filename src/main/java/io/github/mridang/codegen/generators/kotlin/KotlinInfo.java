@@ -98,6 +98,28 @@ public final class KotlinInfo {
         return value instanceof List ? (List<?>) value : List.of();
     }
 
+    /** The models one gigabyte of compiler heap holds: measured, the Cloudflare document needs about 13 GB for 10,273. */
+    static final int MODELS_PER_GIGABYTE = 800;
+
+    /** The least heap, in gigabytes, of the Gradle JVM that compiles the module. */
+    static final int MIN_HEAP_GIGABYTES = 4;
+
+    /**
+     * The heap, in gigabytes, the Gradle JVM gets: the Kotlin compiler runs in it, and its need grows with the
+     * number of serializable model classes in the one module.
+     *
+     * @return the heap in gigabytes
+     */
+    public int heapGigabytes() {
+        return heapGigabytes(properties.get("modelCount") instanceof Number
+                ? ((Number) properties.get("modelCount")).intValue()
+                : 0);
+    }
+
+    static int heapGigabytes(int modelCount) {
+        return Math.max(MIN_HEAP_GIGABYTES, (modelCount + MODELS_PER_GIGABYTE - 1) / MODELS_PER_GIGABYTE);
+    }
+
     /**
      * The version of the document, escaped for a comment.
      *

@@ -320,6 +320,14 @@ class PhpModelViewTest {
     }
 
     @Test
+    void theCopiesShareOneListOfTheArguments() {
+        final Map<?, ?> view = classView(plain());
+        assertEquals("name", first(view, "values").get("argName"));
+        assertEquals(List.of(true), view.get("valuesBlock"));
+        assertEquals(false, first(view, "copies").containsKey("copyArguments"));
+    }
+
+    @Test
     void aClassWithAPasswordMasksIt() {
         Map<?, ?> view = classView(model(decided(object(props("pw", string("password")), "pw"))));
         assertEquals(List.of("pw"), first(view, "maskings").get("secrets"));

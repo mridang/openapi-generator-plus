@@ -52,12 +52,7 @@ class TicketSettings implements \Ds\Hashable, \Stringable
      */
     public function withOptions(?\PetstoreClient\Models\SubmitTicketOptionsModel $options): self
     {
-        return new self(
-            options: $options,
-            server: $this->server,
-            pace: $this->pace,
-            proof: $this->proof,
-        );
+        return new self(...[...$this->values(), 'options' => $options]);
     }
 
     /**
@@ -65,12 +60,7 @@ class TicketSettings implements \Ds\Hashable, \Stringable
      */
     public function withServer(?\PetstoreClient\Models\GetStagingPetInfoServerModel $server): self
     {
-        return new self(
-            options: $this->options,
-            server: $server,
-            pace: $this->pace,
-            proof: $this->proof,
-        );
+        return new self(...[...$this->values(), 'server' => $server]);
     }
 
     /**
@@ -78,12 +68,7 @@ class TicketSettings implements \Ds\Hashable, \Stringable
      */
     public function withPace(?\PetstoreClient\Models\TicketSettingsPace $pace): self
     {
-        return new self(
-            options: $this->options,
-            server: $this->server,
-            pace: $pace,
-            proof: $this->proof,
-        );
+        return new self(...[...$this->values(), 'pace' => $pace]);
     }
 
     /**
@@ -91,12 +76,23 @@ class TicketSettings implements \Ds\Hashable, \Stringable
      */
     public function withProof(?\PetstoreClient\Models\TicketProof $proof): self
     {
-        return new self(
-            options: $this->options,
-            server: $this->server,
-            pace: $this->pace,
-            proof: $proof,
-        );
+        return new self(...[...$this->values(), 'proof' => $proof]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{options: ?\PetstoreClient\Models\SubmitTicketOptionsModel, server: ?\PetstoreClient\Models\GetStagingPetInfoServerModel, pace: ?\PetstoreClient\Models\TicketSettingsPace, proof: ?\PetstoreClient\Models\TicketProof}
+     */
+    private function values(): array
+    {
+        return [
+            'options' => $this->options,
+            'server' => $this->server,
+            'pace' => $this->pace,
+            'proof' => $this->proof,
+        ];
     }
 
     /**

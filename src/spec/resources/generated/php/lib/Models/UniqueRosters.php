@@ -41,9 +41,19 @@ class UniqueRosters implements \Ds\Hashable, \Stringable
      */
     public function withRosters(?\Ds\Set $rosters): self
     {
-        return new self(
-            rosters: $rosters,
-        );
+        return new self(...[...$this->values(), 'rosters' => $rosters]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{rosters: \Ds\Set<\PetstoreClient\Models\CrewRoster>|null}
+     */
+    private function values(): array
+    {
+        return [
+            'rosters' => $this->rosters,
+        ];
     }
 
     /**

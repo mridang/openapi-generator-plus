@@ -1882,16 +1882,12 @@ impl PetApi {
                     "form",
                     true,
                 ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("status".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("status".to_string(), v, false));
-                            }
-                        }
-                    }
+                    value_serializer::push_serialized_query(
+                        &mut query_params,
+                        "status",
+                        serialized,
+                        false,
+                    );
                 }
             }
         }
@@ -1909,26 +1905,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "bornAfter",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "chrono::NaiveDate",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("bornAfter".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("bornAfter".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "bornAfter",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -1939,26 +1926,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "2ndPage",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "i32",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("2ndPage".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("2ndPage".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "2ndPage",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -2731,30 +2709,21 @@ impl PetApi {
             for (k, v) in pairs {
                 query_params.push((k, v, false));
             }
-        } else if let Some(serialized) = value_serializer::serialize_styled(
-            "category",
-            Some(&object_serializer::stringify_param(
-                &opts.category,
+        } else {
+            value_serializer::push_styled_query(
+                &mut query_params,
+                "category",
+                Some(&object_serializer::stringify_param(
+                    &opts.category,
+                    "form",
+                    true,
+                )?),
+                None,
+                "",
                 "form",
                 true,
-            )?),
-            None,
-            "query",
-            "String",
-            "",
-            "form",
-            true,
-        ) {
-            match serialized {
-                SerializedValue::Single(v) => {
-                    query_params.push(("category".to_string(), v, false));
-                }
-                SerializedValue::Multi(values) => {
-                    for v in values {
-                        query_params.push(("category".to_string(), v, false));
-                    }
-                }
-            }
+                false,
+            );
         }
 
         let mut header_params: HashMap<String, String> = HashMap::new();
@@ -2914,16 +2883,12 @@ impl PetApi {
                     "form",
                     true,
                 ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("note".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("note".to_string(), v, false));
-                            }
-                        }
-                    }
+                    value_serializer::push_serialized_query(
+                        &mut query_params,
+                        "note",
+                        serialized,
+                        false,
+                    );
                 }
             }
         }
@@ -2958,16 +2923,12 @@ impl PetApi {
                     "form",
                     true,
                 ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("rank".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("rank".to_string(), v, false));
-                            }
-                        }
-                    }
+                    value_serializer::push_serialized_query(
+                        &mut query_params,
+                        "rank",
+                        serialized,
+                        false,
+                    );
                 }
             }
         }
@@ -3637,32 +3598,16 @@ impl PetApi {
         if let Some(opts) = options {
             if let Some(ref val) = opts.days {
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
-                let object_pairs: Option<Vec<(String, String)>> = None;
-                if let Some(pairs) = object_pairs {
-                    for (k, v) in pairs {
-                        query_params.push((k, v, false));
-                    }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
+                value_serializer::push_styled_query(
+                    &mut query_params,
                     "days",
                     None,
                     Some(&items),
-                    "query",
-                    "Vec<chrono::NaiveDate>",
                     "multi",
                     "form",
                     true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("days".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("days".to_string(), v, false));
-                            }
-                        }
-                    }
-                }
+                    false,
+                );
             }
         }
 
@@ -3883,63 +3828,31 @@ impl PetApi {
         if let Some(opts) = options {
             if let Some(ref val) = opts.colors {
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
-                let object_pairs: Option<Vec<(String, String)>> = None;
-                if let Some(pairs) = object_pairs {
-                    for (k, v) in pairs {
-                        query_params.push((k, v, false));
-                    }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
+                value_serializer::push_styled_query(
+                    &mut query_params,
                     "colors",
                     None,
                     Some(&items),
-                    "query",
-                    "Vec<String>",
                     "pipes",
                     "pipeDelimited",
                     false,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("colors".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("colors".to_string(), v, false));
-                            }
-                        }
-                    }
-                }
+                    false,
+                );
             }
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.sizes {
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
-                let object_pairs: Option<Vec<(String, String)>> = None;
-                if let Some(pairs) = object_pairs {
-                    for (k, v) in pairs {
-                        query_params.push((k, v, false));
-                    }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
+                value_serializer::push_styled_query(
+                    &mut query_params,
                     "sizes",
                     None,
                     Some(&items),
-                    "query",
-                    "Vec<String>",
                     "ssv",
                     "spaceDelimited",
                     false,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("sizes".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("sizes".to_string(), v, false));
-                            }
-                        }
-                    }
-                }
+                    false,
+                );
             }
         }
         if let Some(opts) = options {
@@ -3954,16 +3867,12 @@ impl PetApi {
                     "form",
                     true,
                 ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("filter".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("filter".to_string(), v, false));
-                            }
-                        }
-                    }
+                    value_serializer::push_serialized_query(
+                        &mut query_params,
+                        "filter",
+                        serialized,
+                        false,
+                    );
                 }
             }
         }
@@ -3974,26 +3883,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, true));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "revision",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "String",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("revision".to_string(), v, true));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("revision".to_string(), v, true));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "revision",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        true,
+                    );
                 }
             }
         }
@@ -4004,26 +3904,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "criteria",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "PetCriteria",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("criteria".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("criteria".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "criteria",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -4034,26 +3925,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "criteriaCsv",
-                    Some(&object_serializer::stringify_param(val, "form", false)?),
-                    None,
-                    "query",
-                    "PetCriteria",
-                    "",
-                    "form",
-                    false,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("criteriaCsv".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("criteriaCsv".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "criteriaCsv",
+                        Some(&object_serializer::stringify_param(val, "form", false)?),
+                        None,
+                        "",
+                        "form",
+                        false,
+                        false,
+                    );
                 }
             }
         }
@@ -4071,26 +3953,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "fingerprint",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "Vec<u8>",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("fingerprint".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("fingerprint".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "fingerprint",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -4343,26 +4216,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "cursor",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "String",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("cursor".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("cursor".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "cursor",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -4472,26 +4336,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "bucket",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "Bucket",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("bucket".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("bucket".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "bucket",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -4502,26 +4357,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "limit",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "i32",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("limit".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("limit".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "limit",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -4532,26 +4378,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "cursor",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "String",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("cursor".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("cursor".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "cursor",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -4696,26 +4533,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "since",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "String",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("since".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("since".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "since",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -4862,26 +4690,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "limit",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "i32",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("limit".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("limit".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "limit",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -5026,26 +4845,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "cursor",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "String",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("cursor".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("cursor".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "cursor",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -5154,26 +4964,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "limit",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "i32",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("limit".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("limit".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "limit",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -5320,26 +5121,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "pos",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "String",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("pos".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("pos".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "pos",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -5484,26 +5276,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "offset",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "i32",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("offset".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("offset".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "offset",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -5514,26 +5297,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "limit",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "i32",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("limit".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("limit".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "limit",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -5684,26 +5458,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "page",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "i32",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("page".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("page".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "page",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -5714,26 +5479,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "per_page",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "i32",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("per_page".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("per_page".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "per_page",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -5884,26 +5640,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "starting_after",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "String",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("starting_after".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("starting_after".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "starting_after",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -5914,26 +5661,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "limit",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "i32",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("limit".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("limit".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "limit",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -6487,30 +6225,21 @@ impl PetApi {
             for (k, v) in pairs {
                 query_params.push((k, v, false));
             }
-        } else if let Some(serialized) = value_serializer::serialize_styled(
-            "callbackUri",
-            Some(&object_serializer::stringify_param(
-                &opts.callback_uri,
+        } else {
+            value_serializer::push_styled_query(
+                &mut query_params,
+                "callbackUri",
+                Some(&object_serializer::stringify_param(
+                    &opts.callback_uri,
+                    "form",
+                    true,
+                )?),
+                None,
+                "",
                 "form",
                 true,
-            )?),
-            None,
-            "query",
-            "String",
-            "",
-            "form",
-            true,
-        ) {
-            match serialized {
-                SerializedValue::Single(v) => {
-                    query_params.push(("callbackUri".to_string(), v, false));
-                }
-                SerializedValue::Multi(values) => {
-                    for v in values {
-                        query_params.push(("callbackUri".to_string(), v, false));
-                    }
-                }
-            }
+                false,
+            );
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.filter {
@@ -6519,26 +6248,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "filter",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "crate::json_value::JsonValue",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("filter".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("filter".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "filter",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -6664,26 +6384,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "snoozeMinutes",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "i64",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("snoozeMinutes".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("snoozeMinutes".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "snoozeMinutes",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -6705,30 +6416,21 @@ impl PetApi {
             for (k, v) in pairs {
                 query_params.push((k, v, false));
             }
-        } else if let Some(serialized) = value_serializer::serialize_styled(
-            "channel",
-            Some(&object_serializer::stringify_param(
-                &opts.channel,
+        } else {
+            value_serializer::push_styled_query(
+                &mut query_params,
+                "channel",
+                Some(&object_serializer::stringify_param(
+                    &opts.channel,
+                    "form",
+                    true,
+                )?),
+                None,
+                "",
                 "form",
                 true,
-            )?),
-            None,
-            "query",
-            "String",
-            "",
-            "form",
-            true,
-        ) {
-            match serialized {
-                SerializedValue::Single(v) => {
-                    query_params.push(("channel".to_string(), v, false));
-                }
-                SerializedValue::Multi(values) => {
-                    for v in values {
-                        query_params.push(("channel".to_string(), v, false));
-                    }
-                }
-            }
+                false,
+            );
         }
 
         let mut header_params: HashMap<String, String> = HashMap::new();
@@ -6869,122 +6571,65 @@ impl PetApi {
             for (k, v) in pairs {
                 query_params.push((k, v, false));
             }
-        } else if let Some(serialized) = value_serializer::serialize_styled(
-            "owner",
-            Some(&object_serializer::stringify_param(
-                &opts.owner,
+        } else {
+            value_serializer::push_styled_query(
+                &mut query_params,
+                "owner",
+                Some(&object_serializer::stringify_param(
+                    &opts.owner,
+                    "form",
+                    true,
+                )?),
+                None,
+                "",
                 "form",
                 true,
-            )?),
-            None,
-            "query",
-            "String",
-            "",
-            "form",
-            true,
-        ) {
-            match serialized {
-                SerializedValue::Single(v) => {
-                    query_params.push(("owner".to_string(), v, false));
-                }
-                SerializedValue::Multi(values) => {
-                    for v in values {
-                        query_params.push(("owner".to_string(), v, false));
-                    }
-                }
-            }
+                false,
+            );
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.tags {
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
-                let object_pairs: Option<Vec<(String, String)>> = None;
-                if let Some(pairs) = object_pairs {
-                    for (k, v) in pairs {
-                        query_params.push((k, v, false));
-                    }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
+                value_serializer::push_styled_query(
+                    &mut query_params,
                     "tags",
                     None,
                     Some(&items),
-                    "query",
-                    "Vec<String>",
                     "multi",
                     "form",
                     true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("tags".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("tags".to_string(), v, false));
-                            }
-                        }
-                    }
-                }
+                    false,
+                );
             }
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.ids {
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
-                let object_pairs: Option<Vec<(String, String)>> = None;
-                if let Some(pairs) = object_pairs {
-                    for (k, v) in pairs {
-                        query_params.push((k, v, false));
-                    }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
+                value_serializer::push_styled_query(
+                    &mut query_params,
                     "ids",
                     None,
                     Some(&items),
-                    "query",
-                    "Vec<i64>",
                     "multi",
                     "form",
                     true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("ids".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("ids".to_string(), v, false));
-                            }
-                        }
-                    }
-                }
+                    false,
+                );
             }
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.owners {
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
-                let object_pairs: Option<Vec<(String, String)>> = None;
-                if let Some(pairs) = object_pairs {
-                    for (k, v) in pairs {
-                        query_params.push((k, v, false));
-                    }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
+                value_serializer::push_styled_query(
+                    &mut query_params,
                     "owners",
                     None,
                     Some(&items),
-                    "query",
-                    "Vec<Tag>",
                     "multi",
                     "form",
                     true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("owners".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("owners".to_string(), v, false));
-                            }
-                        }
-                    }
-                }
+                    false,
+                );
             }
         }
         if let Some(opts) = options {
@@ -6994,26 +6639,17 @@ impl PetApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "cursor",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "String",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("cursor".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("cursor".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "cursor",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }

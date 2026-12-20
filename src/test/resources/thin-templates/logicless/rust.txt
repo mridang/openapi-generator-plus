@@ -559,3 +559,4 @@ loop decided.clientWhenSecuritySchemeDescriptions
 loop decided.clientWhenSecuritySchemeEnvVars
 loop decided.clientWhenServers
 loop decided.clientWhenSseStreamOperation
+loop rustClient.constraintTables

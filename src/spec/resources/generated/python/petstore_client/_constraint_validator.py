@@ -19,33 +19,14 @@ from typing import Any, Callable, Dict, NoReturn, Optional, Pattern
 from petstore_client.models.allowance import Allowance
 from petstore_client.models.allowance_badge import AllowanceBadge
 from petstore_client.models.allowance_tier import AllowanceTier
-from petstore_client.models.day_restriction import DayRestriction
-from petstore_client.models.dossier_letter import DossierLetter
-from petstore_client.models.dossier_parcel import DossierParcel
-from petstore_client.models.dossier_signer import DossierSigner
-from petstore_client.models.edge_cases import EdgeCases
 from petstore_client.models.memo import Memo
 from petstore_client.models.order import Order
 from petstore_client.models.pet import Pet
-from petstore_client.models.pet_after_page import PetAfterPage
-from petstore_client.models.pet_archive_page import PetArchivePage
-from petstore_client.models.pet_catalog_page import PetCatalogPage
-from petstore_client.models.pet_match_page import PetMatchPage
-from petstore_client.models.pet_next_url_page import PetNextUrlPage
-from petstore_client.models.pet_offset_page import PetOffsetPage
-from petstore_client.models.pet_page_number_page import PetPageNumberPage
-from petstore_client.models.pet_passport import PetPassport
-from petstore_client.models.pet_store_catalog_entry_batch_of_revision_history_entries import (
-    PetStoreCatalogEntryBatchOfRevisionHistoryEntries,
-)
 from petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields import (
     PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
 )
 from petstore_client.models.pet_with_owner import PetWithOwner
-from petstore_client.models.price_bounds import PriceBounds
 from petstore_client.models.quota import Quota
-from petstore_client.models.weekly_restriction import WeeklyRestriction
-from petstore_client.models.wire_name_shapes import WireNameShapes
 
 _PATTERNS: Dict[str, Optional[Pattern[str]]] = {}
 
@@ -212,51 +193,6 @@ def _check_allowance_tier(value: Any, prefix: str) -> None:
             _refuse(path, "must be less than or equal to 18014398509481983")
 
 
-def _check_day_restriction(value: Any, prefix: str) -> None:
-    """Check a value of the DayRestriction model."""
-    field_value = getattr(value, "start_day_of_week", None)
-    if field_value is not None:
-        path = _join(prefix, "start_day_of_week")
-        if _is_number(field_value) and field_value < 1:
-            _refuse(path, "must be greater than or equal to 1")
-        if _is_number(field_value) and field_value > 7:
-            _refuse(path, "must be less than or equal to 7")
-
-
-def _check_dossier_letter(value: Any, prefix: str) -> None:
-    """Check a value of the DossierLetter model."""
-    field_value = getattr(value, "signer", None)
-    if field_value is not None:
-        path = _join(prefix, "signer")
-        _check_model(field_value, path)
-
-
-def _check_dossier_parcel(value: Any, prefix: str) -> None:
-    """Check a value of the DossierParcel model."""
-    field_value = getattr(value, "signer", None)
-    if field_value is not None:
-        path = _join(prefix, "signer")
-        _check_model(field_value, path)
-
-
-def _check_dossier_signer(value: Any, prefix: str) -> None:
-    """Check a value of the DossierSigner model."""
-    field_value = getattr(value, "initials", None)
-    if field_value is not None:
-        path = _join(prefix, "initials")
-        if isinstance(field_value, str) and len(field_value) > 10:
-            _refuse(path, "must be at most 10 characters long")
-
-
-def _check_edge_cases(value: Any, prefix: str) -> None:
-    """Check a value of the EdgeCases model."""
-    field_value = getattr(value, "slug", None)
-    if field_value is not None:
-        path = _join(prefix, "slug")
-        if isinstance(field_value, str) and not _matches(field_value, "^\\d+/[a-z]+$"):
-            _refuse(path, "must match the pattern ^\\d+/[a-z]+$")
-
-
 def _check_memo(value: Any, prefix: str) -> None:
     """Check a value of the Memo model."""
     field_value = getattr(value, "quota", None)
@@ -291,96 +227,6 @@ def _check_pet(value: Any, prefix: str) -> None:
             _refuse(path, "must match the pattern ^(?!admin)[a-z']+$")
 
 
-def _check_pet_after_page(value: Any, prefix: str) -> None:
-    """Check a value of the PetAfterPage model."""
-    field_value = getattr(value, "data", None)
-    if field_value is not None:
-        path = _join(prefix, "data")
-        if isinstance(field_value, (list, tuple, set, frozenset)):
-            for index, item in enumerate(field_value):
-                _check_model(item, f"{path}[{index}]")
-
-
-def _check_pet_archive_page(value: Any, prefix: str) -> None:
-    """Check a value of the PetArchivePage model."""
-    field_value = getattr(value, "items", None)
-    if field_value is not None:
-        path = _join(prefix, "items")
-        if isinstance(field_value, (list, tuple, set, frozenset)):
-            for index, item in enumerate(field_value):
-                _check_model(item, f"{path}[{index}]")
-
-
-def _check_pet_catalog_page(value: Any, prefix: str) -> None:
-    """Check a value of the PetCatalogPage model."""
-    field_value = getattr(value, "items", None)
-    if field_value is not None:
-        path = _join(prefix, "items")
-        if isinstance(field_value, (list, tuple, set, frozenset)):
-            for index, item in enumerate(field_value):
-                _check_model(item, f"{path}[{index}]")
-
-
-def _check_pet_match_page(value: Any, prefix: str) -> None:
-    """Check a value of the PetMatchPage model."""
-    field_value = getattr(value, "pets", None)
-    if field_value is not None:
-        path = _join(prefix, "pets")
-        if isinstance(field_value, (list, tuple, set, frozenset)):
-            for index, item in enumerate(field_value):
-                _check_model(item, f"{path}[{index}]")
-
-
-def _check_pet_next_url_page(value: Any, prefix: str) -> None:
-    """Check a value of the PetNextUrlPage model."""
-    field_value = getattr(value, "items", None)
-    if field_value is not None:
-        path = _join(prefix, "items")
-        if isinstance(field_value, (list, tuple, set, frozenset)):
-            for index, item in enumerate(field_value):
-                _check_model(item, f"{path}[{index}]")
-
-
-def _check_pet_offset_page(value: Any, prefix: str) -> None:
-    """Check a value of the PetOffsetPage model."""
-    field_value = getattr(value, "items", None)
-    if field_value is not None:
-        path = _join(prefix, "items")
-        if isinstance(field_value, (list, tuple, set, frozenset)):
-            for index, item in enumerate(field_value):
-                _check_model(item, f"{path}[{index}]")
-
-
-def _check_pet_page_number_page(value: Any, prefix: str) -> None:
-    """Check a value of the PetPageNumberPage model."""
-    field_value = getattr(value, "items", None)
-    if field_value is not None:
-        path = _join(prefix, "items")
-        if isinstance(field_value, (list, tuple, set, frozenset)):
-            for index, item in enumerate(field_value):
-                _check_model(item, f"{path}[{index}]")
-
-
-def _check_pet_passport(value: Any, prefix: str) -> None:
-    """Check a value of the PetPassport model."""
-    field_value = getattr(value, "pet", None)
-    if field_value is not None:
-        path = _join(prefix, "pet")
-        _check_model(field_value, path)
-
-
-def _check_pet_store_catalog_entry_batch_of_revision_history_entries(
-    value: Any, prefix: str
-) -> None:
-    """Check a value of the PetStoreCatalogEntryBatchOfRevisionHistoryEntries model."""
-    field_value = getattr(value, "entries", None)
-    if field_value is not None:
-        path = _join(prefix, "entries")
-        if isinstance(field_value, (list, tuple, set, frozenset)):
-            for index, item in enumerate(field_value):
-                _check_model(item, f"{path}[{index}]")
-
-
 def _check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields(
     value: Any, prefix: str
 ) -> None:
@@ -412,15 +258,6 @@ def _check_pet_with_owner(value: Any, prefix: str) -> None:
             _refuse(path, "must match the pattern ^(?!admin)[a-z']+$")
 
 
-def _check_price_bounds(value: Any, prefix: str) -> None:
-    """Check a value of the PriceBounds model."""
-    field_value = getattr(value, "amount", None)
-    if field_value is not None:
-        path = _join(prefix, "amount")
-        if _is_number(field_value) and field_value <= 0:
-            _refuse(path, "must be greater than 0")
-
-
 def _check_quota(value: Any, prefix: str) -> None:
     """Check a value of the Quota model."""
     field_value = getattr(value, "rate", None)
@@ -436,53 +273,14 @@ def _check_quota(value: Any, prefix: str) -> None:
                 _check_model(item, f"{path}[{index}]")
 
 
-def _check_weekly_restriction(value: Any, prefix: str) -> None:
-    """Check a value of the WeeklyRestriction model."""
-    field_value = getattr(value, "start_day_of_week", None)
-    if field_value is not None:
-        path = _join(prefix, "start_day_of_week")
-        if _is_number(field_value) and field_value < 1:
-            _refuse(path, "must be greater than or equal to 1")
-        if _is_number(field_value) and field_value > 7:
-            _refuse(path, "must be less than or equal to 7")
-
-
-def _check_wire_name_shapes(value: Any, prefix: str) -> None:
-    """Check a value of the WireNameShapes model."""
-    field_value = getattr(value, "code", None)
-    if field_value is not None:
-        path = _join(prefix, "code")
-        if isinstance(field_value, str) and not _matches(
-            field_value, "^[a-zA-Z-._%+-]+$"
-        ):
-            _refuse(path, "must match the pattern ^[a-zA-Z-._%+-]+$")
-
-
 _CHECKS: Dict[type, Callable[[Any, str], None]] = {
     Allowance: _check_allowance,
     AllowanceBadge: _check_allowance_badge,
     AllowanceTier: _check_allowance_tier,
-    DayRestriction: _check_day_restriction,
-    DossierLetter: _check_dossier_letter,
-    DossierParcel: _check_dossier_parcel,
-    DossierSigner: _check_dossier_signer,
-    EdgeCases: _check_edge_cases,
     Memo: _check_memo,
     Order: _check_order,
     Pet: _check_pet,
-    PetAfterPage: _check_pet_after_page,
-    PetArchivePage: _check_pet_archive_page,
-    PetCatalogPage: _check_pet_catalog_page,
-    PetMatchPage: _check_pet_match_page,
-    PetNextUrlPage: _check_pet_next_url_page,
-    PetOffsetPage: _check_pet_offset_page,
-    PetPageNumberPage: _check_pet_page_number_page,
-    PetPassport: _check_pet_passport,
-    PetStoreCatalogEntryBatchOfRevisionHistoryEntries: _check_pet_store_catalog_entry_batch_of_revision_history_entries,
     PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: _check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
     PetWithOwner: _check_pet_with_owner,
-    PriceBounds: _check_price_bounds,
     Quota: _check_quota,
-    WeeklyRestriction: _check_weekly_restriction,
-    WireNameShapes: _check_wire_name_shapes,
 }

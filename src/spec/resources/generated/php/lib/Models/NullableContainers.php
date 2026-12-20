@@ -74,12 +74,7 @@ class NullableContainers implements \Ds\Hashable, \Stringable
      */
     public function withLabels(?\Ds\Map $labels): self
     {
-        return new self(
-            labels: $labels,
-            counters: $this->counters,
-            tags: $this->tags,
-            aliases: $this->aliases,
-        );
+        return new self(...[...$this->values(), 'labels' => $labels]);
     }
 
     /**
@@ -89,12 +84,7 @@ class NullableContainers implements \Ds\Hashable, \Stringable
      */
     public function withTags(?\Ds\Vector $tags): self
     {
-        return new self(
-            labels: $this->labels,
-            counters: $this->counters,
-            tags: $tags,
-            aliases: $this->aliases,
-        );
+        return new self(...[...$this->values(), 'tags' => $tags]);
     }
 
     /**
@@ -104,12 +94,7 @@ class NullableContainers implements \Ds\Hashable, \Stringable
      */
     public function withAliases(?\Ds\Map $aliases): self
     {
-        return new self(
-            labels: $this->labels,
-            counters: $this->counters,
-            tags: $this->tags,
-            aliases: $aliases,
-        );
+        return new self(...[...$this->values(), 'aliases' => $aliases]);
     }
 
     /**
@@ -119,12 +104,23 @@ class NullableContainers implements \Ds\Hashable, \Stringable
      */
     public function withCounters(\Ds\Map $counters): self
     {
-        return new self(
-            labels: $this->labels,
-            counters: $counters,
-            tags: $this->tags,
-            aliases: $this->aliases,
-        );
+        return new self(...[...$this->values(), 'counters' => $counters]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{labels: \Ds\Map<string, string>|null, tags: \Ds\Vector<string>|null, aliases: \Ds\Map<string, string>|null, counters: \Ds\Map<string, int>|null}
+     */
+    private function values(): array
+    {
+        return [
+            'labels' => $this->labels,
+            'tags' => $this->tags,
+            'aliases' => $this->aliases,
+            'counters' => $this->counters,
+        ];
     }
 
     /**

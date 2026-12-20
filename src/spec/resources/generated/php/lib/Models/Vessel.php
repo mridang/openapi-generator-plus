@@ -85,10 +85,7 @@ class Vessel implements \Ds\Hashable, \Stringable
      */
     public function withVesselType(?string $vesselType): self
     {
-        return new self(
-            registration: $this->registration,
-            vesselType: $vesselType,
-        );
+        return new self(...[...$this->values(), 'vesselType' => $vesselType]);
     }
 
     /**
@@ -96,10 +93,20 @@ class Vessel implements \Ds\Hashable, \Stringable
      */
     public function withRegistration(string $registration): self
     {
-        return new self(
-            registration: $registration,
-            vesselType: $this->vesselType,
-        );
+        return new self(...[...$this->values(), 'registration' => $registration]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{vesselType: ?string, registration: string}
+     */
+    private function values(): array
+    {
+        return [
+            'vesselType' => $this->vesselType,
+            'registration' => $this->registration,
+        ];
     }
 
     /**

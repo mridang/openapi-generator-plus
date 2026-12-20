@@ -42,10 +42,7 @@ class Range implements \Ds\Hashable, \Stringable
      */
     public function withMin(?string $min): self
     {
-        return new self(
-            min: $min,
-            max: $this->max,
-        );
+        return new self(...[...$this->values(), 'min' => $min]);
     }
 
     /**
@@ -53,10 +50,20 @@ class Range implements \Ds\Hashable, \Stringable
      */
     public function withMax(?string $max): self
     {
-        return new self(
-            min: $this->min,
-            max: $max,
-        );
+        return new self(...[...$this->values(), 'max' => $max]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{min: ?string, max: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'min' => $this->min,
+            'max' => $this->max,
+        ];
     }
 
     /**

@@ -57,11 +57,7 @@ class Ship extends Vessel implements \Ds\Hashable
      */
     public function withVesselType(?string $vesselType): self
     {
-        return new self(
-            registration: $this->registration,
-            tonnage: $this->tonnage,
-            vesselType: $vesselType,
-        );
+        return new self(...[...$this->values(), 'vesselType' => $vesselType]);
     }
 
     /**
@@ -69,11 +65,7 @@ class Ship extends Vessel implements \Ds\Hashable
      */
     public function withRegistration(string $registration): self
     {
-        return new self(
-            registration: $registration,
-            tonnage: $this->tonnage,
-            vesselType: $this->vesselType,
-        );
+        return new self(...[...$this->values(), 'registration' => $registration]);
     }
 
     /**
@@ -81,11 +73,21 @@ class Ship extends Vessel implements \Ds\Hashable
      */
     public function withTonnage(int $tonnage): self
     {
-        return new self(
-            registration: $this->registration,
-            tonnage: $tonnage,
-            vesselType: $this->vesselType,
-        );
+        return new self(...[...$this->values(), 'tonnage' => $tonnage]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{vesselType: ?string, registration: string, tonnage: int}
+     */
+    private function values(): array
+    {
+        return [
+            'vesselType' => $this->vesselType,
+            'registration' => $this->registration,
+            'tonnage' => $this->tonnage,
+        ];
     }
 
     /**

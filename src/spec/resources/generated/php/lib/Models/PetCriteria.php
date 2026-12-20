@@ -52,10 +52,7 @@ class PetCriteria implements \Ds\Hashable, \Stringable
      */
     public function withBreed(?string $breed): self
     {
-        return new self(
-            breed: $breed,
-            minAge: $this->minAge,
-        );
+        return new self(...[...$this->values(), 'breed' => $breed]);
     }
 
     /**
@@ -63,10 +60,20 @@ class PetCriteria implements \Ds\Hashable, \Stringable
      */
     public function withMinAge(?int $minAge): self
     {
-        return new self(
-            breed: $this->breed,
-            minAge: $minAge,
-        );
+        return new self(...[...$this->values(), 'minAge' => $minAge]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{breed: ?string, minAge: ?int}
+     */
+    private function values(): array
+    {
+        return [
+            'breed' => $this->breed,
+            'minAge' => $this->minAge,
+        ];
     }
 
     /**

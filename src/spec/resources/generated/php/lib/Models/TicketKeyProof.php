@@ -42,10 +42,7 @@ class TicketKeyProof implements \Ds\Hashable, \Stringable
      */
     public function withMethod(string $method): self
     {
-        return new self(
-            signature: $this->signature,
-            method: $method,
-        );
+        return new self(...[...$this->values(), 'method' => $method]);
     }
 
     /**
@@ -53,10 +50,20 @@ class TicketKeyProof implements \Ds\Hashable, \Stringable
      */
     public function withSignature(string $signature): self
     {
-        return new self(
-            signature: $signature,
-            method: $this->method,
-        );
+        return new self(...[...$this->values(), 'signature' => $signature]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{method: string, signature: string}
+     */
+    private function values(): array
+    {
+        return [
+            'method' => $this->method,
+            'signature' => $this->signature,
+        ];
     }
 
     /**

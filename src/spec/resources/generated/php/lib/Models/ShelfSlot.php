@@ -37,9 +37,19 @@ class ShelfSlot implements \Ds\Hashable, \Stringable
      */
     public function withAisle(?string $aisle): self
     {
-        return new self(
-            aisle: $aisle,
-        );
+        return new self(...[...$this->values(), 'aisle' => $aisle]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{aisle: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'aisle' => $this->aisle,
+        ];
     }
 
     /**

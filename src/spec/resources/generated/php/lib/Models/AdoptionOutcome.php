@@ -37,9 +37,19 @@ class AdoptionOutcome implements \Ds\Hashable, \Stringable
      */
     public function withResult(\PetstoreClient\Models\AdoptionResult $result): self
     {
-        return new self(
-            result: $result,
-        );
+        return new self(...[...$this->values(), 'result' => $result]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{result: \PetstoreClient\Models\AdoptionResult}
+     */
+    private function values(): array
+    {
+        return [
+            'result' => $this->result,
+        ];
     }
 
     /**

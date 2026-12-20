@@ -37,9 +37,19 @@ class DossierOrigin implements \Ds\Hashable, \Stringable
      */
     public function withSystem(DossierOriginSystemEnum $system): self
     {
-        return new self(
-            system: $system,
-        );
+        return new self(...[...$this->values(), 'system' => $system]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{system: DossierOriginSystemEnum}
+     */
+    private function values(): array
+    {
+        return [
+            'system' => $this->system,
+        ];
     }
 
     /**

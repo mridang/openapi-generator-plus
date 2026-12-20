@@ -245,6 +245,19 @@ fn join(path: &str, name: &str) -> String {
         format!("{}.{}", path, name)
     }
 }
+{{#rustClient.constraintTables}}
+
+const CHECKS_{{tableId}}: &[Check] = &[
+{{#checks}}
+    Check {
+        kind: Kind::{{checkKind}},
+        limit: {{{checkLimit}}},
+        pattern: "{{{patternInString}}}",
+        rule: "{{{ruleInString}}}",
+    },
+{{/checks}}
+];
+{{/rustClient.constraintTables}}
 {{#rustClient.constraintModels}}
 {{#tupleModel}}
 
@@ -262,19 +275,7 @@ impl Validated for crate::models::{{constraintModel}} {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
 {{#properties}}
 {{#checked}}
-        {
-            const CHECKS: &[Check] = &[
-{{#checks}}
-                Check {
-                    kind: Kind::{{checkKind}},
-                    limit: {{{checkLimit}}},
-                    pattern: "{{{patternInString}}}",
-                    rule: "{{{ruleInString}}}",
-                },
-{{/checks}}
-            ];
-            check(&self.{{name}}, &join(path, "{{{vendorExtensions.wireLiteral}}}"), CHECKS)?;
-        }
+        check(&self.{{name}}, &join(path, "{{{vendorExtensions.wireLiteral}}}"), CHECKS_{{tableId}})?;
 {{/checked}}
 {{#nested}}
         self.{{name}}.validate(&join(path, "{{{vendorExtensions.wireLiteral}}}"))?;

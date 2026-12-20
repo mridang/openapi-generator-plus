@@ -4127,7 +4127,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 NamePipeline.uniqueTypes(keys.stream().map(this::baseModelName).collect(Collectors.toList()), keys);
         final Map<String, String> assigned = new HashMap<>();
         for (int i = 0; i < keys.size(); i++) {
-            assigned.put(keys.get(i), names.get(i));
+            // The decided tree numbers an inline model before a component of the same name, so the name it
+            // gives a component is the one every reference prints; the class is declared under that name too.
+            final DecidedModel decided = shared == null ? null : shared.models().get(ModelId.of(keys.get(i)));
+            assigned.put(keys.get(i), decided != null ? decided.typeName() : names.get(i));
         }
         uniqueModelNames = Map.copyOf(assigned);
         modelNameMemo.clear();
@@ -10552,12 +10555,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // field with a default is declared without the null that the same field has before its default.
         SpelledDefaults.overlay(result, modelDescriptor(), this::expandModelLayout);
         // D189: the models the opt-in constraint validator checks, for its supporting file.
-        final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
+        final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI, RequestBodyReach.schemaNames(openAPI));
         constraintSyntax().spell(constraintModels);
         additionalProperties.put("constraintModels", constraintModels);
         additionalProperties.put(
                 "constraintModelsBySubtype", ConstraintChecks.bySubtypeFirst(constraintModels));
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
+        int modelCount = 0;
+        for (final ModelsMap modelsMap : result.values()) {
+            modelCount += modelsMap.getModels().size();
+        }
+        additionalProperties.put("modelCount", modelCount);
         noteModels(result);
         final ModelDescriptor unionDescriptor = modelDescriptor();
         if (unionDescriptor.parentForm() == ModelDescriptor.ParentForm.UNION) {

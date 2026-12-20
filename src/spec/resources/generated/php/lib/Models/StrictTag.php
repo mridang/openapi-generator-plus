@@ -63,10 +63,7 @@ class StrictTag implements \Ds\Hashable, \Stringable
      */
     public function withId(?int $id): self
     {
-        return new self(
-            id: $id,
-            name: $this->name,
-        );
+        return new self(...[...$this->values(), 'id' => $id]);
     }
 
     /**
@@ -74,10 +71,20 @@ class StrictTag implements \Ds\Hashable, \Stringable
      */
     public function withName(?string $name): self
     {
-        return new self(
-            id: $this->id,
-            name: $name,
-        );
+        return new self(...[...$this->values(), 'name' => $name]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{id: ?int, name: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+        ];
     }
 
     /**

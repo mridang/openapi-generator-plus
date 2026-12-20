@@ -221,6 +221,7 @@ extension Set: ConstraintValidated where Element: ConstraintValidated {
 {{#models}}
 
 extension {{classname}}: ConstraintValidated {
+{{#checkTables}}
     /// The checks of each property with a keyword, by wire name, compiled once.
     private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = [
 {{#checkedProperties}}
@@ -235,6 +236,7 @@ extension {{classname}}: ConstraintValidated {
 {{/checkedProperties}}
     ]
 
+{{/checkTables}}
     func validateConstraints(path: String) throws {
 {{#validations}}
 {{#checked}}

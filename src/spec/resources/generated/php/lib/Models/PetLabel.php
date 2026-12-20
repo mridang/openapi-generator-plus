@@ -44,9 +44,19 @@ class PetLabel implements \Ds\Hashable, \Stringable
      */
     public function withLabel(string $label): self
     {
-        return new self(
-            label: $label,
-        );
+        return new self(...[...$this->values(), 'label' => $label]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{label: string}
+     */
+    private function values(): array
+    {
+        return [
+            'label' => $this->label,
+        ];
     }
 
     /**

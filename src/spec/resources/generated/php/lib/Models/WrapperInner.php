@@ -46,10 +46,7 @@ class WrapperInner implements \Ds\Hashable, \Stringable
      */
     public function withModes(?\Ds\Vector $modes): self
     {
-        return new self(
-            modes: $modes,
-            extra: $this->extra,
-        );
+        return new self(...[...$this->values(), 'modes' => $modes]);
     }
 
     /**
@@ -57,10 +54,20 @@ class WrapperInner implements \Ds\Hashable, \Stringable
      */
     public function withExtra(?string $extra): self
     {
-        return new self(
-            modes: $this->modes,
-            extra: $extra,
-        );
+        return new self(...[...$this->values(), 'extra' => $extra]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{modes: \Ds\Vector<\PetstoreClient\Models\WrapperInnerModesEnum>|null, extra: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'modes' => $this->modes,
+            'extra' => $this->extra,
+        ];
     }
 
     /**

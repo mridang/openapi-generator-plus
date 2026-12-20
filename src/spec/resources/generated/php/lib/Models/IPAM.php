@@ -37,9 +37,19 @@ class IPAM implements \Ds\Hashable, \Stringable
      */
     public function withDriver(?string $driver): self
     {
-        return new self(
-            driver: $driver,
-        );
+        return new self(...[...$this->values(), 'driver' => $driver]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{driver: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'driver' => $this->driver,
+        ];
     }
 
     /**

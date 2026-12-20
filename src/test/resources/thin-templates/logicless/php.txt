@@ -316,20 +316,6 @@ loop parameters
 loop params
 loop parents
 loop pathParams
-loop phpCondition.decimalExclusiveMaximum
-loop phpCondition.decimalExclusiveMinimum
-loop phpCondition.decimalMaximum
-loop phpCondition.decimalMinimum
-loop phpCondition.exclusiveMaximum
-loop phpCondition.exclusiveMinimum
-loop phpCondition.maxCount
-loop phpCondition.maxLength
-loop phpCondition.maximum
-loop phpCondition.minCount
-loop phpCondition.minLength
-loop phpCondition.minimum
-loop phpCondition.multipleOf
-loop phpCondition.pattern
 loop phpDocs.appSummary
 loop phpDocs.authorsText
 loop phpDocs.binaryOperations
@@ -389,6 +375,7 @@ loop phpHeaders.headers
 loop phpHeaders.integers
 loop phpHeaders.lists
 loop phpHeaders.parsing
+loop phpHeld
 loop phpNestedItems
 loop phpNestedModels
 loop phpNullables
@@ -584,3 +571,4 @@ template php/serializer/secret_string_normalizer.mustache
 template php/tests/SecretStringTest.mustache
 template php/ordered_parts.mustache
 loop vendorExtensions.phpView.orderedTable
+loop valuesBlock

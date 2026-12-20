@@ -42,10 +42,7 @@ class AppendPetNoteRequest implements \Ds\Hashable, \Stringable
      */
     public function withNote(?string $note): self
     {
-        return new self(
-            note: $note,
-            pinned: $this->pinned,
-        );
+        return new self(...[...$this->values(), 'note' => $note]);
     }
 
     /**
@@ -53,10 +50,20 @@ class AppendPetNoteRequest implements \Ds\Hashable, \Stringable
      */
     public function withPinned(?bool $pinned): self
     {
-        return new self(
-            note: $this->note,
-            pinned: $pinned,
-        );
+        return new self(...[...$this->values(), 'pinned' => $pinned]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{note: ?string, pinned: ?bool}
+     */
+    private function values(): array
+    {
+        return [
+            'note' => $this->note,
+            'pinned' => $this->pinned,
+        ];
     }
 
     /**

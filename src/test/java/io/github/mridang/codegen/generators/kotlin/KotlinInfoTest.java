@@ -50,4 +50,13 @@ class KotlinInfoTest {
         properties.put("version", "1.2");
         assertEquals("<1.2>", info.version());
     }
+
+    @Test
+    void theHeapGrowsWithTheNumberOfModelsAndNeverFallsBelowTheLeast() {
+        assertEquals(4, info.heapGigabytes());
+        properties.put("modelCount", 3300);
+        assertEquals(5, info.heapGigabytes());
+        properties.put("modelCount", 10273);
+        assertEquals(13, info.heapGigabytes());
+    }
 }

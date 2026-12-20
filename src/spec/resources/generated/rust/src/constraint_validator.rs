@@ -250,125 +250,203 @@ fn join(path: &str, name: &str) -> String {
     }
 }
 
+const CHECKS_0: &[Check] = &[
+    Check {
+        kind: Kind::MinLength,
+        limit: 2.0,
+        pattern: "",
+        rule: "must be at least 2 characters long",
+    },
+    Check {
+        kind: Kind::MaxLength,
+        limit: 5.0,
+        pattern: "",
+        rule: "must be at most 5 characters long",
+    },
+    Check {
+        kind: Kind::Pattern,
+        limit: 0.0,
+        pattern: "^[a-z]+$",
+        rule: "must match the pattern ^[a-z]+$",
+    },
+];
+
+const CHECKS_1: &[Check] = &[
+    Check {
+        kind: Kind::Minimum,
+        limit: 1.0,
+        pattern: "",
+        rule: "must be greater than or equal to 1",
+    },
+    Check {
+        kind: Kind::Maximum,
+        limit: 10.0,
+        pattern: "",
+        rule: "must be less than or equal to 10",
+    },
+];
+
+const CHECKS_2: &[Check] = &[
+    Check {
+        kind: Kind::ExclusiveMinimum,
+        limit: 0.0,
+        pattern: "",
+        rule: "must be greater than 0",
+    },
+    Check {
+        kind: Kind::ExclusiveMaximum,
+        limit: 1.0,
+        pattern: "",
+        rule: "must be less than 1",
+    },
+];
+
+const CHECKS_3: &[Check] = &[Check {
+    kind: Kind::MultipleOf,
+    limit: 5.0,
+    pattern: "",
+    rule: "must be a multiple of 5",
+}];
+
+const CHECKS_4: &[Check] = &[
+    Check {
+        kind: Kind::Maximum,
+        limit: 100.0,
+        pattern: "",
+        rule: "must be less than or equal to 100",
+    },
+    Check {
+        kind: Kind::MultipleOf,
+        limit: 0.01,
+        pattern: "",
+        rule: "must be a multiple of 0.01",
+    },
+];
+
+const CHECKS_5: &[Check] = &[
+    Check {
+        kind: Kind::MinItems,
+        limit: 1.0,
+        pattern: "",
+        rule: "must have at least 1 items",
+    },
+    Check {
+        kind: Kind::MaxItems,
+        limit: 3.0,
+        pattern: "",
+        rule: "must have at most 3 items",
+    },
+];
+
+const CHECKS_6: &[Check] = &[
+    Check {
+        kind: Kind::MinProperties,
+        limit: 1.0,
+        pattern: "",
+        rule: "must have at least 1 properties",
+    },
+    Check {
+        kind: Kind::MaxProperties,
+        limit: 2.0,
+        pattern: "",
+        rule: "must have at most 2 properties",
+    },
+];
+
+const CHECKS_7: &[Check] = &[Check {
+    kind: Kind::Pattern,
+    limit: 0.0,
+    pattern: "^[A-Z]+$",
+    rule: "must match the pattern ^[A-Z]+$",
+}];
+
+const CHECKS_8: &[Check] = &[Check {
+    kind: Kind::Minimum,
+    limit: 0.0,
+    pattern: "",
+    rule: "must be greater than or equal to 0",
+}];
+
+const CHECKS_9: &[Check] = &[Check {
+    kind: Kind::MaxLength,
+    limit: 3.0,
+    pattern: "",
+    rule: "must be at most 3 characters long",
+}];
+
+const CHECKS_10: &[Check] = &[Check {
+    kind: Kind::Maximum,
+    limit: 1.8014398509481984E16,
+    pattern: "",
+    rule: "must be less than or equal to 18014398509481983",
+}];
+
+const CHECKS_11: &[Check] = &[
+    Check {
+        kind: Kind::Minimum,
+        limit: 1.0,
+        pattern: "",
+        rule: "must be greater than or equal to 1",
+    },
+    Check {
+        kind: Kind::Maximum,
+        limit: 100.0,
+        pattern: "",
+        rule: "must be less than or equal to 100",
+    },
+];
+
+const CHECKS_12: &[Check] = &[
+    Check {
+        kind: Kind::MinLength,
+        limit: 2.0,
+        pattern: "",
+        rule: "must be at least 2 characters long",
+    },
+    Check {
+        kind: Kind::MaxLength,
+        limit: 8.0,
+        pattern: "",
+        rule: "must be at most 8 characters long",
+    },
+    Check {
+        kind: Kind::Pattern,
+        limit: 0.0,
+        pattern: "^(?!admin)[a-z']+$",
+        rule: "must match the pattern ^(?!admin)[a-z']+$",
+    },
+];
+
+const CHECKS_13: &[Check] = &[Check {
+    kind: Kind::MaxLength,
+    limit: 40.0,
+    pattern: "",
+    rule: "must be at most 40 characters long",
+}];
+
+const CHECKS_14: &[Check] = &[Check {
+    kind: Kind::MaxLength,
+    limit: 120.0,
+    pattern: "",
+    rule: "must be at most 120 characters long",
+}];
+
+const CHECKS_15: &[Check] = &[Check {
+    kind: Kind::MultipleOf,
+    limit: 0.01,
+    pattern: "",
+    rule: "must be a multiple of 0.01",
+}];
+
 impl Validated for crate::models::Allowance {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        {
-            const CHECKS: &[Check] = &[
-                Check {
-                    kind: Kind::MinLength,
-                    limit: 2.0,
-                    pattern: "",
-                    rule: "must be at least 2 characters long",
-                },
-                Check {
-                    kind: Kind::MaxLength,
-                    limit: 5.0,
-                    pattern: "",
-                    rule: "must be at most 5 characters long",
-                },
-                Check {
-                    kind: Kind::Pattern,
-                    limit: 0.0,
-                    pattern: "^[a-z]+$",
-                    rule: "must match the pattern ^[a-z]+$",
-                },
-            ];
-            check(&self.label, &join(path, "label"), CHECKS)?;
-        }
-        {
-            const CHECKS: &[Check] = &[
-                Check {
-                    kind: Kind::Minimum,
-                    limit: 1.0,
-                    pattern: "",
-                    rule: "must be greater than or equal to 1",
-                },
-                Check {
-                    kind: Kind::Maximum,
-                    limit: 10.0,
-                    pattern: "",
-                    rule: "must be less than or equal to 10",
-                },
-            ];
-            check(&self.count, &join(path, "count"), CHECKS)?;
-        }
-        {
-            const CHECKS: &[Check] = &[
-                Check {
-                    kind: Kind::ExclusiveMinimum,
-                    limit: 0.0,
-                    pattern: "",
-                    rule: "must be greater than 0",
-                },
-                Check {
-                    kind: Kind::ExclusiveMaximum,
-                    limit: 1.0,
-                    pattern: "",
-                    rule: "must be less than 1",
-                },
-            ];
-            check(&self.ratio, &join(path, "ratio"), CHECKS)?;
-        }
-        {
-            const CHECKS: &[Check] = &[Check {
-                kind: Kind::MultipleOf,
-                limit: 5.0,
-                pattern: "",
-                rule: "must be a multiple of 5",
-            }];
-            check(&self.step, &join(path, "step"), CHECKS)?;
-        }
-        {
-            const CHECKS: &[Check] = &[
-                Check {
-                    kind: Kind::Maximum,
-                    limit: 100.0,
-                    pattern: "",
-                    rule: "must be less than or equal to 100",
-                },
-                Check {
-                    kind: Kind::MultipleOf,
-                    limit: 0.01,
-                    pattern: "",
-                    rule: "must be a multiple of 0.01",
-                },
-            ];
-            check(&self.fee, &join(path, "fee"), CHECKS)?;
-        }
-        {
-            const CHECKS: &[Check] = &[
-                Check {
-                    kind: Kind::MinItems,
-                    limit: 1.0,
-                    pattern: "",
-                    rule: "must have at least 1 items",
-                },
-                Check {
-                    kind: Kind::MaxItems,
-                    limit: 3.0,
-                    pattern: "",
-                    rule: "must have at most 3 items",
-                },
-            ];
-            check(&self.codes, &join(path, "codes"), CHECKS)?;
-        }
-        {
-            const CHECKS: &[Check] = &[
-                Check {
-                    kind: Kind::MinProperties,
-                    limit: 1.0,
-                    pattern: "",
-                    rule: "must have at least 1 properties",
-                },
-                Check {
-                    kind: Kind::MaxProperties,
-                    limit: 2.0,
-                    pattern: "",
-                    rule: "must have at most 2 properties",
-                },
-            ];
-            check(&self.limits, &join(path, "limits"), CHECKS)?;
-        }
+        check(&self.label, &join(path, "label"), CHECKS_0)?;
+        check(&self.count, &join(path, "count"), CHECKS_1)?;
+        check(&self.ratio, &join(path, "ratio"), CHECKS_2)?;
+        check(&self.step, &join(path, "step"), CHECKS_3)?;
+        check(&self.fee, &join(path, "fee"), CHECKS_4)?;
+        check(&self.codes, &join(path, "codes"), CHECKS_5)?;
+        check(&self.limits, &join(path, "limits"), CHECKS_6)?;
         self.tier.validate(&join(path, "tier"))?;
         self.parts.validate(&join(path, "parts"))?;
         self.badges.validate(&join(path, "badges"))?;
@@ -378,119 +456,16 @@ impl Validated for crate::models::Allowance {
 
 impl Validated for crate::models::AllowanceBadge {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        {
-            const CHECKS: &[Check] = &[Check {
-                kind: Kind::Pattern,
-                limit: 0.0,
-                pattern: "^[A-Z]+$",
-                rule: "must match the pattern ^[A-Z]+$",
-            }];
-            check(&self.code, &join(path, "code"), CHECKS)?;
-        }
+        check(&self.code, &join(path, "code"), CHECKS_7)?;
         Ok(())
     }
 }
 
 impl Validated for crate::models::AllowanceTier {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        {
-            const CHECKS: &[Check] = &[Check {
-                kind: Kind::Minimum,
-                limit: 0.0,
-                pattern: "",
-                rule: "must be greater than or equal to 0",
-            }];
-            check(&self.level, &join(path, "level"), CHECKS)?;
-        }
-        {
-            const CHECKS: &[Check] = &[Check {
-                kind: Kind::MaxLength,
-                limit: 3.0,
-                pattern: "",
-                rule: "must be at most 3 characters long",
-            }];
-            check(&self.name, &join(path, "name"), CHECKS)?;
-        }
-        {
-            const CHECKS: &[Check] = &[Check {
-                kind: Kind::Maximum,
-                limit: 1.8014398509481984E16,
-                pattern: "",
-                rule: "must be less than or equal to 18014398509481983",
-            }];
-            check(&self.serial, &join(path, "serial"), CHECKS)?;
-        }
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::DayRestriction {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        {
-            const CHECKS: &[Check] = &[
-                Check {
-                    kind: Kind::Minimum,
-                    limit: 1.0,
-                    pattern: "",
-                    rule: "must be greater than or equal to 1",
-                },
-                Check {
-                    kind: Kind::Maximum,
-                    limit: 7.0,
-                    pattern: "",
-                    rule: "must be less than or equal to 7",
-                },
-            ];
-            check(
-                &self.start_day_of_week,
-                &join(path, "start_day_of_week"),
-                CHECKS,
-            )?;
-        }
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::DossierLetter {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.signer.validate(&join(path, "signer"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::DossierParcel {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.signer.validate(&join(path, "signer"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::DossierSigner {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        {
-            const CHECKS: &[Check] = &[Check {
-                kind: Kind::MaxLength,
-                limit: 10.0,
-                pattern: "",
-                rule: "must be at most 10 characters long",
-            }];
-            check(&self.initials, &join(path, "initials"), CHECKS)?;
-        }
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::EdgeCases {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        {
-            const CHECKS: &[Check] = &[Check {
-                kind: Kind::Pattern,
-                limit: 0.0,
-                pattern: "^\\d+/[a-z]+$",
-                rule: "must match the pattern ^\\d+/[a-z]+$",
-            }];
-            check(&self.slug, &join(path, "slug"), CHECKS)?;
-        }
+        check(&self.level, &join(path, "level"), CHECKS_8)?;
+        check(&self.name, &join(path, "name"), CHECKS_9)?;
+        check(&self.serial, &join(path, "serial"), CHECKS_10)?;
         Ok(())
     }
 }
@@ -504,245 +479,37 @@ impl Validated for crate::models::Memo {
 
 impl Validated for crate::models::Order {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        {
-            const CHECKS: &[Check] = &[
-                Check {
-                    kind: Kind::Minimum,
-                    limit: 1.0,
-                    pattern: "",
-                    rule: "must be greater than or equal to 1",
-                },
-                Check {
-                    kind: Kind::Maximum,
-                    limit: 100.0,
-                    pattern: "",
-                    rule: "must be less than or equal to 100",
-                },
-            ];
-            check(&self.quantity, &join(path, "quantity"), CHECKS)?;
-        }
+        check(&self.quantity, &join(path, "quantity"), CHECKS_11)?;
         Ok(())
     }
 }
 
 impl Validated for crate::models::Pet {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        {
-            const CHECKS: &[Check] = &[
-                Check {
-                    kind: Kind::MinLength,
-                    limit: 2.0,
-                    pattern: "",
-                    rule: "must be at least 2 characters long",
-                },
-                Check {
-                    kind: Kind::MaxLength,
-                    limit: 8.0,
-                    pattern: "",
-                    rule: "must be at most 8 characters long",
-                },
-                Check {
-                    kind: Kind::Pattern,
-                    limit: 0.0,
-                    pattern: "^(?!admin)[a-z']+$",
-                    rule: "must match the pattern ^(?!admin)[a-z']+$",
-                },
-            ];
-            check(&self.nickname, &join(path, "nickname"), CHECKS)?;
-        }
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PetAfterPage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.data.validate(&join(path, "data"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PetArchivePage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.items.validate(&join(path, "items"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PetCatalogPage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.items.validate(&join(path, "items"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PetMatchPage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.pets.validate(&join(path, "pets"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PetNextUrlPage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.items.validate(&join(path, "items"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PetOffsetPage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.items.validate(&join(path, "items"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PetPageNumberPage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.items.validate(&join(path, "items"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PetPassport {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.pet.validate(&join(path, "pet"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.entries.validate(&join(path, "entries"))?;
+        check(&self.nickname, &join(path, "nickname"), CHECKS_12)?;
         Ok(())
     }
 }
 
 impl Validated for crate::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        {
-            const CHECKS: &[Check] = &[
-                Check {
-                    kind: Kind::MaxLength,
-                    limit: 40.0,
-                    pattern: "",
-                    rule: "must be at most 40 characters long",
-                },
-            ];
-            check(&self.label, &join(path, "label"), CHECKS)?;
-        }
-        {
-            const CHECKS: &[Check] = &[
-                Check {
-                    kind: Kind::MaxLength,
-                    limit: 120.0,
-                    pattern: "",
-                    rule: "must be at most 120 characters long",
-                },
-            ];
-            check(&self.note, &join(path, "note"), CHECKS)?;
-        }
+        check(&self.label, &join(path, "label"), CHECKS_13)?;
+        check(&self.note, &join(path, "note"), CHECKS_14)?;
         Ok(())
     }
 }
 
 impl Validated for crate::models::PetWithOwner {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        {
-            const CHECKS: &[Check] = &[
-                Check {
-                    kind: Kind::MinLength,
-                    limit: 2.0,
-                    pattern: "",
-                    rule: "must be at least 2 characters long",
-                },
-                Check {
-                    kind: Kind::MaxLength,
-                    limit: 8.0,
-                    pattern: "",
-                    rule: "must be at most 8 characters long",
-                },
-                Check {
-                    kind: Kind::Pattern,
-                    limit: 0.0,
-                    pattern: "^(?!admin)[a-z']+$",
-                    rule: "must match the pattern ^(?!admin)[a-z']+$",
-                },
-            ];
-            check(&self.nickname, &join(path, "nickname"), CHECKS)?;
-        }
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PriceBounds {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        {
-            const CHECKS: &[Check] = &[Check {
-                kind: Kind::ExclusiveMinimum,
-                limit: 0.0,
-                pattern: "",
-                rule: "must be greater than 0",
-            }];
-            check(&self.amount, &join(path, "amount"), CHECKS)?;
-        }
+        check(&self.nickname, &join(path, "nickname"), CHECKS_12)?;
         Ok(())
     }
 }
 
 impl Validated for crate::models::Quota {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        {
-            const CHECKS: &[Check] = &[Check {
-                kind: Kind::MultipleOf,
-                limit: 0.01,
-                pattern: "",
-                rule: "must be a multiple of 0.01",
-            }];
-            check(&self.rate, &join(path, "rate"), CHECKS)?;
-        }
+        check(&self.rate, &join(path, "rate"), CHECKS_15)?;
         self.history.validate(&join(path, "history"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::WeeklyRestriction {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        {
-            const CHECKS: &[Check] = &[
-                Check {
-                    kind: Kind::Minimum,
-                    limit: 1.0,
-                    pattern: "",
-                    rule: "must be greater than or equal to 1",
-                },
-                Check {
-                    kind: Kind::Maximum,
-                    limit: 7.0,
-                    pattern: "",
-                    rule: "must be less than or equal to 7",
-                },
-            ];
-            check(
-                &self.start_day_of_week,
-                &join(path, "start_day_of_week"),
-                CHECKS,
-            )?;
-        }
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::WireNameShapes {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        {
-            const CHECKS: &[Check] = &[Check {
-                kind: Kind::Pattern,
-                limit: 0.0,
-                pattern: "^[a-zA-Z-._%+-]+$",
-                rule: "must match the pattern ^[a-zA-Z-._%+-]+$",
-            }];
-            check(&self.code, &join(path, "code"), CHECKS)?;
-        }
         Ok(())
     }
 }
@@ -779,51 +546,6 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
     if let Some(model) = body.downcast_ref::<Option<crate::models::AllowanceTier>>() {
         return model.validate("");
     }
-    if let Some(model) = body.downcast_ref::<crate::models::DayRestriction>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::DayRestriction>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::DayRestriction>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::DossierLetter>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::DossierLetter>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::DossierLetter>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::DossierParcel>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::DossierParcel>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::DossierParcel>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::DossierSigner>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::DossierSigner>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::DossierSigner>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::EdgeCases>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::EdgeCases>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::EdgeCases>>() {
-        return model.validate("");
-    }
     if let Some(model) = body.downcast_ref::<crate::models::Memo>() {
         return model.validate("");
     }
@@ -851,93 +573,6 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
     if let Some(model) = body.downcast_ref::<Option<crate::models::Pet>>() {
         return model.validate("");
     }
-    if let Some(model) = body.downcast_ref::<crate::models::PetAfterPage>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::PetAfterPage>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::PetAfterPage>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::PetArchivePage>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::PetArchivePage>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::PetArchivePage>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::PetCatalogPage>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::PetCatalogPage>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::PetCatalogPage>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::PetMatchPage>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::PetMatchPage>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::PetMatchPage>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::PetNextUrlPage>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::PetNextUrlPage>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::PetNextUrlPage>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::PetOffsetPage>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::PetOffsetPage>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::PetOffsetPage>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::PetPageNumberPage>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::PetPageNumberPage>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::PetPageNumberPage>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::PetPassport>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::PetPassport>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::PetPassport>>() {
-        return model.validate("");
-    }
-    if let Some(model) =
-        body.downcast_ref::<crate::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries>()
-    {
-        return model.validate("");
-    }
-    if let Some(models) =
-        body.downcast_ref::<Vec<crate::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries>>()
-    {
-        return models.validate("");
-    }
-    if let Some(model) = body
-        .downcast_ref::<Option<crate::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries>>()
-    {
-        return model.validate("");
-    }
     if let Some(model) = body.downcast_ref::<crate::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>() {
         return model.validate("");
     }
@@ -956,15 +591,6 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
     if let Some(model) = body.downcast_ref::<Option<crate::models::PetWithOwner>>() {
         return model.validate("");
     }
-    if let Some(model) = body.downcast_ref::<crate::models::PriceBounds>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::PriceBounds>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::PriceBounds>>() {
-        return model.validate("");
-    }
     if let Some(model) = body.downcast_ref::<crate::models::Quota>() {
         return model.validate("");
     }
@@ -972,24 +598,6 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
         return models.validate("");
     }
     if let Some(model) = body.downcast_ref::<Option<crate::models::Quota>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::WeeklyRestriction>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::WeeklyRestriction>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::WeeklyRestriction>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::WireNameShapes>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::WireNameShapes>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::WireNameShapes>>() {
         return model.validate("");
     }
     Ok(())

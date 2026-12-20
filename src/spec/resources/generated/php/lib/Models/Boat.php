@@ -57,11 +57,7 @@ class Boat extends Vessel implements \Ds\Hashable
      */
     public function withVesselType(?string $vesselType): self
     {
-        return new self(
-            registration: $this->registration,
-            vesselType: $vesselType,
-            oarCount: $this->oarCount,
-        );
+        return new self(...[...$this->values(), 'vesselType' => $vesselType]);
     }
 
     /**
@@ -69,11 +65,7 @@ class Boat extends Vessel implements \Ds\Hashable
      */
     public function withRegistration(string $registration): self
     {
-        return new self(
-            registration: $registration,
-            vesselType: $this->vesselType,
-            oarCount: $this->oarCount,
-        );
+        return new self(...[...$this->values(), 'registration' => $registration]);
     }
 
     /**
@@ -81,11 +73,21 @@ class Boat extends Vessel implements \Ds\Hashable
      */
     public function withOarCount(?int $oarCount): self
     {
-        return new self(
-            registration: $this->registration,
-            vesselType: $this->vesselType,
-            oarCount: $oarCount,
-        );
+        return new self(...[...$this->values(), 'oarCount' => $oarCount]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{vesselType: ?string, registration: string, oarCount: ?int}
+     */
+    private function values(): array
+    {
+        return [
+            'vesselType' => $this->vesselType,
+            'registration' => $this->registration,
+            'oarCount' => $this->oarCount,
+        ];
     }
 
     /**

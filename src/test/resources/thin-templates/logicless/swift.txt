@@ -105,6 +105,9 @@ template swift/test/api/StoreApiTests.mustache
 template swift/trace_context_util.mustache
 template swift/transport_options.mustache
 template swift/value_serializer.mustache
+loop first
+loop groups
+loop later
 loop swiftHeader.appNames
 loop swiftHeader.descriptions
 template swift/api_info.mustache
@@ -387,6 +390,7 @@ template swift/test/ObjectSerializerTests.mustache
 loop decided.clientRoundTripModels
 loop decided.clientRoundTripSchemaChunks
 template swift/test/ServerConfigurationTests.mustache
+loop swiftClient.protocolParts
 loop swiftClient.serverConfigs
 template swift/test/DefaultApiClientUnitTests.mustache
 template swift/makefile.mustache
@@ -500,6 +504,7 @@ template swift/secret_string.mustache
 template swift/test/SecretStringTests.mustache
 loop checkedParts
 loop uncheckedParts
+loop checkTables
 loop decided.clientWhenApiKeyHeaderNames
 loop decided.clientWhenClientSchemes
 loop decided.clientWhenDigestAuth

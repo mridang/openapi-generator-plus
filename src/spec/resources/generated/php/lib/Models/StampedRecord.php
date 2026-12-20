@@ -43,10 +43,7 @@ class StampedRecord implements \Ds\Hashable, \Stringable
      */
     public function withId(?string $id): self
     {
-        return new self(
-            object: $this->object,
-            id: $id,
-        );
+        return new self(...[...$this->values(), 'id' => $id]);
     }
 
     /**
@@ -54,10 +51,20 @@ class StampedRecord implements \Ds\Hashable, \Stringable
      */
     public function withObject(StampedRecordObjectEnum $object): self
     {
-        return new self(
-            object: $object,
-            id: $this->id,
-        );
+        return new self(...[...$this->values(), 'object' => $object]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{id: ?string, object: StampedRecordObjectEnum}
+     */
+    private function values(): array
+    {
+        return [
+            'id' => $this->id,
+            'object' => $this->object,
+        ];
     }
 
     /**

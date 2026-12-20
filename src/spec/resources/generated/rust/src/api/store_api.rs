@@ -1201,26 +1201,17 @@ impl StoreApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "querySwatch",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "Swatch",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("querySwatch".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("querySwatch".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "querySwatch",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -1770,26 +1761,17 @@ impl StoreApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "accountId",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "String",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("accountId".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("accountId".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "accountId",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -2222,26 +2204,17 @@ impl StoreApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "address4",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "std::net::Ipv4Addr",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("address4".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("address4".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "address4",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -2252,26 +2225,17 @@ impl StoreApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "delay",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "chrono::TimeDelta",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("delay".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("delay".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "delay",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -2282,26 +2246,17 @@ impl StoreApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "amount",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "rust_decimal::Decimal",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("amount".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("amount".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "amount",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -2312,26 +2267,17 @@ impl StoreApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "wait",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "bool",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("wait".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("wait".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "wait",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -2342,26 +2288,17 @@ impl StoreApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "toString",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "bool",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("toString".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("toString".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "toString",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -2624,30 +2561,21 @@ impl StoreApi {
             for (k, v) in pairs {
                 query_params.push((k, v, false));
             }
-        } else if let Some(serialized) = value_serializer::serialize_styled(
-            "sessionId",
-            Some(&object_serializer::stringify_param(
-                &opts.session_id,
+        } else {
+            value_serializer::push_styled_query(
+                &mut query_params,
+                "sessionId",
+                Some(&object_serializer::stringify_param(
+                    &opts.session_id,
+                    "form",
+                    true,
+                )?),
+                None,
+                "",
                 "form",
                 true,
-            )?),
-            None,
-            "query",
-            "uuid::Uuid",
-            "",
-            "form",
-            true,
-        ) {
-            match serialized {
-                SerializedValue::Single(v) => {
-                    query_params.push(("sessionId".to_string(), v, false));
-                }
-                SerializedValue::Multi(values) => {
-                    for v in values {
-                        query_params.push(("sessionId".to_string(), v, false));
-                    }
-                }
-            }
+                false,
+            );
         }
         /* Required query parameter: the caller must supply it via Options. A
          * missing Options is a programming error and is rejected up front,
@@ -2662,30 +2590,21 @@ impl StoreApi {
             for (k, v) in pairs {
                 query_params.push((k, v, false));
             }
-        } else if let Some(serialized) = value_serializer::serialize_styled(
-            "since",
-            Some(&object_serializer::stringify_param(
-                &opts.since,
+        } else {
+            value_serializer::push_styled_query(
+                &mut query_params,
+                "since",
+                Some(&object_serializer::stringify_param(
+                    &opts.since,
+                    "form",
+                    true,
+                )?),
+                None,
+                "",
                 "form",
                 true,
-            )?),
-            None,
-            "query",
-            "crate::date_time::DateTime",
-            "",
-            "form",
-            true,
-        ) {
-            match serialized {
-                SerializedValue::Single(v) => {
-                    query_params.push(("since".to_string(), v, false));
-                }
-                SerializedValue::Multi(values) => {
-                    for v in values {
-                        query_params.push(("since".to_string(), v, false));
-                    }
-                }
-            }
+                false,
+            );
         }
 
         let mut header_params: HashMap<String, String> = HashMap::new();
@@ -2783,26 +2702,17 @@ impl StoreApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "asOf",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "crate::date_time::DateTime",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("asOf".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("asOf".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "asOf",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -3645,30 +3555,21 @@ impl StoreApi {
             for (k, v) in pairs {
                 query_params.push((k, v, false));
             }
-        } else if let Some(serialized) = value_serializer::serialize_styled(
-            "passphrase",
-            Some(&object_serializer::stringify_param(
-                &opts.passphrase,
+        } else {
+            value_serializer::push_styled_query(
+                &mut query_params,
+                "passphrase",
+                Some(&object_serializer::stringify_param(
+                    &opts.passphrase,
+                    "form",
+                    true,
+                )?),
+                None,
+                "",
                 "form",
                 true,
-            )?),
-            None,
-            "query",
-            "crate::secret_string::SecretString",
-            "",
-            "form",
-            true,
-        ) {
-            match serialized {
-                SerializedValue::Single(v) => {
-                    query_params.push(("passphrase".to_string(), v, false));
-                }
-                SerializedValue::Multi(values) => {
-                    for v in values {
-                        query_params.push(("passphrase".to_string(), v, false));
-                    }
-                }
-            }
+                false,
+            );
         }
 
         let mut header_params: HashMap<String, String> = HashMap::new();
@@ -4383,32 +4284,16 @@ impl StoreApi {
         if let Some(opts) = options {
             if let Some(ref val) = opts.labels {
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
-                let object_pairs: Option<Vec<(String, String)>> = None;
-                if let Some(pairs) = object_pairs {
-                    for (k, v) in pairs {
-                        query_params.push((k, v, false));
-                    }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
+                value_serializer::push_styled_query(
+                    &mut query_params,
                     "labels",
                     None,
                     Some(&items),
-                    "query",
-                    "Vec<String>",
                     "multi",
                     "form",
                     true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("labels".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("labels".to_string(), v, false));
-                            }
-                        }
-                    }
-                }
+                    false,
+                );
             }
         }
         if let Some(opts) = options {
@@ -4418,26 +4303,17 @@ impl StoreApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "at",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "chrono::NaiveTime",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("at".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("at".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "at",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
@@ -5215,26 +5091,17 @@ impl StoreApi {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "status",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
-                    None,
-                    "query",
-                    "String",
-                    "",
-                    "form",
-                    true,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("status".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("status".to_string(), v, false));
-                            }
-                        }
-                    }
+                } else {
+                    value_serializer::push_styled_query(
+                        &mut query_params,
+                        "status",
+                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        None,
+                        "",
+                        "form",
+                        true,
+                        false,
+                    );
                 }
             }
         }
