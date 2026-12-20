@@ -1350,7 +1350,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             final Map<?, ?> entry = (Map<?, ?>) header;
             headers.add("['" + entry.get("name") + "', '" + entry.get("value") + "']");
         }
-        final Object nested = decided.valuePartNested();
+        final Object nested = decided.partNested();
         final String nestedArg = nested == null ? "" : ", " + nestedExpression(nested);
         return "ValueSerializer.encodedPart(" + value + ", "
                 + (contentType == null || "".equals(contentType) ? "null" : "'" + contentType + "'")

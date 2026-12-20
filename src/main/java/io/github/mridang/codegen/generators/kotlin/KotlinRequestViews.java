@@ -137,7 +137,7 @@ final class KotlinRequestViews {
         for (final String name : List.of("deepObject", "content", "emptyForNull", "styledAllowEmpty", "styled")) {
             row.put(name, OptionalBlock.when(name.equals(kind)));
         }
-        final boolean joined = truthy(decided.valueCollectionFormat());
+        final boolean joined = truthy(decided.paramCollectionFormat());
         row.put("joined", OptionalBlock.when(joined));
         row.put("unjoined", OptionalBlock.when(!joined));
         row.put("collectionFormat", String.valueOf(param.collectionFormat));
@@ -177,26 +177,26 @@ final class KotlinRequestViews {
 
     private static Map<String, Object> form(DecidedParameter decided, CodegenParameter param) {
         final Map<String, Object> row = common(param);
-        final boolean nullableOptions = truthy(decided.valueOptionsNullable());
+        final boolean nullableOptions = truthy(decided.optionsMayBeAbsent());
         row.put("guards", param.required ? List.of() : List.of(Map.of(
                 "probe", "options" + (nullableOptions ? "?." : ".") + param.paramName)));
         row.put("indent", param.required ? "        " : "            ");
         row.put("value", (param.required || !nullableOptions ? "options." : "options!!.") + param.paramName);
-        final boolean reserved = truthy(decided.valueFormAllowReserved());
+        final boolean reserved = truthy(decided.formAllowReserved());
         row.put("reserved", String.valueOf(reserved));
         row.put("reservedValue", OptionalBlock.when(reserved));
         row.put("rawValue", OptionalBlock.when(!reserved));
-        final boolean styled = truthy(decided.valueFormStyled());
-        final boolean encoded = !styled && truthy(decided.valuePartEncoded());
+        final boolean styled = truthy(decided.formStyled());
+        final boolean encoded = !styled && truthy(decided.partEncoded());
         row.put("styled", OptionalBlock.when(styled));
         row.put("encoded", OptionalBlock.when(encoded));
         row.put("plain", OptionalBlock.when(!styled && !encoded));
-        final Object contentType = decided.valuePartContentType();
+        final Object contentType = decided.partContentType();
         row.put("contentTypes", truthy(contentType)
                 ? List.of(BetterKotlinCodegen.escapeKotlinString(String.valueOf(contentType))) : List.of());
         row.put("untyped", OptionalBlock.when(!truthy(contentType)));
-        row.put("headers", partHeaders(decided.valuePartHeaders()));
-        final Object nested = decided.valuePartNested();
+        row.put("headers", partHeaders(decided.partHeaders()));
+        final Object nested = decided.partNested();
         row.put("nestedArguments", nested == null ? List.of() : List.of(BetterKotlinCodegen.nestedExpression(nested)));
         return row;
     }

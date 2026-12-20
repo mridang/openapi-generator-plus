@@ -137,7 +137,7 @@ class DecidedParameterTest {
         assertFalse(decide(param).formStyled());
         assertFalse(decide(param).partEncoded());
         assertNull(decide(param).partContentType());
-        assertNull(decide(param).partHeaders());
+        assertEquals(List.of(), decide(param).partHeaders());
 
         param.isFormParam = true;
         assertTrue(decide(param).formAllowReserved());
@@ -212,15 +212,15 @@ class DecidedParameterTest {
     @Test
     void binaryAndDateValuesAreDecidedForTheValueAndItsItems() {
         CodegenParameter param = query();
-        assertFalse(decide(param).valueBase64());
+        assertFalse(decide(param).paramByteArray());
         assertFalse(decide(param).valueBase64Items());
-        assertFalse(decide(param).valueDate());
+        assertFalse(decide(param).paramDate());
         assertFalse(decide(param).valueDateItems());
 
         param.isByteArray = true;
         param.isDate = true;
-        assertTrue(decide(param).valueBase64());
-        assertTrue(decide(param).valueDate());
+        assertTrue(decide(param).paramByteArray());
+        assertTrue(decide(param).paramDate());
 
         param.items = new CodegenProperty();
         param.items.isByteArray = true;
@@ -232,31 +232,32 @@ class DecidedParameterTest {
     @Test
     void theCollectionFormatIsTheOneOfTheParameter() {
         CodegenParameter param = query();
-        assertNull(decide(param).valueCollectionFormat());
+        assertNull(decide(param).paramCollectionFormat());
         param.collectionFormat = "csv";
-        assertEquals("csv", decide(param).valueCollectionFormat());
+        assertEquals("csv", decide(param).paramCollectionFormat());
     }
 
     @Test
-    void theDecoratorsOfTheParameterAreReadWhenAsked() {
-        CodegenParameter param = query();
-        DecidedParameter decided = decide(param);
-        assertNull(decided.valueFormStyled());
+    void aFormFieldReportsItsEncodingAndAnyOtherParameterReportsNone() {
+        CodegenParameter other = query();
+        other.vendorExtensions.put("allowReserved", true);
+        other.vendorExtensions.put("partEncoded", true);
+        DecidedParameter plain = decide(other);
+        assertFalse(plain.formAllowReserved() || plain.formStyled() || plain.partEncoded());
+        assertNull(plain.partContentType());
+        assertEquals(java.util.List.of(), plain.partHeaders());
 
-        Map<String, Object> decorators = new HashMap<>();
-        param.vendorExtensions.put("param", decorators);
-        decorators.put("formAllowReserved", "a");
-        decorators.put("formStyled", "b");
-        decorators.put("partEncoded", "c");
-        decorators.put("partContentType", "d");
-        decorators.put("partHeaders", "e");
-        decorators.put("optionsNullable", "f");
-        assertEquals("a", decided.valueFormAllowReserved());
-        assertEquals("b", decided.valueFormStyled());
-        assertEquals("c", decided.valuePartEncoded());
-        assertEquals("d", decided.valuePartContentType());
-        assertEquals("e", decided.valuePartHeaders());
-        assertEquals("f", decided.valueOptionsNullable());
+        CodegenParameter field = query();
+        field.isFormParam = true;
+        field.vendorExtensions.put("allowReserved", true);
+        field.vendorExtensions.put("formStyled", true);
+        field.vendorExtensions.put("partEncoded", true);
+        field.vendorExtensions.put("partContentType", "d");
+        field.vendorExtensions.put("partHeaders", java.util.List.of("e"));
+        DecidedParameter decided = decide(field);
+        assertTrue(decided.formAllowReserved() && decided.formStyled() && decided.partEncoded());
+        assertEquals("d", decided.partContentType());
+        assertEquals(java.util.List.of("e"), decided.partHeaders());
     }
 
     private static DecidedParameter decide(CodegenParameter param) {

@@ -518,13 +518,13 @@ final class RubyOperationValues {
         view.put("contentQueries", when(decided.queryContent()));
         view.put("styledQueries", when(decided.queryStyled()));
         view.put("allowReserved", String.valueOf(decided.allowReserved()));
-        final String format = decided.valueCollectionFormat();
+        final String format = decided.paramCollectionFormat();
         final boolean formatted = format != null && !format.isEmpty();
         view.put("collectionFormats", OptionalBlock.of(formatted ? parameter.collectionFormat : null));
         view.put("noCollectionFormats", when(!formatted));
         view.put("style", parameter.style == null ? "" : parameter.style);
         final boolean path = parameter.isPathParam;
-        final boolean base64 = path ? parameter.isByteArray : decided.valueBase64();
+        final boolean base64 = path ? parameter.isByteArray : decided.paramByteArray();
         final boolean uuid = !base64 && parameter.isUuid;
         view.put("base64Marks", when(base64));
         view.put("uuidMarks", when(uuid));
@@ -537,20 +537,20 @@ final class RubyOperationValues {
         final boolean cookieStyle = truthy(decided.cookieStyle());
         view.put("styledCookies", when(cookieStyle));
         view.put("plainCookies", when(!cookieStyle));
-        final boolean styledForm = truthy(decided.valueFormStyled());
+        final boolean styledForm = truthy(decided.formStyled());
         view.put("requiredStyledForms", when(parameter.required && styledForm));
         view.put("requiredPlainForms", when(parameter.required && !styledForm));
         view.put("optionalStyledForms", when(!parameter.required && styledForm));
         view.put("optionalPlainForms", when(!parameter.required && !styledForm));
-        final boolean formReserved = Boolean.TRUE.equals(decided.valueFormAllowReserved());
+        final boolean formReserved = Boolean.TRUE.equals(decided.formAllowReserved());
         view.put("formAllowReserved", String.valueOf(formReserved));
         view.put("formReservedMarks", when(formReserved));
-        final boolean encoded = truthy(decided.valuePartEncoded());
+        final boolean encoded = truthy(decided.partEncoded());
         view.put("partMarks", when(encoded));
         List<Map<String, Object>> parts = List.of();
         if (encoded) {
-            final Object type = decided.valuePartContentType();
-            final List<?> declared = list(decided.valuePartHeaders());
+            final Object type = decided.partContentType();
+            final List<?> declared = list(decided.partHeaders());
             final List<Map<String, Object>> headers = new ArrayList<>();
             for (int i = 0; i < declared.size(); i++) {
                 final Map<?, ?> header = (Map<?, ?>) declared.get(i);
@@ -561,7 +561,7 @@ final class RubyOperationValues {
                     "contentTypes", OptionalBlock.of(truthy(type) ? type : null),
                     "noContentTypes", when(!truthy(type)),
                     "headers", headers,
-                    "nestedLiteral", nestedExpression(decided.valuePartNested())));
+                    "nestedLiteral", nestedExpression(decided.partNested())));
         }
         view.put("parts", parts);
         return view;

@@ -439,11 +439,11 @@ public final class PhpOperationView {
         }
         for (final CodegenParameter p : op.formParams) {
             final DecidedParameter d = decided(p);
-            final boolean styled = truthy(d.valueFormStyled());
-            final boolean part = truthy(d.valuePartEncoded());
+            final boolean styled = truthy(d.formStyled());
+            final boolean part = truthy(d.partEncoded());
             final boolean plain = !styled && !part;
             final Map<String, Object> out = new HashMap<>();
-            out.put("allowReserved", OptionalBlock.when(truthy(d.valueFormAllowReserved())));
+            out.put("allowReserved", OptionalBlock.when(truthy(d.formAllowReserved())));
             out.put("requiredStyled", OptionalBlock.when(p.required && styled));
             out.put("requiredPart", OptionalBlock.when(p.required && part));
             out.put("requiredPlain", OptionalBlock.when(p.required && plain));
@@ -452,7 +452,7 @@ public final class PhpOperationView {
             out.put("optionalPart", OptionalBlock.when(!p.required && part));
             out.put("optionalPlain", OptionalBlock.when(!p.required && plain));
             final List<Map<String, String>> headers = new ArrayList<>();
-            final Object declared = d.valuePartHeaders();
+            final Object declared = d.partHeaders();
             for (final Object element : declared instanceof List ? (List<?>) declared : List.of()) {
                 final Map<?, ?> header = (Map<?, ?>) element;
                 headers.add(Map.of(
@@ -461,7 +461,7 @@ public final class PhpOperationView {
                         "value", PhpModelDescriptor.DESCRIPTOR.escapeString(field(header, "value"))));
             }
             out.put("partHeaders", headers);
-            out.put("partNestedLiteral", nestedExpression(d.valuePartNested()));
+            out.put("partNestedLiteral", nestedExpression(d.partNested()));
             p.vendorExtensions.put(KEY, out);
         }
     }

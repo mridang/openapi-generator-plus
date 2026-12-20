@@ -372,7 +372,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                             + toStringLiteralBody(String.valueOf(entry.get("value"))) + "\"}");
                 }
             }
-            final Object nested = decided.valuePartNested();
+            final Object nested = decided.partNested();
             value = values + ".encoded_part(" + value + ", "
                     + (contentType == null || contentType.toString().isEmpty()
                             ? "nil" : "\"" + toStringLiteralBody(contentType.toString()) + "\"")

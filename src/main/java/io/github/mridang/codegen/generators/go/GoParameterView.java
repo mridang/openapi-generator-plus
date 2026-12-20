@@ -178,7 +178,7 @@ public final class GoParameterView {
             return List.of();
         }
         final Object headers = decided().partHeaders();
-        final Object nested = decided().valuePartNested();
+        final Object nested = decided().partNested();
         return List.of(Map.of(
                 "contentType", Objects.toString(decided().partContentType(), ""),
                 "headers", headers instanceof List ? headers : List.of(),

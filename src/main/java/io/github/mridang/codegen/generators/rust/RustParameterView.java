@@ -146,12 +146,12 @@ public final class RustParameterView {
 
     /** Whether the part carries a nested encoding (OpenAPI 3.2, #69), which replaces the part's other forms. */
     private boolean nested() {
-        return decided().valuePartNested() != null;
+        return decided().partNested() != null;
     }
 
     /** Whether the nested encoding of the part lays out its body by position. */
     private boolean nestedByPosition() {
-        return nested() && RustOperationView.nestedPositional(asMap(decided().valuePartNested()));
+        return nested() && RustOperationView.nestedPositional(asMap(decided().partNested()));
     }
 
     private static java.util.Map<?, ?> asMap(@Nullable final Object value) {
@@ -191,17 +191,17 @@ public final class RustParameterView {
 
     /** The (name, PartEncoding) literals of the named properties of the nested body. */
     public String nestedNamed() {
-        return String.join(", ", RustOperationView.nestedNamedEntries(asMap(decided().valuePartNested())));
+        return String.join(", ", RustOperationView.nestedNamedEntries(asMap(decided().partNested())));
     }
 
     /** The PartEncoding literals of the leading positions of the nested body. */
     public String nestedPrefix() {
-        return String.join(", ", RustOperationView.nestedPrefixes(asMap(decided().valuePartNested())));
+        return String.join(", ", RustOperationView.nestedPrefixes(asMap(decided().partNested())));
     }
 
     /** The later-position literal of the nested body, or None. */
     public String nestedItem() {
-        return RustOperationView.nestedItem(asMap(decided().valuePartNested()));
+        return RustOperationView.nestedItem(asMap(decided().partNested()));
     }
 
     /** The part expression of one element of a positional nested body. */

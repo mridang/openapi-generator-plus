@@ -116,7 +116,7 @@ public final class JavaRequestView {
     public List<Map<String, Object>> queryValues() {
         return cases(operation.queryParams, p -> {
             final DecidedParameter d = decided(p);
-            final String format = d.valueCollectionFormat();
+            final String format = d.paramCollectionFormat();
             final String suffix = format == null || format.isEmpty() ? "" : "Formatted";
             if (d.queryDeepObject()) {
                 return "deepObjectQuery";
@@ -173,17 +173,17 @@ public final class JavaRequestView {
             final DecidedParameter d = decided(p);
             final String kind;
             final Map<String, Object> item = new HashMap<>();
-            if (truthy(d.valueFormStyled())) {
+            if (truthy(d.formStyled())) {
                 kind = "StyledField";
-            } else if (truthy(d.valuePartEncoded())) {
-                kind = truthy(d.valuePartContentType()) ? "TypedPart" : "UntypedPart";
+            } else if (truthy(d.partEncoded())) {
+                kind = truthy(d.partContentType()) ? "TypedPart" : "UntypedPart";
                 final Object param = p.vendorExtensions.get("param");
                 item.put("partContentTypeLiteral", BetterJavaCodegen.escapeForJavaString(
                         param instanceof Map ? Objects.toString(((Map<?, ?>) param).get("partContentType"), "") : ""));
-                item.put("partHeaderLiterals", headerLiterals(d.valuePartHeaders()));
-                item.put("partNestedLiteral", JavaOperationView.nestedExpression(d.valuePartNested()));
+                item.put("partHeaderLiterals", headerLiterals(d.partHeaders()));
+                item.put("partNestedLiteral", JavaOperationView.nestedExpression(d.partNested()));
             } else {
-                kind = truthy(d.valueFormAllowReserved()) ? "ReservedField" : "PlainField";
+                kind = truthy(d.formAllowReserved()) ? "ReservedField" : "PlainField";
             }
             item.put((p.required ? "required" : "optional") + kind, List.of(p));
             out.add(item);

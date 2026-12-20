@@ -2201,7 +2201,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The collection format argument of the value serializer. */
         public String collectionFormatArgument() {
-            return truthy(decided().valueCollectionFormat()) ? "\"" + p.collectionFormat + "\"" : "null";
+            return truthy(decided().paramCollectionFormat()) ? "\"" + p.collectionFormat + "\"" : "null";
         }
 
         /** Whether reserved characters are kept, as a C# literal. */
@@ -2245,39 +2245,39 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** A form field written by the value serializer. */
         public List<Boolean> styledFields() {
-            return OptionalBlock.when(truthy(decided().valueFormStyled()));
+            return OptionalBlock.when(truthy(decided().formStyled()));
         }
 
         /** Whether a form field keeps reserved characters, as a C# literal. */
         public String formReservedLiteral() {
-            return String.valueOf(truthy(decided().valueFormAllowReserved()));
+            return String.valueOf(truthy(decided().formAllowReserved()));
         }
 
         /** A form field that keeps reserved characters and is not styled. */
         public List<Boolean> reservedFields() {
-            return OptionalBlock.when(!truthy(decided().valueFormStyled())
-                    && truthy(decided().valueFormAllowReserved()));
+            return OptionalBlock.when(!truthy(decided().formStyled())
+                    && truthy(decided().formAllowReserved()));
         }
 
         /** A form field taken as it is. */
         public List<Boolean> plainFields() {
-            return OptionalBlock.when(!truthy(decided().valueFormStyled())
-                    && !truthy(decided().valueFormAllowReserved()));
+            return OptionalBlock.when(!truthy(decided().formStyled())
+                    && !truthy(decided().formAllowReserved()));
         }
 
         /** The opening of a multipart part that declares a content type or headers. */
         public List<Boolean> encodedParts() {
-            return OptionalBlock.when(truthy(decided().valuePartEncoded()));
+            return OptionalBlock.when(truthy(decided().partEncoded()));
         }
 
         /** The content type and headers of a multipart part that declares any. */
         public List<Map<String, Object>> partTails() {
-            if (!truthy(decided().valuePartEncoded())) {
+            if (!truthy(decided().partEncoded())) {
                 return List.of();
             }
-            final Object contentType = decided().valuePartContentType();
+            final Object contentType = decided().partContentType();
             final List<Map<String, String>> headers = new ArrayList<>();
-            final Object declared = decided().valuePartHeaders();
+            final Object declared = decided().partHeaders();
             if (declared instanceof List) {
                 for (final Object header : (List<?>) declared) {
                     final Map<?, ?> entry = (Map<?, ?>) header;
@@ -2290,7 +2290,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     "contentType", truthy(contentType)
                             ? "\"" + escapeStringLiteralBody(String.valueOf(contentType)) + "\"" : "null",
                     "headers", headers,
-                    "nestedLiteral", OperationText.nestedExpression(decided().valuePartNested())));
+                    "nestedLiteral", OperationText.nestedExpression(decided().partNested())));
         }
     }
 
