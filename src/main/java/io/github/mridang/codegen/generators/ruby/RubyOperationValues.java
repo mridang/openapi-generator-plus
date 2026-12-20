@@ -568,8 +568,8 @@ final class RubyOperationValues {
                         "expression", "options&." + header.option().getterName()));
             }
             parts = List.of(Map.ofEntries(
-                    Map.entry("contentTypes", OptionalBlock.of(truthy(type) ? type : null)),
-                    Map.entry("noContentTypes", when(!truthy(type))),
+                    Map.entry("contentTypes", OptionalBlock.of(OptionalBlock.isSet(type) ? type : null)),
+                    Map.entry("noContentTypes", when(!OptionalBlock.isSet(type))),
                     Map.entry("typed", when(typeOption != null)),
                     Map.entry("untyped", when(typeOption == null)),
                     Map.entry("typeOption", typeOption == null ? "" : "options&." + typeOption.getterName()),

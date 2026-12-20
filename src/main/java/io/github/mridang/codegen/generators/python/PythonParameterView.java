@@ -146,13 +146,13 @@ public final class PythonParameterView {
     }
 
     public List<Boolean> formField() {
-        return when(!decided(d -> present(d.formStyled())) && !chosenPart());
+        return when(!decided(d -> OptionalBlock.isSet(d.formStyled())) && !chosenPart());
     }
 
     /** Whether the part takes a content type or part headers the caller supplies (D297, D298). */
     private boolean chosenPart() {
-        return present(parameter.vendorExtensions.get("partTypeOption"))
-                || present(parameter.vendorExtensions.get("partHeaderOptions"));
+        return OptionalBlock.isSet(parameter.vendorExtensions.get("partTypeOption"))
+                || OptionalBlock.isSet(parameter.vendorExtensions.get("partHeaderOptions"));
     }
 
     /** As {@code dynamicPart}: a multipart part whose content type or headers the caller may supply (D297, D298). */

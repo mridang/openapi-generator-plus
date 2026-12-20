@@ -253,7 +253,7 @@ public final class RustParameterView {
     public String partContentTypeArgument() {
         if (decided().partTypeOption() == null) {
             final Object type = decided().partContentType();
-            return RustTexts.given(type)
+            return OptionalBlock.isSet(type)
                     ? "Some(\"" + RustTexts.inString(RustTexts.text(type)) + "\".to_string())"
                     : "None";
         }

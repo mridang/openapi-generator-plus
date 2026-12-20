@@ -202,7 +202,7 @@ final class KotlinRequestViews {
         final DecidedParameter option = decided.partTypeOption();
         if (option == null) {
             final Object contentType = decided.partContentType();
-            return truthy(contentType)
+            return OptionalBlock.isSet(contentType)
                     ? "\"" + BetterKotlinCodegen.escapeKotlinString(String.valueOf(contentType)) + "\"" : "null";
         }
         final StringBuilder allowed = new StringBuilder();

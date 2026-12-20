@@ -2271,7 +2271,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             final Object contentType = decided().partContentType();
             final String contentTypeExpression = decided().partTypeOption() != null
                     ? partTypeExpression()
-                    : truthy(contentType)
+                    : OptionalBlock.isSet(contentType)
                             ? "\"" + escapeStringLiteralBody(String.valueOf(contentType)) + "\"" : "null";
             return List.of(Map.of(
                     "contentType", contentTypeExpression,
