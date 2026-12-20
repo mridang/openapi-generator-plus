@@ -6520,8 +6520,31 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (decided == null || schema == null) {
             return;
         }
-        parameter.vendorExtensions.put(
-                "decidedModels", modelNamesOf(decided, operationTypes(decided).resolve(schema).ref()));
+        final TypeRef ref = operationTypes(decided).resolve(schema).ref();
+        parameter.vendorExtensions.put("decidedModels", modelNamesOf(decided, ref));
+        // A component model that shares its name with an inline enum is numbered by the decided tree, so its
+        // class name is not the name its file is derived from: the file is kept by the decided name.
+        final Map<String, String> files = new HashMap<>();
+        for (final ModelId id : ref.models()) {
+            final DecidedModel model = decided.models().get(id);
+            if (model != null && !id.key().contains("#")) {
+                files.put(model.typeName(), toModelFilename(id.key()));
+            }
+        }
+        parameter.vendorExtensions.put("decidedModelFiles", files);
+    }
+
+    /**
+     * The file of each model a parameter's decided type names, by the decided class name, for the models that are
+     * components.
+     *
+     * @param parameter the parameter
+     * @return the files by class name
+     */
+    @SuppressWarnings("unchecked")
+    protected static Map<String, String> decidedModelFiles(final CodegenParameter parameter) {
+        final Object files = parameter.vendorExtensions.get("decidedModelFiles");
+        return files == null ? Collections.emptyMap() : Collections.unmodifiableMap((Map<String, String>) files);
     }
 
     /**

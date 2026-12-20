@@ -443,6 +443,33 @@ class BetterDartCodegenTest {
   }
 
   @Test
+  void anOptionsTypeImportsTheFileOfAModelThatSharesItsNameWithAnInlineEnum(@TempDir final Path dir)
+      throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(
+        spec,
+        "openapi: 3.0.3\n"
+            + "info:\n  title: Types\n  version: '1'\n"
+            + "paths:\n  /types:\n    get:\n      operationId: listTypes\n      parameters:\n"
+            + "        - name: origins\n          in: query\n          schema:\n"
+            + "            type: array\n            items:\n"
+            + "              $ref: '#/components/schemas/OriginEnum'\n"
+            + "      responses:\n        '200':\n          description: ok\n          content:\n"
+            + "            application/json:\n              schema:\n"
+            + "                $ref: '#/components/schemas/FindingType'\n"
+            + "components:\n  schemas:\n"
+            + "    OriginEnum:\n      type: string\n      enum: [a, b]\n"
+            + "    FindingType:\n      type: object\n      properties:\n        origin:\n"
+            + "          type: string\n          enum: [x, y]\n");
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate(
+        "dart-plus", Map.of("packageName", "types", "skipFormatter", "true"), out, spec.toString());
+    final String options =
+        Files.readString(out.resolve("lib/src/api/options/list_types_options.dart"));
+    assertThat(options).contains("import '../../models/origin_enum.dart';");
+  }
+
+  @Test
   void aOneOfWithAStringVariantDecodesItBeforeTheMapGuard(@TempDir final Path dir)
       throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
