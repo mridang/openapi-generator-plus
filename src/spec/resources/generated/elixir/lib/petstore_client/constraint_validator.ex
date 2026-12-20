@@ -40,21 +40,6 @@ defmodule PetstoreClient.ConstraintValidator do
   defp validate_value(%PetstoreClient.Models.AllowanceTier{} = value, prefix),
     do: check_allowance_tier(value, prefix)
 
-  defp validate_value(%PetstoreClient.Models.DayRestriction{} = value, prefix),
-    do: check_day_restriction(value, prefix)
-
-  defp validate_value(%PetstoreClient.Models.DossierLetter{} = value, prefix),
-    do: check_dossier_letter(value, prefix)
-
-  defp validate_value(%PetstoreClient.Models.DossierParcel{} = value, prefix),
-    do: check_dossier_parcel(value, prefix)
-
-  defp validate_value(%PetstoreClient.Models.DossierSigner{} = value, prefix),
-    do: check_dossier_signer(value, prefix)
-
-  defp validate_value(%PetstoreClient.Models.EdgeCases{} = value, prefix),
-    do: check_edge_cases(value, prefix)
-
   defp validate_value(%PetstoreClient.Models.Memo{} = value, prefix),
     do: check_memo(value, prefix)
 
@@ -62,36 +47,6 @@ defmodule PetstoreClient.ConstraintValidator do
     do: check_order(value, prefix)
 
   defp validate_value(%PetstoreClient.Models.Pet{} = value, prefix), do: check_pet(value, prefix)
-
-  defp validate_value(%PetstoreClient.Models.PetAfterPage{} = value, prefix),
-    do: check_pet_after_page(value, prefix)
-
-  defp validate_value(%PetstoreClient.Models.PetArchivePage{} = value, prefix),
-    do: check_pet_archive_page(value, prefix)
-
-  defp validate_value(%PetstoreClient.Models.PetCatalogPage{} = value, prefix),
-    do: check_pet_catalog_page(value, prefix)
-
-  defp validate_value(%PetstoreClient.Models.PetMatchPage{} = value, prefix),
-    do: check_pet_match_page(value, prefix)
-
-  defp validate_value(%PetstoreClient.Models.PetNextUrlPage{} = value, prefix),
-    do: check_pet_next_url_page(value, prefix)
-
-  defp validate_value(%PetstoreClient.Models.PetOffsetPage{} = value, prefix),
-    do: check_pet_offset_page(value, prefix)
-
-  defp validate_value(%PetstoreClient.Models.PetPageNumberPage{} = value, prefix),
-    do: check_pet_page_number_page(value, prefix)
-
-  defp validate_value(%PetstoreClient.Models.PetPassport{} = value, prefix),
-    do: check_pet_passport(value, prefix)
-
-  defp validate_value(
-         %PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries{} = value,
-         prefix
-       ),
-       do: check_pet_store_catalog_entry_batch_of_revision_history_entries(value, prefix)
 
   defp validate_value(
          # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
@@ -109,17 +64,8 @@ defmodule PetstoreClient.ConstraintValidator do
   defp validate_value(%PetstoreClient.Models.PetWithOwner{} = value, prefix),
     do: check_pet_with_owner(value, prefix)
 
-  defp validate_value(%PetstoreClient.Models.PriceBounds{} = value, prefix),
-    do: check_price_bounds(value, prefix)
-
   defp validate_value(%PetstoreClient.Models.Quota{} = value, prefix),
     do: check_quota(value, prefix)
-
-  defp validate_value(%PetstoreClient.Models.WeeklyRestriction{} = value, prefix),
-    do: check_weekly_restriction(value, prefix)
-
-  defp validate_value(%PetstoreClient.Models.WireNameShapes{} = value, prefix),
-    do: check_wire_name_shapes(value, prefix)
 
   defp validate_value(_value, _prefix), do: :ok
 
@@ -230,59 +176,6 @@ defmodule PetstoreClient.ConstraintValidator do
   end
 
   # Checks the properties of the model in declaration order.
-  defp check_day_restriction(value, prefix) do
-    check_field(value.start_day_of_week, prefix <> "start_day_of_week", fn field, path ->
-      if field < 1, do: fail(path, "must be greater than or equal to 1")
-      if field > 7, do: fail(path, "must be less than or equal to 7")
-      :ok
-    end)
-
-    :ok
-  end
-
-  # Checks the properties of the model in declaration order.
-  defp check_dossier_letter(value, prefix) do
-    check_field(value.signer, prefix <> "signer", fn field, path ->
-      validate_value(field, path <> ".")
-      :ok
-    end)
-
-    :ok
-  end
-
-  # Checks the properties of the model in declaration order.
-  defp check_dossier_parcel(value, prefix) do
-    check_field(value.signer, prefix <> "signer", fn field, path ->
-      validate_value(field, path <> ".")
-      :ok
-    end)
-
-    :ok
-  end
-
-  # Checks the properties of the model in declaration order.
-  defp check_dossier_signer(value, prefix) do
-    check_field(value.initials, prefix <> "initials", fn field, path ->
-      if longer?(length(String.to_charlist(field)), 10),
-        do: fail(path, "must be at most 10 characters long")
-
-      :ok
-    end)
-
-    :ok
-  end
-
-  # Checks the properties of the model in declaration order.
-  defp check_edge_cases(value, prefix) do
-    check_field(value.slug, prefix <> "slug", fn field, path ->
-      if mismatch?("^\\d+/[a-z]+$", field), do: fail(path, "must match the pattern ^\\d+/[a-z]+$")
-      :ok
-    end)
-
-    :ok
-  end
-
-  # Checks the properties of the model in declaration order.
   defp check_memo(value, prefix) do
     check_field(value.quota, prefix <> "quota", fn field, path ->
       validate_value(field, path <> ".")
@@ -314,120 +207,6 @@ defmodule PetstoreClient.ConstraintValidator do
 
       if mismatch?("^(?!admin)[a-z']+$", field),
         do: fail(path, "must match the pattern ^(?!admin)[a-z']+$")
-
-      :ok
-    end)
-
-    :ok
-  end
-
-  # Checks the properties of the model in declaration order.
-  defp check_pet_after_page(value, prefix) do
-    check_field(value.data, prefix <> "data", fn field, path ->
-      field
-      |> Enum.with_index()
-      |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)
-
-      :ok
-    end)
-
-    :ok
-  end
-
-  # Checks the properties of the model in declaration order.
-  defp check_pet_archive_page(value, prefix) do
-    check_field(value.items, prefix <> "items", fn field, path ->
-      field
-      |> Enum.with_index()
-      |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)
-
-      :ok
-    end)
-
-    :ok
-  end
-
-  # Checks the properties of the model in declaration order.
-  defp check_pet_catalog_page(value, prefix) do
-    check_field(value.items, prefix <> "items", fn field, path ->
-      field
-      |> Enum.with_index()
-      |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)
-
-      :ok
-    end)
-
-    :ok
-  end
-
-  # Checks the properties of the model in declaration order.
-  defp check_pet_match_page(value, prefix) do
-    check_field(value.pets, prefix <> "pets", fn field, path ->
-      field
-      |> Enum.with_index()
-      |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)
-
-      :ok
-    end)
-
-    :ok
-  end
-
-  # Checks the properties of the model in declaration order.
-  defp check_pet_next_url_page(value, prefix) do
-    check_field(value.items, prefix <> "items", fn field, path ->
-      field
-      |> Enum.with_index()
-      |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)
-
-      :ok
-    end)
-
-    :ok
-  end
-
-  # Checks the properties of the model in declaration order.
-  defp check_pet_offset_page(value, prefix) do
-    check_field(value.items, prefix <> "items", fn field, path ->
-      field
-      |> Enum.with_index()
-      |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)
-
-      :ok
-    end)
-
-    :ok
-  end
-
-  # Checks the properties of the model in declaration order.
-  defp check_pet_page_number_page(value, prefix) do
-    check_field(value.items, prefix <> "items", fn field, path ->
-      field
-      |> Enum.with_index()
-      |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)
-
-      :ok
-    end)
-
-    :ok
-  end
-
-  # Checks the properties of the model in declaration order.
-  defp check_pet_passport(value, prefix) do
-    check_field(value.pet, prefix <> "pet", fn field, path ->
-      validate_value(field, path <> ".")
-      :ok
-    end)
-
-    :ok
-  end
-
-  # Checks the properties of the model in declaration order.
-  defp check_pet_store_catalog_entry_batch_of_revision_history_entries(value, prefix) do
-    check_field(value.entries, prefix <> "entries", fn field, path ->
-      field
-      |> Enum.with_index()
-      |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)
 
       :ok
     end)
@@ -477,16 +256,6 @@ defmodule PetstoreClient.ConstraintValidator do
   end
 
   # Checks the properties of the model in declaration order.
-  defp check_price_bounds(value, prefix) do
-    check_field(value.amount, prefix <> "amount", fn field, path ->
-      if field <= 0, do: fail(path, "must be greater than 0")
-      :ok
-    end)
-
-    :ok
-  end
-
-  # Checks the properties of the model in declaration order.
   defp check_quota(value, prefix) do
     check_field(value.rate, prefix <> "rate", fn field, path ->
       if not multiple_of?(field, 0.01), do: fail(path, "must be a multiple of 0.01")
@@ -497,29 +266,6 @@ defmodule PetstoreClient.ConstraintValidator do
       field
       |> Enum.with_index()
       |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)
-
-      :ok
-    end)
-
-    :ok
-  end
-
-  # Checks the properties of the model in declaration order.
-  defp check_weekly_restriction(value, prefix) do
-    check_field(value.start_day_of_week, prefix <> "start_day_of_week", fn field, path ->
-      if field < 1, do: fail(path, "must be greater than or equal to 1")
-      if field > 7, do: fail(path, "must be less than or equal to 7")
-      :ok
-    end)
-
-    :ok
-  end
-
-  # Checks the properties of the model in declaration order.
-  defp check_wire_name_shapes(value, prefix) do
-    check_field(value.code, prefix <> "code", fn field, path ->
-      if mismatch?("^[a-zA-Z-._%+-]+$", field),
-        do: fail(path, "must match the pattern ^[a-zA-Z-._%+-]+$")
 
       :ok
     end)

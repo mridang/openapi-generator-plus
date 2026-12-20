@@ -390,42 +390,13 @@ const CHECKS_11: &[Check] = &[
     },
     Check {
         kind: Kind::Maximum,
-        limit: 7.0,
-        pattern: "",
-        rule: "must be less than or equal to 7",
-    },
-];
-
-const CHECKS_12: &[Check] = &[Check {
-    kind: Kind::MaxLength,
-    limit: 10.0,
-    pattern: "",
-    rule: "must be at most 10 characters long",
-}];
-
-const CHECKS_13: &[Check] = &[Check {
-    kind: Kind::Pattern,
-    limit: 0.0,
-    pattern: "^\\d+/[a-z]+$",
-    rule: "must match the pattern ^\\d+/[a-z]+$",
-}];
-
-const CHECKS_14: &[Check] = &[
-    Check {
-        kind: Kind::Minimum,
-        limit: 1.0,
-        pattern: "",
-        rule: "must be greater than or equal to 1",
-    },
-    Check {
-        kind: Kind::Maximum,
         limit: 100.0,
         pattern: "",
         rule: "must be less than or equal to 100",
     },
 ];
 
-const CHECKS_15: &[Check] = &[
+const CHECKS_12: &[Check] = &[
     Check {
         kind: Kind::MinLength,
         limit: 2.0,
@@ -446,39 +417,25 @@ const CHECKS_15: &[Check] = &[
     },
 ];
 
-const CHECKS_16: &[Check] = &[Check {
+const CHECKS_13: &[Check] = &[Check {
     kind: Kind::MaxLength,
     limit: 40.0,
     pattern: "",
     rule: "must be at most 40 characters long",
 }];
 
-const CHECKS_17: &[Check] = &[Check {
+const CHECKS_14: &[Check] = &[Check {
     kind: Kind::MaxLength,
     limit: 120.0,
     pattern: "",
     rule: "must be at most 120 characters long",
 }];
 
-const CHECKS_18: &[Check] = &[Check {
-    kind: Kind::ExclusiveMinimum,
-    limit: 0.0,
-    pattern: "",
-    rule: "must be greater than 0",
-}];
-
-const CHECKS_19: &[Check] = &[Check {
+const CHECKS_15: &[Check] = &[Check {
     kind: Kind::MultipleOf,
     limit: 0.01,
     pattern: "",
     rule: "must be a multiple of 0.01",
-}];
-
-const CHECKS_20: &[Check] = &[Check {
-    kind: Kind::Pattern,
-    limit: 0.0,
-    pattern: "^[a-zA-Z-._%+-]+$",
-    rule: "must match the pattern ^[a-zA-Z-._%+-]+$",
 }];
 
 impl Validated for crate::models::Allowance {
@@ -513,45 +470,6 @@ impl Validated for crate::models::AllowanceTier {
     }
 }
 
-impl Validated for crate::models::DayRestriction {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        check(
-            &self.start_day_of_week,
-            &join(path, "start_day_of_week"),
-            CHECKS_11,
-        )?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::DossierLetter {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.signer.validate(&join(path, "signer"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::DossierParcel {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.signer.validate(&join(path, "signer"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::DossierSigner {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        check(&self.initials, &join(path, "initials"), CHECKS_12)?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::EdgeCases {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        check(&self.slug, &join(path, "slug"), CHECKS_13)?;
-        Ok(())
-    }
-}
-
 impl Validated for crate::models::Memo {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         self.quota.validate(&join(path, "quota"))?;
@@ -561,125 +479,37 @@ impl Validated for crate::models::Memo {
 
 impl Validated for crate::models::Order {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        check(&self.quantity, &join(path, "quantity"), CHECKS_14)?;
+        check(&self.quantity, &join(path, "quantity"), CHECKS_11)?;
         Ok(())
     }
 }
 
 impl Validated for crate::models::Pet {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        check(&self.nickname, &join(path, "nickname"), CHECKS_15)?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PetAfterPage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.data.validate(&join(path, "data"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PetArchivePage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.items.validate(&join(path, "items"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PetCatalogPage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.items.validate(&join(path, "items"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PetMatchPage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.pets.validate(&join(path, "pets"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PetNextUrlPage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.items.validate(&join(path, "items"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PetOffsetPage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.items.validate(&join(path, "items"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PetPageNumberPage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.items.validate(&join(path, "items"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PetPassport {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.pet.validate(&join(path, "pet"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        self.entries.validate(&join(path, "entries"))?;
+        check(&self.nickname, &join(path, "nickname"), CHECKS_12)?;
         Ok(())
     }
 }
 
 impl Validated for crate::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        check(&self.label, &join(path, "label"), CHECKS_16)?;
-        check(&self.note, &join(path, "note"), CHECKS_17)?;
+        check(&self.label, &join(path, "label"), CHECKS_13)?;
+        check(&self.note, &join(path, "note"), CHECKS_14)?;
         Ok(())
     }
 }
 
 impl Validated for crate::models::PetWithOwner {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        check(&self.nickname, &join(path, "nickname"), CHECKS_15)?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::PriceBounds {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        check(&self.amount, &join(path, "amount"), CHECKS_18)?;
+        check(&self.nickname, &join(path, "nickname"), CHECKS_12)?;
         Ok(())
     }
 }
 
 impl Validated for crate::models::Quota {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        check(&self.rate, &join(path, "rate"), CHECKS_19)?;
+        check(&self.rate, &join(path, "rate"), CHECKS_15)?;
         self.history.validate(&join(path, "history"))?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::WeeklyRestriction {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        check(
-            &self.start_day_of_week,
-            &join(path, "start_day_of_week"),
-            CHECKS_11,
-        )?;
-        Ok(())
-    }
-}
-
-impl Validated for crate::models::WireNameShapes {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-        check(&self.code, &join(path, "code"), CHECKS_20)?;
         Ok(())
     }
 }
@@ -716,51 +546,6 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
     if let Some(model) = body.downcast_ref::<Option<crate::models::AllowanceTier>>() {
         return model.validate("");
     }
-    if let Some(model) = body.downcast_ref::<crate::models::DayRestriction>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::DayRestriction>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::DayRestriction>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::DossierLetter>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::DossierLetter>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::DossierLetter>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::DossierParcel>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::DossierParcel>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::DossierParcel>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::DossierSigner>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::DossierSigner>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::DossierSigner>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::EdgeCases>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::EdgeCases>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::EdgeCases>>() {
-        return model.validate("");
-    }
     if let Some(model) = body.downcast_ref::<crate::models::Memo>() {
         return model.validate("");
     }
@@ -788,93 +573,6 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
     if let Some(model) = body.downcast_ref::<Option<crate::models::Pet>>() {
         return model.validate("");
     }
-    if let Some(model) = body.downcast_ref::<crate::models::PetAfterPage>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::PetAfterPage>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::PetAfterPage>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::PetArchivePage>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::PetArchivePage>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::PetArchivePage>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::PetCatalogPage>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::PetCatalogPage>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::PetCatalogPage>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::PetMatchPage>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::PetMatchPage>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::PetMatchPage>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::PetNextUrlPage>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::PetNextUrlPage>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::PetNextUrlPage>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::PetOffsetPage>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::PetOffsetPage>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::PetOffsetPage>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::PetPageNumberPage>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::PetPageNumberPage>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::PetPageNumberPage>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::PetPassport>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::PetPassport>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::PetPassport>>() {
-        return model.validate("");
-    }
-    if let Some(model) =
-        body.downcast_ref::<crate::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries>()
-    {
-        return model.validate("");
-    }
-    if let Some(models) =
-        body.downcast_ref::<Vec<crate::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries>>()
-    {
-        return models.validate("");
-    }
-    if let Some(model) = body
-        .downcast_ref::<Option<crate::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries>>()
-    {
-        return model.validate("");
-    }
     if let Some(model) = body.downcast_ref::<crate::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>() {
         return model.validate("");
     }
@@ -893,15 +591,6 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
     if let Some(model) = body.downcast_ref::<Option<crate::models::PetWithOwner>>() {
         return model.validate("");
     }
-    if let Some(model) = body.downcast_ref::<crate::models::PriceBounds>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::PriceBounds>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::PriceBounds>>() {
-        return model.validate("");
-    }
     if let Some(model) = body.downcast_ref::<crate::models::Quota>() {
         return model.validate("");
     }
@@ -909,24 +598,6 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
         return models.validate("");
     }
     if let Some(model) = body.downcast_ref::<Option<crate::models::Quota>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::WeeklyRestriction>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::WeeklyRestriction>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::WeeklyRestriction>>() {
-        return model.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<crate::models::WireNameShapes>() {
-        return model.validate("");
-    }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::WireNameShapes>>() {
-        return models.validate("");
-    }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::WireNameShapes>>() {
         return model.validate("");
     }
     Ok(())
