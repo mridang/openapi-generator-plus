@@ -145,7 +145,7 @@ Test: `object_serializer_test.mustache`.
 Rule: a small pure-Dart package or a version bump is fine when it standardises behaviour cleanly; never a dependency that needs a native binary. Runtime dependencies today are `collection`, `decimal`, `http`, `http_parser`, `mime`.
 Why: native binaries break `dart compile wasm` and container images.
 Where: `pubspec.mustache`, `dev_dependencies.mustache`.
-Test: `DartWasmSpec`, `DartClientSpec`.
+Test: `DartWasmSpec` (opt-in with `-Dwasm.dart=true`, never in CI), `DartClientSpec`.
 
 ### Scope order, UUID case, blank keys, error cause (S14, D19, D22)
 Rule: OAuth scopes keep the spec's declared order; a uuid is lowercase hyphenated and validated; an api key or bearer token is blank only when empty or ASCII whitespace (explicit set, `RegExp`, not `trim()`), with the `Bearer ` prefix stripped first; every status-specific exception accepts an optional `cause`; the default User-Agent token is the pub package name.
