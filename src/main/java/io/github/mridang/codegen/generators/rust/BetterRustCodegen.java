@@ -328,6 +328,8 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         "src/errors",
                         "oauth2_authorization_code_exception.rs");
                 filePlan.add(
+                        "errors/api_error_info.mustache", "src/errors", "api_error_info.rs");
+                filePlan.add(
                         "errors/root_error.mustache", "src/errors", errorPrefixSnake() + "_exception.rs");
                 filePlan.add(
                         "errors/client_error.mustache", "src/errors", "client_exception.rs");

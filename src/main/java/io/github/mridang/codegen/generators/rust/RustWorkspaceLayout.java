@@ -40,7 +40,7 @@ final class RustWorkspaceLayout {
     private static final Pattern MODULE_LINE =
             Pattern.compile("^((?:pub(?:\\(crate\\))? )?)mod ([a-z_0-9]+);$");
     private static final Pattern ERRORS_LINE =
-            Pattern.compile("^(?:pub(?:\\(crate\\))? )(mod|use) ([a-z_0-9]+)(.*)$");
+            Pattern.compile("^((?:pub(?:\\(crate\\))? )?)(mod|use) ([a-z_0-9]+)(.*)$");
     private static final String BASE64 = "base64_serde";
 
     private RustWorkspaceLayout() {}
@@ -244,8 +244,8 @@ final class RustWorkspaceLayout {
                 queue(todo, content);
             }
             todo.push(BASE64);
-            // It implements the traits of the core for the exception types of the core, which only the core can do.
-            todo.push("errors::open_api_exception");
+            // It implements the trait of the core for the exception types of the core, which only the core can do.
+            todo.push("errors::api_error_info");
             final Set<String> seen = new HashSet<>();
             final Set<String> files = new TreeSet<>();
             while (!todo.isEmpty()) {
@@ -398,7 +398,7 @@ final class RustWorkspaceLayout {
             final List<String> keep = new ArrayList<>();
             for (final String line : Files.readAllLines(errors.resolve("mod.rs"), StandardCharsets.UTF_8)) {
                 final Matcher m = ERRORS_LINE.matcher(line);
-                if (m.matches() && movedErrors.contains(m.group(2))) {
+                if (m.matches() && movedErrors.contains(m.group(3))) {
                     keep.add(line);
                 }
             }
@@ -431,8 +431,10 @@ final class RustWorkspaceLayout {
             final List<String> lines = new ArrayList<>();
             for (final String line : Files.readAllLines(mod, StandardCharsets.UTF_8)) {
                 final Matcher m = ERRORS_LINE.matcher(line);
-                if (m.matches() && m.group(1).equals("mod") && movedErrors.contains(m.group(2))) {
-                    lines.add("pub use " + crateName + "_core::errors::" + m.group(2) + ";");
+                if (m.matches() && m.group(2).equals("mod") && movedErrors.contains(m.group(3))) {
+                    if (!m.group(1).isEmpty()) {
+                        lines.add("pub use " + crateName + "_core::errors::" + m.group(3) + ";");
+                    }
                 } else {
                     lines.add(line);
                 }
