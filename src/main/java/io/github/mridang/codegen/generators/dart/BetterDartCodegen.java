@@ -1617,15 +1617,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         for (final CodegenParameter p : optionsParams) {
             named.addAll(decidedModels(p));
         }
-        final Map<String, String> decidedFiles = new HashMap<>();
-        for (final CodegenParameter p : optionsParams) {
-            decidedFiles.putAll(decidedModelFiles(p));
-        }
-        named.removeIf(model -> !generatedModelNames().contains(model) && !decidedFiles.containsKey(model));
+        named.retainAll(generatedModelNames());
         for (final String model : named) {
             final Map<String, String> imp = new HashMap<>();
             imp.put("classname", model);
-            imp.put("filename", decidedFiles.getOrDefault(model, modelFileOfClass(model)));
+            imp.put("filename", modelFileOfClass(model));
             optionsImports.add(imp);
         }
 

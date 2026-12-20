@@ -789,6 +789,63 @@ class BetterPHPCodegenTest {
     }
 
     @Test
+    void aNumericDiscriminatorMappingKeyIsTypedAsAnIntegerKey() throws IOException {
+        final Path work = Path.of("target", "probe-php-numeric-mapping").toAbsolutePath();
+        Files.createDirectories(work);
+        final Path spec = work.resolve("openapi.yaml");
+        Files.writeString(
+            spec,
+            "openapi: 3.0.3\n"
+                + "info:\n  title: Probe\n  version: '1'\n"
+                + "paths: {}\n"
+                + "components:\n  schemas:\n"
+                + "    Failure:\n      oneOf:\n"
+                + "        - $ref: '#/components/schemas/Missing'\n"
+                + "        - $ref: '#/components/schemas/Invalid'\n"
+                + "      discriminator:\n        propertyName: code\n        mapping:\n"
+                + "          10003: '#/components/schemas/Missing'\n"
+                + "          10016: '#/components/schemas/Invalid'\n"
+                + "    Missing:\n      type: object\n      properties:\n        code: {type: integer}\n"
+                + "    Invalid:\n      type: object\n      properties:\n        code: {type: integer}\n");
+        final Path out = work.resolve("php-plus");
+        ProbeGenerator.generate(
+            "php-plus", Map.of("packageName", "probe", "skipFormatter", "true"), out, spec.toString());
+        final String failure = Files.readString(out.resolve("lib/Models/Failure.php"));
+        assertTrue(failure.contains("@var array<int|string, class-string|'object'>"),
+            "an integer key is allowed in the mapping");
+    }
+
+    @Test
+    void aComponentThatSharesAnInlineEnumNameIsDeclaredAndUsedUnderOneName() throws IOException {
+        final Path work = Path.of("target", "probe-php-numbered-component").toAbsolutePath();
+        Files.createDirectories(work);
+        final Path spec = work.resolve("openapi.yaml");
+        Files.writeString(
+            spec,
+            "openapi: 3.0.3\n"
+                + "info:\n  title: Probe\n  version: '1'\n"
+                + "paths:\n  /types:\n    get:\n      operationId: listTypes\n      parameters:\n"
+                + "        - name: origins\n          in: query\n          schema:\n"
+                + "            type: array\n            items:\n"
+                + "              $ref: '#/components/schemas/FindingTypeOriginEnum'\n"
+                + "      responses:\n        '200':\n          description: ok\n          content:\n"
+                + "            application/json:\n              schema:\n"
+                + "                $ref: '#/components/schemas/FindingType'\n"
+                + "components:\n  schemas:\n"
+                + "    FindingTypeOriginEnum:\n      type: string\n      enum: [a, b]\n"
+                + "    FindingType:\n      type: object\n      properties:\n        origin:\n"
+                + "          type: string\n          enum: [x, y]\n");
+        final Path out = work.resolve("php-plus");
+        ProbeGenerator.generate(
+            "php-plus", Map.of("packageName", "probe", "skipFormatter", "true"), out, spec.toString());
+        final String options = Files.readString(out.resolve("lib/Api/Options/ListTypesOptions.php"));
+        assertTrue(options.contains("FindingTypeOriginEnum2"),
+            "the options type names the numbered class");
+        assertTrue(Files.exists(out.resolve("lib/Models/FindingTypeOriginEnum2.php")),
+            "the class it names is declared in a file of that name");
+    }
+
+    @Test
     void aModelReturnTypeIsPassedAsAClassConstant() throws IOException {
         final Path work = Path.of("target", "probe-php-return-class").toAbsolutePath();
         Files.createDirectories(work);
