@@ -288,8 +288,11 @@ final class ConstraintValidator
 {{#constraintModels}}
 
     /** Check a value of the {{{classname}}} model; the arguments are those of {@see checkModel()}. */
-    public static function check{{{classname}}}(\{{modelPackage}}\{{{classname}}} $value, string $prefix): void
+    public static function check{{{classname}}}(object $value, string $prefix): void
     {
+        if (!$value instanceof \{{modelPackage}}\{{{classname}}}) {
+            return;
+        }
 {{#vendorExtensions.constraintProps}}
 {{#checks}}
         self::{{{phpHelper}}}($value->{{{name}}}, {{{phpLimit}}}, self::join($prefix, '{{{vendorExtensions.wireLiteral}}}'), '{{{phpMessage}}}');

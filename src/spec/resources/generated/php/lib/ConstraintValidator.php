@@ -301,8 +301,11 @@ final class ConstraintValidator
     }
 
     /** Check a value of the Allowance model; the arguments are those of {@see checkModel()}. */
-    public static function checkAllowance(\PetstoreClient\Models\Allowance $value, string $prefix): void
+    public static function checkAllowance(object $value, string $prefix): void
     {
+        if (!$value instanceof \PetstoreClient\Models\Allowance) {
+            return;
+        }
         self::minLength($value->label, 2, self::join($prefix, 'label'), 'must be at least 2 characters long');
         self::maxLength($value->label, 5, self::join($prefix, 'label'), 'must be at most 5 characters long');
         self::pattern($value->label, '/^[a-z]+$/u', self::join($prefix, 'label'), 'must match the pattern ^[a-z]+$');
@@ -335,14 +338,20 @@ final class ConstraintValidator
     }
 
     /** Check a value of the AllowanceBadge model; the arguments are those of {@see checkModel()}. */
-    public static function checkAllowanceBadge(\PetstoreClient\Models\AllowanceBadge $value, string $prefix): void
+    public static function checkAllowanceBadge(object $value, string $prefix): void
     {
+        if (!$value instanceof \PetstoreClient\Models\AllowanceBadge) {
+            return;
+        }
         self::pattern($value->code, '/^[A-Z]+$/u', self::join($prefix, 'code'), 'must match the pattern ^[A-Z]+$');
     }
 
     /** Check a value of the AllowanceTier model; the arguments are those of {@see checkModel()}. */
-    public static function checkAllowanceTier(\PetstoreClient\Models\AllowanceTier $value, string $prefix): void
+    public static function checkAllowanceTier(object $value, string $prefix): void
     {
+        if (!$value instanceof \PetstoreClient\Models\AllowanceTier) {
+            return;
+        }
         self::minimum($value->level, 0, self::join($prefix, 'level'), 'must be greater than or equal to 0');
         self::maxLength($value->name, 3, self::join($prefix, 'name'), 'must be at most 3 characters long');
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -350,8 +359,11 @@ final class ConstraintValidator
     }
 
     /** Check a value of the Memo model; the arguments are those of {@see checkModel()}. */
-    public static function checkMemo(\PetstoreClient\Models\Memo $value, string $prefix): void
+    public static function checkMemo(object $value, string $prefix): void
     {
+        if (!$value instanceof \PetstoreClient\Models\Memo) {
+            return;
+        }
         $property = $value->quota;
         if ($property instanceof \PetstoreClient\Models\Quota) {
             $path = self::join($prefix, 'quota');
@@ -360,15 +372,21 @@ final class ConstraintValidator
     }
 
     /** Check a value of the Order model; the arguments are those of {@see checkModel()}. */
-    public static function checkOrder(\PetstoreClient\Models\Order $value, string $prefix): void
+    public static function checkOrder(object $value, string $prefix): void
     {
+        if (!$value instanceof \PetstoreClient\Models\Order) {
+            return;
+        }
         self::minimum($value->quantity, 1, self::join($prefix, 'quantity'), 'must be greater than or equal to 1');
         self::maximum($value->quantity, 100, self::join($prefix, 'quantity'), 'must be less than or equal to 100');
     }
 
     /** Check a value of the Pet model; the arguments are those of {@see checkModel()}. */
-    public static function checkPet(\PetstoreClient\Models\Pet $value, string $prefix): void
+    public static function checkPet(object $value, string $prefix): void
     {
+        if (!$value instanceof \PetstoreClient\Models\Pet) {
+            return;
+        }
         self::minLength($value->nickname, 2, self::join($prefix, 'nickname'), 'must be at least 2 characters long');
         self::maxLength($value->nickname, 8, self::join($prefix, 'nickname'), 'must be at most 8 characters long');
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -378,15 +396,22 @@ final class ConstraintValidator
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     /** Check a value of the PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields model; the arguments are those of {@see checkModel()}. */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    public static function checkPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(\PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields $value, string $prefix): void
+    public static function checkPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(object $value, string $prefix): void
     {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        if (!$value instanceof \PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields) {
+            return;
+        }
         self::maxLength($value->label, 40, self::join($prefix, 'label'), 'must be at most 40 characters long');
         self::maxLength($value->note, 120, self::join($prefix, 'note'), 'must be at most 120 characters long');
     }
 
     /** Check a value of the PetWithOwner model; the arguments are those of {@see checkModel()}. */
-    public static function checkPetWithOwner(\PetstoreClient\Models\PetWithOwner $value, string $prefix): void
+    public static function checkPetWithOwner(object $value, string $prefix): void
     {
+        if (!$value instanceof \PetstoreClient\Models\PetWithOwner) {
+            return;
+        }
         self::minLength($value->nickname, 2, self::join($prefix, 'nickname'), 'must be at least 2 characters long');
         self::maxLength($value->nickname, 8, self::join($prefix, 'nickname'), 'must be at most 8 characters long');
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -394,8 +419,11 @@ final class ConstraintValidator
     }
 
     /** Check a value of the Quota model; the arguments are those of {@see checkModel()}. */
-    public static function checkQuota(\PetstoreClient\Models\Quota $value, string $prefix): void
+    public static function checkQuota(object $value, string $prefix): void
     {
+        if (!$value instanceof \PetstoreClient\Models\Quota) {
+            return;
+        }
         self::multipleOf($value->rate, 0.01, self::join($prefix, 'rate'), 'must be a multiple of 0.01');
         $property = $value->history;
         $path = self::join($prefix, 'history');
