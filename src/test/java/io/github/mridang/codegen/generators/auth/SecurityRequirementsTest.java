@@ -229,4 +229,31 @@ class SecurityRequirementsTest {
                 () -> assertEquals(
                         List.of(), requirements.schemeDescriptions(new OpenAPI())));
     }
+
+    private static org.openapitools.codegen.CodegenSecurity method(String name) {
+        org.openapitools.codegen.CodegenSecurity security = new org.openapitools.codegen.CodegenSecurity();
+        security.name = name;
+        return security;
+    }
+
+    @Test
+    @DisplayName("auth methods follow the order the operation names its schemes, unnamed ones last")
+    void authMethodsFollowTheOperationsSchemeOrder() {
+        final List<org.openapitools.codegen.CodegenSecurity> listed =
+                List.of(method("a"), method("other"), method("b"));
+        final List<String> names = java.util.Objects.requireNonNull(SecurityRequirements
+                .inSchemeOrder(listed, List.of(Map.of("schemeId", "b"), Map.of("schemeId", "a"))))
+                .stream()
+                .map(m -> m.name)
+                .collect(java.util.stream.Collectors.toList());
+        assertEquals(List.of("b", "a", "other"), names);
+    }
+
+    @Test
+    @DisplayName("nothing to order leaves the auth methods as they are")
+    void authMethodsWithoutAnOrderAreKept() {
+        assertEquals(null, SecurityRequirements.inSchemeOrder(null, List.of()));
+        final List<org.openapitools.codegen.CodegenSecurity> listed = List.of(method("a"));
+        assertEquals(listed, SecurityRequirements.inSchemeOrder(listed, null));
+    }
 }

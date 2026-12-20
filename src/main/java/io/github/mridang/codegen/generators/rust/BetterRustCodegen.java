@@ -24,7 +24,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -520,7 +519,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                     opDecorators.put("uploadsBodySource", uploadsBodySource);
                     anyBodySource |= uploadsBodySource;
                     op.vendorExtensions.put("op", opDecorators);
-                    reorderAuthMethodsToSpecOrder(op);
                     anyBinaryStream |= printStreamReturn(op, decidedOperation(op).stream());
                     final Object marked = op.vendorExtensions.get("op");
                     anyEventStream |=
@@ -585,42 +583,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 parameter.vendorExtensions.put("rust", new RustParameterView(parameter));
             }
         }
-    }
-
-    /**
-     * Core lists {@code authMethods} in the order the components declare them. The first scheme
-     * an operation names that the client holds supplies its credential (F857), so the list is
-     * put in the operation's own security order, which the shared generator records in
-     * {@code securitySchemeOrder}. Schemes that are not in that order keep their place at the
-     * end.
-     */
-    @SuppressWarnings("unchecked")
-    private static void reorderAuthMethodsToSpecOrder(final CodegenOperation op) {
-        if (op.authMethods == null) {
-            return;
-        }
-        final Object decorator = op.vendorExtensions.get("op");
-        if (!(decorator instanceof Map)) {
-            return;
-        }
-        final Object order = ((Map<String, Object>) decorator).get("securitySchemeOrder");
-        if (!(order instanceof List)) {
-            return;
-        }
-        final List<String> names = new ArrayList<>();
-        for (final Object entry : (List<Object>) order) {
-            names.add(String.valueOf(((Map<String, Object>) entry).get("schemeId")));
-        }
-        final int unlisted = names.size();
-        op.authMethods =
-                op.authMethods.stream()
-                        .sorted(
-                                Comparator.comparingInt(
-                                        am ->
-                                                names.contains(am.name)
-                                                        ? names.indexOf(am.name)
-                                                        : unlisted))
-                        .collect(Collectors.toList());
     }
 
     /**

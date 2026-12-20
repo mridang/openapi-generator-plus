@@ -8714,6 +8714,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final List<Map<String, Object>> schemeOrder = securityRequirements.securitySchemeOrder(operation, openAPI);
         final Map<String, Object> opDecorator = decoratorMap(op.vendorExtensions, OP_DECORATOR_NS);
         opDecorator.put("securitySchemeOrder", schemeOrder);
+        op.authMethods = SecurityRequirements.inSchemeOrder(op.authMethods, schemeOrder);
         opDecorator.put("hasSecuritySchemes", !schemeOrder.isEmpty());
         final List<Map<String, Object>> alternatives = securityRequirements.securityAlternatives(operation, openAPI);
         opDecorator.put("securityAlternatives", alternatives);
