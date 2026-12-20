@@ -10,6 +10,7 @@ separator -last
 separator -index
 
 # Standard collections the templates iterate: a loop, not a decision.
+collection later
 collection operations
 collection apiInfo
 collection apis
@@ -3713,6 +3714,7 @@ collection swiftClient.petGroups
 collection swiftClient.apiKeyHeaders
 collection swiftClient.digestAuth
 collection swiftClient.authorizationCode
+collection swiftClient.protocolParts
 collection swiftClient.serverConfigs
 collection swiftClient.apiKeyHeaderBlocks
 collection swiftProject.examples

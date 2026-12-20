@@ -301,6 +301,41 @@ public final class SwiftClientView {
         return groups;
     }
 
+    /**
+     * The most groups one client protocol holds. The Swift requirement machine gives up on a protocol
+     * with a few hundred associated types ("rule count limit exceeded"), so a client with more groups
+     * spreads them over further protocols, each declaring its own.
+     */
+    static final int PROTOCOL_MAX_GROUPS = 200;
+
+    /**
+     * The groups in the protocols of the client: the first is the client protocol itself, which also
+     * declares {@code close()}; each next one holds the following groups.
+     */
+    public List<Map<String, Object>> protocolParts() {
+        final String prefix = Objects.toString(data.get("clientClassName"), "");
+        final List<Object> groups = groups();
+        final List<Map<String, Object>> parts = new ArrayList<>();
+        for (int start = 0; start < Math.max(groups.size(), 1); start += PROTOCOL_MAX_GROUPS) {
+            final Map<String, Object> part = new HashMap<>();
+            part.put("protocolName", prefix + "Protocol" + (parts.isEmpty() ? "" : String.valueOf(parts.size() + 1)));
+            part.put("groups", groups.subList(start, Math.min(groups.size(), start + PROTOCOL_MAX_GROUPS)));
+            part.put("first", OptionalBlock.when(parts.isEmpty()));
+            part.put("later", OptionalBlock.when(!parts.isEmpty()));
+            parts.add(part);
+        }
+        return parts;
+    }
+
+    /** The protocols the client class conforms to, separated by commas. */
+    public String protocolNames() {
+        final List<String> names = new ArrayList<>();
+        for (final Map<String, Object> part : protocolParts()) {
+            names.add(Objects.toString(part.get("protocolName")));
+        }
+        return String.join(", ", names);
+    }
+
     /** The operations of the first group, when there is one. */
     public List<Object> firstGroups() {
         final List<Object> groups = groups();

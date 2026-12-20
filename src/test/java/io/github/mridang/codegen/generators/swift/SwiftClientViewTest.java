@@ -180,4 +180,29 @@ class SwiftClientViewTest {
         assertEquals(List.of("authscheme005"), wrapper.get("emptyVariableTests"));
         assertEquals(List.of(), wrapper.get("metadataUrlTests"));
     }
+
+    @Test
+    void aClientWithManyGroupsSpreadsThemOverFurtherProtocols() {
+        data.put("clientClassName", "Client");
+        final List<Map<String, Object>> apis = new java.util.ArrayList<>();
+        for (int i = 0; i < SwiftClientView.PROTOCOL_MAX_GROUPS * 2 + 1; i++) {
+            apis.add(Map.of("operations", Map.of("classname", "G" + i)));
+        }
+        data.put("apiInfo", Map.of("apis", apis));
+        final List<Map<String, Object>> parts = view.protocolParts();
+        assertEquals(3, parts.size());
+        assertEquals("ClientProtocol", parts.get(0).get("protocolName"));
+        assertEquals("ClientProtocol2", parts.get(1).get("protocolName"));
+        assertEquals("ClientProtocol3", parts.get(2).get("protocolName"));
+        assertEquals(List.of(true), parts.get(0).get("first"));
+        assertEquals(List.of(true), parts.get(1).get("later"));
+        assertEquals(1, ((List<?>) java.util.Objects.requireNonNull(parts.get(2).get("groups"))).size());
+        assertEquals("ClientProtocol, ClientProtocol2, ClientProtocol3", view.protocolNames());
+    }
+
+    @Test
+    void aClientWithNoGroupsStillHasItsProtocol() {
+        data.put("clientClassName", "Client");
+        assertEquals("ClientProtocol", view.protocolNames());
+    }
 }
