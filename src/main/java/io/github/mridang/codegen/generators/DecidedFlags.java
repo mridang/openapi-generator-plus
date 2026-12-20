@@ -52,10 +52,13 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
 
   @Override
   public List<Boolean> get(@Nullable Object key) {
+    if (!(key instanceof String)) {
+      throw new IllegalArgumentException("a flag is named by a text, not " + key);
+    }
     try {
       final Method flag = view.getClass().getMethod((String) key);
       return OptionalBlock.when(OptionalBlock.isSet(flag.invoke(view)) != negated);
-    } catch (NoSuchMethodException | IllegalAccessException | ClassCastException e) {
+    } catch (NoSuchMethodException | IllegalAccessException e) {
       throw new IllegalArgumentException(
           view.getClass().getSimpleName() + " has no flag named " + key, e);
     } catch (InvocationTargetException e) {
