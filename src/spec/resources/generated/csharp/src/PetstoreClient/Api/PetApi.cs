@@ -1090,7 +1090,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Upload an image whose content type the caller chooses
     /// </summary>
-    /// <remarks>The image part lists two content types, so the caller picks one (D296). The note part has a header with no fixed value, which the caller supplies (D297), and one header whose value the document fixes.</remarks>
+    /// <remarks>The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.</remarks>
     /// <param name="petId"></param>
     /// <param name="options">Options for query, header, form, and cookie parameters.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
@@ -1132,7 +1132,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Upload an image whose content type the caller chooses (with HTTP info)
     /// </summary>
-    /// <remarks>The image part lists two content types, so the caller picks one (D296). The note part has a header with no fixed value, which the caller supplies (D297), and one header whose value the document fixes.</remarks>
+    /// <remarks>The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.</remarks>
     /// <param name="petId"></param>
     /// <param name="options">Options for query, header, form, and cookie parameters.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>

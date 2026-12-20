@@ -293,7 +293,7 @@ class ValueSerializer:
         field: str, chosen: Optional[str], allowed: List[str]
     ) -> Optional[str]:
         """Check the content type a caller chose for a multipart part against the types its Encoding
-        Object lists (D296). A listed entry may be a media range such as ``image/*``; the comparison
+        Object lists (D297). A listed entry may be a media range such as ``image/*``; the comparison
         ignores case and parameters.
 
         Args:
@@ -325,7 +325,7 @@ class ValueSerializer:
     def part_headers(
         field: str, fixed: Dict[str, str], supplied: List[Tuple[str, Optional[str]]]
     ) -> Dict[str, str]:
-        """Add the part headers the caller supplies (D297) after the fixed ones, in declaration order.
+        """Add the part headers the caller supplies (D298) after the fixed ones, in declaration order.
         A header whose value is ``None`` is left out.
 
         Args:

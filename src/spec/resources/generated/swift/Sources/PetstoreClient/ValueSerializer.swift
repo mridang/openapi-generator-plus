@@ -399,7 +399,7 @@ internal enum ValueSerializer {
   }
 
   /// Checks the content type a caller chose for a multipart part against the types its Encoding Object lists
-  /// (D296). A listed entry may be a media range (`image/*`) or `*/*`; the comparison ignores case and parameters.
+  /// (D297). A listed entry may be a media range (`image/*`) or `*/*`; the comparison ignores case and parameters.
   ///
   /// - Parameters:
   ///   - field: The name of the part, for the message.
@@ -429,7 +429,7 @@ internal enum ValueSerializer {
     )
   }
 
-  /// Adds the caller-supplied part headers after the fixed ones (D297), in declaration order. A supplied header
+  /// Adds the caller-supplied part headers after the fixed ones (D298), in declaration order. A supplied header
   /// whose value is nil is left out; a value holding a control character other than tab, or DEL, is refused.
   ///
   /// - Parameters:

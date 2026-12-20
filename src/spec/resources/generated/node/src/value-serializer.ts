@@ -601,7 +601,7 @@ export class ValueSerializer {
   }
 
   /**
-   * Checks the content type a caller chose for a multipart part against the types its Encoding Object lists (D296).
+   * Checks the content type a caller chose for a multipart part against the types its Encoding Object lists (D297).
    * A listed entry may be a media range (`image/*`); the comparison ignores case and parameters.
    *
    * @param field the name of the part, for the message
@@ -635,7 +635,7 @@ export class ValueSerializer {
 
   /**
    * Adds the caller-supplied part headers after the fixed ones, in declaration order, and leaves out those the
-   * caller did not supply (D297).
+   * caller did not supply (D298).
    *
    * @param field the name of the part, for the message
    * @param fixed the headers the document fixes

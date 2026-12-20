@@ -723,7 +723,7 @@ class PetApi :
 
     /**
      * Upload an image whose content type the caller chooses
-     * The image part lists two content types, so the caller picks one (D296). The note part has a header with no fixed value, which the caller supplies (D297), and one header whose value the document fixes.
+     * The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
      * @param petId  (required)
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
      * @return ApiResponse

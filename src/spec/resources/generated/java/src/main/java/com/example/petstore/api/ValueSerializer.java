@@ -363,7 +363,7 @@ final class ValueSerializer {
 
   /**
    * Checks the content type a caller chose for a multipart part against the types its Encoding
-   * Object lists (D296). A listed entry may be a media range ({@code image/*}); the comparison
+   * Object lists (D297). A listed entry may be a media range ({@code image/*}); the comparison
    * ignores case and parameters.
    *
    * @param field the name of the part, for the message
@@ -396,7 +396,7 @@ final class ValueSerializer {
   }
 
   /**
-   * A part header whose value the caller supplies (D297).
+   * A part header whose value the caller supplies (D298).
    *
    * @param name the header name
    * @param value the value, or {@code null} to leave the header out

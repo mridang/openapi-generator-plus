@@ -203,7 +203,7 @@ internal object ValueSerializer {
 
     /**
      * Checks the content type a caller chose for a multipart part against the types its Encoding Object lists
-     * (D296). A listed entry may be a media range such as image with a star subtype; the comparison ignores case and parameters.
+     * (D297). A listed entry may be a media range such as image with a star subtype; the comparison ignores case and parameters.
      *
      * @param field the name of the part, for the message
      * @param chosen the type the caller chose, or null for the SDK's default
@@ -230,7 +230,7 @@ internal object ValueSerializer {
 
     /**
      * The headers of a multipart part: those its Encoding Object fixes, then each header the caller supplies, in
-     * declaration order. A supplied header whose value is null is left out (D297).
+     * declaration order. A supplied header whose value is null is left out (D298).
      *
      * @param field the name of the part, for the message
      * @param fixed the headers the document fixes

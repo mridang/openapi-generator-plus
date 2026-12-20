@@ -259,7 +259,7 @@ Object? encodedPart(
 }
 
 /// Checks the Content-Type a caller chose for a multipart part against the types its Encoding Object
-/// lists (D296). A listed entry may be a media range (`image/*`); the comparison ignores case and
+/// lists (D297). A listed entry may be a media range (`image/*`); the comparison ignores case and
 /// parameters. Returns [chosen], or null when none was chosen.
 ///
 /// Throws a [SerializationException] naming the part when [chosen] is not listed.
@@ -285,7 +285,7 @@ String? checkedPartContentType(
   );
 }
 
-/// Adds the part headers the caller supplies (D297) after the [fixed] ones, in declaration order, and
+/// Adds the part headers the caller supplies (D298) after the [fixed] ones, in declaration order, and
 /// leaves out those whose value is null. A value holding a control character other than a tab (a
 /// line break included) is refused with a [SerializationException] naming the header and the part.
 Map<String, String> withSuppliedPartHeaders(

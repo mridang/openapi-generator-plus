@@ -213,7 +213,7 @@ module Petstore::Client
     end
 
     # Checks the content type a caller chose for a multipart part against the
-    # types its Encoding Object lists (D296). A listed entry may be a media
+    # types its Encoding Object lists (D297). A listed entry may be a media
     # range such as +image/*+; the comparison ignores case and parameters.
     # Returns the chosen type, or nil when none was chosen (the SDK's default).
     #
@@ -236,7 +236,7 @@ module Petstore::Client
       )
     end
 
-    # Adds the caller-supplied part headers after the fixed ones (D297), in
+    # Adds the caller-supplied part headers after the fixed ones (D298), in
     # declaration order, and leaves out those the caller did not supply (a nil
     # value). Each header is a +[name, value]+ pair.
     #

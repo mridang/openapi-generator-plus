@@ -232,7 +232,7 @@ internal static class ValueSerializer
 
     /// <summary>
     /// Checks the content type a caller chose for a multipart part against the types its Encoding Object
-    /// lists (D296). A listed entry may be a media range such as <c>image/*</c>; the comparison ignores case
+    /// lists (D297). A listed entry may be a media range such as <c>image/*</c>; the comparison ignores case
     /// and parameters.
     /// </summary>
     /// <param name="field">The name of the part, for the message.</param>
@@ -275,7 +275,7 @@ internal static class ValueSerializer
         );
     }
 
-    /// <summary>A part header whose value the caller supplies (D297); a null value leaves the header out.</summary>
+    /// <summary>A part header whose value the caller supplies (D298); a null value leaves the header out.</summary>
     /// <param name="name">The header name.</param>
     /// <param name="value">The value, or <c>null</c>.</param>
     public static KeyValuePair<string, string?> PartHeader(string name, string? value)
@@ -285,7 +285,7 @@ internal static class ValueSerializer
 
     /// <summary>
     /// Adds the caller-supplied part headers after the fixed ones, in declaration order, and leaves out those
-    /// the caller did not supply (D297).
+    /// the caller did not supply (D298).
     /// </summary>
     /// <param name="field">The name of the part, for the message.</param>
     /// <param name="fixedHeaders">The headers the document fixes.</param>

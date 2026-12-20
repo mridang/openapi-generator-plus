@@ -1768,7 +1768,7 @@ class PetApi(BaseApi):
         options: AttachPetImageOptions,
     ) -> ApiResponse:
         """Upload an image whose content type the caller chooses
-        The image part lists two content types, so the caller picks one (D296). The note part has a header with no fixed value, which the caller supplies (D297), and one header whose value the document fixes.
+        The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
         :param pet_id:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: ApiResponse
@@ -1798,7 +1798,7 @@ class PetApi(BaseApi):
         options: AttachPetImageOptions,
     ) -> "ApiResult[ApiResponse]":
         """Upload an image whose content type the caller chooses (with HTTP info)
-        The image part lists two content types, so the caller picks one (D296). The note part has a header with no fixed value, which the caller supplies (D297), and one header whose value the document fixes.
+        The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
         :param pet_id:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: ApiResult containing the response data, status code, raw body, and headers
@@ -1827,7 +1827,7 @@ class PetApi(BaseApi):
         header_params: Dict[str, str] = {}
         body: Dict[str, Any] = {}
         if options is not None:
-            # The caller may choose the content type or supply the headers of this part (D296, D297).
+            # The caller may choose the content type or supply the headers of this part (D297, D298).
             body["image"] = ValueSerializer.encoded_part(
                 options.image,
                 ValueSerializer.part_content_type(
@@ -1837,7 +1837,7 @@ class PetApi(BaseApi):
                 None,
             )
         if options is not None and options.note is not None:
-            # The caller may choose the content type or supply the headers of this part (D296, D297).
+            # The caller may choose the content type or supply the headers of this part (D297, D298).
             body["note"] = ValueSerializer.encoded_part(
                 options.note,
                 "text/plain",

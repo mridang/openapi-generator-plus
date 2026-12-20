@@ -1192,7 +1192,7 @@ func (a *PetApi) AttachPetFilesWithHTTPInfo(ctx context.Context, petId int64, op
 }
 
 // AttachPetImage Upload an image whose content type the caller chooses
-// The image part lists two content types, so the caller picks one (D296). The note part has a header with no fixed value, which the caller supplies (D297), and one header whose value the document fixes.
+// The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: Options for query, header, form, and cookie parameters.
@@ -1253,7 +1253,7 @@ func (a *PetApi) AttachPetImageWithHTTPInfo(ctx context.Context, petId int64, op
 	formBody := make(map[string]any)
 	if options != nil {
 		{
-			/* D296, D297: the caller's content type is checked against the declared types, and the caller's
+			/* D297, D298: the caller's content type is checked against the declared types, and the caller's
 			 * headers are checked for control characters, before the part is written. */
 			checked, checkedErr := checkedPart("image", options.Image, "", options.ImageContentType, []string{"image/png", "image/jpeg"}, nil)
 			if checkedErr != nil {
