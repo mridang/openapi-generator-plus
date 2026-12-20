@@ -748,17 +748,15 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     protected boolean completeOptions(DecidedOptions options) {
         final List<CodegenParameter> optionsParams = options.parameters();
         final Map<String, Object> context = options.context();
-        boolean hasAnyModelImports = false;
         for (int i = 0; i < optionsParams.size(); i++) {
             final CodegenParameter p = optionsParams.get(i);
             final Map<String, Object> param = options.rows().get(i);
             param.put("pascalParamName", accessorName(NamingConvention.PASCAL_CASE.apply(p.paramName)));
             completeOptionRow(param);
-            hasAnyModelImports |= !decidedModels(p).isEmpty();
         }
 
         context.put("packageName", packageName);
-        context.put("csModelUsings", OptionalBlock.when(hasAnyModelImports));
+        context.put("csModelUsings", OptionalBlock.when(!options.modelNames().isEmpty()));
         /* A C# Options object copies itself only to carry the next request value. */
         context.put("csCopies", OptionalBlock.when(Boolean.TRUE.equals(context.get("hasCursorCopy"))));
         if (Boolean.TRUE.equals(context.get("hasCursorCopy"))) {
@@ -855,7 +853,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             deco.put("cancellationLeadComma", hasArgs || multiConsume);
             op.vendorExtensions.put("op", deco);
             printStreamReturn(op, deco, decidedOperation(op).stream());
-            reorderAuthMethodsToSpecOrder(op, deco);
             flagJsonContent(op.pathParams);
             applyPathNameExpressions(op.pathParams);
             flagJsonContent(op.headerParams);
@@ -2380,32 +2377,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     : "JsonLinesStream<" + deco.get("streamItem") + ">";
             op.returnBaseType = stream.sse() ? "SseStream" : "JsonLinesStream";
         }
-    }
-
-    /**
-     * Puts the operation's auth methods in the order its own security block lists them (F857).
-     * Core lists them in component declaration order; the first scheme an operation names that
-     * the client holds supplies its credential, so the list follows the shared
-     * {@code securitySchemeOrder}. Schemes not in that order keep their place at the end.
-     */
-    @SuppressWarnings("unchecked")
-    private static void reorderAuthMethodsToSpecOrder(
-            final CodegenOperation op, final Map<String, Object> deco) {
-        final Object order = deco.get("securitySchemeOrder");
-        if (op.authMethods == null || !(order instanceof List)) {
-            return;
-        }
-        final List<String> names = new ArrayList<>();
-        for (final Object entry : (List<Object>) order) {
-            names.add(String.valueOf(((Map<String, Object>) entry).get("schemeId")));
-        }
-        final int unlisted = names.size();
-        final List<org.openapitools.codegen.CodegenSecurity> sorted =
-                new ArrayList<>(op.authMethods);
-        sorted.sort(
-                java.util.Comparator.comparingInt(
-                        am -> names.contains(am.name) ? names.indexOf(am.name) : unlisted));
-        op.authMethods = sorted;
     }
 
     private void applyPathNameExpressions(@Nullable final List<CodegenParameter> params) {
