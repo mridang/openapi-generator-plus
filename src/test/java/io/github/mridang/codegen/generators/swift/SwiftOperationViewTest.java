@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.swift;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -23,13 +24,13 @@ class SwiftOperationViewTest {
 
     @Test
     void aValueIsTruthyWhenATemplateSectionWouldOpenOnIt() {
-        assertFalse(SwiftOperationView.truthy(null));
-        assertFalse(SwiftOperationView.truthy(false));
-        assertFalse(SwiftOperationView.truthy(""));
-        assertFalse(SwiftOperationView.truthy(List.of()));
-        assertTrue(SwiftOperationView.truthy(true));
-        assertTrue(SwiftOperationView.truthy("x"));
-        assertTrue(SwiftOperationView.truthy(List.of(1)));
+        assertFalse(OptionalBlock.isSet(null));
+        assertFalse(OptionalBlock.isSet(false));
+        assertFalse(OptionalBlock.isSet(""));
+        assertFalse(OptionalBlock.isSet(List.of()));
+        assertTrue(OptionalBlock.isSet(true));
+        assertTrue(OptionalBlock.isSet("x"));
+        assertTrue(OptionalBlock.isSet(List.of(1)));
     }
 
     @Test

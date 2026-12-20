@@ -21,16 +21,10 @@ public final class ElixirTemplateView {
         this.comment = comment;
     }
 
-    static boolean isSet(@Nullable Object value) {
-        if (value instanceof List) {
-            return !((List<?>) value).isEmpty();
-        }
-        return value != null && !Boolean.FALSE.equals(value) && !"".equals(value);
-    }
 
     private List<String> commentOf(String key) {
         final Object value = properties.get(key);
-        return OptionalBlock.of(isSet(value) ? comment.apply(String.valueOf(value)) : null);
+        return OptionalBlock.of(OptionalBlock.isSet(value) ? comment.apply(String.valueOf(value)) : null);
     }
 
     /** The name of the API as comment text, none when the document has no title. */
@@ -45,16 +39,16 @@ public final class ElixirTemplateView {
 
     /** One item when the document has a description to print in the file header. */
     public List<Boolean> appDescriptions() {
-        return OptionalBlock.when(isSet(properties.get("appDescriptionProse")));
+        return OptionalBlock.when(OptionalBlock.isSet(properties.get("appDescriptionProse")));
     }
 
     /** One item when the tests are generated. */
     public List<Boolean> tests() {
-        return OptionalBlock.when(isSet(properties.get("generateTests")));
+        return OptionalBlock.when(OptionalBlock.isSet(properties.get("generateTests")));
     }
 
     /** One item when the examples are generated. */
     public List<Boolean> examples() {
-        return OptionalBlock.when(isSet(properties.get("generateExamples")));
+        return OptionalBlock.when(OptionalBlock.isSet(properties.get("generateExamples")));
     }
 }

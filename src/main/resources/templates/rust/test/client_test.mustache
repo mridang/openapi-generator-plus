@@ -11,15 +11,15 @@ use {{packageName}}::BodySource;
 {{#rustClient.pagination}}
 use {{packageName}}::Paginator;
 {{/rustClient.pagination}}
-{{#rustClient.binaryStreams}}
+{{#decided.clientWhenBinaryStreamOperation}}
 use {{packageName}}::ByteStream;
-{{/rustClient.binaryStreams}}
-{{#rustClient.jsonLinesStreams}}
+{{/decided.clientWhenBinaryStreamOperation}}
+{{#decided.clientWhenJsonLinesStreamOperation}}
 use {{packageName}}::JsonLinesStream;
-{{/rustClient.jsonLinesStreams}}
-{{#rustClient.sseStreams}}
+{{/decided.clientWhenJsonLinesStreamOperation}}
+{{#decided.clientWhenSseStreamOperation}}
 use {{packageName}}::SseStream;
-{{/rustClient.sseStreams}}
+{{/decided.clientWhenSseStreamOperation}}
 {{#rustClient.eventStreams}}
 use {{packageName}}::StreamOptions;
 {{/rustClient.eventStreams}}
@@ -381,7 +381,7 @@ async fn closing_a_client_never_closes_a_transport_the_caller_supplied() {
     assert_eq!(status.as_u16(), 200);
 }
 
-{{#rustClient.environmentCredentials}}
+{{#decided.clientWhenSecuritySchemeEnvVars}}
 /* One optional credential per security scheme, each setter named after the scheme:
  * a client built with the credential of the first scheme is constructed. */
 #[test]
@@ -471,7 +471,7 @@ fn an_environment_variable_set_to_an_empty_value_is_treated_as_unset_by_the_impl
     });
 }
 
-{{/rustClient.environmentCredentials}}
+{{/decided.clientWhenSecuritySchemeEnvVars}}
 
 
 {{#rustClient.groups}}

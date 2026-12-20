@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -316,11 +317,11 @@ class KotlinApiViewsTest {
 
     @Test
     void presenceFollowsWhatASectionWouldPrint() {
-        assertFalse(KotlinApiViews.present(null));
-        assertFalse(KotlinApiViews.present(false));
-        assertFalse(KotlinApiViews.present(""));
-        assertFalse(KotlinApiViews.present(List.of()));
-        assertTrue(KotlinApiViews.present(Map.of()));
-        assertTrue(KotlinApiViews.present("x"));
+        assertFalse(OptionalBlock.isSet(null));
+        assertFalse(OptionalBlock.isSet(false));
+        assertFalse(OptionalBlock.isSet(""));
+        assertFalse(OptionalBlock.isSet(List.of()));
+        assertTrue(OptionalBlock.isSet(Map.of()));
+        assertTrue(OptionalBlock.isSet("x"));
     }
 }

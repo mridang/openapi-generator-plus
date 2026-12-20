@@ -20,7 +20,7 @@ public final class PythonSchemeFileView {
     }
 
     private List<Boolean> when(String key) {
-        return OptionalBlock.when(PythonParameterView.present(context.get(key)));
+        return OptionalBlock.when(OptionalBlock.isSet(context.get(key)));
     }
 
     private List<?> list(String key) {
@@ -46,7 +46,7 @@ public final class PythonSchemeFileView {
         for (final Object item : list("constructorParams")) {
             final Map<String, Object> row = new HashMap<>();
             ((Map<?, ?>) item).forEach((key, value) -> row.put(String.valueOf(key), value));
-            final boolean env = PythonParameterView.present(row.get("hasEnv"));
+            final boolean env = OptionalBlock.isSet(row.get("hasEnv"));
             row.put("pyEnv", OptionalBlock.when(env));
             row.put("pyNoEnv", OptionalBlock.when(!env));
             out.add(row);
@@ -61,7 +61,7 @@ public final class PythonSchemeFileView {
 
     /** Whether the parent of an error class lives in a module of its own, to import. */
     public List<Boolean> parentImport() {
-        return OptionalBlock.when(!PythonParameterView.present(context.get("parentIsApi")));
+        return OptionalBlock.when(!OptionalBlock.isSet(context.get("parentIsApi")));
     }
 
     /** Whether the error class takes the status code, its parent covering more than one status. */

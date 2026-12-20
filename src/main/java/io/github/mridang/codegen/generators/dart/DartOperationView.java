@@ -47,18 +47,6 @@ public final class DartOperationView {
         return deco instanceof Map ? (Map<?, ?>) deco : Map.of();
     }
 
-    static boolean present(@Nullable Object value) {
-        if (value == null) {
-            return false;
-        }
-        if (value instanceof Boolean) {
-            return (Boolean) value;
-        }
-        if (value instanceof Collection) {
-            return !((Collection<?>) value).isEmpty();
-        }
-        return !"".equals(value);
-    }
 
     static String doc(@Nullable Object text) {
         return BetterDartCodegen.toDartDocProse(
@@ -66,17 +54,17 @@ public final class DartOperationView {
     }
 
     static List<String> docBlock(@Nullable Object text) {
-        return present(text) ? List.of(doc(text)) : List.of();
+        return OptionalBlock.isSet(text) ? List.of(doc(text)) : List.of();
     }
 
     /** Printed when the operation is only offered as a stream. */
     public List<Boolean> streamOnly() {
-        return OptionalBlock.when(present(decided().opStreamOnly()));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().opStreamOnly()));
     }
 
     /** Printed when the operation is an ordinary call. */
     public List<Boolean> ordinary() {
-        return OptionalBlock.when(!present(decided().opStreamOnly()));
+        return OptionalBlock.when(!OptionalBlock.isSet(decided().opStreamOnly()));
     }
 
     /** Printed when the operation is deprecated. */
@@ -86,17 +74,17 @@ public final class DartOperationView {
 
     /** Printed when the operation has a paged method. */
     public List<Boolean> paged() {
-        return OptionalBlock.when(present(decided().opHasPagesMethod()));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasPagesMethod()));
     }
 
     /** Printed when the caller chooses among several request content types. */
     public List<Boolean> multipleConsumes() {
-        return OptionalBlock.when(present(decided().opHasMultipleConsumes()));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasMultipleConsumes()));
     }
 
     /** Printed when the operation has at most one request content type. */
     public List<Boolean> singleConsumes() {
-        return OptionalBlock.when(!present(decided().opHasMultipleConsumes()));
+        return OptionalBlock.when(!OptionalBlock.isSet(decided().opHasMultipleConsumes()));
     }
 
     /** The type the call completes with. */
@@ -112,12 +100,12 @@ public final class DartOperationView {
 
     /** Printed when the operation returns a value. */
     public List<Boolean> returning() {
-        return OptionalBlock.when(present(op.returnType));
+        return OptionalBlock.when(OptionalBlock.isSet(op.returnType));
     }
 
     /** Printed when the operation returns nothing. */
     public List<Boolean> returningNothing() {
-        return OptionalBlock.when(!present(op.returnType));
+        return OptionalBlock.when(!OptionalBlock.isSet(op.returnType));
     }
 
     private List<Map<?, ?>> arguments() {
@@ -193,7 +181,7 @@ public final class DartOperationView {
     /** The type of the Options argument, when the caller may leave it out. */
     public List<String> defaultedOptionsTypes() {
         final List<String> out = new ArrayList<>();
-        if (!present(decided().opOptionsParamRequired())) {
+        if (!OptionalBlock.isSet(decided().opOptionsParamRequired())) {
             arguments().stream()
                     .filter(a -> slot(a).slotOptions())
                     .forEach(a -> out.add(Objects.toString(a.get("dataType"), "")));
@@ -203,12 +191,12 @@ public final class DartOperationView {
 
     /** Printed when the Options object carries parameters of the operation. */
     public List<Boolean> parameterOptions() {
-        return OptionalBlock.when(present(decided().opHasOptionsParam()));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasOptionsParam()));
     }
 
     /** Printed when the Options object carries only the per-call settings. */
     public List<Boolean> callOptions() {
-        return OptionalBlock.when(!present(decided().opHasOptionsParam()));
+        return OptionalBlock.when(!OptionalBlock.isSet(decided().opHasOptionsParam()));
     }
 
     /** The summary as documentation lines. */
@@ -223,7 +211,7 @@ public final class DartOperationView {
 
     /** The note on the scopes of the operation. */
     public List<String> scopeNotes() {
-        return present(decided().opHasScopeSummary())
+        return OptionalBlock.isSet(decided().opHasScopeSummary())
                 ? List.of(Objects.toString(deco().get("scopesNote"), ""))
                 : List.of();
     }
@@ -234,7 +222,7 @@ public final class DartOperationView {
         final List<String> out = new ArrayList<>();
         if (summaries instanceof List) {
             ((List<?>) summaries).forEach(s -> out.add(doc(s)));
-        } else if (present(summaries)) {
+        } else if (OptionalBlock.isSet(summaries)) {
             out.add(doc(summaries));
         }
         return out;
@@ -244,7 +232,7 @@ public final class DartOperationView {
     public List<Map<String, String>> parameterDocs() {
         final List<Map<String, String>> out = new ArrayList<>();
         for (final CodegenParameter p : op.allParams) {
-            if (present(p.description)) {
+            if (OptionalBlock.isSet(p.description)) {
                 out.add(Map.of("paramName", p.paramName, "text", doc(p.description)));
             }
         }
@@ -300,7 +288,7 @@ public final class DartOperationView {
 
     /** Printed when there are examples of the whole operation, ahead of them. */
     public List<Boolean> operationExamples() {
-        return OptionalBlock.when(present(decided().opHasOperationExamples()));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasOperationExamples()));
     }
 
     /** The examples of the whole operation, with their texts as documentation lines. */
@@ -313,7 +301,7 @@ public final class DartOperationView {
                 out.add(Map.of(
                         "heading", Objects.toString(row.get("heading"), ""),
                         "summary", doc(row.get("summary")),
-                        "descriptions", present(row.get("hasDescription"))
+                        "descriptions", OptionalBlock.isSet(row.get("hasDescription"))
                                 ? List.of(doc(row.get("description"))) : List.of(),
                         "value", BetterDartCodegen.toDartDocLines(Objects.toString(row.get("value"), ""))));
             }
@@ -323,7 +311,7 @@ public final class DartOperationView {
 
     /** Printed when the operation has exposed extensions, ahead of them. */
     public List<Boolean> exposedExtensions() {
-        return OptionalBlock.when(present(decided().opHasExposedExtensions()));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasExposedExtensions()));
     }
 
     /** The exposed extensions, with their texts as documentation lines. */
@@ -347,7 +335,7 @@ public final class DartOperationView {
         if (responses instanceof List) {
             for (final Object response : (List<?>) responses) {
                 final Map<?, ?> row = (Map<?, ?>) response;
-                final boolean schema = present(row.get("hasSchema"));
+                final boolean schema = OptionalBlock.isSet(row.get("hasSchema"));
                 out.add(Map.of(
                         "status", Objects.toString(row.get("status"), ""),
                         "className", Objects.toString(row.get(schema ? "schemaClassName" : "statusClassName"), ""),
@@ -395,12 +383,12 @@ public final class DartOperationView {
     /** Printed when the request body is sent as raw bytes. */
     public List<Boolean> rawBody() {
         final Object body = op.bodyParam == null ? null : op.bodyParam.vendorExtensions.get("decided");
-        return OptionalBlock.when(body instanceof DecidedParameter && present(((DecidedParameter) body).paramBinary()));
+        return OptionalBlock.when(body instanceof DecidedParameter && OptionalBlock.isSet(((DecidedParameter) body).paramBinary()));
     }
 
     /** Printed when the records of the stream are separated. */
     public List<Boolean> recordSeparated() {
-        return OptionalBlock.when(present(decided().opStreamRecordSeparated()));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().opStreamRecordSeparated()));
     }
 
     /** What the call passes as its authenticator. */
@@ -408,68 +396,68 @@ public final class DartOperationView {
         if (op.hasAuthMethods) {
             return "auth";
         }
-        return present(decided().opSecurityNone()) ? "noAuth" : "null";
+        return OptionalBlock.isSet(decided().opSecurityNone()) ? "noAuth" : "null";
     }
 
     /** Printed when error responses decode into schemas. */
     public List<Boolean> errorSchemas() {
-        return OptionalBlock.when(present(decided().opHasErrorSchemaResponses()));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasErrorSchemaResponses()));
     }
 
     /** The method of the base class that opens the typed stream. */
     public String streamInvoker() {
-        return present(decided().opStreamsSse()) ? "invokeApiForSse" : "invokeApiForJsonLines";
+        return OptionalBlock.isSet(decided().opStreamsSse()) ? "invokeApiForSse" : "invokeApiForJsonLines";
     }
 
     /** The decoder of a stream of models that have one of their own. */
     public List<String> ownItemDecoders() {
         final Object decode = deco().get("streamItemDecode");
-        return present(decided().opStreamTyped()) && present(deco().get("streamItemIsModel")) && present(decode)
+        return OptionalBlock.isSet(decided().opStreamTyped()) && OptionalBlock.isSet(deco().get("streamItemIsModel")) && OptionalBlock.isSet(decode)
                 ? List.of(Objects.toString(decode)) : List.of();
     }
 
     /** Printed when the stream items are models that decode through their factory. */
     public List<Boolean> factoryItemDecoder() {
-        return OptionalBlock.when(present(decided().opStreamTyped()) && present(deco().get("streamItemIsModel"))
-                && !present(deco().get("streamItemDecode")));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().opStreamTyped()) && OptionalBlock.isSet(deco().get("streamItemIsModel"))
+                && !OptionalBlock.isSet(deco().get("streamItemDecode")));
     }
 
     /** Printed when the stream items are not models. */
     public List<Boolean> rawItemDecoder() {
-        return OptionalBlock.when(present(decided().opStreamTyped()) && !present(deco().get("streamItemIsModel")));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().opStreamTyped()) && !OptionalBlock.isSet(deco().get("streamItemIsModel")));
     }
 
     /** The event that ends a server-sent event stream, when one is configured. */
     public List<String> terminators() {
-        return present(decided().opStreamsSse()) && present(options.get("hasSseTerminator"))
+        return OptionalBlock.isSet(decided().opStreamsSse()) && OptionalBlock.isSet(options.get("hasSseTerminator"))
                 ? List.of(Objects.toString(options.get("sseTerminator"), "")) : List.of();
     }
 
     /** Printed when the response is returned as a byte stream. */
     public List<Boolean> binary() {
-        return OptionalBlock.when(present(decided().opStreamsBinary()));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().opStreamsBinary()));
     }
 
     /** Printed when the response is read in full. */
     public List<Boolean> buffered() {
-        return OptionalBlock.when(!present(decided().opStreamsBinary()));
+        return OptionalBlock.when(!OptionalBlock.isSet(decided().opStreamsBinary()));
     }
 
     /** Printed when the pages of the operation are fetched by URL. */
     public List<Boolean> urlPaged() {
-        return OptionalBlock.when(present(decided().pagingUrlPaged()));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().pagingUrlPaged()));
     }
 
     /** Printed when each success status decodes as its own type. */
     public List<Boolean> decodedByStatus() {
         return OptionalBlock.when(
-                !present(decided().opStreamsBinary()) && present(decided().opHasMultiple2xx()));
+                !OptionalBlock.isSet(decided().opStreamsBinary()) && OptionalBlock.isSet(decided().opHasMultiple2xx()));
     }
 
     /** The statement that decodes the one success type, when there is one. */
     public List<String> returnDeserializers() {
-        return !present(decided().opStreamsBinary()) && !present(decided().opHasMultiple2xx())
-                && present(op.returnType)
+        return !OptionalBlock.isSet(decided().opStreamsBinary()) && !OptionalBlock.isSet(decided().opHasMultiple2xx())
+                && OptionalBlock.isSet(op.returnType)
                 ? List.of(Objects.toString(deco().get("returnDeserialize"), "")) : List.of();
     }
 
@@ -480,7 +468,7 @@ public final class DartOperationView {
         if (rows instanceof List) {
             for (final Object item : (List<?>) rows) {
                 final Map<?, ?> row = (Map<?, ?>) item;
-                final boolean range = present(row.get("isRange"));
+                final boolean range = OptionalBlock.isSet(row.get("isRange"));
                 out.add(Map.of(
                         "ranges", OptionalBlock.when(range),
                         "statusCodes", range ? List.of() : List.of(Objects.toString(row.get("statusCode"), "")),
@@ -492,53 +480,53 @@ public final class DartOperationView {
 
     /** Printed when the list pages by a cursor token. */
     public List<Boolean> tokenPaged() {
-        return OptionalBlock.when(present(decided().pagingToken()));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().pagingToken()));
     }
 
     /** Printed when the list pages by the id of the last item. */
     public List<Boolean> idPaged() {
-        return OptionalBlock.when(present(decided().pagingId()));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().pagingId()));
     }
 
     /** Printed when the list pages by offset. */
     public List<Boolean> offsetPaged() {
-        return OptionalBlock.when(present(decided().pagingOffset()));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().pagingOffset()));
     }
 
     /** Printed when the list pages by page number. */
     public List<Boolean> numberPaged() {
-        return OptionalBlock.when(present(decided().pagingPage()));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().pagingPage()));
     }
 
     /** Printed when the list pages by the Link header. */
     public List<Boolean> linkPaged() {
-        return OptionalBlock.when(present(decided().pagingLink()));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().pagingLink()));
     }
 
     /** Printed when the list pages by a URL in the body. */
     public List<Boolean> bodyPaged() {
-        return OptionalBlock.when(present(decided().pagingBody()));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().pagingBody()));
     }
 
     /** Printed when a page says whether more follow. */
     public List<Boolean> hasMore() {
-        return OptionalBlock.when(present(decided().pagingHasHasMore()));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().pagingHasHasMore()));
     }
 
     /** Printed when the body of a page is its list of items. */
     public List<Boolean> itemsAreBody() {
-        return OptionalBlock.when(present(decided().pagingItemsFromBody()));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().pagingItemsFromBody()));
     }
 
     /** Printed when the items of a page are a property of its body. */
     public List<Boolean> itemsAreProperty() {
-        return OptionalBlock.when(!present(decided().pagingItemsFromBody()));
+        return OptionalBlock.when(!OptionalBlock.isSet(decided().pagingItemsFromBody()));
     }
 
     /** Printed when the next URL of a page is typed as a Uri. */
     public List<Boolean> nextUrlIsUri() {
         final Object pagination = deco().get("pagination");
-        return OptionalBlock.when(pagination instanceof Map && present(((Map<?, ?>) pagination).get("nextUrlIsUri")));
+        return OptionalBlock.when(pagination instanceof Map && OptionalBlock.isSet(((Map<?, ?>) pagination).get("nextUrlIsUri")));
     }
 
     /** Printed when the operation declares security schemes. */
@@ -548,7 +536,7 @@ public final class DartOperationView {
 
     /** The requirement groups of an operation that needs several schemes at once. */
     public List<Map<String, Object>> requirementAuth() {
-        if (!present(decided().opHasAllOfGroup())) {
+        if (!OptionalBlock.isSet(decided().opHasAllOfGroup())) {
             return List.of();
         }
         final Object value = deco().get("securityGroups");
@@ -566,7 +554,7 @@ public final class DartOperationView {
 
     /** The schemes of an operation any one of which authorises it. */
     public List<Map<String, Object>> schemeAuth() {
-        return present(decided().opHasAllOfGroup())
+        return OptionalBlock.isSet(decided().opHasAllOfGroup())
                 ? List.of() : List.of(Map.of("schemes", separated(op.authMethods, "name")));
     }
 
@@ -590,7 +578,7 @@ public final class DartOperationView {
         final List<String> out = new ArrayList<>();
         for (final CodegenParameter p : op.formParams) {
             final Object parameter = p.vendorExtensions.get("decided");
-            if (parameter instanceof DecidedParameter && present(((DecidedParameter) parameter).paramBinary())) {
+            if (parameter instanceof DecidedParameter && OptionalBlock.isSet(((DecidedParameter) parameter).paramBinary())) {
                 out.add(p.paramName);
             }
         }
@@ -679,12 +667,12 @@ public final class DartOperationView {
 
     /** Printed when a chosen content type must be one of the declared ones. */
     public List<Boolean> exactConsumes() {
-        return OptionalBlock.when(!present(decided().opHasMediaRangeConsumes()));
+        return OptionalBlock.when(!OptionalBlock.isSet(decided().opHasMediaRangeConsumes()));
     }
 
     /** Printed when a chosen content type may fall inside a declared media range. */
     public List<Boolean> mediaRangeConsumes() {
-        return OptionalBlock.when(present(decided().opHasMediaRangeConsumes()));
+        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasMediaRangeConsumes()));
     }
 
     /** The prefixes of the declared media ranges, each with the separator that follows it. */
@@ -717,7 +705,7 @@ public final class DartOperationView {
         for (final CodegenParameter p : op.queryParams) {
             final DecidedParameter parameter = (DecidedParameter) Objects.requireNonNull(p.vendorExtensions.get("decided"));
             p.vendorExtensions.put("dartQuery", query(
-                    present(parameter.queryRequiredNullable()), p.isAllowEmptyValue, present(parameter.queryDeepObject())));
+                    OptionalBlock.isSet(parameter.queryRequiredNullable()), p.isAllowEmptyValue, OptionalBlock.isSet(parameter.queryDeepObject())));
         }
     }
 }

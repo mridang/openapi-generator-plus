@@ -431,12 +431,12 @@ Cancel the Swift `{{builtin.Task}}` that made the call and the call throws `Canc
 
 An operation's options struct also takes `timeout` (milliseconds, greater than zero), `maxRetries` (`0` turns retries off), `headers` and `rawQuery` for that call alone; a `nil` keeps the transport's setting. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. Every operation takes an options struct as its last argument, even one with no parameters and no security requirement, so each call can carry them.
 
-{{#swiftClient.schemeBlocks}}
+{{#decided.clientWhenClientSchemes}}
 ### One credential per security scheme
 
 `{{clientClassName}}(host:...)` takes one optional ``Authenticator`` per security scheme, named after the scheme: {{#swiftClient.clientSchemes}}`{{{paramName}}}`{{separator}}{{/swiftClient.clientSchemes}}. Each operation uses the credential of the first scheme its own spec lists that you gave the client; there is no per-call authenticator, an operation declared with `security: []` carries none, and an operation none of whose schemes has a credential uses the authenticator of `{{clientClassName}}(authenticator:)` if the client was built from one and sends none otherwise.
 
-{{/swiftClient.schemeBlocks}}
+{{/decided.clientWhenClientSchemes}}
 ### Closing the client
 
 `close()` is graceful and idempotent: a request in flight finishes (retries included), the `URLSession` the SDK built is released when the last one ends, a request made afterwards throws `ConfigurationException.invalidState` (`ApiClient has been closed and can no longer send requests`), a second call does nothing and a `URLSession` you supplied is never invalidated. Streams that are still open are cancelled.
@@ -448,14 +448,14 @@ A cookie parameter goes out exactly as passed when every character is an RFC 626
 ### Credentials from the environment
 
 `{{clientClassName}}.fromEnvironment()` reads `{{envBaseUrlVariable}}` and `{{envTokenVariable}}` once, when the client is built (an empty value is unset); the `host`, `token` and `tokenProvider` arguments win, and a missing host or credential throws `ConfigurationException.invalidArgument`.
-{{#swiftClient.environmentVariableBlocks}}
+{{#decided.clientWhenSecuritySchemeEnvVars}}
 
 Each scheme authenticator takes its credentials as optional arguments and reads the variable below when one is left out (an empty value is unset); a credential found in neither place throws `ConfigurationException.invalidArgument` when the authenticator is built.
 
 {{#decided.clientSecuritySchemeEnvVars}}
 - `{{schemeId}}` `{{field}}`: `{{envName}}`
 {{/decided.clientSecuritySchemeEnvVars}}
-{{/swiftClient.environmentVariableBlocks}}
+{{/decided.clientWhenSecuritySchemeEnvVars}}
 
 ### Raw responses, timeouts and request ids
 

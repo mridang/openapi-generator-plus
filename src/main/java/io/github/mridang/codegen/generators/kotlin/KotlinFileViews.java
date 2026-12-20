@@ -18,9 +18,9 @@ final class KotlinFileViews {
      * @param context the context of the authenticator, with its decided values
      */
     static void authenticator(Map<String, Object> context) {
-        context.put("ktDeprecations", OptionalBlock.when(KotlinApiViews.present(context.get("schemeDeprecated"))));
-        context.put("ktThrowing", OptionalBlock.when(KotlinApiViews.present(context.get("hasEnvVars"))));
-        context.put("ktMetadataUrls", OptionalBlock.when(KotlinApiViews.present(context.get("hasOAuth2MetadataUrl"))));
+        context.put("ktDeprecations", OptionalBlock.when(OptionalBlock.isSet(context.get("schemeDeprecated"))));
+        context.put("ktThrowing", OptionalBlock.when(OptionalBlock.isSet(context.get("hasEnvVars"))));
+        context.put("ktMetadataUrls", OptionalBlock.when(OptionalBlock.isSet(context.get("hasOAuth2MetadataUrl"))));
         final List<Map<String, Object>> parameters = new ArrayList<>();
         for (final Object item : list(context.get("constructorParams"))) {
             final Map<String, Object> row = new HashMap<>();
@@ -46,7 +46,7 @@ final class KotlinFileViews {
      * @param context the context of the exception, with its decided values
      */
     static void errorSchema(Map<String, Object> context) {
-        context.put("ktFamilies", OptionalBlock.when(KotlinApiViews.present(context.get("parentIsFamily"))));
+        context.put("ktFamilies", OptionalBlock.when(OptionalBlock.isSet(context.get("parentIsFamily"))));
         final List<Map<String, Object>> statuses = new ArrayList<>();
         for (final Object status : list(context.get("statuses"))) {
             statuses.add(Map.of("status", status, "separator", separator(statuses.size())));

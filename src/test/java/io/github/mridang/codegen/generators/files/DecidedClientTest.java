@@ -59,6 +59,45 @@ class DecidedClientTest {
   }
 
   @Test
+  void aFlagBecomesABlockOfOneItemOrNone() throws ReflectiveOperationException {
+    final List<String> keys = List.of(
+        "hasAnyOAuth2",
+        "hasApiKeyAuth",
+        "hasApiKeyHeaderNames",
+        "hasAuthors",
+        "hasBasicAuth",
+        "hasBinaryStreamOperation",
+        "hasClientSchemes",
+        "hasConstraintModels",
+        "hasDigestAuth",
+        "hasExampleOperation",
+        "hasInfoBlock",
+        "hasJsonLinesStreamOperation",
+        "hasOAuth2AuthorizationCode",
+        "hasOAuth2ClientCredentials",
+        "hasOAuth2DeviceAuthorization",
+        "hasOAuth2Implicit",
+        "hasOAuth2Password",
+        "hasOpenIdConnect",
+        "hasPagedOperation",
+        "hasSecuritySchemeDescriptions",
+        "hasSecuritySchemeEnvVars",
+        "hasServers",
+        "hasSseStreamOperation");
+    for (final String key : keys) {
+      final java.lang.reflect.Method block = DecidedClient.class.getMethod("clientWhen" + key.substring(3));
+      data.remove(key);
+      assertEquals(List.of(), block.invoke(client), key);
+      data.put(key, false);
+      assertEquals(List.of(), block.invoke(client), key);
+      data.put(key, "");
+      assertEquals(List.of(), block.invoke(client), key);
+      data.put(key, true);
+      assertEquals(List.of(true), block.invoke(client), key);
+    }
+  }
+
+  @Test
   void theDigestTextIsPrintedOnlyForAClientWithDigestAuthentication() {
     assertEquals(List.of(), client.clientDigestAuthBlocks());
     data.put("hasDigestAuth", false);

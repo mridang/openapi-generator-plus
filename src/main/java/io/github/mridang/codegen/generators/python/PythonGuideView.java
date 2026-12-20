@@ -28,7 +28,7 @@ public final class PythonGuideView {
     }
 
     private boolean has(String key) {
-        return PythonParameterView.present(data.get(key));
+        return OptionalBlock.isSet(data.get(key));
     }
 
     private List<Boolean> when(String key) {

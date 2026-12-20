@@ -57,21 +57,8 @@ class ElixirClientBlocksTest {
 
     @Test
     void flagsBecomeBlocks() {
-        final List<java.util.function.Supplier<List<Boolean>>> suppliers = List.of(
-                blocks::schemeCredentials, blocks::apiKeyHeaders, blocks::digestAuth, blocks::basicAuth,
-                blocks::apiKeyAuth, blocks::clientCredentials, blocks::authorizationCode, blocks::passwordGrant,
-                blocks::implicitGrant, blocks::deviceAuthorization, blocks::openIdConnect, blocks::anyOAuth2,
-                blocks::servers, blocks::schemeDescriptions, blocks::schemeEnvVars, blocks::examples,
-                blocks::binaryStreams, blocks::jsonLinesStreams, blocks::sseStreams, blocks::paging,
-                blocks::constraints, blocks::patternChecks, blocks::multipleOfChecks, blocks::minSizeChecks,
-                blocks::maxSizeChecks, blocks::authors, blocks::infoBlock);
-        final List<String> keys = List.of("hasClientSchemes", "hasApiKeyHeaderNames", "hasDigestAuth", "hasBasicAuth",
-                "hasApiKeyAuth", "hasOAuth2ClientCredentials", "hasOAuth2AuthorizationCode", "hasOAuth2Password",
-                "hasOAuth2Implicit", "hasOAuth2DeviceAuthorization", "hasOpenIdConnect", "hasAnyOAuth2", "hasServers",
-                "hasSecuritySchemeDescriptions", "hasSecuritySchemeEnvVars", "hasExampleOperation",
-                "hasBinaryStreamOperation", "hasJsonLinesStreamOperation", "hasSseStreamOperation", "hasPagedOperation",
-                "hasConstraintModels", "elixirConstraintHasPattern", "elixirConstraintHasMultipleOf",
-                "elixirConstraintHasMinSize", "elixirConstraintHasMaxSize", "hasAuthors", "hasInfoBlock");
+        final List<java.util.function.Supplier<List<Boolean>>> suppliers = List.of(blocks::patternChecks, blocks::multipleOfChecks, blocks::minSizeChecks, blocks::maxSizeChecks);
+        final List<String> keys = List.of("elixirConstraintHasPattern", "elixirConstraintHasMultipleOf", "elixirConstraintHasMinSize", "elixirConstraintHasMaxSize");
         for (int i = 0; i < keys.size(); i++) {
             assertThat(suppliers.get(i).get()).as(keys.get(i)).isEmpty();
             data.put(keys.get(i), true);

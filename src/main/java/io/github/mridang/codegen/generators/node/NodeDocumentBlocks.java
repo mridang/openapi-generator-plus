@@ -34,7 +34,7 @@ final class NodeDocumentBlocks {
         if (value instanceof List) {
             return !((List<?>) value).isEmpty();
         }
-        return NodeTemplateBlocks.truthy(value);
+        return OptionalBlock.isSet(value);
     }
 
     private static List<Boolean> when(@Nullable Object value) {

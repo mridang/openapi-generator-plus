@@ -1,6 +1,6 @@
 package io.github.mridang.codegen.generators.go;
 
-import static io.github.mridang.codegen.generators.go.GoOperationView.set;
+import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -35,12 +35,12 @@ public final class GoModelView {
 
     /** One item when the model is a tuple written with a generic tuple type. */
     public List<Boolean> genericTuples() {
-        return OptionalBlock.when(set(decided.genericArity()));
+        return OptionalBlock.when(isSet(decided.genericArity()));
     }
 
     /** One item when the model is a tuple written as a struct. */
     public List<Boolean> structTuples() {
-        return OptionalBlock.when(decided.positional() && !set(decided.genericArity()));
+        return OptionalBlock.when(decided.positional() && !isSet(decided.genericArity()));
     }
 
     /** The elements of a generic tuple, each with the separator that follows its type. */
@@ -80,12 +80,12 @@ public final class GoModelView {
 
     /** The description of the model as a comment, when it has one. */
     public List<String> descriptions() {
-        return OptionalBlock.of(set(model.description) ? doc.comment(model.description) : null);
+        return OptionalBlock.of(isSet(model.description) ? doc.comment(model.description) : null);
     }
 
     /** One item when the model has no description, for the generated sentence. */
     public List<Boolean> undescribed() {
-        return OptionalBlock.when(!set(model.description));
+        return OptionalBlock.when(!isSet(model.description));
     }
 
     /** One item when the model is noted as deprecated. */
@@ -148,12 +148,12 @@ public final class GoModelView {
     /** The variant a missing or unlisted discriminator value selects, when there is one. */
     public List<String> defaultVariants() {
         final String fallback = decided.discriminatorDefault();
-        return OptionalBlock.of(set(fallback) ? fallback : null);
+        return OptionalBlock.of(isSet(fallback) ? fallback : null);
     }
 
     /** One item when a missing or unlisted discriminator value is an error. */
     public List<Boolean> strictDiscriminators() {
-        return OptionalBlock.when(!set(decided.discriminatorDefault()));
+        return OptionalBlock.when(!isSet(decided.discriminatorDefault()));
     }
 
     /** One item when the model keeps undeclared keys. */
@@ -338,7 +338,7 @@ public final class GoModelView {
         Member(String name, String literal, @javax.annotation.Nullable String text, DocText doc) {
             this.name = name;
             this.literal = literal;
-            this.docs = OptionalBlock.of(set(text)
+            this.docs = OptionalBlock.of(isSet(text)
                     ? doc.line(DocText.Unescape.DOUBLE_QUOTED.apply(Objects.requireNonNull(text))) : null);
         }
 
@@ -445,28 +445,28 @@ public final class GoModelView {
 
         /** The name of the check the value on the wire must pass, when it has one. */
         public List<String> wireChecks() {
-            return OptionalBlock.of(set(field.wireCheck()) ? field.wireCheck() : null);
+            return OptionalBlock.of(isSet(field.wireCheck()) ? field.wireCheck() : null);
         }
 
         /** One item when the value is decoded without a check of its own. */
         public List<Boolean> unchecked() {
-            return OptionalBlock.when(!set(field.wireCheck()));
+            return OptionalBlock.when(!isSet(field.wireCheck()));
         }
 
         /** One item when a missing key is an error. */
         public List<Boolean> missingRefusals() {
-            return OptionalBlock.when(field.required() && !set(field.defaultText()));
+            return OptionalBlock.when(field.required() && !isSet(field.defaultText()));
         }
 
         /** The default a missing required key takes, when it has one. */
         public List<String> requiredDefaults() {
-            return OptionalBlock.of(field.required() && !field.nullable() && set(field.defaultText())
+            return OptionalBlock.of(field.required() && !field.nullable() && isSet(field.defaultText())
                     ? field.defaultText() : null);
         }
 
         /** The default a missing optional key takes, when decoding gives it one. */
         public List<String> optionalDefaults() {
-            return OptionalBlock.of(!field.required() && defaultsOptional && set(field.defaultText())
+            return OptionalBlock.of(!field.required() && defaultsOptional && isSet(field.defaultText())
                     ? field.defaultText() : null);
         }
 
@@ -492,7 +492,7 @@ public final class GoModelView {
         /** The inline enum the property declares, when it declares one. */
         public List<Object> inlineEnums() {
             final Object declared = property.vendorExtensions.get("decidedEnum");
-            return set(declared) ? List.of(Objects.requireNonNull(declared)) : List.of();
+            return isSet(declared) ? List.of(Objects.requireNonNull(declared)) : List.of();
         }
 
         /** The members of the inline enum the property declares. */
@@ -503,19 +503,19 @@ public final class GoModelView {
 
         /** The description of the property, when it has one. */
         public List<String> descriptions() {
-            return OptionalBlock.of(set(property.description)
+            return OptionalBlock.of(isSet(property.description)
                     ? DocText.Unescape.DOUBLE_QUOTED.apply(property.description) : null);
         }
 
         /** The example of the property as a comment, when it has one. */
         public List<String> examples() {
-            return OptionalBlock.of(set(property.example) ? doc.comment(property.example) : null);
+            return OptionalBlock.of(isSet(property.example) ? doc.comment(property.example) : null);
         }
 
         /** The decided field of the property, when it has one. */
         public List<Object> fields() {
             final Object field = property.vendorExtensions.get("decided");
-            return set(field) ? List.of(Objects.requireNonNull(field)) : List.of();
+            return isSet(field) ? List.of(Objects.requireNonNull(field)) : List.of();
         }
 
         private DecidedModel.Field field() {

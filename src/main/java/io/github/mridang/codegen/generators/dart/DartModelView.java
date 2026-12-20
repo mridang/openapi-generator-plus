@@ -49,7 +49,7 @@ public final class DartModelView {
     }
 
     private static boolean has(@Nullable Object value) {
-        return DartOperationView.present(value);
+        return OptionalBlock.isSet(value);
     }
 
     private static String text(@Nullable Object value) {

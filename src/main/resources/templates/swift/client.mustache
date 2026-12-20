@@ -54,7 +54,7 @@ public final class {{clientClassName}}: {{clientClassName}}Protocol, Sendable {
             baseURL: authenticator.host(), authenticator: authenticator, schemes: [:],
             transportOptions: transportOptions, callHook: callHook)
     }
-{{#swiftClient.schemeBlocks}}
+{{#decided.clientWhenClientSchemes}}
 
     /// Creates a new client that holds one optional credential per security scheme
     /// the API declares, each named after its scheme.
@@ -93,7 +93,7 @@ public final class {{clientClassName}}: {{clientClassName}}Protocol, Sendable {
             baseURL: host, authenticator: nil, schemes: schemes, transportOptions: transportOptions,
             callHook: callHook)
     }
-{{/swiftClient.schemeBlocks}}
+{{/decided.clientWhenClientSchemes}}
 
     private init(
         baseURL: String,

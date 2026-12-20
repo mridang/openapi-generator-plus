@@ -15,7 +15,7 @@ final class NodeFileBlocks {
     private NodeFileBlocks() {}
 
     private static List<Boolean> when(@Nullable Object value) {
-        return OptionalBlock.when(NodeTemplateBlocks.truthy(value));
+        return OptionalBlock.when(OptionalBlock.isSet(value));
     }
 
     /**
@@ -31,8 +31,8 @@ final class NodeFileBlocks {
         context.put("bodySourceBlocks", when(context.get("hasBodySourceImport")));
         context.put("modelGapBlocks", when(context.get("hasModelImports")));
         for (final Map<String, Object> row : rows) {
-            final boolean examples = NodeTemplateBlocks.truthy(row.get("hasPluralExamples"));
-            final boolean deprecated = NodeTemplateBlocks.truthy(row.get("deprecated"));
+            final boolean examples = OptionalBlock.isSet(row.get("hasPluralExamples"));
+            final boolean deprecated = OptionalBlock.isSet(row.get("deprecated"));
             final List<String> description = NodeTemplateBlocks.text(row.get("description"), doc::comment);
             final List<Map<String, Object>> exampleDocs = new ArrayList<>();
             if (examples) {
@@ -48,7 +48,7 @@ final class NodeFileBlocks {
             row.put("deprecatedDescriptions", !examples && deprecated ? description : List.of());
             row.put("bareDeprecatedBlocks", OptionalBlock.when(!examples && deprecated && description.isEmpty()));
             row.put("plainDescriptions", !examples && !deprecated ? description : List.of());
-            row.put("optionalBlocks", OptionalBlock.when(!NodeTemplateBlocks.truthy(row.get("required"))));
+            row.put("optionalBlocks", OptionalBlock.when(!OptionalBlock.isSet(row.get("required"))));
             row.put("nullableBlocks", when(row.get("isNullable")));
         }
     }

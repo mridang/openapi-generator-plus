@@ -12,22 +12,6 @@ final class RustTexts {
 
     private RustTexts() {}
 
-    /** Whether a value of the template data counts as given: not null, false or empty. */
-    static boolean given(@Nullable Object value) {
-        if (value == null) {
-            return false;
-        }
-        if (value instanceof Boolean) {
-            return (Boolean) value;
-        }
-        if (value instanceof CharSequence) {
-            return ((CharSequence) value).length() > 0;
-        }
-        if (value instanceof Collection) {
-            return !((Collection<?>) value).isEmpty();
-        }
-        return true;
-    }
 
     static String text(@Nullable Object value) {
         return value == null ? "" : String.valueOf(value);

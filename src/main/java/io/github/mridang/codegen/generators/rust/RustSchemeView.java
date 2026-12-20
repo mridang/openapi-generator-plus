@@ -19,7 +19,7 @@ public final class RustSchemeView {
     }
 
     private boolean is(String key) {
-        return RustTexts.given(scheme.get(key));
+        return OptionalBlock.isSet(scheme.get(key));
     }
 
     private List<Boolean> when(String key) {
@@ -47,7 +47,7 @@ public final class RustSchemeView {
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (final Object parameter : RustTexts.items(scheme.get("constructorParams"))) {
             final Map<String, Object> row = RustTexts.copy(parameter);
-            final boolean credential = RustTexts.given(row.get("isCredential"));
+            final boolean credential = OptionalBlock.isSet(row.get("isCredential"));
             row.put("credential", OptionalBlock.when(credential));
             row.put("typed", OptionalBlock.when(!credential));
             rows.add(row);
@@ -83,7 +83,7 @@ public final class RustSchemeView {
         final List<Map<String, Object>> rows = RustTexts.separated(scheme.get("credentialParams"));
         int credentials = 0;
         for (final Map<String, Object> row : rows) {
-            final boolean credential = RustTexts.given(row.get("isCredential"));
+            final boolean credential = OptionalBlock.isSet(row.get("isCredential"));
             final boolean host = "host".equals(row.get("name"));
             row.put("explicitly", OptionalBlock.when(credential && credentials < passed));
             row.put("unset", OptionalBlock.when(credential && credentials >= passed));

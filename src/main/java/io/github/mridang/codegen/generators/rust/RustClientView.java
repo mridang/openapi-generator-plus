@@ -35,79 +35,33 @@ public final class RustClientView {
         return decided instanceof DecidedClient ? read.apply((DecidedClient) decided) : null;
     }
 
-    private List<Boolean> flag(Function<DecidedClient, Object> read) {
-        return OptionalBlock.when(RustTexts.given(decided(read)));
-    }
-
     private List<Boolean> given(String key) {
-        return OptionalBlock.when(RustTexts.given(data.get(key)));
+        return OptionalBlock.when(OptionalBlock.isSet(data.get(key)));
     }
 
-    public List<Boolean> digestAuth() {
-        return flag(DecidedClient::clientHasDigestAuth);
-    }
 
-    public List<Boolean> apiKeyAuth() {
-        return flag(DecidedClient::clientHasApiKeyAuth);
-    }
 
-    public List<Boolean> basicAuth() {
-        return flag(DecidedClient::clientHasBasicAuth);
-    }
 
-    public List<Boolean> apiKeyHeaders() {
-        return flag(DecidedClient::clientHasApiKeyHeaderNames);
-    }
 
-    public List<Boolean> oauthModules() {
-        return flag(DecidedClient::clientHasAnyOAuth2);
-    }
 
-    public List<Boolean> clientCredentials() {
-        return flag(DecidedClient::clientHasOAuth2ClientCredentials);
-    }
 
-    public List<Boolean> password() {
-        return flag(DecidedClient::clientHasOAuth2Password);
-    }
 
     /** The password grant declares the shared client auth method only without client credentials. */
     public List<Boolean> passwordOnly() {
-        return OptionalBlock.when(RustTexts.given(decided(DecidedClient::clientHasOAuth2Password))
-                && !RustTexts.given(decided(DecidedClient::clientHasOAuth2ClientCredentials)));
+        return OptionalBlock.when(OptionalBlock.isSet(decided(DecidedClient::clientHasOAuth2Password))
+                && !OptionalBlock.isSet(decided(DecidedClient::clientHasOAuth2ClientCredentials)));
     }
 
-    public List<Boolean> authorizationCode() {
-        return flag(DecidedClient::clientHasOAuth2AuthorizationCode);
-    }
 
-    public List<Boolean> implicit() {
-        return flag(DecidedClient::clientHasOAuth2Implicit);
-    }
 
-    public List<Boolean> deviceAuthorization() {
-        return flag(DecidedClient::clientHasOAuth2DeviceAuthorization);
-    }
 
-    public List<Boolean> openIdConnect() {
-        return flag(DecidedClient::clientHasOpenIdConnect);
-    }
 
-    public List<Boolean> environmentCredentials() {
-        return flag(DecidedClient::clientHasSecuritySchemeEnvVars);
-    }
 
     public List<Boolean> noEnvironmentCredentials() {
-        return OptionalBlock.when(!RustTexts.given(decided(DecidedClient::clientHasSecuritySchemeEnvVars)));
+        return OptionalBlock.when(!OptionalBlock.isSet(decided(DecidedClient::clientHasSecuritySchemeEnvVars)));
     }
 
-    public List<Boolean> infoBlock() {
-        return flag(DecidedClient::clientHasInfoBlock);
-    }
 
-    public List<Boolean> schemeDocs() {
-        return flag(DecidedClient::clientHasSecuritySchemeDescriptions);
-    }
 
     /** The described security schemes, each with its description on one line. */
     public List<Map<String, Object>> schemeDescriptions() {
@@ -120,9 +74,6 @@ public final class RustClientView {
         return rows;
     }
 
-    public List<Boolean> servers() {
-        return flag(DecidedClient::clientHasServers);
-    }
 
     /** The server factories of the servers file, with their optional parts decided. */
     public List<Map<String, Object>> serverFactories() {
@@ -131,15 +82,15 @@ public final class RustClientView {
             final Map<String, Object> row = RustTexts.copy(server);
             final Object description = row.get("serverDescription");
             row.put("descriptions", OptionalBlock.of(
-                    RustTexts.given(description) ? docText.comment(RustTexts.text(description)) : null));
+                    OptionalBlock.isSet(description) ? docText.comment(RustTexts.text(description)) : null));
             row.put("descriptionInString", RustTexts.inString(RustTexts.text(description)));
-            final boolean variables = RustTexts.given(row.get("hasVariables"));
+            final boolean variables = OptionalBlock.isSet(row.get("hasVariables"));
             row.put("withVariables", OptionalBlock.when(variables));
             row.put("withoutVariables", OptionalBlock.when(!variables));
             row.put("variables", serverVariables(row.get("serverVariables")));
             final Object name = row.get("serverName");
             row.put("names", OptionalBlock.of(
-                    RustTexts.given(name) ? RustTexts.inString(RustTexts.text(name)) : null));
+                    OptionalBlock.isSet(name) ? RustTexts.inString(RustTexts.text(name)) : null));
             rows.add(row);
         }
         return rows;
@@ -150,7 +101,7 @@ public final class RustClientView {
         for (final Object variable : RustTexts.items(variables)) {
             final Map<String, Object> row = RustTexts.copy(variable);
             row.put("descriptionInString", RustTexts.inString(RustTexts.text(row.get("varDescription"))));
-            final boolean enumerated = RustTexts.given(row.get("hasEnumValues"));
+            final boolean enumerated = OptionalBlock.isSet(row.get("hasEnumValues"));
             row.put("enumerated", OptionalBlock.when(enumerated));
             row.put("unrestricted", OptionalBlock.when(!enumerated));
             final List<Object> values = RustTexts.items(row.get("varEnumValues"));
@@ -166,12 +117,9 @@ public final class RustClientView {
         return rows;
     }
 
-    public List<Boolean> constrained() {
-        return flag(DecidedClient::clientHasConstraintModels);
-    }
 
     public List<Boolean> unconstrained() {
-        return OptionalBlock.when(!RustTexts.given(decided(DecidedClient::clientHasConstraintModels)));
+        return OptionalBlock.when(!OptionalBlock.isSet(decided(DecidedClient::clientHasConstraintModels)));
     }
 
     public List<RustConstraintView> constraintModels() {
@@ -184,9 +132,6 @@ public final class RustClientView {
         return models;
     }
 
-    public List<Boolean> binaryStreams() {
-        return flag(DecidedClient::clientHasBinaryStreamOperation);
-    }
 
     public List<Object> binaryOperations() {
         return sectionOf(decided(DecidedClient::clientBinaryStreamOperation));
@@ -196,9 +141,6 @@ public final class RustClientView {
         return sectionOf(decided(DecidedClient::clientBinaryStreamGroup));
     }
 
-    public List<Boolean> jsonLinesStreams() {
-        return flag(DecidedClient::clientHasJsonLinesStreamOperation);
-    }
 
     public List<Object> jsonLinesOperations() {
         return sectionOf(decided(DecidedClient::clientJsonLinesStreamOperation));
@@ -208,9 +150,6 @@ public final class RustClientView {
         return sectionOf(decided(DecidedClient::clientJsonLinesStreamGroup));
     }
 
-    public List<Boolean> sseStreams() {
-        return flag(DecidedClient::clientHasSseStreamOperation);
-    }
 
     public List<Object> sseOperations() {
         return sectionOf(decided(DecidedClient::clientSseStreamOperation));
@@ -303,7 +242,7 @@ public final class RustClientView {
 
     /** The license of the API, with its URL when it has one. */
     public List<Map<String, Object>> licenses() {
-        if (!RustTexts.given(data.get("licenseName"))) {
+        if (!OptionalBlock.isSet(data.get("licenseName"))) {
             return List.of();
         }
         return List.of(Map.of("name", RustTexts.text(data.get("licenseName")), "urls", value("licenseUrl")));
@@ -319,7 +258,7 @@ public final class RustClientView {
 
     /** The first declared error schema, which the generated tests exercise. */
     public List<Object> firstErrorSchemas() {
-        if (!RustTexts.given(decided(DecidedClient::clientHasErrorSchemas))) {
+        if (!OptionalBlock.isSet(decided(DecidedClient::clientHasErrorSchemas))) {
             return List.of();
         }
         final List<Object> schemas = RustTexts.items(decided(DecidedClient::clientErrorSchemas));
@@ -330,12 +269,12 @@ public final class RustClientView {
         if (value instanceof Collection) {
             return RustTexts.items(value);
         }
-        return RustTexts.given(value) ? List.of(value) : List.of();
+        return OptionalBlock.isSet(value) ? List.of(value) : List.of();
     }
 
     /** The operation the examples call, when the document has one to call. */
     public List<Object> exampleOperations() {
-        return RustTexts.given(decided(DecidedClient::clientHasExampleOperation))
+        return OptionalBlock.isSet(decided(DecidedClient::clientHasExampleOperation))
                 ? sectionOf(decided(DecidedClient::clientExampleOperation))
                 : List.of();
     }
@@ -345,7 +284,7 @@ public final class RustClientView {
     }
 
     public List<Boolean> noExampleOperation() {
-        return OptionalBlock.when(!RustTexts.given(decided(DecidedClient::clientHasExampleOperation)));
+        return OptionalBlock.when(!OptionalBlock.isSet(decided(DecidedClient::clientHasExampleOperation)));
     }
 
     public List<Object> petGroups() {
@@ -380,7 +319,7 @@ public final class RustClientView {
     /** The first line of the crate documentation. */
     public String crateTitle() {
         final Object name = data.get("appName");
-        return RustTexts.given(name) ? docText.line(RustTexts.text(name)) : RustTexts.text(data.get("packageName"));
+        return OptionalBlock.isSet(name) ? docText.line(RustTexts.text(name)) : RustTexts.text(data.get("packageName"));
     }
 
     public List<Boolean> crateDescriptions() {
@@ -389,25 +328,25 @@ public final class RustClientView {
 
     public String versionLine() {
         final Object version = data.get("version");
-        return RustTexts.given(version) ? docText.line(RustTexts.text(version)) : "";
+        return OptionalBlock.isSet(version) ? docText.line(RustTexts.text(version)) : "";
     }
 
     public List<Object> spdxLicenses() {
-        return RustTexts.given(data.get("licenseIsSpdx")) ? List.of(RustTexts.text(data.get("licenseId"))) : List.of();
+        return OptionalBlock.isSet(data.get("licenseIsSpdx")) ? List.of(RustTexts.text(data.get("licenseId"))) : List.of();
     }
 
     public List<Boolean> licenseFile() {
-        return OptionalBlock.when(!RustTexts.given(data.get("licenseIsSpdx")));
+        return OptionalBlock.when(!OptionalBlock.isSet(data.get("licenseIsSpdx")));
     }
 
     /** The description of the API as the manifest quotes it, when it has one. */
     public List<String> manifestDescriptions() {
         final Object description = data.get("appDescription");
-        return OptionalBlock.of(RustTexts.given(description) ? quoted.apply(RustTexts.text(description)) : null);
+        return OptionalBlock.of(OptionalBlock.isSet(description) ? quoted.apply(RustTexts.text(description)) : null);
     }
 
     public List<Boolean> undescribedManifest() {
-        return OptionalBlock.when(!RustTexts.given(data.get("appDescription")));
+        return OptionalBlock.when(!OptionalBlock.isSet(data.get("appDescription")));
     }
 
     public List<Boolean> authorship() {
@@ -420,7 +359,7 @@ public final class RustClientView {
 
     private List<Object> value(String key) {
         final Object value = data.get(key);
-        return RustTexts.given(value) ? List.of(RustTexts.text(value)) : List.of();
+        return OptionalBlock.isSet(value) ? List.of(RustTexts.text(value)) : List.of();
     }
 
     public List<Object> repositoryUrls() {

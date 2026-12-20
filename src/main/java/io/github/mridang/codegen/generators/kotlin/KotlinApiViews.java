@@ -36,18 +36,6 @@ final class KotlinApiViews {
         this.literal = literal;
     }
 
-    /**
-     * Whether a template section on the value would have printed.
-     *
-     * @param value a value of the template context
-     * @return false for null, false, empty text and an empty collection
-     */
-    static boolean present(@Nullable Object value) {
-        if (value == null || Boolean.FALSE.equals(value) || "".equals(value)) {
-            return false;
-        }
-        return !(value instanceof List) || !((List<?>) value).isEmpty();
-    }
 
     /**
      * The view of one operation, printed by the API class, its interface and their partials.
@@ -77,8 +65,8 @@ final class KotlinApiViews {
         stream(out, call, sseTerminator);
         authentication(out, call);
         out.put("servers", OptionalBlock.when(op.servers != null && !op.servers.isEmpty()));
-        out.put("notes", OptionalBlock.of(present(op.notes) ? comment.apply(op.notes) : null));
-        out.put("scopes", OptionalBlock.when(present(call.callScopeSummary())));
+        out.put("notes", OptionalBlock.of(OptionalBlock.isSet(op.notes) ? comment.apply(op.notes) : null));
+        out.put("scopes", OptionalBlock.when(OptionalBlock.isSet(call.callScopeSummary())));
         out.put("signature", arguments(call.callSignature()));
         out.put("signatureNoServer", arguments(call.callSignatureNoServer()));
         out.put("pathParams", parameters(op.pathParams));
@@ -208,7 +196,7 @@ final class KotlinApiViews {
         for (final Object entry : examples) {
             final Map<?, ?> example = (Map<?, ?>) entry;
             final Map<String, Object> item = new LinkedHashMap<>();
-            item.put("descriptions", OptionalBlock.when(present(example.get("hasDescription"))));
+            item.put("descriptions", OptionalBlock.when(OptionalBlock.isSet(example.get("hasDescription"))));
             item.put("example", example);
             out.add(item);
         }
@@ -219,7 +207,7 @@ final class KotlinApiViews {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final Object entry : responses) {
             final Map<?, ?> response = (Map<?, ?>) entry;
-            final boolean schema = present(response.get("hasSchema"));
+            final boolean schema = OptionalBlock.isSet(response.get("hasSchema"));
             final Map<String, Object> item = new LinkedHashMap<>();
             item.put("status", response.get("status"));
             item.put("className", response.get(schema ? "schemaClassName" : "statusClassName"));
@@ -236,7 +224,7 @@ final class KotlinApiViews {
             final Map<String, Object> item = new LinkedHashMap<>();
             item.put("status", response.get("status"));
             item.put("schemaClassName", response.get("schemaClassName"));
-            item.put("separator", present(response.get("isLast")) ? "" : ",");
+            item.put("separator", OptionalBlock.isSet(response.get("isLast")) ? "" : ",");
             out.add(item);
         }
         return out;
@@ -246,7 +234,7 @@ final class KotlinApiViews {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final Object entry : responses) {
             final Map<?, ?> response = (Map<?, ?>) entry;
-            final boolean range = present(response.get("isRange"));
+            final boolean range = OptionalBlock.isSet(response.get("isRange"));
             final Map<String, Object> item = new LinkedHashMap<>();
             item.put("ranges", OptionalBlock.when(range));
             item.put("codes", OptionalBlock.of(range ? null : String.valueOf(response.get("statusCode"))));
@@ -270,18 +258,18 @@ final class KotlinApiViews {
 
     private static void pagination(Map<String, Object> out, @Nullable Object pagination) {
         final Map<?, ?> paged = pagination instanceof Map ? (Map<?, ?>) pagination : Map.of();
-        out.put("token", OptionalBlock.when(present(paged.get("isToken"))));
-        out.put("id", OptionalBlock.when(present(paged.get("isId"))));
-        out.put("offset", OptionalBlock.when(present(paged.get("isOffset"))));
-        out.put("page", OptionalBlock.when(present(paged.get("isPage"))));
-        out.put("link", OptionalBlock.when(present(paged.get("isLink"))));
-        out.put("nextUrl", OptionalBlock.when(present(paged.get("isBody"))));
-        out.put("urlPaged", OptionalBlock.when(present(paged.get("isUrlPaged"))));
-        out.put("cursorPaged", OptionalBlock.when(!present(paged.get("isUrlPaged"))));
-        out.put("hasMore", OptionalBlock.when(present(paged.get("hasHasMore"))));
-        out.put("itemsFromBody", OptionalBlock.when(present(paged.get("itemsFromBody"))));
-        out.put("itemsFromProperty", OptionalBlock.when(!present(paged.get("itemsFromBody"))));
-        out.put("nextUrlIsUri", OptionalBlock.when(present(paged.get("nextUrlIsUri"))));
+        out.put("token", OptionalBlock.when(OptionalBlock.isSet(paged.get("isToken"))));
+        out.put("id", OptionalBlock.when(OptionalBlock.isSet(paged.get("isId"))));
+        out.put("offset", OptionalBlock.when(OptionalBlock.isSet(paged.get("isOffset"))));
+        out.put("page", OptionalBlock.when(OptionalBlock.isSet(paged.get("isPage"))));
+        out.put("link", OptionalBlock.when(OptionalBlock.isSet(paged.get("isLink"))));
+        out.put("nextUrl", OptionalBlock.when(OptionalBlock.isSet(paged.get("isBody"))));
+        out.put("urlPaged", OptionalBlock.when(OptionalBlock.isSet(paged.get("isUrlPaged"))));
+        out.put("cursorPaged", OptionalBlock.when(!OptionalBlock.isSet(paged.get("isUrlPaged"))));
+        out.put("hasMore", OptionalBlock.when(OptionalBlock.isSet(paged.get("hasHasMore"))));
+        out.put("itemsFromBody", OptionalBlock.when(OptionalBlock.isSet(paged.get("itemsFromBody"))));
+        out.put("itemsFromProperty", OptionalBlock.when(!OptionalBlock.isSet(paged.get("itemsFromBody"))));
+        out.put("nextUrlIsUri", OptionalBlock.when(OptionalBlock.isSet(paged.get("nextUrlIsUri"))));
     }
 
     /**
@@ -296,7 +284,7 @@ final class KotlinApiViews {
         out.put("groups", List.of(operations));
         for (final String flag : List.of("hasBodySource", "hasBinaryStream", "hasJsonLinesStream", "hasPagedOps",
                 "hasSseStream", "hasEventStream", "hasAnySecurityNoneOp")) {
-            out.put(flag, OptionalBlock.when(present(result.get(flag))));
+            out.put(flag, OptionalBlock.when(OptionalBlock.isSet(result.get(flag))));
         }
         out.put("tagSummary", prose(lookup(result, operations, "tagSummary")));
         out.put("tagDescription", prose(lookup(result, operations, "tagDescription")));
@@ -314,7 +302,7 @@ final class KotlinApiViews {
     }
 
     private List<String> prose(@Nullable Object text) {
-        return OptionalBlock.of(present(text) ? comment.apply(String.valueOf(text)) : null);
+        return OptionalBlock.of(OptionalBlock.isSet(text) ? comment.apply(String.valueOf(text)) : null);
     }
 
     private List<Map<String, Object>> serverTypes(List<?> definitions) {
@@ -328,7 +316,7 @@ final class KotlinApiViews {
                 final List<Map<String, Object>> variables = new ArrayList<>();
                 for (final Object found : list(variant.get("serverVariables"))) {
                     final Map<?, ?> variable = (Map<?, ?>) found;
-                    if (present(variable.get("hasEnumValues"))) {
+                    if (OptionalBlock.isSet(variable.get("hasEnumValues"))) {
                         enums.add(enumType(variable));
                     }
                     final Map<String, Object> item = new LinkedHashMap<>();
@@ -339,9 +327,9 @@ final class KotlinApiViews {
                 }
                 final Map<String, Object> item = new LinkedHashMap<>();
                 item.put("variant", variant);
-                item.put("descriptions", OptionalBlock.when(present(variant.get("hasDescription"))));
-                item.put("classes", OptionalBlock.when(present(variant.get("hasVariables"))));
-                item.put("objects", OptionalBlock.when(!present(variant.get("hasVariables"))));
+                item.put("descriptions", OptionalBlock.when(OptionalBlock.isSet(variant.get("hasDescription"))));
+                item.put("classes", OptionalBlock.when(OptionalBlock.isSet(variant.get("hasVariables"))));
+                item.put("objects", OptionalBlock.when(!OptionalBlock.isSet(variant.get("hasVariables"))));
                 item.put("urlLiteral", literal.apply(String.valueOf(variant.get("url"))));
                 item.put("variables", variables);
                 variants.add(item);

@@ -18,32 +18,29 @@ final class JavaOptionsView {
      * @param docText how prose is written into a comment
      */
     static void attach(Map<String, Object> context, List<Map<String, Object>> rows, DocText docText) {
-        context.put("javaCopies", OptionalBlock.when(truthy(context.get("hasCopy"))));
+        context.put("javaCopies", OptionalBlock.when(OptionalBlock.isSet(context.get("hasCopy"))));
         boolean first = true;
         for (final Map<String, Object> row : rows) {
             decide(row, docText);
-            if (truthy(row.get("required"))) {
+            if (OptionalBlock.isSet(row.get("required"))) {
                 row.put("lead", first ? "" : ", ");
                 first = false;
             }
         }
     }
 
-    private static boolean truthy(@javax.annotation.Nullable Object value) {
-        return Boolean.TRUE.equals(value);
-    }
 
     private static List<Boolean> when(boolean printed) {
         return OptionalBlock.when(printed);
     }
 
     static void decide(Map<String, Object> row, DocText docText) {
-        final boolean required = truthy(row.get("required"));
-        final boolean nullable = truthy(row.get("requiredNullable"));
-        final boolean collection = truthy(row.get("isMutableCollection"));
-        final boolean bytes = truthy(row.get("isByteArrayParam"));
+        final boolean required = OptionalBlock.isSet(row.get("required"));
+        final boolean nullable = OptionalBlock.isSet(row.get("requiredNullable"));
+        final boolean collection = OptionalBlock.isSet(row.get("isMutableCollection"));
+        final boolean bytes = OptionalBlock.isSet(row.get("isByteArrayParam"));
         final Object description = row.get("description");
-        row.put("deprecatedMarks", when(truthy(row.get("deprecated"))));
+        row.put("deprecatedMarks", when(OptionalBlock.isSet(row.get("deprecated"))));
         row.put("nullableMarks", when(nullable));
         row.put("requiredFields", when(required));
         row.put("optionalFields", when(!required));

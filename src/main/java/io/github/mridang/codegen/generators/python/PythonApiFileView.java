@@ -31,11 +31,11 @@ public final class PythonApiFileView {
     }
 
     public List<Boolean> serverTypeImports() {
-        return OptionalBlock.when(PythonParameterView.present(operations.get("hasServerTypeDefs")));
+        return OptionalBlock.when(OptionalBlock.isSet(operations.get("hasServerTypeDefs")));
     }
 
     public List<Boolean> anonymousImports() {
-        return OptionalBlock.when(PythonParameterView.present(file.get("hasAnySecurityNoneOp")));
+        return OptionalBlock.when(OptionalBlock.isSet(file.get("hasAnySecurityNoneOp")));
     }
 
     public List<?> optionsImports() {
@@ -44,17 +44,17 @@ public final class PythonApiFileView {
     }
 
     public List<Boolean> tagSummaries() {
-        return OptionalBlock.when(PythonParameterView.present(operations.get("tagSummary")));
+        return OptionalBlock.when(OptionalBlock.isSet(operations.get("tagSummary")));
     }
 
     public List<Boolean> tagDescriptions() {
-        return OptionalBlock.when(PythonParameterView.present(operations.get("tagDescription")));
+        return OptionalBlock.when(OptionalBlock.isSet(operations.get("tagDescription")));
     }
 
     /** The name of the parent of the tag, as no item or one, safe for a docstring line. */
     public List<String> tagParents() {
         final Object parent = operations.get("tagParent");
-        return OptionalBlock.of(PythonParameterView.present(parent) ? tagLine.apply(String.valueOf(parent)) : null);
+        return OptionalBlock.of(OptionalBlock.isSet(parent) ? tagLine.apply(String.valueOf(parent)) : null);
     }
 
     /** The external documentation of the tag, as no item or one. */
@@ -71,11 +71,11 @@ public final class PythonApiFileView {
                 final List<Map<String, Object>> variables = maps(variant.get("serverVariables"));
                 for (final Map<String, Object> variable : variables) {
                     variable.put(
-                            "pyEnums", OptionalBlock.when(PythonParameterView.present(variable.get("hasEnumValues"))));
+                            "pyEnums", OptionalBlock.when(OptionalBlock.isSet(variable.get("hasEnumValues"))));
                 }
                 variant.put("serverVariables", variables);
                 variant.put("pyWithoutVariables", OptionalBlock.when(variables.isEmpty()));
-                variant.put("pyDescribed", OptionalBlock.when(PythonParameterView.present(variant.get("hasDescription"))));
+                variant.put("pyDescribed", OptionalBlock.when(OptionalBlock.isSet(variant.get("hasDescription"))));
                 variants.add(variant);
             }
             type.put("variants", variants);
