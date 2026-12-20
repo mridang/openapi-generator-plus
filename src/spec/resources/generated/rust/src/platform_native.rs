@@ -163,6 +163,7 @@ pub(crate) fn into_chunks(response: Response) -> ChunkStream {
     Box::pin(response.bytes_stream())
 }
 
+/// How many bytes one read of a file asks for.
 const FILE_CHUNK: usize = 64 * 1024;
 
 /// Opens the file at `path` as the chunks of a request body and its length.

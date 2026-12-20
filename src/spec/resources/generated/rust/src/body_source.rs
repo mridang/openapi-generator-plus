@@ -24,8 +24,6 @@ pub type BodyChunks = Pin<Box<dyn Stream<Item = std::io::Result<Bytes>> + Send>>
 /// Opens a fresh stream of the content every time it is called.
 type Factory = dyn Fn() -> BodyChunks + Send + Sync;
 
-/// How many bytes one read of a file asks for.
-
 /// One piece of a multipart body: bytes written as they are, or a file part
 /// streamed from its source. The pieces are read in order, so a file is never
 /// copied into a buffer.
