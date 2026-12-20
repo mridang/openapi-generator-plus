@@ -200,7 +200,7 @@ public final class DecidedParameter {
     }
 
     /**
-     * The media types the caller may choose between for this part, as its Encoding Object lists them (D296), or
+     * The media types the caller may choose between for this part, as its Encoding Object lists them (D297), or
      * an empty list when the part has no choice.
      */
     public java.util.List<String> partChoices() {
@@ -221,7 +221,7 @@ public final class DecidedParameter {
         return option instanceof CodegenParameter ? decidedOf((CodegenParameter) option) : null;
     }
 
-    /** One part header the caller supplies (D297): the header name and the Options argument that carries its value. */
+    /** One part header the caller supplies (D298): the header name and the Options argument that carries its value. */
     public static final class PartHeaderOption {
         private final String name;
         private final DecidedParameter option;
@@ -242,7 +242,7 @@ public final class DecidedParameter {
         }
     }
 
-    /** The part headers whose value the caller supplies, in declaration order (D297). */
+    /** The part headers whose value the caller supplies, in declaration order (D298). */
     public java.util.List<PartHeaderOption> partHeaderOptions() {
         Object rows = partEncoded() ? parameter.vendorExtensions.get("partHeaderOptions") : null;
         java.util.List<PartHeaderOption> out = new java.util.ArrayList<>();

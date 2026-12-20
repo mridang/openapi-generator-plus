@@ -153,7 +153,7 @@ public final class GoParameterView {
     }
 
     /**
-     * Whether a multipart part lets the caller choose its content type or supply a header (D296, D297). Such a
+     * Whether a multipart part lets the caller choose its content type or supply a header (D297, D298). Such a
      * part is written by {@code checkedPart}, which checks the choice and the supplied values.
      */
     private boolean checked() {
@@ -171,7 +171,7 @@ public final class GoParameterView {
     }
 
     /**
-     * The checked part of the field (D296, D297): the value, the declared type, the content type option, the
+     * The checked part of the field (D297, D298): the value, the declared type, the content type option, the
      * allowed types, the fixed headers and the supplied headers, each as a Go expression.
      */
     public List<Map<String, Object>> checkedParts() {

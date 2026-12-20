@@ -468,7 +468,7 @@ public final class PhpOperationView {
     }
 
     /**
-     * The PHP expression of a part's Content-Type (D296): the type the caller chose among those the encoding
+     * The PHP expression of a part's Content-Type (D297): the type the caller chose among those the encoding
      * lists, checked by the runtime, or else the declared type as a string literal (or null).
      */
     private static String partTypeExpression(final CodegenParameter part, final DecidedParameter decided) {
@@ -489,7 +489,7 @@ public final class PhpOperationView {
     }
 
     /**
-     * The PHP expression of a part's headers (D297): the fixed headers as an array literal, wrapped with the
+     * The PHP expression of a part's headers (D298): the fixed headers as an array literal, wrapped with the
      * headers the caller supplies when the schema leaves any open. Unset supplied headers are left out.
      */
     private static String partHeadersExpression(final CodegenParameter part, final List<Map<String, String>> fixed) {

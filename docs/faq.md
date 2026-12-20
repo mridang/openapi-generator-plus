@@ -76,7 +76,7 @@ Yes, when its media type declares an item schema (`itemSchema` in OpenAPI 3.2, `
 
 ### Can I choose the content type of a multipart part, or send a part header?
 
-Yes, when the document allows it (D296, D297). A part whose Encoding Object lists several content types or a range takes an optional `<part>ContentType` on the operation's Options, checked against the list. A part header with no fixed value takes an optional `<part><Header>` on the Options.
+Yes, when the document allows it (D297, D298). A part whose Encoding Object lists several content types or a range takes an optional `<part>ContentType` on the operation's Options, checked against the list. A part header with no fixed value takes an optional `<part><Header>` on the Options.
 
 ## Under review
 

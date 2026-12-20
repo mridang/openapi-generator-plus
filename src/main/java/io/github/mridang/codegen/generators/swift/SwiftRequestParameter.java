@@ -305,12 +305,12 @@ public final class SwiftRequestParameter {
         return SwiftOperationView.items(rows, row -> ((Map<?, ?>) row)::get);
     }
 
-    /** One item when the part takes a chosen content type or supplied headers (D296, D297), so they are checked. */
+    /** One item when the part takes a chosen content type or supplied headers (D297, D298), so they are checked. */
     public List<Boolean> checkedParts() {
         return when(checked());
     }
 
-    /** One item when the part is written as before the options (D296, D297). */
+    /** One item when the part is written as before the options (D297, D298). */
     public List<Boolean> uncheckedParts() {
         return when(!checked());
     }
@@ -319,14 +319,14 @@ public final class SwiftRequestParameter {
         return partTypeOption() != null || !partSuppliedHeaders().isEmpty();
     }
 
-    /** The Options field that carries the content type chosen for the part (D296), or null when there is no choice. */
+    /** The Options field that carries the content type chosen for the part (D297), or null when there is no choice. */
     @Nullable
     private CodegenParameter partTypeOption() {
         final Object option = parameter.vendorExtensions.get("partTypeOption");
         return option instanceof CodegenParameter ? (CodegenParameter) option : null;
     }
 
-    /** The headers the caller supplies (D297): each row holds the header name and the Options field of its value. */
+    /** The headers the caller supplies (D298): each row holds the header name and the Options field of its value. */
     private List<Map<?, ?>> partSuppliedHeaders() {
         final Object rows = parameter.vendorExtensions.get("partHeaderOptions");
         final List<Map<?, ?>> out = new java.util.ArrayList<>();
@@ -338,7 +338,7 @@ public final class SwiftRequestParameter {
         return out;
     }
 
-    /** The content type argument of a checked part: the caller's choice, checked against the listed types (D296). */
+    /** The content type argument of a checked part: the caller's choice, checked against the listed types (D297). */
     public String checkedContentType() {
         final CodegenParameter option = partTypeOption();
         if (option == null) {
@@ -353,7 +353,7 @@ public final class SwiftRequestParameter {
                 + option.paramName + ", allowed: [" + allowed + "])";
     }
 
-    /** The headers argument of a checked part: the fixed headers, then those the caller supplies (D297). */
+    /** The headers argument of a checked part: the fixed headers, then those the caller supplies (D298). */
     public String checkedHeaders() {
         final StringBuilder fixed = new StringBuilder();
         final Object headers = decided().partHeaders();

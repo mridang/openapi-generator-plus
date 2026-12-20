@@ -232,7 +232,7 @@ public final class RustParameterView {
         return RustTexts.separated(decided().partHeaders());
     }
 
-    /** Whether the caller chooses the content type or a header of an encoded part (D296, D297). */
+    /** Whether the caller chooses the content type or a header of an encoded part (D297, D298). */
     private boolean choosesPart() {
         return decided().partEncoded()
                 && (decided().partTypeOption() != null || !decided().partHeaderOptions().isEmpty());

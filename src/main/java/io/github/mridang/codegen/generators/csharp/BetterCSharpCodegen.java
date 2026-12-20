@@ -2289,7 +2289,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     "nestedLiteral", OperationText.nestedExpression(decided().valuePartNested())));
         }
 
-        /** The content type of a part: the choice the caller made among those the encoding lists, or none (D296). */
+        /** The content type of a part: the choice the caller made among those the encoding lists, or none (D297). */
         private String partTypeExpression() {
             final StringBuilder allowed = new StringBuilder();
             for (final String type : decided().partChoices()) {
@@ -2301,7 +2301,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     + ", [" + allowed + "])";
         }
 
-        /** The headers of a part: those the document fixes, then those the caller supplies (D297). */
+        /** The headers of a part: those the document fixes, then those the caller supplies (D298). */
         private String partHeadersExpression() {
             final StringBuilder fixed = new StringBuilder("[");
             final Object declared = decided().valuePartHeaders();

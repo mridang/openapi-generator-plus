@@ -189,14 +189,14 @@ func newEncodedPart(value any, contentType string, headers ...[2]string) any {
 	return encodedPart{value: value, contentType: contentType, headers: headers}
 }
 
-// partHeader is a part header whose value the caller supplies (D297): a nil value leaves the header out.
+// partHeader is a part header whose value the caller supplies (D298): a nil value leaves the header out.
 type partHeader struct {
 	name  string
 	value *string
 }
 
 // partContentType checks the content type the caller chose for a multipart part against the types its
-// Encoding Object lists (D296). The comparison ignores case and parameters, and a listed range such as
+// Encoding Object lists (D297). The comparison ignores case and parameters, and a listed range such as
 // image/* matches any type under it. It returns the chosen type, or an empty string when none was chosen,
 // and a SerializationException when the chosen type is not listed.
 func partContentType(field string, chosen *string, allowed []string) (string, error) {
@@ -212,7 +212,7 @@ func partContentType(field string, chosen *string, allowed []string) (string, er
 	return "", newSerializationException(fmt.Sprintf("Part '%s' content type '%s' is not one of: %s", field, *chosen, strings.Join(allowed, ", ")), nil)
 }
 
-// partHeaders returns the fixed part headers followed by the supplied ones, in declaration order (D297).
+// partHeaders returns the fixed part headers followed by the supplied ones, in declaration order (D298).
 // A supplied header whose value is nil is left out. A value holding a control character (anything below
 // 0x20 except tab, or 0x7f) is refused with a SerializationException, so no header can be split or injected.
 func partHeaders(field string, fixed [][2]string, supplied ...partHeader) ([][2]string, error) {
@@ -231,8 +231,8 @@ func partHeaders(field string, fixed [][2]string, supplied ...partHeader) ([][2]
 	return out, nil
 }
 
-// checkedPart wraps a multipart part whose content type the caller may choose (D296) and whose headers the
-// caller may supply (D297) in an encodedPart. The chosen type replaces declaredType when the caller chose one.
+// checkedPart wraps a multipart part whose content type the caller may choose (D297) and whose headers the
+// caller may supply (D298) in an encodedPart. The chosen type replaces declaredType when the caller chose one.
 func checkedPart(field string, value any, declaredType string, chosen *string, allowed []string, fixed [][2]string, supplied ...partHeader) (any, error) {
 	contentType, err := partContentType(field, chosen, allowed)
 	if err != nil {

@@ -199,7 +199,7 @@ final class KotlinRequestViews {
         return row;
     }
 
-    /** The Content-Type of a part: the caller's pick among the types its encoding lists (D296), or the declared one. */
+    /** The Content-Type of a part: the caller's pick among the types its encoding lists (D297), or the declared one. */
     private static String typeExpression(
             final CodegenParameter part, final DecidedParameter decided, final String access) {
         final DecidedParameter option = decided.partTypeOption();
@@ -217,7 +217,7 @@ final class KotlinRequestViews {
                 + access + option.getterName() + ", listOf(" + allowed + "))";
     }
 
-    /** The headers of a part: those the document fixes, then those the caller supplies (D297). */
+    /** The headers of a part: those the document fixes, then those the caller supplies (D298). */
     private static String headersExpression(
             final CodegenParameter part, final DecidedParameter decided, final String access) {
         final StringBuilder fixed = new StringBuilder("linkedMapOf(");

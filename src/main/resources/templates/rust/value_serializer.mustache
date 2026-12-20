@@ -545,7 +545,7 @@ pub fn serialize_query_content<T: serde::Serialize>(
 }
 
 /// Checks the content type a caller chose for a multipart part against the
-/// types its Encoding Object lists (D296). A listed entry may be a media range
+/// types its Encoding Object lists (D297). A listed entry may be a media range
 /// such as `image/*`; the comparison ignores case and parameters.
 ///
 /// Returns the chosen type, or `None` when the caller chose none. A type that is
@@ -573,7 +573,7 @@ pub fn part_content_type(
     ))
 }
 
-/// Builds the headers of a multipart part (D297): the fixed ones first, then the
+/// Builds the headers of a multipart part (D298): the fixed ones first, then the
 /// ones the caller supplied, in declaration order. A supplied header that is
 /// `None` is left out. A supplied value holding a control character (below 0x20
 /// except tab, or 0x7f) is a `SerializationException` naming the header and part.

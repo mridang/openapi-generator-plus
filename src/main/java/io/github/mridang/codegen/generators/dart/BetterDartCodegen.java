@@ -1320,7 +1320,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /**
      * The Content-Type of a multipart part: the type the caller chose among those its Encoding Object lists
-     * (D296), checked against them, or the declared one, or null for the SDK's default.
+     * (D297), checked against them, or the declared one, or null for the SDK's default.
      */
     private static String partContentTypeExpression(final CodegenParameter p, final DecidedParameter decided) {
         final DecidedParameter option = decided.partTypeOption();
@@ -1337,7 +1337,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * The headers of a multipart part: those its encoding fixes, then those the caller supplies (D297). The
+     * The headers of a multipart part: those its encoding fixes, then those the caller supplies (D298). The
      * supplied ones are only written when the part has any, so other parts keep the plain constant map.
      */
     private static String partHeadersExpression(final CodegenParameter p, final DecidedParameter decided) {

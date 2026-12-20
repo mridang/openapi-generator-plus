@@ -1364,7 +1364,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * The content type of a part (D296): the type the caller picks among those its encoding lists, or the SDK's
+     * The content type of a part (D297): the type the caller picks among those its encoding lists, or the SDK's
      * default when none is picked.
      */
     private static String partTypeExpression(CodegenParameter parameter, DecidedParameter decided,
@@ -1377,7 +1377,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 + typeOption.getterName() + ", [" + allowed + "])";
     }
 
-    /** The headers of a part (D297): those the document fixes, then the value of each one the caller supplies. */
+    /** The headers of a part (D298): those the document fixes, then the value of each one the caller supplies. */
     private static String partHeadersExpression(CodegenParameter parameter, String fixed,
             List<DecidedParameter.PartHeaderOption> supplied) {
         final StringBuilder out = new StringBuilder("ValueSerializer.partHeaders('").append(wireLiteral(parameter))

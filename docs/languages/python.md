@@ -118,7 +118,7 @@ HTTP Digest (D192): a `type: http, scheme: digest` scheme gets a `DigestAuthenti
 
 Ordered multipart bodies (OpenAPI 3.2, D287). A multipart request body whose schema is an array, or that declares `itemSchema`, takes one ordered `list` argument typed by the item schema, with no wrapper type. Part `i` is sent with the Content-Type and headers of `prefixEncoding[i]`, and every later part with `itemEncoding`. A part has no `name` in its Content-Disposition. An encoding one level inside a part is supported: the part is sent as a multipart body of its own, a named body as its JSON form with each property under its declared encoding and a positional body as an ordered list, and a binary property of a named nested body is sent as base64 text in that JSON form.
 
-A multipart part whose Encoding Object lists several content types or a range takes an optional `<part>_content_type` argument on its Options object, checked against that list before anything is sent (D296). A multipart part header whose value the document does not fix takes an optional `<part>_<header>` argument, such as `note_x_note_id`, sent after the fixed headers when set and refused with `SerializationException` when it holds a line break or other control character (D297).
+A multipart part whose Encoding Object lists several content types or a range takes an optional `<part>_content_type` argument on its Options object, checked against that list before anything is sent (D297). A multipart part header whose value the document does not fix takes an optional `<part>_<header>` argument, such as `note_x_note_id`, sent after the fixed headers when set and refused with `SerializationException` when it holds a line break or other control character (D298).
 
 ## Recipes
 

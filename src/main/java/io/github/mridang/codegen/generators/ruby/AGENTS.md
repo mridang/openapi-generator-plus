@@ -641,7 +641,7 @@ Why: no file part is held whole in memory, and the twelve SDKs share one file ty
 Where: `BetterRubyCodegen`, `body_source` (`BodySource.composed`), `default_api_client` and `base_api` (`replayable_body?` walks a part map), `readme`, `skills`.
 Test: `pet_api_test` (`bhv_operations_900` against a local recording server), `default_api_client_unit_test` (retries003), `base_api_test` (retries006).
 
-### Multipart part content type and headers (D296, D297)
+### Multipart part content type and headers (D297, D298)
 Rule: a multipart part whose Encoding Object lists several types takes an optional `<part>_content_type` keyword in its Options, checked by `ValueSerializer.part_content_type` against the list (case-insensitive, parameters ignored, a `type/*` range matches) and sent as the part's Content-Type; an unlisted type raises `Errors::SerializationException` with `Part '<part>' content type '<x>' is not one of: <list>`. A part header with no fixed value takes an optional `<part>_<header>` keyword, added after the fixed headers by `ValueSerializer.part_headers`; a value holding a control character other than tab raises `Errors::SerializationException`. Unset, the wire bytes are unchanged.
 Why: the shared layer adds the Options fields to all twelve; each language checks and sends them the same way.
 Where: `value_serializer` (`part_content_type`, `part_headers`), `api/operation_form_value` and `RubyOperationValues` (the part expression), `infrastructure_rbs`, `readme`.

@@ -250,7 +250,7 @@ defmodule {{moduleName}}.ValueSerializer do
 
   @doc """
   Checks the content type a caller chose for a multipart part against the types its Encoding Object
-  lists (D296). A listed entry may be a media range such as `image/*`; the comparison ignores case and
+  lists (D297). A listed entry may be a media range such as `image/*`; the comparison ignores case and
   parameters. Returns the chosen type, or `nil` when none was chosen (the SDK's default applies).
 
   Raises `SerializationException` when the chosen type is not listed.
@@ -279,7 +279,7 @@ defmodule {{moduleName}}.ValueSerializer do
   end
 
   @doc """
-  The headers of a multipart part (D297): the fixed headers the document declares, then each header
+  The headers of a multipart part (D298): the fixed headers the document declares, then each header
   the caller supplies in declaration order. A supplied header whose value is `nil` is not sent.
 
   Raises `SerializationException` when a supplied value holds a control character other than tab

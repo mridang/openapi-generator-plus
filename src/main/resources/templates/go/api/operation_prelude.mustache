@@ -341,7 +341,7 @@
 {{#vendorExtensions.go.requiredCheckedFields}}
 {{#vendorExtensions.go.checkedParts}}
 		{
-			/* D296, D297: the caller's content type is checked against the declared types, and the caller's
+			/* D297, D298: the caller's content type is checked against the declared types, and the caller's
 			 * headers are checked for control characters, before the part is written. */
 			checked, checkedErr := checkedPart("{{{vendorExtensions.wireLiteral}}}", {{{checkedValue}}}, "{{{declaredType}}}", {{{chosenOption}}}, {{{allowedTypes}}}, {{{fixedHeaders}}}{{{suppliedHeaders}}})
 			if checkedErr != nil {

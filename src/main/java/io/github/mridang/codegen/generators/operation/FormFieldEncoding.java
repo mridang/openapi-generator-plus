@@ -203,7 +203,7 @@ public final class FormFieldEncoding {
 
     /**
      * The media types a caller may choose between when the Encoding Object lists several types or a range
-     * ({@code image/png, image/jpeg} or {@code image/*}, D296): each one lower-cased and trimmed. Empty when
+     * ({@code image/png, image/jpeg} or {@code image/*}, D297): each one lower-cased and trimmed. Empty when
      * an entry cannot be written as a header value or is not a type, so the part keeps its default.
      */
     static List<String> typeChoices(String declared) {

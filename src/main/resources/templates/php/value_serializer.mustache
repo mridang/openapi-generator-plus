@@ -167,7 +167,7 @@ final class ValueSerializer
 
     /**
      * Checks the content type a caller chose for a multipart part against the types its Encoding Object
-     * lists (D296). A listed entry may be a media range (`image/*`); the comparison ignores case and
+     * lists (D297). A listed entry may be a media range (`image/*`); the comparison ignores case and
      * parameters.
      *
      * @param list<string> $allowed the listed types, lower case
@@ -194,7 +194,7 @@ final class ValueSerializer
 
     /**
      * Adds the caller-supplied part headers after the fixed ones, in declaration order, and leaves out
-     * those the caller did not supply (D297).
+     * those the caller did not supply (D298).
      *
      * @param array<string, string>  $fixed    the headers the document fixes
      * @param array<string, ?string> $supplied the headers the caller may supply, by name

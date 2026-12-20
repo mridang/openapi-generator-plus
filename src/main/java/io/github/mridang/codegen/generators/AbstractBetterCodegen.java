@@ -6556,7 +6556,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Gives a multipart part the optional string arguments its Encoding Object asks for (D296, D297): the
+     * Gives a multipart part the optional string arguments its Encoding Object asks for (D297, D298): the
      * content type to choose among the several the encoding lists, and the value of each part header whose
      * schema fixes none. They are parameters of the Options type only; no wire list reads them. A name that
      * another field of the body already has takes a number.
@@ -9039,7 +9039,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
-    /** The parameters a multipart part adds to the Options type (D296, D297): its content type, then its headers. */
+    /** The parameters a multipart part adds to the Options type (D297, D298): its content type, then its headers. */
     public static List<CodegenParameter> partOptionsOf(CodegenParameter part) {
         final List<CodegenParameter> out = new ArrayList<>();
         if (part.vendorExtensions == null) {

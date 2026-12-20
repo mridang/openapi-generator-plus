@@ -159,19 +159,19 @@ public final class PythonParameterView {
         return when(!decided(d -> present(d.valueFormStyled())) && !chosenPart());
     }
 
-    /** Whether the part takes a content type or part headers the caller supplies (D296, D297). */
+    /** Whether the part takes a content type or part headers the caller supplies (D297, D298). */
     private boolean chosenPart() {
         return present(parameter.vendorExtensions.get("partTypeOption"))
                 || present(parameter.vendorExtensions.get("partHeaderOptions"));
     }
 
-    /** As {@code dynamicPart}: a multipart part whose content type or headers the caller may supply (D296, D297). */
+    /** As {@code dynamicPart}: a multipart part whose content type or headers the caller may supply (D297, D298). */
     public List<Boolean> dynamicPart() {
         return when(chosenPart());
     }
 
     /**
-     * The Python expression of the content type of a multipart part that the caller may choose (D296): the checked
+     * The Python expression of the content type of a multipart part that the caller may choose (D297): the checked
      * choice, or {@code None} for the SDK's default. A type the document fixes is written as its literal.
      */
     public String partTypeExpression() {
@@ -189,7 +189,7 @@ public final class PythonParameterView {
     }
 
     /**
-     * The Python expression of the headers of a multipart part that the caller may supply headers for (D297): the
+     * The Python expression of the headers of a multipart part that the caller may supply headers for (D298): the
      * fixed headers as a dict, with each supplied header appended after them in declaration order.
      */
     public String partHeadersExpression() {

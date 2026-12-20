@@ -379,7 +379,7 @@ Superseded by D214: the Go SDK decodes with the standard `encoding/json` again.
 
 ## D166: A multipart part carries its declared Content-Type and fixed part headers
 
-**Decision.** A part of a `multipart/*` body whose Encoding Object declares one concrete `contentType` (not a list, no wildcard) is sent with that Content-Type in all twelve SDKs, replacing the type the SDK would choose (a text part, which has none, gets it; a file part's detected type is replaced). Each part header the Encoding Object declares is sent after the Content-Type, in declaration order, when the document fixes its value: the schema's `default`, its `const` or a single `enum` value. A header without such a value is sent only when the caller supplies it (D297); `Content-Type` and `Content-Disposition` in `headers` are ignored, as the specification says; a name that is not a token, or a value with a control character, a quote, a backslash, `$`, `#`, a backtick or a brace, is not sent (the value is written into each SDK as a string literal). A list part applies the encoding to each item. The generator wraps such a value in each language's encoded-part wrapper, beside the D164 allow-reserved wrapper, and every other consumer of the field map sees through it. A header without such a value, and a part that lists several content types, take the caller's value as an optional Options field (D296, D297).
+**Decision.** A part of a `multipart/*` body whose Encoding Object declares one concrete `contentType` (not a list, no wildcard) is sent with that Content-Type in all twelve SDKs, replacing the type the SDK would choose (a text part, which has none, gets it; a file part's detected type is replaced). Each part header the Encoding Object declares is sent after the Content-Type, in declaration order, when the document fixes its value: the schema's `default`, its `const` or a single `enum` value. A header without such a value is sent only when the caller supplies it (D298); `Content-Type` and `Content-Disposition` in `headers` are ignored, as the specification says; a name that is not a token, or a value with a control character, a quote, a backslash, `$`, `#`, a backtick or a brace, is not sent (the value is written into each SDK as a string literal). A list part applies the encoding to each item. The generator wraps such a value in each language's encoded-part wrapper, beside the D164 allow-reserved wrapper, and every other consumer of the field map sees through it. A header without such a value, and a part that lists several content types, take the caller's value as an optional Options field (D297, D298).
 
 **Consequences.** The petstore `attachPetFiles` (multipart/mixed) declares a `text/markdown` caption with the header `X-Caption-Format: commonmark` (`serializationwire503` in all twelve). Java, Kotlin, PHP, Ruby and Elixir sent a `multipart/mixed` body as JSON before; every `multipart/*` subtype now goes through the multipart encoder.
 
@@ -1137,7 +1137,7 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 **Consequences.** Additive. The petstore `getMemo` declares headers on its 404 and `5XX`; tests `headers802` and `headers803` in all twelve; unit tests in `DecidedResponseHeadersTest`.
 
-## D296: A multipart part that lists several content types takes the caller's choice
+## D297: A multipart part that lists several content types takes the caller's choice
 
 **Context.** An Encoding Object `contentType` may list several types (`image/png, image/jpeg`) or a range (`image/*`). The SDK sent no Content-Type for such a part, so the caller could not say which type the bytes have.
 
@@ -1147,7 +1147,7 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 **Consequences.** Additive. The petstore `attachPetImage` has a part listing two types; tests `serializationwire504` to `serializationwire506` in all twelve; unit tests in `FormFieldEncodingTest`.
 
-## D297: A multipart part header with no fixed value takes the caller's value
+## D298: A multipart part header with no fixed value takes the caller's value
 
 **Context.** D166 sends part headers whose schema fixes a value. A header with no default, const or single enum value was dropped, so the caller could not send it.
 
