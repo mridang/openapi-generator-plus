@@ -559,3 +559,4 @@ loop vendorExtensions.rust.nestedNamedPart
 loop vendorExtensions.rust.nestedPositional
 loop vendorExtensions.rust.dynamicEncoded
 loop vendorExtensions.rust.staticEncoded
+loop rustClient.constraintTables

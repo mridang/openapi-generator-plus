@@ -37,9 +37,19 @@ class ConflictErrorModel implements \Ds\Hashable, \Stringable
      */
     public function withReason(?string $reason): self
     {
-        return new self(
-            reason: $reason,
-        );
+        return new self(...[...$this->values(), 'reason' => $reason]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{reason: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'reason' => $this->reason,
+        ];
     }
 
     /**

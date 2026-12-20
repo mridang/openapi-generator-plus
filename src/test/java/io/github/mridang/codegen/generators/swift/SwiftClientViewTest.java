@@ -76,6 +76,19 @@ class SwiftClientViewTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void aModelWithoutAnOwnCheckPrintsNoCheckTable() {
+        data.put("hasConstraintModels", true);
+        final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+        model.classname = "Holder";
+        model.vendorExtensions.put("constraintProps", List.of(Map.of("name", "items", "hasNestedItemsModel", true)));
+        data.put("constraintModels", List.of(model));
+        final List<Map<String, Object>> models =
+                java.util.Objects.requireNonNull((List<Map<String, Object>>) view.constraints().get(0).get("models"));
+        assertEquals(List.of(), models.get(0).get("checkTables"));
+    }
+
+    @Test
     void theUsageExampleCallsAnOperationWhenThereIsOne() {
         assertEquals(List.of(true), view.noExampleCalls());
         final org.openapitools.codegen.CodegenOperation operation = new org.openapitools.codegen.CodegenOperation();

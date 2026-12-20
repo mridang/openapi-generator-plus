@@ -49,10 +49,7 @@ class Roster implements \Ds\Hashable, \Stringable
      */
     public function withLabel(?string $label): self
     {
-        return new self(
-            label: $label,
-            additionalProperties: $this->additionalProperties,
-        );
+        return new self(...[...$this->values(), 'label' => $label]);
     }
 
     /**
@@ -62,10 +59,20 @@ class Roster implements \Ds\Hashable, \Stringable
      */
     public function withAdditionalProperties(\Ds\Map $additionalProperties): self
     {
-        return new self(
-            label: $this->label,
-            additionalProperties: $additionalProperties,
-        );
+        return new self(...[...$this->values(), 'additionalProperties' => $additionalProperties]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{label: ?string, additionalProperties: \Ds\Map<string, \PetstoreClient\Models\Category>}
+     */
+    private function values(): array
+    {
+        return [
+            'label' => $this->label,
+            'additionalProperties' => $this->additionalProperties,
+        ];
     }
 
     /**

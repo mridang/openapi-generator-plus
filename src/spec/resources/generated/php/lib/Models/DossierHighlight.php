@@ -37,9 +37,19 @@ class DossierHighlight implements \Ds\Hashable, \Stringable
      */
     public function withSubject(?\PetstoreClient\Models\DossierHighlightSubject $subject): self
     {
-        return new self(
-            subject: $subject,
-        );
+        return new self(...[...$this->values(), 'subject' => $subject]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{subject: ?\PetstoreClient\Models\DossierHighlightSubject}
+     */
+    private function values(): array
+    {
+        return [
+            'subject' => $this->subject,
+        ];
     }
 
     /**

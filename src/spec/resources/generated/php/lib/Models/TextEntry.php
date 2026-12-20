@@ -43,10 +43,7 @@ class TextEntry implements \Ds\Hashable, \Stringable
      */
     public function withType(TextEntryTypeEnum $type): self
     {
-        return new self(
-            text: $this->text,
-            type: $type,
-        );
+        return new self(...[...$this->values(), 'type' => $type]);
     }
 
     /**
@@ -54,10 +51,20 @@ class TextEntry implements \Ds\Hashable, \Stringable
      */
     public function withText(string $text): self
     {
-        return new self(
-            text: $text,
-            type: $this->type,
-        );
+        return new self(...[...$this->values(), 'text' => $text]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{type: TextEntryTypeEnum, text: string}
+     */
+    private function values(): array
+    {
+        return [
+            'type' => $this->type,
+            'text' => $this->text,
+        ];
     }
 
     /**

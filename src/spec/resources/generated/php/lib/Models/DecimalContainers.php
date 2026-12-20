@@ -55,11 +55,7 @@ class DecimalContainers implements \Ds\Hashable, \Stringable
      */
     public function withAmounts(?\Ds\Vector $amounts): self
     {
-        return new self(
-            amounts: $amounts,
-            uniqueAmounts: $this->uniqueAmounts,
-            amountsByName: $this->amountsByName,
-        );
+        return new self(...[...$this->values(), 'amounts' => $amounts]);
     }
 
     /**
@@ -69,11 +65,7 @@ class DecimalContainers implements \Ds\Hashable, \Stringable
      */
     public function withUniqueAmounts(?\Ds\Set $uniqueAmounts): self
     {
-        return new self(
-            amounts: $this->amounts,
-            uniqueAmounts: $uniqueAmounts,
-            amountsByName: $this->amountsByName,
-        );
+        return new self(...[...$this->values(), 'uniqueAmounts' => $uniqueAmounts]);
     }
 
     /**
@@ -83,11 +75,22 @@ class DecimalContainers implements \Ds\Hashable, \Stringable
      */
     public function withAmountsByName(?\Ds\Map $amountsByName): self
     {
-        return new self(
-            amounts: $this->amounts,
-            uniqueAmounts: $this->uniqueAmounts,
-            amountsByName: $amountsByName,
-        );
+        return new self(...[...$this->values(), 'amountsByName' => $amountsByName]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{amounts: \Ds\Vector<\Brick\Math\BigDecimal>|null, uniqueAmounts: \Ds\Set<\Brick\Math\BigDecimal>|null, amountsByName: \Ds\Map<string, \Brick\Math\BigDecimal>|null}
+     */
+    private function values(): array
+    {
+        return [
+            'amounts' => $this->amounts,
+            'uniqueAmounts' => $this->uniqueAmounts,
+            'amountsByName' => $this->amountsByName,
+        ];
     }
 
     /**

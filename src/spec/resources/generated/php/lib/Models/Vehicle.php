@@ -85,10 +85,7 @@ class Vehicle implements \Ds\Hashable, \Stringable
      */
     public function withVehicleType(string $vehicleType): self
     {
-        return new self(
-            vehicleType: $vehicleType,
-            plate: $this->plate,
-        );
+        return new self(...[...$this->values(), 'vehicleType' => $vehicleType]);
     }
 
     /**
@@ -96,10 +93,20 @@ class Vehicle implements \Ds\Hashable, \Stringable
      */
     public function withPlate(string $plate): self
     {
-        return new self(
-            vehicleType: $this->vehicleType,
-            plate: $plate,
-        );
+        return new self(...[...$this->values(), 'plate' => $plate]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{vehicleType: string, plate: string}
+     */
+    private function values(): array
+    {
+        return [
+            'vehicleType' => $this->vehicleType,
+            'plate' => $this->plate,
+        ];
     }
 
     /**

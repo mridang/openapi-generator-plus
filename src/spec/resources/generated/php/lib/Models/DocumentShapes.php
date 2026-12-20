@@ -67,12 +67,7 @@ class DocumentShapes implements \Ds\Hashable, \Stringable
      */
     public function withSigners(?\Ds\Vector $signers): self
     {
-        return new self(
-            signers: $signers,
-            mode: $this->mode,
-            validation: $this->validation,
-            direction: $this->direction,
-        );
+        return new self(...[...$this->values(), 'signers' => $signers]);
     }
 
     /**
@@ -80,12 +75,7 @@ class DocumentShapes implements \Ds\Hashable, \Stringable
      */
     public function withMode(?DocumentShapesModeEnum $mode): self
     {
-        return new self(
-            signers: $this->signers,
-            mode: $mode,
-            validation: $this->validation,
-            direction: $this->direction,
-        );
+        return new self(...[...$this->values(), 'mode' => $mode]);
     }
 
     /**
@@ -93,12 +83,7 @@ class DocumentShapes implements \Ds\Hashable, \Stringable
      */
     public function withValidation(?string $validation): self
     {
-        return new self(
-            signers: $this->signers,
-            mode: $this->mode,
-            validation: $validation,
-            direction: $this->direction,
-        );
+        return new self(...[...$this->values(), 'validation' => $validation]);
     }
 
     /**
@@ -106,12 +91,23 @@ class DocumentShapes implements \Ds\Hashable, \Stringable
      */
     public function withDirection(?DocumentShapesDirectionEnum $direction): self
     {
-        return new self(
-            signers: $this->signers,
-            mode: $this->mode,
-            validation: $this->validation,
-            direction: $direction,
-        );
+        return new self(...[...$this->values(), 'direction' => $direction]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{signers: \Ds\Vector<\Ds\Vector<\PetstoreClient\Models\DocumentShapesSignersEnum>>|null, mode: ?DocumentShapesModeEnum, validation: ?string, direction: ?DocumentShapesDirectionEnum}
+     */
+    private function values(): array
+    {
+        return [
+            'signers' => $this->signers,
+            'mode' => $this->mode,
+            'validation' => $this->validation,
+            'direction' => $this->direction,
+        ];
     }
 
     /**

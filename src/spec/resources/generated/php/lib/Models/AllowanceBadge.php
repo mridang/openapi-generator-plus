@@ -37,9 +37,19 @@ class AllowanceBadge implements \Ds\Hashable, \Stringable
      */
     public function withCode(?string $code): self
     {
-        return new self(
-            code: $code,
-        );
+        return new self(...[...$this->values(), 'code' => $code]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{code: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'code' => $this->code,
+        ];
     }
 
     /**

@@ -37,9 +37,19 @@ class AccessRefusal implements \Ds\Hashable, \Stringable
      */
     public function withError(\PetstoreClient\Models\AccessRefusalError $error): self
     {
-        return new self(
-            error: $error,
-        );
+        return new self(...[...$this->values(), 'error' => $error]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{error: \PetstoreClient\Models\AccessRefusalError}
+     */
+    private function values(): array
+    {
+        return [
+            'error' => $this->error,
+        ];
     }
 
     /**

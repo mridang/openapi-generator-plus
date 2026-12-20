@@ -48,9 +48,19 @@ class NullableBalance implements \Ds\Hashable, \Stringable
      */
     public function withBalance(?\Brick\Math\BigDecimal $balance): self
     {
-        return new self(
-            balance: $balance,
-        );
+        return new self(...[...$this->values(), 'balance' => $balance]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{balance: ?\Brick\Math\BigDecimal}
+     */
+    private function values(): array
+    {
+        return [
+            'balance' => $this->balance,
+        ];
     }
 
     /**

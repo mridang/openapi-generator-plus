@@ -52,11 +52,7 @@ class Account implements \Ds\Hashable, \Stringable
      */
     public function withId(?int $id): self
     {
-        return new self(
-            username: $this->username,
-            id: $id,
-            password: $this->password,
-        );
+        return new self(...[...$this->values(), 'id' => $id]);
     }
 
     /**
@@ -64,11 +60,7 @@ class Account implements \Ds\Hashable, \Stringable
      */
     public function withUsername(string $username): self
     {
-        return new self(
-            username: $username,
-            id: $this->id,
-            password: $this->password,
-        );
+        return new self(...[...$this->values(), 'username' => $username]);
     }
 
     /**
@@ -76,11 +68,21 @@ class Account implements \Ds\Hashable, \Stringable
      */
     public function withPassword(?SecretString $password): self
     {
-        return new self(
-            username: $this->username,
-            id: $this->id,
-            password: $password,
-        );
+        return new self(...[...$this->values(), 'password' => $password]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{id: ?int, username: string, password: ?string}
+     */
+    private function values(): array
+    {
+        return [
+            'id' => $this->id,
+            'username' => $this->username,
+            'password' => $this->password,
+        ];
     }
 
     /**

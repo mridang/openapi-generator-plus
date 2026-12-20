@@ -48,10 +48,7 @@ class UniqueRanking implements \Ds\Hashable, \Stringable
      */
     public function withMeasurements(?\Ds\Set $measurements): self
     {
-        return new self(
-            measurements: $measurements,
-            labels: $this->labels,
-        );
+        return new self(...[...$this->values(), 'measurements' => $measurements]);
     }
 
     /**
@@ -61,10 +58,21 @@ class UniqueRanking implements \Ds\Hashable, \Stringable
      */
     public function withLabels(?\Ds\Set $labels): self
     {
-        return new self(
-            measurements: $this->measurements,
-            labels: $labels,
-        );
+        return new self(...[...$this->values(), 'labels' => $labels]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{measurements: \Ds\Set<\PetstoreClient\Models\Measurement>|null, labels: \Ds\Set<\PetstoreClient\Models\Label>|null}
+     */
+    private function values(): array
+    {
+        return [
+            'measurements' => $this->measurements,
+            'labels' => $this->labels,
+        ];
     }
 
     /**

@@ -224,14 +224,7 @@ class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} implements \Ds\Hasha
      */
     public function with{{pascalName}}({{{propertyType}}} ${{argName}}): self
     {
-        return new self(
-{{#copyArguments}}
-            {{{.}}},
-{{/copyArguments}}
-{{#open}}
-            additionalProperties: $this->additionalProperties,
-{{/open}}
-        );
+        return new self(...[...$this->values(), '{{argName}}' => ${{argName}}]);
     }
 {{/copies}}
 {{#open}}
@@ -243,14 +236,28 @@ class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} implements \Ds\Hasha
      */
     public function withAdditionalProperties(\Ds\Map $additionalProperties): self
     {
-        return new self(
-{{#storedFields}}
-            {{name}}: $this->{{name}},
-{{/storedFields}}
-            additionalProperties: $additionalProperties,
-        );
+        return new self(...[...$this->values(), 'additionalProperties' => $additionalProperties]);
     }
 {{/open}}
+{{#valuesBlock}}
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return {{{valuesShape}}}
+     */
+    private function values(): array
+    {
+        return [
+{{#values}}
+            '{{argName}}' => $this->{{name}},
+{{/values}}
+{{#open}}
+            'additionalProperties' => $this->additionalProperties,
+{{/open}}
+        ];
+    }
+{{/valuesBlock}}
 {{#maskings}}
 
     /**

@@ -72,11 +72,7 @@ class BinaryVault implements \Ds\Hashable, \Stringable
      */
     public function withSeal(?string $seal): self
     {
-        return new self(
-            seal: $seal,
-            shards: $this->shards,
-            labels: $this->labels,
-        );
+        return new self(...[...$this->values(), 'seal' => $seal]);
     }
 
     /**
@@ -86,11 +82,7 @@ class BinaryVault implements \Ds\Hashable, \Stringable
      */
     public function withShards(?\Ds\Vector $shards): self
     {
-        return new self(
-            seal: $this->seal,
-            shards: $shards,
-            labels: $this->labels,
-        );
+        return new self(...[...$this->values(), 'shards' => $shards]);
     }
 
     /**
@@ -100,11 +92,21 @@ class BinaryVault implements \Ds\Hashable, \Stringable
      */
     public function withLabels(?\Ds\Map $labels): self
     {
-        return new self(
-            seal: $this->seal,
-            shards: $this->shards,
-            labels: $labels,
-        );
+        return new self(...[...$this->values(), 'labels' => $labels]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{seal: ?string, shards: \Ds\Vector<string>|null, labels: \Ds\Map<string, string>|null}
+     */
+    private function values(): array
+    {
+        return [
+            'seal' => $this->seal,
+            'shards' => $this->shards,
+            'labels' => $this->labels,
+        ];
     }
 
     /**

@@ -44,9 +44,20 @@ class PetStoreCatalogEntryBatchOfRevisionHistoryEntries implements \Ds\Hashable,
      */
     public function withEntries(?\Ds\Vector $entries): self
     {
-        return new self(
-            entries: $entries,
-        );
+        return new self(...[...$this->values(), 'entries' => $entries]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{entries: \Ds\Vector<\PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>|null}
+     */
+    private function values(): array
+    {
+        return [
+            'entries' => $this->entries,
+        ];
     }
 
     /**

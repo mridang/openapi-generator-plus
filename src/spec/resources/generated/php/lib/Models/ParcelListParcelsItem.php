@@ -42,10 +42,7 @@ class ParcelListParcelsItem implements \Ds\Hashable, \Stringable
      */
     public function withId(?string $id): self
     {
-        return new self(
-            id: $id,
-            weight: $this->weight,
-        );
+        return new self(...[...$this->values(), 'id' => $id]);
     }
 
     /**
@@ -53,10 +50,20 @@ class ParcelListParcelsItem implements \Ds\Hashable, \Stringable
      */
     public function withWeight(?int $weight): self
     {
-        return new self(
-            id: $this->id,
-            weight: $weight,
-        );
+        return new self(...[...$this->values(), 'weight' => $weight]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{id: ?string, weight: ?int}
+     */
+    private function values(): array
+    {
+        return [
+            'id' => $this->id,
+            'weight' => $this->weight,
+        ];
     }
 
     /**

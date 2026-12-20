@@ -37,9 +37,19 @@ class File implements \Ds\Hashable, \Stringable
      */
     public function withSize(?int $size): self
     {
-        return new self(
-            size: $size,
-        );
+        return new self(...[...$this->values(), 'size' => $size]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{size: ?int}
+     */
+    private function values(): array
+    {
+        return [
+            'size' => $this->size,
+        ];
     }
 
     /**

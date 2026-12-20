@@ -25,7 +25,6 @@ use crate::errors::api_exception::ApiException;
 use crate::models::*;
 use crate::object_serializer;
 use crate::value_serializer;
-use crate::value_serializer::SerializedValue;
 
 /// DocumentsApi provides methods for the Documents API group.
 #[derive(Clone)]
@@ -129,32 +128,16 @@ impl DocumentsApi {
         if let Some(opts) = options {
             if let Some(ref val) = opts.content_types {
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
-                let object_pairs: Option<Vec<(String, String)>> = None;
-                if let Some(pairs) = object_pairs {
-                    for (k, v) in pairs {
-                        query_params.push((k, v, false));
-                    }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
+                value_serializer::push_styled_query(
+                    &mut query_params,
                     "contentTypes",
                     None,
                     Some(&items),
-                    "query",
-                    "Vec<String>",
                     "csv",
                     "form",
                     false,
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("contentTypes".to_string(), v, false));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("contentTypes".to_string(), v, false));
-                            }
-                        }
-                    }
-                }
+                    false,
+                );
             }
         }
 

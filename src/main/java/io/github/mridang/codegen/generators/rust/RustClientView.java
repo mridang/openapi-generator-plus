@@ -174,14 +174,32 @@ public final class RustClientView {
         return OptionalBlock.when(!RustTexts.given(decided(DecidedClient::clientHasConstraintModels)));
     }
 
+    private final Map<String, Map<String, Object>> constraintTables = new java.util.LinkedHashMap<>();
+    @javax.annotation.Nullable
+    private List<RustConstraintView> constraintViews;
+
     public List<RustConstraintView> constraintModels() {
-        final List<RustConstraintView> models = new ArrayList<>();
-        for (final Object model : RustTexts.items(decided(DecidedClient::clientConstraintModels))) {
-            if (model instanceof CodegenModel) {
-                models.add(new RustConstraintView((CodegenModel) model));
+        if (constraintViews == null) {
+            final List<RustConstraintView> models = new ArrayList<>();
+            for (final Object model : RustTexts.items(decided(DecidedClient::clientConstraintModels))) {
+                if (model instanceof CodegenModel) {
+                    models.add(new RustConstraintView((CodegenModel) model, constraintTables));
+                }
             }
+            /* Reading the properties fills the tables: each distinct list of checks is written once and
+             * every property that has it names it, so the validator grows with the number of distinct lists. */
+            for (final RustConstraintView model : models) {
+                model.properties();
+            }
+            constraintViews = models;
         }
-        return models;
+        return new ArrayList<>(constraintViews);
+    }
+
+    /** The distinct lists of checks the validator's properties share, each with its number. */
+    public List<Map<String, Object>> constraintTables() {
+        constraintModels();
+        return new ArrayList<>(constraintTables.values());
     }
 
     public List<Boolean> binaryStreams() {

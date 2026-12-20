@@ -57,11 +57,7 @@ class Truck extends Vehicle implements \Ds\Hashable
      */
     public function withVehicleType(string $vehicleType): self
     {
-        return new self(
-            plate: $this->plate,
-            vehicleType: $vehicleType,
-            payloadKg: $this->payloadKg,
-        );
+        return new self(...[...$this->values(), 'vehicleType' => $vehicleType]);
     }
 
     /**
@@ -69,11 +65,7 @@ class Truck extends Vehicle implements \Ds\Hashable
      */
     public function withPlate(string $plate): self
     {
-        return new self(
-            plate: $plate,
-            vehicleType: $this->vehicleType,
-            payloadKg: $this->payloadKg,
-        );
+        return new self(...[...$this->values(), 'plate' => $plate]);
     }
 
     /**
@@ -81,11 +73,21 @@ class Truck extends Vehicle implements \Ds\Hashable
      */
     public function withPayloadKg(?int $payloadKg): self
     {
-        return new self(
-            plate: $this->plate,
-            vehicleType: $this->vehicleType,
-            payloadKg: $payloadKg,
-        );
+        return new self(...[...$this->values(), 'payloadKg' => $payloadKg]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{vehicleType: string, plate: string, payloadKg: ?int}
+     */
+    private function values(): array
+    {
+        return [
+            'vehicleType' => $this->vehicleType,
+            'plate' => $this->plate,
+            'payloadKg' => $this->payloadKg,
+        ];
     }
 
     /**

@@ -49,10 +49,7 @@ class PetOffsetPage implements \Ds\Hashable, \Stringable
      */
     public function withItems(?\Ds\Vector $items): self
     {
-        return new self(
-            items: $items,
-            hasMore: $this->hasMore,
-        );
+        return new self(...[...$this->values(), 'items' => $items]);
     }
 
     /**
@@ -60,10 +57,20 @@ class PetOffsetPage implements \Ds\Hashable, \Stringable
      */
     public function withHasMore(?bool $hasMore): self
     {
-        return new self(
-            items: $this->items,
-            hasMore: $hasMore,
-        );
+        return new self(...[...$this->values(), 'hasMore' => $hasMore]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{items: \Ds\Vector<\PetstoreClient\Models\Pet>|null, hasMore: ?bool}
+     */
+    private function values(): array
+    {
+        return [
+            'items' => $this->items,
+            'hasMore' => $this->hasMore,
+        ];
     }
 
     /**

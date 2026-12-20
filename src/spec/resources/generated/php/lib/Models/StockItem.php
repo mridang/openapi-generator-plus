@@ -52,11 +52,7 @@ class StockItem implements \Ds\Hashable, \Stringable
      */
     public function withPriority(\PetstoreClient\Models\Priority $priority): self
     {
-        return new self(
-            priority: $priority,
-            availability: $this->availability,
-            matrix: $this->matrix,
-        );
+        return new self(...[...$this->values(), 'priority' => $priority]);
     }
 
     /**
@@ -64,11 +60,7 @@ class StockItem implements \Ds\Hashable, \Stringable
      */
     public function withAvailability(?\PetstoreClient\Models\Availability $availability): self
     {
-        return new self(
-            priority: $this->priority,
-            availability: $availability,
-            matrix: $this->matrix,
-        );
+        return new self(...[...$this->values(), 'availability' => $availability]);
     }
 
     /**
@@ -78,11 +70,22 @@ class StockItem implements \Ds\Hashable, \Stringable
      */
     public function withMatrix(?\Ds\Vector $matrix): self
     {
-        return new self(
-            priority: $this->priority,
-            availability: $this->availability,
-            matrix: $matrix,
-        );
+        return new self(...[...$this->values(), 'matrix' => $matrix]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{priority: \PetstoreClient\Models\Priority, availability: ?\PetstoreClient\Models\Availability, matrix: \Ds\Vector<\Ds\Vector<int>>|null}
+     */
+    private function values(): array
+    {
+        return [
+            'priority' => $this->priority,
+            'availability' => $this->availability,
+            'matrix' => $this->matrix,
+        ];
     }
 
     /**

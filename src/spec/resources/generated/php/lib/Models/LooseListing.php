@@ -41,9 +41,19 @@ class LooseListing implements \Ds\Hashable, \Stringable
      */
     public function withMembers(?\Ds\Vector $members): self
     {
-        return new self(
-            members: $members,
-        );
+        return new self(...[...$this->values(), 'members' => $members]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{members: \Ds\Vector<mixed>|null}
+     */
+    private function values(): array
+    {
+        return [
+            'members' => $this->members,
+        ];
     }
 
     /**

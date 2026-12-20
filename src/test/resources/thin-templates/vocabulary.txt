@@ -3840,3 +3840,6 @@ collection vendorExtensions.rust.dynamicEncoded
 collection vendorExtensions.rust.staticEncoded
 collection checkedParts
 collection uncheckedParts
+collection valuesBlock
+collection rustClient.constraintTables
+collection checkTables
