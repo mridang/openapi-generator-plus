@@ -1,0 +1,19 @@
+[package]
+name = "{{{crateName}}}"
+version = "{{{version}}}"
+edition = "2021"
+{{#hasRustVersion}}
+rust-version = "{{{rustVersion}}}"
+{{/hasRustVersion}}
+description = "The code the models of the SDK and the SDK itself share, split from its crate because one crate of this size needs more memory than the compiler can have."
+
+[lints.rust]
+# A model crate re-exports the core modules and the models of the crates before it at its root, so the
+# models name them as `crate::...` and `super::...` do in a single crate. A crate uses only some of them.
+unused_imports = "allow"
+unsafe_code = "forbid"
+deprecated = "allow"
+unused_mut = "allow"
+dead_code = "allow"
+
+{{{sharedTables}}}

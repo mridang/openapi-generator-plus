@@ -1,0 +1,441 @@
+package io.github.mridang.codegen.generators.rust;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.function.BiFunction;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
+
+/**
+ * Splits the crate of a very large Rust SDK into a workspace, once its files are written: the models go
+ * into crates of at most a few thousand models each (see {@link RustModelChunks}), the modules the models
+ * read go into one core crate, and the SDK crate keeps everything else and re-exports both, so every public
+ * path stays the one a single crate would have. A model file is moved as it is: the crate that holds it
+ * re-exports the core modules and the models of the crates before it at its root, so {@code crate::date_time}
+ * and {@code super::Pet} still name the same items.
+ */
+final class RustWorkspaceLayout {
+
+    private static final Pattern DECLARED = Pattern.compile("(?m)^pub (?:struct|enum|type|trait) ([A-Za-z0-9_]+)");
+    private static final Pattern SIBLING = Pattern.compile("super::([A-Za-z0-9_]+)");
+    private static final Pattern CRATE_PATH = Pattern.compile("crate::([a-z_0-9]+(?:::[a-z_0-9]+)*)(::\\{([^}]*)\\})?");
+    private static final Pattern MODULE_LINE =
+            Pattern.compile("^((?:pub(?:\\(crate\\))? )?)mod ([a-z_0-9]+);$");
+    private static final Pattern ERRORS_LINE =
+            Pattern.compile("^(?:pub(?:\\(crate\\))? )(mod|use) ([a-z_0-9]+)(.*)$");
+    private static final String BASE64 = "base64_serde";
+
+    private RustWorkspaceLayout() {}
+
+    /**
+     * Splits the crate under {@code out} when its models need more than one crate.
+     *
+     * @param out the output directory of the SDK
+     * @param maxInOneCrate the most models that stay one crate
+     * @param perCrate the size a crate is filled to
+     * @param render renders a template of the {@code workspace} directory from a context
+     * @return whether the crate was split
+     */
+    static boolean split(
+            Path out, int maxInOneCrate, int perCrate, BiFunction<String, Map<String, Object>, String> render) {
+        try {
+            return new Split(out, maxInOneCrate, perCrate, render).run();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static final class Split {
+        private final Path out;
+        private final Path src;
+        private final int maxInOneCrate;
+        private final int perCrate;
+        private final BiFunction<String, Map<String, Object>, String> render;
+        private String crateName = "";
+        private String version = "1.0.0";
+        private String rustVersion = "";
+
+        Split(Path out, int maxInOneCrate, int perCrate, BiFunction<String, Map<String, Object>, String> render) {
+            this.out = out;
+            this.src = out.resolve("src");
+            this.maxInOneCrate = maxInOneCrate;
+            this.perCrate = perCrate;
+            this.render = render;
+        }
+
+        boolean run() throws IOException {
+            final Path models = src.resolve("models");
+            if (!Files.isDirectory(models)) {
+                return false;
+            }
+            final List<String> stems = modelStems(models);
+            final Map<String, String> text = new HashMap<>();
+            final Map<String, String> declaredIn = new HashMap<>();
+            for (final String stem : stems) {
+                final String content = Files.readString(models.resolve(stem + ".rs"), StandardCharsets.UTF_8);
+                text.put(stem, content);
+                final Matcher m = DECLARED.matcher(content);
+                while (m.find()) {
+                    declaredIn.putIfAbsent(m.group(1), stem);
+                }
+            }
+            final Map<String, Set<String>> dependencies = new TreeMap<>();
+            for (final String stem : stems) {
+                final Set<String> needs = new TreeSet<>();
+                final Matcher m = SIBLING.matcher(Objects.requireNonNull(text.get(stem)));
+                while (m.find()) {
+                    final String file = declaredIn.get(m.group(1));
+                    if (file != null && !file.equals(stem)) {
+                        needs.add(file);
+                    }
+                }
+                dependencies.put(stem, needs);
+            }
+            final List<List<String>> chunks = RustModelChunks.plan(dependencies, maxInOneCrate, perCrate);
+            if (chunks.size() < 2) {
+                return false;
+            }
+            readManifest();
+            final String shared = sharedManifestTables();
+            final Set<String> coreFiles = coreFiles(text);
+            writeCore(coreFiles, shared);
+            final List<Set<Integer>> needs = RustModelChunks.crateDependencies(chunks, dependencies);
+            final List<Map<String, Object>> crates = new ArrayList<>();
+            for (int i = 0; i < chunks.size(); i++) {
+                final String name = crateName + "_models_" + (i + 1);
+                final Path dir = out.resolve("crates").resolve("models_" + (i + 1));
+                Files.createDirectories(dir.resolve("src"));
+                for (final String stem : chunks.get(i)) {
+                    Files.move(models.resolve(stem + ".rs"), dir.resolve("src").resolve(stem + ".rs"));
+                }
+                final Map<String, Object> ctx = context(name, shared);
+                ctx.put("modules", chunks.get(i).stream().map(s -> row("name", s)).collect(Collectors.toList()));
+                ctx.put("coreModules", names(usedBy(chunks.get(i), text)));
+                ctx.put("hasBase64", base64Used(chunks.get(i), text));
+                ctx.put("earlierCrates", needs.get(i).stream()
+                        .map(j -> row("name", crateName + "_models_" + (j + 1), "dir", "models_" + (j + 1)))
+                        .collect(Collectors.toList()));
+                Files.writeString(dir.resolve("Cargo.toml"), render.apply("workspace/chunk_cargo_toml.mustache", ctx));
+                Files.writeString(dir.resolve("src").resolve("lib.rs"), render.apply("workspace/chunk_lib.mustache", ctx));
+                crates.add(row("name", name, "dir", "models_" + (i + 1)));
+            }
+            finishRoot(crates);
+            return true;
+        }
+
+        private List<String> modelStems(Path models) throws IOException {
+            final List<String> stems = new ArrayList<>();
+            try (Stream<Path> files = Files.list(models)) {
+                files.map(p -> p.getFileName().toString())
+                        .filter(n -> n.endsWith(".rs") && !n.equals("mod.rs") && !n.equals(BASE64 + ".rs"))
+                        .map(n -> n.substring(0, n.length() - 3))
+                        .sorted()
+                        .forEach(stems::add);
+            }
+            return stems;
+        }
+
+        private void finishRoot(List<Map<String, Object>> crates) throws IOException {
+            final Map<String, Object> ctx = context(crateName, "");
+            ctx.put("modelCrates", crates);
+            Files.writeString(
+                    src.resolve("models").resolve("mod.rs"), render.apply("workspace/root_models_mod.mustache", ctx));
+            Files.writeString(
+                    out.resolve("Cargo.toml"),
+                    Files.readString(out.resolve("Cargo.toml"), StandardCharsets.UTF_8)
+                            + "\n"
+                            + render.apply("workspace/root_cargo_toml.mustache", ctx));
+            rewriteLib();
+            rewriteErrors();
+        }
+
+        private Map<String, Object> context(String name, String shared) {
+            final Map<String, Object> ctx = new HashMap<>();
+            ctx.put("crateName", name);
+            ctx.put("version", version);
+            ctx.put("hasRustVersion", rustVersion.isEmpty() ? List.of() : List.of(true));
+            ctx.put("rustVersion", rustVersion);
+            ctx.put("sharedTables", shared);
+            ctx.put("coreName", crateName + "_core");
+            return ctx;
+        }
+
+        private static Map<String, Object> row(String key, Object value) {
+            final Map<String, Object> row = new LinkedHashMap<>();
+            row.put(key, value);
+            return row;
+        }
+
+        private static Map<String, Object> row(String k1, Object v1, String k2, Object v2) {
+            final Map<String, Object> row = row(k1, v1);
+            row.put(k2, v2);
+            return row;
+        }
+
+        private static List<Map<String, Object>> names(Set<String> values) {
+            return values.stream().map(v -> row("name", v)).collect(Collectors.toList());
+        }
+
+        private void readManifest() throws IOException {
+            for (final String line : Files.readAllLines(out.resolve("Cargo.toml"), StandardCharsets.UTF_8)) {
+                final String t = line.trim();
+                if (t.equals("[dependencies]")) {
+                    break;
+                }
+                if (t.startsWith("name = ") && crateName.isEmpty()) {
+                    crateName = t.substring(7).replace("\"", "");
+                } else if (t.startsWith("version = ")) {
+                    version = t.substring(10).replace("\"", "");
+                } else if (t.startsWith("rust-version = ")) {
+                    rustVersion = t.substring(15).replace("\"", "");
+                }
+            }
+        }
+
+        /** The lint and dependency tables of the SDK manifest, which the core and model crates need as well. */
+        private String sharedManifestTables() throws IOException {
+            final StringBuilder shared = new StringBuilder();
+            final List<String> pending = new ArrayList<>();
+            boolean keep = false;
+            for (final String line : Files.readAllLines(out.resolve("Cargo.toml"), StandardCharsets.UTF_8)) {
+                if (line.startsWith("[")) {
+                    keep = line.equals("[lints.clippy]") || line.equals("[dependencies]");
+                    if (keep) {
+                        pending.forEach(p -> shared.append(p).append('\n'));
+                    }
+                    pending.clear();
+                }
+                if (keep) {
+                    shared.append(line).append('\n');
+                } else if (line.startsWith("#") || (line.isBlank() && !pending.isEmpty())) {
+                    pending.add(line);
+                } else {
+                    pending.clear();
+                }
+            }
+            return shared.toString();
+        }
+
+        /**
+         * The files the models read, as paths under {@code src}: the modules their {@code crate::} paths name,
+         * and every module those name, so the core crate never needs the models back.
+         */
+        private Set<String> coreFiles(Map<String, String> text) throws IOException {
+            final Deque<String> todo = new ArrayDeque<>();
+            for (final String content : text.values()) {
+                queue(todo, content);
+            }
+            todo.push(BASE64);
+            final Set<String> seen = new HashSet<>();
+            final Set<String> files = new TreeSet<>();
+            while (!todo.isEmpty()) {
+                final String module = todo.pop();
+                if (!seen.add(module)) {
+                    continue;
+                }
+                final String file = fileOf(module);
+                if (file == null) {
+                    continue;
+                }
+                files.add(file);
+                queue(todo, Files.readString(src.resolve(file), StandardCharsets.UTF_8));
+            }
+            return files;
+        }
+
+        /** Queues every module path a text names with {@code crate::}, and each item of a braced list. */
+        private static void queue(Deque<String> todo, String content) {
+            final Matcher m = CRATE_PATH.matcher(content);
+            while (m.find()) {
+                final String base = m.group(1);
+                if (m.group(3) == null) {
+                    todo.push(base);
+                    continue;
+                }
+                for (final String item : topLevelItems(m.group(3))) {
+                    todo.push(item.equals("self") ? base : base + "::" + item);
+                }
+            }
+        }
+
+        /** The first path segment of each item of a braced {@code use} list. */
+        private static List<String> topLevelItems(String braced) {
+            final List<String> items = new ArrayList<>();
+            int depth = 0;
+            final StringBuilder current = new StringBuilder();
+            for (int position = 0; position < braced.length(); position++) {
+                final char c = braced.charAt(position);
+                if (c == '{') {
+                    depth++;
+                }
+                if (c == '}') {
+                    depth--;
+                }
+                if (c == ',' && depth == 0) {
+                    items.add(current.toString());
+                    current.setLength(0);
+                } else {
+                    current.append(c);
+                }
+            }
+            items.add(current.toString());
+            return items.stream()
+                    .map(i -> i.trim().split("\\{", -1)[0].replaceAll("[^a-z_0-9:]", ""))
+                    .map(i -> i.endsWith("::") ? i.substring(0, i.length() - 2) : i)
+                    .filter(i -> !i.isEmpty())
+                    .collect(Collectors.toList());
+        }
+
+        /** The file of a module path, longest existing prefix first, relative to {@code src}; the models are not core. */
+        @Nullable
+        private String fileOf(String module) {
+            if (module.equals(BASE64)) {
+                return "models/" + BASE64 + ".rs";
+            }
+            final String[] parts = module.split("::", -1);
+            for (int n = parts.length; n > 0; n--) {
+                final String joined = String.join("/", java.util.Arrays.copyOf(parts, n));
+                if (Files.isRegularFile(src.resolve(joined + ".rs"))) {
+                    return joined + ".rs";
+                }
+                if (Files.isRegularFile(src.resolve(joined).resolve("mod.rs"))) {
+                    return joined + "/mod.rs";
+                }
+            }
+            return null;
+        }
+
+        private Set<String> usedBy(List<String> chunk, Map<String, String> text) {
+            final Set<String> used = new TreeSet<>();
+            for (final String stem : chunk) {
+                final Matcher m = CRATE_PATH.matcher(Objects.requireNonNull(text.get(stem)));
+                while (m.find()) {
+                    used.add(m.group(1).split("::", -1)[0]);
+                }
+            }
+            return used;
+        }
+
+        private List<Boolean> base64Used(List<String> chunk, Map<String, String> text) {
+            return chunk.stream().anyMatch(stem -> Objects.requireNonNull(text.get(stem)).contains("super::" + BASE64))
+                    ? List.of(true)
+                    : List.of();
+        }
+
+        /**
+         * Moves the core files into the core crate. A file that is a module of its own moves as it is; the
+         * {@code errors} module moves only the files the core reads, with the lines of its index that name them.
+         */
+        private void writeCore(Set<String> files, String shared) throws IOException {
+            final Path core = out.resolve("crates").resolve("core");
+            Files.createDirectories(core.resolve("src"));
+            final Set<String> topLevel = new TreeSet<>();
+            for (final String file : files) {
+                final String[] parts = file.split("/", -1);
+                if (parts[0].equals("models")) {
+                    Files.move(src.resolve(file), core.resolve("src").resolve(parts[1]));
+                    topLevel.add(BASE64);
+                    continue;
+                }
+                topLevel.add(parts[0].endsWith(".rs") ? parts[0].substring(0, parts[0].length() - 3) : parts[0]);
+                if (parts.length > 1 && parts[0].equals("errors")) {
+                    if (!parts[1].equals("mod.rs")) {
+                        movedErrors.add(parts[1].substring(0, parts[1].length() - 3));
+                    }
+                    continue;
+                }
+                final Path target = core.resolve("src").resolve(file);
+                Files.createDirectories(target.getParent());
+                Files.move(src.resolve(file), target);
+            }
+            moveErrors(core);
+            moved.addAll(topLevel);
+            final Map<String, Object> ctx = context(crateName + "_core", shared);
+            ctx.put("modules", names(topLevel));
+            Files.writeString(core.resolve("Cargo.toml"), render.apply("workspace/core_cargo_toml.mustache", ctx));
+            Files.writeString(core.resolve("src").resolve("lib.rs"), render.apply("workspace/core_lib.mustache", ctx));
+            try (Stream<Path> walk = Files.walk(core.resolve("src"))) {
+                for (final Path file : walk.filter(f -> f.toString().endsWith(".rs")).collect(Collectors.toList())) {
+                    Files.writeString(
+                            file,
+                            Files.readString(file, StandardCharsets.UTF_8).replace("pub(crate)", "pub"),
+                            StandardCharsets.UTF_8);
+                }
+            }
+        }
+
+        private final Set<String> moved = new TreeSet<>();
+        private final Set<String> movedErrors = new TreeSet<>();
+
+        /** Moves the error files the core reads, with the lines of {@code errors/mod.rs} that name them. */
+        private void moveErrors(Path core) throws IOException {
+            final Path errors = src.resolve("errors");
+            if (movedErrors.isEmpty() || !Files.isRegularFile(errors.resolve("mod.rs"))) {
+                return;
+            }
+            final Path target = core.resolve("src").resolve("errors");
+            Files.createDirectories(target);
+            final List<String> keep = new ArrayList<>();
+            for (final String line : Files.readAllLines(errors.resolve("mod.rs"), StandardCharsets.UTF_8)) {
+                final Matcher m = ERRORS_LINE.matcher(line);
+                if (m.matches() && movedErrors.contains(m.group(2))) {
+                    keep.add(line);
+                }
+            }
+            for (final String stem : movedErrors) {
+                Files.move(errors.resolve(stem + ".rs"), target.resolve(stem + ".rs"));
+            }
+            Files.write(target.resolve("mod.rs"), keep, StandardCharsets.UTF_8);
+        }
+
+        /** The SDK crate declares no module that moved; it re-exports it from the core crate. */
+        private void rewriteLib() throws IOException {
+            final Path lib = src.resolve("lib.rs");
+            final List<String> lines = new ArrayList<>();
+            for (final String line : Files.readAllLines(lib, StandardCharsets.UTF_8)) {
+                final Matcher m = MODULE_LINE.matcher(line);
+                if (m.matches() && moved.contains(m.group(2)) && !m.group(2).equals("errors")) {
+                    lines.add(m.group(1) + "use " + crateName + "_core::" + m.group(2) + ";");
+                } else {
+                    lines.add(line);
+                }
+            }
+            Files.write(lib, lines, StandardCharsets.UTF_8);
+        }
+
+        private void rewriteErrors() throws IOException {
+            final Path mod = src.resolve("errors").resolve("mod.rs");
+            if (!Files.isRegularFile(mod)) {
+                return;
+            }
+            final List<String> lines = new ArrayList<>();
+            for (final String line : Files.readAllLines(mod, StandardCharsets.UTF_8)) {
+                final Matcher m = ERRORS_LINE.matcher(line);
+                if (m.matches() && m.group(1).equals("mod") && movedErrors.contains(m.group(2))) {
+                    lines.add("pub use " + crateName + "_core::errors::" + m.group(2) + ";");
+                } else {
+                    lines.add(line);
+                }
+            }
+            Files.write(mod, lines, StandardCharsets.UTF_8);
+        }
+    }
+}
