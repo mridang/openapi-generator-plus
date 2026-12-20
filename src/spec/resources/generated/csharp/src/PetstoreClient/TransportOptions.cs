@@ -658,12 +658,15 @@ public sealed class TransportOptionsBuilder
                     $"A supplied {supplied} owns its TLS settings and conflicts with CaCertPath/VerifySsl; configure TLS on the {supplied}."
                 );
             }
-            bool autoRedirects = _httpMessageHandler switch
-            {
-                HttpClientHandler h => h.AllowAutoRedirect,
-                SocketsHttpHandler h => h.AllowAutoRedirect,
-                _ => false,
-            };
+            /* The browser follows redirects itself, so a supplied handler's setting is not read there. */
+            bool autoRedirects =
+                !OperatingSystem.IsBrowser()
+                && _httpMessageHandler switch
+                {
+                    HttpClientHandler h => h.AllowAutoRedirect,
+                    SocketsHttpHandler h => h.AllowAutoRedirect,
+                    _ => false,
+                };
             if (autoRedirects)
             {
                 throw new ArgumentException(

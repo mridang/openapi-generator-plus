@@ -1188,6 +1188,16 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 **Consequences.** Large specifications only. The peak memory of the largest crate is about 4.5 GB. `cargo fmt --all` formats the workspace. Unit tests in `RustModelChunksTest` and `RustWorkspaceLayoutTest`.
 
+## D301: The C# SDK builds for Blazor WebAssembly and WASI, and its browser transport follows D299
+
+**Context.** [#512](https://github.com/mridang/openapi-generator-plus/issues/512) asks for the C# SDK to be built for WebAssembly, as Go, Rust and Dart already are. The committed golden compiled for `browser-wasm` and `wasi-wasm`, and a Blazor WebAssembly app built against it, with no change, because .NET compiles to the same IL and reference assemblies on every target. The compile does not show the browser problem: the platform analyzer (CA1416) reports that the browser does not provide the proxy, the custom root and certificate-validation handler, the redirect and cookie policy of `HttpClientHandler`, `BrotliStream`, `X509Chain.Build` and MD5 (digest authentication). A call to one of them throws `PlatformNotSupportedException` at run time, so a clean build does not prove the browser works.
+
+**Decision.** The browser transport is the one D299 describes. On `OperatingSystem.IsBrowser()` the client is `new HttpClient()` with the browser's own handler and no handler configuration. A proxy, a custom CA bundle or disabled TLS verification is refused when the options are built, with an `ArgumentException` whose message is the same as the Dart and Rust refusals. The SDK sends no `Accept-Encoding` of its own, passes on a body the browser has decoded, and leaves redirects and cookies to the browser. Digest authentication computes MD5 in managed code (RFC 1321), because the browser has no MD5. The guards are run-time checks, not compile-time symbols, because a consumer compiles the SDK once for its own target. The public API does not change; every change is `internal` or `private`.
+
+WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but the analyzer reports `BrotliStream` and `System.Net.Mime.ContentType` as unsupported on WASI, so the HTTP transport is not supported there.
+
+**Consequences.** `CSharpWasmSpec` runs the browser analyzer over the SDK and builds a Blazor WebAssembly app and a WASI console app against it. It is opt-in with `-Dwasm.csharp=true` and is never enabled in CI, because the .NET WebAssembly workloads are large. Running the SDK in a browser is not tested. The Rust and Dart transports are unchanged.
+
 ## Decision numbers in use
 
-D293 and D301 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293 and D302 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
