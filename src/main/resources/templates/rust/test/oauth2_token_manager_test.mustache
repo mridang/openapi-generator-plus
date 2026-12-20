@@ -9,14 +9,14 @@ use {{packageName}}::api_client::{ApiClient, RequestBody, RequestOptions};
 use {{packageName}}::{Clock, SystemClock};
 use {{packageName}}::api_http_response::ApiHttpResponse;
 use {{packageName}}::auth::oauth::OAuth2TokenManager;
-{{#rustClient.deviceAuthorization}}
+{{#decided.clientWhenOAuth2DeviceAuthorization}}
 use {{packageName}}::auth::oauth::{
     DeviceAuthDeviceAuthorizationAuthenticator, DeviceAuthorization,
     OAuth2DeviceAuthorizationAuthenticator,
 };
 use {{packageName}}::auth::Authenticator;
 use {{packageName}}::OAuth2AuthorizationCodeException;
-{{/rustClient.deviceAuthorization}}
+{{/decided.clientWhenOAuth2DeviceAuthorization}}
 use {{packageName}}::{OAuth2ServerException, OAuth2TokenException};
 use {{packageName}}::{ApiException, ConfigurationException, NetworkException, NetworkTimeoutException};
 
@@ -2032,7 +2032,7 @@ async fn a_token_response_with_an_empty_or_non_string_access_token_or_a_non_obje
         assert!(err.to_string().contains(problem), "{}", err);
     }
 }
-{{#rustClient.deviceAuthorization}}
+{{#decided.clientWhenOAuth2DeviceAuthorization}}
 
 /// A device authorization authenticator against the scripted client.
 fn device_authenticator(
@@ -2349,4 +2349,4 @@ async fn the_generated_device_scheme_wrapper_passes_the_spec_urls_and_scopes_in_
     );
     assert_eq!("https://auth.example.com/oauth/token", requests[1].0);
 }
-{{/rustClient.deviceAuthorization}}
+{{/decided.clientWhenOAuth2DeviceAuthorization}}

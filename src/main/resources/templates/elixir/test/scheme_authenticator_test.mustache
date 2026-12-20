@@ -59,7 +59,7 @@ defmodule {{moduleName}}.SchemeAuthenticatorTest do
     end
   end
 
-{{#ex.openIdConnect}}
+{{#decided.clientWhenOpenIdConnect}}
   # Records the URL a discovery request is sent to, and answers with a valid document.
   defmodule DiscoveryRecorder do
     defstruct []
@@ -98,7 +98,7 @@ defmodule {{moduleName}}.SchemeAuthenticatorTest do
       end
     end
   end
-{{/ex.openIdConnect}}
+{{/decided.clientWhenOpenIdConnect}}
 
   defp field_text(auth, name) do
     case Map.fetch!(auth, String.to_atom(name)) do
