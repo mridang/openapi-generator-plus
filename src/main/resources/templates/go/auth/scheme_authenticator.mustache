@@ -40,14 +40,14 @@ func (a {{className}}) GoString() string {
 //
 // A credential found in neither place returns an error that matches
 // ErrMissingCredential{{#go.bearers}} and ErrInvalidBearerToken{{/go.bearers}}, naming the variable.
-{{#go.fallibleConstructors}}
+{{#go.when.fallible}}
 // Any other error comes from the {{baseClass}} constructor, when a credential is
 // invalid. Match it with errors.Is.
-{{/go.fallibleConstructors}}
+{{/go.when.fallible}}
 func New{{className}}({{#go.parameters}}{{name}} {{type}}{{separator}}{{/go.parameters}}) (*{{className}}, error) {
-{{#go.environmentReads}}
+{{#go.when.hasEnvVars}}
 	var err error
-{{/go.environmentReads}}
+{{/go.when.hasEnvVars}}
 {{#go.resolvedParameters}}
 	if {{name}}, err = {{{credentialResolver}}}({{name}}, "{{envName}}", "{{name}}"); err != nil {
 {{#bearerFailures}}
@@ -58,15 +58,15 @@ func New{{className}}({{#go.parameters}}{{name}} {{type}}{{separator}}{{/go.para
 {{/plainFailures}}
 	}
 {{/go.resolvedParameters}}
-{{#go.fallibleConstructors}}
+{{#go.when.fallible}}
 	inner, err := New{{baseClass}}({{#go.superArguments}}{{argument}}{{separator}}{{/go.superArguments}})
 	if err != nil {
 		return nil, err
 	}
-{{/go.fallibleConstructors}}
-{{#go.infallibleConstructors}}
+{{/go.when.fallible}}
+{{#go.unless.fallible}}
 	inner := New{{baseClass}}({{#go.superArguments}}{{argument}}{{separator}}{{/go.superArguments}})
-{{/go.infallibleConstructors}}
+{{/go.unless.fallible}}
 	return &{{className}}{
 		{{baseClass}}: inner,
 	}, nil

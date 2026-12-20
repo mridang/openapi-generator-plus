@@ -1,4 +1,4 @@
-.PHONY: install build test lint format credo dialyzer audit docs clean{{#elixirView.examples}} examples examples-run{{/elixirView.examples}}
+.PHONY: install build test lint format credo dialyzer audit docs clean{{#elixirView.when.generateExamples}} examples examples-run{{/elixirView.when.generateExamples}}
 
 install:
 	mix deps.get
@@ -32,7 +32,7 @@ docs: install
 clean:
 	mix clean
 	rm -rf _build deps doc
-{{#elixirView.examples}}
+{{#elixirView.when.generateExamples}}
 
 # Compiles every program under examples/ against the package, warnings being errors.
 examples: install
@@ -42,4 +42,4 @@ examples: install
 
 examples-run: examples
 	{{envBaseUrlVariable}}="$(API_BASE_URL)" {{envTokenVariable}}=placeholder mix run -r examples/quickstart.ex -e "Quickstart.main()"
-{{/elixirView.examples}}
+{{/elixirView.when.generateExamples}}

@@ -91,4 +91,14 @@ class DecidedFlagsTest {
     assertThrows(
         IllegalArgumentException.class, () -> DecidedFlags.when(new View(), new Other()).get("yes"));
   }
+
+  @Test
+  void aMapAnswersByKeyAndAnAbsentKeyIsNotSet() {
+    final Map<String, Object> data = Map.of("hasFoo", true, "hasBar", false);
+    assertEquals(List.of(true), DecidedFlags.when(data).get("hasFoo"));
+    assertEquals(List.of(), DecidedFlags.when(data).get("hasBar"));
+    assertEquals(List.of(), DecidedFlags.when(data).get("absent"));
+    assertEquals(List.of(true), DecidedFlags.unless(data).get("absent"));
+    assertEquals(List.of(true), DecidedFlags.when(new View(), data).get("yes"));
+  }
 }

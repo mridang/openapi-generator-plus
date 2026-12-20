@@ -14,6 +14,6 @@ after
 end
 {{/ex.exampleCalls}}
 {{/decided.clientWhen.hasExampleOperation}}
-{{#ex.noExamples}}
+{{#ex.unless.hasExampleOperation}}
 :ok = {{moduleName}}.{{clientClassName}}.close(client)
-{{/ex.noExamples}}
+{{/ex.unless.hasExampleOperation}}

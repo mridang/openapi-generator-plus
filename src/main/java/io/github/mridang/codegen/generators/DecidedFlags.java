@@ -13,7 +13,8 @@ import javax.annotation.Nullable;
  * The flags of a decided view by name, as blocks of one item or none: {@code
  * {{#vendorExtensions.decided.when.queryContent}}} prints its text when the view's {@code
  * queryContent()} is set. A name that the view has no flag of is an error, so a typo in a template
- * fails the render instead of printing nothing.
+ * fails the render instead of printing nothing. A map among the views answers by key, and a key it
+ * does not hold is a flag that is not set.
  */
 public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
 
@@ -57,7 +58,12 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
     }
     Object found = null;
     Object owner = null;
+    boolean keyed = false;
     for (final Object view : views) {
+      if (view instanceof Map) {
+        keyed = true;
+        continue;
+      }
       final Method flag = flagOf(view, (String) key);
       if (flag == null) {
         continue;
@@ -69,7 +75,14 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
       owner = view;
       found = invoke(flag, view);
     }
-    if (owner == null) {
+    if (owner == null && keyed) {
+      for (final Object view : views) {
+        if (view instanceof Map && ((Map<?, ?>) view).containsKey(key)) {
+          found = ((Map<?, ?>) view).get(key);
+          break;
+        }
+      }
+    } else if (owner == null) {
       throw new IllegalArgumentException(
           name(views.length == 0 ? "no view" : views[0]) + " has no flag named " + key);
     }

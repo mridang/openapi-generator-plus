@@ -30,26 +30,23 @@ public final class PythonApiFileView {
         return List.of(operations);
     }
 
-    public List<Boolean> serverTypeImports() {
-        return OptionalBlock.when(OptionalBlock.isSet(operations.get("hasServerTypeDefs")));
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(file, operations);
     }
 
-    public List<Boolean> anonymousImports() {
-        return OptionalBlock.when(OptionalBlock.isSet(file.get("hasAnySecurityNoneOp")));
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(file, operations);
     }
+
 
     public List<?> optionsImports() {
         final Object imports = file.get("optionsImports");
         return imports instanceof List ? (List<?>) imports : List.of();
     }
 
-    public List<Boolean> tagSummaries() {
-        return OptionalBlock.when(OptionalBlock.isSet(operations.get("tagSummary")));
-    }
 
-    public List<Boolean> tagDescriptions() {
-        return OptionalBlock.when(OptionalBlock.isSet(operations.get("tagDescription")));
-    }
 
     /** The name of the parent of the tag, as no item or one, safe for a docstring line. */
     public List<String> tagParents() {

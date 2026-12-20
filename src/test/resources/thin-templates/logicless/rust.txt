@@ -226,18 +226,12 @@ loop rust.explicitNotOverriddenTest
 loop rust.explicitWinsTest
 loop rust.fallible
 loop rust.infallible
-loop rust.isApi
-loop rust.isClient
-loop rust.isServer
 loop rust.metadataUrl
 loop rust.metadataUrlTest
 loop rust.mixedArguments
 loop rust.mixedTest
 loop rust.parameters
-loop rust.parentImported
 loop rust.tested
-loop rust.underClient
-loop rust.underServer
 loop rust.unusedHelpers
 loop rustApi.cursorImports
 loop rustApi.groups
@@ -270,7 +264,6 @@ loop rustClient.homepageUrls
 loop rustClient.issueTrackerUrls
 loop rustClient.jsonLinesGroups
 loop rustClient.jsonLinesOperations
-loop rustClient.licenseFile
 loop rustClient.licenses
 loop rustClient.manifestDescriptions
 loop rustClient.noEnvironmentCredentials
@@ -288,7 +281,6 @@ loop rustClient.sseOperations
 loop rustClient.summaries
 loop rustClient.termsOfService
 loop rustClient.unconstrained
-loop rustClient.undescribedManifest
 loop rustFile.appNameComments
 loop rustFile.descriptionComments
 loop rustHeaders.headers

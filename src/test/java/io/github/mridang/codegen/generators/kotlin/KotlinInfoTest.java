@@ -15,9 +15,9 @@ class KotlinInfoTest {
 
     @Test
     void theNameLineIsPrintedOnlyForATitledDocument() {
-        assertEquals(List.of(), info.appNames());
+        assertEquals(List.of(), info.when().getOrDefault("appName", List.of()));
         properties.put("appName", "Things");
-        assertEquals(List.of(true), info.appNames());
+        assertEquals(List.of(true), info.when().getOrDefault("appName", List.of()));
     }
 
     @Test

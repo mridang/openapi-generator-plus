@@ -13,33 +13,20 @@ public final class RustSchemaErrorView {
         this.schema = schema;
     }
 
-    private List<Boolean> when(String key) {
-        return OptionalBlock.when(OptionalBlock.isSet(schema.get(key)));
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(schema);
     }
 
-    public List<Boolean> parentImported() {
-        return OptionalBlock.when(!OptionalBlock.isSet(schema.get("parentIsApi")));
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(schema);
     }
 
-    public List<Boolean> isApi() {
-        return when("parentIsApi");
-    }
 
-    public List<Boolean> isClient() {
-        return when("parentIsClient");
-    }
 
-    public List<Boolean> isServer() {
-        return when("parentIsServer");
-    }
 
-    public List<Boolean> underClient() {
-        return when("parentUnderClient");
-    }
 
-    public List<Boolean> underServer() {
-        return when("parentUnderServer");
-    }
 
     /** The statuses the schema is declared under, as one list in prose. */
     public String statusList() {

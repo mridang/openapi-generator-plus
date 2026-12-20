@@ -40,20 +40,17 @@ public final class GoSchemeView {
         return OptionalBlock.when(isSet(context.get("isBearer")));
     }
 
-    /** One item when the base constructor returns an error. */
-    public List<Boolean> fallibleConstructors() {
-        return OptionalBlock.when(isSet(context.get("fallible")));
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(context);
     }
 
-    /** One item when the base constructor cannot fail. */
-    public List<Boolean> infallibleConstructors() {
-        return OptionalBlock.when(!isSet(context.get("fallible")));
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(context);
     }
 
-    /** One item when some credential can be read from the environment. */
-    public List<Boolean> environmentReads() {
-        return OptionalBlock.when(isSet(context.get("hasEnvVars")));
-    }
+
 
     private List<?> list(String key) {
         return (List<?>) Objects.requireNonNull(context.get(key), key);

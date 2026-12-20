@@ -329,8 +329,14 @@ public final class RustClientView {
         return OptionalBlock.isSet(data.get("licenseIsSpdx")) ? List.of(RustTexts.text(data.get("licenseId"))) : List.of();
     }
 
-    public List<Boolean> licenseFile() {
-        return OptionalBlock.when(!OptionalBlock.isSet(data.get("licenseIsSpdx")));
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(data);
+    }
+
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(data);
     }
 
     /** The description of the API as the manifest quotes it, when it has one. */
@@ -339,9 +345,6 @@ public final class RustClientView {
         return OptionalBlock.of(OptionalBlock.isSet(description) ? quoted.apply(RustTexts.text(description)) : null);
     }
 
-    public List<Boolean> undescribedManifest() {
-        return OptionalBlock.when(!OptionalBlock.isSet(data.get("appDescription")));
-    }
 
 
     public List<Map<String, Object>> authors() {

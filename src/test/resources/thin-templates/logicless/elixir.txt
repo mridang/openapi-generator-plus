@@ -153,10 +153,7 @@ loop elixirTagDescriptions
 loop elixirTagDocs
 loop elixirTagParents
 loop elixirTagSummaries
-loop elixirView.appDescriptions
 loop elixirView.appNameComments
-loop elixirView.examples
-loop elixirView.tests
 loop enumValues
 loop envVars
 loop ex.apiKeyHeaderNames
@@ -182,14 +179,8 @@ loop ex.issueTrackerUrls
 loop ex.jsonLinesStreamCalls
 loop ex.licenses
 loop ex.manifestLinks
-loop ex.maxSizeChecks
-loop ex.minSizeChecks
-loop ex.multipleOfChecks
-loop ex.noExamples
-loop ex.noSchemeEnvVars
 loop ex.packageLinks
 loop ex.pagedCalls
-loop ex.patternChecks
 loop ex.petGroups
 loop ex.repositoryUrlLiterals
 loop ex.repositoryUrls

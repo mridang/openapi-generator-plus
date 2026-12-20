@@ -37,18 +37,15 @@ public final class ElixirTemplateView {
         return String.join("", commentOf("version"));
     }
 
-    /** One item when the document has a description to print in the file header. */
-    public List<Boolean> appDescriptions() {
-        return OptionalBlock.when(OptionalBlock.isSet(properties.get("appDescriptionProse")));
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(properties);
     }
 
-    /** One item when the tests are generated. */
-    public List<Boolean> tests() {
-        return OptionalBlock.when(OptionalBlock.isSet(properties.get("generateTests")));
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(properties);
     }
 
-    /** One item when the examples are generated. */
-    public List<Boolean> examples() {
-        return OptionalBlock.when(OptionalBlock.isSet(properties.get("generateExamples")));
-    }
+
 }

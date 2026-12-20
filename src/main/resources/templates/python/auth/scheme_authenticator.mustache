@@ -1,6 +1,6 @@
 {{>api_info}}
 
-from typing import {{#pyOne.bearer}}Callable, {{/pyOne.bearer}}{{#pyOne.metadataUrl}}ClassVar, {{/pyOne.metadataUrl}}Optional, Union
+from typing import {{#pyOne.when.isBearer}}Callable, {{/pyOne.when.isBearer}}{{#pyOne.when.hasOAuth2MetadataUrl}}ClassVar, {{/pyOne.when.hasOAuth2MetadataUrl}}Optional, Union
 
 {{#imports}}
 from {{module}} import {{classNames}}
@@ -22,22 +22,22 @@ class {{className}}({{baseClass}}):
     ``{{name}}``: ``{{envName}}``
 {{/pyEnv}}
 {{/pyOne.parameters}}
-{{#pyOne.bearer}}
+{{#pyOne.when.isBearer}}
 
     Instead of a static ``token`` you can pass ``token_provider``, a callable
     that returns the current token and runs for every request; it replaces the
     environment variable, and giving both raises ``ValueError``.
-{{/pyOne.bearer}}
-{{#pyOne.deprecated}}
+{{/pyOne.when.isBearer}}
+{{#pyOne.when.schemeDeprecated}}
 
     Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/pyOne.deprecated}}
+{{/pyOne.when.schemeDeprecated}}
     """
-{{#pyOne.metadataUrl}}
+{{#pyOne.when.hasOAuth2MetadataUrl}}
 
     METADATA_URL: ClassVar[str] = "{{{oauth2MetadataUrlLiteral}}}"
     """The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme."""
-{{/pyOne.metadataUrl}}
+{{/pyOne.when.hasOAuth2MetadataUrl}}
 
     def __init__(
         self,
@@ -49,17 +49,17 @@ class {{className}}({{baseClass}}):
         {{name}}: {{type}},
 {{/pyNoEnv}}
 {{/pyOne.parameters}}
-{{#pyOne.bearer}}
+{{#pyOne.when.isBearer}}
         token_provider: Optional[Callable[[], str]] = None,
-{{/pyOne.bearer}}
+{{/pyOne.when.isBearer}}
     ) -> None:
-{{#pyOne.bearer}}
+{{#pyOne.when.isBearer}}
         if token_provider is not None:
             if token is not None:
                 raise ValueError('Give a bearer token or a token provider, not both')
             super().__init__(host, token_provider=token_provider)
             return
-{{/pyOne.bearer}}
+{{/pyOne.when.isBearer}}
 {{#pyOne.parameters}}
 {{#pyEnv}}
         {{name}} = resolve_credential({{name}}, '{{envName}}', '{{name}}')

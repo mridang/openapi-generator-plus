@@ -17,10 +17,10 @@ class PythonSchemeFileViewTest {
 
     @Test
     void flagsThatAreNotSetPrintNothing() {
-        assertEquals(NO, view.bearer());
-        assertEquals(NO, view.metadataUrl());
-        assertEquals(NO, view.deprecated());
-        assertEquals(NO, view.family());
+        assertEquals(NO, view.when().getOrDefault("isBearer", List.of()));
+        assertEquals(NO, view.when().getOrDefault("hasOAuth2MetadataUrl", List.of()));
+        assertEquals(NO, view.when().getOrDefault("schemeDeprecated", List.of()));
+        assertEquals(NO, view.when().getOrDefault("parentIsFamily", List.of()));
     }
 
     @Test
@@ -29,10 +29,10 @@ class PythonSchemeFileViewTest {
         context.put("hasOAuth2MetadataUrl", true);
         context.put("schemeDeprecated", true);
         context.put("parentIsFamily", true);
-        assertEquals(YES, view.bearer());
-        assertEquals(YES, view.metadataUrl());
-        assertEquals(YES, view.deprecated());
-        assertEquals(YES, view.family());
+        assertEquals(YES, view.when().getOrDefault("isBearer", List.of()));
+        assertEquals(YES, view.when().getOrDefault("hasOAuth2MetadataUrl", List.of()));
+        assertEquals(YES, view.when().getOrDefault("schemeDeprecated", List.of()));
+        assertEquals(YES, view.when().getOrDefault("parentIsFamily", List.of()));
     }
 
     @Test
@@ -46,9 +46,9 @@ class PythonSchemeFileViewTest {
 
     @Test
     void theParentOfAnApiErrorIsNotImported() {
-        assertEquals(YES, view.parentImport());
+        assertEquals(YES, view.unless().getOrDefault("parentIsApi", List.of()));
         context.put("parentIsApi", true);
-        assertEquals(NO, view.parentImport());
+        assertEquals(NO, view.unless().getOrDefault("parentIsApi", List.of()));
     }
 
     @Test

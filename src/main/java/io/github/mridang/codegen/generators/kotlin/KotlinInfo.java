@@ -23,13 +23,14 @@ public final class KotlinInfo {
         this.comment = comment;
     }
 
-    /**
-     * The line that names the application.
-     *
-     * @return one item when the document has a title
-     */
-    public List<Boolean> appNames() {
-        return OptionalBlock.when(OptionalBlock.isSet(properties.get("appName")));
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(properties);
+    }
+
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(properties);
     }
 
     /**

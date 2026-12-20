@@ -1,4 +1,4 @@
-{{#elixirView.tests}}
+{{#elixirView.when.generateTests}}
 defmodule {{moduleName}}.TransportOptionsTest do
   use ExUnit.Case, async: true
 
@@ -667,4 +667,4 @@ defmodule {{moduleName}}.TransportOptionsTest do
   end
 
 end
-{{/elixirView.tests}}
+{{/elixirView.when.generateTests}}

@@ -1,4 +1,4 @@
-{{#elixirView.tests}}
+{{#elixirView.when.generateTests}}
 defmodule {{moduleName}}.Api.StoreApiTest do
   use ExUnit.Case, async: true
 
@@ -1068,4 +1068,4 @@ defmodule {{moduleName}}.Api.StoreApiTest do
   end
 
 end
-{{/elixirView.tests}}
+{{/elixirView.when.generateTests}}

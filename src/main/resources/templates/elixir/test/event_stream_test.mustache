@@ -1,4 +1,4 @@
-{{#elixirView.tests}}
+{{#elixirView.when.generateTests}}
 defmodule {{moduleName}}.EventStreamTest do
   use ExUnit.Case, async: true
 
@@ -397,4 +397,4 @@ defmodule {{moduleName}}.EventStreamTest do
     assert [%{data: "x"}] = parse("mystery: 1\ndata: x\nanother\n\n")
   end
 end
-{{/elixirView.tests}}
+{{/elixirView.when.generateTests}}

@@ -57,7 +57,7 @@ class ElixirClientBlocksTest {
 
     @Test
     void flagsBecomeBlocks() {
-        final List<java.util.function.Supplier<List<Boolean>>> suppliers = List.of(blocks::patternChecks, blocks::multipleOfChecks, blocks::minSizeChecks, blocks::maxSizeChecks);
+        final List<java.util.function.Supplier<List<Boolean>>> suppliers = List.of(() -> blocks.when().get("elixirConstraintHasPattern"), () -> blocks.when().get("elixirConstraintHasMultipleOf"), () -> blocks.when().get("elixirConstraintHasMinSize"), () -> blocks.when().get("elixirConstraintHasMaxSize"));
         final List<String> keys = List.of("elixirConstraintHasPattern", "elixirConstraintHasMultipleOf", "elixirConstraintHasMinSize", "elixirConstraintHasMaxSize");
         for (int i = 0; i < keys.size(); i++) {
             assertThat(suppliers.get(i).get()).as(keys.get(i)).isEmpty();
@@ -68,12 +68,12 @@ class ElixirClientBlocksTest {
 
     @Test
     void theNegativeBlocksAreTheOppositeOfTheirFlag() {
-        assertThat(blocks.noExamples()).containsExactly(true);
-        assertThat(blocks.noSchemeEnvVars()).containsExactly(true);
+        assertThat(blocks.unless().getOrDefault("hasExampleOperation", List.of())).containsExactly(true);
+        assertThat(blocks.unless().getOrDefault("hasSecuritySchemeEnvVars", List.of())).containsExactly(true);
         data.put("hasExampleOperation", true);
         data.put("hasSecuritySchemeEnvVars", true);
-        assertThat(blocks.noExamples()).isEmpty();
-        assertThat(blocks.noSchemeEnvVars()).isEmpty();
+        assertThat(blocks.unless().getOrDefault("hasExampleOperation", List.of())).isEmpty();
+        assertThat(blocks.unless().getOrDefault("hasSecuritySchemeEnvVars", List.of())).isEmpty();
     }
 
     @Test

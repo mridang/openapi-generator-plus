@@ -5,15 +5,15 @@ use std::fmt;
 use std::sync::Arc;
 
 use crate::errors::api_exception::{ApiException, ApiErrorInfo};
-{{#rust.parentImported}}
+{{#rust.unless.parentIsApi}}
 use crate::errors::{{parentClassName}};
-{{/rust.parentImported}}
-{{#rust.underClient}}
+{{/rust.unless.parentIsApi}}
+{{#rust.when.parentUnderClient}}
 use crate::errors::ClientException;
-{{/rust.underClient}}
-{{#rust.underServer}}
+{{/rust.when.parentUnderClient}}
+{{#rust.when.parentUnderServer}}
 use crate::errors::ServerException;
-{{/rust.underServer}}
+{{/rust.when.parentUnderServer}}
 use crate::models::{{schemaName}};
 
 /// Error for a response whose body is a [`{{schemaName}}`], declared under HTTP
@@ -62,11 +62,11 @@ impl {{className}} {
             Ok(None) => return ApiException::status_error(base),
             Err(cause) => return ApiException::status_error(base.with_cause(Arc::new(cause))),
         };
-        let status_error: Option<{{parentClassName}}> = {{#rust.isApi}}Some(base.clone()){{/rust.isApi}}{{#rust.isClient}}ClientException::try_from(base.clone()).ok(){{/rust.isClient}}{{#rust.isServer}}ServerException::try_from(base.clone()).ok(){{/rust.isServer}}{{#rust.underClient}}ClientException::try_from(base.clone())
+        let status_error: Option<{{parentClassName}}> = {{#rust.when.parentIsApi}}Some(base.clone()){{/rust.when.parentIsApi}}{{#rust.when.parentIsClient}}ClientException::try_from(base.clone()).ok(){{/rust.when.parentIsClient}}{{#rust.when.parentIsServer}}ServerException::try_from(base.clone()).ok(){{/rust.when.parentIsServer}}{{#rust.when.parentUnderClient}}ClientException::try_from(base.clone())
             .ok()
-            .and_then(|client_error| {{parentClassName}}::try_from(client_error).ok()){{/rust.underClient}}{{#rust.underServer}}ServerException::try_from(base.clone())
+            .and_then(|client_error| {{parentClassName}}::try_from(client_error).ok()){{/rust.when.parentUnderClient}}{{#rust.when.parentUnderServer}}ServerException::try_from(base.clone())
             .ok()
-            .and_then(|server_error| {{parentClassName}}::try_from(server_error).ok()){{/rust.underServer}};
+            .and_then(|server_error| {{parentClassName}}::try_from(server_error).ok()){{/rust.when.parentUnderServer}};
         match status_error {
             Some(status_error) => Box::new(Self {
                 status_error,

@@ -20,29 +20,29 @@ class PythonApiFileViewTest {
 
     @Test
     void optionalImports() {
-        assertEquals(List.of(), view.serverTypeImports());
-        assertEquals(List.of(), view.anonymousImports());
+        assertEquals(List.of(), view.when().getOrDefault("hasServerTypeDefs", List.of()));
+        assertEquals(List.of(), view.when().getOrDefault("hasAnySecurityNoneOp", List.of()));
         assertEquals(List.of(), view.optionsImports());
         operations.put("hasServerTypeDefs", true);
         file.put("hasAnySecurityNoneOp", true);
         file.put("optionsImports", List.of("a"));
-        assertEquals(List.of(true), view.serverTypeImports());
-        assertEquals(List.of(true), view.anonymousImports());
+        assertEquals(List.of(true), view.when().getOrDefault("hasServerTypeDefs", List.of()));
+        assertEquals(List.of(true), view.when().getOrDefault("hasAnySecurityNoneOp", List.of()));
         assertEquals(List.of("a"), view.optionsImports());
     }
 
     @Test
     void theLinesOfTheTag() {
-        assertEquals(List.of(), view.tagSummaries());
-        assertEquals(List.of(), view.tagDescriptions());
+        assertEquals(List.of(), view.when().getOrDefault("tagSummary", List.of()));
+        assertEquals(List.of(), view.when().getOrDefault("tagDescription", List.of()));
         assertEquals(List.of(), view.tagParents());
         assertEquals(List.of(), view.tagLinks());
         operations.put("tagSummary", "s");
         operations.put("tagDescription", "d");
         operations.put("tagParent", "p");
         operations.put("tagExternalDocs", Map.of("url", "u"));
-        assertEquals(List.of(true), view.tagSummaries());
-        assertEquals(List.of(true), view.tagDescriptions());
+        assertEquals(List.of(true), view.when().getOrDefault("tagSummary", List.of()));
+        assertEquals(List.of(true), view.when().getOrDefault("tagDescription", List.of()));
         assertEquals(List.of("t:p"), view.tagParents());
         assertEquals(List.of(Map.of("url", "u")), view.tagLinks());
     }

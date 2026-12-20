@@ -47,10 +47,6 @@ public final class ElixirClientBlocks {
         this.spelling = spelling;
     }
 
-    private List<Boolean> when(String key) {
-        return OptionalBlock.when(isSet(data.get(key)));
-    }
-
     private static List<?> list(@Nullable Object value) {
         return value instanceof List ? (List<?>) value : Collections.emptyList();
     }
@@ -145,8 +141,14 @@ public final class ElixirClientBlocks {
     }
 
 
-    public List<Boolean> noSchemeEnvVars() {
-        return OptionalBlock.when(!isSet(data.get("hasSecuritySchemeEnvVars")));
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(data);
+    }
+
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(data);
     }
 
     public List<?> securitySchemeEnvVars() {
@@ -217,9 +219,6 @@ public final class ElixirClientBlocks {
     }
 
 
-    public List<Boolean> noExamples() {
-        return OptionalBlock.when(!isSet(data.get("hasExampleOperation")));
-    }
 
     public List<Map<String, Object>> exampleCalls() {
         return callOf("exampleOperation", "exampleOperationGroup");
@@ -316,21 +315,9 @@ public final class ElixirClientBlocks {
         return rows;
     }
 
-    public List<Boolean> patternChecks() {
-        return when("elixirConstraintHasPattern");
-    }
 
-    public List<Boolean> multipleOfChecks() {
-        return when("elixirConstraintHasMultipleOf");
-    }
 
-    public List<Boolean> minSizeChecks() {
-        return when("elixirConstraintHasMinSize");
-    }
 
-    public List<Boolean> maxSizeChecks() {
-        return when("elixirConstraintHasMaxSize");
-    }
 
     public List<Map<String, Object>> serverConfigs() {
         final List<Map<String, Object>> rows = separated(list(data.get("serverConfigs")));

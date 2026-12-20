@@ -110,21 +110,21 @@ class RustClientViewTest {
     @Test
     void theLicenseIsAnIdOrAFile() {
         assertEquals(List.of(), view.spdxLicenses());
-        assertEquals(YES, view.licenseFile());
+        assertEquals(YES, view.unless().getOrDefault("licenseIsSpdx", List.of()));
         data.put("licenseIsSpdx", true);
         data.put("licenseId", "MIT");
         assertEquals(List.of("MIT"), view.spdxLicenses());
-        assertEquals(NO, view.licenseFile());
+        assertEquals(NO, view.unless().getOrDefault("licenseIsSpdx", List.of()));
     }
 
     @Test
     void theManifestDescriptionIsQuotedOrStock() {
         data.put("packageName", "petstore");
         assertEquals(List.of(), view.manifestDescriptions());
-        assertEquals(YES, view.undescribedManifest());
+        assertEquals(YES, view.unless().getOrDefault("appDescription", List.of()));
         data.put("appDescription", "Pets");
         assertEquals(List.of("<Pets>"), view.manifestDescriptions());
-        assertEquals(NO, view.undescribedManifest());
+        assertEquals(NO, view.unless().getOrDefault("appDescription", List.of()));
     }
 
     @Test

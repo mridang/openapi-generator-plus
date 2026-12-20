@@ -1,4 +1,4 @@
-{{#elixirView.tests}}
+{{#elixirView.when.generateTests}}
 defmodule {{moduleName}}.ComposedSchemaTest do
   use ExUnit.Case, async: true
 
@@ -707,4 +707,4 @@ defmodule {{moduleName}}.ComposedSchemaTest do
     end
   end
 end
-{{/elixirView.tests}}
+{{/elixirView.when.generateTests}}

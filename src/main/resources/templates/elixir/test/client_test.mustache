@@ -1,4 +1,4 @@
-{{#elixirView.tests}}
+{{#elixirView.when.generateTests}}
 defmodule {{moduleName}}.ClientTest do
   use ExUnit.Case, async: true
 
@@ -838,4 +838,4 @@ defmodule {{moduleName}}.ClientTest do
     end
   end
 end
-{{/elixirView.tests}}
+{{/elixirView.when.generateTests}}

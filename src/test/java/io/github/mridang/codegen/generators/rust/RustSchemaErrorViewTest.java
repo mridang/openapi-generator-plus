@@ -17,25 +17,25 @@ class RustSchemaErrorViewTest {
 
     @Test
     void aParentOtherThanTheApiExceptionIsImported() {
-        assertEquals(YES, view.parentImported());
+        assertEquals(YES, view.unless().getOrDefault("parentIsApi", List.of()));
         schema.put("parentIsApi", true);
-        assertEquals(NO, view.parentImported());
-        assertEquals(YES, view.isApi());
+        assertEquals(NO, view.unless().getOrDefault("parentIsApi", List.of()));
+        assertEquals(YES, view.when().getOrDefault("parentIsApi", List.of()));
     }
 
     @Test
     void theKindOfParent() {
-        assertEquals(NO, view.isClient());
-        assertEquals(NO, view.isServer());
-        assertEquals(NO, view.underClient());
-        assertEquals(NO, view.underServer());
+        assertEquals(NO, view.when().getOrDefault("parentIsClient", List.of()));
+        assertEquals(NO, view.when().getOrDefault("parentIsServer", List.of()));
+        assertEquals(NO, view.when().getOrDefault("parentUnderClient", List.of()));
+        assertEquals(NO, view.when().getOrDefault("parentUnderServer", List.of()));
         for (final String key : List.of("parentIsClient", "parentIsServer", "parentUnderClient", "parentUnderServer")) {
             schema.put(key, true);
         }
-        assertEquals(YES, view.isClient());
-        assertEquals(YES, view.isServer());
-        assertEquals(YES, view.underClient());
-        assertEquals(YES, view.underServer());
+        assertEquals(YES, view.when().getOrDefault("parentIsClient", List.of()));
+        assertEquals(YES, view.when().getOrDefault("parentIsServer", List.of()));
+        assertEquals(YES, view.when().getOrDefault("parentUnderClient", List.of()));
+        assertEquals(YES, view.when().getOrDefault("parentUnderServer", List.of()));
     }
 
     @Test

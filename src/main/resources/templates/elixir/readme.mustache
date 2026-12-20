@@ -304,10 +304,10 @@ Each security scheme reads its own variables, named `{{envVarPrefix}}_<FIELD>`, 
 
 An authenticator you build without a scheme (`BearerAuthenticator`, `BasicAuthenticator` and `ApiKeyAuthenticator` on their own) reads `{{envTokenVariable}}`, `{{envVarPrefix}}_USERNAME`, `{{envVarPrefix}}_PASSWORD` or `{{envVarPrefix}}_API_KEY`. Set `envVarPrefix` when generating to change the `{{envVarPrefix}}` prefix.
 {{/decided.clientWhen.hasSecuritySchemeEnvVars}}
-{{#ex.noSchemeEnvVars}}
+{{#ex.unless.hasSecuritySchemeEnvVars}}
 
 This API declares no security scheme, so there are no credential variables.
-{{/ex.noSchemeEnvVars}}
+{{/ex.unless.hasSecuritySchemeEnvVars}}
 {{#decided.clientWhen.hasOAuth2DeviceAuthorization}}
 
 The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call request_device_authorization/1 to get the user code and verification URI to show to the user, then poll_for_token/2 to wait for the approval.

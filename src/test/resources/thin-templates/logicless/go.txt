@@ -350,9 +350,6 @@ loop equalComparisons
 loop first
 loop go.bearers
 loop go.deprecations
-loop go.environmentReads
-loop go.fallibleConstructors
-loop go.infallibleConstructors
 loop go.metadataUrls
 loop go.parameters
 loop go.resolvedParameters
@@ -415,9 +412,7 @@ loop firstBearers
 loop firstEnvSchemes
 loop goSchemeTests.apiKey
 loop goSchemeTests.basic
-loop goSchemeTests.bearer
 loop goSchemeTests.groups
-loop goSchemeTests.oauth
 loop goSchemeTests.schemes
 loop laterApiKeys
 loop laterBearers
