@@ -58,7 +58,7 @@ class RustModelViewTest {
     void anObjectIsAStruct() {
         final RustModelView view = view(struct(string(null)));
         assertEquals(YES, view.struct());
-        assertEquals(NO, view.positional());
+        assertEquals(NO, view.when().getOrDefault("positional", List.of()));
         assertEquals(NO, view.exclusiveUnion());
         assertEquals(NO, view.baseUnion());
         assertEquals(NO, view.inclusiveUnion());
@@ -86,7 +86,7 @@ class RustModelViewTest {
         assertEquals(YES, view.exclusiveUnion());
         assertEquals(YES, view.plainUnion());
         assertEquals(NO, view.mappedUnion());
-        assertEquals(YES, view.noDefaultVariant());
+        assertEquals(YES, view.unless().getOrDefault("discriminatorDefault", List.of()));
         assertEquals(List.of(), view.defaultVariants());
         assertEquals(2, view.decodedVariants().size());
         assertEquals(YES, view.decodedVariants().get(1).get("plain"));
@@ -135,9 +135,9 @@ class RustModelViewTest {
         final RustModelView view = view(struct(string(null)));
         assertEquals(YES, view.defaultDerive());
         assertEquals(NO, view.writtenDefault());
-        assertEquals(YES, view.withFields());
+        assertEquals(YES, view.when().getOrDefault("hasFields", List.of()));
         assertEquals(1, view.declaredFields().size());
-        assertEquals(YES, view.hashable());
+        assertEquals(YES, view.when().getOrDefault("hashable", List.of()));
         assertEquals(NO, view.deprecations());
     }
 
@@ -153,8 +153,8 @@ class RustModelViewTest {
         final Schema<?> closed = struct(string(null));
         closed.setAdditionalProperties(false);
         closed.setUnevaluatedProperties(new Schema<>().booleanSchemaValue(false));
-        assertEquals(view(closed).closed(), view(closed).closed());
-        assertEquals(NO, view(struct(string(null))).closed());
+        assertEquals(view(closed).when().getOrDefault("closed", List.of()), view(closed).when().getOrDefault("closed", List.of()));
+        assertEquals(NO, view(struct(string(null))).when().getOrDefault("closed", List.of()));
     }
 
     @Test
@@ -162,7 +162,7 @@ class RustModelViewTest {
         final Schema<?> open = struct(string(null));
         open.setAdditionalProperties(primitive("string", "byte"));
         final RustModelView view = view(open);
-        assertEquals(YES, view.open());
+        assertEquals(YES, view.when().getOrDefault("openProperties", List.of()));
         assertEquals(YES, view.additionalBytesAttribute());
         assertEquals(YES, view.openBytes());
         assertEquals(NO, view.openPlain());
@@ -174,10 +174,10 @@ class RustModelViewTest {
     @Test
     void aPasswordIsMaskedInDebug() {
         final RustModelView view = view(struct(primitive("string", "password")));
-        assertEquals(YES, view.secrets());
-        assertEquals(NO, view.debugDerive());
+        assertEquals(YES, view.when().getOrDefault("hasSecrets", List.of()));
+        assertEquals(NO, view.unless().getOrDefault("hasSecrets", List.of()));
         assertEquals(YES, view.debugFields().get(0).get("masked"));
-        assertEquals(YES, view(struct(string(null))).debugDerive());
+        assertEquals(YES, view(struct(string(null))).unless().getOrDefault("hasSecrets", List.of()));
     }
 
     @Test

@@ -22,7 +22,7 @@ pub struct {{className}} {
 {{/rustHeaders.headers}}
 }
 
-{{#rustHeaders.parseErrors}}
+{{#rustHeaders.when.declaresParsedKinds}}
 /// The error for a header value that does not parse as its declared type.
 fn invalid(name: &str, kind: &str, value: &str) -> SerializationException {
     SerializationException::new(
@@ -31,7 +31,7 @@ fn invalid(name: &str, kind: &str, value: &str) -> SerializationException {
     )
 }
 
-{{/rustHeaders.parseErrors}}
+{{/rustHeaders.when.declaresParsedKinds}}
 impl {{className}} {
     /// Reads the declared headers from the response headers, as
     /// `ApiResult::headers()` returns them; names are compared without case. A

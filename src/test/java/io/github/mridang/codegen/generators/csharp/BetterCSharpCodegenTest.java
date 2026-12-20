@@ -638,8 +638,8 @@ class BetterCSharpCodegenTest {
     final BetterCSharpCodegen.OperationText url = operationText(true, false);
 
     assertEquals(List.of(true), cursor.cursorOptions());
-    assertEquals(List.of(true), cursor.optionalOptions());
-    assertEquals(List.of(), cursor.requiredOptions());
+    assertEquals(List.of(true), cursor.unless().getOrDefault("callOptionsRequired", List.of()));
+    assertEquals(List.of(), cursor.when().getOrDefault("callOptionsRequired", List.of()));
     assertEquals("ListThingsOptions", cursor.optionsType());
     assertEquals(List.of(), url.cursorOptions());
     assertEquals(List.of(true), cursor.hasMoreFlags());
@@ -986,7 +986,7 @@ class BetterCSharpCodegenTest {
       assertEquals(List.of(), view.parents());
       assertEquals(List.of(Map.of("separator", "", "type", "string", "name", "name")), view.requiredParameters());
       assertEquals(yes, view.emptyEqualities());
-      assertEquals(yes, view.additionalSeparators());
+      assertEquals(yes, view.when().getOrDefault("hasFields", List.of()));
     }
 
     @Test
@@ -1091,10 +1091,10 @@ class BetterCSharpCodegenTest {
           property(string(null), true, new org.openapitools.codegen.CodegenProperty());
       assertEquals("Holder", text.className());
       assertEquals("Probe", text.rootNamespace());
-      assertEquals(yes, text.declared());
+      assertEquals(yes, text.unless().getOrDefault("inherited", List.of()));
       assertEquals(yes, text.decodeGuards());
       assertEquals(yes, text.jsonRequireds());
-      assertEquals(yes, text.requiredModifiers());
+      assertEquals(yes, text.when().getOrDefault("required", List.of()));
       assertEquals(yes, text.guardedBodies());
       assertEquals(no, text.plainBodies());
       assertEquals(no, text.neverIgnores());
@@ -1143,8 +1143,8 @@ class BetterCSharpCodegenTest {
     void aPasswordIsRedactedInTheStringForm() {
       final BetterCSharpCodegen.PropertyText secret =
           property(string("password"), true, new org.openapitools.codegen.CodegenProperty());
-      assertEquals(yes, secret.redactions());
-      assertEquals(no, secret.describedValues());
+      assertEquals(yes, secret.when().getOrDefault("redacted", List.of()));
+      assertEquals(no, secret.unless().getOrDefault("redacted", List.of()));
     }
 
     @Test

@@ -283,9 +283,9 @@ class GoOperationViewTest {
 
   @Test
   void onlyAFormOperationSelectsARawFile() {
-    assertEquals(OFF, view().rawFileSelections());
+    assertEquals(OFF, view().when().getOrDefault("getHasFormParams", List.of()));
     op.formParams = new ArrayList<>(List.of(param("Photo", true)));
-    assertEquals(ON, view().rawFileSelections());
+    assertEquals(ON, view().when().getOrDefault("getHasFormParams", List.of()));
   }
 
   private static GoOperationView decidedBy(java.util.Map<String, Object> decisions, @javax.annotation.Nullable String returns,

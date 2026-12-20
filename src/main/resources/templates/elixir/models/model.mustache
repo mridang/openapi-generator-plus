@@ -506,10 +506,10 @@ defmodule {{moduleName}}.Models.{{classname}} do
   """
   {{/exUndescribed}}
 
-  {{#exSecretBlocks}}
+  {{#when.hasSecrets}}
   alias {{moduleName}}.SecretString
 
-  {{/exSecretBlocks}}
+  {{/when.hasSecrets}}
 {{#exInlineEnums}}
   defmodule {{typeName}} do
     @moduledoc "Allowed values of {{classname}}.{{{wireLiteral}}}"
@@ -558,23 +558,23 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{#exStructFields}}
           {{name}}: {{{typespec}}}{{structComma}}
   {{/exStructFields}}
-  {{#exOpenProperties}}
+  {{#when.openProperties}}
           additional_properties: %{String.t() => {{{additionalTypespec}}}}
-  {{/exOpenProperties}}
+  {{/when.openProperties}}
         }
 
-  {{#exRequiredBlocks}}
+  {{#when.hasRequired}}
   @enforce_keys [
   {{#exEnforcedFields}}
     :{{name}}{{comma}}
   {{/exEnforcedFields}}
   ]
-  {{/exRequiredBlocks}}
-  {{#exSecretBlocks}}
+  {{/when.hasRequired}}
+  {{#when.hasSecrets}}
   # format: password fields stay out of inspect/1 and log lines.
   @derive {Inspect, except: [{{#exSecretFields}}:{{name}}, {{/exSecretFields}}]}
 
-  {{/exSecretBlocks}}
+  {{/when.hasSecrets}}
   defstruct [
   {{#exStructFields}}
 {{#exDefaults}}
@@ -584,9 +584,9 @@ defmodule {{moduleName}}.Models.{{classname}} do
     :{{name}}{{structComma}}
 {{/exUndefaulted}}
   {{/exStructFields}}
-  {{#exOpenProperties}}
+  {{#when.openProperties}}
     additional_properties: %{}
-  {{/exOpenProperties}}
+  {{/when.openProperties}}
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
@@ -678,7 +678,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
     }
   end
 
-{{#exDiscriminatedBases}}
+{{#when.discriminatedBase}}
   @doc "Discriminator property name."
   @spec openapi_discriminator_name() :: :{{#exDiscriminators}}{{.}}{{/exDiscriminators}}
   def openapi_discriminator_name, do: :{{#exDiscriminators}}{{.}}{{/exDiscriminators}}
@@ -735,8 +735,8 @@ defmodule {{moduleName}}.Models.{{classname}} do
   end
 {{/exNoDiscriminatorDefaults}}
 
-{{/exDiscriminatedBases}}
-{{#exOpenProperties}}
+{{/when.discriminatedBase}}
+{{#when.openProperties}}
   @doc "Whether this model accepts additional properties."
   def additional_properties, do: true
 {{#exTypedAdditionalProperties}}
@@ -754,12 +754,12 @@ defmodule {{moduleName}}.Models.{{classname}} do
   def additional_properties_nullable, do: true
 {{/exNullables}}
 {{/exTypedAdditionalProperties}}
-{{/exOpenProperties}}
-{{#exClosures}}
+{{/when.openProperties}}
+{{#when.closed}}
   @doc false
   @spec strict_properties?() :: true
   def strict_properties?, do: true
-{{/exClosures}}
+{{/when.closed}}
 end
 {{/exRecords}}
 {{! A schema with no fields, or one that only renames another, is an empty struct. }}

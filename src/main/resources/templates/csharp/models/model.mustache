@@ -561,7 +561,7 @@ public {{#vendorExtensions.decided.when.discriminatedBase}}abstract {{/vendorExt
 {{>property_describe}}
         {{/vars}}
         {{#vendorExtensions.decided.when.openProperties}}
-        sb.Append("{{#vendorExtensions.cs.additionalSeparators}}, {{/vendorExtensions.cs.additionalSeparators}}AdditionalProperties=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.AdditionalProperties));
+        sb.Append("{{#vendorExtensions.cs.when.hasFields}}, {{/vendorExtensions.cs.when.hasFields}}AdditionalProperties=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.AdditionalProperties));
         {{/vendorExtensions.decided.when.openProperties}}
         sb.Append('}');
         return sb.ToString();
@@ -667,7 +667,7 @@ public {{#vendorExtensions.decided.when.discriminatedBase}}abstract {{/vendorExt
 {{>property_describe}}
         {{/vars}}
         {{#vendorExtensions.decided.when.openProperties}}
-        sb.Append("{{#vendorExtensions.cs.additionalSeparators}}, {{/vendorExtensions.cs.additionalSeparators}}AdditionalProperties=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.AdditionalProperties));
+        sb.Append("{{#vendorExtensions.cs.when.hasFields}}, {{/vendorExtensions.cs.when.hasFields}}AdditionalProperties=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.AdditionalProperties));
         {{/vendorExtensions.decided.when.openProperties}}
         sb.Append('}');
         return sb.ToString();

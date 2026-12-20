@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-{{#pyFile.serverTypeImports}}from abc import ABC, abstractmethod
+{{#pyFile.when.hasServerTypeDefs}}from abc import ABC, abstractmethod
 from enum import Enum
-{{/pyFile.serverTypeImports}}from typing import Any, Dict, List, Mapping, Optional, Protocol
+{{/pyFile.when.hasServerTypeDefs}}from typing import Any, Dict, List, Mapping, Optional, Protocol
 from pydantic import AwareDatetime, StrictBool, StrictFloat, StrictInt, StrictStr
 
 {{#imports}}
@@ -15,9 +15,9 @@ from ..api_client import ApiClient
 from ..api_result import ApiResult
 from ..configuration import Configuration
 from .base_api import BaseApi, _is_valid_cookie_value
-{{#pyFile.anonymousImports}}
+{{#pyFile.when.hasAnySecurityNoneOp}}
 from .base_api import NO_AUTH
-{{/pyFile.anonymousImports}}
+{{/pyFile.when.hasAnySecurityNoneOp}}
 from ..value_serializer import ValueSerializer
 from ..auth.authenticator import Authenticator
 from ..errors import ApiException
@@ -118,12 +118,12 @@ class {{classname}}Protocol(Protocol):
 
 class {{classname}}(BaseApi):
     r"""{{classname}} provides methods for the {{baseName}} API group.
-{{#pyFile.tagSummaries}}
+{{#pyFile.when.tagSummary}}
     {{{decided.clientTagSummaryLine}}}
-{{/pyFile.tagSummaries}}
-{{#pyFile.tagDescriptions}}
+{{/pyFile.when.tagSummary}}
+{{#pyFile.when.tagDescription}}
     {{{decided.clientTagDescriptionLine}}}
-{{/pyFile.tagDescriptions}}
+{{/pyFile.when.tagDescription}}
 {{#pyFile.tagParents}}
     It belongs to the {{{.}}} API group.
 {{/pyFile.tagParents}}

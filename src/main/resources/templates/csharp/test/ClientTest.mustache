@@ -543,13 +543,13 @@ public sealed class ClientTest : IDisposable
         Assert.True(typeof(I{{classname}}).IsAssignableFrom(typeof({{classname}})));
         var {{clientPropertyName}}Listed = typeof(I{{classname}}).GetMethods().Select(m => m.Name).ToHashSet();
 {{#operation}}
-{{#vendorExtensions.cs.streamOnlyMethods}}
+{{#vendorExtensions.cs.when.callStreamOnly}}
         Assert.Contains("{{operationId}}StreamAsync", {{clientPropertyName}}Listed);
-{{/vendorExtensions.cs.streamOnlyMethods}}
-{{#vendorExtensions.cs.bufferedMethods}}
+{{/vendorExtensions.cs.when.callStreamOnly}}
+{{#vendorExtensions.cs.unless.callStreamOnly}}
         Assert.Contains("{{operationId}}Async", {{clientPropertyName}}Listed);
         Assert.Contains("{{operationId}}WithHttpInfoAsync", {{clientPropertyName}}Listed);
-{{/vendorExtensions.cs.bufferedMethods}}
+{{/vendorExtensions.cs.unless.callStreamOnly}}
 {{/operation}}
 {{/csApiGroups}}
     }

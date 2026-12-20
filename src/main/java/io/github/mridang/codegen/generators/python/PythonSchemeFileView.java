@@ -19,26 +19,22 @@ public final class PythonSchemeFileView {
         this.context = context;
     }
 
-    private List<Boolean> when(String key) {
-        return OptionalBlock.when(OptionalBlock.isSet(context.get(key)));
-    }
-
     private List<?> list(String key) {
         final Object value = context.get(key);
         return value instanceof List ? (List<?>) value : List.of();
     }
 
-    public List<Boolean> bearer() {
-        return when("isBearer");
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(context);
     }
 
-    public List<Boolean> metadataUrl() {
-        return when("hasOAuth2MetadataUrl");
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(context);
     }
 
-    public List<Boolean> deprecated() {
-        return when("schemeDeprecated");
-    }
+
 
     /** The constructor parameters, each marked by whether an environment variable can supply it. */
     public List<Map<String, Object>> parameters() {
@@ -59,15 +55,7 @@ public final class PythonSchemeFileView {
         return texts(list("superArgs"));
     }
 
-    /** Whether the parent of an error class lives in a module of its own, to import. */
-    public List<Boolean> parentImport() {
-        return OptionalBlock.when(!OptionalBlock.isSet(context.get("parentIsApi")));
-    }
 
-    /** Whether the error class takes the status code, its parent covering more than one status. */
-    public List<Boolean> family() {
-        return when("parentIsFamily");
-    }
 
     /** The statuses an error schema is declared under, each with the separator that follows it. */
     public List<Map<String, String>> statuses() {

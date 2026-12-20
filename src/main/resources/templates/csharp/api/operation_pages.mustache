@@ -50,11 +50,11 @@
 {{/vendorExtensions.cs.deprecations}}
     public {{{vendorExtensions.op.pagination.paginatorType}}} {{operationId}}PagesAsync({{#vendorExtensions.cs.paginatorArguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.paginatorArguments}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}CancellationToken cancellationToken = default)
     {
-{{#vendorExtensions.cs.requiredOptions}}
+{{#vendorExtensions.cs.when.callOptionsRequired}}
         ArgumentNullException.ThrowIfNull(options);
-{{/vendorExtensions.cs.requiredOptions}}
+{{/vendorExtensions.cs.when.callOptionsRequired}}
 {{#vendorExtensions.cs.cursorOptions}}
-        {{{vendorExtensions.cs.optionsType}}} pageOptions = options{{#vendorExtensions.cs.optionalOptions}} ?? new {{{vendorExtensions.cs.optionsType}}}(){{/vendorExtensions.cs.optionalOptions}};
+        {{{vendorExtensions.cs.optionsType}}} pageOptions = options{{#vendorExtensions.cs.unless.callOptionsRequired}} ?? new {{{vendorExtensions.cs.optionsType}}}(){{/vendorExtensions.cs.unless.callOptionsRequired}};
 {{/vendorExtensions.cs.cursorOptions}}
 {{#vendorExtensions.cs.tokenPages}}
         return {{{vendorExtensions.op.pagination.paginatorType}}}.OfCursor<{{{returnType}}}>(

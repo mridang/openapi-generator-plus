@@ -1,4 +1,4 @@
-{{#elixirView.tests}}
+{{#elixirView.when.generateTests}}
 defmodule {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticatorTest do
   use ExUnit.Case, async: true
 
@@ -1145,4 +1145,4 @@ defmodule {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     auth
   end
 end
-{{/elixirView.tests}}
+{{/elixirView.when.generateTests}}

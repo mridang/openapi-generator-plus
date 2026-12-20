@@ -100,11 +100,11 @@ class SwiftRequestParameterTest {
     void aCookieIsWrittenAsPairsForItsStyleAndCheckedOtherwise() {
         final CodegenParameter p = parameter(true, true);
         assertEquals(1, row(p).styledCookies().size());
-        assertEquals(1, row(p).valueCookies().size());
+        assertEquals(1, row(p).unless().getOrDefault("cookieStyle", List.of()).size());
         p.vendorExtensions.put("cookieStyle", true);
         decide(p);
-        assertEquals(1, row(p).pairCookies().size());
-        assertEquals(0, row(p).valueCookies().size());
+        assertEquals(1, row(p).when().getOrDefault("cookieStyle", List.of()).size());
+        assertEquals(0, row(p).unless().getOrDefault("cookieStyle", List.of()).size());
     }
 
     @Test
@@ -121,13 +121,13 @@ class SwiftRequestParameterTest {
     void anEncodedPartCarriesItsContentTypeAndHeaders() {
         final CodegenParameter p = parameter(true, false);
         p.isFormParam = true;
-        assertEquals(0, row(p).encodedParts().size());
+        assertEquals(0, row(p).when().getOrDefault("partEncoded", List.of()).size());
         assertEquals(1, row(p).untypedParts().size());
         p.vendorExtensions.put("partEncoded", true);
         p.vendorExtensions.put("partContentType", "text/csv");
         p.vendorExtensions.put("partHeaders", List.of(Map.of("name", "X-A", "value", "1")));
         decide(p);
-        assertEquals(1, row(p).encodedParts().size());
+        assertEquals(1, row(p).when().getOrDefault("partEncoded", List.of()).size());
         assertEquals(List.of("text/csv"), row(p).partContentTypes());
         assertEquals("X-A", row(p).partHeaders().get(0).get("name"));
         assertEquals("", row(p).nestedArgument());

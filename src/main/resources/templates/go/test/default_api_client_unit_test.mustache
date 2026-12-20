@@ -1406,7 +1406,7 @@ func TestDefaultApiClientUnit_SensitiveHeaderNamesIncludesStaticTriple(t *testin
 	}
 }
 
-{{#goClient.apiKeyHeaderTests}}
+{{#goClient.when.clientHasApiKeyHeaderNames}}
 // Gap 3.1: the spec-declared API-key header names harvested from the OpenAPI
 // securitySchemes (apiKey, in: header) must be present in the cross-origin
 // sensitive-header allowlist alongside the static trio.
@@ -1470,7 +1470,7 @@ func TestDefaultApiClientUnit_ApiKeyHeaderStrippedOnCrossOriginRedirect(t *testi
 			apiKeyHeader, receivedKey)
 	}
 }
-{{/goClient.apiKeyHeaderTests}}
+{{/goClient.when.clientHasApiKeyHeaderNames}}
 
 // close-lifecycle-three-way: sending a request after Close() is a caller
 // mistake. It fails with the ErrClientClosed sentinel, not an SDK error, and

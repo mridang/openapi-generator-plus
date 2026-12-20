@@ -22,11 +22,11 @@
     public type is an alias to `(A, B, ...)`, one element per index in order, and
     serde reads and writes it as a JSON array of exactly that length. An inline
     enum item keeps its typed enum, which the alias names. }}
-{{#vendorExtensions.rust.positional}}
+{{#vendorExtensions.rust.when.positional}}
 /// {{classname}} is a tuple of {{arity}} positional values, sent as a JSON array of exactly that length.
 pub type {{classname}} = ({{#vendorExtensions.rust.tupleItems}}{{{typeText}}}{{separator}}{{/vendorExtensions.rust.tupleItems}});
 
-{{/vendorExtensions.rust.positional}}
+{{/vendorExtensions.rust.when.positional}}
 {{#vendorExtensions.rust.nestedEnums}}
 {{>model_enum}}
 {{/vendorExtensions.rust.nestedEnums}}
@@ -36,14 +36,14 @@ pub type {{classname}} = ({{#vendorExtensions.rust.tupleItems}}{{{typeText}}}{{s
 {{#vendorExtensions.rust.struct}}
 {{#vars}}
 {{#vendorExtensions.rust.decided}}
-{{#vendorExtensions.rust.holdsTag}}
+{{#vendorExtensions.rust.when.holdsDiscriminator}}
 /// Serde default for the discriminator `{{name}}`: a payload that leaves out
 /// `{{baseName}}` takes the value this schema's mapping declares.
 fn default_{{fieldBareName}}() -> {{#vendorExtensions.rust.enumShape}}String{{/vendorExtensions.rust.enumShape}}{{#vendorExtensions.rust.valueShape}}{{{valueTypeText}}}{{/vendorExtensions.rust.valueShape}} {
     {{{defaultText}}}.to_string()
 }
 
-{{/vendorExtensions.rust.holdsTag}}
+{{/vendorExtensions.rust.when.holdsDiscriminator}}
 {{#vendorExtensions.rust.enumSerdeDefault}}
 /// Serde default for the optional `{{name}}` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
@@ -86,13 +86,13 @@ fn default_{{fieldBareName}}() -> {{{typeText}}} {
 {{! When any optional field carries a schema `default` (or a discriminator), the
     derived `Default` impl would leave that field empty, diverging from `new()`,
     so the derive is dropped and a matching `Default` is written below. }}
-#[derive({{#vendorExtensions.rust.debugDerive}}Debug, {{/vendorExtensions.rust.debugDerive}}Clone, PartialEq, {{#vendorExtensions.rust.hashable}}Eq, Hash, {{/vendorExtensions.rust.hashable}}{{#vendorExtensions.rust.defaultDerive}}Default, {{/vendorExtensions.rust.defaultDerive}}serde::Serialize, serde::Deserialize)]
-{{#vendorExtensions.rust.closed}}
+#[derive({{#vendorExtensions.rust.unless.hasSecrets}}Debug, {{/vendorExtensions.rust.unless.hasSecrets}}Clone, PartialEq, {{#vendorExtensions.rust.when.hashable}}Eq, Hash, {{/vendorExtensions.rust.when.hashable}}{{#vendorExtensions.rust.defaultDerive}}Default, {{/vendorExtensions.rust.defaultDerive}}serde::Serialize, serde::Deserialize)]
+{{#vendorExtensions.rust.when.closed}}
 /* OAS 3.1 / JSON Schema 2020-12 unevaluatedProperties:false.
  * `deny_unknown_fields` makes serde return an error containing the unknown
  * field name when deserializing, surfacing strict-mode violations. */
 #[serde(deny_unknown_fields)]
-{{/vendorExtensions.rust.closed}}
+{{/vendorExtensions.rust.when.closed}}
 pub struct {{classname}} {
 {{#vars}}
 {{#vendorExtensions.rust.descriptions}}
@@ -101,16 +101,16 @@ pub struct {{classname}} {
 {{#vendorExtensions.rust.examples}}
     /// Example: `{{{.}}}`
 {{/vendorExtensions.rust.examples}}
-{{#vendorExtensions.rust.readOnly}}
+{{#vendorExtensions.rust.when.readOnly}}
     ///
     /// Read-only: set by the server. It is still sent and received like any
     /// other field.
-{{/vendorExtensions.rust.readOnly}}
-{{#vendorExtensions.rust.writeOnly}}
+{{/vendorExtensions.rust.when.readOnly}}
+{{#vendorExtensions.rust.when.writeOnly}}
     ///
     /// Write-only: the server does not return it. It is still sent and
     /// received like any other field.
-{{/vendorExtensions.rust.writeOnly}}
+{{/vendorExtensions.rust.when.writeOnly}}
 {{#vendorExtensions.rust.namedExamples}}
     /// ## {{{decidedDoc.docSummary}}}
     /// {{{descriptionDoc}}}
@@ -122,29 +122,29 @@ pub struct {{classname}} {
 {{#vendorExtensions.rust.deprecations}}
     #[deprecated(note = "This property is deprecated.")]
 {{/vendorExtensions.rust.deprecations}}
-{{#vendorExtensions.rust.holdsTag}}
+{{#vendorExtensions.rust.when.holdsDiscriminator}}
     /* Discriminator field — always present on the wire so the parent
      * untagged enum can dispatch. Initialised by `new()` to the
      * mapping value; left as a plain (non-Option) field so callers
      * can read it without unwrapping. */
     #[serde(rename = "{{{wireLiteral}}}", default = "default_{{fieldBareName}}")]
     pub {{name}}: {{#vendorExtensions.rust.enumShape}}String{{/vendorExtensions.rust.enumShape}}{{#vendorExtensions.rust.valueShape}}{{{valueTypeText}}}{{/vendorExtensions.rust.valueShape}},
-{{/vendorExtensions.rust.holdsTag}}
+{{/vendorExtensions.rust.when.holdsDiscriminator}}
 {{#vendorExtensions.rust.plain}}
 {{>model_field_serde}}
     pub {{name}}: {{{typeText}}},
 {{/vendorExtensions.rust.plain}}
 {{/vendorExtensions.rust.decided}}
 {{/vars}}
-{{#vendorExtensions.rust.open}}
+{{#vendorExtensions.rust.when.openProperties}}
     /// Additional properties not defined in the schema. An entry whose key is
     /// the wire name of a declared property is not written: the declared
     /// property wins and the key appears once.
     #[serde(flatten, serialize_with = "serialize_additional_properties"{{#vendorExtensions.rust.additionalBytesAttribute}}, deserialize_with = "super::base64_serde::map::deserialize"{{/vendorExtensions.rust.additionalBytesAttribute}})]
     pub additional_properties: std::collections::HashMap<String, {{{additionalPropertiesType}}}>,
-{{/vendorExtensions.rust.open}}
+{{/vendorExtensions.rust.when.openProperties}}
 }
-{{#vendorExtensions.rust.open}}
+{{#vendorExtensions.rust.when.openProperties}}
 
 /// Writes the additional properties of [`{{classname}}`] without the keys its
 /// declared properties already carry.
@@ -165,9 +165,9 @@ fn serialize_additional_properties<S: serde::Serializer>(
     crate::object_serializer::serialize_extras(value, DECLARED, serializer)
 {{/vendorExtensions.rust.openPlain}}
 }
-{{/vendorExtensions.rust.open}}
+{{/vendorExtensions.rust.when.openProperties}}
 
-{{#vendorExtensions.rust.secrets}}
+{{#vendorExtensions.rust.when.hasSecrets}}
 
 /* A `format: password` property never reaches a log: `{:?}` shows it as
  * `***`. The wire form is unchanged. */
@@ -177,15 +177,15 @@ impl std::fmt::Debug for {{classname}} {
 {{#vendorExtensions.rust.debugFields}}
             .field("{{name}}", {{#masked}}&"***"{{/masked}}{{#shown}}&self.{{name}}{{/shown}})
 {{/vendorExtensions.rust.debugFields}}
-{{#vendorExtensions.rust.open}}
+{{#vendorExtensions.rust.when.openProperties}}
             .field("additional_properties", &self.additional_properties)
-{{/vendorExtensions.rust.open}}
+{{/vendorExtensions.rust.when.openProperties}}
             .finish()
     }
 }
-{{/vendorExtensions.rust.secrets}}
+{{/vendorExtensions.rust.when.hasSecrets}}
 
-{{#vendorExtensions.rust.withFields}}
+{{#vendorExtensions.rust.when.hasFields}}
 impl {{classname}} {
     /// Creates a new {{classname}} instance with required parameters.
     pub fn new({{#vars}}{{#vendorExtensions.rust.decided}}{{#vendorExtensions.rust.plain}}{{{fieldText.constructorParameter}}}{{/vendorExtensions.rust.plain}}{{/vendorExtensions.rust.decided}}{{/vars}}) -> Self {
@@ -222,9 +222,9 @@ impl {{classname}} {
 {{/vendorExtensions.rust.optionalEmpty}}
 {{/vendorExtensions.rust.decided}}
 {{/vars}}
-{{#vendorExtensions.rust.open}}
+{{#vendorExtensions.rust.when.openProperties}}
             additional_properties: std::collections::HashMap::new(),
-{{/vendorExtensions.rust.open}}
+{{/vendorExtensions.rust.when.openProperties}}
         }
     }
 {{#vars}}
@@ -241,14 +241,14 @@ impl {{classname}} {
 {{/vendorExtensions.rust.plain}}
 {{/vendorExtensions.rust.decided}}
 {{/vars}}
-{{#vendorExtensions.rust.open}}
+{{#vendorExtensions.rust.when.openProperties}}
 
     /// Returns this value with its additional properties replaced.
     pub fn with_additional_properties(mut self, additional_properties: std::collections::HashMap<String, {{{additionalPropertiesType}}}>) -> Self {
         self.additional_properties = additional_properties;
         self
     }
-{{/vendorExtensions.rust.open}}
+{{/vendorExtensions.rust.when.openProperties}}
 }
 {{#vendorExtensions.rust.writtenDefault}}
 
@@ -290,14 +290,14 @@ impl {{builtin.Default}} for {{classname}} {
 {{/vendorExtensions.rust.optionalEmpty}}
 {{/vendorExtensions.rust.decided}}
 {{/vars}}
-{{#vendorExtensions.rust.open}}
+{{#vendorExtensions.rust.when.openProperties}}
             additional_properties: std::collections::HashMap::new(),
-{{/vendorExtensions.rust.open}}
+{{/vendorExtensions.rust.when.openProperties}}
         }
     }
 }
 {{/vendorExtensions.rust.writtenDefault}}
-{{/vendorExtensions.rust.withFields}}
+{{/vendorExtensions.rust.when.hasFields}}
 {{/vendorExtensions.rust.struct}}
 {{#vendorExtensions.rust.exclusiveUnion}}
 {{#vendorExtensions.rust.descriptions}}
@@ -323,7 +323,7 @@ impl {{builtin.Default}} for {{classname}} {
  * discriminator as a plain `String` (so any value parses). Instead
  * we read the discriminator field, match against the spec's
  * declared mapping, and return an `Err` on unknown values. */
-#[derive(Debug, Clone, PartialEq, {{#vendorExtensions.rust.hashable}}Eq, Hash, {{/vendorExtensions.rust.hashable}}serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, {{#vendorExtensions.rust.when.hashable}}Eq, Hash, {{/vendorExtensions.rust.when.hashable}}serde::Serialize)]
 #[serde(untagged)]
 pub enum {{classname}} {
 {{#variants}}
@@ -348,14 +348,14 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         /* defaultMapping (D187): a missing or unlisted value is the default variant. */
         let discriminator = found.unwrap_or_default();
 {{/vendorExtensions.rust.defaultVariants}}
-{{#vendorExtensions.rust.noDefaultVariant}}
+{{#vendorExtensions.rust.unless.discriminatorDefault}}
         let discriminator = found.ok_or_else(|| {
             D::Error::custom(
                 "missing discriminator field `{{{vendorExtensions.rust.tagKey}}}` for {{classname}}"
                     .to_string(),
             )
         })?;
-{{/vendorExtensions.rust.noDefaultVariant}}
+{{/vendorExtensions.rust.unless.discriminatorDefault}}
         match discriminator {
 {{#allMapping}}
             "{{{value}}}" => crate::object_serializer::from_json_text::<{{{variantType}}}>(&text)
@@ -367,12 +367,12 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
                 .map({{classname}}::{{.}})
                 .map_err(D::Error::custom),
 {{/vendorExtensions.rust.defaultVariants}}
-{{#vendorExtensions.rust.noDefaultVariant}}
+{{#vendorExtensions.rust.unless.discriminatorDefault}}
             other => Err(D::Error::custom(format!(
                 "unknown discriminator value `{}` for {{classname}}",
                 other
             ))),
-{{/vendorExtensions.rust.noDefaultVariant}}
+{{/vendorExtensions.rust.unless.discriminatorDefault}}
         }
     }
 }
@@ -392,7 +392,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
     scalar byte variant before the array variant, so a base64 STRING matches the
     scalar `Vec<u8>` first (the base64::vec deserializer expects a JSON array and
     rejects a string), never being mis-parsed element-by-element into a list. }}
-#[derive(Debug, Clone, PartialEq, {{#vendorExtensions.rust.hashable}}Eq, Hash, {{/vendorExtensions.rust.hashable}}serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, {{#vendorExtensions.rust.when.hashable}}Eq, Hash, {{/vendorExtensions.rust.when.hashable}}serde::Serialize)]
 #[serde(untagged)]
 pub enum {{classname}} {
 {{#vendorExtensions.rust.decodedVariants}}
@@ -474,7 +474,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
  * discriminator as a plain `String` (so any value parses). Instead
  * we read the discriminator field, match against the spec's
  * declared mapping, and return an `Err` on unknown values. */
-#[derive(Debug, Clone, PartialEq, {{#vendorExtensions.rust.hashable}}Eq, Hash, {{/vendorExtensions.rust.hashable}}serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, {{#vendorExtensions.rust.when.hashable}}Eq, Hash, {{/vendorExtensions.rust.when.hashable}}serde::Serialize)]
 #[serde(untagged)]
 pub enum {{classname}} {
 {{#variants}}
@@ -499,14 +499,14 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         /* defaultMapping (D187): a missing or unlisted value is the default variant. */
         let discriminator = found.unwrap_or_default();
 {{/vendorExtensions.rust.defaultVariants}}
-{{#vendorExtensions.rust.noDefaultVariant}}
+{{#vendorExtensions.rust.unless.discriminatorDefault}}
         let discriminator = found.ok_or_else(|| {
             D::Error::custom(
                 "missing discriminator field `{{{vendorExtensions.rust.tagKey}}}` for {{classname}}"
                     .to_string(),
             )
         })?;
-{{/vendorExtensions.rust.noDefaultVariant}}
+{{/vendorExtensions.rust.unless.discriminatorDefault}}
         match discriminator {
 {{#allMapping}}
             "{{{value}}}" => crate::object_serializer::from_json_text::<{{{variantType}}}>(&text)
@@ -518,12 +518,12 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
                 .map({{classname}}::{{.}})
                 .map_err(D::Error::custom),
 {{/vendorExtensions.rust.defaultVariants}}
-{{#vendorExtensions.rust.noDefaultVariant}}
+{{#vendorExtensions.rust.unless.discriminatorDefault}}
             other => Err(D::Error::custom(format!(
                 "unknown discriminator value `{}` for {{classname}}",
                 other
             ))),
-{{/vendorExtensions.rust.noDefaultVariant}}
+{{/vendorExtensions.rust.unless.discriminatorDefault}}
         }
     }
 }
@@ -551,7 +551,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
     `#[serde(flatten)]` per member would emit a shared key TWICE (a duplicate
     JSON key) when two members declare it; the merge collapses it to a single
     key, with the last-declared member winning on a collision. }}
-#[derive(Debug, Clone, PartialEq, {{#vendorExtensions.rust.hashable}}Eq, Hash, {{/vendorExtensions.rust.hashable}}Default)]
+#[derive(Debug, Clone, PartialEq, {{#vendorExtensions.rust.when.hashable}}Eq, Hash, {{/vendorExtensions.rust.when.hashable}}Default)]
 pub struct {{classname}} {
 {{#variants}}
     /// The `{{{typeText}}}` view of this anyOf, present when the payload

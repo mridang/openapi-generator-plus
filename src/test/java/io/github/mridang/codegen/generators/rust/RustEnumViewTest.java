@@ -36,7 +36,7 @@ class RustEnumViewTest {
     void aStringEnumIsWrittenInTheStringForm() {
         final RustEnumView view = view(enumOf("on", "off"));
         assertEquals(YES, view.stringForm());
-        assertEquals(NO, view.integerForm());
+        assertEquals(NO, view.when().getOrDefault("integerEnum", List.of()));
         assertEquals(NO, view.rawForm());
         assertEquals("Status", view.typeName());
     }
@@ -44,7 +44,7 @@ class RustEnumViewTest {
     @Test
     void anEnumOfItsOwnIsStandalone() {
         final RustEnumView view = view(enumOf("on", "off"));
-        assertEquals(YES, view.standalone());
+        assertEquals(YES, view.unless().getOrDefault("declaringField", List.of()));
         assertEquals(List.of(), view.declaringFields());
     }
 

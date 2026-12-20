@@ -234,8 +234,14 @@ public final class ElixirModelBlocks {
         return rows;
     }
 
-    public List<Boolean> exDiscriminatedBases() {
-        return OptionalBlock.when(view().discriminatedBase());
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(view());
+    }
+
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(view());
     }
 
     public int arity() {
@@ -343,9 +349,6 @@ public final class ElixirModelBlocks {
         return rows;
     }
 
-    public List<Boolean> exOpenProperties() {
-        return OptionalBlock.when(view().openProperties());
-    }
 
     public List<Map<String, Object>> exTypedAdditionalProperties() {
         if (!view().typedAdditionalProperties()) {
@@ -359,19 +362,10 @@ public final class ElixirModelBlocks {
         return List.of(row);
     }
 
-    public List<Boolean> exClosures() {
-        return OptionalBlock.when(view().closed());
-    }
 
-    public List<Boolean> exRequiredBlocks() {
-        return OptionalBlock.when(view().hasRequired());
-    }
 
     public List<Map<String, Object>> exEnforcedFields() {
         return fieldRows(view().enforcedFields());
     }
 
-    public List<Boolean> exSecretBlocks() {
-        return OptionalBlock.when(view().hasSecrets());
-    }
 }

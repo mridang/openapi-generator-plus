@@ -33,8 +33,14 @@ public final class RustEnumView {
         return RustTexts.text(decided.rawType());
     }
 
-    public List<Boolean> integerForm() {
-        return OptionalBlock.when(decided.integerEnum());
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided);
+    }
+
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided);
     }
 
     public List<Boolean> rawForm() {
@@ -51,9 +57,6 @@ public final class RustEnumView {
         return OptionalBlock.of(OptionalBlock.isSet(field) ? field : null);
     }
 
-    public List<Boolean> standalone() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decided.declaringField()));
-    }
 
     public List<String> descriptions() {
         return OptionalBlock.of(

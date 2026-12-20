@@ -24,20 +24,17 @@ public final class GoResponseHeadersView {
         this.headers = Collections.unmodifiableList(views);
     }
 
-    /** One item when a value is parsed, which needs the fmt package. */
-    public List<Boolean> fmtImports() {
-        return OptionalBlock.when(decided.usesParser());
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided);
     }
 
-    /** One item when a number is parsed, which needs the strconv package. */
-    public List<Boolean> strconvImports() {
-        return OptionalBlock.when(decided.usesNumeric());
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided);
     }
 
-    /** One item when a date-time is parsed, which needs the models package. */
-    public List<Boolean> modelsImports() {
-        return OptionalBlock.when(decided.usesDateTime());
-    }
+
 
     /** The declared headers, in order. */
     public List<Header> all() {

@@ -65,10 +65,10 @@ class JavaOperationViewTest {
     @Test
     void exactlyOneOfReturningAndReturningNothingIsPrinted() {
         assertEquals(NO, view.returning());
-        assertEquals(YES, view.returningNothing());
+        assertEquals(YES, view.unless().getOrDefault("callReturns", List.of()));
         operation.returnType = "Pet";
         assertEquals(YES, view.returning());
-        assertEquals(NO, view.returningNothing());
+        assertEquals(NO, view.unless().getOrDefault("callReturns", List.of()));
     }
 
     @Test
@@ -194,7 +194,7 @@ class JavaOperationViewTest {
         assertEquals(YES, view.requirementAuth());
         assertEquals(NO, view.schemeAuth());
         decorators.put("securityNone", true);
-        assertEquals(YES, view.anonymousAuth());
+        assertEquals(YES, view.when().getOrDefault("callAnonymous", List.of()));
         assertEquals(NO, view.requirementAuth());
     }
 
@@ -204,7 +204,7 @@ class JavaOperationViewTest {
         operation.bodyParam = new CodegenParameter();
         assertEquals(List.of(operation.bodyParam), view.directBody());
         operation.formParams = List.of(new CodegenParameter());
-        assertEquals(YES, view.formBody());
+        assertEquals(YES, view.when().getOrDefault("getHasFormParams", List.of()));
         assertEquals(List.of(), view.directBody());
         assertEquals(NO, view.noBody());
     }
@@ -224,20 +224,20 @@ class JavaOperationViewTest {
 
     @Test
     void streamCasesComeInComplementaryPairs() {
-        assertEquals(YES, view.ordinary());
-        assertEquals(YES, view.streamUntyped());
-        assertEquals(YES, view.jsonLines());
-        assertEquals(YES, view.decoded());
+        assertEquals(YES, view.unless().getOrDefault("callStreamOnly", List.of()));
+        assertEquals(YES, view.unless().getOrDefault("callStreamTyped", List.of()));
+        assertEquals(YES, view.unless().getOrDefault("callStreamsSse", List.of()));
+        assertEquals(YES, view.unless().getOrDefault("callStreamsBinary", List.of()));
         decorators.put("streamOnly", true);
         decorators.put("streamTyped", true);
         decorators.put("streamsSse", true);
         decorators.put("streamsBinary", true);
-        assertEquals(YES, view.streamOnly());
-        assertEquals(YES, view.streamTyped());
-        assertEquals(YES, view.serverSentEvents());
-        assertEquals(YES, view.binary());
-        assertEquals(NO, view.ordinary());
-        assertEquals(NO, view.decoded());
+        assertEquals(YES, view.when().getOrDefault("callStreamOnly", List.of()));
+        assertEquals(YES, view.when().getOrDefault("callStreamTyped", List.of()));
+        assertEquals(YES, view.when().getOrDefault("callStreamsSse", List.of()));
+        assertEquals(YES, view.when().getOrDefault("callStreamsBinary", List.of()));
+        assertEquals(NO, view.unless().getOrDefault("callStreamOnly", List.of()));
+        assertEquals(NO, view.unless().getOrDefault("callStreamsBinary", List.of()));
     }
 
     @Test
@@ -262,14 +262,14 @@ class JavaOperationViewTest {
 
     @Test
     void settingsAndOptionsCases() {
-        assertEquals(YES, view.noSettings());
+        assertEquals(YES, view.unless().getOrDefault("callPassesSettings", List.of()));
         assertEquals(NO, view.rawQueryReset());
         decorators.put("optionsParamRequired", true);
-        assertEquals(YES, view.settings());
+        assertEquals(YES, view.when().getOrDefault("callPassesSettings", List.of()));
         assertEquals(YES, view.mandatoryOptions());
         assertEquals(YES, view.rawQueryReset());
         decorators.put("optionsArgOptional", true);
-        assertEquals(YES, view.optionalOptions());
+        assertEquals(YES, view.when().getOrDefault("callOptionsOptional", List.of()));
         assertEquals(NO, view.mandatoryOptions());
     }
 
@@ -282,11 +282,11 @@ class JavaOperationViewTest {
 
     @Test
     void errorFactoriesAreSeparatedByTheirTrail() {
-        assertEquals(YES, view.untypedErrors());
-        assertEquals(NO, view.typedErrors());
+        assertEquals(YES, view.unless().getOrDefault("callTypedErrors", List.of()));
+        assertEquals(NO, view.when().getOrDefault("callTypedErrors", List.of()));
         decorators.put("hasErrorSchemaResponses", true);
         decorators.put("errorSchemaResponses", List.of(Map.of("status", "400"), Map.of("status", "404", "isLast", true)));
-        assertEquals(YES, view.typedErrors());
+        assertEquals(YES, view.when().getOrDefault("callTypedErrors", List.of()));
         assertEquals(",", view.errorFactories().get(0).get("trail"));
         assertEquals("", view.errorFactories().get(1).get("trail"));
     }
@@ -301,16 +301,16 @@ class JavaOperationViewTest {
                 Map.of("lastBranch", List.of(last))), view.successBranches());
         assertEquals(YES, view.noStatusDecoder());
         decorators.put("hasMultiple2xx", true);
-        assertEquals(YES, view.multipleSuccesses());
+        assertEquals(YES, view.when().getOrDefault("callMultipleSuccesses", List.of()));
         assertEquals(YES, view.statusDecoder());
     }
 
     @Test
     void pagingCasesFollowTheDecidedPagination() {
-        assertEquals(NO, view.paged());
+        assertEquals(NO, view.when().getOrDefault("callPaged", List.of()));
         assertEquals(YES, view.plainInfoMethod());
         decorators.put("hasPagesMethod", true);
-        assertEquals(YES, view.paged());
+        assertEquals(YES, view.when().getOrDefault("callPaged", List.of()));
         decorators.put("pagination", Map.of("isToken", true));
         assertEquals(YES, view.tokenPaging());
         decorators.put("pagination", Map.of("isId", true));

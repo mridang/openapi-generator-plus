@@ -23,10 +23,10 @@ class GoSchemeViewTest {
 
   @Test
   void theConstructorIsFallibleOrNot() {
-    assertThat(view(Map.of("fallible", true)).fallibleConstructors()).hasSize(1);
-    assertThat(view(Map.of("fallible", true)).infallibleConstructors()).isEmpty();
-    assertThat(view(Map.of("fallible", false)).infallibleConstructors()).hasSize(1);
-    assertThat(view(Map.of("hasEnvVars", true)).environmentReads()).hasSize(1);
+    assertThat(view(Map.of("fallible", true)).when().getOrDefault("fallible", List.of())).hasSize(1);
+    assertThat(view(Map.of("fallible", true)).unless().getOrDefault("fallible", List.of())).isEmpty();
+    assertThat(view(Map.of("fallible", false)).unless().getOrDefault("fallible", List.of())).hasSize(1);
+    assertThat(view(Map.of("hasEnvVars", true)).when().getOrDefault("hasEnvVars", List.of())).hasSize(1);
     assertThat(view(Map.of("isBearer", true)).bearers()).hasSize(1);
     assertThat(view(Map.of("isBearer", false)).bearers()).isEmpty();
   }

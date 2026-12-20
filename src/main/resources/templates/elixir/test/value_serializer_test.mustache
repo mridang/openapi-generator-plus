@@ -1,4 +1,4 @@
-{{#elixirView.tests}}
+{{#elixirView.when.generateTests}}
 defmodule {{moduleName}}.ValueSerializerTest do
   use ExUnit.Case, async: true
 
@@ -1014,4 +1014,4 @@ defmodule {{moduleName}}.ValueSerializerTest do
   end
 
 end
-{{/elixirView.tests}}
+{{/elixirView.when.generateTests}}

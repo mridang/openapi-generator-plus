@@ -69,7 +69,7 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
 {{/undefaulted}}
         }
 {{/mappings}}
-{{#unmapped}}
+{{#unless.discriminatedByMapping}}
         let container = try decoder.singleValueContainer()
         let data = try container.decode(AnyCodable.self)
         let rawData = try ObjectSerializer.encodeToData(data)
@@ -92,7 +92,7 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
                 debugDescription: "Data does not match any oneOf schemas for {{modelName}}"
             )
         )
-{{/unmapped}}
+{{/unless.discriminatedByMapping}}
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -104,7 +104,7 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
            container instead applies the configured .base64 strategy, so a byte
            variant rides the wire as a base64 string (and an array of byte values
            as an array of base64 strings), matching the bare format:byte field. */
-        switch {{#tupleVariants}}Self.encodableValue(_value){{/tupleVariants}}{{#plainVariants}}_value{{/plainVariants}} {
+        switch {{#when.hasTupleVariant}}Self.encodableValue(_value){{/when.hasTupleVariant}}{{#unless.hasTupleVariant}}_value{{/unless.hasTupleVariant}} {
         case let bytes as Data:
             try container.encode(bytes)
         case let byteArrays as [Data]:
@@ -116,7 +116,7 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
         }
     }
 
-{{#tupleVariants}}
+{{#when.hasTupleVariant}}
 
     /* A tuple variant is written through its box, because a tuple is not Encodable. */
     private static func encodableValue(_ value: Any) -> Any {
@@ -131,7 +131,7 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
             return value
         }
     }
-{{/tupleVariants}}
+{{/when.hasTupleVariant}}
     /// Returns the matched value of the union type.
     public func actualInstance() -> Any {
         return _value

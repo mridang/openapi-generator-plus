@@ -1,7 +1,7 @@
 {{! A decided enum: a model of its own, or one a model's property declares. }}
-{{#integerForm}}
+{{#when.integerEnum}}
 {{>integer_enum}}
-{{/integerForm}}
+{{/when.integerEnum}}
 {{#rawForm}}
 {{>raw_enum}}
 {{/rawForm}}
@@ -54,7 +54,7 @@ impl<'de> serde::Deserialize<'de> for {{typeName}} {
         }
     }
 }
-{{#standalone}}
+{{#unless.declaringField}}
 
 impl {{typeName}} {
     /// Returns all allowed values of {{typeName}}.
@@ -66,6 +66,6 @@ impl {{typeName}} {
         ]
     }
 }
-{{/standalone}}
+{{/unless.declaringField}}
 {{/stringForm}}
 

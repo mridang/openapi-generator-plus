@@ -16,29 +16,29 @@ namespace {{packageName}}.{{apiPackage}};
 public interface I{{classname}}
 {
 {{#operation}}
-{{#vendorExtensions.cs.streamOnlyMethods}}
-    /// <summary>The <c>{{operationId}}</c> operation as a stream of {{#vendorExtensions.cs.sseStreams}}server-sent events{{/vendorExtensions.cs.sseStreams}}{{#vendorExtensions.cs.jsonLinesStreams}}JSON Lines items{{/vendorExtensions.cs.jsonLinesStreams}}.</summary>
+{{#vendorExtensions.cs.when.callStreamOnly}}
+    /// <summary>The <c>{{operationId}}</c> operation as a stream of {{#vendorExtensions.cs.when.callStreamsSse}}server-sent events{{/vendorExtensions.cs.when.callStreamsSse}}{{#vendorExtensions.cs.when.callStreamsJsonLines}}JSON Lines items{{/vendorExtensions.cs.when.callStreamsJsonLines}}.</summary>
 {{#vendorExtensions.cs.deprecations}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.cs.deprecations}}
-    {{builtin.Task}}<{{{returnType}}}> {{operationId}}StreamAsync({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.contentSelectors}}, string? requestContentType = null{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}{{#vendorExtensions.cs.streamOnlyMethods}}StreamOptions? streamOptions = null, {{/vendorExtensions.cs.streamOnlyMethods}}CancellationToken cancellationToken = default);
-{{/vendorExtensions.cs.streamOnlyMethods}}
-{{#vendorExtensions.cs.bufferedMethods}}
+    {{builtin.Task}}<{{{returnType}}}> {{operationId}}StreamAsync({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.when.callSelectsContentType}}, string? requestContentType = null{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}{{#vendorExtensions.cs.when.callStreamOnly}}StreamOptions? streamOptions = null, {{/vendorExtensions.cs.when.callStreamOnly}}CancellationToken cancellationToken = default);
+{{/vendorExtensions.cs.when.callStreamOnly}}
+{{#vendorExtensions.cs.unless.callStreamOnly}}
     /// <summary>The <c>{{operationId}}</c> operation.</summary>
 {{#vendorExtensions.cs.deprecations}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.cs.deprecations}}
-    {{builtin.Task}}{{#vendorExtensions.cs.taskResults}}<{{{.}}}>{{/vendorExtensions.cs.taskResults}} {{operationId}}Async({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.contentSelectors}}, string? requestContentType = null{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}CancellationToken cancellationToken = default);
+    {{builtin.Task}}{{#vendorExtensions.cs.taskResults}}<{{{.}}}>{{/vendorExtensions.cs.taskResults}} {{operationId}}Async({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.when.callSelectsContentType}}, string? requestContentType = null{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}CancellationToken cancellationToken = default);
 
     /// <summary>The <c>{{operationId}}</c> operation with its status code, headers and body.</summary>
 {{#vendorExtensions.cs.deprecations}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.cs.deprecations}}
-    {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.contentSelectors}}, string? requestContentType = null{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}CancellationToken cancellationToken = default);
-{{#vendorExtensions.cs.pagedMethods}}
+    {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.when.callSelectsContentType}}, string? requestContentType = null{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}CancellationToken cancellationToken = default);
+{{#vendorExtensions.cs.when.callPaged}}
 {{>api/operation_pages_interface}}
-{{/vendorExtensions.cs.pagedMethods}}
-{{/vendorExtensions.cs.bufferedMethods}}
+{{/vendorExtensions.cs.when.callPaged}}
+{{/vendorExtensions.cs.unless.callStreamOnly}}
 {{#vendorExtensions.csFollowed}}
 
 {{/vendorExtensions.csFollowed}}

@@ -62,9 +62,14 @@ public final class DartModelView {
         out.put("undescribed", OptionalBlock.when(!has(model.description)));
     }
 
-    /** Printed when the model is not a tuple: the imports and the declaration of its class. */
-    public List<Boolean> classFile() {
-        return OptionalBlock.when(!decided().positional());
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided());
+    }
+
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided());
     }
 
     /** The tuple the model declares. */

@@ -1,4 +1,4 @@
-{{#elixirView.tests}}
+{{#elixirView.when.generateTests}}
 defmodule {{moduleName}}.Auth.BasicAuthenticatorTest do
   use ExUnit.Case, async: true
 
@@ -376,4 +376,4 @@ defmodule {{moduleName}}.Auth.BasicAuthenticatorTest do
 {{/decided.clientWhen.hasDigestAuth}}
 
 end
-{{/elixirView.tests}}
+{{/elixirView.when.generateTests}}

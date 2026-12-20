@@ -40,10 +40,10 @@ class RustOperationViewTest {
 
     @Test
     void aStreamOnlyOperationHasNoBufferedForm() {
-        assertEquals(YES, view.buffered());
+        assertEquals(YES, view.unless().getOrDefault("opStreamOnly", List.of()));
         decisions.put("streamOnly", true);
-        assertEquals(YES, view.streamOnly());
-        assertEquals(NO, view.buffered());
+        assertEquals(YES, view.when().getOrDefault("opStreamOnly", List.of()));
+        assertEquals(NO, view.unless().getOrDefault("opStreamOnly", List.of()));
     }
 
     @Test
@@ -67,18 +67,18 @@ class RustOperationViewTest {
 
     @Test
     void theFlagBlocksFollowTheDecisions() {
-        assertEquals(NO, view.scopeNotes());
+        assertEquals(NO, view.when().getOrDefault("opHasScopeSummary", List.of()));
         assertEquals(NO, view.deprecations());
-        assertEquals(NO, view.exampleBreaks());
-        assertEquals(NO, view.extensionBreaks());
+        assertEquals(NO, view.when().getOrDefault("opHasOperationExamples", List.of()));
+        assertEquals(NO, view.when().getOrDefault("opHasExposedExtensions", List.of()));
         decisions.put("hasScopeSummary", true);
         decisions.put("hasOperationExamples", true);
         decisions.put("hasExposedExtensions", true);
         op.isDeprecated = true;
-        assertEquals(YES, view.scopeNotes());
+        assertEquals(YES, view.when().getOrDefault("opHasScopeSummary", List.of()));
         assertEquals(YES, view.deprecations());
-        assertEquals(YES, view.exampleBreaks());
-        assertEquals(YES, view.extensionBreaks());
+        assertEquals(YES, view.when().getOrDefault("opHasOperationExamples", List.of()));
+        assertEquals(YES, view.when().getOrDefault("opHasExposedExtensions", List.of()));
     }
 
     @Test
@@ -125,19 +125,19 @@ class RustOperationViewTest {
 
     @Test
     void aMediaRangeIsMatchedByPrefix() {
-        assertEquals(YES, view.exactConsumes());
+        assertEquals(YES, view.unless().getOrDefault("opHasMediaRangeConsumes", List.of()));
         decisions.put("hasMediaRangeConsumes", true);
         decisions.put("mediaRangePrefixes", List.of(Map.of("prefix", "image/")));
-        assertEquals(YES, view.mediaRangeConsumes());
+        assertEquals(YES, view.when().getOrDefault("opHasMediaRangeConsumes", List.of()));
         assertEquals(List.of(Map.of("prefix", "image/", "separator", "")), view.mediaRangePrefixes());
     }
 
     @Test
     void anErrorResponseIsDocumentedWithOrWithoutItsSchema() {
-        assertEquals(NO, view.errorSection());
+        assertEquals(NO, view.when().getOrDefault("opHasErrorResponses", List.of()));
         decisions.put("hasErrorResponses", true);
         decisions.put("errorResponses", List.of(Map.of("hasSchema", true), Map.of("hasSchema", false)));
-        assertEquals(YES, view.errorSection());
+        assertEquals(YES, view.when().getOrDefault("opHasErrorResponses", List.of()));
         assertEquals(YES, view.errorResponses().get(0).get("withSchema"));
         assertEquals(YES, view.errorResponses().get(1).get("withoutSchema"));
     }
@@ -155,13 +155,13 @@ class RustOperationViewTest {
 
     @Test
     void theAuthenticationLines() {
-        assertEquals(YES, view.unauthenticated());
+        assertEquals(YES, view.unless().getOrDefault("opAuthMethods", List.of()));
         assertEquals(YES, view.securityInherited());
         decisions.put("securityNone", true);
         assertEquals(YES, view.securityNone());
         assertEquals(NO, view.securityInherited());
         op.hasAuthMethods = true;
-        assertEquals(YES, view.authenticated());
+        assertEquals(YES, view.when().getOrDefault("opAuthMethods", List.of()));
         assertEquals(NO, view.securityNone());
     }
 
@@ -186,9 +186,9 @@ class RustOperationViewTest {
 
     @Test
     void cookiesAreBuiltOnlyWhenThereAreSome() {
-        assertEquals(NO, view.cookies());
+        assertEquals(NO, view.when().getOrDefault("getHasCookieParams", List.of()));
         op.cookieParams = List.of(parameter("c", false));
-        assertEquals(YES, view.cookies());
+        assertEquals(YES, view.when().getOrDefault("getHasCookieParams", List.of()));
     }
 
     @Test
@@ -203,9 +203,9 @@ class RustOperationViewTest {
 
     @Test
     void aMultipartBodyIsRequiredOrNot() {
-        assertEquals(YES, view.optionalMultipartBody());
+        assertEquals(YES, view.unless().getOrDefault("opRequiredMultipartBody", List.of()));
         decisions.put("requiredMultipartBody", true);
-        assertEquals(YES, view.requiredMultipartBody());
+        assertEquals(YES, view.when().getOrDefault("opRequiredMultipartBody", List.of()));
     }
 
     @Test
@@ -263,27 +263,27 @@ class RustOperationViewTest {
 
     @Test
     void theErrorSchemaTable() {
-        assertEquals(YES, view.noErrorSchemas());
+        assertEquals(YES, view.unless().getOrDefault("opHasErrorSchemaResponses", List.of()));
         decisions.put("hasErrorSchemaResponses", true);
-        assertEquals(YES, view.errorSchemas());
+        assertEquals(YES, view.when().getOrDefault("opHasErrorSchemaResponses", List.of()));
     }
 
     @Test
     void theKindOfStream() {
-        assertEquals(NO, view.streamsBinary());
-        assertEquals(NO, view.streamsJsonLines());
-        assertEquals(NO, view.streamsSse());
-        assertEquals(YES, view.rawItems());
-        assertEquals(NO, view.typedItems());
+        assertEquals(NO, view.when().getOrDefault("opStreamsBinary", List.of()));
+        assertEquals(NO, view.when().getOrDefault("opStreamsJsonLines", List.of()));
+        assertEquals(NO, view.when().getOrDefault("opStreamsSse", List.of()));
+        assertEquals(YES, view.unless().getOrDefault("opStreamTyped", List.of()));
+        assertEquals(NO, view.when().getOrDefault("opStreamTyped", List.of()));
         decisions.put("streamsBinary", true);
         decisions.put("streamsJsonLines", true);
         decisions.put("streamsSse", true);
         decisions.put("streamTyped", true);
-        assertEquals(YES, view.streamsBinary());
-        assertEquals(YES, view.streamsJsonLines());
-        assertEquals(YES, view.streamsSse());
-        assertEquals(NO, view.rawItems());
-        assertEquals(YES, view.typedItems());
+        assertEquals(YES, view.when().getOrDefault("opStreamsBinary", List.of()));
+        assertEquals(YES, view.when().getOrDefault("opStreamsJsonLines", List.of()));
+        assertEquals(YES, view.when().getOrDefault("opStreamsSse", List.of()));
+        assertEquals(NO, view.unless().getOrDefault("opStreamTyped", List.of()));
+        assertEquals(YES, view.when().getOrDefault("opStreamTyped", List.of()));
     }
 
     @Test
@@ -314,19 +314,19 @@ class RustOperationViewTest {
     @Test
     void theKindOfPagination() {
         paging("isToken");
-        assertEquals(YES, view.pagingToken());
+        assertEquals(YES, view.when().getOrDefault("pagingToken", List.of()));
         assertEquals(YES, view.cursorPaged());
         assertEquals(YES, view.alwaysMore());
         paging("isId");
-        assertEquals(YES, view.pagingId());
+        assertEquals(YES, view.when().getOrDefault("pagingId", List.of()));
         paging("isOffset");
-        assertEquals(YES, view.pagingOffset());
+        assertEquals(YES, view.when().getOrDefault("pagingOffset", List.of()));
         paging("isPage");
-        assertEquals(YES, view.pagingPage());
+        assertEquals(YES, view.when().getOrDefault("pagingPage", List.of()));
         paging("isLink");
-        assertEquals(YES, view.pagingLink());
+        assertEquals(YES, view.when().getOrDefault("pagingLink", List.of()));
         paging("isBody");
-        assertEquals(YES, view.pagingBody());
+        assertEquals(YES, view.when().getOrDefault("pagingBody", List.of()));
         paging("isUrlPaged");
         assertEquals(YES, view.urlPaged());
     }
@@ -334,19 +334,19 @@ class RustOperationViewTest {
     @Test
     void theListEndsOnTheHasMoreFlagWhenThereIsOne() {
         decisions.put("hasPagesMethod", true);
-        assertEquals(YES, view.pagesMethod());
-        assertEquals(NO, view.hasMore());
+        assertEquals(YES, view.when().getOrDefault("opHasPagesMethod", List.of()));
+        assertEquals(NO, view.when().getOrDefault("pagingHasHasMore", List.of()));
         paging("hasHasMore");
-        assertEquals(YES, view.hasMore());
+        assertEquals(YES, view.when().getOrDefault("pagingHasHasMore", List.of()));
         assertEquals(YES, view.readsHasMore());
         assertEquals(NO, view.alwaysMore());
     }
 
     @Test
     void theItemsAreTheBodyOrAProperty() {
-        assertEquals(YES, view.itemsFromProperty());
+        assertEquals(YES, view.unless().getOrDefault("pagingItemsFromBody", List.of()));
         paging("itemsFromBody");
-        assertEquals(YES, view.itemsFromBody());
+        assertEquals(YES, view.when().getOrDefault("pagingItemsFromBody", List.of()));
     }
 
     @Test
@@ -369,9 +369,9 @@ class RustOperationViewTest {
 
     @Test
     void theScopeColumnIsFilledOrNot() {
-        assertEquals(YES, view.noScopeNotes());
+        assertEquals(YES, view.unless().getOrDefault("opHasScopeSummary", List.of()));
         decisions.put("hasScopeSummary", true);
-        assertEquals(NO, view.noScopeNotes());
+        assertEquals(NO, view.unless().getOrDefault("opHasScopeSummary", List.of()));
     }
 
     @Test

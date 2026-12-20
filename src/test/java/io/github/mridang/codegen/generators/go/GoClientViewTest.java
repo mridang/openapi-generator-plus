@@ -32,10 +32,10 @@ class GoClientViewTest {
 
   @Test
   void theValidatorIsOneOfTwoBlocks() {
-    assertThat(view(Map.of("hasConstraintModels", true)).constrained()).hasSize(1);
-    assertThat(view(Map.of("hasConstraintModels", true)).unconstrained()).isEmpty();
-    assertThat(view(Map.of()).constrained()).isEmpty();
-    assertThat(view(Map.of()).unconstrained()).hasSize(1);
+    assertThat(view(Map.of("hasConstraintModels", true)).when().getOrDefault("clientHasConstraintModels", List.of())).hasSize(1);
+    assertThat(view(Map.of("hasConstraintModels", true)).unless().getOrDefault("clientHasConstraintModels", List.of())).isEmpty();
+    assertThat(view(Map.of()).when().getOrDefault("clientHasConstraintModels", List.of())).isEmpty();
+    assertThat(view(Map.of()).unless().getOrDefault("clientHasConstraintModels", List.of())).hasSize(1);
   }
 
   @Test
@@ -94,15 +94,15 @@ class GoClientViewTest {
   void theQuickstartCallsTheExampleOperationWhenThereIsOne() {
     final Map<String, Object> data = Map.of("hasExampleOperation", true, "exampleOperation", "op");
     assertThat(view(data).exampleOperations()).containsExactly("op");
-    assertThat(view(data).exampleCalls()).hasSize(1);
+    assertThat(view(data).when().getOrDefault("clientHasExampleOperation", List.of())).hasSize(1);
     assertThat(view(Map.of()).exampleOperations()).isEmpty();
-    assertThat(view(Map.of()).exampleCalls()).isEmpty();
+    assertThat(view(Map.of()).when().getOrDefault("clientHasExampleOperation", List.of())).isEmpty();
   }
 
   @Test
   void errorSchemaFactoriesExistOnlyWithErrorSchemas() {
-    assertThat(view(Map.of("hasErrorSchemas", true)).errorSchemaFactories()).hasSize(1);
-    assertThat(view(Map.of()).errorSchemaFactories()).isEmpty();
+    assertThat(view(Map.of("hasErrorSchemas", true)).when().getOrDefault("clientHasErrorSchemas", List.of())).hasSize(1);
+    assertThat(view(Map.of()).when().getOrDefault("clientHasErrorSchemas", List.of())).isEmpty();
   }
 
   @Test
@@ -127,10 +127,10 @@ class GoClientViewTest {
   void theSchemeGatedTestsFollowTheSchemes() {
     assertThat(view(Map.of("hasDigestAuth", true)).digest()).hasSize(1);
     assertThat(view(Map.of()).digest()).isEmpty();
-    assertThat(view(Map.of("hasApiKeyHeaderNames", true)).apiKeyHeaderTests()).hasSize(1);
-    assertThat(view(Map.of()).apiKeyHeaderTests()).isEmpty();
-    assertThat(view(Map.of("hasOAuth2DeviceAuthorization", true)).deviceFlows()).hasSize(1);
-    assertThat(view(Map.of()).deviceFlows()).isEmpty();
+    assertThat(view(Map.of("hasApiKeyHeaderNames", true)).when().getOrDefault("clientHasApiKeyHeaderNames", List.of())).hasSize(1);
+    assertThat(view(Map.of()).when().getOrDefault("clientHasApiKeyHeaderNames", List.of())).isEmpty();
+    assertThat(view(Map.of("hasOAuth2DeviceAuthorization", true)).when().getOrDefault("clientHasOAuth2DeviceAuthorization", List.of())).hasSize(1);
+    assertThat(view(Map.of()).when().getOrDefault("clientHasOAuth2DeviceAuthorization", List.of())).isEmpty();
   }
 
   @SuppressWarnings("unchecked")

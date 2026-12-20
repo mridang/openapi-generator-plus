@@ -27,19 +27,19 @@ class ElixirTemplateViewTest {
 
     @Test
     void printsTheDescriptionWhenThereIsOne() {
-        assertEquals(List.of(true), of(Map.of("appDescriptionProse", "x")).appDescriptions());
-        assertEquals(List.of(), of(Map.of()).appDescriptions());
+        assertEquals(List.of(true), of(Map.of("appDescriptionProse", "x")).when().getOrDefault("appDescriptionProse", List.of()));
+        assertEquals(List.of(), of(Map.of()).when().getOrDefault("appDescriptionProse", List.of()));
     }
 
     @Test
     void decidesTheTests() {
-        assertEquals(List.of(true), of(Map.of("generateTests", true)).tests());
-        assertEquals(List.of(), of(Map.of("generateTests", false)).tests());
+        assertEquals(List.of(true), of(Map.of("generateTests", true)).when().getOrDefault("generateTests", List.of()));
+        assertEquals(List.of(), of(Map.of("generateTests", false)).when().getOrDefault("generateTests", List.of()));
     }
 
     @Test
     void decidesTheExamples() {
-        assertEquals(List.of(true), of(Map.of("generateExamples", true)).examples());
-        assertEquals(List.of(), of(Map.of("generateExamples", false)).examples());
+        assertEquals(List.of(true), of(Map.of("generateExamples", true)).when().getOrDefault("generateExamples", List.of()));
+        assertEquals(List.of(), of(Map.of("generateExamples", false)).when().getOrDefault("generateExamples", List.of()));
     }
 }

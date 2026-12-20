@@ -33,9 +33,14 @@ public final class GoSchemeTestsView {
         return OptionalBlock.when(isSet(data.get("hasSchemeBasic")));
     }
 
-    /** One item when some scheme is a Bearer scheme. */
-    public List<Boolean> bearer() {
-        return OptionalBlock.when(isSet(data.get("hasSchemeBearer")));
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(data);
+    }
+
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(data);
     }
 
     /** One item when some scheme carries an API key. */
@@ -43,10 +48,6 @@ public final class GoSchemeTestsView {
         return OptionalBlock.when(isSet(data.get("hasSchemeApiKey")));
     }
 
-    /** One item when some scheme is OAuth2 or OpenID Connect. */
-    public List<Boolean> oauth() {
-        return OptionalBlock.when(isSet(data.get("hasSchemeOAuth")));
-    }
 
     /** One row per scheme under test, with the blocks it is printed in. */
     public List<Map<String, Object>> schemes() {

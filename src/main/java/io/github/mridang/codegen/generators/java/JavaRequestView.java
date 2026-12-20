@@ -139,9 +139,14 @@ public final class JavaRequestView {
         return cases(operation.headerParams, p -> decided(p).queryContent() ? "contentHeader" : "styledHeader");
     }
 
-    /** One item when the operation has cookie parameters. */
-    public List<Boolean> cookies() {
-        return OptionalBlock.when(operation.getHasCookieParams());
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(operation);
+    }
+
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(operation);
     }
 
     /** The cookie parameters, each under the way its value is written. */

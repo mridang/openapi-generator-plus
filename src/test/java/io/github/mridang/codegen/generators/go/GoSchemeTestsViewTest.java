@@ -20,8 +20,8 @@ class GoSchemeTestsViewTest {
   void theImportsFollowTheKindsOfScheme() {
     final GoSchemeTestsView view = view(Map.of("hasSchemeBasic", true, "hasSchemeOAuth", false));
     assertThat(view.basic()).hasSize(1);
-    assertThat(view.oauth()).isEmpty();
-    assertThat(view.bearer()).isEmpty();
+    assertThat(view.when().getOrDefault("hasSchemeOAuth", List.of())).isEmpty();
+    assertThat(view.when().getOrDefault("hasSchemeBearer", List.of())).isEmpty();
     assertThat(view.apiKey()).isEmpty();
   }
 

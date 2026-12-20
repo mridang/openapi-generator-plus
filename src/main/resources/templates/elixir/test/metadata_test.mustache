@@ -1,4 +1,4 @@
-{{#elixirView.tests}}
+{{#elixirView.when.generateTests}}
 defmodule {{moduleName}}.Models.MetadataTest do
   use ExUnit.Case, async: true
 
@@ -377,4 +377,4 @@ defmodule {{moduleName}}.Models.MetadataTest do
   end
 
 end
-{{/elixirView.tests}}
+{{/elixirView.when.generateTests}}

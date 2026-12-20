@@ -44,7 +44,7 @@ class GoResponseHeadersViewTest {
     assertEquals(OFF, header.parsedScalars());
     assertEquals(OFF, header.decided().when().getOrDefault("isArray", java.util.List.of()));
     assertEquals(List.of(), view.parsed());
-    assertEquals(OFF, view.fmtImports());
+    assertEquals(OFF, view.when().getOrDefault("usesParser", List.of()));
   }
 
   @Test
@@ -57,9 +57,9 @@ class GoResponseHeadersViewTest {
     assertEquals(ON, header.parsedScalars());
     assertEquals(ON, header.decided().when().getOrDefault("isInteger", java.util.List.of()));
     assertEquals(OFF, header.decided().when().getOrDefault("isLong", java.util.List.of()));
-    assertEquals(ON, view.fmtImports());
-    assertEquals(ON, view.strconvImports());
-    assertEquals(OFF, view.modelsImports());
+    assertEquals(ON, view.when().getOrDefault("usesParser", List.of()));
+    assertEquals(ON, view.when().getOrDefault("usesNumeric", List.of()));
+    assertEquals(OFF, view.when().getOrDefault("usesDateTime", List.of()));
   }
 
   @Test
@@ -68,7 +68,7 @@ class GoResponseHeadersViewTest {
     assertEquals(ON, view("A", h -> h.isNumber = true).all().get(0).decided().when().getOrDefault("isNumber", java.util.List.of()));
     assertEquals(ON, view("A", h -> h.isBoolean = true).all().get(0).decided().when().getOrDefault("isBoolean", java.util.List.of()));
     assertEquals(ON, view("A", h -> h.isDateTime = true).all().get(0).decided().when().getOrDefault("isDateTime", java.util.List.of()));
-    assertEquals(ON, view("A", h -> h.isDateTime = true).modelsImports());
+    assertEquals(ON, view("A", h -> h.isDateTime = true).when().getOrDefault("usesDateTime", List.of()));
   }
 
   @Test

@@ -22,19 +22,19 @@ class JavaResponseHeadersViewTest {
         assertEquals(List.of(), view.fields());
         assertEquals(List.of(), view.parser());
         assertEquals(List.of(), view.decimal());
-        assertEquals(List.of(), view.dateTime());
-        assertEquals(List.of(), view.splitList());
+        assertEquals(List.of(), view.when().getOrDefault("usesDateTime", List.of()));
+        assertEquals(List.of(), view.when().getOrDefault("hasSplitList", List.of()));
         assertEquals(List.of(), view.array());
-        assertEquals(List.of(), view.numeric());
-        assertEquals(List.of(), view.fractional());
-        assertEquals(List.of(), view.integral());
-        assertEquals(List.of(), view.scalar());
-        assertEquals(List.of(), view.setCookie());
+        assertEquals(List.of(), view.when().getOrDefault("usesNumeric", List.of()));
+        assertEquals(List.of(), view.when().getOrDefault("usesFractional", List.of()));
+        assertEquals(List.of(), view.when().getOrDefault("usesIntegral", List.of()));
+        assertEquals(List.of(), view.when().getOrDefault("hasScalar", List.of()));
+        assertEquals(List.of(), view.when().getOrDefault("hasSetCookie", List.of()));
         assertEquals(List.of(), view.integer());
-        assertEquals(List.of(), view.longInteger());
-        assertEquals(List.of(), view.bool());
-        assertEquals(List.of(), view.singlePrecision());
-        assertEquals(List.of(), view.doublePrecision());
-        assertEquals(List.of(), view.readers());
+        assertEquals(List.of(), view.when().getOrDefault("usesLong", List.of()));
+        assertEquals(List.of(), view.when().getOrDefault("usesBoolean", List.of()));
+        assertEquals(List.of(), view.when().getOrDefault("usesFloat", List.of()));
+        assertEquals(List.of(), view.when().getOrDefault("usesDouble", List.of()));
+        assertEquals(List.of(), view.when().getOrDefault("hasReaders", List.of()));
     }
 }

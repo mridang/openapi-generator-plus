@@ -350,9 +350,14 @@ public final class DartOperationView {
         return OptionalBlock.when(body instanceof DecidedParameter && OptionalBlock.isSet(((DecidedParameter) body).paramBinary()));
     }
 
-    /** Printed when the records of the stream are separated. */
-    public List<Boolean> recordSeparated() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opStreamRecordSeparated()));
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided());
+    }
+
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided());
     }
 
     /** What the call passes as its authenticator. */
@@ -363,10 +368,6 @@ public final class DartOperationView {
         return OptionalBlock.isSet(decided().opSecurityNone()) ? "noAuth" : "null";
     }
 
-    /** Printed when error responses decode into schemas. */
-    public List<Boolean> errorSchemas() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasErrorSchemaResponses()));
-    }
 
     /** The method of the base class that opens the typed stream. */
     public String streamInvoker() {
@@ -397,20 +398,8 @@ public final class DartOperationView {
                 ? List.of(Objects.toString(options.get("sseTerminator"), "")) : List.of();
     }
 
-    /** Printed when the response is returned as a byte stream. */
-    public List<Boolean> binary() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opStreamsBinary()));
-    }
 
-    /** Printed when the response is read in full. */
-    public List<Boolean> buffered() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decided().opStreamsBinary()));
-    }
 
-    /** Printed when the pages of the operation are fetched by URL. */
-    public List<Boolean> urlPaged() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().pagingUrlPaged()));
-    }
 
     /** Printed when each success status decodes as its own type. */
     public List<Boolean> decodedByStatus() {
@@ -442,50 +431,14 @@ public final class DartOperationView {
         return out;
     }
 
-    /** Printed when the list pages by a cursor token. */
-    public List<Boolean> tokenPaged() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().pagingToken()));
-    }
 
-    /** Printed when the list pages by the id of the last item. */
-    public List<Boolean> idPaged() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().pagingId()));
-    }
 
-    /** Printed when the list pages by offset. */
-    public List<Boolean> offsetPaged() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().pagingOffset()));
-    }
 
-    /** Printed when the list pages by page number. */
-    public List<Boolean> numberPaged() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().pagingPage()));
-    }
 
-    /** Printed when the list pages by the Link header. */
-    public List<Boolean> linkPaged() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().pagingLink()));
-    }
 
-    /** Printed when the list pages by a URL in the body. */
-    public List<Boolean> bodyPaged() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().pagingBody()));
-    }
 
-    /** Printed when a page says whether more follow. */
-    public List<Boolean> hasMore() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().pagingHasHasMore()));
-    }
 
-    /** Printed when the body of a page is its list of items. */
-    public List<Boolean> itemsAreBody() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().pagingItemsFromBody()));
-    }
 
-    /** Printed when the items of a page are a property of its body. */
-    public List<Boolean> itemsAreProperty() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decided().pagingItemsFromBody()));
-    }
 
     /** Printed when the next URL of a page is typed as a Uri. */
     public List<Boolean> nextUrlIsUri() {
@@ -629,15 +582,7 @@ public final class DartOperationView {
         return OptionalBlock.when(!op.getHasFormParams() && op.bodyParam == null);
     }
 
-    /** Printed when a chosen content type must be one of the declared ones. */
-    public List<Boolean> exactConsumes() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decided().opHasMediaRangeConsumes()));
-    }
 
-    /** Printed when a chosen content type may fall inside a declared media range. */
-    public List<Boolean> mediaRangeConsumes() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasMediaRangeConsumes()));
-    }
 
     /** The prefixes of the declared media ranges, each with the separator that follows it. */
     public List<Map<String, String>> mediaRangePrefixes() {

@@ -136,7 +136,7 @@ public record {{classname}}(
 {{/vendorExtensions.javaModel.tuple}}
 {{#vendorExtensions.javaModel.exclusiveUnion}}
 {{>models/model_doc}}
-{{#vendorExtensions.javaModel.baseUnion}}
+{{#vendorExtensions.javaModel.when.variantsExtendIt}}
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,
     include = JsonTypeInfo.As.EXISTING_PROPERTY,
@@ -153,8 +153,8 @@ public abstract class {{classname}} {
   /** Creates a new instance. */
   protected {{classname}}() {}
 }
-{{/vendorExtensions.javaModel.baseUnion}}
-{{#vendorExtensions.javaModel.wrappingUnion}}
+{{/vendorExtensions.javaModel.when.variantsExtendIt}}
+{{#vendorExtensions.javaModel.unless.variantsExtendIt}}
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = {{classname}}.{{vendorExtensions.deserializerName}}.class)
 public class {{classname}} {
@@ -282,7 +282,7 @@ public class {{classname}} {
     }
   }
 }
-{{/vendorExtensions.javaModel.wrappingUnion}}
+{{/vendorExtensions.javaModel.unless.variantsExtendIt}}
 {{/vendorExtensions.javaModel.exclusiveUnion}}
 {{#vendorExtensions.javaModel.inclusiveUnion}}
 {{>models/model_doc}}
@@ -545,7 +545,7 @@ public class {{classname}} {
 {{/vendorExtensions.javaModel.inclusiveUnion}}
 {{#vendorExtensions.javaModel.object}}
 {{>models/model_doc}}
-{{#vendorExtensions.javaModel.discriminatedBase}}
+{{#vendorExtensions.javaModel.when.discriminatedBase}}
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
     use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME,
     include = com.fasterxml.jackson.annotation.JsonTypeInfo.As.EXISTING_PROPERTY,
@@ -558,8 +558,8 @@ public class {{classname}} {
 {{/vendorExtensions.javaModel.mappings}}
 })
 public abstract class {{classname}} {
-{{/vendorExtensions.javaModel.discriminatedBase}}
-{{#vendorExtensions.javaModel.concrete}}
+{{/vendorExtensions.javaModel.when.discriminatedBase}}
+{{#vendorExtensions.javaModel.unless.discriminatedBase}}
 {{#vendorExtensions.javaModel.plainSubtype}}
 @com.fasterxml.jackson.annotation.JsonTypeInfo(use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NONE)
 {{/vendorExtensions.javaModel.plainSubtype}}
@@ -577,7 +577,7 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
   /* A subtype reads its own discriminator as an ordinary property, so an absent key falls back to the
    * builder default (the mapping value) instead of failing as a missing type id. */
 {{/vendorExtensions.javaModel.plainSubtype}}
-{{/vendorExtensions.javaModel.concrete}}
+{{/vendorExtensions.javaModel.unless.discriminatedBase}}
 {{>nested_enums}}
 
 {{#vendorExtensions.javaModel.properties}}
@@ -632,7 +632,7 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
 
 {{/own}}
 {{/vendorExtensions.javaModel.properties}}
-{{#vendorExtensions.javaModel.discriminatedBase}}
+{{#vendorExtensions.javaModel.when.discriminatedBase}}
 
   /**
    * Creates the base of a composed model and sets the properties that the subtypes share.
@@ -656,8 +656,8 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
 {{/nullableValues}}
 {{/vendorExtensions.javaModel.properties}}
   }
-{{/vendorExtensions.javaModel.discriminatedBase}}
-{{#vendorExtensions.javaModel.concrete}}
+{{/vendorExtensions.javaModel.when.discriminatedBase}}
+{{#vendorExtensions.javaModel.unless.discriminatedBase}}
 {{#vendorExtensions.javaModel.extras}}
 
   /* Wire names of the declared properties; an additional property with one of
@@ -912,7 +912,7 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
       return this;
     }
 {{/vendorExtensions.javaModel.extras}}
-{{#vendorExtensions.javaModel.closed}}
+{{#vendorExtensions.javaModel.when.closed}}
 
     /* Gap AX.1 — OAS 3.1 / JSON Schema 2020-12 unevaluatedProperties:false:
      * any JSON key not declared above must be rejected at deserialization time. The first
@@ -925,16 +925,16 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
         unknownProperty = key;
       }
     }
-{{/vendorExtensions.javaModel.closed}}
+{{/vendorExtensions.javaModel.when.closed}}
 
     /* A required nullable property accepts null but not silence, so it must have been set. */
     void requireNullableProperties() {
-{{#vendorExtensions.javaModel.closed}}
+{{#vendorExtensions.javaModel.when.closed}}
       if (unknownProperty != null) {
         throw new IllegalArgumentException(
             "Unknown property '" + unknownProperty + "' on {{classname}} (unevaluatedProperties:false)");
       }
-{{/vendorExtensions.javaModel.closed}}
+{{/vendorExtensions.javaModel.when.closed}}
 {{#vendorExtensions.javaModel.properties}}{{{fieldText.requireSet}}}{{/vendorExtensions.javaModel.properties}}    }
 
     /**
@@ -985,7 +985,7 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
     sb.append("}");
     return sb.toString();
   }
-{{/vendorExtensions.javaModel.concrete}}
+{{/vendorExtensions.javaModel.unless.discriminatedBase}}
 }
 {{/vendorExtensions.javaModel.object}}
 {{/javaModels}}

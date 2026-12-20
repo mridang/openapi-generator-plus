@@ -314,7 +314,11 @@ public final class ThinTemplateScanner {
   }
 
   private boolean known(String name, boolean inDecided) {
-    if (name.equals(".") || name.equals("this") || names.contains(name) || collections.contains(name)) {
+    if (name.equals(".")
+        || name.equals("this")
+        || names.contains(name)
+        || collections.contains(name)
+        || isFlagBlock(name)) {
       return true;
     }
     final boolean rooted = DECIDED_ROOTS.stream().anyMatch(name::startsWith);
@@ -327,7 +331,7 @@ public final class ThinTemplateScanner {
   }
 
   private boolean isLoop(String name, boolean inDecided) {
-    if (collections.contains(name)) {
+    if (collections.contains(name) || isFlagBlock(name)) {
       return true;
     }
     if (!DECIDED_ROOTS.stream().anyMatch(name::startsWith) && !inDecided) {

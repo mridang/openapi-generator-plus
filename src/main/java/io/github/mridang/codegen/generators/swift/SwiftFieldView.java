@@ -129,15 +129,16 @@ public final class SwiftFieldView {
         return field.tupleSlots();
     }
 
-    /** One item when the value is masked in reflection. */
-    public List<Boolean> masked() {
-        return when(field.redacted());
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(field);
     }
 
-    /** One item when the value is shown in reflection. */
-    public List<Boolean> shown() {
-        return when(!field.redacted());
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(field);
     }
+
 
     /** One item when the value must be an absolute URI. */
     public List<Boolean> uriChecks() {

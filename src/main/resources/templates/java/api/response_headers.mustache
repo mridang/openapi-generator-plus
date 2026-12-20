@@ -7,22 +7,22 @@ import {{invokerPackage}}.errors.SerializationException;
 {{#javaHeaders.decimal}}
 import java.math.BigDecimal;
 {{/javaHeaders.decimal}}
-{{#javaHeaders.dateTime}}
+{{#javaHeaders.when.usesDateTime}}
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
-{{/javaHeaders.dateTime}}
-{{#javaHeaders.splitList}}
+{{/javaHeaders.when.usesDateTime}}
+{{#javaHeaders.when.hasSplitList}}
 import java.util.ArrayList;
-{{/javaHeaders.splitList}}
+{{/javaHeaders.when.hasSplitList}}
 {{#javaHeaders.array}}
 import java.util.List;
 {{/javaHeaders.array}}
-{{#javaHeaders.readers}}
+{{#javaHeaders.when.hasReaders}}
 import java.util.function.BiFunction;
-{{/javaHeaders.readers}}
-{{#javaHeaders.numeric}}
+{{/javaHeaders.when.hasReaders}}
+{{#javaHeaders.when.usesNumeric}}
 import java.util.regex.Pattern;
-{{/javaHeaders.numeric}}
+{{/javaHeaders.when.usesNumeric}}
 import javax.annotation.Nullable;
 
 /**
@@ -32,16 +32,16 @@ import javax.annotation.Nullable;
  * A header the response does not carry is {@code null}.
  */
 public final class {{className}} {
-{{#javaHeaders.fractional}}
+{{#javaHeaders.when.usesFractional}}
     /** A decimal number: an optional sign, digits, an optional fraction and exponent. */
     private static final Pattern DECIMAL =
             Pattern.compile("[+-]?(\\d+(\\.\\d*)?|\\.\\d+)([eE][+-]?\\d+)?");
-{{/javaHeaders.fractional}}
-{{#javaHeaders.integral}}
+{{/javaHeaders.when.usesFractional}}
+{{#javaHeaders.when.usesIntegral}}
 
     /** A base-10 integer with an optional sign. */
     private static final Pattern INTEGRAL = Pattern.compile("[+-]?\\d+");
-{{/javaHeaders.integral}}
+{{/javaHeaders.when.usesIntegral}}
 {{#javaHeaders.fields}}
 
     /** The {@code {{wireName}}} header. */
@@ -107,7 +107,7 @@ public final class {{className}} {
     }
 {{/javaHeaders.fields}}
 
-{{#javaHeaders.scalar}}
+{{#javaHeaders.when.hasScalar}}
 
     @Nullable
     private static <T> T read(
@@ -115,8 +115,8 @@ public final class {{className}} {
         String value = headers.firstValue(name).orElse(null);
         return value == null ? null : parser.apply(name, value);
     }
-{{/javaHeaders.scalar}}
-{{#javaHeaders.splitList}}
+{{/javaHeaders.when.hasScalar}}
+{{#javaHeaders.when.hasSplitList}}
 
     @Nullable
     private static <T> List<T> readList(
@@ -133,8 +133,8 @@ public final class {{className}} {
         }
         return List.copyOf(items);
     }
-{{/javaHeaders.splitList}}
-{{#javaHeaders.setCookie}}
+{{/javaHeaders.when.hasSplitList}}
+{{#javaHeaders.when.hasSetCookie}}
 
     /** The lines of a repeated header, one item each; {@code null} when the response does not carry it. */
     @Nullable
@@ -142,7 +142,7 @@ public final class {{className}} {
         List<String> lines = headers.allValues(name);
         return lines.isEmpty() ? null : lines;
     }
-{{/javaHeaders.setCookie}}
+{{/javaHeaders.when.hasSetCookie}}
 {{#javaHeaders.parser}}
 
     private static SerializationException invalid(String name, String kind, String value) {
@@ -169,7 +169,7 @@ public final class {{className}} {
         }
     }
 {{/javaHeaders.integer}}
-{{#javaHeaders.longInteger}}
+{{#javaHeaders.when.usesLong}}
 
     private static Long parseLong(String name, String value) {
         if (!INTEGRAL.matcher(value).matches()) {
@@ -181,8 +181,8 @@ public final class {{className}} {
             throw invalid(name, "long", value, e);
         }
     }
-{{/javaHeaders.longInteger}}
-{{#javaHeaders.bool}}
+{{/javaHeaders.when.usesLong}}
+{{#javaHeaders.when.usesBoolean}}
 
     private static Boolean parseBoolean(String name, String value) {
         if ("true".equals(value)) {
@@ -193,8 +193,8 @@ public final class {{className}} {
         }
         throw invalid(name, "boolean", value);
     }
-{{/javaHeaders.bool}}
-{{#javaHeaders.singlePrecision}}
+{{/javaHeaders.when.usesBoolean}}
+{{#javaHeaders.when.usesFloat}}
 
     private static Float parseFloat(String name, String value) {
         if (!DECIMAL.matcher(value).matches()) {
@@ -202,8 +202,8 @@ public final class {{className}} {
         }
         return Float.valueOf(value);
     }
-{{/javaHeaders.singlePrecision}}
-{{#javaHeaders.doublePrecision}}
+{{/javaHeaders.when.usesFloat}}
+{{#javaHeaders.when.usesDouble}}
 
     private static Double parseDouble(String name, String value) {
         if (!DECIMAL.matcher(value).matches()) {
@@ -211,7 +211,7 @@ public final class {{className}} {
         }
         return Double.valueOf(value);
     }
-{{/javaHeaders.doublePrecision}}
+{{/javaHeaders.when.usesDouble}}
 {{#javaHeaders.decimal}}
 
     private static BigDecimal parseBigDecimal(String name, String value) {
@@ -221,7 +221,7 @@ public final class {{className}} {
         return new BigDecimal(value);
     }
 {{/javaHeaders.decimal}}
-{{#javaHeaders.dateTime}}
+{{#javaHeaders.when.usesDateTime}}
 
     private static OffsetDateTime parseOffsetDateTime(String name, String value) {
         try {
@@ -230,5 +230,5 @@ public final class {{className}} {
             throw invalid(name, "date-time", value, e);
         }
     }
-{{/javaHeaders.dateTime}}
+{{/javaHeaders.when.usesDateTime}}
 }

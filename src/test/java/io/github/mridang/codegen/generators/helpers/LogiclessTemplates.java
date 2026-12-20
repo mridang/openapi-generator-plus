@@ -58,7 +58,13 @@ public final class LogiclessTemplates {
 
   /** A loop over a decided view, which is shared Java with unit tests, needs no entry in a list. */
   private static boolean decidedLoop(String name) {
-    return name.startsWith("decided.") || name.startsWith("vendorExtensions.decided.");
+    final int last = name.lastIndexOf('.');
+    final String head = last < 0 ? "" : name.substring(0, last);
+    final String parent = head.substring(head.lastIndexOf('.') + 1);
+    return name.startsWith("decided.")
+        || name.startsWith("vendorExtensions.decided.")
+        || "when".equals(parent)
+        || "unless".equals(parent);
   }
 
   /**

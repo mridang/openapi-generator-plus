@@ -51,7 +51,7 @@ class RustFieldViewTest {
     void anOrdinaryFieldIsPlain() {
         final RustFieldView view = view(string(null), true);
         assertEquals(YES, view.plain());
-        assertEquals(NO, view.holdsTag());
+        assertEquals(NO, view.when().getOrDefault("holdsDiscriminator", List.of()));
         assertEquals(NO, view.requiredDiscriminator());
         assertEquals(NO, view.optionalDiscriminator());
     }
@@ -85,7 +85,7 @@ class RustFieldViewTest {
         assertEquals(YES, view.optional());
         assertEquals(YES, view.optionalEmpty());
         assertEquals(YES, view.withoutDefault());
-        assertEquals(YES, view.skippedWhenNone());
+        assertEquals(YES, view.unless().getOrDefault("writesNull", List.of()));
         assertEquals(NO, view.namedDefault());
         assertEquals(NO, view.optionalSeeded());
     }
@@ -133,7 +133,7 @@ class RustFieldViewTest {
     @Test
     void aUuidIsReadCanonically() {
         final RustFieldView view = view(primitive("string", "uuid"), false);
-        assertEquals(YES, view.uuid());
+        assertEquals(YES, view.when().getOrDefault("uuid", List.of()));
         assertEquals(YES, view.uuidWithoutDefault());
     }
 
@@ -152,8 +152,8 @@ class RustFieldViewTest {
     void theAccessNotesFollowTheSchema() {
         final Schema<?> readOnly = string(null);
         readOnly.setReadOnly(true);
-        assertEquals(NO, view(string(null), true).readOnly());
-        assertEquals(NO, view(string(null), true).writeOnly());
+        assertEquals(NO, view(string(null), true).when().getOrDefault("readOnly", List.of()));
+        assertEquals(NO, view(string(null), true).when().getOrDefault("writeOnly", List.of()));
         assertEquals(NO, view(string(null), true).deprecations());
     }
 

@@ -70,7 +70,7 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
 {{/deprecations}}
     {{#boxed}}@Indirect public private(set) var{{/boxed}}{{#constants}}public let{{/constants}} {{name}}: {{{typeText}}}
 {{/properties}}
-{{#tupleFields}}
+{{#when.hasTupleField}}
 
     /* A tuple is not Hashable and an optional tuple is not Equatable, so a model that holds one compares and hashes it here. */
     public static func == (lhs: {{modelName}}, rhs: {{modelName}}) -> Bool {
@@ -87,20 +87,20 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
 {{/singles}}
 {{/storedFields}}
     }
-{{/tupleFields}}
+{{/when.hasTupleField}}
 {{#additionals}}
 
     /// Additional properties not defined in the schema.
     public let additionalProperties: [String: {{{type}}}]
 {{/additionals}}
 
-{{#keyed}}
+{{#when.hasFields}}
     enum CodingKeys: String, CodingKey, CaseIterable {
 {{#storedFields}}
         case {{name}} = "{{{wireLiteral}}}"
 {{/storedFields}}
     }
-{{/keyed}}
+{{/when.hasFields}}
 
 {{#coded}}
     /// Creates a new {{modelName}} instance.
@@ -138,9 +138,9 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
     /// "discard extras on deserialise" expectation.
 {{/ignoringModels}}
     public init(from decoder: Decoder) throws {
-{{#keyed}}
+{{#when.hasFields}}
         let container = try decoder.container(keyedBy: CodingKeys.self)
-{{/keyed}}
+{{/when.hasFields}}
 {{#storedFields}}
 {{>models/decode_field}}
 {{/storedFields}}
@@ -208,9 +208,9 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
     /// the cross-language "discard nulls on serialise" expectation. A nullable
     /// property with a schema default writes its nil as `null` (D222).
     public func encode(to encoder: Encoder) throws {
-{{#keyed}}
+{{#when.hasFields}}
         var container = encoder.container(keyedBy: CodingKeys.self)
-{{/keyed}}
+{{/when.hasFields}}
 {{#storedFields}}
 {{>models/encode_field}}
 {{/storedFields}}
@@ -228,7 +228,7 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
 {{/coded}}
 }
 {{/structs}}
-{{#passwords}}
+{{#when.hasPassword}}
 
 /* A `format: password` property never reaches a log: reflection, print and
    dump show it as ***. The wire form is unchanged. */
@@ -238,13 +238,13 @@ extension {{modelName}}: CustomReflectable {
             self,
             children: [
 {{#storedFields}}
-                (label: "{{name}}", value: {{#masked}}"***" as Any{{/masked}}{{#shown}}{{name}} as Any{{/shown}}),
+                (label: "{{name}}", value: {{#when.redacted}}"***" as Any{{/when.redacted}}{{#unless.redacted}}{{name}} as Any{{/unless.redacted}}),
 {{/storedFields}}
             ],
             displayStyle: .struct)
     }
 }
-{{/passwords}}
+{{/when.hasPassword}}
 {{#openModels}}
 
 /// A coding key that can represent any string value.

@@ -59,7 +59,7 @@ defmodule {{moduleName}}.ConstraintValidator do
   defp check_field(nil, _path, _checks), do: :ok
   defp check_field(field, path, checks), do: checks.(field, path)
 {{/decided.clientWhen.hasConstraintModels}}
-{{#ex.patternChecks}}
+{{#ex.when.elixirConstraintHasPattern}}
 
   # Whether a schema pattern finds no match in the text. A pattern the regular
   # expression engine cannot compile is not enforced.
@@ -69,25 +69,25 @@ defmodule {{moduleName}}.ConstraintValidator do
       {:error, _reason} -> false
     end
   end
-{{/ex.patternChecks}}
-{{#ex.multipleOfChecks}}
+{{/ex.when.elixirConstraintHasPattern}}
+{{#ex.when.elixirConstraintHasMultipleOf}}
 
   # Whether the value divided by the limit is a whole number, within 1e-9.
   defp multiple_of?(value, limit) do
     quotient = value / limit
     abs(quotient - round(quotient)) < 1.0e-9
   end
-{{/ex.multipleOfChecks}}
-{{#ex.minSizeChecks}}
+{{/ex.when.elixirConstraintHasMultipleOf}}
+{{#ex.when.elixirConstraintHasMinSize}}
 
   # Whether a length or a size is below its minimum.
   defp shorter?(size, minimum), do: size < minimum
-{{/ex.minSizeChecks}}
-{{#ex.maxSizeChecks}}
+{{/ex.when.elixirConstraintHasMinSize}}
+{{#ex.when.elixirConstraintHasMaxSize}}
 
   # Whether a length or a size is above its maximum.
   defp longer?(size, maximum), do: size > maximum
-{{/ex.maxSizeChecks}}
+{{/ex.when.elixirConstraintHasMaxSize}}
 {{#decided.clientWhen.hasConstraintModels}}
 
   @spec fail(String.t(), String.t()) :: no_return()

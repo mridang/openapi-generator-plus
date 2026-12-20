@@ -29,9 +29,9 @@ class ElixirResponseHeaderBlocksTest {
     void aResponseWithoutHeadersHasNoRowsAndNoHelpers() {
         final ElixirResponseHeaderBlocks blocks = withoutHeaders();
         assertThat(blocks.rows()).isEmpty();
-        assertThat(List.of(blocks.valueReaders(), blocks.lineSplitters(), blocks.integerParsers(),
-                        blocks.numberParsers(), blocks.booleanParsers(), blocks.dateTimeParsers(),
-                        blocks.invalidRaisers()))
+        assertThat(List.of(blocks.when().getOrDefault("readsBeyondText", List.of()), blocks.when().getOrDefault("hasSplitList", List.of()), blocks.when().getOrDefault("usesInteger", List.of()),
+                        blocks.when().getOrDefault("usesDouble", List.of()), blocks.when().getOrDefault("usesBoolean", List.of()), blocks.when().getOrDefault("usesDateTime", List.of()),
+                        blocks.when().getOrDefault("usesParser", List.of())))
                 .allSatisfy(list -> assertThat(list).isEmpty());
     }
 
@@ -60,11 +60,11 @@ class ElixirResponseHeaderBlocksTest {
 
     @Test
     void theSingleValueReaderIsWrittenForAHeaderOfOneValue() {
-        assertThat(withHeader("X-Note").scalarReaders()).containsExactly(true);
+        assertThat(withHeader("X-Note").when().getOrDefault("hasScalar", List.of())).containsExactly(true);
     }
 
     @Test
     void theSingleValueReaderIsLeftOutWhenSetCookieIsTheOnlyHeader() {
-        assertThat(withHeader("Set-Cookie").scalarReaders()).isEmpty();
+        assertThat(withHeader("Set-Cookie").when().getOrDefault("hasScalar", List.of())).isEmpty();
     }
 }

@@ -5,21 +5,21 @@ import (
 {{#goSchemeTests.basic}}
 	"encoding/base64"
 {{/goSchemeTests.basic}}
-{{#goSchemeTests.bearer}}
+{{#goSchemeTests.when.hasSchemeBearer}}
 	"context"
-{{/goSchemeTests.bearer}}
+{{/goSchemeTests.when.hasSchemeBearer}}
 	"errors"
-{{#goSchemeTests.oauth}}
+{{#goSchemeTests.when.hasSchemeOAuth}}
 	"fmt"
-{{/goSchemeTests.oauth}}
+{{/goSchemeTests.when.hasSchemeOAuth}}
 	"os"
 	"strings"
 	"testing"
 
 	"{{packageName}}/pkg/auth"
-{{#goSchemeTests.oauth}}
+{{#goSchemeTests.when.hasSchemeOAuth}}
 	"{{packageName}}/pkg/auth/oauth"
-{{/goSchemeTests.oauth}}
+{{/goSchemeTests.when.hasSchemeOAuth}}
 )
 
 /* F862: the authenticator of each security scheme takes its credentials from its
@@ -88,18 +88,18 @@ func schemeCarries(want string, carried ...map[string]string) bool {
 	return false
 }
 {{/goSchemeTests.apiKey}}
-{{#goSchemeTests.oauth}}
+{{#goSchemeTests.when.hasSchemeOAuth}}
 
 func schemeQuoted(value string) string {
 	return fmt.Sprintf("%q", value)
 }
-{{/goSchemeTests.oauth}}
-{{#goSchemeTests.bearer}}
+{{/goSchemeTests.when.hasSchemeOAuth}}
+{{#goSchemeTests.when.hasSchemeBearer}}
 
 func schemeTokenFrom(token string) auth.TokenProvider {
 	return func(context.Context) (string, error) { return token, nil }
 }
-{{/goSchemeTests.bearer}}
+{{/goSchemeTests.when.hasSchemeBearer}}
 {{#goSchemeTests.schemes}}
 
 var scheme{{className}}Variables = []string{ {{#variables}}"{{envName}}"{{separator}}{{/variables}} }
@@ -507,7 +507,7 @@ func TestSchemeAuthenticator_{{className}}GeneratedBasicSchemeWrappersEmitTheSam
 	}
 }
 {{/firstBasics}}{{/goSchemeTests.schemes}}
-{{#goSchemeTests.bearer}}
+{{#goSchemeTests.when.hasSchemeBearer}}
 {{#goSchemeTests.groups}}
 
 // bhv: authscheme002
@@ -528,7 +528,7 @@ func TestSchemeAuthenticator_ExplicitArgumentsNeedNoEnvironment(t *testing.T) {
 {{/bearers}}{{/schemes}}
 }
 {{/goSchemeTests.groups}}
-{{/goSchemeTests.bearer}}
+{{/goSchemeTests.when.hasSchemeBearer}}
 {{#goSchemeTests.schemes}}{{#firstBearers}}
 
 // bhv: lifecycle025
@@ -543,7 +543,7 @@ func TestSchemeAuthenticator_{{className}}TheEnvironmentVariableIsReadOnceAtCons
 	scheme{{className}}ReadsTheEnvironmentOnce(t)
 }
 {{/laterBearers}}{{/goSchemeTests.schemes}}
-{{#goSchemeTests.bearer}}
+{{#goSchemeTests.when.hasSchemeBearer}}
 {{#goSchemeTests.groups}}
 
 // bhv: langgo116
@@ -553,7 +553,7 @@ func TestSchemeAuthenticator_EachPerSchemeAuthenticatorReadsTheEnvironmentOnce(t
 {{/bearers}}{{/schemes}}
 }
 {{/goSchemeTests.groups}}
-{{/goSchemeTests.bearer}}
+{{/goSchemeTests.when.hasSchemeBearer}}
 {{#goSchemeTests.schemes}}{{#bearers}}
 
 {{#firstBearers}}// bhv: auth004{{/firstBearers}}{{#notFirstBearers}}// bhv: langgo116{{/notFirstBearers}}

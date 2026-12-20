@@ -471,15 +471,16 @@ public final class GoModelView {
             return OptionalBlock.when(field().deprecated());
         }
 
-        /** One item when only the server sets the property. */
-        public List<Boolean> readOnlyNotes() {
-            return OptionalBlock.when(field().readOnly());
+        /** The flags of the shared views this view reads, by name, printed when they are set. */
+        public java.util.Map<String, List<Boolean>> when() {
+            return io.github.mridang.codegen.generators.DecidedFlags.when(field());
         }
 
-        /** One item when the server never returns the property. */
-        public List<Boolean> writeOnlyNotes() {
-            return OptionalBlock.when(field().writeOnly());
+        /** The flags of the shared views this view reads, by name, printed when they are not set. */
+        public java.util.Map<String, List<Boolean>> unless() {
+            return io.github.mridang.codegen.generators.DecidedFlags.unless(field());
         }
+
 
         /** One item when the key is left out of the JSON while the field is unset. */
         public List<Boolean> omitted() {

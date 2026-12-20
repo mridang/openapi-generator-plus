@@ -260,7 +260,6 @@ loop kotlinClient.servers
 loop kotlinClient.sourceDirectories
 loop kotlinClient.spdxLicenses
 loop kotlinClient.sseStreams
-loop kotlinInfo.appNames
 loop kotlinInfo.constraintModels
 loop kotlinInfo.descriptions
 loop kotlinModels

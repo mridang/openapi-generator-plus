@@ -51,7 +51,7 @@ class RustHeadersViewTest {
         assertEquals(NO, header.decided().when().getOrDefault("isParsedScalar", java.util.List.of()));
         assertEquals(YES, header.textGetters());
         assertEquals(NO, header.valueGetters());
-        assertEquals(NO, view(property("trace", "String")).parseErrors());
+        assertEquals(NO, view(property("trace", "String")).when().getOrDefault("declaresParsedKinds", List.of()));
     }
 
     @Test
@@ -63,7 +63,7 @@ class RustHeadersViewTest {
         assertEquals(YES, header.fromStr());
         assertEquals(NO, header.decided().when().getOrDefault("isNumber", java.util.List.of()));
         assertEquals(YES, header.valueGetters());
-        assertEquals(YES, view(property).parseErrors());
+        assertEquals(YES, view(property).when().getOrDefault("declaresParsedKinds", List.of()));
     }
 
     @Test

@@ -158,7 +158,7 @@
         }
 {{/styledHeader}}
 {{/vendorExtensions.javaRequest.headerValues}}
-{{#vendorExtensions.javaRequest.cookies}}
+{{#vendorExtensions.javaRequest.when.getHasCookieParams}}
         java.util.StringJoiner cookieJoiner = new java.util.StringJoiner("; ");
 {{#vendorExtensions.javaRequest.cookieValues}}
 {{#styleCookie}}
@@ -217,7 +217,7 @@
         if (cookieJoiner.length() > 0) {
             headerParams.put("Cookie", cookieJoiner.toString());
         }
-{{/vendorExtensions.javaRequest.cookies}}
+{{/vendorExtensions.javaRequest.when.getHasCookieParams}}
 {{#vendorExtensions.javaOp.positionalBody}}
         ObjectSerializer.OrderedParts {{argName}}Ordered = ValueSerializer.orderedParts({{argName}}, java.util.List.of({{{prefixText}}}), {{{itemText}}});
 {{/vendorExtensions.javaOp.positionalBody}}
@@ -303,7 +303,7 @@
             effectiveRequestContentType = requestContentType;
         }
 {{/vendorExtensions.javaOp.selectableContentType}}
-{{#vendorExtensions.javaOp.optionalOptions}}
+{{#vendorExtensions.javaOp.when.callOptionsOptional}}
         Integer callTimeout = options != null ? options.timeout() : null;
         Integer callMaxRetries = options != null ? options.maxRetries() : null;
         Map<String, String> callHeaders = options != null ? options.headers() : null;
@@ -311,7 +311,7 @@
         if (callHeaders != null) {
             headerParams.putAll(callHeaders);
         }
-{{/vendorExtensions.javaOp.optionalOptions}}
+{{/vendorExtensions.javaOp.when.callOptionsOptional}}
 {{#vendorExtensions.javaOp.mandatoryOptions}}
         Integer callTimeout = options.timeout();
         Integer callMaxRetries = options.maxRetries();

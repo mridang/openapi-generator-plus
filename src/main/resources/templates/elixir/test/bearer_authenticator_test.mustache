@@ -1,4 +1,4 @@
-{{#elixirView.tests}}
+{{#elixirView.when.generateTests}}
 defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
   use ExUnit.Case, async: true
 
@@ -417,4 +417,4 @@ defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
     end
   end
 end
-{{/elixirView.tests}}
+{{/elixirView.when.generateTests}}

@@ -1,4 +1,4 @@
-{{#elixirView.tests}}
+{{#elixirView.when.generateTests}}
 defmodule {{moduleName}}.ReadmeTest do
   use ExUnit.Case, async: true
 
@@ -19,7 +19,7 @@ defmodule {{moduleName}}.ReadmeTest do
   test "the README carries an API information section with the spec metadata" do
     assert File.read!("README.md") =~ "\n## API information\n"
   end
-{{#elixirView.examples}}
+{{#elixirView.when.generateExamples}}
 
   # Every fence of a markdown file whose info string starts with the word elixir, as the
   # info string and the body; the bodies of other fences are skipped.
@@ -94,6 +94,6 @@ defmodule {{moduleName}}.ReadmeTest do
     assert makefile =~ "\nexamples-run: examples\n"
     assert makefile =~ "elixirc --warnings-as-errors"
   end
-{{/elixirView.examples}}
+{{/elixirView.when.generateExamples}}
 end
-{{/elixirView.tests}}
+{{/elixirView.when.generateTests}}

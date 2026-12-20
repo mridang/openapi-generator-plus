@@ -1,4 +1,4 @@
-{{#elixirView.tests}}
+{{#elixirView.when.generateTests}}
 defmodule {{moduleName}}.HeaderSelectorTest do
   use ExUnit.Case, async: true
 
@@ -209,4 +209,4 @@ defmodule {{moduleName}}.HeaderSelectorTest do
   end
 
 end
-{{/elixirView.tests}}
+{{/elixirView.when.generateTests}}
