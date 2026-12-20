@@ -340,6 +340,9 @@ from petstore_client.models.upload_pet_document_request import (
 )
 from petstore_client.models.upstream_failure import UpstreamFailure as UpstreamFailure
 from petstore_client.models.vehicle import Vehicle as Vehicle
+from petstore_client.models.warehouse_stock_entry_cafe import (
+    WarehouseStockEntryCafe as WarehouseStockEntryCafe,
+)
 from petstore_client.models.weekly_restriction import (
     WeeklyRestriction as WeeklyRestriction,
 )

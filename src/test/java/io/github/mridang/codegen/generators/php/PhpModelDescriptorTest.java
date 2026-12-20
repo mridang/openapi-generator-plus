@@ -57,8 +57,8 @@ class PhpModelDescriptorTest {
     }
 
     @Test
-    void aTypeNameDropsADollarAndABracket() {
-        assertEquals("a_b", NamePipeline.sanitizeTypeName("a[$b]", PHP));
+    void aTypeNameIsLeftToTheGeneratorSanitiserLikeInEveryOtherLanguage() {
+        assertEquals("a[$b]", NamePipeline.sanitizeTypeName("a[$b]", PHP));
     }
 
     @Test

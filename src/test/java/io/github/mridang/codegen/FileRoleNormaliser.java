@@ -445,7 +445,9 @@ final class FileRoleNormaliser {
 
   /** Lower-cases a name and drops every separator, so snake, kebab, camel and Pascal agree. */
   static String roleName(String name) {
-    return name.replaceAll("[^A-Za-z0-9]", "").toLowerCase(Locale.ROOT);
+    return io.github.mridang.codegen.generators.model.NamePipeline.latinised(name)
+        .replaceAll("[^A-Za-z0-9]", "")
+        .toLowerCase(Locale.ROOT);
   }
 
   /** Classifies a path relative to the language folder. */

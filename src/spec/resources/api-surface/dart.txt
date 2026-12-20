@@ -4430,6 +4430,14 @@ Vehicle::bool ==(Object other)
 Vehicle::final String plate
 Vehicle::final String vehicleType
 Vehicle::int get hashCode
+WarehouseStockEntryCafe::Map<String, dynamic> toJson()
+WarehouseStockEntryCafe::String toString()
+WarehouseStockEntryCafe::WarehouseStockEntryCafe copyWith({Object? label = copyUnset})
+WarehouseStockEntryCafe::WarehouseStockEntryCafe({String? label})
+WarehouseStockEntryCafe::WarehouseStockEntryCafe.fromJson(Map<String, dynamic> json)
+WarehouseStockEntryCafe::bool ==(Object other)
+WarehouseStockEntryCafe::final String? label
+WarehouseStockEntryCafe::int get hashCode
 WatchNoticesOptions::WatchNoticesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 WatchNoticesOptions::final CancellationToken? cancellationToken
 WatchNoticesOptions::final Map<String, String>? headers
@@ -5004,6 +5012,7 @@ class UpstreamFailure
 class UpstreamFailureException extends ServerException
 class UserAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
 class UuidValue
+class WarehouseStockEntryCafe
 class WatchNoticesOptions
 class WatchOrderEnvelopesOptions
 class WatchOrdersOptions

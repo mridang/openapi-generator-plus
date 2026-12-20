@@ -5423,6 +5423,16 @@ com/example/petstore/models/Vehicle$Serializer: public static final field INSTAN
 com/example/petstore/models/Vehicle: public abstract fun getPlate ()Ljava/lang/String;
 com/example/petstore/models/Vehicle: public abstract fun getVehicleType ()Ljava/lang/String;
 com/example/petstore/models/Vehicle: public static final field Companion Lcom/example/petstore/models/Vehicle$Companion;
+com/example/petstore/models/WarehouseStockEntryCafe$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/WarehouseStockEntryCafe: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/WarehouseStockEntryCafe: public final fun copy (Ljava/lang/String;)Lcom/example/petstore/models/WarehouseStockEntryCafe;
+com/example/petstore/models/WarehouseStockEntryCafe: public final fun getLabel ()Ljava/lang/String;
+com/example/petstore/models/WarehouseStockEntryCafe: public fun <init> ()V
+com/example/petstore/models/WarehouseStockEntryCafe: public fun <init> (Ljava/lang/String;)V
+com/example/petstore/models/WarehouseStockEntryCafe: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/WarehouseStockEntryCafe: public fun hashCode ()I
+com/example/petstore/models/WarehouseStockEntryCafe: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/WarehouseStockEntryCafe: public static final field Companion Lcom/example/petstore/models/WarehouseStockEntryCafe$Companion;
 com/example/petstore/models/WeeklyRestriction$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/WeeklyRestriction: public final fun component1 ()Ljava/lang/Long;
 com/example/petstore/models/WeeklyRestriction: public final fun copy (Ljava/lang/Long;)Lcom/example/petstore/models/WeeklyRestriction;
@@ -6398,6 +6408,8 @@ public final class com/example/petstore/models/UpstreamFailure
 public final class com/example/petstore/models/UpstreamFailure$Companion
 public final class com/example/petstore/models/Vehicle$Companion
 public final class com/example/petstore/models/Vehicle$Serializer : kotlinx/serialization/KSerializer
+public final class com/example/petstore/models/WarehouseStockEntryCafe
+public final class com/example/petstore/models/WarehouseStockEntryCafe$Companion
 public final class com/example/petstore/models/WeeklyRestriction
 public final class com/example/petstore/models/WeeklyRestriction$Companion
 public final class com/example/petstore/models/WetFood

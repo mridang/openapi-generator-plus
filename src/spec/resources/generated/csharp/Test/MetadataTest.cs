@@ -43,6 +43,17 @@ public class MetadataTest
     }
 
     [Fact(
+        DisplayName = "a schema named with dots, a hyphen and an accent is one model with a plain name"
+    )]
+    [Trait("bhv", "models030")]
+    public void ASchemaNamedWithDotsAHyphenAndAnAccentIsOneModel()
+    {
+        var model = _serializer.Deserialize<WarehouseStockEntryCafe>("{\"label\":\"x\"}");
+
+        Assert.Equal("x", model!.Label);
+    }
+
+    [Fact(
         DisplayName = "additional properties with numeric names are written as members beside the named fields"
     )]
     [Trait("bhv", "misc093")]

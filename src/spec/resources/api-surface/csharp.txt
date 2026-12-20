@@ -4653,6 +4653,17 @@ PetstoreClient.Models.Vehicle: public static bool op_Equality(PetstoreClient.Mod
 PetstoreClient.Models.Vehicle: public static bool op_Inequality(PetstoreClient.Models.Vehicle? left, PetstoreClient.Models.Vehicle? right)
 PetstoreClient.Models.Vehicle: public virtual bool Equals(PetstoreClient.Models.Vehicle? other)
 PetstoreClient.Models.Vehicle: public virtual void OnDeserialized()
+PetstoreClient.Models.WarehouseStockEntryCafe: protected .ctor(PetstoreClient.Models.WarehouseStockEntryCafe original)
+PetstoreClient.Models.WarehouseStockEntryCafe: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.WarehouseStockEntryCafe: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.WarehouseStockEntryCafe: public .ctor()
+PetstoreClient.Models.WarehouseStockEntryCafe: public override bool Equals(object? obj)
+PetstoreClient.Models.WarehouseStockEntryCafe: public override int GetHashCode()
+PetstoreClient.Models.WarehouseStockEntryCafe: public override string ToString()
+PetstoreClient.Models.WarehouseStockEntryCafe: public static bool op_Equality(PetstoreClient.Models.WarehouseStockEntryCafe? left, PetstoreClient.Models.WarehouseStockEntryCafe? right)
+PetstoreClient.Models.WarehouseStockEntryCafe: public static bool op_Inequality(PetstoreClient.Models.WarehouseStockEntryCafe? left, PetstoreClient.Models.WarehouseStockEntryCafe? right)
+PetstoreClient.Models.WarehouseStockEntryCafe: public string? Label { get; init; }
+PetstoreClient.Models.WarehouseStockEntryCafe: public virtual bool Equals(PetstoreClient.Models.WarehouseStockEntryCafe? other)
 PetstoreClient.Models.WeeklyRestriction: protected .ctor(PetstoreClient.Models.WeeklyRestriction original)
 PetstoreClient.Models.WeeklyRestriction: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.WeeklyRestriction: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -5229,6 +5240,7 @@ public record PetstoreClient.Models.UniqueRosters : System.IEquatable<PetstoreCl
 public record PetstoreClient.Models.UploadPetCertificateRequest : System.IEquatable<PetstoreClient.Models.UploadPetCertificateRequest>, System.Text.Json.Serialization.IJsonOnDeserialized
 public record PetstoreClient.Models.UploadPetDocumentRequest : System.IEquatable<PetstoreClient.Models.UploadPetDocumentRequest>, System.Text.Json.Serialization.IJsonOnDeserialized
 public record PetstoreClient.Models.UpstreamFailure : System.IEquatable<PetstoreClient.Models.UpstreamFailure>
+public record PetstoreClient.Models.WarehouseStockEntryCafe : System.IEquatable<PetstoreClient.Models.WarehouseStockEntryCafe>
 public record PetstoreClient.Models.WeeklyRestriction : System.IEquatable<PetstoreClient.Models.WeeklyRestriction>
 public record PetstoreClient.Models.WetFood : PetstoreClient.Models.PetFood, System.IEquatable<PetstoreClient.Models.WetFood>
 public record PetstoreClient.Models.WireNameShapes : System.IEquatable<PetstoreClient.Models.WireNameShapes>

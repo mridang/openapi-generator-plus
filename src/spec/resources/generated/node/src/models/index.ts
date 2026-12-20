@@ -239,6 +239,7 @@ export * from "./upload-pet-certificate-request.js";
 export * from "./upload-pet-document-request.js";
 export * from "./upstream-failure.js";
 export * from "./vehicle.js";
+export * from "./warehouse-stock-entry-cafe.js";
 export * from "./weekly-restriction.js";
 export * from "./wet-food.js";
 export * from "./wire-name-shapes.js";
