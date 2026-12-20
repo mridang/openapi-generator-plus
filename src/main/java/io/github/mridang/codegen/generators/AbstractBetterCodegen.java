@@ -124,7 +124,7 @@ import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.files.DecidedClient;
 import io.github.mridang.codegen.generators.files.DecidedViews;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
 import io.github.mridang.codegen.generators.operation.DecidedPagination;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
@@ -133,7 +133,6 @@ import io.github.mridang.codegen.generators.operation.FormFieldEncoding;
 import io.github.mridang.codegen.generators.operation.PaginationDetector;
 import io.github.mridang.codegen.generators.operation.OperationTypes;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
-import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.OperationExamples;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
@@ -6170,25 +6169,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 .withSignatureType(this::signatureTypeSpelling)
                 .withDocSpelling(this::docProseText, this::docBlockText)
                 .withCodeSpelling(this::urlTemplateText));
-        final DecidedCall call = DecidedCall.of(op, d);
-        op.vendorExtensions.put("decidedCall", call);
-        mirrorDecidedCall(op, call);
         attachDocViews(op);
-    }
-
-    /**
-     * Puts the decided call on the servers and parameters of the operation. Each carries vendor
-     * extensions of its own, so a template inside their loops would otherwise not find it.
-     */
-    private void mirrorDecidedCall(CodegenOperation op, DecidedCall call) {
-        if (op.servers != null) {
-            for (final CodegenServer s : op.servers) {
-                if (s != null) {
-                    s.vendorExtensions.put("decidedCall", call);
-                }
-            }
-        }
-        parametersOf(op).forEach(p -> p.vendorExtensions.put("decidedCall", call));
     }
 
     /**
@@ -7868,6 +7849,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         op.authMethods = null;
                         op.hasAuthMethods = false;
                     }
+                    if (op.authMethods != null && op.vendorExtensions != null) {
+                        @SuppressWarnings("unchecked")
+                        final List<Map<String, Object>> order = (List<Map<String, Object>>)
+                                decoratorMap(op.vendorExtensions, OP_DECORATOR_NS).get("securitySchemeOrder");
+                        op.authMethods = SecurityRequirements.inSchemeOrder(op.authMethods, order);
+                    }
                     if (!op.hasAuthMethods
                             && op.vendorExtensions != null
                             && Boolean.TRUE.equals(
@@ -9335,6 +9322,38 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected LineLengthDirectives lineLengthDirectives(String relativePath) {
         return null;
+    }
+
+    /** The per-scheme authenticators that declare an oauth2MetadataUrl, for the test template (D190). */
+    private final List<Map<String, Object>> oauth2MetadataUrlSchemes = new ArrayList<>();
+
+    /**
+     * Adds the {@code oauth2MetadataUrlLiteral} to a scheme context that declares a metadata URL, for every
+     * flow's class (the template reads it there), and lists only the primary authenticator of the scheme under
+     * {@code oauth2MetadataUrlSchemes} for the generated test (D190).
+     *
+     * @param ctx the scheme authenticator's context
+     * @param primary whether this is the scheme's primary authenticator
+     * @param literalOf how the language writes a URL inside a string literal
+     * @param entryOf the fields that name the class in the test row, as the language's test template reads them
+     */
+    protected final void recordOAuth2MetadataUrl(
+            final Map<String, Object> ctx,
+            final boolean primary,
+            final java.util.function.UnaryOperator<String> literalOf,
+            final java.util.function.Function<Map<String, Object>, Map<String, Object>> entryOf) {
+        if (!Boolean.TRUE.equals(ctx.get("hasOAuth2MetadataUrl"))) {
+            return;
+        }
+        final String literal = literalOf.apply(String.valueOf(ctx.get("oauth2MetadataUrl")));
+        ctx.put("oauth2MetadataUrlLiteral", literal);
+        if (!primary) {
+            return;
+        }
+        final Map<String, Object> entry = new HashMap<>(entryOf.apply(ctx));
+        entry.put("oauth2MetadataUrlLiteral", literal);
+        oauth2MetadataUrlSchemes.add(entry);
+        additionalProperties.put("oauth2MetadataUrlSchemes", oauth2MetadataUrlSchemes);
     }
 
     /**

@@ -216,8 +216,8 @@ class CSharpSupportingTextTest {
     deco.put("signatureArgsNoServer", List.of(
         new HashMap<>(Map.of("paramName", "id", "dataType", "string")),
         new HashMap<>(Map.of("paramName", "options", "dataType", "UploadOptions", "isOptions", true))));
-    op.vendorExtensions.put("decidedCall",
-        io.github.mridang.codegen.generators.operation.DecidedCall.of(op, deco));
+    op.vendorExtensions.put("decided",
+        new io.github.mridang.codegen.generators.operation.DecidedOperationView(op, deco::get));
     final Map<String, Object> row = CSharpSupportingText.callRow(op, "Files", true);
     assertEquals("id, options", row.get("arguments"));
     assertEquals("Files", row.get("group"));

@@ -747,5 +747,14 @@ defmodule PetstoreClient.ComposedSchemaTest do
 
       assert serialized =~ ~s("vehicleType":"car")
     end
+
+    @tag bhv: "serializationobject302"
+    test "an all Of subtype of a base with an optional discriminator writes its mapping value" do
+      json = ~s({"registration":"R-1"})
+      boat = PetstoreClient.ObjectSerializer.deserialize(json, "Boat")
+      serialized = PetstoreClient.ObjectSerializer.serialize(boat)
+
+      assert serialized =~ ~s("vesselType":"boat")
+    end
   end
 end

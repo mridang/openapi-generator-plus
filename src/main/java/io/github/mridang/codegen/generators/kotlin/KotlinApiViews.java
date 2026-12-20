@@ -2,7 +2,7 @@ package io.github.mridang.codegen.generators.kotlin;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -57,7 +57,7 @@ final class KotlinApiViews {
      * @param sseTerminator the data of the event that ends a stream, empty when there is none
      * @return the values and lists, by the name the templates use
      */
-    Map<String, Object> operation(CodegenOperation op, DecidedCall call, String sseTerminator) {
+    Map<String, Object> operation(CodegenOperation op, DecidedOperationView call, String sseTerminator) {
         final Object decorators = op.vendorExtensions.get("op");
         final Map<?, ?> view = decorators instanceof Map ? (Map<?, ?>) decorators : Map.of();
         final Map<String, Object> out = new LinkedHashMap<>();
@@ -111,7 +111,7 @@ final class KotlinApiViews {
         return out;
     }
 
-    private static void stream(Map<String, Object> out, DecidedCall call, String sseTerminator) {
+    private static void stream(Map<String, Object> out, DecidedOperationView call, String sseTerminator) {
         final boolean sse = call.callStreamsSse();
         out.put("noTerminator", OptionalBlock.when(sse && sseTerminator.isEmpty()));
         out.put("terminators", OptionalBlock.of(sse && !sseTerminator.isEmpty() ? sseTerminator : null));
@@ -120,7 +120,7 @@ final class KotlinApiViews {
         out.put("untypedStream", OptionalBlock.when(!call.callStreamTyped()));
     }
 
-    private void authentication(Map<String, Object> out, DecidedCall call) {
+    private void authentication(Map<String, Object> out, DecidedOperationView call) {
         final boolean names = call.callNamesSchemes();
         out.put("noAuth", OptionalBlock.when(!names && call.callAnonymous()));
         out.put("defaultAuth", OptionalBlock.when(!names && !call.callAnonymous()));
@@ -151,9 +151,9 @@ final class KotlinApiViews {
         return out;
     }
 
-    private static List<Map<String, Object>> arguments(List<DecidedCall.Argument> arguments) {
+    private static List<Map<String, Object>> arguments(List<DecidedOperationView.Argument> arguments) {
         final List<Map<String, Object>> out = new ArrayList<>();
-        for (final DecidedCall.Argument argument : arguments) {
+        for (final DecidedOperationView.Argument argument : arguments) {
             final Map<String, Object> item = new LinkedHashMap<>();
             item.put("separator", separator(out.size()));
             item.put("argument", argument);

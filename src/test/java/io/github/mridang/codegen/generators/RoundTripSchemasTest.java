@@ -35,7 +35,6 @@ class RoundTripSchemasTest {
             "  schemas:",
             "    Base:",
             "      type: object",
-            "      required: [kind]",
             "      properties:",
             "        kind: {type: string}",
             "      discriminator:",
@@ -158,7 +157,7 @@ class RoundTripSchemasTest {
     }
 
     @Test
-    @DisplayName("a discriminated parent is a union of its mapped models, each fixing the discriminator")
+    @DisplayName("a discriminated parent is a union of its mapped models, each fixing the discriminator even where it is optional")
     void aDiscriminatedParentIsAUnionOfItsMappedModels() throws Exception {
         final JsonNode document = document(describe());
         final JsonNode first = document.get("ModelFirst");

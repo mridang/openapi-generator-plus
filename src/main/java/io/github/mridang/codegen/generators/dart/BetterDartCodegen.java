@@ -1609,14 +1609,10 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected boolean completeOptions(DecidedOptions options) {
         final CodegenOperation op = options.operation();
-        final List<CodegenParameter> optionsParams = options.parameters();
         final Map<String, Object> context = options.context();
         final List<Map<String, String>> optionsImports = new ArrayList<>();
         // Every model the parameters name, whatever container holds it, each imported once.
-        final Set<String> named = new TreeSet<>();
-        for (final CodegenParameter p : optionsParams) {
-            named.addAll(decidedModels(p));
-        }
+        final Set<String> named = new TreeSet<>(options.modelNames());
         named.retainAll(generatedModelNames());
         for (final String model : named) {
             final Map<String, String> imp = new HashMap<>();

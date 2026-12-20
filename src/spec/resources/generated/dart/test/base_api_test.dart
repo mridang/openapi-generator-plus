@@ -7235,7 +7235,7 @@ void main() {
 
         await client.pet.addPet(Pet(name: 'x', photoUrls: <String>{}), null);
 
-        expect(sent.single, equals('Bearer b-token'));
+        expect(sent.single, equals('Basic dTpw'));
       },
     );
 

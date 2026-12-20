@@ -399,7 +399,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 headerList = values + ".part_headers(\"" + name + "\", [" + String.join(", ", headers) + "], ["
                         + String.join(", ", given) + "])";
             }
-            final Object nested = decided.valuePartNested();
+            final Object nested = decided.partNested();
             value = values + ".encoded_part(" + value + ", " + type + ", " + headerList
                     + (nested == null ? "" : ", " + ElixirOperationBlocks.nestedExpression(nested)) + ")";
         }

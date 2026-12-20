@@ -79,25 +79,25 @@ class {{classname}}Protocol(Protocol):
 
     async def {{operationId}}(
         self,
-{{#vendorExtensions.decidedCall.callSignature}}
+{{#vendorExtensions.decided.callSignature}}
         {{{decidedSlot.slotText.parameter}}},
-{{/vendorExtensions.decidedCall.callSignature}}
+{{/vendorExtensions.decided.callSignature}}
 {{#vendorExtensions.py.contentTypeChoice}}
         request_content_type: Optional[str] = None,
 {{/vendorExtensions.py.contentTypeChoice}}
-    ) -> {{{vendorExtensions.decidedCall.callReturnOrNone}}}:
+    ) -> {{{vendorExtensions.decided.callReturnOrNone}}}:
         """The ``{{operationId}}`` operation."""
         ...
 
     async def {{operationId}}_with_http_info(
         self,
-{{#vendorExtensions.decidedCall.callSignature}}
+{{#vendorExtensions.decided.callSignature}}
         {{{decidedSlot.slotText.parameter}}},
-{{/vendorExtensions.decidedCall.callSignature}}
+{{/vendorExtensions.decided.callSignature}}
 {{#vendorExtensions.py.contentTypeChoice}}
         request_content_type: Optional[str] = None,
 {{/vendorExtensions.py.contentTypeChoice}}
-    ) -> 'ApiResult[{{{vendorExtensions.decidedCall.callReturnOrNone}}}]':
+    ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
         """The ``{{operationId}}`` operation with its status code, headers and body."""
         ...
 {{/vendorExtensions.py.standard}}
@@ -219,13 +219,13 @@ class {{classname}}(BaseApi):
 
     async def {{operationId}}(
         self,
-{{#vendorExtensions.decidedCall.callSignature}}
+{{#vendorExtensions.decided.callSignature}}
         {{{decidedSlot.slotText.parameter}}},
-{{/vendorExtensions.decidedCall.callSignature}}
+{{/vendorExtensions.decided.callSignature}}
 {{#vendorExtensions.py.contentTypeChoice}}
         request_content_type: Optional[str] = None,
 {{/vendorExtensions.py.contentTypeChoice}}
-    ) -> {{{vendorExtensions.decidedCall.callReturnOrNone}}}:
+    ) -> {{{vendorExtensions.decided.callReturnOrNone}}}:
         """{{{vendorExtensions.decided.opSummaryDoc}}}
 {{#vendorExtensions.py.notes}}
         {{{.}}}
@@ -272,9 +272,9 @@ class {{classname}}(BaseApi):
 {{/vendorExtensions.py.seeAlso}}
         """
         result = await self.{{operationId}}_with_http_info(
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
+{{#vendorExtensions.decided.callSignatureNoServer}}
             {{{decidedSlot.slotText.forward}}},
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
+{{/vendorExtensions.decided.callSignatureNoServer}}
 {{#vendorExtensions.py.serverSelected}}
             server=server,
 {{/vendorExtensions.py.serverSelected}}
@@ -300,13 +300,13 @@ class {{classname}}(BaseApi):
 
     async def {{operationId}}_with_http_info(
         self,
-{{#vendorExtensions.decidedCall.callSignature}}
+{{#vendorExtensions.decided.callSignature}}
         {{{decidedSlot.slotText.parameter}}},
-{{/vendorExtensions.decidedCall.callSignature}}
+{{/vendorExtensions.decided.callSignature}}
 {{#vendorExtensions.py.contentTypeChoice}}
         request_content_type: Optional[str] = None,
 {{/vendorExtensions.py.contentTypeChoice}}
-    ) -> 'ApiResult[{{{vendorExtensions.decidedCall.callReturnOrNone}}}]':
+    ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
         """{{{vendorExtensions.decided.opSummaryDoc}}} (with HTTP info)
 {{#vendorExtensions.py.notes}}
         {{{.}}}
@@ -337,9 +337,9 @@ class {{classname}}(BaseApi):
         """
 {{#vendorExtensions.py.urlPaged}}
         return await self._{{operationId}}_page(
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
+{{#vendorExtensions.decided.callSignatureNoServer}}
             {{{decidedSlot.slotText.forward}}},
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
+{{/vendorExtensions.decided.callSignatureNoServer}}
 {{#vendorExtensions.py.contentTypeChoice}}
             request_content_type=request_content_type,
 {{/vendorExtensions.py.contentTypeChoice}}
@@ -348,7 +348,7 @@ class {{classname}}(BaseApi):
     async def _{{operationId}}_page(
         self,
 {{>api/operation_args}}        page_url: Optional[str] = None,
-    ) -> 'ApiResult[{{{vendorExtensions.decidedCall.callReturnOrNone}}}]':
+    ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
         """One page of the list: the first when ``page_url`` is ``None``, else the URL the previous page named."""
 {{/vendorExtensions.py.urlPaged}}
 {{>api/operation_prelude}}

@@ -283,7 +283,7 @@ public final class SwiftRequestParameter {
 
     /** The nested argument of the part's encoding (OpenAPI 3.2, #69), or nothing when it has no nested encoding. */
     public String nestedArgument() {
-        final Object nested = decided().valuePartNested();
+        final Object nested = decided().partNested();
         return nested == null ? "" : ", nested: " + SwiftOperationView.nestedExpression(nested);
     }
 

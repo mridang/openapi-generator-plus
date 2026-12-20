@@ -247,6 +247,33 @@ public final class SecurityRequirements {
     }
 
     /**
+     * Puts the auth methods of an operation in the order its own security block names the schemes (F857). Core
+     * lists them in the order the components declare them, but the first scheme an operation names that the client
+     * holds supplies its credential. A method whose scheme is not in the order keeps its place after the others.
+     *
+     * @param methods the methods as core listed them, or null
+     * @param order the {@link #securitySchemeOrder} entries of the operation
+     * @return the methods in the operation's order, or the argument when there is nothing to order
+     */
+    @javax.annotation.Nullable
+    public static List<org.openapitools.codegen.CodegenSecurity> inSchemeOrder(
+            @javax.annotation.Nullable final List<org.openapitools.codegen.CodegenSecurity> methods,
+            @javax.annotation.Nullable final List<Map<String, Object>> order) {
+        if (methods == null || order == null) {
+            return methods;
+        }
+        final List<String> names = new ArrayList<>();
+        for (final Map<String, Object> entry : order) {
+            names.add(String.valueOf(entry.get("schemeId")));
+        }
+        final int unlisted = names.size();
+        final List<org.openapitools.codegen.CodegenSecurity> sorted = new ArrayList<>(methods);
+        sorted.sort(java.util.Comparator.comparingInt(
+                method -> names.contains(method.name) ? names.indexOf(method.name) : unlisted));
+        return sorted;
+    }
+
+    /**
      * The alternatives of an operation's security block, each as the schemes it names together
      * (an AND group): every entry of the list is one requirement object, in order, holding
      * {@code schemes}, a list of {@code name} entries for the schemes the client holds a

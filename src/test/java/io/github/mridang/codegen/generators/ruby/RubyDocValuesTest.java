@@ -3,7 +3,7 @@ package io.github.mridang.codegen.generators.ruby;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.github.mridang.codegen.generators.model.DocText;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -33,7 +33,7 @@ class RubyDocValuesTest {
         op.httpMethod = "GET";
         op.path = "/pets";
         op.vendorExtensions.put("op", decorators);
-        op.vendorExtensions.put("decidedCall", DecidedCall.of(op, decorators));
+        op.vendorExtensions.put("decided", new DecidedOperationView(op, decorators::get));
         return op;
     }
 

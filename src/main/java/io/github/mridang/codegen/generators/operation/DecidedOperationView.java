@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.operation;
 
+import com.samskivert.mustache.Mustache;
+import io.github.mridang.codegen.generators.OptionalBlock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -14,7 +16,7 @@ import org.openapitools.codegen.CodegenOperation;
  * decides nothing itself. The answers are read when the template is rendered, after the shared generator and
  * the language have finished deciding them.
  *
- * <p>Every accessor starts with {@code op} or {@code paging}: the thin-templates check allows a section by the
+ * <p>Every accessor starts with {@code op}, {@code paging}, {@code call} or {@code arg}: the thin-templates check allows a section by the
  * name of an accessor, so a short name here would allow unrelated sections of the same name.
  */
 public final class DecidedOperationView {
@@ -449,5 +451,328 @@ public final class DecidedOperationView {
     @Nullable
     public Object pagingItemsFromBody() {
         return paging("itemsFromBody");
+    }
+
+    /** The arguments of the full signature, in declaration order. */
+    public List<Argument> callSignature() {
+        return arguments("signatureArgs");
+    }
+
+    /** The arguments of the signature without the server selector. */
+    public List<Argument> callSignatureNoServer() {
+        return arguments("signatureArgsNoServer");
+    }
+
+    /** The arguments of the signature without the server selector and the options object. */
+    public List<Argument> callSignatureNoServerNoOptions() {
+        return arguments("signatureArgsNoServerNoOptions");
+    }
+
+    /** The arguments that pass a null server to the full form. */
+    public List<Argument> callArgumentsNullServer() {
+        return arguments("callArgsNullServer");
+    }
+
+    /** Whether the operation returns a value. */
+    public boolean callReturns() {
+        return operation.returnType != null && !operation.returnType.isEmpty();
+    }
+
+    /** The return type, or {@code void} when nothing is returned. */
+    public String callReturnOrVoid() {
+        return returnOr("void");
+    }
+
+    /** The return type, or {@code Void} when nothing is returned. */
+    public String callReturnOrBoxedVoid() {
+        return returnOr("Void");
+    }
+
+    /** The return type, or {@code Unit} when nothing is returned. */
+    public String callReturnOrUnit() {
+        return returnOr("Unit");
+    }
+
+    /** The return type, or {@code object?} when nothing is returned. */
+    public String callReturnOrObject() {
+        return returnOr("object?");
+    }
+
+    /** The return type, or {@code None} when nothing is returned. */
+    public String callReturnOrNone() {
+        return returnOr("None");
+    }
+
+    /** Whether the operation is marked deprecated. */
+    public boolean callDeprecated() {
+        return operation.isDeprecated;
+    }
+
+    /** The operation id as the document wrote it, or the generated one when it wrote none. */
+    public String callSpecOperationId() {
+        final String original = operation.operationIdOriginal;
+        return original == null || original.isEmpty() ? operation.operationId : original;
+    }
+
+    /** Whether the call takes per-call settings from an options object, required or not. */
+    public boolean callPassesSettings() {
+        return flag("optionsArgOptional") || flag("optionsParamRequired");
+    }
+
+    /** Whether the options object may be left out. */
+    public boolean callOptionsOptional() {
+        return flag("optionsArgOptional");
+    }
+
+    /** Whether the options object has a required field. */
+    public boolean callOptionsRequired() {
+        return flag("optionsParamRequired");
+    }
+
+    /** Whether the operation has any parameter that belongs on an options object. */
+    public boolean callHasOptions() {
+        return flag("hasOptionsParam");
+    }
+
+    /** Whether the caller chooses the request content type. */
+    public boolean callSelectsContentType() {
+        return flag("hasMultipleConsumes");
+    }
+
+    /** Whether the language marked the operation as taking a request content type. */
+    @Nullable
+    public Object callContentTypeChoice() {
+        return operation.vendorExtensions.get("hasMultipleConsumes");
+    }
+
+    /** The request content type argument of a logicless template: one item when the caller chooses it. */
+    public List<Boolean> callContentTypeArguments() {
+        final Object choice = callContentTypeChoice();
+        return OptionalBlock.when(choice != null && !Boolean.FALSE.equals(choice));
+    }
+
+    /** Whether a declared request type is a media range. */
+    public boolean callMediaRanges() {
+        return flag("hasMediaRangeConsumes");
+    }
+
+    /** The prefixes of the declared media ranges. */
+    @Nullable
+    public Object callMediaRangePrefixes() {
+        return decided.apply("mediaRangePrefixes");
+    }
+
+    /** Whether the only method of the operation is its stream method. */
+    public boolean callStreamOnly() {
+        return flag("streamOnly");
+    }
+
+    /** Whether the operation answers with a byte stream. */
+    public boolean callStreamsBinary() {
+        return flag("streamsBinary");
+    }
+
+    /** Whether the streamed items have a declared type. */
+    public boolean callStreamTyped() {
+        return flag("streamTyped");
+    }
+
+    /** Whether the operation streams server-sent events. */
+    public boolean callStreamsSse() {
+        return flag("streamsSse");
+    }
+
+    /** Whether the operation streams JSON lines. */
+    public boolean callStreamsJsonLines() {
+        return flag("streamsJsonLines");
+    }
+
+    /** Whether the operation streams at all. */
+    public boolean callStreamsAny() {
+        return flag("streamsAny");
+    }
+
+    /** Whether streamed records are separated by the record separator. */
+    public boolean callStreamRecordSeparated() {
+        return flag("streamRecordSeparated");
+    }
+
+    /** Whether the operation gets a paged method. */
+    public boolean callPaged() {
+        return flag("hasPagesMethod");
+    }
+
+    /** How the operation is paged, absent when it is not. */
+    @Nullable
+    public Object callPagination() {
+        return decided.apply("pagination");
+    }
+
+    /** Whether the operation declares that it is called without credentials. */
+    public boolean callAnonymous() {
+        return flag("securityNone");
+    }
+
+    /** Whether the operation names the security schemes it accepts. */
+    public boolean callNamesSchemes() {
+        return flag("hasSecuritySchemes");
+    }
+
+    /** Whether one of the accepted requirements needs several schemes at once. */
+    public boolean callCombinesSchemes() {
+        return flag("hasAllOfGroup");
+    }
+
+    /** The accepted scheme ids in order. */
+    @Nullable
+    public Object callSchemeOrder() {
+        return decided.apply("securitySchemeOrder");
+    }
+
+    /** The accepted requirements, each with the schemes it needs. */
+    @Nullable
+    public Object callSecurityAlternatives() {
+        return decided.apply("securityAlternatives");
+    }
+
+    /** Whether the operation has a summary of the scopes it needs. */
+    @Nullable
+    public Object callScopeSummary() {
+        return decided.apply("hasScopeSummary");
+    }
+
+    /** Whether several 2xx responses declare their own schema. */
+    public boolean callMultipleSuccesses() {
+        return flag("hasMultiple2xx");
+    }
+
+    /** The 2xx responses with their schemas. */
+    @Nullable
+    public Object callSuccessResponses() {
+        return decided.apply("successResponses");
+    }
+
+    /** The summaries of the declared responses. */
+    @Nullable
+    public Object callResponseSummaries() {
+        return decided.apply("responseSummaries");
+    }
+
+    /** The declared error responses. */
+    @Nullable
+    public Object callErrorResponses() {
+        return decided.apply("errorResponses");
+    }
+
+    /** Whether a declared error response has a schema of its own. */
+    public boolean callTypedErrors() {
+        return flag("hasErrorSchemaResponses");
+    }
+
+    /** The declared error responses that have a schema. */
+    @Nullable
+    public Object callErrorSchemaResponses() {
+        return decided.apply("errorSchemaResponses");
+    }
+
+    /** The examples shown for the operation. */
+    @Nullable
+    public Object callExamples() {
+        return decided.apply("operationExamples");
+    }
+
+    /** The vendor extensions the operation exposes in its documentation. */
+    @Nullable
+    public Object callExposedExtensions() {
+        return decided.apply("exposedExtensions");
+    }
+
+    /** Whether a comma goes between the last argument and the cancellation argument. */
+    public boolean callCommaBeforeCancellation() {
+        return flag("cancellationLeadComma");
+    }
+
+    /** The request body parameter, absent when the operation takes none. */
+    @Nullable
+    public Object callBody() {
+        return operation.bodyParam;
+    }
+
+    private boolean flag(String key) {
+        return Boolean.TRUE.equals(decided.apply(key));
+    }
+
+    private String returnOr(String none) {
+        return callReturns() ? operation.returnType : none;
+    }
+
+    private List<Argument> arguments(String key) {
+        final Object list = decided.apply(key);
+        if (!(list instanceof List)) {
+            return new ArrayList<>();
+        }
+        final List<Argument> out = new ArrayList<>();
+        for (final Object entry : (List<?>) list) {
+            out.add(new Argument((Map<?, ?>) entry));
+        }
+        return out;
+    }
+
+    /**
+      * One argument of a signature or of a call. A template reads the entries of the argument as it
+      * always did ({@code paramName}, {@code dataType}, {@code nullable}) and branches only on the
+      * {@code arg} members.
+      */
+    public static final class Argument implements Mustache.CustomContext {
+
+        private final Map<?, ?> values;
+
+        Argument(Map<?, ?> values) {
+            this.values = values;
+        }
+
+        @Override
+        @Nullable
+        public Object get(String name) {
+            switch (name) {
+                case "argPath":
+                    return argPath();
+                case "argBody":
+                    return argBody();
+                case "argOptions":
+                    return argOptions();
+                case "argServer":
+                    return argServer();
+                case "argUntypedMixed":
+                    return argUntypedMixed();
+                default:
+                    return values.get(name);
+            }
+        }
+
+        /** Whether the argument is a path parameter. */
+        public boolean argPath() {
+            return Boolean.TRUE.equals(values.get("isPath"));
+        }
+
+        /** Whether the argument is the request body. */
+        public boolean argBody() {
+            return Boolean.TRUE.equals(values.get("isBody"));
+        }
+
+        /** Whether the argument is the options object. */
+        public boolean argOptions() {
+            return Boolean.TRUE.equals(values.get("isOptions"));
+        }
+
+        /** Whether the argument is the server selector. */
+        public boolean argServer() {
+            return Boolean.TRUE.equals(values.get("isServer"));
+        }
+
+        /** Whether the argument is a body whose type already admits null. */
+        public boolean argUntypedMixed() {
+            return Boolean.TRUE.equals(values.get("untypedMixed"));
+        }
     }
 }

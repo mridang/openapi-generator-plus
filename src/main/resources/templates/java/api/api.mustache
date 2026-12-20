@@ -223,7 +223,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.javaOp.serverSentEvents}}
 {{#vendorExtensions.javaOp.jsonLines}}
                 streamOptions,
-                {{vendorExtensions.decidedCall.callStreamRecordSeparated}});
+                {{vendorExtensions.decided.callStreamRecordSeparated}});
 {{/vendorExtensions.javaOp.jsonLines}}
     }
 {{/vendorExtensions.javaOp.streamOnly}}
@@ -235,7 +235,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     @Deprecated
 {{/vendorExtensions.javaOp.deprecated}}
     @Override
-    public {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServer}}) {
+    public {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServer}}) {
         {{#vendorExtensions.javaOp.returning}}return {{operationId}}({{#vendorExtensions.javaOp.nullServerArguments}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.nullServerArguments}});{{/vendorExtensions.javaOp.returning}}{{#vendorExtensions.javaOp.returningNothing}}{{operationId}}({{#vendorExtensions.javaOp.nullServerArguments}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.nullServerArguments}});{{/vendorExtensions.javaOp.returningNothing}}
     }
 
@@ -244,7 +244,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     @Deprecated
 {{/vendorExtensions.javaOp.deprecated}}
     @Override
-    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServer}}) {
+    public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServer}}) {
         return {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.nullServerArguments}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.nullServerArguments}});
     }
 {{!}}{{/vendorExtensions.javaOp.firstServers}}
@@ -267,7 +267,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     @Deprecated
 {{/vendorExtensions.javaOp.deprecated}}
     @Override
-    public {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signatureNoServerNoOptions}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServerNoOptions}}) {
+    public {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signatureNoServerNoOptions}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServerNoOptions}}) {
         {{#vendorExtensions.javaOp.returning}}return {{operationId}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});{{/vendorExtensions.javaOp.returning}}{{#vendorExtensions.javaOp.returningNothing}}{{operationId}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});{{/vendorExtensions.javaOp.returningNothing}}
     }
 
@@ -287,7 +287,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     @Deprecated
 {{/vendorExtensions.javaOp.deprecated}}
     @Override
-    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signatureNoServerNoOptions}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServerNoOptions}}) {
+    public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signatureNoServerNoOptions}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServerNoOptions}}) {
         return {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});
     }
 {{/vendorExtensions.javaOp.optionalOptions}}
@@ -307,7 +307,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     @Deprecated
 {{/vendorExtensions.javaOp.deprecated}}
     @Override
-    public {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}() {
+    public {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}() {
         {{#vendorExtensions.javaOp.returning}}return {{operationId}}(null);{{/vendorExtensions.javaOp.returning}}{{#vendorExtensions.javaOp.returningNothing}}{{operationId}}(null);{{/vendorExtensions.javaOp.returningNothing}}
     }
 
@@ -324,7 +324,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     @Deprecated
 {{/vendorExtensions.javaOp.deprecated}}
     @Override
-    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo() {
+    public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo() {
         return {{operationId}}WithHttpInfo(null);
     }
 
@@ -334,7 +334,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     @Deprecated
 {{/vendorExtensions.javaOp.deprecated}}
     @Override
-    public {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
+    public {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
         {{#vendorExtensions.javaOp.returning}}return requireBody({{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}}), "{{operationId}}");{{/vendorExtensions.javaOp.returning}}{{#vendorExtensions.javaOp.returningNothing}}{{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}});{{/vendorExtensions.javaOp.returningNothing}}
     }
 {{#vendorExtensions.javaOp.selectableContentType}}
@@ -362,7 +362,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     @Deprecated
 {{/vendorExtensions.javaOp.deprecated}}
     @Override
-    public {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable String requestContentType) {
+    public {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable String requestContentType) {
         {{#vendorExtensions.javaOp.returning}}return requireBody({{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}}, requestContentType), "{{operationId}}");{{/vendorExtensions.javaOp.returning}}{{#vendorExtensions.javaOp.returningNothing}}{{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}}, requestContentType);{{/vendorExtensions.javaOp.returningNothing}}
     }
 
@@ -386,7 +386,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     @Deprecated
 {{/vendorExtensions.javaOp.deprecated}}
     @Override
-    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable String requestContentType) {
+    public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable String requestContentType) {
         return {{operationId}}Internal({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}}, requestContentType);
     }
 {{/vendorExtensions.javaOp.selectableContentType}}
@@ -397,24 +397,24 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.javaOp.deprecated}}
 {{#vendorExtensions.javaOp.selectableContentType}}
     @Override
-    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
+    public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
         return {{operationId}}Internal({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}}, null);
     }
 
-    private ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}Internal({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable String requestContentType) {
+    private ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{operationId}}Internal({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable String requestContentType) {
 {{/vendorExtensions.javaOp.selectableContentType}}
 {{#vendorExtensions.javaOp.urlPagedInfoMethod}}
     @Override
-    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
+    public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
         return {{operationId}}Page({{#vendorExtensions.javaOp.signature}}{{paramName}}, {{/vendorExtensions.javaOp.signature}}null);
     }
 
     /* One page of the list: the first when pageUrl is null, else the URL the Link header named. */
-    private ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}Page({{#vendorExtensions.javaOp.signature}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}, {{/vendorExtensions.javaOp.signature}}@Nullable String pageUrl) {
+    private ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{operationId}}Page({{#vendorExtensions.javaOp.signature}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}, {{/vendorExtensions.javaOp.signature}}@Nullable String pageUrl) {
 {{/vendorExtensions.javaOp.urlPagedInfoMethod}}
 {{#vendorExtensions.javaOp.plainInfoMethod}}
     @Override
-    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
+    public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
 {{/vendorExtensions.javaOp.plainInfoMethod}}
 {{>api/operation_prelude}}
 {{#vendorExtensions.javaOp.urlPaged}}

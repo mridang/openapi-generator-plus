@@ -2,7 +2,7 @@ package io.github.mridang.codegen.generators.swift;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import java.util.ArrayList;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -348,8 +348,8 @@ public final class SwiftClientView {
             final List<?> operations = listOf(((Map<?, ?>) group).get("operation"));
             if (!operations.isEmpty()) {
                 final CodegenOperation operation = (CodegenOperation) operations.get(0);
-                final DecidedCall call =
-                        (DecidedCall) Objects.requireNonNull(operation.vendorExtensions.get("decidedCall"));
+                final DecidedOperationView call =
+                        (DecidedOperationView) Objects.requireNonNull(operation.vendorExtensions.get("decided"));
                 return List.of(Map.of(
                         "property", Objects.toString(((Map<?, ?>) group).get("clientPropertyName"), ""),
                         "operationId", operation.operationId,

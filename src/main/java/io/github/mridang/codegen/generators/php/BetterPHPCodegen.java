@@ -1156,7 +1156,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         }
         ctx.put("superArgs", superArgs);
         ctx.put("hasCustomConstructor", !isPassthroughConstructor(constructorParams, superArgs));
-        recordOAuth2MetadataUrl(ctx, spec.isPrimary());
+        recordOAuth2MetadataUrl(ctx, spec.isPrimary(), BetterPHPCodegen::toPhpStringLiteral,
+                c -> Map.of("qualifiedClassName", "\\" + c.get("package") + "\\" + c.get("className")));
         ctx.put("phpScheme", schemeAuthenticatorView(ctx));
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
@@ -1201,30 +1202,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         }
         out.put("constructors", List.of(Map.of("params", params, "args", args)));
         return out;
-    }
-
-    /** The per-scheme authenticators that declare an oauth2MetadataUrl, for the test template (D190). */
-    private final List<Map<String, Object>> oauth2MetadataUrlSchemes = new ArrayList<>();
-
-    /**
-     * Adds the quoted {@code oauth2MetadataUrlLiteral} to a scheme context that declares a metadata
-     * URL, for every flow's class (the template reads it there), and lists only the primary
-     * authenticator of the scheme under {@code oauth2MetadataUrlSchemes} for the generated test (D190).
-     */
-    private void recordOAuth2MetadataUrl(Map<String, Object> ctx, boolean primary) {
-        if (!Boolean.TRUE.equals(ctx.get("hasOAuth2MetadataUrl"))) {
-            return;
-        }
-        final String literal = toPhpStringLiteral(String.valueOf(ctx.get("oauth2MetadataUrl")));
-        ctx.put("oauth2MetadataUrlLiteral", literal);
-        if (!primary) {
-            return;
-        }
-        final Map<String, Object> entry = new HashMap<>();
-        entry.put("qualifiedClassName", "\\" + ctx.get("package") + "\\" + ctx.get("className"));
-        entry.put("oauth2MetadataUrlLiteral", literal);
-        oauth2MetadataUrlSchemes.add(entry);
-        additionalProperties.put("oauth2MetadataUrlSchemes", oauth2MetadataUrlSchemes);
     }
 
     /**
@@ -1405,19 +1382,12 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             param.put("hasDocType", hasDocType);
         }
 
-        final Set<String> modelTypes = new LinkedHashSet<>();
-        for (final CodegenParameter p : optionsParams) {
-            modelTypes.addAll(decidedModels(p));
-        }
-
         context.put("hasPageCursor", context.get("hasCursorCopy"));
         options.rows().forEach(row -> row.put("isPageCursor", row.get("isCursor")));
         final Map<String, Object> cursor = options.cursorRow();
         context.put("pageCursorType", cursor == null ? "string" : String.valueOf(cursor.get("phpType")));
         context.put("namespace", invokerPackage + "\\Api\\Options");
         context.put("invokerPackage", invokerPackage);
-        context.put("modelImports", new ArrayList<>(modelTypes));
-        context.put("hasModelImports", !modelTypes.isEmpty());
         injectAuthFieldContext(op, context);
         context.put("authImport", invokerPackage + "\\Auth\\" + getAuthenticatorTypeName());
         context.put("phpOptions", optionsView(context, options.rows(), docText()));

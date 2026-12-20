@@ -1,7 +1,7 @@
 package io.github.mridang.codegen.generators.kotlin;
 
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
@@ -955,33 +955,10 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         }
         ctx.put("constructorParams", constructorParams);
         ctx.put("superArgs", KotlinSchemeArguments.SUPER.of(spec, envNames));
-        recordOAuth2MetadataUrl(ctx, spec.isPrimary());
+        recordOAuth2MetadataUrl(ctx, spec.isPrimary(), BetterKotlinCodegen::escapeKotlinString,
+                c -> Map.of("qualifiedClassName", c.get("package") + "." + c.get("className")));
         KotlinFileViews.authenticator(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
-    }
-
-    /** The per-scheme authenticators that declare an oauth2MetadataUrl, for the test template (D190). */
-    private final List<Map<String, Object>> oauth2MetadataUrlSchemes = new ArrayList<>();
-
-    /**
-     * Adds the escaped {@code oauth2MetadataUrlLiteral} to a scheme context that declares a metadata
-     * URL, for every flow's class (the template reads it there), and lists only the primary
-     * authenticator of the scheme under {@code oauth2MetadataUrlSchemes} for the generated test (D190).
-     */
-    private void recordOAuth2MetadataUrl(final Map<String, Object> ctx, final boolean primary) {
-        if (!Boolean.TRUE.equals(ctx.get("hasOAuth2MetadataUrl"))) {
-            return;
-        }
-        final String literal = escapeKotlinString((String) ctx.get("oauth2MetadataUrl"));
-        ctx.put("oauth2MetadataUrlLiteral", literal);
-        if (!primary) {
-            return;
-        }
-        final Map<String, Object> entry = new HashMap<>();
-        entry.put("qualifiedClassName", ctx.get("package") + "." + ctx.get("className"));
-        entry.put("oauth2MetadataUrlLiteral", literal);
-        oauth2MetadataUrlSchemes.add(entry);
-        additionalProperties.put("oauth2MetadataUrlSchemes", oauth2MetadataUrlSchemes);
     }
 
     private static Map<String, String> providerParam(final String name) {
@@ -1045,11 +1022,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             }
         }
 
-        final Set<String> modelTypes = new LinkedHashSet<>();
-        for (final CodegenParameter p : optionsParams) {
-            modelTypes.addAll(decidedModels(p));
-        }
-
         // Kotlin's collection types are imported by default, so only the other library types are written.
         final Set<String> extraImports = libraryImportsOf(
                         optionsParams.stream().map(p -> p.dataType).collect(Collectors.toList()))
@@ -1060,8 +1032,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
         context.put("package", apiPackage() + ".options");
         context.put("modelPackage", modelPackage());
-        context.put("modelImports", new ArrayList<>(modelTypes));
-        context.put("hasModelImports", !modelTypes.isEmpty());
         context.put("extraImports", new ArrayList<>(extraImports));
         context.put("usesUuid", usesUuid);
         KotlinOptionsViews.options(context, docText()::comment);
@@ -1272,10 +1242,10 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
      * @param classname the API class the operation is declared in
      */
     static void spellRequest(CodegenOperation op, String classname) {
-        final Object view = op.vendorExtensions.get("decidedCall");
-        final boolean passed = view instanceof DecidedCall
-                && truthy(((DecidedCall) view).callHasOptions())
-                && truthy(((DecidedCall) view).callOptionsRequired());
+        final Object view = op.vendorExtensions.get("decided");
+        final boolean passed = view instanceof DecidedOperationView
+                && truthy(((DecidedOperationView) view).callHasOptions())
+                && truthy(((DecidedOperationView) view).callOptionsRequired());
         op.vendorExtensions.put("kotlinOptionsAccess", passed ? "." : "?.");
         op.vendorExtensions.put("ktRequest", KotlinRequestViews.of(op, classname));
     }
@@ -1286,11 +1256,11 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
      * @param op the operation, after its decorators were populated
      */
     void viewCall(CodegenOperation op) {
-        final Object found = op.vendorExtensions.get("decidedCall");
-        if (!(found instanceof DecidedCall)) {
+        final Object found = op.vendorExtensions.get("decided");
+        if (!(found instanceof DecidedOperationView)) {
             return;
         }
-        final DecidedCall call = (DecidedCall) found;
+        final DecidedOperationView call = (DecidedOperationView) found;
         final Object decorators = op.vendorExtensions.get("op");
         final Map<?, ?> view = decorators instanceof Map ? (Map<?, ?>) decorators : Map.of();
         op.vendorExtensions.put("kotlinBodyArgument", bodyArgument(op));

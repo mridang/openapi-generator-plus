@@ -2,7 +2,7 @@ package io.github.mridang.codegen.generators.swift;
 
 import com.samskivert.mustache.Mustache;
 import io.github.mridang.codegen.generators.OptionalBlock;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -103,8 +103,8 @@ public final class SwiftOperationView {
 
     /** The arguments of the full signature, each with the separator that follows it. */
     public List<Item> signature() {
-        final Object call = operation.vendorExtensions.get("decidedCall");
-        final List<DecidedCall.Argument> arguments = ((DecidedCall) Objects.requireNonNull(call)).callSignature();
+        final Object call = operation.vendorExtensions.get("decided");
+        final List<DecidedOperationView.Argument> arguments = ((DecidedOperationView) Objects.requireNonNull(call)).callSignature();
         return items(arguments, argument -> argument::get);
     }
 

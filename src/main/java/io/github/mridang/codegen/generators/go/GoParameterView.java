@@ -179,7 +179,7 @@ public final class GoParameterView {
             return List.of();
         }
         final DecidedParameter decided = decided();
-        final Object nested = decided.valuePartNested();
+        final Object nested = decided.partNested();
         final String name = "options." + parameter.nameInPascalCase;
         final List<String> choices = decided.partChoices();
         final StringBuilder allowed = new StringBuilder();
@@ -242,7 +242,7 @@ public final class GoParameterView {
             return List.of();
         }
         final Object headers = decided().partHeaders();
-        final Object nested = decided().valuePartNested();
+        final Object nested = decided().partNested();
         return List.of(Map.of(
                 "contentType", Objects.toString(decided().partContentType(), ""),
                 "headers", headers instanceof List ? headers : List.of(),

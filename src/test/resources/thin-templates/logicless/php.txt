@@ -460,9 +460,9 @@ loop varDocs
 loop variableSets
 loop variables
 loop vendorExtensions.constraintProps
-loop vendorExtensions.decidedCall.callErrorResponses
-loop vendorExtensions.decidedCall.callErrorSchemaResponses
-loop vendorExtensions.decidedCall.callSuccessResponses
+loop vendorExtensions.decided.callErrorResponses
+loop vendorExtensions.decided.callErrorSchemaResponses
+loop vendorExtensions.decided.callSuccessResponses
 loop vendorExtensions.phpModel.classes
 loop vendorExtensions.phpModel.enumerations
 loop vendorExtensions.phpModel.tuples

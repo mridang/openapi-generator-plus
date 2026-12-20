@@ -595,6 +595,16 @@ void main() {
       },
     );
 
+    test(
+      'an all Of subtype of a base with an optional discriminator writes its mapping value',
+      tags: ['serializationobject302'],
+      () {
+        final boat = Boat(registration: 'R-1');
+
+        expect(jsonEncode(boat.toJson()), contains('"vesselType":"boat"'));
+      },
+    );
+
     // allOf: PetWithOwner extends Pet fields
 
     test(

@@ -437,8 +437,8 @@ class BetterCSharpCodegenTest {
     deco.put("pagination", Map.of("isUrlPaged", pagedByUrl, "hasHasMore", true,
         "hasMorePropertyName", "HasMore", "nextUrlPropertyName", "Next", "nextUrlIsUri", pagedByUrl));
     op.vendorExtensions.put("op", deco);
-    op.vendorExtensions.put("decidedCall",
-        io.github.mridang.codegen.generators.operation.DecidedCall.of(op, deco));
+    op.vendorExtensions.put("decided",
+        new io.github.mridang.codegen.generators.operation.DecidedOperationView(op, deco::get));
     return new BetterCSharpCodegen.OperationText(op);
   }
 
@@ -490,8 +490,8 @@ class BetterCSharpCodegenTest {
   private static BetterCSharpCodegen.OperationText operationTextWith(
       final org.openapitools.codegen.CodegenOperation op, final Map<String, Object> deco) {
     op.vendorExtensions.put("op", deco);
-    op.vendorExtensions.put("decidedCall",
-        io.github.mridang.codegen.generators.operation.DecidedCall.of(op, deco));
+    op.vendorExtensions.put("decided",
+        new io.github.mridang.codegen.generators.operation.DecidedOperationView(op, deco::get));
     return new BetterCSharpCodegen.OperationText(op);
   }
 
@@ -655,34 +655,40 @@ class BetterCSharpCodegenTest {
   @Test
   @DisplayName("a form field is written plain, reserved or as an encoded part")
   void formFieldText() {
+    final Map<String, Object> none = new HashMap<>();
+    final BetterCSharpCodegen.ParameterText plain = formField(none);
+    assertEquals(List.of(true), plain.plainFields());
+    assertEquals(List.of(), plain.reservedFields());
+    assertEquals(List.of(), plain.partTails());
+
+    final BetterCSharpCodegen.ParameterText reserved = formField(Map.of("allowReserved", true));
+    assertEquals(List.of(true), reserved.reservedFields());
+    assertEquals("true", reserved.formReservedLiteral());
+
+    final BetterCSharpCodegen.ParameterText part = formField(Map.of(
+        "partEncoded", true,
+        "partContentType", "text/csv",
+        "partHeaders", List.of(Map.of("name", "X-Part", "value", "a\"b"))));
+    assertEquals(List.of(true), part.encodedParts());
+    assertEquals(
+        List.of(Map.of("contentType", "\"text/csv\"",
+            "headersExpression", "[new(\"X-Part\", \"a\\\"b\")]",
+            "nestedLiteral", "null")),
+        part.partTails());
+  }
+
+  private static BetterCSharpCodegen.ParameterText formField(final Map<String, Object> extensions) {
     final CodegenParameter field = new CodegenParameter();
     field.isFormParam = true;
     field.paramName = "note";
     field.baseName = "note";
     field.dataType = "string";
-    final Map<String, Object> param = new HashMap<>();
-    field.vendorExtensions.put("param", param);
+    field.vendorExtensions.putAll(extensions);
+    field.vendorExtensions.put("param", new HashMap<String, Object>());
     field.vendorExtensions.put("decided",
         io.github.mridang.codegen.generators.operation.DecidedParameter.of(
             field, "string", "Note", false));
-    final BetterCSharpCodegen.ParameterText text = new BetterCSharpCodegen.ParameterText(field);
-
-    assertEquals(List.of(true), text.plainFields());
-    assertEquals(List.of(), text.reservedFields());
-    assertEquals(List.of(), text.partTails());
-    param.put("formAllowReserved", true);
-    assertEquals(List.of(true), text.reservedFields());
-    assertEquals("true", text.formReservedLiteral());
-    param.put("formAllowReserved", false);
-    param.put("partEncoded", true);
-    param.put("partContentType", "text/csv");
-    param.put("partHeaders", List.of(Map.of("name", "X-Part", "value", "a\"b")));
-    assertEquals(List.of(true), text.encodedParts());
-    assertEquals(
-        List.of(Map.of("contentType", "\"text/csv\"",
-            "headersExpression", "[new(\"X-Part\", \"a\\\"b\")]",
-            "nestedLiteral", "null")),
-        text.partTails());
+    return new BetterCSharpCodegen.ParameterText(field);
   }
 
   @Test
@@ -810,8 +816,8 @@ class BetterCSharpCodegenTest {
         new org.openapitools.codegen.CodegenOperation();
     final Map<String, Object> deco = new HashMap<>(Map.of("streamsSse", true, "streamsAny", true));
     op.vendorExtensions.put("op", deco);
-    op.vendorExtensions.put("decidedCall",
-        io.github.mridang.codegen.generators.operation.DecidedCall.of(op, deco));
+    op.vendorExtensions.put("decided",
+        new io.github.mridang.codegen.generators.operation.DecidedOperationView(op, deco::get));
 
     assertEquals("\"[DONE]\"",
         String.join("", new BetterCSharpCodegen.OperationText(op, "[DONE]").terminators()));

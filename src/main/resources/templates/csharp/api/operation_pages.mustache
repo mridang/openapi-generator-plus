@@ -107,7 +107,7 @@
         return {{{vendorExtensions.op.pagination.paginatorType}}}.OfLink<{{{returnType}}}>(
             Config.BaseUrl,
             (pageUrl, pageToken) =>
-                {{operationId}}PageAsync({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}pageUrl, pageToken),
+                {{operationId}}PageAsync({{#vendorExtensions.decided.callSignature}}{{paramName}}, {{/vendorExtensions.decided.callSignature}}pageUrl, pageToken),
             page => page{{#vendorExtensions.cs.itemsMembers}}.{{vendorExtensions.op.pagination.itemsPropertyName}}{{/vendorExtensions.cs.itemsMembers}},
             "{{{vendorExtensions.cs.pathLiteral}}}",
             cancellationToken
@@ -117,7 +117,7 @@
         return {{{vendorExtensions.op.pagination.paginatorType}}}.OfNextUrl<{{{returnType}}}>(
             Config.BaseUrl,
             (pageUrl, pageToken) =>
-                {{operationId}}PageAsync({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}pageUrl, pageToken),
+                {{operationId}}PageAsync({{#vendorExtensions.decided.callSignature}}{{paramName}}, {{/vendorExtensions.decided.callSignature}}pageUrl, pageToken),
             page => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
             page => page.{{vendorExtensions.op.pagination.nextUrlPropertyName}}{{#vendorExtensions.cs.uriNextUrls}}?.ToString(){{/vendorExtensions.cs.uriNextUrls}},
             "{{{vendorExtensions.cs.pathLiteral}}}",

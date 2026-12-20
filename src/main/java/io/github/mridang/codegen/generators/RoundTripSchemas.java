@@ -322,7 +322,9 @@ public final class RoundTripSchemas {
             final Map<String, Object> prop = new LinkedHashMap<>();
             prop.put("name", name);
             prop.put("schema", described);
-            prop.put("required", isRequired);
+            // A discriminator value a variant is fixed to is always drawn: without it a payload of the
+            // union cannot be told apart, even where the schema leaves the property optional.
+            prop.put("required", isRequired || fixed.containsKey(name));
             props.add(prop);
         }
         final Map<String, Object> node = new LinkedHashMap<>();

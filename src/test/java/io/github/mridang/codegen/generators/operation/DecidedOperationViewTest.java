@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.operation;
 
+import com.samskivert.mustache.Mustache;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -153,4 +154,137 @@ class DecidedOperationViewTest {
     private Object read(String accessor) throws ReflectiveOperationException {
         return DecidedOperationView.class.getMethod(accessor).invoke(view);
     }
+
+  @Test
+  void anOperationWithoutAReturnTypePrintsTheWordForNothing() {
+    assertFalse(view.callReturns());
+    assertEquals("void", view.callReturnOrVoid());
+    assertEquals("Void", view.callReturnOrBoxedVoid());
+    assertEquals("Unit", view.callReturnOrUnit());
+    assertEquals("object?", view.callReturnOrObject());
+    assertEquals("None", view.callReturnOrNone());
+  }
+
+  @Test
+  void anOperationWithAReturnTypePrintsIt() {
+    operation.returnType = "Item";
+    assertTrue(view.callReturns());
+    assertEquals("Item", view.callReturnOrVoid());
+    assertEquals("Item", view.callReturnOrBoxedVoid());
+    assertEquals("Item", view.callReturnOrUnit());
+    assertEquals("Item", view.callReturnOrObject());
+    assertEquals("Item", view.callReturnOrNone());
+  }
+
+  @Test
+  void theContentTypeArgumentIsOneItemOnlyWhenTheCallerChoosesIt() {
+    assertEquals(0, view.callContentTypeArguments().size());
+    operation.vendorExtensions.put("hasMultipleConsumes", false);
+    assertEquals(0, view.callContentTypeArguments().size());
+    operation.vendorExtensions.put("hasMultipleConsumes", true);
+    assertEquals(1, view.callContentTypeArguments().size());
+  }
+
+  @Test
+  void theSpecOperationIdFallsBackToTheGeneratedOne() {
+    operation.operationId = "listItems";
+    assertEquals("listItems", view.callSpecOperationId());
+    operation.operationIdOriginal = "";
+    assertEquals("listItems", view.callSpecOperationId());
+    operation.operationIdOriginal = "list_items";
+    assertEquals("list_items", view.callSpecOperationId());
+  }
+
+  @Test
+  void settingsArePassedWhetherTheOptionsAreOptionalOrRequired() {
+    assertFalse(view.callPassesSettings());
+    decided.put("optionsArgOptional", true);
+    assertTrue(view.callPassesSettings());
+    assertTrue(view.callOptionsOptional());
+    decided.put("optionsArgOptional", false);
+    decided.put("optionsParamRequired", true);
+    assertTrue(view.callPassesSettings());
+    assertTrue(view.callOptionsRequired());
+  }
+
+  @Test
+  void flagsReadTheDecoratorThatDecidesThem() {
+    decided.put("streamOnly", true);
+    decided.put("securityNone", true);
+    decided.put("hasMultipleConsumes", true);
+    assertTrue(view.callStreamOnly());
+    assertTrue(view.callAnonymous());
+    assertTrue(view.callSelectsContentType());
+    assertFalse(view.callStreamsBinary());
+    assertFalse(view.callNamesSchemes());
+  }
+
+  @Test
+  void theViewSeesWhatIsDecidedAfterItWasBuilt() {
+    operation.isDeprecated = true;
+    decided.put("cancellationLeadComma", true);
+    assertTrue(view.callDeprecated());
+    assertTrue(view.callCommaBeforeCancellation());
+  }
+
+  @Test
+  void theContentTypeChoiceIsTheOneTheLanguageMarked() {
+    operation.vendorExtensions.put("hasMultipleConsumes", true);
+    assertEquals(true, view.callContentTypeChoice());
+  }
+
+  @Test
+  void argumentsKeepTheirEntriesAndAnswerTheirRole() {
+    final Map<String, Object> options = new HashMap<>();
+    options.put("paramName", "options");
+    options.put("dataType", "ListItemsOptions");
+    options.put("nullable", true);
+    options.put("isOptions", true);
+    decided.put("signatureArgs", List.of(options));
+
+    final DecidedOperationView.Argument argument = view.callSignature().get(0);
+    assertEquals("options", argument.get("paramName"));
+    assertEquals("ListItemsOptions", argument.get("dataType"));
+    assertTrue(argument.argOptions());
+    assertFalse(argument.argBody());
+    assertFalse(argument.argPath());
+    assertFalse(argument.argServer());
+    assertFalse(argument.argUntypedMixed());
+  }
+
+  @Test
+  void theBodyIsTheBodyParameterOfTheOperation() {
+    assertNull(view.callBody());
+    operation.bodyParam = new CodegenParameter();
+    assertEquals(operation.bodyParam, view.callBody());
+  }
+
+  @Test
+  void anAbsentListIsEmpty() {
+    assertTrue(view.callSignatureNoServer().isEmpty());
+    assertTrue(view.callSignatureNoServerNoOptions().isEmpty());
+    assertTrue(view.callArgumentsNullServer().isEmpty());
+  }
+
+  @Test
+  void aTemplateReadsTheViewThroughTheOperation() {
+    final Map<String, Object> path = new HashMap<>();
+    path.put("paramName", "id");
+    path.put("isPath", true);
+    final Map<String, Object> body = new HashMap<>();
+    body.put("paramName", "payload");
+    body.put("isBody", true);
+    body.put("untypedMixed", true);
+    decided.put("signatureArgs", List.of(path, body));
+    operation.vendorExtensions.put("decided", view);
+
+    final String printed =
+        Mustache.compiler()
+            .compile(
+                "{{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}"
+                    + "{{paramName}}{{#argPath}}!{{/argPath}}{{#argUntypedMixed}}?{{/argUntypedMixed}}"
+                    + "{{/vendorExtensions.decided.callSignature}}")
+            .execute(operation);
+    assertEquals("id!, payload?", printed);
+  }
 }

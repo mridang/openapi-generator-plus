@@ -5,7 +5,6 @@ import io.github.mridang.codegen.generators.files.DecidedViews;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
@@ -68,7 +67,6 @@ public final class ThinTemplateScanner {
 
   private static final List<String> DECIDED_ROOTS =
       List.of(
-          "vendorExtensions.decidedCall.",
           "vendorExtensions.decided.",
           "decidedDoc.",
           "decidedSlot.",
@@ -147,7 +145,6 @@ public final class ThinTemplateScanner {
             DecidedResponseHeaders.class,
             DecidedOperationView.class,
             DecidedArgumentSlot.class,
-            DecidedCall.class,
             DecidedClient.class,
             DecidedViews.class));
     final Set<Class<?>> seen = new HashSet<>();

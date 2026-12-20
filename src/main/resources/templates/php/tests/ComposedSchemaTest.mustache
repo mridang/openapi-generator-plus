@@ -15,6 +15,7 @@ use {{modelPackage}}\PetWithOwner;
 use {{modelPackage}}\SetPetAvatarThumbnailRequest;
 use {{modelPackage}}\Vehicle;
 use {{modelPackage}}\Car;
+use {{modelPackage}}\Boat;
 use {{modelPackage}}\Truck;
 use {{modelPackage}}\Shape;
 use {{modelPackage}}\Circle;
@@ -298,6 +299,11 @@ test('an all Of subtype writes its discriminator value when serialized', functio
     $json = ObjectSerializer::serialize(new Car(plate: 'AB-12', doorCount: 4));
     expect($json)->toContain('"vehicleType":"car"');
 })->group('serializationobject301');
+
+test('an all Of subtype of a base with an optional discriminator writes its mapping value', function (): void {
+    $json = ObjectSerializer::serialize(new Boat(registration: 'R-1'));
+    expect($json)->toContain('"vesselType":"boat"');
+})->group('serializationobject302');
 
 // -- allOf: PetWithOwner --
 

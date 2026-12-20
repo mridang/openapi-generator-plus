@@ -856,8 +856,8 @@ class PetApi extends BaseApi implements PetApiInterface {
     AddPetOptions? options,
   ) async {
     final Authenticator? auth = schemeAuthenticator(const [
-      'petStoreBearer',
       'apiKeyHeader',
+      'petStoreBearer',
     ]);
 
     var path = '/pet';
@@ -1665,7 +1665,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     DeletePetOptions? options,
   ) async {
     final Authenticator? auth = schemeAuthenticator(
-      const ['machineAuth', 'adminBasic'],
+      const ['adminBasic', 'machineAuth'],
       scopes: const {
         'machineAuth': ['pets:write'],
       },

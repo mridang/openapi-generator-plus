@@ -5,7 +5,7 @@ import static io.github.mridang.codegen.generators.ruby.RubyClientValues.truthy;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -145,8 +145,8 @@ final class RubyDocValues {
     }
 
     static Map<String, Object> scopeRow(final CodegenOperation operation) {
-        final Object call = operation.vendorExtensions.get("decidedCall");
-        final boolean scoped = call instanceof DecidedCall && truthy(((DecidedCall) call).callScopeSummary());
+        final Object call = operation.vendorExtensions.get("decided");
+        final boolean scoped = call instanceof DecidedOperationView && truthy(((DecidedOperationView) call).callScopeSummary());
         return Map.of("operationId", text(operation.operationId), "httpMethod", text(operation.httpMethod),
                 "path", text(operation.path), "unscoped", OptionalBlock.when(!scoped),
                 "scopes", OptionalBlock.of(
@@ -154,8 +154,8 @@ final class RubyDocValues {
     }
 
     static Map<String, Object> memberRow(final CodegenOperation operation) {
-        final Object call = operation.vendorExtensions.get("decidedCall");
-        final boolean stream = call instanceof DecidedCall && ((DecidedCall) call).callStreamOnly();
+        final Object call = operation.vendorExtensions.get("decided");
+        final boolean stream = call instanceof DecidedOperationView && ((DecidedOperationView) call).callStreamOnly();
         final Object name = stream
                 ? member(operation.vendorExtensions.get("op"), "streamMethodName")
                 : text(operation.operationId);
@@ -241,9 +241,9 @@ final class RubyDocValues {
             operationId = text(member(operation, "operationId"));
         }
         final List<Object> names = new ArrayList<>();
-        final Object call = extensions.get("decidedCall");
-        if (call instanceof DecidedCall) {
-            for (final DecidedCall.Argument argument : ((DecidedCall) call).callSignatureNoServer()) {
+        final Object call = extensions.get("decided");
+        if (call instanceof DecidedOperationView) {
+            for (final DecidedOperationView.Argument argument : ((DecidedOperationView) call).callSignatureNoServer()) {
                 names.add(argument.get("paramName"));
             }
         }

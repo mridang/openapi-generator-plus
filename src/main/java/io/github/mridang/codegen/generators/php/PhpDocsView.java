@@ -3,7 +3,7 @@ package io.github.mridang.codegen.generators.php;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -93,11 +93,11 @@ final class PhpDocsView {
     /** The arguments of a sample call, each with its declaration and the text before it in the call. */
     static List<Map<String, Object>> signature(@Nullable final CodegenOperation operation) {
         final List<Map<String, Object>> out = new ArrayList<>();
-        final Object call = operation == null ? null : operation.vendorExtensions.get("decidedCall");
-        if (!(call instanceof DecidedCall)) {
+        final Object call = operation == null ? null : operation.vendorExtensions.get("decided");
+        if (!(call instanceof DecidedOperationView)) {
             return out;
         }
-        for (final DecidedCall.Argument argument : ((DecidedCall) call).callSignatureNoServer()) {
+        for (final DecidedOperationView.Argument argument : ((DecidedOperationView) call).callSignatureNoServer()) {
             final Map<String, Object> row = new HashMap<>();
             row.put("separator", out.isEmpty() ? "" : ", ");
             row.put("paramName", argument.get("paramName"));
