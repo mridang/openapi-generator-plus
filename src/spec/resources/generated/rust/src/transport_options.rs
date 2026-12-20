@@ -609,6 +609,14 @@ impl TransportOptionsBuilder {
     /// content decoder name is not an HTTP token or is `identity`, and
     /// [`ConfigurationException::InvalidArgument`] when the idle timeout is negative.
     pub fn build(self) -> Result<TransportOptions, ConfigurationException> {
+        if let Some(reason) = crate::platform::unsupported_setting(
+            self.proxy.is_some() || self.proxy_error.is_some(),
+            self.ca_cert_path.is_some(),
+            self.verify_ssl,
+        ) {
+            return Err(ConfigurationException::InvalidArgument(reason.to_string()));
+        }
+
         if let Some(e) = self.proxy_error {
             return Err(e);
         }
@@ -650,24 +658,12 @@ impl TransportOptionsBuilder {
                         path, reason
                     ))
                 })?;
-                let certs = reqwest::Certificate::from_pem_bundle(&pem).map_err(|e| {
+                crate::platform::check_ca_bundle(&pem).map_err(|reason| {
                     ConfigurationException::InvalidCaCertificate(format!(
                         "failed to parse CA certificate from {:?}: {}",
-                        path, e
+                        path, reason
                     ))
                 })?;
-                /* A DER-shaped block that is not an X.509 certificate is only
-                 * rejected when the TLS config is built, so build a client with
-                 * every certificate now; otherwise `DefaultApiClient::new` would panic. */
-                reqwest::Client::builder()
-                    .tls_certs_only(certs)
-                    .build()
-                    .map_err(|e| {
-                        ConfigurationException::InvalidCaCertificate(format!(
-                            "failed to parse CA certificate from {:?}: {}",
-                            path, e
-                        ))
-                    })?;
                 Some(pem)
             }
         };

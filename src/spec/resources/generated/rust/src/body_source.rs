@@ -25,7 +25,6 @@ pub type BodyChunks = Pin<Box<dyn Stream<Item = std::io::Result<Bytes>> + Send>>
 type Factory = dyn Fn() -> BodyChunks + Send + Sync;
 
 /// How many bytes one read of a file asks for.
-const FILE_CHUNK: usize = 64 * 1024;
 
 /// One piece of a multipart body: bytes written as they are, or a file part
 /// streamed from its source. The pieces are read in order, so a file is never
@@ -198,9 +197,8 @@ impl BodySource {
                 ))
             }
             Kind::Path(path) => {
-                let file = tokio::fs::File::open(path).await?;
-                let length = file.metadata().await?.len();
-                Ok((Box::pin(file_chunks(file)), Some(length)))
+                let (chunks, length) = crate::platform::open_file(path).await?;
+                Ok((chunks, Some(length)))
             }
             Kind::Factory(factory) => Ok((factory(), self.length)),
             Kind::Multipart(pieces) => {
@@ -253,10 +251,7 @@ async fn piece_source_chunks(source: &BodySource) -> std::io::Result<BodyChunks>
         Kind::Bytes(bytes) => Ok(Box::pin(futures_util::stream::once(std::future::ready(
             Ok(bytes.clone()),
         )))),
-        Kind::Path(path) => {
-            let file = tokio::fs::File::open(path).await?;
-            Ok(Box::pin(file_chunks(file)))
-        }
+        Kind::Path(path) => crate::platform::open_file_chunks(path).await,
         Kind::Factory(factory) => Ok(factory()),
         Kind::Once(cell) => {
             let taken = cell
@@ -271,23 +266,6 @@ async fn piece_source_chunks(source: &BodySource) -> std::io::Result<BodyChunks>
             "a multipart body cannot be a part of a multipart body",
         )),
     }
-}
-
-/// Reads a file in chunks; a failed read is the last item.
-fn file_chunks(file: tokio::fs::File) -> impl Stream<Item = std::io::Result<Bytes>> + Send {
-    futures_util::stream::unfold(Some(file), |state| async move {
-        use tokio::io::AsyncReadExt as _;
-        let mut file = state?;
-        let mut buffer = vec![0u8; FILE_CHUNK];
-        match file.read(&mut buffer).await {
-            Ok(0) => None,
-            Ok(read) => {
-                buffer.truncate(read);
-                Some((Ok(Bytes::from(buffer)), Some(file)))
-            }
-            Err(failure) => Some((Err(failure), None)),
-        }
-    })
 }
 
 impl From<Vec<u8>> for BodySource {
