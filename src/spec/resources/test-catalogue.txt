@@ -1698,7 +1698,7 @@ misc166 | A call that disables its deadline is not cut short while it waits to r
 misc167 | An operation that keeps receiving a retryable status is attempted up to the retry limit and then raises the error for that status.
 misc168 | With no retry setting, a failing request is sent three times in total, pausing half a second and then one second between attempts.
 misc169 | The pause between retries starts at half a second, doubles on each attempt, and never exceeds eight seconds.
-misc170 | A TLS or certificate failure is reported as a network error on the first attempt and is never retried.
+misc170 | A TLS or certificate failure is reported as a network error on the first attempt and is never retried. | multi
 misc171 | A per-call maximum retry count larger than the transport limit applies to that call and allows more attempts.
 misc172 | A request to a token endpoint is sent once and is not retried, even when the server answers 503.
 misc173 | A request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused.
