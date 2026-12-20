@@ -2,7 +2,7 @@ package io.github.mridang.codegen.generators.csharp;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -124,8 +124,8 @@ final class CSharpSupportingText {
         out.put("csFirstModels", firstModels());
     }
 
-    private static DecidedCall decided(CodegenOperation op) {
-        return Objects.requireNonNull((DecidedCall) op.vendorExtensions.get("decidedCall"));
+    private static DecidedOperationView decided(CodegenOperation op) {
+        return Objects.requireNonNull((DecidedOperationView) op.vendorExtensions.get("decided"));
     }
 
     private static boolean bodyIsModel(CodegenOperation op) {
@@ -164,7 +164,7 @@ final class CSharpSupportingText {
     static Map<String, Object> callRow(CodegenOperation op, @Nullable Object group, boolean usesModels) {
         final List<String> arguments = new ArrayList<>();
         final List<Boolean> options = new ArrayList<>();
-        for (final DecidedCall.Argument argument : decided(op).callSignatureNoServer()) {
+        for (final DecidedOperationView.Argument argument : decided(op).callSignatureNoServer()) {
             arguments.add(String.valueOf(argument.get("paramName")));
             if (argument.argOptions()) {
                 options.add(true);

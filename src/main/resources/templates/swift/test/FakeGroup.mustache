@@ -39,7 +39,7 @@ private final class Fake{{classname}}: {{classname}}Protocol, @unchecked Sendabl
     }
 
 {{>api/deprecation}}
-    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.contentTypeChoices}}, requestContentType: String?{{/vendorExtensions.swiftView.contentTypeChoices}}) async throws -> ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {
+    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.contentTypeChoices}}, requestContentType: String?{{/vendorExtensions.swiftView.contentTypeChoices}}) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {
         let parts: [String] = [
 {{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedPath}}}{{/vendorExtensions.swiftView.signature}}        ]
         var call = "{{operationId}}WithHTTPInfo(" + parts.joined(separator: ",") + ")"

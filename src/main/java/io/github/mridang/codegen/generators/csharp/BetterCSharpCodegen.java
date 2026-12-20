@@ -11,7 +11,7 @@ import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
@@ -1461,8 +1461,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     : sseTerminator.isEmpty() ? "null" : "\"" + sseTerminator + "\"");
         }
 
-        private DecidedCall call() {
-            return Objects.requireNonNull((DecidedCall) op.vendorExtensions.get("decidedCall"));
+        private DecidedOperationView call() {
+            return Objects.requireNonNull((DecidedOperationView) op.vendorExtensions.get("decided"));
         }
 
         private Map<?, ?> decorators() {
@@ -1474,7 +1474,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         private static Map<String, Object> declared(
-                DecidedCall.Argument arg, boolean withDefault, String separator) {
+                DecidedOperationView.Argument arg, boolean withDefault, String separator) {
             final boolean optional = Boolean.TRUE.equals(arg.get("nullable"));
             final Object type = arg.get("dataType");
             return Map.of("separator", separator,
@@ -1487,7 +1487,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The parameters of the method, as the caller passes them. */
         public List<Map<String, Object>> arguments() {
             final List<Map<String, Object>> out = new ArrayList<>();
-            for (final DecidedCall.Argument arg : call().callSignature()) {
+            for (final DecidedOperationView.Argument arg : call().callSignature()) {
                 out.add(declared(arg, !arg.argBody() || !call().callOptionsRequired(), separator(out)));
             }
             return out;
@@ -1503,7 +1503,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The parameters of the paginator method; an optional body has no default. */
         public List<Map<String, Object>> paginatorArguments() {
             final List<Map<String, Object>> out = new ArrayList<>();
-            for (final DecidedCall.Argument arg : call().callSignature()) {
+            for (final DecidedOperationView.Argument arg : call().callSignature()) {
                 out.add(declared(arg, !arg.argBody(), separator(out)));
             }
             return out;
@@ -1527,7 +1527,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
          */
         public List<Map<String, Object>> forwardedArguments() {
             final List<Map<String, Object>> out = new ArrayList<>();
-            for (final DecidedCall.Argument arg : call().callSignature()) {
+            for (final DecidedOperationView.Argument arg : call().callSignature()) {
                 out.add(Map.of("separator", separator(out), "name", String.valueOf(arg.get("paramName")),
                         "plains", OptionalBlock.when(!arg.argOptions()),
                         "cursors", OptionalBlock.when(arg.argOptions())));
@@ -1555,7 +1555,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         private boolean hasOptions() {
-            return call().callSignature().stream().anyMatch(DecidedCall.Argument::argOptions);
+            return call().callSignature().stream().anyMatch(DecidedOperationView.Argument::argOptions);
         }
 
         private boolean hasFields() {
@@ -1790,7 +1790,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The type of the Options object, nothing without one. */
         public String optionsType() {
-            for (final DecidedCall.Argument arg : call().callSignature()) {
+            for (final DecidedOperationView.Argument arg : call().callSignature()) {
                 if (arg.argOptions()) {
                     return String.valueOf(arg.get("dataType"));
                 }
@@ -2009,7 +2009,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The text for a method that takes an Options object. */
         public List<Boolean> optionsArguments() {
-            return when(call().callSignature().stream().anyMatch(DecidedCall.Argument::argOptions));
+            return when(call().callSignature().stream().anyMatch(DecidedOperationView.Argument::argOptions));
         }
 
         /** The check of an Options object that must be passed. */

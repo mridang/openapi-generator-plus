@@ -4,7 +4,7 @@ import com.samskivert.mustache.Mustache;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.github.mridang.codegen.generators.model.DocText;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -53,8 +53,8 @@ public final class JavaOperationView {
         }
     }
 
-    private DecidedCall call() {
-        return (DecidedCall) Objects.requireNonNull(operation.vendorExtensions.get("decidedCall"));
+    private DecidedOperationView call() {
+        return (DecidedOperationView) Objects.requireNonNull(operation.vendorExtensions.get("decided"));
     }
 
     private Map<?, ?> decorators() {

@@ -5,7 +5,7 @@ import static io.github.mridang.codegen.generators.ruby.RubyClientValues.truthy;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
@@ -117,7 +117,7 @@ final class RubyOperationValues {
      * @param properties the properties of the generation
      */
     void putOperation(final CodegenOperation op, final Map<String, Object> properties) {
-        final DecidedCall call = (DecidedCall) op.vendorExtensions.get("decidedCall");
+        final DecidedOperationView call = (DecidedOperationView) op.vendorExtensions.get("decided");
         if (call == null) {
             return;
         }
@@ -141,7 +141,7 @@ final class RubyOperationValues {
         }
     }
 
-    private void putDocs(final Map<String, Object> view, final CodegenOperation op, final DecidedCall call,
+    private void putDocs(final Map<String, Object> view, final CodegenOperation op, final DecidedOperationView call,
             final Map<?, ?> decorators) {
         view.put("summary", comment(op.summary));
         view.put("notes", comments(op.notes));
@@ -178,7 +178,7 @@ final class RubyOperationValues {
         view.put("requiredBodies", OptionalBlock.of(op.bodyParam != null && op.bodyParam.required ? op.bodyParam : null));
     }
 
-    private void putSignature(final Map<String, Object> view, final CodegenOperation op, final DecidedCall call,
+    private void putSignature(final Map<String, Object> view, final CodegenOperation op, final DecidedOperationView call,
             final Map<?, ?> decorators) {
         final boolean choice = op.vendorExtensions.get("hasMultipleConsumes") != null;
         final boolean server = op.servers != null && !op.servers.isEmpty();
@@ -187,9 +187,9 @@ final class RubyOperationValues {
                 : String.valueOf(decorators.get("effectiveConsumes") == null ? "" : decorators.get("effectiveConsumes"))));
         view.put("serverBlocks", when(server));
         final List<Map<String, Object>> arguments = new ArrayList<>();
-        final List<DecidedCall.Argument> signature = call.callSignatureNoServer();
+        final List<DecidedOperationView.Argument> signature = call.callSignatureNoServer();
         for (int i = 0; i < signature.size(); i++) {
-            final DecidedCall.Argument argument = signature.get(i);
+            final DecidedOperationView.Argument argument = signature.get(i);
             final Map<String, Object> row = new HashMap<>();
             row.put("argument", argument);
             row.put("lead", i == 0 ? "" : ", ");
@@ -199,14 +199,14 @@ final class RubyOperationValues {
         }
         view.put("arguments", arguments);
         final List<Map<String, Object>> options = new ArrayList<>();
-        for (final DecidedCall.Argument argument : call.callSignature()) {
+        for (final DecidedOperationView.Argument argument : call.callSignature()) {
             if (argument.argOptions()) {
                 options.add(optionsRow(argument, truthy(decorators.get("hasOptionsParam"))));
             }
         }
         view.put("options", options);
         final List<Map<String, Object>> pagedOptions = new ArrayList<>();
-        for (final DecidedCall.Argument argument : signature) {
+        for (final DecidedOperationView.Argument argument : signature) {
             if (argument.argOptions()) {
                 pagedOptions.add(optionsRow(argument, truthy(decorators.get("hasOptionsParam"))));
             }
@@ -214,7 +214,7 @@ final class RubyOperationValues {
         view.put("pagedOptions", pagedOptions);
     }
 
-    private static Map<String, Object> optionsRow(final DecidedCall.Argument argument, final boolean parameters) {
+    private static Map<String, Object> optionsRow(final DecidedOperationView.Argument argument, final boolean parameters) {
         final Map<String, Object> row = new HashMap<>();
         row.put("type", argument.get("dataType"));
         row.put("parameterBlocks", when(parameters));
@@ -292,7 +292,7 @@ final class RubyOperationValues {
         return value.replace("\\", "\\\\").replace("'", "\\'");
     }
 
-    private void putRequest(final Map<String, Object> view, final CodegenOperation op, final DecidedCall call,
+    private void putRequest(final Map<String, Object> view, final CodegenOperation op, final DecidedOperationView call,
             final Map<?, ?> decorators) {
         view.put("cookieBlocks", when(!op.cookieParams.isEmpty()));
         view.put("formBlocks", when(!op.formParams.isEmpty()));
@@ -327,7 +327,7 @@ final class RubyOperationValues {
         return rows;
     }
 
-    private void putTail(final Map<String, Object> view, final CodegenOperation op, final DecidedCall call,
+    private void putTail(final Map<String, Object> view, final CodegenOperation op, final DecidedOperationView call,
             final Map<?, ?> decorators, final Map<String, Object> properties) {
         view.put("streamOnlyBlocks", when(call.callStreamOnly()));
         view.put("callBlocks", when(!call.callStreamOnly()));
@@ -365,7 +365,7 @@ final class RubyOperationValues {
         view.put("noReturns", when(!op.isResponseFile && !call.callReturns()));
     }
 
-    private static void putAuthenticator(final Map<String, Object> view, final DecidedCall call) {
+    private static void putAuthenticator(final Map<String, Object> view, final DecidedOperationView call) {
         final boolean named = call.callNamesSchemes();
         view.put("noAuthBlocks", when(!named && call.callAnonymous()));
         view.put("defaultAuthBlocks", when(!named && !call.callAnonymous()));
@@ -397,7 +397,7 @@ final class RubyOperationValues {
         return rows;
     }
 
-    private static void putSuccess(final Map<String, Object> view, final CodegenOperation op, final DecidedCall call) {
+    private static void putSuccess(final Map<String, Object> view, final CodegenOperation op, final DecidedOperationView call) {
         List<Map<String, Object>> byStatus = List.of();
         String type = null;
         if (call.callMultipleSuccesses()) {
@@ -424,7 +424,7 @@ final class RubyOperationValues {
         view.put("noSuccessTypes", when(byStatus.isEmpty() && type == null));
     }
 
-    private static void putPages(final Map<String, Object> view, final DecidedCall call, final Map<?, ?> decorators) {
+    private static void putPages(final Map<String, Object> view, final DecidedOperationView call, final Map<?, ?> decorators) {
         view.put("pagedBlocks", when(call.callPaged()));
         final Map<?, ?> pagination = decorators.get("pagination") instanceof Map
                 ? (Map<?, ?>) decorators.get("pagination") : Map.of();

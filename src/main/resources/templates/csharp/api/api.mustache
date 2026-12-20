@@ -320,16 +320,16 @@ public class {{classname}} : BaseApi, I{{classname}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.cs.deprecations}}
 {{#vendorExtensions.cs.urlPagedMethods}}
-    public {{builtin.Task}}<ApiResult<{{{vendorExtensions.decidedCall.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.commas}}, {{/vendorExtensions.cs.commas}}CancellationToken cancellationToken = default)
+    public {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.commas}}, {{/vendorExtensions.cs.commas}}CancellationToken cancellationToken = default)
     {
-        return {{operationId}}PageAsync({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}null, cancellationToken);
+        return {{operationId}}PageAsync({{#vendorExtensions.decided.callSignature}}{{paramName}}, {{/vendorExtensions.decided.callSignature}}null, cancellationToken);
     }
 
     {{! One page of the list: the first when pageUrl is null, else the URL the Link header named. }}
-    private async {{builtin.Task}}<ApiResult<{{{vendorExtensions.decidedCall.callReturnOrObject}}}>> {{operationId}}PageAsync({{#vendorExtensions.cs.pageArguments}}{{>api/declared_argument}}, {{/vendorExtensions.cs.pageArguments}}string? pageUrl, CancellationToken cancellationToken)
+    private async {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{operationId}}PageAsync({{#vendorExtensions.cs.pageArguments}}{{>api/declared_argument}}, {{/vendorExtensions.cs.pageArguments}}string? pageUrl, CancellationToken cancellationToken)
 {{/vendorExtensions.cs.urlPagedMethods}}
 {{#vendorExtensions.cs.plainMethods}}
-    public async {{builtin.Task}}<{{#vendorExtensions.cs.streamOnlyMethods}}{{{returnType}}}{{/vendorExtensions.cs.streamOnlyMethods}}{{#vendorExtensions.cs.bufferedMethods}}ApiResult<{{{vendorExtensions.decidedCall.callReturnOrObject}}}>{{/vendorExtensions.cs.bufferedMethods}}> {{operationId}}{{#vendorExtensions.cs.streamOnlyMethods}}StreamAsync{{/vendorExtensions.cs.streamOnlyMethods}}{{#vendorExtensions.cs.bufferedMethods}}WithHttpInfoAsync{{/vendorExtensions.cs.bufferedMethods}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.contentSelectors}}, string? requestContentType = null{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.cs.commas}}, {{/vendorExtensions.cs.commas}}{{#vendorExtensions.cs.streamOnlyMethods}}StreamOptions? streamOptions = null, {{/vendorExtensions.cs.streamOnlyMethods}}CancellationToken cancellationToken = default)
+    public async {{builtin.Task}}<{{#vendorExtensions.cs.streamOnlyMethods}}{{{returnType}}}{{/vendorExtensions.cs.streamOnlyMethods}}{{#vendorExtensions.cs.bufferedMethods}}ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>{{/vendorExtensions.cs.bufferedMethods}}> {{operationId}}{{#vendorExtensions.cs.streamOnlyMethods}}StreamAsync{{/vendorExtensions.cs.streamOnlyMethods}}{{#vendorExtensions.cs.bufferedMethods}}WithHttpInfoAsync{{/vendorExtensions.cs.bufferedMethods}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.contentSelectors}}, string? requestContentType = null{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.cs.commas}}, {{/vendorExtensions.cs.commas}}{{#vendorExtensions.cs.streamOnlyMethods}}StreamOptions? streamOptions = null, {{/vendorExtensions.cs.streamOnlyMethods}}CancellationToken cancellationToken = default)
 {{/vendorExtensions.cs.plainMethods}}
     {
 {{! L10: only guard `options` against null when the Options arg is non-nullable
@@ -636,7 +636,7 @@ public class {{classname}} : BaseApi, I{{classname}}
             queryParams.Clear();
         }
 {{/vendorExtensions.cs.urlPagedMethods}}
-        return await {{#vendorExtensions.cs.binaryInvokes}}InvokeApiForStreamAsync({{/vendorExtensions.cs.binaryInvokes}}{{#vendorExtensions.cs.sseInvokes}}InvokeApiForSseAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.cs.sseInvokes}}{{#vendorExtensions.cs.jsonLinesInvokes}}InvokeApiForJsonLinesAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.cs.jsonLinesInvokes}}{{#vendorExtensions.cs.resultInvokes}}InvokeApiForResultAsync<{{{vendorExtensions.decidedCall.callReturnOrObject}}}>({{/vendorExtensions.cs.resultInvokes}}
+        return await {{#vendorExtensions.cs.binaryInvokes}}InvokeApiForStreamAsync({{/vendorExtensions.cs.binaryInvokes}}{{#vendorExtensions.cs.sseInvokes}}InvokeApiForSseAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.cs.sseInvokes}}{{#vendorExtensions.cs.jsonLinesInvokes}}InvokeApiForJsonLinesAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.cs.jsonLinesInvokes}}{{#vendorExtensions.cs.resultInvokes}}InvokeApiForResultAsync<{{{vendorExtensions.decided.callReturnOrObject}}}>({{/vendorExtensions.cs.resultInvokes}}
                 "{{httpMethod}}",
                 path,
                 queryParams,
@@ -696,9 +696,9 @@ public class {{classname}} : BaseApi, I{{classname}}
                 rawQuery: {{#vendorExtensions.cs.urlPagedMethods}}pageUrl == null ? options?.RawQuery : null{{/vendorExtensions.cs.urlPagedMethods}}{{#vendorExtensions.cs.plainMethods}}options?.RawQuery{{/vendorExtensions.cs.plainMethods}}{{#vendorExtensions.cs.typedErrors}},
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
-{{#vendorExtensions.decidedCall.callErrorSchemaResponses}}
+{{#vendorExtensions.decided.callErrorSchemaResponses}}
                     ["{{{status}}}"] = {{{schemaClassName}}}.FromErrorResponse,
-{{/vendorExtensions.decidedCall.callErrorSchemaResponses}}
+{{/vendorExtensions.decided.callErrorSchemaResponses}}
                 }{{/vendorExtensions.cs.typedErrors}}
             )
             .ConfigureAwait(false);

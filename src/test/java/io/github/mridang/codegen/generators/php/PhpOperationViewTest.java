@@ -497,8 +497,11 @@ class PhpOperationViewTest {
     @Test
     void aFormFieldTakesItsStyleAndHeadersFromItsDecorators() {
         CodegenParameter p = parameter("a", true);
-        p.vendorExtensions.put("param", Map.of("formStyled", true, "partEncoded", true,
-                "partHeaders", List.of(Map.of("name", "X-A", "value", "it's"), Map.of("name", "X-B", "value", "b"))));
+        p.isFormParam = true;
+        p.vendorExtensions.put("formStyled", true);
+        p.vendorExtensions.put("partEncoded", true);
+        p.vendorExtensions.put("partHeaders",
+                List.of(Map.of("name", "X-A", "value", "it's"), Map.of("name", "X-B", "value", "b")));
         op.formParams.add(p);
         view();
         assertEquals(YES, view(p).get("requiredStyled"));

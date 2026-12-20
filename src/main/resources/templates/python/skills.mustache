@@ -311,9 +311,9 @@ from {{packageName}}.models import {{{dataType}}}
 {{/pyModelBodies}}
 
 
-async def {{operationId}}_or_report(client: {{clientClassName}}{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{decidedSlot.slotText.reportParameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) -> None:
+async def {{operationId}}_or_report(client: {{clientClassName}}{{#vendorExtensions.decided.callSignatureNoServer}}, {{{decidedSlot.slotText.reportParameter}}}{{/vendorExtensions.decided.callSignatureNoServer}}) -> None:
     try:
-        result = await client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.reportArgument}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
+        result = await client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decided.callSignatureNoServer}}{{{decidedSlot.slotText.reportArgument}}}{{/vendorExtensions.decided.callSignatureNoServer}})
         print(result)
     except NotFoundException as e:
         print(f"Not found: {e}")
