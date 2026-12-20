@@ -557,3 +557,5 @@ template rust/test/secret_string_test.mustache
 loop vendorExtensions.rust.nestedNamedList
 loop vendorExtensions.rust.nestedNamedPart
 loop vendorExtensions.rust.nestedPositional
+loop vendorExtensions.rust.dynamicEncoded
+loop vendorExtensions.rust.staticEncoded

@@ -567,17 +567,19 @@ final class RubyOperationValues {
                 suppliedHeaders.add(Map.of("name", header.name(),
                         "expression", "options&." + header.option().getterName()));
             }
-            parts = List.of(Map.of(
-                    "contentTypes", OptionalBlock.of(truthy(type) ? type : null),
-                    "noContentTypes", when(!truthy(type)),
-                    "typed", when(typeOption != null),
-                    "typeOption", typeOption == null ? "" : "options&." + typeOption.getterName(),
-                    "allowed", allowed.toString(),
-                    "partName", parameter.baseName,
-                    "headers", headers,
-                    "supplied", when(!suppliedHeaders.isEmpty()),
-                    "suppliedHeaders", suppliedHeaders,
-                    "nestedLiteral", nestedExpression(decided.valuePartNested())));
+            parts = List.of(Map.ofEntries(
+                    Map.entry("contentTypes", OptionalBlock.of(truthy(type) ? type : null)),
+                    Map.entry("noContentTypes", when(!truthy(type))),
+                    Map.entry("typed", when(typeOption != null)),
+                    Map.entry("untyped", when(typeOption == null)),
+                    Map.entry("typeOption", typeOption == null ? "" : "options&." + typeOption.getterName()),
+                    Map.entry("allowed", allowed.toString()),
+                    Map.entry("partName", parameter.baseName),
+                    Map.entry("headers", headers),
+                    Map.entry("supplied", when(!suppliedHeaders.isEmpty())),
+                    Map.entry("unsupplied", when(suppliedHeaders.isEmpty())),
+                    Map.entry("suppliedHeaders", suppliedHeaders),
+                    Map.entry("nestedLiteral", nestedExpression(decided.valuePartNested()))));
         }
         view.put("parts", parts);
         return view;

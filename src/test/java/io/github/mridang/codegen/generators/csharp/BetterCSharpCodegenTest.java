@@ -680,7 +680,7 @@ class BetterCSharpCodegenTest {
     assertEquals(List.of(true), text.encodedParts());
     assertEquals(
         List.of(Map.of("contentType", "\"text/csv\"",
-            "headers", List.of(Map.of("separator", "", "name", "X-Part", "value", "a\\\"b")),
+            "headersExpression", "[new(\"X-Part\", \"a\\\"b\")]",
             "nestedLiteral", "null")),
         text.partTails());
   }

@@ -504,8 +504,17 @@ class PhpOperationViewTest {
         assertEquals(YES, view(p).get("requiredStyled"));
         assertEquals(YES, view(p).get("requiredPart"));
         assertEquals(NO, view(p).get("requiredPlain"));
-        assertEquals(List.of(Map.of("separator", "", "name", "X-A", "value", "it\\'s"),
-                Map.of("separator", ", ", "name", "X-B", "value", "b")), view(p).get("partHeaders"));
+        assertEquals("['X-A' => 'it\\'s', 'X-B' => 'b']", view(p).get("partHeadersExpression"));
+        assertEquals("null", view(p).get("partTypeExpression"));
+    }
+
+    @Test
+    void aPartTypeIsTheDeclaredOneOrTheCallersChoiceAmongTheListed() {
+        CodegenParameter declared = parameter("a", true);
+        declared.vendorExtensions.put("param", Map.of("partEncoded", true, "partContentType", "text/x'y"));
+        op.formParams.add(declared);
+        view();
+        assertEquals("'text/x\\'y'", view(declared).get("partTypeExpression"));
     }
 
     @Test
