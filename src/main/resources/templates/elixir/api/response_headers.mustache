@@ -65,16 +65,16 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
 {{/elixirHeaders.rows}}
     }
   end
-{{#elixirHeaders.scalarReaders}}
+{{#elixirHeaders.when.hasScalar}}
 
   defp header(headers, name), do: {{moduleName}}.ResponseHeaders.get(headers, name)
-{{/elixirHeaders.scalarReaders}}
-{{#elixirHeaders.valueReaders}}
+{{/elixirHeaders.when.hasScalar}}
+{{#elixirHeaders.when.readsBeyondText}}
 
   defp with_value(nil, _parse), do: nil
   defp with_value(value, parse), do: parse.(value)
-{{/elixirHeaders.valueReaders}}
-{{#elixirHeaders.lineSplitters}}
+{{/elixirHeaders.when.readsBeyondText}}
+{{#elixirHeaders.when.hasSplitList}}
 
   defp split_lines(headers, name) do
     case {{moduleName}}.ResponseHeaders.get_all(headers, name) do
@@ -82,8 +82,8 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
       lines -> Enum.flat_map(lines, fn line -> line |> String.split(",") |> Enum.map(&String.trim/1) end)
     end
   end
-{{/elixirHeaders.lineSplitters}}
-{{#elixirHeaders.integerParsers}}
+{{/elixirHeaders.when.hasSplitList}}
+{{#elixirHeaders.when.usesInteger}}
 
   defp parse_integer(value, wire_name, kind) do
     case Integer.parse(value) do
@@ -91,8 +91,8 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
       _ -> invalid!(wire_name, kind, value)
     end
   end
-{{/elixirHeaders.integerParsers}}
-{{#elixirHeaders.numberParsers}}
+{{/elixirHeaders.when.usesInteger}}
+{{#elixirHeaders.when.usesDouble}}
 
   defp parse_number(value, wire_name, kind) do
     case Float.parse(value) do
@@ -100,14 +100,14 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
       _ -> invalid!(wire_name, kind, value)
     end
   end
-{{/elixirHeaders.numberParsers}}
-{{#elixirHeaders.booleanParsers}}
+{{/elixirHeaders.when.usesDouble}}
+{{#elixirHeaders.when.usesBoolean}}
 
   defp parse_boolean("true", _wire_name, _kind), do: true
   defp parse_boolean("false", _wire_name, _kind), do: false
   defp parse_boolean(value, wire_name, kind), do: invalid!(wire_name, kind, value)
-{{/elixirHeaders.booleanParsers}}
-{{#elixirHeaders.dateTimeParsers}}
+{{/elixirHeaders.when.usesBoolean}}
+{{#elixirHeaders.when.usesDateTime}}
 
   defp parse_date_time(value, wire_name, kind) do
     case DateTime.from_iso8601(value) do
@@ -115,13 +115,13 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
       _ -> invalid!(wire_name, kind, value)
     end
   end
-{{/elixirHeaders.dateTimeParsers}}
-{{#elixirHeaders.invalidRaisers}}
+{{/elixirHeaders.when.usesDateTime}}
+{{#elixirHeaders.when.usesParser}}
 
   @spec invalid!(String.t(), String.t(), String.t()) :: no_return()
   defp invalid!(wire_name, kind, value) do
     raise {{moduleName}}.Errors.SerializationException,
       message: "Response header '#{wire_name}' is not a valid #{kind}: '#{value}'"
   end
-{{/elixirHeaders.invalidRaisers}}
+{{/elixirHeaders.when.usesParser}}
 end

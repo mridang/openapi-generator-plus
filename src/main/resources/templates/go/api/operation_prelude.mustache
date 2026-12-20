@@ -461,7 +461,7 @@
 				*settings.contentType, bracketedList(declaredConsumes))
 		}
 	}
-{{#vendorExtensions.go.rawFileSelections}}
+{{#vendorExtensions.go.when.getHasFormParams}}
 	/* When a multipart/form-data operation ALSO declares a raw binary request
 	 * Content-Type (e.g. application/octet-stream), selecting that type must put
 	 * the single binary part's RAW BYTES on the wire — not the multipart form
@@ -476,6 +476,6 @@
 {{/vendorExtensions.go.files}}
 {{/formParams}}
 	}
-{{/vendorExtensions.go.rawFileSelections}}
+{{/vendorExtensions.go.when.getHasFormParams}}
 {{/vendorExtensions.go.contentTypeSelections}}
 

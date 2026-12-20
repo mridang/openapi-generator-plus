@@ -200,7 +200,6 @@ loop vendorExtensions.swiftView.fixedContentTypes
 loop vendorExtensions.swiftView.formOrBinaryRequests
 loop vendorExtensions.swiftView.formParameters
 loop vendorExtensions.swiftView.formRequests
-loop vendorExtensions.swiftView.forms
 loop vendorExtensions.swiftView.headerParameters
 loop vendorExtensions.swiftView.mediaRangePrefixes
 loop vendorExtensions.swiftView.nilAuths
@@ -284,7 +283,6 @@ template swift/models/encode_field.mustache
 template swift/models/decode_temporal_container.mustache
 template swift/models/encode_temporal_container.mustache
 loop additionals
-loop booleans
 loop boxed
 loop checkedReads
 loop closedModels
@@ -309,7 +307,6 @@ loop ipv4ItemChecks
 loop ipv6Checks
 loop ipv6ItemChecks
 loop mappings
-loop masked
 loop members
 loop model.vendorExtensions.swiftModel.anyOfs
 loop model.vendorExtensions.swiftModel.enumerations
@@ -348,7 +345,6 @@ loop requiredThenOptional
 loop requiredUuidItemWrites
 loop requiredUuidWrites
 loop requiredWrites
-loop shown
 loop singles
 loop structs
 loop temporalContainers

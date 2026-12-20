@@ -7,7 +7,7 @@ defmodule Fake{{classname}} do
 
   defp failure, do: {{moduleName}}.Errors.NotFoundException.exception("missing")
 {{#operation}}
-{{#vendorExtensions.ex.calls}}
+{{#vendorExtensions.ex.unless.opStreamOnly}}
 
   @impl true
   def {{operationId}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
@@ -26,16 +26,16 @@ defmodule Fake{{classname}} do
     send(self(), {:called, :{{operationId}}_with_http_info, [{{{vendorExtensions.elixirText.fakePathArgs}}}]})
     {:error, failure()}
   end
-{{#vendorExtensions.ex.pagesMethods}}
+{{#vendorExtensions.ex.when.opHasPagesMethod}}
 
   @impl true
   def {{vendorExtensions.op.pagesMethodName}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
     send(self(), {:called, :{{vendorExtensions.op.pagesMethodName}}, [{{{vendorExtensions.elixirText.fakePathArgs}}}]})
     {{moduleName}}.Paginator.of_cursor(nil, fn _cursor -> {:error, failure()} end, fn _page -> [] end, fn _page -> nil end, "/")
   end
-{{/vendorExtensions.ex.pagesMethods}}
-{{/vendorExtensions.ex.calls}}
-{{#vendorExtensions.ex.streams}}
+{{/vendorExtensions.ex.when.opHasPagesMethod}}
+{{/vendorExtensions.ex.unless.opStreamOnly}}
+{{#vendorExtensions.ex.when.opStreamOnly}}
   @impl true
   def {{operationId}}_stream(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
     send(self(), {:called, :{{operationId}}_stream, []})
@@ -47,6 +47,6 @@ defmodule Fake{{classname}} do
     send(self(), {:called, :{{operationId}}_stream!, []})
     raise failure()
   end
-{{/vendorExtensions.ex.streams}}
+{{/vendorExtensions.ex.when.opStreamOnly}}
 {{/operation}}
 end

@@ -3,18 +3,18 @@
 package {{packageName}}
 
 import (
-{{#goHeaders.fmtImports}}
+{{#goHeaders.when.usesParser}}
 	"fmt"
-{{/goHeaders.fmtImports}}
-{{#goHeaders.strconvImports}}
+{{/goHeaders.when.usesParser}}
+{{#goHeaders.when.usesNumeric}}
 	"strconv"
-{{/goHeaders.strconvImports}}
+{{/goHeaders.when.usesNumeric}}
 	"strings"
 
 	pkgerrors "{{moduleName}}/pkg/errors"
-{{#goHeaders.modelsImports}}
+{{#goHeaders.when.usesDateTime}}
 	"{{moduleName}}/pkg/models"
-{{/goHeaders.modelsImports}}
+{{/goHeaders.when.usesDateTime}}
 )
 
 // {{className}} holds the headers a successful {{operationId}} response

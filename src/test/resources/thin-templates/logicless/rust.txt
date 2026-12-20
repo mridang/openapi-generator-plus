@@ -186,7 +186,6 @@ loop freeText
 loop fromStr
 loop headerParams
 loop hostUrl
-loop integerForm
 loop internal
 loop masked
 loop members
@@ -293,7 +292,6 @@ loop rustClient.undescribedManifest
 loop rustFile.appNameComments
 loop rustFile.descriptionComments
 loop rustHeaders.headers
-loop rustHeaders.parseErrors
 loop rustOptions.allRequired
 loop rustOptions.bodySourceImports
 loop rustOptions.fields
@@ -307,7 +305,6 @@ loop schemes
 loop server
 loop serverVariables
 loop shown
-loop standalone
 loop standaloneDescriptions
 loop standaloneUndescribed
 loop startsEmpty

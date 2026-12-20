@@ -24,45 +24,22 @@ public final class ElixirResponseHeaderBlocks {
         return java.util.Collections.unmodifiableList(rows);
     }
 
-    /** One item when some header holds one value, which the {@code header} function reads. */
-    public List<Boolean> scalarReaders() {
-        return OptionalBlock.when(headers.hasScalar());
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(headers);
     }
 
-    /** One item when some header is read as more than text. */
-    public List<Boolean> valueReaders() {
-        return OptionalBlock.when(headers.readsBeyondText());
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(headers);
     }
 
-    /** One item when some header is a list. */
-    public List<Boolean> lineSplitters() {
-        return OptionalBlock.when(headers.hasSplitList());
-    }
 
-    /** One item when some header is an integer. */
-    public List<Boolean> integerParsers() {
-        return OptionalBlock.when(headers.usesInteger());
-    }
 
-    /** One item when some header is a number. */
-    public List<Boolean> numberParsers() {
-        return OptionalBlock.when(headers.usesDouble());
-    }
 
-    /** One item when some header is a boolean. */
-    public List<Boolean> booleanParsers() {
-        return OptionalBlock.when(headers.usesBoolean());
-    }
 
-    /** One item when some header is a date-time. */
-    public List<Boolean> dateTimeParsers() {
-        return OptionalBlock.when(headers.usesDateTime());
-    }
 
-    /** One item when some header is parsed. */
-    public List<Boolean> invalidRaisers() {
-        return OptionalBlock.when(headers.usesParser());
-    }
+
 
     /** One declared header; exactly one of its reading lists has an item. */
     public static final class Row {

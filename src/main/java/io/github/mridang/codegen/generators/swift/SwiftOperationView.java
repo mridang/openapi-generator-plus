@@ -149,9 +149,14 @@ public final class SwiftOperationView {
         return OptionalBlock.when(!operation.cookieParams.isEmpty());
     }
 
-    /** One item when the operation sends form fields. */
-    public List<Boolean> forms() {
-        return OptionalBlock.when(operation.getHasFormParams());
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(operation);
+    }
+
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(operation);
     }
 
     private boolean hasServers() {

@@ -23,9 +23,14 @@ public final class RustHeadersView {
         return headers;
     }
 
-    /** The function that builds the error of a value that does not parse, when a header is parsed. */
-    public List<Boolean> parseErrors() {
-        return OptionalBlock.when(decided.declaresParsedKinds());
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided);
+    }
+
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided);
     }
 
     /** One declared header. */

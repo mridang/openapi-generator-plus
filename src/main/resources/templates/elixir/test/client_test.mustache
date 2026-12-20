@@ -776,15 +776,15 @@ defmodule {{moduleName}}.ClientTest do
     {{clientPropertyName}}_listed =
       {{moduleName}}.Api.{{classname}}Behaviour.behaviour_info(:callbacks) |> Enum.map(&elem(&1, 0))
 {{#operation}}
-{{#vendorExtensions.ex.calls}}
+{{#vendorExtensions.ex.unless.opStreamOnly}}
     assert :{{operationId}} in {{clientPropertyName}}_listed
     assert :{{operationId}}! in {{clientPropertyName}}_listed
     assert :{{operationId}}_with_http_info in {{clientPropertyName}}_listed
-{{/vendorExtensions.ex.calls}}
-{{#vendorExtensions.ex.streams}}
+{{/vendorExtensions.ex.unless.opStreamOnly}}
+{{#vendorExtensions.ex.when.opStreamOnly}}
     assert :{{operationId}}_stream in {{clientPropertyName}}_listed
     assert :{{operationId}}_stream! in {{clientPropertyName}}_listed
-{{/vendorExtensions.ex.streams}}
+{{/vendorExtensions.ex.when.opStreamOnly}}
 {{/operation}}
 {{/ex.groups}}
   end

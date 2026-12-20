@@ -68,7 +68,7 @@ class JavaRequestViewTest {
         operation.cookieParams = List.of(plain);
         assertEquals(List.of(Map.of("styledHeader", List.of(plain))), view.headerValues());
         assertEquals(1, view.cookieValues().size());
-        assertEquals(List.of(true), view.cookies());
+        assertEquals(List.of(true), view.when().getOrDefault("getHasCookieParams", List.of()));
     }
 
     @Test

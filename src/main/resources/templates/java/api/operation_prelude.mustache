@@ -158,7 +158,7 @@
         }
 {{/styledHeader}}
 {{/vendorExtensions.javaRequest.headerValues}}
-{{#vendorExtensions.javaRequest.cookies}}
+{{#vendorExtensions.javaRequest.when.getHasCookieParams}}
         java.util.StringJoiner cookieJoiner = new java.util.StringJoiner("; ");
 {{#vendorExtensions.javaRequest.cookieValues}}
 {{#styleCookie}}
@@ -217,7 +217,7 @@
         if (cookieJoiner.length() > 0) {
             headerParams.put("Cookie", cookieJoiner.toString());
         }
-{{/vendorExtensions.javaRequest.cookies}}
+{{/vendorExtensions.javaRequest.when.getHasCookieParams}}
 {{#vendorExtensions.javaOp.positionalBody}}
         ObjectSerializer.OrderedParts {{argName}}Ordered = ValueSerializer.orderedParts({{argName}}, java.util.List.of({{{prefixText}}}), {{{itemText}}});
 {{/vendorExtensions.javaOp.positionalBody}}

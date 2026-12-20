@@ -272,17 +272,17 @@ public final class PythonOperationView {
         return when(operation.servers != null && !operation.servers.isEmpty());
     }
 
-    public List<Boolean> cookies() {
-        return when(operation.getHasCookieParams());
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(operation);
     }
 
-    public List<Boolean> formBody() {
-        return when(operation.getHasFormParams());
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(operation);
     }
 
-    public List<Boolean> plainBody() {
-        return when(!operation.getHasFormParams());
-    }
+
 
     public List<Map<String, Object>> produces() {
         return separated(operation.produces, ", ");

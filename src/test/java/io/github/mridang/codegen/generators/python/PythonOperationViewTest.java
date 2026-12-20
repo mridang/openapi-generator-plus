@@ -140,13 +140,13 @@ class PythonOperationViewTest {
 
     @Test
     void cookiesAndFormFields() {
-        assertEquals(NO, view().cookies());
-        assertEquals(YES, view().plainBody());
+        assertEquals(NO, view().when().getOrDefault("getHasCookieParams", List.of()));
+        assertEquals(YES, view().unless().getOrDefault("getHasFormParams", List.of()));
         op.cookieParams.add(new CodegenParameter());
         op.formParams.add(new CodegenParameter());
-        assertEquals(YES, view().cookies());
-        assertEquals(YES, view().formBody());
-        assertEquals(NO, view().plainBody());
+        assertEquals(YES, view().when().getOrDefault("getHasCookieParams", List.of()));
+        assertEquals(YES, view().when().getOrDefault("getHasFormParams", List.of()));
+        assertEquals(NO, view().unless().getOrDefault("getHasFormParams", List.of()));
     }
 
     @Test

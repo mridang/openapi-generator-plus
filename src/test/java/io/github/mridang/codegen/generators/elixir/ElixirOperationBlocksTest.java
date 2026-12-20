@@ -32,11 +32,11 @@ class ElixirOperationBlocksTest {
 
     @Test
     void anOperationIsEitherCalledOrStreamed() {
-        assertThat(blocks().calls()).containsExactly(true);
-        assertThat(blocks().streams()).isEmpty();
+        assertThat(blocks().unless().getOrDefault("opStreamOnly", List.of())).containsExactly(true);
+        assertThat(blocks().when().getOrDefault("opStreamOnly", List.of())).isEmpty();
         decided.put("streamOnly", true);
-        assertThat(blocks().calls()).isEmpty();
-        assertThat(blocks().streams()).containsExactly(true);
+        assertThat(blocks().unless().getOrDefault("opStreamOnly", List.of())).isEmpty();
+        assertThat(blocks().when().getOrDefault("opStreamOnly", List.of())).containsExactly(true);
     }
 
     @Test
@@ -48,9 +48,9 @@ class ElixirOperationBlocksTest {
 
     @Test
     void aDeprecatedOperationSaysSo() {
-        assertThat(blocks().deprecations()).isEmpty();
+        assertThat(blocks().when().getOrDefault("opDeprecated", List.of())).isEmpty();
         op.isDeprecated = true;
-        assertThat(blocks().deprecations()).containsExactly(true);
+        assertThat(blocks().when().getOrDefault("opDeprecated", List.of())).containsExactly(true);
     }
 
     @Test
@@ -85,17 +85,17 @@ class ElixirOperationBlocksTest {
                         Map.of("mediaType", "text/plain", "raw", "text/plain", "sep", ""))));
         assertThat(blocks().fixedContentTypes()).isEmpty();
         assertThat(blocks().contentTypeVariable()).isEqualTo("content_type");
-        assertThat(blocks().contentTypeKeys()).containsExactly(true);
-        assertThat(blocks().contentTypeSelections()).containsExactly(true);
+        assertThat(blocks().when().getOrDefault("opHasMultipleConsumes", List.of())).containsExactly(true);
+        assertThat(blocks().when().getOrDefault("opHasMultipleConsumes", List.of())).containsExactly(true);
     }
 
     @Test
     void mediaRangesReplaceTheExactCheck() {
-        assertThat(blocks().exactContentTypes()).containsExactly(true);
+        assertThat(blocks().unless().getOrDefault("opHasMediaRangeConsumes", List.of())).containsExactly(true);
         assertThat(blocks().mediaRanges()).isEmpty();
         decided.put("hasMediaRangeConsumes", true);
         decided.put("mediaRangePrefixes", List.of(Map.of("prefix", "image/")));
-        assertThat(blocks().exactContentTypes()).isEmpty();
+        assertThat(blocks().unless().getOrDefault("opHasMediaRangeConsumes", List.of())).isEmpty();
         assertThat(blocks().mediaRanges())
                 .containsExactly(Map.of("exPrefixes", List.of(Map.of("prefix", "image/", "sep", ""))));
     }
@@ -120,11 +120,11 @@ class ElixirOperationBlocksTest {
 
     @Test
     void theErrorModulesAreTheResponsesWithASchema() {
-        assertThat(blocks().noErrorModules()).containsExactly(true);
+        assertThat(blocks().unless().getOrDefault("opHasErrorSchemaResponses", List.of())).containsExactly(true);
         assertThat(blocks().errorModules()).isEmpty();
         decided.put("hasErrorSchemaResponses", true);
         decided.put("errorSchemaResponses", List.of(Map.of("status", "400", "schemaClassName", "Bad", "isLast", true)));
-        assertThat(blocks().noErrorModules()).isEmpty();
+        assertThat(blocks().unless().getOrDefault("opHasErrorSchemaResponses", List.of())).isEmpty();
         assertThat(blocks().errorModules()).containsExactly(Map.of(
                 "exRows", List.of(Map.of("status", "400", "schemaClassName", "Bad", "sep", ""))));
     }
@@ -138,13 +138,13 @@ class ElixirOperationBlocksTest {
 
     @Test
     void anOperationThatReturnsGuardsAgainstAnEmptyBody() {
-        assertThat(blocks().plainOkClauses()).containsExactly(true);
-        assertThat(blocks().emptyBodyClauses()).isEmpty();
+        assertThat(blocks().unless().getOrDefault("opReturns", List.of())).containsExactly(true);
+        assertThat(blocks().when().getOrDefault("opReturns", List.of())).isEmpty();
         assertThat(blocks().returnSpec()).isEqualTo("nil");
         op.returnType = "Pet";
         decided.put("returnType", "Pet");
-        assertThat(blocks().emptyBodyClauses()).containsExactly(true);
-        assertThat(blocks().plainOkClauses()).isEmpty();
+        assertThat(blocks().when().getOrDefault("opReturns", List.of())).containsExactly(true);
+        assertThat(blocks().unless().getOrDefault("opReturns", List.of())).isEmpty();
         assertThat(blocks().returnDoc()).isEqualTo("Pet");
     }
 
@@ -168,7 +168,7 @@ class ElixirOperationBlocksTest {
     @Test
     void theCredentialIsChosenByTheOperationsSecurity() {
         assertThat(blocks().clientAuths()).containsExactly(true);
-        assertThat(blocks().securedCalls()).isEmpty();
+        assertThat(blocks().when().getOrDefault("opHasSecuritySchemes", List.of())).isEmpty();
         decided.put("securityNone", true);
         assertThat(blocks().noAuths()).containsExactly(true);
         assertThat(blocks().clientAuths()).isEmpty();
@@ -257,20 +257,20 @@ class ElixirOperationBlocksTest {
     @Test
     void pagingPropertiesAreReadFromTheDecorators() {
         decorate(Map.of("pagination", Map.of("hasMorePropertyName", "more", "itemsPropertyName", "data")));
-        assertThat(blocks().noHasMoreProperty()).containsExactly(true);
+        assertThat(blocks().unless().getOrDefault("pagingHasHasMore", List.of())).containsExactly(true);
         assertThat(blocks().hasMoreProperties()).isEmpty();
         assertThat(blocks().itemsProperties()).containsExactly("data");
-        assertThat(blocks().itemsFromBody()).isEmpty();
+        assertThat(blocks().when().getOrDefault("pagingItemsFromBody", List.of())).isEmpty();
     }
 
     @Test
     void aStreamDecodesItsItemsOnlyWhenTheyAreTyped() {
         decorate(Map.of("streamItem", "Pet"));
-        assertThat(blocks().untypedItems()).containsExactly(true);
+        assertThat(blocks().unless().getOrDefault("opStreamTyped", List.of())).containsExactly(true);
         assertThat(blocks().typedItems()).isEmpty();
         decided.put("streamTyped", true);
         assertThat(blocks().typedItems()).containsExactly("Pet");
-        assertThat(blocks().untypedItems()).isEmpty();
+        assertThat(blocks().unless().getOrDefault("opStreamTyped", List.of())).isEmpty();
     }
 
     @Test

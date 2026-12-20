@@ -161,7 +161,6 @@ loop vendorExtensions.py.content
 loop vendorExtensions.py.contentTypeChoice
 loop vendorExtensions.py.cookieStyle
 loop vendorExtensions.py.cookieValue
-loop vendorExtensions.py.cookies
 loop vendorExtensions.py.decoded
 loop vendorExtensions.py.deepObject
 loop vendorExtensions.py.deprecations
@@ -170,7 +169,6 @@ loop vendorExtensions.py.exampleGaps
 loop vendorExtensions.py.examples
 loop vendorExtensions.py.extensionGaps
 loop vendorExtensions.py.fixedContentType
-loop vendorExtensions.py.formBody
 loop vendorExtensions.py.formField
 loop vendorExtensions.py.formPlainValue
 loop vendorExtensions.py.formReservedValue
@@ -198,7 +196,6 @@ loop vendorExtensions.py.partTyped
 loop vendorExtensions.py.partUntyped
 loop vendorExtensions.py.pathPlain
 loop vendorExtensions.py.pathReserved
-loop vendorExtensions.py.plainBody
 loop vendorExtensions.py.produces
 loop vendorExtensions.py.rawBodies
 loop vendorExtensions.py.recordSeparated

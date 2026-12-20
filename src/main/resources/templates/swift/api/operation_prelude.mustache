@@ -56,7 +56,7 @@
         }
 {{/vendorExtensions.swiftView.cookies}}
 
-{{#vendorExtensions.swiftView.forms}}
+{{#vendorExtensions.swiftView.when.getHasFormParams}}
         /* Form fields are stored as `Any` so array values survive as arrays
          * (rather than being stringified to a Swift "[a, b]" description) and
          * can be emitted as repeated keys by the form/multipart encoder.
@@ -66,7 +66,7 @@
 {{#vendorExtensions.swiftView.formParameters}}
 {{>api/param_form}}
 {{/vendorExtensions.swiftView.formParameters}}
-{{/vendorExtensions.swiftView.forms}}
+{{/vendorExtensions.swiftView.when.getHasFormParams}}
 
 {{#vendorExtensions.swiftView.contentTypeChoices}}
         /* This operation declares more than one request content-type. The

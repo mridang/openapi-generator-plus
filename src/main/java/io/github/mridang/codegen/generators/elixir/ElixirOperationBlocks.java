@@ -68,9 +68,14 @@ public final class ElixirOperationBlocks {
         return value == null ? "" : value.toString();
     }
 
-    /** Whether the operation has a function that reads it page by page. */
-    public List<Boolean> pagesMethods() {
-        return OptionalBlock.when(OptionalBlock.isSet(view.opHasPagesMethod()));
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(op, view);
+    }
+
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(op, view);
     }
 
     /** The exposed specification extensions of the operation, none when it has none. */
@@ -87,29 +92,14 @@ public final class ElixirOperationBlocks {
         return value instanceof List ? (List<?>) value : List.of();
     }
 
-    public List<Boolean> calls() {
-        return unless(view.opStreamOnly());
-    }
 
-    public List<Boolean> streams() {
-        return when(view.opStreamOnly());
-    }
 
-    public List<Boolean> pageMethods() {
-        return when(view.opHasPagesMethod());
-    }
 
     public List<String> notes() {
         return OptionalBlock.of(isSet(op.notes) ? op.notes : null);
     }
 
-    public List<Boolean> scopeNotes() {
-        return when(view.opHasScopeSummary());
-    }
 
-    public List<Boolean> deprecations() {
-        return OptionalBlock.when(view.opDeprecated());
-    }
 
     public List<Object> bodyParameters() {
         final Object body = view.opBodyParameter();
@@ -145,17 +135,11 @@ public final class ElixirOperationBlocks {
         return String.valueOf(decorators.get("effectiveConsumes"));
     }
 
-    public List<Boolean> contentTypeKeys() {
-        return when(view.opHasMultipleConsumes());
-    }
 
     public List<String> fixedContentTypes() {
         return OptionalBlock.of(isSet(view.opHasMultipleConsumes()) ? null : consumes());
     }
 
-    public List<Boolean> operationExampleGaps() {
-        return when(view.opHasOperationExamples());
-    }
 
     public List<Map<String, Object>> operationExamples() {
         final List<Map<String, Object>> rows = new ArrayList<>();
@@ -171,13 +155,7 @@ public final class ElixirOperationBlocks {
         return rows;
     }
 
-    public List<Boolean> exposedExtensionGaps() {
-        return when(view.opHasExposedExtensions());
-    }
 
-    public List<Boolean> errorSections() {
-        return when(view.opHasErrorResponses());
-    }
 
     public List<Map<String, Object>> errorResponses() {
         final List<Map<String, Object>> rows = new ArrayList<>();
@@ -210,17 +188,8 @@ public final class ElixirOperationBlocks {
         return text(op.returnType) + (isSet(view.opReturns()) ? "" : "nil");
     }
 
-    public List<Boolean> emptyBodyClauses() {
-        return when(view.opReturns());
-    }
 
-    public List<Boolean> plainOkClauses() {
-        return unless(view.opReturns());
-    }
 
-    public List<Boolean> urlPaged() {
-        return when(view.pagingUrlPaged());
-    }
 
     public List<Boolean> binaryStreams() {
         return when(decorators.get("streamsAny"));
@@ -230,9 +199,6 @@ public final class ElixirOperationBlocks {
         return isSet(view.opOptionsArgOptional()) || isSet(view.opOptionsParamRequired()) ? "options" : "nil";
     }
 
-    public List<Boolean> securedCalls() {
-        return when(view.opHasSecuritySchemes());
-    }
 
     public List<Map<String, Object>> requirementAuths() {
         if (!isSet(view.opHasSecuritySchemes()) || !isSet(view.opHasAllOfGroup())) {
@@ -292,9 +258,6 @@ public final class ElixirOperationBlocks {
         return guards;
     }
 
-    public List<Boolean> cookies() {
-        return OptionalBlock.when(op.getHasCookieParams());
-    }
 
     private boolean formBody() {
         return view.opFormFields();
@@ -408,13 +371,7 @@ public final class ElixirOperationBlocks {
         return value.replace("\\", "\\\\").replace("\"", "\\\"").replace("#{", "\\#{");
     }
 
-    public List<Boolean> contentTypeSelections() {
-        return when(view.opHasMultipleConsumes());
-    }
 
-    public List<Boolean> exactContentTypes() {
-        return unless(view.opHasMediaRangeConsumes());
-    }
 
     public List<Map<String, Object>> mediaRanges() {
         if (!isSet(view.opHasMediaRangeConsumes())) {
@@ -493,9 +450,6 @@ public final class ElixirOperationBlocks {
         return BetterElixirCodegen.toStringLiteralBody(op.path);
     }
 
-    public List<Boolean> noErrorModules() {
-        return unless(view.opHasErrorSchemaResponses());
-    }
 
     public List<Map<String, Object>> errorModules() {
         if (!isSet(view.opHasErrorSchemaResponses())) {
@@ -512,42 +466,18 @@ public final class ElixirOperationBlocks {
         return List.of(Map.of("exRows", rows));
     }
 
-    public List<Boolean> tokenPaged() {
-        return when(view.pagingToken());
-    }
 
-    public List<Boolean> idPaged() {
-        return when(view.pagingId());
-    }
 
-    public List<Boolean> offsetPaged() {
-        return when(view.pagingOffset());
-    }
 
-    public List<Boolean> numberPaged() {
-        return when(view.pagingPage());
-    }
 
-    public List<Boolean> linkPaged() {
-        return when(view.pagingLink());
-    }
 
-    public List<Boolean> bodyPaged() {
-        return when(view.pagingBody());
-    }
 
     /** The property that says another page follows, when the operation pages by one. */
     public List<String> hasMoreProperties() {
         return OptionalBlock.of(isSet(view.pagingHasHasMore()) ? escaped(pagination.get("hasMorePropertyName")) : null);
     }
 
-    public List<Boolean> noHasMoreProperty() {
-        return unless(view.pagingHasHasMore());
-    }
 
-    public List<Boolean> itemsFromBody() {
-        return when(view.pagingItemsFromBody());
-    }
 
     public List<String> itemsProperties() {
         return OptionalBlock.of(isSet(view.pagingItemsFromBody()) ? null : escaped(pagination.get("itemsPropertyName")));
@@ -562,25 +492,13 @@ public final class ElixirOperationBlocks {
                 "exDefaults", OptionalBlock.of(optionsRequired ? null : optionsModule)));
     }
 
-    public List<Boolean> sseStreams() {
-        return when(view.opStreamsSse());
-    }
 
-    public List<Boolean> jsonLinesStreams() {
-        return when(view.opStreamsJsonLines());
-    }
 
     public List<String> typedItems() {
         return OptionalBlock.of(isSet(view.opStreamTyped()) ? text(decorators.get("streamItem")) : null);
     }
 
-    public List<Boolean> untypedItems() {
-        return unless(view.opStreamTyped());
-    }
 
-    public List<Boolean> recordSeparators() {
-        return when(view.opStreamRecordSeparated());
-    }
 
     public List<String> terminators() {
         return OptionalBlock.of(isSet(properties.get("hasSseTerminator")) ? text(properties.get("sseTerminator")) : null);

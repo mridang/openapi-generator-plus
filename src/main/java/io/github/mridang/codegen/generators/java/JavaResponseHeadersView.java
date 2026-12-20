@@ -36,75 +36,36 @@ public final class JavaResponseHeadersView {
         return when(headers.usesDecimal());
     }
 
-    /** One item when a header is a date and time. */
-    public List<Boolean> dateTime() {
-        return when(headers.usesDateTime());
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(headers);
     }
 
-    /** One item when a list header is split on commas. */
-    public List<Boolean> splitList() {
-        return when(headers.hasSplitList());
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(headers);
     }
+
 
     /** One item when a header is a list. */
     public List<Boolean> array() {
         return when(headers.hasArray());
     }
 
-    /** One item when the class reads values through a function. */
-    public List<Boolean> readers() {
-        return when(headers.hasReaders());
-    }
 
-    /** One item when a header is a number. */
-    public List<Boolean> numeric() {
-        return when(headers.usesNumeric());
-    }
 
-    /** One item when a header may have a fraction. */
-    public List<Boolean> fractional() {
-        return when(headers.usesFractional());
-    }
 
-    /** One item when a header is a whole number. */
-    public List<Boolean> integral() {
-        return when(headers.usesIntegral());
-    }
 
-    /** One item when a header holds one value. */
-    public List<Boolean> scalar() {
-        return when(headers.hasScalar());
-    }
 
-    /** One item when the Set-Cookie header is declared. */
-    public List<Boolean> setCookie() {
-        return when(headers.hasSetCookie());
-    }
 
     /** One item when a header is an int32. */
     public List<Boolean> integer() {
         return when(headers.usesInteger());
     }
 
-    /** One item when a header is an int64. */
-    public List<Boolean> longInteger() {
-        return when(headers.usesLong());
-    }
 
-    /** One item when a header is a boolean. */
-    public List<Boolean> bool() {
-        return when(headers.usesBoolean());
-    }
 
-    /** One item when a header is a float. */
-    public List<Boolean> singlePrecision() {
-        return when(headers.usesFloat());
-    }
 
-    /** One item when a header is a double. */
-    public List<Boolean> doublePrecision() {
-        return when(headers.usesDouble());
-    }
 
     /** The headers, each with the lists that choose how it is read, documented and returned. */
     public List<Map<String, Object>> fields() {

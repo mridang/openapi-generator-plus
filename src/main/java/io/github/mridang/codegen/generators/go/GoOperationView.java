@@ -677,9 +677,14 @@ public final class GoOperationView {
         return separated(rows(decided().opMediaRangePrefixes()));
     }
 
-    /** One item when a form operation may be sent under a content type that is not multipart. */
-    public List<Boolean> rawFileSelections() {
-        return OptionalBlock.when(op.getHasFormParams());
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(op);
+    }
+
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(op);
     }
 
 

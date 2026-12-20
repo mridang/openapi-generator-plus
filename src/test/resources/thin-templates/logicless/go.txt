@@ -223,7 +223,6 @@ loop vendorExtensions.go.optionalValues
 loop vendorExtensions.go.optionsDocs
 loop vendorExtensions.go.rangeSuccesses
 loop vendorExtensions.go.rawBodies
-loop vendorExtensions.go.rawFileSelections
 loop vendorExtensions.go.requiredContentValues
 loop vendorExtensions.go.requiredGuards
 loop vendorExtensions.go.requiredOptions
@@ -256,10 +255,7 @@ loop goDeprecationSeparators
 loop goDeprecations
 loop goDescriptions
 loop goHeaders.all
-loop goHeaders.fmtImports
-loop goHeaders.modelsImports
 loop goHeaders.parsed
-loop goHeaders.strconvImports
 loop goIntegerEnums
 loop goPointerFields
 loop goPointerMarks
@@ -336,16 +332,12 @@ loop familyParents
 loop goClient.apiGroups
 loop goClient.apiKeyHeaders
 loop goClient.appNames
-loop goClient.constrained
 loop goClient.constraintModels
 loop goClient.descriptions
-loop goClient.errorSchemaFactories
-loop goClient.exampleCalls
 loop goClient.exampleOperations
 loop goClient.otherLicences
 loop goClient.spdxLicences
 loop goClient.tests
-loop goClient.unconstrained
 loop goClient.unnamed
 loop nestedSteps
 loop statusList
@@ -365,8 +357,6 @@ loop go.metadataUrls
 loop go.parameters
 loop go.resolvedParameters
 loop go.superArguments
-loop goClient.apiKeyHeaderTests
-loop goClient.deviceFlows
 loop goClient.digest
 loop goClient.errorSchemaTests
 loop goClient.firstApiGroups

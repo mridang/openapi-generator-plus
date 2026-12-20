@@ -75,15 +75,16 @@ public final class GoClientView {
         return OptionalBlock.when(isSet(decided.clientHasDigestAuth()));
     }
 
-    /** One item when the API declares a header that carries an API key. */
-    public List<Boolean> apiKeyHeaderTests() {
-        return OptionalBlock.when(isSet(decided.clientHasApiKeyHeaderNames()));
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided);
     }
 
-    /** One item when the API declares the OAuth2 device authorization flow. */
-    public List<Boolean> deviceFlows() {
-        return OptionalBlock.when(isSet(decided.clientHasOAuth2DeviceAuthorization()));
+    /** The flags of the shared views this view reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided);
     }
+
 
     /** The models the round trip test covers, each with the way its values are compared. */
     public List<Map<String, Object>> roundTripModels() {
@@ -100,15 +101,7 @@ public final class GoClientView {
         return models;
     }
 
-    /** One item when some model declares a validation keyword. */
-    public List<Boolean> constrained() {
-        return OptionalBlock.when(isSet(decided.clientHasConstraintModels()));
-    }
 
-    /** One item when no model declares a validation keyword. */
-    public List<Boolean> unconstrained() {
-        return OptionalBlock.when(!isSet(decided.clientHasConstraintModels()));
-    }
 
     /**
      * The models the request body validator knows, each with the checks of its properties and the
@@ -197,10 +190,6 @@ public final class GoClientView {
         return OptionalBlock.of(isSet(prose) ? doc.comment(String.valueOf(prose)) : null);
     }
 
-    /** One item when some operation declares an error schema. */
-    public List<Boolean> errorSchemaFactories() {
-        return OptionalBlock.when(isSet(decided.clientHasErrorSchemas()));
-    }
 
     /** One item when the tests of the SDK are generated. */
     public List<Boolean> tests() {
@@ -229,10 +218,6 @@ public final class GoClientView {
         return isSet(decided.clientHasExampleOperation()) && operation != null ? List.of(operation) : List.of();
     }
 
-    /** One item when the quickstart calls an operation. */
-    public List<Boolean> exampleCalls() {
-        return OptionalBlock.when(isSet(decided.clientHasExampleOperation()));
-    }
 
     /**
      * The blocks of one per-schema error file.

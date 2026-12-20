@@ -99,7 +99,7 @@
             header_params['{{{vendorExtensions.wireLiteral}}}'] = str(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'header', '{{dataType}}', None, '{{style}}', {{vendorExtensions.isExplodeStrCap}}))
 {{/vendorExtensions.py.styledValue}}
 {{/headerParams}}
-{{#vendorExtensions.py.cookies}}
+{{#vendorExtensions.py.when.getHasCookieParams}}
         cookie_parts = []
 {{#cookieParams}}
 {{#vendorExtensions.py.cookieStyle}}
@@ -133,8 +133,8 @@
 {{/cookieParams}}
         if cookie_parts:
             header_params['Cookie'] = '; '.join(cookie_parts)
-{{/vendorExtensions.py.cookies}}
-{{#vendorExtensions.py.formBody}}
+{{/vendorExtensions.py.when.getHasCookieParams}}
+{{#vendorExtensions.py.when.getHasFormParams}}
         body: Dict[str, Any] = {}
 {{#formParams}}
 {{#vendorExtensions.py.formStyled}}
@@ -152,10 +152,10 @@
             body['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer.encoded_part(options.{{paramName}}, {{{vendorExtensions.py.partTypeExpression}}}, {{{vendorExtensions.py.partHeadersExpression}}}, {{{vendorExtensions.py.partNestedLiteral}}})
 {{/vendorExtensions.py.dynamicPart}}
 {{/formParams}}
-{{/vendorExtensions.py.formBody}}
-{{#vendorExtensions.py.plainBody}}
+{{/vendorExtensions.py.when.getHasFormParams}}
+{{#vendorExtensions.py.unless.getHasFormParams}}
         body = {{#vendorExtensions.py.bodyNames}}{{.}}{{/vendorExtensions.py.bodyNames}}{{#vendorExtensions.py.noBody}}None{{/vendorExtensions.py.noBody}}
-{{/vendorExtensions.py.plainBody}}
+{{/vendorExtensions.py.unless.getHasFormParams}}
 {{#vendorExtensions.py.orderedTable}}
         {{argName}}_ordered = ValueSerializer.ordered_parts({{argName}}, [{{{prefixText}}}], {{{itemText}}})
         body = {{argName}}_ordered
