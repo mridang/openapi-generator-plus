@@ -1,0 +1,40 @@
+{{>api_info}}
+
+//go:build tinygo
+
+package {{packageName}}
+
+import (
+	"crypto/x509"
+	"errors"
+	"fmt"
+	"io"
+	"testing"
+)
+
+// bhv: misc170
+func TestTlsFailureTinygo_EveryTLSAndCertificateFailureIsRecognisedEvenWhenWrapped(t *testing.T) {
+	t.Parallel()
+	failures := map[string]error{
+		"unknown authority":   x509.UnknownAuthorityError{},
+		"host name":           x509.HostnameError{},
+		"invalid certificate": x509.CertificateInvalidError{},
+		"tls error":           errors.New("tls: failed to verify certificate"),
+		"tls alert":           errors.New("tls: bad certificate"),
+	}
+	for name, failure := range failures {
+		if !isTLSFailure(fmt.Errorf("send: %w", failure)) {
+			t.Errorf("expected the %s failure to be recognised", name)
+		}
+	}
+}
+
+// bhv: misc170
+func TestTlsFailureTinygo_OtherFailuresAreNotTLSFailures(t *testing.T) {
+	t.Parallel()
+	for _, err := range []error{io.EOF, errors.New("connection refused"), fmt.Errorf("send: %w", io.ErrUnexpectedEOF)} {
+		if isTLSFailure(err) {
+			t.Errorf("expected %v not to be a TLS failure", err)
+		}
+	}
+}
