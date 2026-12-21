@@ -20,8 +20,6 @@ import org.openapitools.codegen.CodegenProperty;
 @SuppressWarnings("NullAway")
 class PythonPropertyViewTest {
 
-    private static final List<Boolean> YES = List.of(true);
-    private static final List<Boolean> NO = List.of();
 
     private final CodegenProperty property = new CodegenProperty();
 
