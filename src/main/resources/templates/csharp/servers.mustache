@@ -27,17 +27,16 @@ public static class Servers
     ///
     /// {{{open}}}{{{first}}}{{{close}}}{{/descriptionTexts}}
     /// </summary>
-    {{#plains}}public static readonly ServerConfiguration Server{{serverIndex}} = new("{{{urlLiteral}}}", {{#descriptionLiterals}}"{{{.}}}"{{/descriptionLiterals}}{{#nullDescriptions}}null{{/nullDescriptions}}, []{{#nameLiterals}}, "{{{.}}}"{{/nameLiterals}});{{/plains}}{{#templated}}public static readonly ServerConfiguration Server{{serverIndex}} = new(
+    {{#plains}}public static readonly ServerConfiguration Server{{serverIndex}} = new("{{{urlLiteral}}}", {{{descriptionArgument}}}, []{{{plainNameText}}});{{/plains}}{{#templated}}public static readonly ServerConfiguration Server{{serverIndex}} = new(
         "{{{urlLiteral}}}",
-        {{#descriptionLiterals}}"{{{.}}}"{{/descriptionLiterals}}{{#nullDescriptions}}null{{/nullDescriptions}},
+        {{{descriptionArgument}}},
         new Dictionary<string, ServerVariable>
         {
 {{#serverVariables}}            ["{{{nameLiteral}}}"] = new ServerVariable(
                 "{{{defaultLiteral}}}",
-                {{#descriptionLiterals}}"{{{.}}}"{{/descriptionLiterals}}{{#nullDescriptions}}null{{/nullDescriptions}},
+                {{{descriptionArgument}}},
                 {{{varEnumValuesLiteral}}}),
-{{/serverVariables}}        }{{#nameLiterals}},
-        "{{{.}}}"{{/nameLiterals}}
+{{/serverVariables}}        }{{{templatedNameText}}}
     );{{/templated}}
 
 {{/csServers}}

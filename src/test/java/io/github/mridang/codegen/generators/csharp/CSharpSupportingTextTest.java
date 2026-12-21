@@ -63,8 +63,8 @@ class CSharpSupportingTextTest {
   void clientSchemes() {
     final Object rows = complete(Map.of("clientSchemes",
         List.of(Map.of("argName", "a"), Map.of("argName", "b")))).get("csClientSchemes");
-    assertEquals(List.of(Map.of("argName", "a", "separators", List.of(true)),
-        Map.of("argName", "b", "separators", List.of())), rows);
+    assertEquals(List.of(Map.of("argName", "a", "separatorText", ","),
+        Map.of("argName", "b", "separatorText", "")), rows);
   }
 
   @Test
@@ -107,17 +107,33 @@ class CSharpSupportingTextTest {
     final List<?> servers = (List<?>) Objects.requireNonNull(out.get("csServers"));
     final Map<?, ?> plain = (Map<?, ?>) servers.get(0);
     assertEquals(List.of(true), plain.get("plains"));
-    assertEquals(List.of(true), plain.get("nullDescriptions"));
-    assertEquals(List.of(), plain.get("nameLiterals"));
+    assertEquals("null", plain.get("descriptionArgument"));
+    assertEquals("", plain.get("plainNameText"));
     final Map<?, ?> templated = (Map<?, ?>) servers.get(1);
     assertEquals(List.of(true), templated.get("templated"));
     assertEquals("", plain.get("separator"));
     assertEquals(", ", templated.get("separator"));
-    assertEquals(List.of("<regional>"), templated.get("descriptionLiterals"));
-    assertEquals(List.of("<eu>"), templated.get("nameLiterals"));
+    assertEquals("\"<regional>\"", templated.get("descriptionArgument"));
+    assertEquals(", \"<eu>\"", templated.get("plainNameText"));
+    assertEquals(",\n        \"<eu>\"", templated.get("templatedNameText"));
     final Map<?, ?> variable =
         (Map<?, ?>) ((List<?>) Objects.requireNonNull(templated.get("serverVariables"))).get(0);
     assertEquals("<r>", variable.get("nameLiteral"));
+    assertEquals("null", variable.get("descriptionArgument"));
+  }
+
+  @Test
+  @DisplayName("a digest authenticator adds its replay note and its challenge check, and nothing otherwise")
+  void digestTexts() {
+    final Map<String, Object> digest = complete(Map.of("hasDigestAuth", true));
+    assertEquals(" A Digest\n           authenticator that accepts the response's challenge answers it in the"
+        + "\n           rebuilt headers and is replayed under the same rules (D192).",
+        digest.get("digestNoteText"));
+    assertEquals(" || AcceptsChallenge(effectiveAuth, response.Headers)", digest.get("digestCheckText"));
+
+    final Map<String, Object> plain = complete(Map.of("hasDigestAuth", false));
+    assertEquals("", plain.get("digestNoteText"));
+    assertEquals("", plain.get("digestCheckText"));
   }
 
   @Test

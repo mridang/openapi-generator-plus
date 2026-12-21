@@ -456,8 +456,8 @@ class BetterCSharpCodegenTest {
   private static Map<String, Object> row(final String separator, final String type,
       final String name, final boolean nullable, final boolean defaulted) {
     return Map.of("separator", separator, "type", type, "name", name,
-        "nullables", nullable ? List.of(true) : List.of(),
-        "nullDefaults", defaulted ? List.of(true) : List.of());
+        "nullMark", nullable ? "?" : "",
+        "defaultText", defaulted ? " = null" : "");
   }
 
   private static Map<String, Object> forward(
@@ -532,6 +532,16 @@ class BetterCSharpCodegenTest {
 
     assertEquals("<ThingPage>", operationText(false, false).taskArguments());
     assertEquals("", operationTextWith(none, new HashMap<>()).taskArguments());
+  }
+
+  @Test
+  @DisplayName("a summary names the kind of stream its method reads, or nothing")
+  void aSummaryNamesItsStreamKind() {
+    assertEquals("", streamingText(Map.of()).streamKindText());
+    assertEquals("server-sent events", streamingText(Map.of("streamsSse", true)).streamKindText());
+    assertEquals("JSON Lines items", streamingText(Map.of("streamsJsonLines", true)).streamKindText());
+    assertEquals("server-sent eventsJSON Lines items",
+        streamingText(Map.of("streamsSse", true, "streamsJsonLines", true)).streamKindText());
   }
 
   @Test
@@ -917,10 +927,12 @@ class BetterCSharpCodegenTest {
     assertEquals(true, plain.plainFields());
     assertEquals(List.of(), plain.when().getOrDefault("reservedFields", java.util.List.of()));
     assertEquals(List.of(), plain.partTails());
+    assertEquals("", plain.partOpen());
 
     final BetterCSharpCodegen.ParameterText reserved = formField(Map.of("allowReserved", true));
     assertEquals(List.of(true), reserved.when().getOrDefault("reservedFields", java.util.List.of()));
     assertEquals("true", reserved.formReservedLiteral());
+    assertEquals("", reserved.partOpen());
 
     final BetterCSharpCodegen.ParameterText part = formField(Map.of(
         "partEncoded", true,
@@ -931,6 +943,7 @@ class BetterCSharpCodegenTest {
             "headersExpression", "[new(\"X-Part\", \"a\\\"b\")]",
             "nestedLiteral", "null")),
         part.partTails());
+    assertEquals("new ValueSerializer.EncodedPart(", part.partOpen());
   }
 
   private static BetterCSharpCodegen.ParameterText formField(final Map<String, Object> extensions) {
@@ -1392,6 +1405,14 @@ class BetterCSharpCodegenTest {
           new CodegenModel()).emptyEqualityText());
       assertEquals("", view(decide(schemas("Pet", object(schemas("name", string(null)))), "Pet"),
           withProperty).emptyEqualityText());
+    }
+
+    @Test
+    void aRequiredPropertyIsDeclaredRequiredAndAnOptionalOneIsNot() {
+      assertEquals("required ", property(string(null), true,
+          new org.openapitools.codegen.CodegenProperty()).requiredModifier());
+      assertEquals("", property(string(null), false,
+          new org.openapitools.codegen.CodegenProperty()).requiredModifier());
     }
 
     @Test

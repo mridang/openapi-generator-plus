@@ -1259,6 +1259,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return decided().typeText();
         }
 
+        /** The modifier of a required property in its declaration, with its space, or nothing. */
+        public String requiredModifier() {
+            return decided().required() ? "required " : "";
+        }
+
         /** The check that refuses a null this property was decoded with, when it takes none. */
         public boolean decodeGuards() {
             return !decided().inherited() && decided().guarded();
@@ -1462,8 +1467,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return Map.of("separator", separator,
                     "type", type == null ? "" : String.valueOf(type),
                     "name", String.valueOf(arg.get("paramName")),
-                    "nullables", OptionalBlock.when(optional),
-                    "nullDefaults", OptionalBlock.when(optional && withDefault));
+                    "nullMark", optional ? "?" : "",
+                    "defaultText", optional && withDefault ? " = null" : "");
         }
 
         /** The parameters of the method, as the caller passes them. */
@@ -1537,6 +1542,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         public String taskArguments() {
             final String result = taskResults();
             return result == null ? "" : "<" + result + ">";
+        }
+
+        /** The kind of stream a summary names: server-sent events, JSON Lines items, or nothing. */
+        public String streamKindText() {
+            final DecidedOperationView view = call();
+            return (view.callStreamsSse() ? "server-sent events" : "")
+                    + (view.callStreamsJsonLines() ? "JSON Lines items" : "");
         }
 
         /** The suffix of the summary of a method that returns the HTTP result, not a stream. */
@@ -2269,6 +2281,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
 
 
+
+        /** The constructor that opens an encoded form part, with its parenthesis, or nothing. */
+        public String partOpen() {
+            return decided().partEncoded() ? "new ValueSerializer.EncodedPart(" : "";
+        }
 
         /** A form field that is always sent. */
         public boolean requiredFields() {

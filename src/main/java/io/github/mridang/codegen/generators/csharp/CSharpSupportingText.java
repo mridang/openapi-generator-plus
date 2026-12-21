@@ -50,6 +50,12 @@ final class CSharpSupportingText {
         out.put("csApiGroups", apiGroups());
         out.put("csClientSchemes", clientSchemes());
         out.put("csDigests", when("hasDigestAuth"));
+        final boolean digests = OptionalBlock.isSet(lookup.apply("hasDigestAuth"));
+        out.put("digestNoteText", digests
+                ? " A Digest\n           authenticator that accepts the response's challenge answers it in the"
+                        + "\n           rebuilt headers and is replayed under the same rules (D192)."
+                : "");
+        out.put("digestCheckText", digests ? " || AcceptsChallenge(effectiveAuth, response.Headers)" : "");
         out.put("csTests", when("generateTests"));
         out.put("csExamples", when("generateExamples"));
         out.put("csModels", models());
@@ -141,8 +147,8 @@ final class CSharpSupportingText {
         row.put("operationId", op.operationId);
         row.put("httpMethod", op.httpMethod);
         row.put("path", op.path);
-        row.put("scopes", scoped && summary != null ? List.of(summary) : List.of());
-        row.put("unscoped", OptionalBlock.when(!scoped));
+        row.put("scopeText", (scoped && summary != null ? String.valueOf(summary) : "")
+                + (scoped ? "" : "none"));
         return row;
     }
 
@@ -269,7 +275,7 @@ final class CSharpSupportingText {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (int i = 0; i < schemes.size(); i++) {
             final Map<String, Object> row = new HashMap<>((Map<String, Object>) schemes.get(i));
-            row.put("separators", OptionalBlock.when(i < schemes.size() - 1));
+            row.put("separatorText", i < schemes.size() - 1 ? "," : "");
             out.add(row);
         }
         return out;
@@ -304,6 +310,18 @@ final class CSharpSupportingText {
         return OptionalBlock.isSet(value) ? List.of(literal.apply(String.valueOf(value))) : List.of();
     }
 
+    /** The description argument of a server or variable: its literal in quotes, or null when it has none. */
+    private String descriptionArgument(@Nullable Object description) {
+        final List<String> literals = literals(description);
+        return literals.isEmpty() ? "null" : "\"" + literals.get(0) + "\"";
+    }
+
+    /** The name argument of a server after the separator, or nothing when the server has no name. */
+    private String nameText(@Nullable Object name, String separator) {
+        final List<String> literals = literals(name);
+        return literals.isEmpty() ? "" : separator + "\"" + literals.get(0) + "\"";
+    }
+
     private void putServers(Map<String, Object> out) {
         final List<Map<String, Object>> servers = new ArrayList<>();
         for (final Object entry : rows(lookup.apply("serverConfigs"))) {
@@ -316,9 +334,9 @@ final class CSharpSupportingText {
             row.put("urlTexts", List.of(CSharpXmlText.of(url)));
             row.put("descriptionTexts", CSharpXmlText.ifPresent(description));
             row.put("urlLiteral", literal.apply(url == null ? "" : String.valueOf(url)));
-            row.put("descriptionLiterals", literals(description));
-            row.put("nullDescriptions", OptionalBlock.when(!OptionalBlock.isSet(description)));
-            row.put("nameLiterals", literals(server.get("serverName")));
+            row.put("descriptionArgument", descriptionArgument(description));
+            row.put("plainNameText", nameText(server.get("serverName"), ", "));
+            row.put("templatedNameText", nameText(server.get("serverName"), ",\n        "));
             final boolean variables = OptionalBlock.isSet(server.get("hasVariables"));
             row.put("plains", OptionalBlock.when(!variables));
             row.put("templated", OptionalBlock.when(variables));
@@ -329,8 +347,7 @@ final class CSharpSupportingText {
                 printed.put("nameLiteral", literal.apply(String.valueOf(variable.get("varName"))));
                 final Object value = variable.get("varDefault");
                 printed.put("defaultLiteral", literal.apply(value == null ? "" : String.valueOf(value)));
-                printed.put("descriptionLiterals", literals(variable.get("varDescription")));
-                printed.put("nullDescriptions", OptionalBlock.when(!OptionalBlock.isSet(variable.get("varDescription"))));
+                printed.put("descriptionArgument", descriptionArgument(variable.get("varDescription")));
                 printed.put("varEnumValuesLiteral", variable.get("varEnumValuesLiteral"));
                 declared.add(printed);
             }
