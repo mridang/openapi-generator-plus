@@ -1255,6 +1255,7 @@ collection vendorExtensions.kt.noTerminator
 collection vendorExtensions.kt.notes
 collection vendorExtensions.kt.offset
 collection vendorExtensions.kt.optionsDoc
+collection vendorExtensions.kt.optionsDocLine
 collection vendorExtensions.kt.page
 collection vendorExtensions.kt.paged
 collection vendorExtensions.kt.pathParams
@@ -1270,6 +1271,7 @@ collection vendorExtensions.kt.signature
 collection vendorExtensions.kt.signatureNoServer
 collection vendorExtensions.kt.streamOnly
 collection vendorExtensions.kt.successes
+collection vendorExtensions.kt.terminatorArgument
 collection vendorExtensions.kt.terminators
 collection vendorExtensions.kt.token
 collection vendorExtensions.kt.typedErrors
