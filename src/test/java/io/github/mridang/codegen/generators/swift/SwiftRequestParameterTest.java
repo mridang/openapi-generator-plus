@@ -155,4 +155,22 @@ class SwiftRequestParameterTest {
         assertEquals(1, row(p).when().getOrDefault("dateFields", java.util.List.of()).size());
         assertEquals(0, row(p).when().getOrDefault("plainFieldsFlag", java.util.List.of()).size());
     }
+
+    @Test
+    void aPathValueThatAllowsReservedCharactersIsWrappedInTheCall() {
+        final CodegenParameter p = parameter(true, true);
+        p.isPathParam = true;
+        p.vendorExtensions.put("allowReserved", true);
+        p.vendorExtensions.put("decided", DecidedParameter.of(p, "String", "Id", true));
+        assertEquals("ValueSerializer.allowReservedInPath(", row(p).reservedValueOpen());
+        assertEquals(")", row(p).reservedValueClose());
+    }
+
+    @Test
+    void aPathValueThatDoesNotAllowReservedCharactersIsNotWrapped() {
+        final CodegenParameter p = parameter(true, true);
+        p.isPathParam = true;
+        assertEquals("", row(p).reservedValueOpen());
+        assertEquals("", row(p).reservedValueClose());
+    }
 }

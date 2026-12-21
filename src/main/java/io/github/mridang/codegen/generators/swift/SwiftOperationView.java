@@ -71,6 +71,12 @@ public final class SwiftOperationView {
         return OptionalBlock.of(type == null || type.isEmpty() ? null : type);
     }
 
+    /** The return clause of a signature: the return type after an arrow, or nothing when there is none. */
+    public String returnClause() {
+        final List<String> types = returns();
+        return types.isEmpty() ? "" : " -> " + types.get(0);
+    }
+
     /** The arguments of the full signature, each with the separator that follows it. */
     public List<Item> signature() {
         final Object call = operation.vendorExtensions.get("decided");
@@ -201,6 +207,26 @@ public final class SwiftOperationView {
         final String chosen = OptionalBlock.isSet(decorators.get("hasMultipleConsumes")) ? "effectiveRequestContentType" : "";
         final List<String> fixed = fixedContentTypes();
         return chosen + (fixed.isEmpty() ? "" : "\"" + fixed.get(0) + "\"");
+    }
+
+    /** The request content type parameter of a signature, when the caller chooses the type; nothing otherwise. */
+    public String requestContentTypeParameter() {
+        return OptionalBlock.isSet(decorators.get("hasMultipleConsumes")) ? ", requestContentType: String? = nil" : "";
+    }
+
+    /** The request content type argument passed on to the request, when the caller chooses the type. */
+    public String requestContentTypeArgument() {
+        return OptionalBlock.isSet(decorators.get("hasMultipleConsumes")) ? ", requestContentType: requestContentType" : "";
+    }
+
+    /** The request content type requirement of a protocol, when the caller chooses the type; nothing otherwise. */
+    public String requestContentTypeRequirement() {
+        return OptionalBlock.isSet(decorators.get("hasMultipleConsumes")) ? ", requestContentType: String?" : "";
+    }
+
+    /** The argument the extension passes for the content type it leaves out: nil when the caller chooses it. */
+    public String requestContentTypeNil() {
+        return OptionalBlock.isSet(decorators.get("hasMultipleConsumes")) ? ", requestContentType: nil" : "";
     }
 
     /** One item when the request has neither a body nor form fields. */
@@ -437,12 +463,34 @@ public final class SwiftOperationView {
 
     /** How a field of the options argument is reached, when the signature has the argument. */
     public List<Map<String, Object>> optionsArguments() {
-        return OptionalBlock.isSet(decorators.get("hasOptionsObject")) ? List.of(Map.of("optionsMember", optionsMember())) : List.of();
+        return OptionalBlock.isSet(decorators.get("hasOptionsObject")) ? List.of(Map.of("optionsMember", optionsMember(), "rawQuery", rawQueryArgument())) : List.of();
     }
 
     /** How a field of the options argument is reached. */
     public String optionsMember() {
         return OptionalBlock.isSet(decorators.get("optionsParamRequired")) ? "options." : "options?.";
+    }
+
+    /** The options operand the paging closures pass on, in parentheses: the options, defaulted when the caller may leave them out. */
+    public String pageOptionsOperand() {
+        final String options = OptionalBlock.isSet(decorators.get("optionsParamRequired")) ? "options" : "";
+        final String defaulted = defaultedOptions();
+        return "(" + options + (defaulted == null ? "" : "options ?? " + defaulted + "()") + ")";
+    }
+
+    /** The closure that reads the items of a linked page: the page itself, or the property that holds them. */
+    public String pageItemsClosure() {
+        return bodyItems() ? "{ $0 }" : "{ $0." + propertyItems().get(0) + " }";
+    }
+
+    /** The raw body argument, with its line, when the body is sent as raw bytes; nothing otherwise. */
+    public String rawBodyArgument() {
+        return rawBodiesFlag() ? ",\n            rawBody: true" : "";
+    }
+
+    /** The raw query argument: the query of a page request when the request goes to a page, then the options' raw query. */
+    private String rawQueryArgument() {
+        return (pageRequests() ? "pageURL != nil ? nil : " : "") + optionsMember() + "rawQuery";
     }
 
 
@@ -509,13 +557,10 @@ public final class SwiftOperationView {
                 continue;
             }
             final boolean described = OptionalBlock.isSet(p.description);
-            docs.add(Map.of(
-                    "paramName", p.paramName,
-                    "descriptions", OptionalBlock.of(described
-                            ? line.apply(DocText.Unescape.DOUBLE_QUOTED.apply(p.description))
-                            : null),
-                    "undescribedPaths", OptionalBlock.when(!described && p.isPathParam),
-                    "undescribedBodies", OptionalBlock.when(!described && p.isBodyParam)));
+            final String doc = described
+                    ? line.apply(DocText.Unescape.DOUBLE_QUOTED.apply(p.description))
+                    : p.isPathParam ? "The " + p.paramName + " path parameter." : "The request body.";
+            docs.add(Map.of("paramName", p.paramName, "doc", doc));
         }
         return docs;
     }
@@ -593,15 +638,21 @@ public final class SwiftOperationView {
         return !OptionalBlock.isSet(decorators.get("hasMultiple2xx"));
     }
 
-    /** The success responses, each with whether its type is read through a tuple box. */
+    /**
+     * The success responses, each with the type its body is decoded as (a tuple box for a tuple), the
+     * suffix that reads the tuple out of the box, and the map that turns the decoded value into the union.
+     */
     public List<Map<String, Object>> successResponses() {
+        final String union = Objects.toString(decorators.get("successUnionType"), "");
         final List<Map<String, Object>> responses = new ArrayList<>();
         for (final Object row : listOf(decorators.get("successResponses"))) {
             final Map<?, ?> response = (Map<?, ?>) row;
+            final boolean tuple = OptionalBlock.isSet(response.get("swiftTuple"));
             responses.add(Map.of(
                     "statusCode", Objects.toString(response.get("statusCode"), ""),
-                    "returnType", Objects.toString(response.get("returnType"), ""),
-                    "tuples", OptionalBlock.when(OptionalBlock.isSet(response.get("swiftTuple")))));
+                    "decodedType", Objects.toString(response.get("returnType"), "") + (tuple ? "TupleBox" : ""),
+                    "tupleValue", tuple ? "?.value" : "",
+                    "unionMap", (tuple ? "{ $0.value }.map " : "") + "{ " + union + "($0) }"));
         }
         return responses;
     }

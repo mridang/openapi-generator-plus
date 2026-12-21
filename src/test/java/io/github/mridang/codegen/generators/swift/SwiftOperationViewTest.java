@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.swift;
 
+import org.openapitools.codegen.CodegenParameter;
+
 import io.github.mridang.codegen.generators.OptionalBlock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -190,7 +192,46 @@ class SwiftOperationViewTest {
         operation.allParams.add(path);
         operation.allParams.add(query);
         assertEquals(1, view.argumentDocs().size());
-        assertEquals(List.of(true), view.argumentDocs().get(0).get("undescribedPaths"));
+        assertEquals("The id path parameter.", view.argumentDocs().get(0).get("doc"));
+    }
+
+    @Test
+    void anUndescribedBodyIsDocumentedAsTheRequestBody() {
+        org.openapitools.codegen.CodegenParameter body = new org.openapitools.codegen.CodegenParameter();
+        body.paramName = "pet";
+        body.isBodyParam = true;
+        operation.allParams.add(body);
+        assertEquals("The request body.", view.argumentDocs().get(0).get("doc"));
+    }
+
+    @Test
+    void aRequestContentTypeIsAParameterOnlyWhenTheCallerChoosesIt() {
+        assertEquals("", view.requestContentTypeParameter());
+        assertEquals("", view.requestContentTypeArgument());
+        decorators.put("hasMultipleConsumes", true);
+        assertEquals(", requestContentType: String? = nil", view.requestContentTypeParameter());
+        assertEquals(", requestContentType: requestContentType", view.requestContentTypeArgument());
+    }
+
+    @Test
+    void aProtocolRequirementCarriesTheContentTypeOnlyWhenTheCallerChoosesIt() {
+        assertEquals("", view.requestContentTypeRequirement());
+        decorators.put("hasMultipleConsumes", true);
+        assertEquals(", requestContentType: String?", view.requestContentTypeRequirement());
+    }
+
+    @Test
+    void theExtensionPassesNilForTheContentTypeOnlyWhenTheCallerChoosesIt() {
+        assertEquals("", view.requestContentTypeNil());
+        decorators.put("hasMultipleConsumes", true);
+        assertEquals(", requestContentType: nil", view.requestContentTypeNil());
+    }
+
+    @Test
+    void aReturnClauseNamesTheReturnTypeOnlyWhenThereIsOne() {
+        assertEquals("", view.returnClause());
+        operation.returnType = "Pet";
+        assertEquals(" -> Pet", view.returnClause());
     }
 
     @Test
@@ -248,8 +289,20 @@ class SwiftOperationViewTest {
 
     @Test
     void aSuccessResponseSaysWhetherItIsATuple() {
+        decorators.put("successUnionType", "Pets");
         decorators.put("successResponses", List.of(Map.of("statusCode", "200", "returnType", "P", "swiftTuple", true)));
-        assertEquals(List.of(true), view.successResponses().get(0).get("tuples"));
+        assertEquals("PTupleBox", view.successResponses().get(0).get("decodedType"));
+        assertEquals("?.value", view.successResponses().get(0).get("tupleValue"));
+        assertEquals("{ $0.value }.map { Pets($0) }", view.successResponses().get(0).get("unionMap"));
+    }
+
+    @Test
+    void aSuccessResponseThatIsNotATupleIsDecodedAsItsOwnType() {
+        decorators.put("successUnionType", "Pets");
+        decorators.put("successResponses", List.of(Map.of("statusCode", "200", "returnType", "P")));
+        assertEquals("P", view.successResponses().get(0).get("decodedType"));
+        assertEquals("", view.successResponses().get(0).get("tupleValue"));
+        assertEquals("{ Pets($0) }", view.successResponses().get(0).get("unionMap"));
     }
 
     @Test
@@ -276,5 +329,39 @@ class SwiftOperationViewTest {
                         + "headers: [])], prefix: [], item: nil)",
                 SwiftOperationView.nestedExpression(java.util.Map.of("named", named)));
         org.junit.jupiter.api.Assertions.assertEquals("nil", SwiftOperationView.nestedExpression(null));
+    }
+
+    @Test
+    void thePageOptionsOperandIsTheOptionsOrTheDefaultedOnes() {
+        decorators.put("optionsParamRequired", true);
+        assertEquals("(options)", view.pageOptionsOperand());
+        decorators.put("optionsParamRequired", false);
+        decorators.put("optionsClassName", "Opts");
+        assertEquals("(options ?? Opts())", view.pageOptionsOperand());
+    }
+
+    @Test
+    void thePageItemsClosureReadsThePageOrItsItemsProperty() {
+        decorators.put("pagination", Map.of("itemsPropertyName", "items"));
+        assertEquals("{ $0.items }", view.pageItemsClosure());
+        decorators.put("pagination", Map.of("itemsFromBody", true));
+        assertEquals("{ $0 }", view.pageItemsClosure());
+    }
+
+    @Test
+    void theRawBodyArgumentIsWrittenOnlyForABinaryBody() {
+        assertEquals("", view.rawBodyArgument());
+        operation.bodyParam = new CodegenParameter();
+        operation.bodyParam.isBinary = true;
+        assertEquals(",\n            rawBody: true", view.rawBodyArgument());
+    }
+
+    @Test
+    void theRawQueryArgumentReadsThePageRequestOnlyWhenItIsOne() {
+        decorators.put("hasOptionsObject", true);
+        decorators.put("optionsParamRequired", true);
+        assertEquals("options.rawQuery", view.optionsArguments().get(0).get("rawQuery"));
+        decorators.put("pagination", Map.of("isUrlPaged", true));
+        assertEquals("pageURL != nil ? nil : options.rawQuery", view.optionsArguments().get(0).get("rawQuery"));
     }
 }

@@ -9,13 +9,13 @@ public protocol {{operations.classname}}Protocol: Sendable {
 {{#operations.operation}}
 {{#vendorExtensions.swiftView.when.streamOnly}}
 {{>api/deprecation}}
-    func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.when.hasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.swiftView.when.hasMultipleConsumes}}{{vendorExtensions.swiftView.afterSignature}}streamOptions: StreamOptions?) async throws -> {{{returnType}}}
+    func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}{{vendorExtensions.swiftView.afterSignature}}streamOptions: StreamOptions?) async throws -> {{{returnType}}}
 {{/vendorExtensions.swiftView.when.streamOnly}}
 {{#vendorExtensions.swiftView.when.calls}}
 {{>api/deprecation}}
-    func {{operationId}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.when.hasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.swiftView.when.hasMultipleConsumes}}) async throws{{#vendorExtensions.swiftView.returns}} -> {{{.}}}{{/vendorExtensions.swiftView.returns}}
+    func {{operationId}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}) async throws{{#vendorExtensions.swiftView.returns}} -> {{{.}}}{{/vendorExtensions.swiftView.returns}}
 {{>api/deprecation}}
-    func {{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.when.hasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.swiftView.when.hasMultipleConsumes}}) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}>
+    func {{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}>
 {{#vendorExtensions.swiftView.when.hasPagesMethod}}
 {{>api/deprecation}}
     func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}) -> {{{vendorExtensions.op.pagination.paginatorType}}}
@@ -31,7 +31,7 @@ extension {{operations.classname}}Protocol {
     /// The `{{vendorExtensions.op.streamMethodName}}` operation with every optional parameter left out.
 {{>api/deprecation}}
     public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.requiredSignature}}{{{paramName}}}: {{{dataType}}}{{separator}}{{/vendorExtensions.swiftView.requiredSignature}}) async throws -> {{{returnType}}} {
-        try await self.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.argumentOrNil}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.when.hasMultipleConsumes}}, requestContentType: nil{{/vendorExtensions.swiftView.when.hasMultipleConsumes}}{{vendorExtensions.swiftView.afterSignature}}streamOptions: nil)
+        try await self.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.argumentOrNil}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeNil}}}{{vendorExtensions.swiftView.afterSignature}}streamOptions: nil)
     }
 {{/vendorExtensions.swiftView.when.streamOnly}}
 {{#vendorExtensions.swiftView.when.calls}}
@@ -39,13 +39,13 @@ extension {{operations.classname}}Protocol {
     /// The `{{operationId}}` operation with every optional parameter left out.
 {{>api/deprecation}}
     public func {{operationId}}({{#vendorExtensions.swiftView.requiredSignature}}{{{paramName}}}: {{{dataType}}}{{separator}}{{/vendorExtensions.swiftView.requiredSignature}}) async throws{{#vendorExtensions.swiftView.returns}} -> {{{.}}}{{/vendorExtensions.swiftView.returns}} {
-        try await self.{{operationId}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.argumentOrNil}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.when.hasMultipleConsumes}}, requestContentType: nil{{/vendorExtensions.swiftView.when.hasMultipleConsumes}})
+        try await self.{{operationId}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.argumentOrNil}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeNil}}})
     }
 
     /// The `{{operationId}}WithHTTPInfo` operation with every optional parameter left out.
 {{>api/deprecation}}
     public func {{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.requiredSignature}}{{{paramName}}}: {{{dataType}}}{{separator}}{{/vendorExtensions.swiftView.requiredSignature}}) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {
-        try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.argumentOrNil}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.when.hasMultipleConsumes}}, requestContentType: nil{{/vendorExtensions.swiftView.when.hasMultipleConsumes}})
+        try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.argumentOrNil}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeNil}}})
     }
 {{#vendorExtensions.swiftView.when.hasPagesMethod}}
 

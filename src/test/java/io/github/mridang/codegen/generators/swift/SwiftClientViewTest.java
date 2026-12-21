@@ -57,7 +57,7 @@ class SwiftClientViewTest {
     void aServerWithoutVariablesPrintsAnEmptyDictionary() {
         data.put("serverConfigs", List.of(Map.of("serverUrl", "u", "serverDescription", "main")));
         final Map<String, Object> server = view.servers().get(0);
-        assertEquals(List.of(true), server.get("noVariables"));
+        assertEquals("[:]", server.get("emptyVariables"));
         assertEquals(List.of("[main]"), server.get("descriptions"));
         assertEquals("\"u\"", server.get("urlLiteral"));
     }

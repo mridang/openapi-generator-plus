@@ -419,11 +419,11 @@ class BetterSwiftCodegenTest {
                 Map.of("name", "b", "required", false, "isCursor", true, "deprecated", true, "description", "d"));
         BetterSwiftCodegen.decideOptionRows(List.of(required, cursor), text -> "<" + text + ">");
         assertEquals("", required.get("swiftOptionalMark"));
-        assertEquals(List.of(), required.get("swiftNilDefaults"));
+        assertEquals("", required.get("nilDefault"));
         assertEquals("a", required.get("swiftCopyValue"));
         assertEquals(List.of(), required.get("swiftDocs"));
         assertEquals("?", cursor.get("swiftOptionalMark"));
-        assertEquals(List.of(true), cursor.get("swiftNilDefaults"));
+        assertEquals(" = nil", cursor.get("nilDefault"));
         assertEquals("cursor", cursor.get("swiftCopyValue"));
         assertEquals(List.of("<d>"), cursor.get("swiftDocs"));
         assertEquals(List.of(true), cursor.get("swiftDeprecations"));
@@ -441,5 +441,16 @@ class BetterSwiftCodegenTest {
     @DisplayName("a model with no Objective-C runtime name needs no alias")
     void noAppleRuntimeAliases() {
         assertEquals(List.of(), BetterSwiftCodegen.appleRuntimeAliases(List.of("Pet", "Tag", "Task")));
+    }
+
+    @Test
+    @DisplayName("the fixed status note is written only for a parent that fixes the status")
+    void fixedStatusNote() {
+        final Map<String, Object> fixed = new java.util.HashMap<>(Map.of("parentIsFamily", false));
+        new BetterSwiftCodegen().decorateErrorSchemaContext(fixed);
+        assertEquals(" The status is fixed by the parent type.", fixed.get("fixedNote"));
+        final Map<String, Object> family = new java.util.HashMap<>(Map.of("parentIsFamily", true));
+        new BetterSwiftCodegen().decorateErrorSchemaContext(family);
+        assertEquals("", family.get("fixedNote"));
     }
 }

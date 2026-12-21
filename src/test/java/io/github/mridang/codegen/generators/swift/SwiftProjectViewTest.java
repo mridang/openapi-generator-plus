@@ -47,4 +47,11 @@ class SwiftProjectViewTest {
         assertEquals(false, view.namedLicense());
         assertEquals(true, view.spdxLicense());
     }
+
+    @Test
+    void theTestsSeparatorIsACommaOnlyWhenThePackageHasTests() {
+        assertEquals("", view.testsSeparator());
+        properties.put("generateTests", true);
+        assertEquals(",", view.testsSeparator());
+    }
 }
