@@ -74,7 +74,8 @@ class RubyOperationValuesTest {
         assertEquals(YES, view.get("streamOnlyBlocks"));
         assertEquals(NO, view.get("callBlocks"));
         assertEquals(YES, view.get("sseBlocks"));
-        assertEquals(NO, view.get("jsonLinesBlocks"));
+        assertEquals("invoke_api_for_sse", view.get("streamInvoke"));
+        assertEquals("invoke_api_for_result", view.get("invokeMethod"));
         assertEquals("nil", view.get("itemLiteral"));
         assertEquals("nil", view.get("terminatorLiteral"));
     }

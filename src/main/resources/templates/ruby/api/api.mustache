@@ -118,7 +118,7 @@ module {{moduleName}}
 {{/vendorExtensions.rubyOp.links}}
       def {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.parameter}}}{{/vendorExtensions.rubyOp.arguments}}, stream_options = nil{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: nil{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, server: nil{{/vendorExtensions.rubyOp.serverBlocks}})
 {{>api/operation_prelude}}
-        {{#vendorExtensions.rubyOp.sseBlocks}}invoke_api_for_sse{{/vendorExtensions.rubyOp.sseBlocks}}{{#vendorExtensions.rubyOp.jsonLinesBlocks}}invoke_api_for_json_lines{{/vendorExtensions.rubyOp.jsonLinesBlocks}}(
+        {{{vendorExtensions.rubyOp.streamInvoke}}}(
           :{{httpMethod}}, path, query_params, header_params, request_body,
           [{{#vendorExtensions.rubyOp.produces}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.rubyOp.produces}}],
           {{#vendorExtensions.rubyOp.choiceBlocks}}resolved_content_type{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.fixedContentTypes}}'{{{.}}}'{{/vendorExtensions.rubyOp.fixedContentTypes}},
@@ -200,7 +200,7 @@ module {{moduleName}}
           options = options.copy_with(raw_query: nil) if options&.raw_query
         end
 {{/vendorExtensions.rubyOp.urlPagedBlocks}}
-        {{#vendorExtensions.rubyOp.binaryBlocks}}invoke_api_for_stream{{/vendorExtensions.rubyOp.binaryBlocks}}{{#vendorExtensions.rubyOp.decodedBlocks}}invoke_api_for_result{{/vendorExtensions.rubyOp.decodedBlocks}}(
+        {{{vendorExtensions.rubyOp.invokeMethod}}}(
           :{{httpMethod}}, path, query_params, header_params, request_body,
           [{{#vendorExtensions.rubyOp.produces}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.rubyOp.produces}}],
           {{#vendorExtensions.rubyOp.choiceBlocks}}resolved_content_type{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.fixedContentTypes}}'{{{.}}}'{{/vendorExtensions.rubyOp.fixedContentTypes}},
