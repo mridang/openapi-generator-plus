@@ -42,12 +42,12 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
         let data = try container.decode(AnyCodable.self)
 
         struct DiscriminatorHelper: Decodable {
-            let {{discriminatorName}}: String{{#defaults}}?{{/defaults}}
+            let {{discriminatorName}}: String{{{discriminatorOptional}}}
         }
         let rawData = try ObjectSerializer.encodeToData(data)
         let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
 
-        switch disc.{{discriminatorName}}{{#defaults}} ?? ""{{/defaults}} {
+        switch disc.{{discriminatorName}}{{{discriminatorFallback}}} {
 {{#discriminatorMapping}}
         case "{{{value}}}":
             let v = try ObjectSerializer.decodeFromData(rawData, as: {{{typeName}}}.self)

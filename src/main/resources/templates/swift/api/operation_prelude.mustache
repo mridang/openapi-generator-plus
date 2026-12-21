@@ -18,7 +18,7 @@
 {{#vendorExtensions.swiftView.pathParameters}}
         path = path.replacingOccurrences(
             of: "{" + "{{{wire}}}" + "}",
-            with: {{#when.pathAllowReserved}}ValueSerializer.allowReservedInPath({{/when.pathAllowReserved}}{{#contentValues}}ValueSerializer.encodeStyledPathValue(try ObjectSerializer.serialize({{{name}}})){{/contentValues}}{{#styledValues}}"\({{>api/styled_path_value}} ?? "")"{{/styledValues}}{{#when.pathAllowReserved}}){{/when.pathAllowReserved}})
+            with: {{{reservedValueOpen}}}{{#contentValues}}ValueSerializer.encodeStyledPathValue(try ObjectSerializer.serialize({{{name}}})){{/contentValues}}{{#styledValues}}"\({{>api/styled_path_value}} ?? "")"{{/styledValues}}{{{reservedValueClose}}})
 {{/vendorExtensions.swiftView.pathParameters}}
 {{#vendorExtensions.swiftView.when.serverOverridesFlag}}
         if let server = server {
@@ -140,12 +140,11 @@
             auth: {{{vendorExtensions.swiftView.authText}}},
             operation: "{{operations.classname}}.{{operationId}}",
             operationId: "{{{vendorExtensions.swiftView.operationIdLiteral}}}",
-            urlTemplate: "{{{vendorExtensions.swiftView.pathLiteral}}}"{{#vendorExtensions.swiftView.when.rawBodiesFlag}},
-            rawBody: true{{/vendorExtensions.swiftView.when.rawBodiesFlag}}{{#vendorExtensions.swiftView.optionsArguments}},
+            urlTemplate: "{{{vendorExtensions.swiftView.pathLiteral}}}"{{{vendorExtensions.swiftView.rawBodyArgument}}}{{#vendorExtensions.swiftView.optionsArguments}},
             timeout: {{{optionsMember}}}timeout,
             requestHeaders: {{{optionsMember}}}headers,
             maxRetries: {{{optionsMember}}}maxRetries,
-            rawQuery: {{#vendorExtensions.swiftView.when.pageRequests}}pageURL != nil ? nil : {{/vendorExtensions.swiftView.when.pageRequests}}{{{optionsMember}}}rawQuery{{/vendorExtensions.swiftView.optionsArguments}}{{#vendorExtensions.swiftView.when.hasErrorSchemaResponses}},
+            rawQuery: {{{rawQuery}}}{{/vendorExtensions.swiftView.optionsArguments}}{{#vendorExtensions.swiftView.when.hasErrorSchemaResponses}},
             errorSchemas: [
 {{#vendorExtensions.swiftView.errorSchemas}}
                 "{{status}}": {{{schemaClassName}}}.fromErrorResponse{{lineSeparator}}

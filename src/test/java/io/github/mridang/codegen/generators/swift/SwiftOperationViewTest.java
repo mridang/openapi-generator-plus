@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.swift;
 
+import org.openapitools.codegen.CodegenParameter;
+
 import io.github.mridang.codegen.generators.OptionalBlock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -327,5 +329,39 @@ class SwiftOperationViewTest {
                         + "headers: [])], prefix: [], item: nil)",
                 SwiftOperationView.nestedExpression(java.util.Map.of("named", named)));
         org.junit.jupiter.api.Assertions.assertEquals("nil", SwiftOperationView.nestedExpression(null));
+    }
+
+    @Test
+    void thePageOptionsOperandIsTheOptionsOrTheDefaultedOnes() {
+        decorators.put("optionsParamRequired", true);
+        assertEquals("(options)", view.pageOptionsOperand());
+        decorators.put("optionsParamRequired", false);
+        decorators.put("optionsClassName", "Opts");
+        assertEquals("(options ?? Opts())", view.pageOptionsOperand());
+    }
+
+    @Test
+    void thePageItemsClosureReadsThePageOrItsItemsProperty() {
+        decorators.put("pagination", Map.of("itemsPropertyName", "items"));
+        assertEquals("{ $0.items }", view.pageItemsClosure());
+        decorators.put("pagination", Map.of("itemsFromBody", true));
+        assertEquals("{ $0 }", view.pageItemsClosure());
+    }
+
+    @Test
+    void theRawBodyArgumentIsWrittenOnlyForABinaryBody() {
+        assertEquals("", view.rawBodyArgument());
+        operation.bodyParam = new CodegenParameter();
+        operation.bodyParam.isBinary = true;
+        assertEquals(",\n            rawBody: true", view.rawBodyArgument());
+    }
+
+    @Test
+    void theRawQueryArgumentReadsThePageRequestOnlyWhenItIsOne() {
+        decorators.put("hasOptionsObject", true);
+        decorators.put("optionsParamRequired", true);
+        assertEquals("options.rawQuery", view.optionsArguments().get(0).get("rawQuery"));
+        decorators.put("pagination", Map.of("isUrlPaged", true));
+        assertEquals("pageURL != nil ? nil : options.rawQuery", view.optionsArguments().get(0).get("rawQuery"));
     }
 }

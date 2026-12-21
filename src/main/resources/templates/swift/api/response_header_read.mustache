@@ -9,11 +9,11 @@
 {{/textReads}}
 {{#parsedListReads}}
             {{varName}}: try typedList(headers.values(forName: "{{{wireName}}}")) { item in
-                try parse(item, "{{{wireName}}}", "{{{kind}}}") { {{#decided.when.isBoolean}}Bool($0){{/decided.when.isBoolean}}{{#integralValues}}{{{.}}}($0){{/integralValues}}{{#when.decimalValues}}ExactDecimal(string: $0){{/when.decimalValues}}{{#opt.floatingValues}}{{{.}}}($0).flatMap { $0.isFinite ? $0 : nil }{{/opt.floatingValues}}{{#decided.when.isDateTime}}ObjectSerializer.parseDate($0){{/decided.when.isDateTime}} }
+                try parse(item, "{{{wireName}}}", "{{{kind}}}") { {{{parseBody}}} }
             }{{lineSeparator}}
 {{/parsedListReads}}
 {{#parsedReads}}
             {{varName}}: try headers.value(forName: "{{{wireName}}}").map { raw in
-                try parse(raw, "{{{wireName}}}", "{{{kind}}}") { {{#decided.when.isBoolean}}Bool($0){{/decided.when.isBoolean}}{{#integralValues}}{{{.}}}($0){{/integralValues}}{{#when.decimalValues}}ExactDecimal(string: $0){{/when.decimalValues}}{{#opt.floatingValues}}{{{.}}}($0).flatMap { $0.isFinite ? $0 : nil }{{/opt.floatingValues}}{{#decided.when.isDateTime}}ObjectSerializer.parseDate($0){{/decided.when.isDateTime}} }
+                try parse(raw, "{{{wireName}}}", "{{{kind}}}") { {{{parseBody}}} }
             }{{lineSeparator}}
 {{/parsedReads}}

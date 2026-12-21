@@ -463,12 +463,34 @@ public final class SwiftOperationView {
 
     /** How a field of the options argument is reached, when the signature has the argument. */
     public List<Map<String, Object>> optionsArguments() {
-        return OptionalBlock.isSet(decorators.get("hasOptionsObject")) ? List.of(Map.of("optionsMember", optionsMember())) : List.of();
+        return OptionalBlock.isSet(decorators.get("hasOptionsObject")) ? List.of(Map.of("optionsMember", optionsMember(), "rawQuery", rawQueryArgument())) : List.of();
     }
 
     /** How a field of the options argument is reached. */
     public String optionsMember() {
         return OptionalBlock.isSet(decorators.get("optionsParamRequired")) ? "options." : "options?.";
+    }
+
+    /** The options operand the paging closures pass on, in parentheses: the options, defaulted when the caller may leave them out. */
+    public String pageOptionsOperand() {
+        final String options = OptionalBlock.isSet(decorators.get("optionsParamRequired")) ? "options" : "";
+        final String defaulted = defaultedOptions();
+        return "(" + options + (defaulted == null ? "" : "options ?? " + defaulted + "()") + ")";
+    }
+
+    /** The closure that reads the items of a linked page: the page itself, or the property that holds them. */
+    public String pageItemsClosure() {
+        return bodyItems() ? "{ $0 }" : "{ $0." + propertyItems().get(0) + " }";
+    }
+
+    /** The raw body argument, with its line, when the body is sent as raw bytes; nothing otherwise. */
+    public String rawBodyArgument() {
+        return rawBodiesFlag() ? ",\n            rawBody: true" : "";
+    }
+
+    /** The raw query argument: the query of a page request when the request goes to a page, then the options' raw query. */
+    private String rawQueryArgument() {
+        return (pageRequests() ? "pageURL != nil ? nil : " : "") + optionsMember() + "rawQuery";
     }
 
 

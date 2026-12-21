@@ -99,7 +99,7 @@ public final class SwiftClientView {
                             : null),
                     "variables", variables,
                     "variableBlocks", OptionalBlock.when(hasVariables),
-                    "noVariables", OptionalBlock.when(!hasVariables),
+                    "emptyVariables", hasVariables ? "" : "[:]",
                     "separator", i == configs.size() - 1 ? "" : ","));
         }
         return servers;
@@ -176,6 +176,7 @@ public final class SwiftClientView {
                 "operationId", operation.operationId,
                 "calls", List.of(Map.of(
                         "returns", OptionalBlock.when(returns),
+                        "discard", returns ? "_ = " : "",
                         "voids", OptionalBlock.when(!returns)))));
     }
 
@@ -368,8 +369,7 @@ public final class SwiftClientView {
                         "operationId", operation.operationId,
                         "httpMethod", Objects.toString(operation.httpMethod, ""),
                         "path", Objects.toString(operation.path, ""),
-                        "scopes", OptionalBlock.of(scoped ? decorators.get("scopeSummary") : null),
-                        "unscoped", OptionalBlock.when(!scoped)));
+                        "scopeCell", scoped ? Objects.toString(decorators.get("scopeSummary"), "") : "none"));
             }
         }
         return rows;

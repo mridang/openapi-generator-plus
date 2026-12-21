@@ -345,6 +345,8 @@ public final class SwiftModelView {
                 "discriminatorName", Objects.toString(d.discriminator(), ""),
                 "discriminatorMapping", cases,
                 "defaults", OptionalBlock.of(defaulted ? fallback : null),
+                "discriminatorOptional", defaulted ? "?" : "",
+                "discriminatorFallback", defaulted ? " ?? \"\"" : "",
                 "undefaulted", when(!defaulted)));
     }
 

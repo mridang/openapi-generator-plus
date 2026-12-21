@@ -829,7 +829,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             row.put("swiftDocs", OptionalBlock.of(description == null ? null : comment.apply(description.toString())));
             row.put("swiftDeprecations", OptionalBlock.when(OptionalBlock.isSet(row.get("deprecated"))));
             row.put("swiftOptionalMark", !required || OptionalBlock.isSet(row.get("requiredNullable")) ? "?" : "");
-            row.put("swiftNilDefaults", OptionalBlock.when(!required));
+            row.put("nilDefault", required ? "" : " = nil");
             row.put("swiftCopyValue", OptionalBlock.isSet(row.get("isCursor")) ? "cursor" : row.get("name"));
         }
     }
@@ -843,7 +843,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     protected void decorateErrorSchemaContext(Map<String, Object> context) {
         final boolean family = Boolean.TRUE.equals(context.get("parentIsFamily"));
         context.put("familyParents", OptionalBlock.when(family));
-        context.put("fixedParents", OptionalBlock.when(!family));
+        context.put("fixedNote", family ? "" : " The status is fixed by the parent type.");
     }
 
     @Override

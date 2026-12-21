@@ -150,6 +150,16 @@ public final class SwiftRequestParameter {
         return when(!content());
     }
 
+    /** The call that keeps the reserved characters of a path value, written before the value; nothing otherwise. */
+    public String reservedValueOpen() {
+        return decided().pathAllowReserved() ? "ValueSerializer.allowReservedInPath(" : "";
+    }
+
+    /** The closing parenthesis of the call that keeps the reserved characters of a path value; nothing otherwise. */
+    public String reservedValueClose() {
+        return decided().pathAllowReserved() ? ")" : "";
+    }
+
 
 
     private boolean plainQuery() {

@@ -131,6 +131,28 @@ public final class SwiftResponseHeader {
         return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
+    /**
+     * The closure body that parses the text of one value, in the order its steps apply: the boolean,
+     * the integral type, the exact decimal, the floating point type and the date. Nothing for text.
+     */
+    public String parseBody() {
+        String body = header.isBoolean() ? "Bool($0)" : "";
+        for (final String type : integralValues()) {
+            body += type + "($0)";
+        }
+        if (decimalValues()) {
+            body += "ExactDecimal(string: $0)";
+        }
+        final String floating = floatingValues();
+        if (floating != null) {
+            body += floating + "($0).flatMap { $0.isFinite ? $0 : nil }";
+        }
+        if (header.isDateTime()) {
+            body += "ObjectSerializer.parseDate($0)";
+        }
+        return body;
+    }
+
     /** The floating point type the value is parsed as, when it is one. */
     @javax.annotation.Nullable
     public String floatingValues() {

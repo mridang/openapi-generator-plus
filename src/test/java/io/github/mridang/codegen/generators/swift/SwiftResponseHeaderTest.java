@@ -96,4 +96,24 @@ class SwiftResponseHeaderTest {
         assertEquals(List.of(), row.descriptions());
         assertEquals(List.of(), row.examples());
     }
+
+    @Test
+    void theParseBodyIsNothingForTextAndTheBooleanForABoolean() {
+        final CodegenProperty text = header("name", "String");
+        text.isString = true;
+        assertEquals("", rows(text).get(0).parseBody());
+        final CodegenProperty flag = header("done", "Bool");
+        flag.isBoolean = true;
+        assertEquals("Bool($0)", rows(flag).get(0).parseBody());
+    }
+
+    @Test
+    void theParseBodyOfAListOfIntegersIsTheIntegerParse() {
+        final CodegenProperty item = header("item", "Int");
+        item.isInteger = true;
+        final CodegenProperty list = header("counts", "[Int]");
+        list.isArray = true;
+        list.items = item;
+        assertEquals("Int($0)", rows(list).get(0).parseBody());
+    }
 }
