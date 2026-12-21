@@ -265,6 +265,21 @@ public final class RustOperationView {
         return !returns();
     }
 
+    /** The None argument an example of an operation with several request content types is given after its body. */
+    public String exampleNoneArgument() {
+        return multipleConsumesValue() ? ", None" : "";
+    }
+
+    /** The request content type argument an example is given, when the caller chooses it. */
+    public String exampleContentTypeArgument() {
+        return multipleConsumesValue() ? ", request_content_type" : "";
+    }
+
+    /** The scope summary the README states for the operation, or none. */
+    public String scopeSummaryText() {
+        return is(decided().opHasScopeSummary()) ? RustTexts.text(decorators().get("scopeSummary")) : "none";
+    }
+
     public boolean urlPagedFlag() {
         return urlPagedValue();
     }

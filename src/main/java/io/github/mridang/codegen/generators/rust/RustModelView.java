@@ -148,6 +148,25 @@ public final class RustModelView {
         return additionalBytes();
     }
 
+    /** The deserializer of open additional properties, written only when they hold bytes. */
+    public String additionalPropertiesDeserializer() {
+        return additionalBytesAttribute() ? ", deserialize_with = \"super::base64_serde::map::deserialize\"" : "";
+    }
+
+    /** The Eq and Hash derives, written only when the model is hashable. */
+    public String hashDerives() {
+        return model().hashable() ? "Eq, Hash, " : "";
+    }
+
+    /** The derive list of a struct: Debug unless it holds a secret, Default when it is defaultable. */
+    public String modelDerives() {
+        return (model().hasSecrets() ? "" : "Debug, ")
+                + "Clone, PartialEq, "
+                + hashDerives()
+                + (defaultDerive() ? "Default, " : "")
+                + "serde::Serialize, serde::Deserialize";
+    }
+
     public boolean openBytes() {
         return model().openProperties() && additionalBytes();
     }
@@ -165,6 +184,7 @@ public final class RustModelView {
             row.put("name", field.name());
             row.put("masked", when(field.redacted()));
             row.put("shown", when(!field.redacted()));
+            row.put("value", field.redacted() ? "&\"***\"" : "&self." + field.name());
             rows.add(row);
         }
         return rows;

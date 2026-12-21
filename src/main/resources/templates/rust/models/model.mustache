@@ -39,7 +39,7 @@ pub type {{classname}} = ({{#vendorExtensions.rust.tupleItems}}{{{typeText}}}{{s
 {{#vendorExtensions.rust.when.holdsDiscriminator}}
 /// Serde default for the discriminator `{{name}}`: a payload that leaves out
 /// `{{baseName}}` takes the value this schema's mapping declares.
-fn default_{{fieldBareName}}() -> {{#vendorExtensions.rust.when.enumShape}}String{{/vendorExtensions.rust.when.enumShape}}{{#vendorExtensions.rust.when.valueShape}}{{{valueTypeText}}}{{/vendorExtensions.rust.when.valueShape}} {
+fn default_{{fieldBareName}}() -> {{{vendorExtensions.rust.discriminatorTypeText}}} {
     {{{defaultText}}}.to_string()
 }
 
@@ -86,7 +86,7 @@ fn default_{{fieldBareName}}() -> {{{typeText}}} {
 {{! When any optional field carries a schema `default` (or a discriminator), the
     derived `Default` impl would leave that field empty, diverging from `new()`,
     so the derive is dropped and a matching `Default` is written below. }}
-#[derive({{#vendorExtensions.rust.unless.hasSecrets}}Debug, {{/vendorExtensions.rust.unless.hasSecrets}}Clone, PartialEq, {{#vendorExtensions.rust.when.hashable}}Eq, Hash, {{/vendorExtensions.rust.when.hashable}}{{#vendorExtensions.rust.when.defaultDerive}}Default, {{/vendorExtensions.rust.when.defaultDerive}}serde::Serialize, serde::Deserialize)]
+#[derive({{{vendorExtensions.rust.modelDerives}}})]
 {{#vendorExtensions.rust.when.closed}}
 /* OAS 3.1 / JSON Schema 2020-12 unevaluatedProperties:false.
  * `deny_unknown_fields` makes serde return an error containing the unknown
@@ -128,7 +128,7 @@ pub struct {{classname}} {
      * mapping value; left as a plain (non-Option) field so callers
      * can read it without unwrapping. */
     #[serde(rename = "{{{wireLiteral}}}", default = "default_{{fieldBareName}}")]
-    pub {{name}}: {{#vendorExtensions.rust.when.enumShape}}String{{/vendorExtensions.rust.when.enumShape}}{{#vendorExtensions.rust.when.valueShape}}{{{valueTypeText}}}{{/vendorExtensions.rust.when.valueShape}},
+    pub {{name}}: {{{vendorExtensions.rust.discriminatorTypeText}}},
 {{/vendorExtensions.rust.when.holdsDiscriminator}}
 {{#vendorExtensions.rust.when.plain}}
 {{>model_field_serde}}
@@ -140,7 +140,7 @@ pub struct {{classname}} {
     /// Additional properties not defined in the schema. An entry whose key is
     /// the wire name of a declared property is not written: the declared
     /// property wins and the key appears once.
-    #[serde(flatten, serialize_with = "serialize_additional_properties"{{#vendorExtensions.rust.when.additionalBytesAttribute}}, deserialize_with = "super::base64_serde::map::deserialize"{{/vendorExtensions.rust.when.additionalBytesAttribute}})]
+    #[serde(flatten, serialize_with = "serialize_additional_properties"{{{vendorExtensions.rust.additionalPropertiesDeserializer}}})]
     pub additional_properties: std::collections::HashMap<String, {{{additionalPropertiesType}}}>,
 {{/vendorExtensions.rust.when.openProperties}}
 }
@@ -175,7 +175,7 @@ impl std::fmt::Debug for {{classname}} {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("{{classname}}")
 {{#vendorExtensions.rust.debugFields}}
-            .field("{{name}}", {{#masked}}&"***"{{/masked}}{{#shown}}&self.{{name}}{{/shown}})
+            .field("{{name}}", {{{value}}})
 {{/vendorExtensions.rust.debugFields}}
 {{#vendorExtensions.rust.when.openProperties}}
             .field("additional_properties", &self.additional_properties)
@@ -323,7 +323,7 @@ impl {{builtin.Default}} for {{classname}} {
  * discriminator as a plain `String` (so any value parses). Instead
  * we read the discriminator field, match against the spec's
  * declared mapping, and return an `Err` on unknown values. */
-#[derive(Debug, Clone, PartialEq, {{#vendorExtensions.rust.when.hashable}}Eq, Hash, {{/vendorExtensions.rust.when.hashable}}serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, {{{vendorExtensions.rust.hashDerives}}}serde::Serialize)]
 #[serde(untagged)]
 pub enum {{classname}} {
 {{#variants}}
@@ -392,7 +392,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
     scalar byte variant before the array variant, so a base64 STRING matches the
     scalar `Vec<u8>` first (the base64::vec deserializer expects a JSON array and
     rejects a string), never being mis-parsed element-by-element into a list. }}
-#[derive(Debug, Clone, PartialEq, {{#vendorExtensions.rust.when.hashable}}Eq, Hash, {{/vendorExtensions.rust.when.hashable}}serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, {{{vendorExtensions.rust.hashDerives}}}serde::Serialize)]
 #[serde(untagged)]
 pub enum {{classname}} {
 {{#vendorExtensions.rust.decodedVariants}}
@@ -474,7 +474,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
  * discriminator as a plain `String` (so any value parses). Instead
  * we read the discriminator field, match against the spec's
  * declared mapping, and return an `Err` on unknown values. */
-#[derive(Debug, Clone, PartialEq, {{#vendorExtensions.rust.when.hashable}}Eq, Hash, {{/vendorExtensions.rust.when.hashable}}serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, {{{vendorExtensions.rust.hashDerives}}}serde::Serialize)]
 #[serde(untagged)]
 pub enum {{classname}} {
 {{#variants}}
@@ -551,7 +551,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
     `#[serde(flatten)]` per member would emit a shared key TWICE (a duplicate
     JSON key) when two members declare it; the merge collapses it to a single
     key, with the last-declared member winning on a collision. }}
-#[derive(Debug, Clone, PartialEq, {{#vendorExtensions.rust.when.hashable}}Eq, Hash, {{/vendorExtensions.rust.when.hashable}}Default)]
+#[derive(Debug, Clone, PartialEq, {{{vendorExtensions.rust.hashDerives}}}Default)]
 pub struct {{classname}} {
 {{#variants}}
     /// The `{{{typeText}}}` view of this anyOf, present when the payload

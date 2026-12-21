@@ -9,6 +9,8 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.withDefault;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.github.mridang.codegen.generators.model.DecidedModel;
+
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
@@ -164,4 +166,45 @@ class RustFieldViewTest {
         property.vendorExtensions.put("pluralExamples", List.of(Map.of("description", "first")));
         assertEquals(List.of(Map.of("description", "first", "descriptionDoc", "first")), view.namedExamples());
     }
+
+    private String coded(String set) {
+        return RustTexts.text(((DecidedModel.Field) property.vendorExtensions.get("decided")).coded().get(set));
+    }
+
+    @Test
+    void aRequiredNullableFieldReadsAndWritesItsCodec() {
+        final RustFieldView view = view(nullable(string(null)), true);
+        assertEquals(
+                ", deserialize_with = \"crate::object_serializer::required_nullable::deserialize\"" + coded("serdeNullable"),
+                view.requiredNullableSerdeTail());
+    }
+
+    @Test
+    void aRequiredFieldWritesItsCodecOnly() {
+        final RustFieldView view = view(string(null), true);
+        assertEquals(coded("serde"), view.requiredValueSerdeTail());
+    }
+
+    @Test
+    void aRequiredUuidFieldIsReadCanonically() {
+        final RustFieldView view = view(primitive("string", "uuid"), true);
+        assertEquals(
+                coded("serde") + ", deserialize_with = \"crate::object_serializer::canonical_uuid::deserialize\"",
+                view.requiredValueSerdeTail());
+    }
+
+    @Test
+    void anOptionalFieldWithoutADefaultEndsWithItsCodec() {
+        final RustFieldView view = view(string(null), false);
+        assertEquals(true, view.optionalSerdeTail().endsWith(coded("serdeOptional")));
+    }
+
+    @Test
+    void theDiscriminatorTypeTextIsTheValueTypeOfAValue() {
+        final RustFieldView view = view(string(null), true);
+        assertEquals(
+                RustTexts.text(((DecidedModel.Field) property.vendorExtensions.get("decided")).valueTypeText()),
+                view.discriminatorTypeText());
+    }
+
 }

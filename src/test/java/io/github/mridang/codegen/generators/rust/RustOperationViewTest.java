@@ -168,6 +168,20 @@ class RustOperationViewTest {
     }
 
     @Test
+    void theExampleArgumentsFollowTheConsumesChoice() {
+        assertEquals("", view.exampleNoneArgument());
+        assertEquals("", view.exampleContentTypeArgument());
+        decisions.put("hasMultipleConsumes", true);
+        assertEquals(", None", view.exampleNoneArgument());
+        assertEquals(", request_content_type", view.exampleContentTypeArgument());
+    }
+
+    @Test
+    void theScopeSummaryIsStatedOrNone() {
+        assertEquals("none", view.scopeSummaryText());
+    }
+
+    @Test
     void theDefaultContentTypeClauseFollowsTheConsumesChoice() {
         assertEquals("and this operation declares no alternative to select. */", view.defaultContentTypeClause());
         decisions.put("hasMultipleConsumes", true);
