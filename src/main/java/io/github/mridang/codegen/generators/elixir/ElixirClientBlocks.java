@@ -197,13 +197,20 @@ public final class ElixirClientBlocks {
                 final Object slot = argument.get("decidedSlot");
                 final DecidedArgumentSlot kind =
                         slot instanceof DecidedArgumentSlot ? (DecidedArgumentSlot) slot : null;
-                final boolean options = kind != null && kind.slotOptions();
+                final String name = Objects.toString(argument.get("paramName"), "");
+                final StringBuilder text = new StringBuilder();
+                if (kind != null && kind.slotPath()) {
+                    text.append(name);
+                }
+                if (kind != null && kind.slotBody()) {
+                    text.append(name);
+                }
+                if (kind != null && kind.slotOptions()) {
+                    text.append(optionsRequired ? "options" : "options \\\\ nil");
+                }
                 final Map<String, Object> entry = new HashMap<>();
-                entry.put("paramName", Objects.toString(argument.get("paramName"), ""));
-                entry.put("exPathNames", OptionalBlock.when(kind != null && kind.slotPath()));
-                entry.put("exBodyNames", OptionalBlock.when(kind != null && kind.slotBody()));
-                entry.put("exRequiredOptions", OptionalBlock.when(options && optionsRequired));
-                entry.put("exDefaultedOptions", OptionalBlock.when(options && !optionsRequired));
+                entry.put("paramName", name);
+                entry.put("exArgumentText", text.toString());
                 arguments.add(entry);
             }
         }

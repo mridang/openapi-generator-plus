@@ -656,14 +656,12 @@ collection exAlternatives
 collection exAncestorClassNamesSeparated
 collection exArguments
 collection exBasics
-collection exBodyNames
 collection exBreaks
 collection exCallSettingsOnlyNotes
 collection exClassVariants
 collection exConstraintProps
 collection exCredentials
 collection exDeclared
-collection exDefaultedOptions
 collection exDefaults
 collection exDeprecations
 collection exDescriptionDocs
@@ -695,12 +693,10 @@ collection exNoName
 collection exNoVariables
 collection exNullWrittenFields
 collection exNullables
-collection exPathNames
 collection exPlainTypes
 collection exPrefixes
 collection exReadOnlys
 collection exRequiredNullableFields
-collection exRequiredOptions
 collection exRequiredValueFields
 collection exRows
 collection exSchemaNames
