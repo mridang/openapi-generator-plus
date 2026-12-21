@@ -339,6 +339,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         additionalProperties.put("dartTests", OptionalBlock.when(generateTests));
         additionalProperties.put("dartTestsScope", testsScope(generateTests));
         additionalProperties.put("dartExamples", OptionalBlock.when(generateExamples));
+        additionalProperties.put("dartExamplePhonyTargets", generateExamples ? " examples examples-run" : "");
         additionalProperties.put("dartHeader", new DartHeaderView(additionalProperties, docText()));
         packageName = getPropertyOrDefault("packageName", packageName);
         packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);

@@ -423,7 +423,7 @@ public final class DartSupportViews {
             row.put("descriptionLiteral", BetterDartCodegen.escapeDartString(text(description)));
             row.put("nameLiteral", BetterDartCodegen.escapeDartString(text(server.get("serverName"))));
             final boolean hasVariables = OptionalBlock.isSet(server.get("hasVariables"));
-            row.put("noVariables", OptionalBlock.when(!hasVariables));
+            row.put("noVariablesLiteral", hasVariables ? "" : "{}");
             row.put("variableBlocks", hasVariables
                     ? List.of(Map.of("variables", serverVariables(server.get("serverVariables"))))
                     : List.of());
@@ -483,7 +483,7 @@ public final class DartSupportViews {
             final boolean options = ((DecidedArgumentSlot) Objects.requireNonNull(argument.get("decidedSlot")))
                     .slotOptions();
             final Map<String, Object> row = new HashMap<>();
-            row.put("placeholders", OptionalBlock.when(!options));
+            row.put("placeholderLiteral", options ? "" : "null, ");
             row.put("optionsTypes", options ? List.of(text(argument.get("dataType"))) : List.of());
             withOptions.add(row);
         }

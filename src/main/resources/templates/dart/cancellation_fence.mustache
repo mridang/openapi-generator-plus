@@ -4,7 +4,7 @@ import 'package:{{packageName}}/{{packageName}}.dart';
 
 Future<void> {{operationId}}Cancelled({{clientClassName}} client) async {
   final cancellation = CancellationToken();
-  final pending = client.{{property}}.{{operationId}}({{#arguments}}{{#placeholders}}null, {{/placeholders}}{{#optionsTypes}}
+  final pending = client.{{property}}.{{operationId}}({{#arguments}}{{{placeholderLiteral}}}{{#optionsTypes}}
     {{{.}}}(cancellationToken: cancellation),
   {{/optionsTypes}}{{/arguments}});
   cancellation.cancel();

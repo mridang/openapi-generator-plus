@@ -140,7 +140,7 @@ class DartSupportViewsTest {
         .containsEntry("index", "0")
         .containsEntry("urlLiteral", "https://a")
         .containsEntry("docs", List.of())
-        .containsEntry("noVariables", List.of(true))
+        .containsEntry("noVariablesLiteral", "{}")
         .containsEntry("variableBlocks", List.of());
   }
 
@@ -151,7 +151,7 @@ class DartSupportViewsTest {
     Map<String, Object> row = DartSupportViews.servers(List.of(Map.of(
         "serverDescription", "Main", "hasVariables", true,
         "serverVariables", List.of(variable, Map.of("varName", "free", "varEnumValues", List.of("x"))))), DOCS).get(0);
-    assertThat(row).containsEntry("docs", List.of("Main")).containsEntry("noVariables", List.of());
+    assertThat(row).containsEntry("docs", List.of("Main")).containsEntry("noVariablesLiteral", "");
     List<?> blocks = (List<?>) row.get("variableBlocks");
     List<?> variables = (List<?>) ((Map<?, ?>) blocks.get(0)).get("variables");
     assertThat(((Map<?, ?>) variables.get(0)).get("values")).isEqualTo(List.of(
@@ -170,8 +170,8 @@ class DartSupportViewsTest {
         .containsEntry("silent", List.of())
         .containsEntry("nulls", List.of(", ", ""))
         .containsEntry("arguments", List.of(
-            Map.of("placeholders", List.of(true), "optionsTypes", List.of()),
-            Map.of("placeholders", List.of(), "optionsTypes", List.of("FindOptions"))));
+            Map.of("placeholderLiteral", "null, ", "optionsTypes", List.of()),
+            Map.of("placeholderLiteral", "", "optionsTypes", List.of("FindOptions"))));
   }
 
   @Test

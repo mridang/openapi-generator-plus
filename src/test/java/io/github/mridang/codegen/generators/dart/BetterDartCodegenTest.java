@@ -1131,6 +1131,8 @@ class BetterDartCodegenTest {
       codegen.processOpts();
       assertThat((List<?>) codegen.additionalProperties().get("dartTests")).hasSize(on ? 1 : 0);
       assertThat((List<?>) codegen.additionalProperties().get("dartExamples")).hasSize(on ? 1 : 0);
+      assertThat(codegen.additionalProperties().get("dartExamplePhonyTargets"))
+          .isEqualTo(on ? " examples examples-run" : "");
       assertThat(codegen.additionalProperties().get("dartTestsScope")).isEqualTo(on ? " and test/" : "");
     }
   }
