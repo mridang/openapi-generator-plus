@@ -126,12 +126,17 @@ public final class JavaOperationView {
         return returning() ? "{@code " + operation.returnType + "}" : "no body";
     }
 
-    /** The argument that passes the request body: the form, the ordered parts, the body parameter, or null. */
-    public String bodyArgument() {
+    /** The name of the variable that holds the ordered parts of the body, or empty when the body is not ordered. */
+    public String orderedName() {
         final List<Map<String, Object>> ordered = positionalBody();
-        final String positional = ordered.isEmpty()
+        return ordered.isEmpty()
                 ? ""
                 : Objects.toString(ordered.get(0).get("argName"), "") + "Ordered";
+    }
+
+    /** The argument that passes the request body: the form, the ordered parts, the body parameter, or null. */
+    public String bodyArgument() {
+        final String positional = orderedName();
         final String direct = directBody().isEmpty()
                 ? ""
                 : Objects.toString(directBody().get(0).paramName, "");
@@ -162,6 +167,15 @@ public final class JavaOperationView {
     /** The raw query argument of a call: the call's own query, or null when the client's setting applies. */
     public String rawQueryArgument() {
         return call().callPassesSettings() ? "callRawQuery" : "null";
+    }
+
+    /** The lambda result of a body-paged call that reads the next URL, null when the page has none. */
+    public String nextUrlValue() {
+        final Object paged = decorators().get("pagination");
+        final String property = paged instanceof Map
+                ? Objects.toString(((Map<?, ?>) paged).get("nextUrlPropertyName"), "")
+                : "";
+        return "page." + property + " == null ? null : page." + property + ".toString()";
     }
 
     /** The name of the item type of a call that streams typed items. */

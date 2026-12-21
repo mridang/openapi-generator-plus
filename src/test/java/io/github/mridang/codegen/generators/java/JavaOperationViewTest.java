@@ -450,6 +450,19 @@ class JavaOperationViewTest {
     }
 
     @Test
+    @DisplayName("an unordered body has no ordered name")
+    void anUnorderedBodyHasNoOrderedName() {
+        assertEquals("", view.orderedName());
+    }
+
+    @Test
+    @DisplayName("a body-paged call reads the next URL of each page as a null-safe string")
+    void aBodyPagedCallReadsTheNextUrlNullSafely() {
+        decorators.put("pagination", Map.of("nextUrlPropertyName", "next"));
+        assertEquals("page.next == null ? null : page.next.toString()", view.nextUrlValue());
+    }
+
+    @Test
     @DisplayName("the content-type argument is the caller's choice, or the fixed type in quotes")
     void theContentTypeArgumentFollowsTheChoice() {
         decorators.put("effectiveConsumes", "application/json");

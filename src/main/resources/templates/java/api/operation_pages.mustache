@@ -124,7 +124,7 @@
                 config.getBaseUrl(),
                 pageUrl -> {{operationId}}Page({{#vendorExtensions.javaOp.signature}}{{{decidedSlot.slotText.pageOptions}}}, {{/vendorExtensions.javaOp.signature}}pageUrl),
                 page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-                page -> page.{{vendorExtensions.op.pagination.nextUrlPropertyName}} == null ? null : page.{{vendorExtensions.op.pagination.nextUrlPropertyName}}.toString(),
+                page -> {{{vendorExtensions.javaOp.nextUrlValue}}},
                 "{{{vendorExtensions.javaOp.pathLiteral}}}");
 {{/vendorExtensions.javaOp.when.bodyPagingByUri}}
 {{#vendorExtensions.javaOp.when.bodyPagingByText}}
