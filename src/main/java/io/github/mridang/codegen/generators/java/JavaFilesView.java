@@ -303,14 +303,14 @@ public final class JavaFilesView {
             final Object decided = model.vendorExtensions.get("decided");
             final Object shape = model.vendorExtensions.get("javaModel");
             final boolean base = decided instanceof DecidedModel && ((DecidedModel) decided).discriminatedBase();
-            final boolean tuple = shape instanceof JavaModelView && !((JavaModelView) shape).tuple().isEmpty();
+            final boolean tuple = shape instanceof JavaModelView && ((JavaModelView) shape).tupleFlag();
             /* A oneOf that extends its variants declares no deserializer, as model.mustache does. */
             final boolean union = shape instanceof JavaModelView && decided instanceof DecidedModel
-                    && ((!((JavaModelView) shape).exclusiveUnion().isEmpty()
+                    && ((((JavaModelView) shape).exclusiveUnionFlag()
                                     && !((DecidedModel) decided).variantsExtendIt())
-                            || !((JavaModelView) shape).inclusiveUnion().isEmpty());
+                            || ((JavaModelView) shape).inclusiveUnionFlag());
             final boolean builder = shape instanceof JavaModelView
-                    && !((JavaModelView) shape).object().isEmpty() && !base;
+                    && ((JavaModelView) shape).objectFlag() && !base;
             final List<Map<String, Object>> nested = new ArrayList<>();
             if (builder) {
                 nested.add(nestedClass("$Builder", REFLECTED_MEMBERS));

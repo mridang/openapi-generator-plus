@@ -81,32 +81,32 @@ public final class RustModelView {
 
     public boolean struct() {
         final DecidedModel decided = model();
-        return when(!decided.positional() && decided.object() && !decided.discriminatedBase());
+        return (!decided.positional() && decided.object() && !decided.discriminatedBase());
     }
 
     public boolean mappedUnion() {
         final DecidedModel decided = model();
-        return when(!decided.positional() && decided.exclusiveUnion() && decided.discriminatedByMapping());
+        return (!decided.positional() && decided.exclusiveUnion() && decided.discriminatedByMapping());
     }
 
     public boolean plainUnion() {
         final DecidedModel decided = model();
-        return when(!decided.positional() && decided.exclusiveUnion() && !decided.discriminatedByMapping());
+        return (!decided.positional() && decided.exclusiveUnion() && !decided.discriminatedByMapping());
     }
 
     public boolean exclusiveUnion() {
         final DecidedModel decided = model();
-        return when(!decided.positional() && decided.exclusiveUnion());
+        return (!decided.positional() && decided.exclusiveUnion());
     }
 
     public boolean baseUnion() {
         final DecidedModel decided = model();
-        return when(!decided.positional() && decided.discriminatedBase());
+        return (!decided.positional() && decided.discriminatedBase());
     }
 
     public boolean inclusiveUnion() {
         final DecidedModel decided = model();
-        return when(!decided.positional() && decided.inclusiveUnion());
+        return (!decided.positional() && decided.inclusiveUnion());
     }
 
     public List<String> descriptions() {

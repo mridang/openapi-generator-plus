@@ -322,8 +322,8 @@ public final class SwiftOperationView {
         return urlPaged();
     }
 
-    private List<Boolean> auths(boolean printed) {
-        return OptionalBlock.when(printed);
+    private boolean auths(boolean printed) {
+        return printed;
     }
 
     /** One item when the operation is declared to send no credentials. */
@@ -607,9 +607,9 @@ public final class SwiftOperationView {
                 : null;
     }
 
-    private List<Boolean> pagedAs(String style) {
+    private boolean pagedAs(String style) {
         final Object pagination = decorators.get("pagination");
-        return OptionalBlock.when(pagination instanceof Map && OptionalBlock.isSet(((Map<?, ?>) pagination).get(style)));
+        return pagination instanceof Map && OptionalBlock.isSet(((Map<?, ?>) pagination).get(style));
     }
 
     /** One item when the list is paged by a token. */
@@ -655,7 +655,7 @@ public final class SwiftOperationView {
     /** The property that holds the items, when the page is not the list itself. */
     public List<String> propertyItems() {
         final Object pagination = decorators.get("pagination");
-        if (bodyItems().isEmpty()) {
+        if (!bodyItems()) {
             return List.of(pagination instanceof Map
                     ? Objects.toString(((Map<?, ?>) pagination).get("itemsPropertyName"), "")
                     : "");
