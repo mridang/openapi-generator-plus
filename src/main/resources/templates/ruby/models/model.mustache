@@ -85,7 +85,7 @@ module {{moduleName}}
             Array<ByteArray>
         {{/byteLists}}
         {{#named}}
-            {{#freeForms}}Object{{/freeForms}}{{#anyTypeNames}}AnyType{{/anyTypeNames}}{{#typeNames}}{{{.}}}{{/typeNames}}
+            {{{typeText}}}
         {{/named}}
         {{/vendorExtensions.rubyM.variants}}
           ]
@@ -309,7 +309,7 @@ module {{moduleName}}
         def openapi_any_of
           %i[
         {{#vendorExtensions.rubyM.variants}}
-            {{#freeForms}}Object{{/freeForms}}{{#anyTypeNames}}AnyType{{/anyTypeNames}}{{#typeNames}}{{{.}}}{{/typeNames}}
+            {{{typeText}}}
         {{/vendorExtensions.rubyM.variants}}
           ].uniq
         end
@@ -419,7 +419,7 @@ module {{moduleName}}
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
         {{#vendorExtensions.rubyM.tupleFormats}}
-        {{{name}}}: '{{#byteFormats}}byte{{/byteFormats}}{{#uuidFormats}}uuid{{/uuidFormats}}',
+        {{{name}}}: '{{{spelling}}}',
         {{/vendorExtensions.rubyM.tupleFormats}}
       }
       OPENAPI_FORMATS = openapi_formats.freeze
@@ -507,7 +507,7 @@ module {{moduleName}}
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
         {{#vendorExtensions.rubyM.formats}}
-        {{{name}}}: '{{#byteFormats}}byte{{/byteFormats}}{{#uuidFormats}}uuid{{/uuidFormats}}{{#uriFormats}}uri{{/uriFormats}}{{#ipv4Formats}}ipv4{{/ipv4Formats}}{{#ipv6Formats}}ipv6{{/ipv6Formats}}{{#decimalFormats}}decimal{{/decimalFormats}}{{#int32Formats}}int32{{/int32Formats}}{{#listByteFormats}}byte[]{{/listByteFormats}}{{#listUuidFormats}}uuid[]{{/listUuidFormats}}{{#mapByteFormats}}byte{}{{/mapByteFormats}}{{#mapUuidFormats}}uuid{}{{/mapUuidFormats}}',
+        {{{name}}}: '{{{spelling}}}',
         {{/vendorExtensions.rubyM.formats}}
       }
       OPENAPI_FORMATS = openapi_formats.freeze

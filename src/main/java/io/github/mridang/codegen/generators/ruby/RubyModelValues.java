@@ -127,10 +127,8 @@ final class RubyModelValues {
         final List<Map<String, Object>> classes = new ArrayList<>();
         for (final DecidedModel.Variant variant : decided.variants()) {
             final Map<String, Object> row = new HashMap<>();
-            row.put("freeForms", when(variant.freeForm()));
-            row.put("anyTypeNames", when(!variant.freeForm() && variant.anyType()));
-            row.put("typeNames", OptionalBlock.of(
-                    variant.freeForm() || variant.anyType() ? null : text(variant.compactTypeText())));
+            row.put("typeText", variant.freeForm() ? "Object"
+                    : variant.anyType() ? "AnyType" : text(variant.compactTypeText()));
             row.put("byteScalars", when(variant.bytesScalar()));
             row.put("byteLists", when(variant.bytesList()));
             row.put("named", when(!isSet(variant.bytesKind())));
@@ -191,31 +189,30 @@ final class RubyModelValues {
 
     /** The wire formats a formats hash can name; the template holds how each is written. */
     enum Format {
-        BYTE("byteFormats"),
-        UUID("uuidFormats"),
-        URI("uriFormats"),
-        IPV4("ipv4Formats"),
-        IPV6("ipv6Formats"),
-        DECIMAL("decimalFormats"),
-        INT32("int32Formats"),
-        LIST_BYTE("listByteFormats"),
-        LIST_UUID("listUuidFormats"),
-        MAP_BYTE("mapByteFormats"),
-        MAP_UUID("mapUuidFormats");
+        BYTE("byte"),
+        UUID("uuid"),
+        URI("uri"),
+        IPV4("ipv4"),
+        IPV6("ipv6"),
+        DECIMAL("decimal"),
+        INT32("int32"),
+        LIST_BYTE("byte[]"),
+        LIST_UUID("uuid[]"),
+        MAP_BYTE("byte{}"),
+        MAP_UUID("uuid{}");
 
-        private final String key;
+        /** The spelling of the format in the formats hash of a model class. */
+        private final String spelling;
 
-        Format(final String key) {
-            this.key = key;
+        Format(final String spelling) {
+            this.spelling = spelling;
         }
     }
 
     private static Map<String, Object> format(final DecidedModel.Field field, final Format format) {
         final Map<String, Object> row = new HashMap<>();
         row.put("name", text(field.name()));
-        for (final Format kind : Format.values()) {
-            row.put(kind.key, when(kind == format));
-        }
+        row.put("spelling", format.spelling);
         return row;
     }
 

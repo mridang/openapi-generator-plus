@@ -6,6 +6,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaWit
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -112,8 +113,7 @@ class RubyModelValuesTest {
         final List<?> formats = (List<?>) view(decided(pet()), null).get("formats");
         assertEquals(1, formats.size());
         assertEquals("id", ((Map<?, ?>) formats.get(0)).get("name"));
-        assertEquals(YES, ((Map<?, ?>) formats.get(0)).get("uuidFormats"));
-        assertEquals(NO, ((Map<?, ?>) formats.get(0)).get("byteFormats"));
+        assertEquals("uuid", ((Map<?, ?>) formats.get(0)).get("spelling"));
     }
 
     @Test
@@ -152,6 +152,8 @@ class RubyModelValuesTest {
         assertEquals(NO, ((Map<?, ?>) variants.get(0)).get("byteScalars"));
         assertEquals(NO, ((Map<?, ?>) variants.get(0)).get("byteLists"));
         assertEquals(2, ((List<?>) view.get("classVariants")).size());
+        assertNotEquals("Object", ((Map<?, ?>) variants.get(0)).get("typeText"));
+        assertNotEquals("AnyType", ((Map<?, ?>) variants.get(0)).get("typeText"));
     }
 
     @Test
