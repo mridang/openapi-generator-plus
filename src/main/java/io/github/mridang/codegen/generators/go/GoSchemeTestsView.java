@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 
 /**
  * What the template of the per-scheme authenticator tests prints, as prepared lists. The template
@@ -107,6 +108,16 @@ public final class GoSchemeTestsView {
                     "separator", i + 1 < declared.size() ? ", " : ""));
         }
         row.put("variables", variables);
+        /* The constructor call after the host: a blank argument for each variable when the test reads the
+         * environment, or the sample value of each field when the test passes its own. */
+        row.put("blankArguments", declared.stream().map(variable -> ", \"\"").collect(Collectors.joining()));
+        row.put("explicitArguments", declared.stream()
+                .map(variable -> ", schemeArgValue(\"" + fieldOf(variable) + "\")")
+                .collect(Collectors.joining()));
         return row;
+    }
+
+    private static String fieldOf(Object variable) {
+        return Objects.toString(((Map<?, ?>) variable).get("field"), "");
     }
 }
