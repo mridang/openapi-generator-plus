@@ -107,6 +107,35 @@ class RustSchemeViewTest {
     }
 
     @Test
+    void theArgumentTextOfEveryKindOfCall() {
+        scheme.put("credentialParams", List.of(
+                Map.of("name", "host"),
+                Map.of("name", "user", "isCredential", "true"),
+                Map.of("name", "password", "isCredential", "true"),
+                Map.of("name", "redirect")));
+        assertEquals("\"https://api.example.com\", None, None, \"https://app.example.com/callback\"",
+                view.bareArgumentText());
+        assertEquals("\"https://api.example.com\", Some(\"explicit-user\"), Some(\"explicit-password\"), "
+                + "\"https://app.example.com/callback\"", view.explicitArgumentText());
+        assertEquals("\"https://api.example.com\", Some(\"explicit-user\"), None, \"https://app.example.com/callback\"",
+                view.mixedArgumentText());
+    }
+
+    @Test
+    void aCallWithNoCredentialsAndNoUrlsPrintsNothing() {
+        assertEquals("", view.bareArgumentText());
+        assertEquals("", view.explicitArgumentText());
+        assertEquals("", view.mixedArgumentText());
+    }
+
+    @Test
+    void theDeadCodeAllowanceIsPrintedOnlyWhileTheHelpersAreUnused() {
+        assertEquals("    #[allow(dead_code)]\n", view.allowDeadCode());
+        on("commonBhvOnce");
+        assertEquals("", view.allowDeadCode());
+    }
+
+    @Test
     void aBearerSchemeHasItsTestsOrOnlyTheirSpacing() {
         assertEquals(NO, view.when().getOrDefault("bearerWithTests", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("bearerWithoutTests", java.util.List.of()));
