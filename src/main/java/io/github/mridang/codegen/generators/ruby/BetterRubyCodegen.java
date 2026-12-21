@@ -1468,6 +1468,17 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      * reopened by path, so any readable IO is accepted, an in-memory StringIO
      * included, not just a File.
      */
+    /**
+     * The type an options attribute reader declares: the RBS type, with a question mark when the option is optional.
+     *
+     * @param rbsType the RBS type of the option
+     * @param required whether the option is required
+     * @return the declared type
+     */
+    static String optionAttrType(final String rbsType, final boolean required) {
+        return rbsType + (required ? "" : "?");
+    }
+
     private String optionRbsType(CodegenParameter p) {
         if (p.dataType != null && p.dataType.contains("BodySource")) {
             /* A multipart file part (D234) is the SDK's BodySource, not a model. */
@@ -1496,8 +1507,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         for (final CodegenParameter p : optionsParams) {
             final Map<String, Object> param = new HashMap<>();
             param.put("paramName", p.paramName);
-            param.put("rbsType", optionRbsType(p));
-            param.put("nullableMarks", io.github.mridang.codegen.generators.OptionalBlock.when(!p.required));
+            param.put("attrType", optionAttrType(optionRbsType(p), p.required));
             params.add(param);
         }
 

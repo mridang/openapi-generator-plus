@@ -8,11 +8,13 @@ import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenMediaType;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 
@@ -418,11 +420,76 @@ class RubyOperationValuesTest {
         assertEquals(List.of(), row.get("rubyExamples"));
     }
 
+    @Test
+    void anOptionsRowAppendsItsDescriptionAndDeprecationToTheParamLine() {
+        final Map<String, Object> plain = new HashMap<>(Map.of("description", "one"));
+        VALUES.putOptionRow(plain);
+        assertEquals(" " + DOC.comment("one"), plain.get("paramDoc"));
+        final Map<String, Object> deprecated = new HashMap<>(Map.of("deprecated", true));
+        VALUES.putOptionRow(deprecated);
+        assertEquals(" (deprecated)", deprecated.get("paramDoc"));
+        final Map<String, Object> both = new HashMap<>(Map.of("description", "one", "deprecated", true));
+        VALUES.putOptionRow(both);
+        assertEquals(" " + DOC.comment("one") + " (deprecated)", both.get("paramDoc"));
+        final Map<String, Object> none = new HashMap<>();
+        VALUES.putOptionRow(none);
+        assertEquals("", none.get("paramDoc"));
+    }
+
+    @Test
+    void aValueIsReadFromItsOptionWithItsEncodingWrapped() {
+        assertEquals("options.tag", RubyOperationValues.valueExpression("tag", "M", false, false, false));
+        assertEquals("options&.tag", RubyOperationValues.valueExpression("tag", "M", false, false, true));
+        assertEquals("::M::ObjectSerializer.validate_uuid(options.tag)",
+                RubyOperationValues.valueExpression("tag", "M", false, true, false));
+        assertEquals("::M::ObjectSerializer.validate_uuid(options&.tag)",
+                RubyOperationValues.valueExpression("tag", "M", false, true, true));
+        assertEquals("::M::ObjectSerializer.encode_base64_param(options.tag)",
+                RubyOperationValues.valueExpression("tag", "M", true, false, false));
+        assertEquals("::M::ObjectSerializer.encode_base64_param(options&.tag)",
+                RubyOperationValues.valueExpression("tag", "M", true, false, true));
+    }
+
+    @Test
+    void aListHeaderIsFrozenAndAScalarIsNot() {
+        assertEquals("&.freeze", RubyOperationValues.freezeSuffix(true));
+        assertEquals("", RubyOperationValues.freezeSuffix(false));
+    }
+
+    @Test
+    void aCookieIsWrittenAsAContentCookieOrAStyledValue() {
+        final CodegenParameter content = new CodegenParameter();
+        content.paramName = "tag";
+        final LinkedHashMap<String, CodegenMediaType> media = new LinkedHashMap<>();
+        media.put("application/json", new CodegenMediaType());
+        content.setContent(media);
+        assertEquals("::Opigen::Client::ValueSerializer.encode_content_cookie("
+                + "::Opigen::Client::ObjectSerializer.serialize(options.tag))",
+                parameter(content).get("cookieValue"));
+
+        final CodegenParameter styled = new CodegenParameter();
+        styled.style = "form";
+        styled.dataType = "String";
+        styled.isExplode = true;
+        styled.vendorExtensions.put("wireLiteral", "tag");
+        assertEquals("::Opigen::Client::ValueSerializer.serialize_styled('tag', options.tag, :cookie, 'String', nil,"
+                + " 'form', true).to_s", parameter(styled).get("cookieValue"));
+    }
+
+    @Test
+    void aParameterWithoutADecidedViewReadsItsOptionPlainly() {
+        final CodegenParameter parameter = new CodegenParameter();
+        parameter.paramName = "tag";
+        final Map<String, Object> view = VALUES.parameter(parameter, "M");
+        assertEquals("options.tag", view.get("valueExpression"));
+        assertEquals("", view.get("cookieValue"));
+    }
+
     private static Map<String, Object> parameter(final CodegenParameter parameter) {
         parameter.paramName = "tag";
         parameter.vendorExtensions.put("wireLiteral", "tag");
         parameter.vendorExtensions.put("decided", DecidedParameter.of(parameter, "String", "tag", false));
-        return VALUES.parameter(parameter);
+        return VALUES.parameter(parameter, "Opigen::Client");
     }
 
     @Test
@@ -430,10 +497,8 @@ class RubyOperationValuesTest {
         final CodegenParameter parameter = new CodegenParameter();
         parameter.isQueryParam = true;
         parameter.isUuid = true;
-        final Map<String, Object> view = parameter(parameter);
-        assertEquals(YES, view.get("uuidMarks"));
-        assertEquals(YES, view.get("wrapMarks"));
-        assertEquals(NO, view.get("base64Marks"));
+        assertEquals("::Opigen::Client::ObjectSerializer.validate_uuid(options.tag)",
+                parameter(parameter).get("valueExpression"));
     }
 
     @Test
@@ -441,7 +506,8 @@ class RubyOperationValuesTest {
         final CodegenParameter parameter = new CodegenParameter();
         parameter.isPathParam = true;
         parameter.isByteArray = true;
-        assertEquals(YES, parameter(parameter).get("base64Marks"));
+        assertEquals("::Opigen::Client::ObjectSerializer.encode_base64_param(options.tag)",
+                parameter(parameter).get("valueExpression"));
         assertEquals("{tag}", parameter(parameter).get("placeholder"));
     }
 
@@ -460,7 +526,7 @@ class RubyOperationValuesTest {
         final CodegenParameter parameter = new CodegenParameter();
         parameter.isFormParam = true;
         parameter.required = true;
-        assertEquals(YES, parameter(parameter).get("safeNavMarks"));
+        assertEquals("options&.tag", parameter(parameter).get("valueExpression"));
         assertEquals(YES, parameter(parameter).get("requiredPlainForms"));
         assertEquals(NO, parameter(parameter).get("parts"));
     }

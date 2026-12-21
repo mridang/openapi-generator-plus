@@ -36,6 +36,18 @@ final class RubyModelValues {
         return value == null ? "" : String.valueOf(value);
     }
 
+    /**
+     * The type an attribute reader declares: the stored type, with a question mark when the value may be nil
+     * or the field may be omitted.
+     *
+     * @param storedType the stored signature type
+     * @param marked whether the reader takes the question mark
+     * @return the declared type
+     */
+    static String readerType(@Nullable final Object storedType, final boolean marked) {
+        return text(storedType) + (marked ? "?" : "");
+    }
+
     private List<String> comments(@Nullable final Object value) {
         return OptionalBlock.of(isSet(value) ? doc.comment(text(value)) : null);
     }
@@ -174,7 +186,7 @@ final class RubyModelValues {
             rows.add(Map.of("name", text(field.name()), "typeText", text(field.typeText()),
                     "separator", separator(i, fields.size(), ", "),
                     "storedSignatureType", text(field.storedSignatureType()),
-                    "nullableMarks", when(field.nullable())));
+                    "readerType", readerType(field.storedSignatureType(), field.nullable())));
             final Shape shape = field.shape();
             if (shape != null && shape.bytes()) {
                 formats.add(format(field, Format.BYTE));
@@ -360,7 +372,7 @@ final class RubyModelValues {
         row.put("wireLiteral", text(field.wireLiteral()));
         row.put("typeText", text(field.typeText()));
         row.put("storedSignatureType", text(field.storedSignatureType()));
-        row.put("optionalMarks", when(!field.required()));
+        row.put("readerType", readerType(field.storedSignatureType(), !field.required()));
         row.put("deprecations", when(field.deprecated()));
         row.put("readOnlyBlocks", when(field.readOnly()));
         row.put("writeOnlyBlocks", when(field.writeOnly()));

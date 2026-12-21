@@ -23,7 +23,7 @@ module {{moduleName}}
       # exactly as written, for a parameter the specification does not declare.
       # It may hold only URL query characters and complete percent-encodings.
 {{#params}}
-      # @param {{paramName}} [{{{dataType}}}]{{#rubyDescriptions}} {{{.}}}{{/rubyDescriptions}}{{#rubyDeprecations}} (deprecated){{/rubyDeprecations}}
+      # @param {{paramName}} [{{{dataType}}}]{{{paramDoc}}}
 {{#rubyExamples}}
       # Example for +{{paramName}}+ — {{{summary}}}: {{{value}}}
 {{/rubyExamples}}

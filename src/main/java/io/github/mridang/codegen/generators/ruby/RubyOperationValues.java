@@ -135,7 +135,7 @@ final class RubyOperationValues {
         for (final List<CodegenParameter> parameters : List.of(
                 op.pathParams, op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
             for (final CodegenParameter parameter : parameters) {
-                parameter.vendorExtensions.put("rubyP", parameter(parameter));
+                parameter.vendorExtensions.put("rubyP", parameter(parameter, Objects.toString(properties.get("moduleName"), "")));
             }
         }
         if (op.bodyParam != null) {
@@ -541,14 +541,33 @@ final class RubyOperationValues {
      * @param row the row of the field, extended
      */
     void putOptionRow(final Map<String, Object> row) {
-        row.put("rubyDescriptions", comments(row.get("description")));
+        final List<String> descriptions = comments(row.get("description"));
+        row.put("rubyDescriptions", descriptions);
         row.put("rubyDeprecations", when(isSet(row.get("deprecated"))));
+        final StringBuilder doc = new StringBuilder();
+        for (final String description : descriptions) {
+            doc.append(' ').append(description);
+        }
+        if (isSet(row.get("deprecated"))) {
+            doc.append(" (deprecated)");
+        }
+        row.put("paramDoc", doc.toString());
         final List<Map<String, Object>> examples = new ArrayList<>();
         for (final Object entry : list(row.get("pluralExamples"))) {
             final Map<?, ?> example = (Map<?, ?>) entry;
             examples.add(Map.of("summary", line(example.get("summary")), "value", line(example.get("value"))));
         }
         row.put("rubyExamples", examples);
+    }
+
+    /**
+     * The suffix that freezes a response header value: a list is frozen, a scalar is not.
+     *
+     * @param array whether the header is a list
+     * @return the suffix, or the empty string
+     */
+    static String freezeSuffix(final boolean array) {
+        return array ? "&.freeze" : "";
     }
 
     /**
@@ -572,7 +591,7 @@ final class RubyOperationValues {
             row.put("docType", header.docType());
             row.put("descriptions", OptionalBlock.of(header.hasDescription() ? comment(header.description()) : null));
             row.put("examples", OptionalBlock.of(header.hasExample() ? line(header.example()) : null));
-            row.put("freezes", when(header.isArray()));
+            row.put("freezeSuffix", freezeSuffix(header.isArray()));
             row.put("cookieLists", when(header.isArray() && header.isSetCookie()));
             row.put("splitLists", when(header.isArray() && !header.isSetCookie()));
             row.put("scalars", when(!header.isArray()));
@@ -596,10 +615,56 @@ final class RubyOperationValues {
         return view;
     }
 
-    Map<String, Object> parameter(final CodegenParameter parameter) {
+    /**
+     * The expression that reads one parameter from the options and wraps its encoding around it, as a call
+     * prints it. The base64 and UUID encodings are mutually exclusive, and both close with one parenthesis.
+     *
+     * @param paramName the name of the option
+     * @param module the module name of the generated gem
+     * @param base64 whether the value is base64 encoded
+     * @param uuid whether the value is validated as a UUID
+     * @param safeNav whether the option is read with a safe navigation operator
+     * @return the expression
+     */
+    static String valueExpression(final String paramName, final String module, final boolean base64,
+            final boolean uuid, final boolean safeNav) {
+        final String prefix = "::" + module + "::";
+        return (base64 ? prefix + "ObjectSerializer.encode_base64_param(" : "")
+                + (uuid ? prefix + "ObjectSerializer.validate_uuid(" : "")
+                + "options" + (safeNav ? "&" : "") + "." + paramName
+                + (base64 || uuid ? ")" : "");
+    }
+
+    /**
+     * The expression that writes one cookie parameter: a content cookie is percent-encoded from its
+     * serialized value, and a styled cookie is serialized with its style.
+     *
+     * @param parameter the cookie parameter
+     * @param module the module name of the generated gem
+     * @param decided the decided parameter, with its content flag
+     * @param style the style of the parameter, or the empty string
+     * @return the expression
+     */
+    static String cookieValue(final CodegenParameter parameter, final String module, final DecidedParameter decided,
+            final String style) {
+        final String prefix = "::" + module + "::";
+        final String option = "options." + Objects.toString(parameter.paramName, "");
+        if (decided.queryContent()) {
+            return prefix + "ValueSerializer.encode_content_cookie(" + prefix + "ObjectSerializer.serialize("
+                    + option + "))";
+        }
+        return prefix + "ValueSerializer.serialize_styled('"
+                + Objects.toString(parameter.vendorExtensions.get("wireLiteral"), "") + "', " + option
+                + ", :cookie, '" + Objects.toString(parameter.dataType, "") + "', nil, '" + style + "', "
+                + parameter.isExplode + ").to_s";
+    }
+
+    Map<String, Object> parameter(final CodegenParameter parameter, final String module) {
         final DecidedParameter decided = (DecidedParameter) parameter.vendorExtensions.get("decided");
         final Map<String, Object> view = parameterDoc(parameter);
         if (decided == null) {
+            view.put("valueExpression", "options." + Objects.toString(parameter.paramName, ""));
+            view.put("cookieValue", "");
             return view;
         }
         view.put("requiredBlocks", when(parameter.required));
@@ -618,10 +683,10 @@ final class RubyOperationValues {
         final boolean path = parameter.isPathParam;
         final boolean base64 = path ? parameter.isByteArray : decided.paramByteArray();
         final boolean uuid = !base64 && parameter.isUuid;
-        view.put("base64Marks", when(base64));
-        view.put("uuidMarks", when(uuid));
-        view.put("wrapMarks", when(base64 || uuid));
-        view.put("safeNavMarks", when(parameter.isFormParam && parameter.required));
+        final boolean safeNav = parameter.isFormParam && parameter.required;
+        view.put("valueExpression", valueExpression(Objects.toString(parameter.paramName, ""), module, base64, uuid,
+                safeNav));
+        view.put("cookieValue", cookieValue(parameter, module, decided, Objects.toString(parameter.style, "")));
         view.put("contentValues", when(decided.queryContent()));
         view.put("styledValues", when(!decided.queryContent()));
         view.put("reservedPaths", when(!decided.queryContent() && decided.pathAllowReserved()));

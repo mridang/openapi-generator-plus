@@ -102,7 +102,7 @@ class RubySupportValuesTest {
                 List.of(Map.of("serverIndex", 0, "serverUrl", "https://x")))).get("rubyServers")).get(0);
         assertEquals("nil", row.get("descriptionLiteral"));
         assertEquals("nil", row.get("nameLiteral"));
-        assertEquals(YES, row.get("noVariables"));
+        assertEquals("{}", row.get("emptyVariables"));
         assertEquals(NO, row.get("variableBlocks"));
     }
 
@@ -116,6 +116,7 @@ class RubySupportValuesTest {
         final Map<?, ?> variable = (Map<?, ?>) ((List<?>) block.get("variables")).get(0);
         assertEquals("%w[a b]", variable.get("enumLiteral"));
         assertEquals("", variable.get("separator"));
+        assertEquals("", row.get("emptyVariables"));
     }
 
     @Test

@@ -159,7 +159,7 @@ final class RubySupportValues {
             final Object name = server.get("serverName");
             row.put("nameLiteral", rubyLiteral(name));
             final boolean variable = isSet(server.get("hasVariables"));
-            row.put("noVariables", when(!variable));
+            row.put("emptyVariables", variable ? "" : "{}");
             row.put("variableBlocks", OptionalBlock.of(variable ? variables(list(server.get("serverVariables"))) : null));
             row.put("separator", separator(i, servers.size(), ","));
             rows.add(row);

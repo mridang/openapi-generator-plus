@@ -27,7 +27,7 @@ module {{moduleName}}
 
         def initialize({{#rubyHeaders}}{{varName}}: nil{{listSeparator}}{{/rubyHeaders}})
 {{#rubyHeaders}}
-          @{{varName}} = {{varName}}{{#freezes}}&.freeze{{/freezes}}
+          @{{varName}} = {{varName}}{{{freezeSuffix}}}
 {{/rubyHeaders}}
           freeze
         end

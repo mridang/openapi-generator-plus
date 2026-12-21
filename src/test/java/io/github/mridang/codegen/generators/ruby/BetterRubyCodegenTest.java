@@ -34,6 +34,12 @@ import org.junit.jupiter.api.io.TempDir;
 class BetterRubyCodegenTest {
 
     @Test
+    void anOptionalOptionIsDeclaredWithAQuestionMarkAndARequiredOneIsNot() {
+        assertEquals("String", BetterRubyCodegen.optionAttrType("String", true));
+        assertEquals("String?", BetterRubyCodegen.optionAttrType("String", false));
+    }
+
+    @Test
     void aPropertyNamedAsADryStructOrObjectMemberIsEscapedWithItsWireNameKept() {
         final BetterRubyCodegen codegen = new BetterRubyCodegen();
         assertEquals("_attributes", codegen.toVarName("attributes"));

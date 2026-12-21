@@ -57,7 +57,7 @@ module {{moduleName}}::Models
     TUPLE_TYPES: Array[String]
     OPENAPI_FORMATS: Hash[Symbol, String]
 {{#vendorExtensions.rubyM.tupleFields}}
-    attr_reader {{name}}: {{{storedSignatureType}}}{{#nullableMarks}}?{{/nullableMarks}}
+    attr_reader {{name}}: {{{readerType}}}
 {{/vendorExtensions.rubyM.tupleFields}}
   end
 {{/vendorExtensions.rubyM.signatureTuples}}
@@ -108,7 +108,7 @@ module {{moduleName}}::Models
 {{/vendorExtensions.rubyM.closedBlocks}}
 {{#vendorExtensions.rubyM.attributes}}
 {{#decidedFields}}
-    attr_reader {{name}}: {{{storedSignatureType}}}{{#optionalMarks}}?{{/optionalMarks}}
+    attr_reader {{name}}: {{{readerType}}}
 {{/decidedFields}}
 {{/vendorExtensions.rubyM.attributes}}
   end
