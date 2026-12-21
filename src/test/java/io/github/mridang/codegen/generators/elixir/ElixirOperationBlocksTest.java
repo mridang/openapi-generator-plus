@@ -208,11 +208,9 @@ class ElixirOperationBlocksTest {
         op.headerParams = List.of(parameter("h", false));
         final List<ElixirOperationBlocks.Guard> guards = blocks().guards();
         assertThat(guards).extracting(ElixirOperationBlocks.Guard::name).containsExactly("id", "pet", "q");
-        assertThat(guards.get(0).exArguments()).containsExactly(true);
-        assertThat(guards.get(0).when().getOrDefault("exEmptyArguments", java.util.List.of())).containsExactly(true);
-        assertThat(guards.get(1).exArguments()).containsExactly(true);
-        assertThat(guards.get(1).when().getOrDefault("exEmptyArguments", java.util.List.of())).isEmpty();
-        assertThat(guards.get(2).when().getOrDefault("exOptions", java.util.List.of())).containsExactly(true);
+        assertThat(guards.get(0).condition()).isEqualTo("is_nil(id) or id == \"\"");
+        assertThat(guards.get(1).condition()).isEqualTo("is_nil(pet)");
+        assertThat(guards.get(2).condition()).isEqualTo("is_nil(options) or is_nil(options.q) or options.q == \"\"");
         assertThat(guards.get(2).when().getOrDefault("exQueryComments", java.util.List.of())).containsExactly(true);
         assertThat(guards.get(2).apiModule()).isEqualTo("PetApi");
     }

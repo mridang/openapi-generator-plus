@@ -5,7 +5,7 @@
     # A required nullable param is the exception: a nil value is sent as an
     # empty value, so only a nil Options struct or an empty string is refused.
 {{/when.exQueryComments}}
-    if {{#exArguments}}is_nil({{{name}}}){{/exArguments}}{{#when.exEmptyArguments}} or {{{name}}} == ""{{/when.exEmptyArguments}}{{#when.exOptions}}is_nil(options){{#exValueChecks}} or is_nil(options.{{{name}}}){{/exValueChecks}} or options.{{{name}}} == ""{{/when.exOptions}} do
+    if {{{condition}}} do
       raise ArgumentError,
             "Missing the required parameter '{{{name}}}' when calling {{{apiModule}}}.{{{operationId}}}"
     end

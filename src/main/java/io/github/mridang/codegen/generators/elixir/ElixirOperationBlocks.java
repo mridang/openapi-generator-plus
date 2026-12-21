@@ -568,12 +568,35 @@ public final class ElixirOperationBlocks {
             return OptionalBlock.when(param.isBodyParam || param.isPathParam);
         }
 
-        public boolean exEmptyArguments() {
+        private boolean exEmptyArguments() {
             return !param.isBodyParam && param.isPathParam && param.isString;
         }
 
-        public boolean exOptions() {
+        private boolean exOptions() {
             return !param.isBodyParam && !param.isPathParam;
+        }
+
+        /**
+         * The Elixir condition that refuses a missing parameter: nil or an empty string when it is an
+         * argument of the function, nil or an empty string inside the Options struct otherwise.
+         */
+        public String condition() {
+            final String name = param.paramName;
+            final StringBuilder out = new StringBuilder();
+            if (!exArguments().isEmpty()) {
+                out.append("is_nil(").append(name).append(')');
+                if (exEmptyArguments()) {
+                    out.append(" or ").append(name).append(" == \"\"");
+                }
+            }
+            if (exOptions()) {
+                out.append("is_nil(options)");
+                if (!exValueChecks().isEmpty()) {
+                    out.append(" or is_nil(options.").append(name).append(')');
+                }
+                out.append(" or options.").append(name).append(" == \"\"");
+            }
+            return out.toString();
         }
 
         /** One item unless nil is a value the parameter may hold. */
