@@ -23,6 +23,23 @@ class SwiftProjectViewTest {
     }
 
     @Test
+    void theLicenseCommentNamesItsIdentifierOrItsName() {
+        properties.put("licenseId", "MIT");
+        assertEquals("// License: MIT", view.licenseComment());
+        properties.put("licenseIsSpdx", true);
+        assertEquals("// SPDX-License-Identifier: MIT", view.licenseComment());
+    }
+
+    @Test
+    void theExamplesAddTheirTargetsOnlyWhenThePackageHasThem() {
+        assertEquals("", view.phonyExamples());
+        assertEquals("", view.examplesOperand());
+        properties.put("generateExamples", true);
+        assertEquals(" examples examples-run", view.phonyExamples());
+        assertEquals(" examples", view.examplesOperand());
+    }
+
+    @Test
     void theLicenseIsWrittenOneOfTwoWays() {
         assertEquals(true, view.namedLicense());
         assertEquals(false, view.spdxLicense());

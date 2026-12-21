@@ -21,7 +21,6 @@ public final class ElixirTemplateView {
         this.comment = comment;
     }
 
-
     private List<String> commentOf(String key) {
         final Object value = properties.get(key);
         return OptionalBlock.of(OptionalBlock.isSet(value) ? comment.apply(String.valueOf(value)) : null);
@@ -35,6 +34,20 @@ public final class ElixirTemplateView {
     /** The version of the document as comment text, empty when it has none. */
     public String versionComment() {
         return String.join("", commentOf("version"));
+    }
+
+    /** The directories the formatter reads, with the examples when the package has them. */
+    public String formatterDirectories() {
+        return isSet("generateExamples") ? "{config,lib,test,examples}" : "{config,lib,test}";
+    }
+
+    /** The phony targets of the examples, with a leading space, or none without examples. */
+    public String phonyExamples() {
+        return isSet("generateExamples") ? " examples examples-run" : "";
+    }
+
+    private boolean isSet(String key) {
+        return OptionalBlock.isSet(properties.get(key));
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */

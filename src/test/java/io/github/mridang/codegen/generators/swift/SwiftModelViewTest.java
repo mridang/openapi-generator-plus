@@ -21,6 +21,13 @@ class SwiftModelViewTest {
     }
 
     @Test
+    void theUnionSwitchesOnTheVariantUnlessATupleIsEncoded() {
+        assertEquals("_value", view.oneOfSwitchValue());
+        assertEquals("_values[0]", view.anyOfSwitchValue());
+        assertEquals("", view.anyOfVariantMap());
+    }
+
+    @Test
     void theDescriptionIsCommentTextOrTheDefaultSentence() {
         assertEquals(List.of(), view.descriptions());
         assertEquals(1, view.undescribed().size());

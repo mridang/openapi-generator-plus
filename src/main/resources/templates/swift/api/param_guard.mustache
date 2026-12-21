@@ -1,5 +1,5 @@
 {{#emptyGuards}}
-        guard {{#when.queryRequiredNullable}}options.{{{name}}}?.isEmpty != true{{/when.queryRequiredNullable}}{{#unless.queryRequiredNullable}}!options.{{{name}}}.isEmpty{{/unless.queryRequiredNullable}} else {
+        guard {{{emptyGuardCondition}}} else {
             throw ConfigurationException.invalidArgument("Missing the required parameter '{{{name}}}' when calling {{operations.classname}}.{{operationId}}")
         }
 {{/emptyGuards}}

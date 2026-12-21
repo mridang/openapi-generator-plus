@@ -33,6 +33,7 @@ public final class ElixirOperationBlocks {
     private final boolean optionsRequired;
     private final boolean hasOptionsParams;
     private final String optionsModule;
+    private final String moduleName;
 
     ElixirOperationBlocks(CodegenOperation op, DecidedOperationView view, String classname, String moduleName,
             Map<String, Object> properties, UnaryOperator<String> docLine,
@@ -49,6 +50,7 @@ public final class ElixirOperationBlocks {
         this.optionsName = optionsName;
         this.optionsRequired = optionsRequired;
         this.hasOptionsParams = hasOptionsParams;
+        this.moduleName = moduleName;
         this.optionsModule = moduleName + ".Api.Options." + decorators.get("optionsClassName");
     }
 
@@ -502,6 +504,43 @@ public final class ElixirOperationBlocks {
         return OptionalBlock.of(isSet(view.opStreamTyped()) ? text(decorators.get("streamItem")) : null);
     }
 
+    /** The function that tells whether another page follows: nil when the operation has no such property. */
+    public String hasMoreFunction() {
+        if (!isSet(view.pagingHasHasMore())) {
+            return "nil";
+        }
+        final String property = hasMoreProperties();
+        return isSet(property) ? "fn page -> page." + property + " end" : "";
+    }
+
+    /** The decoder of the typed items of a stream that reads the data variable; nil when they are not typed. */
+    public String typedDataDecoder() {
+        return typedDecoder("data");
+    }
+
+    /** The decoder of the typed items of a stream that reads the line variable; nil when they are not typed. */
+    public String typedLineDecoder() {
+        return typedDecoder("line");
+    }
+
+    private String typedDecoder(String variable) {
+        if (!isSet(view.opStreamTyped())) {
+            return "nil";
+        }
+        final List<String> items = typedItems();
+        return items.isEmpty() ? "" : "fn " + variable + " -> " + moduleName + ".ObjectSerializer.deserialize("
+                + variable + ", \"" + items.get(0) + "\") end";
+    }
+
+    /** The data that ends an event stream, quoted; nil when the stream has no terminator. */
+    public String terminator() {
+        if (noTerminator()) {
+            return "nil";
+        }
+        final List<String> ends = terminators();
+        return ends.isEmpty() ? "" : "\"" + ends.get(0) + "\"";
+    }
+
 
 
     public List<String> terminators() {
@@ -568,12 +607,35 @@ public final class ElixirOperationBlocks {
             return OptionalBlock.when(param.isBodyParam || param.isPathParam);
         }
 
-        public boolean exEmptyArguments() {
+        private boolean exEmptyArguments() {
             return !param.isBodyParam && param.isPathParam && param.isString;
         }
 
-        public boolean exOptions() {
+        private boolean exOptions() {
             return !param.isBodyParam && !param.isPathParam;
+        }
+
+        /**
+         * The Elixir condition that refuses a missing parameter: nil or an empty string when it is an
+         * argument of the function, nil or an empty string inside the Options struct otherwise.
+         */
+        public String condition() {
+            final String name = param.paramName;
+            final StringBuilder out = new StringBuilder();
+            if (!exArguments().isEmpty()) {
+                out.append("is_nil(").append(name).append(')');
+                if (exEmptyArguments()) {
+                    out.append(" or ").append(name).append(" == \"\"");
+                }
+            }
+            if (exOptions()) {
+                out.append("is_nil(options)");
+                if (!exValueChecks().isEmpty()) {
+                    out.append(" or is_nil(options.").append(name).append(')');
+                }
+                out.append(" or options.").append(name).append(" == \"\"");
+            }
+            return out.toString();
         }
 
         /** One item unless nil is a value the parameter may hold. */

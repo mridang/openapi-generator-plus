@@ -86,7 +86,7 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
            as an array of base64 strings), matching the bare format:byte field. */
         if _values.count == 1 {
             var container = encoder.singleValueContainer()
-            switch {{#when.hasTupleVariant}}Self.encodableValue(_values[0]){{/when.hasTupleVariant}}{{#unless.hasTupleVariant}}_values[0]{{/unless.hasTupleVariant}} {
+            switch {{{anyOfSwitchValue}}} {
             case let bytes as Data:
                 try container.encode(bytes)
             case let byteArrays as [Data]:
@@ -109,7 +109,7 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
         var merged: [String: AnyCodable] = [:]
         var scalarFallback: Any?
         var sawObject = false
-        for variant in _values{{#when.hasTupleVariant}}.map(Self.encodableValue){{/when.hasTupleVariant}} {
+        for variant in _values{{{anyOfVariantMap}}} {
             guard let encodable = variant as? Encodable else { continue }
             let variantData = try ObjectSerializer.encodeToData(AnyEncodableBox(encodable))
             if let object = try? ObjectSerializer.decodeFromData(variantData, as: [String: AnyCodable].self) {

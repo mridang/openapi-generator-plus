@@ -699,7 +699,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
         {{operationId}}_with_http_info(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
-      {{#vendorExtensions.ex.unless.pagingHasHasMore}}nil{{/vendorExtensions.ex.unless.pagingHasHasMore}}{{#vendorExtensions.ex.opt.hasMoreProperties}}fn page -> page.{{{.}}} end{{/vendorExtensions.ex.opt.hasMoreProperties}},
+      {{{vendorExtensions.ex.hasMoreFunction}}},
       "{{{vendorExtensions.ex.pathLiteral}}}"
     )
 {{/vendorExtensions.ex.when.pagingOffset}}
@@ -710,7 +710,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
         {{operationId}}_with_http_info(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
-      {{#vendorExtensions.ex.unless.pagingHasHasMore}}nil{{/vendorExtensions.ex.unless.pagingHasHasMore}}{{#vendorExtensions.ex.opt.hasMoreProperties}}fn page -> page.{{{.}}} end{{/vendorExtensions.ex.opt.hasMoreProperties}},
+      {{{vendorExtensions.ex.hasMoreFunction}}},
       "{{{vendorExtensions.ex.pathLiteral}}}"
     )
 {{/vendorExtensions.ex.when.pagingPage}}
@@ -810,8 +810,8 @@ defmodule {{moduleName}}.Api.{{classname}} do
     {{moduleName}}.SseStream.open(
       fn request_opts -> {{operationId}}_open(api{{{vendorExtensions.elixirText.argNames}}}, request_opts) end,
       opts,
-      decoder: {{#vendorExtensions.ex.unless.opStreamTyped}}nil{{/vendorExtensions.ex.unless.opStreamTyped}}{{#vendorExtensions.ex.typedItems}}fn data -> {{moduleName}}.ObjectSerializer.deserialize(data, "{{{.}}}") end{{/vendorExtensions.ex.typedItems}},
-      terminator: {{#vendorExtensions.ex.when.noTerminator}}nil{{/vendorExtensions.ex.when.noTerminator}}{{#vendorExtensions.ex.terminators}}"{{{.}}}"{{/vendorExtensions.ex.terminators}},
+      decoder: {{{vendorExtensions.ex.typedDataDecoder}}},
+      terminator: {{{vendorExtensions.ex.terminator}}},
       has_body: {{{vendorExtensions.ex.hasBody}}},
       single_use_body: {{#vendorExtensions.ex.when.reusableBodies}}false{{/vendorExtensions.ex.when.reusableBodies}}{{#vendorExtensions.ex.opt.singleUseBodies}}{{moduleName}}.BodySource.single_use?({{{paramName}}}){{/vendorExtensions.ex.opt.singleUseBodies}},
       api_client: api.api_client
@@ -821,7 +821,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     {{moduleName}}.JsonLinesStream.open(
       fn request_opts -> {{operationId}}_open(api{{{vendorExtensions.elixirText.argNames}}}, request_opts) end,
       opts,
-      decoder: {{#vendorExtensions.ex.unless.opStreamTyped}}nil{{/vendorExtensions.ex.unless.opStreamTyped}}{{#vendorExtensions.ex.typedItems}}fn line -> {{moduleName}}.ObjectSerializer.deserialize(line, "{{{.}}}") end{{/vendorExtensions.ex.typedItems}}{{#vendorExtensions.ex.when.opStreamRecordSeparated}},
+      decoder: {{{vendorExtensions.ex.typedLineDecoder}}}{{#vendorExtensions.ex.when.opStreamRecordSeparated}},
       record_separated: true{{/vendorExtensions.ex.when.opStreamRecordSeparated}}
     )
 {{/vendorExtensions.ex.when.opStreamsJsonLines}}

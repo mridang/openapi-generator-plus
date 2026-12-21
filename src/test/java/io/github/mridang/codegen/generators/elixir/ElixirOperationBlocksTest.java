@@ -208,11 +208,9 @@ class ElixirOperationBlocksTest {
         op.headerParams = List.of(parameter("h", false));
         final List<ElixirOperationBlocks.Guard> guards = blocks().guards();
         assertThat(guards).extracting(ElixirOperationBlocks.Guard::name).containsExactly("id", "pet", "q");
-        assertThat(guards.get(0).exArguments()).containsExactly(true);
-        assertThat(guards.get(0).when().getOrDefault("exEmptyArguments", java.util.List.of())).containsExactly(true);
-        assertThat(guards.get(1).exArguments()).containsExactly(true);
-        assertThat(guards.get(1).when().getOrDefault("exEmptyArguments", java.util.List.of())).isEmpty();
-        assertThat(guards.get(2).when().getOrDefault("exOptions", java.util.List.of())).containsExactly(true);
+        assertThat(guards.get(0).condition()).isEqualTo("is_nil(id) or id == \"\"");
+        assertThat(guards.get(1).condition()).isEqualTo("is_nil(pet)");
+        assertThat(guards.get(2).condition()).isEqualTo("is_nil(options) or is_nil(options.q) or options.q == \"\"");
         assertThat(guards.get(2).when().getOrDefault("exQueryComments", java.util.List.of())).containsExactly(true);
         assertThat(guards.get(2).apiModule()).isEqualTo("PetApi");
     }
@@ -281,6 +279,22 @@ class ElixirOperationBlocksTest {
         properties.put("sseTerminator", "[DONE]");
         assertThat(blocks().terminators()).containsExactly("[DONE]");
         assertThat(blocks().noTerminator()).isFalse();
+    }
+
+    @Test
+    void theHelpersChooseTheirFunctionsOrNil() {
+        assertThat(blocks().hasMoreFunction()).isEqualTo("nil");
+        decorate(Map.of("pagination", Map.of("hasMorePropertyName", "more")));
+        decided.put("pagination", Map.of("hasHasMore", true));
+        assertThat(blocks().hasMoreFunction()).isEqualTo("fn page -> page.more end");
+        assertThat(blocks().terminator()).isEqualTo("nil");
+        assertThat(blocks().typedDataDecoder()).isEqualTo("nil");
+        decorate(Map.of("streamItem", "Pet"));
+        decided.put("streamTyped", true);
+        assertThat(blocks().typedLineDecoder()).isEqualTo("fn line -> Sdk.ObjectSerializer.deserialize(line, \"Pet\") end");
+        properties.put("hasSseTerminator", true);
+        properties.put("sseTerminator", "[DONE]");
+        assertThat(blocks().terminator()).isEqualTo("\"[DONE]\"");
     }
 
     @Test

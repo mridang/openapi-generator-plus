@@ -196,6 +196,13 @@ public final class SwiftOperationView {
                 : Objects.toString(decorators.get("effectiveConsumes"), ""));
     }
 
+    /** The content type argument: the effective type when the caller chooses it, then the fixed one, if any. */
+    public String contentTypeArgument() {
+        final String chosen = OptionalBlock.isSet(decorators.get("hasMultipleConsumes")) ? "effectiveRequestContentType" : "";
+        final List<String> fixed = fixedContentTypes();
+        return chosen + (fixed.isEmpty() ? "" : "\"" + fixed.get(0) + "\"");
+    }
+
     /** One item when the request has neither a body nor form fields. */
     public boolean bodylessRequests() {
         return !operation.getHasFormParams() && operation.bodyParam == null;
@@ -341,6 +348,48 @@ public final class SwiftOperationView {
         return OptionalBlock.of(OptionalBlock.isSet(decorators.get("hasSecuritySchemes")) && !OptionalBlock.isSet(decorators.get("hasAllOfGroup"))
                 ? schemeIds(decorators.get("securitySchemeOrder"))
                 : null);
+    }
+
+    /** The auth argument: the sentinel, nil, or the authenticator with its schemes and scopes. */
+    public String authText() {
+        final StringBuilder out = new StringBuilder();
+        if (noAuths()) {
+            out.append("BaseApi.noAuthSentinel");
+        }
+        if (nilAuths()) {
+            out.append("nil");
+        }
+        for (final String names : schemeAuths()) {
+            out.append("schemeAuthenticator([").append(names).append("]").append(scopesArgument()).append(")");
+        }
+        for (final Map<String, Object> requirement : requirementAuths()) {
+            out.append("requirementAuthenticator([");
+            for (final Object alternative : listOf(requirement.get("alternatives"))) {
+                final Map<?, ?> row = (Map<?, ?>) alternative;
+                out.append("[").append(row.get("ids")).append("]").append(row.get("separator"));
+            }
+            out.append("]").append(scopesArgument()).append(")");
+        }
+        return out.toString();
+    }
+
+    /** The scopes of the operation's schemes as an argument, or none when no scheme names a scope. */
+    private String scopesArgument() {
+        final StringBuilder out = new StringBuilder();
+        for (final Object call : listOf(decorators.get("scopedCalls"))) {
+            out.append(", scopes: [");
+            for (final Object scheme : listOf(((Map<?, ?>) call).get("schemes"))) {
+                final Map<?, ?> row = (Map<?, ?>) scheme;
+                out.append("\"").append(row.get("schemeLiteral")).append("\": [");
+                for (final Object scope : listOf(row.get("scopes"))) {
+                    final Map<?, ?> entry = (Map<?, ?>) scope;
+                    out.append("\"").append(entry.get("literal")).append("\"").append(entry.get("separator"));
+                }
+                out.append("]").append(row.get("separator"));
+            }
+            out.append("]");
+        }
+        return out.toString();
     }
 
     /** The requirement alternatives, when one of them needs several schemes together. */
@@ -597,6 +646,22 @@ public final class SwiftOperationView {
     /** The values of this view by name, as blocks of one item or none. */
     public java.util.Map<String, List<Object>> opt() {
         return io.github.mridang.codegen.generators.DecidedFlags.value(this);
+    }
+
+    /** The closure that decodes one item of a stream: the text, the typed item or the tuple box, or none. */
+    public String streamDecoder() {
+        if (untypedStreams()) {
+            return "{ (text: String) -> String in text }";
+        }
+        final String typed = typedStreams();
+        if (OptionalBlock.isSet(typed)) {
+            return "{ try BaseApi.decodeStreamItem($0, as: " + typed + ".self) }";
+        }
+        final String tuple = tupleStreams();
+        if (OptionalBlock.isSet(tuple)) {
+            return "{ try BaseApi.decodeStreamItem($0, as: " + tuple + "TupleBox.self).value }";
+        }
+        return "";
     }
 
     /** The type of the items of a stream, when they are decoded through a tuple box. */

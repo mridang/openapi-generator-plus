@@ -32,6 +32,14 @@ class ElixirTemplateViewTest {
     }
 
     @Test
+    void theExamplesJoinTheFormatterAndTheMakefileOnlyWhenThePackageHasThem() {
+        assertEquals("{config,lib,test}", of(Map.of()).formatterDirectories());
+        assertEquals("", of(Map.of()).phonyExamples());
+        assertEquals("{config,lib,test,examples}", of(Map.of("generateExamples", true)).formatterDirectories());
+        assertEquals(" examples examples-run", of(Map.of("generateExamples", true)).phonyExamples());
+    }
+
+    @Test
     void decidesTheTests() {
         assertEquals(List.of(true), of(Map.of("generateTests", true)).when().getOrDefault("generateTests", List.of()));
         assertEquals(List.of(), of(Map.of("generateTests", false)).when().getOrDefault("generateTests", List.of()));

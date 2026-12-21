@@ -112,6 +112,15 @@ public final class SwiftRequestParameter {
         return parameter.required && parameter.isDate;
     }
 
+    /** The condition of each emptiness check: a nullable value is refused only when it is empty text. */
+    public String emptyGuardCondition() {
+        return emptyGuardCondition(decided().queryRequiredNullable(), parameter.paramName);
+    }
+
+    static String emptyGuardCondition(boolean nullable, String name) {
+        return nullable ? "options." + name + "?.isEmpty != true" : "!options." + name + ".isEmpty";
+    }
+
     /** One item for each emptiness check of a required options value. */
     public List<Boolean> emptyGuards() {
         final boolean checked = checksOptions && parameter.required;
@@ -214,6 +223,65 @@ public final class SwiftRequestParameter {
     /** The variable that holds a form field where it is written. */
     public String formValue() {
         return parameter.required ? "options." + parameter.paramName : "val";
+    }
+
+    /**
+     * The expression that writes a form field: the serializer calls its style, reserved characters and
+     * part encoding choose, around the value, or the value itself when none of them applies.
+     */
+    public String formValueExpression() {
+        final String value = formValue();
+        final boolean encoded = decided().partEncoded();
+        final boolean reserved = decided().formAllowReserved();
+        final StringBuilder out = new StringBuilder();
+        if (encoded) {
+            out.append("ValueSerializer.encodedPart(");
+        }
+        if (reserved) {
+            out.append("ValueSerializer.maybeAllowReserved(");
+        }
+        if (decided().formStyled()) {
+            out.append("ValueSerializer.serializeStyled(\"").append(wire()).append("\", value: ").append(value)
+                    .append(", location: \"query\", schemaType: \"").append(schemaType()).append("\", collectionFormat: \"\", style: \"")
+                    .append(style()).append("\", explode: ").append(explode()).append(')');
+        }
+        if (dateFields()) {
+            out.append("ValueSerializer.calendarDateValue(").append(value).append(", schemaType: \"date\")");
+        }
+        if (plainFieldsFlag()) {
+            out.append(value);
+        }
+        if (reserved) {
+            out.append(", allowReserved: true)");
+        }
+        if (encoded) {
+            out.append(", contentType: ");
+            if (checkedPartsFlag()) {
+                out.append(checkedContentType());
+            }
+            if (uncheckedParts()) {
+                for (final Object type : partContentTypes()) {
+                    out.append('"').append(type).append('"');
+                }
+                if (untypedParts()) {
+                    out.append("nil");
+                }
+            }
+            out.append(", headers: ");
+            if (checkedPartsFlag()) {
+                out.append(checkedHeaders());
+            }
+            if (uncheckedParts()) {
+                out.append('[');
+                for (final SwiftOperationView.Item header : partHeaders()) {
+                    out.append("(name: \"").append(header.get("name")).append("\", value: \"")
+                            .append(header.get("value")).append("\")").append(header.get("separator"));
+                }
+                out.append(']');
+            }
+            out.append(nestedArgument()).append(')');
+        }
+        return out.toString();
     }
 
     /** One item when a form field is written without unwrapping anything. */

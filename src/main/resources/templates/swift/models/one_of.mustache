@@ -104,7 +104,7 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
            container instead applies the configured .base64 strategy, so a byte
            variant rides the wire as a base64 string (and an array of byte values
            as an array of base64 strings), matching the bare format:byte field. */
-        switch {{#when.hasTupleVariant}}Self.encodableValue(_value){{/when.hasTupleVariant}}{{#unless.hasTupleVariant}}_value{{/unless.hasTupleVariant}} {
+        switch {{{oneOfSwitchValue}}} {
         case let bytes as Data:
             try container.encode(bytes)
         case let byteArrays as [Data]:
