@@ -95,6 +95,31 @@ public final class JavaOperationView {
         return call().callReturns();
     }
 
+    /** The word that opens a call whose value is returned: {@code return }, or nothing when there is none. */
+    public String returnKeyword() {
+        return returning() ? "return " : "";
+    }
+
+    /** The text that opens a call wrapped in {@code requireBody}, when the operation returns a value. */
+    public String requireBodyOpen() {
+        return returning() ? "return requireBody(" : "";
+    }
+
+    /** The text that closes a call wrapped in {@code requireBody}, naming the operation, or nothing. */
+    public String requireBodyClose() {
+        return returning() ? ", \"" + operation.operationId + "\")" : "";
+    }
+
+    /** The method that runs a call answering with server-sent events or with JSON lines. */
+    public String sseInvokerName() {
+        return call().callStreamsSse() ? "invokeApiForSse" : "invokeApiForJsonLines";
+    }
+
+    /** The method that runs a call answering with a binary stream or with a decoded result. */
+    public String binaryInvokerName() {
+        return call().callStreamsBinary() ? "invokeApiForStream" : "invokeApiForResult";
+    }
+
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
         return io.github.mridang.codegen.generators.DecidedFlags.when(call(), operation, this);
