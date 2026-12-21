@@ -61,4 +61,38 @@ class KotlinFileViewsTest {
         KotlinFileViews.errorSchema(context);
         assertEquals(List.of(true), context.get("ktFamilies"));
     }
+
+    @Test
+    void theDeclaredTypeOfAnAuthenticatorParameterFollowsItsKind() {
+        assertEquals("String", KotlinFileViews.declaredType("host"));
+        assertEquals("String? = null", KotlinFileViews.declaredType("credential"));
+        assertEquals("(suspend () -> String)? = null", KotlinFileViews.declaredType("provider"));
+        assertEquals("", KotlinFileViews.declaredType("other"));
+        assertEquals("", KotlinFileViews.declaredType(null));
+    }
+
+    @Test
+    void theHostDocOfAnAuthenticatorParameterIsTheBaseUrlText() {
+        assertEquals("the base URL of the API", KotlinFileViews.parameterDoc(Map.of("kind", "host")));
+    }
+
+    @Test
+    void theCredentialDocOfAnAuthenticatorParameterNamesItsVariable() {
+        assertEquals(
+                "the clientId credential; left out, it is read once from `CLIENT_ID` (an empty value counts as unset)",
+                KotlinFileViews.parameterDoc(Map.of("kind", "credential", "name", "clientId", "variable", "CLIENT_ID")));
+    }
+
+    @Test
+    void theProviderDocOfAnAuthenticatorParameterSaysWhenItIsUsed() {
+        assertEquals(
+                "returns the current credential on every request, used when neither the argument nor the "
+                        + "environment variable is set",
+                KotlinFileViews.parameterDoc(Map.of("kind", "provider")));
+    }
+
+    @Test
+    void anAuthenticatorParameterOfAnyOtherKindHasNoDoc() {
+        assertEquals("", KotlinFileViews.parameterDoc(Map.of("kind", "other")));
+    }
 }

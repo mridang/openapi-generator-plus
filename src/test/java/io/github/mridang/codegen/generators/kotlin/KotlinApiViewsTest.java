@@ -409,4 +409,22 @@ class KotlinApiViewsTest {
         assertEquals("status in 200..299", KotlinApiViews.successCondition(true, null));
         assertEquals("status == 204", KotlinApiViews.successCondition(false, "204"));
     }
+
+    @Test
+    void theRequestContentParameterOfAnInterfaceMethodIsWrittenOnlyWhenTheCallerPicksTheType() {
+        assertEquals(", requestContentType: String? = null", KotlinApiViews.requestContentParameter(true));
+        assertEquals("", KotlinApiViews.requestContentParameter(false));
+    }
+
+    @Test
+    void theRequestContentArgumentPassedByNameIsWrittenOnlyWhenTheCallerPicksTheType() {
+        assertEquals(", requestContentType = requestContentType", KotlinApiViews.requestContentNamed(true));
+        assertEquals("", KotlinApiViews.requestContentNamed(false));
+    }
+
+    @Test
+    void theConversionOfANextUrlIsWrittenOnlyWhenTheNextUrlIsAUri() {
+        assertEquals("?.toString()", KotlinApiViews.nextUrlSuffix(true));
+        assertEquals("", KotlinApiViews.nextUrlSuffix(false));
+    }
 }

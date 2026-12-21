@@ -67,6 +67,17 @@ final class KotlinClientViews {
         return BetterKotlinCodegen.escapeKotlinString(value == null ? "" : value.toString());
     }
 
+    /**
+     * A string literal of an optional text, or the null literal when the text is not set.
+     *
+     * @param set whether the text is set
+     * @param value the text
+     * @return the quoted and escaped literal, or null
+     */
+    static String quotedOrNull(boolean set, @Nullable Object value) {
+        return set ? "\"" + escape(value) + "\"" : "null";
+    }
+
     static List<Map<?, ?>> rows(@Nullable Object value) {
         final List<Map<?, ?>> out = new ArrayList<>();
         if (value instanceof List) {
@@ -196,14 +207,13 @@ final class KotlinClientViews {
             final Object description = config.get("serverDescription");
             final boolean described = OptionalBlock.isSet(description);
             row.put("descriptions", OptionalBlock.when(described));
-            row.put("descriptionLiterals", ofEscaped(description));
-            row.put("undescribed", OptionalBlock.when(!described));
-            row.put("nameLiterals", ofEscaped(config.get("serverName")));
-            row.put("unnamed", OptionalBlock.when(!OptionalBlock.isSet(config.get("serverName"))));
+            row.put("descriptionArgument", quotedOrNull(described, description));
+            final Object name = config.get("serverName");
+            row.put("nameArgument", quotedOrNull(OptionalBlock.isSet(name), name));
             final boolean variable = OptionalBlock.isSet(config.get("hasVariables"));
             row.put("variableMaps", variable
                     ? List.of(Map.of("variables", variables(rows(config.get("serverVariables"))))) : List.of());
-            row.put("noVariables", OptionalBlock.when(!variable));
+            row.put("emptyVariableMap", variable ? "" : "emptyMap()");
             out.add(row);
         }
         return out;
@@ -216,8 +226,8 @@ final class KotlinClientViews {
             final Map<String, Object> row = new LinkedHashMap<>();
             row.put("nameLiteral", escape(variable.get("varName")));
             row.put("defaultLiteral", escape(variable.get("varDefault")));
-            row.put("descriptionLiterals", ofEscaped(variable.get("varDescription")));
-            row.put("undescribed", OptionalBlock.when(!OptionalBlock.isSet(variable.get("varDescription"))));
+            row.put("descriptionArgument", quotedOrNull(
+                    OptionalBlock.isSet(variable.get("varDescription")), variable.get("varDescription")));
             row.put("values", variable.get("varEnumValuesLiteral"));
             row.put("separator", i == variables.size() - 1 ? "" : ",");
             out.add(row);

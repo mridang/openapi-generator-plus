@@ -1249,7 +1249,6 @@ collection vendorExtensions.kt.mediaRanges
 collection vendorExtensions.kt.multipleSuccesses
 collection vendorExtensions.kt.named
 collection vendorExtensions.kt.nextUrl
-collection vendorExtensions.kt.nextUrlIsUri
 collection vendorExtensions.kt.noAuth
 collection vendorExtensions.kt.noMediaRanges
 collection vendorExtensions.kt.noOptionsDoc
@@ -1295,13 +1294,10 @@ collection kotlinInfo.constraintModels
 collection lineReads
 collection literalDefaults
 collection nestedModels
-collection nullMarks
 collection parserErrors
 collection scalarReaders
 collection plainDocs
 collection plainFallbacks
-collection stringDefaults
-collection uuidOptIns
 collection kotlinModels
 collection ktAdditionalNullable
 collection ktBareDeprecatedDocs
@@ -1467,7 +1463,6 @@ collection pairs
 collection plain
 collection present
 collection rawValue
-collection reserved
 collection styled
 collection styledAllowEmpty
 collection unjoined
@@ -1483,10 +1478,8 @@ collection vendorExtensions.ktRequest.queries
 collection vendorExtensions.ktRequest.templatedPaths
 collection emptyForNull
 collection credential
-collection host
 collection ktExamples
 collection ktSchemes
-collection provider
 collection phpHeader.appNameComments
 collection phpHeader.descriptionComments
 collection phpHeader.versionComments

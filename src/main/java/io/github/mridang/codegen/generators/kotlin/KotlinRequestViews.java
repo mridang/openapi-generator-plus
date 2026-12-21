@@ -121,8 +121,29 @@ final class KotlinRequestViews {
         final Map<String, Object> row = common(param);
         row.put("content", OptionalBlock.when(decided.queryContent()));
         row.put("styled", OptionalBlock.when(!decided.queryContent()));
-        row.put("reserved", OptionalBlock.when(decided.pathAllowReserved()));
+        row.put("reservedOpen", reservedOpen(decided.pathAllowReserved()));
+        row.put("reservedClose", reservedClose(decided.pathAllowReserved()));
         return row;
+    }
+
+    /**
+     * The opening of the reserved-characters wrapper around a path value.
+     *
+     * @param reserved whether the path parameter allows reserved characters
+     * @return the opening, or nothing
+     */
+    static String reservedOpen(boolean reserved) {
+        return reserved ? "ValueSerializer.allowReservedInPath(" : "";
+    }
+
+    /**
+     * The closing of the reserved-characters wrapper around a path value.
+     *
+     * @param reserved whether the path parameter allows reserved characters
+     * @return the closing, or nothing
+     */
+    static String reservedClose(boolean reserved) {
+        return reserved ? ")" : "";
     }
 
     private static Map<String, Object> query(DecidedParameter decided, CodegenParameter param) {

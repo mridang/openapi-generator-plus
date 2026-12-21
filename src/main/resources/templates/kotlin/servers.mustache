@@ -29,14 +29,14 @@ object Servers {
      */
     val SERVER_{{server.serverIndex}}: ServerConfiguration = ServerConfiguration(
         "{{{urlLiteral}}}",
-        {{#descriptionLiterals}}"{{{.}}}"{{/descriptionLiterals}}{{#undescribed}}null{{/undescribed}},
+        {{{descriptionArgument}}},
         {{#variableMaps}}mapOf(
 {{#variables}}            "{{{nameLiteral}}}" to ServerVariable(
                 "{{{defaultLiteral}}}",
-                {{#descriptionLiterals}}"{{{.}}}"{{/descriptionLiterals}}{{#undescribed}}null{{/undescribed}},
+                {{{descriptionArgument}}},
                 {{{values}}}){{separator}}
-{{/variables}}        ){{/variableMaps}}{{#noVariables}}emptyMap(){{/noVariables}},
-        {{#nameLiterals}}"{{{.}}}"{{/nameLiterals}}{{#unnamed}}null{{/unnamed}}
+{{/variables}}        ){{/variableMaps}}{{{emptyVariableMap}}},
+        {{{nameArgument}}}
     )
 
 {{/kotlinClient.servers}}

@@ -216,4 +216,50 @@ class KotlinClientViewsTest {
                 KotlinClientViews.sensitiveWordTests(java.util.Set.of("token", "key", "secret")));
         assertEquals("", KotlinClientViews.sensitiveWordTests(java.util.Set.of()));
     }
+
+    @Test
+    void anOptionalTextIsWrittenAsAQuotedLiteralOnlyWhenItIsSet() {
+        assertEquals("\"a\"", KotlinClientViews.quotedOrNull(true, "a"));
+        assertEquals("null", KotlinClientViews.quotedOrNull(false, "a"));
+    }
+
+    @Test
+    void aServerWithoutVariablesGetsAnEmptyMapLiteral() {
+        final Map<String, Object> row = KotlinClientViews.servers(
+                List.of(Map.of("serverUrl", "https://u", "hasVariables", false))).get(0);
+        assertEquals("emptyMap()", row.get("emptyVariableMap"));
+    }
+
+    @Test
+    void aServerWithVariablesGetsNoEmptyMapLiteral() {
+        final Map<String, Object> row = KotlinClientViews.servers(
+                List.of(Map.of("serverUrl", "https://u", "hasVariables", true, "serverVariables", List.of()))).get(0);
+        assertEquals("", row.get("emptyVariableMap"));
+    }
+
+    @Test
+    void aDescribedServerGetsItsDescriptionLiteral() {
+        final Map<String, Object> row = KotlinClientViews.servers(
+                List.of(Map.of("serverUrl", "https://u", "serverDescription", "d"))).get(0);
+        assertEquals("\"d\"", row.get("descriptionArgument"));
+    }
+
+    @Test
+    void anUndescribedServerGetsTheNullDescription() {
+        final Map<String, Object> row = KotlinClientViews.servers(List.of(Map.of("serverUrl", "https://u"))).get(0);
+        assertEquals("null", row.get("descriptionArgument"));
+    }
+
+    @Test
+    void aNamedServerGetsItsNameLiteral() {
+        final Map<String, Object> row = KotlinClientViews.servers(
+                List.of(Map.of("serverUrl", "https://u", "serverName", "n"))).get(0);
+        assertEquals("\"n\"", row.get("nameArgument"));
+    }
+
+    @Test
+    void anUnnamedServerGetsTheNullName() {
+        final Map<String, Object> row = KotlinClientViews.servers(List.of(Map.of("serverUrl", "https://u"))).get(0);
+        assertEquals("null", row.get("nameArgument"));
+    }
 }

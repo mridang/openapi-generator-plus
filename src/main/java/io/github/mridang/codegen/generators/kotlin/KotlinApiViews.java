@@ -61,6 +61,8 @@ final class KotlinApiViews {
         out.put("deprecated", OptionalBlock.when(op.isDeprecated));
         out.put("returns", OptionalBlock.when(call.callReturns()));
         out.put("returnPrefix", returnPrefix(call.callReturns()));
+        out.put("requestContentParameter", requestContentParameter(selects));
+        out.put("requestContentNamed", requestContentNamed(selects));
         out.put("callEnd", callEnd(call.callReturns()));
         out.put("invoker", invoker(call.callStreamsBinary(), call.callReturns(), op.returnType));
         out.put("contentTypeParameter", contentTypeParameter(selects));
@@ -214,6 +216,36 @@ final class KotlinApiViews {
      */
     static String requestContentArgument(boolean selects) {
         return selects ? "\n            requestContentType," : "";
+    }
+
+    /**
+     * The request content-type parameter of an interface method, with its default, when the caller picks the type.
+     *
+     * @param selects whether the caller picks the content type at run time
+     * @return the parameter text, or nothing
+     */
+    static String requestContentParameter(boolean selects) {
+        return selects ? ", requestContentType: String? = null" : "";
+    }
+
+    /**
+     * The request content-type argument passed by name to the inner call when the caller picks the type.
+     *
+     * @param selects whether the caller picks the content type at run time
+     * @return the argument text, or nothing
+     */
+    static String requestContentNamed(boolean selects) {
+        return selects ? ", requestContentType = requestContentType" : "";
+    }
+
+    /**
+     * The conversion appended to the next URL of a paged body when that URL is a URI rather than a string.
+     *
+     * @param nextUrlIsUri whether the next URL is a URI
+     * @return the conversion, or nothing
+     */
+    static String nextUrlSuffix(boolean nextUrlIsUri) {
+        return nextUrlIsUri ? "?.toString()" : "";
     }
 
     /**
@@ -466,6 +498,7 @@ final class KotlinApiViews {
         out.put("itemsFromBody", OptionalBlock.when(OptionalBlock.isSet(paged.get("itemsFromBody"))));
         out.put("itemsFromProperty", OptionalBlock.when(!OptionalBlock.isSet(paged.get("itemsFromBody"))));
         out.put("nextUrlIsUri", OptionalBlock.when(OptionalBlock.isSet(paged.get("nextUrlIsUri"))));
+        out.put("nextUrlSuffix", nextUrlSuffix(OptionalBlock.isSet(paged.get("nextUrlIsUri"))));
     }
 
     /**
