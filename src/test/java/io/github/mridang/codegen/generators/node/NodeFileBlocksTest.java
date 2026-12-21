@@ -48,10 +48,15 @@ class NodeFileBlocksTest {
     }
 
     @Test
-    void anOptionalNullableFieldIsMarked() {
-        final Map<String, Object> row = row(Map.of("isNullable", true));
-        assertEquals(List.of(true), row.get("optionalBlocks"));
-        assertEquals(List.of(true), row.get("nullableBlocks"));
-        assertEquals(List.of(), row(Map.of("required", true)).get("optionalBlocks"));
+    void optionalAndNullableMarksFollowEveryFlagCombination() {
+        assertEquals(List.of("", ""), marks(Map.of("required", true, "isNullable", false)));
+        assertEquals(List.of("", " | null"), marks(Map.of("required", true, "isNullable", true)));
+        assertEquals(List.of("?", ""), marks(Map.of("isNullable", false)));
+        assertEquals(List.of("?", " | null"), marks(Map.of("isNullable", true)));
+    }
+
+    private static List<String> marks(Map<String, Object> values) {
+        final Map<String, Object> row = row(values);
+        return List.of((String) row.get("optionalMark"), (String) row.get("nullableSuffix"));
     }
 }

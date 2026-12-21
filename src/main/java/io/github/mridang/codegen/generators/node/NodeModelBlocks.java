@@ -280,7 +280,9 @@ final class NodeModelBlocks {
         view.put("writesNullNames", writesNull);
         view.put("renameTables", decided.renamesAny() ? List.of(Map.of("fieldRows", renamed)) : List.of());
         view.put("parentNames", OptionalBlock.of(OptionalBlock.isSet(decided.parent()) ? decided.parent() : null));
+        view.put("extendsClause", extendsClause(decided.parent()));
         view.put("openBlocks", when(decided.openProperties()));
+        view.put("equalityScope", equalityScope(decided.openProperties()));
         view.put("closedOverBlocks", when(!decided.openProperties()));
         view.put("closedBlocks", when(decided.closed()));
         final Shape additional = decided.additionalShape();
@@ -323,7 +325,7 @@ final class NodeModelBlocks {
         if (shape != null && shape.list() && itemIs(shape, Shape::decimalNumber)) {
             decimals.add(true);
         }
-        view.put("decimalEqualityArguments", decimals);
+        view.put("decimalEqualityArgument", decimalEqualityArgument(decimals.size()));
         property.vendorExtensions.put(KEY, view);
     }
 
@@ -387,21 +389,81 @@ final class NodeModelBlocks {
         return decoder;
     }
 
+    /**
+     * The marks after a field's name: {@code ?} when it is optional, {@code !} when it is assigned.
+     *
+     * @param optional whether the field is optional
+     * @param assigned whether the field is required and has no default, so the constructor assigns it
+     * @return the marks, empty when there are none
+     */
+    static String nameMark(boolean optional, boolean assigned) {
+        return (optional ? "?" : "") + (assigned ? "!" : "");
+    }
+
+    /**
+     * The initialiser of a field that has a default, written after its type.
+     *
+     * @param defaultText the default as written, or null when there is none
+     * @return {@code = default}, or empty when the field has no default
+     */
+    static String initialiserClause(@Nullable String defaultText) {
+        return defaultText == null ? "" : " = " + defaultText;
+    }
+
+    /**
+     * The extra argument that makes a decimal array decoder accept a null element.
+     *
+     * @param nullable whether the elements may be null
+     * @return {@code , true}, or empty when they may not
+     */
+    static String decimalArguments(boolean nullable) {
+        return nullable ? ", true" : "";
+    }
+
+    /**
+     * The extra argument of a value-equality call that compares decimal values.
+     *
+     * @param decimals how many decimal values the field holds for the comparison
+     * @return one {@code , true} for each of them
+     */
+    static String decimalEqualityArgument(int decimals) {
+        return ", true".repeat(decimals);
+    }
+
+    /**
+     * The words the value-equality comment adds when the model keeps its open keys.
+     *
+     * @param open whether the model keeps additional properties
+     * @return the words, or empty for a closed model
+     */
+    static String equalityScope(boolean open) {
+        return open ? " (including the\n   * additionalProperties index keys)" : "";
+    }
+
+    /**
+     * The extends clause of a model with a parent, written after the model's name.
+     *
+     * @param parent the parent model's name, or null when the model has none
+     * @return the clause, or empty when the model has no parent
+     */
+    static String extendsClause(@Nullable Object parent) {
+        return OptionalBlock.isSet(parent) ? " extends " + parent : "";
+    }
+
     private Map<String, Object> declaration(CodegenProperty property, DecidedModel.Field field) {
         final Map<String, Object> row = new HashMap<>();
         propertyDoc(property, field.notedDeprecated(), field.notedReadOnly(), field.notedWriteOnly(), row);
         final String defaultText = field.defaultText();
         row.put("name", field.name());
         row.put("type", field.typeText());
-        row.put("optionalMarks", when(!field.required()));
-        row.put("assignedMarks", when(field.required() && defaultText == null));
-        row.put("initialisers", OptionalBlock.of(defaultText));
+        row.put("nameMark", nameMark(!field.required(), field.required() && defaultText == null));
+        row.put("initialiserClause", initialiserClause(defaultText));
         final Shape shape = field.shape();
         row.put("decimalNumberBlocks", when(shape != null && shape.decimalNumber()));
         final Shape item = shape != null ? shape.item() : null;
         final boolean list = shape != null && shape.list();
         row.put("decimalItems", list && item != null && item.decimalNumber()
-                ? List.of(Map.of("nullableBlocks", when(item.nullable()))) : List.of());
+                ? List.of(Map.of("decimalItemArguments", decimalArguments(item.nullable()))) : List.of());
         row.put("decimalStringBlocks", when(shape != null && shape.decimalString()));
         row.put("int64Blocks", when(shape != null && shape.int64()));
         row.put("int64Decoders", OptionalBlock.of(shape != null && shape.holdsInt64() && !shape.int64()

@@ -7,7 +7,7 @@
 {{#manifestSubjects}}
   "description": "Generated API client for {{.}}",
 {{/manifestSubjects}}
-  "license": "{{#manifestLicenseIds}}{{.}}{{/manifestLicenseIds}}{{#manifestFileLicenseBlocks}}SEE LICENSE IN LICENSE{{/manifestFileLicenseBlocks}}",
+  "license": "{{manifestLicense}}",
 {{#authorsJsonLines}}
   "author": "{{{.}}}",
 {{/authorsJsonLines}}

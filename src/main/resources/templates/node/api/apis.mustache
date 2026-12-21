@@ -80,7 +80,7 @@ export class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
     super();
 {{#serverVariables}}
 {{#enumCheckBlocks}}
-    if (!Object.values({{serverTypeName}}{{enumTypeName}}).includes({{camelName}})) {
+    if (!Object.values({{variableType}}).includes({{camelName}})) {
       throw new Error(`Invalid value '${String({{camelName}})}' for server variable '{{name}}'`);
     }
 {{/enumCheckBlocks}}
@@ -113,17 +113,13 @@ export class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
 export interface {{classname}}Interface {
 {{#operation}}
 {{#vendorExtensions.nodeView.streamOnlyBlocks}}
-{{#vendorExtensions.nodeView.deprecatedBlocks}}  /** @deprecated This operation is deprecated. */
-{{/vendorExtensions.nodeView.deprecatedBlocks}}  {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{returnType}}}>;
+{{{vendorExtensions.nodeView.deprecationLine}}}{{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{returnType}}}>;
 {{/vendorExtensions.nodeView.streamOnlyBlocks}}
 {{#vendorExtensions.nodeView.requestBlocks}}
-{{#vendorExtensions.nodeView.deprecatedBlocks}}  /** @deprecated This operation is deprecated. */
-{{/vendorExtensions.nodeView.deprecatedBlocks}}  {{nickname}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{vendorExtensions.nodeText.result}}}>;
-{{#vendorExtensions.nodeView.deprecatedBlocks}}  /** @deprecated This operation is deprecated. */
-{{/vendorExtensions.nodeView.deprecatedBlocks}}  {{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>>;
+{{{vendorExtensions.nodeView.deprecationLine}}}{{nickname}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{vendorExtensions.nodeText.result}}}>;
+{{{vendorExtensions.nodeView.deprecationLine}}}{{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>>;
 {{#vendorExtensions.nodeView.pagesBlocks}}
-{{#vendorExtensions.nodeView.deprecatedBlocks}}  /** @deprecated This operation is deprecated. */
-{{/vendorExtensions.nodeView.deprecatedBlocks}}  {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.nodeText.signature}}}): {{{vendorExtensions.op.pagination.paginatorType}}};
+{{{vendorExtensions.nodeView.deprecationLine}}}{{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.nodeText.signature}}}): {{{vendorExtensions.op.pagination.paginatorType}}};
 {{/vendorExtensions.nodeView.pagesBlocks}}
 {{/vendorExtensions.nodeView.requestBlocks}}
 {{/operation}}
@@ -182,7 +178,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{>api/operation_prelude}}
     return await this.{{vendorExtensions.nodeView.streamInvoker}}<{{{vendorExtensions.op.streamItem}}}>(
       '{{httpMethod}}',
-      {{#vendorExtensions.nodeView.serverBlocks}}serverUrl && (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) ? serverUrl + path : {{/vendorExtensions.nodeView.serverBlocks}}path,
+      {{{vendorExtensions.nodeView.pathArgument}}},
       queryParams,
       headerParams,
       {{{vendorExtensions.nodeText.bodyArgument}}},
@@ -190,9 +186,9 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       {{{vendorExtensions.nodeText.contentType}}},
       {{{vendorExtensions.nodeText.security}}},
       {{{vendorExtensions.nodeText.binaryBody}}},
-      {{#vendorExtensions.nodeView.modelItemBlocks}}(json: unknown) => ObjectSerializer.deserialize(json, {{{vendorExtensions.op.streamItem}}})!{{/vendorExtensions.nodeView.modelItemBlocks}}{{#vendorExtensions.nodeView.typedItemBlocks}}(json: unknown) => json as {{{vendorExtensions.op.streamItem}}}{{/vendorExtensions.nodeView.typedItemBlocks}}{{#vendorExtensions.nodeView.untypedItemBlocks}}null{{/vendorExtensions.nodeView.untypedItemBlocks}},
+      {{{vendorExtensions.nodeView.streamItemDecoder}}},
 {{#vendorExtensions.nodeView.sseArgumentBlocks}}
-      {{#vendorExtensions.nodeView.terminatorBlocks}}'{{{vendorExtensions.nodeView.terminator}}}'{{/vendorExtensions.nodeView.terminatorBlocks}}{{#vendorExtensions.nodeView.noTerminatorBlocks}}null{{/vendorExtensions.nodeView.noTerminatorBlocks}},
+      {{{vendorExtensions.nodeView.terminatorArgument}}},
 {{/vendorExtensions.nodeView.sseArgumentBlocks}}
 {{#vendorExtensions.nodeView.jsonLinesArgumentBlocks}}
       {{vendorExtensions.nodeView.recordSeparated}},
@@ -286,7 +282,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.nodeView.urlPagedBlocks}}
     return await this.{{vendorExtensions.nodeView.resultInvoker}}(
       '{{httpMethod}}',
-      {{#vendorExtensions.nodeView.urlPagedBlocks}}pageUrl ?? {{/vendorExtensions.nodeView.urlPagedBlocks}}{{#vendorExtensions.nodeView.serverBlocks}}serverUrl && (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) ? serverUrl + path : {{/vendorExtensions.nodeView.serverBlocks}}path,
+      {{{vendorExtensions.nodeView.requestPathArgument}}},
       queryParams,
       headerParams,
       {{{vendorExtensions.nodeText.bodyArgument}}},
@@ -325,7 +321,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       {{{vendorExtensions.nodeText.responseKind}}},
 {{/vendorExtensions.nodeView.bufferedBlocks}}
       '{{nickname}}',
-      {{#vendorExtensions.nodeView.urlPagedBlocks}}pageUrl !== undefined && requestOptions !== undefined ? { ...requestOptions, rawQuery: undefined } : {{/vendorExtensions.nodeView.urlPagedBlocks}}requestOptions,
+      {{{vendorExtensions.nodeView.requestOptionsArgument}}},
 {{>api/operation_error_decoders}}      {{{vendorExtensions.nodeView.operationIdLiteral}}},
       {{{vendorExtensions.nodeView.pathLiteral}}}{{#vendorExtensions.nodeView.bodyTypeLiterals}},
       {{{.}}}{{/vendorExtensions.nodeView.bodyTypeLiterals}}
@@ -354,12 +350,12 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.nodeView.offsetBlocks}}
    * The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is the offset of the
    * first item, and each page after one is requested at the offset past the items it received. The list
-   * ends on an empty page{{#vendorExtensions.nodeView.hasMoreBlocks}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.nodeView.hasMoreBlocks}}.
+   * ends on an empty page{{{vendorExtensions.nodeView.hasMoreClause}}}.
 {{/vendorExtensions.nodeView.offsetBlocks}}
 {{#vendorExtensions.nodeView.pageBlocks}}
    * The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is the page number of
    * the first request, and each page after one is requested with the next page number. The list ends on
-   * an empty page{{#vendorExtensions.nodeView.hasMoreBlocks}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.nodeView.hasMoreBlocks}}.
+   * an empty page{{{vendorExtensions.nodeView.hasMoreClause}}}.
 {{/vendorExtensions.nodeView.pageBlocks}}
 {{#vendorExtensions.nodeView.linkBlocks}}
    * The page after each one is the `rel="next"` link of its `Link` header, followed only within
@@ -401,12 +397,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       options?.{{vendorExtensions.op.pagination.requestParamName}},
       (offset) => this.{{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.argsOffset}}}),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{#vendorExtensions.nodeView.hasMoreBlocks}}
-      (page) => page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
-{{/vendorExtensions.nodeView.hasMoreBlocks}}
-{{#vendorExtensions.nodeView.noHasMoreBlocks}}
-      undefined,
-{{/vendorExtensions.nodeView.noHasMoreBlocks}}
+      {{{vendorExtensions.nodeView.hasMoreArgument}}}
       {{{vendorExtensions.nodeView.pathLiteral}}}
     );
 {{/vendorExtensions.nodeView.offsetBlocks}}
@@ -415,12 +406,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       options?.{{vendorExtensions.op.pagination.requestParamName}},
       (pageNumber) => this.{{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.argsPageNumber}}}),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{#vendorExtensions.nodeView.hasMoreBlocks}}
-      (page) => page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
-{{/vendorExtensions.nodeView.hasMoreBlocks}}
-{{#vendorExtensions.nodeView.noHasMoreBlocks}}
-      undefined,
-{{/vendorExtensions.nodeView.noHasMoreBlocks}}
+      {{{vendorExtensions.nodeView.hasMoreArgument}}}
       {{{vendorExtensions.nodeView.pathLiteral}}}
     );
 {{/vendorExtensions.nodeView.pageBlocks}}
@@ -428,12 +414,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
     return Paginator.ofLink<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
       this.config.baseUrl,
       (pageUrl) => this.{{nickname}}Page({{{vendorExtensions.nodeText.argsLead}}}pageUrl),
-{{#vendorExtensions.nodeView.itemsFromBodyBlocks}}
-      (page) => page,
-{{/vendorExtensions.nodeView.itemsFromBodyBlocks}}
-{{#vendorExtensions.nodeView.itemsFromPropertyBlocks}}
-      (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{/vendorExtensions.nodeView.itemsFromPropertyBlocks}}
+      {{{vendorExtensions.nodeView.itemsArgument}}}
       {{{vendorExtensions.nodeView.pathLiteral}}}
     );
 {{/vendorExtensions.nodeView.linkBlocks}}

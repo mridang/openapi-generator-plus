@@ -26,7 +26,7 @@ export class {{className}} extends {{parentClassName}}<{{schemaName}}> {
     errorBody: {{schemaName}} | null = null,
     options?: ApiErrorOptions
   ) {
-    super({{#familyParents}}statusCode, {{/familyParents}}message, responseHeaders, responseBody, errorBody, options);
+    super({{{superStatusArgument}}}message, responseHeaders, responseBody, errorBody, options);
     this.name = '{{className}}';
   }
 

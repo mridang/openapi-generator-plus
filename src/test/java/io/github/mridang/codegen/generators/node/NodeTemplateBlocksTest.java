@@ -13,6 +13,20 @@ class NodeTemplateBlocksTest {
     private static final DocText DOC = new DocText(NodeModelDescriptor.DESCRIPTOR);
 
     @Test
+    void theLinterCoversTheTestDirectoryOnlyWhenThereAreTests() {
+        assertEquals(" and test/", NodeTemplateBlocks.lintedDirsSuffix(true));
+        assertEquals("", NodeTemplateBlocks.lintedDirsSuffix(false));
+    }
+
+    @Test
+    void theExampleTargetsAndExclusionFollowTheExamplesOption() {
+        assertEquals(" examples examples-run", NodeTemplateBlocks.makefileExampleTargets(true));
+        assertEquals("", NodeTemplateBlocks.makefileExampleTargets(false));
+        assertEquals(", \"examples\"", NodeTemplateBlocks.jestExcludedExamples(true));
+        assertEquals("", NodeTemplateBlocks.jestExcludedExamples(false));
+    }
+
+    @Test
     void textIsAnEmptyBlockWhenMissingOrEmpty() {
         assertEquals(List.of(), NodeTemplateBlocks.text(null, v -> v + "!"));
         assertEquals(List.of(), NodeTemplateBlocks.text("", v -> v + "!"));
@@ -45,5 +59,15 @@ class NodeTemplateBlocksTest {
         assertEquals(List.of(), data.get("optionsBarrelBlocks"));
         assertEquals("'shop'", data.get("npmNameLiteral"));
         assertEquals("'1.0.0'", data.get("packageVersionLiteral"));
+        assertEquals("", data.get("makefileExampleTargets"));
+        assertEquals("", data.get("jestExcludedExamples"));
+    }
+
+    @Test
+    void projectBlocksPrintTheExampleWordsWhenExamplesAreOn() {
+        Map<String, Object> data = new HashMap<>(Map.of("generateExamples", true));
+        NodeTemplateBlocks.putProjectBlocks(data, v -> "'" + v + "'");
+        assertEquals(" examples examples-run", data.get("makefileExampleTargets"));
+        assertEquals(", \"examples\"", data.get("jestExcludedExamples"));
     }
 }

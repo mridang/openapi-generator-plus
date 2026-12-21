@@ -200,6 +200,7 @@ final class NodeOperationBlocks {
         list(decided.get("responseSummaries")).forEach(summary -> summaries.add(doc.line(text(summary))));
         view.put("responseSummaryLines", summaries);
         view.put("deprecatedBlocks", OptionalBlock.when(op.isDeprecated));
+        view.put("deprecationLine", deprecationLine(op.isDeprecated));
         view.put("returnsBlocks", OptionalBlock.when(op.returnType != null));
         view.put("voidBlocks", OptionalBlock.when(op.returnType == null));
         view.put("returnTypeLines", NodeTemplateBlocks.text(op.returnType, UnaryOperator.identity()));
@@ -210,6 +211,7 @@ final class NodeOperationBlocks {
         request(op, decided, view);
         stream(decided, view);
         paging(decided, view);
+        arguments(op, decided, view);
         view.put("operationIdLiteral", literal.apply(
                 op.operationIdOriginal == null ? text(op.operationId) : op.operationIdOriginal));
         view.put("pathLiteral", literal.apply(text(op.path)));
@@ -268,7 +270,7 @@ final class NodeOperationBlocks {
         row.put("name", parameter.paramName);
         row.put("descriptionLine", doc.line(text(parameter.description)));
         row.put("label", text(parameter.vendorExtensions.get("requiredLabel")));
-        row.put("deprecatedBlocks", OptionalBlock.when(parameter.isDeprecated));
+        row.put("deprecatedNote", deprecatedNote(parameter.isDeprecated));
         final List<Map<String, Object>> examples = new ArrayList<>();
         for (final Object entry : list(parameter.vendorExtensions.get("pluralExamples"))) {
             final Map<?, ?> example = (Map<?, ?>) entry;
@@ -277,6 +279,26 @@ final class NodeOperationBlocks {
         }
         row.put("exampleLines", examples);
         return row;
+    }
+
+    /**
+     * The doc line that marks an operation deprecated, printed above its declaration.
+     *
+     * @param deprecated whether the operation is deprecated
+     * @return the line with its line break, or empty
+     */
+    static String deprecationLine(boolean deprecated) {
+        return deprecated ? "  /** @deprecated This operation is deprecated. */\n" : "";
+    }
+
+    /**
+     * The note that a parameter's doc line adds when the parameter is deprecated.
+     *
+     * @param deprecated whether the parameter is deprecated
+     * @return the note, or empty
+     */
+    static String deprecatedNote(boolean deprecated) {
+        return deprecated ? " (deprecated)" : "";
     }
 
     private void request(CodegenOperation op, Map<?, ?> decided, Map<String, Object> view) {
@@ -377,17 +399,43 @@ final class NodeOperationBlocks {
                 : on(decided.get("streamsJsonLines")) ? "invokeApiForJsonLines" : "");
         view.put("resultInvoker", on(decided.get("streamsBinary")) ? "invokeApiForStream" : "invokeApiForResult");
         view.put("bufferedBlocks", unless(decided.get("streamsBinary")));
-        final boolean model = on(decided.get("streamIsModel"));
-        final boolean typed = on(decided.get("streamTyped"));
-        view.put("modelItemBlocks", OptionalBlock.when(model));
-        view.put("typedItemBlocks", OptionalBlock.when(!model && typed));
-        view.put("untypedItemBlocks", OptionalBlock.when(!model && !typed));
         view.put("sseArgumentBlocks", OptionalBlock.when(sse));
         view.put("jsonLinesArgumentBlocks", OptionalBlock.when(!sse));
         view.put("recordSeparated", Boolean.toString(on(decided.get("streamRecordSeparated"))));
-        view.put("terminatorBlocks", OptionalBlock.when(!terminator.isEmpty()));
-        view.put("noTerminatorBlocks", OptionalBlock.when(terminator.isEmpty()));
         view.put("terminator", terminator);
+    }
+
+    /**
+     * The argument texts of the request and stream calls. Each one is the single text that the choice
+     * leaves: the server prefix of the path, the page URL, the options of a paged request, the item
+     * decoder, the terminator, the has-more and items functions of a paginator. The template prints
+     * them as they are.
+     */
+    private void arguments(CodegenOperation op, Map<?, ?> decided, Map<String, Object> view) {
+        final Object found = decided.get("pagination");
+        final Map<?, ?> pagination = found instanceof Map ? (Map<?, ?>) found : Map.of();
+        final boolean paged = on(pagination.get("isUrlPaged"));
+        final String path = on(op.servers)
+                ? "serverUrl && (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) ? serverUrl + path : path"
+                : "path";
+        view.put("pathArgument", path);
+        view.put("requestPathArgument", paged ? "pageUrl ?? " + path : path);
+        view.put("requestOptionsArgument", paged
+                ? "pageUrl !== undefined && requestOptions !== undefined ? { ...requestOptions, rawQuery: undefined } : requestOptions"
+                : "requestOptions");
+        view.put("hasMoreArgument", on(pagination.get("hasHasMore"))
+                ? "(page) => page." + text(pagination.get("hasMorePropertyName")) + ","
+                : "undefined,");
+        view.put("itemsArgument", on(pagination.get("itemsFromBody"))
+                ? "(page) => page,"
+                : "(page) => page." + text(pagination.get("itemsPropertyName")) + ",");
+        final boolean model = on(decided.get("streamIsModel"));
+        final boolean typed = on(decided.get("streamTyped"));
+        final String item = text(decided.get("streamItem"));
+        view.put("streamItemDecoder", model
+                ? "(json: unknown) => ObjectSerializer.deserialize(json, " + item + ")!"
+                : typed ? "(json: unknown) => json as " + item : "null");
+        view.put("terminatorArgument", terminator.isEmpty() ? "null" : "'" + terminator + "'");
     }
 
     private static void paging(Map<?, ?> decided, Map<String, Object> view) {
@@ -401,9 +449,18 @@ final class NodeOperationBlocks {
         view.put("pageBlocks", when(pagination.get("isPage")));
         view.put("linkBlocks", when(pagination.get("isLink")));
         view.put("nextUrlBlocks", when(pagination.get("isBody")));
-        view.put("hasMoreBlocks", when(pagination.get("hasHasMore")));
-        view.put("noHasMoreBlocks", unless(pagination.get("hasHasMore")));
-        view.put("itemsFromBodyBlocks", when(pagination.get("itemsFromBody")));
-        view.put("itemsFromPropertyBlocks", unless(pagination.get("itemsFromBody")));
+        view.put("hasMoreClause", hasMoreClause(on(pagination.get("hasHasMore")),
+                text(pagination.get("hasMorePropertyName"))));
+    }
+
+    /**
+     * The clause the reference doc adds when a paginator reads a flag for the end of the list.
+     *
+     * @param hasMore whether the response carries a has-more flag
+     * @param propertyName the name of that flag in the response
+     * @return the clause, or empty when there is no flag
+     */
+    static String hasMoreClause(boolean hasMore, String propertyName) {
+        return hasMore ? " or when its `" + propertyName + "` is false" : "";
     }
 }
