@@ -48,7 +48,7 @@
     @JsonCreator
     public static {{typeName}} fromValue({{{rawType}}} value) {
       for ({{typeName}} b : values()) {
-        {{#primitiveComparison}}if (b.value == value) {{/primitiveComparison}}{{#objectComparison}}if (java.util.Objects.equals(b.value, value)) {{/objectComparison}}{
+        {{{matchCheck}}}{
           return b;
         }
       }

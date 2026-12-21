@@ -138,10 +138,12 @@ class JavaOperationViewTest {
         assertEquals("id", doc.get("paramName"));
         assertEquals(id.vendorExtensions, doc.get("vendorExtensions"));
         assertEquals(YES, doc.get("deprecatedMarks"));
+        assertEquals(" (deprecated)", doc.get("deprecatedNote"));
         assertNull(doc.get("unknown"));
         assertEquals(List.of(), view.bodyParameterDocs());
         operation.bodyParam = new CodegenParameter();
         assertEquals(NO, view.bodyParameterDocs().get(0).get("deprecatedMarks"));
+        assertEquals("", view.bodyParameterDocs().get(0).get("deprecatedNote"));
     }
 
     @Test
@@ -253,11 +255,17 @@ class JavaOperationViewTest {
     @Test
     void theResultTypeIsKeptOnlyForADecodedValue() {
         assertEquals(NO, view.when().getOrDefault("resultTypeReferences", java.util.List.of()));
-        assertEquals(YES, view.when().getOrDefault("decodedNothing", java.util.List.of()));
+        assertEquals("null", view.resultTypeArgument());
         operation.returnType = "Pet";
         assertEquals(YES, view.when().getOrDefault("resultTypeReferences", java.util.List.of()));
-        assertEquals(YES, view.when().getOrDefault("decodedValue", java.util.List.of()));
-        assertEquals(NO, view.when().getOrDefault("decodedNothing", java.util.List.of()));
+        assertEquals(view.resultTypeReferenceName(), view.resultTypeArgument());
+    }
+
+    @Test
+    void aBinaryStreamPassesNoDecodedArgument() {
+        assertEquals(YES, view.when().getOrDefault("decodedArgument", java.util.List.of()));
+        decorators.put("streamsBinary", true);
+        assertEquals(NO, view.when().getOrDefault("decodedArgument", java.util.List.of()));
     }
 
     @Test
@@ -299,10 +307,10 @@ class JavaOperationViewTest {
         decorators.put("successResponses", List.of(range, status, last));
         assertEquals(List.of(Map.of("rangeBranch", List.of(range)), Map.of("statusBranch", List.of(status)),
                 Map.of("lastBranch", List.of(last))), view.successBranches());
-        assertEquals(YES, view.when().getOrDefault("noStatusDecoder", java.util.List.of()));
+        assertEquals("null", view.successDecoderArgument());
         decorators.put("hasMultiple2xx", true);
         assertEquals(YES, view.when().getOrDefault("callMultipleSuccesses", List.of()));
-        assertEquals(YES, view.when().getOrDefault("statusDecoder", java.util.List.of()));
+        assertEquals("successDecoder", view.successDecoderArgument());
     }
 
     @Test

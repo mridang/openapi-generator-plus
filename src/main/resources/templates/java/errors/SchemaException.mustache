@@ -39,7 +39,7 @@ public class {{className}} extends {{parentClassName}} {
             @Nullable Throwable cause,
             @Nullable String requestMethod,
             @Nullable String requestPath) {
-        super({{#familyParts}}statusCode, {{/familyParts}}message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath);
+        super({{{familyStatus}}}message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath);
     }
 
     /**

@@ -668,25 +668,19 @@ public final class JavaOperationView {
 
 
 
-    /** One item when the answer is decoded as the kept result type. */
-    public boolean decodedValue() {
-        return !call().callStreamsBinary() && call().callReturns();
+    /** One item when a decoded answer passes its result type and its decoder; a binary stream passes neither. */
+    public boolean decodedArgument() {
+        return !call().callStreamsBinary();
     }
 
-    /** One item when the answer is decoded and holds nothing. */
-    public boolean decodedNothing() {
-        return !call().callStreamsBinary() && !call().callReturns();
+    /** The argument that passes the result type: the kept type of a decoded value, or null when it holds nothing. */
+    public String resultTypeArgument() {
+        return call().callReturns() ? resultTypeReferenceName() : "null";
     }
 
-
-    /** One item when a decoded answer picks its schema by status. */
-    public boolean statusDecoder() {
-        return !call().callStreamsBinary() && call().callMultipleSuccesses();
-    }
-
-    /** One item when a decoded answer has one schema. */
-    public boolean noStatusDecoder() {
-        return !call().callStreamsBinary() && !call().callMultipleSuccesses();
+    /** The argument that passes the decoder: the one that picks its schema by status, or null for one schema. */
+    public String successDecoderArgument() {
+        return call().callMultipleSuccesses() ? "successDecoder" : "null";
     }
 
     /** The success responses, each under the kind of branch that decodes it. */
@@ -825,6 +819,8 @@ public final class JavaOperationView {
                     return parameter.vendorExtensions;
                 case "deprecatedMarks":
                     return OptionalBlock.when(parameter.isDeprecated);
+                case "deprecatedNote":
+                    return parameter.isDeprecated ? " (deprecated)" : "";
                 default:
                     return null;
             }

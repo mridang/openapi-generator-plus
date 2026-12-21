@@ -32,6 +32,7 @@ final class JavaSchemeView {
         context.put("metadataConstants", OptionalBlock.when(flag(context, "hasOAuth2MetadataUrl")));
         context.put("bearerParts", OptionalBlock.when(flag(context, "isBearerWrapper")));
         context.put("digestParts", OptionalBlock.when(flag(context, "isDigestWrapper")));
+        context.put("implementsChallenge", flag(context, "isDigestWrapper") ? " implements ChallengeAuthenticator" : "");
         context.put("environmentReaders", OptionalBlock.when(flag(context, "hasEnvVars")));
         final List<Map<String, Object>> arguments = new ArrayList<>();
         for (final Object item : rows(context, "constructorParams")) {
@@ -40,10 +41,10 @@ final class JavaSchemeView {
             row.put("name", param.get("name"));
             row.put("type", param.get("type"));
             row.put("lead", arguments.isEmpty() ? "" : ", ");
-            row.put("laterArguments", OptionalBlock.when(!arguments.isEmpty()));
+            row.put("laterNull", arguments.isEmpty() ? "" : ", null");
             final boolean env = Boolean.TRUE.equals(param.get("hasEnv"));
             row.put("environmentNames", env ? List.of(String.valueOf(param.get("envName"))) : List.of());
-            row.put("nullables", OptionalBlock.when(env));
+            row.put("nullMark", env ? "@Nullable " : "");
             arguments.add(row);
         }
         context.put("credentials", arguments);
@@ -61,6 +62,7 @@ final class JavaSchemeView {
      */
     static void attachError(Map<String, Object> context) {
         context.put("familyParts", OptionalBlock.when(flag(context, "parentIsFamily")));
+        context.put("familyStatus", flag(context, "parentIsFamily") ? "statusCode, " : "");
         final List<Map<String, Object>> statuses = new ArrayList<>();
         for (final Object status : rows(context, "statuses")) {
             statuses.add(Map.of("status", status, "lead", statuses.isEmpty() ? "" : ", "));

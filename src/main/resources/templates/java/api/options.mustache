@@ -41,7 +41,7 @@ public final class {{className}} {
      * @param {{paramName}} {{#descriptionDocs}}{{{.}}}{{/descriptionDocs}}{{#undescribedDocs}}the {@code {{paramName}}} parameter{{/undescribedDocs}}
 {{/requiredParams}}
      */
-    public {{className}}({{#requiredParams}}{{lead}}{{#nullableMarks}}@Nullable {{/nullableMarks}}{{{dataType}}} {{paramName}}{{/requiredParams}}) {
+    public {{className}}({{#requiredParams}}{{lead}}{{{nullMark}}}{{{dataType}}} {{paramName}}{{/requiredParams}}) {
 {{#requiredParams}}
 {{#collectionValues}}
         this.{{paramName}} = {{copyFactory}}.copyOf({{paramName}});
@@ -108,7 +108,7 @@ public final class {{className}} {
      * <p>{{{.}}}
 {{/descriptionDocs}}
      *
-     * @return the {@code {{paramName}}} parameter{{#nullableMarks}}, or {@code null}{{/nullableMarks}}
+     * @return the {@code {{paramName}}} parameter{{{nullDoc}}}
 {{#deprecatedMarks}}
      * @deprecated This parameter is deprecated.
 {{/deprecatedMarks}}

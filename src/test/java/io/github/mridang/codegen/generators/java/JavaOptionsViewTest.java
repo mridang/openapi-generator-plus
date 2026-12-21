@@ -54,6 +54,14 @@ class JavaOptionsViewTest {
     }
 
     @Test
+    void aNullableRequiredParameterWritesItsNullMarkAndDocSuffix() {
+        assertEquals("@Nullable ", decided(Map.of("requiredNullable", true)).get("nullMark"));
+        assertEquals(", or {@code null}", decided(Map.of("requiredNullable", true)).get("nullDoc"));
+        assertEquals("", decided(Map.of()).get("nullMark"));
+        assertEquals("", decided(Map.of()).get("nullDoc"));
+    }
+
+    @Test
     void theRequiredFieldsAreSeparatedInConstructorOrder() {
         final Map<String, Object> first = new HashMap<>(Map.of("required", true));
         final Map<String, Object> middle = new HashMap<>();

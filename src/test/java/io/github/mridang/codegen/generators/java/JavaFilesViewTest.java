@@ -32,6 +32,19 @@ class JavaFilesViewTest {
     }
 
     @Test
+    void aServerDescriptionAndNameArePrintedAsQuotedLiteralsOrNull() {
+        data.put("serverConfigs", List.of(
+                Map.of("serverIndex", 0, "serverUrl", "https://a.example.com", "serverDescription", "EU",
+                        "serverDescriptionDoc", "EU", "serverName", "eu"),
+                Map.of("serverIndex", 1, "serverUrl", "https://b.example.com")));
+        final List<Map<String, Object>> servers = view.servers();
+        assertEquals("\"EU\"", servers.get(0).get("descriptionLiteral"));
+        assertEquals("\"eu\"", servers.get(0).get("nameLiteral"));
+        assertEquals("null", servers.get(1).get("descriptionLiteral"));
+        assertEquals("null", servers.get(1).get("nameLiteral"));
+    }
+
+    @Test
     void aFlagIsReadFromTheDataOrTheProperties() {
         data.put("hasDigestAuth", true);
     }

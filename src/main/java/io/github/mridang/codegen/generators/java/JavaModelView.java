@@ -125,14 +125,16 @@ public final class JavaModelView {
         return out;
     }
 
-    /** One item when the raw value of the enum is compared with {@code ==}. */
-    public boolean primitiveComparison() {
-        return decided().rawPrimitive();
+    /**
+     * The test that compares the raw value of an enum with the wire value: {@code ==} for a primitive,
+     * {@code equals} for an object.
+     */
+    public String valueMatchTest() {
+        return matchTestOf(decided().rawPrimitive());
     }
 
-    /** One item when the raw value of the enum is compared with {@code equals}. */
-    public boolean objectComparison() {
-        return !decided().rawPrimitive();
+    static String matchTestOf(boolean primitive) {
+        return primitive ? "b.value == value" : "java.util.Objects.equals(b.value, value)";
     }
 
     /** The enums declared inside the class. */
@@ -144,8 +146,7 @@ public final class JavaModelView {
             row.put("typeName", nested.typeName());
             row.put("rawType", nested.rawType());
             row.put("members", memberRows(nested.members(), docText));
-            row.put("primitiveComparison", when(nested.rawPrimitive()));
-            row.put("objectComparison", when(!nested.rawPrimitive()));
+            row.put("matchCheck", "if (" + matchTestOf(nested.rawPrimitive()) + ") ");
             out.add(row);
         }
         return out;
@@ -270,9 +271,16 @@ public final class JavaModelView {
             row.put("tests", when(variant.testable()));
             row.put("anyValues", when(variant.anyType()));
             row.put("typedValues", when(!variant.anyType()));
+            row.put("heldTest", holdsTest(variant.anyType(), variant.typeText(), "actualInstance"));
+            row.put("retainedTest", holdsTest(variant.anyType(), variant.typeText(), "instance"));
             out.add(row);
         }
         return out;
+    }
+
+    /** The test that a value is the variant: not null when any value, else an instance of its type. */
+    static String holdsTest(boolean anyType, @Nullable String typeText, String subject) {
+        return anyType ? subject + " != null" : subject + " instanceof " + Objects.toString(typeText, "");
     }
 
 
@@ -407,6 +415,20 @@ public final class JavaModelView {
 
     private @Nullable Shape extraShape() {
         return decided().additionalShape();
+    }
+
+    /** What the comment on equals adds about the undeclared properties, when the class keeps them. */
+    public String equalsScope() {
+        return equalsScopeOf(!extras().isEmpty());
+    }
+
+    static String equalsScopeOf(boolean keepsExtras) {
+        return keepsExtras ? " (including\n   * the additionalProperties map)" : "";
+    }
+
+    /** What the return of equals starts with: {@code true} when there is no property to compare. */
+    public String equalityStart() {
+        return propertyless() ? "true" : "";
     }
 
     /** One item when an undeclared property may not be null. */

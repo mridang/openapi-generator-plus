@@ -56,6 +56,16 @@ public final class JavaFilesView {
         return DocText.Unescape.DOUBLE_QUOTED.apply(String.valueOf(text));
     }
 
+    /** A set text as a quoted Java literal, or {@code null} when it is not set. */
+    private static String quoted(@Nullable Object text) {
+        return OptionalBlock.isSet(text) ? "\"" + literal(unescaped(text)) + "\"" : "null";
+    }
+
+    /** A set name as a quoted Java literal, or {@code null} when it is not set. */
+    private static String quotedName(@Nullable Object name) {
+        return OptionalBlock.isSet(name) ? "\"" + literal(name) + "\"" : "null";
+    }
+
 
 
 
@@ -239,11 +249,9 @@ public final class JavaFilesView {
             row.put("urlLiteral", literal(server.get("serverUrl")));
             final Object description = server.get("serverDescription");
             row.put("docs", OptionalBlock.isSet(description) ? List.of(String.valueOf(server.get("serverDescriptionDoc"))) : List.of());
-            row.put("described", OptionalBlock.isSet(description) ? List.of(literal(unescaped(description))) : List.of());
-            row.put("undescribed", OptionalBlock.when(!OptionalBlock.isSet(description)));
+            row.put("descriptionLiteral", quoted(description));
             final Object name = server.get("serverName");
-            row.put("named", OptionalBlock.isSet(name) ? List.of(literal(name)) : List.of());
-            row.put("unnamed", OptionalBlock.when(!OptionalBlock.isSet(name)));
+            row.put("nameLiteral", quotedName(name));
             final boolean variable = OptionalBlock.isSet(server.get("hasVariables"));
             row.put("withVariables", variable ? List.of(Map.of("variables", variables(server))) : List.of());
             row.put("withoutVariables", OptionalBlock.when(!variable));
@@ -263,8 +271,7 @@ public final class JavaFilesView {
             row.put("varName", variable.get("varName"));
             row.put("defaultLiteral", literal(variable.get("varDefault")));
             final Object description = variable.get("varDescription");
-            row.put("described", OptionalBlock.isSet(description) ? List.of(literal(unescaped(description))) : List.of());
-            row.put("undescribed", OptionalBlock.when(!OptionalBlock.isSet(description)));
+            row.put("descriptionLiteral", quoted(description));
             row.put("varEnumValuesLiteral", variable.get("varEnumValuesLiteral"));
             row.put("end", i == variables.size() - 1 ? "" : ",");
             out.add(row);
