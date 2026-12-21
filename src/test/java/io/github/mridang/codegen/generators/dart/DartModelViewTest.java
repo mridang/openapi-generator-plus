@@ -178,7 +178,7 @@ class DartModelViewTest {
   void aPasswordIsRedactedInToString() {
     DecidedModel user = decide(props("User", object(props("secret", string("password"), "name", string(null)))), "User");
     assertThat(DartModelView.dumpTerm(user.fields().get(0))).isEqualTo("secret: ***");
-    assertThat(DartModelView.dumpTerm(user.fields().get(1))).isEqualTo("name: ${name}");
+    assertThat(DartModelView.dumpTerm(user.fields().get(1))).isEqualTo("name: $name");
   }
 
   @Test

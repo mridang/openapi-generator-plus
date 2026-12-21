@@ -220,7 +220,7 @@ public final class DartModelView {
     /** The text one declared field prints in toString; a redacted field prints as stars. */
     static String dumpTerm(DecidedModel.Field field) {
         final String name = text(field.name());
-        return field.redacted() ? name + ": ***" : name + ": ${" + name + "}";
+        return field.redacted() ? name + ": ***" : name + ": $" + name;
     }
 
     static Map<String, Object> field(DecidedModel.Field field) {
