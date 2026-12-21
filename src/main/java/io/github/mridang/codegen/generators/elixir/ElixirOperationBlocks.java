@@ -56,10 +56,6 @@ public final class ElixirOperationBlocks {
         return OptionalBlock.when(isSet(flag));
     }
 
-    private static List<Boolean> unless(@Nullable Object flag) {
-        return OptionalBlock.when(!isSet(flag));
-    }
-
     static String escaped(@Nullable Object value) {
         return value == null ? "" : com.samskivert.mustache.Escapers.HTML.escape(value.toString());
     }
