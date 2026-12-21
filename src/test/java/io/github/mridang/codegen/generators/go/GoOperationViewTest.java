@@ -401,7 +401,6 @@ class GoOperationViewTest {
   @Test
   void theResultMethodsAndScopesFollowTheOperation() {
     final GoOperationView plain = decidedBy(java.util.Map.of(), null, false);
-    assertThat(plain.when().getOrDefault("voidResults", java.util.List.of())).hasSize(1);
     assertThat(plain.when().getOrDefault("valueResults", java.util.List.of())).isEmpty();
     assertThat(plain.when().getOrDefault("plainMethodsFlag", java.util.List.of())).hasSize(1);
     assertThat(plain.streamMethods()).isEmpty();
@@ -409,7 +408,6 @@ class GoOperationViewTest {
     final GoOperationView other = decidedBy(java.util.Map.of("streamOnly", true, "streamMethodName", "PingStream",
         "hasScopeSummary", true, "scopeSummary", "read"), "Pet", false);
     assertThat(other.when().getOrDefault("valueResults", java.util.List.of())).hasSize(1);
-    assertThat(other.when().getOrDefault("voidResults", java.util.List.of())).isEmpty();
     assertThat(other.streamMethods()).containsExactly("PingStream");
     assertThat(other.when().getOrDefault("plainMethodsFlag", java.util.List.of())).isEmpty();
     assertThat(other.scopeText()).isEqualTo("read");

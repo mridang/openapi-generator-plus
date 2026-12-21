@@ -15,4 +15,5 @@
 {{#vendorExtensions.rubyOp.sseBlocks}}
           terminator: {{{vendorExtensions.rubyOp.terminatorLiteral}}},
 {{/vendorExtensions.rubyOp.sseBlocks}}
-          stream_options: stream_options{{{vendorExtensions.rubyOp.recordSeparatedArg}}}{{/vendorExtensions.rubyOp.streamOnlyBlocks}}
+          stream_options: stream_options{{#vendorExtensions.rubyOp.recordSeparators}},
+          record_separated: true{{/vendorExtensions.rubyOp.recordSeparators}}{{/vendorExtensions.rubyOp.streamOnlyBlocks}}

@@ -29,7 +29,10 @@ class JavaSchemeViewTest {
         final List<?> credentials = (List<?>) java.util.Objects.requireNonNull(context.get("credentials"));
         final Map<?, ?> first = (Map<?, ?>) credentials.get(0);
         final Map<?, ?> second = (Map<?, ?>) credentials.get(1);
-        assertEquals(List.of("USER"), first.get("environmentNames"));
+        assertEquals("the user credential; when {@code null} it is read from the {@code USER} environment variable",
+                first.get("credentialDoc"));
+        assertEquals("the pass credential", second.get("credentialDoc"));
+        assertEquals("the a&amp;b credential", JavaSchemeView.credentialDoc("a&b", null));
         assertEquals("", first.get("laterNull"));
         assertEquals("", second.get("nullMark"));
         assertEquals("@Nullable ", first.get("nullMark"));

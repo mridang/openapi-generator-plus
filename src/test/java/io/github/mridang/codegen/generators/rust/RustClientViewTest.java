@@ -198,7 +198,6 @@ class RustClientViewTest {
         final Map<String, Object> server = view.serverFactories().get(0);
         assertEquals(List.of(), server.get("descriptions"));
         assertEquals("", server.get("descriptionInString"));
-        assertEquals(YES, server.get("withoutVariables"));
         assertEquals(List.of(), server.get("names"));
         assertEquals("HashMap::new()", server.get("noVariablesLiteral"));
     }
@@ -220,7 +219,6 @@ class RustClientViewTest {
         final Map<?, ?> second = (Map<?, ?>) variables.get(1);
         assertEquals(YES, first.get("enumerated"));
         assertEquals("vec![\"a\".to_string(), \"b\".to_string()]", first.get("valuesLiteral"));
-        assertEquals(YES, second.get("unrestricted"));
         assertEquals("vec![]", second.get("valuesLiteral"));
         assertEquals("free", second.get("descriptionInString"));
         assertEquals("", server.get("noVariablesLiteral"));

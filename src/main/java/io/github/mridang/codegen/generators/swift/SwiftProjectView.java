@@ -52,7 +52,7 @@ public final class SwiftProjectView {
 
     /** The license as the comment on the first line: its SPDX identifier, or its name. */
     public String licenseComment() {
-        final String id = Objects.toString(properties.get("licenseId"), "");
+        final String id = com.samskivert.mustache.Escapers.HTML.escape(Objects.toString(properties.get("licenseId"), ""));
         return spdxLicense() ? "// SPDX-License-Identifier: " + id : "// License: " + id;
     }
 

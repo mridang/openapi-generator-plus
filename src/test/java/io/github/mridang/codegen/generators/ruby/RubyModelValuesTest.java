@@ -157,6 +157,20 @@ class RubyModelValuesTest {
     }
 
     @Test
+    void aFreeFormVariantIsAnObjectAndAnUntypedOneIsAnyType() {
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        final Schema<Object> freeForm = new Schema<>();
+        freeForm.setType("object");
+        final ComposedSchema holder = new ComposedSchema();
+        holder.addOneOfItem(freeForm);
+        holder.addOneOfItem(new Schema<>());
+        components.put("Holder", holder);
+        final List<?> variants = (List<?>) view(named("Holder", components), null).get("variants");
+        assertEquals("Object", ((Map<?, ?>) variants.get(0)).get("typeText"));
+        assertEquals("AnyType", ((Map<?, ?>) variants.get(1)).get("typeText"));
+    }
+
+    @Test
     void aUnionWithoutADiscriminatorIsBuiltByTrial() {
         final Map<?, ?> view = view(named("Pet", union(false)), null);
         assertEquals(YES, view.get("trialBuilds"));

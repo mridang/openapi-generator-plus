@@ -156,11 +156,6 @@ public final class GoOperationView {
         return op.returnType != null;
     }
 
-    /** One item when the operation returns only an error. */
-    public boolean voidResults() {
-        return op.returnType == null;
-    }
-
     /** The assignment the quickstart makes of the call: the value and the error, or the error alone. */
     public String resultAssignment() {
         return valueResults() ? "result, err :=" : "err =";

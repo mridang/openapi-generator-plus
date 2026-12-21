@@ -366,7 +366,6 @@ loop paths
 loop servers
 loop values
 loop vendorExtensions.go.pageFlags
-loop vendorExtensions.go.scopes
 loop vendorExtensions.go.snippetParameters
 loop vendorExtensions.go.streamMethods
 loop vendorExtensions.go.fixedContentTypes

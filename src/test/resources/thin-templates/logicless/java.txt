@@ -264,7 +264,6 @@ loop optionalFields
 loop fixedFields
 loop nullableFields
 loop descriptionDocs
-loop undescribedDocs
 loop collectionValues
 loop uncopiedValues
 loop byteValues
@@ -344,7 +343,6 @@ loop bearerParts
 loop digestParts
 loop environmentReaders
 loop credentials
-loop environmentNames
 loop baseArguments
 loop declaredStatuses
 loop familyParts

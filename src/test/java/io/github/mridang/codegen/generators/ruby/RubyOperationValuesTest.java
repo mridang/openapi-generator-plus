@@ -132,6 +132,29 @@ class RubyOperationValuesTest {
     }
 
     @Test
+    void aJsonLinesStreamInvokesTheJsonLinesReader() {
+        final Map<?, ?> view = decide(operation(), Map.of("streamOnly", true, "streamsJsonLines", true));
+        assertEquals("invoke_api_for_json_lines", view.get("streamInvoke"));
+        assertEquals(NO, view.get("sseBlocks"));
+    }
+
+    @Test
+    void aBinaryStreamInvokesTheStreamReader() {
+        final Map<?, ?> view = decide(operation(), Map.of("streamOnly", true, "streamsBinary", true));
+        assertEquals("invoke_api_for_stream", view.get("invokeMethod"));
+        assertEquals(NO, view.get("decodedBlocks"));
+    }
+
+    @Test
+    void aTypedStreamNamesItsItemAndAnSseTerminatorIsQuoted() {
+        final Map<?, ?> view = decide(operation(),
+                Map.of("streamOnly", true, "streamsSse", true, "streamTyped", true, "streamItem", "Item"),
+                Map.of("hasSseTerminator", true, "sseTerminator", "[DONE]"));
+        assertEquals("'Item'", view.get("itemLiteral"));
+        assertEquals("'[DONE]'", view.get("terminatorLiteral"));
+    }
+
+    @Test
     void aSignatureWritesEachArgumentWithItsOptionalMark() {
         final Map<String, Object> decorators = new HashMap<>();
         decorators.put("signatureArgsNoServer", List.of(
@@ -305,9 +328,8 @@ class RubyOperationValuesTest {
 
     @Test
     void theRecordSeparatedStreamWritesItsKeyword() {
-        assertEquals(",\n          record_separated: true",
-                decide(operation(), Map.of("streamRecordSeparated", true)).get("recordSeparatedArg"));
-        assertEquals("", decide(operation(), Map.of()).get("recordSeparatedArg"));
+        assertEquals(YES, decide(operation(), Map.of("streamRecordSeparated", true)).get("recordSeparators"));
+        assertEquals(NO, decide(operation(), Map.of()).get("recordSeparators"));
     }
 
     @Test

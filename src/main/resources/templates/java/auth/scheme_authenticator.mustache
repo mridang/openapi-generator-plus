@@ -29,7 +29,7 @@ public final class {{className}} extends {{baseClass}} {
      * Creates an authenticator for the {@code {{schemeName}}} security scheme.
      *
 {{#credentials}}
-     * @param {{name}} the {{name}} credential{{#environmentNames}}; when {@code null} it is read from the {@code {{.}}} environment variable{{/environmentNames}}
+     * @param {{name}} {{{credentialDoc}}}
 {{/credentials}}
      */
     public {{className}}({{#credentials}}{{lead}}{{{nullMark}}}{{type}} {{name}}{{/credentials}}) {
@@ -109,7 +109,7 @@ public final class {{className}} extends BaseAuthenticator{{{implementsChallenge
      * Creates an authenticator for the {@code {{schemeName}}} security scheme.
      *
 {{#credentials}}
-     * @param {{name}} the {{name}} credential{{#environmentNames}}; when {@code null} it is read from the {@code {{.}}} environment variable{{/environmentNames}}
+     * @param {{name}} {{{credentialDoc}}}
 {{/credentials}}
      */
     public {{className}}({{#credentials}}{{lead}}{{{nullMark}}}{{type}} {{name}}{{/credentials}}) {

@@ -455,6 +455,9 @@ loop vendorExtensions.phpModel.tuples
 loop vendorExtensions.phpView.allowEmptyNullableOptions
 loop vendorExtensions.phpView.allowEmptyRequiredOptions
 loop vendorExtensions.phpView.allowReserved
+loop vendorExtensions.phpView.authenticatedNotes
+loop vendorExtensions.phpView.anonymousNotes
+loop vendorExtensions.phpView.rawBodies
 loop vendorExtensions.phpView.bodies
 loop vendorExtensions.phpView.bodiless
 loop vendorExtensions.phpView.consumes

@@ -1643,5 +1643,8 @@ class BetterCSharpCodegenTest {
         org.junit.jupiter.api.Assertions.assertEquals(
                 "EqualityComparer<" + first.get(0).typeText() + ">.Default.Equals(this.Name, other.Name)",
                 first.get(0).equalityTerm());
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "global::Acme.ObjectSerializer.StructuralHashCode(this.Tags)", first.get(1).hashTerm());
+        org.junit.jupiter.api.Assertions.assertEquals("this.Name", first.get(0).hashTerm());
     }
 }

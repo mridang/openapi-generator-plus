@@ -97,6 +97,56 @@ class JavaModelViewTest {
         assertEquals("A pet.", view.describedLinkedDoc().get(0).get("commentText"));
     }
 
+    @Test
+    void anEnumMatchesItsWireValueByTheTestOfItsRawType() {
+        final Map<io.github.mridang.codegen.generators.model.ModelId, io.github.mridang.codegen.generators.model.DecidedModel> models =
+                enumModels();
+        assertEquals("b.value == value", enumView(models, "Level").valueMatchTest());
+        assertEquals("java.util.Objects.equals(b.value, value)", enumView(models, "Status").valueMatchTest());
+    }
+
+    @Test
+    void aNestedEnumCarriesTheWholeMatchCheckOfItsRawType() {
+        final Map<io.github.mridang.codegen.generators.model.ModelId, io.github.mridang.codegen.generators.model.DecidedModel> models =
+                enumModels();
+        final Map<String, Map<String, Object>> byType = new java.util.HashMap<>();
+        for (final Map<String, Object> row : enumView(models, "Holder").nestedEnums()) {
+            byType.put(String.valueOf(row.get("typeName")), row);
+        }
+        assertEquals(2, byType.size());
+        final List<Object> checks = new java.util.ArrayList<>();
+        for (final Map<String, Object> row : byType.values()) {
+            checks.add(row.get("matchCheck"));
+        }
+        assertTrue(checks.contains("if (b.value == value) "));
+        assertTrue(checks.contains("if (java.util.Objects.equals(b.value, value)) "));
+    }
+
+    private JavaModelView enumView(
+            Map<io.github.mridang.codegen.generators.model.ModelId, io.github.mridang.codegen.generators.model.DecidedModel> models,
+            String name) {
+        final CodegenModel codegen = new CodegenModel();
+        codegen.vendorExtensions.put("decided",
+                java.util.Objects.requireNonNull(models.get(io.github.mridang.codegen.generators.model.ModelId.of(name))));
+        return new JavaModelView(codegen, new DocText(JavaModelDescriptor.DESCRIPTOR));
+    }
+
+    @SuppressWarnings("NullAway")
+    private static Map<io.github.mridang.codegen.generators.model.ModelId, io.github.mridang.codegen.generators.model.DecidedModel> enumModels() {
+        final io.swagger.v3.oas.models.media.Schema<Object> level = new io.swagger.v3.oas.models.media.Schema<>();
+        level.setType("integer");
+        level.setEnum(List.of(1, 2));
+        final Map<String, io.swagger.v3.oas.models.media.Schema<?>> props = new java.util.LinkedHashMap<>();
+        props.put("level", level);
+        props.put("status", io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf("open", "closed"));
+        final Map<String, io.swagger.v3.oas.models.media.Schema<?>> components = new java.util.LinkedHashMap<>();
+        components.put("Level", level);
+        components.put("Status", io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf("open", "closed"));
+        components.put("Holder", io.github.mridang.codegen.generators.helpers.ModelFixtures.object(props));
+        return io.github.mridang.codegen.generators.model.SharedModelGenerator.generate(
+                components, JavaModelDescriptor.DESCRIPTOR).models();
+    }
+
     @SuppressWarnings("NullAway")
     private static io.github.mridang.codegen.generators.model.DecidedModel decidedObject() {
         return io.github.mridang.codegen.generators.model.SharedModelGenerator.generate(

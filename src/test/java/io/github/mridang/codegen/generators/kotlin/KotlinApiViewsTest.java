@@ -116,8 +116,7 @@ class KotlinApiViewsTest {
                 List.of("isBody", "nextUrl"),
                 List.of("isUrlPaged", "urlPaged"),
                 List.of("hasHasMore", "hasMore"),
-                List.of("itemsFromBody", "itemsFromBody"),
-                List.of("nextUrlIsUri", "nextUrlIsUri"))) {
+                List.of("itemsFromBody", "itemsFromBody"))) {
             final String fact = row.get(0);
             final String block = row.get(1);
             assertEquals(List.of(true), view(Map.of("pagination", Map.of(fact, true))).get(block));

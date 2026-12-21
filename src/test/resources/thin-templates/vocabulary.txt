@@ -286,11 +286,9 @@ collection vendorExtensions.dartOp.notesDocs
 collection vendorExtensions.dartOp.operationExampleDocs
 collection vendorExtensions.dartOp.ownItemDecoders
 collection vendorExtensions.dartOp.parameterDocs
-collection vendorExtensions.dartOp.rawBody
 collection vendorExtensions.dartOp.requirementAuth
 collection vendorExtensions.dartOp.responseSummaryDocs
 collection vendorExtensions.dartOp.returnDeserializers
-collection vendorExtensions.dartOp.returning
 collection vendorExtensions.dartOp.schemeAuth
 collection vendorExtensions.dartOp.scopeNotes
 collection vendorExtensions.dartOp.successRows
@@ -343,7 +341,6 @@ lambda kotlinString
 lambda tsString
 lambda phpSingleQuoted
 lambda rubyQuoted
-lambda dartString
 lambda swiftString
 lambda rustString
 lambda elixirString
@@ -701,16 +698,12 @@ collection vendorExtensions.decided.opExposedExtensions
 collection vendorExtensions.decided.opSignatureArgs
 collection vendorExtensions.go.accepts
 collection vendorExtensions.go.argumentDocs
-collection vendorExtensions.go.binaryStreams
 collection vendorExtensions.go.collectionFormats
 collection vendorExtensions.go.consumes
-collection vendorExtensions.go.deprecations
 collection vendorExtensions.go.errorResponses
 collection vendorExtensions.go.exactSuccesses
 collection vendorExtensions.go.examples
 collection vendorExtensions.go.externalDocs
-collection vendorExtensions.go.files
-collection vendorExtensions.go.jsonLinesStreams
 collection vendorExtensions.go.mediaRangePrefixes
 collection vendorExtensions.go.notesComments
 collection vendorExtensions.go.anyOfNotes
@@ -761,16 +754,11 @@ collection vendorExtensions.go.defaultVariants
 collection vendorExtensions.go.descriptions
 collection vendorExtensions.go.durationFields
 collection vendorExtensions.go.elements
-collection vendorExtensions.go.enums
-collection vendorExtensions.go.exclusiveUnions
 collection vendorExtensions.go.fieldViews
 collection vendorExtensions.go.fields
-collection vendorExtensions.go.inclusiveUnions
 collection vendorExtensions.go.inlineEnums
 collection vendorExtensions.go.maskedFields
 collection vendorExtensions.go.members
-collection vendorExtensions.go.objects
-collection vendorExtensions.go.open
 collection vendorExtensions.go.seededFields
 collection vendorExtensions.go.variantTypes
 collection vendorExtensions.go.variants
@@ -796,8 +784,6 @@ collection validatedProperties
 collection bearerFailures
 collection decided.clientRoundTripSchemaChunks
 collection first
-collection go.bearers
-collection go.deprecations
 collection go.metadataUrls
 collection go.parameters
 collection go.resolvedParameters
@@ -876,7 +862,6 @@ collection open
 collection options
 collection paths
 collection vendorExtensions.go.pageFlags
-collection vendorExtensions.go.scopes
 collection vendorExtensions.go.snippetParameters
 collection vendorExtensions.go.streamMethods
 collection vendorExtensions.go.fixedContentTypes
@@ -975,7 +960,6 @@ collection optionalFields
 collection fixedFields
 collection nullableFields
 collection descriptionDocs
-collection undescribedDocs
 collection collectionValues
 collection uncopiedValues
 collection byteValues
@@ -1049,7 +1033,6 @@ collection bearerParts
 collection digestParts
 collection environmentReaders
 collection credentials
-collection environmentNames
 collection baseArguments
 collection declaredStatuses
 collection familyParts
@@ -1427,6 +1410,9 @@ collection vendorExtensions.phpView.produces
 collection vendorExtensions.phpView.rangeChecks
 collection vendorExtensions.phpView.rangePrefixes
 collection vendorExtensions.phpView.recordSeparators
+collection vendorExtensions.phpView.authenticatedNotes
+collection vendorExtensions.phpView.anonymousNotes
+collection vendorExtensions.phpView.rawBodies
 collection vendorExtensions.phpView.serverSentEvents
 collection vendorExtensions.phpView.requiredContent
 collection vendorExtensions.phpView.requiredNullable
@@ -2232,6 +2218,7 @@ collection vendorExtensions.rubyOp.prefixes
 collection vendorExtensions.rubyOp.schemeAuths
 collection vendorExtensions.rubyOp.requirementAuths
 collection vendorExtensions.rubyOp.rawBodies
+collection vendorExtensions.rubyOp.recordSeparators
 collection vendorExtensions.rubyOp.typedErrorBlocks
 collection vendorExtensions.rubyOp.errorSchemas
 collection vendorExtensions.rubyOp.streamOnlyBlocks

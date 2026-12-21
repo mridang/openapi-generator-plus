@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 
 /** The lists the logicless templates of a scheme authenticator and of a schema error loop over. */
 final class JavaSchemeView {
@@ -43,7 +44,7 @@ final class JavaSchemeView {
             row.put("lead", arguments.isEmpty() ? "" : ", ");
             row.put("laterNull", arguments.isEmpty() ? "" : ", null");
             final boolean env = Boolean.TRUE.equals(param.get("hasEnv"));
-            row.put("environmentNames", env ? List.of(String.valueOf(param.get("envName"))) : List.of());
+            row.put("credentialDoc", credentialDoc(param.get("name"), env ? param.get("envName") : null));
             row.put("nullMark", env ? "@Nullable " : "");
             arguments.add(row);
         }
@@ -53,6 +54,23 @@ final class JavaSchemeView {
             superArguments.add(Map.of("value", value, "lead", superArguments.isEmpty() ? "" : ", "));
         }
         context.put("baseArguments", superArguments);
+    }
+
+    /**
+     * The text of the {@code @param} line of one credential, with its spec text escaped as the template did.
+     *
+     * @param name the name of the credential
+     * @param environmentName the environment variable that fills it when it is null, or null for none
+     * @return the description of the credential
+     */
+    static String credentialDoc(@Nullable Object name, @Nullable Object environmentName) {
+        final String base = "the " + escaped(name) + " credential";
+        return environmentName == null ? base : base + "; when {@code null} it is read from the {@code "
+                + escaped(environmentName) + "} environment variable";
+    }
+
+    private static String escaped(@Nullable Object value) {
+        return com.samskivert.mustache.Escapers.HTML.escape(String.valueOf(value));
     }
 
     /**

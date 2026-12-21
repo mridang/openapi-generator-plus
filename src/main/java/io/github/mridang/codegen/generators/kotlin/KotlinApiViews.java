@@ -496,7 +496,6 @@ final class KotlinApiViews {
         out.put("hasMore", OptionalBlock.when(OptionalBlock.isSet(paged.get("hasHasMore"))));
         out.put("itemsFromBody", OptionalBlock.when(OptionalBlock.isSet(paged.get("itemsFromBody"))));
         out.put("itemsFromProperty", OptionalBlock.when(!OptionalBlock.isSet(paged.get("itemsFromBody"))));
-        out.put("nextUrlIsUri", OptionalBlock.when(OptionalBlock.isSet(paged.get("nextUrlIsUri"))));
         out.put("nextUrlSuffix", nextUrlSuffix(OptionalBlock.isSet(paged.get("nextUrlIsUri"))));
     }
 

@@ -1,1 +1,10 @@
-{{{vendorExtensions.phpView.authNote}}}            {{{vendorExtensions.phpView.authArgument}}},
+{{#vendorExtensions.phpView.authenticatedNotes}}
+            /* The security requirement is passed below as scheme ids; null lets
+             * BaseApi pick the credential of the scheme the operation requires. */
+{{/vendorExtensions.phpView.authenticatedNotes}}
+{{#vendorExtensions.phpView.anonymousNotes}}
+            /* security:[] — explicitly unauthenticated; pass the NoAuth
+             * sentinel so BaseApi suppresses the client credential instead
+             * of falling back to it. */
+{{/vendorExtensions.phpView.anonymousNotes}}
+            {{{vendorExtensions.phpView.authArgument}}},

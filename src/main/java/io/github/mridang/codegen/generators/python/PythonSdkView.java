@@ -381,7 +381,6 @@ public final class PythonSdkView {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (int i = 0; i < items.size(); i++) {
             final Map<String, Object> row = copy(items.get(i));
-            row.put("pyMore", OptionalBlock.when(i < items.size() - 1));
             out.add(row);
         }
         return out;

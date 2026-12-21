@@ -83,7 +83,6 @@ public final class RustClientView {
             row.put("descriptionInString", RustTexts.inString(RustTexts.text(description)));
             final boolean variables = OptionalBlock.isSet(row.get("hasVariables"));
             row.put("withVariables", OptionalBlock.when(variables));
-            row.put("withoutVariables", OptionalBlock.when(!variables));
             row.put("noVariablesLiteral", variables ? "" : "HashMap::new()");
             row.put("variables", serverVariables(row.get("serverVariables")));
             final Object name = row.get("serverName");
@@ -101,7 +100,6 @@ public final class RustClientView {
             row.put("descriptionInString", RustTexts.inString(RustTexts.text(row.get("varDescription"))));
             final boolean enumerated = OptionalBlock.isSet(row.get("hasEnumValues"));
             row.put("enumerated", OptionalBlock.when(enumerated));
-            row.put("unrestricted", OptionalBlock.when(!enumerated));
             final List<Object> values = RustTexts.items(row.get("varEnumValues"));
             final String items = java.util.stream.IntStream.range(0, values.size())
                     .mapToObj(i -> "\"" + RustTexts.inString(RustTexts.text(values.get(i))) + "\".to_string()"

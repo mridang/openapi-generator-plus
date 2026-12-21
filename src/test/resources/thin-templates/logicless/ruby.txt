@@ -244,6 +244,7 @@ loop vendorExtensions.rubyOp.prefixes
 loop vendorExtensions.rubyOp.schemeAuths
 loop vendorExtensions.rubyOp.requirementAuths
 loop vendorExtensions.rubyOp.rawBodies
+loop vendorExtensions.rubyOp.recordSeparators
 loop vendorExtensions.rubyOp.typedErrorBlocks
 loop vendorExtensions.rubyOp.errorSchemas
 loop vendorExtensions.rubyOp.streamOnlyBlocks

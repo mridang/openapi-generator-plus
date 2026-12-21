@@ -228,7 +228,6 @@ class NodeOperationBlocksTest {
         blocks("[DONE]").operation(op);
         final Map<?, ?> view = (Map<?, ?>) Objects.requireNonNull(op.vendorExtensions.get("nodeView"));
         assertEquals("'[DONE]'", view.get("terminatorArgument"));
-        assertEquals("[DONE]", view.get("terminator"));
     }
 
     @Test

@@ -39,6 +39,14 @@ class RubyTemplateValuesTest {
     }
 
     @Test
+    void withoutTestsOnlyTheLibraryIsLinted() {
+        final Map<String, Object> properties = new HashMap<>(Map.of("generateTests", false));
+        RubyTemplateValues.putOptions(properties);
+        assertEquals(List.of(), properties.get("rubyTestBlocks"));
+        assertEquals("lib/", properties.get("rubyLintedPaths"));
+    }
+
+    @Test
     void theErrorParentFileIsRequiredOnlyWhenThereIsOne() {
         final Map<String, Object> properties = new HashMap<>();
         RubyTemplateValues.putOptions(properties);

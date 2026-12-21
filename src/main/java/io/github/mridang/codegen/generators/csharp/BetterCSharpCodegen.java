@@ -1403,6 +1403,15 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return "EqualityComparer<" + typeText() + ">.Default.Equals(this." + name + ", other." + name + ")";
         }
 
+        /** The C# expression that hashes the property: by its content, or as it is. */
+        public String hashTerm() {
+            final String name = name();
+            if (contentValues()) {
+                return "global::" + rootNamespace + ".ObjectSerializer.StructuralHashCode(this." + name + ")";
+            }
+            return "this." + name;
+        }
+
         /** What joins the comparison to the one after it: a line break and the and-operator, or nothing. */
         public String equalityJoin() {
             return separators() ? "\n                    && " : "";

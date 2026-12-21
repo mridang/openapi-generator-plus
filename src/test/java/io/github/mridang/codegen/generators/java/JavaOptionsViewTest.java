@@ -49,7 +49,8 @@ class JavaOptionsViewTest {
     @Test
     void theDocumentationIsTheDescriptionOrTheName() {
         assertEquals(List.of("Size."), decided(Map.of("description", "Size.")).get("descriptionDocs"));
-        assertEquals(YES, decided(Map.of()).get("undescribedDocs"));
+        assertEquals("Size.", decided(Map.of("description", "Size.", "paramName", "size")).get("paramDoc"));
+        assertEquals("the {@code size} parameter", decided(Map.of("paramName", "size")).get("paramDoc"));
         assertEquals(YES, decided(Map.of("deprecated", true)).get("deprecatedMarks"));
     }
 

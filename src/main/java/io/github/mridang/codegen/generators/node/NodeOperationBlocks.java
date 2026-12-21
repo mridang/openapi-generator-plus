@@ -403,7 +403,6 @@ final class NodeOperationBlocks {
         view.put("sseArgumentBlocks", OptionalBlock.when(sse));
         view.put("jsonLinesArgumentBlocks", OptionalBlock.when(!sse));
         view.put("recordSeparated", Boolean.toString(on(decided.get("streamRecordSeparated"))));
-        view.put("terminator", terminator);
     }
 
     /**

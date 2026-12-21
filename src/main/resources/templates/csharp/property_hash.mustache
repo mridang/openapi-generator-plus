@@ -1,1 +1,1 @@
-        hash.Add({{#vendorExtensions.cs.when.contentValues}}global::{{vendorExtensions.cs.rootNamespace}}.ObjectSerializer.StructuralHashCode(this.{{{vendorExtensions.cs.name}}}){{/vendorExtensions.cs.when.contentValues}}{{#vendorExtensions.cs.when.comparedValues}}this.{{{vendorExtensions.cs.name}}}{{/vendorExtensions.cs.when.comparedValues}});
+        hash.Add({{{vendorExtensions.cs.hashTerm}}});

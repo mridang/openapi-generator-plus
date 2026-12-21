@@ -419,7 +419,7 @@ final class RubyOperationValues {
         view.put("decodedBlocks", when(!call.callStreamsBinary()));
         view.put("sseBlocks", when(call.callStreamsSse()));
         view.put("streamInvoke", call.callStreamsSse() ? "invoke_api_for_sse" : "invoke_api_for_json_lines");
-        view.put("recordSeparatedArg", call.callStreamRecordSeparated() ? ",\n          record_separated: true" : "");
+        view.put("recordSeparators", when(call.callStreamRecordSeparated()));
         final boolean typed = call.callStreamTyped() && !decorators.isEmpty();
         view.put("itemLiteral", typed ? "'" + decorators.get("streamItem") + "'" : "nil");
         final boolean terminated = Boolean.TRUE.equals(properties.get("hasSseTerminator"));

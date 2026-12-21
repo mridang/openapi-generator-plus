@@ -38,7 +38,7 @@ public final class {{className}} {
      * Creates an options instance with the required parameters.
      *
 {{#requiredParams}}
-     * @param {{paramName}} {{#descriptionDocs}}{{{.}}}{{/descriptionDocs}}{{#undescribedDocs}}the {@code {{paramName}}} parameter{{/undescribedDocs}}
+     * @param {{paramName}} {{{paramDoc}}}
 {{/requiredParams}}
      */
     public {{className}}({{#requiredParams}}{{lead}}{{{nullMark}}}{{{dataType}}} {{paramName}}{{/requiredParams}}) {
@@ -61,7 +61,7 @@ public final class {{className}} {
      * <p>{{{.}}}
 {{/descriptionDocs}}
      *
-     * @param {{paramName}} {{#descriptionDocs}}{{{.}}}{{/descriptionDocs}}{{#undescribedDocs}}the {@code {{paramName}}} parameter{{/undescribedDocs}}
+     * @param {{paramName}} {{{paramDoc}}}
 {{#pluralExamples}}
      *     Example — {{{decidedDoc.docSummary}}}: {{{decidedDoc.docValue}}}
 {{/pluralExamples}}
