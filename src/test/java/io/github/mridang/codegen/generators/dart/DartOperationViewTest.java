@@ -358,8 +358,42 @@ class DartOperationViewTest {
     keys.put("successResponses", List.of(
         Map.of("isRange", true, "decodeText", "a"), Map.of("statusCode", "201", "decodeText", "b")));
     assertThat(view.successRows()).containsExactly(
-        Map.of("ranges", List.of(true), "statusCodes", List.of(), "decodeText", "a"),
-        Map.of("ranges", List.of(), "statusCodes", List.of("201"), "decodeText", "b"));
+        Map.of("statusTest", "statusCode >= 200 && statusCode < 300", "decodeText", "a"),
+        Map.of("statusTest", "statusCode == 201", "decodeText", "b"));
+  }
+
+  @Test
+  void theStreamAndContentTypeParametersFollowTheDeclaredConsumes() {
+    assertThat(view.streamParameters()).isEqualTo("StreamOptions? streamOptions");
+    assertThat(view.contentTypeParameter()).isEmpty();
+    assertThat(view.contentTypeArgument()).isEmpty();
+    keys.put("hasMultipleConsumes", true);
+    assertThat(view.streamParameters()).isEqualTo("String? requestContentType, StreamOptions? streamOptions");
+    assertThat(view.contentTypeParameter()).isEqualTo(", [String? requestContentType]");
+    assertThat(view.contentTypeArgument()).isEqualTo(", requestContentType");
+  }
+
+  @Test
+  void theOptionsDocSaysWhatTheOptionsCarry() {
+    assertThat(view.optionsDoc()).isEqualTo("options carrying the per-call timeout, headers and retry budget");
+    keys.put("hasOptionsParam", true);
+    assertThat(view.optionsDoc()).isEqualTo("options for query, header, form, and cookie parameters");
+  }
+
+  @Test
+  void theCallIsTheBinaryHelperOrTheTypedResultHelper() {
+    op.returnType = "Pet";
+    assertThat(view.invokeCall()).isEqualTo("invokeApiForResult<Pet>");
+    keys.put("streamsBinary", true);
+    assertThat(view.invokeCall()).isEqualTo("invokeApiForStream");
+  }
+
+  @Test
+  void theRawQueryOfAPageFetchIsDroppedWhenItHasItsOwnUrl() {
+    deco.put("optionsSafeAccess", "?");
+    assertThat(view.rawQueryArgument()).isEqualTo("options?.rawQuery");
+    keys.put("pagination", Map.of("isUrlPaged", true));
+    assertThat(view.rawQueryArgument()).isEqualTo("pageUrl != null ? null : options?.rawQuery");
   }
 
   @Test

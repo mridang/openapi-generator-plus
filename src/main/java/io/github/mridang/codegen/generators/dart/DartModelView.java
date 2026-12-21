@@ -23,6 +23,17 @@ import org.openapitools.codegen.CodegenProperty;
 @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "a template view, read when the template asks")
 public final class DartModelView {
 
+    /** The line break and indentation that join the terms of the equality operator. */
+    private static final String EQUALITY_LEAD = " &&\n        ";
+
+    private static final String EXTRA_INITIALIZER = " : _additionalProperties = additionalProperties";
+    private static final String EXTRA_EQUALITY_SCOPE = " (including the\n  /// additionalProperties map)";
+    private static final String EXTRA_DUMP_SCOPE = " and the additionalProperties map";
+    private static final String EXTRA_EQUALITY =
+            "const DeepCollectionEquality().equals(additionalProperties, other.additionalProperties)";
+    private static final String EXTRA_HASH = "const DeepCollectionEquality().hash(additionalProperties)";
+    private static final String EXTRA_DUMP = "additionalProperties: $additionalProperties";
+
     private final CodegenModel model;
     private final DocText docs;
     private final UnaryOperator<String> camelCase;
@@ -185,15 +196,35 @@ public final class DartModelView {
 
     private List<Map<String, Object>> fields() {
         final List<Map<String, Object>> out = new ArrayList<>();
-        final List<DecidedModel.Field> declared = decided().fields();
-        for (int i = 0; i < declared.size(); i++) {
-            final DecidedModel.Field field = declared.get(i);
-            out.add(field(field, i == declared.size() - 1));
+        for (final DecidedModel.Field field : decided().fields()) {
+            out.add(field(field));
         }
         return out;
     }
 
-    static Map<String, Object> field(DecidedModel.Field field, boolean last) {
+    /** The comparison of one declared field in the equality operator. */
+    static String equalityTerm(DecidedModel.Field field) {
+        // The parameter of operator == is named other, so a field of that name is read through this.
+        final String name = text(field.name());
+        final String receiver = "other".equals(field.name()) ? "this." : "";
+        return field.equality().content()
+                ? "const DeepCollectionEquality().equals(" + receiver + name + ", other." + name + ")"
+                : receiver + name + " == other." + name;
+    }
+
+    /** The hash of one declared field in hashCode. */
+    static String hashTerm(DecidedModel.Field field) {
+        final String name = text(field.name());
+        return field.equality().content() ? "const DeepCollectionEquality().hash(" + name + ")" : name;
+    }
+
+    /** The text one declared field prints in toString; a redacted field prints as stars. */
+    static String dumpTerm(DecidedModel.Field field) {
+        final String name = text(field.name());
+        return field.redacted() ? name + ": ***" : name + ": ${" + name + "}";
+    }
+
+    static Map<String, Object> field(DecidedModel.Field field) {
         final Map<String, Object> row = new HashMap<>();
         final boolean required = field.required();
         final boolean nullable = field.nullable();
@@ -205,7 +236,6 @@ public final class DartModelView {
         row.put("typeText", text(field.typeText()));
         row.put("bareType", text(field.bareType()));
         row.put("receiver", field.inherited() ? "super" : "this");
-        row.put("separator", last ? "" : ", ");
         row.put("constantDefaults", has(constant) ? List.of(text(constant)) : List.of());
         row.put("requiredParameters", OptionalBlock.when(!has(constant) && required));
         row.put("optionalParameters", OptionalBlock.when(!has(constant) && !required));
@@ -220,14 +250,56 @@ public final class DartModelView {
         row.put("strictWrites", OptionalBlock.when(field.strict()));
         row.put("looseWrites", OptionalBlock.when(!field.strict()));
         row.put("nullWrites", OptionalBlock.when(!field.strict() && field.writesNull()));
-        final boolean content = field.equality().content();
-        row.put("deepComparisons", OptionalBlock.when(content));
-        row.put("plainComparisons", OptionalBlock.when(!content));
-        // The parameter of operator == is named other, so a field of that name is read through this.
-        row.put("shadowedFields", OptionalBlock.when("other".equals(field.name())));
-        row.put("redactions", OptionalBlock.when(field.redacted()));
-        row.put("printed", OptionalBlock.when(!field.redacted()));
         return row;
+    }
+
+    /** Each term with the separator that follows it: ", " between terms and none after the last. */
+    static List<Map<String, Object>> separated(List<String> terms) {
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        for (int i = 0; i < terms.size(); i++) {
+            rows.add(Map.of("term", terms.get(i), "separator", i == terms.size() - 1 ? "" : ", "));
+        }
+        return rows;
+    }
+
+    /** One line of the equality operator per declared field and the extra properties, each joined by &&. */
+    private List<Map<String, Object>> equalities(DecidedModel view, boolean extra) {
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        for (final DecidedModel.Field field : view.fields()) {
+            rows.add(Map.of("lead", EQUALITY_LEAD, "term", equalityTerm(field)));
+        }
+        if (extra) {
+            rows.add(Map.of("lead", EQUALITY_LEAD, "term", EXTRA_EQUALITY));
+        }
+        return rows;
+    }
+
+    private static List<String> hashTerms(DecidedModel view, boolean extra) {
+        final List<String> terms = new ArrayList<>();
+        for (final DecidedModel.Field field : view.fields()) {
+            terms.add(hashTerm(field));
+        }
+        if (extra) {
+            terms.add(EXTRA_HASH);
+        }
+        return terms;
+    }
+
+    private static List<String> dumpTerms(DecidedModel view, boolean extra) {
+        final List<String> terms = new ArrayList<>();
+        for (final DecidedModel.Field field : view.fields()) {
+            terms.add(dumpTerm(field));
+        }
+        if (extra) {
+            terms.add(EXTRA_DUMP);
+        }
+        return terms;
+    }
+
+    /** The header of the class: abstract when it is the base of a discriminated allOf, and its parent. */
+    static String declaration(String classname, boolean extended, @Nullable String parent) {
+        return (extended ? "abstract " : "") + "class " + classname
+                + (has(parent) ? " extends " + parent : "") + " {";
     }
 
     /** The class the model declares, when it is an object. */
@@ -249,16 +321,20 @@ public final class DartModelView {
             nested.add(row);
         }
         out.put("nestedEnums", nested);
-        out.put("abstractions", OptionalBlock.when(view.extended()));
         final String parent = view.parent();
-        out.put("parents", has(parent) ? List.of(text(parent)) : List.of());
+        out.put("declaration", declaration(text(model.classname), view.extended(), parent));
         out.put("overrides", OptionalBlock.when(has(parent)));
         out.put("variables", variables());
         out.put("modelFields", fields());
         final boolean extra = has(view.additionalPropertiesType());
         final boolean hasFields = view.hasFields();
         out.put("extras", extra ? List.of(Map.of("extraType", extraType())) : List.of());
-        out.put("extraSeparators", OptionalBlock.when(extra && hasFields));
+        out.put("constructorInitializer", extra ? EXTRA_INITIALIZER : "");
+        out.put("equalityScope", extra ? EXTRA_EQUALITY_SCOPE : "");
+        out.put("dumpScope", extra ? EXTRA_DUMP_SCOPE : "");
+        out.put("equalities", equalities(view, extra));
+        out.put("hashes", separated(hashTerms(view, extra)));
+        out.put("dumps", separated(dumpTerms(view, extra)));
         out.put("fieldConstructors", OptionalBlock.when(hasFields));
         out.put("extraConstructors", OptionalBlock.when(!hasFields && extra));
         out.put("emptyConstructors", OptionalBlock.when(!hasFields && !extra));
