@@ -42,12 +42,12 @@ public final class GoSchemeView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(context);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this, context);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(context);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this, context);
     }
 
 
