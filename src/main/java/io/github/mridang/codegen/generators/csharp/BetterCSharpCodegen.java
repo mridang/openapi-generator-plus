@@ -1007,8 +1007,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** What a deprecated schema adds. */
-        public List<Boolean> deprecations() {
-            return when(decided().notedDeprecated());
+        public boolean deprecations() {
+            return (decided().notedDeprecated());
         }
 
 
@@ -1030,12 +1030,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
 
 
-        public List<Boolean> discriminated() {
-            return when(discriminator() != null);
+        public boolean discriminated() {
+            return (discriminator() != null);
         }
 
-        public List<Boolean> undiscriminated() {
-            return when(discriminator() == null);
+        public boolean undiscriminated() {
+            return (discriminator() == null);
         }
 
         @Nullable
@@ -1120,13 +1120,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The parameterless constructor of an abstract base that composes no base itself. */
-        public List<Boolean> baseConstructors() {
-            return when(decided().discriminatedBase() && !decided().composesBase());
+        public boolean baseConstructors() {
+            return (decided().discriminatedBase() && !decided().composesBase());
         }
 
         /** What an equality over no properties compares. */
-        public List<Boolean> emptyEqualities() {
-            return when(model.vars.isEmpty());
+        public boolean emptyEqualities() {
+            return (model.vars.isEmpty());
         }
 
         /** The flags of the shared views this view reads, by name, printed when they are set. */
@@ -1229,8 +1229,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The check that refuses a null this property was decoded with, when it takes none. */
-        public List<Boolean> decodeGuards() {
-            return when(!decided().inherited() && decided().guarded());
+        public boolean decodeGuards() {
+            return (!decided().inherited() && decided().guarded());
         }
 
         /** The flags of the shared views this view reads, by name, printed when they are set. */
@@ -1265,8 +1265,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
 
 
-        public List<Boolean> deprecations() {
-            return when(decided().deprecated());
+        public boolean deprecations() {
+            return (decided().deprecated());
         }
 
 
@@ -1274,17 +1274,17 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return decided().annotationLines();
         }
 
-        public List<Boolean> jsonRequireds() {
-            return when(decided().defaultText() == null && decided().required());
+        public boolean jsonRequireds() {
+            return (decided().defaultText() == null && decided().required());
         }
 
         /** The attribute that keeps a null on the wire. */
-        public List<Boolean> neverIgnores() {
+        public boolean neverIgnores() {
             final DecidedModel.Field field = decided();
             if (field.defaultText() != null || field.required()) {
-                return when(field.nullable());
+                return (field.nullable());
             }
-            return when(Boolean.TRUE.equals(property.vendorExtensions.get("writesNull")));
+            return (Boolean.TRUE.equals(property.vendorExtensions.get("writesNull")));
         }
 
         /** The default the property is initialised with, when it has one. */
@@ -1299,13 +1299,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The declaration of a property that checks for null through a backing field. */
-        public List<Boolean> guardedBodies() {
-            return when(decided().defaultText() == null && decided().guarded());
+        public boolean guardedBodies() {
+            return (decided().defaultText() == null && decided().guarded());
         }
 
         /** The declaration of a property with no default and no backing field. */
-        public List<Boolean> plainBodies() {
-            return when(decided().defaultText() == null && !decided().guarded());
+        public boolean plainBodies() {
+            return (decided().defaultText() == null && !decided().guarded());
         }
 
 
@@ -1320,22 +1320,22 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** What separates the property from the one after it. */
-        public List<Boolean> separators() {
-            return when(model.vars.indexOf(property) < model.vars.size() - 1);
+        public boolean separators() {
+            return (model.vars.indexOf(property) < model.vars.size() - 1);
         }
 
         /** The property is compared and hashed by its content. */
-        public List<Boolean> contentValues() {
-            return when(decided().equality().content());
+        public boolean contentValues() {
+            return (decided().equality().content());
         }
 
         /** The property is compared and hashed as it is. */
-        public List<Boolean> comparedValues() {
-            return when(!decided().equality().content());
+        public boolean comparedValues() {
+            return (!decided().equality().content());
         }
 
-        public List<Boolean> leadingSeparators() {
-            return when(model.vars.indexOf(property) != 0);
+        public boolean leadingSeparators() {
+            return (model.vars.indexOf(property) != 0);
         }
 
 
@@ -1516,13 +1516,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The documentation of an Options parameter that carries parameters of the operation. */
-        public List<Boolean> fieldOptionsDocs() {
-            return when(hasOptions() && hasFields());
+        public boolean fieldOptionsDocs() {
+            return (hasOptions() && hasFields());
         }
 
         /** The documentation of an Options parameter that carries only per-call settings. */
-        public List<Boolean> settingsOptionsDocs() {
-            return when(hasOptions() && !hasFields());
+        public boolean settingsOptionsDocs() {
+            return (hasOptions() && !hasFields());
         }
 
         /** The documentation of the content-type selector, holding the declared types. */
@@ -1628,13 +1628,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The body argument of an operation that sends nothing. */
-        public List<Boolean> noBodies() {
-            return when(!op.getHasFormParams() && op.bodyParam == null);
+        public boolean noBodies() {
+            return (!op.getHasFormParams() && op.bodyParam == null);
         }
 
         /** The accept argument of an operation that declares no response types. */
-        public List<Boolean> noAccepts() {
-            return when(op.produces == null || op.produces.isEmpty());
+        public boolean noAccepts() {
+            return (op.produces == null || op.produces.isEmpty());
         }
 
         /** The request content type of an operation that offers no choice of one. */
@@ -1644,13 +1644,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The argument line that carries the response type. */
-        public List<Boolean> typedResults() {
-            return when(!call().callStreamsAny() && call().callReturns());
+        public boolean typedResults() {
+            return (!call().callStreamsAny() && call().callReturns());
         }
 
         /** The argument line of a whole response that has no body type. */
-        public List<Boolean> untypedResults() {
-            return when(!call().callStreamsAny() && !call().callReturns());
+        public boolean untypedResults() {
+            return (!call().callStreamsAny() && !call().callReturns());
         }
 
         private boolean combines() {
@@ -1685,28 +1685,28 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The credential of an operation that is declared anonymous. */
-        public List<Boolean> anonymousAuths() {
-            return when(!op.hasAuthMethods && call().callAnonymous());
+        public boolean anonymousAuths() {
+            return (!op.hasAuthMethods && call().callAnonymous());
         }
 
         /** The credential of an operation that declares nothing about security. */
-        public List<Boolean> nullAuths() {
-            return when(!op.hasAuthMethods && !call().callAnonymous());
+        public boolean nullAuths() {
+            return (!op.hasAuthMethods && !call().callAnonymous());
         }
 
         /** The argument of a binary request body, which is sent as it is. */
-        public List<Boolean> rawBodies() {
-            return when(!op.getHasFormParams() && op.bodyParam != null && op.bodyParam.isBinary);
+        public boolean rawBodies() {
+            return (!op.getHasFormParams() && op.bodyParam != null && op.bodyParam.isBinary);
         }
 
         /** The argument of a stream whose items are text. */
-        public List<Boolean> textStreams() {
-            return when(call().callStreamOnly() && !call().callStreamTyped());
+        public boolean textStreams() {
+            return (call().callStreamOnly() && !call().callStreamTyped());
         }
 
         /** The argument of a stream whose records are separated by the record separator. */
-        public List<Boolean> recordSeparatedStreams() {
-            return when(call().callStreamOnly() && call().callStreamRecordSeparated());
+        public boolean recordSeparatedStreams() {
+            return (call().callStreamOnly() && call().callStreamRecordSeparated());
         }
 
         @Nullable
@@ -1716,13 +1716,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The method and the arguments of a list that follows a URL. */
-        public List<Boolean> urlPagedMethods() {
-            return when(Boolean.TRUE.equals(paging("isUrlPaged")));
+        public boolean urlPagedMethods() {
+            return (Boolean.TRUE.equals(paging("isUrlPaged")));
         }
 
         /** The method and the arguments of an operation that follows no URL. */
-        public List<Boolean> plainMethods() {
-            return when(!Boolean.TRUE.equals(paging("isUrlPaged")));
+        public boolean plainMethods() {
+            return (!Boolean.TRUE.equals(paging("isUrlPaged")));
         }
 
         /** The type of the Options object, nothing without one. */
@@ -1755,8 +1755,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The tags around the descriptions of the responses, when there is any. */
-        public List<Boolean> responseRemarks() {
-            return when(!rows(call().callResponseSummaries()).isEmpty());
+        public boolean responseRemarks() {
+            return (!rows(call().callResponseSummaries()).isEmpty());
         }
 
         /** The descriptions of the responses, as documentation text. */
@@ -1773,13 +1773,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** What an operation with servers of its own adds for the server argument. */
-        public List<Boolean> serverSelectors() {
-            return when(op.servers != null && !op.servers.isEmpty());
+        public boolean serverSelectors() {
+            return (op.servers != null && !op.servers.isEmpty());
         }
 
         /** The empty comment line before the examples, when there is any. */
-        public List<Boolean> exampleMarkers() {
-            return when(!rows(call().callExamples()).isEmpty());
+        public boolean exampleMarkers() {
+            return (!rows(call().callExamples()).isEmpty());
         }
 
         /** The declared examples of the operation, as documentation text. */
@@ -1797,8 +1797,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The empty comment line before the exposed extensions, when there is any. */
-        public List<Boolean> extensionMarkers() {
-            return when(!rows(call().callExposedExtensions()).isEmpty());
+        public boolean extensionMarkers() {
+            return (!rows(call().callExposedExtensions()).isEmpty());
         }
 
         /** The exposed extensions of the operation, as documentation text. */
@@ -1843,13 +1843,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
 
         /** What an operation with cookie parameters adds. */
-        public List<Boolean> cookieBlocks() {
-            return when(!op.cookieParams.isEmpty());
+        public boolean cookieBlocks() {
+            return (!op.cookieParams.isEmpty());
         }
 
         /** What an operation with form fields adds. */
-        public List<Boolean> formBlocks() {
-            return when(!op.formParams.isEmpty());
+        public boolean formBlocks() {
+            return (!op.formParams.isEmpty());
         }
 
 
@@ -1864,8 +1864,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The marker of a deprecated operation. */
-        public List<Boolean> deprecations() {
-            return when(call().callDeprecated());
+        public boolean deprecations() {
+            return (call().callDeprecated());
         }
 
 
@@ -1874,65 +1874,65 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
 
         /** The text of a list that pages by token. */
-        public List<Boolean> tokenPages() {
-            return when(pages("isToken"));
+        public boolean tokenPages() {
+            return (pages("isToken"));
         }
 
         /** The text of a list that pages by the id of an item. */
-        public List<Boolean> idPages() {
-            return when(pages("isId"));
+        public boolean idPages() {
+            return (pages("isId"));
         }
 
         /** The text of a list that pages by offset. */
-        public List<Boolean> offsetPages() {
-            return when(pages("isOffset"));
+        public boolean offsetPages() {
+            return (pages("isOffset"));
         }
 
         /** The text of a list that pages by page number. */
-        public List<Boolean> numberedPages() {
-            return when(pages("isPage"));
+        public boolean numberedPages() {
+            return (pages("isPage"));
         }
 
         /** The text of a list that follows the Link header. */
-        public List<Boolean> linkPages() {
-            return when(pages("isLink"));
+        public boolean linkPages() {
+            return (pages("isLink"));
         }
 
         /** The text of a list that follows a URL in the body. */
-        public List<Boolean> nextUrlPages() {
-            return when(pages("isBody"));
+        public boolean nextUrlPages() {
+            return (pages("isBody"));
         }
 
         /** The text for a method that takes an Options object. */
-        public List<Boolean> optionsArguments() {
-            return when(call().callSignature().stream().anyMatch(DecidedOperationView.Argument::argOptions));
+        public boolean optionsArguments() {
+            return (call().callSignature().stream().anyMatch(DecidedOperationView.Argument::argOptions));
         }
 
 
 
         /** The Options object of the first page, for a list that sends a cursor in it. */
-        public List<Boolean> cursorOptions() {
-            return when(!Boolean.TRUE.equals(paging("isUrlPaged")));
+        public boolean cursorOptions() {
+            return (!Boolean.TRUE.equals(paging("isUrlPaged")));
         }
 
         /** The text for a list whose pages say whether more follow. */
-        public List<Boolean> hasMoreFlags() {
-            return when(Boolean.TRUE.equals(paging("hasHasMore")));
+        public boolean hasMoreFlags() {
+            return (Boolean.TRUE.equals(paging("hasHasMore")));
         }
 
         /** The text for a counted list whose pages do not say whether more follow. */
-        public List<Boolean> noHasMoreFlags() {
-            return when(!Boolean.TRUE.equals(paging("hasHasMore")));
+        public boolean noHasMoreFlags() {
+            return (!Boolean.TRUE.equals(paging("hasHasMore")));
         }
 
         /** The member access of a page whose items are a property of it. */
-        public List<Boolean> itemsMembers() {
-            return when(!Boolean.TRUE.equals(paging("itemsFromBody")));
+        public boolean itemsMembers() {
+            return (!Boolean.TRUE.equals(paging("itemsFromBody")));
         }
 
         /** The conversion of a next URL that is declared as a Uri. */
-        public List<Boolean> uriNextUrls() {
-            return when(Boolean.TRUE.equals(paging("nextUrlIsUri")));
+        public boolean uriNextUrls() {
+            return (Boolean.TRUE.equals(paging("nextUrlIsUri")));
         }
 
         /** The summary as documentation text. */
@@ -1969,8 +1969,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The marker of a deprecated parameter. */
-        public List<Boolean> deprecations() {
-            return OptionalBlock.when(p.isDeprecated);
+        public boolean deprecations() {
+            return (p.isDeprecated);
         }
 
         /** The operation the parameter belongs to, as the message about a missing value names it. */
@@ -1998,8 +1998,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The check that this field of the Options object is set. */
-        public List<Boolean> requiredChecks() {
-            return OptionalBlock.when(p.required && !nullableQuery());
+        public boolean requiredChecks() {
+            return (p.required && !nullableQuery());
         }
 
         /** The check that a required query value that may be null is not the empty text. */
@@ -2022,8 +2022,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The empty-text check of a path parameter. */
-        public List<Boolean> emptyGuards() {
-            return OptionalBlock.when(flagged("guardsEmpty"));
+        public boolean emptyGuards() {
+            return (flagged("guardsEmpty"));
         }
 
         /** The examples of the parameter, as documentation text. */
@@ -2052,13 +2052,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
 
         /** A form field that is always sent. */
-        public List<Boolean> requiredFields() {
-            return OptionalBlock.when(p.required);
+        public boolean requiredFields() {
+            return (p.required);
         }
 
         /** A form field that is sent when it is set. */
-        public List<Boolean> optionalFields() {
-            return OptionalBlock.when(!p.required);
+        public boolean optionalFields() {
+            return (!p.required);
         }
 
         private DecidedParameter decided() {
@@ -2085,18 +2085,18 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** A header or cookie value written by the value serializer. */
-        public List<Boolean> styledValues() {
-            return OptionalBlock.when(!contentJson());
+        public boolean styledValues() {
+            return (!contentJson());
         }
 
         /** A path value that keeps reserved characters. */
-        public List<Boolean> reservedPaths() {
-            return OptionalBlock.when(!contentJson() && decided().pathAllowReserved());
+        public boolean reservedPaths() {
+            return (!contentJson() && decided().pathAllowReserved());
         }
 
         /** A path value written by the value serializer alone. */
-        public List<Boolean> styledPaths() {
-            return OptionalBlock.when(!contentJson() && !decided().pathAllowReserved());
+        public boolean styledPaths() {
+            return (!contentJson() && !decided().pathAllowReserved());
         }
 
         /** A deep object read from a dictionary. */
@@ -2122,8 +2122,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** A form field taken as it is. */
-        public List<Boolean> plainFields() {
-            return OptionalBlock.when(!OptionalBlock.isSet(decided().formStyled())
+        public boolean plainFields() {
+            return (!OptionalBlock.isSet(decided().formStyled())
                     && !OptionalBlock.isSet(decided().formAllowReserved()));
         }
 

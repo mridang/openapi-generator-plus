@@ -1,6 +1,6 @@
-{{#vendorExtensions.cs.requiredChecks}}
+{{#vendorExtensions.cs.when.requiredChecks}}
         RequireOption(options.{{{vendorExtensions.pascalName}}}, nameof(options) + "." + nameof(options.{{{vendorExtensions.pascalName}}}), "Missing the required parameter '{{{paramName}}}' when calling {{{vendorExtensions.cs.callName}}}");
-{{/vendorExtensions.cs.requiredChecks}}
+{{/vendorExtensions.cs.when.requiredChecks}}
 {{#vendorExtensions.cs.when.emptyNullableChecks}}
         if (options.{{{vendorExtensions.pascalName}}} is { Length: 0 })
         {

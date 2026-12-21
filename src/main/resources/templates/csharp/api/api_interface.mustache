@@ -18,22 +18,22 @@ public interface I{{classname}}
 {{#operation}}
 {{#vendorExtensions.cs.when.callStreamOnly}}
     /// <summary>The <c>{{operationId}}</c> operation as a stream of {{#vendorExtensions.cs.when.callStreamsSse}}server-sent events{{/vendorExtensions.cs.when.callStreamsSse}}{{#vendorExtensions.cs.when.callStreamsJsonLines}}JSON Lines items{{/vendorExtensions.cs.when.callStreamsJsonLines}}.</summary>
-{{#vendorExtensions.cs.deprecations}}
+{{#vendorExtensions.cs.when.deprecations}}
     [Obsolete("This operation is deprecated.")]
-{{/vendorExtensions.cs.deprecations}}
+{{/vendorExtensions.cs.when.deprecations}}
     {{builtin.Task}}<{{{returnType}}}> {{operationId}}StreamAsync({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.when.callSelectsContentType}}, string? requestContentType = null{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}{{#vendorExtensions.cs.when.callStreamOnly}}StreamOptions? streamOptions = null, {{/vendorExtensions.cs.when.callStreamOnly}}CancellationToken cancellationToken = default);
 {{/vendorExtensions.cs.when.callStreamOnly}}
 {{#vendorExtensions.cs.unless.callStreamOnly}}
     /// <summary>The <c>{{operationId}}</c> operation.</summary>
-{{#vendorExtensions.cs.deprecations}}
+{{#vendorExtensions.cs.when.deprecations}}
     [Obsolete("This operation is deprecated.")]
-{{/vendorExtensions.cs.deprecations}}
+{{/vendorExtensions.cs.when.deprecations}}
     {{builtin.Task}}{{#vendorExtensions.cs.opt.taskResults}}<{{{.}}}>{{/vendorExtensions.cs.opt.taskResults}} {{operationId}}Async({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.when.callSelectsContentType}}, string? requestContentType = null{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}CancellationToken cancellationToken = default);
 
     /// <summary>The <c>{{operationId}}</c> operation with its status code, headers and body.</summary>
-{{#vendorExtensions.cs.deprecations}}
+{{#vendorExtensions.cs.when.deprecations}}
     [Obsolete("This operation is deprecated.")]
-{{/vendorExtensions.cs.deprecations}}
+{{/vendorExtensions.cs.when.deprecations}}
     {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.when.callSelectsContentType}}, string? requestContentType = null{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}CancellationToken cancellationToken = default);
 {{#vendorExtensions.cs.when.callPaged}}
 {{>api/operation_pages_interface}}
