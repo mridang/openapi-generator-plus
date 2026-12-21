@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.swift;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * The optional parts of a generated Swift package, as lists of no items or one. The options are
@@ -48,5 +49,21 @@ public final class SwiftProjectView {
     /** One item when the license has no SPDX identifier. */
     public boolean namedLicense() {
         return when("licenseIsSpdx", false);
+    }
+
+    /** The license as the comment on the first line: its SPDX identifier, or its name. */
+    public String licenseComment() {
+        final String id = Objects.toString(properties.get("licenseId"), "");
+        return spdxLicense() ? "// SPDX-License-Identifier: " + id : "// License: " + id;
+    }
+
+    /** The phony targets of the examples, with a leading space, or none without examples. */
+    public String phonyExamples() {
+        return examples() ? " examples examples-run" : "";
+    }
+
+    /** The examples directory as an operand of swift format, with a leading space, or none. */
+    public String examplesOperand() {
+        return examples() ? " examples" : "";
     }
 }
