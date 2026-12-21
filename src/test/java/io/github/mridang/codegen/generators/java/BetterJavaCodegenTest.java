@@ -45,6 +45,16 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class BetterJavaCodegenTest {
 
+    @Test
+    @DisplayName("the formatter downloads google-java-format to a unique name and renames it into place")
+    void theFormatterDownloadsTheJarToAUniqueNameBeforeRenaming() {
+        final String commands = String.join("\n", new BetterJavaCodegen().getFormatterCommands());
+
+        assertTrue(commands.contains("mktemp /cache/gjf-1.28.0.jar.XXXXXX"));
+        assertTrue(commands.contains("mv \"$t\" /cache/gjf-1.28.0.jar"));
+        assertFalse(commands.contains("gjf-1.28.0.jar.part"));
+    }
+
     /* Bucket 4.8 — typeMapping + importMapping for java.time.LocalTime. */
     @Test
     void timeFormatMapsToLocalTime() {

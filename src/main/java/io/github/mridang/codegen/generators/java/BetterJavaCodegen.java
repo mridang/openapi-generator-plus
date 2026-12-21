@@ -410,11 +410,14 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         return new String[] {
             /* -f fails on an HTTP error rather than saving the error page as
              * /tmp/gjf.jar (which would later fail as a corrupt jar); --retry
-             * rides out transient GitHub-release hiccups; -S shows the error. */
-            "[ -f /cache/gjf-1.28.0.jar ] || { curl -fSL --retry 5 --retry-delay 2"
-                + " --retry-all-errors -o /cache/gjf-1.28.0.jar.part"
+             * rides out transient GitHub-release hiccups; -S shows the error.
+             * Every formatter container shares the cache volume and runs its shell
+             * as PID 1, so $$ is the same in all of them. mktemp gives each download
+             * its own name, and mv publishes a finished jar in one step. */
+            "[ -f /cache/gjf-1.28.0.jar ] || { t=$(mktemp /cache/gjf-1.28.0.jar.XXXXXX) && curl -fSL --retry 5 --retry-delay 2"
+                + " --retry-all-errors -o \"$t\""
                 + " https://github.com/google/google-java-format/releases/download/v1.28.0/google-java-format-1.28.0-all-deps.jar"
-                + " && mv /cache/gjf-1.28.0.jar.part /cache/gjf-1.28.0.jar; }",
+                + " && chmod 644 \"$t\" && mv \"$t\" /cache/gjf-1.28.0.jar || { rm -f \"$t\"; false; }; }",
             "cp /cache/gjf-1.28.0.jar /tmp/gjf.jar",
             GJF_REPLACE,
             /* A second pass: removing an unused import in the first pass can

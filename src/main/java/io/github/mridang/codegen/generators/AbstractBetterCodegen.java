@@ -1989,11 +1989,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                                 "Reserved words resource not found: "
                                                         + resourcePath),
                                         StandardCharsets.UTF_8))) {
-            return reader.lines()
-                    .map(String::trim)
-                    .filter(line -> !line.isEmpty() && !line.startsWith("#"))
-                    .map(line -> line.toLowerCase(Locale.ROOT))
-                    .collect(Collectors.toCollection(HashSet::new));
+            final Set<String> words =
+                    reader.lines()
+                            .map(String::trim)
+                            .filter(line -> !line.isEmpty() && !line.startsWith("#"))
+                            .map(line -> line.toLowerCase(Locale.ROOT))
+                            .collect(Collectors.toCollection(HashSet::new));
+            /* The set is kept in static constants of the language descriptors, so it is read-only. */
+            return Collections.unmodifiableSet(words);
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to load reserved words from " + resourcePath, e);
         }

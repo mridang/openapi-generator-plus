@@ -136,6 +136,17 @@ A file is done when petstore and matrix output are byte-identical (`etc/benchmar
 - If `docker ps` hangs, the Docker VMM has a wedged vCPU: container creation stalls and a restart of the daemon does not clear it. Stop, say so, and let the owner restart Docker; do not queue more runs behind it.
 - Read the newest log of the current run and check its mtime. A stale log from an earlier run once showed a green result for a gate that had not run.
 
+## Running two generator instances at once
+
+A parallel run builds one generator instance per spec, and each instance runs on one thread. Apart from the formatter slots and the cache of raw documents, which are safe to share, the generator keeps no state that two instances share, so the rules below are the whole contract for a caller.
+
+- Use one generator instance per spec per thread. An instance holds the state of one run, and it is not safe to use from two threads at once.
+- Give each instance its own absolute output folder. The default folder, `generated-code/<lang>`, is relative to the working directory, so two instances that keep it write into the same files.
+- Configure and generate on the same thread. The settings in `GlobalSettings` belong to the thread that set them, so a value set on one thread is not seen on another.
+- Call `GlobalSettings.reset()` on that thread after each generation. A pooled thread then starts the next job without the values left by the last one.
+- Pass a small `generationThreads` option in a parallel run. Each instance starts its own line-length pool, and the default is one thread per processor for every instance.
+- Expect the formatter containers to be shared. All instances use the same formatter cache volume, and `-Dformatter.parallelism` caps the formatter containers for the whole JVM, not for each instance.
+
 ## Layout
 
 | Path | What lives there | Edit it to change |
