@@ -398,7 +398,8 @@ class BetterPHPCodegenTest {
     }
 
     private static Object itemExpressionOf(String kind) {
-        return only(only(responseHeaders(kind, true), "headers"), "arrays").get("itemExpression");
+        return java.util.Objects.requireNonNull(
+                only(only(responseHeaders(kind, true), "headers"), "arrays").get("itemExpression"));
     }
 
     @Test
