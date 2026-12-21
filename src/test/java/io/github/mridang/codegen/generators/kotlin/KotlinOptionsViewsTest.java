@@ -150,4 +150,33 @@ class KotlinOptionsViewsTest {
         assertEquals(List.of(true), headersContext("X-Thing", false).get("scalarReaders"));
         assertEquals(List.of(), headersContext("Set-Cookie", true).get("scalarReaders"));
     }
+
+    @Test
+    void theFileOptInIsWrittenWithItsLineBreakOnlyWhenAnOptionIsAUuid() {
+        assertEquals("@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)\n", KotlinOptionsViews.fileOptIn(true));
+        assertEquals("", KotlinOptionsViews.fileOptIn(false));
+    }
+
+    @Test
+    void theNullMarkOfARequiredNullableParameterIsWrittenOnlyWhenItIsNullable() {
+        assertEquals("?", KotlinOptionsViews.nullMark(true));
+        assertEquals("", KotlinOptionsViews.nullMark(false));
+    }
+
+    @Test
+    void anOptionalBodyParameterWithoutADefaultIsInitializedToNull() {
+        assertEquals("null", KotlinOptionsViews.initializer(false, false, "x"));
+        assertEquals("null", KotlinOptionsViews.initializer(false, true, "x"));
+    }
+
+    @Test
+    void aStringDefaultOfAnOptionalBodyParameterIsQuoted() {
+        assertEquals("\"abc\"", KotlinOptionsViews.initializer(true, true, "abc"));
+    }
+
+    @Test
+    void aLiteralDefaultOfAnOptionalBodyParameterIsWrittenAsItIs() {
+        assertEquals("42", KotlinOptionsViews.initializer(true, false, "42"));
+        assertEquals("true", KotlinOptionsViews.initializer(true, false, true));
+    }
 }

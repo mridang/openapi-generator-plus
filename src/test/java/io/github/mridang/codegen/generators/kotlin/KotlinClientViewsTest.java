@@ -77,6 +77,14 @@ class KotlinClientViewsTest {
     }
 
     @Test
+    void theTestSourceLiteralsListTheExamplesOnlyWhenTheyAreGenerated() {
+        assertEquals("\"src/test/kotlin\", \"src/spec/kotlin\"", view(Map.of()).get("testSourceLiterals"));
+        assertEquals(
+                "\"src/test/kotlin\", \"src/spec/kotlin\", \"src/examples/kotlin\"",
+                view(Map.of("generateExamples", true)).get("testSourceLiterals"));
+    }
+
+    @Test
     void schemesAreSeparatedAndTheFirstIsAlsoOnItsOwn() {
         final Map<String, Object> out =
                 view(Map.of("clientSchemes", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))));
@@ -189,6 +197,19 @@ class KotlinClientViewsTest {
     }
 
     @Test
+    void thePageKeyTypeIsUnitForAUrlPagedCallAndTheCursorTypeOtherwise() {
+        final CodegenOperation url = new CodegenOperation();
+        url.vendorExtensions.put("op", Map.of("pagination", Map.of("isUrlPaged", true, "cursorType", "String")));
+        assertEquals("Unit", KotlinClientViews.call(url, null).get("pageKeyType"));
+        final CodegenOperation cursor = new CodegenOperation();
+        cursor.vendorExtensions.put("op", Map.of("pagination", Map.of("isUrlPaged", false, "cursorType", "String")));
+        assertEquals("String", KotlinClientViews.call(cursor, null).get("pageKeyType"));
+        final CodegenOperation unpaged = new CodegenOperation();
+        unpaged.vendorExtensions.put("op", Map.of("pagination", Map.of("isUrlPaged", false)));
+        assertEquals("", KotlinClientViews.call(unpaged, null).get("pageKeyType"));
+    }
+
+    @Test
     void anExampleIsShownOnlyWhenThereIsAnExampleOperation() {
         final Map<String, Object> data = new HashMap<>();
         assertEquals(List.of(true), view(data).get("noExamples"));
@@ -215,5 +236,51 @@ class KotlinClientViewsTest {
         assertEquals("lower.contains(\"key\") || lower.contains(\"secret\") || lower.contains(\"token\")",
                 KotlinClientViews.sensitiveWordTests(java.util.Set.of("token", "key", "secret")));
         assertEquals("", KotlinClientViews.sensitiveWordTests(java.util.Set.of()));
+    }
+
+    @Test
+    void anOptionalTextIsWrittenAsAQuotedLiteralOnlyWhenItIsSet() {
+        assertEquals("\"a\"", KotlinClientViews.quotedOrNull(true, "a"));
+        assertEquals("null", KotlinClientViews.quotedOrNull(false, "a"));
+    }
+
+    @Test
+    void aServerWithoutVariablesGetsAnEmptyMapLiteral() {
+        final Map<String, Object> row = KotlinClientViews.servers(
+                List.of(Map.of("serverUrl", "https://u", "hasVariables", false))).get(0);
+        assertEquals("emptyMap()", row.get("emptyVariableMap"));
+    }
+
+    @Test
+    void aServerWithVariablesGetsNoEmptyMapLiteral() {
+        final Map<String, Object> row = KotlinClientViews.servers(
+                List.of(Map.of("serverUrl", "https://u", "hasVariables", true, "serverVariables", List.of()))).get(0);
+        assertEquals("", row.get("emptyVariableMap"));
+    }
+
+    @Test
+    void aDescribedServerGetsItsDescriptionLiteral() {
+        final Map<String, Object> row = KotlinClientViews.servers(
+                List.of(Map.of("serverUrl", "https://u", "serverDescription", "d"))).get(0);
+        assertEquals("\"d\"", row.get("descriptionArgument"));
+    }
+
+    @Test
+    void anUndescribedServerGetsTheNullDescription() {
+        final Map<String, Object> row = KotlinClientViews.servers(List.of(Map.of("serverUrl", "https://u"))).get(0);
+        assertEquals("null", row.get("descriptionArgument"));
+    }
+
+    @Test
+    void aNamedServerGetsItsNameLiteral() {
+        final Map<String, Object> row = KotlinClientViews.servers(
+                List.of(Map.of("serverUrl", "https://u", "serverName", "n"))).get(0);
+        assertEquals("\"n\"", row.get("nameArgument"));
+    }
+
+    @Test
+    void anUnnamedServerGetsTheNullName() {
+        final Map<String, Object> row = KotlinClientViews.servers(List.of(Map.of("serverUrl", "https://u"))).get(0);
+        assertEquals("null", row.get("nameArgument"));
     }
 }

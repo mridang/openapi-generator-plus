@@ -237,19 +237,62 @@ final class KotlinModelViews {
         final Object deserializer = field.annotations().get("itemDeserializer");
         row.put("ktItemDeserializers", OptionalBlock.of(OptionalBlock.isSet(deserializer) ? deserializer : null));
         row.put("ktWritesNulls", OptionalBlock.of(writesNull(field)));
-        row.put("ktOverrides", OptionalBlock.when(field.inherited()));
-        final String text = field.defaultText();
-        row.put("ktDefaults", OptionalBlock.of(text));
-        row.put("ktNullDefaults", OptionalBlock.when(text == null && !field.required()));
-        row.put("ktRedacted", OptionalBlock.when(field.redacted()));
-        row.put("ktRendered", OptionalBlock.when(!field.redacted()));
+        row.put("ktOverride", overrideKeyword(field.inherited()));
+        row.put("ktInitializer", initializer(field.defaultText(), field.required()));
+        row.put("ktValue", valueText(field.redacted(), field.name()));
         final DecidedModel.Equality.Mode mode = field.equality().mode();
         final boolean present = field.required() && !field.nullable();
         row.put("ktEquality", Map.of(equalityKey(mode, present), List.of(true)));
         row.put("ktHash", Map.of(hashKey(mode, present), List.of(true)));
-        // The parameter of equals is named other, so a property of that name is read through this.
-        row.put("ktReceivers", OptionalBlock.when("other".equals(field.name())));
+        row.put("receiver", receiver(field.name()));
         return row;
+    }
+
+    /**
+     * The keyword that starts the declaration of a property in the data class.
+     *
+     * @param inherited whether the property is inherited from a parent model
+     * @return {@code "override "} for an inherited property, otherwise the empty string
+     */
+    static String overrideKeyword(boolean inherited) {
+        return inherited ? "override " : "";
+    }
+
+    /**
+     * The initializer of a property in the data class, printed after its type.
+     *
+     * @param defaultText the default value as Kotlin text, or null when there is none
+     * @param required whether the property is required
+     * @return {@code " = "} and the default, {@code " = null"} for an optional property with no default, or
+     *     the empty string for a required property with no default
+     */
+    static String initializer(@Nullable String defaultText, boolean required) {
+        if (defaultText != null) {
+            return " = " + defaultText;
+        }
+        return required ? "" : " = null";
+    }
+
+    /**
+     * The value a toString line prints for a property: a mask for a redacted one, the rendered value otherwise.
+     *
+     * @param redacted whether the property is redacted from the string form
+     * @param name the name of the property
+     * @return the Kotlin expression of the value
+     */
+    static String valueText(boolean redacted, String name) {
+        return redacted ? "\"***\"" : "renderForToString(" + name + ")";
+    }
+
+    /**
+     * The text that reads a property in the equals method. The parameter of equals is named other, so a
+     * property of that name is read through this.
+     *
+     * @param name the name of the property
+     * @return "this." for a property named other, otherwise the empty string
+     */
+    static String receiver(@Nullable String name) {
+        return "other".equals(name) ? "this." : "";
     }
 
     /**

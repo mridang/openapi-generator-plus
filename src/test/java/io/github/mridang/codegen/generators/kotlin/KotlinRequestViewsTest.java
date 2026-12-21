@@ -225,4 +225,16 @@ class KotlinRequestViewsTest {
                         "headersExpression", "linkedMapOf()",
                         "nestedArguments", List.of("ValueSerializer.nestedEncoding(mapOf(), listOf(), null)"))));
     }
+
+    @Test
+    void aReservedPathValueOpensItsWrapperOnlyWhenItAllowsReservedCharacters() {
+        assertEquals("ValueSerializer.allowReservedInPath(", KotlinRequestViews.reservedOpen(true));
+        assertEquals("", KotlinRequestViews.reservedOpen(false));
+    }
+
+    @Test
+    void aReservedPathValueClosesItsWrapperOnlyWhenItAllowsReservedCharacters() {
+        assertEquals(")", KotlinRequestViews.reservedClose(true));
+        assertEquals("", KotlinRequestViews.reservedClose(false));
+    }
 }

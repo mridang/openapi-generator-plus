@@ -32,7 +32,7 @@ open class {{className}}(
     cause: Throwable? = null,
     requestMethod: String? = null,
     requestPath: String? = null
-) : {{parentClassName}}({{#ktFamilies}}statusCode, {{/ktFamilies}}message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath) {
+) : {{parentClassName}}({{{superStatusArgument}}}message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath) {
     /** The response body decoded as [{{schemaName}}], or null if it is not available. */
     override val errorBody: {{schemaName}}?
         get() = super.errorBody as {{schemaName}}?
