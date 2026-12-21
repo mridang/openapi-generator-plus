@@ -226,6 +226,8 @@ final class RubyOperationValues {
         row.put("parameterBlocks", when(parameters));
         final boolean optional = Boolean.TRUE.equals(argument.get("nullable"));
         row.put("optionals", when(optional));
+        row.put("optionDoc", "per-call options: the optional timeout, headers and max_retries"
+                + (parameters ? ", plus the query, header, form and cookie parameters" : ""));
         return row;
     }
 
@@ -379,6 +381,7 @@ final class RubyOperationValues {
         view.put("pageDeclParams", params + selector + ", page_url: nil");
         view.put("callArgs", names + selectorArg + keywordArg);
         view.put("pageCallArgs", names + selectorArg);
+        view.put("pagedContentArg", selectorArg);
     }
 
     /** One argument as a method signature declares it, from its decided slot. */
@@ -418,12 +421,12 @@ final class RubyOperationValues {
         view.put("decodedBlocks", when(!call.callStreamsBinary()));
         view.put("sseBlocks", when(call.callStreamsSse()));
         view.put("streamInvoke", call.callStreamsSse() ? "invoke_api_for_sse" : "invoke_api_for_json_lines");
-        view.put("recordSeparatedBlocks", when(call.callStreamRecordSeparated()));
+        view.put("recordSeparatedArg", call.callStreamRecordSeparated() ? ",\n          record_separated: true" : "");
         final boolean typed = call.callStreamTyped() && !decorators.isEmpty();
         view.put("itemLiteral", typed ? "'" + decorators.get("streamItem") + "'" : "nil");
         final boolean terminated = Boolean.TRUE.equals(properties.get("hasSseTerminator"));
         view.put("terminatorLiteral", terminated ? "'" + properties.get("sseTerminator") + "'" : "nil");
-        putAuthenticator(view, call);
+        putAuthenticator(view, call, properties);
         putSuccess(view, op, call);
         view.put("typedErrorBlocks", when(call.callTypedErrors()));
         final List<Map<String, Object>> errors = new ArrayList<>();
@@ -447,10 +450,12 @@ final class RubyOperationValues {
                 : call.callReturns() ? (op.returnType == null ? "" : op.returnType) : "nil");
     }
 
-    private static void putAuthenticator(final Map<String, Object> view, final DecidedOperationView call) {
+    private static void putAuthenticator(final Map<String, Object> view, final DecidedOperationView call,
+            final Map<?, ?> properties) {
         final boolean named = call.callNamesSchemes();
-        view.put("noAuthBlocks", when(!named && call.callAnonymous()));
-        view.put("defaultAuthBlocks", when(!named && !call.callAnonymous()));
+        final String module = Objects.toString(properties.get("moduleName"), "");
+        view.put("anonymousAuthArg", named ? "" : call.callAnonymous()
+                ? "::" + module + "::Api::BaseApi::NO_AUTH" : "nil");
         List<Map<String, Object>> single = List.of();
         List<Map<String, Object>> combined = List.of();
         if (named && !call.callCombinesSchemes()) {

@@ -559,7 +559,7 @@ module {{moduleName}}
       # @return [{{classname}}] the copy
       # @raise [ArgumentError] if a key is not an attribute of this model
       def with(**changes)
-        known = self.class::ATTRIBUTE_MAP.keys{{#vendorExtensions.rubyM.additionals}} + [:additional_properties]{{/vendorExtensions.rubyM.additionals}}
+        known = self.class::ATTRIBUTE_MAP.keys{{{vendorExtensions.rubyM.knownSuffix}}}
         unknown = changes.keys - known
         raise ArgumentError, "Unknown attribute for {{classname}}: #{unknown.join(', ')}" unless unknown.empty?
 
@@ -689,7 +689,7 @@ module {{moduleName}}
       {{#emptyDefaults}}
       {{name}}_default = {{{.}}} #: {{{storedSignatureType}}}
       {{/emptyDefaults}}
-      attribute :{{{name}}}, {{#instanceTypes}}Types::Instance(::{{moduleName}}::Models::{{{typeText}}}){{/instanceTypes}}{{#anyTypes}}Types::Any{{/anyTypes}}{{#requiredTypes}}Types::Required{{/requiredTypes}}{{#optionalTypes}}.optional{{/optionalTypes}}{{#omittableTypes}}.meta(omittable: true){{/omittableTypes}}{{#storedDefaults}}.default({{{name}}}_default.freeze){{/storedDefaults}}{{#literalDefaults}}.default({{{.}}}){{/literalDefaults}}
+      attribute :{{{name}}}, {{#instanceTypes}}Types::Instance(::{{moduleName}}::Models::{{{typeText}}}){{/instanceTypes}}{{{attributeTail}}}
       {{/decidedFields}}
       {{/vendorExtensions.rubyM.attributes}}
     end

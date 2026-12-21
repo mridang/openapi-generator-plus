@@ -317,6 +317,7 @@ final class RubyModelValues {
             open = List.of(additional(decided));
         }
         view.put("additionals", open);
+        view.put("knownSuffix", isSet(additional) ? " + [:additional_properties]" : "");
     }
 
     private static Map<String, Object> additional(final DecidedModel decided) {
@@ -366,14 +367,22 @@ final class RubyModelValues {
         row.put("emptyDefaults", OptionalBlock.of(field.emptyDefault() ? text(field.unfrozenDefaultText()) : null));
         final boolean tuple = field.shape() != null && field.shape().tuple();
         row.put("instanceTypes", when(tuple));
-        row.put("anyTypes", when(!tuple && (!field.required() || field.nullable())));
-        row.put("requiredTypes", when(!tuple && field.required() && !field.nullable()));
-        row.put("optionalTypes", when(!field.required() || (tuple && field.nullable())));
-        row.put("omittableTypes", when(!field.required()));
+        final boolean any = !tuple && (!field.required() || field.nullable());
+        final boolean required = !tuple && field.required() && !field.nullable();
+        final boolean optional = !field.required() || (tuple && field.nullable());
+        final boolean omittable = !field.required();
+        row.put("anyTypes", when(any));
+        row.put("requiredTypes", when(required));
+        row.put("optionalTypes", when(optional));
+        row.put("omittableTypes", when(omittable));
         final String declared = field.defaultText();
         final boolean defaulted = isSet(declared);
         row.put("storedDefaults", when(defaulted && field.emptyDefault()));
         row.put("literalDefaults", OptionalBlock.of(defaulted && !field.emptyDefault() ? declared : null));
+        row.put("attributeTail", (any ? "Types::Any" : "") + (required ? "Types::Required" : "")
+                + (optional ? ".optional" : "") + (omittable ? ".meta(omittable: true)" : "")
+                + (defaulted && field.emptyDefault() ? ".default(" + text(field.name()) + "_default.freeze)" : "")
+                + (defaulted && !field.emptyDefault() ? ".default(" + declared + ")" : ""));
         return row;
     }
 }

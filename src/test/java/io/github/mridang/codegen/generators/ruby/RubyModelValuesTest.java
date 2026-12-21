@@ -261,6 +261,27 @@ class RubyModelValuesTest {
     }
 
     @Test
+    void theKnownKeysAddTheAdditionalPropertiesOnlyWhenTheModelHasThem() {
+        assertEquals("", view(decided(pet()), null).get("knownSuffix"));
+        final Schema<?> schema = pet();
+        schema.setAdditionalProperties(string("uuid"));
+        assertEquals(" + [:additional_properties]", view(decided(schema), null).get("knownSuffix"));
+    }
+
+    @Test
+    void theAttributeTypeTailFollowsTheFieldFlags() {
+        final DecidedModel.Field field = decided(pet()).fields().get(0);
+        assertEquals("Types::Required", RubyModelValues.field(decided(pet("name")).fields().get(0))
+                .get("attributeTail"));
+        assertEquals("Types::Any.optional.meta(omittable: true)", RubyModelValues.field(field).get("attributeTail"));
+        assertEquals("Types::Any.optional.meta(omittable: true).default('x')",
+                RubyModelValues.field(field.withDefault("'x'")).get("attributeTail"));
+        final Map<String, Object> stored = RubyModelValues.field(field.withDefault("[]").emptyDefault(true));
+        assertEquals("Types::Any.optional.meta(omittable: true).default(" + stored.get("name") + "_default.freeze)",
+                stored.get("attributeTail"));
+    }
+
+    @Test
     void aDeclaredDefaultIsWrittenAsItIsAndAnEmptyOneFromItsVariable() {
         final DecidedModel.Field field = decided(pet()).fields().get(0);
         assertEquals(List.of("'x'"), RubyModelValues.field(field.withDefault("'x'")).get("literalDefaults"));

@@ -284,15 +284,51 @@ class RubyOperationValuesTest {
     }
 
     @Test
-    void anOperationWithoutSchemesUsesTheDefaultOrNoAuthenticator() {
-        assertEquals(YES, decide(operation(), Map.of()).get("defaultAuthBlocks"));
+    void anOperationWithoutSchemesUsesTheDefaultAuthenticator() {
+        assertEquals("nil", decide(operation(), Map.of(), Map.of("moduleName", "Petstore")).get("anonymousAuthArg"));
     }
 
     @Test
-    void anAnonymousOperationUsesNoAuthenticator() {
-        final Map<?, ?> view = decide(operation(), Map.of("securityNone", true));
-        assertEquals(YES, view.get("noAuthBlocks"));
-        assertEquals(NO, view.get("defaultAuthBlocks"));
+    void anAnonymousOperationUsesNoAuthOfItsModule() {
+        assertEquals("::Petstore::Api::BaseApi::NO_AUTH", decide(operation(), Map.of("securityNone", true),
+                Map.of("moduleName", "Petstore")).get("anonymousAuthArg"));
+    }
+
+    @Test
+    void anOperationThatNamesSchemesWritesNoAnonymousAuthArgument() {
+        final Map<?, ?> view = decide(operation(), Map.of("hasSecuritySchemes", true,
+                "securitySchemeOrder", List.of(Map.of("schemeId", "a"))), Map.of("moduleName", "Petstore"));
+        assertEquals("", view.get("anonymousAuthArg"));
+    }
+
+    @Test
+    void theRecordSeparatedStreamWritesItsKeyword() {
+        assertEquals(",\n          record_separated: true",
+                decide(operation(), Map.of("streamRecordSeparated", true)).get("recordSeparatedArg"));
+        assertEquals("", decide(operation(), Map.of()).get("recordSeparatedArg"));
+    }
+
+    @Test
+    void thePagedCallsPassTheContentTypeOnlyWhenItIsOpen() {
+        assertEquals(", request_content_type: request_content_type",
+                decide(withFlags(true, false), Map.of()).get("pagedContentArg"));
+        assertEquals("", decide(operation(), Map.of()).get("pagedContentArg"));
+        assertEquals(", request_content_type: nil", decide(withFlags(true, false), Map.of()).get("urlPagedDeclParams"));
+        assertEquals("", decide(operation(), Map.of()).get("urlPagedDeclParams"));
+    }
+
+    @Test
+    void theOptionsDocumentationNamesTheParametersOnlyWhenTheOperationAcceptsThem() {
+        final Map<String, Object> decorators = new HashMap<>();
+        decorators.put("signatureArgs", List.of(argument("", List.of("ListPetsOptions"), List.of(), true)));
+        final Map<?, ?> plain = decide(operation(), decorators);
+        assertEquals("per-call options: the optional timeout, headers and max_retries",
+                ((Map<?, ?>) ((List<?>) plain.get("options")).get(0)).get("optionDoc"));
+        decorators.put("hasOptionsParam", true);
+        final Map<?, ?> parameters = decide(operation(), decorators);
+        assertEquals("per-call options: the optional timeout, headers and max_retries, plus the query, header,"
+                + " form and cookie parameters",
+                ((Map<?, ?>) ((List<?>) parameters.get("options")).get(0)).get("optionDoc"));
     }
 
     @Test
