@@ -990,10 +990,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return Objects.requireNonNull((DecidedModel) model.vendorExtensions.get("decided"));
         }
 
-        private static List<Boolean> when(boolean printed) {
-            return OptionalBlock.when(printed);
-        }
-
         /** The documentation of the schema, when it has a description. */
         public List<CSharpXmlText> descriptionTexts() {
             return docTexts(model.description);
@@ -1202,10 +1198,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         private DecidedModel.Field decided() {
             return Objects.requireNonNull((DecidedModel.Field) property.vendorExtensions.get("decided"));
-        }
-
-        private static List<Boolean> when(boolean printed) {
-            return OptionalBlock.when(printed);
         }
 
         public String rootNamespace() {
@@ -1733,10 +1725,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 }
             }
             return "";
-        }
-
-        private static List<Boolean> when(boolean printed) {
-            return OptionalBlock.when(printed);
         }
 
         /** The remarks of the operation, when it has notes. */

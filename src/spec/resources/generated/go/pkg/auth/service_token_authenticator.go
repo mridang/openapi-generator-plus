@@ -27,7 +27,7 @@ func (a ServiceTokenAuthenticator) GoString() string {
 //   - SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN for token
 //
 // A credential found in neither place returns an error that matches
-// ErrMissingCredential, naming the variable.
+// ErrMissingCredential and ErrInvalidBearerToken, naming the variable.
 // Any other error comes from the BearerAuthenticator constructor, when a credential is
 // invalid. Match it with errors.Is.
 func NewServiceTokenAuthenticator(host string, token string) (*ServiceTokenAuthenticator, error) {
@@ -36,6 +36,19 @@ func NewServiceTokenAuthenticator(host string, token string) (*ServiceTokenAuthe
 		return nil, fmt.Errorf("%w: %w", err, ErrInvalidBearerToken)
 	}
 	inner, err := NewBearerAuthenticator(host, token)
+	if err != nil {
+		return nil, err
+	}
+	return &ServiceTokenAuthenticator{
+		BearerAuthenticator: inner,
+	}, nil
+}
+
+// NewServiceTokenAuthenticatorWithProvider creates the authenticator with a token that
+// provider returns for every request, so a token that rotates is always
+// current. The environment is not read. The provider must not be nil.
+func NewServiceTokenAuthenticatorWithProvider(host string, provider TokenProvider) (*ServiceTokenAuthenticator, error) {
+	inner, err := NewBearerAuthenticatorWithProvider(host, provider)
 	if err != nil {
 		return nil, err
 	}
