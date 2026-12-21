@@ -599,6 +599,22 @@ public final class SwiftOperationView {
         return io.github.mridang.codegen.generators.DecidedFlags.value(this);
     }
 
+    /** The closure that decodes one item of a stream: the text, the typed item or the tuple box, or none. */
+    public String streamDecoder() {
+        if (untypedStreams()) {
+            return "{ (text: String) -> String in text }";
+        }
+        final String typed = typedStreams();
+        if (OptionalBlock.isSet(typed)) {
+            return "{ try BaseApi.decodeStreamItem($0, as: " + typed + ".self) }";
+        }
+        final String tuple = tupleStreams();
+        if (OptionalBlock.isSet(tuple)) {
+            return "{ try BaseApi.decodeStreamItem($0, as: " + tuple + "TupleBox.self).value }";
+        }
+        return "";
+    }
+
     /** The type of the items of a stream, when they are decoded through a tuple box. */
     @javax.annotation.Nullable
     public String tupleStreams() {

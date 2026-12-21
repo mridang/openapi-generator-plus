@@ -193,6 +193,16 @@ class SwiftOperationViewTest {
     }
 
     @Test
+    void theStreamDecoderIsTheClosureOfItsItemKind() {
+        assertEquals("{ (text: String) -> String in text }", view.streamDecoder());
+        decorators.put("streamTyped", true);
+        decorators.put("streamItem", "Pair");
+        assertEquals("{ try BaseApi.decodeStreamItem($0, as: Pair.self) }", view.streamDecoder());
+        decorators.put("streamsTuple", true);
+        assertEquals("{ try BaseApi.decodeStreamItem($0, as: PairTupleBox.self).value }", view.streamDecoder());
+    }
+
+    @Test
     void oneStyleOfPagingIsChosen() {
         decorators.put("pagination", Map.of("isToken", true, "itemsPropertyName", "items"));
         assertEquals(true, view.tokenPaging());
