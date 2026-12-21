@@ -142,7 +142,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
 {{/exClassVariants}}
   @doc "Build the appropriate type from data."
-  @spec build({{#opt.exDiscriminators}}map() | list() | nil{{/opt.exDiscriminators}}{{#when.exUndiscriminated}}term(){{/when.exUndiscriminated}}) :: term()
+  @spec build({{{exBuildTypespec}}}) :: term()
   {{#opt.exDiscriminators}}
   # The discriminator is read by key, which only a JSON object supports; any
   # other non-nil value is a wire-shape failure, not a raw Access error.

@@ -22,6 +22,24 @@ class ElixirModelBlocksTest {
 
     private final CodegenModel model = new CodegenModel();
 
+    private ElixirModelBlocks discriminated(String name) {
+        final ObjectSchema base = new ObjectSchema();
+        base.addProperty("kind", new StringSchema());
+        final io.swagger.v3.oas.models.media.Discriminator discriminator =
+                new io.swagger.v3.oas.models.media.Discriminator();
+        discriminator.setPropertyName("kind");
+        base.setDiscriminator(discriminator);
+        final ObjectSchema legs = new ObjectSchema();
+        legs.addProperty("legs", new StringSchema());
+        final io.swagger.v3.oas.models.media.ComposedSchema child =
+                new io.swagger.v3.oas.models.media.ComposedSchema();
+        child.setAllOf(List.of(io.github.mridang.codegen.generators.helpers.ModelFixtures.ref("Animal"), legs));
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Animal", base);
+        components.put("Dog", child);
+        return of(components, name);
+    }
+
     private ElixirModelBlocks blocks(String name) {
         final Map<String, Schema<?>> components = new LinkedHashMap<>();
         final ObjectSchema owner = new ObjectSchema();
@@ -38,11 +56,21 @@ class ElixirModelBlocksTest {
         final IntegerSchema level = new IntegerSchema();
         level.setEnum(List.of(1, 2));
         components.put("Level", level);
+        return of(components, name);
+    }
+
+    private ElixirModelBlocks of(Map<String, Schema<?>> components, String name) {
         final DecidedModel decided = Objects.requireNonNull(
                 SharedModelGenerator.generate(components, ElixirModelDescriptor.DESCRIPTOR)
                         .models().get(ModelId.of(name)));
         model.vendorExtensions.put("decided", decided);
         return new ElixirModelBlocks(model, text -> "<" + text + ">");
+    }
+
+    @Test
+    void theBuildArgumentIsTheUnionTypesOnlyWithADiscriminator() {
+        assertThat(blocks("Owner").exBuildTypespec()).isEqualTo("term()");
+        assertThat(discriminated("Animal").exBuildTypespec()).isEqualTo("map() | list() | nil");
     }
 
     @Test

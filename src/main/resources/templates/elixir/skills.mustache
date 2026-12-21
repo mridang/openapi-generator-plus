@@ -283,7 +283,7 @@ Every failure the SDK raises or returns is one of the exceptions listed by `{{mo
 
 {{#ex.firstCalls}}```elixir file
 defmodule ErrorHandling do
-  def {{operationId}}_or_report(client{{#exArguments}}, {{#exPathNames}}{{paramName}}{{/exPathNames}}{{#exBodyNames}}{{paramName}}{{/exBodyNames}}{{#exRequiredOptions}}options{{/exRequiredOptions}}{{#exDefaultedOptions}}options \\ nil{{/exDefaultedOptions}}{{/exArguments}}) do
+  def {{operationId}}_or_report(client{{#exArguments}}, {{exArgumentText}}{{/exArguments}}) do
     case {{moduleName}}.Api.{{classname}}.{{operationId}}(client.{{clientPropertyName}}{{#exArguments}}, {{paramName}}{{/exArguments}}) do
       {:ok, result} ->
         IO.inspect(result)

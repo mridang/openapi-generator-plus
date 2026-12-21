@@ -266,7 +266,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
 {{#ex.scopedOperations}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#exScopes}}{{{.}}}{{/exScopes}}{{#exUnscoped}}none{{/exUnscoped}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{exScopeText}}} |
 {{/ex.scopedOperations}}
 
 ### Security schemes

@@ -197,14 +197,12 @@ loop exAlternatives
 loop exAncestorClassNamesSeparated
 loop exArguments
 loop exBasics
-loop exBodyNames
 loop exBreaks
 loop exCallSettingsOnlyNotes
 loop exClassVariants
 loop exConstraintProps
 loop exCredentials
 loop exDeclared
-loop exDefaultedOptions
 loop exDefaults
 loop exDeprecations
 loop exDescriptionDocs
@@ -236,12 +234,10 @@ loop exNoName
 loop exNoVariables
 loop exNullWrittenFields
 loop exNullables
-loop exPathNames
 loop exPlainTypes
 loop exPrefixes
 loop exReadOnlys
 loop exRequiredNullableFields
-loop exRequiredOptions
 loop exRequiredValueFields
 loop exRows
 loop exSchemaNames

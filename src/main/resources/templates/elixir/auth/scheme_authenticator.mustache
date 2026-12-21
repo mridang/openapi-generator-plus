@@ -32,7 +32,7 @@ defmodule {{package}}.{{className}} do
   @doc """
   Creates an authenticator for the `{{{schemeName}}}` security scheme.
   """
-  def new({{#constructorParams}}{{name}}{{#exDefaults}} \\ nil{{/exDefaults}}{{spacedComma}}{{/constructorParams}}) do
+  def new({{#constructorParams}}{{paramText}}{{spacedComma}}{{/constructorParams}}) do
 {{#exCredentials}}
     {{name}} = {{moduleName}}.Auth.BaseAuthenticator.credential({{name}}, "{{fieldSnake}}", "{{envName}}")
 {{/exCredentials}}
