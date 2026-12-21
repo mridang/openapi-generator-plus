@@ -77,6 +77,14 @@ class KotlinClientViewsTest {
     }
 
     @Test
+    void theTestSourceLiteralsListTheExamplesOnlyWhenTheyAreGenerated() {
+        assertEquals("\"src/test/kotlin\", \"src/spec/kotlin\"", view(Map.of()).get("testSourceLiterals"));
+        assertEquals(
+                "\"src/test/kotlin\", \"src/spec/kotlin\", \"src/examples/kotlin\"",
+                view(Map.of("generateExamples", true)).get("testSourceLiterals"));
+    }
+
+    @Test
     void schemesAreSeparatedAndTheFirstIsAlsoOnItsOwn() {
         final Map<String, Object> out =
                 view(Map.of("clientSchemes", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))));
@@ -186,6 +194,19 @@ class KotlinClientViewsTest {
         assertEquals(List.of(), out.get("cursorPaged"));
         assertEquals(List.of("Pet"), out.get("itemModels"));
         assertEquals("pet", out.get("property"));
+    }
+
+    @Test
+    void thePageKeyTypeIsUnitForAUrlPagedCallAndTheCursorTypeOtherwise() {
+        final CodegenOperation url = new CodegenOperation();
+        url.vendorExtensions.put("op", Map.of("pagination", Map.of("isUrlPaged", true, "cursorType", "String")));
+        assertEquals("Unit", KotlinClientViews.call(url, null).get("pageKeyType"));
+        final CodegenOperation cursor = new CodegenOperation();
+        cursor.vendorExtensions.put("op", Map.of("pagination", Map.of("isUrlPaged", false, "cursorType", "String")));
+        assertEquals("String", KotlinClientViews.call(cursor, null).get("pageKeyType"));
+        final CodegenOperation unpaged = new CodegenOperation();
+        unpaged.vendorExtensions.put("op", Map.of("pagination", Map.of("isUrlPaged", false)));
+        assertEquals("", KotlinClientViews.call(unpaged, null).get("pageKeyType"));
     }
 
     @Test

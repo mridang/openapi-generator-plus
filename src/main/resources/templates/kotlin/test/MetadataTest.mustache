@@ -407,7 +407,7 @@ class MetadataTest {
         val testSources = Regex("""val jvmTest by getting \{\s*kotlin\.srcDirs\(([^)]*)\)""").find(manifest)
         assertNotNull(testSources, "build.gradle.kts must declare the jvmTest source directories")
         assertEquals(
-            listOf("\"src/test/kotlin\"", "\"src/spec/kotlin\""{{#kotlinClient.generateExamples}}, "\"src/examples/kotlin\""{{/kotlinClient.generateExamples}}),
+            listOf({{{kotlinClient.testSourceLiterals}}}),
             testSources!!.groupValues[1].split(",").map { it.trim() },
         )
         val lintSources = Regex("""detekt \{[^}]*source\.setFrom\(files\(([^)]*)\)\)""").find(manifest)

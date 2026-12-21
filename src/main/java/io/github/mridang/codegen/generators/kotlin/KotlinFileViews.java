@@ -45,7 +45,9 @@ final class KotlinFileViews {
      * @param context the context of the exception, with its decided values
      */
     static void errorSchema(Map<String, Object> context) {
-        context.put("ktFamilies", OptionalBlock.when(OptionalBlock.isSet(context.get("parentIsFamily"))));
+        final boolean family = OptionalBlock.isSet(context.get("parentIsFamily"));
+        context.put("ktFamilies", OptionalBlock.when(family));
+        context.put("superStatusArgument", family ? "statusCode, " : "");
         final List<Map<String, Object>> statuses = new ArrayList<>();
         for (final Object status : list(context.get("statuses"))) {
             statuses.add(Map.of("status", status, "separator", separator(statuses.size())));

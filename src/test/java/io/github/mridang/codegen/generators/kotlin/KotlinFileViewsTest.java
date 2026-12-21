@@ -63,6 +63,16 @@ class KotlinFileViewsTest {
     }
 
     @Test
+    void theStatusArgumentIsPassedToTheParentOnlyUnderAFamily() {
+        final Map<String, Object> context = new HashMap<>();
+        KotlinFileViews.errorSchema(context);
+        assertEquals("", context.get("superStatusArgument"));
+        context.put("parentIsFamily", true);
+        KotlinFileViews.errorSchema(context);
+        assertEquals("statusCode, ", context.get("superStatusArgument"));
+    }
+
+    @Test
     void theDeclaredTypeOfAnAuthenticatorParameterFollowsItsKind() {
         assertEquals("String", KotlinFileViews.declaredType("host"));
         assertEquals("String? = null", KotlinFileViews.declaredType("credential"));

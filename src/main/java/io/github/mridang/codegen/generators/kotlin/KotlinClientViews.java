@@ -141,6 +141,11 @@ final class KotlinClientViews {
             directories.add(Map.of("path", path, "separator", directories.isEmpty() ? "" : ", "));
         }
         out.put("sourceDirectories", directories);
+        final List<String> testSources = new ArrayList<>(List.of("\"src/test/kotlin\"", "\"src/spec/kotlin\""));
+        if (OptionalBlock.isSet(data.get("generateExamples"))) {
+            testSources.add("\"src/examples/kotlin\"");
+        }
+        out.put("testSourceLiterals", String.join(", ", testSources));
     }
 
     private static void schemes(
@@ -355,6 +360,7 @@ final class KotlinClientViews {
         final boolean url = OptionalBlock.isSet(paged.get("isUrlPaged"));
         out.put("urlPaged", OptionalBlock.when(url));
         out.put("cursorPaged", OptionalBlock.when(!url));
+        out.put("pageKeyType", url ? "Unit" : java.util.Objects.toString(paged.get("cursorType"), ""));
         return out;
     }
 
