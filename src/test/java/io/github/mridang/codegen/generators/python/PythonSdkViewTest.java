@@ -222,11 +222,11 @@ class PythonSdkViewTest {
 
     @Test
     void theSchemeCredentialsAreListedWithTheirPosition() {
-        assertEquals(NO, view.when().getOrDefault("schemesNote", java.util.List.of()));
+        assertEquals("", view.schemesNoteText());
         assertEquals(List.of(), view.firstSchemes());
         data.put("hasClientSchemes", true);
         data.put("clientSchemes", List.of(Map.of("paramName", "a"), Map.of("paramName", "b")));
-        assertEquals(YES, view.when().getOrDefault("schemesNote", java.util.List.of()));
+        assertEquals(": `a`, `b`", view.schemesNoteText());
         assertEquals(YES, view.schemes().get(0).get("pyMore"));
         assertEquals(NO, view.schemes().get(1).get("pyMore"));
         assertEquals(List.of(Map.of("paramName", "a")), view.firstSchemes());

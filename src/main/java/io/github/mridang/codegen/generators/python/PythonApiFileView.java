@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 
@@ -77,6 +78,10 @@ public final class PythonApiFileView {
                             "pyEnums", OptionalBlock.when(OptionalBlock.isSet(variable.get("hasEnumValues"))));
                 }
                 variant.put("serverVariables", variables);
+                variant.put(
+                        "pyClassName",
+                        Objects.toString(type.get("serverTypeName"), "")
+                                + Objects.toString(variant.get("variantName"), ""));
                 variant.put("pyWithoutVariables", OptionalBlock.when(variables.isEmpty()));
                 variant.put("pyDescribed", OptionalBlock.when(OptionalBlock.isSet(variant.get("hasDescription"))));
                 variants.add(variant);

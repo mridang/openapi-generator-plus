@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
@@ -357,9 +358,13 @@ public final class PythonSdkView {
     }
 
 
-    /** Whether there is at least one scheme credential to name in prose. */
-    public boolean schemesNote() {
-        return !list("clientSchemes").isEmpty();
+    /** The scheme credential names as prose, ": `a`, `b`", or the empty text when the client has none. */
+    public String schemesNoteText() {
+        final List<String> names = new ArrayList<>();
+        for (final Map<String, Object> scheme : schemes()) {
+            names.add("`" + Objects.toString(scheme.get("paramName"), "") + "`");
+        }
+        return names.isEmpty() ? "" : ": " + String.join(", ", names);
     }
 
     /** The scheme credentials of the client, each marked when another one follows it. */
@@ -392,7 +397,7 @@ public final class PythonSdkView {
             final CodegenModel model = (CodegenModel) ((Map<?, ?>) models.get(i)).get("model");
             out.add(Map.of(
                     "classname",
-                    java.util.Objects.requireNonNull(model).classname,
+                    Objects.requireNonNull(model).classname,
                     "pyMore",
                     OptionalBlock.when(i < models.size() - 1)));
         }

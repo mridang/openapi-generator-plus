@@ -47,7 +47,7 @@ class {{serverTypeName}}{{enumTypeName}}(str, Enum):
 {{/variants}}
 {{#variants}}
 
-class {{serverTypeName}}{{variantName}}({{serverTypeName}}):
+class {{pyClassName}}({{serverTypeName}}):
 {{#pyDescribed}}
     """{{{descriptionBlock}}}"""
 {{/pyDescribed}}
