@@ -34,7 +34,7 @@ final class {{className}} extends {{baseClass}}
 {{#phpScheme.constructors}}
     public function __construct(
         {{#params}}
-        {{#attributes}}#[\SensitiveParameter] {{/attributes}}{{type}} ${{name}}{{#defaults}} = null{{/defaults}}{{separator}}
+        {{{attributePrefix}}}{{type}} ${{name}}{{{defaultSuffix}}}{{separator}}
         {{/params}}
     ) {
         parent::__construct(

@@ -1504,7 +1504,6 @@ collection vendorExtensions.phpView.bodies
 collection vendorExtensions.phpView.bodiless
 collection vendorExtensions.phpView.consumes
 collection vendorExtensions.phpView.content
-collection vendorExtensions.phpView.contentTypeChoices
 collection vendorExtensions.phpView.contentTypeSelections
 collection vendorExtensions.phpView.contentTypeTags
 collection vendorExtensions.phpView.cookies
@@ -1528,7 +1527,6 @@ collection vendorExtensions.phpView.interfaceMethodTags
 collection vendorExtensions.phpView.itemsFromBody
 collection vendorExtensions.phpView.itemsFromProperty
 collection vendorExtensions.phpView.methodTags
-collection vendorExtensions.phpView.nativeReturns
 collection vendorExtensions.phpView.noHasMore
 collection vendorExtensions.phpView.notes
 collection vendorExtensions.phpView.optionGuards
@@ -1556,6 +1554,7 @@ collection vendorExtensions.phpView.rangeChecks
 collection vendorExtensions.phpView.rangePrefixes
 collection vendorExtensions.phpView.rawBodies
 collection vendorExtensions.phpView.recordSeparators
+collection vendorExtensions.phpView.serverSentEvents
 collection vendorExtensions.phpView.requiredContent
 collection vendorExtensions.phpView.requiredNullable
 collection vendorExtensions.phpView.requiredPairs
@@ -1574,15 +1573,10 @@ collection vendorExtensions.phpView.separators
 collection vendorExtensions.phpView.serverOverrides
 collection vendorExtensions.phpView.streamMethods
 collection vendorExtensions.phpView.streamOptionsTags
-collection vendorExtensions.phpView.streamParameters
 collection vendorExtensions.phpView.styled
 collection vendorExtensions.phpView.styledOptional
 collection vendorExtensions.phpView.styledRequired
 collection vendorExtensions.phpView.successMaps
-collection vendorExtensions.phpView.terminators
-collection vendorExtensions.phpView.typedItems
-collection vendorExtensions.phpView.unterminated
-collection vendorExtensions.phpView.untypedItems
 collection vendorExtensions.phpView.urlPaged
 collection vendorExtensions.phpView.voidMethods
 collection backings
@@ -1644,9 +1638,7 @@ collection vendorExtensions.phpModel.tuples
 collection wires
 collection writtenNullTables
 collection storedFields
-collection noDescriptions
 collection noEnums
-collection noNames
 collection phpSchemaError.families
 collection phpSchemaError.statusRows
 collection phpSupport.apiKeyRedirects
@@ -1667,7 +1659,6 @@ collection phpSupport.implicitSchemes
 collection phpSupport.integrationTests
 collection phpSupport.metadataTests
 collection phpSupport.noExampleCalls
-collection phpSupport.noUnitTests
 collection phpSupport.passwordSchemes
 collection phpSupport.roundTripClasses
 collection phpSupport.servers
@@ -1707,11 +1698,9 @@ collection phpScheme.constructors
 collection phpScheme.deprecations
 collection phpScheme.environments
 collection phpScheme.metadata
-collection phpSupport.clientSchemes
 collection phpSupport.constrained
 collection phpSupport.firstGroups
 collection phpSupport.firstSchemeCredentials
-collection phpSupport.noClientSchemes
 collection phpSupport.unconstrained
 collection phpSupport.wrapperTests
 collection schemeCredentials
@@ -1760,8 +1749,6 @@ collection phpDocs.schemeDescriptions
 collection phpDocs.schemeParams
 collection phpDocs.sseOperations
 collection phpDocs.sseSignature
-collection vendorExtensions.phpView.scopedRows
-collection vendorExtensions.phpView.unscopedRows
 # Lists the logicless Rust templates loop over.
 collection rustFile.appNameComments
 collection rustFile.descriptionComments

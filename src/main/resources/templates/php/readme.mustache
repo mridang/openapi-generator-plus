@@ -134,7 +134,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 {{#apis}}
 {{#operations}}
 {{#operation}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.phpView.scopedRows}}{{{.}}}{{/vendorExtensions.phpView.scopedRows}}{{#vendorExtensions.phpView.unscopedRows}}none{{/vendorExtensions.phpView.unscopedRows}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{vendorExtensions.phpView.scopeCell}}} |
 {{/operation}}
 {{/operations}}
 {{/apis}}

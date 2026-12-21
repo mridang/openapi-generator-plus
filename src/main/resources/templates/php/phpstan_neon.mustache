@@ -1,4 +1,4 @@
-includes:{{#phpSupport.noUnitTests}} []{{/phpSupport.noUnitTests}}
+includes:{{{phpSupport.noUnitTestsList}}}
 {{#phpSupport.unitTests}}
   # Teach phpstan about Pest's functions (test(), expect(), beforeEach(),
   # etc.) so the test suite is analysed along with the SDK.
@@ -15,7 +15,7 @@ parameters:
     - .
   excludePaths:
     - vendor
-  ignoreErrors:{{#phpSupport.noUnitTests}} []{{/phpSupport.noUnitTests}}
+  ignoreErrors:{{{phpSupport.noUnitTestsList}}}
 {{#phpSupport.unitTests}}
     # Known peststan gaps, scoped to the test tree so lib/ keeps full
     # checking.

@@ -1189,10 +1189,10 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         for (int i = 0; i < declared.size(); i++) {
             final Map<?, ?> param = (Map<?, ?>) declared.get(i);
             params.add(Map.of(
-                    "attributes", OptionalBlock.when(param.get("sensitive") != null),
+                    "attributePrefix", param.get("sensitive") != null ? "#[\\SensitiveParameter] " : "",
                     "type", String.valueOf(param.get("type")),
                     "name", String.valueOf(param.get("name")),
-                    "defaults", OptionalBlock.when(param.get("defaultNull") != null),
+                    "defaultSuffix", param.get("defaultNull") != null ? " = null" : "",
                     "separator", i + 1 < declared.size() ? "," : ""));
         }
         final List<?> values = (List<?>) Objects.requireNonNull(ctx.get("superArgs"));
@@ -1441,8 +1441,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     "paramName", name);
             (isRequired ? required : optional).add(field);
             final boolean cursor = OptionalBlock.isSet(row.get("isPageCursor"));
-            arguments.add(Map.of("paramName", name,
-                    "replaced", OptionalBlock.when(cursor), "kept", OptionalBlock.when(!cursor)));
+            arguments.add(Map.of("paramName", name, "argumentValue", cursor ? "$cursor" : "$this->" + name));
         }
         out.put("docs", docs);
         out.put("required", required);
