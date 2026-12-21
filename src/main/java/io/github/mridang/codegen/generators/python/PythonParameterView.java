@@ -47,10 +47,6 @@ public final class PythonParameterView {
         return view instanceof DecidedParameter && question.test((DecidedParameter) view);
     }
 
-    private static List<Boolean> when(boolean printed) {
-        return OptionalBlock.when(printed);
-    }
-
     public boolean requiredFlag() {
         return parameter.required;
     }
