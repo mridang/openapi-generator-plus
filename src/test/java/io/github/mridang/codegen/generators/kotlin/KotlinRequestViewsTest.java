@@ -57,12 +57,34 @@ class KotlinRequestViewsTest {
         assertEquals(List.of(), KotlinRequestViews.partHeaders(null));
     }
 
+    @Test
+    void aJoinedCollectionPassesItsQuotedFormatAndAnUnjoinedOneNull() {
+        assertEquals("\"csv\"", KotlinRequestViews.collectionArgument(true, "csv"));
+        assertEquals("null", KotlinRequestViews.collectionArgument(false, "csv"));
+    }
+
+    @Test
+    void aFormValueIsWrappedOnlyWhenReservedCharactersAreAllowed() {
+        assertEquals("ValueSerializer.maybeAllowReserved(options.tag, true)",
+                KotlinRequestViews.formValueExpression(true, "options.tag"));
+        assertEquals("options.tag", KotlinRequestViews.formValueExpression(false, "options.tag"));
+    }
+
+    @Test
+    void aHeaderOrCookieValueIsSerializedAsContentOrByStyle() {
+        assertEquals("ValueSerializer.serializeContent(\"tag\", options!!.tag, \"cookie\")",
+                KotlinRequestViews.serializedValue("cookie", true, "tag", "options!!.tag", "String", "form", "true"));
+        assertEquals("ValueSerializer.serializeStyled(\"tag\", options!!.tag, \"header\", \"String\", null, "
+                        + "\"simple\", false)",
+                KotlinRequestViews.serializedValue("header", false, "tag", "options!!.tag", "String", "simple", "false"));
+    }
+
     private static String render(String partial, Map<String, Object> values) throws IOException {
         final Map<String, Object> context = new HashMap<>();
         for (final String block : List.of(
                 "guards", "deepObject", "content", "emptyForNull", "styledAllowEmpty", "styled", "joined",
                 "unjoined", "always", "pairs", "validated", "encoded", "plain", "contentTypes", "untyped", "headers",
-                "reservedValue", "rawValue", "nestedArguments")) {
+                "nestedArguments")) {
             context.put(block, List.of());
         }
         context.put("name", "tag");
@@ -74,6 +96,7 @@ class KotlinRequestViewsTest {
         context.put("read", "options!!.tag");
         context.put("indent", "        ");
         context.put("value", "options.tag");
+        context.put("collectionArgument", "null");
         context.putAll(values);
         try (InputStream in = Objects.requireNonNull(KotlinRequestViewsTest.class.getResourceAsStream(
                 "/templates/kotlin/api/" + partial + ".mustache"))) {
@@ -95,7 +118,6 @@ class KotlinRequestViewsTest {
                         ""),
                 render("query_write", Map.of(
                         "styled", List.of(true),
-                        "unjoined", List.of(true),
                         "guards", List.of(Map.of("probe", "options?.tag")))));
     }
 
@@ -111,7 +133,7 @@ class KotlinRequestViewsTest {
                                 + "tagValue, \"query\", \"String\", null, \"form\", true), false)",
                         "        }",
                         ""),
-                render("query_write", Map.of("emptyForNull", List.of(true), "unjoined", List.of(true))));
+                render("query_write", Map.of("emptyForNull", List.of(true))));
     }
 
     @Test
@@ -126,7 +148,7 @@ class KotlinRequestViewsTest {
                         ""),
                 render("query_write", Map.of(
                         "styledAllowEmpty", List.of(true),
-                        "joined", List.of(Map.of("collectionFormat", "csv")))));
+                        "collectionArgument", "\"csv\"")));
     }
 
     @Test
@@ -134,7 +156,9 @@ class KotlinRequestViewsTest {
         assertEquals(
                 "            headerParams[\"tag\"] = ValueSerializer.serializeStyled(\"tag\", options!!.tag, "
                         + "\"header\", \"String\", null, \"form\", true) as String\n",
-                render("header_write", Map.of("styled", List.of(true))));
+                render("header_write", Map.of(
+                        "valueExpression", "ValueSerializer.serializeStyled(\"tag\", options!!.tag, \"header\", "
+                                + "\"String\", null, \"form\", true)")));
     }
 
     @Test
@@ -161,9 +185,8 @@ class KotlinRequestViewsTest {
                         ""),
                 render("form_write", Map.of(
                         "plain", List.of(true),
-                        "rawValue", List.of(true),
                         "indent", "            ",
-                        "value", "options!!.tag",
+                        "valueExpression", "options!!.tag",
                         "guards", List.of(Map.of("probe", "options?.tag")))));
     }
 
