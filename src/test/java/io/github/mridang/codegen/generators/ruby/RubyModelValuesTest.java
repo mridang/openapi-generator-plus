@@ -193,6 +193,26 @@ class RubyModelValuesTest {
         assertEquals(1, ((List<?>) view.get("tupleFormats")).size());
     }
 
+    @Test
+    void aTupleElementIsDeclaredNilableOnlyWhenItIsNullable() {
+        final Map<String, Schema<?>> items = new LinkedHashMap<>();
+        items.put("id", string("uuid"));
+        final Schema<?> name = string(null);
+        name.setNullable(true);
+        items.put("name", name);
+        final Schema<?> tuple = object(items, "id", "name");
+        tuple.addExtension(io.github.mridang.codegen.rules.NormalizePrefixItemsRule.X_TUPLE, true);
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", tuple);
+        final Map<?, ?> view = view(SharedModelGenerator.generate(components, javaWithoutCapabilities())
+                .models().get(ModelId.of("Pet")), null);
+        final List<?> fields = (List<?>) view.get("tupleFields");
+        final Map<?, ?> id = (Map<?, ?>) fields.get(0);
+        final Map<?, ?> nilable = (Map<?, ?>) fields.get(1);
+        assertEquals(id.get("storedSignatureType"), id.get("readerType"));
+        assertEquals(nilable.get("storedSignatureType") + "?", nilable.get("readerType"));
+    }
+
     private static Map<?, ?> additional(final Object declared) {
         final Schema<?> schema = pet();
         schema.setAdditionalProperties(declared);
@@ -248,7 +268,7 @@ class RubyModelValuesTest {
         assertEquals(NO, row.get("anyTypes"));
         assertEquals(NO, row.get("optionalTypes"));
         assertEquals(NO, row.get("omittableTypes"));
-        assertEquals(NO, row.get("optionalMarks"));
+        assertEquals(row.get("storedSignatureType"), row.get("readerType"));
     }
 
     @Test
@@ -257,7 +277,28 @@ class RubyModelValuesTest {
         assertEquals(YES, row.get("anyTypes"));
         assertEquals(YES, row.get("optionalTypes"));
         assertEquals(YES, row.get("omittableTypes"));
-        assertEquals(YES, row.get("optionalMarks"));
+        assertEquals(row.get("storedSignatureType") + "?", row.get("readerType"));
+    }
+
+    @Test
+    void theKnownKeysAddTheAdditionalPropertiesOnlyWhenTheModelHasThem() {
+        assertEquals("", view(decided(pet()), null).get("knownSuffix"));
+        final Schema<?> schema = pet();
+        schema.setAdditionalProperties(string("uuid"));
+        assertEquals(" + [:additional_properties]", view(decided(schema), null).get("knownSuffix"));
+    }
+
+    @Test
+    void theAttributeTypeTailFollowsTheFieldFlags() {
+        final DecidedModel.Field field = decided(pet()).fields().get(0);
+        assertEquals("Types::Required", RubyModelValues.field(decided(pet("name")).fields().get(0))
+                .get("attributeTail"));
+        assertEquals("Types::Any.optional.meta(omittable: true)", RubyModelValues.field(field).get("attributeTail"));
+        assertEquals("Types::Any.optional.meta(omittable: true).default('x')",
+                RubyModelValues.field(field.withDefault("'x'")).get("attributeTail"));
+        final Map<String, Object> stored = RubyModelValues.field(field.withDefault("[]").emptyDefault(true));
+        assertEquals("Types::Any.optional.meta(omittable: true).default(" + stored.get("name") + "_default.freeze)",
+                stored.get("attributeTail"));
     }
 
     @Test

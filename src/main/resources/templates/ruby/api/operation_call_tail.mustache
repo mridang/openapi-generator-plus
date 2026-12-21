@@ -1,4 +1,4 @@
-          {{#vendorExtensions.rubyOp.noAuthBlocks}}::{{moduleName}}::Api::BaseApi::NO_AUTH{{/vendorExtensions.rubyOp.noAuthBlocks}}{{#vendorExtensions.rubyOp.defaultAuthBlocks}}nil{{/vendorExtensions.rubyOp.defaultAuthBlocks}}{{#vendorExtensions.rubyOp.schemeAuths}}scheme_authenticator({{#schemes}}'{{{id}}}'{{separator}}{{/schemes}}{{#vendorExtensions.op.scopedCalls}}, scopes: { {{#schemes}}'{{{schemeLiteral}}}' => [{{#scopes}}'{{{literal}}}'{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.rubyOp.schemeAuths}}{{#vendorExtensions.rubyOp.requirementAuths}}requirement_authenticator({{#alternatives}}[{{#schemes}}'{{{id}}}'{{separator}}{{/schemes}}]{{separator}}{{/alternatives}}{{#vendorExtensions.op.scopedCalls}}, scopes: { {{#schemes}}'{{{schemeLiteral}}}' => [{{#scopes}}'{{{literal}}}'{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.rubyOp.requirementAuths}}{{#vendorExtensions.rubyOp.rawBodies}},
+          {{{vendorExtensions.rubyOp.anonymousAuthArg}}}{{#vendorExtensions.rubyOp.schemeAuths}}scheme_authenticator({{#schemes}}'{{{id}}}'{{separator}}{{/schemes}}{{#vendorExtensions.op.scopedCalls}}, scopes: { {{#schemes}}'{{{schemeLiteral}}}' => [{{#scopes}}'{{{literal}}}'{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.rubyOp.schemeAuths}}{{#vendorExtensions.rubyOp.requirementAuths}}requirement_authenticator({{#alternatives}}[{{#schemes}}'{{{id}}}'{{separator}}{{/schemes}}]{{separator}}{{/alternatives}}{{#vendorExtensions.op.scopedCalls}}, scopes: { {{#schemes}}'{{{schemeLiteral}}}' => [{{#scopes}}'{{{literal}}}'{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.rubyOp.requirementAuths}}{{#vendorExtensions.rubyOp.rawBodies}},
           raw_body: true{{/vendorExtensions.rubyOp.rawBodies}},
 {{#vendorExtensions.rubyOp.typedErrorBlocks}}
           error_schemas: {
@@ -15,5 +15,4 @@
 {{#vendorExtensions.rubyOp.sseBlocks}}
           terminator: {{{vendorExtensions.rubyOp.terminatorLiteral}}},
 {{/vendorExtensions.rubyOp.sseBlocks}}
-          stream_options: stream_options{{#vendorExtensions.rubyOp.recordSeparatedBlocks}},
-          record_separated: true{{/vendorExtensions.rubyOp.recordSeparatedBlocks}}{{/vendorExtensions.rubyOp.streamOnlyBlocks}}
+          stream_options: stream_options{{{vendorExtensions.rubyOp.recordSeparatedArg}}}{{/vendorExtensions.rubyOp.streamOnlyBlocks}}

@@ -36,14 +36,14 @@
 {{#vendorExtensions.rubyOp.deprecations}}
       # @deprecated This operation is deprecated.
 {{/vendorExtensions.rubyOp.deprecations}}
-      def {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.parameter}}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: nil{{/vendorExtensions.rubyOp.choiceBlocks}})
+      def {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.rubyOp.urlPagedDeclParams}}})
 {{#vendorExtensions.rubyOp.pagedOptions}}
         paged_options = options{{#optionals}} || Options::{{{type}}}.new{{/optionals}}
 {{/vendorExtensions.rubyOp.pagedOptions}}
 {{#vendorExtensions.rubyOp.tokenBlocks}}
         ::{{moduleName}}::Paginator.of_cursor(
           start: paged_options.{{vendorExtensions.op.pagination.requestParamName}},
-          fetch: ->(page_cursor) { {{operationId}}_with_http_info({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{#cursors}}paged_options.copy_with({{vendorExtensions.op.pagination.requestParamName}}: page_cursor){{/cursors}}{{#plains}}{{argument.paramName}}{{/plains}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: request_content_type{{/vendorExtensions.rubyOp.choiceBlocks}}) },
+          fetch: ->(page_cursor) { {{operationId}}_with_http_info({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{#cursors}}paged_options.copy_with({{vendorExtensions.op.pagination.requestParamName}}: page_cursor){{/cursors}}{{#plains}}{{argument.paramName}}{{/plains}}{{/vendorExtensions.rubyOp.arguments}}{{{vendorExtensions.rubyOp.pagedContentArg}}}) },
           items: :{{vendorExtensions.op.pagination.itemsPropertyName}}.to_proc,
           next_cursor: :{{vendorExtensions.op.pagination.responsePropertyName}}.to_proc,
           request_path: '{{{vendorExtensions.rubyOp.urlTemplate}}}'
@@ -52,7 +52,7 @@
 {{#vendorExtensions.rubyOp.idBlocks}}
         ::{{moduleName}}::Paginator.of_cursor(
           start: paged_options.{{vendorExtensions.op.pagination.requestParamName}},
-          fetch: ->(page_cursor) { {{operationId}}_with_http_info({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{#cursors}}paged_options.copy_with({{vendorExtensions.op.pagination.requestParamName}}: page_cursor){{/cursors}}{{#plains}}{{argument.paramName}}{{/plains}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: request_content_type{{/vendorExtensions.rubyOp.choiceBlocks}}) },
+          fetch: ->(page_cursor) { {{operationId}}_with_http_info({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{#cursors}}paged_options.copy_with({{vendorExtensions.op.pagination.requestParamName}}: page_cursor){{/cursors}}{{#plains}}{{argument.paramName}}{{/plains}}{{/vendorExtensions.rubyOp.arguments}}{{{vendorExtensions.rubyOp.pagedContentArg}}}) },
           items: :{{vendorExtensions.op.pagination.itemsPropertyName}}.to_proc,
           next_cursor: :{{vendorExtensions.op.pagination.responsePropertyName}}.to_proc,
           has_more: :{{vendorExtensions.op.pagination.hasMorePropertyName}}.to_proc,
@@ -62,7 +62,7 @@
 {{#vendorExtensions.rubyOp.offsetBlocks}}
         ::{{moduleName}}::Paginator.of_offset(
           start: paged_options.{{vendorExtensions.op.pagination.requestParamName}},
-          fetch: ->(page_cursor) { {{operationId}}_with_http_info({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{#cursors}}paged_options.copy_with({{vendorExtensions.op.pagination.requestParamName}}: page_cursor){{/cursors}}{{#plains}}{{argument.paramName}}{{/plains}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: request_content_type{{/vendorExtensions.rubyOp.choiceBlocks}}) },
+          fetch: ->(page_cursor) { {{operationId}}_with_http_info({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{#cursors}}paged_options.copy_with({{vendorExtensions.op.pagination.requestParamName}}: page_cursor){{/cursors}}{{#plains}}{{argument.paramName}}{{/plains}}{{/vendorExtensions.rubyOp.arguments}}{{{vendorExtensions.rubyOp.pagedContentArg}}}) },
           items: :{{vendorExtensions.op.pagination.itemsPropertyName}}.to_proc,
 {{#vendorExtensions.rubyOp.hasMoreBlocks}}
           has_more: :{{vendorExtensions.op.pagination.hasMorePropertyName}}.to_proc,
@@ -73,7 +73,7 @@
 {{#vendorExtensions.rubyOp.pageBlocks}}
         ::{{moduleName}}::Paginator.of_page(
           start: paged_options.{{vendorExtensions.op.pagination.requestParamName}},
-          fetch: ->(page_cursor) { {{operationId}}_with_http_info({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{#cursors}}paged_options.copy_with({{vendorExtensions.op.pagination.requestParamName}}: page_cursor){{/cursors}}{{#plains}}{{argument.paramName}}{{/plains}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: request_content_type{{/vendorExtensions.rubyOp.choiceBlocks}}) },
+          fetch: ->(page_cursor) { {{operationId}}_with_http_info({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{#cursors}}paged_options.copy_with({{vendorExtensions.op.pagination.requestParamName}}: page_cursor){{/cursors}}{{#plains}}{{argument.paramName}}{{/plains}}{{/vendorExtensions.rubyOp.arguments}}{{{vendorExtensions.rubyOp.pagedContentArg}}}) },
           items: :{{vendorExtensions.op.pagination.itemsPropertyName}}.to_proc,
 {{#vendorExtensions.rubyOp.hasMoreBlocks}}
           has_more: :{{vendorExtensions.op.pagination.hasMorePropertyName}}.to_proc,
@@ -84,7 +84,7 @@
 {{#vendorExtensions.rubyOp.linkBlocks}}
         ::{{moduleName}}::Paginator.of_link(
           base_url: config.base_url,
-          fetch: ->(page_url) { {{operationId}}_page({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.pageArgument}}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: request_content_type{{/vendorExtensions.rubyOp.choiceBlocks}}, page_url: page_url) },
+          fetch: ->(page_url) { {{operationId}}_page({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.pageArgument}}}{{/vendorExtensions.rubyOp.arguments}}{{{vendorExtensions.rubyOp.pagedContentArg}}}, page_url: page_url) },
 {{#vendorExtensions.rubyOp.bodyItemBlocks}}
           items: ->(page) { page },
 {{/vendorExtensions.rubyOp.bodyItemBlocks}}
@@ -97,7 +97,7 @@
 {{#vendorExtensions.rubyOp.nextUrlBlocks}}
         ::{{moduleName}}::Paginator.of_next_url(
           base_url: config.base_url,
-          fetch: ->(page_url) { {{operationId}}_page({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.pageArgument}}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: request_content_type{{/vendorExtensions.rubyOp.choiceBlocks}}, page_url: page_url) },
+          fetch: ->(page_url) { {{operationId}}_page({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.pageArgument}}}{{/vendorExtensions.rubyOp.arguments}}{{{vendorExtensions.rubyOp.pagedContentArg}}}, page_url: page_url) },
 {{#vendorExtensions.rubyOp.bodyItemBlocks}}
           items: ->(page) { page },
 {{/vendorExtensions.rubyOp.bodyItemBlocks}}

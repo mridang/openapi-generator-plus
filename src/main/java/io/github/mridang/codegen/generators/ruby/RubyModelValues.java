@@ -36,6 +36,18 @@ final class RubyModelValues {
         return value == null ? "" : String.valueOf(value);
     }
 
+    /**
+     * The type an attribute reader declares: the stored type, with a question mark when the value may be nil
+     * or the field may be omitted.
+     *
+     * @param storedType the stored signature type
+     * @param marked whether the reader takes the question mark
+     * @return the declared type
+     */
+    static String readerType(@Nullable final Object storedType, final boolean marked) {
+        return text(storedType) + (marked ? "?" : "");
+    }
+
     private List<String> comments(@Nullable final Object value) {
         return OptionalBlock.of(isSet(value) ? doc.comment(text(value)) : null);
     }
@@ -174,7 +186,7 @@ final class RubyModelValues {
             rows.add(Map.of("name", text(field.name()), "typeText", text(field.typeText()),
                     "separator", separator(i, fields.size(), ", "),
                     "storedSignatureType", text(field.storedSignatureType()),
-                    "nullableMarks", when(field.nullable())));
+                    "readerType", readerType(field.storedSignatureType(), field.nullable())));
             final Shape shape = field.shape();
             if (shape != null && shape.bytes()) {
                 formats.add(format(field, Format.BYTE));
@@ -317,6 +329,7 @@ final class RubyModelValues {
             open = List.of(additional(decided));
         }
         view.put("additionals", open);
+        view.put("knownSuffix", isSet(additional) ? " + [:additional_properties]" : "");
     }
 
     private static Map<String, Object> additional(final DecidedModel decided) {
@@ -359,21 +372,29 @@ final class RubyModelValues {
         row.put("wireLiteral", text(field.wireLiteral()));
         row.put("typeText", text(field.typeText()));
         row.put("storedSignatureType", text(field.storedSignatureType()));
-        row.put("optionalMarks", when(!field.required()));
+        row.put("readerType", readerType(field.storedSignatureType(), !field.required()));
         row.put("deprecations", when(field.deprecated()));
         row.put("readOnlyBlocks", when(field.readOnly()));
         row.put("writeOnlyBlocks", when(field.writeOnly()));
         row.put("emptyDefaults", OptionalBlock.of(field.emptyDefault() ? text(field.unfrozenDefaultText()) : null));
         final boolean tuple = field.shape() != null && field.shape().tuple();
         row.put("instanceTypes", when(tuple));
-        row.put("anyTypes", when(!tuple && (!field.required() || field.nullable())));
-        row.put("requiredTypes", when(!tuple && field.required() && !field.nullable()));
-        row.put("optionalTypes", when(!field.required() || (tuple && field.nullable())));
-        row.put("omittableTypes", when(!field.required()));
+        final boolean any = !tuple && (!field.required() || field.nullable());
+        final boolean required = !tuple && field.required() && !field.nullable();
+        final boolean optional = !field.required() || (tuple && field.nullable());
+        final boolean omittable = !field.required();
+        row.put("anyTypes", when(any));
+        row.put("requiredTypes", when(required));
+        row.put("optionalTypes", when(optional));
+        row.put("omittableTypes", when(omittable));
         final String declared = field.defaultText();
         final boolean defaulted = isSet(declared);
         row.put("storedDefaults", when(defaulted && field.emptyDefault()));
         row.put("literalDefaults", OptionalBlock.of(defaulted && !field.emptyDefault() ? declared : null));
+        row.put("attributeTail", (any ? "Types::Any" : "") + (required ? "Types::Required" : "")
+                + (optional ? ".optional" : "") + (omittable ? ".meta(omittable: true)" : "")
+                + (defaulted && field.emptyDefault() ? ".default(" + text(field.name()) + "_default.freeze)" : "")
+                + (defaulted && !field.emptyDefault() ? ".default(" + declared + ")" : ""));
         return row;
     }
 }

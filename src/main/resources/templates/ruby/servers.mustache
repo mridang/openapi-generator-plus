@@ -30,7 +30,7 @@ module {{moduleName}}
           description: {{{descriptionLiteral}}},
           enum_values: {{{enumLiteral}}}
         ){{separator}}
-{{/variables}}      }{{/variableBlocks}}{{#noVariables}}{}{{/noVariables}},
+{{/variables}}      }{{/variableBlocks}}{{{emptyVariables}}},
       name: {{{nameLiteral}}}
     ).freeze
 

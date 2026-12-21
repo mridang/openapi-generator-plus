@@ -7,7 +7,7 @@ module {{moduleName}}
       # frozen after construction, so only readers are exposed.
       class {{className}}
 {{#params}}
-        attr_reader {{paramName}}: {{rbsType}}{{#nullableMarks}}?{{/nullableMarks}}
+        attr_reader {{paramName}}: {{attrType}}
 {{/params}}
         attr_reader timeout: Numeric?
         attr_reader headers: Hash[String, String]?

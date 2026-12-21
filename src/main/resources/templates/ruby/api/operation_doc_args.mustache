@@ -11,7 +11,7 @@
 {{/vendorExtensions.rubyP.examples}}
 {{/vendorExtensions.rubyOp.bodies}}
 {{#vendorExtensions.rubyOp.options}}
-      # @param options [{{{type}}}] per-call options: the optional timeout, headers and max_retries{{#parameterBlocks}}, plus the query, header, form and cookie parameters{{/parameterBlocks}}
+      # @param options [{{{type}}}] {{{optionDoc}}}
 {{/vendorExtensions.rubyOp.options}}
 {{#vendorExtensions.rubyOp.choiceBlocks}}
       # @param request_content_type [String, nil] selects the request Content-Type among the declared types ({{#vendorExtensions.rubyOp.consumes}}{{{mediaType}}}{{separator}}{{/vendorExtensions.rubyOp.consumes}}); defaults to '{{{vendorExtensions.rubyOp.effectiveConsumes}}}' when nil
