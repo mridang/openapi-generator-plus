@@ -516,7 +516,7 @@ class BetterCSharpCodegenTest {
     deco.put("securityAlternatives", List.of(
         Map.of("schemeIds", List.of(Map.of("schemeId", "key"), Map.of("schemeId", "app"))),
         Map.of("schemeIds", List.of(Map.of("schemeId", "token")))));
-    assertEquals(false, operationTextWith(op, deco).schemeAuths());
+    assertEquals(List.of(), operationTextWith(op, deco).schemeAuths());
     assertEquals(List.of(Map.of("alternatives", List.of(
         Map.of("separator", "", "ids", "\"key\", \"app\""),
         Map.of("separator", ", ", "ids", "\"token\"")))),
@@ -1031,7 +1031,7 @@ class BetterCSharpCodegenTest {
       assertEquals(1, integer.integerEnums().size());
       assertEquals(List.of(), integer.textEnums());
       assertEquals(1, integer.integerEnums().get(0).integers().size());
-      assertEquals(false, integer.integerEnums().get(0).texts());
+      assertEquals(List.of(), integer.integerEnums().get(0).texts());
     }
 
     @Test
@@ -1041,7 +1041,7 @@ class BetterCSharpCodegenTest {
       assertEquals(2, members.size());
       assertEquals(List.of(true), members.get(0).get("separators"));
       assertEquals(List.of(), members.get(1).get("separators"));
-      assertEquals(false, members.get(0).get("docTexts"));
+      assertEquals(List.of(), members.get(0).get("docTexts"));
     }
 
     @Test
@@ -1169,7 +1169,7 @@ class BetterCSharpCodegenTest {
           property(string(null), true, new org.openapitools.codegen.CodegenProperty());
       assertEquals(List.of(), bare.descriptionTexts());
       assertEquals(List.of(), bare.exampleTexts());
-      assertEquals(false, bare.pluralExampleTexts());
+      assertEquals(List.of(), bare.pluralExampleTexts());
     }
 
     @Test
