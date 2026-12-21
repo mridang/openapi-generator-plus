@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -125,7 +126,7 @@ final class RubyOperationValues {
                 ? (Map<?, ?>) op.vendorExtensions.get("op") : Map.of();
         final Map<String, Object> view = new HashMap<>();
         putDocs(view, op, call, decorators);
-        putSignature(view, op, call, decorators);
+        putSignature(view, op, call, decorators, properties);
         putRequest(view, op, call, decorators);
         putTail(view, op, call, decorators, properties);
         putPages(view, call, decorators);
@@ -179,9 +180,10 @@ final class RubyOperationValues {
     }
 
     private void putSignature(final Map<String, Object> view, final CodegenOperation op, final DecidedOperationView call,
-            final Map<?, ?> decorators) {
+            final Map<?, ?> decorators, final Map<String, Object> properties) {
         final boolean choice = op.vendorExtensions.get("hasMultipleConsumes") != null;
         final boolean server = op.servers != null && !op.servers.isEmpty();
+        putRbsParameters(view, call, decorators, properties, choice, server);
         view.put("choiceBlocks", when(choice));
         view.put("fixedContentTypes", OptionalBlock.of(choice ? null
                 : String.valueOf(decorators.get("effectiveConsumes") == null ? "" : decorators.get("effectiveConsumes"))));
@@ -325,6 +327,48 @@ final class RubyOperationValues {
                     "separator", i == media.size() - 1 ? "" : ", "));
         }
         return rows;
+    }
+
+    /**
+     * Puts the parameter list of each RBS method form of the operation as one printed text: the call and
+     * page methods, and the stream method (which adds its stream options) and the URL page method (which
+     * adds the page URL). The selector of the content type and the server keyword are decided here too.
+     */
+    private static void putRbsParameters(final Map<String, Object> view, final DecidedOperationView call,
+            final Map<?, ?> decorators, final Map<String, Object> properties, final boolean choice,
+            final boolean server) {
+        final List<String> parts = new ArrayList<>();
+        for (final DecidedOperationView.Argument argument : call.callSignatureNoServer()) {
+            parts.add(rbsArgument(argument.get("rubyRbs"), argument.get("paramName")));
+        }
+        final String arguments = String.join(", ", parts);
+        final String selector = choice ? ", ?request_content_type: String?" : "";
+        final String keyword = server ? ", ?server: " + decorators.get("serverClassName") + "?" : "";
+        final String module = String.valueOf(properties.get("moduleName"));
+        view.put("rbsCallArgs", arguments + selector + keyword);
+        view.put("rbsStreamArgs", arguments + ", ?::" + module + "::StreamOptions? stream_options" + selector + keyword);
+        view.put("rbsPageUrlArgs", arguments + selector + keyword + ", ?page_url: String?");
+    }
+
+    /**
+     * One argument of a signature as the signature file writes it: its options type or its value type, each
+     * marked optional when nullable, or no text when the argument has neither.
+     */
+    static String rbsArgument(@Nullable final Object rubyRbs, @Nullable final Object paramName) {
+        if (!(rubyRbs instanceof Map)) {
+            return "";
+        }
+        final Map<?, ?> rbs = (Map<?, ?>) rubyRbs;
+        final String mark = isSet(rbs.get("optionalMarks")) ? "?" : "";
+        final List<?> options = RubyClientValues.list(rbs.get("optionsBlocks"));
+        if (!options.isEmpty()) {
+            return mark + "Options::" + options.get(0) + mark + " options";
+        }
+        final List<?> values = RubyClientValues.list(rbs.get("valueBlocks"));
+        if (!values.isEmpty()) {
+            return values.get(0) + mark + " " + Objects.toString(paramName, "");
+        }
+        return "";
     }
 
     private void putTail(final Map<String, Object> view, final CodegenOperation op, final DecidedOperationView call,

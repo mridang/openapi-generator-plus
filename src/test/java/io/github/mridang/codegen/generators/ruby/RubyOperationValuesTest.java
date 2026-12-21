@@ -28,6 +28,32 @@ class RubyOperationValuesTest {
         return (Map<?, ?>) Objects.requireNonNull(op.vendorExtensions.get("rubyOp"));
     }
 
+    private static Map<?, ?> decide(final CodegenOperation op, final Map<String, Object> decorators,
+            final Map<String, Object> properties) {
+        op.vendorExtensions.put("op", decorators);
+        op.vendorExtensions.put("decided", new DecidedOperationView(op, decorators::get));
+        VALUES.putOperation(op, properties);
+        return (Map<?, ?>) Objects.requireNonNull(op.vendorExtensions.get("rubyOp"));
+    }
+
+    private static Map<String, Object> argument(final String paramName, final List<?> options,
+            final List<?> values, final boolean optional) {
+        final Map<String, Object> rubyRbs = new HashMap<>();
+        rubyRbs.put("optionsBlocks", options);
+        rubyRbs.put("valueBlocks", values);
+        rubyRbs.put("optionalMarks", optional ? YES : NO);
+        final Map<String, Object> argument = new HashMap<>();
+        argument.put("paramName", paramName);
+        argument.put("rubyRbs", rubyRbs);
+        return argument;
+    }
+
+    private static CodegenOperation operationWithServer() {
+        final CodegenOperation op = operation();
+        op.servers = List.of(new org.openapitools.codegen.CodegenServer());
+        return op;
+    }
+
     private static CodegenOperation operation() {
         final CodegenOperation op = new CodegenOperation();
         op.operationId = "list_pets";
@@ -78,6 +104,61 @@ class RubyOperationValuesTest {
         assertEquals("invoke_api_for_result", view.get("invokeMethod"));
         assertEquals("nil", view.get("itemLiteral"));
         assertEquals("nil", view.get("terminatorLiteral"));
+    }
+
+    @Test
+    void aSignatureWritesEachArgumentWithItsOptionalMark() {
+        final Map<String, Object> decorators = new HashMap<>();
+        decorators.put("signatureArgsNoServer", List.of(
+                argument("pet_id", List.of(), List.of("Integer"), false),
+                argument("", List.of("ListPetsOptions"), List.of(), true)));
+        final Map<?, ?> view = decide(operation(), decorators, Map.of("moduleName", "Petstore"));
+        assertEquals("Integer pet_id, ?Options::ListPetsOptions? options", view.get("rbsCallArgs"));
+        assertEquals("Integer pet_id, ?Options::ListPetsOptions? options, ?::Petstore::StreamOptions? stream_options",
+                view.get("rbsStreamArgs"));
+        assertEquals("Integer pet_id, ?Options::ListPetsOptions? options, ?page_url: String?",
+                view.get("rbsPageUrlArgs"));
+    }
+
+    @Test
+    void anOptionalValueArgumentIsMarkedAfterItsType() {
+        final Map<String, Object> decorators = new HashMap<>();
+        decorators.put("signatureArgsNoServer", List.of(argument("name", List.of(), List.of("String"), true)));
+        final Map<?, ?> view = decide(operation(), decorators, Map.of("moduleName", "Petstore"));
+        assertEquals("String? name", view.get("rbsCallArgs"));
+    }
+
+    @Test
+    void anOperationWithoutArgumentsHasAnEmptyParameterList() {
+        final Map<?, ?> view = decide(operation(), new HashMap<>(), Map.of("moduleName", "Petstore"));
+        assertEquals("", view.get("rbsCallArgs"));
+        assertEquals(", ?::Petstore::StreamOptions? stream_options", view.get("rbsStreamArgs"));
+    }
+
+    @Test
+    void theContentTypeSelectorAndTheServerKeywordFollowTheArguments() {
+        final CodegenOperation op = operationWithServer();
+        op.vendorExtensions.put("hasMultipleConsumes", true);
+        final Map<String, Object> decorators = new HashMap<>();
+        decorators.put("serverClassName", "ListPetsServer");
+        decorators.put("signatureArgsNoServer", List.of(argument("pet_id", List.of(), List.of("Integer"), false)));
+        final Map<?, ?> view = decide(op, decorators, Map.of("moduleName", "Petstore"));
+        assertEquals("Integer pet_id, ?request_content_type: String?, ?server: ListPetsServer?",
+                view.get("rbsCallArgs"));
+        assertEquals("Integer pet_id, ?::Petstore::StreamOptions? stream_options, ?request_content_type: String?"
+                + ", ?server: ListPetsServer?", view.get("rbsStreamArgs"));
+        assertEquals("Integer pet_id, ?request_content_type: String?, ?server: ListPetsServer?, ?page_url: String?",
+                view.get("rbsPageUrlArgs"));
+    }
+
+    @Test
+    void aServerKeywordAloneFollowsTheArgumentsWithoutTheSelector() {
+        final CodegenOperation op = operationWithServer();
+        final Map<String, Object> decorators = new HashMap<>();
+        decorators.put("serverClassName", "ListPetsServer");
+        decorators.put("signatureArgsNoServer", List.of(argument("pet_id", List.of(), List.of("Integer"), false)));
+        final Map<?, ?> view = decide(op, decorators, Map.of("moduleName", "Petstore"));
+        assertEquals("Integer pet_id, ?server: ListPetsServer?", view.get("rbsCallArgs"));
     }
 
     @Test
