@@ -98,8 +98,8 @@ public final class JavaModelView {
     }
 
     /** One item when the model has no description. */
-    public List<Boolean> undescribed() {
-        return when(descriptions().isEmpty());
+    public boolean undescribed() {
+        return descriptions().isEmpty();
     }
 
     /** The members of a top-level enum. */
@@ -126,13 +126,13 @@ public final class JavaModelView {
     }
 
     /** One item when the raw value of the enum is compared with {@code ==}. */
-    public List<Boolean> primitiveComparison() {
-        return when(decided().rawPrimitive());
+    public boolean primitiveComparison() {
+        return decided().rawPrimitive();
     }
 
     /** One item when the raw value of the enum is compared with {@code equals}. */
-    public List<Boolean> objectComparison() {
-        return when(!decided().rawPrimitive());
+    public boolean objectComparison() {
+        return !decided().rawPrimitive();
     }
 
     /** The enums declared inside the class. */
@@ -386,13 +386,13 @@ public final class JavaModelView {
     }
 
     /** One item when a required property holds a secret, so the constructor also takes its plain text. */
-    public List<Boolean> plainSecretConstructor() {
+    public boolean plainSecretConstructor() {
         for (final DecidedModel.Field field : decided().notedRequired()) {
             if (field.shape() != null && field.shape().secret()) {
-                return when(true);
+                return true;
             }
         }
-        return when(false);
+        return false;
     }
 
     /** What the class passes to the constructor of its base. */
@@ -410,26 +410,26 @@ public final class JavaModelView {
     }
 
     /** One item when an undeclared property may not be null. */
-    public List<Boolean> strictExtras() {
+    public boolean strictExtras() {
         final Shape shape = extraShape();
-        return when(shape != null && !shape.nullable());
+        return shape != null && !shape.nullable();
     }
 
     /** One item when an undeclared property may be null. */
-    public List<Boolean> nullableExtras() {
+    public boolean nullableExtras() {
         final Shape shape = extraShape();
-        return when(shape != null && shape.nullable());
+        return shape != null && shape.nullable();
     }
 
     /** One item when the undeclared properties are read as strings. */
-    public List<Boolean> textExtras() {
+    public boolean textExtras() {
         final Shape shape = extraShape();
-        return when(shape != null && shape.plainText());
+        return shape != null && shape.plainText();
     }
 
     /** One item when the undeclared properties are read by their declared type. */
     public boolean typedExtras() {
-        return textExtras().isEmpty();
+        return !textExtras();
     }
 
 

@@ -13,9 +13,9 @@ package {{modelPackage}};
 {{#vendorExtensions.javaModel.description}}
 /** {{{.}}} */
 {{/vendorExtensions.javaModel.description}}
-{{#vendorExtensions.javaModel.undescribed}}
+{{#vendorExtensions.javaModel.when.undescribed}}
 /** {{classname}}. */
-{{/vendorExtensions.javaModel.undescribed}}
+{{/vendorExtensions.javaModel.when.undescribed}}
 public enum {{classname}} {
   {{#vendorExtensions.javaModel.members}}
   {{#docs}}
@@ -63,7 +63,7 @@ public enum {{classname}} {
   @com.fasterxml.jackson.annotation.JsonCreator
   public static {{classname}} fromValue({{{vendorExtensions.decided.rawType}}} value) {
     for ({{classname}} b : values()) {
-      {{#vendorExtensions.javaModel.primitiveComparison}}if (b.value == value) {{/vendorExtensions.javaModel.primitiveComparison}}{{#vendorExtensions.javaModel.objectComparison}}if (java.util.Objects.equals(b.value, value)) {{/vendorExtensions.javaModel.objectComparison}}{
+      {{#vendorExtensions.javaModel.when.primitiveComparison}}if (b.value == value) {{/vendorExtensions.javaModel.when.primitiveComparison}}{{#vendorExtensions.javaModel.when.objectComparison}}if (java.util.Objects.equals(b.value, value)) {{/vendorExtensions.javaModel.when.objectComparison}}{
         return b;
       }
     }
@@ -697,7 +697,7 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
   public {{classname}}({{#vendorExtensions.javaModel.constructorArguments}}{{lead}}{{#nullables}}{{{.}}} {{/nullables}}{{{bareType}}} {{name}}{{/vendorExtensions.javaModel.constructorArguments}}) {
     this(new Builder(){{#vendorExtensions.javaModel.constructorArguments}}.{{name}}({{name}}){{/vendorExtensions.javaModel.constructorArguments}});
   }
-{{#vendorExtensions.javaModel.plainSecretConstructor}}
+{{#vendorExtensions.javaModel.when.plainSecretConstructor}}
 
   /**
    * Creates an instance with all required properties, taking each secret property as its plain text.
@@ -709,7 +709,7 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
   public {{classname}}({{#vendorExtensions.javaModel.constructorArguments}}{{lead}}{{#nullables}}{{{.}}} {{/nullables}}{{{plainType}}} {{name}}{{/vendorExtensions.javaModel.constructorArguments}}) {
     this(new Builder(){{#vendorExtensions.javaModel.constructorArguments}}.{{name}}({{name}}){{/vendorExtensions.javaModel.constructorArguments}});
   }
-{{/vendorExtensions.javaModel.plainSecretConstructor}}
+{{/vendorExtensions.javaModel.when.plainSecretConstructor}}
 {{/vendorExtensions.javaModel.when.requiredConstructor}}
 {{#vendorExtensions.javaModel.when.emptyConstructor}}
 
@@ -856,14 +856,14 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
     @com.fasterxml.jackson.annotation.JsonAnySetter
 {{/vendorExtensions.javaModel.when.typedExtras}}
     public Builder putAdditionalProperty(String key, {{{.}}} value) {
-{{#vendorExtensions.javaModel.strictExtras}}
+{{#vendorExtensions.javaModel.when.strictExtras}}
       /* A null extra is rejected unless the value schema is nullable, like a null element of a map. */
       java.util.Objects.requireNonNull(value, "additional property value must not be null");
-{{/vendorExtensions.javaModel.strictExtras}}
+{{/vendorExtensions.javaModel.when.strictExtras}}
       this.additionalProperties.put(key, value);
       return this;
     }
-{{#vendorExtensions.javaModel.textExtras}}
+{{#vendorExtensions.javaModel.when.textExtras}}
 
     /**
      * Captures an undeclared JSON property whose value is a string. A null is kept only when the
@@ -875,20 +875,20 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
     @com.fasterxml.jackson.annotation.JsonAnySetter
     void absorbAdditionalProperty(String key, com.fasterxml.jackson.databind.JsonNode value) {
       if (value.isNull()) {
-{{#vendorExtensions.javaModel.nullableExtras}}
+{{#vendorExtensions.javaModel.when.nullableExtras}}
         this.additionalProperties.put(key, null);
         return;
-{{/vendorExtensions.javaModel.nullableExtras}}
-{{#vendorExtensions.javaModel.strictExtras}}
+{{/vendorExtensions.javaModel.when.nullableExtras}}
+{{#vendorExtensions.javaModel.when.strictExtras}}
         throw new IllegalArgumentException("additional property value must not be null");
-{{/vendorExtensions.javaModel.strictExtras}}
+{{/vendorExtensions.javaModel.when.strictExtras}}
       }
       if (!value.isTextual()) {
         throw new IllegalArgumentException("additional property '" + key + "' must be a JSON string");
       }
       putAdditionalProperty(key, value.asText());
     }
-{{/vendorExtensions.javaModel.textExtras}}
+{{/vendorExtensions.javaModel.when.textExtras}}
 
     /**
      * Adds every entry of the given map as an additional, undeclared property.

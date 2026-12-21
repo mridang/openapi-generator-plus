@@ -91,8 +91,8 @@ public final class JavaOperationView {
     }
 
     /** One item when the operation returns a value. */
-    public List<Boolean> returning() {
-        return when(call().callReturns());
+    public boolean returning() {
+        return call().callReturns();
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */

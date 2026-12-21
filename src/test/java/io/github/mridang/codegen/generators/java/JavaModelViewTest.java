@@ -27,10 +27,10 @@ class JavaModelViewTest {
     @Test
     void aDescriptionIsWrittenAsAComment() {
         assertEquals(List.of(), view.description());
-        assertEquals(YES, view.undescribed());
+        assertEquals(true, view.undescribed());
         model.description = "A pet.";
         assertEquals(List.of("A pet."), view.description());
-        assertEquals(NO, view.undescribed());
+        assertEquals(false, view.undescribed());
     }
 
     @Test

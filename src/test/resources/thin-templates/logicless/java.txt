@@ -160,7 +160,6 @@ loop decided.clientAppNameComments
 loop decided.clientDescriptionComments
 loop decided.clientVersionComments
 loop vendorExtensions.javaOp.notes
-loop vendorExtensions.javaOp.returning
 loop vendorExtensions.javaOp.externalDocumentation
 loop vendorExtensions.javaOp.firstServers
 loop vendorExtensions.javaOp.examples
@@ -286,10 +285,7 @@ loop byteCopies
 loop directCopies
 loop pluralExamples
 loop vendorExtensions.javaModel.description
-loop vendorExtensions.javaModel.undescribed
 loop vendorExtensions.javaModel.members
-loop vendorExtensions.javaModel.primitiveComparison
-loop vendorExtensions.javaModel.objectComparison
 loop vendorExtensions.javaModel.nestedEnums
 loop vendorExtensions.javaModel.deprecatedDoc
 loop vendorExtensions.javaModel.describedLinkedDoc
@@ -306,9 +302,6 @@ loop vendorExtensions.javaModel.extras
 loop vendorExtensions.javaModel.declaredNames
 loop vendorExtensions.javaModel.constructorArguments
 loop vendorExtensions.javaModel.superArguments
-loop vendorExtensions.javaModel.strictExtras
-loop vendorExtensions.javaModel.nullableExtras
-loop vendorExtensions.javaModel.textExtras
 loop vendorExtensions.importLines
 loop descriptions
 loop links
@@ -432,7 +425,6 @@ loop partModels
 loop secretOverloads
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
-loop vendorExtensions.javaModel.plainSecretConstructor
 template java/secret_string.mustache
 template java/test/SecretStringTest.mustache
 loop vendorExtensions.javaOp.positionalBody

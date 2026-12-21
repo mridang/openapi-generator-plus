@@ -64,10 +64,10 @@ class JavaOperationViewTest {
 
     @Test
     void exactlyOneOfReturningAndReturningNothingIsPrinted() {
-        assertEquals(NO, view.returning());
+        assertEquals(false, view.returning());
         assertEquals(YES, view.unless().getOrDefault("callReturns", List.of()));
         operation.returnType = "Pet";
-        assertEquals(YES, view.returning());
+        assertEquals(true, view.returning());
         assertEquals(NO, view.unless().getOrDefault("callReturns", List.of()));
     }
 
