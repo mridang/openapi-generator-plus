@@ -937,7 +937,7 @@ data class {{classname}}(
 {{#ktWritesNulls}}
   {{{.}}}
 {{/ktWritesNulls}}
-  {{#ktOverrides}}override {{/ktOverrides}}val {{decided.name}}: {{{decided.typeText}}}{{#ktDefaults}} = {{{.}}}{{/ktDefaults}}{{#ktNullDefaults}} = null{{/ktNullDefaults}},
+  {{{ktOverride}}}val {{decided.name}}: {{{decided.typeText}}}{{{ktInitializer}}},
 {{/ktProperties}}
 {{#ktOpenProperties}}
   {{! The overflow bucket is a constructor parameter so that copy() carries it and
@@ -1140,7 +1140,7 @@ data class {{classname}}(
   override fun toString(): String =
     listOf(
 {{#ktProperties}}
-      "{{decided.name}}=" + {{#ktRedacted}}"***"{{/ktRedacted}}{{#ktRendered}}renderForToString({{decided.name}}){{/ktRendered}},
+      "{{decided.name}}=" + {{{ktValue}}},
 {{/ktProperties}}
 {{#ktOpenProperties}}
       "additionalProperties=" + renderForToString(additionalProperties),

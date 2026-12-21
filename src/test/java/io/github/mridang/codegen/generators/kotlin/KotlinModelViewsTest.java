@@ -97,4 +97,37 @@ class KotlinModelViewsTest {
         assertEquals("numericNullable", KotlinModelViews.hashKey(Mode.NUMERIC, false));
         assertEquals("deepPresent", KotlinModelViews.hashKey(Mode.DEEP, true));
     }
+
+    @Test
+    void anInheritedPropertyIsDeclaredWithOverride() {
+        assertEquals("override ", KotlinModelViews.overrideKeyword(true));
+        assertEquals("", KotlinModelViews.overrideKeyword(false));
+    }
+
+    @Test
+    void aPropertyWithADefaultIsInitialisedWithIt() {
+        assertEquals(" = 3", KotlinModelViews.initializer("3", true));
+        assertEquals(" = 3", KotlinModelViews.initializer("3", false));
+        assertEquals(" = ", KotlinModelViews.initializer("", false));
+    }
+
+    @Test
+    void anOptionalPropertyWithNoDefaultIsInitialisedWithNull() {
+        assertEquals(" = null", KotlinModelViews.initializer(null, false));
+    }
+
+    @Test
+    void aRequiredPropertyWithNoDefaultHasNoInitialiser() {
+        assertEquals("", KotlinModelViews.initializer(null, true));
+    }
+
+    @Test
+    void aRedactedPropertyIsMaskedInTheStringForm() {
+        assertEquals("\"***\"", KotlinModelViews.valueText(true, "token"));
+    }
+
+    @Test
+    void aPropertyThatIsNotRedactedIsRenderedInTheStringForm() {
+        assertEquals("renderForToString(name)", KotlinModelViews.valueText(false, "name"));
+    }
 }

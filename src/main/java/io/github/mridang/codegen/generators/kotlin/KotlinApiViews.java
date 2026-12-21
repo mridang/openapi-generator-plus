@@ -51,6 +51,7 @@ final class KotlinApiViews {
         final Map<String, Object> out = new LinkedHashMap<>();
         final boolean selects = call.callSelectsContentType();
         out.put("selects", OptionalBlock.when(selects));
+        out.put("requestContentArgument", requestContentArgument(selects));
         out.put("fixedContentType", OptionalBlock.when(!selects));
         out.put("contentType", String.valueOf(view.get("effectiveConsumes")));
         out.put("contentTypeArgument", contentTypeArgument(selects, String.valueOf(view.get("effectiveConsumes"))));
@@ -203,6 +204,16 @@ final class KotlinApiViews {
      */
     static String contentTypeCallArgument(boolean selects) {
         return selects ? ", requestContentType" : "";
+    }
+
+    /**
+     * The request content-type argument listed after the signature arguments of a call when the caller picks the type.
+     *
+     * @param selects whether the caller picks the content type at run time
+     * @return the argument line, starting with its own line break, or nothing
+     */
+    static String requestContentArgument(boolean selects) {
+        return selects ? "\n            requestContentType," : "";
     }
 
     /**

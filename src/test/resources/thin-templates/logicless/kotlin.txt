@@ -272,7 +272,6 @@ loop ktClosed
 loop ktCompanions
 loop ktDataClasses
 loop ktDefaultVariants
-loop ktDefaults
 loop ktDeprecatedDocs
 loop ktDeprecatedProperty
 loop ktDeprecations
@@ -325,9 +324,7 @@ loop ktNamedLinkDocs
 loop ktNamedProperties
 loop ktNestedEnums
 loop ktNoDefaultVariant
-loop ktNullDefaults
 loop ktOpenProperties
-loop ktOverrides
 loop ktParameters
 loop ktParents
 loop ktPlainAdditionals
@@ -340,8 +337,6 @@ loop ktPropertyExamples
 loop ktRawEnums
 loop ktRawNestedEnums
 loop ktReadOnly
-loop ktRedacted
-loop ktRendered
 loop ktSchemes
 loop ktStatuses
 loop ktStrictTyped

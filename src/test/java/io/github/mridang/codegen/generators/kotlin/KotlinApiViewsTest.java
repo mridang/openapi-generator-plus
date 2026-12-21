@@ -35,6 +35,16 @@ class KotlinApiViewsTest {
         return view(decorators, op -> { }, "");
     }
 
+    @Test
+    void aCallThatPicksItsContentTypeTakesARequestContentTypeArgumentLine() {
+        assertEquals("\n            requestContentType,", KotlinApiViews.requestContentArgument(true));
+    }
+
+    @Test
+    void aCallThatFixesItsContentTypeTakesNoRequestContentTypeArgumentLine() {
+        assertEquals("", KotlinApiViews.requestContentArgument(false));
+    }
+
     @SuppressWarnings("unchecked")
     private static List<Map<String, Object>> items(Map<String, Object> view, String key) {
         return (List<Map<String, Object>>) java.util.Objects.requireNonNull(view.get(key));

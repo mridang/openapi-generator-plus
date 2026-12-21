@@ -255,8 +255,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{/vendorExtensions.kt.deprecated}}
     override suspend fun {{operationId}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}): {{{vendorExtensions.decided.callReturnOrUnit}}} {
         {{{vendorExtensions.kt.returnPrefix}}}{{operationId}}WithHttpInfo({{#vendorExtensions.kt.signature}}
-            {{argument.paramName}},{{/vendorExtensions.kt.signature}}{{#vendorExtensions.kt.selects}}
-            requestContentType,{{/vendorExtensions.kt.selects}}
+            {{argument.paramName}},{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.requestContentArgument}}}
         {{{vendorExtensions.kt.callEnd}}}
 {{#vendorExtensions.kt.returns}}
             result.data ?: throw ApiException(

@@ -1312,7 +1312,6 @@ collection ktClosed
 collection ktCompanions
 collection ktDataClasses
 collection ktDefaultVariants
-collection ktDefaults
 collection ktDeprecatedDocs
 collection ktDeprecatedProperty
 collection ktDescribedDeprecatedDocs
@@ -1337,9 +1336,7 @@ collection ktNamedLinkDocs
 collection ktNamedProperties
 collection ktNestedEnums
 collection ktNoDefaultVariant
-collection ktNullDefaults
 collection ktOpenProperties
-collection ktOverrides
 collection ktParents
 collection ktPlainAdditionals
 collection ktPlainDocs
@@ -1351,8 +1348,6 @@ collection ktPropertyExamples
 collection ktRawEnums
 collection ktRawNestedEnums
 collection ktReadOnly
-collection ktRedacted
-collection ktRendered
 collection ktStrictTyped
 collection ktStrictUntyped
 collection ktStringEnums
