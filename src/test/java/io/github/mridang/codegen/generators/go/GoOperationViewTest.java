@@ -343,6 +343,16 @@ class GoOperationViewTest {
   }
 
   @Test
+  void theQuickstartPrintsTheResultOfAValueOperationAndDoneOtherwise() {
+    final GoOperationView plain = decidedBy(java.util.Map.of(), null, false);
+    assertThat(plain.resultAssignment()).isEqualTo("err =");
+    assertThat(plain.resultPrint()).isEqualTo("fmt.Println(\"done\")");
+    final GoOperationView valued = decidedBy(java.util.Map.of(), "Pet", false);
+    assertThat(valued.resultAssignment()).isEqualTo("result, err :=");
+    assertThat(valued.resultPrint()).isEqualTo("fmt.Println(result)");
+  }
+
+  @Test
   void theResultMethodsAndScopesFollowTheOperation() {
     final GoOperationView plain = decidedBy(java.util.Map.of(), null, false);
     assertThat(plain.when().getOrDefault("voidResults", java.util.List.of())).hasSize(1);

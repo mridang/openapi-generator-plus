@@ -161,6 +161,16 @@ public final class GoOperationView {
         return op.returnType == null;
     }
 
+    /** The assignment the quickstart makes of the call: the value and the error, or the error alone. */
+    public String resultAssignment() {
+        return valueResults() ? "result, err :=" : "err =";
+    }
+
+    /** The line the quickstart prints the outcome with: the value, or the word done when there is none. */
+    public String resultPrint() {
+        return valueResults() ? "fmt.Println(result)" : "fmt.Println(\"done\")";
+    }
+
     /** The name of the stream method, when the operation only streams. */
     public List<String> streamMethods() {
         return OptionalBlock.of(OptionalBlock.isSet(decisions().get("streamOnly"))

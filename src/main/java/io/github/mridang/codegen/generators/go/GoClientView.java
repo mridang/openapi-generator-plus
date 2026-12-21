@@ -173,15 +173,10 @@ public final class GoClientView {
         return names;
     }
 
-    /** The name of the application as a comment, when the document gives one. */
-    public List<String> appNames() {
+    /** What the package comment calls the client: the application's name as a comment, or "the API". */
+    public String appLabel() {
         final Object name = data.get("appName");
-        return OptionalBlock.of(isSet(name) ? doc.comment(String.valueOf(name)) : null);
-    }
-
-    /** One item when the document gives the application no name. */
-    public boolean unnamed() {
-        return !isSet(data.get("appName"));
+        return isSet(name) ? doc.comment(String.valueOf(name)) : "the API";
     }
 
     /** The description of the application as a comment, when the document gives one. */
@@ -194,6 +189,11 @@ public final class GoClientView {
     /** One item when the tests of the SDK are generated. */
     public boolean testsFlag() {
         return isSet(data.get("generateTests"));
+    }
+
+    /** The packages the API documentation skips: the examples, and the tests when they are generated. */
+    public String docExcludeDirs() {
+        return testsFlag() ? "./test/...,./examples/..." : "./examples/...";
     }
 
     /** The licence when it is an SPDX identifier. */
