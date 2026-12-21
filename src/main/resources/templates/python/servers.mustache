@@ -23,15 +23,15 @@ from {{packageName}}.server_configuration import ServerConfiguration{{#decided.c
 {{#pySdk.servers}}
 SERVER_{{serverIndex}}: ServerConfiguration = ServerConfiguration(
     url_template={{{pyUrl}}},
-    description={{#pyDescription}}{{{.}}}{{/pyDescription}}{{#pyDescriptionMissing}}None{{/pyDescriptionMissing}},
+    description={{{pyDescriptionOrNone}}},
     {{#pyWithVariables}}variables={
 {{#pyVariables}}        '{{varName}}': ServerVariable(
             default_value={{{pyDefault}}},
-            description={{#pyDescription}}{{{.}}}{{/pyDescription}}{{#pyDescriptionMissing}}None{{/pyDescriptionMissing}},
+            description={{{pyDescriptionOrNone}}},
             enum_values=({{#pyEnumValues}}{{{literal}}},{{{separator}}}{{/pyEnumValues}}),
         ),
 {{/pyVariables}}    },{{/pyWithVariables}}{{#pyWithoutVariables}}variables={},{{/pyWithoutVariables}}
-    name={{#pyName}}{{{.}}}{{/pyName}}{{#pyNameMissing}}None{{/pyNameMissing}},
+    name={{{pyNameOrNone}}},
 )
 """Server {{serverIndex}}: {{{serverUrl}}}{{#pyDescribed}}
 

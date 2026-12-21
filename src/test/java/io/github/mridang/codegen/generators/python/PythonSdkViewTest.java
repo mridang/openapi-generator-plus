@@ -21,7 +21,7 @@ class PythonSdkViewTest {
     @Test
     void nothingIsPrintedForAnEmptySdk() {
         assertEquals(NO, view.when().getOrDefault("oauth2PasswordOnly", java.util.List.of()));
-        assertEquals(YES, view.when().getOrDefault("noApiKeyHeaders", java.util.List.of()));
+        assertEquals("none declared in this spec", view.noApiKeyHeadersText());
     }
 
     @Test
@@ -41,7 +41,7 @@ class PythonSdkViewTest {
                 "hasApiKeyHeaderNames")) {
             data.put(key, true);
         }
-        assertEquals(NO, view.when().getOrDefault("noApiKeyHeaders", java.util.List.of()));
+        assertEquals("", view.noApiKeyHeadersText());
     }
 
     @Test
@@ -128,12 +128,20 @@ class PythonSdkViewTest {
         data.put("serverConfigs", List.of(Map.of("serverUrl", "https://x")));
         final Map<String, Object> server = view.servers().get(0);
         assertEquals("'https://x'", server.get("pyUrl"));
-        assertEquals(YES, server.get("pyDescriptionMissing"));
-        assertEquals(YES, server.get("pyNameMissing"));
+        assertEquals("None", server.get("pyDescriptionOrNone"));
+        assertEquals("None", server.get("pyNameOrNone"));
         assertEquals(NO, server.get("pyDescribed"));
         assertEquals(NO, server.get("pyWithVariables"));
         assertEquals(YES, server.get("pyWithoutVariables"));
         assertEquals(List.of(), server.get("pyVariables"));
+    }
+
+    @Test
+    void aServerWithOptionalValuesPrintsThem() {
+        data.put("serverConfigs", List.of(Map.of("serverUrl", "https://x", "serverDescription", "d", "serverName", "n")));
+        final Map<String, Object> server = view.servers().get(0);
+        assertEquals("'d'", server.get("pyDescriptionOrNone"));
+        assertEquals("'n'", server.get("pyNameOrNone"));
     }
 
     @Test
@@ -150,11 +158,11 @@ class PythonSdkViewTest {
                         "hasEnumValues", true,
                         "varEnumValues", List.of("dev", "prod"))))));
         final Map<String, Object> server = view.servers().get(0);
-        assertEquals(List.of("'main'"), server.get("pyName"));
+        assertEquals("'main'", server.get("pyNameOrNone"));
         assertEquals(YES, server.get("pyDescribed"));
         final Map<?, ?> variable = (Map<?, ?>) ((List<?>) server.get("pyVariables")).get(0);
         assertEquals("'dev'", variable.get("pyDefault"));
-        assertEquals(List.of("'the env'"), variable.get("pyDescription"));
+        assertEquals("'the env'", variable.get("pyDescriptionOrNone"));
         assertEquals(
                 List.of(Map.of("literal", "'dev'", "separator", " "), Map.of("literal", "'prod'", "separator", "")),
                 variable.get("pyEnumValues"));
@@ -207,8 +215,7 @@ class PythonSdkViewTest {
         assertEquals(YES, call.get("pyCallSettingsOnly"));
         assertEquals(NO, call.get("pyStreamOnly"));
         assertEquals(YES, call.get("pyNotStreamOnly"));
-        assertEquals(NO, call.get("pyScoped"));
-        assertEquals(YES, call.get("pyUnscoped"));
+        assertEquals("none", call.get("scopeOrNone"));
         assertEquals(List.of(), view.groups().get(1).get("pyOperations"));
     }
 

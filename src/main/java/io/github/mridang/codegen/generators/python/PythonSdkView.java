@@ -86,6 +86,11 @@ public final class PythonSdkView {
         return !has("hasApiKeyHeaderNames");
     }
 
+    /** The words that say the spec declares no API-key header, or none. */
+    public String noApiKeyHeadersText() {
+        return noApiKeyHeaders() ? "none declared in this spec" : "";
+    }
+
     /** The API-key header names of the spec, each with the comma that separates it from the next. */
     public List<Map<String, Object>> apiKeyHeaderNames() {
         return PythonOperationView.separated(list("apiKeyHeaderNames"), ", ");
@@ -207,11 +212,10 @@ public final class PythonSdkView {
         return row;
     }
 
-    /** Puts the literal of a value under {@code key}, and whether there is none under {@code keyMissing}. */
+    /** Puts the literal of a value under {@code key} + "OrNone": the literal, or None when there is no value. */
     private void optional(Map<String, Object> row, String key, @Nullable Object value) {
         final boolean present = value != null && OptionalBlock.isSet(value);
-        row.put(key, OptionalBlock.of(present ? literal.apply(String.valueOf(value)) : null));
-        row.put(key + "Missing", OptionalBlock.when(!present));
+        row.put(key + "OrNone", present ? literal.apply(String.valueOf(value)) : "None");
     }
 
     private static Map<String, Object> copy(Object item) {
@@ -316,8 +320,9 @@ public final class PythonSdkView {
         row.put("pyNotStreamOnly", OptionalBlock.when(!streamOnly));
         final boolean scoped =
                 call instanceof DecidedOperationView && OptionalBlock.isSet(((DecidedOperationView) call).callScopeSummary());
-        row.put("pyScoped", OptionalBlock.when(scoped));
-        row.put("pyUnscoped", OptionalBlock.when(!scoped));
+        final Object opView = operation.vendorExtensions.get("op");
+        row.put("scopeOrNone", scoped && opView instanceof Map
+                ? String.valueOf(((Map<?, ?>) opView).get("scopeSummary")) : "none");
         final Object view = operation.vendorExtensions.get("op");
         final Object settingsOnly = view instanceof Map ? ((Map<?, ?>) view).get("optionsCallSettingsOnly") : null;
         flag(row, "pyCallSettingsOnly", settingsOnly);
