@@ -1230,7 +1230,7 @@
     attr_reader {{clientPropertyName}}: Api::{{classname}}
 {{/rubyApis}}
     @api_client: DefaultApiClient
-    def initialize: ({{#rubySchemeClientBlocks}}?Auth::Authenticator?{{/rubySchemeClientBlocks}}{{#rubyPlainClientBlocks}}Auth::Authenticator{{/rubyPlainClientBlocks}}, ?TransportOptions?{{#rubyClientSchemes}}, ?{{argName}}: Auth::Authenticator?{{/rubyClientSchemes}}, ?call_hook: _CallHook?, ?clock: untyped) -> void
+    def initialize: ({{{rubyInitializeParams}}}) -> void
     def close: () -> void
     def self.with_token: (String, ?String?, ?TransportOptions?, ?token_provider: (^() -> String)?, ?call_hook: _CallHook?, ?clock: untyped) -> {{clientClassName}}
     def self.with_authenticator: (Auth::Authenticator, ?TransportOptions?, ?call_hook: _CallHook?, ?clock: untyped) -> {{clientClassName}}

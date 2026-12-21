@@ -23,23 +23,23 @@ class RustSchemeViewTest {
 
     @Test
     void theOptionalPartsOfTheWrapper() {
-        assertEquals(NO, view.apiKeyLocation());
-        assertEquals(NO, view.deprecations());
-        assertEquals(NO, view.metadataUrl());
-        assertEquals(NO, view.bearer());
+        assertEquals(NO, view.when().getOrDefault("needsApiKeyLocation", List.of()));
+        assertEquals(false, view.deprecations());
+        assertEquals(NO, view.when().getOrDefault("hasOAuth2MetadataUrl", List.of()));
+        assertEquals(NO, view.when().getOrDefault("isBearer", List.of()));
         on("needsApiKeyLocation", "schemeDeprecated", "hasOAuth2MetadataUrl", "isBearer");
-        assertEquals(YES, view.apiKeyLocation());
-        assertEquals(YES, view.deprecations());
-        assertEquals(YES, view.metadataUrl());
-        assertEquals(YES, view.bearer());
+        assertEquals(YES, view.when().getOrDefault("needsApiKeyLocation", List.of()));
+        assertEquals(true, view.deprecations());
+        assertEquals(YES, view.when().getOrDefault("hasOAuth2MetadataUrl", List.of()));
+        assertEquals(YES, view.when().getOrDefault("isBearer", List.of()));
     }
 
     @Test
     void aCredentialParameterIsToldApartFromARequiredOne() {
-        scheme.put("constructorParams", List.of(Map.of("isCredential", "true"), Map.of("name", "host")));
-        assertEquals(YES, view.parameters().get(0).get("credential"));
-        assertEquals(NO, view.parameters().get(0).get("typed"));
-        assertEquals(YES, view.parameters().get(1).get("typed"));
+        scheme.put("constructorParams", List.of(
+                Map.of("isCredential", "true", "type", "&str"), Map.of("name", "host", "type", "&str")));
+        assertEquals("Option<&str>", view.parameters().get(0).get("paramType"));
+        assertEquals("&str", view.parameters().get(1).get("paramType"));
     }
 
     @Test
@@ -66,54 +66,83 @@ class RustSchemeViewTest {
 
     @Test
     void theConstructorIsFallibleOrNot() {
-        assertEquals(YES, view.infallible());
+        assertEquals(YES, view.when().getOrDefault("infallible", java.util.List.of()));
         on("fallible");
-        assertEquals(YES, view.fallible());
-        assertEquals(NO, view.infallible());
+        assertEquals(YES, view.when().getOrDefault("fallible", List.of()));
+        assertEquals(NO, view.when().getOrDefault("infallible", java.util.List.of()));
     }
 
     @Test
     void theTestsOfASchemeFollowItsFlags() {
-        assertEquals(NO, view.tested());
-        assertEquals(YES, view.unusedHelpers());
-        assertEquals(NO, view.commonTests());
-        assertEquals(NO, view.metadataUrlTest());
-        assertEquals(NO, view.mixedTest());
-        assertEquals(NO, view.bearerIdTests());
-        assertEquals(NO, view.emptyVariableTest());
-        assertEquals(NO, view.basicTests());
-        assertEquals(NO, view.apiKeyTests());
+        assertEquals(NO, view.when().getOrDefault("hasSchemeTests", List.of()));
+        assertEquals(YES, view.when().getOrDefault("unusedHelpers", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("commonBhvOnce", List.of()));
+        assertEquals(NO, view.when().getOrDefault("metadataUrlTest", List.of()));
+        assertEquals(NO, view.when().getOrDefault("mixedOnce", List.of()));
+        assertEquals(NO, view.when().getOrDefault("bearerIdOnce", List.of()));
+        assertEquals(NO, view.when().getOrDefault("emptyVariableBhv", List.of()));
+        assertEquals(NO, view.when().getOrDefault("isBasic", List.of()));
+        assertEquals(NO, view.when().getOrDefault("isApiKey", List.of()));
         on("hasSchemeTests", "commonBhvOnce", "metadataUrlTest", "mixedOnce", "bearerIdOnce", "emptyVariableBhv",
                 "isBasic", "isApiKey");
-        assertEquals(YES, view.tested());
-        assertEquals(NO, view.unusedHelpers());
-        assertEquals(YES, view.commonTests());
-        assertEquals(YES, view.metadataUrlTest());
-        assertEquals(YES, view.mixedTest());
-        assertEquals(YES, view.bearerIdTests());
-        assertEquals(YES, view.emptyVariableTest());
-        assertEquals(YES, view.basicTests());
-        assertEquals(YES, view.apiKeyTests());
+        assertEquals(YES, view.when().getOrDefault("hasSchemeTests", List.of()));
+        assertEquals(NO, view.when().getOrDefault("unusedHelpers", java.util.List.of()));
+        assertEquals(YES, view.when().getOrDefault("commonBhvOnce", List.of()));
+        assertEquals(YES, view.when().getOrDefault("metadataUrlTest", List.of()));
+        assertEquals(YES, view.when().getOrDefault("mixedOnce", List.of()));
+        assertEquals(YES, view.when().getOrDefault("bearerIdOnce", List.of()));
+        assertEquals(YES, view.when().getOrDefault("emptyVariableBhv", List.of()));
+        assertEquals(YES, view.when().getOrDefault("isBasic", List.of()));
+        assertEquals(YES, view.when().getOrDefault("isApiKey", List.of()));
     }
 
     @Test
     void onlyOneOfTheTwoExplicitTestsIsPrinted() {
         on("explicitNotOverriddenOnce");
-        assertEquals(YES, view.explicitNotOverriddenTest());
-        assertEquals(NO, view.explicitWinsTest());
+        assertEquals(YES, view.when().getOrDefault("explicitNotOverriddenTest", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("explicitWinsOnce", List.of()));
         on("explicitWinsOnce");
-        assertEquals(NO, view.explicitNotOverriddenTest());
-        assertEquals(YES, view.explicitWinsTest());
+        assertEquals(NO, view.when().getOrDefault("explicitNotOverriddenTest", java.util.List.of()));
+        assertEquals(YES, view.when().getOrDefault("explicitWinsOnce", List.of()));
+    }
+
+    @Test
+    void theArgumentTextOfEveryKindOfCall() {
+        scheme.put("credentialParams", List.of(
+                Map.of("name", "host"),
+                Map.of("name", "user", "isCredential", "true"),
+                Map.of("name", "password", "isCredential", "true"),
+                Map.of("name", "redirect")));
+        assertEquals("\"https://api.example.com\", None, None, \"https://app.example.com/callback\"",
+                view.bareArgumentText());
+        assertEquals("\"https://api.example.com\", Some(\"explicit-user\"), Some(\"explicit-password\"), "
+                + "\"https://app.example.com/callback\"", view.explicitArgumentText());
+        assertEquals("\"https://api.example.com\", Some(\"explicit-user\"), None, \"https://app.example.com/callback\"",
+                view.mixedArgumentText());
+    }
+
+    @Test
+    void aCallWithNoCredentialsAndNoUrlsPrintsNothing() {
+        assertEquals("", view.bareArgumentText());
+        assertEquals("", view.explicitArgumentText());
+        assertEquals("", view.mixedArgumentText());
+    }
+
+    @Test
+    void theDeadCodeAllowanceIsPrintedOnlyWhileTheHelpersAreUnused() {
+        assertEquals("    #[allow(dead_code)]\n", view.allowDeadCode());
+        on("commonBhvOnce");
+        assertEquals("", view.allowDeadCode());
     }
 
     @Test
     void aBearerSchemeHasItsTestsOrOnlyTheirSpacing() {
-        assertEquals(NO, view.bearerWithTests());
-        assertEquals(NO, view.bearerWithoutTests());
+        assertEquals(NO, view.when().getOrDefault("bearerWithTests", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("bearerWithoutTests", java.util.List.of()));
         on("isBearer");
-        assertEquals(YES, view.bearerWithoutTests());
+        assertEquals(YES, view.when().getOrDefault("bearerWithoutTests", java.util.List.of()));
         on("bearerIdOnce");
-        assertEquals(YES, view.bearerWithTests());
-        assertEquals(NO, view.bearerWithoutTests());
+        assertEquals(YES, view.when().getOrDefault("bearerWithTests", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("bearerWithoutTests", java.util.List.of()));
     }
 }

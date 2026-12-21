@@ -39,18 +39,18 @@ public final class RustModelView {
         return decided instanceof DecidedModel ? List.of((DecidedModel) decided) : List.of();
     }
 
-    public List<Boolean> imports() {
-        return when(OptionalBlock.isSet(model.vendorExtensions.get("hasModelImportLines")));
+    public boolean importsFlag() {
+        return OptionalBlock.isSet(model.vendorExtensions.get("hasModelImportLines"));
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(model());
+        return io.github.mridang.codegen.generators.DecidedFlags.when(model(), this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(model());
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(model(), this);
     }
 
     /** The fields of a tuple as the items of its type. */
@@ -79,34 +79,34 @@ public final class RustModelView {
                 : List.of();
     }
 
-    public List<Boolean> struct() {
+    public boolean struct() {
         final DecidedModel decided = model();
-        return when(!decided.positional() && decided.object() && !decided.discriminatedBase());
+        return !decided.positional() && decided.object() && !decided.discriminatedBase();
     }
 
-    public List<Boolean> mappedUnion() {
+    public boolean mappedUnion() {
         final DecidedModel decided = model();
-        return when(!decided.positional() && decided.exclusiveUnion() && decided.discriminatedByMapping());
+        return !decided.positional() && decided.exclusiveUnion() && decided.discriminatedByMapping();
     }
 
-    public List<Boolean> plainUnion() {
+    public boolean plainUnion() {
         final DecidedModel decided = model();
-        return when(!decided.positional() && decided.exclusiveUnion() && !decided.discriminatedByMapping());
+        return !decided.positional() && decided.exclusiveUnion() && !decided.discriminatedByMapping();
     }
 
-    public List<Boolean> exclusiveUnion() {
+    public boolean exclusiveUnionShape() {
         final DecidedModel decided = model();
-        return when(!decided.positional() && decided.exclusiveUnion());
+        return !decided.positional() && decided.exclusiveUnion();
     }
 
-    public List<Boolean> baseUnion() {
+    public boolean baseUnion() {
         final DecidedModel decided = model();
-        return when(!decided.positional() && decided.discriminatedBase());
+        return !decided.positional() && decided.discriminatedBase();
     }
 
-    public List<Boolean> inclusiveUnion() {
+    public boolean inclusiveUnionShape() {
         final DecidedModel decided = model();
-        return when(!decided.positional() && decided.inclusiveUnion());
+        return !decided.positional() && decided.inclusiveUnion();
     }
 
     public List<String> descriptions() {
@@ -114,8 +114,8 @@ public final class RustModelView {
                 OptionalBlock.isSet(model.description) ? docText.comment(RustTexts.text(model.description)) : null);
     }
 
-    public List<Boolean> undescribed() {
-        return when(!OptionalBlock.isSet(model.description));
+    public boolean undescribed() {
+        return !OptionalBlock.isSet(model.description);
     }
 
     public List<Map<String, Object>> externalDocs() {
@@ -127,14 +127,14 @@ public final class RustModelView {
                 "descriptionLine", docText.line(RustTexts.text(model.externalDocumentation.getDescription()))));
     }
 
-    public List<Boolean> deprecations() {
-        return when(model().notedDeprecated());
+    public boolean deprecations() {
+        return model().notedDeprecated();
     }
 
 
 
-    public List<Boolean> defaultDerive() {
-        return when(!model().seedsDefaults() && model().defaultable());
+    public boolean defaultDerive() {
+        return !model().seedsDefaults() && model().defaultable();
     }
 
 
@@ -144,16 +144,35 @@ public final class RustModelView {
         return shape != null && shape.bytes();
     }
 
-    public List<Boolean> additionalBytesAttribute() {
-        return when(additionalBytes());
+    public boolean additionalBytesAttribute() {
+        return additionalBytes();
     }
 
-    public List<Boolean> openBytes() {
-        return when(model().openProperties() && additionalBytes());
+    /** The deserializer of open additional properties, written only when they hold bytes. */
+    public String additionalPropertiesDeserializer() {
+        return additionalBytesAttribute() ? ", deserialize_with = \"super::base64_serde::map::deserialize\"" : "";
     }
 
-    public List<Boolean> openPlain() {
-        return when(model().openProperties() && !additionalBytes());
+    /** The Eq and Hash derives, written only when the model is hashable. */
+    public String hashDerives() {
+        return model().hashable() ? "Eq, Hash, " : "";
+    }
+
+    /** The derive list of a struct: Debug unless it holds a secret, Default when it is defaultable. */
+    public String modelDerives() {
+        return (model().hasSecrets() ? "" : "Debug, ")
+                + "Clone, PartialEq, "
+                + hashDerives()
+                + (defaultDerive() ? "Default, " : "")
+                + "serde::Serialize, serde::Deserialize";
+    }
+
+    public boolean openBytes() {
+        return model().openProperties() && additionalBytes();
+    }
+
+    public boolean openPlain() {
+        return model().openProperties() && !additionalBytes();
     }
 
 
@@ -165,6 +184,7 @@ public final class RustModelView {
             row.put("name", field.name());
             row.put("masked", when(field.redacted()));
             row.put("shown", when(!field.redacted()));
+            row.put("value", field.redacted() ? "&\"***\"" : "&self." + field.name());
             rows.add(row);
         }
         return rows;
@@ -175,8 +195,8 @@ public final class RustModelView {
     }
 
 
-    public List<Boolean> writtenDefault() {
-        return when(model().hasFields() && model().seedsDefaults() && model().defaultable());
+    public boolean writtenDefault() {
+        return model().hasFields() && model().seedsDefaults() && model().defaultable();
     }
 
     /** The property that selects the variant of a mapped union. */

@@ -39,8 +39,8 @@ class RubySupportValuesTest {
 
     @Test
     void theLicenseIsItsIdOrNonstandard() {
-        assertEquals(List.of("MIT"), put(Map.of("licenseIsSpdx", true, "licenseId", "MIT")).get("rubyLicenses"));
-        assertEquals(YES, put(Map.of()).get("rubyNonstandardLicenses"));
+        assertEquals("MIT", put(Map.of("licenseIsSpdx", true, "licenseId", "MIT")).get("rubyLicense"));
+        assertEquals("Nonstandard", put(Map.of()).get("rubyLicense"));
     }
 
     @Test
@@ -52,8 +52,10 @@ class RubySupportValuesTest {
 
     @Test
     void theDescriptionIsQuotedOrStock() {
-        assertEquals(List.of("it\\'s"), put(Map.of("appDescription", "it's")).get("rubyQuotedDescriptions"));
-        assertEquals(YES, put(Map.of()).get("rubyStockDescriptions"));
+        assertEquals(List.of("it\\'s"), put(Map.of("appDescription", "it's")).get("rubyDescriptionLines"));
+        assertEquals(List.of("Shop Ruby Gem"), put(Map.of("appNameBase", "Shop")).get("rubyDescriptionLines"));
+        assertEquals(List.of("Pet&#39;s &amp; Co Ruby Gem"),
+                put(Map.of("appNameBase", "Pet's & Co")).get("rubyDescriptionLines"));
     }
 
     @Test
@@ -100,9 +102,9 @@ class RubySupportValuesTest {
     void aServerWithoutOptionalPartsOpensTheEmptyBranches() {
         final Map<?, ?> row = (Map<?, ?>) ((List<?>) put(Map.of("serverConfigs",
                 List.of(Map.of("serverIndex", 0, "serverUrl", "https://x")))).get("rubyServers")).get(0);
-        assertEquals(YES, row.get("undescribed"));
-        assertEquals(YES, row.get("unnamed"));
-        assertEquals(YES, row.get("noVariables"));
+        assertEquals("nil", row.get("descriptionLiteral"));
+        assertEquals("nil", row.get("nameLiteral"));
+        assertEquals("{}", row.get("emptyVariables"));
         assertEquals(NO, row.get("variableBlocks"));
     }
 
@@ -114,9 +116,27 @@ class RubySupportValuesTest {
                         "varEnumValues", List.of("a", "b"))))))).get("rubyServers")).get(0);
         final Map<?, ?> block = (Map<?, ?>) ((List<?>) row.get("variableBlocks")).get(0);
         final Map<?, ?> variable = (Map<?, ?>) ((List<?>) block.get("variables")).get(0);
-        assertEquals(List.of(Map.of("words", List.of(Map.of("word", "a", "gap", " "), Map.of("word", "b", "gap", "")))), variable.get("enumBlocks"));
-        assertEquals(NO, variable.get("noEnums"));
+        assertEquals("%w[a b]", variable.get("enumLiteral"));
         assertEquals("", variable.get("separator"));
+        assertEquals("", row.get("emptyVariables"));
+    }
+
+    @Test
+    void aDescribedServerIsASingleQuotedLiteral() {
+        final Map<?, ?> row = (Map<?, ?>) ((List<?>) put(Map.of("serverConfigs", List.of(Map.of(
+                "serverIndex", 0, "serverUrl", "https://x", "serverDescription", "it's", "serverName", "main"))))
+                .get("rubyServers")).get(0);
+        assertEquals("'it\\'s'", row.get("descriptionLiteral"));
+        assertEquals("'main'", row.get("nameLiteral"));
+    }
+
+    @Test
+    void theInitializeSignatureNamesEachSchemeArgument() {
+        assertEquals("?Auth::Authenticator?, ?TransportOptions?, ?key: Auth::Authenticator?, ?call_hook: _CallHook?, ?clock: untyped",
+                put(Map.of("hasClientSchemes", true, "clientSchemes", List.of(Map.of("argName", "key", "schemeId", "k"))))
+                        .get("rubyInitializeParams"));
+        assertEquals("Auth::Authenticator, ?TransportOptions?, ?call_hook: _CallHook?, ?clock: untyped",
+                put(Map.of()).get("rubyInitializeParams"));
     }
 
     @Test

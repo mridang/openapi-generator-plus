@@ -47,106 +47,110 @@ public final class PythonParameterView {
         return view instanceof DecidedParameter && question.test((DecidedParameter) view);
     }
 
-    private static List<Boolean> when(boolean printed) {
-        return OptionalBlock.when(printed);
+    public boolean requiredFlag() {
+        return parameter.required;
     }
 
-    public List<Boolean> required() {
-        return when(parameter.required);
+    public boolean stringChecks() {
+        return parameter.isString;
     }
 
-    public List<Boolean> stringChecks() {
-        return when(parameter.isString);
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
     }
 
-    public List<Boolean> deprecations() {
-        return when(parameter.isDeprecated);
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
+    }
+
+    public boolean deprecations() {
+        return parameter.isDeprecated;
+    }
+
+    /** The words a deprecated parameter adds to the end of its documentation line, or none. */
+    public String deprecatedText() {
+        return deprecations() ? " (deprecated)" : "";
     }
 
     public List<Map<String, Object>> examples() {
         return examplesOf(parameter.vendorExtensions.get("pluralExamples"), comment);
     }
 
-    public List<Boolean> requiredNullableChecks() {
-        return when(parameter.required && decided(DecidedParameter::queryRequiredNullable));
+    public boolean requiredNullableChecks() {
+        return parameter.required && decided(DecidedParameter::queryRequiredNullable);
     }
 
-    public List<Boolean> requiredValueChecks() {
-        return when(parameter.required && !decided(DecidedParameter::queryRequiredNullable));
+    public boolean requiredValueChecks() {
+        return parameter.required && !decided(DecidedParameter::queryRequiredNullable);
     }
 
-    public List<Boolean> content() {
-        return when(decided(DecidedParameter::queryContent));
+    public boolean contentFlag() {
+        return decided(DecidedParameter::queryContent);
     }
 
-    public List<Boolean> styledValue() {
-        return when(!decided(DecidedParameter::queryContent));
+    public boolean styledValue() {
+        return !decided(DecidedParameter::queryContent);
     }
 
-    public List<Boolean> pathReserved() {
-        return when(!decided(DecidedParameter::queryContent) && decided(DecidedParameter::pathAllowReserved));
+    public boolean pathReserved() {
+        return !decided(DecidedParameter::queryContent) && decided(DecidedParameter::pathAllowReserved);
     }
 
-    public List<Boolean> pathPlain() {
-        return when(!decided(DecidedParameter::queryContent) && !decided(DecidedParameter::pathAllowReserved));
+    public boolean pathPlain() {
+        return !decided(DecidedParameter::queryContent) && !decided(DecidedParameter::pathAllowReserved);
     }
 
-    public List<Boolean> deepObject() {
-        return when(decided(DecidedParameter::queryDeepObject));
+    public boolean deepObject() {
+        return decided(DecidedParameter::queryDeepObject);
     }
 
-    public List<Boolean> requiredNullable() {
-        return when(decided(DecidedParameter::queryRequiredNullable));
+    public boolean requiredNullableFlag() {
+        return decided(DecidedParameter::queryRequiredNullable);
     }
 
-    public List<Boolean> styledAllowEmpty() {
-        return when(decided(DecidedParameter::queryStyledAllowEmpty));
+    public boolean styledAllowEmpty() {
+        return decided(DecidedParameter::queryStyledAllowEmpty);
     }
 
-    public List<Boolean> styled() {
-        return when(decided(DecidedParameter::queryStyled));
+    public boolean styled() {
+        return decided(DecidedParameter::queryStyled);
     }
 
-    public List<Boolean> collectionFormats() {
-        return when(decided(d -> OptionalBlock.isSet(d.paramCollectionFormat())));
+    public boolean collectionFormatsFlag() {
+        return decided(d -> OptionalBlock.isSet(d.paramCollectionFormat()));
     }
 
-    public List<Boolean> noCollectionFormat() {
-        return when(!decided(d -> OptionalBlock.isSet(d.paramCollectionFormat())));
+    /** The argument that names the collection format of a styled query value, or None when it has none. */
+    public String collectionFormatArgument() {
+        return collectionFormatsFlag() ? "'" + parameter.collectionFormat + "'" : "None";
     }
 
-    /** Whether reserved characters stay literal. */
-    public List<Boolean> reservedAllowed() {
-        return when(decided(DecidedParameter::allowReserved));
+    /** The Python boolean that says whether reserved characters stay literal in a query value. */
+    public String reservedText() {
+        return decided(DecidedParameter::allowReserved) ? "True" : "False";
     }
 
-    public List<Boolean> reservedEncoded() {
-        return when(!decided(DecidedParameter::allowReserved));
+    /** The Python boolean that says whether reserved characters stay literal in a form value. */
+    public String formReservedText() {
+        return decided(d -> OptionalBlock.isSet(d.formAllowReserved())) ? "True" : "False";
     }
 
-    /** Whether reserved characters of the form field stay literal. */
-    public List<Boolean> formReservedAllowed() {
-        return when(decided(d -> OptionalBlock.isSet(d.formAllowReserved())));
+    public boolean cookieStyleFlag() {
+        return decided(DecidedParameter::cookieStyle);
     }
 
-    public List<Boolean> formReservedEncoded() {
-        return when(!decided(d -> OptionalBlock.isSet(d.formAllowReserved())));
+    public boolean cookieValue() {
+        return !decided(DecidedParameter::cookieStyle);
     }
 
-    public List<Boolean> cookieStyle() {
-        return when(decided(DecidedParameter::cookieStyle));
+    public boolean formStyledFlag() {
+        return decided(d -> OptionalBlock.isSet(d.formStyled()));
     }
 
-    public List<Boolean> cookieValue() {
-        return when(!decided(DecidedParameter::cookieStyle));
-    }
-
-    public List<Boolean> formStyled() {
-        return when(decided(d -> OptionalBlock.isSet(d.formStyled())));
-    }
-
-    public List<Boolean> formField() {
-        return when(!decided(d -> OptionalBlock.isSet(d.formStyled())) && !chosenPart());
+    public boolean formField() {
+        return !decided(d -> OptionalBlock.isSet(d.formStyled())) && !chosenPart();
     }
 
     /** Whether the part takes a content type or part headers the caller supplies (D297, D298). */
@@ -156,8 +160,8 @@ public final class PythonParameterView {
     }
 
     /** As {@code dynamicPart}: a multipart part whose content type or headers the caller may supply (D297, D298). */
-    public List<Boolean> dynamicPart() {
-        return when(chosenPart());
+    public boolean dynamicPart() {
+        return chosenPart();
     }
 
     /**
@@ -225,24 +229,48 @@ public final class PythonParameterView {
         return view instanceof DecidedParameter ? (DecidedParameter) view : null;
     }
 
-    public List<Boolean> partEncoded() {
-        return when(decided(d -> OptionalBlock.isSet(d.partEncoded())));
+    public boolean partEncodedFlag() {
+        return decided(d -> OptionalBlock.isSet(d.partEncoded()));
     }
 
-    public List<Boolean> formReservedValue() {
-        return when(decided(d -> OptionalBlock.isSet(d.formAllowReserved())));
+    /** The check that a required string parameter adds to its None check, or nothing. */
+    public String emptyCheck() {
+        return stringChecks() ? " or " + parameter.paramName + " == ''" : "";
     }
 
-    public List<Boolean> formPlainValue() {
-        return when(!decided(d -> OptionalBlock.isSet(d.formAllowReserved())));
+    /** The same check on the options object that carries the parameter, or nothing. */
+    public String optionEmptyCheck() {
+        return stringChecks() ? " or options." + parameter.paramName + " == ''" : "";
     }
 
-    public List<Boolean> partTyped() {
-        return when(decided(d -> OptionalBlock.isSet(d.partContentType())));
+    /** The expression that a form value is sent as: its reserved-character form, or the value itself. */
+    public String formValueText() {
+        return decided(d -> OptionalBlock.isSet(d.formAllowReserved()))
+                ? "ValueSerializer.maybe_allow_reserved(options." + parameter.paramName + ", True)"
+                : "options." + parameter.paramName;
     }
 
-    public List<Boolean> partUntyped() {
-        return when(!decided(d -> OptionalBlock.isSet(d.partContentType())));
+    /**
+     * The call that a multipart part's form value is wrapped in (D166), or nothing for a part with no declared type or
+     * headers.
+     */
+    public String formPartOpen() {
+        return partEncodedFlag() ? "ValueSerializer.encoded_part(" : "";
+    }
+
+    /**
+     * The content-type argument of a multipart part written through {@code ValueSerializer.encoded_part}: the type the
+     * document declares as a literal, or {@code None} when it declares none. Nothing for a value that is not such a
+     * part.
+     */
+    public String formPartTypeArgument() {
+        final DecidedParameter decided = decidedView();
+        if (decided == null || !decided.partEncoded()) {
+            return "";
+        }
+        return OptionalBlock.isSet(decided.partContentType())
+                ? "'" + String.valueOf(decided.partContentType()) + "'"
+                : "None";
     }
 
     /** The Python expression of the nested encoding of a multipart part, or {@code None} when it declares none (#69). */

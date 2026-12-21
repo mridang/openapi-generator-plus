@@ -46,13 +46,59 @@ final class NodeTemplateBlocks {
      * @param literal how a text is written as a TypeScript string literal
      */
     static void putProjectBlocks(Map<String, Object> data, UnaryOperator<String> literal) {
-        data.put("exampleBlocks", OptionalBlock.when(OptionalBlock.isSet(data.get("generateExamples"))));
-        data.put("testBlocks", OptionalBlock.when(OptionalBlock.isSet(data.get("generateTests"))));
+        final boolean examples = OptionalBlock.isSet(data.get("generateExamples"));
+        data.put("exampleBlocks", OptionalBlock.when(examples));
+        data.put("makefileExampleTargets", makefileExampleTargets(examples));
+        data.put("jestExcludedExamples", jestExcludedExamples(examples));
+        final boolean tests = OptionalBlock.isSet(data.get("generateTests"));
+        data.put("testBlocks", OptionalBlock.when(tests));
+        data.put("typedocComma", typedocComma(tests));
+        data.put("lintedDirsSuffix", lintedDirsSuffix(tests));
         data.put("optionsBarrelBlocks", OptionalBlock.when(OptionalBlock.isSet(data.get("hasAnyOptionsClasses"))));
         data.put("npmNameLiteral", literal.apply(string(data.get("npmName"))));
         data.put("packageVersionLiteral", literal.apply(string(data.get("packageVersion"))));
     }
 
+
+    /**
+     * The words that add the test directory to the directories the linter covers.
+     *
+     * @param tests whether the package has generated tests
+     * @return the words, or empty
+     */
+    static String lintedDirsSuffix(boolean tests) {
+        return tests ? " and test/" : "";
+    }
+
+    /**
+     * The comma that ends the typedoc entry when the test dependencies follow it.
+     *
+     * @param tests whether the package has generated tests
+     * @return the comma, or empty
+     */
+    static String typedocComma(boolean tests) {
+        return tests ? "," : "";
+    }
+
+    /**
+     * The make targets the examples add to the phony list.
+     *
+     * @param examples whether the package has compiled examples
+     * @return the targets, each with its leading space, or empty
+     */
+    static String makefileExampleTargets(boolean examples) {
+        return examples ? " examples examples-run" : "";
+    }
+
+    /**
+     * The entry that keeps the examples out of the Jest type check.
+     *
+     * @param examples whether the package has compiled examples
+     * @return the entry with its leading comma, or empty
+     */
+    static String jestExcludedExamples(boolean examples) {
+        return examples ? ", \"examples\"" : "";
+    }
 
     static String string(@Nullable Object value) {
         return value == null ? "" : value.toString();

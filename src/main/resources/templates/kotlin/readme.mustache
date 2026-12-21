@@ -216,7 +216,7 @@ import {{modelPackage}}.{{{.}}}
 suspend fun listEverything(client: {{clientClassName}}{{#arguments}}, {{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/arguments}}) {
     val list: {{{operation.vendorExtensions.op.pagination.paginatorType}}} = client.{{property}}.{{operation.vendorExtensions.op.pagesMethodName}}({{#arguments}}{{separator}}{{argument.paramName}}{{/arguments}})
     list.items().collect { item: {{{operation.vendorExtensions.op.pagination.itemType}}} -> println(item) }
-    list.pages().collect { page: Page<{{{operation.vendorExtensions.op.pagination.itemType}}}, {{#urlPaged}}Unit{{/urlPaged}}{{#cursorPaged}}{{{operation.vendorExtensions.op.pagination.cursorType}}}{{/cursorPaged}}> ->
+    list.pages().collect { page: Page<{{{operation.vendorExtensions.op.pagination.itemType}}}, {{{pageKeyType}}}> ->
         println("${page.items.size} items, status ${page.result.statusCode}")
     }
 }

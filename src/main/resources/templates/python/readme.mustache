@@ -221,7 +221,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | --- | --- | --- |
 {{#pySdk.groups}}
 {{#pyOperations}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#pyScoped}}{{{vendorExtensions.op.scopeSummary}}}{{/pyScoped}}{{#pyUnscoped}}none{{/pyUnscoped}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{scopeOrNone}}} |
 {{/pyOperations}}
 {{/pySdk.groups}}
 
@@ -298,14 +298,14 @@ The authenticator written for each security scheme in the API does the same for 
 
 Set `envVarPrefix` when generating to change the `{{envVarPrefix}}` prefix.
 {{/decided.clientWhen.hasSecuritySchemeEnvVars}}
-{{#pyGuide.noEnvVars}}
+{{#pyGuide.when.noEnvVars}}
 
 This API declares no security scheme, so there are none.
-{{/pyGuide.noEnvVars}}
+{{/pyGuide.when.noEnvVars}}
 
 ### Credentials per security scheme
 
-`{{clientClassName}}` takes one optional credential for each security scheme of the API, as a keyword argument named after the scheme{{#pySdk.schemesNote}}: `{{#pySdk.schemes}}{{paramName}}{{#pyMore}}`, `{{/pyMore}}{{/pySdk.schemes}}`{{/pySdk.schemesNote}}. Each operation uses the credential of the first scheme its spec lists that you configured; there is no per-call override. A single `authenticator` is the default for an operation none of whose schemes you configured, and a call with no matching credential and no default sends none. The base URL comes from the first credential given, `authenticator` first, and a client built with no credential at all raises `ValueError`.
+`{{clientClassName}}` takes one optional credential for each security scheme of the API, as a keyword argument named after the scheme{{{pySdk.schemesNoteText}}}. Each operation uses the credential of the first scheme its spec lists that you configured; there is no per-call override. A single `authenticator` is the default for an operation none of whose schemes you configured, and a call with no matching credential and no default sends none. The base URL comes from the first credential given, `authenticator` first, and a client built with no credential at all raises `ValueError`.
 {{#pySdk.firstSchemes}}
 
 ```python file

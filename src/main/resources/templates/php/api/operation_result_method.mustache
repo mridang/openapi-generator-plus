@@ -1,4 +1,4 @@
-    public function {{operationId}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}){{#vendorExtensions.phpView.nativeReturns}}: {{{.}}}{{/vendorExtensions.phpView.nativeReturns}}
+    public function {{operationId}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}){{{vendorExtensions.phpView.nativeReturnSuffix}}}
     {
         $apiResult = $this->{{operationId}}WithHttpInfo({{{vendorExtensions.phpView.arguments}}}{{>api/content_type_forward}});
         if ($apiResult->data === null) {
@@ -63,8 +63,8 @@
             {{{.}}},
 {{/vendorExtensions.phpView.returnTypes}}
 {{>api/operation_auth_argument}}
-            $allowReservedKeys{{#vendorExtensions.phpView.rawBodies}},
-            rawBody: true{{/vendorExtensions.phpView.rawBodies}},
+            $allowReservedKeys,{{#vendorExtensions.phpView.rawBodies}}
+            rawBody: true,{{/vendorExtensions.phpView.rawBodies}}
 {{>per_call_arguments}}
 {{#vendorExtensions.phpView.successMaps}}
             successTypes: [

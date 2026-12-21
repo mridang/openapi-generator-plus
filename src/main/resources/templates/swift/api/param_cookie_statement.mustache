@@ -4,9 +4,9 @@
         {{indent}}    cookieParts.append({{{name}}}CookiePairs)
         {{indent}}}
 {{/when.cookieStyle}}
-{{#contentCookies}}
+{{#when.contentCookies}}
         {{indent}}let {{{name}}}CookieValue = ValueSerializer.encodeCookieValue(try ObjectSerializer.serialize({{{value}}}))
-{{/contentCookies}}
+{{/when.contentCookies}}
 {{#styledCookies}}
         {{indent}}let {{{name}}}CookieValue = "\({{>api/styled_cookie_value}} ?? "")"
 {{/styledCookies}}

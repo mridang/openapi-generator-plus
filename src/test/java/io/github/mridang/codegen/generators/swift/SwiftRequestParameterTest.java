@@ -32,6 +32,20 @@ class SwiftRequestParameterTest {
     }
 
     @Test
+    void aFormFieldIsWrittenAsItsValueUnlessAnEncodingApplies() {
+        final CodegenParameter plain = decide(parameter(true, true));
+        assertEquals("options.id", row(plain).formValueExpression());
+        plain.isDate = true;
+        assertEquals("ValueSerializer.calendarDateValue(options.id, schemaType: \"date\")", row(plain).formValueExpression());
+    }
+
+    @Test
+    void theEmptinessCheckFollowsWhetherTheValueMayBeNil() {
+        assertEquals("!options.id.isEmpty", SwiftRequestParameter.emptyGuardCondition(false, "id"));
+        assertEquals("options.id?.isEmpty != true", SwiftRequestParameter.emptyGuardCondition(true, "id"));
+    }
+
+    @Test
     void aRequiredValueIsCheckedOnlyWhenItsOptionsMustBePassed() {
         final CodegenParameter p = parameter(true, true);
         p.vendorExtensions.put("guardsEmpty", true);
@@ -45,13 +59,13 @@ class SwiftRequestParameterTest {
     @Test
     void aRequiredPathValueIsCheckedByItsType() {
         final CodegenParameter p = parameter(true, true);
-        assertEquals(0, row(p).textPathGuards().size());
+        assertEquals(0, row(p).when().getOrDefault("textPathGuards", java.util.List.of()).size());
         p.isString = true;
-        assertEquals(1, row(p).textPathGuards().size());
-        assertEquals(0, row(p).datePathGuards().size());
+        assertEquals(1, row(p).when().getOrDefault("textPathGuards", java.util.List.of()).size());
+        assertEquals(0, row(p).when().getOrDefault("datePathGuards", java.util.List.of()).size());
         p.isString = false;
         p.isDate = true;
-        assertEquals(1, row(p).datePathGuards().size());
+        assertEquals(1, row(p).when().getOrDefault("datePathGuards", java.util.List.of()).size());
         assertEquals("date", row(p).schemaType());
     }
 
@@ -66,10 +80,10 @@ class SwiftRequestParameterTest {
 
     @Test
     void aQueryIsBoundByWhetherItAndItsOptionsMayBeAbsent() {
-        assertEquals(1, row(parameter(true, true)).requiredQueries().size());
-        assertEquals(1, row(parameter(false, true)).optionalQueries().size());
-        assertEquals(1, row(parameter(false, false)).absentOptionsQueries().size());
-        assertEquals(0, row(parameter(false, false)).optionalQueries().size());
+        assertEquals(1, row(parameter(true, true)).when().getOrDefault("requiredQueries", java.util.List.of()).size());
+        assertEquals(1, row(parameter(false, true)).when().getOrDefault("optionalQueries", java.util.List.of()).size());
+        assertEquals(1, row(parameter(false, false)).when().getOrDefault("absentOptionsQueries", java.util.List.of()).size());
+        assertEquals(0, row(parameter(false, false)).when().getOrDefault("optionalQueries", java.util.List.of()).size());
     }
 
     @Test
@@ -77,7 +91,7 @@ class SwiftRequestParameterTest {
         final CodegenParameter p = parameter(true, true);
         assertEquals(1, row(p).styledQueries().size());
         p.isAllowEmptyValue = true;
-        assertEquals(1, row(p).emptyValueQueries().size());
+        assertEquals(1, row(p).when().getOrDefault("emptyValueQueries", java.util.List.of()).size());
         assertEquals(0, row(p).styledQueries().size());
         assertEquals(0, row(p).deepObjectQueries().size());
         assertEquals(0, row(p).contentQueries().size());
@@ -86,14 +100,14 @@ class SwiftRequestParameterTest {
     @Test
     void aHeaderIsWrittenDirectlyOnlyWhenItIsAlwaysThere() {
         final SwiftRequestParameter direct = row(parameter(true, true));
-        assertEquals(1, direct.directWrites().size());
+        assertEquals(1, direct.when().getOrDefault("directWrites", java.util.List.of()).size());
         assertEquals("options.id", direct.value());
         assertEquals("", direct.indent());
         final SwiftRequestParameter optional = row(parameter(false, true));
         assertEquals(1, optional.optionalWrites().size());
         assertEquals("val", optional.value());
         assertEquals("    ", optional.indent());
-        assertEquals(1, row(parameter(false, false)).absentOptionsWrites().size());
+        assertEquals(1, row(parameter(false, false)).when().getOrDefault("absentOptionsWrites", java.util.List.of()).size());
     }
 
     @Test
@@ -109,10 +123,10 @@ class SwiftRequestParameterTest {
 
     @Test
     void aFormFieldIsUnwrappedByWhetherItAndItsOptionsMayBeAbsent() {
-        assertEquals(1, row(parameter(true, true)).directFields().size());
-        assertEquals(1, row(parameter(true, false)).requiredAbsentFields().size());
+        assertEquals(1, row(parameter(true, true)).when().getOrDefault("directFields", java.util.List.of()).size());
+        assertEquals(1, row(parameter(true, false)).when().getOrDefault("requiredAbsentFields", java.util.List.of()).size());
         assertEquals(1, row(parameter(false, true)).optionalFields().size());
-        assertEquals(1, row(parameter(false, false)).optionalAbsentFields().size());
+        assertEquals(1, row(parameter(false, false)).when().getOrDefault("optionalAbsentFields", java.util.List.of()).size());
         assertEquals("options.id", row(parameter(true, true)).formValue());
         assertEquals("val", row(parameter(false, true)).formValue());
     }
@@ -122,7 +136,7 @@ class SwiftRequestParameterTest {
         final CodegenParameter p = parameter(true, false);
         p.isFormParam = true;
         assertEquals(0, row(p).when().getOrDefault("partEncoded", List.of()).size());
-        assertEquals(1, row(p).untypedParts().size());
+        assertEquals(1, row(p).when().getOrDefault("untypedParts", java.util.List.of()).size());
         p.vendorExtensions.put("partEncoded", true);
         p.vendorExtensions.put("partContentType", "text/csv");
         p.vendorExtensions.put("partHeaders", List.of(Map.of("name", "X-A", "value", "1")));
@@ -136,9 +150,27 @@ class SwiftRequestParameterTest {
     @Test
     void aFormFieldHasOneValueForm() {
         final CodegenParameter p = parameter(true, true);
-        assertEquals(1, row(p).plainFields().size());
+        assertEquals(1, row(p).when().getOrDefault("plainFieldsFlag", java.util.List.of()).size());
         p.isDate = true;
-        assertEquals(1, row(p).dateFields().size());
-        assertEquals(0, row(p).plainFields().size());
+        assertEquals(1, row(p).when().getOrDefault("dateFields", java.util.List.of()).size());
+        assertEquals(0, row(p).when().getOrDefault("plainFieldsFlag", java.util.List.of()).size());
+    }
+
+    @Test
+    void aPathValueThatAllowsReservedCharactersIsWrappedInTheCall() {
+        final CodegenParameter p = parameter(true, true);
+        p.isPathParam = true;
+        p.vendorExtensions.put("allowReserved", true);
+        p.vendorExtensions.put("decided", DecidedParameter.of(p, "String", "Id", true));
+        assertEquals("ValueSerializer.allowReservedInPath(", row(p).reservedValueOpen());
+        assertEquals(")", row(p).reservedValueClose());
+    }
+
+    @Test
+    void aPathValueThatDoesNotAllowReservedCharactersIsNotWrapped() {
+        final CodegenParameter p = parameter(true, true);
+        p.isPathParam = true;
+        assertEquals("", row(p).reservedValueOpen());
+        assertEquals("", row(p).reservedValueClose());
     }
 }

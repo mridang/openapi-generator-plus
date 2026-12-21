@@ -154,7 +154,7 @@ use {{packageName}}::models::{{{dataType}}};
 async fn download(
     client: &{{clientClassName}},{{#rustClient.binaryOperations}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/rustClient.binaryOperations}}
 ) -> Result<u64, Box<dyn std::error::Error + Send + Sync>> {
-    let mut stream = client.{{#rustClient.binaryOperations}}{{#rustClient.binaryGroups}}{{clientPropertyName}}{{/rustClient.binaryGroups}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.rust.multipleConsumes}}, None{{/vendorExtensions.rust.multipleConsumes}}).await?{{/rustClient.binaryOperations}};
+    let mut stream = client.{{#rustClient.binaryOperations}}{{#rustClient.binaryGroups}}{{clientPropertyName}}{{/rustClient.binaryGroups}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{{vendorExtensions.rust.exampleNoneArgument}}}).await?{{/rustClient.binaryOperations}};
     println!("{}", stream.status_code());
     let mut size = 0;
     while let Some(chunk) = stream.next().await {
@@ -185,7 +185,7 @@ use {{packageName}}::models::{{{dataType}}};
 async fn read_json_lines(
     client: &{{clientClassName}},{{#rustClient.jsonLinesOperations}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/rustClient.jsonLinesOperations}}
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let mut feed = client.{{#rustClient.jsonLinesOperations}}{{#rustClient.jsonLinesGroups}}{{clientPropertyName}}{{/rustClient.jsonLinesGroups}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.rust.multipleConsumes}}, None{{/vendorExtensions.rust.multipleConsumes}}, None).await?{{/rustClient.jsonLinesOperations}};
+    let mut feed = client.{{#rustClient.jsonLinesOperations}}{{#rustClient.jsonLinesGroups}}{{clientPropertyName}}{{/rustClient.jsonLinesGroups}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{{vendorExtensions.rust.exampleNoneArgument}}}, None).await?{{/rustClient.jsonLinesOperations}};
     while let Some(item) = feed.next().await {
         println!("{:?}", item?);
     }
@@ -208,7 +208,7 @@ use {{packageName}}::models::{{{dataType}}};
 async fn read_events(
     client: &{{clientClassName}},{{#rustClient.sseOperations}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/rustClient.sseOperations}}
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let mut feed = client.{{#rustClient.sseOperations}}{{#rustClient.sseGroups}}{{clientPropertyName}}{{/rustClient.sseGroups}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.rust.multipleConsumes}}, None{{/vendorExtensions.rust.multipleConsumes}}, None).await?{{/rustClient.sseOperations}};
+    let mut feed = client.{{#rustClient.sseOperations}}{{#rustClient.sseGroups}}{{clientPropertyName}}{{/rustClient.sseGroups}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{{vendorExtensions.rust.exampleNoneArgument}}}, None).await?{{/rustClient.sseOperations}};
     while let Some(item) = feed.next().await {
         println!("{:?}", item?.data);
     }
@@ -297,7 +297,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | --- | --- | --- |
 {{#rustClient.groups}}
 {{#operation}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.rust.when.opHasScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.rust.when.opHasScopeSummary}}{{#vendorExtensions.rust.unless.opHasScopeSummary}}none{{/vendorExtensions.rust.unless.opHasScopeSummary}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{vendorExtensions.rust.scopeSummaryText}}} |
 {{/operation}}
 {{/rustClient.groups}}
 
@@ -345,11 +345,11 @@ token from a callback instead and reads no variable.
 
 Set `envVarPrefix` when generating to change the `{{envVarPrefix}}` prefix.
 {{/decided.clientWhen.hasSecuritySchemeEnvVars}}
-{{#rustClient.noEnvironmentCredentials}}
+{{#rustClient.when.noEnvironmentCredentials}}
 
 This API declares no security scheme, so there are no per-scheme authenticators
 and no further variables.
-{{/rustClient.noEnvironmentCredentials}}
+{{/rustClient.when.noEnvironmentCredentials}}
 
 {{#decided.clientWhen.hasOAuth2DeviceAuthorization}}
 The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call request_device_authorization() to get the user code and verification URI to show to the user, then poll_for_token() to wait for the approval.

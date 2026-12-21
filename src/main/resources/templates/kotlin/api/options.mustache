@@ -1,6 +1,4 @@
-{{#uuidOptIns}}@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)
-{{/uuidOptIns}}
-package {{package}}
+{{{fileOptIn}}}package {{package}}
 
 {{#modelImports}}
 import {{modelPackage}}.{{{.}}}
@@ -43,7 +41,7 @@ class {{className}}(
 {{#plainDocs}}
     /** {{{.}}} */
 {{/plainDocs}}
-    val {{paramName}}: {{{dataType}}}{{#nullMarks}}?{{/nullMarks}},
+    val {{paramName}}: {{{dataType}}}{{{nullMark}}},
 {{/requiredParams}}
 {{#optionalParams}}
 {{#deprecatedDocs}}
@@ -86,7 +84,7 @@ class {{className}}(
     a string body default is the bare token and must be quoted to form a valid
     String literal, while numeric/boolean/enum-reference defaults are already
     valid Kotlin expressions and are emitted verbatim. }}
-    val {{paramName}}: {{{dataType}}}? = {{#stringDefaults}}"{{{.}}}"{{/stringDefaults}}{{#literalDefaults}}{{{.}}}{{/literalDefaults}}{{#nullDefaults}}null{{/nullDefaults}},
+    val {{paramName}}: {{{dataType}}}? = {{{initializer}}},
 {{/optionalParams}}
     /**
      * The end-to-end timeout of this call in milliseconds, in place of the client's
@@ -118,7 +116,7 @@ class {{className}}(
      */
     internal fun copy(
 {{#requiredParams}}
-        {{paramName}}: {{{dataType}}}{{#nullMarks}}?{{/nullMarks}} = this.{{paramName}},
+        {{paramName}}: {{{dataType}}}{{{nullMark}}} = this.{{paramName}},
 {{/requiredParams}}
 {{#optionalParams}}
         {{paramName}}: {{{dataType}}}? = this.{{paramName}},

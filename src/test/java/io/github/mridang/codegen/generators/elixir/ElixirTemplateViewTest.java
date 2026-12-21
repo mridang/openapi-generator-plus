@@ -32,6 +32,14 @@ class ElixirTemplateViewTest {
     }
 
     @Test
+    void theExamplesJoinTheFormatterAndTheMakefileOnlyWhenThePackageHasThem() {
+        assertEquals("{config,lib,test}", of(Map.of()).formatterDirectories());
+        assertEquals("", of(Map.of()).phonyExamples());
+        assertEquals("{config,lib,test,examples}", of(Map.of("generateExamples", true)).formatterDirectories());
+        assertEquals(" examples examples-run", of(Map.of("generateExamples", true)).phonyExamples());
+    }
+
+    @Test
     void decidesTheTests() {
         assertEquals(List.of(true), of(Map.of("generateTests", true)).when().getOrDefault("generateTests", List.of()));
         assertEquals(List.of(), of(Map.of("generateTests", false)).when().getOrDefault("generateTests", List.of()));
@@ -41,5 +49,13 @@ class ElixirTemplateViewTest {
     void decidesTheExamples() {
         assertEquals(List.of(true), of(Map.of("generateExamples", true)).when().getOrDefault("generateExamples", List.of()));
         assertEquals(List.of(), of(Map.of("generateExamples", false)).when().getOrDefault("generateExamples", List.of()));
+    }
+
+    @Test
+    void theCredoTestDirectoriesAreListedOnlyWithTests() {
+        assertEquals("          \"test/\",\n", of(Map.of("generateTests", true)).testsDirectoryLine());
+        assertEquals("", of(Map.of("generateTests", false)).testsDirectoryLine());
+        assertEquals("          \"apps/*/test/\",\n", of(Map.of("generateTests", true)).appsTestsDirectoryLine());
+        assertEquals("", of(Map.of()).appsTestsDirectoryLine());
     }
 }

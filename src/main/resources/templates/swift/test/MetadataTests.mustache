@@ -487,7 +487,7 @@ import Testing
     func testTheREADMECarriesAnAPIInformationSectionWithTheSpecMetadata() throws {
         #expect(try readme().contains("\n## API information\n"))
     }
-{{#swiftProject.examples}}
+{{#swiftProject.when.examples}}
 
     // MARK: - Compiled examples
 
@@ -603,7 +603,7 @@ import Testing
         #expect(makefile.contains("swift build --product Quickstart"))
         #expect(try rootFile("Package.swift").contains("path: \"examples\""))
     }
-{{/swiftProject.examples}}
+{{/swiftProject.when.examples}}
 
     // MARK: - Behaviour catalogue: model construction, copies and additional properties
 

@@ -3,16 +3,23 @@ package io.github.mridang.codegen.generators.ruby;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Objects;
+import java.util.function.UnaryOperator;
+import javax.annotation.Nullable;
 import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenMediaType;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenProperty;
 
 class RubyOperationValuesTest {
 
@@ -26,6 +33,50 @@ class RubyOperationValuesTest {
         op.vendorExtensions.put("decided", new DecidedOperationView(op, decorators::get));
         VALUES.putOperation(op, Map.of());
         return (Map<?, ?>) Objects.requireNonNull(op.vendorExtensions.get("rubyOp"));
+    }
+
+    private static Map<?, ?> decide(final CodegenOperation op, final Map<String, Object> decorators,
+            final Map<String, Object> properties) {
+        op.vendorExtensions.put("op", decorators);
+        op.vendorExtensions.put("decided", new DecidedOperationView(op, decorators::get));
+        VALUES.putOperation(op, properties);
+        return (Map<?, ?>) Objects.requireNonNull(op.vendorExtensions.get("rubyOp"));
+    }
+
+    private static Map<String, Object> argument(final String paramName, final List<?> options,
+            final List<?> values, final boolean optional) {
+        final Map<String, Object> rubyRbs = new HashMap<>();
+        rubyRbs.put("optionsBlocks", options);
+        rubyRbs.put("valueBlocks", values);
+        rubyRbs.put("optionalMarks", optional ? YES : NO);
+        final Map<String, Object> argument = new HashMap<>();
+        argument.put("paramName", paramName);
+        argument.put("rubyRbs", rubyRbs);
+        return argument;
+    }
+
+    private static Map<String, Object> slotArgument(final String paramName, final String kind, final boolean optional) {
+        final Map<String, Object> argument = new HashMap<>();
+        argument.put("paramName", paramName);
+        argument.put("nullable", optional);
+        argument.put("decidedSlot", new DecidedArgumentSlot(kind)
+                .withSignatureType(argument, UnaryOperator.identity())
+                .withSyntax(new BetterRubyCodegen().argumentSyntax()));
+        return argument;
+    }
+
+    private static CodegenOperation withFlags(final boolean choice, final boolean server) {
+        final CodegenOperation op = server ? operationWithServer() : operation();
+        if (choice) {
+            op.vendorExtensions.put("hasMultipleConsumes", true);
+        }
+        return op;
+    }
+
+    private static CodegenOperation operationWithServer() {
+        final CodegenOperation op = operation();
+        op.servers = List.of(new org.openapitools.codegen.CodegenServer());
+        return op;
     }
 
     private static CodegenOperation operation() {
@@ -45,7 +96,7 @@ class RubyOperationValuesTest {
     @Test
     void oneDeclaredContentTypeIsSentAsItIs() {
         final Map<?, ?> view = decide(operation(), Map.of("effectiveConsumes", "application/json"));
-        assertEquals(List.of("application/json"), view.get("fixedContentTypes"));
+        assertEquals("'application/json'", view.get("contentTypeArg"));
         assertEquals(NO, view.get("choiceBlocks"));
         assertEquals(NO, view.get("serverBlocks"));
     }
@@ -56,7 +107,7 @@ class RubyOperationValuesTest {
         op.vendorExtensions.put("hasMultipleConsumes", true);
         final Map<?, ?> view = decide(op, Map.of());
         assertEquals(YES, view.get("choiceBlocks"));
-        assertEquals(List.of(), view.get("fixedContentTypes"));
+        assertEquals("resolved_content_type", view.get("contentTypeArg"));
     }
 
     @Test
@@ -74,46 +125,236 @@ class RubyOperationValuesTest {
         assertEquals(YES, view.get("streamOnlyBlocks"));
         assertEquals(NO, view.get("callBlocks"));
         assertEquals(YES, view.get("sseBlocks"));
-        assertEquals(NO, view.get("jsonLinesBlocks"));
-        assertEquals(YES, view.get("untypedItems"));
-        assertEquals(YES, view.get("noTerminators"));
+        assertEquals("invoke_api_for_sse", view.get("streamInvoke"));
+        assertEquals("invoke_api_for_result", view.get("invokeMethod"));
+        assertEquals("nil", view.get("itemLiteral"));
+        assertEquals("nil", view.get("terminatorLiteral"));
+    }
+
+    @Test
+    void aJsonLinesStreamInvokesTheJsonLinesReader() {
+        final Map<?, ?> view = decide(operation(), Map.of("streamOnly", true, "streamsJsonLines", true));
+        assertEquals("invoke_api_for_json_lines", view.get("streamInvoke"));
+        assertEquals(NO, view.get("sseBlocks"));
+    }
+
+    @Test
+    void aBinaryStreamInvokesTheStreamReader() {
+        final Map<?, ?> view = decide(operation(), Map.of("streamOnly", true, "streamsBinary", true));
+        assertEquals("invoke_api_for_stream", view.get("invokeMethod"));
+        assertEquals(NO, view.get("decodedBlocks"));
+    }
+
+    @Test
+    void aTypedStreamNamesItsItemAndAnSseTerminatorIsQuoted() {
+        final Map<?, ?> view = decide(operation(),
+                Map.of("streamOnly", true, "streamsSse", true, "streamTyped", true, "streamItem", "Item"),
+                Map.of("hasSseTerminator", true, "sseTerminator", "[DONE]"));
+        assertEquals("'Item'", view.get("itemLiteral"));
+        assertEquals("'[DONE]'", view.get("terminatorLiteral"));
+    }
+
+    @Test
+    void aSignatureWritesEachArgumentWithItsOptionalMark() {
+        final Map<String, Object> decorators = new HashMap<>();
+        decorators.put("signatureArgsNoServer", List.of(
+                argument("pet_id", List.of(), List.of("Integer"), false),
+                argument("", List.of("ListPetsOptions"), List.of(), true)));
+        final Map<?, ?> view = decide(operation(), decorators, Map.of("moduleName", "Petstore"));
+        assertEquals("Integer pet_id, ?Options::ListPetsOptions? options", view.get("rbsCallArgs"));
+        assertEquals("Integer pet_id, ?Options::ListPetsOptions? options, ?::Petstore::StreamOptions? stream_options",
+                view.get("rbsStreamArgs"));
+        assertEquals("Integer pet_id, ?Options::ListPetsOptions? options, ?page_url: String?",
+                view.get("rbsPageUrlArgs"));
+    }
+
+    @Test
+    void anOptionalValueArgumentIsMarkedAfterItsType() {
+        final Map<String, Object> decorators = new HashMap<>();
+        decorators.put("signatureArgsNoServer", List.of(argument("name", List.of(), List.of("String"), true)));
+        final Map<?, ?> view = decide(operation(), decorators, Map.of("moduleName", "Petstore"));
+        assertEquals("String? name", view.get("rbsCallArgs"));
+    }
+
+    @Test
+    void anOperationWithoutArgumentsHasAnEmptyParameterList() {
+        final Map<?, ?> view = decide(operation(), new HashMap<>(), Map.of("moduleName", "Petstore"));
+        assertEquals("", view.get("rbsCallArgs"));
+        assertEquals(", ?::Petstore::StreamOptions? stream_options", view.get("rbsStreamArgs"));
+    }
+
+    @Test
+    void theContentTypeSelectorAndTheServerKeywordFollowTheArguments() {
+        final CodegenOperation op = operationWithServer();
+        op.vendorExtensions.put("hasMultipleConsumes", true);
+        final Map<String, Object> decorators = new HashMap<>();
+        decorators.put("serverClassName", "ListPetsServer");
+        decorators.put("signatureArgsNoServer", List.of(argument("pet_id", List.of(), List.of("Integer"), false)));
+        final Map<?, ?> view = decide(op, decorators, Map.of("moduleName", "Petstore"));
+        assertEquals("Integer pet_id, ?request_content_type: String?, ?server: ListPetsServer?",
+                view.get("rbsCallArgs"));
+        assertEquals("Integer pet_id, ?::Petstore::StreamOptions? stream_options, ?request_content_type: String?"
+                + ", ?server: ListPetsServer?", view.get("rbsStreamArgs"));
+        assertEquals("Integer pet_id, ?request_content_type: String?, ?server: ListPetsServer?, ?page_url: String?",
+                view.get("rbsPageUrlArgs"));
+    }
+
+    @Test
+    void aServerKeywordAloneFollowsTheArgumentsWithoutTheSelector() {
+        final CodegenOperation op = operationWithServer();
+        final Map<String, Object> decorators = new HashMap<>();
+        decorators.put("serverClassName", "ListPetsServer");
+        decorators.put("signatureArgsNoServer", List.of(argument("pet_id", List.of(), List.of("Integer"), false)));
+        final Map<?, ?> view = decide(op, decorators, Map.of("moduleName", "Petstore"));
+        assertEquals("Integer pet_id, ?server: ListPetsServer?", view.get("rbsCallArgs"));
     }
 
     @Test
     void theSuccessTypeIsNothingATypeOrAMapByStatus() {
         final CodegenOperation op = operation();
-        assertEquals(YES, decide(op, Map.of()).get("noSuccessTypes"));
-        assertEquals(YES, decide(op, Map.of()).get("noReturns"));
+        assertEquals("nil", decide(op, Map.of()).get("decodedType"));
+        assertEquals("nil", decide(op, Map.of()).get("returnDoc"));
         op.returnType = "Pet";
-        assertEquals(List.of("Pet"), decide(op, Map.of()).get("successTypes"));
+        assertEquals("'Pet'", decide(op, Map.of()).get("decodedType"));
         op.vendorExtensions.put("deserializeReturnType", "ByteArray");
-        assertEquals(List.of("ByteArray"), decide(op, Map.of()).get("successTypes"));
+        assertEquals("'ByteArray'", decide(op, Map.of()).get("decodedType"));
         final Map<?, ?> many = decide(op, Map.of("hasMultiple2xx", true, "successResponses", List.of(
                 Map.of("statusCode", "200", "returnType", "Pet"),
                 Map.of("statusCode", "2XX", "isRange", true, "returnType", "Job"))));
-        assertEquals(List.of(Map.of("entries", List.of(
-                Map.of("ranges", List.of(), "codes", List.of("200"), "returnType", "Pet", "separator", ", "),
-                Map.of("ranges", List.of("2XX"), "codes", List.of(), "returnType", "Job", "separator", "")))),
-                many.get("successMaps"));
+        assertEquals("{ 200 => 'Pet', '2XX' => 'Job' }", many.get("decodedType"));
+    }
+
+    @Test
+    void theStreamMethodWritesItsKeywordsAfterItsArguments() {
+        final Map<String, Object> decorators = Map.of("signatureArgsNoServer", List.of(slotArgument("pet_id", "path", false)));
+        assertEquals("pet_id, stream_options = nil", decide(withFlags(false, false), decorators).get("streamDeclParams"));
+        assertEquals("pet_id, stream_options = nil, request_content_type: nil",
+                decide(withFlags(true, false), decorators).get("streamDeclParams"));
+        assertEquals("pet_id, stream_options = nil, server: nil",
+                decide(withFlags(false, true), decorators).get("streamDeclParams"));
+        assertEquals("pet_id, stream_options = nil, request_content_type: nil, server: nil",
+                decide(withFlags(true, true), decorators).get("streamDeclParams"));
+    }
+
+    @Test
+    void theMethodDeclarationsWriteOptionalArgumentsAndTheirKeywords() {
+        final Map<String, Object> decorators = Map.of("signatureArgsNoServer", List.of(
+                slotArgument("pet_id", "path", false), slotArgument("body", "body", true)));
+        assertEquals("pet_id, body = nil", decide(withFlags(false, false), decorators).get("callDeclParams"));
+        assertEquals("pet_id, body = nil, request_content_type: nil, server: nil",
+                decide(withFlags(true, true), decorators).get("callDeclParams"));
+        assertEquals("pet_id, body = nil", decide(withFlags(false, true), decorators).get("urlPagedDeclParams"));
+        assertEquals("pet_id, body = nil, request_content_type: nil",
+                decide(withFlags(true, true), decorators).get("urlPagedDeclParams"));
+        assertEquals("pet_id, body = nil, page_url: nil", decide(withFlags(false, false), decorators).get("pageDeclParams"));
+        assertEquals("pet_id, body = nil, request_content_type: nil, page_url: nil",
+                decide(withFlags(true, false), decorators).get("pageDeclParams"));
+    }
+
+    @Test
+    void theCallArgumentsPassTheSelectorAndTheServerOn() {
+        final Map<String, Object> decorators = Map.of("signatureArgsNoServer", List.of(
+                slotArgument("pet_id", "path", false), slotArgument("body", "body", true)));
+        assertEquals("pet_id, body", decide(withFlags(false, false), decorators).get("callArgs"));
+        assertEquals("pet_id, body, request_content_type: request_content_type",
+                decide(withFlags(true, false), decorators).get("callArgs"));
+        assertEquals("pet_id, body, server: server", decide(withFlags(false, true), decorators).get("callArgs"));
+        assertEquals("pet_id, body, request_content_type: request_content_type, server: server",
+                decide(withFlags(true, true), decorators).get("callArgs"));
+        assertEquals("pet_id, body", decide(withFlags(false, false), decorators).get("pageCallArgs"));
+        assertEquals("pet_id, body, request_content_type: request_content_type",
+                decide(withFlags(true, true), decorators).get("pageCallArgs"));
+    }
+
+    @Test
+    void theContentTypeArgumentIsTheSelectorOrTheDeclaredType() {
+        assertEquals("'application/json'", decide(operation(), Map.of("effectiveConsumes", "application/json"))
+                .get("contentTypeArg"));
+        assertEquals("''", decide(operation(), Map.of()).get("contentTypeArg"));
+        assertEquals("resolved_content_type", decide(withFlags(true, false), Map.of()).get("contentTypeArg"));
+    }
+
+    @Test
+    void theReturnDocumentationNamesTheFileTypeOrNil() {
+        final CodegenOperation file = operation();
+        file.isResponseFile = true;
+        assertEquals("StringIO", decide(file, Map.of()).get("returnDoc"));
+        final CodegenOperation typed = operation();
+        typed.returnType = "Pet";
+        assertEquals("Pet", decide(typed, Map.of()).get("returnDoc"));
+        assertEquals("nil", decide(operation(), Map.of()).get("returnDoc"));
+    }
+
+    @Test
+    void theDecodedTypeIsTheStatusMapTheTypeOrNil() {
+        assertEquals("nil", decide(operation(), Map.of()).get("decodedType"));
+        final CodegenOperation typed = operation();
+        typed.returnType = "Pet";
+        assertEquals("'Pet'", decide(typed, Map.of()).get("decodedType"));
+        final CodegenOperation deserialized = operation();
+        deserialized.vendorExtensions.put("deserializeReturnType", "ByteArray");
+        assertEquals("'ByteArray'", decide(deserialized, Map.of()).get("decodedType"));
+        assertEquals("{ 200 => 'Pet', '2XX' => 'Job' }", decide(operation(), Map.of("hasMultiple2xx", true,
+                "successResponses", List.of(
+                        Map.of("statusCode", "200", "returnType", "Pet"),
+                        Map.of("statusCode", "2XX", "isRange", true, "returnType", "Job"))))
+                .get("decodedType"));
     }
 
     @Test
     void aFileResponseIsDocumentedAsAStringIo() {
         final CodegenOperation op = operation();
         op.isResponseFile = true;
-        assertEquals(YES, decide(op, Map.of()).get("fileReturns"));
+        assertEquals("StringIO", decide(op, Map.of()).get("returnDoc"));
     }
 
     @Test
-    void anOperationWithoutSchemesUsesTheDefaultOrNoAuthenticator() {
-        assertEquals(YES, decide(operation(), Map.of()).get("defaultAuthBlocks"));
+    void anOperationWithoutSchemesUsesTheDefaultAuthenticator() {
+        assertEquals("nil", decide(operation(), Map.of(), Map.of("moduleName", "Petstore")).get("anonymousAuthArg"));
     }
 
     @Test
-    void anAnonymousOperationUsesNoAuthenticator() {
-        final Map<?, ?> view = decide(operation(), Map.of("securityNone", true));
-        assertEquals(YES, view.get("noAuthBlocks"));
-        assertEquals(NO, view.get("defaultAuthBlocks"));
+    void anAnonymousOperationUsesNoAuthOfItsModule() {
+        assertEquals("::Petstore::Api::BaseApi::NO_AUTH", decide(operation(), Map.of("securityNone", true),
+                Map.of("moduleName", "Petstore")).get("anonymousAuthArg"));
+    }
+
+    @Test
+    void anOperationThatNamesSchemesWritesNoAnonymousAuthArgument() {
+        final Map<?, ?> view = decide(operation(), Map.of("hasSecuritySchemes", true,
+                "securitySchemeOrder", List.of(Map.of("schemeId", "a"))), Map.of("moduleName", "Petstore"));
+        assertEquals("", view.get("anonymousAuthArg"));
+    }
+
+    @Test
+    void theRecordSeparatedStreamWritesItsKeyword() {
+        assertEquals(YES, decide(operation(), Map.of("streamRecordSeparated", true)).get("recordSeparators"));
+        assertEquals(NO, decide(operation(), Map.of()).get("recordSeparators"));
+    }
+
+    @Test
+    void thePagedCallsPassTheContentTypeOnlyWhenItIsOpen() {
+        assertEquals(", request_content_type: request_content_type",
+                decide(withFlags(true, false), Map.of()).get("pagedContentArg"));
+        assertEquals("", decide(operation(), Map.of()).get("pagedContentArg"));
+        assertEquals(", request_content_type: nil", decide(withFlags(true, false), Map.of()).get("urlPagedDeclParams"));
+        assertEquals("", decide(operation(), Map.of()).get("urlPagedDeclParams"));
+    }
+
+    @Test
+    void theOptionsDocumentationNamesTheParametersOnlyWhenTheOperationAcceptsThem() {
+        final Map<String, Object> decorators = new HashMap<>();
+        final Map<String, Object> optionsArgument = argument("", List.of("ListPetsOptions"), List.of(), true);
+        optionsArgument.put("isOptions", true);
+        decorators.put("signatureArgs", List.of(optionsArgument));
+        final Map<?, ?> plain = decide(operation(), decorators);
+        assertEquals("per-call options: the optional timeout, headers and max_retries",
+                ((Map<?, ?>) ((List<?>) Objects.requireNonNull(plain.get("options"))).get(0)).get("optionDoc"));
+        decorators.put("hasOptionsParam", true);
+        final Map<?, ?> parameters = decide(operation(), decorators);
+        assertEquals("per-call options: the optional timeout, headers and max_retries, plus the query, header,"
+                + " form and cookie parameters",
+                ((Map<?, ?>) ((List<?>) Objects.requireNonNull(parameters.get("options"))).get(0)).get("optionDoc"));
     }
 
     @Test
@@ -198,16 +439,90 @@ class RubyOperationValuesTest {
     void anOptionsFieldIsDocumentedFromItsRow() {
         final Map<String, Object> row = new HashMap<>(Map.of("description", "one", "deprecated", true));
         VALUES.putOptionRow(row);
-        assertEquals(List.of(DOC.comment("one")), row.get("rubyDescriptions"));
+        assertEquals(" " + DOC.comment("one") + " (deprecated)", row.get("paramDoc"));
         assertEquals(YES, row.get("rubyDeprecations"));
         assertEquals(List.of(), row.get("rubyExamples"));
+    }
+
+    @Test
+    void anOptionsRowAppendsItsDescriptionAndDeprecationToTheParamLine() {
+        final Map<String, Object> plain = new HashMap<>(Map.of("description", "one"));
+        VALUES.putOptionRow(plain);
+        assertEquals(" " + DOC.comment("one"), plain.get("paramDoc"));
+        final Map<String, Object> deprecated = new HashMap<>(Map.of("deprecated", true));
+        VALUES.putOptionRow(deprecated);
+        assertEquals(" (deprecated)", deprecated.get("paramDoc"));
+        final Map<String, Object> both = new HashMap<>(Map.of("description", "one", "deprecated", true));
+        VALUES.putOptionRow(both);
+        assertEquals(" " + DOC.comment("one") + " (deprecated)", both.get("paramDoc"));
+        final Map<String, Object> none = new HashMap<>();
+        VALUES.putOptionRow(none);
+        assertEquals("", none.get("paramDoc"));
+    }
+
+    @Test
+    void aValueIsReadFromItsOptionWithItsEncodingWrapped() {
+        assertEquals("options.tag", RubyOperationValues.valueExpression("tag", "M", false, false, false));
+        assertEquals("options&.tag", RubyOperationValues.valueExpression("tag", "M", false, false, true));
+        assertEquals("::M::ObjectSerializer.validate_uuid(options.tag)",
+                RubyOperationValues.valueExpression("tag", "M", false, true, false));
+        assertEquals("::M::ObjectSerializer.validate_uuid(options&.tag)",
+                RubyOperationValues.valueExpression("tag", "M", false, true, true));
+        assertEquals("::M::ObjectSerializer.encode_base64_param(options.tag)",
+                RubyOperationValues.valueExpression("tag", "M", true, false, false));
+        assertEquals("::M::ObjectSerializer.encode_base64_param(options&.tag)",
+                RubyOperationValues.valueExpression("tag", "M", true, false, true));
+    }
+
+    @Test
+    void aListHeaderIsFrozenAndAScalarIsNot() {
+        assertEquals("&.freeze", RubyOperationValues.freezeSuffix(true));
+        assertEquals("", RubyOperationValues.freezeSuffix(false));
+    }
+
+    @Test
+    void aCookieIsWrittenAsAContentCookieOrAStyledValue() {
+        final CodegenParameter content = new CodegenParameter();
+        content.paramName = "tag";
+        final LinkedHashMap<String, CodegenMediaType> media = new LinkedHashMap<>();
+        media.put("application/json", new CodegenMediaType(new CodegenProperty(), new LinkedHashMap<>(), new HashMap<>()));
+        content.setContent(media);
+        assertEquals("::Opigen::Client::ValueSerializer.encode_content_cookie("
+                + "::Opigen::Client::ObjectSerializer.serialize(options.tag))",
+                parameter(content).get("cookieValue"));
+
+        final CodegenParameter styled = new CodegenParameter();
+        styled.style = "form";
+        styled.dataType = "String";
+        styled.isExplode = true;
+        styled.vendorExtensions.put("wireLiteral", "tag");
+        assertEquals("::Opigen::Client::ValueSerializer.serialize_styled('tag', options.tag, :cookie, 'String', nil,"
+                + " 'form', true).to_s", parameter(styled).get("cookieValue"));
+    }
+
+    @Test
+    void aParameterWithoutADecidedViewReadsItsOptionPlainly() {
+        final CodegenParameter parameter = new CodegenParameter();
+        parameter.paramName = "tag";
+        final Map<String, Object> view = VALUES.parameter(parameter, "M");
+        assertEquals("options.tag", view.get("valueExpression"));
+        assertEquals("", view.get("cookieValue"));
     }
 
     private static Map<String, Object> parameter(final CodegenParameter parameter) {
         parameter.paramName = "tag";
         parameter.vendorExtensions.put("wireLiteral", "tag");
         parameter.vendorExtensions.put("decided", DecidedParameter.of(parameter, "String", "tag", false));
-        return VALUES.parameter(parameter);
+        return VALUES.parameter(parameter, "Opigen::Client");
+    }
+
+    @Test
+    void aJoinedCollectionNamesItsFormatAsASymbolAndAnUnjoinedOneNil() {
+        final CodegenParameter joined = new CodegenParameter();
+        joined.isQueryParam = true;
+        joined.collectionFormat = "csv";
+        assertEquals(":csv", parameter(joined).get("collectionFormatLiteral"));
+        assertEquals("nil", parameter(new CodegenParameter()).get("collectionFormatLiteral"));
     }
 
     @Test
@@ -215,10 +530,8 @@ class RubyOperationValuesTest {
         final CodegenParameter parameter = new CodegenParameter();
         parameter.isQueryParam = true;
         parameter.isUuid = true;
-        final Map<String, Object> view = parameter(parameter);
-        assertEquals(YES, view.get("uuidMarks"));
-        assertEquals(YES, view.get("wrapMarks"));
-        assertEquals(NO, view.get("base64Marks"));
+        assertEquals("::Opigen::Client::ObjectSerializer.validate_uuid(options.tag)",
+                parameter(parameter).get("valueExpression"));
     }
 
     @Test
@@ -226,8 +539,28 @@ class RubyOperationValuesTest {
         final CodegenParameter parameter = new CodegenParameter();
         parameter.isPathParam = true;
         parameter.isByteArray = true;
-        assertEquals(YES, parameter(parameter).get("base64Marks"));
+        assertEquals("::Opigen::Client::ObjectSerializer.encode_base64_param(options.tag)",
+                parameter(parameter).get("valueExpression"));
         assertEquals("{tag}", parameter(parameter).get("placeholder"));
+    }
+
+    @Test
+    void aPathValueIsWrappedFromTheBareParameterNotTheOptions() {
+        final CodegenParameter bytes = new CodegenParameter();
+        bytes.isPathParam = true;
+        bytes.isByteArray = true;
+        assertEquals("::Opigen::Client::ObjectSerializer.encode_base64_param(tag)",
+                parameter(bytes).get("pathValue"));
+
+        final CodegenParameter uuid = new CodegenParameter();
+        uuid.isPathParam = true;
+        uuid.isUuid = true;
+        assertEquals("::Opigen::Client::ObjectSerializer.validate_uuid(tag)",
+                parameter(uuid).get("pathValue"));
+
+        final CodegenParameter plain = new CodegenParameter();
+        plain.isPathParam = true;
+        assertEquals("tag", parameter(plain).get("pathValue"));
     }
 
     @Test
@@ -245,9 +578,52 @@ class RubyOperationValuesTest {
         final CodegenParameter parameter = new CodegenParameter();
         parameter.isFormParam = true;
         parameter.required = true;
-        assertEquals(YES, parameter(parameter).get("safeNavMarks"));
+        assertEquals("options&.tag", parameter(parameter).get("valueExpression"));
         assertEquals(YES, parameter(parameter).get("requiredPlainForms"));
         assertEquals(NO, parameter(parameter).get("parts"));
+    }
+
+    @Test
+    void aDeprecatedParameterNotesItsDeprecationOnTheDocLine() {
+        final CodegenParameter deprecated = new CodegenParameter();
+        deprecated.isDeprecated = true;
+        assertEquals(" (deprecated)", parameter(deprecated).get("deprecatedNote"));
+        assertEquals("", parameter(new CodegenParameter()).get("deprecatedNote"));
+    }
+
+    @Test
+    void anUntypedPartWritesItsDeclaredContentTypeOrNil() {
+        assertEquals(NO, parameter(new CodegenParameter()).get("parts"));
+        assertEquals("'image/png'", partOf(parameter(partParameter("image/png"))).get("untypedContentType"));
+        assertEquals("nil", partOf(parameter(partParameter(null))).get("untypedContentType"));
+    }
+
+    @Test
+    void aTypedPartIsNotUntypedWhateverItsContentType() {
+        final CodegenParameter typed = partParameter("image/png");
+        final CodegenParameter option = new CodegenParameter();
+        option.paramName = "kind";
+        option.vendorExtensions.put("decided", DecidedParameter.of(option, "String", "kind", false));
+        typed.vendorExtensions.put("partTypeOption", option);
+        final Map<?, ?> part = partOf(parameter(typed));
+        assertEquals(YES, part.get("typed"));
+        assertEquals(NO, part.get("untyped"));
+    }
+
+    private static CodegenParameter partParameter(@Nullable final String contentType) {
+        final CodegenParameter part = new CodegenParameter();
+        part.isFormParam = true;
+        part.baseName = "image";
+        part.vendorExtensions.put("partEncoded", true);
+        part.vendorExtensions.put("partHeaders", List.of());
+        if (contentType != null) {
+            part.vendorExtensions.put("partContentType", contentType);
+        }
+        return part;
+    }
+
+    private static Map<?, ?> partOf(final Map<String, Object> view) {
+        return (Map<?, ?>) Objects.requireNonNull(((List<?>) Objects.requireNonNull(view.get("parts"))).get(0));
     }
 
     @Test

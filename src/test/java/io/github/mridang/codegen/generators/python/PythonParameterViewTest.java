@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenParameter;
 
@@ -48,12 +49,40 @@ class PythonParameterViewTest {
         parameter.required = true;
         parameter.isString = true;
         parameter.isDeprecated = true;
-        assertEquals(YES, of(parameter).required());
-        assertEquals(YES, of(parameter).stringChecks());
-        assertEquals(YES, of(parameter).deprecations());
-        assertEquals(NO, of(new CodegenParameter()).required());
-        assertEquals(NO, of(new CodegenParameter()).stringChecks());
-        assertEquals(NO, of(new CodegenParameter()).deprecations());
+        assertEquals(YES, of(parameter).when().getOrDefault("requiredFlag", java.util.List.of()));
+        assertEquals(YES, of(parameter).when().getOrDefault("stringChecks", java.util.List.of()));
+        assertEquals(true, of(parameter).deprecations());
+        assertEquals(NO, of(new CodegenParameter()).when().getOrDefault("requiredFlag", java.util.List.of()));
+        assertEquals(NO, of(new CodegenParameter()).when().getOrDefault("stringChecks", java.util.List.of()));
+        assertEquals(false, of(new CodegenParameter()).deprecations());
+    }
+
+    @Test
+    void theEmptyChecksAndFormValueNameTheParameter() {
+        final CodegenParameter parameter = query();
+        parameter.paramName = "limit";
+        parameter.isString = true;
+        assertEquals(" or limit == ''", of(parameter).emptyCheck());
+        assertEquals(" or options.limit == ''", of(parameter).optionEmptyCheck());
+        assertEquals("options.limit", of(parameter).formValueText());
+        parameter.isString = false;
+        assertEquals("", of(parameter).emptyCheck());
+        assertEquals("", of(parameter).optionEmptyCheck());
+    }
+
+    @Test
+    void theReservedAndFormatArgumentsAreDecidedValues() {
+        final CodegenParameter parameter = query();
+        assertEquals("False", of(parameter).reservedText());
+        assertEquals("False", of(parameter).formReservedText());
+    }
+
+    @Test
+    void aDeprecatedParameterNamesItsDeprecationInTheDocumentationLine() {
+        final CodegenParameter parameter = new CodegenParameter();
+        parameter.isDeprecated = true;
+        assertEquals(" (deprecated)", of(parameter).deprecatedText());
+        assertEquals("", of(new CodegenParameter()).deprecatedText());
     }
 
     @Test
@@ -70,48 +99,72 @@ class PythonParameterViewTest {
     void aRequiredParameterIsCheckedForAValue() {
         final CodegenParameter parameter = query();
         parameter.required = true;
-        assertEquals(YES, of(parameter).requiredValueChecks());
-        assertEquals(NO, of(parameter).requiredNullableChecks());
-        assertEquals(NO, of(query()).requiredValueChecks());
+        assertEquals(YES, of(parameter).when().getOrDefault("requiredValueChecks", java.util.List.of()));
+        assertEquals(NO, of(parameter).when().getOrDefault("requiredNullableChecks", java.util.List.of()));
+        assertEquals(NO, of(query()).when().getOrDefault("requiredValueChecks", java.util.List.of()));
     }
 
     @Test
     void aParameterWithoutADecidedViewGetsTheDefaultBlocks() {
         final PythonParameterView view = of(new CodegenParameter());
-        assertEquals(YES, view.styledValue());
-        assertEquals(NO, view.content());
-        assertEquals(YES, view.pathPlain());
-        assertEquals(NO, view.pathReserved());
-        assertEquals(YES, view.noCollectionFormat());
-        assertEquals(NO, view.collectionFormats());
-        assertEquals(List.of(true), view.reservedEncoded());
-        assertEquals(List.of(), view.formReservedAllowed());
-        assertEquals(List.of(true), view.formReservedEncoded());
-        assertEquals(YES, view.cookieValue());
-        assertEquals(NO, view.cookieStyle());
-        assertEquals(YES, view.formField());
-        assertEquals(NO, view.formStyled());
-        assertEquals(YES, view.formPlainValue());
-        assertEquals(NO, view.formReservedValue());
-        assertEquals(YES, view.partUntyped());
-        assertEquals(NO, view.partTyped());
-        assertEquals(NO, view.partEncoded());
+        assertEquals(YES, view.when().getOrDefault("styledValue", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("contentFlag", java.util.List.of()));
+        assertEquals(YES, view.when().getOrDefault("pathPlain", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("pathReserved", java.util.List.of()));
+        assertEquals("None", view.collectionFormatArgument());
+        assertEquals(NO, view.when().getOrDefault("collectionFormatsFlag", java.util.List.of()));
+        assertEquals("False", view.reservedText());
+        assertEquals("False", view.formReservedText());
+        assertEquals(YES, view.when().getOrDefault("cookieValue", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("cookieStyleFlag", java.util.List.of()));
+        assertEquals(YES, view.when().getOrDefault("formField", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("formStyledFlag", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("partEncodedFlag", java.util.List.of()));
+        assertEquals("", view.formPartOpen());
+        assertEquals("", view.formPartTypeArgument());
         assertEquals(List.of(), view.partHeaders());
+    }
+
+    private static CodegenParameter formPart(boolean encoded, @Nullable String contentType) {
+        final CodegenParameter parameter = new CodegenParameter();
+        parameter.isFormParam = true;
+        if (encoded) {
+            parameter.vendorExtensions.put("partEncoded", true);
+        }
+        if (contentType != null) {
+            parameter.vendorExtensions.put("partContentType", contentType);
+        }
+        parameter.vendorExtensions.put("decided", DecidedParameter.of(parameter, null, "getX", false));
+        return parameter;
+    }
+
+    @Test
+    void aMultipartPartIsWrittenThroughTheEncodedPartCallWithItsDeclaredTypeOrNone() {
+        assertEquals("", of(formPart(false, null)).formPartOpen());
+        assertEquals("", of(formPart(false, null)).formPartTypeArgument());
+        assertEquals("", of(formPart(false, "text/plain")).formPartOpen());
+        assertEquals("", of(formPart(false, "text/plain")).formPartTypeArgument());
+        assertEquals("ValueSerializer.encoded_part(", of(formPart(true, "text/plain")).formPartOpen());
+        assertEquals("'text/plain'", of(formPart(true, "text/plain")).formPartTypeArgument());
+        assertEquals("ValueSerializer.encoded_part(", of(formPart(true, null)).formPartOpen());
+        assertEquals("None", of(formPart(true, null)).formPartTypeArgument());
+        assertEquals("ValueSerializer.encoded_part(", of(formPart(true, "")).formPartOpen());
+        assertEquals("None", of(formPart(true, "")).formPartTypeArgument());
     }
 
     @Test
     void theCollectionFormatIsPrintedWhenThereIsOne() {
         final CodegenParameter parameter = query();
         parameter.collectionFormat = "csv";
-        assertEquals(YES, of(parameter).collectionFormats());
-        assertEquals(NO, of(parameter).noCollectionFormat());
+        assertEquals(YES, of(parameter).when().getOrDefault("collectionFormatsFlag", java.util.List.of()));
+        assertEquals("'csv'", of(parameter).collectionFormatArgument());
     }
 
     @Test
     void exactlyOneQueryBlockIsChosen() {
         final PythonParameterView view = of(query());
-        final int chosen = view.deepObject().size() + view.content().size() + view.requiredNullable().size()
-                + view.styledAllowEmpty().size() + view.styled().size();
+        final int chosen = view.when().getOrDefault("deepObject", java.util.List.of()).size() + view.when().getOrDefault("contentFlag", java.util.List.of()).size() + view.when().getOrDefault("requiredNullableFlag", java.util.List.of()).size()
+                + view.when().getOrDefault("styledAllowEmpty", java.util.List.of()).size() + view.when().getOrDefault("styled", java.util.List.of()).size();
         assertEquals(1, chosen);
     }
 }

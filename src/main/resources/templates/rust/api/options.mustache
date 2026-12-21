@@ -1,11 +1,11 @@
 {{! The glob is emitted only when a parameter is actually model-typed, so an
     options struct made entirely of primitives carries no unused import. }}
-{{#rustOptions.modelImports}}
+{{#rustOptions.when.modelImports}}
 use crate::models::*;
-{{/rustOptions.modelImports}}
-{{#rustOptions.bodySourceImports}}
+{{/rustOptions.when.modelImports}}
+{{#rustOptions.when.bodySourceImports}}
 use crate::body_source::BodySource;
-{{/rustOptions.bodySourceImports}}
+{{/rustOptions.when.bodySourceImports}}
 use std::collections::HashMap;
 use std::time::Duration;
 
@@ -18,12 +18,12 @@ use std::time::Duration;
     constructor that forces the caller to supply every required field, matching
     the required-param enforcement the other SDKs provide. Structs with only
     optional fields keep the cheap Default derive and a no-arg new(). }}
-{{#rustOptions.withoutDefault}}
+{{#rustOptions.when.withoutDefault}}
 #[derive(Debug, Clone)]
-{{/rustOptions.withoutDefault}}
-{{#rustOptions.withDefault}}
+{{/rustOptions.when.withoutDefault}}
+{{#rustOptions.when.withDefault}}
 #[derive(Debug, Clone, Default)]
-{{/rustOptions.withDefault}}
+{{/rustOptions.when.withDefault}}
 pub struct {{className}} {
 {{#rustOptions.fields}}
 {{#descriptions}}
@@ -39,12 +39,12 @@ pub struct {{className}} {
 {{#deprecations}}
     #[deprecated]
 {{/deprecations}}
-{{#asOption}}
+{{#when.asOption}}
     pub {{name}}: Option<{{{dataType}}}>,
-{{/asOption}}
-{{#asValue}}
+{{/when.asOption}}
+{{#when.asValue}}
     pub {{name}}: {{{dataType}}},
-{{/asValue}}
+{{/when.asValue}}
 {{/rustOptions.fields}}
     /// Replaces the client's end-to-end timeout for this call. Zero is refused
     /// with `ConfigurationException::InvalidTimeout` before anything is sent.
@@ -63,18 +63,18 @@ pub struct {{className}} {
 }
 
 impl {{className}} {
-{{#rustOptions.someRequired}}
+{{#rustOptions.when.someRequired}}
 {{>api/options_new_some_required}}
-{{/rustOptions.someRequired}}
-{{#rustOptions.allRequired}}
+{{/rustOptions.when.someRequired}}
+{{#rustOptions.when.allRequired}}
 {{>api/options_new_all_required}}
-{{/rustOptions.allRequired}}
-{{#rustOptions.withDefault}}
+{{/rustOptions.when.allRequired}}
+{{#rustOptions.when.withDefault}}
     /// Creates a new {{className}} with default values.
     pub fn new() -> Self {
         Self::default()
     }
-{{/rustOptions.withDefault}}
+{{/rustOptions.when.withDefault}}
 {{#rustOptions.optionalFields}}
 
     /// Sets the {{name}} field.

@@ -16,7 +16,7 @@
 {{indent}}    )
 {{/encoded}}
 {{#plain}}
-{{indent}}formBody["{{{wire}}}"] = {{#reservedValue}}ValueSerializer.maybeAllowReserved({{{value}}}, true){{/reservedValue}}{{#rawValue}}{{{value}}}{{/rawValue}}
+{{indent}}formBody["{{{wire}}}"] = {{{valueExpression}}}
 {{/plain}}
 {{#guards}}
         }

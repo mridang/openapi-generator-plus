@@ -25,7 +25,7 @@ public struct {{className}}: Sendable {
     /// only URL query characters and complete percent-encodings.
     public let rawQuery: String?
 
-    public init({{#params}}{{name}}: {{{dataType}}}{{swiftOptionalMark}}{{#swiftNilDefaults}} = nil{{/swiftNilDefaults}}, {{/params}}timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil) {
+    public init({{#params}}{{name}}: {{{dataType}}}{{swiftOptionalMark}}{{{nilDefault}}}, {{/params}}timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil) {
 {{#params}}
         self.{{name}} = {{name}}
 {{/params}}

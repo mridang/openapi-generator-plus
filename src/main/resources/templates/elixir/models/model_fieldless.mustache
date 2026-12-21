@@ -11,7 +11,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{/exExternalDocs}}
   """
   {{/exDescriptions}}
-  {{#exUndescribed}}
+  {{#when.exUndescribed}}
   @moduledoc """
   Model for {{classname}}.
   {{#exExternalDocs}}
@@ -19,7 +19,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   See [{{{text}}}]({{{url}}})
   {{/exExternalDocs}}
   """
-  {{/exUndescribed}}
+  {{/when.exUndescribed}}
 
   @type t :: %__MODULE__{}
 

@@ -19,6 +19,12 @@ public final class PythonSchemeFileView {
         this.context = context;
     }
 
+    /** The names the scheme module imports from typing ahead of Optional, each with its comma, or none. */
+    public String typingImports() {
+        return (OptionalBlock.isSet(context.get("isBearer")) ? "Callable, " : "")
+                + (OptionalBlock.isSet(context.get("hasOAuth2MetadataUrl")) ? "ClassVar, " : "");
+    }
+
     private List<?> list(String key) {
         final Object value = context.get(key);
         return value instanceof List ? (List<?>) value : List.of();

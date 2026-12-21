@@ -68,7 +68,7 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
 {{#deprecations}}
     @available(*, deprecated, message: "This property is deprecated.")
 {{/deprecations}}
-    {{#boxed}}@Indirect public private(set) var{{/boxed}}{{#constants}}public let{{/constants}} {{name}}: {{{typeText}}}
+    {{{declaration}}} {{name}}: {{{typeText}}}
 {{/properties}}
 {{#when.hasTupleField}}
 
@@ -80,7 +80,7 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
     public func hash(into hasher: inout Hasher) {
 {{#storedFields}}
 {{#tupleSlots}}
-        hasher.combine({{name}}{{{fieldText.chain}}}.{{.}})
+        hasher.combine({{name}}{{{fieldText.chain}}}{{.}})
 {{/tupleSlots}}
 {{#singles}}
         hasher.combine({{name}})
@@ -104,7 +104,7 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
 
 {{#coded}}
     /// Creates a new {{modelName}} instance.
-    public init({{#requiredThenOptional}}{{name}}: {{{typeText}}}{{#parameterDefaults}} = {{{.}}}{{/parameterDefaults}}{{#nilDefaults}} = nil{{/nilDefaults}}{{separator}}{{/requiredThenOptional}}{{#additionals}}{{lead}}additionalProperties: [String: {{{type}}}] = [:]{{/additionals}}) {
+    public init({{#requiredThenOptional}}{{name}}: {{{typeText}}}{{{initDefault}}}{{separator}}{{/requiredThenOptional}}{{{additionalParameter}}}) {
 {{#requiredThenOptional}}
         self.{{name}} = {{name}}
 {{/requiredThenOptional}}
@@ -128,15 +128,9 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
     /// matching the cross-language "apply schema default on deserialise"
     /// expectation. An explicit JSON `null` is a provided value and is
     /// preserved as `nil` rather than replaced by the default.
-{{#closedModels}}
-    /// Unknown JSON keys are REJECTED — the schema declares
-    /// `unevaluatedProperties: false`, so any property not in `CodingKeys`
-    /// fails decoding loudly, matching the other SDKs' strict behavior.
-{{/closedModels}}
-{{#ignoringModels}}
-    /// Unknown JSON keys are silently ignored — matching the cross-language
-    /// "discard extras on deserialise" expectation.
-{{/ignoringModels}}
+{{#unknownKeyLines}}
+    /// {{{.}}}
+{{/unknownKeyLines}}
     public init(from decoder: Decoder) throws {
 {{#when.hasFields}}
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -147,7 +141,7 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
 {{#additionals}}
 
         /* Decode additional properties */
-        let knownKeys = {{#declaredKeys}}Set(CodingKeys.allCases.map { $0.rawValue }){{/declaredKeys}}{{#noKeys}}Set<String>(){{/noKeys}}
+        let knownKeys = {{{declaredKeySet}}}
         let dynamicContainer = try decoder.container(keyedBy: DynamicCodingKey.self)
         var additionalProperties = [String: {{{type}}}]()
         for key in dynamicContainer.allKeys {
@@ -159,23 +153,23 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
         self.additionalProperties = additionalProperties
 {{/additionals}}
 {{#storedFields}}
-{{#uriChecks}}
+{{#when.uriChecks}}
         try ObjectSerializer.requireAbsoluteUri(self.{{name}}, property: "{{{wireLiteral}}}")
-{{/uriChecks}}
-{{#ipv4Checks}}
+{{/when.uriChecks}}
+{{#when.ipv4Checks}}
         try ObjectSerializer.requireIpAddress(self.{{name}}, format: "ipv4", property: "{{{wireLiteral}}}")
-{{/ipv4Checks}}
-{{#ipv6Checks}}
+{{/when.ipv4Checks}}
+{{#when.ipv6Checks}}
         try ObjectSerializer.requireIpAddress(self.{{name}}, format: "ipv6", property: "{{{wireLiteral}}}")
-{{/ipv6Checks}}
-{{#ipv4ItemChecks}}
+{{/when.ipv6Checks}}
+{{#when.ipv4ItemChecks}}
         try ObjectSerializer.requireIpAddress(self.{{name}}, format: "ipv4", property: "{{{wireLiteral}}}")
-{{/ipv4ItemChecks}}
-{{#ipv6ItemChecks}}
+{{/when.ipv4ItemChecks}}
+{{#when.ipv6ItemChecks}}
         try ObjectSerializer.requireIpAddress(self.{{name}}, format: "ipv6", property: "{{{wireLiteral}}}")
-{{/ipv6ItemChecks}}
+{{/when.ipv6ItemChecks}}
 {{/storedFields}}
-{{#closedModels}}
+{{#when.closedModels}}
         /* Gap AX.1 — OAS 3.1 / JSON Schema 2020-12 unevaluatedProperties:false.
            Re-open the payload with a dynamic-keyed container so we can detect
            any JSON key not present in CodingKeys and fail loudly. */
@@ -198,7 +192,7 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
                     debugDescription:
                         "Unknown property '\(key.stringValue)' on {{modelName}} (unevaluatedProperties:false)"))
         }
-{{/closedModels}}
+{{/when.closedModels}}
     }
 
     /// Encodes this instance, omitting nil optional fields from the JSON output.
@@ -218,7 +212,7 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
 
         /* Encode additional properties */
         var dynamicContainer = encoder.container(keyedBy: DynamicCodingKey.self)
-        let declaredKeys = {{#declaredKeys}}Set(CodingKeys.allCases.map { $0.rawValue }){{/declaredKeys}}{{#noKeys}}Set<String>(){{/noKeys}}
+        let declaredKeys = {{{declaredKeySet}}}
         for (key, value) in additionalProperties where !declaredKeys.contains(key) {
             let codingKey = DynamicCodingKey(stringValue: key)
             try dynamicContainer.encode(value, forKey: codingKey)
@@ -238,14 +232,14 @@ extension {{modelName}}: CustomReflectable {
             self,
             children: [
 {{#storedFields}}
-                (label: "{{name}}", value: {{#when.redacted}}"***" as Any{{/when.redacted}}{{#unless.redacted}}{{name}} as Any{{/unless.redacted}}),
+                (label: "{{name}}", value: {{{mirroredValue}}}),
 {{/storedFields}}
             ],
             displayStyle: .struct)
     }
 }
 {{/when.hasPassword}}
-{{#openModels}}
+{{#when.openModels}}
 
 /// A coding key that can represent any string value.
 private struct DynamicCodingKey: CodingKey {
@@ -262,4 +256,4 @@ private struct DynamicCodingKey: CodingKey {
         self.intValue = intValue
     }
 }
-{{/openModels}}
+{{/when.openModels}}

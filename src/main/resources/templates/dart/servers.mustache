@@ -34,7 +34,7 @@ const server{{index}} = ServerConfiguration(
       description: '{{{descriptionLiteral}}}',
       enumValues: [{{#values}}'{{{literal}}}'{{separator}}{{/values}}],
     ),
-{{/variables}}  }{{/variableBlocks}}{{#noVariables}}{}{{/noVariables}},
+{{/variables}}  }{{/variableBlocks}}{{{noVariablesLiteral}}},
   name: '{{{nameLiteral}}}',
 );
 {{/dartServers}}

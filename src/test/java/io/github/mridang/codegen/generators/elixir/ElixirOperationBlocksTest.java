@@ -10,6 +10,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenServer;
 
 class ElixirOperationBlocksTest {
 
@@ -55,9 +56,9 @@ class ElixirOperationBlocksTest {
 
     @Test
     void theOptionsDocumentationFollowsTheSignature() {
-        assertThat(blocks().optionsDocs()).containsExactly(true);
-        assertThat(blocks(null, false).optionsDocs()).isEmpty();
-        assertThat(blocks().optionalParameterNotes()).containsExactly(true);
+        assertThat(blocks().optionsDocs()).isTrue();
+        assertThat(blocks(null, false).optionsDocs()).isFalse();
+        assertThat(blocks().optionalParameterNotes()).isTrue();
     }
 
     @Test
@@ -114,8 +115,17 @@ class ElixirOperationBlocksTest {
                 Map.of("status", "400", "hasSchema", true, "schemaClassName", "Bad", "schemaName", "Problem"),
                 Map.of("status", "404", "hasSchema", false, "statusClassName", "NotFoundException")));
         assertThat(blocks().errorResponses()).containsExactly(
-                Map.of("status", "400", "className", "Bad", "exSchemaNames", List.of("Problem")),
-                Map.of("status", "404", "className", "NotFoundException", "exSchemaNames", List.of()));
+                Map.of("status", "400", "className", "Bad", "schemaNote",
+                        ", whose `typed_error_body/1` is a `Sdk.Models.Problem`"),
+                Map.of("status", "404", "className", "NotFoundException", "schemaNote", ""));
+    }
+
+    @Test
+    void theHasMoreClauseNamesTheFlagOnlyWhenThePagingHasOne() {
+        decorate(Map.of("pagination", Map.of("hasMorePropertyName", "more")));
+        assertThat(blocks().hasMoreClause()).isEmpty();
+        decided.put("pagination", Map.of("hasHasMore", true));
+        assertThat(blocks().hasMoreClause()).isEqualTo("or when its `more` is false");
     }
 
     @Test
@@ -150,31 +160,31 @@ class ElixirOperationBlocksTest {
 
     @Test
     void theReturnDescriptorIsNilOneTypeOrOnePerStatus() {
-        assertThat(blocks().noReturns()).containsExactly(true);
+        assertThat(blocks().noReturns()).isTrue();
         op.returnType = "Pet";
-        assertThat(blocks().noReturns()).isEmpty();
-        assertThat(blocks().singleReturns()).containsExactly("Pet");
+        assertThat(blocks().noReturns()).isFalse();
+        assertThat(blocks().opt().getOrDefault("singleReturns", java.util.List.of())).containsExactly("Pet");
         decided.put("hasMultiple2xx", true);
         decided.put("successResponses", List.of(Map.of("statusCode", "200", "returnType", "Pet", "isLast", true)));
-        assertThat(blocks().singleReturns()).isEmpty();
+        assertThat(blocks().opt().getOrDefault("singleReturns", java.util.List.of())).isEmpty();
         assertThat(blocks().multipleReturns()).containsExactly(Map.of("type", "Pet",
                 "responses", List.of(Map.of("code", "200", "type", "Pet", "sep", ""))));
         decorate(Map.of("streamsAny", true));
-        assertThat(blocks().noReturns()).containsExactly(true);
+        assertThat(blocks().noReturns()).isTrue();
         assertThat(blocks().multipleReturns()).isEmpty();
-        assertThat(blocks().binaryStreams()).containsExactly(true);
+        assertThat(blocks().binaryStreams()).isTrue();
     }
 
     @Test
     void theCredentialIsChosenByTheOperationsSecurity() {
-        assertThat(blocks().clientAuths()).containsExactly(true);
+        assertThat(blocks().clientAuths()).isTrue();
         assertThat(blocks().when().getOrDefault("opHasSecuritySchemes", List.of())).isEmpty();
         decided.put("securityNone", true);
-        assertThat(blocks().noAuths()).containsExactly(true);
-        assertThat(blocks().clientAuths()).isEmpty();
+        assertThat(blocks().noAuths()).isTrue();
+        assertThat(blocks().clientAuths()).isFalse();
         decided.put("hasSecuritySchemes", true);
         decided.put("securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b")));
-        assertThat(blocks().noAuths()).isEmpty();
+        assertThat(blocks().noAuths()).isFalse();
         assertThat(blocks().schemeAuths()).containsExactly(Map.of("exSchemes",
                 List.of(Map.of("schemeId", "a", "sep", ", "), Map.of("schemeId", "b", "sep", ""))));
         assertThat(blocks().requirementAuths()).isEmpty();
@@ -208,12 +218,10 @@ class ElixirOperationBlocksTest {
         op.headerParams = List.of(parameter("h", false));
         final List<ElixirOperationBlocks.Guard> guards = blocks().guards();
         assertThat(guards).extracting(ElixirOperationBlocks.Guard::name).containsExactly("id", "pet", "q");
-        assertThat(guards.get(0).exArguments()).containsExactly(true);
-        assertThat(guards.get(0).exEmptyArguments()).containsExactly(true);
-        assertThat(guards.get(1).exArguments()).containsExactly(true);
-        assertThat(guards.get(1).exEmptyArguments()).isEmpty();
-        assertThat(guards.get(2).exOptions()).containsExactly(true);
-        assertThat(guards.get(2).exQueryComments()).containsExactly(true);
+        assertThat(guards.get(0).condition()).isEqualTo("is_nil(id) or id == \"\"");
+        assertThat(guards.get(1).condition()).isEqualTo("is_nil(pet)");
+        assertThat(guards.get(2).condition()).isEqualTo("is_nil(options) or is_nil(options.q) or options.q == \"\"");
+        assertThat(guards.get(2).when().getOrDefault("exQueryComments", java.util.List.of())).containsExactly(true);
         assertThat(guards.get(2).apiModule()).isEqualTo("PetApi");
     }
 
@@ -231,12 +239,12 @@ class ElixirOperationBlocksTest {
 
     @Test
     void theBodyStatementFollowsTheKindOfBody() {
-        assertThat(blocks().noBodies()).containsExactly(true);
-        assertThat(blocks().reusableBodies()).containsExactly(true);
+        assertThat(blocks().noBodies()).isTrue();
+        assertThat(blocks().singleUseBody()).isEqualTo("false");
         final CodegenParameter body = parameter("pet", true);
         op.bodyParam = body;
         assertThat(blocks().plainBodies()).containsExactly(body);
-        assertThat(blocks().singleUseBodies()).containsExactly(body);
+        assertThat(blocks().singleUseBody()).isEqualTo("Sdk.BodySource.single_use?(pet)");
         assertThat(blocks().hasBody()).isEqualTo("true");
         assertThat(blocks().bodyParameters()).containsExactly(body);
         body.isModel = true;
@@ -258,8 +266,8 @@ class ElixirOperationBlocksTest {
     void pagingPropertiesAreReadFromTheDecorators() {
         decorate(Map.of("pagination", Map.of("hasMorePropertyName", "more", "itemsPropertyName", "data")));
         assertThat(blocks().unless().getOrDefault("pagingHasHasMore", List.of())).containsExactly(true);
-        assertThat(blocks().hasMoreProperties()).isEmpty();
-        assertThat(blocks().itemsProperties()).containsExactly("data");
+        assertThat(blocks().opt().getOrDefault("hasMoreProperties", java.util.List.of())).isEmpty();
+        assertThat(blocks().opt().getOrDefault("itemsProperties", java.util.List.of())).containsExactly("data");
         assertThat(blocks().when().getOrDefault("pagingItemsFromBody", List.of())).isEmpty();
     }
 
@@ -275,12 +283,28 @@ class ElixirOperationBlocksTest {
 
     @Test
     void theSseTerminatorComesFromTheGeneratorOptions() {
-        assertThat(blocks().noTerminator()).containsExactly(true);
+        assertThat(blocks().noTerminator()).isTrue();
         assertThat(blocks().terminators()).isEmpty();
         properties.put("hasSseTerminator", true);
         properties.put("sseTerminator", "[DONE]");
         assertThat(blocks().terminators()).containsExactly("[DONE]");
-        assertThat(blocks().noTerminator()).isEmpty();
+        assertThat(blocks().noTerminator()).isFalse();
+    }
+
+    @Test
+    void theHelpersChooseTheirFunctionsOrNil() {
+        assertThat(blocks().hasMoreFunction()).isEqualTo("nil");
+        decorate(Map.of("pagination", Map.of("hasMorePropertyName", "more")));
+        decided.put("pagination", Map.of("hasHasMore", true));
+        assertThat(blocks().hasMoreFunction()).isEqualTo("fn page -> page.more end");
+        assertThat(blocks().terminator()).isEqualTo("nil");
+        assertThat(blocks().typedDataDecoder()).isEqualTo("nil");
+        decorate(Map.of("streamItem", "Pet"));
+        decided.put("streamTyped", true);
+        assertThat(blocks().typedLineDecoder()).isEqualTo("fn line -> Sdk.ObjectSerializer.deserialize(line, \"Pet\") end");
+        properties.put("hasSseTerminator", true);
+        properties.put("sseTerminator", "[DONE]");
+        assertThat(blocks().terminator()).isEqualTo("\"[DONE]\"");
     }
 
     @Test
@@ -306,5 +330,129 @@ class ElixirOperationBlocksTest {
                 "%{named: %{\"b\" => {\"text/plain\", []}}, prefix: [], item: nil}",
                 ElixirOperationBlocks.nestedExpression(java.util.Map.of("named", named)));
         org.junit.jupiter.api.Assertions.assertEquals("nil", ElixirOperationBlocks.nestedExpression(null));
+    }
+
+    @Test
+    void aStreamValidatesOnlyTheOptionsItTakes() {
+        final String base = ":timeout, :headers, :max_retries, :raw_query, :cancellation_token, :idle_timeout, "
+                + ":max_event_bytes";
+        assertThat(blocks().streamValidateKeys()).isEqualTo(base);
+        decided.put("streamsSse", true);
+        op.servers = List.of(new CodegenServer());
+        decided.put("hasMultipleConsumes", true);
+        assertThat(blocks().streamValidateKeys()).isEqualTo(base
+                + ", :max_reconnects, :reconnect_delay, :last_event_id, :server, :content_type");
+    }
+
+    @Test
+    void theStreamOptionsDocumentationNamesTheSameOptions() {
+        assertThat(blocks().streamOptionsDoc()).isEqualTo("`:idle_timeout`, `:max_event_bytes`.");
+        decided.put("streamsSse", true);
+        op.servers = List.of(new CodegenServer());
+        decided.put("hasMultipleConsumes", true);
+        assertThat(blocks().streamOptionsDoc()).isEqualTo("`:idle_timeout`, `:max_reconnects`, `:reconnect_delay`, "
+                + "`:last_event_id`, `:max_event_bytes`. Supports `:server` (per-call server override). "
+                + "Supports `:content_type`.");
+    }
+
+    @Test
+    void theSingleUseBodyIsTestedOnlyWhenThereIsABody() {
+        assertThat(blocks().singleUseBody()).isEqualTo("false");
+        final CodegenParameter body = new CodegenParameter();
+        body.paramName = "body";
+        op.bodyParam = body;
+        assertThat(blocks().singleUseBody()).isEqualTo("Sdk.BodySource.single_use?(body)");
+    }
+
+    @Test
+    void theJsonLinesDecoderNamesTheRecordSeparatorOnlyWhenItReadsRecords() {
+        assertThat(blocks().jsonLinesDecoder()).isEqualTo("nil");
+        decided.put("streamRecordSeparated", true);
+        assertThat(blocks().jsonLinesDecoder()).isEqualTo("nil,\n      record_separated: true");
+    }
+
+    @Test
+    void aCallValidatesTheKeysOnlyItTakes() {
+        final String base = ":timeout, :headers, :max_retries, :raw_query, :cancellation_token";
+        assertThat(blocks().validateKeys()).isEqualTo(base);
+        decorate(Map.of("streamsAny", true));
+        op.servers = List.of(new CodegenServer());
+        decided.put("hasMultipleConsumes", true);
+        assertThat(blocks().validateKeys()).isEqualTo(base + ", :idle_timeout, :server, :content_type");
+    }
+
+    @Test
+    void aTypedDecoderEscapesTheModuleNameAsTheTemplateDid() {
+        decorate(Map.of("streamItem", "Pet"));
+        decided.put("streamTyped", true);
+        final ElixirOperationBlocks special = new ElixirOperationBlocks(op, new DecidedOperationView(op, decided::get),
+                "PetApi", "A&B", properties, text -> "<" + text + ">", "options", false, true);
+        assertThat(special.typedDataDecoder())
+                .isEqualTo("fn data -> A&amp;B.ObjectSerializer.deserialize(data, \"Pet\") end");
+    }
+
+    @Test
+    void theOptionalParametersAreNamedOnlyWhenTheOperationHasThem() {
+        assertThat(blocks().optionalParamsDoc()).isEqualTo(", the optional parameters (query, header, form, cookie)");
+        final ElixirOperationBlocks none = new ElixirOperationBlocks(op, new DecidedOperationView(op, decided::get),
+                "PetApi", "Sdk", properties, text -> "<" + text + ">", "options", false, false);
+        assertThat(none.optionalParamsDoc()).isEmpty();
+    }
+
+    @Test
+    void theOptsDocumentationNamesTheServerAndTheContentTypesWhenTheyAreSet() {
+        assertThat(blocks().optsDoc()).isEmpty();
+        op.servers = List.of(new CodegenServer());
+        assertThat(blocks().optsDoc()).isEqualTo(" Supports `:server` (per-call server override).");
+        decorate(Map.of("effectiveConsumes", "application/json"));
+        op.consumes = List.of(Map.of("mediaType", "application/json"), Map.of("mediaType", "text/plain"));
+        decided.put("hasMultipleConsumes", true);
+        assertThat(blocks().optsDoc()).isEqualTo(" Supports `:server` (per-call server override). Supports "
+                + "`:content_type` (select the request content-type among the declared types `application/json`, "
+                + "`text/plain`; defaults to `application/json`).");
+    }
+
+    @Test
+    void theResponseSpecIsNilOneTypeOrOneTuplePerStatus() {
+        assertThat(blocks().responseSpec()).isEqualTo("nil");
+        op.returnType = "Pet";
+        assertThat(blocks().responseSpec()).isEqualTo("\"Pet\"");
+        decided.put("hasMultiple2xx", true);
+        decided.put("successResponses", List.of(
+                Map.of("statusCode", "200", "returnType", "Pet", "isLast", false),
+                Map.of("statusCode", "201", "returnType", "Pet2", "isLast", true)));
+        assertThat(blocks().responseSpec()).isEqualTo("{\"Pet\", [{\"200\", \"Pet\"}, {\"201\", \"Pet2\"}]}");
+    }
+
+    @Test
+    void theErrorMapHoldsOneEntryPerStatusThatHasASchema() {
+        assertThat(blocks().errorModulesLiteral()).isEqualTo("%{}");
+        decided.put("hasErrorSchemaResponses", true);
+        decided.put("errorSchemaResponses", List.of(
+                Map.of("status", "400", "schemaClassName", "Bad", "isLast", false),
+                Map.of("status", "500", "schemaClassName", "Boom", "isLast", true)));
+        assertThat(blocks().errorModulesLiteral())
+                .isEqualTo("%{\n        \"400\" => Sdk.Errors.Bad,\n        \"500\" => Sdk.Errors.Boom\n      }");
+    }
+
+    @Test
+    void thePagingItemsFunctionReadsTheBodyOrAProperty() {
+        assertThat(blocks().pagingItemsFunction()).isEmpty();
+        decorate(Map.of("pagination", Map.of("hasMorePropertyName", "more", "itemsPropertyName", "data")));
+        assertThat(blocks().pagingItemsFunction()).isEqualTo("fn page -> page.data end");
+        decided.put("pagination", Map.of("itemsFromBody", true));
+        assertThat(blocks().pagingItemsFunction()).isEqualTo("fn page -> page end");
+    }
+
+    @Test
+    void theStreamResultNamesTheFeedOrTheLinesOnlyForAStream() {
+        assertThat(blocks().streamResultDoc()).isEmpty();
+        decided.put("streamsSse", true);
+        assertThat(blocks().streamResultDoc()).isEqualTo("a server-sent events feed: the result is an `Enumerable` "
+                + "of `Sdk.ServerSentEvent` structs");
+        decided.remove("streamsSse");
+        decided.put("streamsJsonLines", true);
+        assertThat(blocks().streamResultDoc()).isEqualTo("JSON Lines: the result is an `Enumerable` of the decoded "
+                + "items, one per line");
     }
 }

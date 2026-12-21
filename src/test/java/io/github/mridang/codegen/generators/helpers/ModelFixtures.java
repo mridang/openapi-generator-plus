@@ -146,7 +146,14 @@ public final class ModelFixtures {
                 .capabilities(Equality.DERIVE, Hashing.NONE);
     }
 
-    /** A string schema with an optional format. */
+    /** A string schema with no format. */
+    public static Schema<?> plainString() {
+        Schema<Object> s = new Schema<>();
+        s.setType("string");
+        return s;
+    }
+
+    /** A string schema with a format. */
     public static Schema<?> string(String format) {
         Schema<Object> s = new Schema<>();
         s.setType("string");

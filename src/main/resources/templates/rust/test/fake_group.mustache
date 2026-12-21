@@ -24,15 +24,15 @@ impl Fake{{classname}} {
 impl {{classname}}Trait for Fake{{classname}} {
 {{#operation}}
 {{#vendorExtensions.rust.when.opStreamOnly}}
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[allow(deprecated)]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.streamMethodName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.rust.multipleConsumes}}
+{{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.rust.multipleConsumes}}
+{{/vendorExtensions.rust.when.multipleConsumes}}
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<{{{returnType}}}, {{packageName}}::Error>> {
         self.calls.lock().expect("calls lock").push(format!("{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormat}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormatOptions}}}{{/vendorExtensions.decided.opSignatureArgs}})", {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgument}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgumentOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}));
@@ -41,47 +41,47 @@ impl {{classname}}Trait for Fake{{classname}} {
     }
 {{/vendorExtensions.rust.when.opStreamOnly}}
 {{#vendorExtensions.rust.unless.opStreamOnly}}
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[allow(deprecated)]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
     fn {{operationId}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.rust.multipleConsumes}}
+{{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.rust.multipleConsumes}}
-    ) -> impl Future<Output = Result<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}, {{packageName}}::Error>> {
+{{/vendorExtensions.rust.when.multipleConsumes}}
+    ) -> impl Future<Output = Result<{{{vendorExtensions.rust.resultPayload}}}, {{packageName}}::Error>> {
         self.calls.lock().expect("calls lock").push(format!("{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormat}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormatOptions}}}{{/vendorExtensions.decided.opSignatureArgs}})", {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgument}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgumentOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}));
         let failure = self.failure();
         async move { Err(failure) }
     }
 
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[allow(deprecated)]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
     fn {{operationId}}_with_http_info(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.rust.multipleConsumes}}
+{{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.rust.multipleConsumes}}
-    ) -> impl Future<Output = Result<ApiResult<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}>, {{packageName}}::Error>> {
+{{/vendorExtensions.rust.when.multipleConsumes}}
+    ) -> impl Future<Output = Result<ApiResult<{{{vendorExtensions.rust.resultPayload}}}>, {{packageName}}::Error>> {
         self.calls.lock().expect("calls lock").push(format!("{{operationId}}_with_http_info({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormat}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormatOptions}}}{{/vendorExtensions.decided.opSignatureArgs}})", {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgument}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgumentOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}));
         let failure = self.failure();
         async move { Err(failure) }
     }
 {{#vendorExtensions.rust.when.opHasPagesMethod}}
 
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[allow(deprecated)]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.pagesMethodName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.rust.multipleConsumes}}
+{{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.rust.multipleConsumes}}
-    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{#vendorExtensions.rust.urlPaged}}(){{/vendorExtensions.rust.urlPaged}}{{#vendorExtensions.rust.cursorPaged}}{{{vendorExtensions.op.pagination.paginatorCursor}}}{{/vendorExtensions.rust.cursorPaged}}, {{{returnType}}}> {
+{{/vendorExtensions.rust.when.multipleConsumes}}
+    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{{vendorExtensions.rust.paginatorPageKey}}}, {{{returnType}}}> {
         self.calls.lock().expect("calls lock").push(format!("{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormat}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormatOptions}}}{{/vendorExtensions.decided.opSignatureArgs}})", {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgument}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgumentOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}));
         Paginator::from_pages(|| futures_util::stream::once(std::future::ready(Err(Fake{{classname}}::fresh_failure()))))
     }

@@ -26,29 +26,29 @@ class RustApiViewTest {
 
     @Test
     void anImportIsPrintedOnlyWhenTheFileUsesIt() {
-        assertEquals(NO, view.bodySourceImports());
-        assertEquals(NO, view.binaryStreamImports());
-        assertEquals(NO, view.jsonLinesImports());
-        assertEquals(NO, view.sseImports());
-        assertEquals(NO, view.streamOptionsImports());
-        assertEquals(NO, view.modelImports());
-        assertEquals(NO, view.objectSerializerImports());
-        assertEquals(NO, view.valueSerializerImports());
-        assertEquals(NO, view.serializedValueImports());
+        assertEquals(false, view.bodySourceImports());
+        assertEquals(NO, view.when().getOrDefault("hasBinaryStream", List.of()));
+        assertEquals(NO, view.when().getOrDefault("hasJsonLinesStream", List.of()));
+        assertEquals(NO, view.when().getOrDefault("hasSseStream", List.of()));
+        assertEquals(NO, view.when().getOrDefault("hasEventStream", List.of()));
+        assertEquals(false, view.modelImports());
+        assertEquals(NO, view.when().getOrDefault("usesObjectSerializer", List.of()));
+        assertEquals(NO, view.when().getOrDefault("usesValueSerializer", List.of()));
+        assertEquals(NO, view.when().getOrDefault("usesSerializedValue", List.of()));
         for (final String key : List.of("hasBodySource", "hasBinaryStream", "hasJsonLinesStream", "hasSseStream",
                 "hasEventStream", "usesModels", "usesObjectSerializer", "usesValueSerializer",
                 "usesSerializedValue")) {
             file.put(key, true);
         }
-        assertEquals(YES, view.bodySourceImports());
-        assertEquals(YES, view.binaryStreamImports());
-        assertEquals(YES, view.jsonLinesImports());
-        assertEquals(YES, view.sseImports());
-        assertEquals(YES, view.streamOptionsImports());
-        assertEquals(YES, view.modelImports());
-        assertEquals(YES, view.objectSerializerImports());
-        assertEquals(YES, view.valueSerializerImports());
-        assertEquals(YES, view.serializedValueImports());
+        assertEquals(true, view.bodySourceImports());
+        assertEquals(YES, view.when().getOrDefault("hasBinaryStream", List.of()));
+        assertEquals(YES, view.when().getOrDefault("hasJsonLinesStream", List.of()));
+        assertEquals(YES, view.when().getOrDefault("hasSseStream", List.of()));
+        assertEquals(YES, view.when().getOrDefault("hasEventStream", List.of()));
+        assertEquals(true, view.modelImports());
+        assertEquals(YES, view.when().getOrDefault("usesObjectSerializer", List.of()));
+        assertEquals(YES, view.when().getOrDefault("usesValueSerializer", List.of()));
+        assertEquals(YES, view.when().getOrDefault("usesSerializedValue", List.of()));
     }
 
     @Test
@@ -56,23 +56,38 @@ class RustApiViewTest {
         operations.put("hasCursorPagedOps", true);
         operations.put("hasMorePagedOps", true);
         operations.put("hasBodyPagedOps", true);
-        assertEquals(NO, view.cursorImports());
-        assertEquals(NO, view.pagedImports());
+        assertEquals(false, view.cursorImports());
+        assertEquals(NO, view.when().getOrDefault("hasPagedOps", List.of()));
         operations.put("hasPagedOps", true);
-        assertEquals(YES, view.cursorImports());
-        assertEquals(YES, view.moreImports());
-        assertEquals(YES, view.urlImports());
-        assertEquals(YES, view.pagedImports());
+        assertEquals(true, view.cursorImports());
+        assertEquals(true, view.moreImports());
+        assertEquals(true, view.urlImports());
+        assertEquals(YES, view.when().getOrDefault("hasPagedOps", List.of()));
     }
 
     @Test
-    void theEndMarkerOfAnEventStreamIsOptional() {
-        assertEquals(List.of(), view.terminators());
-        assertEquals(YES, view.noTerminator());
+    void anEventStreamWithoutAnEndMarkerPassesNone() {
+        assertEquals("None", view.terminatorArgument());
+    }
+
+    @Test
+    void anEventStreamWithAnEndMarkerPassesItAsSome() {
         client.put("hasSseTerminator", true);
         client.put("sseTerminator", "[DONE]");
-        assertEquals(List.of("[DONE]"), view.terminators());
-        assertEquals(NO, view.noTerminator());
+        assertEquals("Some(\"[DONE]\")", view.terminatorArgument());
+    }
+
+    @Test
+    void anEmptyEndMarkerIsStillSome() {
+        client.put("hasSseTerminator", true);
+        client.put("sseTerminator", "");
+        assertEquals("Some(\"\")", view.terminatorArgument());
+    }
+
+    @Test
+    void aDeclaredEndMarkerWithoutATextPassesNothing() {
+        client.put("hasSseTerminator", true);
+        assertEquals("", view.terminatorArgument());
     }
 
     @Test
@@ -126,7 +141,6 @@ class RustApiViewTest {
         assertEquals(NO, last.get("opening"));
         assertEquals(YES, last.get("closing"));
         assertEquals(YES, first.get("enumerated"));
-        assertEquals(YES, last.get("freeText"));
         assertEquals(NO, decided.get("fixed"));
     }
 }

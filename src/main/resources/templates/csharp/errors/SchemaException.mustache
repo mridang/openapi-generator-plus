@@ -50,7 +50,7 @@ public class {{className}} : {{parentClassName}}
         string? responseBody = null,
         {{schemaName}}? errorBody = null
     )
-        : base({{#csFamilies}}statusCode, {{/csFamilies}}message, responseHeaders, responseBody, errorBody) { }
+        : base({{{csBaseStatusArgs}}}message, responseHeaders, responseBody, errorBody) { }
 
     /// <summary>
     /// The response body decoded as <see cref="{{schemaName}}"/>, or null when it is not available.

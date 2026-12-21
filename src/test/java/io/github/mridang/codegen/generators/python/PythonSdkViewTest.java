@@ -20,8 +20,8 @@ class PythonSdkViewTest {
 
     @Test
     void nothingIsPrintedForAnEmptySdk() {
-        assertEquals(NO, view.oauth2PasswordOnly());
-        assertEquals(YES, view.noApiKeyHeaders());
+        assertEquals(NO, view.when().getOrDefault("oauth2PasswordOnly", java.util.List.of()));
+        assertEquals("none declared in this spec", view.noApiKeyHeadersText());
     }
 
     @Test
@@ -41,15 +41,15 @@ class PythonSdkViewTest {
                 "hasApiKeyHeaderNames")) {
             data.put(key, true);
         }
-        assertEquals(NO, view.noApiKeyHeaders());
+        assertEquals("", view.noApiKeyHeadersText());
     }
 
     @Test
     void thePasswordGrantStandsAloneOnlyWithoutClientCredentials() {
         data.put("hasOAuth2Password", true);
-        assertEquals(YES, view.oauth2PasswordOnly());
+        assertEquals(YES, view.when().getOrDefault("oauth2PasswordOnly", java.util.List.of()));
         data.put("hasOAuth2ClientCredentials", true);
-        assertEquals(NO, view.oauth2PasswordOnly());
+        assertEquals(NO, view.when().getOrDefault("oauth2PasswordOnly", java.util.List.of()));
     }
 
     @Test
@@ -90,17 +90,17 @@ class PythonSdkViewTest {
     void theManifestDescriptionFallsBackToTheProjectName() {
         data.put("projectName", "pets");
         assertEquals(List.of(), view.manifestDescriptions());
-        assertEquals(List.of("q:pets"), view.manifestProjectNames());
+        assertEquals(List.of("q:pets"), view.opt().getOrDefault("manifestProjectNames", java.util.List.of()));
         data.put("appDescription", "a shop");
         assertEquals(List.of("q:a shop"), view.manifestDescriptions());
-        assertEquals(List.of(), view.manifestProjectNames());
+        assertEquals(List.of(), view.opt().getOrDefault("manifestProjectNames", java.util.List.of()));
     }
 
     @Test
     void theLicenseIsSpdxOrAFile() {
-        assertEquals(YES, view.fileLicense());
+        assertEquals(YES, view.when().getOrDefault("fileLicense", java.util.List.of()));
         data.put("licenseIsSpdx", true);
-        assertEquals(NO, view.fileLicense());
+        assertEquals(NO, view.when().getOrDefault("fileLicense", java.util.List.of()));
     }
 
     @Test
@@ -128,12 +128,20 @@ class PythonSdkViewTest {
         data.put("serverConfigs", List.of(Map.of("serverUrl", "https://x")));
         final Map<String, Object> server = view.servers().get(0);
         assertEquals("'https://x'", server.get("pyUrl"));
-        assertEquals(YES, server.get("pyDescriptionMissing"));
-        assertEquals(YES, server.get("pyNameMissing"));
+        assertEquals("None", server.get("pyDescriptionOrNone"));
+        assertEquals("None", server.get("pyNameOrNone"));
         assertEquals(NO, server.get("pyDescribed"));
         assertEquals(NO, server.get("pyWithVariables"));
-        assertEquals(YES, server.get("pyWithoutVariables"));
+        assertEquals("variables={},", server.get("pyWithoutVariablesText"));
         assertEquals(List.of(), server.get("pyVariables"));
+    }
+
+    @Test
+    void aServerWithOptionalValuesPrintsThem() {
+        data.put("serverConfigs", List.of(Map.of("serverUrl", "https://x", "serverDescription", "d", "serverName", "n")));
+        final Map<String, Object> server = view.servers().get(0);
+        assertEquals("'d'", server.get("pyDescriptionOrNone"));
+        assertEquals("'n'", server.get("pyNameOrNone"));
     }
 
     @Test
@@ -150,11 +158,13 @@ class PythonSdkViewTest {
                         "hasEnumValues", true,
                         "varEnumValues", List.of("dev", "prod"))))));
         final Map<String, Object> server = view.servers().get(0);
-        assertEquals(List.of("'main'"), server.get("pyName"));
+        assertEquals("'main'", server.get("pyNameOrNone"));
         assertEquals(YES, server.get("pyDescribed"));
+        assertEquals(YES, server.get("pyWithVariables"));
+        assertEquals("", server.get("pyWithoutVariablesText"));
         final Map<?, ?> variable = (Map<?, ?>) ((List<?>) server.get("pyVariables")).get(0);
         assertEquals("'dev'", variable.get("pyDefault"));
-        assertEquals(List.of("'the env'"), variable.get("pyDescription"));
+        assertEquals("'the env'", variable.get("pyDescriptionOrNone"));
         assertEquals(
                 List.of(Map.of("literal", "'dev'", "separator", " "), Map.of("literal", "'prod'", "separator", "")),
                 variable.get("pyEnumValues"));
@@ -182,9 +192,9 @@ class PythonSdkViewTest {
         data.put("perSchemeAuthEntries", List.of(Map.of(
                 "isBearer", true, "envParams", List.of(Map.of("name", "a"), Map.of("name", "b")))));
         final Map<String, Object> row = view.schemeEntries().get(0);
-        assertEquals(YES, row.get("pyBearer"));
-        assertEquals(YES, row.get("pyBasicOff"));
-        assertEquals(YES, row.get("pyApiKeyOff"));
+        assertEquals("True", row.get("pyBearerText"));
+        assertEquals("False", row.get("pyBasicText"));
+        assertEquals("False", row.get("pyApiKeyText"));
         assertEquals(2, ((List<?>) row.get("pyEnvParams")).size());
     }
 
@@ -204,23 +214,23 @@ class PythonSdkViewTest {
         assertEquals("PetApi", first.get("classname"));
         final Map<?, ?> call = (Map<?, ?>) ((List<?>) first.get("pyOperations")).get(0);
         assertEquals("list_pets", call.get("operationId"));
-        assertEquals(YES, call.get("pyCallSettingsOnly"));
+        assertEquals("True", call.get("pyCallSettingsOnlyText"));
         assertEquals(NO, call.get("pyStreamOnly"));
+        assertEquals("", call.get("streamSuffix"));
         assertEquals(YES, call.get("pyNotStreamOnly"));
-        assertEquals(NO, call.get("pyScoped"));
-        assertEquals(YES, call.get("pyUnscoped"));
+        assertEquals("none", call.get("scopeOrNone"));
         assertEquals(List.of(), view.groups().get(1).get("pyOperations"));
     }
 
     @Test
     void theSchemeCredentialsAreListedWithTheirPosition() {
-        assertEquals(NO, view.schemesNote());
+        assertEquals("", view.schemesNoteText());
+        assertEquals("", view.schemesNoteRst());
         assertEquals(List.of(), view.firstSchemes());
         data.put("hasClientSchemes", true);
         data.put("clientSchemes", List.of(Map.of("paramName", "a"), Map.of("paramName", "b")));
-        assertEquals(YES, view.schemesNote());
-        assertEquals(YES, view.schemes().get(0).get("pyMore"));
-        assertEquals(NO, view.schemes().get(1).get("pyMore"));
+        assertEquals(": `a`, `b`", view.schemesNoteText());
+        assertEquals(" (``a``, ``b``)", view.schemesNoteRst());
         assertEquals(List.of(Map.of("paramName", "a")), view.firstSchemes());
     }
 
@@ -247,5 +257,24 @@ class PythonSdkViewTest {
                 view.modelExports());
         data.put("roundTripModels", data.get("models"));
         assertEquals(List.of("Pet"), view.roundTripNames());
+    }
+
+    @Test
+    void theManifestServerAndTypecheckTextsFollowTheirFlags() {
+        assertEquals("license = {file = \"LICENSE\"}", view.fileLicenseLine());
+        assertEquals("", view.licenseLine());
+        data.put("licenseIsSpdx", true);
+        data.put("licenseId", "MIT");
+        assertEquals("license = \"MIT\"", view.licenseLine());
+        assertEquals("", view.fileLicenseLine());
+        assertEquals("", view.serverVariableImport());
+        data.put("hasAnyServerVariables", true);
+        assertEquals(", ServerVariable", view.serverVariableImport());
+        assertEquals("", view.typecheckTestsText());
+        data.put("generateTests", true);
+        assertEquals(" test/ $(if $(shell find spec -name '*.py' -print -quit 2>/dev/null),spec/)", view.typecheckTestsText());
+        assertEquals("", view.httpSigningExportLine());
+        data.put("hasHttpSignatureMethods", true);
+        assertEquals("'HttpSigningConfiguration',\n    ", view.httpSigningExportLine());
     }
 }

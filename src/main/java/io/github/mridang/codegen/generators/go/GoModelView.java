@@ -34,13 +34,23 @@ public final class GoModelView {
     }
 
     /** One item when the model is a tuple written with a generic tuple type. */
-    public List<Boolean> genericTuples() {
-        return OptionalBlock.when(isSet(decided.genericArity()));
+    public boolean genericTuples() {
+        return isSet(decided.genericArity());
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
     /** One item when the model is a tuple written as a struct. */
-    public List<Boolean> structTuples() {
-        return OptionalBlock.when(decided.positional() && !isSet(decided.genericArity()));
+    public boolean structTuples() {
+        return decided.positional() && !isSet(decided.genericArity());
     }
 
     /** The elements of a generic tuple, each with the separator that follows its type. */
@@ -54,28 +64,28 @@ public final class GoModelView {
     }
 
     /** One item when the model is an enumeration. */
-    public List<Boolean> enums() {
-        return OptionalBlock.when(!decided.positional() && decided.enumeration());
+    public boolean enums() {
+        return !decided.positional() && decided.enumeration();
     }
 
     /** One item when the model is a struct. */
-    public List<Boolean> objects() {
-        return OptionalBlock.when(plainObject());
+    public boolean objects() {
+        return plainObject();
     }
 
     /** One item when the model is a oneOf union. */
-    public List<Boolean> exclusiveUnions() {
-        return OptionalBlock.when(!decided.positional() && decided.exclusiveUnion());
+    public boolean exclusiveUnions() {
+        return !decided.positional() && decided.exclusiveUnion();
     }
 
     /** One item when the model is the union of the subtypes of a discriminated base. */
-    public List<Boolean> bases() {
-        return OptionalBlock.when(!decided.positional() && decided.discriminatedBase());
+    public boolean bases() {
+        return !decided.positional() && decided.discriminatedBase();
     }
 
     /** One item when the model is an anyOf union. */
-    public List<Boolean> inclusiveUnions() {
-        return OptionalBlock.when(!decided.positional() && decided.inclusiveUnion());
+    public boolean inclusiveUnions() {
+        return !decided.positional() && decided.inclusiveUnion();
     }
 
     /** The description of the model as a comment, when it has one. */
@@ -84,13 +94,49 @@ public final class GoModelView {
     }
 
     /** One item when the model has no description, for the generated sentence. */
-    public List<Boolean> undescribed() {
-        return OptionalBlock.when(!isSet(model.description));
+    public boolean undescribed() {
+        return !isSet(model.description);
+    }
+
+    /** The summary an enumeration's comment states: its description, or the generated sentence. */
+    public String enumSummary() {
+        return String.join("", descriptions()) + (undescribed() ? "is an enumeration of allowed values." : "");
+    }
+
+    /** The comment line a model class without a description gets, as a list of one line or none. */
+    public List<String> objectNotes() {
+        return undescribed() ? List.of("// " + model.classname + " is a model class generated from the OpenAPI schema.")
+                : List.of();
+    }
+
+    /** The comment line a union without a description gets, when it is a oneOf union. */
+    public List<String> oneOfNotes() {
+        return undescribed() ? List.of("// " + model.classname + " is a union type (oneOf).") : List.of();
+    }
+
+    /** The comment line a union without a description gets, when it is an anyOf union. */
+    public List<String> anyOfNotes() {
+        return undescribed() ? List.of("// " + model.classname + " is a union type (anyOf).") : List.of();
+    }
+
+    /** The comment lines that say what the model does with keys it does not declare, in the order they are printed. */
+    public List<String> undeclaredNotes() {
+        final List<String> notes = new java.util.ArrayList<>();
+        if (open()) {
+            notes.add("// An undeclared key is kept in AdditionalProperties.");
+        }
+        if (decided.closed()) {
+            notes.add("// An undeclared key is rejected (unevaluatedProperties:false).");
+        }
+        if (skipping()) {
+            notes.add("// An undeclared key is skipped.");
+        }
+        return notes;
     }
 
     /** One item when the model is noted as deprecated. */
-    public List<Boolean> deprecations() {
-        return OptionalBlock.when(decided.notedDeprecated());
+    public boolean deprecations() {
+        return decided.notedDeprecated();
     }
 
     /** The external documentation of the model, when it declares some. */
@@ -144,36 +190,36 @@ public final class GoModelView {
     }
 
     /** One item when a missing or unlisted discriminator value is an error. */
-    public List<Boolean> strictDiscriminators() {
-        return OptionalBlock.when(!isSet(decided.discriminatorDefault()));
+    public boolean strictDiscriminators() {
+        return !isSet(decided.discriminatorDefault());
     }
 
     /** One item when the model keeps undeclared keys. */
-    public List<Boolean> open() {
-        return OptionalBlock.when(decided.openProperties());
+    public boolean open() {
+        return decided.openProperties();
     }
 
 
 
     /** One item when the model skips undeclared keys. */
-    public List<Boolean> skipping() {
-        return OptionalBlock.when(!decided.openProperties() && !decided.closed());
+    public boolean skipping() {
+        return !decided.openProperties() && !decided.closed();
     }
 
     /** One item when the decoder reads no member at all. */
-    public List<Boolean> unread() {
-        return OptionalBlock.when(decided.fields().isEmpty() && !decided.openProperties() && !decided.closed());
+    public boolean unread() {
+        return decided.fields().isEmpty() && !decided.openProperties() && !decided.closed();
     }
 
     /** One item when an extra property refuses null. */
-    public List<Boolean> nonNullExtras() {
-        return OptionalBlock.when(decided.openProperties() && decided.typedAdditionalProperties()
-                && !decided.additionalNullable());
+    public boolean nonNullExtras() {
+        return decided.openProperties() && decided.typedAdditionalProperties()
+                && !decided.additionalNullable();
     }
 
     /** One item when an extra property holds base64 data. */
-    public List<Boolean> byteExtras() {
-        return OptionalBlock.when(decided.typedAdditionalProperties() && decided.additionalBytes());
+    public boolean byteExtras() {
+        return decided.typedAdditionalProperties() && decided.additionalBytes();
     }
 
 
@@ -373,23 +419,39 @@ public final class GoModelView {
         }
 
         /** One item when the field is required and may be set to null. */
-        public List<Boolean> nulling() {
-            return OptionalBlock.when(field.required() && field.nullable());
+        public boolean nulling() {
+            return field.required() && field.nullable();
+        }
+
+        /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+        public java.util.Map<String, List<Boolean>> when() {
+            return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+        }
+
+        /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+        public java.util.Map<String, List<Boolean>> unless() {
+            return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
         }
 
         /** One item when the field may be left unset. */
-        public List<Boolean> unsetting() {
-            return OptionalBlock.when(!field.required());
+        public boolean unsetting() {
+            return !field.required();
         }
 
         /** One item when a null under the key is an error. */
-        public List<Boolean> nullRefusals() {
-            return OptionalBlock.when(field.required() && !field.nullable());
+        public boolean nullRefusals() {
+            return field.required() && !field.nullable();
         }
 
         /** The name of the check the value on the wire must pass, when it has one. */
-        public List<String> wireChecks() {
-            return OptionalBlock.of(isSet(field.wireCheck()) ? field.wireCheck() : null);
+        @javax.annotation.Nullable
+        public String wireChecks() {
+            return isSet(field.wireCheck()) ? field.wireCheck() : null;
+        }
+
+        /** The values of this view by name, as blocks of one item or none. */
+        public java.util.Map<String, List<Object>> opt() {
+            return io.github.mridang.codegen.generators.DecidedFlags.value(this);
         }
 
         /** One item when the value is decoded without a check of its own. */
@@ -398,25 +460,32 @@ public final class GoModelView {
         }
 
         /** One item when a missing key is an error. */
-        public List<Boolean> missingRefusals() {
-            return OptionalBlock.when(field.required() && !isSet(field.defaultText()));
+        public boolean missingRefusals() {
+            return field.required() && !isSet(field.defaultText());
         }
 
         /** The default a missing required key takes, when it has one. */
-        public List<String> requiredDefaults() {
-            return OptionalBlock.of(field.required() && !field.nullable() && isSet(field.defaultText())
-                    ? field.defaultText() : null);
+        @javax.annotation.Nullable
+        public String requiredDefaults() {
+            return field.required() && !field.nullable() && isSet(field.defaultText())
+                    ? field.defaultText() : null;
         }
 
         /** The default a missing optional key takes, when decoding gives it one. */
-        public List<String> optionalDefaults() {
-            return OptionalBlock.of(!field.required() && defaultsOptional && isSet(field.defaultText())
-                    ? field.defaultText() : null);
+        @javax.annotation.Nullable
+        public String optionalDefaults() {
+            return !field.required() && defaultsOptional && isSet(field.defaultText())
+                    ? field.defaultText() : null;
         }
 
         /** One item when a decimal field is written as a quoted string. */
-        public List<Boolean> quoted() {
-            return OptionalBlock.when(field.holdsDecimalString());
+        public boolean quoted() {
+            return field.holdsDecimalString();
+        }
+
+        /** The option that writes a decimal field as a quoted string, or nothing. */
+        public String quotedSuffix() {
+            return quoted() ? ", Quoted: true" : "";
         }
     }
 
@@ -467,24 +536,29 @@ public final class GoModelView {
         }
 
         /** One item when the property is deprecated. */
-        public List<Boolean> deprecations() {
-            return OptionalBlock.when(field().deprecated());
+        public boolean deprecations() {
+            return field().deprecated();
         }
 
         /** The flags of the shared views this view reads, by name, printed when they are set. */
         public java.util.Map<String, List<Boolean>> when() {
-            return io.github.mridang.codegen.generators.DecidedFlags.when(field());
+            return io.github.mridang.codegen.generators.DecidedFlags.when(this, field());
         }
 
         /** The flags of the shared views this view reads, by name, printed when they are not set. */
         public java.util.Map<String, List<Boolean>> unless() {
-            return io.github.mridang.codegen.generators.DecidedFlags.unless(field());
+            return io.github.mridang.codegen.generators.DecidedFlags.unless(this, field());
         }
 
 
         /** One item when the key is left out of the JSON while the field is unset. */
-        public List<Boolean> omitted() {
-            return OptionalBlock.when(!field().required() && !field().writesNull());
+        public boolean omitted() {
+            return !field().required() && !field().writesNull();
+        }
+
+        /** The tag option that leaves the key out of the JSON while the field is unset, or nothing. */
+        public String omitEmpty() {
+            return omitted() ? ",omitempty" : "";
         }
     }
 }

@@ -176,7 +176,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | --- | --- | --- |
 {{#apiInfo.apis}}
 {{#operations.operation}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.nodeScopes}}{{{.}}}{{/vendorExtensions.nodeScopes}}{{#vendorExtensions.nodeNoScopeBlocks}}none{{/vendorExtensions.nodeNoScopeBlocks}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{vendorExtensions.nodeScopeCell}}} |
 {{/operations.operation}}
 {{/apiInfo.apis}}
 

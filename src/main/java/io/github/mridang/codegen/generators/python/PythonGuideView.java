@@ -148,8 +148,18 @@ public final class PythonGuideView {
     }
 
 
-    public List<Boolean> noEnvVars() {
-        return OptionalBlock.when(!has("hasSecuritySchemeEnvVars"));
+    public boolean noEnvVars() {
+        return !has("hasSecuritySchemeEnvVars");
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
     public List<?> envVarRows() {
@@ -220,8 +230,8 @@ public final class PythonGuideView {
     }
 
     /**
-     * The keyword arguments of a construction example, each marked by the kind of value it is given.
-     * A model argument is built with its own required arguments once, and with none below that.
+     * The keyword arguments of a construction example, each with the text it is given. A model
+     * argument is built with its own required arguments once, and with none below that.
      */
     static List<Map<String, Object>> arguments(@Nullable List<CodegenProperty> properties, boolean nest) {
         final List<Map<String, Object>> out = new ArrayList<>();
@@ -230,23 +240,48 @@ public final class PythonGuideView {
         }
         for (int i = 0; i < properties.size(); i++) {
             final CodegenProperty property = properties.get(i);
-            final Kind kind = Kind.of(property);
             final Map<String, Object> row = new HashMap<>();
             row.put("name", property.name);
-            row.put("dataType", property.dataType);
             row.put("separator", i == properties.size() - 1 ? "" : ", ");
-            row.put("pyStrings", OptionalBlock.when(kind == Kind.STRING));
-            row.put("pyNumbers", OptionalBlock.when(kind == Kind.NUMBER));
-            row.put("pyBooleans", OptionalBlock.when(kind == Kind.BOOLEAN));
-            row.put("pyArrays", OptionalBlock.when(kind == Kind.ARRAY));
-            row.put("pyMaps", OptionalBlock.when(kind == Kind.MAP));
-            row.put("pyNested", OptionalBlock.when(kind == Kind.MODEL && nest));
-            row.put("pyBare", OptionalBlock.when(kind == Kind.MODEL && !nest));
-            row.put("pyNone", OptionalBlock.when(kind == Kind.OTHER));
-            row.put("pyNestedArguments", nest ? arguments(property.getRequiredVars(), false) : List.of());
+            row.put("exampleValue", exampleValue(property, nest));
             out.add(row);
         }
         return out;
+    }
+
+    /** The text a construction example passes for one argument, chosen by the kind of its value. */
+    static String exampleValue(CodegenProperty property, boolean nest) {
+        final Kind kind = Kind.of(property);
+        if (kind == Kind.STRING) {
+            return "\"example\"";
+        }
+        if (kind == Kind.NUMBER) {
+            return "1";
+        }
+        if (kind == Kind.BOOLEAN) {
+            return "True";
+        }
+        if (kind == Kind.ARRAY) {
+            return "[]";
+        }
+        if (kind == Kind.MAP) {
+            return "{}";
+        }
+        return kind == Kind.MODEL ? modelExample(property, nest) : "None";
+    }
+
+    private static String modelExample(CodegenProperty property, boolean nest) {
+        if (!nest) {
+            return property.dataType + "()";
+        }
+        final List<String> parts = new ArrayList<>();
+        final List<CodegenProperty> children = property.getRequiredVars();
+        if (children != null) {
+            for (final CodegenProperty child : children) {
+                parts.add(child.name + "=" + exampleValue(child, false));
+            }
+        }
+        return property.dataType + "(" + String.join(", ", parts) + ")";
     }
 
     /** The kinds of value a construction example tells apart. */

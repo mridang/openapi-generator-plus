@@ -31,7 +31,7 @@ public sealed class {{className}} : {{baseClass}}
 {{#credentialParams}}
     /// <param name="{{name}}">The {{name}}, or null to read <c>{{envName}}</c>.</param>
 {{/credentialParams}}
-    public {{className}}(string host{{#credentialParams}}, {{#csUris}}{{builtin.Uri}}{{/csUris}}{{#csStrings}}string{{/csStrings}}? {{name}} = null{{/credentialParams}})
+    public {{className}}(string host{{#credentialParams}}, {{credentialType}}? {{name}} = null{{/credentialParams}})
         : base({{{superCall}}}) { }
 {{#csBearers}}
 

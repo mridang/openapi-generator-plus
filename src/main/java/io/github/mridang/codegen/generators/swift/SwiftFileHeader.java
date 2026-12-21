@@ -21,13 +21,23 @@ public final class SwiftFileHeader {
     }
 
     /** One item when the document has a title. */
-    public List<Boolean> appNames() {
-        return OptionalBlock.when(present("appName"));
+    public boolean appNamesFlag() {
+        return present("appName");
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
     /** One item when the document has a description. */
-    public List<Boolean> descriptions() {
-        return OptionalBlock.when(present("appDescriptionProse"));
+    public boolean descriptions() {
+        return present("appDescriptionProse");
     }
 
     /** The document version as comment text, empty when the document has none. */

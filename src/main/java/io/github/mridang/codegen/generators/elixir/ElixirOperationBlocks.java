@@ -21,6 +21,11 @@ import org.openapitools.codegen.CodegenParameter;
  */
 public final class ElixirOperationBlocks {
 
+    /** The keys a stream operation takes on top of the per-call settings, as the signature lists them. */
+    private static final String SSE_KEYS = ", :max_reconnects, :reconnect_delay, :last_event_id";
+    /** The same keys as the options documentation names them. */
+    private static final String SSE_KEYS_DOC = ", `:max_reconnects`, `:reconnect_delay`, `:last_event_id`";
+
     private final CodegenOperation op;
     private final DecidedOperationView view;
     private final Map<?, ?> decorators;
@@ -33,6 +38,7 @@ public final class ElixirOperationBlocks {
     private final boolean optionsRequired;
     private final boolean hasOptionsParams;
     private final String optionsModule;
+    private final String moduleName;
 
     ElixirOperationBlocks(CodegenOperation op, DecidedOperationView view, String classname, String moduleName,
             Map<String, Object> properties, UnaryOperator<String> docLine,
@@ -49,15 +55,12 @@ public final class ElixirOperationBlocks {
         this.optionsName = optionsName;
         this.optionsRequired = optionsRequired;
         this.hasOptionsParams = hasOptionsParams;
+        this.moduleName = moduleName;
         this.optionsModule = moduleName + ".Api.Options." + decorators.get("optionsClassName");
     }
 
     private static List<Boolean> when(@Nullable Object flag) {
         return OptionalBlock.when(isSet(flag));
-    }
-
-    private static List<Boolean> unless(@Nullable Object flag) {
-        return OptionalBlock.when(!isSet(flag));
     }
 
     static String escaped(@Nullable Object value) {
@@ -70,12 +73,12 @@ public final class ElixirOperationBlocks {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(op, view);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(op, view, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(op, view);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(op, view, this);
     }
 
     /** The exposed specification extensions of the operation, none when it has none. */
@@ -106,16 +109,16 @@ public final class ElixirOperationBlocks {
         return OptionalBlock.of(isSet(body) ? body : null);
     }
 
-    public List<Boolean> optionsDocs() {
-        return OptionalBlock.when(optionsName != null);
+    public boolean optionsDocs() {
+        return optionsName != null;
     }
 
-    public List<Boolean> optionalParameterNotes() {
-        return OptionalBlock.when(hasOptionsParams);
+    public boolean optionalParameterNotes() {
+        return hasOptionsParams;
     }
 
-    public List<Boolean> serverOverrides() {
-        return OptionalBlock.when(op.servers != null && !op.servers.isEmpty());
+    public boolean serverOverrides() {
+        return op.servers != null && !op.servers.isEmpty();
     }
 
     public List<Map<String, Object>> contentTypeChoices() {
@@ -166,7 +169,8 @@ public final class ElixirOperationBlocks {
             final Map<String, Object> row = new HashMap<>();
             row.put("status", text(response.get("status")));
             row.put("className", text(response.get(schema ? "schemaClassName" : "statusClassName")));
-            row.put("exSchemaNames", OptionalBlock.of(schema ? text(response.get("schemaName")) : null));
+            row.put("schemaNote", schema ? ", whose `typed_error_body/1` is a `" + escaped(moduleName) + ".Models."
+                    + text(response.get("schemaName")) + "`" : "");
             rows.add(row);
         }
         return rows;
@@ -191,8 +195,8 @@ public final class ElixirOperationBlocks {
 
 
 
-    public List<Boolean> binaryStreams() {
-        return when(decorators.get("streamsAny"));
+    public boolean binaryStreams() {
+        return isSet(decorators.get("streamsAny"));
     }
 
     public String callOptions() {
@@ -231,12 +235,12 @@ public final class ElixirOperationBlocks {
         return rows;
     }
 
-    public List<Boolean> noAuths() {
-        return OptionalBlock.when(!isSet(view.opHasSecuritySchemes()) && isSet(view.opSecurityNone()));
+    public boolean noAuths() {
+        return !isSet(view.opHasSecuritySchemes()) && isSet(view.opSecurityNone());
     }
 
-    public List<Boolean> clientAuths() {
-        return OptionalBlock.when(!isSet(view.opHasSecuritySchemes()) && !isSet(view.opSecurityNone()));
+    public boolean clientAuths() {
+        return !isSet(view.opHasSecuritySchemes()) && !isSet(view.opSecurityNone());
     }
 
     /** The checks that refuse a call without a required parameter, in the order they run. */
@@ -272,12 +276,12 @@ public final class ElixirOperationBlocks {
         return body instanceof CodegenParameter ? (CodegenParameter) body : op.bodyParam;
     }
 
-    public List<Boolean> formBodies() {
-        return OptionalBlock.when(formBody());
+    public boolean formBodies() {
+        return formBody();
     }
 
-    public List<Boolean> noBodies() {
-        return OptionalBlock.when(!formBody() && bodyParameter() == null);
+    public boolean noBodies() {
+        return !formBody() && bodyParameter() == null;
     }
 
     public List<CodegenParameter> binaryBodies() {
@@ -387,8 +391,8 @@ public final class ElixirOperationBlocks {
         return List.of(Map.of("exPrefixes", rows));
     }
 
-    public List<Boolean> rawBodyDispatches() {
-        return OptionalBlock.when(formBody());
+    public boolean rawBodyDispatches() {
+        return formBody();
     }
 
     public List<CodegenParameter> singleFileParameters() {
@@ -416,14 +420,20 @@ public final class ElixirOperationBlocks {
         return isSet(view.opHasMultipleConsumes()) ? "content_type" : "";
     }
 
-    public List<String> singleReturns() {
-        return OptionalBlock.of(!isSet(decorators.get("streamsAny")) && !isSet(view.opHasMultiple2xx())
-                && isSet(op.returnType) ? op.returnType : null);
+    @javax.annotation.Nullable
+    public String singleReturns() {
+        return !isSet(decorators.get("streamsAny")) && !isSet(view.opHasMultiple2xx())
+                && isSet(op.returnType) ? op.returnType : null;
     }
 
-    public List<Boolean> noReturns() {
-        return OptionalBlock.when(isSet(decorators.get("streamsAny"))
-                || (!isSet(view.opHasMultiple2xx()) && !isSet(op.returnType)));
+    /** The values of this view by name, as blocks of one item or none. */
+    public java.util.Map<String, List<Object>> opt() {
+        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
+    }
+
+    public boolean noReturns() {
+        return isSet(decorators.get("streamsAny"))
+                || (!isSet(view.opHasMultiple2xx()) && !isSet(op.returnType));
     }
 
     public List<Map<String, Object>> multipleReturns() {
@@ -473,14 +483,16 @@ public final class ElixirOperationBlocks {
 
 
     /** The property that says another page follows, when the operation pages by one. */
-    public List<String> hasMoreProperties() {
-        return OptionalBlock.of(isSet(view.pagingHasHasMore()) ? escaped(pagination.get("hasMorePropertyName")) : null);
+    @javax.annotation.Nullable
+    public String hasMoreProperties() {
+        return isSet(view.pagingHasHasMore()) ? escaped(pagination.get("hasMorePropertyName")) : null;
     }
 
 
 
-    public List<String> itemsProperties() {
-        return OptionalBlock.of(isSet(view.pagingItemsFromBody()) ? null : escaped(pagination.get("itemsPropertyName")));
+    @javax.annotation.Nullable
+    public String itemsProperties() {
+        return isSet(view.pagingItemsFromBody()) ? null : escaped(pagination.get("itemsPropertyName"));
     }
 
     /** How a pages function reads its Options struct, when the operation takes one. */
@@ -498,26 +510,199 @@ public final class ElixirOperationBlocks {
         return OptionalBlock.of(isSet(view.opStreamTyped()) ? text(decorators.get("streamItem")) : null);
     }
 
+    /** The clause that ends an offset or page list at the flag, none when the operation has no such flag. */
+    public String hasMoreClause() {
+        final String property = hasMoreProperties();
+        return property == null ? "" : "or when its `" + property + "` is false";
+    }
+
+    /** The function that tells whether another page follows: nil when the operation has no such property. */
+    public String hasMoreFunction() {
+        if (!isSet(view.pagingHasHasMore())) {
+            return "nil";
+        }
+        final String property = hasMoreProperties();
+        return isSet(property) ? "fn page -> page." + property + " end" : "";
+    }
+
+    /** The decoder of the typed items of a stream that reads the data variable; nil when they are not typed. */
+    public String typedDataDecoder() {
+        return typedDecoder("data");
+    }
+
+    /** The decoder of the typed items of a stream that reads the line variable; nil when they are not typed. */
+    public String typedLineDecoder() {
+        return typedDecoder("line");
+    }
+
+    private String typedDecoder(String variable) {
+        if (!isSet(view.opStreamTyped())) {
+            return "nil";
+        }
+        final List<String> items = typedItems();
+        return items.isEmpty() ? "" : "fn " + variable + " -> " + escaped(moduleName) + ".ObjectSerializer.deserialize("
+                + variable + ", \"" + items.get(0) + "\") end";
+    }
+
+    /** The data that ends an event stream, quoted; nil when the stream has no terminator. */
+    public String terminator() {
+        if (noTerminator()) {
+            return "nil";
+        }
+        final List<String> ends = terminators();
+        return ends.isEmpty() ? "" : "\"" + ends.get(0) + "\"";
+    }
+
 
 
     public List<String> terminators() {
         return OptionalBlock.of(isSet(properties.get("hasSseTerminator")) ? text(properties.get("sseTerminator")) : null);
     }
 
-    public List<Boolean> noTerminator() {
-        return unless(properties.get("hasSseTerminator"));
+    public boolean noTerminator() {
+        return !isSet(properties.get("hasSseTerminator"));
     }
 
     public String hasBody() {
         return String.valueOf(bodyParameter() != null || op.getHasFormParams());
     }
 
-    public List<CodegenParameter> singleUseBodies() {
-        return OptionalBlock.of(bodyParameter());
+    /** The single_use_body option of a stream request: false when no body is sent, else the test of the body. */
+    public String singleUseBody() {
+        final CodegenParameter body = bodyParameter();
+        return body == null ? "false" : escaped(moduleName) + ".BodySource.single_use?(" + body.paramName + ")";
     }
 
-    public List<Boolean> reusableBodies() {
-        return OptionalBlock.when(bodyParameter() == null);
+    /** The keyword keys a stream operation validates, in the order its signature lists them. */
+    public String streamValidateKeys() {
+        final StringBuilder keys = new StringBuilder(
+                ":timeout, :headers, :max_retries, :raw_query, :cancellation_token, :idle_timeout, :max_event_bytes");
+        if (isSet(view.opStreamsSse())) {
+            keys.append(SSE_KEYS);
+        }
+        if (serverOverrides()) {
+            keys.append(", :server");
+        }
+        if (isSet(view.opHasMultipleConsumes())) {
+            keys.append(", :content_type");
+        }
+        return keys.toString();
+    }
+
+    /** The end of the opts documentation of a stream operation: the stream settings and the optional per-call ones. */
+    public String streamOptionsDoc() {
+        final StringBuilder doc = new StringBuilder("`:idle_timeout`");
+        if (isSet(view.opStreamsSse())) {
+            doc.append(SSE_KEYS_DOC);
+        }
+        doc.append(", `:max_event_bytes`.");
+        if (serverOverrides()) {
+            doc.append(" Supports `:server` (per-call server override).");
+        }
+        if (isSet(view.opHasMultipleConsumes())) {
+            doc.append(" Supports `:content_type`.");
+        }
+        return doc.toString();
+    }
+
+    /** The decoder option of a JSON Lines stream, with the record separator option when it reads records. */
+    public String jsonLinesDecoder() {
+        return typedLineDecoder() + (isSet(view.opStreamRecordSeparated()) ? ",\n      record_separated: true" : "");
+    }
+
+    /** The keyword keys a request that is not a stream validates: the per-call settings and the ones it takes. */
+    public String validateKeys() {
+        final StringBuilder keys = new StringBuilder(":timeout, :headers, :max_retries, :raw_query, :cancellation_token");
+        if (binaryStreams()) {
+            keys.append(", :idle_timeout");
+        }
+        if (serverOverrides()) {
+            keys.append(", :server");
+        }
+        if (isSet(view.opHasMultipleConsumes())) {
+            keys.append(", :content_type");
+        }
+        return keys.toString();
+    }
+
+    /** The optional parameters named in the options documentation, none when the operation has none. */
+    public String optionalParamsDoc() {
+        return optionalParameterNotes() ? ", the optional parameters (query, header, form, cookie)" : "";
+    }
+
+    /** The sentences the opts documentation adds after the per-call settings: the server and the content types. */
+    public String optsDoc() {
+        final StringBuilder doc = new StringBuilder();
+        if (serverOverrides()) {
+            doc.append(" Supports `:server` (per-call server override).");
+        }
+        for (final Map<String, Object> choice : contentTypeChoices()) {
+            final java.util.StringJoiner declared = new java.util.StringJoiner(", ");
+            for (final Object row : (List<?>) java.util.Objects.requireNonNull(choice.get("exDeclared"))) {
+                declared.add("`" + ((Map<?, ?>) row).get("mediaType") + "`");
+            }
+            doc.append(" Supports `:content_type` (select the request content-type among the declared types ")
+                    .append(declared).append("; defaults to `").append(choice.get("defaultType")).append("`).");
+        }
+        return doc.toString();
+    }
+
+    /** The result descriptor of the operation: nil, its one type, or one tuple per success status. */
+    public String responseSpec() {
+        if (noReturns()) {
+            return "nil";
+        }
+        final String single = singleReturns();
+        if (single != null) {
+            return "\"" + single + "\"";
+        }
+        final List<Map<String, Object>> multiple = multipleReturns();
+        if (multiple.isEmpty()) {
+            return "";
+        }
+        final java.util.StringJoiner responses = new java.util.StringJoiner(", ", "[", "]");
+        for (final Object entry : (List<?>) java.util.Objects.requireNonNull(multiple.get(0).get("responses"))) {
+            final Map<?, ?> row = (Map<?, ?>) entry;
+            responses.add("{\"" + row.get("code") + "\", \"" + row.get("type") + "\"}");
+        }
+        return "{\"" + multiple.get(0).get("type") + "\", " + responses + "}";
+    }
+
+    /** The error map of the operation: the empty map, or one entry per status that has an error schema. */
+    public String errorModulesLiteral() {
+        final List<Map<String, Object>> modules = errorModules();
+        if (modules.isEmpty()) {
+            return "%{}";
+        }
+        final StringBuilder map = new StringBuilder("%{\n");
+        for (final Object entry : (List<?>) java.util.Objects.requireNonNull(modules.get(0).get("exRows"))) {
+            final Map<?, ?> row = (Map<?, ?>) entry;
+            map.append("        \"").append(row.get("status")).append("\" => ").append(escaped(moduleName))
+                    .append(".Errors.").append(row.get("schemaClassName")).append(row.get("sep")).append('\n');
+        }
+        return map.append("      }").toString();
+    }
+
+    /** The function that picks the items of a paged response: the body itself, or one of its properties. */
+    public String pagingItemsFunction() {
+        if (isSet(view.pagingItemsFromBody())) {
+            return "fn page -> page end";
+        }
+        final String items = itemsProperties();
+        return isSet(items) ? "fn page -> page." + items + " end" : "";
+    }
+
+    /** The prose that says what the success response of a stream is; none for a call that is not a stream. */
+    public String streamResultDoc() {
+        final StringBuilder doc = new StringBuilder();
+        if (isSet(view.opStreamsSse())) {
+            doc.append("a server-sent events feed: the result is an `Enumerable` of `").append(escaped(moduleName))
+                    .append(".ServerSentEvent` structs");
+        }
+        if (isSet(view.opStreamsJsonLines())) {
+            doc.append("JSON Lines: the result is an `Enumerable` of the decoded items, one per line");
+        }
+        return doc.toString();
     }
 
     /** One refusal of a missing required parameter. */
@@ -544,8 +729,18 @@ public final class ElixirOperationBlocks {
             return classname;
         }
 
-        public List<Boolean> exQueryComments() {
-            return OptionalBlock.when(!param.isBodyParam && !param.isPathParam && param.isQueryParam);
+        public boolean exQueryComments() {
+            return !param.isBodyParam && !param.isPathParam && param.isQueryParam;
+        }
+
+        /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+        public java.util.Map<String, List<Boolean>> when() {
+            return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+        }
+
+        /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+        public java.util.Map<String, List<Boolean>> unless() {
+            return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
         }
 
         /** One item when the parameter is an argument of the function itself. */
@@ -553,12 +748,35 @@ public final class ElixirOperationBlocks {
             return OptionalBlock.when(param.isBodyParam || param.isPathParam);
         }
 
-        public List<Boolean> exEmptyArguments() {
-            return OptionalBlock.when(!param.isBodyParam && param.isPathParam && param.isString);
+        private boolean exEmptyArguments() {
+            return !param.isBodyParam && param.isPathParam && param.isString;
         }
 
-        public List<Boolean> exOptions() {
-            return OptionalBlock.when(!param.isBodyParam && !param.isPathParam);
+        private boolean exOptions() {
+            return !param.isBodyParam && !param.isPathParam;
+        }
+
+        /**
+         * The Elixir condition that refuses a missing parameter: nil or an empty string when it is an
+         * argument of the function, nil or an empty string inside the Options struct otherwise.
+         */
+        public String condition() {
+            final String name = param.paramName;
+            final StringBuilder out = new StringBuilder();
+            if (!exArguments().isEmpty()) {
+                out.append("is_nil(").append(name).append(')');
+                if (exEmptyArguments()) {
+                    out.append(" or ").append(name).append(" == \"\"");
+                }
+            }
+            if (exOptions()) {
+                out.append("is_nil(options)");
+                if (!exValueChecks().isEmpty()) {
+                    out.append(" or is_nil(options.").append(name).append(')');
+                }
+                out.append(" or options.").append(name).append(" == \"\"");
+            }
+            return out.toString();
         }
 
         /** One item unless nil is a value the parameter may hold. */

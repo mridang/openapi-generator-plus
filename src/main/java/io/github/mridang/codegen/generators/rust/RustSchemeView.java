@@ -22,25 +22,16 @@ public final class RustSchemeView {
         return OptionalBlock.isSet(scheme.get(key));
     }
 
-    private List<Boolean> when(String key) {
-        return OptionalBlock.when(is(key));
+    private boolean when(String key) {
+        return is(key);
     }
 
-    public List<Boolean> apiKeyLocation() {
-        return when("needsApiKeyLocation");
-    }
 
-    public List<Boolean> deprecations() {
+    public boolean deprecations() {
         return when("schemeDeprecated");
     }
 
-    public List<Boolean> metadataUrl() {
-        return when("hasOAuth2MetadataUrl");
-    }
 
-    public List<Boolean> bearer() {
-        return when("isBearer");
-    }
 
     /** The constructor parameters; a credential may be left to the environment. */
     public List<Map<String, Object>> parameters() {
@@ -48,8 +39,7 @@ public final class RustSchemeView {
         for (final Object parameter : RustTexts.items(scheme.get("constructorParams"))) {
             final Map<String, Object> row = RustTexts.copy(parameter);
             final boolean credential = OptionalBlock.isSet(row.get("isCredential"));
-            row.put("credential", OptionalBlock.when(credential));
-            row.put("typed", OptionalBlock.when(!credential));
+            row.put("paramType", credential ? "Option<&str>" : RustTexts.text(row.get("type")));
             rows.add(row);
         }
         return rows;
@@ -94,64 +84,90 @@ public final class RustSchemeView {
         return rows;
     }
 
-    public List<Boolean> fallible() {
-        return when("fallible");
+    /** The arguments of a call that passes every credential, as the text the call prints. */
+    public String explicitArgumentText() {
+        return argumentText(explicitArguments());
     }
 
-    public List<Boolean> infallible() {
-        return OptionalBlock.when(!is("fallible"));
+    /** The arguments of a call that leaves every credential to the environment, as the text the call prints. */
+    public String bareArgumentText() {
+        return argumentText(bareArguments());
     }
 
-    public List<Boolean> tested() {
-        return when("hasSchemeTests");
+    /** The arguments of a call that passes the first credential, as the text the call prints. */
+    public String mixedArgumentText() {
+        return argumentText(mixedArguments());
     }
+
+    /** One argument per row, each followed by its separator: the list between the brackets of a call. */
+    private static String argumentText(List<Map<String, Object>> rows) {
+        final StringBuilder text = new StringBuilder();
+        for (final Map<String, Object> row : rows) {
+            text.append(argumentOf(row)).append(java.util.Objects.toString(row.get("separator"), ""));
+        }
+        return text.toString();
+    }
+
+    /** The literal of one argument: a passed credential, an unset one, or the host or callback URL. */
+    private static String argumentOf(Map<String, Object> row) {
+        if (OptionalBlock.isSet(row.get("explicitly"))) {
+            return "Some(\"explicit-" + java.util.Objects.toString(row.get("name"), "") + "\")";
+        }
+        if (OptionalBlock.isSet(row.get("unset"))) {
+            return "None";
+        }
+        if (OptionalBlock.isSet(row.get("hostUrl"))) {
+            return "\"https://api.example.com\"";
+        }
+        if (OptionalBlock.isSet(row.get("callbackUrl"))) {
+            return "\"https://app.example.com/callback\"";
+        }
+        return "";
+    }
+
+    /** The dead-code allowance of the helpers that only the common tests call, or nothing. */
+    public String allowDeadCode() {
+        return unusedHelpers() ? "    #[allow(dead_code)]\n" : "";
+    }
+
+
+    public boolean infallible() {
+        return !is("fallible");
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this, (java.util.function.Function<String, Object>) key -> is(key));
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this, (java.util.function.Function<String, Object>) key -> is(key));
+    }
+
 
     /** Helpers that only the common tests call are dead code in the other modules. */
-    public List<Boolean> unusedHelpers() {
-        return OptionalBlock.when(!is("commonBhvOnce"));
+    public boolean unusedHelpers() {
+        return !is("commonBhvOnce");
     }
 
-    public List<Boolean> commonTests() {
-        return when("commonBhvOnce");
+
+
+
+    public boolean explicitNotOverriddenTest() {
+        return !is("explicitWinsOnce") && is("explicitNotOverriddenOnce");
     }
 
-    public List<Boolean> metadataUrlTest() {
-        return when("metadataUrlTest");
+
+
+
+
+
+    public boolean bearerWithTests() {
+        return is("isBearer") && is("bearerIdOnce");
     }
 
-    public List<Boolean> explicitWinsTest() {
-        return when("explicitWinsOnce");
-    }
-
-    public List<Boolean> explicitNotOverriddenTest() {
-        return OptionalBlock.when(!is("explicitWinsOnce") && is("explicitNotOverriddenOnce"));
-    }
-
-    public List<Boolean> mixedTest() {
-        return when("mixedOnce");
-    }
-
-    public List<Boolean> bearerIdTests() {
-        return when("bearerIdOnce");
-    }
-
-    public List<Boolean> emptyVariableTest() {
-        return when("emptyVariableBhv");
-    }
-
-    public List<Boolean> basicTests() {
-        return when("isBasic");
-    }
-
-    public List<Boolean> apiKeyTests() {
-        return when("isApiKey");
-    }
-
-    public List<Boolean> bearerWithTests() {
-        return OptionalBlock.when(is("isBearer") && is("bearerIdOnce"));
-    }
-
-    public List<Boolean> bearerWithoutTests() {
-        return OptionalBlock.when(is("isBearer") && !is("bearerIdOnce"));
+    public boolean bearerWithoutTests() {
+        return is("isBearer") && !is("bearerIdOnce");
     }
 }

@@ -37,7 +37,7 @@ All authentication is handled via `Authenticator` implementations passed to the 
 
 ### Credentials per security scheme
 
-`{{clientClassName}}` takes one optional credential for each security scheme of the API, as a keyword argument named after the scheme{{#pySdk.schemesNote}}: `{{#pySdk.schemes}}{{paramName}}{{#pyMore}}`, `{{/pyMore}}{{/pySdk.schemes}}`{{/pySdk.schemesNote}}. Each operation uses the credential of the first scheme its spec lists that you configured; there is no per-call override. A single `authenticator` is the default for an operation none of whose schemes you configured, and a call with no matching credential and no default sends none. The client is refused (`ValueError`) when it gets no credential at all.
+`{{clientClassName}}` takes one optional credential for each security scheme of the API, as a keyword argument named after the scheme{{{pySdk.schemesNoteText}}}. Each operation uses the credential of the first scheme its spec lists that you configured; there is no per-call override. A single `authenticator` is the default for an operation none of whose schemes you configured, and a call with no matching credential and no default sends none. The client is refused (`ValueError`) when it gets no credential at all.
 
 ### Bearer Token
 
@@ -542,7 +542,7 @@ from {{packageName}}.models import {{.}}{{/pyImports}}
 
 
 def build() -> {{classname}}:
-    model = {{classname}}({{#pyArguments}}{{name}}={{#pyStrings}}"example"{{/pyStrings}}{{#pyNumbers}}1{{/pyNumbers}}{{#pyBooleans}}True{{/pyBooleans}}{{#pyArrays}}[]{{/pyArrays}}{{#pyMaps}}{}{{/pyMaps}}{{#pyNested}}{{dataType}}({{#pyNestedArguments}}{{name}}={{#pyStrings}}"example"{{/pyStrings}}{{#pyNumbers}}1{{/pyNumbers}}{{#pyBooleans}}True{{/pyBooleans}}{{#pyArrays}}[]{{/pyArrays}}{{#pyMaps}}{}{{/pyMaps}}{{#pyBare}}{{dataType}}(){{/pyBare}}{{#pyNone}}None{{/pyNone}}{{separator}}{{/pyNestedArguments}}){{/pyNested}}{{#pyNone}}None{{/pyNone}}{{separator}}{{/pyArguments}}){{#pyFirstArguments}}
+    model = {{classname}}({{#pyArguments}}{{name}}={{{exampleValue}}}{{separator}}{{/pyArguments}}){{#pyFirstArguments}}
     print(model.{{.}}){{/pyFirstArguments}}
     return model{{/pyGuide.firstModels}}
 ```

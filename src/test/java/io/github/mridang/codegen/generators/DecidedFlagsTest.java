@@ -101,4 +101,26 @@ class DecidedFlagsTest {
     assertEquals(List.of(true), DecidedFlags.unless(data).get("absent"));
     assertEquals(List.of(true), DecidedFlags.when(new View(), data).get("yes"));
   }
+
+  @Test
+  void aViewThatIsNullIsLeftOut() {
+    assertEquals(List.of(true), DecidedFlags.when(null, new View()).get("yes"));
+  }
+
+  @Test
+  void aFunctionAnswersByKey() {
+    final java.util.function.Function<String, Object> lookup = key -> "hasFoo".equals(key);
+    assertEquals(List.of(true), DecidedFlags.when(lookup).get("hasFoo"));
+    assertEquals(List.of(), DecidedFlags.when(lookup).get("hasBar"));
+    assertEquals(List.of(true), DecidedFlags.unless(lookup).get("hasBar"));
+  }
+
+  @Test
+  void aValueIsABlockOfThatValueOrNone() {
+    final Map<String, Object> data = Map.of("name", "x");
+    assertEquals(List.of("x"), DecidedFlags.value(data).get("name"));
+    assertEquals(List.of(), DecidedFlags.value(data).get("absent"));
+    assertEquals(List.of(false), DecidedFlags.value(new View()).get("no"));
+    assertEquals(List.of(), DecidedFlags.value(new View()).get("nothing"));
+  }
 }

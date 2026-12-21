@@ -1,5 +1,5 @@
 
-// {{vendorExtensions.op.pagesMethodName}} {{#vendorExtensions.go.summaries}}{{{.}}}{{/vendorExtensions.go.summaries}}{{#vendorExtensions.go.unsummarised}}lists {{operationId}} one page at a time{{/vendorExtensions.go.unsummarised}}
+// {{vendorExtensions.op.pagesMethodName}} {{#vendorExtensions.go.summaries}}{{{.}}}{{/vendorExtensions.go.summaries}}{{#vendorExtensions.go.when.unsummarised}}lists {{operationId}} one page at a time{{/vendorExtensions.go.when.unsummarised}}
 //
 // It returns the items as a lazy *Paginator: no request is sent until you first
 // range over its items or pages, and each next page is requested only when you
@@ -35,10 +35,10 @@
 {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageDoc}}}{{/vendorExtensions.decided.opSignatureArgs}}// param callOptions: Per-call options, applied to every page request.
 //
 // {{httpMethod}} {{{path}}}
-{{#vendorExtensions.go.deprecations}}
+{{#vendorExtensions.go.when.deprecations}}
 //
 // Deprecated: This operation is deprecated.
-{{/vendorExtensions.go.deprecations}}
+{{/vendorExtensions.go.when.deprecations}}
 func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) {{{vendorExtensions.op.pagination.paginatorType}}} {
 {{#vendorExtensions.decided.when.pagingToken}}
 {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageBase}}}{{/vendorExtensions.decided.opSignatureArgs}}	return newCursorPaginator(base.{{vendorExtensions.op.pagination.goCursorField}}, "{{{vendorExtensions.goUrlTemplateLiteral}}}",
@@ -81,7 +81,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx c
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})
 		},
-		{{#vendorExtensions.go.pageFlags}}func(body {{{type}}}) *bool { return pageFlag(body.{{{property}}}) }{{/vendorExtensions.go.pageFlags}}{{#vendorExtensions.go.unflaggedPages}}nil{{/vendorExtensions.go.unflaggedPages}})
+		{{#vendorExtensions.go.pageFlags}}func(body {{{type}}}) *bool { return pageFlag(body.{{{property}}}) }{{/vendorExtensions.go.pageFlags}}{{{vendorExtensions.go.unflaggedNil}}})
 {{/vendorExtensions.decided.when.pagingOffset}}
 {{#vendorExtensions.decided.when.pagingPage}}
 {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageBase}}}{{/vendorExtensions.decided.opSignatureArgs}}	return newPagePaginator(base.{{vendorExtensions.op.pagination.goCursorField}}, "{{{vendorExtensions.goUrlTemplateLiteral}}}",
@@ -93,7 +93,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx c
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})
 		},
-		{{#vendorExtensions.go.pageFlags}}func(body {{{type}}}) *bool { return pageFlag(body.{{{property}}}) }{{/vendorExtensions.go.pageFlags}}{{#vendorExtensions.go.unflaggedPages}}nil{{/vendorExtensions.go.unflaggedPages}})
+		{{#vendorExtensions.go.pageFlags}}func(body {{{type}}}) *bool { return pageFlag(body.{{{property}}}) }{{/vendorExtensions.go.pageFlags}}{{{vendorExtensions.go.unflaggedNil}}})
 {{/vendorExtensions.decided.when.pagingPage}}
 {{#vendorExtensions.decided.when.pagingLink}}
 	return newLinkPaginator(a.config.BaseURL(), "{{{vendorExtensions.goUrlTemplateLiteral}}}",

@@ -31,15 +31,15 @@ final class Servers
     {
         return new ServerConfiguration(
             urlTemplate: '{{{urlLiteral}}}',
-            description: {{#descriptions}}'{{{.}}}'{{/descriptions}}{{#noDescriptions}}null{{/noDescriptions}},
+            description: {{{serverDescriptionLiteral}}},
             variables: {{#variableSets}}[
 {{#variables}}                '{{{nameLiteral}}}' => new ServerVariable(
                     defaultValue: '{{{defaultLiteral}}}',
-                    description: {{#descriptions}}'{{{.}}}'{{/descriptions}}{{#noDescriptions}}null{{/noDescriptions}},
-                    enumValues: {{#enums}}[{{#values}}'{{{literal}}}'{{separator}}{{/values}}]{{/enums}}{{#noEnums}}[]{{/noEnums}},
+                    description: {{{descriptionLiteral}}},
+                    enumValues: {{{enumValuesLiteral}}},
                 ),
-{{/variables}}            ]{{/variableSets}}{{#noVariables}}[]{{/noVariables}},
-            name: {{#names}}'{{{.}}}'{{/names}}{{#noNames}}null{{/noNames}},
+{{/variables}}            ]{{/variableSets}}{{{emptyVariables}}},
+            name: {{{serverNameLiteral}}},
         );
     }
 

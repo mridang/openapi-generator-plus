@@ -63,7 +63,7 @@ class DartSupportViewsTest {
     Map<String, Object> data = decided(Map.of());
     for (String key : List.of("dartDigest", "dartApiKeyHeaderTests", "dartFirstErrorSchemas", "dartFirstApiGroups",
         "dartServers", "dartExampleCalls", "dartApis", "dartApiGroups", "dartFirstClientGroups", "dartSchemes",
-        "dartSchemeNotes", "dartFirstSchemes", "dartConstraints", "dartConstraintModels", "dartCredentialTests",
+        "dartFirstSchemes", "dartConstraints", "dartConstraintModels", "dartCredentialTests",
         "dartInfoBlocks", "dartBinaryStreams", "dartSchemeDescriptions", "dartFirstCalls", "dartFirstModels",
         "dartAuthors", "dartApiKeyAuth", "dartBasicAuth", "dartDeviceFlow", "dartOpenId")) {
       assertThat((List<?>) data.get(key)).as(key).isEmpty();
@@ -71,7 +71,9 @@ class DartSupportViewsTest {
     assertThat(data)
         .containsEntry("dartNoExample", List.of(true))
         .containsEntry("dartNoConstraints", List.of(true))
-        .containsEntry("dartOtherLicense", List.of(true));
+        .containsEntry("dartOtherLicense", List.of(true))
+        .containsEntry("dartSchemeNotesParen", "")
+        .containsEntry("dartSchemeNotesColon", "");
   }
 
   @Test
@@ -138,7 +140,7 @@ class DartSupportViewsTest {
         .containsEntry("index", "0")
         .containsEntry("urlLiteral", "https://a")
         .containsEntry("docs", List.of())
-        .containsEntry("noVariables", List.of(true))
+        .containsEntry("noVariablesLiteral", "{}")
         .containsEntry("variableBlocks", List.of());
   }
 
@@ -149,7 +151,7 @@ class DartSupportViewsTest {
     Map<String, Object> row = DartSupportViews.servers(List.of(Map.of(
         "serverDescription", "Main", "hasVariables", true,
         "serverVariables", List.of(variable, Map.of("varName", "free", "varEnumValues", List.of("x"))))), DOCS).get(0);
-    assertThat(row).containsEntry("docs", List.of("Main")).containsEntry("noVariables", List.of());
+    assertThat(row).containsEntry("docs", List.of("Main")).containsEntry("noVariablesLiteral", "");
     List<?> blocks = (List<?>) row.get("variableBlocks");
     List<?> variables = (List<?>) ((Map<?, ?>) blocks.get(0)).get("variables");
     assertThat(((Map<?, ?>) variables.get(0)).get("values")).isEqualTo(List.of(
@@ -168,8 +170,8 @@ class DartSupportViewsTest {
         .containsEntry("silent", List.of())
         .containsEntry("nulls", List.of(", ", ""))
         .containsEntry("arguments", List.of(
-            Map.of("placeholders", List.of(true), "optionsTypes", List.of()),
-            Map.of("placeholders", List.of(), "optionsTypes", List.of("FindOptions"))));
+            Map.of("placeholderLiteral", "null, ", "optionsTypes", List.of()),
+            Map.of("placeholderLiteral", "", "optionsTypes", List.of("FindOptions"))));
   }
 
   @Test
@@ -205,15 +207,14 @@ class DartSupportViewsTest {
     DartSupportViews.client(data, DecidedClient.of(data));
     List<?> groups = (List<?>) data.get("dartApiGroups");
     assertThat(groups).hasSize(2);
-    assertThat(((Map<?, ?>) groups.get(0)).get("continues")).isEqualTo(List.of(true));
-    assertThat(((Map<?, ?>) groups.get(1)).get("ends")).isEqualTo(List.of(true));
+    assertThat(((Map<?, ?>) groups.get(0)).get("terminator")).isEqualTo(",\n       ");
+    assertThat(((Map<?, ?>) groups.get(1)).get("terminator")).isEqualTo(";");
     assertThat((List<?>) data.get("dartFirstClientGroups")).hasSize(1);
     assertThat(data)
         .containsEntry("dartTokenPrefix", "PETS")
         .containsEntry("dartFirstSchemes", List.of(Map.of("paramName", "key")))
-        .containsEntry("dartSchemeNotes", List.of(Map.of("names", List.of(
-            Map.of("paramName", "key", "continues", List.of(true)),
-            Map.of("paramName", "token", "continues", List.of())))));
+        .containsEntry("dartSchemeNotesParen", " (`key`, `token`)")
+        .containsEntry("dartSchemeNotesColon", ": `key`, `token`");
   }
 
   @Test
@@ -341,16 +342,49 @@ class DartSupportViewsTest {
 
   @Test
   void aTupleSampleFollowsTheTypeOfItsItemForEachCase() {
-    aTupleSampleFollowsTheTypeOfItsItem("double", "decimals");
-    aTupleSampleFollowsTheTypeOfItsItem("float", "decimals");
-    aTupleSampleFollowsTheTypeOfItsItem("number", "decimals");
-    aTupleSampleFollowsTheTypeOfItsItem("integer", "integers");
-    aTupleSampleFollowsTheTypeOfItsItem("long", "integers");
-    aTupleSampleFollowsTheTypeOfItsItem("string", "texts");
-    aTupleSampleFollowsTheTypeOfItsItem("boolean", "booleans");
+    aTupleSampleFollowsTheTypeOfItsItem("double", "1.5");
+    aTupleSampleFollowsTheTypeOfItsItem("float", "1.5");
+    aTupleSampleFollowsTheTypeOfItsItem("number", "1.5");
+    aTupleSampleFollowsTheTypeOfItsItem("integer", "2");
+    aTupleSampleFollowsTheTypeOfItsItem("long", "2");
+    aTupleSampleFollowsTheTypeOfItsItem("string", "'sample'");
+    aTupleSampleFollowsTheTypeOfItsItem("boolean", "true");
   }
 
-  private void aTupleSampleFollowsTheTypeOfItsItem(String kind, String list) {
+  @Test
+  void aTupleSampleWithNoTypeWritesNoLiteral() {
+    assertThat(DartSupportViews.sampleLiteral(new CodegenProperty())).isEmpty();
+  }
+
+  @Test
+  void aTupleSampleWithSeveralTypesWritesEachLiteralInOrder() {
+    CodegenProperty property = new CodegenProperty();
+    property.isString = true;
+    property.isInteger = true;
+    assertThat(DartSupportViews.sampleLiteral(property)).isEqualTo("2'sample'");
+  }
+
+  @Test
+  void aGroupEndsTheClientConstructorWithItsTerminator() {
+    assertThat(DartSupportViews.groupTerminator(0, 2)).isEqualTo(",\n       ");
+    assertThat(DartSupportViews.groupTerminator(1, 2)).isEqualTo(";");
+    assertThat(DartSupportViews.groupTerminator(0, 1)).isEqualTo(";");
+  }
+
+  @Test
+  void aSecuritySchemeListNamesEachSchemeInBackticks() {
+    assertThat(DartSupportViews.schemeNames(List.of())).isEmpty();
+    assertThat(DartSupportViews.schemeNames(List.of(Map.of("paramName", "key")))).isEqualTo("`key`");
+  }
+
+  @Test
+  void anOperationRowNamesItsScopesOrNone() {
+    assertThat(DartSupportViews.scopeText(true, Map.of("scopeSummary", "read"))).isEqualTo("read");
+    assertThat(DartSupportViews.scopeText(true, null)).isEmpty();
+    assertThat(DartSupportViews.scopeText(false, Map.of())).isEqualTo("none");
+  }
+
+  private void aTupleSampleFollowsTheTypeOfItsItem(String kind, String literal) {
     CodegenProperty property = new CodegenProperty();
     property.isDouble = "double".equals(kind);
     property.isFloat = "float".equals(kind);
@@ -360,10 +394,7 @@ class DartSupportViewsTest {
     property.isString = "string".equals(kind);
     property.isBoolean = "boolean".equals(kind);
     Map<String, Object> sample = DartSupportViews.sample(property, false);
-    assertThat(sample).containsEntry("separator", ", ");
-    for (String key : List.of("decimals", "integers", "texts", "booleans")) {
-      assertThat((List<?>) sample.get(key)).as(key).hasSize(key.equals(list) ? 1 : 0);
-    }
+    assertThat(sample).containsEntry("separator", ", ").containsEntry("literal", literal);
   }
 
   @Test
@@ -399,9 +430,9 @@ class DartSupportViewsTest {
         "schemes", List.of(Map.of("schemeId", "key", "text", "l:A key")),
         "operations", List.of(
             Map.of("operationId", "find", "httpMethod", "GET", "path", "/pets",
-                "scopes", List.of("read"), "unscoped", List.of()),
+                "scopeText", "read"),
             Map.of("operationId", "ping", "httpMethod", "GET", "path", "/pets",
-                "scopes", List.of(), "unscoped", List.of(true))))));
+                "scopeText", "none")))));
   }
 
   @Test

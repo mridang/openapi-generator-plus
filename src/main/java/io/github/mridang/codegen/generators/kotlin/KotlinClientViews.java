@@ -43,6 +43,8 @@ final class KotlinClientViews {
         final List<Map<String, Object>> headers = apiKeyHeaders(rows(data.get("apiKeyHeaderNames")));
         out.put("apiKeyHeaders", headers);
         out.put("firstApiKeyHeaders", headers.isEmpty() ? List.of() : List.of(headers.get(0)));
+        out.put("sensitiveWordTests", sensitiveWordTests(
+                io.github.mridang.codegen.generators.SensitiveValues.SENSITIVE_HEADER_WORDS));
         final List<Map<?, ?>> errors =
                 OptionalBlock.isSet(data.get("hasErrorSchemas")) ? rows(data.get("errorSchemas")) : List.of();
         out.put("firstErrorSchemas", errors.isEmpty() ? List.of() : List.of(errors.get(0)));
@@ -63,6 +65,17 @@ final class KotlinClientViews {
 
     private static String escape(@Nullable Object value) {
         return BetterKotlinCodegen.escapeKotlinString(value == null ? "" : value.toString());
+    }
+
+    /**
+     * A string literal of an optional text, or the null literal when the text is not set.
+     *
+     * @param set whether the text is set
+     * @param value the text
+     * @return the quoted and escaped literal, or null
+     */
+    static String quotedOrNull(boolean set, @Nullable Object value) {
+        return set ? "\"" + escape(value) + "\"" : "null";
     }
 
     static List<Map<?, ?>> rows(@Nullable Object value) {
@@ -128,6 +141,11 @@ final class KotlinClientViews {
             directories.add(Map.of("path", path, "separator", directories.isEmpty() ? "" : ", "));
         }
         out.put("sourceDirectories", directories);
+        final List<String> testSources = new ArrayList<>(List.of("\"\\\"src/test/kotlin\\\"\"", "\"\\\"src/spec/kotlin\\\"\""));
+        if (OptionalBlock.isSet(data.get("generateExamples"))) {
+            testSources.add("\"\\\"src/examples/kotlin\\\"\"");
+        }
+        out.put("testSourceLiterals", String.join(", ", testSources));
     }
 
     private static void schemes(
@@ -159,6 +177,22 @@ final class KotlinClientViews {
                 ? List.of(Map.of("rows", rows(data.get("securitySchemeEnvVars")))) : List.of());
     }
 
+    /**
+     * The test that a lower-cased header name contains one of the sensitive words, joined with the logical or.
+     *
+     * @param words the sensitive words, in any order
+     * @return the Kotlin condition text, the words sorted
+     */
+    static String sensitiveWordTests(java.util.Collection<String> words) {
+        final List<String> sorted = new java.util.ArrayList<>(words);
+        java.util.Collections.sort(sorted);
+        final List<String> tests = new java.util.ArrayList<>();
+        for (final String word : sorted) {
+            tests.add("lower.contains(\"" + word + "\")");
+        }
+        return String.join(" || ", tests);
+    }
+
     private static List<Map<String, Object>> apiKeyHeaders(List<Map<?, ?>> headers) {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final Map<?, ?> header : headers) {
@@ -178,14 +212,13 @@ final class KotlinClientViews {
             final Object description = config.get("serverDescription");
             final boolean described = OptionalBlock.isSet(description);
             row.put("descriptions", OptionalBlock.when(described));
-            row.put("descriptionLiterals", ofEscaped(description));
-            row.put("undescribed", OptionalBlock.when(!described));
-            row.put("nameLiterals", ofEscaped(config.get("serverName")));
-            row.put("unnamed", OptionalBlock.when(!OptionalBlock.isSet(config.get("serverName"))));
+            row.put("descriptionArgument", quotedOrNull(described, description));
+            final Object name = config.get("serverName");
+            row.put("nameArgument", quotedOrNull(OptionalBlock.isSet(name), name));
             final boolean variable = OptionalBlock.isSet(config.get("hasVariables"));
             row.put("variableMaps", variable
                     ? List.of(Map.of("variables", variables(rows(config.get("serverVariables"))))) : List.of());
-            row.put("noVariables", OptionalBlock.when(!variable));
+            row.put("emptyVariableMap", variable ? "" : "emptyMap()");
             out.add(row);
         }
         return out;
@@ -198,8 +231,8 @@ final class KotlinClientViews {
             final Map<String, Object> row = new LinkedHashMap<>();
             row.put("nameLiteral", escape(variable.get("varName")));
             row.put("defaultLiteral", escape(variable.get("varDefault")));
-            row.put("descriptionLiterals", ofEscaped(variable.get("varDescription")));
-            row.put("undescribed", OptionalBlock.when(!OptionalBlock.isSet(variable.get("varDescription"))));
+            row.put("descriptionArgument", quotedOrNull(
+                    OptionalBlock.isSet(variable.get("varDescription")), variable.get("varDescription")));
             row.put("values", variable.get("varEnumValuesLiteral"));
             row.put("separator", i == variables.size() - 1 ? "" : ",");
             out.add(row);
@@ -327,6 +360,7 @@ final class KotlinClientViews {
         final boolean url = OptionalBlock.isSet(paged.get("isUrlPaged"));
         out.put("urlPaged", OptionalBlock.when(url));
         out.put("cursorPaged", OptionalBlock.when(!url));
+        out.put("pageKeyType", url ? "Unit" : java.util.Objects.toString(paged.get("cursorType"), ""));
         return out;
     }
 

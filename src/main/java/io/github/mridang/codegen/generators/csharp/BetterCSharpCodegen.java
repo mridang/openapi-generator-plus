@@ -600,8 +600,14 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (spec.isPrimary()) {
             recordSchemeAuthTest(spec, envVars, metadataUrlLiteral);
         }
-        CSharpSupportingText.completeScheme(ctx);
+        CSharpSupportingText.completeScheme(ctx, builtinSpelling("Uri"));
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
+    }
+
+    /** The spelling the run prints for a built-in name, as {@code {{builtin.<name>}}} does. */
+    private String builtinSpelling(final String name) {
+        final Map<?, ?> builtin = (Map<?, ?>) Objects.requireNonNull(additionalProperties.get("builtin"));
+        return String.valueOf(Objects.requireNonNull(builtin.get(name)));
     }
 
     /** The namespace of an authenticator, below the root namespace of the package. */
@@ -990,10 +996,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return Objects.requireNonNull((DecidedModel) model.vendorExtensions.get("decided"));
         }
 
-        private static List<Boolean> when(boolean printed) {
-            return OptionalBlock.when(printed);
-        }
-
         /** The documentation of the schema, when it has a description. */
         public List<CSharpXmlText> descriptionTexts() {
             return docTexts(model.description);
@@ -1007,8 +1009,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** What a deprecated schema adds. */
-        public List<Boolean> deprecations() {
-            return when(decided().notedDeprecated());
+        public boolean deprecations() {
+            return decided().notedDeprecated();
         }
 
 
@@ -1030,12 +1032,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
 
 
-        public List<Boolean> discriminated() {
-            return when(discriminator() != null);
+        public boolean discriminated() {
+            return discriminator() != null;
         }
 
-        public List<Boolean> undiscriminated() {
-            return when(discriminator() == null);
+        public boolean undiscriminated() {
+            return discriminator() == null;
         }
 
         @Nullable
@@ -1120,23 +1122,55 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The parameterless constructor of an abstract base that composes no base itself. */
-        public List<Boolean> baseConstructors() {
-            return when(decided().discriminatedBase() && !decided().composesBase());
+        public boolean baseConstructors() {
+            return decided().discriminatedBase() && !decided().composesBase();
         }
 
         /** What an equality over no properties compares. */
-        public List<Boolean> emptyEqualities() {
-            return when(model.vars.isEmpty());
+        public boolean emptyEqualities() {
+            return model.vars.isEmpty();
+        }
+
+        /** The text an equality over no properties adds before the properties: true, or nothing. */
+        public String emptyEqualityText() {
+            return emptyEqualities() ? "true" : "";
+        }
+
+        /** The modifier of the record that is the base of a discriminated union, or nothing. */
+        public String abstractModifier() {
+            return decided().discriminatedBase() ? "abstract " : "";
+        }
+
+        /** The access of the constructors: protected in a discriminated base, public otherwise. */
+        public String constructorModifier() {
+            return decided().discriminatedBase() ? "protected " : "public ";
+        }
+
+        /** The base the record derives from, with the separator before it, or nothing. */
+        public String parentText() {
+            return parents().isEmpty() ? "" : " : " + parents().get(0);
+        }
+
+        /** The decode hook the record implements, with the separator before it, or nothing. */
+        public String decodeHookText() {
+            return decodeHooks().isEmpty()
+                    ? ""
+                    : decodeHooks().get(0) + "global::System.Text.Json.Serialization.IJsonOnDeserialized";
+        }
+
+        /** The label of the AdditionalProperties entry in ToString, after a comma when fields come first. */
+        public String additionalPropertiesPrefix() {
+            return decided().hasFields() ? ", AdditionalProperties=" : "AdditionalProperties=";
         }
 
         /** The flags of the shared views this view reads, by name, printed when they are set. */
         public java.util.Map<String, List<Boolean>> when() {
-            return io.github.mridang.codegen.generators.DecidedFlags.when(decided());
+            return io.github.mridang.codegen.generators.DecidedFlags.when(this, decided());
         }
 
         /** The flags of the shared views this view reads, by name, printed when they are not set. */
         public java.util.Map<String, List<Boolean>> unless() {
-            return io.github.mridang.codegen.generators.DecidedFlags.unless(decided());
+            return io.github.mridang.codegen.generators.DecidedFlags.unless(this, decided());
         }
     }
 
@@ -1204,14 +1238,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return Objects.requireNonNull((DecidedModel.Field) property.vendorExtensions.get("decided"));
         }
 
-        private static List<Boolean> when(boolean printed) {
-            return OptionalBlock.when(printed);
-        }
-
-        public String rootNamespace() {
-            return rootNamespace;
-        }
-
         public String className() {
             return model.classname;
         }
@@ -1228,19 +1254,24 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return decided().typeText();
         }
 
+        /** The modifier of a required property in its declaration, with its space, or nothing. */
+        public String requiredModifier() {
+            return decided().required() ? "required " : "";
+        }
+
         /** The check that refuses a null this property was decoded with, when it takes none. */
-        public List<Boolean> decodeGuards() {
-            return when(!decided().inherited() && decided().guarded());
+        public boolean decodeGuards() {
+            return !decided().inherited() && decided().guarded();
         }
 
         /** The flags of the shared views this view reads, by name, printed when they are set. */
         public java.util.Map<String, List<Boolean>> when() {
-            return io.github.mridang.codegen.generators.DecidedFlags.when(decided());
+            return io.github.mridang.codegen.generators.DecidedFlags.when(this, decided());
         }
 
         /** The flags of the shared views this view reads, by name, printed when they are not set. */
         public java.util.Map<String, List<Boolean>> unless() {
-            return io.github.mridang.codegen.generators.DecidedFlags.unless(decided());
+            return io.github.mridang.codegen.generators.DecidedFlags.unless(this, decided());
         }
 
         public List<CSharpXmlText> descriptionTexts() {
@@ -1265,8 +1296,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
 
 
-        public List<Boolean> deprecations() {
-            return when(decided().deprecated());
+        public boolean deprecations() {
+            return decided().deprecated();
         }
 
 
@@ -1274,32 +1305,38 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return decided().annotationLines();
         }
 
-        public List<Boolean> jsonRequireds() {
-            return when(decided().defaultText() == null && decided().required());
+        public boolean jsonRequireds() {
+            return decided().defaultText() == null && decided().required();
         }
 
         /** The attribute that keeps a null on the wire. */
-        public List<Boolean> neverIgnores() {
+        public boolean neverIgnores() {
             final DecidedModel.Field field = decided();
             if (field.defaultText() != null || field.required()) {
-                return when(field.nullable());
+                return field.nullable();
             }
-            return when(Boolean.TRUE.equals(property.vendorExtensions.get("writesNull")));
+            return Boolean.TRUE.equals(property.vendorExtensions.get("writesNull"));
         }
 
         /** The default the property is initialised with, when it has one. */
-        public List<String> defaultValues() {
-            return OptionalBlock.of(decided().defaultText());
+        @javax.annotation.Nullable
+        public String defaultValues() {
+            return decided().defaultText();
+        }
+
+        /** The values of this view by name, as blocks of one item or none. */
+        public java.util.Map<String, List<Object>> opt() {
+            return io.github.mridang.codegen.generators.DecidedFlags.value(this);
         }
 
         /** The declaration of a property that checks for null through a backing field. */
-        public List<Boolean> guardedBodies() {
-            return when(decided().defaultText() == null && decided().guarded());
+        public boolean guardedBodies() {
+            return decided().defaultText() == null && decided().guarded();
         }
 
         /** The declaration of a property with no default and no backing field. */
-        public List<Boolean> plainBodies() {
-            return when(decided().defaultText() == null && !decided().guarded());
+        public boolean plainBodies() {
+            return decided().defaultText() == null && !decided().guarded();
         }
 
 
@@ -1314,22 +1351,54 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** What separates the property from the one after it. */
-        public List<Boolean> separators() {
-            return when(model.vars.indexOf(property) < model.vars.size() - 1);
+        public boolean separators() {
+            return model.vars.indexOf(property) < model.vars.size() - 1;
         }
 
         /** The property is compared and hashed by its content. */
-        public List<Boolean> contentValues() {
-            return when(decided().equality().content());
+        public boolean contentValues() {
+            return decided().equality().content();
         }
 
-        /** The property is compared and hashed as it is. */
-        public List<Boolean> comparedValues() {
-            return when(!decided().equality().content());
+        public boolean leadingSeparators() {
+            return model.vars.indexOf(property) != 0;
         }
 
-        public List<Boolean> leadingSeparators() {
-            return when(model.vars.indexOf(property) != 0);
+        /** What starts the property's entry in the describe text: a comma after the first, or nothing. */
+        public String describeSeparator() {
+            return leadingSeparators() ? ", " : "";
+        }
+
+        /** The C# expression that describes the property's value: a mask when it is redacted. */
+        public String describeValue() {
+            final String name = name();
+            return decided().redacted()
+                    ? "this." + name + " is null ? \"null\" : \"***\""
+                    : "global::" + rootNamespace + ".ObjectSerializer.Describe(this." + name + ")";
+        }
+
+        /** The C# expression that compares the property: by its content, or as it is. */
+        public String equalityTerm() {
+            final String name = name();
+            if (contentValues()) {
+                return "global::" + rootNamespace + ".ObjectSerializer.StructuralEquals(this." + name
+                        + ", other." + name + ")";
+            }
+            return "EqualityComparer<" + typeText() + ">.Default.Equals(this." + name + ", other." + name + ")";
+        }
+
+        /** The C# expression that hashes the property: by its content, or as it is. */
+        public String hashTerm() {
+            final String name = name();
+            if (contentValues()) {
+                return "global::" + rootNamespace + ".ObjectSerializer.StructuralHashCode(this." + name + ")";
+            }
+            return "this." + name;
+        }
+
+        /** What joins the comparison to the one after it: a line break and the and-operator, or nothing. */
+        public String equalityJoin() {
+            return separators() ? "\n                    && " : "";
         }
 
 
@@ -1391,8 +1460,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 final boolean last = Boolean.TRUE.equals(row.get("isLast"));
                 final Object type = row.get("returnType");
                 branches.add(Map.of("type", String.valueOf(type),
-                        "ranges", OptionalBlock.when(range),
-                        "codes", OptionalBlock.of(range ? null : String.valueOf(row.get("statusCode")))));
+                        "condition", range
+                                ? "status is >= 200 and < 300"
+                                : "status == " + String.valueOf(row.get("statusCode"))));
                 fallbacks.add(Map.of("type", String.valueOf(type),
                         "tries", OptionalBlock.when(!last), "lastFallbacks", OptionalBlock.when(last)));
             }
@@ -1424,8 +1494,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return Map.of("separator", separator,
                     "type", type == null ? "" : String.valueOf(type),
                     "name", String.valueOf(arg.get("paramName")),
-                    "nullables", OptionalBlock.when(optional),
-                    "nullDefaults", OptionalBlock.when(optional && withDefault));
+                    "nullMark", optional ? "?" : "",
+                    "defaultText", optional && withDefault ? " = null" : "");
         }
 
         /** The parameters of the method, as the caller passes them. */
@@ -1468,9 +1538,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         public List<Map<String, Object>> forwardedArguments() {
             final List<Map<String, Object>> out = new ArrayList<>();
             for (final DecidedOperationView.Argument arg : call().callSignature()) {
-                out.add(Map.of("separator", separator(out), "name", String.valueOf(arg.get("paramName")),
-                        "plains", OptionalBlock.when(!arg.argOptions()),
-                        "cursors", OptionalBlock.when(arg.argOptions())));
+                final String name = String.valueOf(arg.get("paramName"));
+                out.add(Map.of("separator", separator(out), "name", name,
+                        "text", arg.argOptions() ? "pageOptions.WithCursor(pageCursor)" : name));
             }
             return out;
         }
@@ -1490,8 +1560,188 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The type argument of the {@code Task}, when the operation returns a body. */
-        public List<String> taskResults() {
-            return OptionalBlock.of(call().callReturns() ? op.returnType : null);
+        @javax.annotation.Nullable
+        public String taskResults() {
+            return call().callReturns() ? op.returnType : null;
+        }
+
+        /** The type arguments printed after the {@code Task} name: the result in brackets, or none. */
+        public String taskArguments() {
+            final String result = taskResults();
+            return result == null ? "" : "<" + result + ">";
+        }
+
+        /** The kind of stream a summary names: server-sent events, JSON Lines items, or nothing. */
+        public String streamKindText() {
+            final DecidedOperationView view = call();
+            return (view.callStreamsSse() ? "server-sent events" : "")
+                    + (view.callStreamsJsonLines() ? "JSON Lines items" : "");
+        }
+
+        /** The suffix of the summary of a method that returns the HTTP result, not a stream. */
+        public String httpInfoSummarySuffix() {
+            return call().callStreamOnly() ? "" : " (with HTTP info)";
+        }
+
+        /** The sentence that describes the return value of a method, as its documentation names it. */
+        public String returnsDoc() {
+            return call().callStreamOnly()
+                    ? "The open stream; dispose it (<c>await using</c>) when you stop early."
+                    : "ApiResult containing the response data, status code, raw body, and headers.";
+        }
+
+        /** The type a plain method returns inside its task: the stream's type, or the result envelope. */
+        public String plainReturnType() {
+            return call().callStreamOnly()
+                    ? op.returnType
+                    : "ApiResult<" + call().callReturnOrObject() + ">";
+        }
+
+        /** The name suffix of a plain method, which says whether it streams or returns the result. */
+        public String plainMethodSuffix() {
+            return call().callStreamOnly() ? "StreamAsync" : "WithHttpInfoAsync";
+        }
+
+        /** The stream options parameter of a plain method that streams, with its separator. */
+        public String streamOptionsParam() {
+            return call().callStreamOnly() ? "StreamOptions? streamOptions = null, " : "";
+        }
+
+        /** The request content-type parameter of a method, with its separator, when the caller chooses it. */
+        public String contentTypeParam() {
+            return call().callSelectsContentType() ? ", string? requestContentType = null" : "";
+        }
+
+        /** The request content type passed on to the call, with its separator, when the caller chooses it. */
+        public String contentTypeArg() {
+            return call().callSelectsContentType() ? ", requestContentType" : "";
+        }
+
+        /** The separator between the last parameter and the cancellation token, when a parameter precedes it. */
+        public String cancellationLead() {
+            return call().callCommaBeforeCancellation() ? ", " : "";
+        }
+
+        /**
+         * The call that runs the transport of the operation, with the type its response decodes to:
+         * the binary stream, the server-sent events, the JSON Lines, or the result envelope.
+         */
+        public String invokeHead() {
+            final DecidedOperationView view = call();
+            if (view.callStreamsBinary()) {
+                return "InvokeApiForStreamAsync(";
+            }
+            if (view.callStreamsSse()) {
+                return "InvokeApiForSseAsync<" + streamItem() + ">(";
+            }
+            if (view.callStreamsJsonLines()) {
+                return "InvokeApiForJsonLinesAsync<" + streamItem() + ">(";
+            }
+            return view.callStreamsAny()
+                    ? ""
+                    : "InvokeApiForResultAsync<" + view.callReturnOrObject() + ">(";
+        }
+
+        /** The named arguments that follow the decoder of a stream, each on its own line, in call order. */
+        public String streamArguments() {
+            final StringBuilder out = new StringBuilder();
+            for (final String terminator : terminators()) {
+                out.append(",\n                terminator: ").append(terminator);
+            }
+            if (textStreams()) {
+                out.append(",\n                text: true");
+            }
+            if (call().callStreamOnly()) {
+                out.append(",\n                streamOptions: streamOptions");
+            }
+            if (recordSeparatedStreams()) {
+                out.append(",\n                recordSeparated: true");
+            }
+            return out.toString();
+        }
+
+        /** The value of the rawQuery argument: the query of the page when it follows a URL, the query of the options otherwise. */
+        public String rawQueryValue() {
+            return (urlPagedMethods() ? "pageUrl == null ? options?.RawQuery : null" : "")
+                    + (plainMethods() ? "options?.RawQuery" : "");
+        }
+
+        /** The body argument of the transport call: the form body, the body as it is, its ordered parts, or null. */
+        public String bodyArgument() {
+            return (formBlocks() ? "formBody" : "") + String.join("", bodyNames())
+                    + String.join("", orderedNames()) + (noBodies() ? "null" : "");
+        }
+
+        /** The accept argument: the accept list of the operation, then an empty array when it declares no response type. */
+        public String acceptsArgument() {
+            return (acceptLists() == null ? "" : String.valueOf(decorators().get("helperName")) + "Accepts")
+                    + (noAccepts() ? "[]" : "");
+        }
+
+        /** The content type argument: the one the caller chooses, or the one the operation fixes. */
+        public String contentTypeArgument() {
+            final StringBuilder out = new StringBuilder(
+                    call().callSelectsContentType() ? "effectiveRequestContentType" : "");
+            for (final String type : fixedContentTypes()) {
+                out.append('"').append(type).append('"');
+            }
+            return out.toString();
+        }
+
+        /** The credential argument of the transport call, then the raw body flag when the body is binary. */
+        public String authArgument() {
+            final StringBuilder out = new StringBuilder();
+            for (final Map<String, Object> requirement : requirementAuths()) {
+                out.append("ResolveRequirementAuth(").append(scopedCallsText());
+                for (final Object alternative : rows(requirement.get("alternatives"))) {
+                    final Map<?, ?> row = (Map<?, ?>) alternative;
+                    out.append(row.get("separator")).append("new List<string> { ")
+                            .append(row.get("ids")).append(" }");
+                }
+                out.append(')');
+            }
+            for (final String names : schemeAuths()) {
+                out.append("ResolveSchemeAuth(").append(scopedCallsText()).append(names).append(')');
+            }
+            if (anonymousAuths()) {
+                out.append("NoAuth.Instance");
+            }
+            if (nullAuths()) {
+                out.append("null");
+            }
+            if (rawBodies()) {
+                out.append(",\n                rawBody: true");
+            }
+            return out.toString();
+        }
+
+        /** The scopes each scheme of the operation requests a token for, as the dictionaries of its calls. */
+        private String scopedCallsText() {
+            final StringBuilder out = new StringBuilder();
+            for (final Object requested : rows(decorators().get("scopedCalls"))) {
+                out.append("new Dictionary<string, string[]> { ");
+                for (final Object item : rows(((Map<?, ?>) requested).get("schemes"))) {
+                    final Map<?, ?> scheme = (Map<?, ?>) item;
+                    out.append("[\"").append(scheme.get("schemeLiteral")).append("\"] = [");
+                    for (final Object scope : rows(scheme.get("scopes"))) {
+                        final Map<?, ?> entry = (Map<?, ?>) scope;
+                        out.append('"').append(entry.get("literal")).append('"')
+                                .append(entry.get("separator"));
+                    }
+                    out.append(']').append(scheme.get("separator"));
+                }
+                out.append(" }, ");
+            }
+            return out.toString();
+        }
+
+        private String streamItem() {
+            return Objects.toString(decorators().get("streamItem"), "");
+        }
+
+        /** The values of this view by name, as blocks of one item or none. */
+        public java.util.Map<String, List<Object>> opt() {
+            return io.github.mridang.codegen.generators.DecidedFlags.value(this);
         }
 
         private boolean hasOptions() {
@@ -1504,18 +1754,19 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The documentation of an Options parameter that carries parameters of the operation. */
-        public List<Boolean> fieldOptionsDocs() {
-            return when(hasOptions() && hasFields());
+        public boolean fieldOptionsDocs() {
+            return hasOptions() && hasFields();
         }
 
         /** The documentation of an Options parameter that carries only per-call settings. */
-        public List<Boolean> settingsOptionsDocs() {
-            return when(hasOptions() && !hasFields());
+        public boolean settingsOptionsDocs() {
+            return hasOptions() && !hasFields();
         }
 
         /** The documentation of the content-type selector, holding the declared types. */
-        public List<String> selectorDocs() {
-            return OptionalBlock.of(call().callSelectsContentType() ? mediaTypes(op.consumes, "") : null);
+        @javax.annotation.Nullable
+        public String selectorDocs() {
+            return call().callSelectsContentType() ? mediaTypes(op.consumes, "") : null;
         }
 
         private static String mediaTypes(@Nullable List<Map<String, String>> types, String quote) {
@@ -1615,13 +1866,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The body argument of an operation that sends nothing. */
-        public List<Boolean> noBodies() {
-            return when(!op.getHasFormParams() && op.bodyParam == null);
+        public boolean noBodies() {
+            return !op.getHasFormParams() && op.bodyParam == null;
         }
 
         /** The accept argument of an operation that declares no response types. */
-        public List<Boolean> noAccepts() {
-            return when(op.produces == null || op.produces.isEmpty());
+        public boolean noAccepts() {
+            return op.produces == null || op.produces.isEmpty();
         }
 
         /** The request content type of an operation that offers no choice of one. */
@@ -1631,13 +1882,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The argument line that carries the response type. */
-        public List<Boolean> typedResults() {
-            return when(!call().callStreamsAny() && call().callReturns());
+        public boolean typedResults() {
+            return !call().callStreamsAny() && call().callReturns();
         }
 
         /** The argument line of a whole response that has no body type. */
-        public List<Boolean> untypedResults() {
-            return when(!call().callStreamsAny() && !call().callReturns());
+        public boolean untypedResults() {
+            return !call().callStreamsAny() && !call().callReturns();
         }
 
         private boolean combines() {
@@ -1672,28 +1923,28 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The credential of an operation that is declared anonymous. */
-        public List<Boolean> anonymousAuths() {
-            return when(!op.hasAuthMethods && call().callAnonymous());
+        public boolean anonymousAuths() {
+            return !op.hasAuthMethods && call().callAnonymous();
         }
 
         /** The credential of an operation that declares nothing about security. */
-        public List<Boolean> nullAuths() {
-            return when(!op.hasAuthMethods && !call().callAnonymous());
+        public boolean nullAuths() {
+            return !op.hasAuthMethods && !call().callAnonymous();
         }
 
         /** The argument of a binary request body, which is sent as it is. */
-        public List<Boolean> rawBodies() {
-            return when(!op.getHasFormParams() && op.bodyParam != null && op.bodyParam.isBinary);
+        public boolean rawBodies() {
+            return !op.getHasFormParams() && op.bodyParam != null && op.bodyParam.isBinary;
         }
 
         /** The argument of a stream whose items are text. */
-        public List<Boolean> textStreams() {
-            return when(call().callStreamOnly() && !call().callStreamTyped());
+        public boolean textStreams() {
+            return call().callStreamOnly() && !call().callStreamTyped();
         }
 
         /** The argument of a stream whose records are separated by the record separator. */
-        public List<Boolean> recordSeparatedStreams() {
-            return when(call().callStreamOnly() && call().callStreamRecordSeparated());
+        public boolean recordSeparatedStreams() {
+            return call().callStreamOnly() && call().callStreamRecordSeparated();
         }
 
         @Nullable
@@ -1703,13 +1954,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The method and the arguments of a list that follows a URL. */
-        public List<Boolean> urlPagedMethods() {
-            return when(Boolean.TRUE.equals(paging("isUrlPaged")));
+        public boolean urlPagedMethods() {
+            return Boolean.TRUE.equals(paging("isUrlPaged"));
         }
 
         /** The method and the arguments of an operation that follows no URL. */
-        public List<Boolean> plainMethods() {
-            return when(!Boolean.TRUE.equals(paging("isUrlPaged")));
+        public boolean plainMethods() {
+            return !Boolean.TRUE.equals(paging("isUrlPaged"));
         }
 
         /** The type of the Options object, nothing without one. */
@@ -1722,10 +1973,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return "";
         }
 
-        private static List<Boolean> when(boolean printed) {
-            return OptionalBlock.when(printed);
-        }
-
         /** The remarks of the operation, when it has notes. */
         public List<CSharpXmlText> noteTexts() {
             return CSharpXmlText.ifPresent(op.notes);
@@ -1733,17 +1980,17 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The flags of the shared views this view reads, by name, printed when they are set. */
         public java.util.Map<String, List<Boolean>> when() {
-            return io.github.mridang.codegen.generators.DecidedFlags.when(call());
+            return io.github.mridang.codegen.generators.DecidedFlags.when(call(), this);
         }
 
         /** The flags of the shared views this view reads, by name, printed when they are not set. */
         public java.util.Map<String, List<Boolean>> unless() {
-            return io.github.mridang.codegen.generators.DecidedFlags.unless(call());
+            return io.github.mridang.codegen.generators.DecidedFlags.unless(call(), this);
         }
 
         /** The tags around the descriptions of the responses, when there is any. */
-        public List<Boolean> responseRemarks() {
-            return when(!rows(call().callResponseSummaries()).isEmpty());
+        public boolean responseRemarks() {
+            return !rows(call().callResponseSummaries()).isEmpty();
         }
 
         /** The descriptions of the responses, as documentation text. */
@@ -1754,18 +2001,19 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The request body parameter, when the operation takes one. */
-        public List<CodegenParameter> bodyParams() {
-            return OptionalBlock.of(op.bodyParam);
+        @javax.annotation.Nullable
+        public CodegenParameter bodyParams() {
+            return op.bodyParam;
         }
 
         /** What an operation with servers of its own adds for the server argument. */
-        public List<Boolean> serverSelectors() {
-            return when(op.servers != null && !op.servers.isEmpty());
+        public boolean serverSelectors() {
+            return op.servers != null && !op.servers.isEmpty();
         }
 
         /** The empty comment line before the examples, when there is any. */
-        public List<Boolean> exampleMarkers() {
-            return when(!rows(call().callExamples()).isEmpty());
+        public boolean exampleMarkers() {
+            return !rows(call().callExamples()).isEmpty();
         }
 
         /** The declared examples of the operation, as documentation text. */
@@ -1783,8 +2031,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The empty comment line before the exposed extensions, when there is any. */
-        public List<Boolean> extensionMarkers() {
-            return when(!rows(call().callExposedExtensions()).isEmpty());
+        public boolean extensionMarkers() {
+            return !rows(call().callExposedExtensions()).isEmpty();
         }
 
         /** The exposed extensions of the operation, as documentation text. */
@@ -1807,9 +2055,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
 
         /** The quoted response types the operation accepts, joined, when it declares any. */
-        public List<String> acceptLists() {
-            return OptionalBlock.of(op.produces == null || op.produces.isEmpty()
-                    ? null : mediaTypes(op.produces, "\""));
+        @javax.annotation.Nullable
+        public String acceptLists() {
+            return op.produces == null || op.produces.isEmpty()
+                    ? null : mediaTypes(op.produces, "\"");
         }
 
         /** The quoted prefixes of the media ranges the operation accepts, joined, when it has any. */
@@ -1828,13 +2077,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
 
         /** What an operation with cookie parameters adds. */
-        public List<Boolean> cookieBlocks() {
-            return when(!op.cookieParams.isEmpty());
+        public boolean cookieBlocks() {
+            return !op.cookieParams.isEmpty();
         }
 
         /** What an operation with form fields adds. */
-        public List<Boolean> formBlocks() {
-            return when(!op.formParams.isEmpty());
+        public boolean formBlocks() {
+            return !op.formParams.isEmpty();
         }
 
 
@@ -1849,8 +2098,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The marker of a deprecated operation. */
-        public List<Boolean> deprecations() {
-            return when(call().callDeprecated());
+        public boolean deprecations() {
+            return call().callDeprecated();
         }
 
 
@@ -1859,65 +2108,79 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
 
         /** The text of a list that pages by token. */
-        public List<Boolean> tokenPages() {
-            return when(pages("isToken"));
+        public boolean tokenPages() {
+            return pages("isToken");
         }
 
         /** The text of a list that pages by the id of an item. */
-        public List<Boolean> idPages() {
-            return when(pages("isId"));
+        public boolean idPages() {
+            return pages("isId");
         }
 
         /** The text of a list that pages by offset. */
-        public List<Boolean> offsetPages() {
-            return when(pages("isOffset"));
+        public boolean offsetPages() {
+            return pages("isOffset");
         }
 
         /** The text of a list that pages by page number. */
-        public List<Boolean> numberedPages() {
-            return when(pages("isPage"));
+        public boolean numberedPages() {
+            return pages("isPage");
         }
 
         /** The text of a list that follows the Link header. */
-        public List<Boolean> linkPages() {
-            return when(pages("isLink"));
+        public boolean linkPages() {
+            return pages("isLink");
         }
 
         /** The text of a list that follows a URL in the body. */
-        public List<Boolean> nextUrlPages() {
-            return when(pages("isBody"));
+        public boolean nextUrlPages() {
+            return pages("isBody");
         }
 
         /** The text for a method that takes an Options object. */
-        public List<Boolean> optionsArguments() {
-            return when(call().callSignature().stream().anyMatch(DecidedOperationView.Argument::argOptions));
+        public boolean optionsArguments() {
+            return call().callSignature().stream().anyMatch(DecidedOperationView.Argument::argOptions);
         }
 
 
 
         /** The Options object of the first page, for a list that sends a cursor in it. */
-        public List<Boolean> cursorOptions() {
-            return when(!Boolean.TRUE.equals(paging("isUrlPaged")));
+        public boolean cursorOptions() {
+            return !Boolean.TRUE.equals(paging("isUrlPaged"));
         }
 
         /** The text for a list whose pages say whether more follow. */
-        public List<Boolean> hasMoreFlags() {
-            return when(Boolean.TRUE.equals(paging("hasHasMore")));
-        }
-
-        /** The text for a counted list whose pages do not say whether more follow. */
-        public List<Boolean> noHasMoreFlags() {
-            return when(!Boolean.TRUE.equals(paging("hasHasMore")));
+        public boolean hasMoreFlags() {
+            return Boolean.TRUE.equals(paging("hasHasMore"));
         }
 
         /** The member access of a page whose items are a property of it. */
-        public List<Boolean> itemsMembers() {
-            return when(!Boolean.TRUE.equals(paging("itemsFromBody")));
+        public boolean itemsMembers() {
+            return !Boolean.TRUE.equals(paging("itemsFromBody"));
         }
 
         /** The conversion of a next URL that is declared as a Uri. */
-        public List<Boolean> uriNextUrls() {
-            return when(Boolean.TRUE.equals(paging("nextUrlIsUri")));
+        public boolean uriNextUrls() {
+            return Boolean.TRUE.equals(paging("nextUrlIsUri"));
+        }
+
+        /** The text of the next URL's conversion to a string, when it is declared as a Uri, or nothing. */
+        public String nextUrlSuffix() {
+            return uriNextUrls() ? "?.ToString()" : "";
+        }
+
+        /** The has_more clause that ends the documentation of a list whose pages say whether more follow, or nothing. */
+        public String listEndText() {
+            return hasMoreFlags() ? " or when its has_more flag is false" : "";
+        }
+
+        /** The predicate that tells whether a page has more, or null for a list whose pages do not say. */
+        public String hasMoreArgument() {
+            if (!hasMoreFlags()) {
+                return "null";
+            }
+            final Object property = paging("hasMorePropertyName");
+            return "page => page." + (property == null ? "" : property) + " != false";
         }
 
         /** The summary as documentation text. */
@@ -1954,8 +2217,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The marker of a deprecated parameter. */
-        public List<Boolean> deprecations() {
-            return OptionalBlock.when(p.isDeprecated);
+        public boolean deprecations() {
+            return p.isDeprecated;
+        }
+
+        /** The text a deprecated parameter adds to its documentation, or none. */
+        public String deprecatedSuffix() {
+            return p.isDeprecated ? " (deprecated)" : "";
         }
 
         /** The operation the parameter belongs to, as the message about a missing value names it. */
@@ -1964,8 +2232,18 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The check that reports a null Options object through this field. */
-        public List<Boolean> nullOptionsChecks() {
-            return OptionalBlock.when(p.required);
+        public boolean nullOptionsChecks() {
+            return p.required;
+        }
+
+        /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+        public java.util.Map<String, List<Boolean>> when() {
+            return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+        }
+
+        /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+        public java.util.Map<String, List<Boolean>> unless() {
+            return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
         }
 
         private boolean nullableQuery() {
@@ -1973,18 +2251,18 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The check that this field of the Options object is set. */
-        public List<Boolean> requiredChecks() {
-            return OptionalBlock.when(p.required && !nullableQuery());
+        public boolean requiredChecks() {
+            return p.required && !nullableQuery();
         }
 
         /** The check that a required query value that may be null is not the empty text. */
-        public List<Boolean> emptyNullableChecks() {
-            return OptionalBlock.when(p.required && flagged("guardsEmpty") && nullableQuery());
+        public boolean emptyNullableChecks() {
+            return p.required && flagged("guardsEmpty") && nullableQuery();
         }
 
         /** The check that a required value is not the empty text. */
-        public List<Boolean> emptyTextChecks() {
-            return OptionalBlock.when(p.required && flagged("guardsEmpty") && !nullableQuery());
+        public boolean emptyTextChecks() {
+            return p.required && flagged("guardsEmpty") && !nullableQuery();
         }
 
         private boolean flagged(String key) {
@@ -1992,13 +2270,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The null check of a path parameter of a reference type. */
-        public List<Boolean> nullGuards() {
-            return OptionalBlock.when(flagged("guardsNull"));
+        public boolean nullGuards() {
+            return flagged("guardsNull");
         }
 
         /** The empty-text check of a path parameter. */
-        public List<Boolean> emptyGuards() {
-            return OptionalBlock.when(flagged("guardsEmpty"));
+        public boolean emptyGuards() {
+            return flagged("guardsEmpty");
         }
 
         /** The examples of the parameter, as documentation text. */
@@ -2026,14 +2304,19 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
 
 
+        /** The constructor that opens an encoded form part, with its parenthesis, or nothing. */
+        public String partOpen() {
+            return decided().partEncoded() ? "new ValueSerializer.EncodedPart(" : "";
+        }
+
         /** A form field that is always sent. */
-        public List<Boolean> requiredFields() {
-            return OptionalBlock.when(p.required);
+        public boolean requiredFields() {
+            return p.required;
         }
 
         /** A form field that is sent when it is set. */
-        public List<Boolean> optionalFields() {
-            return OptionalBlock.when(!p.required);
+        public boolean optionalFields() {
+            return !p.required;
         }
 
         private DecidedParameter decided() {
@@ -2055,33 +2338,33 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** A value written as the JSON of its content type. */
-        public List<Boolean> jsonContents() {
-            return OptionalBlock.when(contentJson());
+        public boolean jsonContents() {
+            return contentJson();
         }
 
         /** A header or cookie value written by the value serializer. */
-        public List<Boolean> styledValues() {
-            return OptionalBlock.when(!contentJson());
+        public boolean styledValues() {
+            return !contentJson();
         }
 
         /** A path value that keeps reserved characters. */
-        public List<Boolean> reservedPaths() {
-            return OptionalBlock.when(!contentJson() && decided().pathAllowReserved());
+        public boolean reservedPaths() {
+            return !contentJson() && decided().pathAllowReserved();
         }
 
         /** A path value written by the value serializer alone. */
-        public List<Boolean> styledPaths() {
-            return OptionalBlock.when(!contentJson() && !decided().pathAllowReserved());
+        public boolean styledPaths() {
+            return !contentJson() && !decided().pathAllowReserved();
         }
 
         /** A deep object read from a dictionary. */
-        public List<Boolean> mapFields() {
-            return OptionalBlock.when(p.isMap);
+        public boolean mapFields() {
+            return p.isMap;
         }
 
         /** A deep object read from a model. */
-        public List<Boolean> objectFields() {
-            return OptionalBlock.when(!p.isMap);
+        public boolean objectFields() {
+            return !p.isMap;
         }
 
 
@@ -2091,14 +2374,14 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** A form field that keeps reserved characters and is not styled. */
-        public List<Boolean> reservedFields() {
-            return OptionalBlock.when(!OptionalBlock.isSet(decided().formStyled())
-                    && OptionalBlock.isSet(decided().formAllowReserved()));
+        public boolean reservedFields() {
+            return !OptionalBlock.isSet(decided().formStyled())
+                    && OptionalBlock.isSet(decided().formAllowReserved());
         }
 
         /** A form field taken as it is. */
-        public List<Boolean> plainFields() {
-            return OptionalBlock.when(!OptionalBlock.isSet(decided().formStyled())
+        public boolean plainFields() {
+            return (!OptionalBlock.isSet(decided().formStyled())
                     && !OptionalBlock.isSet(decided().formAllowReserved()));
         }
 

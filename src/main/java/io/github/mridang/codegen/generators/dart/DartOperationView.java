@@ -60,8 +60,8 @@ public final class DartOperationView {
 
 
     /** Printed when the operation is deprecated. */
-    public List<Boolean> deprecated() {
-        return OptionalBlock.when(op.isDeprecated);
+    public boolean deprecatedFlag() {
+        return op.isDeprecated;
     }
 
 
@@ -79,13 +79,13 @@ public final class DartOperationView {
     }
 
     /** Printed when the operation returns a value. */
-    public List<Boolean> returning() {
-        return OptionalBlock.when(OptionalBlock.isSet(op.returnType));
+    public boolean returning() {
+        return OptionalBlock.isSet(op.returnType);
     }
 
     /** Printed when the operation returns nothing. */
-    public List<Boolean> returningNothing() {
-        return OptionalBlock.when(!OptionalBlock.isSet(op.returnType));
+    public boolean returningNothingFlag() {
+        return !OptionalBlock.isSet(op.returnType);
     }
 
     private List<Map<?, ?>> arguments() {
@@ -154,8 +154,8 @@ public final class DartOperationView {
     }
 
     /** Printed when the signature has an Options argument. */
-    public List<Boolean> optionsArgument() {
-        return OptionalBlock.when(arguments().stream().anyMatch(a -> slot(a).slotOptions()));
+    public boolean optionsArgument() {
+        return arguments().stream().anyMatch(a -> slot(a).slotOptions());
     }
 
     /** The type of the Options argument, when the caller may leave it out. */
@@ -345,19 +345,19 @@ public final class DartOperationView {
     }
 
     /** Printed when the request body is sent as raw bytes. */
-    public List<Boolean> rawBody() {
+    public boolean rawBody() {
         final Object body = op.bodyParam == null ? null : op.bodyParam.vendorExtensions.get("decided");
-        return OptionalBlock.when(body instanceof DecidedParameter && OptionalBlock.isSet(((DecidedParameter) body).paramBinary()));
+        return body instanceof DecidedParameter && OptionalBlock.isSet(((DecidedParameter) body).paramBinary());
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(decided());
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided(), this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided());
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided(), this);
     }
 
     /** What the call passes as its authenticator. */
@@ -374,6 +374,42 @@ public final class DartOperationView {
         return OptionalBlock.isSet(decided().opStreamsSse()) ? "invokeApiForSse" : "invokeApiForJsonLines";
     }
 
+    /** The parameters inside the stream method's optional list: the request content type when the operation declares several, then the stream options. */
+    public String streamParameters() {
+        return (OptionalBlock.isSet(decided().opHasMultipleConsumes()) ? "String? requestContentType, " : "")
+                + "StreamOptions? streamOptions";
+    }
+
+    /** The optional content type parameter of a method that returns the full result, empty when the operation declares one type. */
+    public String contentTypeParameter() {
+        return OptionalBlock.isSet(decided().opHasMultipleConsumes()) ? ", [String? requestContentType]" : "";
+    }
+
+    /** The content type argument a method passes on to the full-result method, empty when the operation declares one type. */
+    public String contentTypeArgument() {
+        return OptionalBlock.isSet(decided().opHasMultipleConsumes()) ? ", requestContentType" : "";
+    }
+
+    /** The doc text of the options argument: what it carries depends on whether the operation takes query, header and cookie options. */
+    public String optionsDoc() {
+        return OptionalBlock.isSet(decided().opHasOptionsParam())
+                ? "options for query, header, form, and cookie parameters"
+                : "options carrying the per-call timeout, headers and retry budget";
+    }
+
+    /** The base-class call that performs a non-stream operation: the binary stream helper, or the typed result helper. */
+    public String invokeCall() {
+        return OptionalBlock.isSet(decided().opStreamsBinary())
+                ? "invokeApiForStream"
+                : "invokeApiForResult<" + resultType() + ">";
+    }
+
+    /** The rawQuery argument of the call: a page fetch that has its own URL sends no query of its own. */
+    public String rawQueryArgument() {
+        return (OptionalBlock.isSet(decided().pagingUrlPaged()) ? "pageUrl != null ? null : " : "")
+                + "options" + Objects.toString(deco().get("optionsSafeAccess"), "") + ".rawQuery";
+    }
+
     /** The decoder of a stream of models that have one of their own. */
     public List<String> ownItemDecoders() {
         final Object decode = deco().get("streamItemDecode");
@@ -382,14 +418,14 @@ public final class DartOperationView {
     }
 
     /** Printed when the stream items are models that decode through their factory. */
-    public List<Boolean> factoryItemDecoder() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opStreamTyped()) && OptionalBlock.isSet(deco().get("streamItemIsModel"))
-                && !OptionalBlock.isSet(deco().get("streamItemDecode")));
+    public boolean factoryItemDecoder() {
+        return OptionalBlock.isSet(decided().opStreamTyped()) && OptionalBlock.isSet(deco().get("streamItemIsModel"))
+                && !OptionalBlock.isSet(deco().get("streamItemDecode"));
     }
 
     /** Printed when the stream items are not models. */
-    public List<Boolean> rawItemDecoder() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opStreamTyped()) && !OptionalBlock.isSet(deco().get("streamItemIsModel")));
+    public boolean rawItemDecoder() {
+        return OptionalBlock.isSet(decided().opStreamTyped()) && !OptionalBlock.isSet(deco().get("streamItemIsModel"));
     }
 
     /** The event that ends a server-sent event stream, when one is configured. */
@@ -402,9 +438,8 @@ public final class DartOperationView {
 
 
     /** Printed when each success status decodes as its own type. */
-    public List<Boolean> decodedByStatus() {
-        return OptionalBlock.when(
-                !OptionalBlock.isSet(decided().opStreamsBinary()) && OptionalBlock.isSet(decided().opHasMultiple2xx()));
+    public boolean decodedByStatus() {
+        return !OptionalBlock.isSet(decided().opStreamsBinary()) && OptionalBlock.isSet(decided().opHasMultiple2xx());
     }
 
     /** The statement that decodes the one success type, when there is one. */
@@ -423,8 +458,9 @@ public final class DartOperationView {
                 final Map<?, ?> row = (Map<?, ?>) item;
                 final boolean range = OptionalBlock.isSet(row.get("isRange"));
                 out.add(Map.of(
-                        "ranges", OptionalBlock.when(range),
-                        "statusCodes", range ? List.of() : List.of(Objects.toString(row.get("statusCode"), "")),
+                        "statusTest", range
+                                ? "statusCode >= 200 && statusCode < 300"
+                                : "statusCode == " + Objects.toString(row.get("statusCode"), ""),
                         "decodeText", Objects.toString(row.get("decodeText"), "")));
             }
         }
@@ -441,14 +477,19 @@ public final class DartOperationView {
 
 
     /** Printed when the next URL of a page is typed as a Uri. */
-    public List<Boolean> nextUrlIsUri() {
+    public boolean nextUrlIsUri() {
         final Object pagination = deco().get("pagination");
-        return OptionalBlock.when(pagination instanceof Map && OptionalBlock.isSet(((Map<?, ?>) pagination).get("nextUrlIsUri")));
+        return pagination instanceof Map && OptionalBlock.isSet(((Map<?, ?>) pagination).get("nextUrlIsUri"));
+    }
+
+    /** The accessor that turns a next URL typed as a Uri into the text the page fetch takes, empty otherwise. */
+    public String nextUrlAccessor() {
+        return nextUrlIsUri() ? "?.toString()" : "";
     }
 
     /** Printed when the operation declares security schemes. */
-    public List<Boolean> schemeSecured() {
-        return OptionalBlock.when(op.hasAuthMethods);
+    public boolean schemeSecured() {
+        return op.hasAuthMethods;
     }
 
     /** The requirement groups of an operation that needs several schemes at once. */
@@ -476,18 +517,18 @@ public final class DartOperationView {
     }
 
     /** Printed when the operation has servers of its own to choose from. */
-    public List<Boolean> serverSelection() {
-        return OptionalBlock.when(op.servers != null && !op.servers.isEmpty());
+    public boolean serverSelection() {
+        return op.servers != null && !op.servers.isEmpty();
     }
 
     /** Printed when the operation has cookie parameters. */
-    public List<Boolean> cookies() {
-        return OptionalBlock.when(op.cookieParams != null && !op.cookieParams.isEmpty());
+    public boolean cookiesFlag() {
+        return op.cookieParams != null && !op.cookieParams.isEmpty();
     }
 
     /** Printed when the request body is built from form fields. */
-    public List<Boolean> form() {
-        return OptionalBlock.when(op.getHasFormParams());
+    public boolean formFlag() {
+        return op.getHasFormParams();
     }
 
     /** The names of the form fields that are sent as raw bytes. */
@@ -578,8 +619,8 @@ public final class DartOperationView {
     }
 
     /** Printed when the operation sends no body. */
-    public List<Boolean> noBody() {
-        return OptionalBlock.when(!op.getHasFormParams() && op.bodyParam == null);
+    public boolean noBodyFlag() {
+        return !op.getHasFormParams() && op.bodyParam == null;
     }
 
 

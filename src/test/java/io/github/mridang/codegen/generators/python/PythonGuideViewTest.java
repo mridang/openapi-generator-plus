@@ -81,10 +81,10 @@ class PythonGuideViewTest {
 
     @Test
     void environmentVariablesAreListedOrSaidToBeAbsent() {
-        assertEquals(YES, view.noEnvVars());
+        assertEquals(YES, view.when().getOrDefault("noEnvVars", java.util.List.of()));
         data.put("hasSecuritySchemeEnvVars", true);
         data.put("securitySchemeEnvVars", List.of("A"));
-        assertEquals(NO, view.noEnvVars());
+        assertEquals(NO, view.when().getOrDefault("noEnvVars", java.util.List.of()));
         assertEquals(List.of("A"), view.envVarRows());
     }
 
@@ -132,26 +132,45 @@ class PythonGuideViewTest {
     }
 
     @Test
-    void anArgumentIsMarkedByTheKindOfItsValue() {
-        final CodegenProperty property = new CodegenProperty();
-        assertEquals(YES, kind(property, "pyNone", true));
-        property.isModel = true;
-        assertEquals(YES, kind(property, "pyNested", true));
-        assertEquals(YES, kind(property, "pyBare", false));
-        property.isMap = true;
-        assertEquals(YES, kind(property, "pyMaps", true));
-        property.isArray = true;
-        assertEquals(YES, kind(property, "pyArrays", true));
-        property.isBoolean = true;
-        assertEquals(YES, kind(property, "pyBooleans", true));
-        property.isLong = true;
-        assertEquals(YES, kind(property, "pyNumbers", true));
-        property.isString = true;
-        assertEquals(YES, kind(property, "pyStrings", true));
+    void anArgumentIsGivenTheLiteralOfItsKind() {
+        assertEquals("None", value(property -> { }, true));
+        assertEquals("\"example\"", value(property -> property.isString = true, true));
+        assertEquals("1", value(property -> property.isLong = true, true));
+        assertEquals("True", value(property -> property.isBoolean = true, true));
+        assertEquals("[]", value(property -> property.isArray = true, true));
+        assertEquals("{}", value(property -> property.isMap = true, true));
         assertEquals(List.of(), PythonGuideView.arguments(null, true));
     }
 
-    private static Object kind(CodegenProperty property, String key, boolean nest) {
-        return PythonGuideView.arguments(List.of(property), nest).get(0).get(key);
+    @Test
+    void aModelArgumentIsBuiltWithItsRequiredArgumentsOnlyBelowTheTopLevel() {
+        final CodegenProperty child = new CodegenProperty();
+        child.name = "id";
+        child.isInteger = true;
+        final CodegenProperty owner = new CodegenProperty();
+        owner.name = "owner";
+        owner.isModel = true;
+        owner.dataType = "Owner";
+        owner.setRequiredVars(List.of(child));
+        assertEquals("Owner(id=1)", PythonGuideView.exampleValue(owner, true));
+        assertEquals("Owner()", PythonGuideView.exampleValue(owner, false));
+        assertEquals("Owner()", PythonGuideView.exampleValue(model("Owner"), true));
+        final Map<String, Object> row = PythonGuideView.arguments(List.of(owner), true).get(0);
+        assertEquals("owner", row.get("name"));
+        assertEquals("", row.get("separator"));
+        assertEquals("Owner(id=1)", row.get("exampleValue"));
+    }
+
+    private static CodegenProperty model(String dataType) {
+        final CodegenProperty property = new CodegenProperty();
+        property.isModel = true;
+        property.dataType = dataType;
+        return property;
+    }
+
+    private static String value(java.util.function.Consumer<CodegenProperty> kind, boolean nest) {
+        final CodegenProperty property = new CodegenProperty();
+        kind.accept(property);
+        return PythonGuideView.exampleValue(property, nest);
     }
 }

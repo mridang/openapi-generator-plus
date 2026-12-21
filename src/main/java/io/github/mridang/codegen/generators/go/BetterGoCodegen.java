@@ -601,7 +601,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             final DocText doc) {
         final boolean reader = OptionalBlock.isSet(param.get("isReader"));
         param.put("goRequiredFields", OptionalBlock.when(required));
-        param.put("goPointerMarks", OptionalBlock.when(required && OptionalBlock.isSet(param.get("requiredNullable"))));
+        param.put("pointerMark", required && OptionalBlock.isSet(param.get("requiredNullable")) ? "*" : "");
         param.put("goReaderFields", OptionalBlock.when(!required && reader));
         param.put("goPointerFields", OptionalBlock.when(!required && !reader));
         final Object description = param.get("description");
@@ -1836,7 +1836,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     "nameLiteral", goStringBody(Objects.toString(variable.get("varName"), "")),
                     "defaultLiteral", goStringBody(Objects.toString(variable.get("varDefault"), "")),
                     "descriptionLiteral", goStringBody(Objects.toString(variable.get("varDescription"), "")),
-                    "enums", enums, "open", OptionalBlock.when(enums.isEmpty())));
+                    "enums", enums, "openMark", enums.isEmpty() ? "nil" : ""));
         }
         return List.of(Map.of("variables", variables));
     }

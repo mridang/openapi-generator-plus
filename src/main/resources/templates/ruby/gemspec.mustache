@@ -20,8 +20,8 @@ Gem::Specification.new do |s|
   s.email       = '{{.}}'
 {{/rubyEmails}}
   s.summary     = '{{appNameBase}} Ruby Gem'
-  s.description = '{{#rubyQuotedDescriptions}}{{{.}}}{{/rubyQuotedDescriptions}}{{#rubyStockDescriptions}}{{appNameBase}} Ruby Gem{{/rubyStockDescriptions}}'
-  s.license     = '{{#rubyLicenses}}{{.}}{{/rubyLicenses}}{{#rubyNonstandardLicenses}}Nonstandard{{/rubyNonstandardLicenses}}'
+  s.description = '{{#rubyDescriptionLines}}{{{.}}}{{/rubyDescriptionLines}}'
+  s.license     = '{{rubyLicense}}'
   s.required_ruby_version = '>= 4.0'
 {{#rubyHomepages}}
   s.homepage = '{{{.}}}'

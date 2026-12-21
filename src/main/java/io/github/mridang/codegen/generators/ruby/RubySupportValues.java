@@ -85,11 +85,11 @@ final class RubySupportValues {
                 OptionalBlock.of(listed ? null : text(isSet(contact) ? contact : read.apply("appNameBase"))));
         value("rubyEmails", "infoContactEmail");
         final Object description = read.apply("appDescription");
-        data.put("rubyQuotedDescriptions", OptionalBlock.of(isSet(description) ? quoted(description) : null));
-        data.put("rubyStockDescriptions", when(!isSet(description)));
+        data.put("rubyDescriptionLines", List.of(isSet(description)
+                ? quoted(description)
+                : com.samskivert.mustache.Escapers.HTML.escape(text(read.apply("appNameBase"))) + " Ruby Gem"));
         final boolean spdx = isSet(read.apply("licenseIsSpdx"));
-        data.put("rubyLicenses", OptionalBlock.of(spdx ? text(read.apply("licenseId")) : null));
-        data.put("rubyNonstandardLicenses", when(!spdx));
+        data.put("rubyLicense", spdx ? text(read.apply("licenseId")) : "Nonstandard");
         url("rubyHomepages", "homepageUrl");
         url("rubyRepositories", "repositoryUrl");
         url("rubyDocumentations", "documentationUrl");
@@ -153,14 +153,13 @@ final class RubySupportValues {
             row.put("index", text(server.get("serverIndex")));
             row.put("url", text(server.get("serverUrl")));
             row.put("quotedUrl", quoted(server.get("serverUrl")));
-            putDescription(row, server.get("serverDescription"));
+            row.put("descriptionLiteral", rubyLiteral(server.get("serverDescription")));
             final Object description = server.get("serverDescription");
             row.put("docLines", OptionalBlock.of(isSet(description) ? doc.line(text(description)) : null));
             final Object name = server.get("serverName");
-            row.put("names", OptionalBlock.of(isSet(name) ? quoted(name) : null));
-            row.put("unnamed", when(!isSet(name)));
+            row.put("nameLiteral", rubyLiteral(name));
             final boolean variable = isSet(server.get("hasVariables"));
-            row.put("noVariables", when(!variable));
+            row.put("emptyVariables", variable ? "" : "{}");
             row.put("variableBlocks", OptionalBlock.of(variable ? variables(list(server.get("serverVariables"))) : null));
             row.put("separator", separator(i, servers.size(), ","));
             rows.add(row);
@@ -168,9 +167,14 @@ final class RubySupportValues {
         data.put("rubyServers", rows);
     }
 
-    private static void putDescription(final Map<String, Object> row, @Nullable final Object description) {
-        row.put("descriptions", OptionalBlock.of(isSet(description) ? quoted(description) : null));
-        row.put("undescribed", when(!isSet(description)));
+    /**
+     * The Ruby literal of an optional text: a single-quoted string, or {@code nil} when it is not set.
+     *
+     * @param value the text, or null
+     * @return the literal, ready to print
+     */
+    static String rubyLiteral(@Nullable final Object value) {
+        return isSet(value) ? "'" + quoted(value) + "'" : "nil";
     }
 
     private static Map<String, Object> variables(final List<?> variables) {
@@ -180,15 +184,13 @@ final class RubySupportValues {
             final Map<String, Object> row = new HashMap<>();
             row.put("name", quoted(variable.get("varName")));
             row.put("defaultValue", quoted(variable.get("varDefault")));
-            putDescription(row, variable.get("varDescription"));
+            row.put("descriptionLiteral", rubyLiteral(variable.get("varDescription")));
             final boolean enumerated = isSet(variable.get("hasEnumValues"));
-            final List<?> declared = list(variable.get("varEnumValues"));
-            final List<Map<String, Object>> words = new ArrayList<>();
-            for (int j = 0; j < declared.size(); j++) {
-                words.add(Map.of("word", text(declared.get(j)), "gap", separator(j, declared.size(), " ")));
+            final List<String> declared = new ArrayList<>();
+            for (final Object word : list(variable.get("varEnumValues"))) {
+                declared.add(text(word));
             }
-            row.put("enumBlocks", OptionalBlock.of(enumerated ? Map.of("words", words) : null));
-            row.put("noEnums", when(!enumerated));
+            row.put("enumLiteral", enumerated ? "%w[" + String.join(" ", declared) + "]" : "[]");
             row.put("separator", separator(i, variables.size(), ","));
             rows.add(row);
         }
@@ -200,6 +202,7 @@ final class RubySupportValues {
         data.put("rubySchemeClientBlocks", when(schemes));
         data.put("rubyPlainClientBlocks", when(!schemes));
         final List<Map<String, Object>> rows = new ArrayList<>();
+        final StringBuilder schemeParams = new StringBuilder();
         final List<?> entries = list(read.apply("clientSchemes"));
         for (int i = 0; i < entries.size(); i++) {
             final Map<?, ?> scheme = (Map<?, ?>) entries.get(i);
@@ -207,8 +210,11 @@ final class RubySupportValues {
                     "idLine", doc.line(text(scheme.get("schemeId"))),
                     "quotedId", quoted(scheme.get("schemeId")),
                     "separator", separator(i, entries.size(), ", ")));
+            schemeParams.append(", ?").append(text(scheme.get("argName"))).append(": Auth::Authenticator?");
         }
         data.put("rubyClientSchemes", rows);
+        data.put("rubyInitializeParams", (schemes ? "?Auth::Authenticator?" : "Auth::Authenticator")
+                + ", ?TransportOptions?" + schemeParams + ", ?call_hook: _CallHook?, ?clock: untyped");
     }
 
     @SuppressWarnings("unchecked")

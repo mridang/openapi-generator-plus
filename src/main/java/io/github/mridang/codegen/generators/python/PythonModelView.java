@@ -32,11 +32,11 @@ public final class PythonModelView {
         return view instanceof DecidedModel && question.test((DecidedModel) view);
     }
 
-    private List<Boolean> when(Predicate<DecidedModel> question) {
-        return OptionalBlock.when(decided(question));
+    private boolean when(Predicate<DecidedModel> question) {
+        return decided(question);
     }
 
-    private List<Boolean> asClass(Predicate<DecidedModel> question) {
+    private boolean asClass(Predicate<DecidedModel> question) {
         return when(d -> !d.enumeration() && !d.positional() && question.test(d));
     }
 
@@ -51,31 +51,31 @@ public final class PythonModelView {
         return view instanceof DecidedModel ? List.of((DecidedModel) view) : List.of();
     }
 
-    public List<Boolean> enumFiles() {
+    public boolean enumFiles() {
         return when(DecidedModel::enumeration);
     }
 
-    public List<Boolean> tupleFiles() {
+    public boolean tupleFiles() {
         return when(d -> !d.enumeration() && d.positional());
     }
 
-    public List<Boolean> classFiles() {
+    public boolean classFiles() {
         return asClass(d -> true);
     }
 
-    public List<Boolean> exclusiveUnions() {
+    public boolean exclusiveUnions() {
         return asClass(DecidedModel::exclusiveUnion);
     }
 
-    public List<Boolean> inclusiveUnions() {
+    public boolean inclusiveUnions() {
         return asClass(DecidedModel::inclusiveUnion);
     }
 
-    public List<Boolean> objects() {
+    public boolean objects() {
         return asClass(DecidedModel::object);
     }
 
-    public List<Boolean> deprecations() {
+    public boolean deprecations() {
         return when(DecidedModel::notedDeprecated);
     }
 
@@ -86,8 +86,23 @@ public final class PythonModelView {
         return OptionalBlock.of(parent == null || parent.isEmpty() ? null : parent);
     }
 
-    public List<Boolean> noParent() {
-        return OptionalBlock.when(parents().isEmpty());
+    public boolean noParent() {
+        return parents().isEmpty();
+    }
+
+    /** The base class a model without a parent takes, or none. */
+    public String noParentText() {
+        return noParent() ? "ApiModel" : "";
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
     /** The wire name of the property that tells the variants of the model apart. */
@@ -175,11 +190,11 @@ public final class PythonModelView {
         return view instanceof DecidedModel ? ((DecidedModel) view).allMapping() : List.of();
     }
 
-    public List<Boolean> mappedUnions() {
+    public boolean mappedUnions() {
         return when(DecidedModel::discriminatedByMapping);
     }
 
-    public List<Boolean> validatedUnions() {
+    public boolean validatedUnions() {
         return when(d -> !d.discriminatedByMapping());
     }
 
@@ -190,23 +205,23 @@ public final class PythonModelView {
         return OptionalBlock.of(value == null || value.isEmpty() ? null : value);
     }
 
-    public List<Boolean> nullableUnions() {
+    public boolean nullableUnions() {
         return when(DecidedModel::nullableUnion);
     }
 
-    public List<Boolean> composedBases() {
+    public boolean composedBases() {
         return when(DecidedModel::composesBase);
     }
 
-    public List<Boolean> discriminatedBases() {
+    public boolean discriminatedBases() {
         return when(DecidedModel::discriminatedBase);
     }
 
-    public List<Boolean> openProperties() {
+    public boolean openProperties() {
         return when(DecidedModel::openProperties);
     }
 
-    public List<Boolean> declaredProperties() {
+    public boolean declaredProperties() {
         return when(d -> !d.openProperties());
     }
 
@@ -219,15 +234,20 @@ public final class PythonModelView {
                         : null);
     }
 
-    public List<Boolean> untypedAdditional() {
-        return OptionalBlock.when(additionalTypes().isEmpty());
+    public boolean untypedAdditional() {
+        return additionalTypes().isEmpty();
     }
 
-    public List<Boolean> nullWriters() {
+    /** The type of the additional properties of a model that declares none, or none. */
+    public String untypedAdditionalText() {
+        return untypedAdditional() ? "Any" : "";
+    }
+
+    public boolean nullWriters() {
         return when(DecidedModel::hasWritesNull);
     }
 
-    public List<Boolean> closed() {
+    public boolean closed() {
         return when(DecidedModel::closed);
     }
 }

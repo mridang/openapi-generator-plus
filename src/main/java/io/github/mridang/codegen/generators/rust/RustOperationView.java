@@ -58,17 +58,17 @@ public final class RustOperationView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(decided(), op);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided(), op, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided(), op);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided(), op, this);
     }
 
 
-    public List<Boolean> summaries() {
-        return when(is(op.summary));
+    public boolean summaries() {
+        return is(op.summary);
     }
 
     public List<String> notes() {
@@ -83,8 +83,14 @@ public final class RustOperationView {
     }
 
     /** The declared body parameter, when it is a model an example has to import. */
-    public List<CodegenParameter> declaredBodyModels() {
-        return OptionalBlock.of(op.bodyParam != null && op.bodyParam.isModel ? op.bodyParam : null);
+    @javax.annotation.Nullable
+    public CodegenParameter declaredBodyModels() {
+        return op.bodyParam != null && op.bodyParam.isModel ? op.bodyParam : null;
+    }
+
+    /** The values of this view by name, as blocks of one item or none. */
+    public java.util.Map<String, List<Object>> opt() {
+        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
     }
 
     /** The signature slots that need an import, in signature order, each marked with its kind. */
@@ -103,12 +109,12 @@ public final class RustOperationView {
         return rows;
     }
 
-    public List<Boolean> typedResult() {
-        return when(is(op.returnType));
+    public boolean typedResult() {
+        return is(op.returnType);
     }
 
-    public List<Boolean> untypedResult() {
-        return when(!is(op.returnType));
+    public boolean untypedResult() {
+        return !is(op.returnType);
     }
 
 
@@ -119,8 +125,8 @@ public final class RustOperationView {
         return summaries;
     }
 
-    public List<Boolean> deprecations() {
-        return when(op.isDeprecated);
+    public boolean deprecations() {
+        return op.isDeprecated;
     }
 
     /** The external documentation of the operation, when it names any. */
@@ -182,12 +188,12 @@ public final class RustOperationView {
     }
 
 
-    public List<Boolean> multipleConsumes() {
-        return when(multipleConsumesValue());
+    public boolean multipleConsumes() {
+        return multipleConsumesValue();
     }
 
-    public List<Boolean> singleConsumes() {
-        return when(!multipleConsumesValue());
+    public boolean singleConsumes() {
+        return !multipleConsumesValue();
     }
 
     public List<Map<String, Object>> consumes() {
@@ -216,41 +222,79 @@ public final class RustOperationView {
         return rows;
     }
 
-    /** The type a call of the operation resolves to, when it returns a value. */
-    public List<String> resultTypes() {
-        final String type = decided().opReturns();
-        return OptionalBlock.of(type == null || type.isEmpty() ? null : type);
-    }
-
     /** The return type as the request records it, empty when the operation returns nothing. */
     public String returnTypeName() {
         return RustTexts.text(decided().opReturns());
     }
 
-    public List<Boolean> returnsValue() {
-        return when(returns());
+    /** The payload of the operation's result: the type it returns, or the unit type {@code ()}. */
+    public String resultPayload() {
+        return returns() ? returnTypeName() : "()";
     }
 
-    public List<Boolean> returnsNothing() {
-        return when(!returns());
+    /**
+     * The request Content-Type argument the shared implementation is called with: the caller's
+     * choice when several are declared, and no choice (the default) otherwise.
+     */
+    public String contentTypeArgument() {
+        return multipleConsumesValue() ? "request_content_type," : "None,";
     }
 
-    public List<Boolean> urlPaged() {
-        return when(urlPagedValue());
+    /**
+     * The clause that ends the sentence about the default request Content-Type in the shared
+     * implementation's comment: the caller-chosen case when several are declared, the single case
+     * otherwise.
+     */
+    public String defaultContentTypeClause() {
+        return multipleConsumesValue()
+                ? "when the caller passes no `request_content_type`. */"
+                : "and this operation declares no alternative to select. */";
     }
 
-    public List<Boolean> cursorPaged() {
-        return when(!urlPagedValue());
+    public boolean returnsValue() {
+        return returns();
+    }
+
+    public boolean returnsNothing() {
+        return !returns();
+    }
+
+    /** The None argument an example of an operation with several request content types is given after its body. */
+    public String exampleNoneArgument() {
+        return multipleConsumesValue() ? ", None" : "";
+    }
+
+    /** The request content type argument an example is given, when the caller chooses it. */
+    public String exampleContentTypeArgument() {
+        return multipleConsumesValue() ? ", request_content_type" : "";
+    }
+
+    /** The scope summary the README states for the operation, or none. */
+    public String scopeSummaryText() {
+        return is(decided().opHasScopeSummary()) ? RustTexts.text(decorators().get("scopeSummary")) : "none";
+    }
+
+    public boolean urlPagedFlag() {
+        return urlPagedValue();
+    }
+
+    /** The binding of the request parameters: mutable when a URL-paged cursor rewrites them. */
+    public String paramsBinding() {
+        return urlPagedValue() ? "mut params" : "params";
+    }
+
+    public boolean cursorPaged() {
+        return !urlPagedValue();
     }
 
 
 
-    public List<Boolean> securityNone() {
-        return when(!is(decided().opAuthMethods()) && is(decided().opSecurityNone()));
+    public boolean securityNone() {
+        return !is(decided().opAuthMethods()) && is(decided().opSecurityNone());
     }
 
-    public List<Boolean> securityInherited() {
-        return when(!is(decided().opAuthMethods()) && !is(decided().opSecurityNone()));
+    public boolean securityInherited() {
+        return !is(decided().opAuthMethods()) && !is(decided().opSecurityNone());
     }
 
     public List<Map<String, Object>> securityAlternatives() {
@@ -259,8 +303,8 @@ public final class RustOperationView {
         return alternatives;
     }
 
-    public List<Boolean> serverOverride() {
-        return when(is(op.servers));
+    public boolean serverOverride() {
+        return is(op.servers);
     }
 
 
@@ -268,8 +312,8 @@ public final class RustOperationView {
         return decided().opFormFields();
     }
 
-    public List<Boolean> multipartBody() {
-        return when(form() && op.isMultipart);
+    public boolean multipartBody() {
+        return form() && op.isMultipart;
     }
 
     /**
@@ -420,8 +464,8 @@ public final class RustOperationView {
         return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
-    public List<Boolean> urlencodedBody() {
-        return when(form() && !op.isMultipart);
+    public boolean urlencodedBody() {
+        return form() && !op.isMultipart;
     }
 
 
@@ -469,8 +513,8 @@ public final class RustOperationView {
         return body(false, true);
     }
 
-    public List<Boolean> noBody() {
-        return when(!form() && !is(decided().opBodyParameter()));
+    public boolean noBodyFlag() {
+        return !form() && !is(decided().opBodyParameter());
     }
 
     /** The operation id as the document writes it, inside a string literal. */
@@ -487,14 +531,6 @@ public final class RustOperationView {
         return is(decided().opUploadsBodySource()) || (op.isMultipart && multipleConsumesValue());
     }
 
-    public List<Boolean> streamedSource() {
-        return when(streamedBody());
-    }
-
-    public List<Boolean> noSource() {
-        return when(!streamedBody());
-    }
-
 
 
 
@@ -506,24 +542,23 @@ public final class RustOperationView {
         return !is(decided().opStreamOnly()) && !is(decided().opStreamsBinary());
     }
 
-    public List<Boolean> statusUnionResult() {
-        return when(decodes() && returns() && is(decided().opHasMultiple2xx()));
+    public boolean statusUnionResult() {
+        return decodes() && returns() && is(decided().opHasMultiple2xx());
     }
 
-    public List<Boolean> plainResult() {
-        return when(decodes() && returns() && !is(decided().opHasMultiple2xx()));
+    public boolean plainResult() {
+        return decodes() && returns() && !is(decided().opHasMultiple2xx());
     }
 
-    public List<Boolean> emptyResult() {
-        return when(decodes() && !returns());
+    public boolean emptyResult() {
+        return decodes() && !returns();
     }
 
     public List<Map<String, Object>> statusArms() {
         final List<Map<String, Object>> arms = new ArrayList<>();
         for (final Object response : RustTexts.items(decorators().get("successResponses"))) {
             final Map<String, Object> row = RustTexts.copy(response);
-            row.put("range", when(is(row.get("isRange"))));
-            row.put("exact", when(!is(row.get("isRange"))));
+            row.put("pattern", is(row.get("isRange")) ? "200..=299" : RustTexts.text(row.get("statusCode")));
             arms.add(row);
         }
         return arms;
@@ -537,19 +572,46 @@ public final class RustOperationView {
 
 
 
-    public List<Boolean> readsHasMore() {
-        return when(!is(decided().pagingToken()) && is(decided().pagingHasHasMore()));
+    public boolean readsHasMoreFlag() {
+        return !is(decided().pagingToken()) && is(decided().pagingHasHasMore());
     }
 
-    public List<Boolean> alwaysMore() {
-        return when(is(decided().pagingToken()) || !is(decided().pagingHasHasMore()));
+    public boolean alwaysMore() {
+        return is(decided().pagingToken()) || !is(decided().pagingHasHasMore());
     }
 
 
 
     /** A cursor that is a string is cloned out of the options. */
-    public List<Boolean> clonedCursor() {
-        return when(is(RustTexts.copy(decorators().get("pagination")).get("cursorIsString")));
+    public boolean clonedCursor() {
+        return is(RustTexts.copy(decorators().get("pagination")).get("cursorIsString"));
+    }
+
+    /** The clone a string cursor is taken with out of the options, empty for any other cursor. */
+    public String cursorCloneSuffix() {
+        return clonedCursor() ? ".clone()" : "";
+    }
+
+    /** The page key the paginator is typed with: the unit type for a URL page, else the cursor type. */
+    public String paginatorPageKey() {
+        return urlPagedValue()
+                ? "()"
+                : RustTexts.text(RustTexts.copy(decorators().get("pagination")).get("paginatorCursor"));
+    }
+
+    /** The constructors a paginator of a link or of a body is built with, in that order. */
+    public String paginatorConstructor() {
+        return (is(decided().pagingLink()) ? "of_link" : "") + (is(decided().pagingBody()) ? "of_next_url" : "");
+    }
+
+    /** The request source argument: the streamed body when there is one, else none. */
+    public String sourceArgument() {
+        return streamedBody() ? "request_source" : "None";
+    }
+
+    /** The untyped-stream argument of a JSON Lines or SSE call: true unless the items are typed. */
+    public String untypedStreamFlag() {
+        return is(decided().opStreamTyped()) ? "false" : "true";
     }
 
     private List<Object> optionsSlots(boolean required) {

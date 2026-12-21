@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
@@ -48,8 +49,18 @@ public final class PythonSdkView {
 
 
     /** The password grant in an SDK that has no client-credentials grant. */
-    public List<Boolean> oauth2PasswordOnly() {
-        return OptionalBlock.when(!has("hasOAuth2ClientCredentials") && has("hasOAuth2Password"));
+    public boolean oauth2PasswordOnly() {
+        return !has("hasOAuth2ClientCredentials") && has("hasOAuth2Password");
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
 
@@ -67,13 +78,18 @@ public final class PythonSdkView {
         return OptionalBlock.of(data.get("exampleOperationGroup"));
     }
 
-    public List<Boolean> noExampleCall() {
-        return OptionalBlock.when(!has("hasExampleOperation"));
+    public boolean noExampleCall() {
+        return !has("hasExampleOperation");
     }
 
 
-    public List<Boolean> noApiKeyHeaders() {
-        return OptionalBlock.when(!has("hasApiKeyHeaderNames"));
+    private boolean noApiKeyHeaders() {
+        return !has("hasApiKeyHeaderNames");
+    }
+
+    /** The words that say the spec declares no API-key header, or none. */
+    public String noApiKeyHeadersText() {
+        return noApiKeyHeaders() ? "none declared in this spec" : "";
     }
 
     /** The API-key header names of the spec, each with the comma that separates it from the next. */
@@ -113,13 +129,46 @@ public final class PythonSdkView {
     }
 
     /** The project name, escaped for the manifest description that stands in for a missing one. */
-    public List<String> manifestProjectNames() {
-        return OptionalBlock.of(has("appDescription") ? null : quotedBody.apply(text("projectName")));
+    @javax.annotation.Nullable
+    public String manifestProjectNames() {
+        return has("appDescription") ? null : quotedBody.apply(text("projectName"));
+    }
+
+    /** The values of this view by name, as blocks of one item or none. */
+    public java.util.Map<String, List<Object>> opt() {
+        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
     }
 
 
-    public List<Boolean> fileLicense() {
-        return OptionalBlock.when(!has("licenseIsSpdx"));
+    public boolean fileLicense() {
+        return !has("licenseIsSpdx");
+    }
+
+    /** The license line of the manifest for an SPDX identifier, or none. */
+    public String licenseLine() {
+        return has("licenseIsSpdx") ? "license = \"" + text("licenseId") + "\"" : "";
+    }
+
+    /** The license line of the manifest for a license file, or none. */
+    public String fileLicenseLine() {
+        return fileLicense() ? "license = {file = \"LICENSE\"}" : "";
+    }
+
+    /** The server-variable name that the server module imports, or none when there are no variables. */
+    public String serverVariableImport() {
+        return has("hasAnyServerVariables") ? ", ServerVariable" : "";
+    }
+
+    /** The test directory of the type-check target, or none when the SDK has no generated tests. */
+    public String typecheckTestsText() {
+        return has("generateTests")
+                ? " test/ $(if $(shell find spec -name '*.py' -print -quit 2>/dev/null),spec/)"
+                : "";
+    }
+
+    /** The export of the HTTP signing configuration in the package list, with its line break, or none. */
+    public String httpSigningExportLine() {
+        return has("hasHttpSignatureMethods") ? "'HttpSigningConfiguration',\n    " : "";
     }
 
 
@@ -161,7 +210,7 @@ public final class PythonSdkView {
             row.put("pyDescribed", OptionalBlock.when(OptionalBlock.isSet(row.get("serverDescription"))));
             final boolean variables = OptionalBlock.isSet(row.get("hasVariables"));
             row.put("pyWithVariables", OptionalBlock.when(variables));
-            row.put("pyWithoutVariables", OptionalBlock.when(!variables));
+            row.put("pyWithoutVariablesText", variables ? "" : "variables={},");
             final List<Map<String, Object>> rows = new ArrayList<>();
             final Object declared = row.get("serverVariables");
             for (final Object variable : declared instanceof List ? (List<?>) declared : List.of()) {
@@ -191,11 +240,10 @@ public final class PythonSdkView {
         return row;
     }
 
-    /** Puts the literal of a value under {@code key}, and whether there is none under {@code keyMissing}. */
+    /** Puts the literal of a value under {@code key} + "OrNone": the literal, or None when there is no value. */
     private void optional(Map<String, Object> row, String key, @Nullable Object value) {
         final boolean present = value != null && OptionalBlock.isSet(value);
-        row.put(key, OptionalBlock.of(present ? literal.apply(String.valueOf(value)) : null));
-        row.put(key + "Missing", OptionalBlock.when(!present));
+        row.put(key + "OrNone", present ? literal.apply(String.valueOf(value)) : "None");
     }
 
     private static Map<String, Object> copy(Object item) {
@@ -253,11 +301,9 @@ public final class PythonSdkView {
         return out;
     }
 
-    /** Puts whether a flag is set under {@code key}, and whether it is not under {@code keyOff}. */
+    /** Puts the Python boolean of a flag under {@code key} + "Text", True when the flag is set. */
     private static void flag(Map<String, Object> row, String key, @Nullable Object value) {
-        final boolean set = OptionalBlock.isSet(value);
-        row.put(key, OptionalBlock.when(set));
-        row.put(key + "Off", OptionalBlock.when(!set));
+        row.put(key + "Text", OptionalBlock.isSet(value) ? "True" : "False");
     }
 
     /** The API groups of the client, each with its operations as {@code pyOperations}. */
@@ -297,11 +343,13 @@ public final class PythonSdkView {
         final Object call = operation.vendorExtensions.get("decided");
         final boolean streamOnly = call instanceof DecidedOperationView && ((DecidedOperationView) call).callStreamOnly();
         row.put("pyStreamOnly", OptionalBlock.when(streamOnly));
+        row.put("streamSuffix", streamOnly ? "_stream" : "");
         row.put("pyNotStreamOnly", OptionalBlock.when(!streamOnly));
         final boolean scoped =
                 call instanceof DecidedOperationView && OptionalBlock.isSet(((DecidedOperationView) call).callScopeSummary());
-        row.put("pyScoped", OptionalBlock.when(scoped));
-        row.put("pyUnscoped", OptionalBlock.when(!scoped));
+        final Object opView = operation.vendorExtensions.get("op");
+        row.put("scopeOrNone", scoped && opView instanceof Map
+                ? String.valueOf(((Map<?, ?>) opView).get("scopeSummary")) : "none");
         final Object view = operation.vendorExtensions.get("op");
         final Object settingsOnly = view instanceof Map ? ((Map<?, ?>) view).get("optionsCallSettingsOnly") : null;
         flag(row, "pyCallSettingsOnly", settingsOnly);
@@ -309,9 +357,22 @@ public final class PythonSdkView {
     }
 
 
-    /** Whether there is at least one scheme credential to name in prose. */
-    public List<Boolean> schemesNote() {
-        return OptionalBlock.when(!list("clientSchemes").isEmpty());
+    /** The scheme credential names as prose, ": `a`, `b`", or the empty text when the client has none. */
+    public String schemesNoteText() {
+        final List<String> names = new ArrayList<>();
+        for (final Map<String, Object> scheme : schemes()) {
+            names.add("`" + Objects.toString(scheme.get("paramName"), "") + "`");
+        }
+        return names.isEmpty() ? "" : ": " + String.join(", ", names);
+    }
+
+    /** The scheme credential names as reStructuredText, " (``a``, ``b``)", or the empty text when the client has none. */
+    public String schemesNoteRst() {
+        final List<String> names = new ArrayList<>();
+        for (final Map<String, Object> scheme : schemes()) {
+            names.add("``" + Objects.toString(scheme.get("paramName"), "") + "``");
+        }
+        return names.isEmpty() ? "" : " (" + String.join(", ", names) + ")";
     }
 
     /** The scheme credentials of the client, each marked when another one follows it. */
@@ -320,7 +381,6 @@ public final class PythonSdkView {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (int i = 0; i < items.size(); i++) {
             final Map<String, Object> row = copy(items.get(i));
-            row.put("pyMore", OptionalBlock.when(i < items.size() - 1));
             out.add(row);
         }
         return out;
@@ -344,7 +404,7 @@ public final class PythonSdkView {
             final CodegenModel model = (CodegenModel) ((Map<?, ?>) models.get(i)).get("model");
             out.add(Map.of(
                     "classname",
-                    java.util.Objects.requireNonNull(model).classname,
+                    Objects.requireNonNull(model).classname,
                     "pyMore",
                     OptionalBlock.when(i < models.size() - 1)));
         }

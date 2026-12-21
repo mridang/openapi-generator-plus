@@ -55,8 +55,7 @@ class DartModelViewTest {
     Map<String, Object> declared = only(view.enumerations());
     assertThat((List<?>) declared.get("members")).hasSize(2);
     assertThat(declared)
-        .containsEntry("textValued", List.of(true))
-        .containsEntry("otherValued", List.of())
+        .containsEntry("toStringExpression", "value")
         .containsEntry("undescribed", List.of(true));
     assertThat(view.objects()).isEmpty();
     assertThat(view.tuples()).isEmpty();
@@ -81,6 +80,9 @@ class DartModelViewTest {
         .containsEntry("fieldConstructors", List.of(true))
         .containsEntry("extraConstructors", List.of())
         .containsEntry("emptyConstructors", List.of())
+        .containsEntry("constructorInitializer", "")
+        .containsEntry("equalityScope", "")
+        .containsEntry("dumpScope", "")
         .containsEntry("copies", List.of(true))
         .containsEntry("decoders", List.of(true))
         .containsEntry("dispatchers", List.of())
@@ -94,7 +96,21 @@ class DartModelViewTest {
     Map<String, Object> declared = only(view(decide(props("Pet", open), "Pet"), new CodegenModel()).objects());
     assertThat(declared.get("extras")).isEqualTo(List.of(Map.of("extraType", "int")));
     assertThat((List<?>) declared.get("typedExtras")).hasSize(1);
-    assertThat(declared).containsEntry("untypedExtras", List.of()).containsEntry("extraSeparators", List.of(true));
+    assertThat(declared).containsEntry("untypedExtras", List.of());
+    assertThat(declared)
+        .containsEntry("constructorInitializer", " : _additionalProperties = additionalProperties")
+        .containsEntry("equalityScope", " (including the\n  /// additionalProperties map)")
+        .containsEntry("dumpScope", " and the additionalProperties map");
+    assertThat((List<?>) declared.get("equalities")).hasSize(2).last().isEqualTo(Map.of("lead", " &&\n        ",
+        "term", "const DeepCollectionEquality().equals(additionalProperties, other.additionalProperties)"));
+    final List<?> hashes = (List<?>) declared.get("hashes");
+    assertThat(hashes).hasSize(2);
+    assertThat(((Map<?, ?>) hashes.get(0)).get("separator")).isEqualTo(", ");
+    assertThat(hashes.get(1)).isEqualTo(Map.of(
+        "term", "const DeepCollectionEquality().hash(additionalProperties)", "separator", ""));
+    assertThat(declared.get("dumps")).isEqualTo(List.of(
+        Map.of("term", "name: $name", "separator", ", "),
+        Map.of("term", "additionalProperties: $additionalProperties", "separator", "")));
   }
 
   @Test
@@ -119,8 +135,7 @@ class DartModelViewTest {
         .containsEntry("presenceChecks", List.of())
         .containsEntry("requiredReads", List.of(true))
         .containsEntry("requiredParameters", List.of(true))
-        .containsEntry("receiver", "this")
-        .containsEntry("separator", ", ");
+        .containsEntry("receiver", "this");
     assertThat(fields.get(1))
         .containsEntry("presenceChecks", List.of(true))
         .containsEntry("valueChecks", List.of())
@@ -129,14 +144,32 @@ class DartModelViewTest {
     assertThat(fields.get(3))
         .containsEntry("optionalParameters", List.of(true))
         .containsEntry("optionalReads", List.of(true))
-        .containsEntry("looseWrites", List.of(true))
-        .containsEntry("separator", "");
+        .containsEntry("looseWrites", List.of(true));
+  }
+
+  @Test
+  void aSeparatedListPutsACommaAfterEveryTermButTheLast() {
+    assertThat(DartModelView.separated(List.of("a", "b"))).isEqualTo(List.of(
+        Map.of("term", "a", "separator", ", "), Map.of("term", "b", "separator", "")));
+  }
+
+  @Test
+  void aDeclarationIsAbstractOnlyWhenItIsAnAllOfBase() {
+    assertThat(DartModelView.declaration("Pet", false, null)).isEqualTo("class Pet {");
+    assertThat(DartModelView.declaration("Car", true, "Vehicle")).isEqualTo("abstract class Car extends Vehicle {");
+    assertThat(DartModelView.declaration("Car", false, "Vehicle")).isEqualTo("class Car extends Vehicle {");
+  }
+
+  @Test
+  void toJsonIsOverriddenOnlyWhenTheClassExtendsAParent() {
+    assertThat(DartModelView.toJsonOverride("Vehicle")).isEqualTo("  @override\n");
+    assertThat(DartModelView.toJsonOverride(null)).isEmpty();
   }
 
   @Test
   void anOptionalFieldWithADefaultIsReadWithIt() {
     DecidedModel pet = decide(props("Pet", object(props("kind", withDefault(string(null), "cat")))), "Pet");
-    Map<String, Object> field = DartModelView.field(pet.fields().get(0), true);
+    Map<String, Object> field = DartModelView.field(pet.fields().get(0));
     assertThat((List<?>) field.get("defaultedReads")).hasSize(1);
     assertThat(field).containsEntry("optionalReads", List.of());
   }
@@ -144,26 +177,25 @@ class DartModelViewTest {
   @Test
   void bytesAreComparedByContent() {
     DecidedModel pet = decide(props("Pet", object(props("photo", string("byte"), "name", string(null)))), "Pet");
-    assertThat(DartModelView.field(pet.fields().get(0), false))
-        .containsEntry("deepComparisons", List.of(true)).containsEntry("plainComparisons", List.of());
-    assertThat(DartModelView.field(pet.fields().get(1), true))
-        .containsEntry("deepComparisons", List.of()).containsEntry("plainComparisons", List.of(true));
+    assertThat(DartModelView.equalityTerm(pet.fields().get(0)))
+        .isEqualTo("const DeepCollectionEquality().equals(photo, other.photo)");
+    assertThat(DartModelView.hashTerm(pet.fields().get(0))).isEqualTo("const DeepCollectionEquality().hash(photo)");
+    assertThat(DartModelView.equalityTerm(pet.fields().get(1))).isEqualTo("name == other.name");
+    assertThat(DartModelView.hashTerm(pet.fields().get(1))).isEqualTo("name");
   }
 
   @Test
   void aFieldNamedLikeTheParameterOfTheEqualityOperatorIsReadThroughThis() {
     DecidedModel pet = decide(props("Pet", object(props("other", string(null), "name", string(null)))), "Pet");
-    assertThat(DartModelView.field(pet.fields().get(0), false)).containsEntry("shadowedFields", List.of(true));
-    assertThat(DartModelView.field(pet.fields().get(1), true)).containsEntry("shadowedFields", List.of());
+    assertThat(DartModelView.equalityTerm(pet.fields().get(0))).isEqualTo("this.other == other.other");
+    assertThat(DartModelView.equalityTerm(pet.fields().get(1))).isEqualTo("name == other.name");
   }
 
   @Test
-  void aPasswordIsRedacted() {
+  void aPasswordIsRedactedInToString() {
     DecidedModel user = decide(props("User", object(props("secret", string("password"), "name", string(null)))), "User");
-    assertThat(DartModelView.field(user.fields().get(0), false))
-        .containsEntry("redactions", List.of(true)).containsEntry("printed", List.of());
-    assertThat(DartModelView.field(user.fields().get(1), true))
-        .containsEntry("redactions", List.of()).containsEntry("printed", List.of(true));
+    assertThat(DartModelView.dumpTerm(user.fields().get(0))).isEqualTo("secret: ***");
+    assertThat(DartModelView.dumpTerm(user.fields().get(1))).isEqualTo("name: $name");
   }
 
   @Test
@@ -292,7 +324,7 @@ class DartModelViewTest {
     pair.addExtension("x-generator-tuple", true);
     DartModelView view = view(decide(props("Pair", pair), "Pair"), new CodegenModel());
     Map<String, Object> tuple = only(view.tuples());
-    assertThat(tuple).containsEntry("arity", 2).containsEntry("singles", List.of());
+    assertThat(tuple).containsEntry("arity", 2).containsEntry("singleComma", "");
     assertThat(tuple.get("tupleFields")).isEqualTo(List.of(
         Map.of("typeText", "String", "separator", ", "), Map.of("typeText", "int", "separator", "")));
     assertThat((List<?>) tuple.get("codedFields")).hasSize(2);
@@ -312,9 +344,11 @@ class DartModelViewTest {
             ref("Animal"), object(props("lives", primitive("integer", "int64")))));
     DecidedModel animal = decide(c, "Animal");
     assertThat(animal.extended()).isTrue();
-    Map<String, Object> declared = only(view(animal, new CodegenModel()).objects());
+    CodegenModel named = new CodegenModel();
+    named.classname = "Animal";
+    Map<String, Object> declared = only(view(animal, named).objects());
     assertThat(declared)
-        .containsEntry("abstractions", List.of(true))
+        .containsEntry("declaration", "abstract class Animal {")
         .containsEntry("decoders", List.of())
         .containsEntry("copies", List.of())
         .containsEntry("closings", List.of());
@@ -334,11 +368,12 @@ class DartModelViewTest {
         "Animal", base,
         "Cat", io.github.mridang.codegen.generators.helpers.ModelFixtures.allOf(
             ref("Animal"), object(props("lives", primitive("integer", "int64")))));
-    Map<String, Object> declared = only(view(decide(c, "Cat"), new CodegenModel()).objects());
+    CodegenModel named = new CodegenModel();
+    named.classname = "Cat";
+    Map<String, Object> declared = only(view(decide(c, "Cat"), named).objects());
     assertThat(declared)
-        .containsEntry("parents", List.of("Animal"))
-        .containsEntry("overrides", List.of(true))
-        .containsEntry("abstractions", List.of())
+        .containsEntry("declaration", "class Cat extends Animal {")
+        .containsEntry("toJsonOverride", "  @override\n")
         .containsEntry("decoders", List.of(true));
   }
 
@@ -347,7 +382,16 @@ class DartModelViewTest {
     Schema<?> single = object(props("item0", string(null)), "item0");
     single.addExtension("x-generator-tuple", true);
     Map<String, Object> tuple = only(view(decide(props("One", single), "One"), new CodegenModel()).tuples());
-    assertThat(tuple).containsEntry("arity", 1).containsEntry("singles", List.of(true));
+    assertThat(tuple).containsEntry("arity", 1).containsEntry("singleComma", ",");
+  }
+
+  @Test
+  void aNumberEnumWritesItsValueAsANumber() {
+    Schema<Object> levels = new Schema<>();
+    levels.setType("integer");
+    levels.setEnum(List.<Object>of(1, 2));
+    DartModelView view = view(decide(props("Level", levels), "Level"), new CodegenModel());
+    assertThat(only(view.enumerations())).containsEntry("toStringExpression", "value.toString()");
   }
 
   @Test

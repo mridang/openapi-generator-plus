@@ -456,15 +456,42 @@ class BetterCSharpCodegenTest {
   private static Map<String, Object> row(final String separator, final String type,
       final String name, final boolean nullable, final boolean defaulted) {
     return Map.of("separator", separator, "type", type, "name", name,
-        "nullables", nullable ? List.of(true) : List.of(),
-        "nullDefaults", defaulted ? List.of(true) : List.of());
+        "nullMark", nullable ? "?" : "",
+        "defaultText", defaulted ? " = null" : "");
   }
 
   private static Map<String, Object> forward(
       final String separator, final String name, final boolean options) {
     return Map.of("separator", separator, "name", name,
-        "plains", options ? List.of() : List.of(true),
-        "cursors", options ? List.of(true) : List.of());
+        "text", options ? "pageOptions.WithCursor(pageCursor)" : name);
+  }
+
+  @Test
+  @DisplayName("the pagination predicates and suffixes of an operation print what its pages say, or nothing")
+  void operationPageTexts() {
+    final BetterCSharpCodegen.OperationText cursor = operationText(false, false);
+    final BetterCSharpCodegen.OperationText url = operationText(true, false);
+
+    assertEquals(" or when its has_more flag is false", cursor.listEndText());
+    assertEquals("page => page.HasMore != false", cursor.hasMoreArgument());
+    assertEquals("", cursor.nextUrlSuffix());
+    assertEquals("?.ToString()", url.nextUrlSuffix());
+  }
+
+  @Test
+  @DisplayName("a list whose pages do not say whether more follow prints no has_more clause or predicate")
+  void operationCountedPageTexts() {
+    final org.openapitools.codegen.CodegenOperation op =
+        new org.openapitools.codegen.CodegenOperation();
+    op.operationId = "CountThings";
+    final Map<String, Object> deco = new HashMap<>();
+    deco.put("pagination", Map.of("isUrlPaged", false, "hasHasMore", false,
+        "hasMorePropertyName", "HasMore"));
+    final BetterCSharpCodegen.OperationText counted = operationTextWith(op, deco);
+
+    assertEquals("", counted.listEndText());
+    assertEquals("null", counted.hasMoreArgument());
+    assertEquals("", counted.cancellationLead());
   }
 
   @Test
@@ -483,7 +510,123 @@ class BetterCSharpCodegenTest {
         row("", "ListThingsOptions", "options", true, false)), text.pageArguments());
     assertEquals(List.of(forward("", "id", false), forward(", ", "thing", false),
         forward(", ", "options", true)), text.forwardedArguments());
-    assertEquals(List.of("ThingPage"), text.taskResults());
+    assertEquals(List.of("ThingPage"), text.opt().getOrDefault("taskResults", java.util.List.of()));
+  }
+
+  private static BetterCSharpCodegen.OperationText streamingText(final Map<String, Object> flags) {
+    final org.openapitools.codegen.CodegenOperation op =
+        new org.openapitools.codegen.CodegenOperation();
+    op.operationId = "Pull";
+    op.returnType = "Thing";
+    final Map<String, Object> deco = new HashMap<>(flags);
+    deco.put("streamItem", "Thing");
+    return operationTextWith(op, deco);
+  }
+
+  @Test
+  @DisplayName("a task carries the returned type in brackets, and none when nothing is returned")
+  void taskArgumentsCarryTheReturnedType() {
+    final org.openapitools.codegen.CodegenOperation none =
+        new org.openapitools.codegen.CodegenOperation();
+    none.operationId = "Ping";
+
+    assertEquals("<ThingPage>", operationText(false, false).taskArguments());
+    assertEquals("", operationTextWith(none, new HashMap<>()).taskArguments());
+  }
+
+  @Test
+  @DisplayName("a summary names the kind of stream its method reads, or nothing")
+  void aSummaryNamesItsStreamKind() {
+    assertEquals("", streamingText(Map.of()).streamKindText());
+    assertEquals("server-sent events", streamingText(Map.of("streamsSse", true)).streamKindText());
+    assertEquals("JSON Lines items", streamingText(Map.of("streamsJsonLines", true)).streamKindText());
+    assertEquals("server-sent eventsJSON Lines items",
+        streamingText(Map.of("streamsSse", true, "streamsJsonLines", true)).streamKindText());
+  }
+
+  @Test
+  @DisplayName("a stream-only method is named, typed and documented as the open stream")
+  void aStreamOnlyMethodIsNamedAsTheStream() {
+    final BetterCSharpCodegen.OperationText stream = streamingText(Map.of("streamOnly", true));
+
+    assertEquals("Thing", stream.plainReturnType());
+    assertEquals("StreamAsync", stream.plainMethodSuffix());
+    assertEquals("StreamOptions? streamOptions = null, ", stream.streamOptionsParam());
+    assertEquals("", stream.httpInfoSummarySuffix());
+    assertEquals("The open stream; dispose it (<c>await using</c>) when you stop early.",
+        stream.returnsDoc());
+  }
+
+  @Test
+  @DisplayName("a method that returns the result is named with HTTP info and documents the envelope")
+  void aResultMethodIsNamedWithHttpInfo() {
+    final BetterCSharpCodegen.OperationText result = streamingText(Map.of());
+
+    assertTrue(result.plainReturnType().startsWith("ApiResult<"));
+    assertEquals("WithHttpInfoAsync", result.plainMethodSuffix());
+    assertEquals("", result.streamOptionsParam());
+    assertEquals(" (with HTTP info)", result.httpInfoSummarySuffix());
+    assertEquals("ApiResult containing the response data, status code, raw body, and headers.",
+        result.returnsDoc());
+  }
+
+  @Test
+  @DisplayName("a binary stream is invoked as a stream")
+  void aBinaryStreamIsInvokedAsAStream() {
+    assertEquals("InvokeApiForStreamAsync(",
+        streamingText(Map.of("streamsBinary", true)).invokeHead());
+  }
+
+  @Test
+  @DisplayName("server-sent events are invoked with the item they decode to")
+  void serverSentEventsAreInvokedWithTheirItem() {
+    assertEquals("InvokeApiForSseAsync<Thing>(",
+        streamingText(Map.of("streamsSse", true)).invokeHead());
+  }
+
+  @Test
+  @DisplayName("JSON Lines are invoked with the item they decode to")
+  void jsonLinesAreInvokedWithTheirItem() {
+    assertEquals("InvokeApiForJsonLinesAsync<Thing>(",
+        streamingText(Map.of("streamsJsonLines", true)).invokeHead());
+  }
+
+  @Test
+  @DisplayName("an operation that does not stream is invoked for its result envelope")
+  void aResultOperationIsInvokedForItsEnvelope() {
+    final String head = streamingText(Map.of()).invokeHead();
+
+    assertTrue(head.startsWith("InvokeApiForResultAsync<") && head.endsWith(">("), head);
+  }
+
+  @Test
+  @DisplayName("a deprecated parameter marks its documentation, and a live one does not")
+  void aDeprecatedParameterMarksItsDocumentation() {
+    final CodegenParameter deprecated = new CodegenParameter();
+    deprecated.isDeprecated = true;
+    final CodegenParameter live = new CodegenParameter();
+
+    assertEquals(" (deprecated)", new BetterCSharpCodegen.ParameterText(deprecated).deprecatedSuffix());
+    assertEquals("", new BetterCSharpCodegen.ParameterText(live).deprecatedSuffix());
+  }
+
+  @Test
+  @DisplayName("the content type and the separator before the cancellation token are decided per operation")
+  void theParametersAroundTheCancellationTokenAreDecided() {
+    final Map<String, Object> chosen = new HashMap<>();
+    chosen.put("hasMultipleConsumes", true);
+    chosen.put("cancellationLeadComma", true);
+    final BetterCSharpCodegen.OperationText withType = operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), chosen);
+    final BetterCSharpCodegen.OperationText withoutType = operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), new HashMap<>());
+
+    assertEquals(", string? requestContentType = null", withType.contentTypeParam());
+    assertEquals(", requestContentType", withType.contentTypeArg());
+    assertEquals(", ", withType.cancellationLead());
+    assertEquals("", withoutType.contentTypeParam());
+    assertEquals("", withoutType.contentTypeArg());
+    assertEquals("", withoutType.cancellationLead());
   }
 
   private static BetterCSharpCodegen.OperationText operationTextWith(
@@ -500,10 +643,10 @@ class BetterCSharpCodegenTest {
     final org.openapitools.codegen.CodegenOperation op =
         new org.openapitools.codegen.CodegenOperation();
     final Map<String, Object> deco = new HashMap<>();
-    assertEquals(List.of(true), operationTextWith(op, deco).nullAuths());
+    assertEquals(true, operationTextWith(op, deco).nullAuths());
     deco.put("securityNone", true);
-    assertEquals(List.of(true), operationTextWith(op, deco).anonymousAuths());
-    assertEquals(List.of(), operationTextWith(op, deco).nullAuths());
+    assertEquals(true, operationTextWith(op, deco).anonymousAuths());
+    assertEquals(false, operationTextWith(op, deco).nullAuths());
 
     final org.openapitools.codegen.CodegenSecurity key =
         new org.openapitools.codegen.CodegenSecurity();
@@ -537,12 +680,137 @@ class BetterCSharpCodegenTest {
         Map.of("isRange", true, "isLast", true, "returnType", "Queued")));
     assertEquals(List.of(Map.of("union", "MadeOrQueued",
         "branches", List.of(
-            Map.of("type", "Made", "ranges", List.of(), "codes", List.of("201")),
-            Map.of("type", "Queued", "ranges", List.of(true), "codes", List.of())),
+            Map.of("type", "Made", "condition", "status == 201"),
+            Map.of("type", "Queued", "condition", "status is >= 200 and < 300")),
         "fallbacks", List.of(
             Map.of("type", "Made", "tries", List.of(true), "lastFallbacks", List.of()),
             Map.of("type", "Queued", "tries", List.of(), "lastFallbacks", List.of(true))))),
         operationTextWith(op, deco).statusDecoders());
+  }
+
+  @Test
+  @DisplayName("the body argument is the form body, the body as it is, the ordered parts, or null")
+  void bodyArgumentIsDecidedPerOperation() {
+    final org.openapitools.codegen.CodegenOperation none =
+        new org.openapitools.codegen.CodegenOperation();
+    final org.openapitools.codegen.CodegenOperation body =
+        new org.openapitools.codegen.CodegenOperation();
+    body.bodyParam = new CodegenParameter();
+    body.bodyParam.paramName = "thing";
+    final org.openapitools.codegen.CodegenOperation form =
+        new org.openapitools.codegen.CodegenOperation();
+    form.formParams.add(new CodegenParameter());
+
+    assertEquals("null", operationTextWith(none, new HashMap<>()).bodyArgument());
+    assertEquals("thing", operationTextWith(body, new HashMap<>()).bodyArgument());
+    assertEquals("formBody", operationTextWith(form, new HashMap<>()).bodyArgument());
+  }
+
+  @Test
+  @DisplayName("the accept argument names the accept list, then an empty array when none is declared")
+  void acceptsArgumentIsDecidedPerOperation() {
+    final org.openapitools.codegen.CodegenOperation declared =
+        new org.openapitools.codegen.CodegenOperation();
+    declared.produces = List.of(Map.of("mediaType", "application/json"));
+    final org.openapitools.codegen.CodegenOperation none =
+        new org.openapitools.codegen.CodegenOperation();
+    none.produces = List.of();
+    final Map<String, Object> deco = new HashMap<>();
+    deco.put("helperName", "Pets");
+
+    assertEquals("PetsAccepts", operationTextWith(declared, deco).acceptsArgument());
+    assertEquals("[]", operationTextWith(none, deco).acceptsArgument());
+  }
+
+  @Test
+  @DisplayName("the content type argument is the chosen one, or the one the operation fixes")
+  void contentTypeArgumentIsDecidedPerOperation() {
+    final Map<String, Object> chosen = new HashMap<>();
+    chosen.put("hasMultipleConsumes", true);
+    final Map<String, Object> fixed = new HashMap<>();
+    fixed.put("effectiveConsumes", "application/json");
+
+    assertEquals("effectiveRequestContentType", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), chosen).contentTypeArgument());
+    assertEquals("\"application/json\"", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), fixed).contentTypeArgument());
+  }
+
+  @Test
+  @DisplayName("the credential argument names the scheme, the alternatives, the scopes, or none, and the raw body flag")
+  void authArgumentIsDecidedPerOperation() {
+    final org.openapitools.codegen.CodegenSecurity key =
+        new org.openapitools.codegen.CodegenSecurity();
+    key.name = "key";
+    final org.openapitools.codegen.CodegenOperation scheme =
+        new org.openapitools.codegen.CodegenOperation();
+    scheme.authMethods = List.of(key);
+    scheme.hasAuthMethods = true;
+    final Map<String, Object> scoped = new HashMap<>();
+    scoped.put("scopedCalls", List.of(Map.of("schemes", List.of(Map.of(
+        "schemeLiteral", "key",
+        "scopes", List.of(Map.of("literal", "read", "separator", "")),
+        "separator", "")))));
+    final org.openapitools.codegen.CodegenOperation combined =
+        new org.openapitools.codegen.CodegenOperation();
+    combined.authMethods = List.of(key);
+    combined.hasAuthMethods = true;
+    final Map<String, Object> alternatives = new HashMap<>();
+    alternatives.put("hasAllOfGroup", true);
+    alternatives.put("securityAlternatives", List.of(
+        Map.of("schemeIds", List.of(Map.of("schemeId", "key"), Map.of("schemeId", "app"))),
+        Map.of("schemeIds", List.of(Map.of("schemeId", "token")))));
+    final org.openapitools.codegen.CodegenOperation raw =
+        new org.openapitools.codegen.CodegenOperation();
+    raw.bodyParam = new CodegenParameter();
+    raw.bodyParam.isBinary = true;
+    final Map<String, Object> anonymous = new HashMap<>();
+    anonymous.put("securityNone", true);
+
+    assertEquals("null", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), new HashMap<>()).authArgument());
+    assertEquals("NoAuth.Instance", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), anonymous).authArgument());
+    assertEquals("ResolveSchemeAuth(\"key\")", operationTextWith(scheme, new HashMap<>()).authArgument());
+    assertEquals("ResolveSchemeAuth(new Dictionary<string, string[]> { [\"key\"] = [\"read\"] }, \"key\")",
+        operationTextWith(scheme, scoped).authArgument());
+    assertEquals("ResolveRequirementAuth(new List<string> { \"key\", \"app\" }, new List<string> { \"token\" })",
+        operationTextWith(combined, alternatives).authArgument());
+    assertEquals("null,\n                rawBody: true", operationTextWith(raw, new HashMap<>()).authArgument());
+  }
+
+  @Test
+  @DisplayName("the raw query is the page's query after a URL, the options' query for a plain call, or none")
+  void rawQueryValueIsDecidedPerOperation() {
+    final Map<String, Object> urlPaged = new HashMap<>();
+    urlPaged.put("pagination", Map.of("isUrlPaged", true));
+
+    assertEquals("pageUrl == null ? options?.RawQuery : null", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), urlPaged).rawQueryValue());
+    assertEquals("options?.RawQuery", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), new HashMap<>()).rawQueryValue());
+  }
+
+  @Test
+  @DisplayName("a stream adds its terminator, text flag, stream options and record separation, in call order")
+  void streamArgumentsAreDecidedPerOperation() {
+    final org.openapitools.codegen.CodegenOperation sse =
+        new org.openapitools.codegen.CodegenOperation();
+    final Map<String, Object> sseDeco = new HashMap<>();
+    sseDeco.put("streamsSse", true);
+    sse.vendorExtensions.put("op", sseDeco);
+    sse.vendorExtensions.put("decided",
+        new io.github.mridang.codegen.generators.operation.DecidedOperationView(sse, sseDeco::get));
+
+    assertEquals("", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), new HashMap<>()).streamArguments());
+    assertEquals(",\n                terminator: \"done\"",
+        new BetterCSharpCodegen.OperationText(sse, "done").streamArguments());
+    assertEquals(",\n                text: true,\n                streamOptions: streamOptions",
+        streamingText(Map.of("streamOnly", true)).streamArguments());
+    assertEquals(",\n                streamOptions: streamOptions,\n                recordSeparated: true",
+        streamingText(Map.of("streamOnly", true, "streamTyped", true,
+            "streamRecordSeparated", true)).streamArguments());
   }
 
   @Test
@@ -567,11 +835,11 @@ class BetterCSharpCodegenTest {
     final Map<String, Object> deco = new HashMap<>();
     deco.put("effectiveConsumes", "application/json");
     BetterCSharpCodegen.OperationText text = operationTextWith(op, deco);
-    assertEquals(List.of(true), text.noAccepts());
-    assertEquals(List.of(), text.acceptLists());
+    assertEquals(true, text.noAccepts());
+    assertEquals(List.of(), text.opt().getOrDefault("acceptLists", java.util.List.of()));
     assertEquals(List.of(), text.mediaRangeLists());
-    assertEquals(List.of(true), text.noBodies());
-    assertEquals(List.of(), text.rawBodies());
+    assertEquals(true, text.noBodies());
+    assertEquals(false, text.rawBodies());
     assertEquals(List.of("application/json"), text.fixedContentTypes());
 
     op.produces = List.of(Map.of("mediaType", "application/json"), Map.of("mediaType", "text/csv"));
@@ -581,11 +849,11 @@ class BetterCSharpCodegenTest {
     deco.put("hasMediaRangeConsumes", true);
     deco.put("mediaRangePrefixes", List.of(Map.of("prefix", "image/"), Map.of("prefix", "audio/")));
     text = operationTextWith(op, deco);
-    assertEquals(List.of(), text.noAccepts());
-    assertEquals(List.of("\"application/json\", \"text/csv\""), text.acceptLists());
+    assertEquals(false, text.noAccepts());
+    assertEquals(List.of("\"application/json\", \"text/csv\""), text.opt().getOrDefault("acceptLists", java.util.List.of()));
     assertEquals(List.of("\"image/\", \"audio/\""), text.mediaRangeLists());
     assertEquals(List.of("upload"), text.bodyNames());
-    assertEquals(List.of(true), text.rawBodies());
+    assertEquals(true, text.rawBodies());
   }
 
   @Test
@@ -637,18 +905,17 @@ class BetterCSharpCodegenTest {
     final BetterCSharpCodegen.OperationText cursor = operationText(false, false);
     final BetterCSharpCodegen.OperationText url = operationText(true, false);
 
-    assertEquals(List.of(true), cursor.cursorOptions());
+    assertEquals(true, cursor.cursorOptions());
     assertEquals(List.of(true), cursor.unless().getOrDefault("callOptionsRequired", List.of()));
     assertEquals(List.of(), cursor.when().getOrDefault("callOptionsRequired", List.of()));
     assertEquals("ListThingsOptions", cursor.optionsType());
-    assertEquals(List.of(), url.cursorOptions());
-    assertEquals(List.of(true), cursor.hasMoreFlags());
-    assertEquals(List.of(), cursor.noHasMoreFlags());
-    assertEquals(List.of(), cursor.uriNextUrls());
-    assertEquals(List.of(true), url.uriNextUrls());
-    assertEquals(List.of(true), url.urlPagedMethods());
-    assertEquals(List.of(), url.plainMethods());
-    assertEquals(List.of(true), cursor.plainMethods());
+    assertEquals(false, url.cursorOptions());
+    assertEquals(true, cursor.hasMoreFlags());
+    assertEquals(false, cursor.uriNextUrls());
+    assertEquals(true, url.uriNextUrls());
+    assertEquals(true, url.urlPagedMethods());
+    assertEquals(false, url.plainMethods());
+    assertEquals(true, cursor.plainMethods());
   }
 
   @Test
@@ -656,13 +923,15 @@ class BetterCSharpCodegenTest {
   void formFieldText() {
     final Map<String, Object> none = new HashMap<>();
     final BetterCSharpCodegen.ParameterText plain = formField(none);
-    assertEquals(List.of(true), plain.plainFields());
-    assertEquals(List.of(), plain.reservedFields());
+    assertEquals(true, plain.plainFields());
+    assertEquals(List.of(), plain.when().getOrDefault("reservedFields", java.util.List.of()));
     assertEquals(List.of(), plain.partTails());
+    assertEquals("", plain.partOpen());
 
     final BetterCSharpCodegen.ParameterText reserved = formField(Map.of("allowReserved", true));
-    assertEquals(List.of(true), reserved.reservedFields());
+    assertEquals(List.of(true), reserved.when().getOrDefault("reservedFields", java.util.List.of()));
     assertEquals("true", reserved.formReservedLiteral());
+    assertEquals("", reserved.partOpen());
 
     final BetterCSharpCodegen.ParameterText part = formField(Map.of(
         "partEncoded", true,
@@ -673,6 +942,7 @@ class BetterCSharpCodegenTest {
             "headersExpression", "[new(\"X-Part\", \"a\\\"b\")]",
             "nestedLiteral", "null")),
         part.partTails());
+    assertEquals("new ValueSerializer.EncodedPart(", part.partOpen());
   }
 
   private static BetterCSharpCodegen.ParameterText formField(final Map<String, Object> extensions) {
@@ -767,19 +1037,19 @@ class BetterCSharpCodegenTest {
         io.github.mridang.codegen.generators.operation.DecidedParameter.of(id, "string", "Id", false));
     final BetterCSharpCodegen.ParameterText text = new BetterCSharpCodegen.ParameterText(id);
 
-    assertEquals(List.of(true), text.styledPaths());
-    assertEquals(List.of(), text.reservedPaths());
+    assertEquals(true, text.styledPaths());
+    assertEquals(false, text.reservedPaths());
     assertEquals("simple", text.styleText());
     assertEquals("null", text.collectionFormatArgument());
     assertEquals("false", text.allowReservedLiteral());
     id.vendorExtensions.put("allowReserved", true);
     id.vendorExtensions.put("decided",
         io.github.mridang.codegen.generators.operation.DecidedParameter.of(id, "string", "Id", true));
-    assertEquals(List.of(true), text.reservedPaths());
+    assertEquals(true, text.reservedPaths());
     id.vendorExtensions.put("contentJson", true);
-    assertEquals(List.of(true), text.jsonContents());
-    assertEquals(List.of(), text.styledPaths());
-    assertEquals(List.of(), text.styledValues());
+    assertEquals(List.of(true), text.when().getOrDefault("jsonContents", java.util.List.of()));
+    assertEquals(false, text.styledPaths());
+    assertEquals(false, text.styledValues());
   }
 
   @Test
@@ -795,15 +1065,15 @@ class BetterCSharpCodegenTest {
     final BetterCSharpCodegen.ParameterText text =
         new BetterCSharpCodegen.ParameterText(limit, "ThingsApi.ListThings");
 
-    assertEquals(List.of(), text.requiredChecks());
-    assertEquals(List.of(), text.nullOptionsChecks());
+    assertEquals(false, text.requiredChecks());
+    assertEquals(List.of(), text.when().getOrDefault("nullOptionsChecks", java.util.List.of()));
     limit.required = true;
-    assertEquals(List.of(true), text.requiredChecks());
-    assertEquals(List.of(true), text.nullOptionsChecks());
-    assertEquals(List.of(), text.emptyTextChecks());
+    assertEquals(true, text.requiredChecks());
+    assertEquals(List.of(true), text.when().getOrDefault("nullOptionsChecks", java.util.List.of()));
+    assertEquals(List.of(), text.when().getOrDefault("emptyTextChecks", java.util.List.of()));
     limit.vendorExtensions.put("guardsEmpty", true);
-    assertEquals(List.of(true), text.emptyTextChecks());
-    assertEquals(List.of(), text.emptyNullableChecks());
+    assertEquals(List.of(true), text.when().getOrDefault("emptyTextChecks", java.util.List.of()));
+    assertEquals(List.of(), text.when().getOrDefault("emptyNullableChecks", java.util.List.of()));
     assertEquals("ThingsApi.ListThings", text.callName());
   }
 
@@ -981,11 +1251,11 @@ class BetterCSharpCodegenTest {
       decided.note(false, decided.fields());
       final BetterCSharpCodegen.ModelText view =
           view(decided, new CodegenModel());
-      assertEquals(yes, view.undiscriminated());
-      assertEquals(no, view.discriminated());
+      assertEquals(true, view.undiscriminated());
+      assertEquals(false, view.discriminated());
       assertEquals(List.of(), view.parents());
       assertEquals(List.of(Map.of("separator", "", "type", "string", "name", "name")), view.requiredParameters());
-      assertEquals(yes, view.emptyEqualities());
+      assertEquals(true, view.emptyEqualities());
       assertEquals(yes, view.when().getOrDefault("hasFields", List.of()));
     }
 
@@ -1039,8 +1309,8 @@ class BetterCSharpCodegenTest {
       final List<Map<String, Object>> members = view(decide(schemas("Mode", enumOf("on", "off")), "Mode"),
           new CodegenModel()).textEnums().get(0).members();
       assertEquals(2, members.size());
-      assertEquals(yes, members.get(0).get("separators"));
-      assertEquals(no, members.get(1).get("separators"));
+      assertEquals(List.of(true), members.get(0).get("separators"));
+      assertEquals(List.of(), members.get(1).get("separators"));
       assertEquals(List.of(), members.get(0).get("docTexts"));
     }
 
@@ -1062,8 +1332,8 @@ class BetterCSharpCodegenTest {
     @Test
     void aDiscriminatedBaseOpensItsOwnDecodeHookAndConstructor() {
       final BetterCSharpCodegen.ModelText animal = base("Animal");
-      assertEquals(yes, animal.discriminated());
-      assertEquals(yes, animal.baseConstructors());
+      assertEquals(true, animal.discriminated());
+      assertEquals(true, animal.baseConstructors());
       assertEquals(List.of(" : "), animal.decodeHooks());
     }
 
@@ -1072,7 +1342,90 @@ class BetterCSharpCodegenTest {
       final BetterCSharpCodegen.ModelText cat = base("Cat");
       assertEquals(List.of("Animal"), cat.parents());
       assertEquals(List.of(), cat.decodeHooks());
-      assertEquals(no, cat.baseConstructors());
+      assertEquals(false, cat.baseConstructors());
+    }
+
+    private BetterCSharpCodegen.ModelText plainPet() {
+      return view(decide(schemas("Pet", object(schemas("name", string(null)))), "Pet"),
+          new CodegenModel());
+    }
+
+    @Test
+    void theModifiersOfARecordFollowItsDiscriminatedBase() {
+      final BetterCSharpCodegen.ModelText animal = base("Animal");
+      assertEquals(yes, animal.when().get("discriminatedBase"));
+      assertEquals("abstract ", animal.abstractModifier());
+      assertEquals("protected ", animal.constructorModifier());
+
+      final BetterCSharpCodegen.ModelText pet = plainPet();
+      assertEquals(no, pet.when().get("discriminatedBase"));
+      assertEquals("", pet.abstractModifier());
+      assertEquals("public ", pet.constructorModifier());
+    }
+
+    @Test
+    void theBaseListOfARecordIsWrittenOncePerDecision() {
+      final BetterCSharpCodegen.ModelText animal = base("Animal");
+      assertEquals("", animal.parentText());
+      assertEquals(" : global::System.Text.Json.Serialization.IJsonOnDeserialized",
+          animal.decodeHookText());
+
+      final BetterCSharpCodegen.ModelText cat = base("Cat");
+      assertEquals(" : Animal", cat.parentText());
+      assertEquals("", cat.decodeHookText());
+
+      final BetterCSharpCodegen.ModelText pet = plainPet();
+      assertEquals("", pet.parentText());
+      assertEquals("", pet.decodeHookText());
+    }
+
+    @Test
+    void theDocumentationOfAnOpenRecordNamesItsDictionary() {
+      final io.swagger.v3.oas.models.media.Schema<?> withMap = object(schemas("name", string(null)));
+      withMap.setAdditionalProperties(string(null));
+      final BetterCSharpCodegen.ModelText open =
+          view(decide(schemas("Bag", withMap), "Bag"), new CodegenModel());
+      assertEquals(yes, open.when().get("openProperties"));
+
+      final io.swagger.v3.oas.models.media.Schema<?> closed = object(schemas("name", string(null)));
+      closed.setAdditionalProperties(false);
+      final BetterCSharpCodegen.ModelText shut =
+          view(decide(schemas("Box", closed), "Box"), new CodegenModel());
+      assertEquals(no, shut.when().get("openProperties"));
+    }
+
+    @Test
+    void anEqualityOverNoPropertiesComparesTrue() {
+      final CodegenModel withProperty = new CodegenModel();
+      withProperty.vars.add(new org.openapitools.codegen.CodegenProperty());
+      assertEquals("true", view(decide(schemas("Pet", object(schemas("name", string(null)))), "Pet"),
+          new CodegenModel()).emptyEqualityText());
+      assertEquals("", view(decide(schemas("Pet", object(schemas("name", string(null)))), "Pet"),
+          withProperty).emptyEqualityText());
+    }
+
+    @Test
+    void aRequiredPropertyIsDeclaredRequiredAndAnOptionalOneIsNot() {
+      assertEquals("required ", property(string(null), true,
+          new org.openapitools.codegen.CodegenProperty()).requiredModifier());
+      assertEquals("", property(string(null), false,
+          new org.openapitools.codegen.CodegenProperty()).requiredModifier());
+    }
+
+    @Test
+    void theAdditionalPropertiesLabelFollowsTheFieldsBeforeIt() {
+      final BetterCSharpCodegen.ModelText named = plainPet();
+      assertEquals(yes, named.when().get("hasFields"));
+      assertEquals(", AdditionalProperties=", named.additionalPropertiesPrefix());
+
+      final io.swagger.v3.oas.models.media.ComposedSchema noFields =
+          new io.swagger.v3.oas.models.media.ComposedSchema();
+      noFields.addAllOfItem(object(schemas()));
+      noFields.addAllOfItem(object(schemas()));
+      final BetterCSharpCodegen.ModelText empty =
+          view(decide(schemas("Empty", noFields), "Empty"), new CodegenModel());
+      assertEquals(no, empty.when().get("hasFields"));
+      assertEquals("AdditionalProperties=", empty.additionalPropertiesPrefix());
     }
 
     @Test
@@ -1090,40 +1443,39 @@ class BetterCSharpCodegenTest {
       final BetterCSharpCodegen.PropertyText text =
           property(string(null), true, new org.openapitools.codegen.CodegenProperty());
       assertEquals("Holder", text.className());
-      assertEquals("Probe", text.rootNamespace());
       assertEquals(yes, text.unless().getOrDefault("inherited", List.of()));
-      assertEquals(yes, text.decodeGuards());
-      assertEquals(yes, text.jsonRequireds());
+      assertEquals(true, text.decodeGuards());
+      assertEquals(true, text.jsonRequireds());
       assertEquals(yes, text.when().getOrDefault("required", List.of()));
-      assertEquals(yes, text.guardedBodies());
-      assertEquals(no, text.plainBodies());
-      assertEquals(no, text.neverIgnores());
-      assertEquals(List.of(), text.defaultValues());
+      assertEquals(true, text.guardedBodies());
+      assertEquals(false, text.plainBodies());
+      assertEquals(false, text.neverIgnores());
+      assertEquals(List.of(), text.opt().getOrDefault("defaultValues", java.util.List.of()));
     }
 
     @Test
     void aRequiredNullableValueKeepsItsNullOnTheWire() {
-      assertEquals(yes, property(nullable(string(null)), true, new org.openapitools.codegen.CodegenProperty())
+      assertEquals(true, property(nullable(string(null)), true, new org.openapitools.codegen.CodegenProperty())
           .neverIgnores());
     }
 
     @Test
     void anOptionalValueKeepsItsNullOnlyWhenItIsDecidedToWriteOne() {
-      assertEquals(no, property(string(null), false, new org.openapitools.codegen.CodegenProperty())
+      assertEquals(false, property(string(null), false, new org.openapitools.codegen.CodegenProperty())
           .neverIgnores());
       final org.openapitools.codegen.CodegenProperty writes = new org.openapitools.codegen.CodegenProperty();
       writes.vendorExtensions.put("writesNull", true);
-      assertEquals(yes, property(string(null), false, writes).neverIgnores());
+      assertEquals(true, property(string(null), false, writes).neverIgnores());
     }
 
     @Test
     void aDefaultedValueHasNeitherBodyOfAnUndefaultedOne() {
       final BetterCSharpCodegen.PropertyText text =
           property(withDefault(string(null), "cat"), false, new org.openapitools.codegen.CodegenProperty());
-      assertEquals(1, text.defaultValues().size());
-      assertEquals(no, text.guardedBodies());
-      assertEquals(no, text.plainBodies());
-      assertEquals(no, text.jsonRequireds());
+      assertEquals(1, text.opt().getOrDefault("defaultValues", java.util.List.of()).size());
+      assertEquals(false, text.guardedBodies());
+      assertEquals(false, text.plainBodies());
+      assertEquals(false, text.jsonRequireds());
     }
 
     @Test
@@ -1151,8 +1503,7 @@ class BetterCSharpCodegenTest {
     void bytesAreComparedByContent() {
       final BetterCSharpCodegen.PropertyText bytes =
           property(string("byte"), true, new org.openapitools.codegen.CodegenProperty());
-      assertEquals(yes, bytes.contentValues());
-      assertEquals(no, bytes.comparedValues());
+      assertEquals(true, bytes.contentValues());
     }
 
     @Test
@@ -1181,10 +1532,10 @@ class BetterCSharpCodegenTest {
       last.name = "last";
       model.vars.add(first);
       model.vars.add(last);
-      assertEquals(yes, new BetterCSharpCodegen.PropertyText(model, first, "Probe").separators());
-      assertEquals(no, new BetterCSharpCodegen.PropertyText(model, first, "Probe").leadingSeparators());
-      assertEquals(no, new BetterCSharpCodegen.PropertyText(model, last, "Probe").separators());
-      assertEquals(yes, new BetterCSharpCodegen.PropertyText(model, last, "Probe").leadingSeparators());
+      assertEquals(true, new BetterCSharpCodegen.PropertyText(model, first, "Probe").separators());
+      assertEquals(false, new BetterCSharpCodegen.PropertyText(model, first, "Probe").leadingSeparators());
+      assertEquals(false, new BetterCSharpCodegen.PropertyText(model, last, "Probe").separators());
+      assertEquals(true, new BetterCSharpCodegen.PropertyText(model, last, "Probe").leadingSeparators());
     }
   }
 
@@ -1216,5 +1567,79 @@ class BetterCSharpCodegenTest {
         String expression = BetterCSharpCodegen.OperationText.nestedExpression(java.util.Map.of("named", named));
         org.junit.jupiter.api.Assertions.assertTrue(expression.contains("ValueSerializer.NestedEncodingOf(new Dictionary<string, ValueSerializer.PartEncoding>"), expression);
         org.junit.jupiter.api.Assertions.assertEquals("null", BetterCSharpCodegen.OperationText.nestedExpression(null));
+    }
+
+    private static java.util.Map<String, io.github.mridang.codegen.generators.model.DecidedModel.Field> decidedFields(
+            java.util.Map<String, io.swagger.v3.oas.models.media.Schema<?>> props) {
+        java.util.Map<String, io.swagger.v3.oas.models.media.Schema<?>> components = new java.util.LinkedHashMap<>();
+        components.put("Pet", io.github.mridang.codegen.generators.helpers.ModelFixtures.object(props));
+        java.util.Map<String, io.github.mridang.codegen.generators.model.DecidedModel.Field> out = new java.util.LinkedHashMap<>();
+        for (io.github.mridang.codegen.generators.model.DecidedModel model : io.github.mridang.codegen.generators.model.SharedModelGenerator
+                .generate(components, CSharpModelDescriptor.DESCRIPTOR).models().values()) {
+            for (io.github.mridang.codegen.generators.model.DecidedModel.Field field : model.fields()) {
+                out.put(field.name(), field);
+            }
+        }
+        return out;
+    }
+
+    private static <T> T nn(@javax.annotation.Nullable T value) {
+        return java.util.Objects.requireNonNull(value);
+    }
+
+    private static java.util.List<BetterCSharpCodegen.PropertyText> propertyTexts(
+            io.github.mridang.codegen.generators.model.DecidedModel.Field... fields) {
+        CodegenModel model = new CodegenModel();
+        java.util.List<org.openapitools.codegen.CodegenProperty> properties = new java.util.ArrayList<>();
+        for (io.github.mridang.codegen.generators.model.DecidedModel.Field field : fields) {
+            org.openapitools.codegen.CodegenProperty property = new org.openapitools.codegen.CodegenProperty();
+            property.vendorExtensions.put("decided", field);
+            property.baseName = "p" + model.vars.size();
+            model.vars.add(property);
+            properties.add(property);
+        }
+        java.util.List<BetterCSharpCodegen.PropertyText> out = new java.util.ArrayList<>();
+        for (org.openapitools.codegen.CodegenProperty property : properties) {
+            out.add(new BetterCSharpCodegen.PropertyText(model, property, "Acme"));
+        }
+        return out;
+    }
+
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("a property describes and compares itself by its decided redaction, content and position")
+    void aPropertyTextFollowsItsDecidedFlags() {
+        java.util.Map<String, io.github.mridang.codegen.generators.model.DecidedModel.Field> f = decidedFields(java.util.Map.of(
+                "Name", io.github.mridang.codegen.generators.helpers.ModelFixtures.plainString(),
+                "Secret", io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive("string", "password"),
+                "Tags", io.github.mridang.codegen.generators.helpers.ModelFixtures.array(
+                        io.github.mridang.codegen.generators.helpers.ModelFixtures.plainString())));
+        org.junit.jupiter.api.Assertions.assertTrue(java.util.Objects.requireNonNull(f.get("Secret")).redacted());
+        java.util.List<BetterCSharpCodegen.PropertyText> first = propertyTexts(nn(f.get("Name")), nn(f.get("Tags")), nn(f.get("Secret")));
+        java.util.List<BetterCSharpCodegen.PropertyText> second = propertyTexts(nn(f.get("Secret")), nn(f.get("Name")), nn(f.get("Tags")));
+        String join = "\n                    && ";
+        org.junit.jupiter.api.Assertions.assertEquals(
+                java.util.List.of("", ", ", ", ", ""),
+                java.util.List.of(first.get(0).describeSeparator(), first.get(1).describeSeparator(),
+                        first.get(2).describeSeparator(), second.get(0).describeSeparator()));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                java.util.List.of("global::Acme.ObjectSerializer.Describe(this.Name)",
+                        "global::Acme.ObjectSerializer.Describe(this.Tags)",
+                        "this.Secret is null ? \"null\" : \"***\"",
+                        "this.Secret is null ? \"null\" : \"***\""),
+                java.util.List.of(first.get(0).describeValue(), first.get(1).describeValue(),
+                        first.get(2).describeValue(), second.get(0).describeValue()));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                java.util.List.of(join, join, "", join),
+                java.util.List.of(first.get(0).equalityJoin(), first.get(1).equalityJoin(),
+                        first.get(2).equalityJoin(), second.get(0).equalityJoin()));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "global::Acme.ObjectSerializer.StructuralEquals(this.Tags, other.Tags)",
+                first.get(1).equalityTerm());
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "EqualityComparer<" + first.get(0).typeText() + ">.Default.Equals(this.Name, other.Name)",
+                first.get(0).equalityTerm());
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "global::Acme.ObjectSerializer.StructuralHashCode(this.Tags)", first.get(1).hashTerm());
+        org.junit.jupiter.api.Assertions.assertEquals("this.Name", first.get(0).hashTerm());
     }
 }

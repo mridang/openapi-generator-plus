@@ -32,6 +32,12 @@ class GoSchemeTestsViewTest {
   }
 
   @Test
+  void theBearerBehaviourIdIsTheFirstOrTheLaterOne() {
+    assertThat(row(Map.of("firstBearer", true)).get("bearerBhv")).isEqualTo("// bhv: auth004");
+    assertThat(row(Map.of("isBearer", true)).get("bearerBhv")).isEqualTo("// bhv: langgo116");
+  }
+
+  @Test
   void aFlagSelectsItsBlock() {
     final String[][] rows = {
       {"isBasic", "basics"},
@@ -104,5 +110,20 @@ class GoSchemeTestsViewTest {
         .isEqualTo(List.of(
             Map.of("envName", "A", "field", "a", "separator", ", "),
             Map.of("envName", "B", "field", "b", "separator", "")));
+  }
+
+  @Test
+  void theArgumentsAfterTheHostAreBlankOrSampleValuesForEachVariable() {
+    final Map<String, Object> row = row(Map.of("envVars",
+        List.of(Map.of("envName", "A", "field", "a"), Map.of("envName", "B", "field", "b"))));
+    assertThat(row.get("blankArguments")).isEqualTo(", \"\", \"\"");
+    assertThat(row.get("explicitArguments")).isEqualTo(", schemeArgValue(\"a\"), schemeArgValue(\"b\")");
+  }
+
+  @Test
+  void aSchemeWithoutVariablesTakesNoArgumentsAfterTheHost() {
+    final Map<String, Object> row = row(Map.of());
+    assertThat(row.get("blankArguments")).isEqualTo("");
+    assertThat(row.get("explicitArguments")).isEqualTo("");
   }
 }

@@ -57,12 +57,12 @@ module {{moduleName}}::Models
     TUPLE_TYPES: Array[String]
     OPENAPI_FORMATS: Hash[Symbol, String]
 {{#vendorExtensions.rubyM.tupleFields}}
-    attr_reader {{name}}: {{{storedSignatureType}}}{{#nullableMarks}}?{{/nullableMarks}}
+    attr_reader {{name}}: {{{readerType}}}
 {{/vendorExtensions.rubyM.tupleFields}}
   end
 {{/vendorExtensions.rubyM.signatureTuples}}
 {{#vendorExtensions.rubyM.signatureClasses}}
-  class {{classname}} < {{#vendorExtensions.rubyM.plainStructs}}Dry::Struct{{/vendorExtensions.rubyM.plainStructs}}{{#vendorExtensions.rubyM.parents}}{{{.}}}{{/vendorExtensions.rubyM.parents}}
+  class {{classname}} < {{{vendorExtensions.rubyM.superclass}}}
 {{#vendorExtensions.rubyM.nestedEnums}}
     class {{typeName}}
 {{#members}}
@@ -101,14 +101,14 @@ module {{moduleName}}::Models
     ADDITIONAL_PROPERTIES_NULLABLE: bool
 {{/nullableBlocks}}
 {{/types}}
-    attr_reader additional_properties: Hash[String, {{#untypedValues}}untyped{{/untypedValues}}{{#typedValues}}{{{.}}}{{/typedValues}}{{#nullableMarks}}?{{/nullableMarks}}]?
+    attr_reader additional_properties: Hash[String, {{{valueType}}}]?
 {{/vendorExtensions.rubyM.additionals}}
 {{#vendorExtensions.rubyM.closedBlocks}}
     UNEVALUATED_PROPERTIES_FALSE: bool
 {{/vendorExtensions.rubyM.closedBlocks}}
 {{#vendorExtensions.rubyM.attributes}}
 {{#decidedFields}}
-    attr_reader {{name}}: {{{storedSignatureType}}}{{#optionalMarks}}?{{/optionalMarks}}
+    attr_reader {{name}}: {{{readerType}}}
 {{/decidedFields}}
 {{/vendorExtensions.rubyM.attributes}}
   end

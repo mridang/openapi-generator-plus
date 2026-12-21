@@ -19,6 +19,26 @@ final class NodeFileBlocks {
     }
 
     /**
+     * The mark that makes a declared field optional.
+     *
+     * @param optional whether the field may be left out
+     * @return {@code ?} when the field is optional, else empty
+     */
+    static String optionalMark(boolean optional) {
+        return optional ? "?" : "";
+    }
+
+    /**
+     * The suffix that adds null to the type of a declared field.
+     *
+     * @param nullable whether the field may be null
+     * @return the text {@code | null} when the field is nullable, else empty
+     */
+    static String nullableSuffix(boolean nullable) {
+        return nullable ? " | null" : "";
+    }
+
+    /**
      * Puts the lists of an options class on its context and on its rows.
      *
      * @param context the context of the class
@@ -48,8 +68,8 @@ final class NodeFileBlocks {
             row.put("deprecatedDescriptions", !examples && deprecated ? description : List.of());
             row.put("bareDeprecatedBlocks", OptionalBlock.when(!examples && deprecated && description.isEmpty()));
             row.put("plainDescriptions", !examples && !deprecated ? description : List.of());
-            row.put("optionalBlocks", OptionalBlock.when(!OptionalBlock.isSet(row.get("required"))));
-            row.put("nullableBlocks", when(row.get("isNullable")));
+            row.put("optionalMark", optionalMark(!OptionalBlock.isSet(row.get("required"))));
+            row.put("nullableSuffix", nullableSuffix(OptionalBlock.isSet(row.get("isNullable"))));
         }
     }
 

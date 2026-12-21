@@ -21,7 +21,6 @@ public final class ElixirTemplateView {
         this.comment = comment;
     }
 
-
     private List<String> commentOf(String key) {
         final Object value = properties.get(key);
         return OptionalBlock.of(OptionalBlock.isSet(value) ? comment.apply(String.valueOf(value)) : null);
@@ -35,6 +34,30 @@ public final class ElixirTemplateView {
     /** The version of the document as comment text, empty when it has none. */
     public String versionComment() {
         return String.join("", commentOf("version"));
+    }
+
+    /** The directories the formatter reads, with the examples when the package has them. */
+    public String formatterDirectories() {
+        return isSet("generateExamples") ? "{config,lib,test,examples}" : "{config,lib,test}";
+    }
+
+    /** The phony targets of the examples, with a leading space, or none without examples. */
+    public String phonyExamples() {
+        return isSet("generateExamples") ? " examples examples-run" : "";
+    }
+
+    /** The Credo line that includes the test directory, with its line break, or none without tests. */
+    public String testsDirectoryLine() {
+        return isSet("generateTests") ? "          \"test/\",\n" : "";
+    }
+
+    /** The Credo line that includes the test directory of the apps, with its line break, or none without tests. */
+    public String appsTestsDirectoryLine() {
+        return isSet("generateTests") ? "          \"apps/*/test/\",\n" : "";
+    }
+
+    private boolean isSet(String key) {
+        return OptionalBlock.isSet(properties.get(key));
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */

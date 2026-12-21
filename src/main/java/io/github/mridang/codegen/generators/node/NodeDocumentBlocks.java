@@ -30,6 +30,18 @@ final class NodeDocumentBlocks {
         this.doc = doc;
     }
 
+    /**
+     * The scopes cell of an operation row in the README: the scope summary, or none when the operation
+     * needs no scope.
+     *
+     * @param scoped whether the operation has a scope summary
+     * @param summary the scope summary, or empty
+     * @return the cell text
+     */
+    static String scopeCell(boolean scoped, String summary) {
+        return scoped ? summary : "none";
+    }
+
     private static boolean on(@Nullable Object value) {
         if (value instanceof List) {
             return !((List<?>) value).isEmpty();
@@ -175,8 +187,7 @@ final class NodeDocumentBlocks {
                 final CodegenOperation op = (CodegenOperation) operation;
                 final Map<?, ?> decided = decorators(op);
                 final boolean scoped = on(decided.get("hasScopeSummary"));
-                op.vendorExtensions.put("nodeScopes", OptionalBlock.of(scoped ? text(decided.get("scopeSummary")) : null));
-                op.vendorExtensions.put("nodeNoScopeBlocks", OptionalBlock.when(!scoped));
+                op.vendorExtensions.put("nodeScopeCell", scopeCell(scoped, text(decided.get("scopeSummary"))));
             }
             if (entry == apis.get(0) && !declared.isEmpty()) {
                 first.add(firstCall((CodegenOperation) declared.get(0), text(group.get("clientPropertyName"))));

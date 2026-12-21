@@ -22,7 +22,7 @@ module {{moduleName}}
   module Models
 {{#rubyModels}}
 {{#vendorExtensions.rubyM.enumerations}}
-    # {{#descriptions}}{{{.}}}{{/descriptions}}{{#undescribed}}Enumeration of allowed values for {{classname}}.{{/undescribed}}
+    # {{{docLine}}}
     class {{typeName}}{{#members}}
 {{#docs}}
       # {{{.}}}
@@ -85,7 +85,7 @@ module {{moduleName}}
             Array<ByteArray>
         {{/byteLists}}
         {{#named}}
-            {{#freeForms}}Object{{/freeForms}}{{#anyTypeNames}}AnyType{{/anyTypeNames}}{{#typeNames}}{{{.}}}{{/typeNames}}
+            {{{typeText}}}
         {{/named}}
         {{/vendorExtensions.rubyM.variants}}
           ]
@@ -309,7 +309,7 @@ module {{moduleName}}
         def openapi_any_of
           %i[
         {{#vendorExtensions.rubyM.variants}}
-            {{#freeForms}}Object{{/freeForms}}{{#anyTypeNames}}AnyType{{/anyTypeNames}}{{#typeNames}}{{{.}}}{{/typeNames}}
+            {{{typeText}}}
         {{/vendorExtensions.rubyM.variants}}
           ].uniq
         end
@@ -419,7 +419,7 @@ module {{moduleName}}
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
         {{#vendorExtensions.rubyM.tupleFormats}}
-        {{{name}}}: '{{#byteFormats}}byte{{/byteFormats}}{{#uuidFormats}}uuid{{/uuidFormats}}',
+        {{{name}}}: '{{{spelling}}}',
         {{/vendorExtensions.rubyM.tupleFormats}}
       }
       OPENAPI_FORMATS = openapi_formats.freeze
@@ -438,7 +438,7 @@ module {{moduleName}}
     {{#vendorExtensions.rubyM.links}}
     # @see {{{url}}} {{{explanation}}}
     {{/vendorExtensions.rubyM.links}}
-    class {{classname}} < {{#vendorExtensions.rubyM.plainStructs}}Dry::Struct{{/vendorExtensions.rubyM.plainStructs}}{{#vendorExtensions.rubyM.parents}}{{{.}}}{{/vendorExtensions.rubyM.parents}}
+    class {{classname}} < {{{vendorExtensions.rubyM.superclass}}}
 {{#vendorExtensions.rubyM.nestedEnums}}
       # Allowed values of the {{declaringField}} property.
       class {{typeName}}{{#members}}
@@ -507,7 +507,7 @@ module {{moduleName}}
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
         {{#vendorExtensions.rubyM.formats}}
-        {{{name}}}: '{{#byteFormats}}byte{{/byteFormats}}{{#uuidFormats}}uuid{{/uuidFormats}}{{#uriFormats}}uri{{/uriFormats}}{{#ipv4Formats}}ipv4{{/ipv4Formats}}{{#ipv6Formats}}ipv6{{/ipv6Formats}}{{#decimalFormats}}decimal{{/decimalFormats}}{{#int32Formats}}int32{{/int32Formats}}{{#listByteFormats}}byte[]{{/listByteFormats}}{{#listUuidFormats}}uuid[]{{/listUuidFormats}}{{#mapByteFormats}}byte{}{{/mapByteFormats}}{{#mapUuidFormats}}uuid{}{{/mapUuidFormats}}',
+        {{{name}}}: '{{{spelling}}}',
         {{/vendorExtensions.rubyM.formats}}
       }
       OPENAPI_FORMATS = openapi_formats.freeze
@@ -559,7 +559,7 @@ module {{moduleName}}
       # @return [{{classname}}] the copy
       # @raise [ArgumentError] if a key is not an attribute of this model
       def with(**changes)
-        known = self.class::ATTRIBUTE_MAP.keys{{#vendorExtensions.rubyM.additionals}} + [:additional_properties]{{/vendorExtensions.rubyM.additionals}}
+        known = self.class::ATTRIBUTE_MAP.keys{{{vendorExtensions.rubyM.knownSuffix}}}
         unknown = changes.keys - known
         raise ArgumentError, "Unknown attribute for {{classname}}: #{unknown.join(', ')}" unless unknown.empty?
 
@@ -689,7 +689,7 @@ module {{moduleName}}
       {{#emptyDefaults}}
       {{name}}_default = {{{.}}} #: {{{storedSignatureType}}}
       {{/emptyDefaults}}
-      attribute :{{{name}}}, {{#instanceTypes}}Types::Instance(::{{moduleName}}::Models::{{{typeText}}}){{/instanceTypes}}{{#anyTypes}}Types::Any{{/anyTypes}}{{#requiredTypes}}Types::Required{{/requiredTypes}}{{#optionalTypes}}.optional{{/optionalTypes}}{{#omittableTypes}}.meta(omittable: true){{/omittableTypes}}{{#storedDefaults}}.default({{{name}}}_default.freeze){{/storedDefaults}}{{#literalDefaults}}.default({{{.}}}){{/literalDefaults}}
+      attribute :{{{name}}}, {{#instanceTypes}}Types::Instance(::{{moduleName}}::Models::{{{typeText}}}){{/instanceTypes}}{{{attributeTail}}}
       {{/decidedFields}}
       {{/vendorExtensions.rubyM.attributes}}
     end
@@ -707,7 +707,7 @@ module {{moduleName}}
     {{#vendorExtensions.rubyM.links}}
     # @see {{{url}}} {{{explanation}}}
     {{/vendorExtensions.rubyM.links}}
-    class {{classname}} < {{#vendorExtensions.rubyM.plainStructs}}Dry::Struct{{/vendorExtensions.rubyM.plainStructs}}{{#vendorExtensions.rubyM.parents}}{{{.}}}{{/vendorExtensions.rubyM.parents}}
+    class {{classname}} < {{{vendorExtensions.rubyM.superclass}}}
       ATTRIBUTE_MAP = {}.freeze
       JSON_KEY_MAP = ATTRIBUTE_MAP.invert.freeze
       OPENAPI_TYPES = {}.freeze

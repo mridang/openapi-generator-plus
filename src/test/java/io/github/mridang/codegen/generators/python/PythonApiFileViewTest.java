@@ -36,7 +36,7 @@ class PythonApiFileViewTest {
         assertEquals(List.of(), view.when().getOrDefault("tagSummary", List.of()));
         assertEquals(List.of(), view.when().getOrDefault("tagDescription", List.of()));
         assertEquals(List.of(), view.tagParents());
-        assertEquals(List.of(), view.tagLinks());
+        assertEquals(List.of(), view.opt().getOrDefault("tagLinks", java.util.List.of()));
         operations.put("tagSummary", "s");
         operations.put("tagDescription", "d");
         operations.put("tagParent", "p");
@@ -44,7 +44,7 @@ class PythonApiFileViewTest {
         assertEquals(List.of(true), view.when().getOrDefault("tagSummary", List.of()));
         assertEquals(List.of(true), view.when().getOrDefault("tagDescription", List.of()));
         assertEquals(List.of("t:p"), view.tagParents());
-        assertEquals(List.of(Map.of("url", "u")), view.tagLinks());
+        assertEquals(List.of(Map.of("url", "u")), view.opt().getOrDefault("tagLinks", java.util.List.of()));
     }
 
     @Test
@@ -62,5 +62,14 @@ class PythonApiFileViewTest {
         assertEquals(List.of(true), ((Map<?, ?>) ((List<?>) java.util.Objects.requireNonNull(first.get("serverVariables"))).get(0)).get("pyEnums"));
         assertEquals(List.of(), second.get("pyDescribed"));
         assertEquals(List.of(true), second.get("pyWithoutVariables"));
+    }
+
+    @Test
+    void aVariantClassIsTheTypeNameFollowedByTheVariantName() {
+        operations.put(
+                "serverTypeDefs",
+                List.of(Map.of("serverTypeName", "Server", "variants", List.of(Map.of("variantName", "Prod")))));
+        final List<?> variants = (List<?>) java.util.Objects.requireNonNull(view.serverTypes().get(0).get("variants"));
+        assertEquals("ServerProd", ((Map<?, ?>) variants.get(0)).get("pyClassName"));
     }
 }

@@ -20,6 +20,16 @@ import org.openapitools.codegen.CodegenProperty;
 
 class BetterElixirCodegenTest {
 
+  @Test
+  void aServerVariantNamesItsUrlArgumentByWhetherItHasVariables() {
+    final Map<String, Object> plain = new HashMap<>(Map.of("hasVariables", false));
+    BetterElixirCodegen.decideServerVariant(plain, text -> text);
+    assertThat(plain.get("urlArgument")).isEqualTo("_server");
+    final Map<String, Object> withVariables = new HashMap<>(Map.of("hasVariables", true));
+    BetterElixirCodegen.decideServerVariant(withVariables, text -> text);
+    assertThat(withVariables.get("urlArgument")).isEqualTo("%__MODULE__{} = server");
+  }
+
   /* A mix version must be semver; an info.version that is not (Discord's "10") keeps the default. */
   @Test
   void aNonSemverInfoVersionDoesNotReachTheMixProject(@TempDir final Path dir) throws IOException {
@@ -585,6 +595,24 @@ class BetterElixirCodegenTest {
                         Map.of("text", "host", "comma", ",", "spacedComma", ", "),
                         Map.of("text", "token", "comma", "", "spacedComma", "")));
         assertThat((List<?>) java.util.Objects.requireNonNull(ctx.get("exCredentials"))).hasSize(1);
+    }
+
+    @Test
+    void theConstructorParamTextDefaultsOnlyTheCredentials() {
+        final Map<String, Object> ctx = new HashMap<>(Map.of(
+                "schemeDeprecated", false, "hasEnvVars", false, "hasOAuth2MetadataUrl", false,
+                "constructorParams", List.of(
+                        Map.of("name", "host"),
+                        Map.of("name", "token", "isCredential", true)),
+                "superArgs", List.of("host", "token")));
+        BetterElixirCodegen.putSchemeBlocks(ctx);
+        final List<?> params = (List<?>) java.util.Objects.requireNonNull(ctx.get("constructorParams"));
+        final Map<?, ?> host = (Map<?, ?>) params.get(0);
+        final Map<?, ?> token = (Map<?, ?>) params.get(1);
+        assertThat(host.get("paramText")).isEqualTo("host");
+        assertThat(host.get("spacedComma")).isEqualTo(", ");
+        assertThat(token.get("paramText")).isEqualTo("token \\\\ nil");
+        assertThat(token.get("spacedComma")).isEqualTo("");
     }
 
     @Test

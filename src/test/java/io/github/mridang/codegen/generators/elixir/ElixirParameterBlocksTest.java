@@ -32,18 +32,32 @@ class ElixirParameterBlocksTest {
 
     @Test
     void anExplodedParameterGuardsAgainstAnEmptyList() {
-        assertThat(blocks().emptyListGuards()).isEmpty();
+        assertThat(blocks().when().getOrDefault("emptyListGuards", java.util.List.of())).isEmpty();
         param.isExplode = true;
-        assertThat(blocks().emptyListGuards()).containsExactly(true);
+        assertThat(blocks().when().getOrDefault("emptyListGuards", java.util.List.of())).containsExactly(true);
+    }
+
+    @Test
+    void anExplodedParameterAddsItsEmptyListGuardOnlyWhenExploded() {
+        assertThat(blocks().listGuard()).isEmpty();
+        param.isExplode = true;
+        assertThat(blocks().listGuard()).isEqualTo(" and options.id != []");
+    }
+
+    @Test
+    void theDescriptionIsSuffixedWithADashOnlyWhenWritten() {
+        assertThat(blocks().descriptionSuffix()).isEmpty();
+        param.description = "the id";
+        assertThat(blocks().descriptionSuffix()).isEqualTo(" - <the id>");
     }
 
     @Test
     void aFormFieldIsAddedAlwaysOrWhenSet() {
-        assertThat(blocks().optionalFields()).containsExactly(true);
-        assertThat(blocks().requiredFields()).isEmpty();
+        assertThat(blocks().when().getOrDefault("optionalFieldsFlag", java.util.List.of())).containsExactly(true);
+        assertThat(blocks().when().getOrDefault("requiredFieldsFlag", java.util.List.of())).isEmpty();
         param.required = true;
-        assertThat(blocks().requiredFields()).containsExactly(true);
-        assertThat(blocks().optionalFields()).isEmpty();
+        assertThat(blocks().when().getOrDefault("requiredFieldsFlag", java.util.List.of())).containsExactly(true);
+        assertThat(blocks().when().getOrDefault("optionalFieldsFlag", java.util.List.of())).isEmpty();
     }
 
     @Test

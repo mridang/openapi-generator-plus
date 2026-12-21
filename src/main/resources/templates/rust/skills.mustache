@@ -323,25 +323,25 @@ use {{packageName}}::api::options::{{{dataType}}};
 use {{packageName}}::api::{{{dataType}}};
 {{/server}}
 {{/vendorExtensions.rust.slotImports}}
-{{#vendorExtensions.rust.declaredBodyModels}}
+{{#vendorExtensions.rust.opt.declaredBodyModels}}
 use {{packageName}}::models::{{{dataType}}};
-{{/vendorExtensions.rust.declaredBodyModels}}
+{{/vendorExtensions.rust.opt.declaredBodyModels}}
 use {{packageName}}::{{clientClassName}};
 use {{packageName}}::Error;
 
 async fn {{operationId}}_or_report(
     client: &{{clientClassName}},{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
-{{#vendorExtensions.rust.multipleConsumes}}
+{{#vendorExtensions.rust.when.multipleConsumes}}
     request_content_type: Option<&str>,
-{{/vendorExtensions.rust.multipleConsumes}}
+{{/vendorExtensions.rust.when.multipleConsumes}}
 ) {
-    match client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.rust.multipleConsumes}}, request_content_type{{/vendorExtensions.rust.multipleConsumes}}).await {
-{{#vendorExtensions.rust.typedResult}}
+    match client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{{vendorExtensions.rust.exampleContentTypeArgument}}}).await {
+{{#vendorExtensions.rust.when.typedResult}}
         Ok(value) => println!("Found: {value:?}"),
-{{/vendorExtensions.rust.typedResult}}
-{{#vendorExtensions.rust.untypedResult}}
+{{/vendorExtensions.rust.when.typedResult}}
+{{#vendorExtensions.rust.when.untypedResult}}
         Ok(()) => println!("Done"),
-{{/vendorExtensions.rust.untypedResult}}
+{{/vendorExtensions.rust.when.untypedResult}}
         Err(Error::NotFound(e)) => println!("Not found: {e}"),
         Err(e) => match e.api_error().map(|api| api.status_code()) {
             Some(400..=499) => println!("Client error: {e}"),
@@ -405,7 +405,7 @@ use {{packageName}}::models::{{{dataType}}};
 async fn download(
     client: &{{clientClassName}},{{#rustClient.binaryOperations}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/rustClient.binaryOperations}}
 ) -> Result<u64, Box<dyn std::error::Error + Send + Sync>> {
-    let mut stream = client.{{#rustClient.binaryOperations}}{{#rustClient.binaryGroups}}{{clientPropertyName}}{{/rustClient.binaryGroups}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.rust.multipleConsumes}}, None{{/vendorExtensions.rust.multipleConsumes}}).await?{{/rustClient.binaryOperations}};
+    let mut stream = client.{{#rustClient.binaryOperations}}{{#rustClient.binaryGroups}}{{clientPropertyName}}{{/rustClient.binaryGroups}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{{vendorExtensions.rust.exampleNoneArgument}}}).await?{{/rustClient.binaryOperations}};
     println!("{}", stream.status_code());
     let mut size = 0;
     while let Some(chunk) = stream.next().await {
@@ -436,7 +436,7 @@ use {{packageName}}::models::{{{dataType}}};
 async fn read_json_lines(
     client: &{{clientClassName}},{{#rustClient.jsonLinesOperations}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/rustClient.jsonLinesOperations}}
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let mut feed = client.{{#rustClient.jsonLinesOperations}}{{#rustClient.jsonLinesGroups}}{{clientPropertyName}}{{/rustClient.jsonLinesGroups}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.rust.multipleConsumes}}, None{{/vendorExtensions.rust.multipleConsumes}}, None).await?{{/rustClient.jsonLinesOperations}};
+    let mut feed = client.{{#rustClient.jsonLinesOperations}}{{#rustClient.jsonLinesGroups}}{{clientPropertyName}}{{/rustClient.jsonLinesGroups}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{{vendorExtensions.rust.exampleNoneArgument}}}, None).await?{{/rustClient.jsonLinesOperations}};
     while let Some(item) = feed.next().await {
         println!("{:?}", item?);
     }
@@ -459,7 +459,7 @@ use {{packageName}}::models::{{{dataType}}};
 async fn read_events(
     client: &{{clientClassName}},{{#rustClient.sseOperations}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/rustClient.sseOperations}}
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let mut feed = client.{{#rustClient.sseOperations}}{{#rustClient.sseGroups}}{{clientPropertyName}}{{/rustClient.sseGroups}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.rust.multipleConsumes}}, None{{/vendorExtensions.rust.multipleConsumes}}, None).await?{{/rustClient.sseOperations}};
+    let mut feed = client.{{#rustClient.sseOperations}}{{#rustClient.sseGroups}}{{clientPropertyName}}{{/rustClient.sseGroups}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{{vendorExtensions.rust.exampleNoneArgument}}}, None).await?{{/rustClient.sseOperations}};
     while let Some(item) = feed.next().await {
         println!("{:?}", item?.data);
     }

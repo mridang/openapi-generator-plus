@@ -7,7 +7,7 @@
 {{#manifestSubjects}}
   "description": "Generated API client for {{.}}",
 {{/manifestSubjects}}
-  "license": "{{#manifestLicenseIds}}{{.}}{{/manifestLicenseIds}}{{#manifestFileLicenseBlocks}}SEE LICENSE IN LICENSE{{/manifestFileLicenseBlocks}}",
+  "license": "{{manifestLicense}}",
 {{#authorsJsonLines}}
   "author": "{{{.}}}",
 {{/authorsJsonLines}}
@@ -93,7 +93,7 @@
     "@eslint/js": "^9.0",
     "typescript-eslint": "^8.0",
     "prettier": "^3.0",
-    "typedoc": "^0.28.0"{{#testBlocks}},
+    "typedoc": "^0.28.0"{{{typedocComma}}}{{#testBlocks}}
     "@faker-js/faker": "^9.9.0",
     "testcontainers": "^12.0"{{/testBlocks}}
   }

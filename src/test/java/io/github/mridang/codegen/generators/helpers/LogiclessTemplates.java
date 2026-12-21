@@ -64,7 +64,8 @@ public final class LogiclessTemplates {
     return name.startsWith("decided.")
         || name.startsWith("vendorExtensions.decided.")
         || "when".equals(parent)
-        || "unless".equals(parent);
+        || "unless".equals(parent)
+        || "opt".equals(parent);
   }
 
   /**

@@ -3309,7 +3309,7 @@ void main() {
   group('round trip of every model', () {
 {{#dartTupleRoundTrips}}
     test('{{classname}} reads its JSON array and writes the same array back', () {
-      final sample = <Object?>[{{#samples}}{{#decimals}}1.5{{/decimals}}{{#integers}}2{{/integers}}{{#texts}}'sample'{{/texts}}{{#booleans}}true{{/booleans}}{{separator}}{{/samples}}];
+      final sample = <Object?>[{{#samples}}{{{literal}}}{{separator}}{{/samples}}];
       final decoded = {{codec}}FromJson(sample);
       final wire = jsonDecode(jsonEncode({{codec}}ToJson(decoded)));
       expect({{codec}}FromJson(wire), equals(decoded));
@@ -3317,7 +3317,7 @@ void main() {
     });
 
     test('{{classname}} rejects a JSON array of the wrong length', () {
-      final sample = <Object?>[{{#samples}}{{#decimals}}1.5{{/decimals}}{{#integers}}2{{/integers}}{{#texts}}'sample'{{/texts}}{{#booleans}}true{{/booleans}}{{separator}}{{/samples}}];
+      final sample = <Object?>[{{#samples}}{{{literal}}}{{separator}}{{/samples}}];
       expect(() => {{codec}}FromJson(<Object?>[...sample, sample.first]), throwsA(isA<SerializationException>()));
     });
 {{/dartTupleRoundTrips}}

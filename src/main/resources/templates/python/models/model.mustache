@@ -3,7 +3,7 @@
 {{#models}}
 {{#model.vendorExtensions.py.models}}
 {{#vendorExtensions.py.decidedModels}}
-{{#vendorExtensions.py.enumFiles}}
+{{#vendorExtensions.py.when.enumFiles}}
 from enum import Enum
 {{#vendorExtensions.typeImports}}
 {{{.}}}
@@ -28,8 +28,8 @@ class {{typeName}}({{{enumClause}}}):
     def __str__(self) -> str:
         """The wire value, so interpolating a member gives the text the server sees."""
         return str(self.value)
-{{/vendorExtensions.py.enumFiles}}
-{{#vendorExtensions.py.tupleFiles}}
+{{/vendorExtensions.py.when.enumFiles}}
+{{#vendorExtensions.py.when.tupleFiles}}
 {{! A prefixItems tuple is a native tuple alias, not a class: the JSON array is read and
     written by ObjectSerializer, which checks the arity. Each slot keeps its item type. }}
 from typing import Optional
@@ -42,9 +42,9 @@ from typing import Optional
 
 
 {{classname}} = tuple[{{#vendorExtensions.py.tupleSlots}}{{{typeText}}}{{{separator}}}{{/vendorExtensions.py.tupleSlots}}]
-{{/vendorExtensions.py.tupleFiles}}
-{{#vendorExtensions.py.classFiles}}
-{{#vendorExtensions.py.exclusiveUnions}}
+{{/vendorExtensions.py.when.tupleFiles}}
+{{#vendorExtensions.py.when.classFiles}}
+{{#vendorExtensions.py.when.exclusiveUnions}}
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field, SerializationInfo, TypeAdapter, ValidationError, field_validator, model_serializer, model_validator
@@ -56,14 +56,14 @@ from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set, Tuple, U
 {{/vendorExtensions.typeImports}}
 
 
-class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{#vendorExtensions.py.noParent}}ApiModel{{/vendorExtensions.py.noParent}}):
+class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{{vendorExtensions.py.noParentText}}}):
     """
     {{{vendorExtensions.classDocstring}}}
-{{#vendorExtensions.py.deprecations}}
+{{#vendorExtensions.py.when.deprecations}}
 
     .. deprecated::
         This schema is deprecated.
-{{/vendorExtensions.py.deprecations}}
+{{/vendorExtensions.py.when.deprecations}}
 {{#vendorExtensions.py.seeAlso}}
 
     .. seealso::
@@ -130,7 +130,7 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
                 mode=info.mode, by_alias=True, exclude_none=True, context=info.context, warnings=False
             )
         return instance
-{{#vendorExtensions.py.mappedUnions}}
+{{#vendorExtensions.py.when.mappedUnions}}
 
     discriminator_value_class_map: ClassVar[Dict[str, str]] = {
 {{#vendorExtensions.py.discriminatorValues}}
@@ -176,7 +176,7 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
                 f"Empty discriminator value for '{cls._discriminator_property_name}' "
                 f"in {{classname}} payload"
             )
-{{/vendorExtensions.py.mappedUnions}}
+{{/vendorExtensions.py.when.mappedUnions}}
 
     @lenient_init
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -189,14 +189,14 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
         else:
             super().__init__(**kwargs)
 
-{{#vendorExtensions.py.validatedUnions}}
+{{#vendorExtensions.py.when.validatedUnions}}
     @field_validator('actual_instance')
     def actual_instance_must_validate_oneof(cls, v: Any) -> Any:
-        {{#vendorExtensions.py.nullableUnions}}
+        {{#vendorExtensions.py.when.nullableUnions}}
         if v is None:
             return v
 
-        {{/vendorExtensions.py.nullableUnions}}
+        {{/vendorExtensions.py.when.nullableUnions}}
         error_messages = []
         # First-match semantics: return the FIRST oneOf variant the payload
         # validates against rather than requiring exactly one match. A payload
@@ -222,10 +222,10 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
             'No match found when setting `actual_instance` in {{{classname}}} with oneOf schemas: {{#vendorExtensions.py.variants}}{{{typeText}}}{{{separator}}}{{/vendorExtensions.py.variants}}. Details: '
             + ', '.join(error_messages)
         )
-{{/vendorExtensions.py.validatedUnions}}
+{{/vendorExtensions.py.when.validatedUnions}}
 
-{{/vendorExtensions.py.exclusiveUnions}}
-{{#vendorExtensions.py.inclusiveUnions}}
+{{/vendorExtensions.py.when.exclusiveUnions}}
+{{#vendorExtensions.py.when.inclusiveUnions}}
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field, SerializationInfo, TypeAdapter, ValidationError, field_validator, model_serializer, model_validator
@@ -241,14 +241,14 @@ from {{packageName}}._types import ApiModel, hash_model, lenient_init
 {{/vendorExtensions.typeImports}}
 
 
-class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{#vendorExtensions.py.noParent}}ApiModel{{/vendorExtensions.py.noParent}}):
+class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{{vendorExtensions.py.noParentText}}}):
     """
     {{{vendorExtensions.classDocstring}}}
-{{#vendorExtensions.py.deprecations}}
+{{#vendorExtensions.py.when.deprecations}}
 
     .. deprecated::
         This schema is deprecated.
-{{/vendorExtensions.py.deprecations}}
+{{/vendorExtensions.py.when.deprecations}}
 {{#vendorExtensions.py.seeAlso}}
 
     .. seealso::
@@ -387,8 +387,8 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
                 return part  # type: ignore[return-value]
         return merged
 
-{{/vendorExtensions.py.inclusiveUnions}}
-{{#vendorExtensions.py.objects}}
+{{/vendorExtensions.py.when.inclusiveUnions}}
+{{#vendorExtensions.py.when.objects}}
 from __future__ import annotations
 
 import re
@@ -408,21 +408,21 @@ from typing import Any, Callable, ClassVar, Dict, List, Optional, Set, Union
 {{#vendorExtensions.typeImports}}
 {{{.}}}
 {{/vendorExtensions.typeImports}}
-{{#vendorExtensions.py.composedBases}}
-from {{packageName}}.models.{{parentFile}} import {{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{#vendorExtensions.py.noParent}}ApiModel{{/vendorExtensions.py.noParent}}
-{{/vendorExtensions.py.composedBases}}
+{{#vendorExtensions.py.when.composedBases}}
+from {{packageName}}.models.{{parentFile}} import {{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{{vendorExtensions.py.noParentText}}}
+{{/vendorExtensions.py.when.composedBases}}
 {{! A bare number default is built as a Decimal; ruff prunes it when unused. }}
 from decimal import Decimal
 {{! An inline enum class of this model is an Enum; ruff prunes the import when there is none. }}
 from enum import Enum
-{{#vendorExtensions.py.discriminatedBases}}
+{{#vendorExtensions.py.when.discriminatedBases}}
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
 {{#vendorExtensions.py.discriminatorMapping}}
     from {{packageName}}.models.{{fileName}} import {{typeName}}
 {{/vendorExtensions.py.discriminatorMapping}}
 
-{{/vendorExtensions.py.discriminatedBases}}
+{{/vendorExtensions.py.when.discriminatedBases}}
 {{#vars}}
 {{#vendorExtensions.py.inlineEnums}}
 
@@ -444,14 +444,14 @@ class {{typeName}}({{{enumClause}}}):
 {{/vars}}
 
 
-class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{#vendorExtensions.py.noParent}}ApiModel{{/vendorExtensions.py.noParent}}):
+class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{{vendorExtensions.py.noParentText}}}):
     """
     {{{vendorExtensions.classDocstring}}}
-{{#vendorExtensions.py.deprecations}}
+{{#vendorExtensions.py.when.deprecations}}
 
     .. deprecated::
         This schema is deprecated.
-{{/vendorExtensions.py.deprecations}}
+{{/vendorExtensions.py.when.deprecations}}
 {{#vendorExtensions.py.seeAlso}}
 
     .. seealso::
@@ -469,14 +469,14 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
     # >>> {{{value}}}
 {{/vendorExtensions.py.examples}}
 {{#vendorExtensions.py.fields}}
-{{#vendorExtensions.py.deprecations}}
+{{#vendorExtensions.py.when.deprecations}}
     # .. deprecated:: This property is deprecated.
-{{/vendorExtensions.py.deprecations}}
-    {{name}}: {{{typeText}}} = Field({{#vendorExtensions.py.deferredDefaults}}default_factory=lambda: {{{defaultText}}}, {{/vendorExtensions.py.deferredDefaults}}{{#vendorExtensions.py.plainDefaults}}default={{{defaultText}}}, {{/vendorExtensions.py.plainDefaults}}{{#vendorExtensions.py.noneDefaults}}default=None, {{/vendorExtensions.py.noneDefaults}}alias='{{{vendorExtensions.wireLiteral}}}'{{#vendorExtensions.py.descriptions}}, description="{{{.}}}"{{/vendorExtensions.py.descriptions}}{{#vendorExtensions.py.readOnlyOnly}}, json_schema_extra={"readOnly": True}{{/vendorExtensions.py.readOnlyOnly}}{{#vendorExtensions.py.readAndWriteOnly}}, json_schema_extra={"readOnly": True, "writeOnly": True}{{/vendorExtensions.py.readAndWriteOnly}}{{#vendorExtensions.py.writeOnlyOnly}}, json_schema_extra={"writeOnly": True}{{/vendorExtensions.py.writeOnlyOnly}}{{#vendorExtensions.py.annotationLines}}, {{{.}}}{{/vendorExtensions.py.annotationLines}}{{#vendorExtensions.py.deprecations}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/vendorExtensions.py.deprecations}})
+{{/vendorExtensions.py.when.deprecations}}
+    {{name}}: {{{typeText}}} = Field({{{vendorExtensions.py.defaultArgText}}}alias='{{{vendorExtensions.wireLiteral}}}'{{#vendorExtensions.py.descriptions}}, description="{{{.}}}"{{/vendorExtensions.py.descriptions}}{{{vendorExtensions.py.jsonSchemaExtraText}}}{{#vendorExtensions.py.annotationLines}}, {{{.}}}{{/vendorExtensions.py.annotationLines}}{{{vendorExtensions.py.deprecatedArgText}}})
 {{/vendorExtensions.py.fields}}
 {{/vars}}
-{{#vendorExtensions.py.openProperties}}
-    additional_properties: Dict[str, {{#vendorExtensions.py.additionalTypes}}{{{.}}}{{/vendorExtensions.py.additionalTypes}}{{#vendorExtensions.py.untypedAdditional}}Any{{/vendorExtensions.py.untypedAdditional}}] = Field(default_factory=dict)
+{{#vendorExtensions.py.when.openProperties}}
+    additional_properties: Dict[str, {{#vendorExtensions.py.additionalTypes}}{{{.}}}{{/vendorExtensions.py.additionalTypes}}{{{vendorExtensions.py.untypedAdditionalText}}}] = Field(default_factory=dict)
 
     @model_validator(mode='before')
     @classmethod
@@ -576,17 +576,17 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
             for key, value in extras.items():
                 if key not in data:
                     data[key] = value
-{{#vendorExtensions.py.nullWriters}}
+{{#vendorExtensions.py.when.nullWriters}}
 {{#vars}}
-{{#vendorExtensions.py.writesNull}}
+{{#vendorExtensions.py.when.writesNull}}
         data.setdefault('{{{vendorExtensions.wireLiteral}}}' if info.by_alias else {{{vendorExtensions.py.nameLiteral}}}, None)
-{{/vendorExtensions.py.writesNull}}
+{{/vendorExtensions.py.when.writesNull}}
 {{/vars}}
-{{/vendorExtensions.py.nullWriters}}
+{{/vendorExtensions.py.when.nullWriters}}
         return data
-{{/vendorExtensions.py.openProperties}}
-{{#vendorExtensions.py.declaredProperties}}
-{{#vendorExtensions.py.nullWriters}}
+{{/vendorExtensions.py.when.openProperties}}
+{{#vendorExtensions.py.when.declaredProperties}}
+{{#vendorExtensions.py.when.nullWriters}}
 
     @model_serializer(mode='wrap')
     def _write_required_nullable(
@@ -600,13 +600,13 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
         """
         data = handler(self)
 {{#vars}}
-{{#vendorExtensions.py.writesNull}}
+{{#vendorExtensions.py.when.writesNull}}
         data.setdefault('{{{vendorExtensions.wireLiteral}}}' if info.by_alias else {{{vendorExtensions.py.nameLiteral}}}, None)
-{{/vendorExtensions.py.writesNull}}
+{{/vendorExtensions.py.when.writesNull}}
 {{/vars}}
         return data
-{{/vendorExtensions.py.nullWriters}}
-{{/vendorExtensions.py.declaredProperties}}
+{{/vendorExtensions.py.when.nullWriters}}
+{{/vendorExtensions.py.when.declaredProperties}}
 {{! Item 9 — Gap AX.1 unevaluatedProperties:false is enforced natively
     via ConfigDict(extra='forbid') on the model_config below; no
     hand-rolled model_validator is required because pydantic 2 raises
@@ -624,18 +624,18 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
         populate_by_name=True,
         frozen=True,
         protected_namespaces=(),
-{{#vendorExtensions.py.closed}}
+{{#vendorExtensions.py.when.closed}}
         # Item 9 — OAS 3.1 unevaluatedProperties:false → pydantic native
         # rejection of extra JSON keys (replaces the hand-rolled
         # _reject_unknown_keys model_validator).
         extra='forbid',
-{{/vendorExtensions.py.closed}}
+{{/vendorExtensions.py.when.closed}}
     )
 
     def __hash__(self) -> int:
         return hash_model(self)
 
-{{#vendorExtensions.py.discriminatedBases}}
+{{#vendorExtensions.py.when.discriminatedBases}}
     __discriminator_property_name: ClassVar[str] = '{{vendorExtensions.py.discriminatorName}}'
 
     __discriminator_value_class_map: ClassVar[Dict[str, str]] = {
@@ -701,15 +701,15 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
             by_name=False if wire else None,
             context=info.context,
         )
-{{/vendorExtensions.py.discriminatedBases}}
-{{/vendorExtensions.py.objects}}
+{{/vendorExtensions.py.when.discriminatedBases}}
+{{/vendorExtensions.py.when.objects}}
 
 {{#model.imports}}
 {{{.}}}
 {{/model.imports}}
 
 {{classname}}.model_rebuild(raise_errors=False)
-{{/vendorExtensions.py.classFiles}}
+{{/vendorExtensions.py.when.classFiles}}
 {{/vendorExtensions.py.decidedModels}}
 {{/model.vendorExtensions.py.models}}
 {{/models}}

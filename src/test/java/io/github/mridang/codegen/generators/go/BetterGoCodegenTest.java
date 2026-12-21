@@ -457,9 +457,9 @@ class BetterGoCodegenTest {
         Map.of("nameLiteral", "region", "defaultLiteral", "eu", "descriptionLiteral", "",
             "enums", List.of(Map.of("values", List.of(
                 Map.of("value", "eu", "separator", ", "), Map.of("value", "us", "separator", "")))),
-            "open", List.of()),
+            "openMark", ""),
         Map.of("nameLiteral", "port", "defaultLiteral", "443", "descriptionLiteral", "the port",
-            "enums", List.of(), "open", List.of(true))))), texts.get("goVariableBlocks"));
+            "enums", List.of(), "openMark", "nil")))), texts.get("goVariableBlocks"));
   }
 
   @Test
@@ -472,5 +472,20 @@ class BetterGoCodegenTest {
   @Test
   void serverSelectorPlacement() {
     org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.MOVED_BEFORE_OPTIONS, new BetterGoCodegen().serverPlacement());
+  }
+
+  @Test
+  void aRequiredNullableOptionsParameterIsAPointerAndEveryOtherOneIsNot() {
+    final io.github.mridang.codegen.generators.model.DocText doc =
+        new io.github.mridang.codegen.generators.model.DocText(new BetterGoCodegen().modelDescriptor());
+    final Map<String, Object> nullable = new HashMap<>(Map.of("requiredNullable", true));
+    BetterGoCodegen.prepareOptionsParameter(nullable, true, doc);
+    assertEquals("*", nullable.get("pointerMark"));
+    final Map<String, Object> required = new HashMap<>();
+    BetterGoCodegen.prepareOptionsParameter(required, true, doc);
+    assertEquals("", required.get("pointerMark"));
+    final Map<String, Object> optional = new HashMap<>(Map.of("requiredNullable", true));
+    BetterGoCodegen.prepareOptionsParameter(optional, false, doc);
+    assertEquals("", optional.get("pointerMark"));
   }
 }

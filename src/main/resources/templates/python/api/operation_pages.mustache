@@ -7,55 +7,55 @@
         Returns the items as a lazy :class:`Paginator`: no request is sent until you first read an
         item or a page, and each next page is requested only when you ask for more. Every page is
         an ordinary call of :meth:`{{operationId}}_with_http_info`, with the same options on each page.
-{{#vendorExtensions.py.tokenPaged}}
+{{#vendorExtensions.py.when.tokenPaged}}
         The value of the ``{{vendorExtensions.op.pagination.requestParamName}}`` option is where the
         list starts, and the page after each one is requested with the ``{{vendorExtensions.op.pagination.responsePropertyName}}`` it returned.
-{{/vendorExtensions.py.tokenPaged}}
-{{#vendorExtensions.py.idPaged}}
+{{/vendorExtensions.py.when.tokenPaged}}
+{{#vendorExtensions.py.when.idPaged}}
         The value of the ``{{vendorExtensions.op.pagination.requestParamName}}`` option is where the
         list starts, the page after each one is requested with the ``{{vendorExtensions.op.pagination.responsePropertyName}}``
         it returned, and the list ends when its ``{{vendorExtensions.op.pagination.hasMorePropertyName}}`` is false.
-{{/vendorExtensions.py.idPaged}}
-{{#vendorExtensions.py.offsetPaged}}
+{{/vendorExtensions.py.when.idPaged}}
+{{#vendorExtensions.py.when.offsetPaged}}
         The value of the ``{{vendorExtensions.op.pagination.requestParamName}}`` option is the offset
         of the first item, and each page after one is requested at the offset past the items it received.
-        The list ends on an empty page{{#vendorExtensions.py.hasMore}} or when its ``{{vendorExtensions.op.pagination.hasMorePropertyName}}`` is false{{/vendorExtensions.py.hasMore}}.
-{{/vendorExtensions.py.offsetPaged}}
-{{#vendorExtensions.py.pagePaged}}
+        The list ends on an empty page{{#vendorExtensions.py.when.hasMore}} or when its ``{{vendorExtensions.op.pagination.hasMorePropertyName}}`` is false{{/vendorExtensions.py.when.hasMore}}.
+{{/vendorExtensions.py.when.offsetPaged}}
+{{#vendorExtensions.py.when.pagePaged}}
         The value of the ``{{vendorExtensions.op.pagination.requestParamName}}`` option is the page
         number of the first request, and each page after one is requested with the next page number.
-        The list ends on an empty page{{#vendorExtensions.py.hasMore}} or when its ``{{vendorExtensions.op.pagination.hasMorePropertyName}}`` is false{{/vendorExtensions.py.hasMore}}.
-{{/vendorExtensions.py.pagePaged}}
-{{#vendorExtensions.py.linkPaged}}
+        The list ends on an empty page{{#vendorExtensions.py.when.hasMore}} or when its ``{{vendorExtensions.op.pagination.hasMorePropertyName}}`` is false{{/vendorExtensions.py.when.hasMore}}.
+{{/vendorExtensions.py.when.pagePaged}}
+{{#vendorExtensions.py.when.linkPaged}}
         The page after each one is the ``rel="next"`` link of its ``Link`` header, followed only
         within the origin of the client.
-{{/vendorExtensions.py.linkPaged}}
-{{#vendorExtensions.py.bodyPaged}}
+{{/vendorExtensions.py.when.linkPaged}}
+{{#vendorExtensions.py.when.bodyPaged}}
         The page after each one is the URL in its ``{{vendorExtensions.op.pagination.nextUrlPropertyName}}``
         property, followed only within the origin of the client.
-{{/vendorExtensions.py.bodyPaged}}
+{{/vendorExtensions.py.when.bodyPaged}}
 
 {{#pathParams}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.deprecations}} (deprecated){{/vendorExtensions.py.deprecations}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
 {{/pathParams}}
 {{#vendorExtensions.py.bodies}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.deprecations}} (deprecated){{/vendorExtensions.py.deprecations}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
 {{/vendorExtensions.py.bodies}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget, repeated on every page
         :return: the paginator over the items
-{{>api/operation_doc_raises}}{{#vendorExtensions.py.deprecations}}
+{{>api/operation_doc_raises}}{{#vendorExtensions.py.when.deprecations}}
 
         .. deprecated::
             This operation is deprecated.
-{{/vendorExtensions.py.deprecations}}
+{{/vendorExtensions.py.when.deprecations}}
         """
-{{#vendorExtensions.py.optionsRequired}}
+{{#vendorExtensions.py.when.optionsRequired}}
         page_options = options
-{{/vendorExtensions.py.optionsRequired}}
-{{#vendorExtensions.py.optionsDefaulted}}
+{{/vendorExtensions.py.when.optionsRequired}}
+{{#vendorExtensions.py.when.optionsDefaulted}}
         page_options = options if options is not None else {{vendorExtensions.op.optionsClassName}}()
-{{/vendorExtensions.py.optionsDefaulted}}
-{{#vendorExtensions.py.valuePaged}}
+{{/vendorExtensions.py.when.optionsDefaulted}}
+{{#vendorExtensions.py.when.valuePaged}}
 
         async def fetch(cursor: Optional[{{{vendorExtensions.decided.callPagination.cursorTypeArgument}}}]) -> 'ApiResult[{{{returnType}}}]':
             return await self.{{operationId}}_with_http_info(
@@ -63,11 +63,11 @@
                 {{{decidedSlot.slotText.forward}}},
 {{/vendorExtensions.decided.callSignatureNoServerNoOptions}}
                 options=_replace_options(page_options, {{vendorExtensions.op.pagination.requestParamName}}=cursor),
-{{#vendorExtensions.py.contentTypeChoice}}
+{{#vendorExtensions.py.when.contentTypeChoice}}
                 request_content_type=request_content_type,
-{{/vendorExtensions.py.contentTypeChoice}}
+{{/vendorExtensions.py.when.contentTypeChoice}}
             )
-{{#vendorExtensions.py.tokenPaged}}
+{{#vendorExtensions.py.when.tokenPaged}}
 
         return Paginator.of_cursor(
             page_options.{{vendorExtensions.op.pagination.requestParamName}},
@@ -76,8 +76,8 @@
             lambda page: page.{{vendorExtensions.op.pagination.responsePropertyName}},
             {{{vendorExtensions.py.pathLiteral}}},
         )
-{{/vendorExtensions.py.tokenPaged}}
-{{#vendorExtensions.py.idPaged}}
+{{/vendorExtensions.py.when.tokenPaged}}
+{{#vendorExtensions.py.when.idPaged}}
 
         return Paginator.of_cursor(
             page_options.{{vendorExtensions.op.pagination.requestParamName}},
@@ -87,39 +87,39 @@
             {{{vendorExtensions.py.pathLiteral}}},
             lambda page: page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
         )
-{{/vendorExtensions.py.idPaged}}
-{{#vendorExtensions.py.offsetPaged}}
+{{/vendorExtensions.py.when.idPaged}}
+{{#vendorExtensions.py.when.offsetPaged}}
 
         return Paginator.of_offset(
             page_options.{{vendorExtensions.op.pagination.requestParamName}},
             fetch,
             lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{#vendorExtensions.py.hasMore}}
+{{#vendorExtensions.py.when.hasMore}}
             lambda page: page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
-{{/vendorExtensions.py.hasMore}}
-{{#vendorExtensions.py.noHasMore}}
+{{/vendorExtensions.py.when.hasMore}}
+{{#vendorExtensions.py.when.noHasMore}}
             None,
-{{/vendorExtensions.py.noHasMore}}
+{{/vendorExtensions.py.when.noHasMore}}
             {{{vendorExtensions.py.pathLiteral}}},
         )
-{{/vendorExtensions.py.offsetPaged}}
-{{#vendorExtensions.py.pagePaged}}
+{{/vendorExtensions.py.when.offsetPaged}}
+{{#vendorExtensions.py.when.pagePaged}}
 
         return Paginator.of_page(
             page_options.{{vendorExtensions.op.pagination.requestParamName}},
             fetch,
             lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{#vendorExtensions.py.hasMore}}
+{{#vendorExtensions.py.when.hasMore}}
             lambda page: page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
-{{/vendorExtensions.py.hasMore}}
-{{#vendorExtensions.py.noHasMore}}
+{{/vendorExtensions.py.when.hasMore}}
+{{#vendorExtensions.py.when.noHasMore}}
             None,
-{{/vendorExtensions.py.noHasMore}}
+{{/vendorExtensions.py.when.noHasMore}}
             {{{vendorExtensions.py.pathLiteral}}},
         )
-{{/vendorExtensions.py.pagePaged}}
-{{/vendorExtensions.py.valuePaged}}
-{{#vendorExtensions.py.urlPaged}}
+{{/vendorExtensions.py.when.pagePaged}}
+{{/vendorExtensions.py.when.valuePaged}}
+{{#vendorExtensions.py.when.urlPagedFlag}}
 
         async def fetch(page_url: Optional[str]) -> 'ApiResult[{{{returnType}}}]':
             return await self._{{operationId}}_page(
@@ -127,26 +127,26 @@
                 {{{decidedSlot.slotText.forward}}},
 {{/vendorExtensions.decided.callSignatureNoServerNoOptions}}
                 options=page_options,
-{{#vendorExtensions.py.contentTypeChoice}}
+{{#vendorExtensions.py.when.contentTypeChoice}}
                 request_content_type=request_content_type,
-{{/vendorExtensions.py.contentTypeChoice}}
+{{/vendorExtensions.py.when.contentTypeChoice}}
                 page_url=page_url,
             )
-{{#vendorExtensions.py.linkPaged}}
+{{#vendorExtensions.py.when.linkPaged}}
 
         return Paginator.of_link(
             self._config.base_url,
             fetch,
-{{#vendorExtensions.py.itemsFromBody}}
+{{#vendorExtensions.py.when.itemsFromBody}}
             lambda page: page,
-{{/vendorExtensions.py.itemsFromBody}}
-{{#vendorExtensions.py.itemsFromProperty}}
+{{/vendorExtensions.py.when.itemsFromBody}}
+{{#vendorExtensions.py.when.itemsFromProperty}}
             lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{/vendorExtensions.py.itemsFromProperty}}
+{{/vendorExtensions.py.when.itemsFromProperty}}
             {{{vendorExtensions.py.pathLiteral}}},
         )
-{{/vendorExtensions.py.linkPaged}}
-{{#vendorExtensions.py.bodyPaged}}
+{{/vendorExtensions.py.when.linkPaged}}
+{{#vendorExtensions.py.when.bodyPaged}}
 
         return Paginator.of_next_url(
             self._config.base_url,
@@ -155,5 +155,5 @@
             lambda page: page.{{vendorExtensions.op.pagination.nextUrlPropertyName}},
             {{{vendorExtensions.py.pathLiteral}}},
         )
-{{/vendorExtensions.py.bodyPaged}}
-{{/vendorExtensions.py.urlPaged}}
+{{/vendorExtensions.py.when.bodyPaged}}
+{{/vendorExtensions.py.when.urlPagedFlag}}

@@ -99,7 +99,7 @@ public final class SwiftClientView {
                             : null),
                     "variables", variables,
                     "variableBlocks", OptionalBlock.when(hasVariables),
-                    "noVariables", OptionalBlock.when(!hasVariables),
+                    "emptyVariables", hasVariables ? "" : "[:]",
                     "separator", i == configs.size() - 1 ? "" : ","));
         }
         return servers;
@@ -176,12 +176,23 @@ public final class SwiftClientView {
                 "operationId", operation.operationId,
                 "calls", List.of(Map.of(
                         "returns", OptionalBlock.when(returns),
+                        "discard", returns ? "_ = " : "",
                         "voids", OptionalBlock.when(!returns)))));
     }
 
     /** One item when the usage examples make no call. */
-    public List<Boolean> noExampleCalls() {
-        return OptionalBlock.when(exampleCalls().isEmpty());
+    public boolean noExampleCalls() {
+        return exampleCalls().isEmpty();
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
 
@@ -358,8 +369,7 @@ public final class SwiftClientView {
                         "operationId", operation.operationId,
                         "httpMethod", Objects.toString(operation.httpMethod, ""),
                         "path", Objects.toString(operation.path, ""),
-                        "scopes", OptionalBlock.of(scoped ? decorators.get("scopeSummary") : null),
-                        "unscoped", OptionalBlock.when(!scoped)));
+                        "scopeCell", scoped ? Objects.toString(decorators.get("scopeSummary"), "") : "none"));
             }
         }
         return rows;

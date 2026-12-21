@@ -35,20 +35,20 @@ public final class RustEnumView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(decided);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided, this);
     }
 
-    public List<Boolean> rawForm() {
-        return OptionalBlock.when(!decided.integerEnum() && !decided.stringValued());
+    public boolean rawForm() {
+        return !decided.integerEnum() && !decided.stringValued();
     }
 
-    public List<Boolean> stringForm() {
-        return OptionalBlock.when(!decided.integerEnum() && decided.stringValued());
+    public boolean stringForm() {
+        return !decided.integerEnum() && decided.stringValued();
     }
 
     /** The property that declares the enum, when a property does. */
@@ -63,8 +63,8 @@ public final class RustEnumView {
                 OptionalBlock.isSet(model.description) ? docText.comment(RustTexts.text(model.description)) : null);
     }
 
-    public List<Boolean> undescribed() {
-        return OptionalBlock.when(!OptionalBlock.isSet(model.description));
+    public boolean undescribed() {
+        return !OptionalBlock.isSet(model.description);
     }
 
     /** The description of an enum no property declares; a declared one is documented by its property. */
@@ -72,9 +72,8 @@ public final class RustEnumView {
         return OptionalBlock.isSet(decided.declaringField()) ? List.of() : descriptions();
     }
 
-    public List<Boolean> standaloneUndescribed() {
-        return OptionalBlock.when(
-                !OptionalBlock.isSet(decided.declaringField()) && !OptionalBlock.isSet(model.description));
+    public boolean standaloneUndescribed() {
+        return !OptionalBlock.isSet(decided.declaringField()) && !OptionalBlock.isSet(model.description);
     }
 
     /** The members, each with its doc line or none, and the first marked as the default. */
@@ -93,7 +92,7 @@ public final class RustEnumView {
         row.put("literal", literal);
         row.put("docs", OptionalBlock.of(OptionalBlock.isSet(doc) ? docText.line(RustTexts.text(doc)) : null));
         row.put("undocumented", OptionalBlock.when(!OptionalBlock.isSet(doc)));
-        row.put("defaulted", OptionalBlock.when(first));
+        row.put("defaultAttribute", first ? "#[default]\n    " : "");
         return row;
     }
 }

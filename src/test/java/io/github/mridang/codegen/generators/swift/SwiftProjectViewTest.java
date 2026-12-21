@@ -14,20 +14,37 @@ class SwiftProjectViewTest {
 
     @Test
     void testsAndExamplesFollowTheirOptions() {
-        assertEquals(List.of(), view.tests());
-        assertEquals(List.of(), view.examples());
+        assertEquals(false, view.tests());
+        assertEquals(false, view.examples());
         properties.put("generateTests", true);
         properties.put("generateExamples", true);
-        assertEquals(List.of(true), view.tests());
-        assertEquals(List.of(true), view.examples());
+        assertEquals(true, view.tests());
+        assertEquals(true, view.examples());
     }
 
     @Test
-    void theLicenseIsWrittenOneOfTwoWays() {
-        assertEquals(List.of(true), view.namedLicense());
-        assertEquals(List.of(), view.spdxLicense());
+    void theLicenseCommentNamesItsIdentifierOrItsName() {
+        properties.put("licenseId", "MIT");
+        assertEquals("// License: MIT", view.licenseComment());
         properties.put("licenseIsSpdx", true);
-        assertEquals(List.of(), view.namedLicense());
-        assertEquals(List.of(true), view.spdxLicense());
+        assertEquals("// SPDX-License-Identifier: MIT", view.licenseComment());
+        properties.put("licenseId", "A & <B> \"C\"");
+        assertEquals("// SPDX-License-Identifier: A &amp; &lt;B&gt; &quot;C&quot;", view.licenseComment());
+    }
+
+    @Test
+    void theExamplesAddTheirTargetsOnlyWhenThePackageHasThem() {
+        assertEquals("", view.phonyExamples());
+        assertEquals("", view.examplesOperand());
+        properties.put("generateExamples", true);
+        assertEquals(" examples examples-run", view.phonyExamples());
+        assertEquals(" examples", view.examplesOperand());
+    }
+
+    @Test
+    void theTestsSeparatorIsACommaOnlyWhenThePackageHasTests() {
+        assertEquals("", view.testsSeparator());
+        properties.put("generateTests", true);
+        assertEquals(",", view.testsSeparator());
     }
 }

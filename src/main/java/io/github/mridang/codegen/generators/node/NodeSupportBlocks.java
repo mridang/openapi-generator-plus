@@ -139,7 +139,26 @@ final class NodeSupportBlocks {
     void client(Map<String, Object> data) {
         final List<?> schemes = list(data.get("clientSchemes"));
         data.put("firstClientSchemes", schemes.isEmpty() ? List.of() : List.of(schemes.get(0)));
-        data.put("noClientSchemeBlocks", OptionalBlock.when(!on(data.get("hasClientSchemes"))));
+        data.put("firstSchemeArgument", firstSchemeArgument(schemes, on(data.get("hasClientSchemes"))));
+    }
+
+    /**
+     * The argument of the client example that the first security scheme fills: the scheme named after its
+     * parameter, then the bare authenticator when the client has no scheme of its own.
+     *
+     * @param schemes the client schemes
+     * @param hasClientSchemes whether the client has a scheme of its own
+     * @return the argument text, empty when there is neither
+     */
+    static String firstSchemeArgument(List<?> schemes, boolean hasClientSchemes) {
+        final StringBuilder argument = new StringBuilder();
+        if (!schemes.isEmpty()) {
+            argument.append(text(((Map<?, ?>) schemes.get(0)).get("paramName"))).append(": schemeAuthenticator");
+        }
+        if (!hasClientSchemes) {
+            argument.append("authenticator");
+        }
+        return argument.toString();
     }
 
     /** Puts the lists of the package entry point. */
@@ -155,7 +174,7 @@ final class NodeSupportBlocks {
 
     /** Puts the lists of the servers class and of each of its servers. */
     void servers(Map<String, Object> data) {
-        data.put("serverVariableImportBlocks", when(data.get("hasAnyServerVariables")));
+        data.put("serverVariableImport", on(data.get("hasAnyServerVariables")) ? ", ServerVariable" : "");
         final List<Map<String, Object>> rows = new ArrayList<>();
         final List<Map<String, Object>> names = new ArrayList<>();
         final List<?> configs = list(data.get("serverConfigs"));
@@ -203,9 +222,7 @@ final class NodeSupportBlocks {
         final boolean described = on(data.get("appDescription"));
         final Object subject = on(data.get("appName")) ? data.get("appName") : data.get("npmName");
         data.put("manifestSubjects", OptionalBlock.of(described ? null : text(subject)));
-        data.put("manifestLicenseIds", on(data.get("licenseIsSpdx"))
-                ? List.of(text(data.get("licenseId"))) : List.of());
-        data.put("manifestFileLicenseBlocks", OptionalBlock.when(!on(data.get("licenseIsSpdx"))));
+        data.put("manifestLicense", manifestLicense(on(data.get("licenseIsSpdx")), text(data.get("licenseId"))));
         for (final String key : List.of("authorsJson", "homepageUrlJson", "repositoryUrlJson", "issueTrackerUrlJson")) {
             data.put(key + "Lines", NodeTemplateBlocks.text(data.get(key), UnaryOperator.identity()));
         }
@@ -252,10 +269,32 @@ final class NodeSupportBlocks {
         for (int i = 0; i < params.size(); i++) {
             final Map<?, ?> param = (Map<?, ?>) params.get(i);
             rows.add(Map.of("name", text(param.get("name")), "type", text(param.get("type")),
-                    "optionalBlocks", when(param.get("optional")),
+                    "optionalMark", NodeFileBlocks.optionalMark(on(param.get("optional"))),
                     "separator", i + 1 < params.size() ? ", " : ""));
         }
         context.put("parameterRows", rows);
         context.put("superItems", NodeOperationBlocks.separated(list(context.get("superArgs")), ", "));
+    }
+
+    /**
+     * The license of the package manifest: the SPDX identifier, or the pointer to the license file when the
+     * license is not an SPDX identifier.
+     *
+     * @param spdx whether the license is an SPDX identifier
+     * @param licenseId the SPDX identifier, empty otherwise
+     * @return the license text
+     */
+    static String manifestLicense(boolean spdx, String licenseId) {
+        return spdx ? licenseId : "SEE LICENSE IN LICENSE";
+    }
+
+    /**
+     * The status argument that a per-schema error passes on to its status family.
+     *
+     * @param familyParent whether the error extends a status family
+     * @return {@code statusCode, } when it does, else empty
+     */
+    static String superStatusArgument(boolean familyParent) {
+        return familyParent ? "statusCode, " : "";
     }
 }

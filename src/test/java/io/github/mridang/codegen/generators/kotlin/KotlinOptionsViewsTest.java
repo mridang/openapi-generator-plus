@@ -47,17 +47,17 @@ class KotlinOptionsViewsTest {
 
     @Test
     void onlyABodyParameterKeepsItsDefault() {
-        assertEquals(List.of(true), row(Map.of("defaultValue", "1")).get("nullDefaults"));
-        assertEquals(List.of("1"), row(Map.of("isBodyParam", true, "defaultValue", "1")).get("literalDefaults"));
-        assertEquals(List.of("a"),
-                row(Map.of("isBodyParam", true, "defaultValue", "a", "isString", true)).get("stringDefaults"));
-        assertEquals(List.of(true), row(Map.of("isBodyParam", true)).get("nullDefaults"));
+        assertEquals("null", row(Map.of("defaultValue", "1")).get("initializer"));
+        assertEquals("1", row(Map.of("isBodyParam", true, "defaultValue", "1")).get("initializer"));
+        assertEquals("\"a\"",
+                row(Map.of("isBodyParam", true, "defaultValue", "a", "isString", true)).get("initializer"));
+        assertEquals("null", row(Map.of("isBodyParam", true)).get("initializer"));
     }
 
     @Test
     void aRequiredNullableParameterIsMarked() {
-        assertEquals(List.of(true), row(Map.of("requiredNullable", true)).get("nullMarks"));
-        assertEquals(List.of(), row(Map.of()).get("nullMarks"));
+        assertEquals("?", row(Map.of("requiredNullable", true)).get("nullMark"));
+        assertEquals("", row(Map.of()).get("nullMark"));
     }
 
     @Test
@@ -65,8 +65,12 @@ class KotlinOptionsViewsTest {
         final Map<String, Object> context = new HashMap<>(Map.of("usesUuid", true, "hasCopy", false,
                 "requiredParams", List.of(new HashMap<String, Object>(Map.of("description", "a")))));
         KotlinOptionsViews.options(context, text -> "c:" + text);
-        assertEquals(List.of(true), context.get("uuidOptIns"));
+        assertEquals("@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)\n", context.get("fileOptIn"));
         assertEquals(List.of(), context.get("copies"));
+        final Map<String, Object> plain = new HashMap<>(Map.of("hasCopy", true));
+        KotlinOptionsViews.options(plain, text -> "c:" + text);
+        assertEquals("", plain.get("fileOptIn"));
+        assertEquals(List.of(true), plain.get("copies"));
     }
 
     @Test
@@ -149,5 +153,34 @@ class KotlinOptionsViewsTest {
     void theSingleValueReaderIsWrittenOnlyWhenAHeaderIsReadWithIt() {
         assertEquals(List.of(true), headersContext("X-Thing", false).get("scalarReaders"));
         assertEquals(List.of(), headersContext("Set-Cookie", true).get("scalarReaders"));
+    }
+
+    @Test
+    void theFileOptInIsWrittenWithItsLineBreakOnlyWhenAnOptionIsAUuid() {
+        assertEquals("@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)\n", KotlinOptionsViews.fileOptIn(true));
+        assertEquals("", KotlinOptionsViews.fileOptIn(false));
+    }
+
+    @Test
+    void theNullMarkOfARequiredNullableParameterIsWrittenOnlyWhenItIsNullable() {
+        assertEquals("?", KotlinOptionsViews.nullMark(true));
+        assertEquals("", KotlinOptionsViews.nullMark(false));
+    }
+
+    @Test
+    void anOptionalBodyParameterWithoutADefaultIsInitializedToNull() {
+        assertEquals("null", KotlinOptionsViews.initializer(false, false, "x"));
+        assertEquals("null", KotlinOptionsViews.initializer(false, true, "x"));
+    }
+
+    @Test
+    void aStringDefaultOfAnOptionalBodyParameterIsQuoted() {
+        assertEquals("\"abc\"", KotlinOptionsViews.initializer(true, true, "abc"));
+    }
+
+    @Test
+    void aLiteralDefaultOfAnOptionalBodyParameterIsWrittenAsItIs() {
+        assertEquals("42", KotlinOptionsViews.initializer(true, false, "42"));
+        assertEquals("true", KotlinOptionsViews.initializer(true, false, true));
     }
 }

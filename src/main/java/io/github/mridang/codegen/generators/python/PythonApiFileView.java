@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 
@@ -55,8 +56,14 @@ public final class PythonApiFileView {
     }
 
     /** The external documentation of the tag, as no item or one. */
-    public List<Object> tagLinks() {
-        return OptionalBlock.of(operations.get("tagExternalDocs"));
+    @javax.annotation.Nullable
+    public Object tagLinks() {
+        return operations.get("tagExternalDocs");
+    }
+
+    /** The values of this view by name, as blocks of one item or none. */
+    public java.util.Map<String, List<Object>> opt() {
+        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
     }
 
     /** The server types of the file, each variant and variable saying which of its blocks it gets. */
@@ -71,6 +78,10 @@ public final class PythonApiFileView {
                             "pyEnums", OptionalBlock.when(OptionalBlock.isSet(variable.get("hasEnumValues"))));
                 }
                 variant.put("serverVariables", variables);
+                variant.put(
+                        "pyClassName",
+                        Objects.toString(type.get("serverTypeName"), "")
+                                + Objects.toString(variant.get("variantName"), ""));
                 variant.put("pyWithoutVariables", OptionalBlock.when(variables.isEmpty()));
                 variant.put("pyDescribed", OptionalBlock.when(OptionalBlock.isSet(variant.get("hasDescription"))));
                 variants.add(variant);

@@ -93,23 +93,36 @@ public final class JavaRequestView {
     }
 
     /** One item when the path template has no parameters. */
-    public List<Boolean> literalPath() {
-        return OptionalBlock.when(operation.pathParams == null || operation.pathParams.isEmpty());
+    public boolean literalPath() {
+        return operation.pathParams == null || operation.pathParams.isEmpty();
     }
 
     /** One item when the path template has parameters to fill in. */
-    public List<Boolean> templatedPath() {
-        return OptionalBlock.when(operation.pathParams != null && !operation.pathParams.isEmpty());
+    public boolean templatedPath() {
+        return operation.pathParams != null && !operation.pathParams.isEmpty();
     }
 
-    /** The path parameters, each under the way its value is written into the path. */
+    /** The path parameters, each under the way its value is written into the path, with its placeholder. */
     public List<Map<String, Object>> pathValues() {
-        return cases(operation.pathParams, p -> {
-            if (decided(p).queryContent()) {
-                return "contentValue";
+        final List<Map<String, Object>> out = new ArrayList<>();
+        if (operation.pathParams != null) {
+            for (final CodegenParameter p : operation.pathParams) {
+                final String kind;
+                if (decided(p).queryContent()) {
+                    kind = "contentValue";
+                } else {
+                    kind = decided(p).pathAllowReserved() ? "reservedValue" : "styledValue";
+                }
+                out.add(Map.of(kind, List.of(p),
+                        "pathPlaceholder", "\"{\" + " + wireLiteral(p) + " + \"}\""));
             }
-            return decided(p).pathAllowReserved() ? "reservedValue" : "styledValue";
-        });
+        }
+        return out;
+    }
+
+    /** The wire name of a parameter as a quoted Java literal, as the templates print it. */
+    private static String wireLiteral(CodegenParameter parameter) {
+        return "\"" + Objects.toString(parameter.vendorExtensions.get("wireLiteral"), "") + "\"";
     }
 
     /** The query parameters, each under the way it is put on the query. */
@@ -141,27 +154,42 @@ public final class JavaRequestView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(operation);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(operation, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(operation);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(operation, this);
     }
 
-    /** The cookie parameters, each under the way its value is written. */
+    /**
+     * The cookie parameters, each under the way its value is written, with the names of the variables
+     * the block declares and the {@code name=value} pair it adds to the Cookie header.
+     */
     public List<Map<String, Object>> cookieValues() {
-        return cases(operation.cookieParams, p -> {
-            if (decided(p).cookieStyle()) {
-                return "styleCookie";
+        final List<Map<String, Object>> out = new ArrayList<>();
+        if (operation.cookieParams != null) {
+            for (final CodegenParameter p : operation.cookieParams) {
+                final String kind;
+                if (decided(p).cookieStyle()) {
+                    kind = "styleCookie";
+                } else {
+                    kind = decided(p).queryContent() ? "contentCookie" : "styledCookie";
+                }
+                final String name = p.paramName;
+                out.add(Map.of(kind, List.of(p),
+                        "cookiePairsName", name + "CookiePairs",
+                        "cookieValueName", name + "CookieValue",
+                        "cookieAssignment", "\"" + Objects.toString(p.vendorExtensions.get("wireLiteral"), "")
+                                + "=\" + " + name + "CookieValue"));
             }
-            return decided(p).queryContent() ? "contentCookie" : "styledCookie";
-        });
+        }
+        return out;
     }
 
     /** One item when the operation has form fields. */
-    public List<Boolean> form() {
-        return OptionalBlock.when(operation.getHasFormParams());
+    public boolean formFlag() {
+        return operation.getHasFormParams();
     }
 
 

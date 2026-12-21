@@ -48,8 +48,8 @@ final class SwiftSchemeArguments {
 
     /**
      * Adds what the logicless scheme authenticator template prints to the context of one scheme: the
-     * parameters of its initializer as rows, the arguments of the call to its base class, and its
-     * optional blocks as lists of no items or one.
+     * parameters of its initializer as rows with their types and defaults, the call to its base class,
+     * the override and throws keywords, and its code blocks as lists of no items or one.
      *
      * @param ctx the context of the scheme, as the shared generator built it
      * @param spec the scheme
@@ -60,16 +60,19 @@ final class SwiftSchemeArguments {
         final List<Map<String, Object>> parameters = new ArrayList<>();
         for (int i = 0; i < names.size(); i++) {
             final String name = names.get(i);
-            final List<Boolean> optional = OptionalBlock.when(environmentBacked && !"host".equals(name));
+            final boolean optional = environmentBacked && !"host".equals(name);
             parameters.add(Map.of(
                     "name", name,
-                    "optional", optional,
-                    "defaulted", optional,
+                    "typeText", optional ? "String?" : "String",
+                    "defaultText", optional ? " = nil" : "",
                     "separator", i == names.size() - 1 ? "" : ", "));
         }
         final boolean validates = spec.kind().validatesCredentials();
+        // Basic, Bearer, API-key and Digest initializers validate their credentials and
+        // throw ConfigurationException; the scheme subclass rethrows. A credential that can
+        // come from the environment can be missing, which throws too.
         ctx.put("parameters", parameters);
-        ctx.put("superCall", SUPER.joined(spec));
+        ctx.put("superInit", (validates ? "try " : "") + "super.init(" + SUPER.joined(spec) + ")");
         ctx.put("environmentBacked", OptionalBlock.when(environmentBacked));
         ctx.put("explicitOnly", OptionalBlock.when(!environmentBacked));
         ctx.put("deprecations", OptionalBlock.when(Boolean.TRUE.equals(ctx.get("schemeDeprecated"))));
@@ -78,14 +81,10 @@ final class SwiftSchemeArguments {
                 : null));
         /* Basic, Bearer and Digest take the same argument labels as their base class, so the
            initializer of the scheme class overrides the base one. */
-        ctx.put("overrides", OptionalBlock.when(spec.kind() == SchemeKind.BASIC
+        ctx.put("overrideKeyword", spec.kind() == SchemeKind.BASIC
                 || spec.kind() == SchemeKind.BEARER
-                || spec.kind() == SchemeKind.DIGEST));
+                || spec.kind() == SchemeKind.DIGEST ? "override " : "");
         ctx.put("bearers", OptionalBlock.when(spec.kind() == SchemeKind.BEARER));
-        // Basic, Bearer, API-key and Digest initializers validate their credentials and
-        // throw ConfigurationException; the scheme subclass rethrows. A credential that can
-        // come from the environment can be missing, which throws too.
-        ctx.put("tries", OptionalBlock.when(validates));
-        ctx.put("throwsMark", OptionalBlock.when(validates || environmentBacked));
+        ctx.put("throwsClause", validates || environmentBacked ? " throws" : "");
     }
 }

@@ -1,6 +1,6 @@
-{{#textPathGuards}}
+{{#when.textPathGuards}}
         try ValueSerializer.requirePathParam("{{{name}}}", {{{name}}}, style: "{{{style}}}", operation: "{{operations.classname}}.{{operationId}}")
-{{/textPathGuards}}
-{{#datePathGuards}}
+{{/when.textPathGuards}}
+{{#when.datePathGuards}}
         try ValueSerializer.requirePathParam("{{{name}}}", {{{name}}}, operation: "{{operations.classname}}.{{operationId}}")
-{{/datePathGuards}}
+{{/when.datePathGuards}}

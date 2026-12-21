@@ -54,6 +54,15 @@ public final class SwiftFieldView {
         return field.name();
     }
 
+    /** The value a mirror shows for the property: its name, or the mask when the property is redacted. */
+    public String mirroredValue() {
+        return mirroredValue(field.redacted(), field.name());
+    }
+
+    static String mirroredValue(boolean redacted, String name) {
+        return redacted ? "\"***\" as Any" : name + " as Any";
+    }
+
     /** The declared type of the property. */
     public String typeText() {
         return field.typeText();
@@ -99,14 +108,25 @@ public final class SwiftFieldView {
         return last ? "" : " && ";
     }
 
-    /** The default value of the initialiser parameter, when the schema declares one. */
-    public List<String> parameterDefaults() {
-        return OptionalBlock.of(defaulted() ? defaultText() : null);
+    /** The values of this view by name, as blocks of one item or none. */
+    public java.util.Map<String, List<Object>> opt() {
+        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
     }
 
-    /** One item when the initialiser parameter defaults to nil. */
-    public List<Boolean> nilDefaults() {
-        return when(!defaulted() && !required());
+    /**
+     * The default clause of the initialiser parameter: the schema default when the schema declares one, else
+     * {@code nil} for an optional field, else nothing.
+     */
+    public String initDefault() {
+        return initDefault(defaulted() ? defaultText() : null, required());
+    }
+
+    /** The default clause for a field whose schema default (or null) and requiredness are given. */
+    static String initDefault(@javax.annotation.Nullable String defaultText, boolean required) {
+        if (defaultText != null) {
+            return " = " + defaultText;
+        }
+        return required ? "" : " = nil";
     }
 
     /** The checked number reader of the property, when it has one. */
@@ -124,45 +144,54 @@ public final class SwiftFieldView {
         return when(field.tupleArity() == null);
     }
 
-    /** The element indexes of the tuple the property holds. */
+    /** The member access of each element of the tuple the property holds, such as {@code .0}. */
     public List<String> tupleSlots() {
-        return field.tupleSlots();
+        return memberAccess(field.tupleSlots());
+    }
+
+    /** The member access of each element index, such as {@code .0} for index {@code 0}. */
+    static List<String> memberAccess(List<String> indexes) {
+        final List<String> slots = new java.util.ArrayList<>();
+        for (final String index : indexes) {
+            slots.add("." + index);
+        }
+        return slots;
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(field);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(field, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(field);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(field, this);
     }
 
 
     /** One item when the value must be an absolute URI. */
-    public List<Boolean> uriChecks() {
-        return when(shape(Shape::uri));
+    public boolean uriChecks() {
+        return shape(Shape::uri);
     }
 
     /** One item when the value must be an IPv4 address. */
-    public List<Boolean> ipv4Checks() {
-        return when(shape(Shape::ipv4));
+    public boolean ipv4Checks() {
+        return shape(Shape::ipv4);
     }
 
     /** One item when the value must be an IPv6 address. */
-    public List<Boolean> ipv6Checks() {
-        return when(shape(Shape::ipv6));
+    public boolean ipv6Checks() {
+        return shape(Shape::ipv6);
     }
 
     /** One item when every item must be an IPv4 address. */
-    public List<Boolean> ipv4ItemChecks() {
-        return when(item(Shape::ipv4));
+    public boolean ipv4ItemChecks() {
+        return item(Shape::ipv4);
     }
 
     /** One item when every item must be an IPv6 address. */
-    public List<Boolean> ipv6ItemChecks() {
-        return when(item(Shape::ipv6));
+    public boolean ipv6ItemChecks() {
+        return item(Shape::ipv6);
     }
 
     enum Codec {
@@ -218,13 +247,15 @@ public final class SwiftFieldView {
     }
 
     /** The reader of a checked number with a default. */
-    public List<String> defaultedCheckedReads() {
-        return OptionalBlock.of(decoder() == Codec.CHECKED && defaulted() ? field.checkedNumber() : null);
+    @javax.annotation.Nullable
+    public String defaultedCheckedReads() {
+        return decoder() == Codec.CHECKED && defaulted() ? field.checkedNumber() : null;
     }
 
     /** The reader of a checked number without a default. */
-    public List<String> checkedReads() {
-        return OptionalBlock.of(decoder() == Codec.CHECKED && !defaulted() ? field.checkedNumber() : null);
+    @javax.annotation.Nullable
+    public String checkedReads() {
+        return decoder() == Codec.CHECKED && !defaulted() ? field.checkedNumber() : null;
     }
 
     /** One item for a list or map of temporal values. */
@@ -268,28 +299,28 @@ public final class SwiftFieldView {
     }
 
     /** One item for a list or map of temporal values that is optional and has a default. */
-    public List<Boolean> defaultedContainerReads() {
-        return when(!required() && defaulted());
+    public boolean defaultedContainerReads() {
+        return !required() && defaulted();
     }
 
     /** One item for a list or map of temporal values that is optional and has no default. */
-    public List<Boolean> optionalContainerReads() {
-        return when(!required() && !defaulted());
+    public boolean optionalContainerReads() {
+        return !required() && !defaulted();
     }
 
     /** One item for a required list or map of temporal values that may be null. */
-    public List<Boolean> nullableContainers() {
-        return when(required() && nullable());
+    public boolean nullableContainers() {
+        return required() && nullable();
     }
 
     /** One item for a required list or map of temporal values. */
-    public List<Boolean> requiredContainers() {
-        return when(required() && !nullable());
+    public boolean requiredContainers() {
+        return required() && !nullable();
     }
 
     /** One item for an optional list or map of temporal values. */
-    public List<Boolean> optionalContainers() {
-        return when(!required());
+    public boolean optionalContainers() {
+        return !required();
     }
 
     /** How an optional property is written: with its null, or left out when it is nil. */

@@ -2,15 +2,9 @@
 // the object and decodes each declared property; keys match the declared wire
 // names exactly, so a key that differs only in letter case is an undeclared
 // key.
-{{#vendorExtensions.go.open}}
-// An undeclared key is kept in AdditionalProperties.
-{{/vendorExtensions.go.open}}
-{{#vendorExtensions.decided.when.closed}}
-// An undeclared key is rejected (unevaluatedProperties:false).
-{{/vendorExtensions.decided.when.closed}}
-{{#vendorExtensions.go.skipping}}
-// An undeclared key is skipped.
-{{/vendorExtensions.go.skipping}}
+{{#vendorExtensions.go.undeclaredNotes}}
+{{{.}}}
+{{/vendorExtensions.go.undeclaredNotes}}
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
 func (o *{{classname}}) UnmarshalJSON(data []byte) error {
@@ -19,23 +13,23 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	var out {{classname}}
-{{#vendorExtensions.go.unread}}
+{{#vendorExtensions.go.when.unread}}
 	/* A model with no declared property and no open or closed rule reads no member; the map is named
 	 * here so that the variable is used and the file compiles. */
 	_ = members
-{{/vendorExtensions.go.unread}}
+{{/vendorExtensions.go.when.unread}}
 {{#vendorExtensions.go.fieldViews}}
 	if value, ok := members["{{{wireLiteral}}}"]; ok {
-{{#nullRefusals}}
+{{#when.nullRefusals}}
 		if isJSONNull(value) {
 			return fmt.Errorf("required field '{{{wireLiteral}}}' must not be null in {{classname}}")
 		}
-{{/nullRefusals}}
-{{#wireChecks}}
+{{/when.nullRefusals}}
+{{#opt.wireChecks}}
 		if err := decodeChecked(value, &out.{{name}}, "{{{wireLiteral}}}", check{{.}}); err != nil {
 			return err
 		}
-{{/wireChecks}}
+{{/opt.wireChecks}}
 {{#unchecked}}
 		if err := unmarshalValue(value, &out.{{name}}); err != nil {
 			return err
@@ -43,21 +37,21 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 {{/unchecked}}
 	}
 {{/vendorExtensions.go.fieldViews}}
-{{#vendorExtensions.go.open}}
+{{#vendorExtensions.go.when.open}}
 	for _, key := range undeclaredKeys(members{{#fields}}, "{{{wireLiteral}}}"{{/fields}}) {
 		value := members[key]
-{{#vendorExtensions.go.nonNullExtras}}
+{{#vendorExtensions.go.when.nonNullExtras}}
 		/* A typed extra decodes like an element of a map of the same type:
 		 * a null is rejected unless the value schema is nullable. */
 		if isJSONNull(value) {
 			return fmt.Errorf("additional property '%s' must not be null in {{classname}}", key)
 		}
-{{/vendorExtensions.go.nonNullExtras}}
-{{#vendorExtensions.go.byteExtras}}
+{{/vendorExtensions.go.when.nonNullExtras}}
+{{#vendorExtensions.go.when.byteExtras}}
 		if err := checkBase64(key, value); err != nil {
 			return err
 		}
-{{/vendorExtensions.go.byteExtras}}
+{{/vendorExtensions.go.when.byteExtras}}
 		var extra {{{additionalPropertiesType}}}
 		if err := unmarshalValue(value, &extra); err != nil {
 			return err
@@ -67,7 +61,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 		}
 		out.AdditionalProperties[key] = extra
 	}
-{{/vendorExtensions.go.open}}
+{{/vendorExtensions.go.when.open}}
 {{#vendorExtensions.decided.when.closed}}
 	if keys := undeclaredKeys(members{{#fields}}, "{{{wireLiteral}}}"{{/fields}}); len(keys) > 0 {
 		return fmt.Errorf("unknown property '%s' on {{classname}} (unevaluatedProperties:false)", keys[0])
@@ -80,25 +74,25 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	 * keeps what it decoded to, matching the other SDKs. */
 {{/vendorExtensions.decided.when.defaultsOptionalFields}}
 {{#vendorExtensions.go.fieldViews}}
-{{#missingRefusals}}
+{{#when.missingRefusals}}
 	if _, ok := members["{{{wireLiteral}}}"]; !ok {
 		return fmt.Errorf("required field '{{{wireLiteral}}}' is missing in {{classname}}")
 	}
-{{/missingRefusals}}
-{{#requiredDefaults}}
+{{/when.missingRefusals}}
+{{#opt.requiredDefaults}}
 	if _, ok := members["{{{wireLiteral}}}"]; !ok {
 		/* A required property that carries a default (the synthetic discriminator
 		 * default, or a schema default) is satisfied by that default when absent. */
 		var default{{name}} {{{valueTypeText}}} = {{{.}}}
 		out.{{name}} = default{{name}}
 	}
-{{/requiredDefaults}}
-{{#optionalDefaults}}
+{{/opt.requiredDefaults}}
+{{#opt.optionalDefaults}}
 	if _, ok := members["{{{wireLiteral}}}"]; !ok {
 		var default{{name}} {{{valueTypeText}}} = {{{.}}}
 		out.{{name}} = {{{fieldText.holds}}}
 	}
-{{/optionalDefaults}}
+{{/opt.optionalDefaults}}
 {{/vendorExtensions.go.fieldViews}}
 	*o = out
 	return nil

@@ -23,15 +23,15 @@ module {{moduleName}}
     # {{{.}}}{{/docLines}}
     SERVER_{{index}} = ServerConfiguration.new(
       url_template: '{{{quotedUrl}}}',
-      description: {{#descriptions}}'{{{.}}}'{{/descriptions}}{{#undescribed}}nil{{/undescribed}},
+      description: {{{descriptionLiteral}}},
       variables: {{#variableBlocks}}{
 {{#variables}}        '{{{name}}}' => ServerVariable.new(
           default_value: '{{{defaultValue}}}',
-          description: {{#descriptions}}'{{{.}}}'{{/descriptions}}{{#undescribed}}nil{{/undescribed}},
-          enum_values: {{#enumBlocks}}%w[{{#words}}{{{word}}}{{gap}}{{/words}}]{{/enumBlocks}}{{#noEnums}}[]{{/noEnums}}
+          description: {{{descriptionLiteral}}},
+          enum_values: {{{enumLiteral}}}
         ){{separator}}
-{{/variables}}      }{{/variableBlocks}}{{#noVariables}}{}{{/noVariables}},
-      name: {{#names}}'{{{.}}}'{{/names}}{{#unnamed}}nil{{/unnamed}}
+{{/variables}}      }{{/variableBlocks}}{{{emptyVariables}}},
+      name: {{{nameLiteral}}}
     ).freeze
 
 {{/rubyServers}}

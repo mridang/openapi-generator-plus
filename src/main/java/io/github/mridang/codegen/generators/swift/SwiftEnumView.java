@@ -30,8 +30,14 @@ public final class SwiftEnumView {
     }
 
     /** The raw value type, when Swift has one for the values. */
-    public List<String> rawTypes() {
-        return OptionalBlock.of(model.booleanValued() ? null : model.rawType());
+    @javax.annotation.Nullable
+    public String rawTypes() {
+        return model.booleanValued() ? null : model.rawType();
+    }
+
+    /** The values of this view by name, as blocks of one item or none. */
+    public java.util.Map<String, List<Object>> opt() {
+        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */

@@ -6,9 +6,9 @@ package {{package}}
 import {{.}}
 {{/imports}}
 
-{{#go.deprecations}}
+{{#go.when.deprecations}}
 // {{className}} authenticates the {{schemeName}} security scheme. Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/go.deprecations}}
+{{/go.when.deprecations}}
 type {{className}} struct {
 	*{{baseClass}}
 }
@@ -39,7 +39,7 @@ func (a {{className}}) GoString() string {
 {{/envVars}}
 //
 // A credential found in neither place returns an error that matches
-// ErrMissingCredential{{#go.bearers}} and ErrInvalidBearerToken{{/go.bearers}}, naming the variable.
+// ErrMissingCredential{{{go.bearerErrorText}}}, naming the variable.
 {{#go.when.fallible}}
 // Any other error comes from the {{baseClass}} constructor, when a credential is
 // invalid. Match it with errors.Is.
@@ -71,7 +71,7 @@ func New{{className}}({{#go.parameters}}{{name}} {{type}}{{separator}}{{/go.para
 		{{baseClass}}: inner,
 	}, nil
 }
-{{#go.bearers}}
+{{#go.when.bearers}}
 
 // New{{className}}WithProvider creates the authenticator with a token that
 // provider returns for every request, so a token that rotates is always
@@ -85,4 +85,4 @@ func New{{className}}WithProvider(host string, provider TokenProvider) (*{{class
 		{{baseClass}}: inner,
 	}, nil
 }
-{{/go.bearers}}
+{{/go.when.bearers}}

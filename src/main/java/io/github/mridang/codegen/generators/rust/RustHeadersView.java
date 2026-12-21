@@ -91,19 +91,29 @@ public final class RustHeadersView {
 
 
         /** A value the type parses from text as it is: a whole number or a timestamp. */
-        public List<Boolean> fromStr() {
-            return OptionalBlock.when(header.isInteger() || header.isLong() || header.isDateTime());
+        public boolean fromStr() {
+            return header.isInteger() || header.isLong() || header.isDateTime();
+        }
+
+        /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+        public java.util.Map<String, List<Boolean>> when() {
+            return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+        }
+
+        /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+        public java.util.Map<String, List<Boolean>> unless() {
+            return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
         }
 
 
 
 
-        public List<Boolean> textGetters() {
-            return OptionalBlock.when(!header.isArray() && header.isString());
+        public boolean textGetters() {
+            return !header.isArray() && header.isString();
         }
 
-        public List<Boolean> valueGetters() {
-            return OptionalBlock.when(!header.isArray() && !header.isString());
+        public boolean valueGetters() {
+            return !header.isArray() && !header.isString();
         }
     }
 }

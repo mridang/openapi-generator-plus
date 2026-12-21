@@ -116,12 +116,12 @@ module {{moduleName}}
 {{#vendorExtensions.rubyOp.links}}
       # @see {{{url}}} {{{explanation}}}
 {{/vendorExtensions.rubyOp.links}}
-      def {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.parameter}}}{{/vendorExtensions.rubyOp.arguments}}, stream_options = nil{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: nil{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, server: nil{{/vendorExtensions.rubyOp.serverBlocks}})
+      def {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.rubyOp.streamDeclParams}}})
 {{>api/operation_prelude}}
-        {{#vendorExtensions.rubyOp.sseBlocks}}invoke_api_for_sse{{/vendorExtensions.rubyOp.sseBlocks}}{{#vendorExtensions.rubyOp.jsonLinesBlocks}}invoke_api_for_json_lines{{/vendorExtensions.rubyOp.jsonLinesBlocks}}(
+        {{{vendorExtensions.rubyOp.streamInvoke}}}(
           :{{httpMethod}}, path, query_params, header_params, request_body,
           [{{#vendorExtensions.rubyOp.produces}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.rubyOp.produces}}],
-          {{#vendorExtensions.rubyOp.choiceBlocks}}resolved_content_type{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.fixedContentTypes}}'{{{.}}}'{{/vendorExtensions.rubyOp.fixedContentTypes}},
+          {{{vendorExtensions.rubyOp.contentTypeArg}}},
 {{>api/operation_call_tail}}
         )
       end
@@ -140,7 +140,7 @@ module {{moduleName}}
 {{/vendorExtensions.rubyOp.responseSummaries}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_examples}}
-      # @return [{{#vendorExtensions.rubyOp.fileReturns}}StringIO{{/vendorExtensions.rubyOp.fileReturns}}{{#vendorExtensions.rubyOp.typeReturns}}{{{.}}}{{/vendorExtensions.rubyOp.typeReturns}}{{#vendorExtensions.rubyOp.noReturns}}nil{{/vendorExtensions.rubyOp.noReturns}}]
+      # @return [{{{vendorExtensions.rubyOp.returnDoc}}}]
       # @raise [ApiException] if fails to make API call
 {{>api/operation_doc_throws}}
 {{#vendorExtensions.rubyOp.deprecations}}
@@ -149,9 +149,9 @@ module {{moduleName}}
 {{#vendorExtensions.rubyOp.links}}
       # @see {{{url}}} {{{explanation}}}
 {{/vendorExtensions.rubyOp.links}}
-      def {{operationId}}({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.parameter}}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: nil{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, server: nil{{/vendorExtensions.rubyOp.serverBlocks}})
+      def {{operationId}}({{{vendorExtensions.rubyOp.callDeclParams}}})
 {{#vendorExtensions.rubyOp.returningBlocks}}
-        result = {{operationId}}_with_http_info({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{argument.paramName}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: request_content_type{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, server: server{{/vendorExtensions.rubyOp.serverBlocks}})
+        result = {{operationId}}_with_http_info({{{vendorExtensions.rubyOp.callArgs}}})
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
@@ -168,7 +168,7 @@ module {{moduleName}}
         result.data
 {{/vendorExtensions.rubyOp.returningBlocks}}
 {{#vendorExtensions.rubyOp.silentBlocks}}
-        {{operationId}}_with_http_info({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{argument.paramName}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: request_content_type{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, server: server{{/vendorExtensions.rubyOp.serverBlocks}}).data
+        {{operationId}}_with_http_info({{{vendorExtensions.rubyOp.callArgs}}}).data
 {{/vendorExtensions.rubyOp.silentBlocks}}
       end
 
@@ -179,17 +179,17 @@ module {{moduleName}}
       # @deprecated This operation is deprecated.
 {{/vendorExtensions.rubyOp.deprecations}}
 {{#vendorExtensions.rubyOp.urlPagedBlocks}}
-      def {{operationId}}_with_http_info({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.parameter}}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: nil{{/vendorExtensions.rubyOp.choiceBlocks}})
-        {{operationId}}_page({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{argument.paramName}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: request_content_type{{/vendorExtensions.rubyOp.choiceBlocks}})
+      def {{operationId}}_with_http_info({{{vendorExtensions.rubyOp.urlPagedDeclParams}}})
+        {{operationId}}_page({{{vendorExtensions.rubyOp.pageCallArgs}}})
       end
 
       # One page of the list: the first when +page_url+ is nil, else the URL the Link header or the body named.
       #
       # @api private
-      def {{operationId}}_page({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.parameter}}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: nil{{/vendorExtensions.rubyOp.choiceBlocks}}, page_url: nil)
+      def {{operationId}}_page({{{vendorExtensions.rubyOp.pageDeclParams}}})
 {{/vendorExtensions.rubyOp.urlPagedBlocks}}
 {{#vendorExtensions.rubyOp.directBlocks}}
-      def {{operationId}}_with_http_info({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.parameter}}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: nil{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, server: nil{{/vendorExtensions.rubyOp.serverBlocks}})
+      def {{operationId}}_with_http_info({{{vendorExtensions.rubyOp.callDeclParams}}})
 {{/vendorExtensions.rubyOp.directBlocks}}
 {{>api/operation_prelude}}
 {{#vendorExtensions.rubyOp.urlPagedBlocks}}
@@ -200,12 +200,12 @@ module {{moduleName}}
           options = options.copy_with(raw_query: nil) if options&.raw_query
         end
 {{/vendorExtensions.rubyOp.urlPagedBlocks}}
-        {{#vendorExtensions.rubyOp.binaryBlocks}}invoke_api_for_stream{{/vendorExtensions.rubyOp.binaryBlocks}}{{#vendorExtensions.rubyOp.decodedBlocks}}invoke_api_for_result{{/vendorExtensions.rubyOp.decodedBlocks}}(
+        {{{vendorExtensions.rubyOp.invokeMethod}}}(
           :{{httpMethod}}, path, query_params, header_params, request_body,
           [{{#vendorExtensions.rubyOp.produces}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.rubyOp.produces}}],
-          {{#vendorExtensions.rubyOp.choiceBlocks}}resolved_content_type{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.fixedContentTypes}}'{{{.}}}'{{/vendorExtensions.rubyOp.fixedContentTypes}},
+          {{{vendorExtensions.rubyOp.contentTypeArg}}},
 {{#vendorExtensions.rubyOp.decodedBlocks}}
-          {{#vendorExtensions.rubyOp.successMaps}}{ {{#entries}}{{#ranges}}'{{{.}}}'{{/ranges}}{{#codes}}{{{.}}}{{/codes}} => '{{{returnType}}}'{{separator}}{{/entries}} }{{/vendorExtensions.rubyOp.successMaps}}{{#vendorExtensions.rubyOp.successTypes}}'{{{.}}}'{{/vendorExtensions.rubyOp.successTypes}}{{#vendorExtensions.rubyOp.noSuccessTypes}}nil{{/vendorExtensions.rubyOp.noSuccessTypes}},
+          {{{vendorExtensions.rubyOp.decodedType}}},
 {{/vendorExtensions.rubyOp.decodedBlocks}}
 {{>api/operation_call_tail}}
         )

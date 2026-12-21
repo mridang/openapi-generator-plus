@@ -25,11 +25,11 @@ class RustClientViewTest {
 
     @Test
     void withoutDecisionsNoFeatureIsPrinted() {
-        assertEquals(NO, view.passwordOnly());
+        assertEquals(NO, view.when().getOrDefault("passwordOnly", java.util.List.of()));
         assertEquals(List.of(), view.firstErrorSchemas());
         assertEquals(List.of(), view.exampleOperations());
         assertEquals(List.of(), view.exampleGroups());
-        assertEquals(YES, view.noExampleOperation());
+        assertEquals(YES, view.when().getOrDefault("noExampleOperation", java.util.List.of()));
     }
 
     @Test
@@ -42,13 +42,13 @@ class RustClientViewTest {
             values.put(key, true);
         }
         decided(values);
-        assertEquals(NO, view.passwordOnly());
+        assertEquals(NO, view.when().getOrDefault("passwordOnly", java.util.List.of()));
     }
 
     @Test
     void thePasswordGrantAloneDeclaresTheClientAuthMethod() {
         decided(Map.of("hasOAuth2Password", true));
-        assertEquals(YES, view.passwordOnly());
+        assertEquals(YES, view.when().getOrDefault("passwordOnly", java.util.List.of()));
     }
 
     @Test
@@ -62,7 +62,7 @@ class RustClientViewTest {
         decided(Map.of("hasExampleOperation", true, "exampleOperation", "op", "exampleOperationGroup", "group"));
         assertEquals(List.of("op"), view.exampleOperations());
         assertEquals(List.of("group"), view.exampleGroups());
-        assertEquals(NO, view.noExampleOperation());
+        assertEquals(NO, view.when().getOrDefault("noExampleOperation", java.util.List.of()));
     }
 
     @Test
@@ -149,15 +149,15 @@ class RustClientViewTest {
     @Test
     void aModuleIsReexportedOrInternal() {
         assertEquals(YES, RustClientView.moduleRow("a", true).get("reexported"));
-        assertEquals(NO, RustClientView.moduleRow("a", true).get("internal"));
-        assertEquals(YES, RustClientView.moduleRow("a", false).get("internal"));
+        assertEquals("", RustClientView.moduleRow("a", true).get("visibility"));
+        assertEquals("pub(crate) ", RustClientView.moduleRow("a", false).get("visibility"));
     }
 
     @Test
     void theCredentialSectionIsOneOfTwo() {
-        assertEquals(YES, view.noEnvironmentCredentials());
+        assertEquals(YES, view.when().getOrDefault("noEnvironmentCredentials", java.util.List.of()));
         decided(Map.of("hasSecuritySchemeEnvVars", true));
-        assertEquals(NO, view.noEnvironmentCredentials());
+        assertEquals(NO, view.when().getOrDefault("noEnvironmentCredentials", java.util.List.of()));
     }
 
     @Test
@@ -198,8 +198,8 @@ class RustClientViewTest {
         final Map<String, Object> server = view.serverFactories().get(0);
         assertEquals(List.of(), server.get("descriptions"));
         assertEquals("", server.get("descriptionInString"));
-        assertEquals(YES, server.get("withoutVariables"));
         assertEquals(List.of(), server.get("names"));
+        assertEquals("HashMap::new()", server.get("noVariablesLiteral"));
     }
 
     @Test
@@ -218,15 +218,40 @@ class RustClientViewTest {
         final Map<?, ?> first = (Map<?, ?>) variables.get(0);
         final Map<?, ?> second = (Map<?, ?>) variables.get(1);
         assertEquals(YES, first.get("enumerated"));
-        assertEquals(List.of(Map.of("value", "a", "separator", ", "), Map.of("value", "b", "separator", "")),
-                first.get("enumItems"));
-        assertEquals(YES, second.get("unrestricted"));
+        assertEquals("vec![\"a\".to_string(), \"b\".to_string()]", first.get("valuesLiteral"));
+        assertEquals("vec![]", second.get("valuesLiteral"));
         assertEquals("free", second.get("descriptionInString"));
+        assertEquals("", server.get("noVariablesLiteral"));
+    }
+
+    @Test
+    void theLicenceFileLineIsOnlyForANonSpdxLicence() {
+        assertEquals("license-file = \"LICENSE\"", view.licenseFileLine());
+        data.put("licenseIsSpdx", true);
+        assertEquals("", view.licenseFileLine());
+    }
+
+    @Test
+    void theFallbackDescriptionNamesTheGeneratedClient() {
+        data.put("packageName", "pets");
+        assertEquals("Generated API client for pets", view.descriptionFallback());
+        data.put("appDescription", "Pets");
+        assertEquals("", view.descriptionFallback());
+    }
+
+    @Test
+    void theExampleTargetsAndTheBaseTestAreOptional() {
+        assertEquals("", view.examplesPhony());
+        assertEquals("", view.baseApiTestComment());
+        data.put("generateExamples", true);
+        data.put("generateTests", true);
+        assertEquals(" examples examples-run", view.examplesPhony());
+        assertEquals(", tests/base_api_test.rs", view.baseApiTestComment());
     }
 
     @Test
     void theValidatorIsWrittenOnlyForModelsWithChecks() {
-        assertEquals(YES, view.unconstrained());
+        assertEquals(YES, view.when().getOrDefault("unconstrained", java.util.List.of()));
         decided(Map.of("hasConstraintModels", true,
                 "constraintModels", List.of(new org.openapitools.codegen.CodegenModel())));
         assertEquals(1, view.constraintModels().size());

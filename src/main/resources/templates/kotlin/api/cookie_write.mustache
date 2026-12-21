@@ -17,7 +17,7 @@
             // value must fail closed here to prevent request-header injection,
             // rather than being interpolated raw into the Cookie header.
             val cookieName = "{{{wire}}}"
-            val cookieValue = {{#content}}ValueSerializer.serializeContent("{{{wire}}}", {{{read}}}, "cookie"){{/content}}{{#styled}}ValueSerializer.serializeStyled("{{{wire}}}", {{{read}}}, "cookie", "{{{dataType}}}", null, "{{{style}}}", {{explode}}){{/styled}} as String
+            val cookieValue = {{{valueExpression}}} as String
             require(isValidCookieName(cookieName)) {
                 "Cookie name '$cookieName' contains characters forbidden by RFC 6265"
             }

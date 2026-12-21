@@ -19,6 +19,14 @@ import org.openapitools.codegen.CodegenProperty;
  */
 public final class SwiftModelView {
 
+    private static final List<String> REJECTED_KEY_LINES = List.of(
+            "Unknown JSON keys are REJECTED — the schema declares",
+            "`unevaluatedProperties: false`, so any property not in `CodingKeys`",
+            "fails decoding loudly, matching the other SDKs' strict behavior.");
+    private static final List<String> IGNORED_KEY_LINES = List.of(
+            "Unknown JSON keys are silently ignored — matching the cross-language",
+            "\"discard extras on deserialise\" expectation.");
+
     private final CodegenModel model;
     private final UnaryOperator<String> comment;
     private final UnaryOperator<String> line;
@@ -139,6 +147,11 @@ public final class SwiftModelView {
         return rows;
     }
 
+    /** The keyword and access of a stored property: a boxed one is indirect and settable inside only. */
+    static String declaration(boolean boxed) {
+        return boxed ? "@Indirect public private(set) var" : "public let";
+    }
+
     static Map<String, Object> property(
             CodegenProperty var, UnaryOperator<String> comment, UnaryOperator<String> line) {
         final DecidedModel.Field field =
@@ -163,8 +176,7 @@ public final class SwiftModelView {
                 "readOnlyNotes", when(field.notedReadOnly()),
                 "writeOnlyNotes", when(field.notedWriteOnly()),
                 "deprecations", when(field.deprecated()),
-                "boxed", when(field.boxed()),
-                "constants", when(!field.boxed()),
+                "declaration", declaration(field.boxed()),
                 "name", field.name(),
                 "typeText", field.typeText());
     }
@@ -189,12 +201,32 @@ public final class SwiftModelView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(required());
+        return io.github.mridang.codegen.generators.DecidedFlags.when(required(), this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(required());
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(required(), this);
+    }
+
+    /** The value a union of one of its variants switches on: the variant, or its encodable form for a tuple. */
+    public String oneOfSwitchValue() {
+        return hasTupleVariant() ? "Self.encodableValue(_value)" : "_value";
+    }
+
+    /** The value an any-of with one value switches on: the variant, or its encodable form for a tuple. */
+    public String anyOfSwitchValue() {
+        return hasTupleVariant() ? "Self.encodableValue(_values[0])" : "_values[0]";
+    }
+
+    /** The map that makes the variants of an any-of encodable, when one of them is a tuple. */
+    public String anyOfVariantMap() {
+        return hasTupleVariant() ? ".map(Self.encodableValue)" : "";
+    }
+
+    private boolean hasTupleVariant() {
+        final DecidedModel d = decided();
+        return d != null && d.hasTupleVariant();
     }
 
 
@@ -209,18 +241,29 @@ public final class SwiftModelView {
     }
 
     /** One item when the model keeps undeclared keys and refuses none. */
-    public List<Boolean> openModels() {
-        return when(open());
+    public boolean openModels() {
+        return open();
     }
 
     /** One item when undeclared keys are refused. */
-    public List<Boolean> closedModels() {
-        return when(!open() && required().closed());
+    public boolean closedModels() {
+        return !open() && required().closed();
     }
 
-    /** One item when undeclared keys are ignored. */
-    public List<Boolean> ignoringModels() {
-        return when(!open() && !required().closed());
+    /**
+     * The comment lines that say what happens to an undeclared key, one line per item, or none when the
+     * model keeps them.
+     */
+    public List<String> unknownKeyLines() {
+        if (open()) {
+            return List.of();
+        }
+        return unknownKeyLinesFor(required().closed());
+    }
+
+    /** The comment lines for a model that refuses (closed) or ignores its undeclared keys. */
+    static List<String> unknownKeyLinesFor(boolean closed) {
+        return closed ? REJECTED_KEY_LINES : IGNORED_KEY_LINES;
     }
 
     /** The additional properties of the model, when it keeps them. */
@@ -229,17 +272,37 @@ public final class SwiftModelView {
             return List.of();
         }
         final DecidedModel d = required();
+        return List.of(additional(d.hasFields(), additionalValueType(d)));
+    }
+
+    /**
+     * The additional-properties parameter of the initialiser, with the separator that precedes it, or
+     * nothing when the model keeps none.
+     */
+    public String additionalParameter() {
+        if (!open()) {
+            return "";
+        }
+        final DecidedModel d = required();
+        return additionalInitParameter(d.hasFields(), additionalValueType(d));
+    }
+
+    @Nullable
+    private static String additionalValueType(DecidedModel d) {
         final var shape = d.additionalShape();
-        return List.of(additional(
-                d.hasFields(), shape == null ? null : shape.typeText() + (d.additionalNullable() ? "?" : "")));
+        return shape == null ? null : shape.typeText() + (d.additionalNullable() ? "?" : "");
+    }
+
+    static String additionalInitParameter(boolean hasFields, @Nullable String valueType) {
+        final Map<String, Object> additional = additional(hasFields, valueType);
+        return additional.get("lead") + "additionalProperties: [String: " + additional.get("type") + "] = [:]";
     }
 
     static Map<String, Object> additional(boolean hasFields, @Nullable String valueType) {
         return Map.of(
                 "type", valueType == null ? "AnyCodable" : valueType,
                 "lead", hasFields ? ", " : "",
-                "declaredKeys", when(hasFields),
-                "noKeys", when(!hasFields));
+                "declaredKeySet", hasFields ? "Set(CodingKeys.allCases.map { $0.rawValue })" : "Set<String>()");
     }
 
     /** The types a union can be built from without naming the variant, each with its comment text. */
@@ -282,6 +345,8 @@ public final class SwiftModelView {
                 "discriminatorName", Objects.toString(d.discriminator(), ""),
                 "discriminatorMapping", cases,
                 "defaults", OptionalBlock.of(defaulted ? fallback : null),
+                "discriminatorOptional", defaulted ? "?" : "",
+                "discriminatorFallback", defaulted ? " ?? \"\"" : "",
                 "undefaulted", when(!defaulted)));
     }
 

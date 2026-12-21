@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 
 /**
@@ -14,15 +15,16 @@ import javax.annotation.Nullable;
  * {{#vendorExtensions.decided.when.queryContent}}} prints its text when the view's {@code
  * queryContent()} is set. A name that the view has no flag of is an error, so a typo in a template
  * fails the render instead of printing nothing. A map among the views answers by key, and a key it
- * does not hold is a flag that is not set.
+ * does not hold is a flag that is not set. A view that is null, because the schema has none, is left
+ * out. A function answers by key too, for the data a language reads by its own rule.
  */
 public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
 
   private final Object[] views;
   private final boolean negated;
 
-  private DecidedFlags(Object[] views, boolean negated) {
-    this.views = views.clone();
+  private DecidedFlags(@Nullable Object[] views, boolean negated) {
+    this.views = java.util.Arrays.stream(views).filter(java.util.Objects::nonNull).toArray();
     this.negated = negated;
   }
 
@@ -32,7 +34,7 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
    * @param views the decided views, which answer one flag each by name
    * @return the blocks by flag name
    */
-  public static Map<String, List<Boolean>> when(Object... views) {
+  public static Map<String, List<Boolean>> when(@Nullable Object... views) {
     return new DecidedFlags(views, false);
   }
 
@@ -42,8 +44,35 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
    * @param views the decided views, which answer one flag each by name
    * @return the blocks by flag name
    */
-  public static Map<String, List<Boolean>> unless(Object... views) {
+  public static Map<String, List<Boolean>> unless(@Nullable Object... views) {
     return new DecidedFlags(views, true);
+  }
+
+  /**
+   * The values of a view by name, as blocks of the one value or none, for a template that prints a
+   * value only when the view has it.
+   *
+   * @param views the decided views, which answer one value each by name
+   * @return the blocks by value name
+   */
+  public static Map<String, List<Object>> value(@Nullable Object... views) {
+    final Object[] kept = java.util.Arrays.stream(views).filter(java.util.Objects::nonNull).toArray();
+    return new AbstractMap<String, List<Object>>() {
+      @Override
+      public boolean containsKey(@Nullable Object key) {
+        return key instanceof String;
+      }
+
+      @Override
+      public List<Object> get(@Nullable Object key) {
+        return OptionalBlock.of(resolve(kept, key));
+      }
+
+      @Override
+      public Set<Map.Entry<String, List<Object>>> entrySet() {
+        return Collections.emptySet();
+      }
+    };
   }
 
   @Override
@@ -53,6 +82,18 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
 
   @Override
   public List<Boolean> get(@Nullable Object key) {
+    return OptionalBlock.when(OptionalBlock.isSet(resolve(views, key)) != negated);
+  }
+
+  /**
+   * The value a name has on the views: a method of a view, or a key of a map or lookup among them.
+   *
+   * @param views the views
+   * @param key the name
+   * @return the value, or null when it is not set
+   */
+  @Nullable
+  static Object resolve(Object[] views, @Nullable Object key) {
     if (!(key instanceof String)) {
       throw new IllegalArgumentException("a flag is named by a text, not " + key);
     }
@@ -60,7 +101,7 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
     Object owner = null;
     boolean keyed = false;
     for (final Object view : views) {
-      if (view instanceof Map) {
+      if (view instanceof Map || view instanceof Function) {
         keyed = true;
         continue;
       }
@@ -81,13 +122,20 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
           found = ((Map<?, ?>) view).get(key);
           break;
         }
+        if (view instanceof Function) {
+          @SuppressWarnings("unchecked")
+          final Function<String, Object> lookup = (Function<String, Object>) view;
+          found = lookup.apply((String) key);
+          break;
+        }
       }
     } else if (owner == null) {
       throw new IllegalArgumentException(
           name(views.length == 0 ? "no view" : views[0]) + " has no flag named " + key);
     }
-    return OptionalBlock.when(OptionalBlock.isSet(found) != negated);
+    return found;
   }
+
 
   @Nullable
   private static Method flagOf(Object view, String key) {

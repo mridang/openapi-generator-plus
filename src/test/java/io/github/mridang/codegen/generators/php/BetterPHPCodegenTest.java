@@ -271,10 +271,10 @@ class BetterPHPCodegenTest {
                 "superArgs", List.of("$a", "$b"));
         assertEquals(List.of(Map.of(
                 "params", List.of(
-                        Map.of("attributes", List.of(), "type", "string", "name", "a", "defaults", List.of(),
+                        Map.of("attributePrefix", "", "type", "string", "name", "a", "defaultSuffix", "",
                                 "separator", ","),
-                        Map.of("attributes", List.of(true), "type", "?string", "name", "b", "defaults", List.of(true),
-                                "separator", "")),
+                        Map.of("attributePrefix", "#[\\SensitiveParameter] ", "type", "?string", "name", "b",
+                                "defaultSuffix", " = null", "separator", "")),
                 "args", List.of(Map.of("value", "$a", "separator", ","), Map.of("value", "$b", "separator", "")))),
                 view.get("constructors"));
     }
@@ -332,8 +332,8 @@ class BetterPHPCodegenTest {
                 List.of(Map.of("paramName", "after", "isPageCursor", true), Map.of("paramName", "limit")),
                 VARIANT_TEXT);
         assertEquals(List.of(
-                Map.of("paramName", "after", "replaced", List.of(true), "kept", List.of()),
-                Map.of("paramName", "limit", "replaced", List.of(), "kept", List.of(true))),
+                Map.of("paramName", "after", "argumentValue", "$cursor"),
+                Map.of("paramName", "limit", "argumentValue", "$this->limit")),
                 only(view, "cursors").get("arguments"));
     }
 
@@ -346,6 +346,10 @@ class BetterPHPCodegenTest {
     }
 
     private static Map<String, Object> responseHeaders(String kind, boolean array) {
+        return responseHeaders(kind, array, "X-Value");
+    }
+
+    private static Map<String, Object> responseHeaders(String kind, boolean array, String wireName) {
         CodegenOperation op = new CodegenOperation();
         org.openapitools.codegen.CodegenResponse response = new org.openapitools.codegen.CodegenResponse();
         response.code = "200";
@@ -353,6 +357,7 @@ class BetterPHPCodegenTest {
         CodegenProperty item = new CodegenProperty();
         item.isString = "string".equals(kind);
         item.isInteger = "integer".equals(kind);
+        item.isLong = "long".equals(kind);
         item.isNumber = "number".equals(kind);
         item.isBoolean = "boolean".equals(kind);
         item.isDateTime = "date-time".equals(kind);
@@ -364,7 +369,7 @@ class BetterPHPCodegenTest {
             header.isContainer = true;
             header.items = item;
         }
-        header.baseName = "X-Value";
+        header.baseName = wireName;
         header.name = "xValue";
         response.headers.add(header);
         op.responses.add(response);
@@ -394,6 +399,47 @@ class BetterPHPCodegenTest {
         Map<String, Object> view = responseHeaders("boolean", true);
         assertEquals(List.of(true), only(only(view, "headers"), "arrays").get("booleans"));
         assertEquals(List.of(true), view.get("lists"));
+    }
+
+    private static Object itemExpressionOf(String kind) {
+        return java.util.Objects.requireNonNull(
+                only(only(responseHeaders(kind, true), "headers"), "arrays").get("itemExpression"));
+    }
+
+    @Test
+    void aTextListItemIsOnlyTrimmed() {
+        assertEquals("trim($item)", itemExpressionOf("string"));
+    }
+
+    @Test
+    void anIntegerListItemIsParsedWithItsKind() {
+        assertEquals("self::parseInt('X-Value', 'integer', trim($item))", itemExpressionOf("integer"));
+    }
+
+    @Test
+    void aLongListItemIsParsedWithItsKind() {
+        assertEquals("self::parseInt('X-Value', 'long', trim($item))", itemExpressionOf("long"));
+    }
+
+    @Test
+    void aNumberListItemIsParsedAsAFloat() {
+        assertEquals("self::parseFloat('X-Value', trim($item))", itemExpressionOf("number"));
+    }
+
+    @Test
+    void aBooleanListItemIsParsed() {
+        assertEquals("self::parseBool('X-Value', trim($item))", itemExpressionOf("boolean"));
+    }
+
+    @Test
+    void aListItemEscapesTheWireNameAsTheScalarBranchDoes() {
+        assertEquals("self::parseBool('X-A&#39;B&amp;C', trim($item))",
+                only(only(responseHeaders("boolean", true, "X-A'B&C"), "headers"), "arrays").get("itemExpression"));
+    }
+
+    @Test
+    void aDateTimeListItemIsParsed() {
+        assertEquals("self::parseDateTime('X-Value', trim($item))", itemExpressionOf("date-time"));
     }
 
     @Test

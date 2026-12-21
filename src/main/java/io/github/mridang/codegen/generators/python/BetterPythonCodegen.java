@@ -985,7 +985,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                             property,
                             text -> docText().comment(text),
                             memberDoc,
-                            text -> modelDescriptor().stringLiteral(text)));
+                            text -> modelDescriptor().stringLiteral(text),
+                            model.classname));
         }
     }
 

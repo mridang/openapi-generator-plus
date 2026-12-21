@@ -85,7 +85,7 @@ public sealed class {{clientClassName}} : I{{clientClassName}}
             null,
             SchemeAuthenticatorMap(
 {{#csClientSchemes}}
-                ("{{schemeName}}", {{argName}}){{#separators}},{{/separators}}
+                ("{{schemeName}}", {{argName}}){{{separatorText}}}
 {{/csClientSchemes}}
             ),
             transportOptions,

@@ -67,32 +67,32 @@ func New{{className}}From(headers pkgerrors.ResponseHeaders) (*{{className}}, er
 		values := make({{fieldType}}, 0, len(parts))
 		for _, part := range parts {
 			item := strings.TrimSpace(part)
-{{#textItems}}
+{{#when.textItems}}
 			values = append(values, item)
-{{/textItems}}
-{{#parsedItems}}
+{{/when.textItems}}
+{{#when.parsedItems}}
 			value, err := parse{{className}}{{varName}}(item)
 			if err != nil {
 				return nil, err
 			}
 			values = append(values, value)
-{{/parsedItems}}
+{{/when.parsedItems}}
 		}
 		result.{{fieldName}} = values
 {{/decided.when.isArray}}
 {{#decided.unless.isArray}}
 		raw := headers.Get("{{lowerName}}")
-{{#textScalars}}
+{{#when.textScalars}}
 		value := raw
 		result.{{fieldName}} = &value
-{{/textScalars}}
-{{#parsedScalars}}
+{{/when.textScalars}}
+{{#when.parsedScalars}}
 		value, err := parse{{className}}{{varName}}(raw)
 		if err != nil {
 			return nil, err
 		}
 		result.{{fieldName}} = &value
-{{/parsedScalars}}
+{{/when.parsedScalars}}
 {{/decided.unless.isArray}}
 	}
 {{/goHeaders.all}}

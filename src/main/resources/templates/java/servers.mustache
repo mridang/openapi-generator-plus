@@ -33,14 +33,14 @@ public final class Servers {
      */
     public static final ServerConfiguration SERVER_{{serverIndex}} = new ServerConfiguration(
             "{{{urlLiteral}}}",
-            {{#described}}"{{{.}}}"{{/described}}{{#undescribed}}null{{/undescribed}},
+            {{{descriptionLiteral}}},
             {{#withVariables}}Map.of(
 {{#variables}}                    "{{varName}}", new ServerVariable(
                             "{{{defaultLiteral}}}",
-                            {{#described}}"{{{.}}}"{{/described}}{{#undescribed}}null{{/undescribed}},
+                            {{{descriptionLiteral}}},
                             {{{varEnumValuesLiteral}}}){{end}}
-{{/variables}}            ){{/withVariables}}{{#withoutVariables}}Map.of(){{/withoutVariables}},
-            {{#named}}"{{{.}}}"{{/named}}{{#unnamed}}null{{/unnamed}});
+{{/variables}}            ){{/withVariables}}{{{emptyVariablesMap}}},
+            {{{nameLiteral}}});
 
 {{/javaFiles.servers}}
     /** All server configurations in declaration order. */

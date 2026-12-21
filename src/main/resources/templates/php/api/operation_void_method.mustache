@@ -24,8 +24,8 @@
             {{>api/content_type_fallback}}'{{{vendorExtensions.op.effectiveConsumes}}}',
             null,
 {{>api/operation_auth_argument}}
-            $allowReservedKeys{{#vendorExtensions.phpView.rawBodies}},
-            rawBody: true{{/vendorExtensions.phpView.rawBodies}},
+            $allowReservedKeys,{{#vendorExtensions.phpView.rawBodies}}
+            rawBody: true,{{/vendorExtensions.phpView.rawBodies}}
 {{>per_call_arguments}}
         );
         return $result;

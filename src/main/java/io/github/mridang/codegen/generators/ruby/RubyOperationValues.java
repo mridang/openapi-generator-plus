@@ -5,6 +5,7 @@ import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
@@ -14,6 +15,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -125,7 +127,7 @@ final class RubyOperationValues {
                 ? (Map<?, ?>) op.vendorExtensions.get("op") : Map.of();
         final Map<String, Object> view = new HashMap<>();
         putDocs(view, op, call, decorators);
-        putSignature(view, op, call, decorators);
+        putSignature(view, op, call, decorators, properties);
         putRequest(view, op, call, decorators);
         putTail(view, op, call, decorators, properties);
         putPages(view, call, decorators);
@@ -133,7 +135,7 @@ final class RubyOperationValues {
         for (final List<CodegenParameter> parameters : List.of(
                 op.pathParams, op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
             for (final CodegenParameter parameter : parameters) {
-                parameter.vendorExtensions.put("rubyP", parameter(parameter));
+                parameter.vendorExtensions.put("rubyP", parameter(parameter, Objects.toString(properties.get("moduleName"), "")));
             }
         }
         if (op.bodyParam != null) {
@@ -179,12 +181,15 @@ final class RubyOperationValues {
     }
 
     private void putSignature(final Map<String, Object> view, final CodegenOperation op, final DecidedOperationView call,
-            final Map<?, ?> decorators) {
+            final Map<?, ?> decorators, final Map<String, Object> properties) {
         final boolean choice = op.vendorExtensions.get("hasMultipleConsumes") != null;
         final boolean server = op.servers != null && !op.servers.isEmpty();
+        putRbsParameters(view, call, decorators, properties, choice, server);
+        putMethodForms(view, call, choice, server);
         view.put("choiceBlocks", when(choice));
-        view.put("fixedContentTypes", OptionalBlock.of(choice ? null
-                : String.valueOf(decorators.get("effectiveConsumes") == null ? "" : decorators.get("effectiveConsumes"))));
+        final String effective = String.valueOf(decorators.get("effectiveConsumes") == null ? ""
+                : decorators.get("effectiveConsumes"));
+        view.put("contentTypeArg", choice ? "resolved_content_type" : "'" + effective + "'");
         view.put("serverBlocks", when(server));
         final List<Map<String, Object>> arguments = new ArrayList<>();
         final List<DecidedOperationView.Argument> signature = call.callSignatureNoServer();
@@ -217,9 +222,10 @@ final class RubyOperationValues {
     private static Map<String, Object> optionsRow(final DecidedOperationView.Argument argument, final boolean parameters) {
         final Map<String, Object> row = new HashMap<>();
         row.put("type", argument.get("dataType"));
-        row.put("parameterBlocks", when(parameters));
         final boolean optional = Boolean.TRUE.equals(argument.get("nullable"));
         row.put("optionals", when(optional));
+        row.put("optionDoc", "per-call options: the optional timeout, headers and max_retries"
+                + (parameters ? ", plus the query, header, form and cookie parameters" : ""));
         return row;
     }
 
@@ -327,23 +333,98 @@ final class RubyOperationValues {
         return rows;
     }
 
+    /**
+     * Puts the parameter list of each RBS method form of the operation as one printed text: the call and
+     * page methods, and the stream method (which adds its stream options) and the URL page method (which
+     * adds the page URL). The selector of the content type and the server keyword are decided here too.
+     */
+    private static void putRbsParameters(final Map<String, Object> view, final DecidedOperationView call,
+            final Map<?, ?> decorators, final Map<String, Object> properties, final boolean choice,
+            final boolean server) {
+        final List<String> parts = new ArrayList<>();
+        for (final DecidedOperationView.Argument argument : call.callSignatureNoServer()) {
+            parts.add(rbsArgument(argument.get("rubyRbs"), argument.get("paramName")));
+        }
+        final String arguments = String.join(", ", parts);
+        final String selector = choice ? ", ?request_content_type: String?" : "";
+        final String keyword = server ? ", ?server: " + decorators.get("serverClassName") + "?" : "";
+        final String module = String.valueOf(properties.get("moduleName"));
+        view.put("rbsCallArgs", arguments + selector + keyword);
+        view.put("rbsStreamArgs", arguments + ", ?::" + module + "::StreamOptions? stream_options" + selector + keyword);
+        view.put("rbsPageUrlArgs", arguments + selector + keyword + ", ?page_url: String?");
+    }
+
+    /**
+     * The text of each method form the call template prints: the stream method, the method and its direct
+     * request, the URL-paged request and its page method, and the argument list of each call to a request.
+     * The content type selector and the server keyword are decided here as well.
+     */
+    private static void putMethodForms(final Map<String, Object> view, final DecidedOperationView call,
+            final boolean choice, final boolean server) {
+        final List<String> declared = new ArrayList<>();
+        final List<String> passed = new ArrayList<>();
+        for (final DecidedOperationView.Argument argument : call.callSignatureNoServer()) {
+            declared.add(parameterText(argument));
+            passed.add(Objects.toString(argument.get("paramName"), ""));
+        }
+        final String params = String.join(", ", declared);
+        final String names = String.join(", ", passed);
+        final String selector = choice ? ", request_content_type: nil" : "";
+        final String keyword = server ? ", server: nil" : "";
+        final String selectorArg = choice ? ", request_content_type: request_content_type" : "";
+        final String keywordArg = server ? ", server: server" : "";
+        view.put("streamDeclParams", params + ", stream_options = nil" + selector + keyword);
+        view.put("callDeclParams", params + selector + keyword);
+        view.put("urlPagedDeclParams", params + selector);
+        view.put("pageDeclParams", params + selector + ", page_url: nil");
+        view.put("callArgs", names + selectorArg + keywordArg);
+        view.put("pageCallArgs", names + selectorArg);
+        view.put("pagedContentArg", selectorArg);
+    }
+
+    /** One argument as a method signature declares it, from its decided slot. */
+    private static String parameterText(final DecidedOperationView.Argument argument) {
+        final Object slot = argument.get("decidedSlot");
+        return slot instanceof DecidedArgumentSlot
+                ? Objects.toString(((DecidedArgumentSlot) slot).slotText().get("parameter"), "") : "";
+    }
+
+    /**
+     * One argument of a signature as the signature file writes it: its options type or its value type, each
+     * marked optional when nullable, or no text when the argument has neither.
+     */
+    static String rbsArgument(@Nullable final Object rubyRbs, @Nullable final Object paramName) {
+        if (!(rubyRbs instanceof Map)) {
+            return "";
+        }
+        final Map<?, ?> rbs = (Map<?, ?>) rubyRbs;
+        final String mark = isSet(rbs.get("optionalMarks")) ? "?" : "";
+        final List<?> options = RubyClientValues.list(rbs.get("optionsBlocks"));
+        if (!options.isEmpty()) {
+            return mark + "Options::" + options.get(0) + mark + " options";
+        }
+        final List<?> values = RubyClientValues.list(rbs.get("valueBlocks"));
+        if (!values.isEmpty()) {
+            return values.get(0) + mark + " " + Objects.toString(paramName, "");
+        }
+        return "";
+    }
+
     private void putTail(final Map<String, Object> view, final CodegenOperation op, final DecidedOperationView call,
             final Map<?, ?> decorators, final Map<String, Object> properties) {
         view.put("streamOnlyBlocks", when(call.callStreamOnly()));
         view.put("callBlocks", when(!call.callStreamOnly()));
-        view.put("jsonLinesBlocks", when(!call.callStreamsSse()));
         view.put("returningBlocks", when(call.callReturns()));
         view.put("silentBlocks", when(!call.callReturns()));
         view.put("decodedBlocks", when(!call.callStreamsBinary()));
         view.put("sseBlocks", when(call.callStreamsSse()));
-        view.put("recordSeparatedBlocks", when(call.callStreamRecordSeparated()));
+        view.put("streamInvoke", call.callStreamsSse() ? "invoke_api_for_sse" : "invoke_api_for_json_lines");
+        view.put("recordSeparators", when(call.callStreamRecordSeparated()));
         final boolean typed = call.callStreamTyped() && !decorators.isEmpty();
-        view.put("itemTypes", OptionalBlock.of(typed ? String.valueOf(decorators.get("streamItem")) : null));
-        view.put("untypedItems", when(!typed));
+        view.put("itemLiteral", typed ? "'" + decorators.get("streamItem") + "'" : "nil");
         final boolean terminated = Boolean.TRUE.equals(properties.get("hasSseTerminator"));
-        view.put("terminators", OptionalBlock.of(terminated ? String.valueOf(properties.get("sseTerminator")) : null));
-        view.put("noTerminators", when(!terminated));
-        putAuthenticator(view, call);
+        view.put("terminatorLiteral", terminated ? "'" + properties.get("sseTerminator") + "'" : "nil");
+        putAuthenticator(view, call, properties);
         putSuccess(view, op, call);
         view.put("typedErrorBlocks", when(call.callTypedErrors()));
         final List<Map<String, Object>> errors = new ArrayList<>();
@@ -359,16 +440,17 @@ final class RubyOperationValues {
                 op.operationIdOriginal == null || op.operationIdOriginal.isEmpty()
                         ? String.valueOf(op.operationId)
                         : op.operationIdOriginal));
-        view.put("binaryBlocks", when(call.callStreamsBinary()));
-        view.put("fileReturns", when(op.isResponseFile));
-        view.put("typeReturns", OptionalBlock.of(!op.isResponseFile && call.callReturns() ? op.returnType : null));
-        view.put("noReturns", when(!op.isResponseFile && !call.callReturns()));
+        view.put("invokeMethod", call.callStreamsBinary() ? "invoke_api_for_stream" : "invoke_api_for_result");
+        view.put("returnDoc", op.isResponseFile ? "StringIO"
+                : call.callReturns() ? (op.returnType == null ? "" : op.returnType) : "nil");
     }
 
-    private static void putAuthenticator(final Map<String, Object> view, final DecidedOperationView call) {
+    private static void putAuthenticator(final Map<String, Object> view, final DecidedOperationView call,
+            final Map<?, ?> properties) {
         final boolean named = call.callNamesSchemes();
-        view.put("noAuthBlocks", when(!named && call.callAnonymous()));
-        view.put("defaultAuthBlocks", when(!named && !call.callAnonymous()));
+        final String module = Objects.toString(properties.get("moduleName"), "");
+        view.put("anonymousAuthArg", named ? "" : call.callAnonymous()
+                ? "::" + module + "::Api::BaseApi::NO_AUTH" : "nil");
         List<Map<String, Object>> single = List.of();
         List<Map<String, Object>> combined = List.of();
         if (named && !call.callCombinesSchemes()) {
@@ -398,30 +480,27 @@ final class RubyOperationValues {
     }
 
     private static void putSuccess(final Map<String, Object> view, final CodegenOperation op, final DecidedOperationView call) {
-        List<Map<String, Object>> byStatus = List.of();
+        boolean byStatus = false;
         String type = null;
+        final List<String> pairs = new ArrayList<>();
         if (call.callMultipleSuccesses()) {
             final List<?> responses = list(call.callSuccessResponses());
-            final List<Map<String, Object>> entries = new ArrayList<>();
             for (int i = 0; i < responses.size(); i++) {
                 final Map<?, ?> success = (Map<?, ?>) responses.get(i);
                 final boolean range = Boolean.TRUE.equals(success.get("isRange"));
-                final Map<String, Object> entry = new HashMap<>();
-                entry.put("ranges", OptionalBlock.of(range ? success.get("statusCode") : null));
-                entry.put("codes", OptionalBlock.of(range ? null : success.get("statusCode")));
-                entry.put("returnType", String.valueOf(success.get("returnType")));
-                entry.put("separator", i == responses.size() - 1 ? "" : ", ");
-                entries.add(entry);
+                final String separator = i == responses.size() - 1 ? "" : ", ";
+                final Object code = success.get("statusCode");
+                final String status = code == null ? "" : range ? "'" + code + "'" : String.valueOf(code);
+                pairs.add(status + " => '" + success.get("returnType") + "'" + separator);
             }
-            byStatus = List.of(Map.of("entries", entries));
+            byStatus = true;
         } else if (op.vendorExtensions.get("deserializeReturnType") != null) {
             type = String.valueOf(op.vendorExtensions.get("deserializeReturnType"));
         } else if (call.callReturns()) {
             type = op.returnType;
         }
-        view.put("successMaps", byStatus);
-        view.put("successTypes", OptionalBlock.of(type));
-        view.put("noSuccessTypes", when(byStatus.isEmpty() && type == null));
+        view.put("decodedType", byStatus ? "{ " + String.join("", pairs) + " }"
+                : type == null ? "nil" : "'" + type + "'");
     }
 
     private static void putPages(final Map<String, Object> view, final DecidedOperationView call, final Map<?, ?> decorators) {
@@ -448,14 +527,32 @@ final class RubyOperationValues {
      * @param row the row of the field, extended
      */
     void putOptionRow(final Map<String, Object> row) {
-        row.put("rubyDescriptions", comments(row.get("description")));
+        final List<String> descriptions = comments(row.get("description"));
         row.put("rubyDeprecations", when(isSet(row.get("deprecated"))));
+        final StringBuilder doc = new StringBuilder();
+        for (final String description : descriptions) {
+            doc.append(' ').append(description);
+        }
+        if (isSet(row.get("deprecated"))) {
+            doc.append(" (deprecated)");
+        }
+        row.put("paramDoc", doc.toString());
         final List<Map<String, Object>> examples = new ArrayList<>();
         for (final Object entry : list(row.get("pluralExamples"))) {
             final Map<?, ?> example = (Map<?, ?>) entry;
             examples.add(Map.of("summary", line(example.get("summary")), "value", line(example.get("value"))));
         }
         row.put("rubyExamples", examples);
+    }
+
+    /**
+     * The suffix that freezes a response header value: a list is frozen, a scalar is not.
+     *
+     * @param array whether the header is a list
+     * @return the suffix, or the empty string
+     */
+    static String freezeSuffix(final boolean array) {
+        return array ? "&.freeze" : "";
     }
 
     /**
@@ -479,7 +576,7 @@ final class RubyOperationValues {
             row.put("docType", header.docType());
             row.put("descriptions", OptionalBlock.of(header.hasDescription() ? comment(header.description()) : null));
             row.put("examples", OptionalBlock.of(header.hasExample() ? line(header.example()) : null));
-            row.put("freezes", when(header.isArray()));
+            row.put("freezeSuffix", freezeSuffix(header.isArray()));
             row.put("cookieLists", when(header.isArray() && header.isSetCookie()));
             row.put("splitLists", when(header.isArray() && !header.isSetCookie()));
             row.put("scalars", when(!header.isArray()));
@@ -493,7 +590,7 @@ final class RubyOperationValues {
     private Map<String, Object> parameterDoc(final CodegenParameter parameter) {
         final Map<String, Object> view = new HashMap<>();
         view.put("descriptions", comments(parameter.description));
-        view.put("deprecations", when(parameter.isDeprecated));
+        view.put("deprecatedNote", parameter.isDeprecated ? " (deprecated)" : "");
         final List<Map<String, Object>> examples = new ArrayList<>();
         for (final Object entry : list(parameter.vendorExtensions.get("pluralExamples"))) {
             final Map<?, ?> example = (Map<?, ?>) entry;
@@ -503,10 +600,69 @@ final class RubyOperationValues {
         return view;
     }
 
-    Map<String, Object> parameter(final CodegenParameter parameter) {
+    /**
+     * The expression that reads one parameter from the options and wraps its encoding around it, as a call
+     * prints it. The base64 and UUID encodings are mutually exclusive, and both close with one parenthesis.
+     *
+     * @param paramName the name of the option
+     * @param module the module name of the generated gem
+     * @param base64 whether the value is base64 encoded
+     * @param uuid whether the value is validated as a UUID
+     * @param safeNav whether the option is read with a safe navigation operator
+     * @return the expression
+     */
+    static String valueExpression(final String paramName, final String module, final boolean base64,
+            final boolean uuid, final boolean safeNav) {
+        return encodedValue("options" + (safeNav ? "&" : "") + "." + paramName, module, base64, uuid);
+    }
+
+    /**
+     * Wraps a value read by the given expression in its base64 or UUID encoding, as a call prints it.
+     *
+     * @param read the expression that reads the value
+     * @param module the module name of the generated gem
+     * @param base64 whether the value is base64 encoded
+     * @param uuid whether the value is validated as a UUID
+     * @return the expression
+     */
+    static String encodedValue(final String read, final String module, final boolean base64, final boolean uuid) {
+        final String prefix = "::" + module + "::";
+        return (base64 ? prefix + "ObjectSerializer.encode_base64_param(" : "")
+                + (uuid ? prefix + "ObjectSerializer.validate_uuid(" : "")
+                + read
+                + (base64 || uuid ? ")" : "");
+    }
+
+    /**
+     * The expression that writes one cookie parameter: a content cookie is percent-encoded from its
+     * serialized value, and a styled cookie is serialized with its style.
+     *
+     * @param parameter the cookie parameter
+     * @param module the module name of the generated gem
+     * @param decided the decided parameter, with its content flag
+     * @param style the style of the parameter, or the empty string
+     * @return the expression
+     */
+    static String cookieValue(final CodegenParameter parameter, final String module, final DecidedParameter decided,
+            final String style) {
+        final String prefix = "::" + module + "::";
+        final String option = "options." + Objects.toString(parameter.paramName, "");
+        if (decided.queryContent()) {
+            return prefix + "ValueSerializer.encode_content_cookie(" + prefix + "ObjectSerializer.serialize("
+                    + option + "))";
+        }
+        return prefix + "ValueSerializer.serialize_styled('"
+                + Objects.toString(parameter.vendorExtensions.get("wireLiteral"), "") + "', " + option
+                + ", :cookie, '" + Objects.toString(parameter.dataType, "") + "', nil, '" + style + "', "
+                + parameter.isExplode + ").to_s";
+    }
+
+    Map<String, Object> parameter(final CodegenParameter parameter, final String module) {
         final DecidedParameter decided = (DecidedParameter) parameter.vendorExtensions.get("decided");
         final Map<String, Object> view = parameterDoc(parameter);
         if (decided == null) {
+            view.put("valueExpression", "options." + Objects.toString(parameter.paramName, ""));
+            view.put("cookieValue", "");
             return view;
         }
         view.put("requiredBlocks", when(parameter.required));
@@ -520,16 +676,16 @@ final class RubyOperationValues {
         view.put("allowReserved", String.valueOf(decided.allowReserved()));
         final String format = decided.paramCollectionFormat();
         final boolean formatted = format != null && !format.isEmpty();
-        view.put("collectionFormats", OptionalBlock.of(formatted ? parameter.collectionFormat : null));
-        view.put("noCollectionFormats", when(!formatted));
+        view.put("collectionFormatLiteral", formatted ? ":" + parameter.collectionFormat : "nil");
         view.put("style", parameter.style == null ? "" : parameter.style);
         final boolean path = parameter.isPathParam;
         final boolean base64 = path ? parameter.isByteArray : decided.paramByteArray();
         final boolean uuid = !base64 && parameter.isUuid;
-        view.put("base64Marks", when(base64));
-        view.put("uuidMarks", when(uuid));
-        view.put("wrapMarks", when(base64 || uuid));
-        view.put("safeNavMarks", when(parameter.isFormParam && parameter.required));
+        final boolean safeNav = parameter.isFormParam && parameter.required;
+        view.put("valueExpression", valueExpression(Objects.toString(parameter.paramName, ""), module, base64, uuid,
+                safeNav));
+        view.put("pathValue", encodedValue(Objects.toString(parameter.paramName, ""), module, base64, uuid));
+        view.put("cookieValue", cookieValue(parameter, module, decided, Objects.toString(parameter.style, "")));
         view.put("contentValues", when(decided.queryContent()));
         view.put("styledValues", when(!decided.queryContent()));
         view.put("reservedPaths", when(!decided.queryContent() && decided.pathAllowReserved()));
@@ -568,8 +724,7 @@ final class RubyOperationValues {
                         "expression", "options&." + header.option().getterName()));
             }
             parts = List.of(Map.ofEntries(
-                    Map.entry("contentTypes", OptionalBlock.of(OptionalBlock.isSet(type) ? type : null)),
-                    Map.entry("noContentTypes", when(!OptionalBlock.isSet(type))),
+                    Map.entry("untypedContentType", OptionalBlock.isSet(type) ? "'" + type + "'" : "nil"),
                     Map.entry("typed", when(typeOption != null)),
                     Map.entry("untyped", when(typeOption == null)),
                     Map.entry("typeOption", typeOption == null ? "" : "options&." + typeOption.getterName()),

@@ -36,6 +36,18 @@ final class RubyModelValues {
         return value == null ? "" : String.valueOf(value);
     }
 
+    /**
+     * The type an attribute reader declares: the stored type, with a question mark when the value may be nil
+     * or the field may be omitted.
+     *
+     * @param storedType the stored signature type
+     * @param marked whether the reader takes the question mark
+     * @return the declared type
+     */
+    static String readerType(@Nullable final Object storedType, final boolean marked) {
+        return text(storedType) + (marked ? "?" : "");
+    }
+
     private List<String> comments(@Nullable final Object value) {
         return OptionalBlock.of(isSet(value) ? doc.comment(text(value)) : null);
     }
@@ -65,8 +77,7 @@ final class RubyModelValues {
         view.put("parentFiles", OptionalBlock.of(isSet(parentFile) ? parentFile : null));
         putDocs(view, model, decided);
         final String parent = decided.parent();
-        view.put("plainStructs", when(!isSet(parent)));
-        view.put("parents", OptionalBlock.of(isSet(parent) ? parent : null));
+        view.put("superclass", isSet(parent) ? parent : "Dry::Struct");
         view.put("enumerations", OptionalBlock.of(decided.enumeration() ? enumeration(model, decided) : null));
         view.put("exclusiveUnions", when(decided.exclusiveUnion()));
         view.put("inclusiveUnions", when(decided.inclusiveUnion()));
@@ -100,8 +111,8 @@ final class RubyModelValues {
     private Map<String, Object> enumeration(final CodegenModel model, final DecidedModel decided) {
         final Map<String, Object> view = new HashMap<>();
         view.put("typeName", decided.typeName());
-        view.put("descriptions", comments(model.description));
-        view.put("undescribed", when(!isSet(model.description)));
+        view.put("docLine", isSet(model.description)
+                ? text(doc.comment(text(model.description))) : "Enumeration of allowed values for " + model.classname + ".");
         view.put("members", members(decided));
         view.put("rawType", text(decided.rawType()));
         return view;
@@ -128,10 +139,8 @@ final class RubyModelValues {
         final List<Map<String, Object>> classes = new ArrayList<>();
         for (final DecidedModel.Variant variant : decided.variants()) {
             final Map<String, Object> row = new HashMap<>();
-            row.put("freeForms", when(variant.freeForm()));
-            row.put("anyTypeNames", when(!variant.freeForm() && variant.anyType()));
-            row.put("typeNames", OptionalBlock.of(
-                    variant.freeForm() || variant.anyType() ? null : text(variant.compactTypeText())));
+            row.put("typeText", variant.freeForm() ? "Object"
+                    : variant.anyType() ? "AnyType" : text(variant.compactTypeText()));
             row.put("byteScalars", when(variant.bytesScalar()));
             row.put("byteLists", when(variant.bytesList()));
             row.put("named", when(!isSet(variant.bytesKind())));
@@ -176,8 +185,7 @@ final class RubyModelValues {
             final DecidedModel.Field field = fields.get(i);
             rows.add(Map.of("name", text(field.name()), "typeText", text(field.typeText()),
                     "separator", separator(i, fields.size(), ", "),
-                    "storedSignatureType", text(field.storedSignatureType()),
-                    "nullableMarks", when(field.nullable())));
+                    "readerType", readerType(field.storedSignatureType(), field.nullable())));
             final Shape shape = field.shape();
             if (shape != null && shape.bytes()) {
                 formats.add(format(field, Format.BYTE));
@@ -192,31 +200,30 @@ final class RubyModelValues {
 
     /** The wire formats a formats hash can name; the template holds how each is written. */
     enum Format {
-        BYTE("byteFormats"),
-        UUID("uuidFormats"),
-        URI("uriFormats"),
-        IPV4("ipv4Formats"),
-        IPV6("ipv6Formats"),
-        DECIMAL("decimalFormats"),
-        INT32("int32Formats"),
-        LIST_BYTE("listByteFormats"),
-        LIST_UUID("listUuidFormats"),
-        MAP_BYTE("mapByteFormats"),
-        MAP_UUID("mapUuidFormats");
+        BYTE("byte"),
+        UUID("uuid"),
+        URI("uri"),
+        IPV4("ipv4"),
+        IPV6("ipv6"),
+        DECIMAL("decimal"),
+        INT32("int32"),
+        LIST_BYTE("byte[]"),
+        LIST_UUID("uuid[]"),
+        MAP_BYTE("byte{}"),
+        MAP_UUID("uuid{}");
 
-        private final String key;
+        /** The spelling of the format in the formats hash of a model class. */
+        private final String spelling;
 
-        Format(final String key) {
-            this.key = key;
+        Format(final String spelling) {
+            this.spelling = spelling;
         }
     }
 
     private static Map<String, Object> format(final DecidedModel.Field field, final Format format) {
         final Map<String, Object> row = new HashMap<>();
         row.put("name", text(field.name()));
-        for (final Format kind : Format.values()) {
-            row.put(kind.key, when(kind == format));
-        }
+        row.put("spelling", format.spelling);
         return row;
     }
 
@@ -321,6 +328,7 @@ final class RubyModelValues {
             open = List.of(additional(decided));
         }
         view.put("additionals", open);
+        view.put("knownSuffix", isSet(additional) ? " + [:additional_properties]" : "");
     }
 
     private static Map<String, Object> additional(final DecidedModel decided) {
@@ -337,9 +345,8 @@ final class RubyModelValues {
         }
         view.put("types", types);
         final boolean any = shape != null && shape.any();
-        view.put("untypedValues", when(any));
-        view.put("typedValues", OptionalBlock.of(any ? null : text(decided.additionalSignatureType())));
-        view.put("nullableMarks", when(shape != null && !any && shape.nullable()));
+        final boolean valueMark = shape != null && !any && shape.nullable();
+        view.put("valueType", (any ? "untyped" : text(decided.additionalSignatureType())) + (valueMark ? "?" : ""));
         return view;
     }
 
@@ -363,21 +370,23 @@ final class RubyModelValues {
         row.put("wireLiteral", text(field.wireLiteral()));
         row.put("typeText", text(field.typeText()));
         row.put("storedSignatureType", text(field.storedSignatureType()));
-        row.put("optionalMarks", when(!field.required()));
+        row.put("readerType", readerType(field.storedSignatureType(), !field.required()));
         row.put("deprecations", when(field.deprecated()));
         row.put("readOnlyBlocks", when(field.readOnly()));
         row.put("writeOnlyBlocks", when(field.writeOnly()));
         row.put("emptyDefaults", OptionalBlock.of(field.emptyDefault() ? text(field.unfrozenDefaultText()) : null));
         final boolean tuple = field.shape() != null && field.shape().tuple();
         row.put("instanceTypes", when(tuple));
-        row.put("anyTypes", when(!tuple && (!field.required() || field.nullable())));
-        row.put("requiredTypes", when(!tuple && field.required() && !field.nullable()));
-        row.put("optionalTypes", when(!field.required() || (tuple && field.nullable())));
-        row.put("omittableTypes", when(!field.required()));
+        final boolean any = !tuple && (!field.required() || field.nullable());
+        final boolean required = !tuple && field.required() && !field.nullable();
+        final boolean optional = !field.required() || (tuple && field.nullable());
+        final boolean omittable = !field.required();
         final String declared = field.defaultText();
         final boolean defaulted = isSet(declared);
-        row.put("storedDefaults", when(defaulted && field.emptyDefault()));
-        row.put("literalDefaults", OptionalBlock.of(defaulted && !field.emptyDefault() ? declared : null));
+        row.put("attributeTail", (any ? "Types::Any" : "") + (required ? "Types::Required" : "")
+                + (optional ? ".optional" : "") + (omittable ? ".meta(omittable: true)" : "")
+                + (defaulted && field.emptyDefault() ? ".default(" + text(field.name()) + "_default.freeze)" : "")
+                + (defaulted && !field.emptyDefault() ? ".default(" + declared + ")" : ""));
         return row;
     }
 }

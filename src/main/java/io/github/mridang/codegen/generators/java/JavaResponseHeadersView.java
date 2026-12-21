@@ -27,29 +27,29 @@ public final class JavaResponseHeadersView {
     }
 
     /** One item when a header value is parsed. */
-    public List<Boolean> parser() {
-        return when(headers.usesParser());
+    public boolean parserFlag() {
+        return headers.usesParser();
     }
 
     /** One item when a header is a decimal. */
-    public List<Boolean> decimal() {
-        return when(headers.usesDecimal());
+    public boolean decimalFlag() {
+        return headers.usesDecimal();
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(headers);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(headers, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(headers);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(headers, this);
     }
 
 
     /** One item when a header is a list. */
-    public List<Boolean> array() {
-        return when(headers.hasArray());
+    public boolean arrayFlag() {
+        return headers.hasArray();
     }
 
 
@@ -59,8 +59,8 @@ public final class JavaResponseHeadersView {
 
 
     /** One item when a header is an int32. */
-    public List<Boolean> integer() {
-        return when(headers.usesInteger());
+    public boolean integer() {
+        return headers.usesInteger();
     }
 
 

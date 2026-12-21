@@ -57,11 +57,11 @@ class RustModelViewTest {
     @Test
     void anObjectIsAStruct() {
         final RustModelView view = view(struct(string(null)));
-        assertEquals(YES, view.struct());
+        assertEquals(true, view.struct());
         assertEquals(NO, view.when().getOrDefault("positional", List.of()));
-        assertEquals(NO, view.exclusiveUnion());
-        assertEquals(NO, view.baseUnion());
-        assertEquals(NO, view.inclusiveUnion());
+        assertEquals(false, view.exclusiveUnionShape());
+        assertEquals(false, view.baseUnion());
+        assertEquals(false, view.inclusiveUnionShape());
         assertEquals(List.of(), view.enumerations());
         assertEquals(1, view.decided().size());
     }
@@ -70,7 +70,7 @@ class RustModelViewTest {
     void anEnumIsAnEnumeration() {
         final RustModelView view = view(enumOf("on", "off"));
         assertEquals(1, view.enumerations().size());
-        assertEquals(NO, view.struct());
+        assertEquals(false, view.struct());
     }
 
     @Test
@@ -83,9 +83,9 @@ class RustModelViewTest {
         final ComposedSchema union = new ComposedSchema();
         union.setOneOf((List) List.of(ref("Left"), string(null)));
         final RustModelView view = view(union);
-        assertEquals(YES, view.exclusiveUnion());
-        assertEquals(YES, view.plainUnion());
-        assertEquals(NO, view.mappedUnion());
+        assertEquals(true, view.exclusiveUnionShape());
+        assertEquals(true, view.plainUnion());
+        assertEquals(false, view.mappedUnion());
         assertEquals(YES, view.unless().getOrDefault("discriminatorDefault", List.of()));
         assertEquals(List.of(), view.defaultVariants());
         assertEquals(2, view.decodedVariants().size());
@@ -96,15 +96,15 @@ class RustModelViewTest {
     void anAnyOfIsAnInclusiveUnion() {
         final ComposedSchema union = new ComposedSchema();
         union.setAnyOf((List) List.of(ref("Left"), ref("Right")));
-        assertEquals(YES, view(union).inclusiveUnion());
+        assertEquals(true, view(union).inclusiveUnionShape());
     }
 
     @Test
     void theImportsAreOptional() {
         final RustModelView view = view(struct(string(null)));
-        assertEquals(NO, view.imports());
+        assertEquals(NO, view.when().getOrDefault("importsFlag", java.util.List.of()));
         model.vendorExtensions.put("hasModelImportLines", true);
-        assertEquals(YES, view.imports());
+        assertEquals(YES, view.when().getOrDefault("importsFlag", java.util.List.of()));
     }
 
     @Test
@@ -120,32 +120,42 @@ class RustModelViewTest {
     @Test
     void theModelTextIsOptional() {
         final RustModelView view = view(struct(string(null)));
-        assertEquals(YES, view.undescribed());
+        assertEquals(true, view.undescribed());
         assertEquals(List.of(), view.descriptions());
         assertEquals(List.of(), view.externalDocs());
         model.description = "one\ntwo";
         model.externalDocumentation = new ExternalDocumentation().url("https://example.com").description("Docs");
-        assertEquals(NO, view.undescribed());
+        assertEquals(false, view.undescribed());
         assertEquals(List.of("one\n/// two"), view.descriptions());
         assertEquals(List.of(Map.of("url", "https://example.com", "descriptionLine", "Docs")), view.externalDocs());
     }
 
     @Test
+    void theDeriveListsFollowTheFlags() {
+        final RustModelView view = view(struct(string(null)));
+        assertEquals("Eq, Hash, ", view.hashDerives());
+        assertEquals(
+                "Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize",
+                view.modelDerives());
+        assertEquals(false, view(struct(primitive("string", "password"))).modelDerives().contains("Debug"));
+    }
+
+    @Test
     void aStructWithoutDefaultsDerivesDefault() {
         final RustModelView view = view(struct(string(null)));
-        assertEquals(YES, view.defaultDerive());
-        assertEquals(NO, view.writtenDefault());
+        assertEquals(YES, view.when().getOrDefault("defaultDerive", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("writtenDefault", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("hasFields", List.of()));
         assertEquals(1, view.declaredFields().size());
         assertEquals(YES, view.when().getOrDefault("hashable", List.of()));
-        assertEquals(NO, view.deprecations());
+        assertEquals(false, view.deprecations());
     }
 
     @Test
     void aSchemaDefaultWritesTheDefaultImpl() {
         final RustModelView view = view(struct(withDefault(primitive("boolean", null), true)));
-        assertEquals(NO, view.defaultDerive());
-        assertEquals(YES, view.writtenDefault());
+        assertEquals(NO, view.when().getOrDefault("defaultDerive", java.util.List.of()));
+        assertEquals(YES, view.when().getOrDefault("writtenDefault", java.util.List.of()));
     }
 
     @Test
@@ -158,17 +168,27 @@ class RustModelViewTest {
     }
 
     @Test
+    void anOpenBytesAdditionalPropertyIsDecodedFromBase64() {
+        final Schema<?> open = struct(string(null));
+        open.setAdditionalProperties(primitive("string", "byte"));
+        assertEquals(", deserialize_with = \"super::base64_serde::map::deserialize\"", view(open).additionalPropertiesDeserializer());
+        final Schema<?> plain = struct(string(null));
+        plain.setAdditionalProperties(string(null));
+        assertEquals("", view(plain).additionalPropertiesDeserializer());
+    }
+
+    @Test
     void additionalPropertiesOpenTheStruct() {
         final Schema<?> open = struct(string(null));
         open.setAdditionalProperties(primitive("string", "byte"));
         final RustModelView view = view(open);
         assertEquals(YES, view.when().getOrDefault("openProperties", List.of()));
-        assertEquals(YES, view.additionalBytesAttribute());
-        assertEquals(YES, view.openBytes());
-        assertEquals(NO, view.openPlain());
+        assertEquals(YES, view.when().getOrDefault("additionalBytesAttribute", java.util.List.of()));
+        assertEquals(YES, view.when().getOrDefault("openBytes", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("openPlain", java.util.List.of()));
         final Schema<?> plain = struct(string(null));
         plain.setAdditionalProperties(string(null));
-        assertEquals(YES, view(plain).openPlain());
+        assertEquals(YES, view(plain).when().getOrDefault("openPlain", java.util.List.of()));
     }
 
     @Test
@@ -177,12 +197,13 @@ class RustModelViewTest {
         assertEquals(YES, view.when().getOrDefault("hasSecrets", List.of()));
         assertEquals(NO, view.unless().getOrDefault("hasSecrets", List.of()));
         assertEquals(YES, view.debugFields().get(0).get("masked"));
+        assertEquals("&\"***\"", view.debugFields().get(0).get("value"));
         assertEquals(YES, view(struct(string(null))).unless().getOrDefault("hasSecrets", List.of()));
     }
 
     @Test
     void aMapSchemaValueIsNotAUnion() {
-        assertEquals(NO, view(struct(map(string(null)))).exclusiveUnion());
+        assertEquals(false, view(struct(map(string(null)))).exclusiveUnionShape());
     }
 
     @Test
@@ -190,4 +211,11 @@ class RustModelViewTest {
         assertEquals("kind", view(io.github.mridang.codegen.generators.helpers.ModelFixtures
                 .oneOf("kind", ref("Left"), ref("Right"))).tagKey());
     }
+
+    @Test
+    void aSecretFieldIsShownAsMaskedAndAPlainOneByName() {
+        final RustModelView plain = view(struct(string(null)));
+        assertEquals("&self." + plain.declaredFields().get(0).name(), plain.debugFields().get(0).get("value"));
+    }
+
 }

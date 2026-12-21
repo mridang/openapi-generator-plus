@@ -89,8 +89,8 @@ class JavaDocsViewTest {
         scoped.vendorExtensions.put("op", Map.of("hasScopeSummary", true, "scopeSummary", "read"));
         final CodegenOperation open = new CodegenOperation();
         data.put("apiInfo", Map.of("apis", List.of(Map.of("operations", Map.of("operation", List.of(scoped, open))))));
-        assertEquals(List.of("read"), view.scopeRows().get(0).get("scoped"));
-        assertEquals(YES, view.scopeRows().get(1).get("unscoped"));
+        assertEquals("read", view.scopeRows().get(0).get("scopeText"));
+        assertEquals("none", view.scopeRows().get(1).get("scopeText"));
         assertEquals(1, view.firstCalls().size());
     }
 
@@ -108,5 +108,16 @@ class JavaDocsViewTest {
         property.dataType = "Long";
         model.vars.add(property);
         assertEquals(List.of("Long"), view.modelExamples().get(0).get("plainTypes"));
+    }
+
+    @Test
+    void aPageCursorIsTheCursorTypeOfATokenPageAndVoidOfALinkPage() {
+        final CodegenOperation token = new CodegenOperation();
+        token.vendorExtensions.put("op", Map.of("pagination", Map.of("isToken", true, "cursorType", "String")));
+        assertEquals("String", JavaDocsView.snippet(token, null).get("pageCursorType"));
+        final CodegenOperation link = new CodegenOperation();
+        link.vendorExtensions.put("op", Map.of("pagination", Map.of("isLink", true)));
+        assertEquals("Void", JavaDocsView.snippet(link, null).get("pageCursorType"));
+        assertEquals("", JavaDocsView.snippet(new CodegenOperation(), null).get("pageCursorType"));
     }
 }

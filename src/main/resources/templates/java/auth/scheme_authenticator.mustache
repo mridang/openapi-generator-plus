@@ -29,10 +29,10 @@ public final class {{className}} extends {{baseClass}} {
      * Creates an authenticator for the {@code {{schemeName}}} security scheme.
      *
 {{#credentials}}
-     * @param {{name}} the {{name}} credential{{#environmentNames}}; when {@code null} it is read from the {@code {{.}}} environment variable{{/environmentNames}}
+     * @param {{name}} {{{credentialDoc}}}
 {{/credentials}}
      */
-    public {{className}}({{#credentials}}{{lead}}{{#nullables}}@Nullable {{/nullables}}{{type}} {{name}}{{/credentials}}) {
+    public {{className}}({{#credentials}}{{lead}}{{{nullMark}}}{{type}} {{name}}{{/credentials}}) {
         this({{#credentials}}{{name}}, {{/credentials}}System.getenv());
     }
 
@@ -42,11 +42,11 @@ public final class {{className}} extends {{baseClass}} {
      * @param host the API base URL (never read from the environment)
      */
     public {{className}}(String host) {
-        this(host{{#credentials}}{{#laterArguments}}, null{{/laterArguments}}{{/credentials}}, System.getenv());
+        this(host{{#credentials}}{{{laterNull}}}{{/credentials}}, System.getenv());
     }
 
     /* Package-private so a test can supply the environment instead of the process one. */
-    {{className}}({{#credentials}}{{#nullables}}@Nullable {{/nullables}}{{type}} {{name}}, {{/credentials}}Map<String, String> environment) {
+    {{className}}({{#credentials}}{{{nullMark}}}{{type}} {{name}}, {{/credentials}}Map<String, String> environment) {
         super({{#baseArguments}}{{lead}}{{{value}}}{{/baseArguments}});
     }
 {{#environmentReaders}}
@@ -97,7 +97,7 @@ import javax.annotation.Nullable;
  * <p>Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
 {{/deprecationNotes}}
  */
-public final class {{className}} extends BaseAuthenticator{{#digestParts}} implements ChallengeAuthenticator{{/digestParts}} {
+public final class {{className}} extends BaseAuthenticator{{{implementsChallenge}}} {
 {{#metadataConstants}}
     /** The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme. */
     public static final String METADATA_URL = "{{{oauth2MetadataUrlLiteral}}}";
@@ -109,10 +109,10 @@ public final class {{className}} extends BaseAuthenticator{{#digestParts}} imple
      * Creates an authenticator for the {@code {{schemeName}}} security scheme.
      *
 {{#credentials}}
-     * @param {{name}} the {{name}} credential{{#environmentNames}}; when {@code null} it is read from the {@code {{.}}} environment variable{{/environmentNames}}
+     * @param {{name}} {{{credentialDoc}}}
 {{/credentials}}
      */
-    public {{className}}({{#credentials}}{{lead}}{{#nullables}}@Nullable {{/nullables}}{{type}} {{name}}{{/credentials}}) {
+    public {{className}}({{#credentials}}{{lead}}{{{nullMark}}}{{type}} {{name}}{{/credentials}}) {
         this({{#credentials}}{{name}}, {{/credentials}}System.getenv());
     }
 
@@ -122,7 +122,7 @@ public final class {{className}} extends BaseAuthenticator{{#digestParts}} imple
      * @param host the API base URL (never read from the environment)
      */
     public {{className}}(String host) {
-        this(host{{#credentials}}{{#laterArguments}}, null{{/laterArguments}}{{/credentials}}, System.getenv());
+        this(host{{#credentials}}{{{laterNull}}}{{/credentials}}, System.getenv());
     }
 
 {{#bearerParts}}
@@ -139,7 +139,7 @@ public final class {{className}} extends BaseAuthenticator{{#digestParts}} imple
 
 {{/bearerParts}}
     /* Package-private so a test can supply the environment instead of the process one. */
-    {{className}}({{#credentials}}{{#nullables}}@Nullable {{/nullables}}{{type}} {{name}}, {{/credentials}}Map<String, String> environment) {
+    {{className}}({{#credentials}}{{{nullMark}}}{{type}} {{name}}, {{/credentials}}Map<String, String> environment) {
         this.delegate = new {{baseClass}}({{#baseArguments}}{{lead}}{{{value}}}{{/baseArguments}});
     }
 

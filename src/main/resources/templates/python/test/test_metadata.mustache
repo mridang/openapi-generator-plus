@@ -589,9 +589,9 @@ class TestEveryOperationTakesOptions:
         (
             '{{apiPackage}}.{{classFilename}}',
             '{{classname}}',
-            '{{operationId}}{{#pyStreamOnly}}_stream{{/pyStreamOnly}}',
+            '{{operationId}}{{{streamSuffix}}}',
             '{{vendorExtensions.op.optionsClassName}}',
-            {{#pyCallSettingsOnly}}True{{/pyCallSettingsOnly}}{{#pyCallSettingsOnlyOff}}False{{/pyCallSettingsOnlyOff}},
+            {{{pyCallSettingsOnlyText}}},
         ),
 {{/pyOperations}}
 {{/pySdk.groups}}

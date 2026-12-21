@@ -39,6 +39,36 @@ class RustSchemaErrorViewTest {
     }
 
     @Test
+    void theParentConversionIsTheOneOfTheParentKind() {
+        schema.put("parentClassName", "ClientException");
+        assertEquals("", view.statusErrorConversion());
+        schema.put("parentIsApi", true);
+        assertEquals("Some(base.clone())", view.statusErrorConversion());
+        schema.clear();
+        schema.put("parentClassName", "ClientException");
+        schema.put("parentIsClient", true);
+        assertEquals("ClientException::try_from(base.clone()).ok()", view.statusErrorConversion());
+        schema.put("parentIsClient", false);
+        schema.put("parentIsServer", true);
+        assertEquals("ServerException::try_from(base.clone()).ok()", view.statusErrorConversion());
+    }
+
+    @Test
+    void aParentUnderAFamilyIsReachedThroughTheFamilyError() {
+        schema.put("parentClassName", "NotFoundException");
+        schema.put("parentUnderClient", true);
+        assertEquals("ClientException::try_from(base.clone())\n            .ok()\n"
+                + "            .and_then(|client_error| NotFoundException::try_from(client_error).ok())",
+                view.statusErrorConversion());
+        schema.clear();
+        schema.put("parentClassName", "NotFoundException");
+        schema.put("parentUnderServer", true);
+        assertEquals("ServerException::try_from(base.clone())\n            .ok()\n"
+                + "            .and_then(|server_error| NotFoundException::try_from(server_error).ok())",
+                view.statusErrorConversion());
+    }
+
+    @Test
     void theStatusesAreOneList() {
         schema.put("statuses", List.of("400", "4XX"));
         assertEquals("400, 4XX", view.statusList());

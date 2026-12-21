@@ -49,8 +49,17 @@ class JavaOptionsViewTest {
     @Test
     void theDocumentationIsTheDescriptionOrTheName() {
         assertEquals(List.of("Size."), decided(Map.of("description", "Size.")).get("descriptionDocs"));
-        assertEquals(YES, decided(Map.of()).get("undescribedDocs"));
+        assertEquals("Size.", decided(Map.of("description", "Size.", "paramName", "size")).get("paramDoc"));
+        assertEquals("the {@code size} parameter", decided(Map.of("paramName", "size")).get("paramDoc"));
         assertEquals(YES, decided(Map.of("deprecated", true)).get("deprecatedMarks"));
+    }
+
+    @Test
+    void aNullableRequiredParameterWritesItsNullMarkAndDocSuffix() {
+        assertEquals("@Nullable ", decided(Map.of("requiredNullable", true)).get("nullMark"));
+        assertEquals(", or {@code null}", decided(Map.of("requiredNullable", true)).get("nullDoc"));
+        assertEquals("", decided(Map.of()).get("nullMark"));
+        assertEquals("", decided(Map.of()).get("nullDoc"));
     }
 
     @Test

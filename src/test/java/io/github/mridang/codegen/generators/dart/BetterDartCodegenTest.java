@@ -918,10 +918,10 @@ class BetterDartCodegenTest {
     assertThat(parameterExtensions(p -> p.vendorExtensions.put("op", Map.of("optionsParamRequired", true))))
         .containsEntry("dartUnguarded", List.of())
         .containsEntry("dartGuarded", List.of(true))
-        .containsEntry("dartOptionsChecks", List.of());
+        .containsEntry("dartOptionsGuard", "");
     assertThat(parameterExtensions(p -> p.required = true))
         .containsEntry("dartGuarded", List.of(true))
-        .containsEntry("dartOptionsChecks", List.of(true));
+        .containsEntry("dartOptionsGuard", "options != null && ");
   }
 
   @Test
@@ -939,9 +939,9 @@ class BetterDartCodegenTest {
         .containsEntry("dartFormPresence", List.of());
     assertThat(parameterExtensions(p -> {}))
         .containsEntry("dartFormGuarded", List.of(true))
-        .containsEntry("dartFormOptionsChecks", List.of());
+        .containsEntry("dartFormOptionsGuard", "");
     assertThat(parameterExtensions(p -> p.vendorExtensions.put("param", Map.of("optionsNullable", true))))
-        .containsEntry("dartFormOptionsChecks", List.of(true));
+        .containsEntry("dartFormOptionsGuard", "options != null && ");
   }
 
   private static Map<String, Object> check(final List<String> missing, final List<String> nulls,
@@ -1131,7 +1131,19 @@ class BetterDartCodegenTest {
       codegen.processOpts();
       assertThat((List<?>) codegen.additionalProperties().get("dartTests")).hasSize(on ? 1 : 0);
       assertThat((List<?>) codegen.additionalProperties().get("dartExamples")).hasSize(on ? 1 : 0);
+      assertThat(codegen.additionalProperties().get("dartExamplePhonyTargets"))
+          .isEqualTo(on ? " examples examples-run" : "");
+      assertThat(codegen.additionalProperties().get("dartTestsScope")).isEqualTo(on ? " and test/" : "");
     }
+  }
+
+  @Test
+  @DisplayName("the options guard and the test directory name are written only when their flag is set")
+  void guardAndTestsScopeTexts() {
+    assertThat(BetterDartCodegen.optionsGuard(true)).isEqualTo("options != null && ");
+    assertThat(BetterDartCodegen.optionsGuard(false)).isEmpty();
+    assertThat(BetterDartCodegen.testsScope(true)).isEqualTo(" and test/");
+    assertThat(BetterDartCodegen.testsScope(false)).isEmpty();
   }
 
   @Test

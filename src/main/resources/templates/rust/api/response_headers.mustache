@@ -57,9 +57,9 @@ impl {{className}} {
                     raw.split(',')
                         .map(|item| {
                             let item = item.trim();
-{{#fromStr}}
+{{#when.fromStr}}
                             item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireName}}}", "{{kind}}", item))
-{{/fromStr}}
+{{/when.fromStr}}
 {{#decided.when.isNumber}}
                             item.parse::<{{{itemDataType}}}>()
                                 .ok()
@@ -86,9 +86,9 @@ impl {{className}} {
                 .get("{{{wireName}}}")
                 .as_deref()
                 .map(|item| {
-{{#fromStr}}
+{{#when.fromStr}}
                     item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireName}}}", "{{kind}}", item))
-{{/fromStr}}
+{{/when.fromStr}}
 {{#decided.when.isNumber}}
                     item.parse::<{{{itemDataType}}}>()
                         .ok()
@@ -127,15 +127,15 @@ impl {{className}} {
         self.{{varName}}.as_deref()
     }
 {{/decided.when.isArray}}
-{{#textGetters}}
+{{#when.textGetters}}
     pub fn {{varName}}(&self) -> Option<&str> {
         self.{{varName}}.as_deref()
     }
-{{/textGetters}}
-{{#valueGetters}}
+{{/when.textGetters}}
+{{#when.valueGetters}}
     pub fn {{varName}}(&self) -> Option<{{{fieldType}}}> {
         self.{{varName}}
     }
-{{/valueGetters}}
+{{/when.valueGetters}}
 {{/rustHeaders.headers}}
 }

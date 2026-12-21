@@ -103,13 +103,22 @@ public final class SwiftRequestParameter {
     }
 
     /** One item when a required text path value is checked. */
-    public List<Boolean> textPathGuards() {
-        return when(parameter.required && parameter.isString);
+    public boolean textPathGuards() {
+        return parameter.required && parameter.isString;
     }
 
     /** One item when a required date path value is checked. */
-    public List<Boolean> datePathGuards() {
-        return when(parameter.required && parameter.isDate);
+    public boolean datePathGuards() {
+        return parameter.required && parameter.isDate;
+    }
+
+    /** The condition of each emptiness check: a nullable value is refused only when it is empty text. */
+    public String emptyGuardCondition() {
+        return emptyGuardCondition(decided().queryRequiredNullable(), parameter.paramName);
+    }
+
+    static String emptyGuardCondition(boolean nullable, String name) {
+        return nullable ? "options." + name + "?.isEmpty != true" : "!options." + name + ".isEmpty";
     }
 
     /** One item for each emptiness check of a required options value. */
@@ -122,12 +131,12 @@ public final class SwiftRequestParameter {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(decided());
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided(), this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided());
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided(), this);
     }
 
 
@@ -141,6 +150,16 @@ public final class SwiftRequestParameter {
         return when(!content());
     }
 
+    /** The call that keeps the reserved characters of a path value, written before the value; nothing otherwise. */
+    public String reservedValueOpen() {
+        return decided().pathAllowReserved() ? "ValueSerializer.allowReservedInPath(" : "";
+    }
+
+    /** The closing parenthesis of the call that keeps the reserved characters of a path value; nothing otherwise. */
+    public String reservedValueClose() {
+        return decided().pathAllowReserved() ? ")" : "";
+    }
+
 
 
     private boolean plainQuery() {
@@ -148,23 +167,23 @@ public final class SwiftRequestParameter {
     }
 
     /** One item when the query value is read from options that may be absent. */
-    public List<Boolean> absentOptionsQueries() {
-        return when(plainQuery() && !optionsRequired());
+    public boolean absentOptionsQueries() {
+        return plainQuery() && !optionsRequired();
     }
 
     /** One item when the query value is read from required options and is itself required. */
-    public List<Boolean> requiredQueries() {
-        return when(plainQuery() && direct());
+    public boolean requiredQueries() {
+        return plainQuery() && direct();
     }
 
     /** One item when the query value is an optional field of required options. */
-    public List<Boolean> optionalQueries() {
-        return when(plainQuery() && optionsRequired() && !parameter.required);
+    public boolean optionalQueries() {
+        return plainQuery() && optionsRequired() && !parameter.required;
     }
 
     /** One item when the query value may be sent empty. */
-    public List<Boolean> emptyValueQueries() {
-        return when(plainQuery() && parameter.isAllowEmptyValue);
+    public boolean emptyValueQueries() {
+        return plainQuery() && parameter.isAllowEmptyValue;
     }
 
     /** One item when the query value is written as a deep object. */
@@ -185,8 +204,8 @@ public final class SwiftRequestParameter {
     }
 
     /** One item when a header or cookie is written without unwrapping anything. */
-    public List<Boolean> directWrites() {
-        return when(direct());
+    public boolean directWrites() {
+        return direct();
     }
 
     /** One item when a header or cookie is an optional field of required options. */
@@ -195,14 +214,14 @@ public final class SwiftRequestParameter {
     }
 
     /** One item when a header or cookie is read from options that may be absent. */
-    public List<Boolean> absentOptionsWrites() {
-        return when(!optionsRequired());
+    public boolean absentOptionsWrites() {
+        return !optionsRequired();
     }
 
 
     /** One item when a cookie is written as one value declared with content. */
-    public List<Boolean> contentCookies() {
-        return when(!decided().cookieStyle() && content());
+    public boolean contentCookies() {
+        return !decided().cookieStyle() && content();
     }
 
     /** One item when a cookie is written as one styled value. */
@@ -216,14 +235,73 @@ public final class SwiftRequestParameter {
         return parameter.required ? "options." + parameter.paramName : "val";
     }
 
+    /**
+     * The expression that writes a form field: the serializer calls its style, reserved characters and
+     * part encoding choose, around the value, or the value itself when none of them applies.
+     */
+    public String formValueExpression() {
+        final String value = formValue();
+        final boolean encoded = decided().partEncoded();
+        final boolean reserved = decided().formAllowReserved();
+        final StringBuilder out = new StringBuilder();
+        if (encoded) {
+            out.append("ValueSerializer.encodedPart(");
+        }
+        if (reserved) {
+            out.append("ValueSerializer.maybeAllowReserved(");
+        }
+        if (decided().formStyled()) {
+            out.append("ValueSerializer.serializeStyled(\"").append(wire()).append("\", value: ").append(value)
+                    .append(", location: \"query\", schemaType: \"").append(schemaType()).append("\", collectionFormat: \"\", style: \"")
+                    .append(style()).append("\", explode: ").append(explode()).append(')');
+        }
+        if (dateFields()) {
+            out.append("ValueSerializer.calendarDateValue(").append(value).append(", schemaType: \"date\")");
+        }
+        if (plainFieldsFlag()) {
+            out.append(value);
+        }
+        if (reserved) {
+            out.append(", allowReserved: true)");
+        }
+        if (encoded) {
+            out.append(", contentType: ");
+            if (checkedPartsFlag()) {
+                out.append(checkedContentType());
+            }
+            if (uncheckedParts()) {
+                for (final Object type : partContentTypes()) {
+                    out.append('"').append(type).append('"');
+                }
+                if (untypedParts()) {
+                    out.append("nil");
+                }
+            }
+            out.append(", headers: ");
+            if (checkedPartsFlag()) {
+                out.append(checkedHeaders());
+            }
+            if (uncheckedParts()) {
+                out.append('[');
+                for (final SwiftOperationView.Item header : partHeaders()) {
+                    out.append("(name: \"").append(header.get("name")).append("\", value: \"")
+                            .append(header.get("value")).append("\")").append(header.get("separator"));
+                }
+                out.append(']');
+            }
+            out.append(nestedArgument()).append(')');
+        }
+        return out.toString();
+    }
+
     /** One item when a form field is written without unwrapping anything. */
-    public List<Boolean> directFields() {
-        return when(parameter.required && !mayBeAbsent());
+    public boolean directFields() {
+        return parameter.required && !mayBeAbsent();
     }
 
     /** One item when a required form field is read from options that may be absent. */
-    public List<Boolean> requiredAbsentFields() {
-        return when(parameter.required && mayBeAbsent());
+    public boolean requiredAbsentFields() {
+        return parameter.required && mayBeAbsent();
     }
 
     /** One item when an optional form field is a field of required options. */
@@ -232,19 +310,19 @@ public final class SwiftRequestParameter {
     }
 
     /** One item when an optional form field is read from options that may be absent. */
-    public List<Boolean> optionalAbsentFields() {
-        return when(!parameter.required && mayBeAbsent());
+    public boolean optionalAbsentFields() {
+        return !parameter.required && mayBeAbsent();
     }
 
 
     /** One item when a form field is a calendar date. */
-    public List<Boolean> dateFields() {
-        return when(!decided().formStyled() && parameter.isDate);
+    public boolean dateFields() {
+        return !decided().formStyled() && parameter.isDate;
     }
 
     /** One item when a form field is passed on as it is. */
-    public List<Boolean> plainFields() {
-        return when(!decided().formStyled() && !parameter.isDate);
+    public boolean plainFieldsFlag() {
+        return !decided().formStyled() && !parameter.isDate;
     }
 
 
@@ -261,8 +339,8 @@ public final class SwiftRequestParameter {
     }
 
     /** One item when the part declares no content type. */
-    public List<Boolean> untypedParts() {
-        return when(declaredPartContentType() == null);
+    public boolean untypedParts() {
+        return declaredPartContentType() == null;
     }
 
     @Nullable
@@ -279,13 +357,13 @@ public final class SwiftRequestParameter {
     }
 
     /** One item when the part takes a chosen content type or supplied headers (D297, D298), so they are checked. */
-    public List<Boolean> checkedParts() {
-        return when(checked());
+    public boolean checkedPartsFlag() {
+        return checked();
     }
 
     /** One item when the part is written as before the options (D297, D298). */
-    public List<Boolean> uncheckedParts() {
-        return when(!checked());
+    public boolean uncheckedParts() {
+        return !checked();
     }
 
     private boolean checked() {

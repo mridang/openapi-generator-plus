@@ -4,6 +4,7 @@ import com.samskivert.mustache.Mustache;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -86,28 +87,222 @@ public final class JavaOperationView {
     }
 
     /** One item when the documentation names the scopes the operation needs. */
-    public List<Boolean> scopeNotes() {
-        return when(OptionalBlock.isSet(decorators().get("hasScopeSummary")));
+    public boolean scopeNotesFlag() {
+        return OptionalBlock.isSet(decorators().get("hasScopeSummary"));
     }
 
     /** One item when the operation returns a value. */
-    public List<Boolean> returning() {
-        return when(call().callReturns());
+    public boolean returning() {
+        return call().callReturns();
+    }
+
+    /** The word that opens a call whose value is returned: {@code return }, or nothing when there is none. */
+    public String returnKeyword() {
+        return returning() ? "return " : "";
+    }
+
+    /** The text that opens a call wrapped in {@code requireBody}, when the operation returns a value. */
+    public String requireBodyOpen() {
+        return returning() ? "return requireBody(" : "";
+    }
+
+    /** The text that closes a call wrapped in {@code requireBody}, naming the operation, or nothing. */
+    public String requireBodyClose() {
+        return returning() ? ", \"" + operation.operationId + "\")" : "";
+    }
+
+    /** The method that runs a call answering with server-sent events or with JSON lines. */
+    public String sseInvokerName() {
+        return call().callStreamsSse() ? "invokeApiForSse" : "invokeApiForJsonLines";
+    }
+
+    /** The method that runs a call answering with a binary stream or with a decoded result. */
+    public String binaryInvokerName() {
+        return call().callStreamsBinary() ? "invokeApiForStream" : "invokeApiForResult";
+    }
+
+    /** The result as the documentation names it: its type in code, or {@code no body} when there is none. */
+    public String resultDoc() {
+        return returning() ? "{@code " + operation.returnType + "}" : "no body";
+    }
+
+    /** The name of the variable that holds the ordered parts of the body, or empty when the body is not ordered. */
+    public String orderedName() {
+        final List<Map<String, Object>> ordered = positionalBody();
+        return ordered.isEmpty()
+                ? ""
+                : Objects.toString(ordered.get(0).get("argName"), "") + "Ordered";
+    }
+
+    /** The argument that passes the request body: the form, the ordered parts, the body parameter, or null. */
+    public String bodyArgument() {
+        final String positional = orderedName();
+        final String direct = directBody().isEmpty()
+                ? ""
+                : Objects.toString(directBody().get(0).paramName, "");
+        return (operation.getHasFormParams() ? "formBody" : "")
+                + positional
+                + direct
+                + (noBodyFlag() ? "null" : "");
+    }
+
+    /** The argument that passes the request content type: the caller's choice, or the fixed type in quotes. */
+    public String contentTypeArgument() {
+        return (selectableContentType() ? "effectiveRequestContentType" : "")
+                + (fixedContentTypeFlag()
+                        ? "\"" + Objects.toString(decorators().get("effectiveConsumes"), "") + "\""
+                        : "");
+    }
+
+    /** The timeout argument of a call: the call's own timeout, or null when the client's setting applies. */
+    public String timeoutArgument() {
+        return call().callPassesSettings() ? "callTimeout" : "null";
+    }
+
+    /** The retry argument of a call: the call's own count, or null when the client's setting applies. */
+    public String maxRetriesArgument() {
+        return call().callPassesSettings() ? "callMaxRetries" : "null";
+    }
+
+    /** The raw query argument of a call: the call's own query, or null when the client's setting applies. */
+    public String rawQueryArgument() {
+        return call().callPassesSettings() ? "callRawQuery" : "null";
+    }
+
+    /** The lambda result of a body-paged call that reads the next URL, null when the page has none. */
+    public String nextUrlValue() {
+        final Object paged = decorators().get("pagination");
+        final String property = paged instanceof Map
+                ? Objects.toString(((Map<?, ?>) paged).get("nextUrlPropertyName"), "")
+                : "";
+        return "page." + property + " == null ? null : page." + property + ".toString()";
+    }
+
+    /** The name of the item type of a call that streams typed items. */
+    public String streamItemName() {
+        return operation.operationId + "ItemType";
+    }
+
+    /** The item type argument of a call: the named item type when the call streams typed items, or null. */
+    public String streamItemArgument() {
+        return call().callStreamTyped() ? streamItemName() : "null";
+    }
+
+    /** The terminating event argument of a stream: its quoted literal, or null when none is configured. */
+    public String terminatorArgument() {
+        return sseTerminator.isEmpty() ? "null" : "\"" + sseTerminator + "\"";
+    }
+
+    /** The signature arguments before the page URL of a paged call, each followed by its comma and space. */
+    public String pageLeadArguments() {
+        return signature().stream()
+                .map(argument -> Objects.toString(argument.get("paramName"), "") + ", ")
+                .collect(java.util.stream.Collectors.joining());
+    }
+
+    /** The parameters before the page URL of a paged call, each as a type and name followed by a comma. */
+    public String pageSignature() {
+        final StringBuilder out = new StringBuilder();
+        for (final Led argument : signature()) {
+            final Object slot = argument.get("decidedSlot");
+            final String nullable = slot instanceof DecidedArgumentSlot
+                    ? Objects.toString(((DecidedArgumentSlot) slot).slotText().get("nullableMark"), "")
+                    : "";
+            out.append(nullable)
+                    .append(Objects.toString(argument.get("dataType"), ""))
+                    .append(' ')
+                    .append(Objects.toString(argument.get("paramName"), ""))
+                    .append(", ");
+        }
+        return out.toString();
+    }
+
+    /** The name of the type reference a call decodes its result with. */
+    public String resultTypeReferenceName() {
+        return operation.operationId + "TypeRef";
+    }
+
+    /**
+     * The argument that resolves the credential of a call: {@code NO_AUTH} for an anonymous call,
+     * the resolved requirement or scheme credentials, {@code null} when the client's setting
+     * applies, or nothing when no flag matches.
+     */
+    public String authArgument() {
+        if (call().callAnonymous()) {
+            return "NO_AUTH";
+        }
+        if (requirementAuthFlag()) {
+            return "resolveRequirementAuth(" + scopedCallsText() + securityAlternativesText() + ")";
+        }
+        if (schemeAuthFlag()) {
+            return "resolveSchemeAuth(" + scopedCallsText() + schemeOrderText() + ")";
+        }
+        return defaultAuth() ? "null" : "";
+    }
+
+    /** The scopes each scheme of the call is resolved for, as {@code java.util.Map.of} entries. */
+    private String scopedCallsText() {
+        final StringBuilder out = new StringBuilder();
+        for (final Object call : listOf(decorators().get("scopedCalls"))) {
+            out.append("java.util.Map.of(");
+            for (final Object scheme : listOf(((Map<?, ?>) call).get("schemes"))) {
+                final Map<?, ?> row = (Map<?, ?>) scheme;
+                out.append('"').append(Objects.toString(row.get("schemeLiteral"), ""))
+                        .append("\", java.util.List.of(");
+                for (final Object scope : listOf(row.get("scopes"))) {
+                    final Map<?, ?> item = (Map<?, ?>) scope;
+                    out.append('"').append(Objects.toString(item.get("literal"), ""))
+                            .append('"').append(Objects.toString(item.get("separator"), ""));
+                }
+                out.append(')').append(Objects.toString(row.get("separator"), ""));
+            }
+            out.append("), ");
+        }
+        return out.toString();
+    }
+
+    /** The alternatives of the call, each a {@code String[]} of the scheme ids it needs. */
+    private String securityAlternativesText() {
+        final StringBuilder out = new StringBuilder();
+        for (final Map<String, Object> alternative : securityAlternatives()) {
+            out.append(Objects.toString(alternative.get("lead"), "")).append("new String[] { ");
+            for (final Object scheme : listOf(alternative.get("alternativeSchemes"))) {
+                final Map<?, ?> row = (Map<?, ?>) scheme;
+                out.append(Objects.toString(row.get("lead"), ""))
+                        .append('"').append(Objects.toString(row.get("schemeId"), "")).append('"');
+            }
+            out.append(" }");
+        }
+        return out.toString();
+    }
+
+    /** The accepted scheme ids of the call as quoted literals, comma separated. */
+    private String schemeOrderText() {
+        final StringBuilder out = new StringBuilder();
+        for (final Map<String, Object> scheme : schemeOrder()) {
+            out.append(Objects.toString(scheme.get("lead"), ""))
+                    .append('"').append(Objects.toString(scheme.get("schemeId"), "")).append('"');
+        }
+        return out.toString();
+    }
+
+    private static List<?> listOf(@Nullable Object value) {
+        return value instanceof List ? (List<?>) value : List.of();
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(call(), operation);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(call(), operation, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(call(), operation);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(call(), operation, this);
     }
 
     /** One item when the operation is deprecated. */
-    public List<Boolean> deprecated() {
-        return when(operation.isDeprecated);
+    public boolean deprecatedFlag() {
+        return operation.isDeprecated;
     }
 
     /** The external documentation of the operation, with its description escaped for Javadoc. */
@@ -134,13 +329,23 @@ public final class JavaOperationView {
     }
 
     /** One item when the operation declares a parameter that travels on the options object. */
-    public List<Boolean> declaredOptions() {
-        return when(hasDeclaredOptions());
+    public boolean declaredOptions() {
+        return hasDeclaredOptions();
     }
 
     /** One item when the options object exists only for the per-call settings. */
-    public List<Boolean> settingsOptions() {
-        return when(!hasDeclaredOptions() && OptionalBlock.isSet(decorators().get("optionsForEveryOperation")));
+    public boolean settingsOptions() {
+        return !hasDeclaredOptions() && OptionalBlock.isSet(decorators().get("optionsForEveryOperation"));
+    }
+
+    /** The description of the options parameter when the operation declares parameters that travel on it. */
+    public String declaredOptionsDoc() {
+        return "options for query, header, form, and cookie parameters";
+    }
+
+    /** The description of the options parameter when it carries only the per-call settings. */
+    public String settingsOptionsDoc() {
+        return "options carrying the per-call timeout, retry count, headers and raw query";
     }
 
     @SuppressWarnings("unchecked")
@@ -251,7 +456,7 @@ public final class JavaOperationView {
     }
 
     /** The accepted scheme ids as string literal text, in order. */
-    public List<Map<String, Object>> schemeOrder() {
+    List<Map<String, Object>> schemeOrder() {
         return schemeIds(decorators().get("securitySchemeOrder"));
     }
 
@@ -268,7 +473,7 @@ public final class JavaOperationView {
     }
 
     /** The accepted requirements, each with the scheme ids it needs as string literal text. */
-    public List<Map<String, Object>> securityAlternatives() {
+    List<Map<String, Object>> securityAlternatives() {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final Map<String, Object> row : rows("securityAlternatives")) {
             out.add(Map.of("lead", out.isEmpty() ? "" : ", ", "alternativeSchemes", schemeIds(row.get("schemeIds"))));
@@ -300,25 +505,14 @@ public final class JavaOperationView {
 
 
     /** One item when the operation keeps the type of its decoded result. */
-    public List<Boolean> resultTypeReferences() {
-        return when(call().callReturns() && !call().callStreamsBinary() && !call().callStreamOnly());
+    public boolean resultTypeReferences() {
+        return call().callReturns() && !call().callStreamsBinary() && !call().callStreamOnly();
     }
 
-
-
-    /** The terminating event, when one is configured. */
-    public List<String> terminators() {
-        return OptionalBlock.of(sseTerminator.isEmpty() ? null : sseTerminator);
-    }
-
-    /** One item when no terminating event is configured. */
-    public List<Boolean> noTerminator() {
-        return when(sseTerminator.isEmpty());
-    }
 
 
     /** The request body parameter, when the operation sends it as it is. */
-    public List<CodegenParameter> directBody() {
+    List<CodegenParameter> directBody() {
         return operation.getHasFormParams() || isOrdered() ? List.of() : OptionalBlock.of(operation.bodyParam);
     }
 
@@ -395,57 +589,57 @@ public final class JavaOperationView {
     }
 
     /** One item when the operation sends no body. */
-    public List<Boolean> noBody() {
-        return when(!operation.getHasFormParams() && operation.bodyParam == null);
+    public boolean noBodyFlag() {
+        return !operation.getHasFormParams() && operation.bodyParam == null;
     }
 
     /** One item when the caller chooses the request content type. */
-    public List<Boolean> selectableContentType() {
-        return when(selectsContentType());
+    public boolean selectableContentType() {
+        return selectsContentType();
     }
 
     /** One item when the request content type is fixed. */
-    public List<Boolean> fixedContentType() {
-        return when(!selectsContentType());
+    public boolean fixedContentTypeFlag() {
+        return !selectsContentType();
     }
 
     /** One item when the chosen content type is checked against media ranges. */
-    public List<Boolean> mediaRangeCheck() {
-        return when(selectsContentType() && call().callMediaRanges());
+    public boolean mediaRangeCheck() {
+        return selectsContentType() && call().callMediaRanges();
     }
 
     /** One item when the chosen content type is checked against the declared types alone. */
-    public List<Boolean> exactContentTypeCheck() {
-        return when(selectsContentType() && !call().callMediaRanges());
+    public boolean exactContentTypeCheck() {
+        return selectsContentType() && !call().callMediaRanges();
     }
 
 
     /** One item when a requirement of the operation needs several schemes at once. */
-    public List<Boolean> requirementAuth() {
-        return when(!call().callAnonymous() && call().callNamesSchemes() && call().callCombinesSchemes());
+    public boolean requirementAuthFlag() {
+        return !call().callAnonymous() && call().callNamesSchemes() && call().callCombinesSchemes();
     }
 
     /** One item when the operation accepts single schemes in order. */
-    public List<Boolean> schemeAuth() {
-        return when(!call().callAnonymous() && call().callNamesSchemes() && !call().callCombinesSchemes());
+    public boolean schemeAuthFlag() {
+        return !call().callAnonymous() && call().callNamesSchemes() && !call().callCombinesSchemes();
     }
 
     /** One item when the operation names no scheme and is not anonymous. */
-    public List<Boolean> defaultAuth() {
-        return when(!call().callAnonymous() && !call().callNamesSchemes());
+    public boolean defaultAuth() {
+        return !call().callAnonymous() && !call().callNamesSchemes();
     }
 
 
 
 
     /** One item when the options object must be given. */
-    public List<Boolean> mandatoryOptions() {
-        return when(!call().callOptionsOptional() && call().callOptionsRequired());
+    public boolean mandatoryOptions() {
+        return !call().callOptionsOptional() && call().callOptionsRequired();
     }
 
     /** One item when the operation gets the overload without its optional body. */
-    public List<Boolean> optionalBodyOnly() {
-        return when(OptionalBlock.isSet(operation.vendorExtensions.get("hasOptionalBodyOnly")));
+    public boolean optionalBodyOnly() {
+        return OptionalBlock.isSet(operation.vendorExtensions.get("hasOptionalBodyOnly"));
     }
 
 
@@ -463,25 +657,19 @@ public final class JavaOperationView {
 
 
 
-    /** One item when the answer is decoded as the kept result type. */
-    public List<Boolean> decodedValue() {
-        return when(!call().callStreamsBinary() && call().callReturns());
+    /** One item when a decoded answer passes its result type and its decoder; a binary stream passes neither. */
+    public boolean decodedArgument() {
+        return !call().callStreamsBinary();
     }
 
-    /** One item when the answer is decoded and holds nothing. */
-    public List<Boolean> decodedNothing() {
-        return when(!call().callStreamsBinary() && !call().callReturns());
+    /** The argument that passes the result type: the kept type of a decoded value, or null when it holds nothing. */
+    public String resultTypeArgument() {
+        return call().callReturns() ? resultTypeReferenceName() : "null";
     }
 
-
-    /** One item when a decoded answer picks its schema by status. */
-    public List<Boolean> statusDecoder() {
-        return when(!call().callStreamsBinary() && call().callMultipleSuccesses());
-    }
-
-    /** One item when a decoded answer has one schema. */
-    public List<Boolean> noStatusDecoder() {
-        return when(!call().callStreamsBinary() && !call().callMultipleSuccesses());
+    /** The argument that passes the decoder: the one that picks its schema by status, or null for one schema. */
+    public String successDecoderArgument() {
+        return call().callMultipleSuccesses() ? "successDecoder" : "null";
     }
 
     /** The success responses, each under the kind of branch that decodes it. */
@@ -497,83 +685,83 @@ public final class JavaOperationView {
 
 
     /** One item when the next page is a URL the answer names. */
-    public List<Boolean> urlPaged() {
-        return when(paging("isUrlPaged"));
+    public boolean urlPagedFlag() {
+        return paging("isUrlPaged");
     }
 
     /** One item when following a page URL clears the raw query of the options. */
-    public List<Boolean> rawQueryReset() {
-        return when(call().callOptionsOptional() || call().callOptionsRequired());
+    public boolean rawQueryReset() {
+        return call().callOptionsOptional() || call().callOptionsRequired();
     }
 
     /** One item when the info method delegates to the method that takes a page URL. */
-    public List<Boolean> urlPagedInfoMethod() {
-        return when(!selectsContentType() && paging("isUrlPaged"));
+    public boolean urlPagedInfoMethod() {
+        return !selectsContentType() && paging("isUrlPaged");
     }
 
     /** One item when the info method sends the request itself. */
-    public List<Boolean> plainInfoMethod() {
-        return when(!selectsContentType() && !paging("isUrlPaged"));
+    public boolean plainInfoMethod() {
+        return !selectsContentType() && !paging("isUrlPaged");
     }
 
     /** One item for a list paged by a token. */
-    public List<Boolean> tokenPaging() {
-        return when(paging("isToken"));
+    public boolean tokenPagingFlag() {
+        return paging("isToken");
     }
 
     /** One item for a list paged by the id of an item. */
-    public List<Boolean> idPaging() {
-        return when(paging("isId"));
+    public boolean idPagingFlag() {
+        return paging("isId");
     }
 
     /** One item for a list paged by offset that says whether more follows. */
-    public List<Boolean> offsetPagingWithMore() {
-        return when(paging("isOffset") && paging("hasHasMore"));
+    public boolean offsetPagingWithMore() {
+        return paging("isOffset") && paging("hasHasMore");
     }
 
     /** One item for a list paged by offset that ends only on an empty page. */
-    public List<Boolean> offsetPagingWithoutMore() {
-        return when(paging("isOffset") && !paging("hasHasMore"));
+    public boolean offsetPagingWithoutMore() {
+        return paging("isOffset") && !paging("hasHasMore");
     }
 
     /** One item for a list paged by number that says whether more follows. */
-    public List<Boolean> numberPagingWithMore() {
-        return when(paging("isPage") && paging("hasHasMore"));
+    public boolean numberPagingWithMore() {
+        return paging("isPage") && paging("hasHasMore");
     }
 
     /** One item for a list paged by number that ends only on an empty page. */
-    public List<Boolean> numberPagingWithoutMore() {
-        return when(paging("isPage") && !paging("hasHasMore"));
+    public boolean numberPagingWithoutMore() {
+        return paging("isPage") && !paging("hasHasMore");
     }
 
     /** One item for a list paged by the Link header. */
-    public List<Boolean> linkPaging() {
-        return when(paging("isLink"));
+    public boolean linkPagingFlag() {
+        return paging("isLink");
     }
 
     /** One item for a list paged by the Link header whose body is the items. */
-    public List<Boolean> linkPagingOfBody() {
-        return when(paging("isLink") && paging("itemsFromBody"));
+    public boolean linkPagingOfBody() {
+        return paging("isLink") && paging("itemsFromBody");
     }
 
     /** One item for a list paged by the Link header whose items are a property. */
-    public List<Boolean> linkPagingOfProperty() {
-        return when(paging("isLink") && !paging("itemsFromBody"));
+    public boolean linkPagingOfProperty() {
+        return paging("isLink") && !paging("itemsFromBody");
     }
 
     /** One item for a list paged by a URL in the body. */
-    public List<Boolean> bodyPaging() {
-        return when(paging("isBody"));
+    public boolean bodyPagingFlag() {
+        return paging("isBody");
     }
 
     /** One item for a list paged by a URL in the body that is typed as a URI. */
-    public List<Boolean> bodyPagingByUri() {
-        return when(paging("isBody") && paging("nextUrlIsUri"));
+    public boolean bodyPagingByUri() {
+        return paging("isBody") && paging("nextUrlIsUri");
     }
 
     /** One item for a list paged by a URL in the body that is typed as text. */
-    public List<Boolean> bodyPagingByText() {
-        return when(paging("isBody") && !paging("nextUrlIsUri"));
+    public boolean bodyPagingByText() {
+        return paging("isBody") && !paging("nextUrlIsUri");
     }
 
     /** An argument with the separator that goes before it. */
@@ -620,6 +808,8 @@ public final class JavaOperationView {
                     return parameter.vendorExtensions;
                 case "deprecatedMarks":
                     return OptionalBlock.when(parameter.isDeprecated);
+                case "deprecatedNote":
+                    return parameter.isDeprecated ? " (deprecated)" : "";
                 default:
                     return null;
             }

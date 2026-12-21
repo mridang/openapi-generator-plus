@@ -44,9 +44,9 @@ public final class RustClientView {
 
 
     /** The password grant declares the shared client auth method only without client credentials. */
-    public List<Boolean> passwordOnly() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided(DecidedClient::clientHasOAuth2Password))
-                && !OptionalBlock.isSet(decided(DecidedClient::clientHasOAuth2ClientCredentials)));
+    public boolean passwordOnly() {
+        return OptionalBlock.isSet(decided(DecidedClient::clientHasOAuth2Password))
+                && !OptionalBlock.isSet(decided(DecidedClient::clientHasOAuth2ClientCredentials));
     }
 
 
@@ -54,8 +54,8 @@ public final class RustClientView {
 
 
 
-    public List<Boolean> noEnvironmentCredentials() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decided(DecidedClient::clientHasSecuritySchemeEnvVars)));
+    public boolean noEnvironmentCredentials() {
+        return !OptionalBlock.isSet(decided(DecidedClient::clientHasSecuritySchemeEnvVars));
     }
 
 
@@ -83,7 +83,7 @@ public final class RustClientView {
             row.put("descriptionInString", RustTexts.inString(RustTexts.text(description)));
             final boolean variables = OptionalBlock.isSet(row.get("hasVariables"));
             row.put("withVariables", OptionalBlock.when(variables));
-            row.put("withoutVariables", OptionalBlock.when(!variables));
+            row.put("noVariablesLiteral", variables ? "" : "HashMap::new()");
             row.put("variables", serverVariables(row.get("serverVariables")));
             final Object name = row.get("serverName");
             row.put("names", OptionalBlock.of(
@@ -100,23 +100,20 @@ public final class RustClientView {
             row.put("descriptionInString", RustTexts.inString(RustTexts.text(row.get("varDescription"))));
             final boolean enumerated = OptionalBlock.isSet(row.get("hasEnumValues"));
             row.put("enumerated", OptionalBlock.when(enumerated));
-            row.put("unrestricted", OptionalBlock.when(!enumerated));
             final List<Object> values = RustTexts.items(row.get("varEnumValues"));
-            final List<Map<String, Object>> items = new ArrayList<>();
-            for (int i = 0; i < values.size(); i++) {
-                items.add(Map.of(
-                        "value", RustTexts.inString(RustTexts.text(values.get(i))),
-                        "separator", i + 1 < values.size() ? ", " : ""));
-            }
-            row.put("enumItems", items);
+            final String items = java.util.stream.IntStream.range(0, values.size())
+                    .mapToObj(i -> "\"" + RustTexts.inString(RustTexts.text(values.get(i))) + "\".to_string()"
+                            + (i + 1 < values.size() ? ", " : ""))
+                    .collect(java.util.stream.Collectors.joining());
+            row.put("valuesLiteral", enumerated ? "vec![" + items + "]" : "vec![]");
             rows.add(row);
         }
         return rows;
     }
 
 
-    public List<Boolean> unconstrained() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decided(DecidedClient::clientHasConstraintModels)));
+    public boolean unconstrained() {
+        return !OptionalBlock.isSet(decided(DecidedClient::clientHasConstraintModels));
     }
 
     private final Map<String, Map<String, Object>> constraintTables = new java.util.LinkedHashMap<>();
@@ -280,8 +277,8 @@ public final class RustClientView {
         return sectionOf(decided(DecidedClient::clientExampleOperationGroup));
     }
 
-    public List<Boolean> noExampleOperation() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decided(DecidedClient::clientHasExampleOperation)));
+    public boolean noExampleOperation() {
+        return !OptionalBlock.isSet(decided(DecidedClient::clientHasExampleOperation));
     }
 
     public List<Object> petGroups() {
@@ -325,18 +322,39 @@ public final class RustClientView {
         return OptionalBlock.isSet(version) ? docText.line(RustTexts.text(version)) : "";
     }
 
+    /** The licence file line, when the licence is not an SPDX identifier. */
+    public String licenseFileLine() {
+        return OptionalBlock.isSet(data.get("licenseIsSpdx")) ? "" : "license-file = \"LICENSE\"";
+    }
+
+    /** The fallback manifest description, when the document gives none. */
+    public String descriptionFallback() {
+        return OptionalBlock.isSet(data.get("appDescription")) ? ""
+                : "Generated API client for " + RustTexts.text(data.get("packageName"));
+    }
+
+    /** The example targets the Makefile lists as phony, when the examples are generated. */
+    public String examplesPhony() {
+        return OptionalBlock.isSet(data.get("generateExamples")) ? " examples examples-run" : "";
+    }
+
+    /** The base API test file the dev dependencies comment names, when the tests are generated. */
+    public String baseApiTestComment() {
+        return OptionalBlock.isSet(data.get("generateTests")) ? ", tests/base_api_test.rs" : "";
+    }
+
     public List<Object> spdxLicenses() {
         return OptionalBlock.isSet(data.get("licenseIsSpdx")) ? List.of(RustTexts.text(data.get("licenseId"))) : List.of();
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(data);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(data, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(data);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(data, this);
     }
 
     /** The description of the API as the manifest quotes it, when it has one. */
@@ -372,7 +390,7 @@ public final class RustClientView {
     static Map<String, Object> moduleRow(String name, boolean reexport) {
         final Map<String, Object> row = new HashMap<>();
         row.put("name", name);
-        row.put("internal", OptionalBlock.when(!reexport));
+        row.put("visibility", reexport ? "" : "pub(crate) ");
         row.put("reexported", OptionalBlock.when(reexport));
         return row;
     }

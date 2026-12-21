@@ -20,17 +20,17 @@ class JavaResponseHeadersViewTest {
     @Test
     void anOperationWithoutHeadersPrintsNoneOfTheOptionalBlocks() {
         assertEquals(List.of(), view.fields());
-        assertEquals(List.of(), view.parser());
-        assertEquals(List.of(), view.decimal());
+        assertEquals(List.of(), view.when().getOrDefault("parserFlag", java.util.List.of()));
+        assertEquals(List.of(), view.when().getOrDefault("decimalFlag", java.util.List.of()));
         assertEquals(List.of(), view.when().getOrDefault("usesDateTime", List.of()));
         assertEquals(List.of(), view.when().getOrDefault("hasSplitList", List.of()));
-        assertEquals(List.of(), view.array());
+        assertEquals(List.of(), view.when().getOrDefault("arrayFlag", java.util.List.of()));
         assertEquals(List.of(), view.when().getOrDefault("usesNumeric", List.of()));
         assertEquals(List.of(), view.when().getOrDefault("usesFractional", List.of()));
         assertEquals(List.of(), view.when().getOrDefault("usesIntegral", List.of()));
         assertEquals(List.of(), view.when().getOrDefault("hasScalar", List.of()));
         assertEquals(List.of(), view.when().getOrDefault("hasSetCookie", List.of()));
-        assertEquals(List.of(), view.integer());
+        assertEquals(List.of(), view.when().getOrDefault("integer", java.util.List.of()));
         assertEquals(List.of(), view.when().getOrDefault("usesLong", List.of()));
         assertEquals(List.of(), view.when().getOrDefault("usesBoolean", List.of()));
         assertEquals(List.of(), view.when().getOrDefault("usesFloat", List.of()));

@@ -174,7 +174,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
 {{#csScopeRows}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#scopes}}{{{.}}}{{/scopes}}{{#unscoped}}none{{/unscoped}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{scopeText}}} |
 {{/csScopeRows}}
 
 ### Security schemes

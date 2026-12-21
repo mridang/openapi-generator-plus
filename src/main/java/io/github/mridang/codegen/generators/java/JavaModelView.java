@@ -63,33 +63,33 @@ public final class JavaModelView {
     }
 
     /** One item when the file declares imports. */
-    public List<Boolean> importBlocks() {
-        return when(Boolean.TRUE.equals(model.vendorExtensions.get("hasImportLines")));
+    public boolean importBlocks() {
+        return Boolean.TRUE.equals(model.vendorExtensions.get("hasImportLines"));
     }
 
     /** One item when the model is an enum. */
-    public List<Boolean> enumeration() {
-        return when(isEnumeration());
+    public boolean enumerationFlag() {
+        return isEnumeration();
     }
 
     /** One item when the model is a tuple written as a record. */
-    public List<Boolean> tuple() {
-        return when(isPositional());
+    public boolean tupleFlag() {
+        return isPositional();
     }
 
     /** One item when the model is a oneOf union. */
-    public List<Boolean> exclusiveUnion() {
-        return when(plain() && decided().exclusiveUnion());
+    public boolean exclusiveUnionFlag() {
+        return plain() && decided().exclusiveUnion();
     }
 
     /** One item when the model is an anyOf union. */
-    public List<Boolean> inclusiveUnion() {
-        return when(plain() && decided().inclusiveUnion());
+    public boolean inclusiveUnionFlag() {
+        return plain() && decided().inclusiveUnion();
     }
 
     /** One item when the model is an object. */
-    public List<Boolean> object() {
-        return when(plain() && decided().object());
+    public boolean objectFlag() {
+        return plain() && decided().object();
     }
 
     /** The description of an enum that has one. */
@@ -98,8 +98,8 @@ public final class JavaModelView {
     }
 
     /** One item when the model has no description. */
-    public List<Boolean> undescribed() {
-        return when(descriptions().isEmpty());
+    public boolean undescribed() {
+        return descriptions().isEmpty();
     }
 
     /** The members of a top-level enum. */
@@ -125,14 +125,16 @@ public final class JavaModelView {
         return out;
     }
 
-    /** One item when the raw value of the enum is compared with {@code ==}. */
-    public List<Boolean> primitiveComparison() {
-        return when(decided().rawPrimitive());
+    /**
+     * The test that compares the raw value of an enum with the wire value: {@code ==} for a primitive,
+     * {@code equals} for an object.
+     */
+    public String valueMatchTest() {
+        return matchTestOf(decided().rawPrimitive());
     }
 
-    /** One item when the raw value of the enum is compared with {@code equals}. */
-    public List<Boolean> objectComparison() {
-        return when(!decided().rawPrimitive());
+    static String matchTestOf(boolean primitive) {
+        return primitive ? "b.value == value" : "java.util.Objects.equals(b.value, value)";
     }
 
     /** The enums declared inside the class. */
@@ -144,8 +146,7 @@ public final class JavaModelView {
             row.put("typeName", nested.typeName());
             row.put("rawType", nested.rawType());
             row.put("members", memberRows(nested.members(), docText));
-            row.put("primitiveComparison", when(nested.rawPrimitive()));
-            row.put("objectComparison", when(!nested.rawPrimitive()));
+            row.put("matchCheck", "if (" + matchTestOf(nested.rawPrimitive()) + ") ");
             out.add(row);
         }
         return out;
@@ -194,8 +195,8 @@ public final class JavaModelView {
     }
 
     /** One item when the doc comment is only the name of the class. */
-    public List<Boolean> nameDoc() {
-        return when(!deprecated() && descriptions().isEmpty() && links().isEmpty());
+    public boolean nameDoc() {
+        return !deprecated() && descriptions().isEmpty() && links().isEmpty();
     }
 
     private List<CodegenProperty> vars() {
@@ -229,12 +230,12 @@ public final class JavaModelView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(decided());
+        return io.github.mridang.codegen.generators.DecidedFlags.when(model.vendorExtensions.get("decided"), this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided());
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(model.vendorExtensions.get("decided"), this);
     }
 
 
@@ -270,9 +271,16 @@ public final class JavaModelView {
             row.put("tests", when(variant.testable()));
             row.put("anyValues", when(variant.anyType()));
             row.put("typedValues", when(!variant.anyType()));
+            row.put("heldTest", holdsTest(variant.anyType(), variant.typeText(), "actualInstance"));
+            row.put("retainedTest", holdsTest(variant.anyType(), variant.typeText(), "instance"));
             out.add(row);
         }
         return out;
+    }
+
+    /** The test that a value is the variant: not null when any value, else an instance of its type. */
+    static String holdsTest(boolean anyType, @Nullable String typeText, String subject) {
+        return anyType ? subject + " != null" : subject + " instanceof " + Objects.toString(typeText, "");
     }
 
 
@@ -283,8 +291,8 @@ public final class JavaModelView {
     }
 
     /** One item when the parent has no discriminator of its own to declare here. */
-    public List<Boolean> plainSubtype() {
-        return when(!parents().isEmpty() && parentDiscriminators().isEmpty());
+    public boolean plainSubtype() {
+        return !parents().isEmpty() && parentDiscriminators().isEmpty();
     }
 
     /** The discriminator of the parent, when it has one. */
@@ -360,13 +368,13 @@ public final class JavaModelView {
     }
 
     /** One item when a property has to be given to construct the class. */
-    public List<Boolean> requiredConstructor() {
-        return when(!decided().notedRequired().isEmpty());
+    public boolean requiredConstructor() {
+        return !decided().notedRequired().isEmpty();
     }
 
     /** One item when the class is constructed with no arguments. */
-    public List<Boolean> emptyConstructor() {
-        return when(decided().notedRequired().isEmpty());
+    public boolean emptyConstructor() {
+        return decided().notedRequired().isEmpty();
     }
 
     /** The properties the constructor takes, in order. */
@@ -386,13 +394,13 @@ public final class JavaModelView {
     }
 
     /** One item when a required property holds a secret, so the constructor also takes its plain text. */
-    public List<Boolean> plainSecretConstructor() {
+    public boolean plainSecretConstructor() {
         for (final DecidedModel.Field field : decided().notedRequired()) {
             if (field.shape() != null && field.shape().secret()) {
-                return when(true);
+                return true;
             }
         }
-        return when(false);
+        return false;
     }
 
     /** What the class passes to the constructor of its base. */
@@ -409,27 +417,32 @@ public final class JavaModelView {
         return decided().additionalShape();
     }
 
+    /** What the return of equals starts with: {@code true} when there is no property to compare. */
+    public String equalityStart() {
+        return propertyless() ? "true" : "";
+    }
+
     /** One item when an undeclared property may not be null. */
-    public List<Boolean> strictExtras() {
+    public boolean strictExtras() {
         final Shape shape = extraShape();
-        return when(shape != null && !shape.nullable());
+        return shape != null && !shape.nullable();
     }
 
     /** One item when an undeclared property may be null. */
-    public List<Boolean> nullableExtras() {
+    public boolean nullableExtras() {
         final Shape shape = extraShape();
-        return when(shape != null && shape.nullable());
+        return shape != null && shape.nullable();
     }
 
     /** One item when the undeclared properties are read as strings. */
-    public List<Boolean> textExtras() {
+    public boolean textExtras() {
         final Shape shape = extraShape();
-        return when(shape != null && shape.plainText());
+        return shape != null && shape.plainText();
     }
 
     /** One item when the undeclared properties are read by their declared type. */
-    public List<Boolean> typedExtras() {
-        return when(textExtras().isEmpty());
+    public boolean typedExtras() {
+        return !textExtras();
     }
 
 
@@ -439,8 +452,8 @@ public final class JavaModelView {
     }
 
     /** One item when the class has no properties to compare. */
-    public List<Boolean> propertyless() {
-        return when(vars().isEmpty());
+    public boolean propertyless() {
+        return vars().isEmpty();
     }
 
     /** What separates the undeclared properties from the properties before them. */

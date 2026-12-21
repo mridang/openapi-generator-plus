@@ -340,7 +340,7 @@ export const {{classname}} = {
 {{#vendorExtensions.nodeView.schemaDocs}}
 {{>models/schema_doc}}
 {{/vendorExtensions.nodeView.schemaDocs}}
-export class {{classname}}{{#vendorExtensions.nodeView.parentNames}} extends {{{.}}}{{/vendorExtensions.nodeView.parentNames}} {
+export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
   /**
    * 2.5 — Wire-serialization registry for the number-shaped Decimal fields
    * (`type: number` with no format or `format: decimal`). A Decimal's toJSON
@@ -458,7 +458,7 @@ export class {{classname}}{{#vendorExtensions.nodeView.parentNames}} extends {{{
 {{#decimalItems}}
   /* Each element of an array of decimals is a JSON number: decode keeps its
    * exact text (no float coercion) and rejects a quoted string. */
-  @Transform(({ obj }) => decodePlainNumberArray(obj, '{{{vendorExtensions.wireLiteral}}}'{{#nullableBlocks}}, true{{/nullableBlocks}}), { toClassOnly: true })
+  @Transform(({ obj }) => decodePlainNumberArray(obj, '{{{vendorExtensions.wireLiteral}}}'{{{decimalItemArguments}}}), { toClassOnly: true })
 {{/decimalItems}}
 {{#decimalStringBlocks}}
   /* A `type: string` decimal is a JSON string: decode keeps its text and
@@ -620,7 +620,7 @@ export class {{classname}}{{#vendorExtensions.nodeView.parentNames}} extends {{{
 {{#objectValueRefs}}
   @Type(() => {{.}})
 {{/objectValueRefs}}
-  readonly {{{name}}}{{#optionalMarks}}?{{/optionalMarks}}{{#assignedMarks}}!{{/assignedMarks}}: {{{type}}}{{#initialisers}} = {{{.}}}{{/initialisers}};
+  readonly {{{name}}}{{{nameMark}}}: {{{type}}}{{{initialiserClause}}};
 {{/vendorExtensions.nodeView.declarations}}
 {{/vars}}
 {{#vendorExtensions.nodeView.openBlocks}}
@@ -1178,8 +1178,7 @@ export class {{classname}}{{#vendorExtensions.nodeView.parentNames}} extends {{{
 
 {{/vendorExtensions.nodeView.passwordTables}}
   /**
-   * Value-equality across all declared fields{{#vendorExtensions.nodeView.openBlocks}} (including the
-   * additionalProperties index keys){{/vendorExtensions.nodeView.openBlocks}}. Two instances are equal when
+   * Value-equality across all declared fields{{{vendorExtensions.nodeView.equalityScope}}}. Two instances are equal when
    * every field deep-equals the other's. Arrays, plain objects, Sets, Maps,
    * Uint8Arrays and Date values are compared structurally; nested model fields
    * fall through to their own {@link equals} when present, otherwise to a
@@ -1199,7 +1198,7 @@ export class {{classname}}{{#vendorExtensions.nodeView.parentNames}} extends {{{
     }
 {{/vendorExtensions.nodeView.parentNames}}
 {{#vars}}
-    if (!{{classname}}.__deepEquals(this.{{name}}, (other as {{classname}}).{{name}}{{#vendorExtensions.nodeView.decimalEqualityArguments}}, true{{/vendorExtensions.nodeView.decimalEqualityArguments}})) {
+    if (!{{classname}}.__deepEquals(this.{{name}}, (other as {{classname}}).{{name}}{{{vendorExtensions.nodeView.decimalEqualityArgument}}})) {
       return false;
     }
 {{/vars}}

@@ -1,15 +1,15 @@
-{{#defaultedContainerReads}}
+{{#when.defaultedContainerReads}}
         /* An absent key takes the schema default (D225); an explicit null stays nil. */
         self.{{name}} = container.contains(.{{name}})
             ? try container.decodeIfPresent({{{coded.textWire}}}.self, forKey: .{{name}}).map { {{{coded.textDecode}}} }
             : {{{defaultText}}}
-{{/defaultedContainerReads}}
-{{#optionalContainerReads}}
+{{/when.defaultedContainerReads}}
+{{#when.optionalContainerReads}}
         self.{{name}} = try container.decodeIfPresent({{{coded.textWire}}}.self, forKey: .{{name}}).map { {{{coded.textDecode}}} }
-{{/optionalContainerReads}}
-{{#nullableContainers}}
+{{/when.optionalContainerReads}}
+{{#when.nullableContainers}}
         self.{{name}} = try container.decode({{{coded.textWire}}}?.self, forKey: .{{name}}).map { {{{coded.textDecode}}} }
-{{/nullableContainers}}
-{{#requiredContainers}}
+{{/when.nullableContainers}}
+{{#when.requiredContainers}}
         self.{{name}} = try container.decode({{{coded.textWire}}}.self, forKey: .{{name}}).{{{coded.mapper}}} { {{{coded.itemDecode}}} }
-{{/requiredContainers}}
+{{/when.requiredContainers}}

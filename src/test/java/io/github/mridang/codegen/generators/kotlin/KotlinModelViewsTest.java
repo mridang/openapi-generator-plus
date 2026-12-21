@@ -69,22 +69,22 @@ class KotlinModelViewsTest {
 
     @Test
     void aPropertyNamedLikeTheParameterOfEqualsIsReadThroughThis() {
-        assertEquals(List.of(true), receivers("other"));
-        assertEquals(List.of(), receivers("name"));
+        assertEquals("this.", receivers("other"));
+        assertEquals("", receivers("name"));
     }
 
-    private Object receivers(String name) {
+    private String receivers(String name) {
         final Map<String, io.swagger.v3.oas.models.media.Schema<?>> components = new java.util.LinkedHashMap<>();
         final Map<String, io.swagger.v3.oas.models.media.Schema<?>> properties = new java.util.LinkedHashMap<>();
         properties.put(name, new io.swagger.v3.oas.models.media.StringSchema());
         final io.swagger.v3.oas.models.media.ObjectSchema holder = new io.swagger.v3.oas.models.media.ObjectSchema();
         holder.setProperties(new java.util.LinkedHashMap<>(properties));
         components.put("Holder", holder);
-        return java.util.Objects.requireNonNull(views.property(new org.openapitools.codegen.CodegenProperty(),
+        return (String) java.util.Objects.requireNonNull(views.property(new org.openapitools.codegen.CodegenProperty(),
                 java.util.Objects.requireNonNull(io.github.mridang.codegen.generators.model.SharedModelGenerator
                         .generate(components, new BetterKotlinCodegen().modelDescriptor())
                         .models().get(io.github.mridang.codegen.generators.model.ModelId.of("Holder")))
-                        .fields().get(0)).get("ktReceivers"));
+                        .fields().get(0)).get("receiver"));
     }
 
     @Test
@@ -96,5 +96,38 @@ class KotlinModelViewsTest {
         assertEquals("mapContentPresent", KotlinModelViews.hashKey(Mode.MAP_CONTENT, true));
         assertEquals("numericNullable", KotlinModelViews.hashKey(Mode.NUMERIC, false));
         assertEquals("deepPresent", KotlinModelViews.hashKey(Mode.DEEP, true));
+    }
+
+    @Test
+    void anInheritedPropertyIsDeclaredWithOverride() {
+        assertEquals("override ", KotlinModelViews.overrideKeyword(true));
+        assertEquals("", KotlinModelViews.overrideKeyword(false));
+    }
+
+    @Test
+    void aPropertyWithADefaultIsInitialisedWithIt() {
+        assertEquals(" = 3", KotlinModelViews.initializer("3", true));
+        assertEquals(" = 3", KotlinModelViews.initializer("3", false));
+        assertEquals(" = ", KotlinModelViews.initializer("", false));
+    }
+
+    @Test
+    void anOptionalPropertyWithNoDefaultIsInitialisedWithNull() {
+        assertEquals(" = null", KotlinModelViews.initializer(null, false));
+    }
+
+    @Test
+    void aRequiredPropertyWithNoDefaultHasNoInitialiser() {
+        assertEquals("", KotlinModelViews.initializer(null, true));
+    }
+
+    @Test
+    void aRedactedPropertyIsMaskedInTheStringForm() {
+        assertEquals("\"***\"", KotlinModelViews.valueText(true, "token"));
+    }
+
+    @Test
+    void aPropertyThatIsNotRedactedIsRenderedInTheStringForm() {
+        assertEquals("renderForToString(name)", KotlinModelViews.valueText(false, "name"));
     }
 }

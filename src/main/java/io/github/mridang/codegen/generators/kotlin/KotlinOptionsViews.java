@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.UnaryOperator;
+import javax.annotation.Nullable;
 
 /**
  * Prepares what the two logicless per-operation templates print: the Options class and the typed
@@ -33,7 +34,7 @@ final class KotlinOptionsViews {
                 }
             }
         }
-        context.put("uuidOptIns", OptionalBlock.when(OptionalBlock.isSet(context.get("usesUuid"))));
+        context.put("fileOptIn", fileOptIn(OptionalBlock.isSet(context.get("usesUuid"))));
         context.put("copies", OptionalBlock.when(OptionalBlock.isSet(context.get("hasCopy"))));
     }
 
@@ -48,13 +49,46 @@ final class KotlinOptionsViews {
         row.put("exampleDocs", OptionalBlock.when(!deprecated && exampled));
         row.put("exampleDescriptions", OptionalBlock.of(!deprecated && exampled ? text : null));
         row.put("plainDocs", OptionalBlock.of(!deprecated && !exampled ? text : null));
-        row.put("nullMarks", OptionalBlock.when(OptionalBlock.isSet(row.get("requiredNullable"))));
+        row.put("nullMark", nullMark(OptionalBlock.isSet(row.get("requiredNullable"))));
         final Object value = row.get("defaultValue");
         final boolean defaulted = OptionalBlock.isSet(row.get("isBodyParam")) && OptionalBlock.isSet(value);
         final boolean string = OptionalBlock.isSet(row.get("isString"));
-        row.put("stringDefaults", OptionalBlock.of(defaulted && string ? value : null));
-        row.put("literalDefaults", OptionalBlock.of(defaulted && !string ? value : null));
-        row.put("nullDefaults", OptionalBlock.when(!defaulted));
+        row.put("initializer", initializer(defaulted, string, value));
+    }
+
+    /**
+     * The nullable mark of a parameter's type.
+     *
+     * @param nullable whether the parameter is required and nullable
+     * @return the mark, or nothing
+     */
+    static String nullMark(boolean nullable) {
+        return nullable ? "?" : "";
+    }
+
+    /**
+     * The initializer of an optional body parameter: its default as a literal, or null when it has none.
+     *
+     * @param defaulted whether the parameter has a default
+     * @param string whether the default is a string, which is quoted
+     * @param value the default, as the codegen literal
+     * @return the initializer expression
+     */
+    static String initializer(boolean defaulted, boolean string, @Nullable Object value) {
+        if (!defaulted) {
+            return "null";
+        }
+        return string ? "\"" + value + "\"" : String.valueOf(value);
+    }
+
+    /**
+     * The line that opts the file into the uuid API, with its own line break, when the options use a uuid.
+     *
+     * @param usesUuid whether an option is a uuid
+     * @return the opt-in line, or nothing
+     */
+    static String fileOptIn(boolean usesUuid) {
+        return usesUuid ? "@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)\n" : "";
     }
 
     /**

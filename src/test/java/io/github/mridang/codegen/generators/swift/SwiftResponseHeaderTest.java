@@ -63,8 +63,8 @@ class SwiftResponseHeaderTest {
         assertEquals(1, row.parsedReads().size());
         assertEquals(1, row.decided().when().getOrDefault("isBoolean", java.util.List.of()).size());
         assertEquals(List.of(), row.integralValues());
-        assertEquals(List.of(), row.floatingValues());
-        assertEquals(0, row.decimalValues().size());
+        assertEquals(List.of(), row.opt().getOrDefault("floatingValues", java.util.List.of()));
+        assertEquals(0, row.when().getOrDefault("decimalValues", java.util.List.of()).size());
         assertEquals(0, row.decided().when().getOrDefault("isDateTime", java.util.List.of()).size());
     }
 
@@ -95,5 +95,25 @@ class SwiftResponseHeaderTest {
         assertEquals(1, row.undescribed().size());
         assertEquals(List.of(), row.descriptions());
         assertEquals(List.of(), row.examples());
+    }
+
+    @Test
+    void theParseBodyIsNothingForTextAndTheBooleanForABoolean() {
+        final CodegenProperty text = header("name", "String");
+        text.isString = true;
+        assertEquals("", rows(text).get(0).parseBody());
+        final CodegenProperty flag = header("done", "Bool");
+        flag.isBoolean = true;
+        assertEquals("Bool($0)", rows(flag).get(0).parseBody());
+    }
+
+    @Test
+    void theParseBodyOfAListOfIntegersIsTheIntegerParse() {
+        final CodegenProperty item = header("item", "Int");
+        item.isInteger = true;
+        final CodegenProperty list = header("counts", "[Int]");
+        list.isArray = true;
+        list.items = item;
+        assertEquals("Int($0)", rows(list).get(0).parseBody());
     }
 }

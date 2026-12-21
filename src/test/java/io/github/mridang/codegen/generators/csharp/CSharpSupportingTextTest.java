@@ -37,6 +37,35 @@ class CSharpSupportingTextTest {
   }
 
   @Test
+  @DisplayName("a credential argument is the URI or the string form of its field, decided here")
+  void explicitArgumentOfEachCredential() {
+    final Map<String, Object> uri = new HashMap<>(Map.of("isUri", true, "field", "Endpoint"));
+    final Map<String, Object> text = new HashMap<>(Map.of("field", "Token"));
+    final Map<String, Object> data = new HashMap<>(Map.of("schemeAuthTests",
+        List.of(new HashMap<>(Map.of("isBearer", true, "envVars", List.of(uri, text))))));
+    complete(data);
+    assertEquals("ExplicitUri", uri.get("explicitArgument"));
+    assertEquals("ExplicitValue(\"Token\")", text.get("explicitArgument"));
+    assertEquals("ExplicitValue(\"Endpoint\")", uri.get("explicitValue"));
+    assertEquals("ExplicitValue(\"Token\")", text.get("explicitValue"));
+  }
+
+  @Test
+  @DisplayName("a credential parameter is typed by the URI spelling of the run or as a string")
+  void credentialTypeOfEachParameter() {
+    for (final String uriSpelling : List.of("Uri", "global::System.Uri")) {
+      final Map<String, Object> url = new HashMap<>(Map.of("isUri", true));
+      final Map<String, Object> token = new HashMap<>(Map.of("isUri", false));
+      final Map<String, Object> bare = new HashMap<>();
+      final Map<String, Object> scheme = new HashMap<>(Map.of("credentialParams", List.of(url, token, bare)));
+      CSharpSupportingText.completeScheme(scheme, uriSpelling);
+      assertEquals(uriSpelling, url.get("credentialType"));
+      assertEquals("string", token.get("credentialType"));
+      assertEquals("string", bare.get("credentialType"));
+    }
+  }
+
+  @Test
   @DisplayName("every API group of the client is one row")
   void apiGroups() {
     final Map<String, Object> group = Map.of("classname", "PetApi");
@@ -49,8 +78,8 @@ class CSharpSupportingTextTest {
   void clientSchemes() {
     final Object rows = complete(Map.of("clientSchemes",
         List.of(Map.of("argName", "a"), Map.of("argName", "b")))).get("csClientSchemes");
-    assertEquals(List.of(Map.of("argName", "a", "separators", List.of(true)),
-        Map.of("argName", "b", "separators", List.of())), rows);
+    assertEquals(List.of(Map.of("argName", "a", "separatorText", ","),
+        Map.of("argName", "b", "separatorText", "")), rows);
   }
 
   @Test
@@ -59,15 +88,15 @@ class CSharpSupportingTextTest {
     final Map<String, Object> bare = complete(Map.of("packageName", "Acme"));
     assertEquals("Acme", bare.get("csTitle"));
     assertEquals(List.of(true), bare.get("csUndescribed"));
-    assertEquals(List.of(true), bare.get("csLicenseFiles"));
+    assertEquals("    <PackageLicenseFile>LICENSE</PackageLicenseFile>", bare.get("csLicenseXml"));
     assertEquals(List.of(), bare.get("csAuthors"));
     final Map<String, Object> full = complete(Map.of("appName", "Shop", "appDescription", "a\nb",
-        "licenseIsSpdx", true, "authors", "me", "homepageUrl", "h", "repositoryUrl", "r",
+        "licenseIsSpdx", true, "licenseId", "MIT", "authors", "me", "homepageUrl", "h", "repositoryUrl", "r",
         "repositoryIsGitHub", true));
     assertEquals("Shop", full.get("csTitle"));
     assertEquals(List.of("Shop"), full.get("csAppNames"));
     assertEquals(List.of("a b"), full.get("csDescriptionLines"));
-    assertEquals(List.of(true), full.get("csSpdxLicenses"));
+    assertEquals("    <PackageLicenseExpression>MIT</PackageLicenseExpression>", full.get("csLicenseXml"));
     assertEquals(List.of(true), full.get("csGitHubRepositories"));
   }
 
@@ -93,17 +122,31 @@ class CSharpSupportingTextTest {
     final List<?> servers = (List<?>) Objects.requireNonNull(out.get("csServers"));
     final Map<?, ?> plain = (Map<?, ?>) servers.get(0);
     assertEquals(List.of(true), plain.get("plains"));
-    assertEquals(List.of(true), plain.get("nullDescriptions"));
-    assertEquals(List.of(), plain.get("nameLiterals"));
+    assertEquals("null", plain.get("descriptionArgument"));
+    assertEquals("", plain.get("plainNameText"));
     final Map<?, ?> templated = (Map<?, ?>) servers.get(1);
     assertEquals(List.of(true), templated.get("templated"));
     assertEquals("", plain.get("separator"));
     assertEquals(", ", templated.get("separator"));
-    assertEquals(List.of("<regional>"), templated.get("descriptionLiterals"));
-    assertEquals(List.of("<eu>"), templated.get("nameLiterals"));
+    assertEquals("\"<regional>\"", templated.get("descriptionArgument"));
+    assertEquals(", \"<eu>\"", templated.get("plainNameText"));
+    assertEquals(",\n        \"<eu>\"", templated.get("templatedNameText"));
     final Map<?, ?> variable =
         (Map<?, ?>) ((List<?>) Objects.requireNonNull(templated.get("serverVariables"))).get(0);
     assertEquals("<r>", variable.get("nameLiteral"));
+    assertEquals("null", variable.get("descriptionArgument"));
+  }
+
+  @Test
+  @DisplayName("a digest authenticator opens its replay note block and adds its challenge check, and nothing otherwise")
+  void digestTexts() {
+    final Map<String, Object> digest = complete(Map.of("hasDigestAuth", true));
+    assertEquals(List.of(true), digest.get("csDigests"));
+    assertEquals(" || AcceptsChallenge(effectiveAuth, response.Headers)", digest.get("digestCheckText"));
+
+    final Map<String, Object> plain = complete(Map.of("hasDigestAuth", false));
+    assertEquals(List.of(), plain.get("csDigests"));
+    assertEquals("", plain.get("digestCheckText"));
   }
 
   @Test
@@ -133,23 +176,28 @@ class CSharpSupportingTextTest {
     CSharpSupportingText.completeErrorSchema(schema);
     assertEquals("400, 422", schema.get("csStatuses"));
     assertEquals(List.of(), schema.get("csFamilies"));
+    assertEquals("", schema.get("csBaseStatusArgs"));
+    final Map<String, Object> family = new HashMap<>(Map.of("statuses", List.of("400"), "parentIsFamily", true));
+    CSharpSupportingText.completeErrorSchema(family);
+    assertEquals("statusCode, ", family.get("csBaseStatusArgs"));
   }
 
   @Test
   @DisplayName("a scheme authenticator takes a URI or a string for each credential")
   void scheme() {
     final Map<String, Object> uri = new HashMap<>(Map.of("isUri", true));
+    final Map<String, Object> text = new HashMap<>();
     final Map<String, Object> context =
-        new HashMap<>(Map.of("isBearer", true, "credentialParams", List.of(uri)));
-    CSharpSupportingText.completeScheme(context);
+        new HashMap<>(Map.of("isBearer", true, "credentialParams", List.of(uri, text)));
+    CSharpSupportingText.completeScheme(context, "global::System.Uri");
     assertEquals(List.of(true), context.get("csBearers"));
     assertEquals(List.of(), context.get("csDeprecations"));
-    assertEquals(List.of(true), uri.get("csUris"));
-    assertEquals(List.of(), uri.get("csStrings"));
+    assertEquals("global::System.Uri", uri.get("credentialType"));
+    assertEquals("string", text.get("credentialType"));
   }
 
   @Test
-  @DisplayName("the tests of a scheme are switched by its kind, and its variables are separated")
+  @DisplayName("the tests of a scheme are switched by its kind, and its variables are typed")
   void schemeTests() {
     final Map<String, Object> first = new HashMap<>(Map.of("isUri", true));
     final Map<String, Object> last = new HashMap<>();
@@ -159,10 +207,38 @@ class CSharpSupportingTextTest {
     assertEquals(List.of(true), scheme.get("csBearers"));
     assertEquals(List.of(true), scheme.get("csNotBasics"));
     assertEquals(List.of(), scheme.get("csApiKeys"));
-    assertEquals(List.of(true), first.get("separators"));
-    assertEquals(List.of(true), first.get("csUris"));
-    assertEquals(List.of(), last.get("separators"));
-    assertEquals(List.of(true), last.get("csStrings"));
+    assertEquals("ExplicitUri", first.get("explicitArgument"));
+    assertEquals("ExplicitValue(\"null\")", last.get("explicitArgument"));
+  }
+
+  @Test
+  @DisplayName("a scheme's tests name its authenticator by package, namespace and class")
+  void schemeTestClassName() {
+    final Map<String, Object> bearer = new HashMap<>(Map.of("className", "BearerAuthenticator",
+        "authNamespace", "Auth"));
+    final Map<String, Object> flow = new HashMap<>(Map.of("className", "OAuth2PasswordAuthenticator",
+        "authNamespace", "Auth.OAuth"));
+    complete(Map.of("packageName", "Acme", "schemeAuthTests", List.of(bearer, flow)));
+    assertEquals("Acme.Auth.BearerAuthenticator", bearer.get("qualifiedAuthenticator"));
+    assertEquals("Acme.Auth.OAuth.OAuth2PasswordAuthenticator", flow.get("qualifiedAuthenticator"));
+  }
+
+  @Test
+  @DisplayName("a scheme's variables are listed by name and by field, with no variable, one or many")
+  void schemeVariableLists() {
+    final Map<String, Object> none = new HashMap<>(Map.of("envVars", List.of()));
+    final Map<String, Object> one = new HashMap<>(Map.of("envVars",
+        List.of(new HashMap<>(Map.of("envName", "ACME_TOKEN", "field", "Token")))));
+    final Map<String, Object> many = new HashMap<>(Map.of("envVars", List.of(
+        new HashMap<>(Map.of("envName", "ACME_USER", "field", "Username")),
+        new HashMap<>(Map.of("envName", "ACME_PASS", "field", "Password")))));
+    complete(Map.of("schemeAuthTests", List.of(none, one, many)));
+    assertEquals("", none.get("variableNames"));
+    assertEquals("", none.get("fieldNames"));
+    assertEquals("\"ACME_TOKEN\"", one.get("variableNames"));
+    assertEquals("\"Token\"", one.get("fieldNames"));
+    assertEquals("\"ACME_USER\", \"ACME_PASS\"", many.get("variableNames"));
+    assertEquals("\"Username\", \"Password\"", many.get("fieldNames"));
   }
 
   @Test

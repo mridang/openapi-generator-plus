@@ -1,9 +1,8 @@
 {{! A module with nothing public -- the crate-internal base_api -- is declared
     but not re-exported: a glob that re-exports nothing is a rustc warning. It is
     crate-visible so the OpenTelemetry adapter's in-crate tests can drive it. }}
-{{#modules}}{{#internal}}pub(crate) {{/internal}}mod {{name}};
+{{#modules}}{{{visibility}}}mod {{name}};
 {{#reexported}}pub use {{name}}::*;
 {{/reexported}}
 {{/modules}}
-{{#optionModules}}pub mod options;
-{{/optionModules}}
+{{{optionsModuleDeclaration}}}

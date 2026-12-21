@@ -24,7 +24,16 @@ class NodeSupportBlocksTest {
                 "clientSchemes", List.of(Map.of("paramName", "a"), Map.of("paramName", "b"))));
         BLOCKS.client(data);
         assertEquals(List.of(Map.of("paramName", "a")), data.get("firstClientSchemes"));
-        assertEquals(NO, data.get("noClientSchemeBlocks"));
+        assertEquals("a: schemeAuthenticator", data.get("firstSchemeArgument"));
+    }
+
+    @Test
+    void theClientExampleArgumentFollowsTheSchemesAndTheOwnCredential() {
+        final List<?> schemes = List.of(Map.of("paramName", "a"));
+        assertEquals("a: schemeAuthenticator", NodeSupportBlocks.firstSchemeArgument(schemes, true));
+        assertEquals("a: schemeAuthenticatorauthenticator", NodeSupportBlocks.firstSchemeArgument(schemes, false));
+        assertEquals("", NodeSupportBlocks.firstSchemeArgument(List.of(), true));
+        assertEquals("authenticator", NodeSupportBlocks.firstSchemeArgument(List.of(), false));
     }
 
     @Test
@@ -47,6 +56,16 @@ class NodeSupportBlocksTest {
     }
 
     @Test
+    void theServerVariableImportIsNamedOnlyWhenAServerHasVariables() {
+        final Map<String, Object> with = new HashMap<>(Map.of("hasAnyServerVariables", true));
+        BLOCKS.servers(with);
+        assertEquals(", ServerVariable", with.get("serverVariableImport"));
+        final Map<String, Object> without = new HashMap<>(Map.of("hasAnyServerVariables", false));
+        BLOCKS.servers(without);
+        assertEquals("", without.get("serverVariableImport"));
+    }
+
+    @Test
     void aServerVariableListsItsAllowedValues() {
         final Map<String, Object> data = new HashMap<>(Map.of("serverConfigs", List.of(
                 Map.of("serverIndex", 0, "serverUrl", "https://{env}", "hasVariables", true,
@@ -64,11 +83,27 @@ class NodeSupportBlocksTest {
         final Map<String, Object> data = new HashMap<>(Map.of("npmName", "pets"));
         BLOCKS.manifest(data);
         assertEquals(List.of("pets"), data.get("manifestSubjects"));
-        assertEquals(YES, data.get("manifestFileLicenseBlocks"));
+        assertEquals("SEE LICENSE IN LICENSE", data.get("manifestLicense"));
         data.put("appDescription", "Pets");
         BLOCKS.manifest(data);
         assertEquals(List.of("<Pets>"), data.get("manifestDescriptions"));
         assertEquals(List.of(), data.get("manifestSubjects"));
+    }
+
+    @Test
+    void theManifestLicenseIsTheSpdxIdentifierOrTheLicenseFile() {
+        final Map<String, Object> spdx = new HashMap<>(Map.of("licenseIsSpdx", true, "licenseId", "MIT"));
+        BLOCKS.manifest(spdx);
+        assertEquals("MIT", spdx.get("manifestLicense"));
+        final Map<String, Object> file = new HashMap<>(Map.of("licenseIsSpdx", false, "licenseId", "MIT"));
+        BLOCKS.manifest(file);
+        assertEquals("SEE LICENSE IN LICENSE", file.get("manifestLicense"));
+    }
+
+    @Test
+    void aSchemaErrorPassesItsStatusOnlyToAFamilyParent() {
+        assertEquals("statusCode, ", NodeSupportBlocks.superStatusArgument(true));
+        assertEquals("", NodeSupportBlocks.superStatusArgument(false));
     }
 
     @Test
@@ -93,8 +128,8 @@ class NodeSupportBlocksTest {
                 Map.of("name", "token", "type", "string", "optional", "true"))));
         NodeSupportBlocks.schemeAuthenticator(context);
         assertEquals(List.of(
-                Map.of("name", "host", "type", "string", "optionalBlocks", NO, "separator", ", "),
-                Map.of("name", "token", "type", "string", "optionalBlocks", YES, "separator", "")),
+                Map.of("name", "host", "type", "string", "optionalMark", "", "separator", ", "),
+                Map.of("name", "token", "type", "string", "optionalMark", "?", "separator", "")),
                 context.get("parameterRows"));
         assertEquals(NO, context.get("metadataUrlBlocks"));
     }

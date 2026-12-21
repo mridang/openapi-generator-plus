@@ -6,6 +6,8 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaWit
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
@@ -73,6 +75,14 @@ class RubyModelValuesTest {
     }
 
     @Test
+    void anEnumerationDocLineIsItsDescriptionOrAStockSentence() {
+        final Map<?, ?> described = (Map<?, ?>) ((List<?>) view(decided(enumOf("open")), "States").get("enumerations")).get(0);
+        assertEquals(DOC.comment("States"), described.get("docLine"));
+        final Map<?, ?> stock = (Map<?, ?>) ((List<?>) view(decided(enumOf("open")), null).get("enumerations")).get(0);
+        assertTrue(((String) stock.get("docLine")).startsWith("Enumeration of allowed values for "));
+    }
+
+    @Test
     void anEnumerationOpensItsBlockWithItsMembers() {
         final Map<?, ?> view = view(decided(enumOf("open", "closed")), null);
         final Map<?, ?> enumeration = (Map<?, ?>) ((List<?>) view.get("enumerations")).get(0);
@@ -103,8 +113,7 @@ class RubyModelValuesTest {
         final List<?> formats = (List<?>) view(decided(pet()), null).get("formats");
         assertEquals(1, formats.size());
         assertEquals("id", ((Map<?, ?>) formats.get(0)).get("name"));
-        assertEquals(YES, ((Map<?, ?>) formats.get(0)).get("uuidFormats"));
-        assertEquals(NO, ((Map<?, ?>) formats.get(0)).get("byteFormats"));
+        assertEquals("uuid", ((Map<?, ?>) formats.get(0)).get("spelling"));
     }
 
     @Test
@@ -143,6 +152,22 @@ class RubyModelValuesTest {
         assertEquals(NO, ((Map<?, ?>) variants.get(0)).get("byteScalars"));
         assertEquals(NO, ((Map<?, ?>) variants.get(0)).get("byteLists"));
         assertEquals(2, ((List<?>) view.get("classVariants")).size());
+        assertNotEquals("Object", ((Map<?, ?>) variants.get(0)).get("typeText"));
+        assertNotEquals("AnyType", ((Map<?, ?>) variants.get(0)).get("typeText"));
+    }
+
+    @Test
+    void aFreeFormVariantIsAnObjectAndAnUntypedOneIsAnyType() {
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        final Schema<Object> freeForm = new Schema<>();
+        freeForm.setType("object");
+        final ComposedSchema holder = new ComposedSchema();
+        holder.addOneOfItem(freeForm);
+        holder.addOneOfItem(new Schema<>());
+        components.put("Holder", holder);
+        final List<?> variants = (List<?>) view(named("Holder", components), null).get("variants");
+        assertEquals("Object", ((Map<?, ?>) variants.get(0)).get("typeText"));
+        assertEquals("AnyType", ((Map<?, ?>) variants.get(1)).get("typeText"));
     }
 
     @Test
@@ -182,6 +207,27 @@ class RubyModelValuesTest {
         assertEquals(1, ((List<?>) view.get("tupleFormats")).size());
     }
 
+    @Test
+    void aTupleElementIsDeclaredNilableOnlyWhenItIsNullable() {
+        final Map<String, Schema<?>> items = new LinkedHashMap<>();
+        items.put("id", string("uuid"));
+        final Schema<?> name = string(null);
+        name.setNullable(true);
+        items.put("name", name);
+        final Schema<?> tuple = object(items, "id", "name");
+        tuple.addExtension(io.github.mridang.codegen.rules.NormalizePrefixItemsRule.X_TUPLE, true);
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", tuple);
+        final DecidedModel decided = SharedModelGenerator.generate(components, javaWithoutCapabilities())
+                .models().get(ModelId.of("Pet"));
+        final Map<?, ?> view = view(decided, null);
+        final List<?> fields = (List<?>) view.get("tupleFields");
+        final Map<?, ?> id = (Map<?, ?>) fields.get(0);
+        final Map<?, ?> nilable = (Map<?, ?>) fields.get(1);
+        assertEquals(decided.fields().get(0).storedSignatureType(), id.get("readerType"));
+        assertEquals(decided.fields().get(1).storedSignatureType() + "?", nilable.get("readerType"));
+    }
+
     private static Map<?, ?> additional(final Object declared) {
         final Schema<?> schema = pet();
         schema.setAdditionalProperties(declared);
@@ -192,20 +238,17 @@ class RubyModelValuesTest {
     @Test
     void typedAdditionalPropertiesDeclareTheirType() {
         final Map<?, ?> open = additional(string("uuid"));
-        assertEquals(NO, open.get("untypedValues"));
         final Map<?, ?> type = (Map<?, ?>) ((List<?>) open.get("types")).get(0);
         assertEquals(YES, type.get("uuidBlocks"));
         assertEquals(NO, type.get("byteBlocks"));
         assertEquals(NO, type.get("nullableBlocks"));
-        assertEquals(1, ((List<?>) open.get("typedValues")).size());
-        assertEquals(NO, open.get("nullableMarks"));
+        assertEquals("UUID", open.get("valueType"));
     }
 
     @Test
     void additionalPropertiesWithoutADecidedTypeDeclareNoTypeConstant() {
         final Map<?, ?> open = additional(new Schema<>());
         assertEquals(NO, open.get("types"));
-        assertEquals(NO, open.get("nullableMarks"));
     }
 
     @Test
@@ -228,35 +271,51 @@ class RubyModelValuesTest {
 
     @Test
     void aModelWithoutAParentIsAPlainStruct() {
-        assertEquals(YES, view(decided(pet()), null).get("plainStructs"));
-        assertEquals(NO, view(decided(pet()), null).get("parents"));
+        assertEquals("Dry::Struct", view(decided(pet()), null).get("superclass"));
     }
 
     @Test
     void aRequiredFieldIsDeclaredRequired() {
         final Map<String, Object> row = RubyModelValues.field(decided(pet("name")).fields().get(0));
-        assertEquals(YES, row.get("requiredTypes"));
-        assertEquals(NO, row.get("anyTypes"));
-        assertEquals(NO, row.get("optionalTypes"));
-        assertEquals(NO, row.get("omittableTypes"));
-        assertEquals(NO, row.get("optionalMarks"));
+        assertEquals("Types::Required", row.get("attributeTail"));
+        assertEquals(row.get("storedSignatureType"), row.get("readerType"));
     }
 
     @Test
     void anOptionalFieldIsOmittable() {
         final Map<String, Object> row = RubyModelValues.field(decided(pet()).fields().get(0));
-        assertEquals(YES, row.get("anyTypes"));
-        assertEquals(YES, row.get("optionalTypes"));
-        assertEquals(YES, row.get("omittableTypes"));
-        assertEquals(YES, row.get("optionalMarks"));
+        assertEquals("Types::Any.optional.meta(omittable: true)", row.get("attributeTail"));
+        assertEquals(row.get("storedSignatureType") + "?", row.get("readerType"));
+    }
+
+    @Test
+    void theKnownKeysAddTheAdditionalPropertiesOnlyWhenTheModelHasThem() {
+        assertEquals("", view(decided(pet()), null).get("knownSuffix"));
+        final Schema<?> schema = pet();
+        schema.setAdditionalProperties(string("uuid"));
+        assertEquals(" + [:additional_properties]", view(decided(schema), null).get("knownSuffix"));
+    }
+
+    @Test
+    void theAttributeTypeTailFollowsTheFieldFlags() {
+        final DecidedModel.Field field = decided(pet()).fields().get(0);
+        assertEquals("Types::Required", RubyModelValues.field(decided(pet("name")).fields().get(0))
+                .get("attributeTail"));
+        assertEquals("Types::Any.optional.meta(omittable: true)", RubyModelValues.field(field).get("attributeTail"));
+        assertEquals("Types::Any.optional.meta(omittable: true).default('x')",
+                RubyModelValues.field(field.withDefault("'x'")).get("attributeTail"));
+        final Map<String, Object> stored = RubyModelValues.field(field.withDefault("[]").emptyDefault(true));
+        assertEquals("Types::Any.optional.meta(omittable: true).default(" + stored.get("name") + "_default.freeze)",
+                stored.get("attributeTail"));
     }
 
     @Test
     void aDeclaredDefaultIsWrittenAsItIsAndAnEmptyOneFromItsVariable() {
         final DecidedModel.Field field = decided(pet()).fields().get(0);
-        assertEquals(List.of("'x'"), RubyModelValues.field(field.withDefault("'x'")).get("literalDefaults"));
+        assertEquals("Types::Any.optional.meta(omittable: true).default('x')",
+                RubyModelValues.field(field.withDefault("'x'")).get("attributeTail"));
         final Map<String, Object> empty = RubyModelValues.field(field.withDefault("[]").emptyDefault(true));
-        assertEquals(YES, empty.get("storedDefaults"));
-        assertEquals(NO, empty.get("literalDefaults"));
+        assertEquals("Types::Any.optional.meta(omittable: true).default(" + empty.get("name") + "_default.freeze)",
+                empty.get("attributeTail"));
     }
 }

@@ -18,16 +18,16 @@
 {{#vendorExtensions.swiftView.pathParameters}}
         path = path.replacingOccurrences(
             of: "{" + "{{{wire}}}" + "}",
-            with: {{#when.pathAllowReserved}}ValueSerializer.allowReservedInPath({{/when.pathAllowReserved}}{{#contentValues}}ValueSerializer.encodeStyledPathValue(try ObjectSerializer.serialize({{{name}}})){{/contentValues}}{{#styledValues}}"\({{>api/styled_path_value}} ?? "")"{{/styledValues}}{{#when.pathAllowReserved}}){{/when.pathAllowReserved}})
+            with: {{{reservedValueOpen}}}{{#contentValues}}ValueSerializer.encodeStyledPathValue(try ObjectSerializer.serialize({{{name}}})){{/contentValues}}{{#styledValues}}"\({{>api/styled_path_value}} ?? "")"{{/styledValues}}{{{reservedValueClose}}})
 {{/vendorExtensions.swiftView.pathParameters}}
-{{#vendorExtensions.swiftView.serverOverrides}}
+{{#vendorExtensions.swiftView.when.serverOverridesFlag}}
         if let server = server {
             let serverUrl = server.getUrl()
             if serverUrl.hasPrefix("http://") || serverUrl.hasPrefix("https://") {
                 path = serverUrl + path
             }
         }
-{{/vendorExtensions.swiftView.serverOverrides}}
+{{/vendorExtensions.swiftView.when.serverOverridesFlag}}
 
         {{{vendorExtensions.swiftView.queryKeyword}}} queryParams: OrderedParams<Any?> = [:]
 {{#vendorExtensions.swiftView.queryParameters}}
@@ -38,7 +38,7 @@
 {{#vendorExtensions.swiftView.headerParameters}}
 {{>api/param_header}}
 {{/vendorExtensions.swiftView.headerParameters}}
-{{#vendorExtensions.swiftView.cookies}}
+{{#vendorExtensions.swiftView.when.cookiesFlag}}
         var cookieParts: [String] = []
         /* Operation-level cookie params are interpolated straight into the
          * Cookie request header. A value made only of RFC 6265 cookie-octets
@@ -54,7 +54,7 @@
         if !cookieParts.isEmpty {
             headerParams["Cookie"] = cookieParts.joined(separator: "; ")
         }
-{{/vendorExtensions.swiftView.cookies}}
+{{/vendorExtensions.swiftView.when.cookiesFlag}}
 
 {{#vendorExtensions.swiftView.when.getHasFormParams}}
         /* Form fields are stored as `Any` so array values survive as arrays
@@ -68,7 +68,7 @@
 {{/vendorExtensions.swiftView.formParameters}}
 {{/vendorExtensions.swiftView.when.getHasFormParams}}
 
-{{#vendorExtensions.swiftView.contentTypeChoices}}
+{{#vendorExtensions.swiftView.when.hasMultipleConsumes}}
         /* This operation declares more than one request content-type. The
          * optional `requestContentType` selector lets the caller pick one of
          * the declared types; a nil value defaults to the first declared type.
@@ -78,10 +78,10 @@
         let declaredRequestContentTypes = [{{#vendorExtensions.swiftView.consumedTypes}}"{{{mediaType}}}"{{separator}}{{/vendorExtensions.swiftView.consumedTypes}}]
         let effectiveRequestContentType: String
         if let requestContentType {
-{{#vendorExtensions.swiftView.exactContentTypes}}
+{{#vendorExtensions.swiftView.when.exactContentTypes}}
             guard declaredRequestContentTypes.contains(requestContentType) else {
-{{/vendorExtensions.swiftView.exactContentTypes}}
-{{#vendorExtensions.swiftView.rangedContentTypes}}
+{{/vendorExtensions.swiftView.when.exactContentTypes}}
+{{#vendorExtensions.swiftView.when.hasMediaRangeConsumes}}
             /* D216: a concrete type inside a declared media range is accepted; a
              * range itself is never sent as a Content-Type. */
             let chosen = (requestContentType.split(separator: ";", maxSplits: 1).first.map(String.init) ?? "")
@@ -91,7 +91,7 @@
             let inDeclaredRange = chosenConcrete && [{{#vendorExtensions.swiftView.mediaRangePrefixes}}"{{prefix}}"{{separator}}{{/vendorExtensions.swiftView.mediaRangePrefixes}}].contains { chosen.hasPrefix($0) }
             guard !requestContentType.contains("*"),
                   declaredRequestContentTypes.contains(requestContentType) || inDeclaredRange else {
-{{/vendorExtensions.swiftView.rangedContentTypes}}
+{{/vendorExtensions.swiftView.when.hasMediaRangeConsumes}}
                 throw ConfigurationException.invalidArgument(
                     "Unsupported request content-type '\(requestContentType)' for {{operationId}}; declared types are [\(declaredRequestContentTypes.joined(separator: ", "))]")
             }
@@ -99,17 +99,17 @@
         } else {
             effectiveRequestContentType = "{{{vendorExtensions.op.effectiveConsumes}}}"
         }
-{{/vendorExtensions.swiftView.contentTypeChoices}}
-{{#vendorExtensions.swiftView.bodylessRequests}}
+{{/vendorExtensions.swiftView.when.hasMultipleConsumes}}
+{{#vendorExtensions.swiftView.when.bodylessRequests}}
         let requestBody: Any? = nil
-{{/vendorExtensions.swiftView.bodylessRequests}}
+{{/vendorExtensions.swiftView.when.bodylessRequests}}
 {{#vendorExtensions.swiftView.bodyRequests}}
         let requestBody: Any? = {{{.}}}
 {{/vendorExtensions.swiftView.bodyRequests}}
-{{#vendorExtensions.swiftView.formRequests}}
+{{#vendorExtensions.swiftView.when.formRequests}}
         let requestBody: Any? = formBody
-{{/vendorExtensions.swiftView.formRequests}}
-{{#vendorExtensions.swiftView.formOrBinaryRequests}}
+{{/vendorExtensions.swiftView.when.formRequests}}
+{{#vendorExtensions.swiftView.when.formOrBinaryRequests}}
         /* This operation accepts multipart/form-data alongside a raw binary
          * content-type (e.g. application/octet-stream). When the caller
          * selects multipart, send the assembled form fields as a multipart
@@ -121,34 +121,33 @@
         } else {
             requestBody = {{#vendorExtensions.swiftView.binaryFields}}{{{optionsMember}}}{{{name}}}{{/vendorExtensions.swiftView.binaryFields}}
         }
-{{/vendorExtensions.swiftView.formOrBinaryRequests}}
+{{/vendorExtensions.swiftView.when.formOrBinaryRequests}}
         let params = InvokeAPIParams(
             method: "{{httpMethod}}",
-{{#vendorExtensions.swiftView.plainRequests}}
+{{#vendorExtensions.swiftView.when.plainRequests}}
             path: path,
             queryParams: queryParams,
-{{/vendorExtensions.swiftView.plainRequests}}
-{{#vendorExtensions.swiftView.pageRequests}}
+{{/vendorExtensions.swiftView.when.plainRequests}}
+{{#vendorExtensions.swiftView.when.pageRequests}}
             path: pageURL ?? path,
             queryParams: pageURL == nil ? queryParams : [:],
-{{/vendorExtensions.swiftView.pageRequests}}
+{{/vendorExtensions.swiftView.when.pageRequests}}
             headerParams: headerParams,
             body: requestBody,
             accepts: [{{#vendorExtensions.swiftView.producedTypes}}"{{{mediaType}}}"{{separator}}{{/vendorExtensions.swiftView.producedTypes}}],
-            contentType: {{#vendorExtensions.swiftView.contentTypeChoices}}effectiveRequestContentType{{/vendorExtensions.swiftView.contentTypeChoices}}{{#vendorExtensions.swiftView.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.swiftView.fixedContentTypes}},
+            contentType: {{{vendorExtensions.swiftView.contentTypeArgument}}},
             returnType: "{{#vendorExtensions.swiftView.returns}}{{{.}}}{{/vendorExtensions.swiftView.returns}}",
-            auth: {{#vendorExtensions.swiftView.noAuths}}BaseApi.noAuthSentinel{{/vendorExtensions.swiftView.noAuths}}{{#vendorExtensions.swiftView.nilAuths}}nil{{/vendorExtensions.swiftView.nilAuths}}{{#vendorExtensions.swiftView.schemeAuths}}schemeAuthenticator([{{{.}}}]{{#vendorExtensions.op.scopedCalls}}, scopes: [{{#schemes}}"{{{schemeLiteral}}}": [{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}}]{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.swiftView.schemeAuths}}{{#vendorExtensions.swiftView.requirementAuths}}requirementAuthenticator([{{#alternatives}}[{{{ids}}}]{{separator}}{{/alternatives}}]{{#vendorExtensions.op.scopedCalls}}, scopes: [{{#schemes}}"{{{schemeLiteral}}}": [{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}}]{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.swiftView.requirementAuths}},
+            auth: {{{vendorExtensions.swiftView.authText}}},
             operation: "{{operations.classname}}.{{operationId}}",
             operationId: "{{{vendorExtensions.swiftView.operationIdLiteral}}}",
-            urlTemplate: "{{{vendorExtensions.swiftView.pathLiteral}}}"{{#vendorExtensions.swiftView.rawBodies}},
-            rawBody: true{{/vendorExtensions.swiftView.rawBodies}}{{#vendorExtensions.swiftView.optionsArguments}},
+            urlTemplate: "{{{vendorExtensions.swiftView.pathLiteral}}}"{{{vendorExtensions.swiftView.rawBodyArgument}}}{{#vendorExtensions.swiftView.optionsArguments}},
             timeout: {{{optionsMember}}}timeout,
             requestHeaders: {{{optionsMember}}}headers,
             maxRetries: {{{optionsMember}}}maxRetries,
-            rawQuery: {{#vendorExtensions.swiftView.pageRequests}}pageURL != nil ? nil : {{/vendorExtensions.swiftView.pageRequests}}{{{optionsMember}}}rawQuery{{/vendorExtensions.swiftView.optionsArguments}}{{#vendorExtensions.swiftView.errorSchemaBlocks}},
+            rawQuery: {{{rawQuery}}}{{/vendorExtensions.swiftView.optionsArguments}}{{#vendorExtensions.swiftView.when.hasErrorSchemaResponses}},
             errorSchemas: [
 {{#vendorExtensions.swiftView.errorSchemas}}
                 "{{status}}": {{{schemaClassName}}}.fromErrorResponse{{lineSeparator}}
 {{/vendorExtensions.swiftView.errorSchemas}}
-            ]{{/vendorExtensions.swiftView.errorSchemaBlocks}}
+            ]{{/vendorExtensions.swiftView.when.hasErrorSchemaResponses}}
         )

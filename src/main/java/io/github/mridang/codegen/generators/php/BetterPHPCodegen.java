@@ -1189,10 +1189,10 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         for (int i = 0; i < declared.size(); i++) {
             final Map<?, ?> param = (Map<?, ?>) declared.get(i);
             params.add(Map.of(
-                    "attributes", OptionalBlock.when(param.get("sensitive") != null),
+                    "attributePrefix", param.get("sensitive") != null ? "#[\\SensitiveParameter] " : "",
                     "type", String.valueOf(param.get("type")),
                     "name", String.valueOf(param.get("name")),
-                    "defaults", OptionalBlock.when(param.get("defaultNull") != null),
+                    "defaultSuffix", param.get("defaultNull") != null ? " = null" : "",
                     "separator", i + 1 < declared.size() ? "," : ""));
         }
         final List<?> values = (List<?>) Objects.requireNonNull(ctx.get("superArgs"));
@@ -1441,8 +1441,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     "paramName", name);
             (isRequired ? required : optional).add(field);
             final boolean cursor = OptionalBlock.isSet(row.get("isPageCursor"));
-            arguments.add(Map.of("paramName", name,
-                    "replaced", OptionalBlock.when(cursor), "kept", OptionalBlock.when(!cursor)));
+            arguments.add(Map.of("paramName", name, "argumentValue", cursor ? "$cursor" : "$this->" + name));
         }
         out.put("docs", docs);
         out.put("required", required);
@@ -2252,7 +2251,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             read.put("doubles", OptionalBlock.when(header.isNumber()));
             read.put("booleans", OptionalBlock.when(header.isBoolean()));
             read.put("dateTimes", OptionalBlock.when(header.isDateTime()));
-            read.put("texts", OptionalBlock.when(header.isString()));
+            read.put("itemExpression", itemExpression(header));
             final Map<String, Object> row = new HashMap<>();
             row.put("varName", header.varName());
             row.put("wireName", header.wireName());
@@ -2274,6 +2273,38 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         out.put("booleans", OptionalBlock.when(headers.usesBoolean()));
         out.put("dateTimes", OptionalBlock.when(headers.usesDateTime()));
         return out;
+    }
+
+    /**
+     * The expression that reads one item of a list header inside the array mapper: the text is
+     * trimmed, and a number, boolean or date is parsed from the trimmed text by the class's helper.
+     * Empty when the item kind has none of these, which the template prints as it is. The wire name and
+     * the kind are HTML-escaped, as the scalar branch of the template prints them.
+     *
+     * @param header the list header
+     * @return the expression, without the trailing comma
+     */
+    static String itemExpression(DecidedResponseHeaders.Header header) {
+        final String wire = com.samskivert.mustache.Escapers.HTML.escape(Objects.toString(header.wireName(), ""));
+        final String kind = com.samskivert.mustache.Escapers.HTML.escape(Objects.toString(header.kind(), ""));
+        final StringBuilder out = new StringBuilder();
+        if (header.isString()) {
+            out.append("trim($item)");
+        }
+        if (header.isInteger() || header.isLong()) {
+            out.append("self::parseInt('").append(wire).append("', '").append(kind)
+                    .append("', trim($item))");
+        }
+        if (header.isNumber()) {
+            out.append("self::parseFloat('").append(wire).append("', trim($item))");
+        }
+        if (header.isBoolean()) {
+            out.append("self::parseBool('").append(wire).append("', trim($item))");
+        }
+        if (header.isDateTime()) {
+            out.append("self::parseDateTime('").append(wire).append("', trim($item))");
+        }
+        return out.toString();
     }
 
     @Override

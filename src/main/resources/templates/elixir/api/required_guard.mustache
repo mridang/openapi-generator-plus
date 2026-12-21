@@ -1,11 +1,11 @@
-{{#exQueryComments}}
+{{#when.exQueryComments}}
     # required-nested-param-validation: this query param is REQUIRED. A nil
     # Options struct, a nil value, or an empty string is treated as missing and
     # raises before any HTTP call rather than silently omitting the parameter.
     # A required nullable param is the exception: a nil value is sent as an
     # empty value, so only a nil Options struct or an empty string is refused.
-{{/exQueryComments}}
-    if {{#exArguments}}is_nil({{{name}}}){{/exArguments}}{{#exEmptyArguments}} or {{{name}}} == ""{{/exEmptyArguments}}{{#exOptions}}is_nil(options){{#exValueChecks}} or is_nil(options.{{{name}}}){{/exValueChecks}} or options.{{{name}}} == ""{{/exOptions}} do
+{{/when.exQueryComments}}
+    if {{{condition}}} do
       raise ArgumentError,
             "Missing the required parameter '{{{name}}}' when calling {{{apiModule}}}.{{{operationId}}}"
     end

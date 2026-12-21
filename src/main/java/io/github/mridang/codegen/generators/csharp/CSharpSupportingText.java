@@ -50,6 +50,8 @@ final class CSharpSupportingText {
         out.put("csApiGroups", apiGroups());
         out.put("csClientSchemes", clientSchemes());
         out.put("csDigests", when("hasDigestAuth"));
+        final boolean digests = OptionalBlock.isSet(lookup.apply("hasDigestAuth"));
+        out.put("digestCheckText", digests ? " || AcceptsChallenge(effectiveAuth, response.Headers)" : "");
         out.put("csTests", when("generateTests"));
         out.put("csExamples", when("generateExamples"));
         out.put("csModels", models());
@@ -141,8 +143,8 @@ final class CSharpSupportingText {
         row.put("operationId", op.operationId);
         row.put("httpMethod", op.httpMethod);
         row.put("path", op.path);
-        row.put("scopes", scoped && summary != null ? List.of(summary) : List.of());
-        row.put("unscoped", OptionalBlock.when(!scoped));
+        row.put("scopeText", (scoped && summary != null ? String.valueOf(summary) : "")
+                + (scoped ? "" : "none"));
         return row;
     }
 
@@ -203,18 +205,27 @@ final class CSharpSupportingText {
 
     @SuppressWarnings("unchecked")
     private void completeSchemeTests() {
+        final String packageName = String.valueOf(lookup.apply("packageName"));
         for (final Object entry : rows(lookup.apply("schemeAuthTests"))) {
             final Map<String, Object> scheme = (Map<String, Object>) entry;
             SCHEME_TEST_FLAGS.forEach(
                     (flag, list) -> scheme.put(list, OptionalBlock.when(OptionalBlock.isSet(scheme.get(flag)))));
             scheme.put("csNotBasics", OptionalBlock.when(!OptionalBlock.isSet(scheme.get("isBasic"))));
-            final List<?> variables = rows(scheme.get("envVars"));
-            for (int i = 0; i < variables.size(); i++) {
-                final Map<String, Object> variable = (Map<String, Object>) variables.get(i);
-                variable.put("separators", OptionalBlock.when(i < variables.size() - 1));
-                variable.put("csUris", OptionalBlock.when(OptionalBlock.isSet(variable.get("isUri"))));
-                variable.put("csStrings", OptionalBlock.when(!OptionalBlock.isSet(variable.get("isUri"))));
+            scheme.put("qualifiedAuthenticator", packageName + "." + scheme.get("authNamespace") + "."
+                    + scheme.get("className"));
+            final List<String> names = new ArrayList<>();
+            final List<String> fields = new ArrayList<>();
+            for (final Object item : rows(scheme.get("envVars"))) {
+                final Map<String, Object> variable = (Map<String, Object>) item;
+                final String explicitValue = "ExplicitValue(\"" + variable.get("field") + "\")";
+                variable.put("explicitValue", explicitValue);
+                variable.put("explicitArgument", OptionalBlock.isSet(variable.get("isUri"))
+                        ? "ExplicitUri" : explicitValue);
+                names.add("\"" + variable.get("envName") + "\"");
+                fields.add("\"" + variable.get("field") + "\"");
             }
+            scheme.put("variableNames", String.join(", ", names));
+            scheme.put("fieldNames", String.join(", ", fields));
         }
     }
 
@@ -258,7 +269,7 @@ final class CSharpSupportingText {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (int i = 0; i < schemes.size(); i++) {
             final Map<String, Object> row = new HashMap<>((Map<String, Object>) schemes.get(i));
-            row.put("separators", OptionalBlock.when(i < schemes.size() - 1));
+            row.put("separatorText", i < schemes.size() - 1 ? "," : "");
             out.add(row);
         }
         return out;
@@ -281,16 +292,36 @@ final class CSharpSupportingText {
         out.put("csUndescribed", unless("appDescription"));
         out.put("csDescriptionLines", OptionalBlock.isSet(description)
                 ? List.of(singleLine.apply(String.valueOf(description))) : List.of());
-        out.put("csSpdxLicenses", when("licenseIsSpdx"));
-        out.put("csLicenseFiles", unless("licenseIsSpdx"));
+        out.put("csLicenseXml", licenseXml());
         out.put("csAuthors", when("authors"));
         out.put("csHomepages", when("homepageUrl"));
         out.put("csRepositories", when("repositoryUrl"));
         out.put("csGitHubRepositories", when("repositoryIsGitHub"));
     }
 
+    /** The license line of the project file: the SPDX expression, or the license file when there is none. */
+    private String licenseXml() {
+        if (OptionalBlock.isSet(lookup.apply("licenseIsSpdx"))) {
+            return "    <PackageLicenseExpression>" + Objects.toString(lookup.apply("licenseId"), "")
+                    + "</PackageLicenseExpression>";
+        }
+        return "    <PackageLicenseFile>LICENSE</PackageLicenseFile>";
+    }
+
     private List<String> literals(@Nullable Object value) {
         return OptionalBlock.isSet(value) ? List.of(literal.apply(String.valueOf(value))) : List.of();
+    }
+
+    /** The description argument of a server or variable: its literal in quotes, or null when it has none. */
+    private String descriptionArgument(@Nullable Object description) {
+        final List<String> literals = literals(description);
+        return literals.isEmpty() ? "null" : "\"" + literals.get(0) + "\"";
+    }
+
+    /** The name argument of a server after the separator, or nothing when the server has no name. */
+    private String nameText(@Nullable Object name, String separator) {
+        final List<String> literals = literals(name);
+        return literals.isEmpty() ? "" : separator + "\"" + literals.get(0) + "\"";
     }
 
     private void putServers(Map<String, Object> out) {
@@ -305,9 +336,9 @@ final class CSharpSupportingText {
             row.put("urlTexts", List.of(CSharpXmlText.of(url)));
             row.put("descriptionTexts", CSharpXmlText.ifPresent(description));
             row.put("urlLiteral", literal.apply(url == null ? "" : String.valueOf(url)));
-            row.put("descriptionLiterals", literals(description));
-            row.put("nullDescriptions", OptionalBlock.when(!OptionalBlock.isSet(description)));
-            row.put("nameLiterals", literals(server.get("serverName")));
+            row.put("descriptionArgument", descriptionArgument(description));
+            row.put("plainNameText", nameText(server.get("serverName"), ", "));
+            row.put("templatedNameText", nameText(server.get("serverName"), ",\n        "));
             final boolean variables = OptionalBlock.isSet(server.get("hasVariables"));
             row.put("plains", OptionalBlock.when(!variables));
             row.put("templated", OptionalBlock.when(variables));
@@ -318,8 +349,7 @@ final class CSharpSupportingText {
                 printed.put("nameLiteral", literal.apply(String.valueOf(variable.get("varName"))));
                 final Object value = variable.get("varDefault");
                 printed.put("defaultLiteral", literal.apply(value == null ? "" : String.valueOf(value)));
-                printed.put("descriptionLiterals", literals(variable.get("varDescription")));
-                printed.put("nullDescriptions", OptionalBlock.when(!OptionalBlock.isSet(variable.get("varDescription"))));
+                printed.put("descriptionArgument", descriptionArgument(variable.get("varDescription")));
                 printed.put("varEnumValuesLiteral", variable.get("varEnumValuesLiteral"));
                 declared.add(printed);
             }
@@ -374,18 +404,24 @@ final class CSharpSupportingText {
         rows(schema.get("statuses")).forEach(status -> statuses.add(String.valueOf(status)));
         schema.put("csStatuses", String.join(", ", statuses));
         schema.put("csFamilies", OptionalBlock.when(OptionalBlock.isSet(schema.get("parentIsFamily"))));
+        schema.put("csBaseStatusArgs", OptionalBlock.isSet(schema.get("parentIsFamily")) ? "statusCode, " : "");
     }
 
-    /** Decides what the template of a per-scheme authenticator prints. */
+    /**
+     * Decides what the template of a per-scheme authenticator prints. A credential is typed by the
+     * URI spelling of the run when its field is a URI, else as a string.
+     *
+     * @param context the authenticator's context, whose credential parameters are completed in place
+     * @param uriSpelling the spelling the run prints for the built-in URI type
+     */
     @SuppressWarnings("unchecked")
-    static void completeScheme(Map<String, Object> context) {
+    static void completeScheme(Map<String, Object> context, String uriSpelling) {
         context.put("csDeprecations", OptionalBlock.when(OptionalBlock.isSet(context.get("schemeDeprecated"))));
         context.put("csMetadataUrls", OptionalBlock.when(OptionalBlock.isSet(context.get("hasOAuth2MetadataUrl"))));
         context.put("csBearers", OptionalBlock.when(OptionalBlock.isSet(context.get("isBearer"))));
         for (final Object entry : rows(Objects.requireNonNull(context.get("credentialParams")))) {
             final Map<String, Object> param = (Map<String, Object>) entry;
-            param.put("csUris", OptionalBlock.when(OptionalBlock.isSet(param.get("isUri"))));
-            param.put("csStrings", OptionalBlock.when(!OptionalBlock.isSet(param.get("isUri"))));
+            param.put("credentialType", OptionalBlock.isSet(param.get("isUri")) ? uriSpelling : "string");
         }
     }
 }

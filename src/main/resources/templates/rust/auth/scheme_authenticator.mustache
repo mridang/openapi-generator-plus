@@ -1,25 +1,25 @@
 {{>api_info}}
 
 use super::{{baseClass}};
-{{#rust.apiKeyLocation}}
+{{#rust.when.needsApiKeyLocation}}
 use super::ApiKeyLocation;
-{{/rust.apiKeyLocation}}
+{{/rust.when.needsApiKeyLocation}}
 
 /// Scheme-specific authenticator for the {{schemeName}} security scheme.
 ///
 /// Delegates to [`{{baseClass}}`].
-{{#rust.deprecations}}
+{{#rust.when.deprecations}}
 ///
 /// Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/rust.deprecations}}
+{{/rust.when.deprecations}}
 pub struct {{className}}({{baseClass}});
 
 impl {{className}} {
-{{#rust.metadataUrl}}
+{{#rust.when.hasOAuth2MetadataUrl}}
     /// The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
     pub const METADATA_URL: &'static str = {{{metadataUrlLiteral}}};
 
-{{/rust.metadataUrl}}
+{{/rust.when.hasOAuth2MetadataUrl}}
     /// Creates an authenticator for the {{schemeName}} security scheme.
     ///
     /// Each credential is optional. A value passed here wins, even an empty one
@@ -37,21 +37,21 @@ impl {{className}} {
     /// environment, or when the [`{{baseClass}}`] rejects a credential.
     pub fn new(
 {{#rust.parameters}}
-        {{name}}: {{#credential}}Option<&str>{{/credential}}{{#typed}}{{type}}{{/typed}},
+        {{name}}: {{{paramType}}},
 {{/rust.parameters}}
     ) -> Result<Self, crate::errors::configuration_exception::ConfigurationException> {
 {{#envParams}}
         let {{name}} = crate::auth::resolve_credential({{name}}, "{{envName}}")?;
         let {{name}} = {{name}}.as_str();
 {{/envParams}}
-{{#rust.fallible}}
+{{#rust.when.fallible}}
         Ok(Self({{baseClass}}::new({{{rust.superArguments}}})?))
-{{/rust.fallible}}
-{{#rust.infallible}}
+{{/rust.when.fallible}}
+{{#rust.when.infallible}}
         Ok(Self({{baseClass}}::new({{{rust.superArguments}}})))
-{{/rust.infallible}}
+{{/rust.when.infallible}}
     }
-{{#rust.bearer}}
+{{#rust.when.isBearer}}
 
     /// Creates an authenticator for the {{schemeName}} security scheme whose token
     /// comes from `provider`, which is called for every request. The environment
@@ -59,7 +59,7 @@ impl {{className}} {
     pub fn with_token_provider(host: &str, provider: crate::auth::TokenProvider) -> Self {
         Self(BearerAuthenticator::with_token_provider(host, provider))
     }
-{{/rust.bearer}}
+{{/rust.when.isBearer}}
 }
 
 /// Prints the wrapper's own name around the wrapped authenticator's redacting

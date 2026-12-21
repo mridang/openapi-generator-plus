@@ -28,10 +28,6 @@ public final class RustFieldView {
         return (DecidedModel.Field) Objects.requireNonNull(property.vendorExtensions.get("decided"));
     }
 
-    private static List<Boolean> when(boolean printed) {
-        return OptionalBlock.when(printed);
-    }
-
     private Shape shape() {
         return Objects.requireNonNull(field().shape());
     }
@@ -55,36 +51,28 @@ public final class RustFieldView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(field(), shape());
+        return io.github.mridang.codegen.generators.DecidedFlags.when(field(), shape(), this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(field(), shape());
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(field(), shape(), this);
     }
 
-    public List<Boolean> plain() {
-        return when(!field().holdsDiscriminator());
-    }
-
-    public List<Boolean> enumShape() {
-        return when(enumShaped());
-    }
-
-    public List<Boolean> valueShape() {
-        return when(!enumShaped());
+    public boolean plain() {
+        return !field().holdsDiscriminator();
     }
 
     private boolean serdeDefault() {
         return !field().holdsDiscriminator() && !field().required() && defaulted();
     }
 
-    public List<Boolean> enumSerdeDefault() {
-        return when(serdeDefault() && enumShaped());
+    public boolean enumSerdeDefault() {
+        return serdeDefault() && enumShaped();
     }
 
-    public List<Boolean> valueSerdeDefault() {
-        return when(serdeDefault() && !enumShaped());
+    public boolean valueSerdeDefault() {
+        return serdeDefault() && !enumShaped();
     }
 
     public List<String> descriptions() {
@@ -109,32 +97,32 @@ public final class RustFieldView {
         return examples;
     }
 
-    public List<Boolean> deprecations() {
-        return when(field().deprecated());
+    public boolean deprecations() {
+        return field().deprecated();
     }
 
-    public List<Boolean> requiredDiscriminator() {
-        return when(field().required() && field().holdsDiscriminator());
+    public boolean requiredDiscriminator() {
+        return field().required() && field().holdsDiscriminator();
     }
 
-    public List<Boolean> requiredPlain() {
-        return when(field().required() && !field().holdsDiscriminator());
+    public boolean requiredPlain() {
+        return field().required() && !field().holdsDiscriminator();
     }
 
-    public List<Boolean> optionalDiscriminator() {
-        return when(!field().required() && field().holdsDiscriminator());
+    public boolean optionalDiscriminator() {
+        return !field().required() && field().holdsDiscriminator();
     }
 
-    public List<Boolean> optionalSeeded() {
-        return when(serdeDefault());
+    public boolean optionalSeeded() {
+        return serdeDefault();
     }
 
-    public List<Boolean> optionalSeededEnum() {
-        return when(serdeDefault() && enumShaped());
+    public boolean optionalSeededEnum() {
+        return serdeDefault() && enumShaped();
     }
 
-    public List<Boolean> optionalEmpty() {
-        return when(!field().required() && !field().holdsDiscriminator() && !defaulted());
+    public boolean optionalEmpty() {
+        return !field().required() && !field().holdsDiscriminator() && !defaulted();
     }
 
     /** The type a wither takes: an optional field is set to a value, never to None. */
@@ -142,22 +130,22 @@ public final class RustFieldView {
         return field().required() ? field().typeText() : field().bareType();
     }
 
-    public List<Boolean> requiredNullable() {
-        return when(field().required() && field().nullable());
+    public boolean requiredNullableFlag() {
+        return field().required() && field().nullable();
     }
 
-    public List<Boolean> requiredValue() {
-        return when(field().required() && !field().nullable());
+    public boolean requiredValue() {
+        return field().required() && !field().nullable();
     }
 
-    public List<Boolean> optional() {
-        return when(!field().required());
+    public boolean optionalFlag() {
+        return !field().required();
     }
 
-    public List<Boolean> nullableDeserializer() {
+    public boolean nullableDeserializer() {
         final Shape shape = shape();
         final Shape item = shape.item();
-        return when(!bytes()
+        return (!bytes()
                 && !shape.duration()
                 && !shape.time()
                 && !shape.uri()
@@ -165,29 +153,86 @@ public final class RustFieldView {
                 && !(item != null && item.declaredDecimal()));
     }
 
-    public List<Boolean> sortedSet() {
-        return when(shape().unique() && !bytes());
+    public boolean sortedSet() {
+        return shape().unique() && !bytes();
     }
 
-    public List<Boolean> sortedListSet() {
-        return when(shape().uniqueAsList() && !bytes());
+    public boolean sortedListSet() {
+        return shape().uniqueAsList() && !bytes();
     }
 
-    public List<Boolean> sortedMap() {
-        return when(shape().map() && !shape().freeForm() && !bytes());
+    public boolean sortedMap() {
+        return shape().map() && !shape().freeForm() && !bytes();
     }
 
 
-    public List<Boolean> uuidWithoutDefault() {
-        return when(shape().uuid() && !defaulted());
+    public boolean uuidWithoutDefault() {
+        return shape().uuid() && !defaulted();
     }
 
-    public List<Boolean> namedDefault() {
-        return when(defaulted());
+    public boolean namedDefault() {
+        return defaulted();
     }
 
-    public List<Boolean> withoutDefault() {
-        return when(!defaulted());
+    public boolean withoutDefault() {
+        return !defaulted();
+    }
+
+
+    private static final String SORTED_SET_OPTION =
+            ", serialize_with = \"crate::object_serializer::sorted_set::option\"";
+    private static final String SORTED_SET_SERIALIZE =
+            ", serialize_with = \"crate::object_serializer::sorted_set::serialize\"";
+    private static final String SORTED_MAP_OPTION =
+            ", serialize_with = \"crate::object_serializer::sorted_map::option\"";
+    private static final String SORTED_MAP_SERIALIZE =
+            ", serialize_with = \"crate::object_serializer::sorted_map::serialize\"";
+    private static final String UUID_DESERIALIZE =
+            ", deserialize_with = \"crate::object_serializer::canonical_uuid::deserialize\"";
+    private static final String UUID_OPTION =
+            ", deserialize_with = \"crate::object_serializer::canonical_uuid::option\"";
+
+    /** The expression one rule set writes the field with, empty when the shape has none. */
+    private String coded(String set) {
+        return RustTexts.text(field().coded().get(set));
+    }
+
+    /** The serde options after the rename of a required nullable field: deserializer, codec and sorted adapters. */
+    public String requiredNullableSerdeTail() {
+        return (nullableDeserializer()
+                        ? ", deserialize_with = \"crate::object_serializer::required_nullable::deserialize\""
+                        : "")
+                + coded("serdeNullable")
+                + (sortedSet() ? SORTED_SET_OPTION : "")
+                + (sortedListSet() ? SORTED_SET_OPTION : "")
+                + (sortedMap() ? SORTED_MAP_OPTION : "");
+    }
+
+    /** The serde options after the rename of a required field: codec, sorted adapters and UUID reader. */
+    public String requiredValueSerdeTail() {
+        return coded("serde")
+                + (sortedSet() ? SORTED_SET_SERIALIZE : "")
+                + (sortedListSet() ? SORTED_SET_SERIALIZE : "")
+                + (sortedMap() ? SORTED_MAP_SERIALIZE : "")
+                + (shape().uuid() ? UUID_DESERIALIZE : "");
+    }
+
+    /** The serde options after the rename of an optional field: default, skip, codec, sorted and UUID adapters. */
+    public String optionalSerdeTail() {
+        return (namedDefault() ? ", default = \"default_" + field().fieldBareName() + "\"" : "")
+                + (field().writesNull() ? "" : ", skip_serializing_if = \"Option::is_none\"")
+                + (namedDefault() ? coded("serdeSeeded") : "")
+                + (withoutDefault() ? coded("serdeOptional") : "")
+                + (sortedSet() ? SORTED_SET_OPTION : "")
+                + (sortedListSet() ? SORTED_SET_OPTION : "")
+                + (sortedMap() ? SORTED_MAP_OPTION : "")
+                + (uuidWithoutDefault() ? ", default" : "")
+                + (shape().uuid() ? UUID_OPTION : "");
+    }
+
+    /** The type a discriminator field is declared with: String for an enum shape, else its value type. */
+    public String discriminatorTypeText() {
+        return enumShaped() ? "String" : RustTexts.text(field().valueTypeText());
     }
 
 }

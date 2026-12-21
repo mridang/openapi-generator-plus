@@ -21,6 +21,13 @@ class SwiftModelViewTest {
     }
 
     @Test
+    void theUnionSwitchesOnTheVariantUnlessATupleIsEncoded() {
+        assertEquals("_value", view.oneOfSwitchValue());
+        assertEquals("_values[0]", view.anyOfSwitchValue());
+        assertEquals("", view.anyOfVariantMap());
+    }
+
+    @Test
     void theDescriptionIsCommentTextOrTheDefaultSentence() {
         assertEquals(List.of(), view.descriptions());
         assertEquals(1, view.undescribed().size());
@@ -46,8 +53,26 @@ class SwiftModelViewTest {
     @Test
     void additionalPropertiesFollowTheDeclaredOnes() {
         assertEquals(", ", SwiftModelView.additional(true, null).get("lead"));
-        assertEquals(List.of(true), SwiftModelView.additional(true, null).get("declaredKeys"));
+        assertEquals("Set(CodingKeys.allCases.map { $0.rawValue })", SwiftModelView.additional(true, null).get("declaredKeySet"));
         assertEquals("", SwiftModelView.additional(false, null).get("lead"));
-        assertEquals(List.of(true), SwiftModelView.additional(false, null).get("noKeys"));
+        assertEquals("Set<String>()", SwiftModelView.additional(false, null).get("declaredKeySet"));
+    }
+
+    @Test
+    void aBoxedPropertyIsIndirectAndEveryOtherIsALet() {
+        assertEquals("@Indirect public private(set) var", SwiftModelView.declaration(true));
+        assertEquals("public let", SwiftModelView.declaration(false));
+    }
+
+    @Test
+    void aClosedModelRefusesUndeclaredKeysAndAnIgnoringOneIgnoresThem() {
+        assertEquals("Unknown JSON keys are REJECTED — the schema declares", SwiftModelView.unknownKeyLinesFor(true).get(0));
+        assertEquals("Unknown JSON keys are silently ignored — matching the cross-language", SwiftModelView.unknownKeyLinesFor(false).get(0));
+    }
+
+    @Test
+    void anAdditionalPropertiesInitParameterFollowsTheDeclaredKeysAndTheValueType() {
+        assertEquals(", additionalProperties: [String: AnyCodable] = [:]", SwiftModelView.additionalInitParameter(true, null));
+        assertEquals("additionalProperties: [String: Int?] = [:]", SwiftModelView.additionalInitParameter(false, "Int?"));
     }
 }

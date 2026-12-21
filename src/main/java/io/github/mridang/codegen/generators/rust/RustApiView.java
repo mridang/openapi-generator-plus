@@ -30,8 +30,8 @@ public final class RustApiView {
         return file.containsKey(key) ? file.get(key) : client.get(key);
     }
 
-    private List<Boolean> when(String key) {
-        return OptionalBlock.when(OptionalBlock.isSet(value(key)));
+    private boolean when(String key) {
+        return OptionalBlock.isSet(value(key));
     }
 
     /** The operations of the file, as the one group the file is written for. */
@@ -39,69 +39,58 @@ public final class RustApiView {
         return List.of(operations);
     }
 
-    public List<Boolean> bodySourceImports() {
+    public boolean bodySourceImports() {
         return when("hasBodySource");
     }
 
-    public List<Boolean> pagedImports() {
-        return when("hasPagedOps");
+
+    private boolean pagedAnd(String key) {
+        return OptionalBlock.isSet(value("hasPagedOps")) && OptionalBlock.isSet(value(key));
     }
 
-    private List<Boolean> pagedAnd(String key) {
-        return OptionalBlock.when(OptionalBlock.isSet(value("hasPagedOps")) && OptionalBlock.isSet(value(key)));
-    }
-
-    public List<Boolean> cursorImports() {
+    public boolean cursorImports() {
         return pagedAnd("hasCursorPagedOps");
     }
 
-    public List<Boolean> moreImports() {
+    public boolean moreImports() {
         return pagedAnd("hasMorePagedOps");
     }
 
-    public List<Boolean> urlImports() {
+    public boolean urlImports() {
         return pagedAnd("hasBodyPagedOps");
     }
 
-    public List<Boolean> binaryStreamImports() {
-        return when("hasBinaryStream");
-    }
 
-    public List<Boolean> jsonLinesImports() {
-        return when("hasJsonLinesStream");
-    }
 
-    public List<Boolean> sseImports() {
-        return when("hasSseStream");
-    }
 
-    public List<Boolean> streamOptionsImports() {
-        return when("hasEventStream");
-    }
 
-    public List<Boolean> modelImports() {
+    public boolean modelImports() {
         return when("usesModels");
     }
 
-    public List<Boolean> objectSerializerImports() {
-        return when("usesObjectSerializer");
+
+
+
+    /**
+     * The end marker argument of an event stream: None when the client has no end marker, Some of the
+     * marker when it has one, and empty when the marker is declared but has no text.
+     */
+    public String terminatorArgument() {
+        if (!OptionalBlock.isSet(value("hasSseTerminator"))) {
+            return "None";
+        }
+        final Object marker = value("sseTerminator");
+        return marker == null ? "" : "Some(\"" + RustTexts.text(marker) + "\")";
     }
 
-    public List<Boolean> valueSerializerImports() {
-        return when("usesValueSerializer");
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this, (java.util.function.Function<String, Object>) key -> value(key));
     }
 
-    public List<Boolean> serializedValueImports() {
-        return when("usesSerializedValue");
-    }
-
-    /** The end marker of an event stream, when the client is generated with one. */
-    public List<Object> terminators() {
-        return OptionalBlock.of(OptionalBlock.isSet(value("hasSseTerminator")) ? value("sseTerminator") : null);
-    }
-
-    public List<Boolean> noTerminator() {
-        return OptionalBlock.when(!OptionalBlock.isSet(value("hasSseTerminator")));
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this, (java.util.function.Function<String, Object>) key -> value(key));
     }
 
     private List<String> docs(String key) {
@@ -161,7 +150,6 @@ public final class RustApiView {
             final Map<String, Object> variable = RustTexts.copy(variableRow);
             final boolean enumerated = OptionalBlock.isSet(variable.get("hasEnumValues"));
             variable.put("enumerated", OptionalBlock.when(enumerated));
-            variable.put("freeText", OptionalBlock.when(!enumerated));
             variables.add(variable);
         }
         for (int i = 0; i < variables.size(); i++) {

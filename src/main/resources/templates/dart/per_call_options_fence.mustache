@@ -3,7 +3,7 @@
 import 'package:{{packageName}}/{{packageName}}.dart';
 
 Future<void> {{operationId}}WithinTwoSeconds({{clientClassName}} client) async {
-  await client.{{property}}.{{operationId}}({{#arguments}}{{#placeholders}}null, {{/placeholders}}{{#optionsTypes}}
+  await client.{{property}}.{{operationId}}({{#arguments}}{{{placeholderLiteral}}}{{#optionsTypes}}
     const {{{.}}}(
       timeout: 2000,
       headers: {'X-Trace': 'abc'},

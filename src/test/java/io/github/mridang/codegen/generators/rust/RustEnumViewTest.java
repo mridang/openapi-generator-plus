@@ -35,9 +35,9 @@ class RustEnumViewTest {
     @Test
     void aStringEnumIsWrittenInTheStringForm() {
         final RustEnumView view = view(enumOf("on", "off"));
-        assertEquals(YES, view.stringForm());
+        assertEquals(YES, view.when().getOrDefault("stringForm", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("integerEnum", List.of()));
-        assertEquals(NO, view.rawForm());
+        assertEquals(NO, view.when().getOrDefault("rawForm", java.util.List.of()));
         assertEquals("Status", view.typeName());
     }
 
@@ -51,8 +51,8 @@ class RustEnumViewTest {
     @Test
     void anUndescribedEnumGetsTheStockText() {
         final RustEnumView view = view(enumOf("on"));
-        assertEquals(YES, view.undescribed());
-        assertEquals(YES, view.standaloneUndescribed());
+        assertEquals(true, view.undescribed());
+        assertEquals(YES, view.when().getOrDefault("standaloneUndescribed", java.util.List.of()));
         assertEquals(List.of(), view.descriptions());
         assertEquals(List.of(), view.standaloneDescriptions());
     }
@@ -63,14 +63,14 @@ class RustEnumViewTest {
         final RustEnumView view = view(enumOf("on"));
         assertEquals(List.of("one\n/// two"), view.descriptions());
         assertEquals(List.of("one\n/// two"), view.standaloneDescriptions());
-        assertEquals(NO, view.undescribed());
+        assertEquals(false, view.undescribed());
     }
 
     @Test
     void theFirstMemberIsTheDefault() {
         final List<Map<String, Object>> members = view(enumOf("on", "off")).members();
-        assertEquals(YES, members.get(0).get("defaulted"));
-        assertEquals(NO, members.get(1).get("defaulted"));
+        assertEquals("#[default]\n    ", members.get(0).get("defaultAttribute"));
+        assertEquals("", members.get(1).get("defaultAttribute"));
     }
 
     @Test

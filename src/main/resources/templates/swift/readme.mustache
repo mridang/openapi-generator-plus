@@ -157,7 +157,7 @@ is already fetching stops waiting at once; the fetch finishes for the others.
 import {{packageName}}
 
 func {{operationId}}Cancelled(client: {{clientClassName}}) async {
-    let task = {{builtin.Task}} { {{#calls}}{{#returns}}_ = {{/returns}}{{/calls}}try await client.{{property}}.{{operationId}}() }
+    let task = {{builtin.Task}} { {{#calls}}{{{discard}}}{{/calls}}try await client.{{property}}.{{operationId}}() }
     task.cancel()
     _ = await task.result
 }
@@ -338,7 +338,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
 {{#swiftClient.scopeRows}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#scopes}}{{{.}}}{{/scopes}}{{#unscoped}}none{{/unscoped}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{scopeCell}}} |
 {{/swiftClient.scopeRows}}
 
 ### Security schemes

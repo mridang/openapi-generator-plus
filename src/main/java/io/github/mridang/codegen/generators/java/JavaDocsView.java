@@ -166,8 +166,7 @@ public final class JavaDocsView {
                 row.put("operationId", operation.operationId);
                 row.put("httpMethod", operation.httpMethod);
                 row.put("path", operation.path);
-                row.put("scoped", scoped ? List.of(String.valueOf(op.get("scopeSummary"))) : List.of());
-                row.put("unscoped", OptionalBlock.when(!scoped));
+                row.put("scopeText", scoped ? String.valueOf(op.get("scopeSummary")) : "none");
                 out.add(row);
             }
         }
@@ -199,8 +198,9 @@ public final class JavaDocsView {
         final Map<?, ?> pagination = paging instanceof Map ? (Map<?, ?>) paging : Map.of();
         final Object itemModel = pagination.get("itemModel");
         out.put("itemModels", OptionalBlock.isSet(itemModel) ? List.of(String.valueOf(itemModel)) : List.of());
-        out.put("tokenPages", OptionalBlock.when(OptionalBlock.isSet(pagination.get("isToken"))));
-        out.put("linkPages", OptionalBlock.when(OptionalBlock.isSet(pagination.get("isLink"))));
+        final boolean token = OptionalBlock.isSet(pagination.get("isToken"));
+        final boolean link = OptionalBlock.isSet(pagination.get("isLink"));
+        out.put("pageCursorType", (token ? java.util.Objects.toString(pagination.get("cursorType"), "") : "") + (link ? "Void" : ""));
         return out;
     }
 

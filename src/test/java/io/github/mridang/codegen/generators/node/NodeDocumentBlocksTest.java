@@ -86,7 +86,13 @@ class NodeDocumentBlocksTest {
                         Map.of("paramName", "pet", "dataType", "Pet")),
                 "arguments", NodeOperationBlocks.separated(List.of("id", "pet"), ", "),
                 "modelImports", List.of("Pet"))), data.get("firstCalls"));
-        assertEquals(YES, op.vendorExtensions.get("nodeNoScopeBlocks"));
+        assertEquals("none", op.vendorExtensions.get("nodeScopeCell"));
+    }
+
+    @Test
+    void theScopesCellIsTheSummaryOrNone() {
+        assertEquals("read:pets", NodeDocumentBlocks.scopeCell(true, "read:pets"));
+        assertEquals("none", NodeDocumentBlocks.scopeCell(false, ""));
     }
 
     @Test

@@ -74,36 +74,46 @@ public final class PythonOperationView {
         return operation.returnType != null && !operation.returnType.isEmpty();
     }
 
-    public List<Boolean> standard() {
-        return when(!flag("streamOnly"));
+    public boolean standard() {
+        return !flag("streamOnly");
     }
 
-    public List<Boolean> streamOnly() {
-        return when(flag("streamOnly"));
+    public boolean streamOnly() {
+        return flag("streamOnly");
     }
 
-    public List<Boolean> paginated() {
-        return when(flag("hasPagesMethod"));
+    public boolean paginated() {
+        return flag("hasPagesMethod");
     }
 
-    public List<Boolean> sse() {
-        return when(flag("streamsSse"));
+    public boolean sseFlag() {
+        return flag("streamsSse");
     }
 
-    public List<Boolean> jsonLines() {
-        return when(flag("streamsJsonLines"));
+    /** The words that name a server-sent events stream in the documentation, or none. */
+    public String sseText() {
+        return sseFlag() ? "server-sent events" : "";
     }
 
-    public List<Boolean> streamTyped() {
-        return when(flag("streamTyped"));
+    /** The words that name a JSON Lines stream in the documentation, or none. */
+    public String jsonLinesText() {
+        return jsonLinesFlag() ? "JSON Lines items" : "";
     }
 
-    public List<Boolean> recordSeparated() {
-        return when(flag("streamRecordSeparated"));
+    public boolean jsonLinesFlag() {
+        return flag("streamsJsonLines");
     }
 
-    public List<Boolean> sseTerminators() {
-        return when(flag("streamsSse") && OptionalBlock.isSet(properties.get("hasSseTerminator")));
+    public boolean streamTyped() {
+        return flag("streamTyped");
+    }
+
+    public boolean recordSeparatedFlag() {
+        return flag("streamRecordSeparated");
+    }
+
+    public boolean sseTerminatorsFlag() {
+        return flag("streamsSse") && OptionalBlock.isSet(properties.get("hasSseTerminator"));
     }
 
     /** The suffix of the base method that opens the stream. */
@@ -116,12 +126,12 @@ public final class PythonOperationView {
         return flag("streamsBinary") ? "stream" : "result";
     }
 
-    public List<Boolean> decoded() {
-        return when(!flag("streamsBinary"));
+    public boolean decoded() {
+        return !flag("streamsBinary");
     }
 
-    public List<Boolean> multipleSuccesses() {
-        return when(!flag("streamsBinary") && flag("hasMultiple2xx"));
+    public boolean multipleSuccessesFlag() {
+        return !flag("streamsBinary") && flag("hasMultiple2xx");
     }
 
     /** The 2xx responses, each saying whether it matches a range or one status. */
@@ -129,30 +139,34 @@ public final class PythonOperationView {
         final List<Map<String, Object>> rows = separated(decorators.get("successResponses"), "");
         for (final Map<String, Object> row : rows) {
             final boolean range = OptionalBlock.isSet(row.get("isRange"));
-            row.put("pyRanges", when(range));
-            row.put("pyExacts", when(!range));
+            row.put("statusTest", range ? "200 <= status_code < 300" : "status_code == " + row.get("statusCode"));
         }
         return rows;
     }
 
-    public List<Boolean> returning() {
-        return when(returnsValue());
+    public boolean returningFlag() {
+        return returnsValue();
     }
 
-    public List<Boolean> returningNothing() {
-        return when(!returnsValue());
+    public boolean returningNothingFlag() {
+        return !returnsValue();
     }
 
-    public List<Boolean> deprecations() {
-        return when(operation.isDeprecated);
+    /** The argument that stands for a return of nothing in the call, or none. */
+    public String returningNothingText() {
+        return returningNothingFlag() ? "None" : "";
     }
 
-    public List<Boolean> typedErrors() {
-        return when(flag("hasErrorSchemaResponses"));
+    public boolean deprecations() {
+        return operation.isDeprecated;
     }
 
-    public List<Boolean> scopeNotes() {
-        return when(flag("hasScopeSummary"));
+    public boolean typedErrors() {
+        return flag("hasErrorSchemaResponses");
+    }
+
+    public boolean scopeNotesFlag() {
+        return flag("hasScopeSummary");
     }
 
     public List<String> notes() {
@@ -173,8 +187,8 @@ public final class PythonOperationView {
         return operation.bodyParam == null ? List.of() : List.of(operation.bodyParam);
     }
 
-    public List<Boolean> rawBodies() {
-        return when(operation.bodyParam != null && operation.bodyParam.isBinary);
+    public boolean rawBodiesFlag() {
+        return operation.bodyParam != null && operation.bodyParam.isBinary;
     }
 
     /** What is sent as the body of a call without form fields. */
@@ -251,8 +265,13 @@ public final class PythonOperationView {
         return value.replace("\\", "\\\\").replace("'", "\\'");
     }
 
-    public List<Boolean> noBody() {
-        return OptionalBlock.when(operation.bodyParam == null);
+    public boolean noBodyFlag() {
+        return operation.bodyParam == null;
+    }
+
+    /** The body argument of an operation with no body, or none. */
+    public String noBodyText() {
+        return noBodyFlag() ? "None" : "";
     }
 
     /** The link to the external documentation, as no item or one. */
@@ -268,18 +287,18 @@ public final class PythonOperationView {
         return List.of(link);
     }
 
-    public List<Boolean> serverSelected() {
-        return when(operation.servers != null && !operation.servers.isEmpty());
+    public boolean serverSelected() {
+        return operation.servers != null && !operation.servers.isEmpty();
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(operation);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(operation, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(operation);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(operation, this);
     }
 
 
@@ -292,40 +311,55 @@ public final class PythonOperationView {
         return separated(operation.consumes, ", ");
     }
 
-    public List<Boolean> contentTypeChoice() {
-        return when(extension("hasMultipleConsumes"));
+    public boolean contentTypeChoice() {
+        return extension("hasMultipleConsumes");
     }
 
-    public List<Boolean> fixedContentType() {
-        return when(!extension("hasMultipleConsumes"));
+    /** The name of the content type argument of a call that chooses its content type, or none. */
+    public String contentTypeArgument() {
+        return contentTypeChoice() ? "content_type" : "";
     }
 
-    public List<Boolean> mediaRanges() {
-        return when(flag("hasMediaRangeConsumes"));
+    public boolean fixedContentTypeFlag() {
+        return !extension("hasMultipleConsumes");
     }
 
-    public List<Boolean> exactMediaTypes() {
-        return when(!flag("hasMediaRangeConsumes"));
+    public boolean mediaRangesFlag() {
+        return flag("hasMediaRangeConsumes");
+    }
+
+    public boolean exactMediaTypes() {
+        return !flag("hasMediaRangeConsumes");
     }
 
     public List<Map<String, Object>> mediaRangePrefixes() {
         return separated(decorators.get("mediaRangePrefixes"), ", ");
     }
 
-    public List<Boolean> anonymous() {
-        return when(flag("securityNone"));
+    public boolean anonymous() {
+        return flag("securityNone");
     }
 
-    public List<Boolean> combinedSchemes() {
-        return when(!flag("securityNone") && flag("hasSecuritySchemes") && flag("hasAllOfGroup"));
+    /** The security argument of an operation that needs no authentication, or none. */
+    public String anonymousText() {
+        return anonymous() ? "NO_AUTH" : "";
     }
 
-    public List<Boolean> singleSchemes() {
-        return when(!flag("securityNone") && flag("hasSecuritySchemes") && !flag("hasAllOfGroup"));
+    public boolean combinedSchemes() {
+        return !flag("securityNone") && flag("hasSecuritySchemes") && flag("hasAllOfGroup");
     }
 
-    public List<Boolean> unnamedSchemes() {
-        return when(!flag("securityNone") && !flag("hasSecuritySchemes"));
+    public boolean singleSchemes() {
+        return !flag("securityNone") && flag("hasSecuritySchemes") && !flag("hasAllOfGroup");
+    }
+
+    public boolean unnamedSchemes() {
+        return !flag("securityNone") && !flag("hasSecuritySchemes");
+    }
+
+    /** The security argument of an operation whose schemes are unnamed, or none. */
+    public String unnamedSchemesText() {
+        return unnamedSchemes() ? "None" : "";
     }
 
     public List<Map<String, Object>> schemeOrder() {
@@ -351,8 +385,8 @@ public final class PythonOperationView {
         return literal.apply(operation.path);
     }
 
-    public List<Boolean> exampleGaps() {
-        return when(flag("hasOperationExamples"));
+    public boolean exampleGaps() {
+        return flag("hasOperationExamples");
     }
 
     /** The examples of the operation, each saying whether it has a description. */
@@ -364,63 +398,63 @@ public final class PythonOperationView {
         return rows;
     }
 
-    public List<Boolean> extensionGaps() {
-        return when(flag("hasExposedExtensions"));
+    public boolean extensionGaps() {
+        return flag("hasExposedExtensions");
     }
 
-    public List<Boolean> optionsRequired() {
-        return when(flag("optionsParamRequired"));
+    public boolean optionsRequired() {
+        return flag("optionsParamRequired");
     }
 
-    public List<Boolean> optionsDefaulted() {
-        return when(!flag("optionsParamRequired"));
+    public boolean optionsDefaulted() {
+        return !flag("optionsParamRequired");
     }
 
-    public List<Boolean> urlPaged() {
-        return when(paged("isUrlPaged"));
+    public boolean urlPagedFlag() {
+        return paged("isUrlPaged");
     }
 
-    public List<Boolean> valuePaged() {
-        return when(!paged("isUrlPaged"));
+    public boolean valuePaged() {
+        return !paged("isUrlPaged");
     }
 
-    public List<Boolean> tokenPaged() {
-        return when(paged("isToken"));
+    public boolean tokenPaged() {
+        return paged("isToken");
     }
 
-    public List<Boolean> idPaged() {
-        return when(paged("isId"));
+    public boolean idPaged() {
+        return paged("isId");
     }
 
-    public List<Boolean> offsetPaged() {
-        return when(paged("isOffset"));
+    public boolean offsetPaged() {
+        return paged("isOffset");
     }
 
-    public List<Boolean> pagePaged() {
-        return when(paged("isPage"));
+    public boolean pagePaged() {
+        return paged("isPage");
     }
 
-    public List<Boolean> linkPaged() {
-        return when(paged("isLink"));
+    public boolean linkPaged() {
+        return paged("isLink");
     }
 
-    public List<Boolean> bodyPaged() {
-        return when(paged("isBody"));
+    public boolean bodyPaged() {
+        return paged("isBody");
     }
 
-    public List<Boolean> hasMore() {
-        return when(paged("hasHasMore"));
+    public boolean hasMore() {
+        return paged("hasHasMore");
     }
 
-    public List<Boolean> noHasMore() {
-        return when(!paged("hasHasMore"));
+    public boolean noHasMore() {
+        return !paged("hasHasMore");
     }
 
-    public List<Boolean> itemsFromBody() {
-        return when(paged("itemsFromBody"));
+    public boolean itemsFromBody() {
+        return paged("itemsFromBody");
     }
 
-    public List<Boolean> itemsFromProperty() {
-        return when(!paged("itemsFromBody"));
+    public boolean itemsFromProperty() {
+        return !paged("itemsFromBody");
     }
 }

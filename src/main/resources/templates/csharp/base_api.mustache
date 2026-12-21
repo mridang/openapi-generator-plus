@@ -992,7 +992,7 @@ public abstract class BaseApi
            rebuilt headers and is replayed under the same rules (D192).{{/csDigests}} */
         if (
             response.StatusCode == 401
-            && (effectiveAuth is IInvalidatableAuthenticator{{#csDigests}} || AcceptsChallenge(effectiveAuth, response.Headers){{/csDigests}})
+            && (effectiveAuth is IInvalidatableAuthenticator{{{digestCheckText}}})
             && DefaultApiClient.IsReplayableBody(requestBody)
         )
         {

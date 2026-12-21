@@ -19,18 +19,28 @@ public final class CSharpFileHeader {
         this.comment = comment;
     }
 
-    private List<Boolean> present(String key) {
+    private boolean present(String key) {
         final Object value = properties.get(key);
-        return OptionalBlock.when(value != null && !Boolean.FALSE.equals(value));
+        return value != null && !Boolean.FALSE.equals(value);
+    }
+
+    /** The flags of this view, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
     /** The line that names the application, when the document names one. */
-    public List<Boolean> appNameLines() {
+    public boolean appNameLines() {
         return present("appName");
     }
 
     /** The line that describes the application, when the document describes it. */
-    public List<Boolean> descriptionLines() {
+    public boolean descriptionLines() {
         return present("appDescriptionProse");
     }
 

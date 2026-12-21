@@ -38,27 +38,38 @@ public final class ElixirParameterBlocks {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(decided());
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided(), this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided());
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided(), this);
     }
 
 
-    public List<Boolean> emptyListGuards() {
-        return OptionalBlock.when(param.isExplode);
+    public boolean emptyListGuards() {
+        return param.isExplode;
+    }
+
+    /** The guard that refuses an empty list of an exploded parameter, none when the parameter is not exploded. */
+    public String listGuard() {
+        return emptyListGuards() ? " and options." + ElixirOperationBlocks.escaped(param.paramName) + " != []" : "";
+    }
+
+    /** The text the description adds after the parameter name in the parameter list, none when it has none. */
+    public String descriptionSuffix() {
+        final List<String> described = descriptions();
+        return described.isEmpty() ? "" : " - " + described.get(0);
     }
 
 
 
-    public List<Boolean> requiredFields() {
-        return OptionalBlock.when(param.required);
+    public boolean requiredFieldsFlag() {
+        return param.required;
     }
 
-    public List<Boolean> optionalFields() {
-        return OptionalBlock.when(!param.required);
+    public boolean optionalFieldsFlag() {
+        return !param.required;
     }
 
     /** The named examples of the parameter, none when it has none. */

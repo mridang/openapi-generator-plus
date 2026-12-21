@@ -41,15 +41,24 @@ class KotlinApiViewsTest {
     }
 
     @Test
+    void aFlagFillsTheSelectsBlock() {
+        assertEquals(List.of(true), view(Map.of("hasMultipleConsumes", true)).get("selects"));
+        assertEquals(List.of(), view(Map.of()).get("selects"));
+    }
+
+    @Test
+    void theOptionsFlagChoosesTheOptionsDocLine() {
+        assertEquals(
+                List.of(KotlinApiViews.optionsDocLine(true)),
+                view(Map.of("hasOptionsParam", true)).get("optionsDocLine"));
+        assertEquals(List.of(KotlinApiViews.optionsDocLine(false)), view(Map.of()).get("optionsDocLine"));
+    }
+
+    @Test
     void aFlagFillsOneOfTwoBlocks() {
         for (final List<String> row : List.of(
-                List.of("hasMultipleConsumes", "selects", "fixedContentType"),
-                List.of("hasOptionsParam", "optionsDoc", "noOptionsDoc"),
                 List.of("hasMediaRangeConsumes", "mediaRanges", "noMediaRanges"),
-                List.of("streamTyped", "typedStream", "untypedStream"),
-                List.of("streamOnly", "streamOnly", "buffered"),
-                List.of("streamsBinary", "binary", "named"),
-                List.of("securityNone", "noAuth", "defaultAuth"))) {
+                List.of("streamOnly", "streamOnly", "buffered"))) {
             final String flag = row.get(0);
             final String whenSet = row.get(1);
             final String otherwise = row.get(2);
@@ -60,6 +69,28 @@ class KotlinApiViewsTest {
             assertEquals(List.of(), unset.get(whenSet));
             assertEquals(List.of(true), unset.get(otherwise));
         }
+    }
+
+    @Test
+    void aTypedStreamDecodesEachItemAndAnUntypedStreamHandsOverText() {
+        final Consumer<CodegenOperation> item = op -> op.vendorExtensions.put("kotlinStreamItem", "Pet");
+        assertEquals("{ objectSerializer.deserialize<Pet>(it) }",
+                view(Map.of("streamTyped", true), item, "").get("decoder"));
+        assertEquals("null", view(Map.of(), item, "").get("decoder"));
+    }
+
+    @Test
+    void aBinaryStreamIsInvokedAsAStreamAndTakesNoNamedBlock() {
+        final Map<String, Object> set = view(Map.of("streamsBinary", true));
+        assertEquals(List.of(), set.get("named"));
+        assertEquals(List.of(true), set.get("binaryInvokers"));
+        assertEquals(List.of(), set.get("typedInvokers"));
+        assertEquals(List.of(), set.get("unitInvokers"));
+        final Map<String, Object> unset = view(Map.of());
+        assertEquals(List.of(true), unset.get("named"));
+        assertEquals(List.of(), unset.get("binaryInvokers"));
+        assertEquals(List.of(), unset.get("typedInvokers"));
+        assertEquals(List.of(true), unset.get("unitInvokers"));
     }
 
     @Test
@@ -86,8 +117,7 @@ class KotlinApiViewsTest {
                 List.of("isBody", "nextUrl"),
                 List.of("isUrlPaged", "urlPaged"),
                 List.of("hasHasMore", "hasMore"),
-                List.of("itemsFromBody", "itemsFromBody"),
-                List.of("nextUrlIsUri", "nextUrlIsUri"))) {
+                List.of("itemsFromBody", "itemsFromBody"))) {
             final String fact = row.get(0);
             final String block = row.get(1);
             assertEquals(List.of(true), view(Map.of("pagination", Map.of(fact, true))).get(block));
@@ -105,43 +135,53 @@ class KotlinApiViewsTest {
     void aReturningOperationGetsTheTypedResult() {
         final Map<String, Object> typed = view(Map.of(), op -> op.returnType = "Thing", "");
         assertEquals(List.of(true), typed.get("returns"));
-        assertEquals(List.of(true), typed.get("typedResult"));
-        assertEquals(List.of(), typed.get("unitResult"));
+        assertEquals(List.of("Thing"), typed.get("typedInvokers"));
+        assertEquals(List.of(), typed.get("unitInvokers"));
+        assertEquals(List.of(), typed.get("binaryInvokers"));
         final Map<String, Object> unit = view(Map.of());
-        assertEquals(List.of(true), unit.get("unit"));
-        assertEquals(List.of(true), unit.get("unitResult"));
+        assertEquals(List.of(true), unit.get("unitInvokers"));
+        assertEquals(List.of(), unit.get("typedInvokers"));
     }
 
     @Test
     void theFramingOfAStreamIsItsTerminatorOrItsRecordSeparator() {
         final Map<String, Object> open = view(Map.of("streamsSse", true));
-        assertEquals(List.of(true), open.get("noTerminator"));
-        assertEquals(List.of(), open.get("terminators"));
-        assertEquals(List.of("[DONE]"), view(Map.of("streamsSse", true), op -> { }, "[DONE]").get("terminators"));
+        assertEquals(List.of("terminator = null,"), open.get("terminatorArgument"));
+        assertEquals(List.of("terminator = \"[DONE]\","), view(Map.of("streamsSse", true), op -> { }, "[DONE]").get("terminatorArgument"));
+        assertEquals(List.of(), view(Map.of()).get("terminatorArgument"));
         assertEquals(List.of(true), view(Map.of("streamRecordSeparated", true)).get("recordSeparated"));
         assertEquals(List.of(), view(Map.of()).get("recordSeparated"));
     }
 
     @Test
     void theAuthenticatorFollowsTheSecurityOfTheOperation() {
-        final Map<String, Object> schemes = view(Map.of("hasSecuritySchemes", true, "securitySchemeOrder",
-                List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))));
-        assertEquals(
-                List.of(Map.of("ktSchemes", List.of(
-                        Map.of("separator", "", "id", "s:a"), Map.of("separator", ", ", "id", "s:b")))),
-                schemes.get("schemeAuth"));
-        assertEquals(List.of(), schemes.get("requirementAuth"));
-        assertEquals(List.of(), schemes.get("defaultAuth"));
-        final Map<String, Object> combined = view(Map.of("hasSecuritySchemes", true, "hasAllOfGroup", true,
+        assertEquals("NoAuth", view(Map.of("securityNone", true)).get("authArgument"));
+        assertEquals("null", view(Map.of()).get("authArgument"));
+        assertEquals("schemeAuthenticator(\"s:a\", \"s:b\")", view(Map.of("hasSecuritySchemes", true,
+                "securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b")))).get("authArgument"));
+        assertEquals("requirementAuthenticator(arrayOf(\"s:a\"), arrayOf(\"s:c\"))", view(Map.of(
+                "hasSecuritySchemes", true, "hasAllOfGroup", true,
                 "securityAlternatives", List.of(
                         Map.of("schemeIds", List.of(Map.of("schemeId", "a"))),
-                        Map.of("schemeIds", List.of(Map.of("schemeId", "c"))))));
-        assertEquals(
-                List.of(Map.of("requirements", List.of(
-                        Map.of("separator", "", "ktSchemes", List.of(Map.of("separator", "", "id", "s:a"))),
-                        Map.of("separator", ", ", "ktSchemes", List.of(Map.of("separator", "", "id", "s:c")))))),
-                combined.get("requirementAuth"));
-        assertEquals(List.of(), combined.get("schemeAuth"));
+                        Map.of("schemeIds", List.of(Map.of("schemeId", "c")))))).get("authArgument"));
+    }
+
+    @Test
+    void theContentTypeIsChosenAtRunTimeOrDeclared() {
+        assertEquals("effectiveRequestContentType", KotlinApiViews.contentTypeArgument(true, "application/json"));
+        assertEquals("\"application/json\"", KotlinApiViews.contentTypeArgument(false, "application/json"));
+    }
+
+    @Test
+    void aScopedCallAddsItsScopesToTheAuthenticator() {
+        assertEquals("", KotlinApiViews.scopesArgument(List.of()));
+        final Map<String, Object> first = Map.of("schemeLiteral", "s:a", "separator", ", ", "scopes", List.of(
+                Map.of("literal", "r1", "separator", ", "), Map.of("literal", "r2", "separator", "")));
+        final Map<String, Object> second = Map.of("schemeLiteral", "s:b", "separator", "", "scopes", List.of(
+                Map.of("literal", "r3", "separator", "")));
+        final Map<String, Object> call = Map.of("schemes", List.of(first, second));
+        assertEquals(", scopes = mapOf(\"s:a\" to listOf(\"r1\", \"r2\"), \"s:b\" to listOf(\"r3\"))",
+                KotlinApiViews.scopesArgument(List.of(call)));
     }
 
     @Test
@@ -168,7 +208,7 @@ class KotlinApiViewsTest {
         }, "");
         final Map<String, Object> path = items(view, "pathParams").get(0);
         assertEquals("l:an id", path.get("doc"));
-        assertEquals(List.of(true), path.get("deprecations"));
+        assertEquals(" (deprecated)", path.get("requiredDocWithDefault"));
         assertEquals(List.of("one"), path.get("ktExamples"));
         assertEquals("l:", items(view, "body").get(0).get("doc"));
     }
@@ -240,9 +280,8 @@ class KotlinApiViewsTest {
     void aSuccessMatchesARangeOrOneCode() {
         final Map<String, Object> view = view(Map.of("successResponses", List.of(
                 Map.of("isRange", true), Map.of("isRange", false, "statusCode", "201"))));
-        assertEquals(List.of(true), items(view, "successes").get(0).get("ranges"));
-        assertEquals(List.of(), items(view, "successes").get(0).get("codes"));
-        assertEquals(List.of("201"), items(view, "successes").get(1).get("codes"));
+        assertEquals("status in 200..299", items(view, "successes").get(0).get("condition"));
+        assertEquals("status == 201", items(view, "successes").get(1).get("condition"));
     }
 
     @Test
@@ -323,5 +362,95 @@ class KotlinApiViewsTest {
         assertFalse(OptionalBlock.isSet(List.of()));
         assertTrue(OptionalBlock.isSet(Map.of()));
         assertTrue(OptionalBlock.isSet("x"));
+    }
+
+    @Test
+    void theOptionsDocLineNamesTheOptionsOnlyWhenThereAreSome() {
+        assertEquals(
+                "options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery",
+                KotlinApiViews.optionsDocLine(true));
+        assertEquals(
+                "the per-call timeout, headers, maxRetries and rawQuery", KotlinApiViews.optionsDocLine(false));
+    }
+
+    @Test
+    void theReturnPrefixIsReturnOnlyForAReturningCall() {
+        assertEquals("return ", KotlinApiViews.returnPrefix(true));
+        assertEquals("", KotlinApiViews.returnPrefix(false));
+    }
+
+    @Test
+    void theCallEndUnwrapsOnlyAReturningCall() {
+        assertEquals(").let { result ->", KotlinApiViews.callEnd(true));
+        assertEquals(")", KotlinApiViews.callEnd(false));
+    }
+
+    @Test
+    void aBinaryStreamIsInvokedAsAStreamWhetherOrNotItReturns() {
+        for (final String returnType : new String[] {"Bytes", null}) {
+            final Map<String, Object> binary = view(Map.of("streamsBinary", true), op -> op.returnType = returnType, "");
+            assertEquals(List.of(true), binary.get("binaryInvokers"));
+            assertEquals(List.of(), binary.get("typedInvokers"));
+            assertEquals(List.of(), binary.get("unitInvokers"));
+        }
+    }
+
+    @Test
+    void theDecoderIsATypedItemOrNull() {
+        assertEquals("{ objectSerializer.deserialize<Pet>(it) }", KotlinApiViews.decoder(true, "Pet"));
+        assertEquals("null", KotlinApiViews.decoder(false, ""));
+    }
+
+    @Test
+    void theTerminatorArgumentExistsOnlyForAnEventStream() {
+        assertEquals("terminator = null,", KotlinApiViews.terminatorArgument(true, ""));
+        assertEquals("terminator = \"[DONE]\",", KotlinApiViews.terminatorArgument(true, "[DONE]"));
+        assertEquals(null, KotlinApiViews.terminatorArgument(false, "[DONE]"));
+    }
+
+    @Test
+    void theRequestContentTypeIsAddedOnlyWhenTheCallerSelectsIt() {
+        assertEquals(", requestContentType: String?", KotlinApiViews.contentTypeParameter(true));
+        assertEquals("", KotlinApiViews.contentTypeParameter(false));
+        assertEquals(", requestContentType", KotlinApiViews.contentTypeCallArgument(true));
+        assertEquals("", KotlinApiViews.contentTypeCallArgument(false));
+    }
+
+    @Test
+    void aPagedCallAfterItsFirstPageSendsNoRawQuery() {
+        assertEquals("if (pageUrl != null) null else callRawQuery", KotlinApiViews.rawQueryArgument(true));
+        assertEquals("callRawQuery", KotlinApiViews.rawQueryArgument(false));
+    }
+
+    @Test
+    void aParameterDocTailCarriesItsLabelAndItsDeprecation() {
+        assertEquals(" (required) (deprecated)", KotlinApiViews.paramDocTail(" (required)", true));
+        assertEquals(" (optional)", KotlinApiViews.paramDocTail(" (optional)", false));
+        assertEquals(" (deprecated)", KotlinApiViews.paramDocTail(null, true));
+        assertEquals("", KotlinApiViews.paramDocTail(null, false));
+    }
+
+    @Test
+    void aSuccessConditionIsARangeOrOneStatus() {
+        assertEquals("status in 200..299", KotlinApiViews.successCondition(true, null));
+        assertEquals("status == 204", KotlinApiViews.successCondition(false, "204"));
+    }
+
+    @Test
+    void theRequestContentParameterOfAnInterfaceMethodIsWrittenOnlyWhenTheCallerPicksTheType() {
+        assertEquals(", requestContentType: String? = null", KotlinApiViews.requestContentParameter(true));
+        assertEquals("", KotlinApiViews.requestContentParameter(false));
+    }
+
+    @Test
+    void theRequestContentArgumentPassedByNameIsWrittenOnlyWhenTheCallerPicksTheType() {
+        assertEquals(", requestContentType = requestContentType", KotlinApiViews.requestContentNamed(true));
+        assertEquals("", KotlinApiViews.requestContentNamed(false));
+    }
+
+    @Test
+    void theConversionOfANextUrlIsWrittenOnlyWhenTheNextUrlIsAUri() {
+        assertEquals("?.toString()", KotlinApiViews.nextUrlSuffix(true));
+        assertEquals("", KotlinApiViews.nextUrlSuffix(false));
     }
 }

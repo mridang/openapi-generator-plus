@@ -1107,16 +1107,16 @@ private func environmentClient(
         let {{clientPropertyName}}Listed = try operationNames(
             file: "{{classname}}Protocol.swift", from: "public protocol {{classname}}Protocol", to: "extension {{classname}}Protocol", prefix: "func ")
 {{#operation}}
-{{#vendorExtensions.swiftView.streams}}
+{{#vendorExtensions.swiftView.when.streamOnly}}
         #expect({{clientPropertyName}}Listed.contains("{{vendorExtensions.op.streamMethodName}}"))
-{{/vendorExtensions.swiftView.streams}}
-{{#vendorExtensions.swiftView.calls}}
+{{/vendorExtensions.swiftView.when.streamOnly}}
+{{#vendorExtensions.swiftView.when.calls}}
         #expect({{clientPropertyName}}Listed.contains("{{operationId}}"))
         #expect({{clientPropertyName}}Listed.contains("{{operationId}}WithHTTPInfo"))
-{{#vendorExtensions.swiftView.pages}}
+{{#vendorExtensions.swiftView.when.hasPagesMethod}}
         #expect({{clientPropertyName}}Listed.contains("{{vendorExtensions.op.pagesMethodName}}"))
-{{/vendorExtensions.swiftView.pages}}
-{{/vendorExtensions.swiftView.calls}}
+{{/vendorExtensions.swiftView.when.hasPagesMethod}}
+{{/vendorExtensions.swiftView.when.calls}}
 {{/operation}}
 {{/swiftClient.groups}}
     }

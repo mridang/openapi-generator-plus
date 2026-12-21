@@ -23,17 +23,17 @@ public final class {{className}}: {{baseClass}}, @unchecked Sendable {
 
 {{/metadataUrls}}
     /// Creates the authenticator from explicit credentials and the process environment.
-    {{#overrides}}override {{/overrides}}public convenience init({{#parameters}}{{name}}: String{{#optional}}?{{/optional}}{{#defaulted}} = nil{{/defaulted}}{{separator}}{{/parameters}}) throws {
+    {{{overrideKeyword}}}public convenience init({{#parameters}}{{name}}: {{{typeText}}}{{{defaultText}}}{{separator}}{{/parameters}}) throws {
         try self.init({{#parameters}}{{name}}: {{name}}{{separator}}{{/parameters}}, environment: ProcessInfo.processInfo.environment)
     }
 
     /// The same over a given environment, so the lookup can be exercised without touching
     /// the process's own.
-    init({{#parameters}}{{name}}: String{{#optional}}?{{/optional}}{{separator}}{{/parameters}}, environment: [String: String]) throws {
+    init({{#parameters}}{{name}}: {{{typeText}}}{{separator}}{{/parameters}}, environment: [String: String]) throws {
 {{#envVars}}
         let {{field}} = try BaseAuthenticator.credential({{field}}, name: "{{field}}", variable: "{{envName}}", environment: environment)
 {{/envVars}}
-        {{#tries}}try {{/tries}}super.init({{{superCall}}})
+        {{{superInit}}}
     }
 {{#bearers}}
 
@@ -58,8 +58,8 @@ public final class {{className}}: {{baseClass}}, @unchecked Sendable {
     public static let metadataUrl = {{{.}}}
 
 {{/metadataUrls}}
-    {{#overrides}}override {{/overrides}}public init({{#parameters}}{{name}}: String{{#optional}}?{{/optional}}{{#defaulted}} = nil{{/defaulted}}{{separator}}{{/parameters}}){{#throwsMark}} throws{{/throwsMark}} {
-        {{#tries}}try {{/tries}}super.init({{{superCall}}})
+    {{{overrideKeyword}}}public init({{#parameters}}{{name}}: {{{typeText}}}{{{defaultText}}}{{separator}}{{/parameters}}){{{throwsClause}}} {
+        {{{superInit}}}
     }
 }
 {{/explicitOnly}}

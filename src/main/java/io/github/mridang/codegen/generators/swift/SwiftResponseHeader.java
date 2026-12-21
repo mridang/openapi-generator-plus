@@ -117,13 +117,53 @@ public final class SwiftResponseHeader {
     }
 
     /** One item when the value is parsed as an exact decimal. */
-    public List<Boolean> decimalValues() {
-        return OptionalBlock.when(header.isNumber() && header.isDecimal());
+    public boolean decimalValues() {
+        return header.isNumber() && header.isDecimal();
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
+    }
+
+    /**
+     * The closure body that parses the text of one value, in the order its steps apply: the boolean,
+     * the integral type, the exact decimal, the floating point type and the date. Nothing for text.
+     */
+    public String parseBody() {
+        String body = header.isBoolean() ? "Bool($0)" : "";
+        final StringBuilder integral = new StringBuilder();
+        for (final String type : integralValues()) {
+            integral.append(type).append("($0)");
+        }
+        body += integral;
+        if (decimalValues()) {
+            body += "ExactDecimal(string: $0)";
+        }
+        final String floating = floatingValues();
+        if (floating != null) {
+            body += floating + "($0).flatMap { $0.isFinite ? $0 : nil }";
+        }
+        if (header.isDateTime()) {
+            body += "ObjectSerializer.parseDate($0)";
+        }
+        return body;
     }
 
     /** The floating point type the value is parsed as, when it is one. */
-    public List<String> floatingValues() {
-        return OptionalBlock.of(header.isNumber() && !header.isDecimal() ? header.itemDataType() : null);
+    @javax.annotation.Nullable
+    public String floatingValues() {
+        return header.isNumber() && !header.isDecimal() ? header.itemDataType() : null;
+    }
+
+    /** The values of this view by name, as blocks of one item or none. */
+    public java.util.Map<String, List<Object>> opt() {
+        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
     }
 
 }

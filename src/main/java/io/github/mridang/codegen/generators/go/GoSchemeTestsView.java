@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 
 /**
  * What the template of the per-scheme authenticator tests prints, as prepared lists. The template
@@ -35,12 +36,12 @@ public final class GoSchemeTestsView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(data);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this, data);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(data);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this, data);
     }
 
     /** One item when some scheme carries an API key. */
@@ -87,6 +88,7 @@ public final class GoSchemeTestsView {
         row.put("laterBearers", OptionalBlock.when(bearer && !firstBearer));
         row.put("laterApiKeys", OptionalBlock.when(apiKey && !firstApiKey));
         row.put("notFirstBearers", OptionalBlock.when(!firstBearer));
+        row.put("bearerBhv", (firstBearer ? "// bhv: auth004" : "") + (!firstBearer ? "// bhv: langgo116" : ""));
         row.put("notFirstEnvSchemes", OptionalBlock.when(!firstEnvScheme));
         row.put("neitherFirstBasicNorFirstEnv", OptionalBlock.when(!firstBasic && !firstEnvScheme));
         row.put("notFirstOfItsKind", OptionalBlock.when(!firstBasic && !firstBearer && !firstApiKey));
@@ -106,6 +108,16 @@ public final class GoSchemeTestsView {
                     "separator", i + 1 < declared.size() ? ", " : ""));
         }
         row.put("variables", variables);
+        /* The constructor call after the host: a blank argument for each variable when the test reads the
+         * environment, or the sample value of each field when the test passes its own. */
+        row.put("blankArguments", declared.stream().map(variable -> ", \"\"").collect(Collectors.joining()));
+        row.put("explicitArguments", declared.stream()
+                .map(variable -> ", schemeArgValue(\"" + fieldOf(variable) + "\")")
+                .collect(Collectors.joining()));
         return row;
+    }
+
+    private static String fieldOf(Object variable) {
+        return Objects.toString(((Map<?, ?>) variable).get("field"), "");
     }
 }

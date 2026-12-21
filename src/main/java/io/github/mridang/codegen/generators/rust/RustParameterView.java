@@ -25,33 +25,39 @@ public final class RustParameterView {
         return (DecidedParameter) Objects.requireNonNull(parameter.vendorExtensions.get("decided"));
     }
 
-    private static List<Boolean> when(boolean printed) {
-        return OptionalBlock.when(printed);
+    public boolean requiredFlag() {
+        return parameter.required;
     }
 
-    public List<Boolean> required() {
-        return when(parameter.required);
+    public boolean optionalFlag() {
+        return !parameter.required;
     }
 
-    public List<Boolean> optional() {
-        return when(!parameter.required);
+    public boolean arrayFlag() {
+        return parameter.isArray;
     }
 
-    public List<Boolean> array() {
-        return when(parameter.isArray);
-    }
-
-    public List<Boolean> single() {
-        return when(!parameter.isArray);
+    public boolean singleFlag() {
+        return !parameter.isArray;
     }
 
 
-    public List<Boolean> requiredString() {
-        return when(parameter.required && decided().stringTyped());
+    public boolean requiredString() {
+        return parameter.required && decided().stringTyped();
     }
 
-    public List<Boolean> requiredStyledString() {
-        return when(parameter.required && !decided().queryContent() && decided().stringTyped());
+    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
+    }
+
+    public boolean requiredStyledString() {
+        return parameter.required && !decided().queryContent() && decided().stringTyped();
     }
 
 
@@ -70,20 +76,20 @@ public final class RustParameterView {
 
 
 
-    public List<Boolean> requiredDeepObject() {
-        return when(parameter.required && decided().queryDeepObject());
+    public boolean requiredDeepObject() {
+        return parameter.required && decided().queryDeepObject();
     }
 
-    public List<Boolean> optionalDeepObject() {
-        return when(!parameter.required && decided().queryDeepObject());
+    public boolean optionalDeepObject() {
+        return !parameter.required && decided().queryDeepObject();
     }
 
-    public List<Boolean> requiredQueryContent() {
-        return when(parameter.required && decided().queryContent());
+    public boolean requiredQueryContent() {
+        return parameter.required && decided().queryContent();
     }
 
-    public List<Boolean> optionalQueryContent() {
-        return when(!parameter.required && decided().queryContent());
+    public boolean optionalQueryContent() {
+        return !parameter.required && decided().queryContent();
     }
 
 
@@ -92,8 +98,8 @@ public final class RustParameterView {
 
 
 
-    public List<Boolean> formPlain() {
-        return when(!decided().formStyled() && !decided().partEncoded());
+    public boolean formPlain() {
+        return !decided().formStyled() && !decided().partEncoded();
     }
 
     private boolean file() {
@@ -122,35 +128,35 @@ public final class RustParameterView {
         return value instanceof java.util.Map ? (java.util.Map<?, ?>) value : java.util.Map.of();
     }
 
-    public List<Boolean> fileListPart() {
-        return when(parameter.isArray && fileItems() && !nested());
+    public boolean fileListPart() {
+        return parameter.isArray && fileItems() && !nested();
     }
 
-    public List<Boolean> textListPart() {
-        return when(parameter.isArray && !fileItems() && !nested());
+    public boolean textListPart() {
+        return parameter.isArray && !fileItems() && !nested();
     }
 
-    public List<Boolean> filePart() {
-        return when(!parameter.isArray && file() && !nested());
+    public boolean filePart() {
+        return !parameter.isArray && file() && !nested();
     }
 
-    public List<Boolean> textPart() {
-        return when(!parameter.isArray && !file() && textValue() && !nested());
+    public boolean textPart() {
+        return !parameter.isArray && !file() && textValue() && !nested();
     }
 
     /** One item when a single named body is nested (OpenAPI 3.2, #69). */
-    public List<Boolean> nestedNamedPart() {
-        return when(!parameter.isArray && nested() && !nestedByPosition());
+    public boolean nestedNamedPart() {
+        return !parameter.isArray && nested() && !nestedByPosition();
     }
 
     /** One item when a list of named bodies is nested, one body per element. */
-    public List<Boolean> nestedNamedList() {
-        return when(parameter.isArray && nested() && !nestedByPosition());
+    public boolean nestedNamedList() {
+        return parameter.isArray && nested() && !nestedByPosition();
     }
 
     /** One item when a positional body is nested, its value being the list of its items. */
-    public List<Boolean> nestedPositional() {
-        return when(nestedByPosition());
+    public boolean nestedPositional() {
+        return nestedByPosition();
     }
 
     /** The (name, PartEncoding) literals of the named properties of the nested body. */
@@ -173,18 +179,54 @@ public final class RustParameterView {
         return parameter.items == null ? "" : RustOperationView.itemPart(parameter.items, "element");
     }
 
-    public List<Boolean> jsonPart() {
-        return when(!parameter.isArray && !file() && !textValue() && !nested());
+    public boolean jsonPart() {
+        return !parameter.isArray && !file() && !textValue() && !nested();
     }
 
-    public List<Boolean> encoded() {
-        return when(decided().partEncoded());
+    public boolean encoded() {
+        return decided().partEncoded();
     }
 
-    /** The declared Content-Type of an encoded part, when it has one. */
-    public List<Object> partContentTypes() {
+    /** The declared Content-Type of an encoded part as a Some argument, or None when it has none. */
+    public String staticPartContentType() {
         final Object type = decided().partContentType();
-        return OptionalBlock.of(OptionalBlock.isSet(type) ? type : null);
+        return OptionalBlock.isSet(type) ? "Some(\"" + RustTexts.text(type) + "\")" : "None";
+    }
+
+    /** The text that opens the encoder of an encoded part, empty when the part is not encoded. */
+    public String partEncoderOpener() {
+        if (staticEncoded()) {
+            return "MultipartValue::encoded(";
+        }
+        return dynamicEncoded() ? "MultipartValue::encoded_chosen(" : "";
+    }
+
+    /** The item list argument of a styled value: the items of an array, otherwise None. */
+    public String itemsArgument() {
+        return parameter.isArray ? "Some(&items)" : "None";
+    }
+
+    /** The value argument of a styled path value: None for an array, the serialized value otherwise. */
+    public String pathValueArgument() {
+        return parameter.isArray
+                ? "None"
+                : "Some(&object_serializer::stringify_param(&" + RustTexts.text(parameter.paramName) + ", \""
+                        + RustTexts.text(parameter.style) + "\", " + parameter.isExplode + ")?)";
+    }
+
+    /** The value argument of a styled query value: None for an array, the serialized value otherwise. */
+    public String queryValueArgument() {
+        return parameter.isArray
+                ? "None"
+                : "Some(&object_serializer::stringify_param(val, \"" + RustTexts.text(parameter.style) + "\", "
+                        + parameter.isExplode + ")?)";
+    }
+
+    /** The value argument of a cookie: the JSON of a content parameter, or the plain value. */
+    public String cookieValueArgument() {
+        return decided().queryContent()
+                ? "Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(val)?))"
+                : "Some(&object_serializer::stringify(val))";
     }
 
 
@@ -198,12 +240,12 @@ public final class RustParameterView {
                 && (decided().partTypeOption() != null || !decided().partHeaderOptions().isEmpty());
     }
 
-    public List<Boolean> staticEncoded() {
-        return when(decided().partEncoded() && !choosesPart());
+    public boolean staticEncoded() {
+        return decided().partEncoded() && !choosesPart();
     }
 
-    public List<Boolean> dynamicEncoded() {
-        return when(choosesPart());
+    public boolean dynamicEncoded() {
+        return choosesPart();
     }
 
     /**
