@@ -247,9 +247,19 @@ final class KotlinModelViews {
         final boolean present = field.required() && !field.nullable();
         row.put("ktEquality", Map.of(equalityKey(mode, present), List.of(true)));
         row.put("ktHash", Map.of(hashKey(mode, present), List.of(true)));
-        // The parameter of equals is named other, so a property of that name is read through this.
-        row.put("ktReceivers", OptionalBlock.when("other".equals(field.name())));
+        row.put("receiver", receiver(field.name()));
         return row;
+    }
+
+    /**
+     * The text that reads a property in the equals method. The parameter of equals is named other, so a
+     * property of that name is read through this.
+     *
+     * @param name the name of the property
+     * @return "this." for a property named other, otherwise the empty string
+     */
+    static String receiver(@Nullable String name) {
+        return "other".equals(name) ? "this." : "";
     }
 
     /**
