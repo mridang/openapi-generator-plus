@@ -465,21 +465,15 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
                 {{{vendorExtensions.javaOp.bodyArgument}}},
                 new String[] { {{#vendorExtensions.javaOp.responseTypes}}{{lead}}"{{{mediaType}}}"{{/vendorExtensions.javaOp.responseTypes}}},
                 {{{vendorExtensions.javaOp.contentTypeArgument}}},
-{{#vendorExtensions.javaOp.when.decodedValue}}
-                {{{vendorExtensions.javaOp.resultTypeReferenceName}}},
-{{/vendorExtensions.javaOp.when.decodedValue}}
-{{#vendorExtensions.javaOp.when.decodedNothing}}
-                null,
-{{/vendorExtensions.javaOp.when.decodedNothing}}
+{{#vendorExtensions.javaOp.when.decodedArgument}}
+                {{{vendorExtensions.javaOp.resultTypeArgument}}},
+{{/vendorExtensions.javaOp.when.decodedArgument}}
                 {{{vendorExtensions.javaOp.authArgument}}},
                 {{{vendorExtensions.javaOp.timeoutArgument}}},
                 {{{vendorExtensions.javaOp.maxRetriesArgument}}},
-{{#vendorExtensions.javaOp.when.statusDecoder}}
-                successDecoder,
-{{/vendorExtensions.javaOp.when.statusDecoder}}
-{{#vendorExtensions.javaOp.when.noStatusDecoder}}
-                null,
-{{/vendorExtensions.javaOp.when.noStatusDecoder}}
+{{#vendorExtensions.javaOp.when.decodedArgument}}
+                {{{vendorExtensions.javaOp.successDecoderArgument}}},
+{{/vendorExtensions.javaOp.when.decodedArgument}}
 {{#vendorExtensions.javaOp.when.callTypedErrors}}
                 java.util.Map.ofEntries(
 {{#vendorExtensions.javaOp.errorFactories}}
