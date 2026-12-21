@@ -135,13 +135,27 @@ class JavaFilesViewTest {
                 Map.of("serverIndex", 1, "serverUrl", "https://b", "serverName", "b", "hasVariables", true,
                         "serverVariables", List.of(Map.of("varName", "v", "varDefault", "d")))));
         final Map<String, Object> first = view.servers().get(0);
-        assertEquals(YES, first.get("undescribed"));
-        assertEquals(YES, first.get("unnamed"));
+        assertEquals("null", first.get("descriptionLiteral"));
+        assertEquals("null", first.get("nameLiteral"));
         assertEquals(YES, first.get("withoutVariables"));
+        assertEquals(List.of(), first.get("withVariables"));
         assertEquals(",", first.get("end"));
         final Map<String, Object> second = view.servers().get(1);
-        assertEquals(List.of("b"), second.get("named"));
+        assertEquals("\"b\"", second.get("nameLiteral"));
+        assertEquals("null", second.get("descriptionLiteral"));
+        assertEquals(List.of(), second.get("withoutVariables"));
         assertEquals("", second.get("end"));
+    }
+
+    @Test
+    void aDescribedServerTakesTheQuotedDescriptionAndDocs() {
+        data.put("serverConfigs", List.of(Map.of("serverIndex", 0, "serverUrl", "https://a",
+                "serverDescription", "Live", "serverDescriptionDoc", "Live", "serverName", "live")));
+        final Map<String, Object> only = view.servers().get(0);
+        assertEquals("\"Live\"", only.get("descriptionLiteral"));
+        assertEquals(List.of("Live"), only.get("docs"));
+        assertEquals("\"live\"", only.get("nameLiteral"));
+        assertEquals("", only.get("end"));
     }
 
     @Test
