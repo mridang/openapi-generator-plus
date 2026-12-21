@@ -49,12 +49,12 @@ pub fn server_{{serverIndex}}() -> ServerConfiguration {
                 ServerVariable::new(
                     "{{{varDefault}}}".to_string(),
                     "{{{descriptionInString}}}".to_string(),
-                    {{#enumerated}}vec![{{#enumItems}}"{{{value}}}".to_string(){{{separator}}}{{/enumItems}}]{{/enumerated}}{{#unrestricted}}vec![]{{/unrestricted}},
+                    {{{valuesLiteral}}},
                 ),
             );
 {{/variables}}
             vars
-        }{{/withVariables}}{{#withoutVariables}}HashMap::new(){{/withoutVariables}},
+        }{{/withVariables}}{{{noVariablesLiteral}}},
     ){{#names}}
     .with_name("{{{.}}}".to_string()){{/names}}
 }
