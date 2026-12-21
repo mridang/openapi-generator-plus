@@ -1414,6 +1414,69 @@ class AbstractBetterCodegenTest {
     }
   }
 
+  @Test
+  @DisplayName("every SDK gets the whole root error class name, and it follows the errorPrefix option")
+  void theRootErrorClassNameIsOneValueInEveryLanguage() {
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      codegen.processOpts();
+      assertEquals("OpenAPIException", codegen.additionalProperties().get("rootErrorClassName"), language);
+      assertEquals("OpenAPI", codegen.additionalProperties().get("errorPrefix"), language);
+    }
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      codegen.additionalProperties().put("errorPrefix", "zitadel");
+      codegen.processOpts();
+      assertEquals("ZitadelException", codegen.additionalProperties().get("rootErrorClassName"), language);
+    }
+  }
+
+  @Test
+  @DisplayName("the HTTP-info method of an operation is one decided name, spelled as its language spells it")
+  void theHttpInfoNameIsDecidedInEveryLanguage() {
+    final Map<String, String> expected = new java.util.TreeMap<>(Map.ofEntries(
+        Map.entry("java", "getPetWithHttpInfo"),
+        Map.entry("kotlin", "getPetWithHttpInfo"),
+        Map.entry("php", "getPetWithHttpInfo"),
+        Map.entry("dart", "getPetWithHttpInfo"),
+        Map.entry("node", "getPetWithHttpInfo"),
+        Map.entry("csharp", "getPetWithHttpInfoAsync"),
+        Map.entry("go", "getPetWithHTTPInfo"),
+        Map.entry("swift", "getPetWithHTTPInfo"),
+        Map.entry("python", "getPet_with_http_info"),
+        Map.entry("ruby", "getPet_with_http_info"),
+        Map.entry("rust", "getPet_with_http_info"),
+        Map.entry("elixir", "getPet_with_http_info")));
+    for (final String language : CODEGENS.keySet()) {
+      final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+      op.operationId = "getPet";
+      op.nickname = "getPet";
+      codegen(language).populateOperationDecorators(op);
+      @SuppressWarnings("unchecked")
+      final Map<String, Object> deco =
+          Objects.requireNonNull((Map<String, Object>) op.vendorExtensions.get("op"));
+      assertEquals(expected.get(language), deco.get("httpInfoName"), language);
+    }
+    assertEquals(expected.keySet(), CODEGENS.keySet());
+  }
+
+  @Test
+  @DisplayName("the HTTP-info method of node follows the nickname, and only dart drops an escape underscore")
+  void theHttpInfoNameFollowsTheNicknameInNodeAndDartDropsTheEscape() {
+    for (final String language : CODEGENS.keySet()) {
+      final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+      op.operationId = "enum_";
+      op.nickname = "kind";
+      codegen(language).populateOperationDecorators(op);
+      @SuppressWarnings("unchecked")
+      final Map<String, Object> deco =
+          Objects.requireNonNull((Map<String, Object>) op.vendorExtensions.get("op"));
+      final String name = String.valueOf(deco.get("httpInfoName"));
+      assertEquals("node".equals(language), name.startsWith("kind"), language);
+      assertEquals("dart".equals(language), name.startsWith("enumWith"), language);
+    }
+  }
+
   /**
    * The petstore-coupled test tree is opt-in: a client generated from any other spec must not
    * carry it, so {@code generateTests} is off unless a caller asks for it.

@@ -282,6 +282,17 @@ public final class CodeNames {
     }
 
     /**
+     * The name of the method that returns the whole result of an operation: its method name and the language's
+     * HTTP-info suffix. Empty for an operation with no name.
+     */
+    public static String httpInfoName(@Nullable String method, String suffix) {
+        if (method == null || method.isEmpty()) {
+            return "";
+        }
+        return method + suffix;
+    }
+
+    /**
      * The name of the method that streams an operation: its method name and the Stream suffix, in snake
      * case when the method name has an underscore. A trailing underscore escapes a reserved word and is
      * not part of the derived name. Empty for an operation with no name.

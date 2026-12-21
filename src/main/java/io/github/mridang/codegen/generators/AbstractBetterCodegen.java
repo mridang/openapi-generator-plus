@@ -937,6 +937,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put("errorPrefix", errorPrefix);
         additionalProperties.put("errorPrefixSnake", NamingConvention.SNAKE_CASE.apply(errorPrefix));
         additionalProperties.put("errorPrefixKebab", NamingConvention.KEBAB_CASE.apply(errorPrefix));
+        // The whole class name of the root error, so no template glues the prefix and the suffix itself.
+        additionalProperties.put("rootErrorClassName", rootErrorName(errorSuffix()));
 
         /* Every package manifest used to declare MIT as a literal, whatever the
            package was actually licensed under — Zitadel's Ruby SDK shipped a
@@ -5353,6 +5355,26 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The word that ends the name of the method that returns the whole result of an operation, with its status
+     * code, headers and body. A language declares its own spelling, such as {@code _with_http_info}.
+     *
+     * @return the suffix of the HTTP-info method name
+     */
+    protected String httpInfoSuffix() {
+        return "WithHttpInfo";
+    }
+
+    /**
+     * The name the HTTP-info method of an operation is derived from.
+     *
+     * @param op the operation
+     * @return the method name of the operation
+     */
+    protected String httpInfoMethod(CodegenOperation op) {
+        return op.operationId;
+    }
+
+    /**
      * The name the language gives the stream method of an operation.
      *
      * @param stream the decided stream of the operation
@@ -5391,6 +5413,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("streamEventIsText", stream.eventIsText());
         d.put("hasStreamRequestBody", stream.requestBody());
         d.put("streamMethodName", streamMethodName(stream));
+        d.put("httpInfoName", CodeNames.httpInfoName(httpInfoMethod(op), httpInfoSuffix()));
         // A stream method of a mixed operation shares the operation id of its buffered method, so the private
         // members a template names after the id take this name instead.
         d.put("helperName", streamTwinPlains.containsKey(op) ? streamMethodName(stream) : op.operationId);

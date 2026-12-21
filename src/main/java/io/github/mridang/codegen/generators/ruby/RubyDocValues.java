@@ -159,7 +159,8 @@ final class RubyDocValues {
                 ? member(operation.vendorExtensions.get("op"), "streamMethodName")
                 : text(operation.operationId);
         return Map.of("streams", OptionalBlock.of(stream ? name : null),
-                "calls", OptionalBlock.of(stream ? null : name));
+                "calls", OptionalBlock.of(stream ? null : name),
+                "httpInfoCalls", OptionalBlock.of(stream ? null : member(operation.vendorExtensions.get("op"), "httpInfoName")));
     }
 
     static Map<String, Object> firstOperation(final CodegenOperation operation, final String property) {

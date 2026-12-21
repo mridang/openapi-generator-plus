@@ -520,6 +520,9 @@ class BetterCSharpCodegenTest {
     op.returnType = "Thing";
     final Map<String, Object> deco = new HashMap<>(flags);
     deco.put("streamItem", "Thing");
+    deco.put("streamMethodName", "PullStream");
+    deco.put("pagesMethodName", "PullPages");
+    deco.put("httpInfoName", "PullWithHttpInfoAsync");
     return operationTextWith(op, deco);
   }
 
@@ -550,7 +553,7 @@ class BetterCSharpCodegenTest {
     final BetterCSharpCodegen.OperationText stream = streamingText(Map.of("streamOnly", true));
 
     assertEquals("Thing", stream.plainReturnType());
-    assertEquals("StreamAsync", stream.plainMethodSuffix());
+    assertEquals("PullStreamAsync", stream.plainMethodName());
     assertEquals("StreamOptions? streamOptions = null, ", stream.streamOptionsParam());
     assertEquals("", stream.httpInfoSummarySuffix());
     assertEquals("The open stream; dispose it (<c>await using</c>) when you stop early.",
@@ -563,11 +566,22 @@ class BetterCSharpCodegenTest {
     final BetterCSharpCodegen.OperationText result = streamingText(Map.of());
 
     assertTrue(result.plainReturnType().startsWith("ApiResult<"));
-    assertEquals("WithHttpInfoAsync", result.plainMethodSuffix());
+    assertEquals("PullWithHttpInfoAsync", result.plainMethodName());
     assertEquals("", result.streamOptionsParam());
     assertEquals(" (with HTTP info)", result.httpInfoSummarySuffix());
     assertEquals("ApiResult containing the response data, status code, raw body, and headers.",
         result.returnsDoc());
+  }
+
+  @Test
+  @DisplayName("the methods of an operation are named from its decided names and the Async suffix")
+  void theMethodsOfAnOperationAreNamedFromItsDecidedNames() {
+    final BetterCSharpCodegen.OperationText text = streamingText(Map.of());
+
+    assertEquals("PullAsync", text.asyncName());
+    assertEquals("PullStreamAsync", text.streamAsyncName());
+    assertEquals("PullPagesAsync", text.pagesAsyncName());
+    assertEquals("PullWithHttpInfoAsync", text.httpInfoName());
   }
 
   @Test
