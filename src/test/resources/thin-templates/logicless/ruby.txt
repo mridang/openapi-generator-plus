@@ -410,6 +410,7 @@ loop rubyBrandedRootBlocks
 loop rubyClientCredentialBlocks
 loop rubyClientSchemes
 loop rubyConstraintBlocks
+loop rubyDescriptionLines
 loop rubyDeviceAuthBlocks
 loop rubyDocumentations
 loop rubyEmails
