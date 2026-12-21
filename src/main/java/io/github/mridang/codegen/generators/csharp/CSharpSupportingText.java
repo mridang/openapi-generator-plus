@@ -413,16 +413,21 @@ final class CSharpSupportingText {
         schema.put("csBaseStatusArgs", OptionalBlock.isSet(schema.get("parentIsFamily")) ? "statusCode, " : "");
     }
 
-    /** Decides what the template of a per-scheme authenticator prints. */
+    /**
+     * Decides what the template of a per-scheme authenticator prints. A credential is typed by the
+     * URI spelling of the run when its field is a URI, else as a string.
+     *
+     * @param context the authenticator's context, whose credential parameters are completed in place
+     * @param uriSpelling the spelling the run prints for the built-in URI type
+     */
     @SuppressWarnings("unchecked")
-    static void completeScheme(Map<String, Object> context) {
+    static void completeScheme(Map<String, Object> context, String uriSpelling) {
         context.put("csDeprecations", OptionalBlock.when(OptionalBlock.isSet(context.get("schemeDeprecated"))));
         context.put("csMetadataUrls", OptionalBlock.when(OptionalBlock.isSet(context.get("hasOAuth2MetadataUrl"))));
         context.put("csBearers", OptionalBlock.when(OptionalBlock.isSet(context.get("isBearer"))));
         for (final Object entry : rows(Objects.requireNonNull(context.get("credentialParams")))) {
             final Map<String, Object> param = (Map<String, Object>) entry;
-            param.put("csUris", OptionalBlock.when(OptionalBlock.isSet(param.get("isUri"))));
-            param.put("csStrings", OptionalBlock.when(!OptionalBlock.isSet(param.get("isUri"))));
+            param.put("credentialType", OptionalBlock.isSet(param.get("isUri")) ? uriSpelling : "string");
         }
     }
 }

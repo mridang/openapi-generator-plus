@@ -51,6 +51,21 @@ class CSharpSupportingTextTest {
   }
 
   @Test
+  @DisplayName("a credential parameter is typed by the URI spelling of the run or as a string")
+  void credentialTypeOfEachParameter() {
+    for (final String uriSpelling : List.of("Uri", "global::System.Uri")) {
+      final Map<String, Object> url = new HashMap<>(Map.of("isUri", true));
+      final Map<String, Object> token = new HashMap<>(Map.of("isUri", false));
+      final Map<String, Object> bare = new HashMap<>();
+      final Map<String, Object> scheme = new HashMap<>(Map.of("credentialParams", List.of(url, token, bare)));
+      CSharpSupportingText.completeScheme(scheme, uriSpelling);
+      assertEquals(uriSpelling, url.get("credentialType"));
+      assertEquals("string", token.get("credentialType"));
+      assertEquals("string", bare.get("credentialType"));
+    }
+  }
+
+  @Test
   @DisplayName("every API group of the client is one row")
   void apiGroups() {
     final Map<String, Object> group = Map.of("classname", "PetApi");

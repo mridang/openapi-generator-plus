@@ -600,8 +600,14 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (spec.isPrimary()) {
             recordSchemeAuthTest(spec, envVars, metadataUrlLiteral);
         }
-        CSharpSupportingText.completeScheme(ctx);
+        CSharpSupportingText.completeScheme(ctx, builtinSpelling("Uri"));
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
+    }
+
+    /** The spelling the run prints for a built-in name, as {@code {{builtin.<name>}}} does. */
+    private String builtinSpelling(final String name) {
+        final Map<?, ?> builtin = (Map<?, ?>) Objects.requireNonNull(additionalProperties.get("builtin"));
+        return String.valueOf(Objects.requireNonNull(builtin.get(name)));
     }
 
     /** The namespace of an authenticator, below the root namespace of the package. */
