@@ -23,9 +23,9 @@ class SwiftFileHeaderTest {
 
     @Test
     void theDescriptionLineIsPrintedOnlyWithADescription() {
-        assertEquals(List.of(), header.descriptions());
+        assertEquals(false, header.descriptions());
         properties.put("appDescriptionProse", "All pets");
-        assertEquals(1, header.descriptions().size());
+        assertEquals(true, header.descriptions());
     }
 
     @Test

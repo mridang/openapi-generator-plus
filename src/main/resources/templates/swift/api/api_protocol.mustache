@@ -11,7 +11,7 @@ public protocol {{operations.classname}}Protocol: Sendable {
 {{>api/deprecation}}
     func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.when.hasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.swiftView.when.hasMultipleConsumes}}{{vendorExtensions.swiftView.afterSignature}}streamOptions: StreamOptions?) async throws -> {{{returnType}}}
 {{/vendorExtensions.swiftView.when.streamOnly}}
-{{#vendorExtensions.swiftView.calls}}
+{{#vendorExtensions.swiftView.when.calls}}
 {{>api/deprecation}}
     func {{operationId}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.when.hasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.swiftView.when.hasMultipleConsumes}}) async throws{{#vendorExtensions.swiftView.returns}} -> {{{.}}}{{/vendorExtensions.swiftView.returns}}
 {{>api/deprecation}}
@@ -20,7 +20,7 @@ public protocol {{operations.classname}}Protocol: Sendable {
 {{>api/deprecation}}
     func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}) -> {{{vendorExtensions.op.pagination.paginatorType}}}
 {{/vendorExtensions.swiftView.when.hasPagesMethod}}
-{{/vendorExtensions.swiftView.calls}}
+{{/vendorExtensions.swiftView.when.calls}}
 {{/operations.operation}}
 }
 
@@ -34,7 +34,7 @@ extension {{operations.classname}}Protocol {
         try await self.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.argumentOrNil}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.when.hasMultipleConsumes}}, requestContentType: nil{{/vendorExtensions.swiftView.when.hasMultipleConsumes}}{{vendorExtensions.swiftView.afterSignature}}streamOptions: nil)
     }
 {{/vendorExtensions.swiftView.when.streamOnly}}
-{{#vendorExtensions.swiftView.calls}}
+{{#vendorExtensions.swiftView.when.calls}}
 
     /// The `{{operationId}}` operation with every optional parameter left out.
 {{>api/deprecation}}
@@ -55,6 +55,6 @@ extension {{operations.classname}}Protocol {
         self.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.argumentOrNil}}}{{separator}}{{/vendorExtensions.swiftView.signature}})
     }
 {{/vendorExtensions.swiftView.when.hasPagesMethod}}
-{{/vendorExtensions.swiftView.calls}}
+{{/vendorExtensions.swiftView.when.calls}}
 {{/operations.operation}}
 }

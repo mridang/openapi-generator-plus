@@ -1,4 +1,4 @@
-.PHONY: all build test format lint analyse docs clean{{#swiftProject.examples}} examples examples-run{{/swiftProject.examples}}
+.PHONY: all build test format lint analyse docs clean{{#swiftProject.when.examples}} examples examples-run{{/swiftProject.when.examples}}
 
 # Warnings are errors in this package's own debug builds; see Package.swift.
 export SWIFT_SDK_STRICT_WARNINGS = 1
@@ -14,10 +14,10 @@ test:
 	cp $$(swift test --show-codecov-path 2>/dev/null) .out/coverage.xml 2>/dev/null || true
 
 format:
-	swift format --recursive --in-place Sources Tests{{#swiftProject.examples}} examples{{/swiftProject.examples}}
+	swift format --recursive --in-place Sources Tests{{#swiftProject.when.examples}} examples{{/swiftProject.when.examples}}
 
 lint:
-	swift format lint --recursive --strict Sources Tests{{#swiftProject.examples}} examples{{/swiftProject.examples}}
+	swift format lint --recursive --strict Sources Tests{{#swiftProject.when.examples}} examples{{/swiftProject.when.examples}}
 	swiftlint lint --strict --config .swiftlint.yml
 
 analyse:
@@ -34,7 +34,7 @@ docs:
 
 clean:
 	swift package clean
-{{#swiftProject.examples}}
+{{#swiftProject.when.examples}}
 
 # Builds every program under examples/ as an executable target of the package.
 examples:
@@ -42,4 +42,4 @@ examples:
 
 examples-run: examples
 	{{envBaseUrlVariable}}="$(API_BASE_URL)" {{envTokenVariable}}=placeholder swift run --skip-build Quickstart
-{{/swiftProject.examples}}
+{{/swiftProject.when.examples}}

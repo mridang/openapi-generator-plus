@@ -1,5 +1,5 @@
 {{>api_info}}
-{{#swiftProject.tests}}
+{{#swiftProject.when.tests}}
 import Foundation
 import NIOCore
 import NIOHTTP1
@@ -1021,4 +1021,4 @@ private final class TLSLoopbackHandler: ChannelInboundHandler, RemovableChannelH
         }
     }
 }
-{{/swiftProject.tests}}
+{{/swiftProject.when.tests}}

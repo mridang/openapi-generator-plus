@@ -52,14 +52,14 @@ public final class SwiftOperationView {
 
 
     /** One item when the operation is deprecated. */
-    public List<Boolean> deprecations() {
-        return OptionalBlock.when(operation.isDeprecated);
+    public boolean deprecations() {
+        return (operation.isDeprecated);
     }
 
 
     /** One item when the operation answers with one result. */
-    public List<Boolean> calls() {
-        return OptionalBlock.when(!OptionalBlock.isSet(decorators.get("streamOnly")));
+    public boolean calls() {
+        return (!OptionalBlock.isSet(decorators.get("streamOnly")));
     }
 
 
@@ -327,12 +327,12 @@ public final class SwiftOperationView {
     }
 
     /** One item when the operation is declared to send no credentials. */
-    public List<Boolean> noAuths() {
+    public boolean noAuths() {
         return auths(!OptionalBlock.isSet(decorators.get("hasSecuritySchemes")) && OptionalBlock.isSet(decorators.get("securityNone")));
     }
 
     /** One item when the operation says nothing about credentials. */
-    public List<Boolean> nilAuths() {
+    public boolean nilAuths() {
         return auths(!OptionalBlock.isSet(decorators.get("hasSecuritySchemes")) && !OptionalBlock.isSet(decorators.get("securityNone")));
     }
 
@@ -534,8 +534,8 @@ public final class SwiftOperationView {
     }
 
     /** One item when the operation returns nothing. */
-    public List<Boolean> voids() {
-        return OptionalBlock.when(returns().isEmpty());
+    public boolean voids() {
+        return (returns().isEmpty());
     }
 
 
@@ -613,42 +613,42 @@ public final class SwiftOperationView {
     }
 
     /** One item when the list is paged by a token. */
-    public List<Boolean> tokenPaging() {
+    public boolean tokenPaging() {
         return pagedAs("isToken");
     }
 
     /** One item when the list is paged by the id of an item. */
-    public List<Boolean> idPaging() {
+    public boolean idPaging() {
         return pagedAs("isId");
     }
 
     /** One item when the list is paged by an offset. */
-    public List<Boolean> offsetPaging() {
+    public boolean offsetPaging() {
         return pagedAs("isOffset");
     }
 
     /** One item when the list is paged by a page number. */
-    public List<Boolean> numberPaging() {
+    public boolean numberPaging() {
         return pagedAs("isPage");
     }
 
     /** One item when the list is paged by a link header. */
-    public List<Boolean> linkPaging() {
+    public boolean linkPaging() {
         return pagedAs("isLink");
     }
 
     /** One item when the list is paged by a URL in the body. */
-    public List<Boolean> bodyPaging() {
+    public boolean bodyPaging() {
         return pagedAs("isBody");
     }
 
     /** One item when a page says whether there are more. */
-    public List<Boolean> hasMores() {
+    public boolean hasMores() {
         return pagedAs("hasHasMore");
     }
 
     /** One item when the page is the list of items itself. */
-    public List<Boolean> bodyItems() {
+    public boolean bodyItems() {
         return pagedAs("itemsFromBody");
     }
 

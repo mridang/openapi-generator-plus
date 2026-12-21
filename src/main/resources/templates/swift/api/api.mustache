@@ -159,7 +159,7 @@ public final class {{operations.classname}}: BaseApi, {{operations.classname}}Pr
 {{/vendorExtensions.swiftView.when.streamsJsonLines}}
     }
 {{/vendorExtensions.swiftView.when.streamOnly}}
-{{#vendorExtensions.swiftView.calls}}
+{{#vendorExtensions.swiftView.when.calls}}
 {{>api/deprecation}}
     public func {{operationId}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.when.hasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.swiftView.when.hasMultipleConsumes}}) async throws{{#vendorExtensions.swiftView.returns}} -> {{{.}}}{{/vendorExtensions.swiftView.returns}} {
         let result = try await {{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.when.hasMultipleConsumes}}, requestContentType: requestContentType{{/vendorExtensions.swiftView.when.hasMultipleConsumes}})
@@ -174,9 +174,9 @@ public final class {{operations.classname}}: BaseApi, {{operations.classname}}Pr
         }
         return data
 {{/vendorExtensions.swiftView.returns}}
-{{#vendorExtensions.swiftView.voids}}
+{{#vendorExtensions.swiftView.when.voids}}
         _ = result
-{{/vendorExtensions.swiftView.voids}}
+{{/vendorExtensions.swiftView.when.voids}}
     }
 
     /// Performs the {{operationId}} operation and returns the full API result.
@@ -237,13 +237,13 @@ public final class {{operations.classname}}: BaseApi, {{operations.classname}}Pr
 {{/vendorExtensions.swiftView.when.decodedResultsFlag}}
 {{/vendorExtensions.swiftView.when.singleSuccesses}}
 {{/vendorExtensions.swiftView.returns}}
-{{#vendorExtensions.swiftView.voids}}
+{{#vendorExtensions.swiftView.when.voids}}
         return try await invokeAPIForEmptyResult(params)
-{{/vendorExtensions.swiftView.voids}}
+{{/vendorExtensions.swiftView.when.voids}}
     }
 {{#vendorExtensions.swiftView.when.hasPagesMethod}}
 {{>api/operation_pages}}
 {{/vendorExtensions.swiftView.when.hasPagesMethod}}
-{{/vendorExtensions.swiftView.calls}}
+{{/vendorExtensions.swiftView.when.calls}}
 {{/operations.operation}}
 }

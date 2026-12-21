@@ -36,8 +36,8 @@ public final class SwiftFileHeader {
     }
 
     /** One item when the document has a description. */
-    public List<Boolean> descriptions() {
-        return OptionalBlock.when(present("appDescriptionProse"));
+    public boolean descriptions() {
+        return (present("appDescriptionProse"));
     }
 
     /** The document version as comment text, empty when the document has none. */

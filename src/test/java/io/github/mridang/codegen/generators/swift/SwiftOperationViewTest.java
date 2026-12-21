@@ -35,18 +35,18 @@ class SwiftOperationViewTest {
 
     @Test
     void aDeprecatedOperationHasOneDeprecation() {
-        assertEquals(0, view.deprecations().size());
+        assertEquals(false, view.deprecations());
         operation.isDeprecated = true;
-        assertEquals(1, view.deprecations().size());
+        assertEquals(true, view.deprecations());
     }
 
     @Test
     void anOperationIsEitherAStreamOrACall() {
         assertEquals(0, view.when().getOrDefault("streamOnly", List.of()).size());
-        assertEquals(1, view.calls().size());
+        assertEquals(true, view.calls());
         decorators.put("streamOnly", true);
         assertEquals(1, view.when().getOrDefault("streamOnly", List.of()).size());
-        assertEquals(0, view.calls().size());
+        assertEquals(false, view.calls());
     }
 
     @Test
@@ -90,10 +90,10 @@ class SwiftOperationViewTest {
 
     @Test
     void theAuthenticatorFollowsTheSecurityDecision() {
-        assertEquals(1, view.nilAuths().size());
+        assertEquals(true, view.nilAuths());
         decorators.put("securityNone", true);
-        assertEquals(1, view.noAuths().size());
-        assertEquals(0, view.nilAuths().size());
+        assertEquals(true, view.noAuths());
+        assertEquals(false, view.nilAuths());
         decorators.put("hasSecuritySchemes", true);
         decorators.put("securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b")));
         assertEquals(List.of("\"a\", \"b\""), view.schemeAuths());
@@ -172,9 +172,9 @@ class SwiftOperationViewTest {
 
     @Test
     void aVoidOperationHasNoReturnType() {
-        assertEquals(1, view.voids().size());
+        assertEquals(true, view.voids());
         operation.returnType = "Pet";
-        assertEquals(0, view.voids().size());
+        assertEquals(false, view.voids());
         assertEquals(List.of("Pet"), view.plainReturns());
         decorators.put("returnsTuple", true);
         assertEquals(List.of("Pet"), view.tupleReturns());
@@ -195,12 +195,12 @@ class SwiftOperationViewTest {
     @Test
     void oneStyleOfPagingIsChosen() {
         decorators.put("pagination", Map.of("isToken", true, "itemsPropertyName", "items"));
-        assertEquals(1, view.tokenPaging().size());
-        assertEquals(0, view.idPaging().size());
-        assertEquals(0, view.offsetPaging().size());
-        assertEquals(0, view.numberPaging().size());
-        assertEquals(0, view.linkPaging().size());
-        assertEquals(0, view.bodyPaging().size());
+        assertEquals(true, view.tokenPaging());
+        assertEquals(false, view.idPaging());
+        assertEquals(false, view.offsetPaging());
+        assertEquals(false, view.numberPaging());
+        assertEquals(false, view.linkPaging());
+        assertEquals(false, view.bodyPaging());
         assertEquals(List.of("items"), view.propertyItems());
     }
 

@@ -16,27 +16,37 @@ public final class SwiftProjectView {
         this.properties = properties;
     }
 
-    private List<Boolean> when(String key, boolean expected) {
-        return OptionalBlock.when(OptionalBlock.isSet(properties.get(key)) == expected);
+    private boolean when(String key, boolean expected) {
+        return OptionalBlock.isSet(properties.get(key)) == expected;
+    }
+
+    /** The flags of this view, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
     /** One item when the package has tests. */
-    public List<Boolean> tests() {
+    public boolean tests() {
         return when("generateTests", true);
     }
 
     /** One item when the package has examples. */
-    public List<Boolean> examples() {
+    public boolean examples() {
         return when("generateExamples", true);
     }
 
     /** One item when the license is written as an SPDX identifier. */
-    public List<Boolean> spdxLicense() {
+    public boolean spdxLicense() {
         return when("licenseIsSpdx", true);
     }
 
     /** One item when the license has no SPDX identifier. */
-    public List<Boolean> namedLicense() {
+    public boolean namedLicense() {
         return when("licenseIsSpdx", false);
     }
 }

@@ -14,20 +14,20 @@ class SwiftProjectViewTest {
 
     @Test
     void testsAndExamplesFollowTheirOptions() {
-        assertEquals(List.of(), view.tests());
-        assertEquals(List.of(), view.examples());
+        assertEquals(false, view.tests());
+        assertEquals(false, view.examples());
         properties.put("generateTests", true);
         properties.put("generateExamples", true);
-        assertEquals(List.of(true), view.tests());
-        assertEquals(List.of(true), view.examples());
+        assertEquals(true, view.tests());
+        assertEquals(true, view.examples());
     }
 
     @Test
     void theLicenseIsWrittenOneOfTwoWays() {
-        assertEquals(List.of(true), view.namedLicense());
-        assertEquals(List.of(), view.spdxLicense());
+        assertEquals(true, view.namedLicense());
+        assertEquals(false, view.spdxLicense());
         properties.put("licenseIsSpdx", true);
-        assertEquals(List.of(), view.namedLicense());
-        assertEquals(List.of(true), view.spdxLicense());
+        assertEquals(false, view.namedLicense());
+        assertEquals(true, view.spdxLicense());
     }
 }
