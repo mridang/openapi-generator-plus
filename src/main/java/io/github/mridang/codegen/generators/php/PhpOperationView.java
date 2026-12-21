@@ -24,6 +24,17 @@ public final class PhpOperationView {
 
     static final String KEY = "phpView";
 
+    /** The comment above the null argument of an operation that takes the credential of its scheme. */
+    private static final String AUTHENTICATED_NOTE =
+            "            /* The security requirement is passed below as scheme ids; null lets\n"
+                    + "             * BaseApi pick the credential of the scheme the operation requires. */\n";
+
+    /** The comment above the sentinel of an operation that is explicitly unauthenticated. */
+    private static final String ANONYMOUS_NOTE =
+            "            /* security:[] \u2014 explicitly unauthenticated; pass the NoAuth\n"
+                    + "             * sentinel so BaseApi suppresses the client credential instead\n"
+                    + "             * of falling back to it. */\n";
+
     private final CodegenOperation op;
     private final Map<?, ?> decorators;
     private final DocText text;
@@ -229,12 +240,10 @@ public final class PhpOperationView {
         out.put("contentTypeParameter", multipleConsumes ? ", ?string $requestContentType = null" : "");
         out.put("optionsArrow", flag("hasOptionsParam") && flag("optionsParamRequired") ? "->" : "?->");
         final boolean anonymous = flag("securityNone");
-        out.put("anonymous", OptionalBlock.when(anonymous));
-        out.put("authenticated", OptionalBlock.when(!anonymous));
         out.put("authArgument", anonymous ? "NoAuth::instance()" : "null");
+        out.put("authNote", anonymous ? ANONYMOUS_NOTE : AUTHENTICATED_NOTE);
         out.put("produces", mediaTypes(op.produces));
         final boolean rawBody = op.bodyParam != null && op.bodyParam.isBinary;
-        out.put("rawBodies", OptionalBlock.when(rawBody));
         out.put("rawBodyLine", rawBody ? "\n            rawBody: true," : "");
 
         final boolean sse = flag("streamsSse");

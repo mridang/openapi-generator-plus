@@ -40,15 +40,6 @@ class SwiftProjectViewTest {
     }
 
     @Test
-    void theLicenseIsWrittenOneOfTwoWays() {
-        assertEquals(true, view.namedLicense());
-        assertEquals(false, view.spdxLicense());
-        properties.put("licenseIsSpdx", true);
-        assertEquals(false, view.namedLicense());
-        assertEquals(true, view.spdxLicense());
-    }
-
-    @Test
     void theTestsSeparatorIsACommaOnlyWhenThePackageHasTests() {
         assertEquals("", view.testsSeparator());
         properties.put("generateTests", true);

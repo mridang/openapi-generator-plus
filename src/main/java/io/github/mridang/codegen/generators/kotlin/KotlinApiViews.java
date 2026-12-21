@@ -52,7 +52,6 @@ final class KotlinApiViews {
         final boolean selects = call.callSelectsContentType();
         out.put("selects", OptionalBlock.when(selects));
         out.put("requestContentArgument", requestContentArgument(selects));
-        out.put("fixedContentType", OptionalBlock.when(!selects));
         out.put("contentType", String.valueOf(view.get("effectiveConsumes")));
         out.put("contentTypeArgument", contentTypeArgument(selects, String.valueOf(view.get("effectiveConsumes"))));
         out.put("optionsDoc", OptionalBlock.when(call.callHasOptions()));

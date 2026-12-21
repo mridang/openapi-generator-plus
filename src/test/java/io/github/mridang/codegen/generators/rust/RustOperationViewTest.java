@@ -144,11 +144,9 @@ class RustOperationViewTest {
 
     @Test
     void theResultTypeIsTheUnitTypeWithoutAReturnValue() {
-        assertEquals(List.of(), view.resultTypes());
         assertEquals("", view.returnTypeName());
         assertEquals(YES, view.when().getOrDefault("returnsNothing", java.util.List.of()));
         op.returnType = "Pet";
-        assertEquals(List.of("Pet"), view.resultTypes());
         assertEquals("Pet", view.returnTypeName());
         assertEquals(YES, view.when().getOrDefault("returnsValue", java.util.List.of()));
     }
@@ -286,14 +284,13 @@ class RustOperationViewTest {
 
     @Test
     void theSourceIsTheStreamedBodyOrNone() {
-        assertEquals(YES, view.when().getOrDefault("noSource", java.util.List.of()));
+        assertEquals("None", view.sourceArgument());
         decisions.put("uploadsBodySource", true);
-        assertEquals(YES, view.when().getOrDefault("streamedSource", java.util.List.of()));
+        assertEquals("request_source", view.sourceArgument());
         decisions.clear();
         op.isMultipart = true;
         decisions.put("hasMultipleConsumes", true);
-        assertEquals(YES, view.when().getOrDefault("streamedSource", java.util.List.of()));
-        assertEquals(NO, view.when().getOrDefault("noSource", java.util.List.of()));
+        assertEquals("request_source", view.sourceArgument());
     }
 
     @Test

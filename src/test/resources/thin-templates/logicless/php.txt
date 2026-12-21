@@ -229,7 +229,6 @@ loop args
 loop arguments
 loop arrays
 loop assignments
-loop attributes
 loop auth
 loop backings
 loop booleans
@@ -245,10 +244,8 @@ loop classDocs
 loop closures
 loop collections
 loop constraintModels
-loop constraintModelsBySubtype
 loop cookieParams
 loop copies
-loop copyArguments
 loop credentialSchemeEnvVars
 loop dateTables
 loop dateTimeItemTables
@@ -271,7 +268,6 @@ loop doubles
 loop elements
 loop enumParamImports
 loop enumValues
-loop enums
 loop examples
 loop exclusiveUnions
 loop fixedLookups
@@ -285,7 +281,6 @@ loop inclusiveUnions
 loop int32Tables
 loop int32s
 loop integers
-loop kept
 loop kinds
 loop lists
 loop mapTypes
@@ -299,8 +294,6 @@ loop members
 loop model
 loop models
 loop namedExamples
-loop names
-loop noVariables
 loop nullables
 loop objects
 loop open
@@ -441,7 +434,6 @@ loop scoped
 loop secrets
 loop sees
 loop shortDocs
-loop storedFields
 loop strictBuilds
 loop summaries
 loop tags
@@ -463,8 +455,6 @@ loop vendorExtensions.phpModel.tuples
 loop vendorExtensions.phpView.allowEmptyNullableOptions
 loop vendorExtensions.phpView.allowEmptyRequiredOptions
 loop vendorExtensions.phpView.allowReserved
-loop vendorExtensions.phpView.anonymous
-loop vendorExtensions.phpView.authenticated
 loop vendorExtensions.phpView.bodies
 loop vendorExtensions.phpView.bodiless
 loop vendorExtensions.phpView.consumes
@@ -514,12 +504,10 @@ loop vendorExtensions.phpView.pagedLink
 loop vendorExtensions.phpView.pagedOffset
 loop vendorExtensions.phpView.pagedPage
 loop vendorExtensions.phpView.pagedToken
-loop vendorExtensions.phpView.partHeaders
 loop vendorExtensions.phpView.perCallOptionsTags
 loop vendorExtensions.phpView.produces
 loop vendorExtensions.phpView.rangeChecks
 loop vendorExtensions.phpView.rangePrefixes
-loop vendorExtensions.phpView.rawBodies
 loop vendorExtensions.phpView.recordSeparators
 loop vendorExtensions.phpView.serverSentEvents
 loop vendorExtensions.phpView.requiredContent

@@ -473,4 +473,19 @@ class BetterGoCodegenTest {
   void serverSelectorPlacement() {
     org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.MOVED_BEFORE_OPTIONS, new BetterGoCodegen().serverPlacement());
   }
+
+  @Test
+  void aRequiredNullableOptionsParameterIsAPointerAndEveryOtherOneIsNot() {
+    final io.github.mridang.codegen.generators.model.DocText doc =
+        new io.github.mridang.codegen.generators.model.DocText(new BetterGoCodegen().modelDescriptor());
+    final Map<String, Object> nullable = new HashMap<>(Map.of("requiredNullable", true));
+    BetterGoCodegen.prepareOptionsParameter(nullable, true, doc);
+    assertEquals("*", nullable.get("pointerMark"));
+    final Map<String, Object> required = new HashMap<>();
+    BetterGoCodegen.prepareOptionsParameter(required, true, doc);
+    assertEquals("", required.get("pointerMark"));
+    final Map<String, Object> optional = new HashMap<>(Map.of("requiredNullable", true));
+    BetterGoCodegen.prepareOptionsParameter(optional, false, doc);
+    assertEquals("", optional.get("pointerMark"));
+  }
 }

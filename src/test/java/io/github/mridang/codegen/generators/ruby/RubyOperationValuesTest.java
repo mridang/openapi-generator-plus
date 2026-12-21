@@ -96,7 +96,7 @@ class RubyOperationValuesTest {
     @Test
     void oneDeclaredContentTypeIsSentAsItIs() {
         final Map<?, ?> view = decide(operation(), Map.of("effectiveConsumes", "application/json"));
-        assertEquals(List.of("application/json"), view.get("fixedContentTypes"));
+        assertEquals("'application/json'", view.get("contentTypeArg"));
         assertEquals(NO, view.get("choiceBlocks"));
         assertEquals(NO, view.get("serverBlocks"));
     }
@@ -107,7 +107,7 @@ class RubyOperationValuesTest {
         op.vendorExtensions.put("hasMultipleConsumes", true);
         final Map<?, ?> view = decide(op, Map.of());
         assertEquals(YES, view.get("choiceBlocks"));
-        assertEquals(List.of(), view.get("fixedContentTypes"));
+        assertEquals("resolved_content_type", view.get("contentTypeArg"));
     }
 
     @Test
@@ -189,19 +189,16 @@ class RubyOperationValuesTest {
     @Test
     void theSuccessTypeIsNothingATypeOrAMapByStatus() {
         final CodegenOperation op = operation();
-        assertEquals(YES, decide(op, Map.of()).get("noSuccessTypes"));
-        assertEquals(YES, decide(op, Map.of()).get("noReturns"));
+        assertEquals("nil", decide(op, Map.of()).get("decodedType"));
+        assertEquals("nil", decide(op, Map.of()).get("returnDoc"));
         op.returnType = "Pet";
-        assertEquals(List.of("Pet"), decide(op, Map.of()).get("successTypes"));
+        assertEquals("'Pet'", decide(op, Map.of()).get("decodedType"));
         op.vendorExtensions.put("deserializeReturnType", "ByteArray");
-        assertEquals(List.of("ByteArray"), decide(op, Map.of()).get("successTypes"));
+        assertEquals("'ByteArray'", decide(op, Map.of()).get("decodedType"));
         final Map<?, ?> many = decide(op, Map.of("hasMultiple2xx", true, "successResponses", List.of(
                 Map.of("statusCode", "200", "returnType", "Pet"),
                 Map.of("statusCode", "2XX", "isRange", true, "returnType", "Job"))));
-        assertEquals(List.of(Map.of("entries", List.of(
-                Map.of("ranges", List.of(), "codes", List.of("200"), "returnType", "Pet", "separator", ", "),
-                Map.of("ranges", List.of("2XX"), "codes", List.of(), "returnType", "Job", "separator", "")))),
-                many.get("successMaps"));
+        assertEquals("{ 200 => 'Pet', '2XX' => 'Job' }", many.get("decodedType"));
     }
 
     @Test
@@ -285,7 +282,7 @@ class RubyOperationValuesTest {
     void aFileResponseIsDocumentedAsAStringIo() {
         final CodegenOperation op = operation();
         op.isResponseFile = true;
-        assertEquals(YES, decide(op, Map.of()).get("fileReturns"));
+        assertEquals("StringIO", decide(op, Map.of()).get("returnDoc"));
     }
 
     @Test
@@ -495,6 +492,15 @@ class RubyOperationValuesTest {
         parameter.vendorExtensions.put("wireLiteral", "tag");
         parameter.vendorExtensions.put("decided", DecidedParameter.of(parameter, "String", "tag", false));
         return VALUES.parameter(parameter, "Opigen::Client");
+    }
+
+    @Test
+    void aJoinedCollectionNamesItsFormatAsASymbolAndAnUnjoinedOneNil() {
+        final CodegenParameter joined = new CodegenParameter();
+        joined.isQueryParam = true;
+        joined.collectionFormat = "csv";
+        assertEquals(":csv", parameter(joined).get("collectionFormatLiteral"));
+        assertEquals("nil", parameter(new CodegenParameter()).get("collectionFormatLiteral"));
     }
 
     @Test

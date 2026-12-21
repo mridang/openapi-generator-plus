@@ -46,14 +46,8 @@ public final class SwiftProjectView {
         return when("generateExamples", true);
     }
 
-    /** One item when the license is written as an SPDX identifier. */
-    public boolean spdxLicense() {
+    private boolean spdxLicense() {
         return when("licenseIsSpdx", true);
-    }
-
-    /** One item when the license has no SPDX identifier. */
-    public boolean namedLicense() {
-        return when("licenseIsSpdx", false);
     }
 
     /** The license as the comment on the first line: its SPDX identifier, or its name. */

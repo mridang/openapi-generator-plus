@@ -456,7 +456,7 @@ public final class JavaOperationView {
     }
 
     /** The accepted scheme ids as string literal text, in order. */
-    public List<Map<String, Object>> schemeOrder() {
+    List<Map<String, Object>> schemeOrder() {
         return schemeIds(decorators().get("securitySchemeOrder"));
     }
 
@@ -473,7 +473,7 @@ public final class JavaOperationView {
     }
 
     /** The accepted requirements, each with the scheme ids it needs as string literal text. */
-    public List<Map<String, Object>> securityAlternatives() {
+    List<Map<String, Object>> securityAlternatives() {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final Map<String, Object> row : rows("securityAlternatives")) {
             out.add(Map.of("lead", out.isEmpty() ? "" : ", ", "alternativeSchemes", schemeIds(row.get("schemeIds"))));
@@ -511,19 +511,8 @@ public final class JavaOperationView {
 
 
 
-    /** The terminating event, when one is configured. */
-    public List<String> terminators() {
-        return OptionalBlock.of(sseTerminator.isEmpty() ? null : sseTerminator);
-    }
-
-    /** One item when no terminating event is configured. */
-    public boolean noTerminatorFlag() {
-        return sseTerminator.isEmpty();
-    }
-
-
     /** The request body parameter, when the operation sends it as it is. */
-    public List<CodegenParameter> directBody() {
+    List<CodegenParameter> directBody() {
         return operation.getHasFormParams() || isOrdered() ? List.of() : OptionalBlock.of(operation.bodyParam);
     }
 

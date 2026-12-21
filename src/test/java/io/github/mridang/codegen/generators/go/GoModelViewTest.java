@@ -52,6 +52,13 @@ class GoModelViewTest {
       "        mood:",
       "          type: string",
       "          enum: [calm, wild]",
+      "    Price:",
+      "      type: object",
+      "      required: [total]",
+      "      properties:",
+      "        fee: {type: number, format: decimal}",
+      "        total: {type: string, format: decimal}",
+      "        note: {type: string}",
       "    Open:",
       "      type: object",
       "      properties:",
@@ -77,9 +84,41 @@ class GoModelViewTest {
       "        - $ref: '#/components/schemas/Open'",
       "");
 
+  private static final String CLOSED_SPEC = String.join("\n",
+      "openapi: 3.1.0",
+      "info: {title: closed, version: '1'}",
+      "paths:",
+      "  /a:",
+      "    post:",
+      "      operationId: add",
+      "      requestBody:",
+      "        content:",
+      "          application/json:",
+      "            schema: {$ref: '#/components/schemas/Shut'}",
+      "      responses:",
+      "        '200': {description: ok}",
+      "components:",
+      "  schemas:",
+      "    Shut:",
+      "      type: object",
+      "      unevaluatedProperties: false",
+      "      properties:",
+      "        id: {type: string}",
+      "    Both:",
+      "      type: object",
+      "      unevaluatedProperties: false",
+      "      properties:",
+      "        id: {type: string}",
+      "      additionalProperties: {type: string}",
+      "");
+
   private String render(Path work, String file) throws IOException {
+    return render(work, file, SPEC);
+  }
+
+  private String render(Path work, String file, String document) throws IOException {
     final Path spec = work.resolve("spec.yaml");
-    Files.writeString(spec, SPEC);
+    Files.writeString(spec, document);
     final Path out = work.resolve("out");
     ProbeGenerator.generate(
         "go-plus", Map.of("packageName", "views", "skipFormatter", "true"), out, spec.toString());
@@ -172,6 +211,28 @@ class GoModelViewTest {
         .contains("// An undeclared key is kept in AdditionalProperties.")
         .contains("additional property '%s' must not be null in Open")
         .doesNotContain("masked");
+  }
+
+  @Test
+  void aDecimalFieldIsQuotedOnlyWhenItIsAStringAndOptionalKeysAreOmittedWhenUnset(@TempDir Path work)
+      throws IOException {
+    assertThat(render(work, "price.go"))
+        .contains("exactdecimal.Field{Key: \"fee\", Value: o.Fee}")
+        .contains("exactdecimal.Field{Key: \"total\", Value: o.Total, Quoted: true}")
+        .contains("`json:\"fee,omitempty\"`")
+        .contains("`json:\"note,omitempty\"`")
+        .contains("`json:\"total\"`");
+  }
+
+  @Test
+  void aClosedStructRejectsUndeclaredKeysAndTheNotesKeepTheirOrder(@TempDir Path work) throws IOException {
+    final String rejected = "// An undeclared key is rejected (unevaluatedProperties:false).";
+    final String kept = "// An undeclared key is kept in AdditionalProperties.";
+    final String shut = render(work, "shut.go", CLOSED_SPEC);
+    assertThat(shut).contains(rejected).doesNotContain(kept).doesNotContain("// An undeclared key is skipped.");
+    final String both = render(work, "both.go", CLOSED_SPEC);
+    assertThat(both).contains(kept).contains(rejected);
+    assertThat(both.indexOf(kept)).isLessThan(both.indexOf(rejected));
   }
 
   @Test

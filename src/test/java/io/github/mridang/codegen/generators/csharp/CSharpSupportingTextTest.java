@@ -209,8 +209,8 @@ class CSharpSupportingTextTest {
     assertEquals(List.of(true), scheme.get("csBearers"));
     assertEquals(List.of(true), scheme.get("csNotBasics"));
     assertEquals(List.of(), scheme.get("csApiKeys"));
-    assertEquals(List.of(true), first.get("csUris"));
-    assertEquals(List.of(true), last.get("csStrings"));
+    assertEquals("ExplicitUri", first.get("explicitArgument"));
+    assertEquals("ExplicitValue(\"null\")", last.get("explicitArgument"));
   }
 
   @Test

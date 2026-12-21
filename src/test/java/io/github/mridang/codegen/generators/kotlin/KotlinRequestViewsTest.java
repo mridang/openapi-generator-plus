@@ -82,8 +82,8 @@ class KotlinRequestViewsTest {
     private static String render(String partial, Map<String, Object> values) throws IOException {
         final Map<String, Object> context = new HashMap<>();
         for (final String block : List.of(
-                "guards", "deepObject", "content", "emptyForNull", "styledAllowEmpty", "styled", "joined",
-                "unjoined", "always", "pairs", "validated", "encoded", "plain", "contentTypes", "untyped", "headers",
+                "guards", "deepObject", "content", "emptyForNull", "styledAllowEmpty", "styled",
+                "always", "pairs", "validated", "encoded", "plain", "contentTypes", "untyped", "headers",
                 "nestedArguments")) {
             context.put(block, List.of());
         }

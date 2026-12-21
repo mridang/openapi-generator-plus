@@ -221,8 +221,6 @@ final class CSharpSupportingText {
             final List<String> fields = new ArrayList<>();
             for (final Object item : rows(scheme.get("envVars"))) {
                 final Map<String, Object> variable = (Map<String, Object>) item;
-                variable.put("csUris", OptionalBlock.when(OptionalBlock.isSet(variable.get("isUri"))));
-                variable.put("csStrings", OptionalBlock.when(!OptionalBlock.isSet(variable.get("isUri"))));
                 final String explicitValue = "ExplicitValue(\"" + variable.get("field") + "\")";
                 variable.put("explicitValue", explicitValue);
                 variable.put("explicitArgument", OptionalBlock.isSet(variable.get("isUri"))

@@ -207,7 +207,6 @@ loop exDefaults
 loop exDeprecations
 loop exDescriptionDocs
 loop exDescriptionLines
-loop exDescriptionLiterals
 loop exDescriptions
 loop exDeviceTests
 loop exDocs
@@ -226,12 +225,8 @@ loop exInt32s
 loop exMappings
 loop exMetadataUrlTests
 loop exMetadataUrls
-loop exNameLiterals
 loop exNestedItemModels
 loop exNestedModels
-loop exNoDescription
-loop exNoName
-loop exNoVariables
 loop exNullWrittenFields
 loop exNullables
 loop exPlainTypes
@@ -239,10 +234,7 @@ loop exPrefixes
 loop exReadOnlys
 loop exRequiredNullableFields
 loop exRequiredValueFields
-loop exRows
-loop exSchemaNames
 loop exSchemes
-loop exScopes
 loop exSecretFields
 loop exStatusesSeparated
 loop exStructFields
@@ -250,9 +242,7 @@ loop exSuperArguments
 loop exTypedAdditionalProperties
 loop exUndefaulted
 loop exUndocumented
-loop exUnscoped
 loop exUrls
-loop exValueChecks
 loop exValueTypes
 loop exVariableMaps
 loop exWriteOnlys
@@ -265,7 +255,6 @@ loop operation
 loop params
 loop pathParams
 loop queryParams
-loop responses
 loop serverTypeDefs
 loop serverVariables
 loop variants
@@ -273,8 +262,6 @@ loop vendorExtensions.ex
 loop vendorExtensions.ex.binaryBodies
 loop vendorExtensions.ex.bodyParameters
 loop vendorExtensions.ex.contentTypeChoices
-loop vendorExtensions.ex.descriptions
-loop vendorExtensions.ex.errorModules
 loop vendorExtensions.ex.errorResponses
 loop vendorExtensions.ex.exNamedExamples
 loop vendorExtensions.ex.exOpExposedExtensions
@@ -284,7 +271,6 @@ loop vendorExtensions.ex.fixedContentTypes
 loop vendorExtensions.ex.guards
 loop vendorExtensions.ex.mediaRanges
 loop vendorExtensions.ex.modelBodies
-loop vendorExtensions.ex.multipleReturns
 loop vendorExtensions.ex.notes
 loop vendorExtensions.ex.operationExamples
 loop vendorExtensions.ex.pageOptions
@@ -293,8 +279,6 @@ loop vendorExtensions.ex.produces
 loop vendorExtensions.ex.requirementAuths
 loop vendorExtensions.ex.schemeAuths
 loop vendorExtensions.ex.singleFileParameters
-loop vendorExtensions.ex.terminators
-loop vendorExtensions.ex.typedItems
 loop vendorExtensions.op.scopedCalls
 loop schemes
 loop scopes

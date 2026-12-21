@@ -181,10 +181,8 @@ loop operations.operation
 loop operations.serverTypeDefs
 loop pathParams
 loop queryParams
-loop schemaErrors
 loop schemeIds
 loop serverVariables
-loop statusErrors
 loop texts
 loop variants
 loop vendorExtensions.decided.namedExamples
@@ -226,7 +224,6 @@ loop goHeaders.all
 loop goHeaders.parsed
 loop goIntegerEnums
 loop goPointerFields
-loop goPointerMarks
 loop goReaderFields
 loop goRequiredFields
 loop goStringEnums
@@ -272,7 +269,6 @@ loop decided.clientServerConfigs
 loop familyParents
 loop goClient.apiGroups
 loop goClient.apiKeyHeaders
-loop goClient.appNames
 loop goClient.constraintModels
 loop goClient.descriptions
 loop goClient.exampleOperations
@@ -285,7 +281,6 @@ loop validatedProperties
 loop bearerFailures
 loop decided.clientRoundTripSchemaChunks
 loop envVars
-loop equalComparisons
 loop first
 loop go.metadataUrls
 loop go.parameters
@@ -297,7 +292,6 @@ loop goClient.firstApiGroups
 loop goClient.roundTripModels
 loop imports
 loop operation
-loop operatorComparisons
 loop plainFailures
 loop schemas
 loop authors
@@ -366,20 +360,16 @@ loop variables
 loop bodies
 loop enums
 loop goVariableBlocks
-loop modelPrefixes
 loop open
 loop options
 loop paths
-loop pointers
 loop servers
 loop values
 loop vendorExtensions.go.pageFlags
 loop vendorExtensions.go.scopes
 loop vendorExtensions.go.snippetParameters
 loop vendorExtensions.go.streamMethods
-loop headers
 loop vendorExtensions.go.fixedContentTypes
-loop vendorExtensions.go.valueReturns
 loop vendorExtensions.op.scopedCalls
 loop scopes
 loop sensitiveHeaderNames

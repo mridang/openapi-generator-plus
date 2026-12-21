@@ -132,7 +132,7 @@ class PythonSdkViewTest {
         assertEquals("None", server.get("pyNameOrNone"));
         assertEquals(NO, server.get("pyDescribed"));
         assertEquals(NO, server.get("pyWithVariables"));
-        assertEquals(YES, server.get("pyWithoutVariables"));
+        assertEquals("variables={},", server.get("pyWithoutVariablesText"));
         assertEquals(List.of(), server.get("pyVariables"));
     }
 
@@ -160,6 +160,8 @@ class PythonSdkViewTest {
         final Map<String, Object> server = view.servers().get(0);
         assertEquals("'main'", server.get("pyNameOrNone"));
         assertEquals(YES, server.get("pyDescribed"));
+        assertEquals(YES, server.get("pyWithVariables"));
+        assertEquals("", server.get("pyWithoutVariablesText"));
         final Map<?, ?> variable = (Map<?, ?>) ((List<?>) server.get("pyVariables")).get(0);
         assertEquals("'dev'", variable.get("pyDefault"));
         assertEquals("'the env'", variable.get("pyDescriptionOrNone"));

@@ -265,23 +265,14 @@ loop vendorExtensions.nodeView.multipleSuccessBlocks
 loop vendorExtensions.op.successResponses
 loop vendorExtensions.nodeView.bodyTypeLiterals
 loop vendorExtensions.nodeView.producesItems
-loop vendorExtensions.nodeView.modelItemBlocks
-loop vendorExtensions.nodeView.typedItemBlocks
-loop vendorExtensions.nodeView.untypedItemBlocks
 loop vendorExtensions.nodeView.sseArgumentBlocks
 loop vendorExtensions.nodeView.jsonLinesArgumentBlocks
-loop vendorExtensions.nodeView.terminatorBlocks
-loop vendorExtensions.nodeView.noTerminatorBlocks
 loop vendorExtensions.nodeView.tokenBlocks
 loop vendorExtensions.nodeView.idBlocks
 loop vendorExtensions.nodeView.offsetBlocks
 loop vendorExtensions.nodeView.pageBlocks
 loop vendorExtensions.nodeView.linkBlocks
 loop vendorExtensions.nodeView.nextUrlBlocks
-loop vendorExtensions.nodeView.hasMoreBlocks
-loop vendorExtensions.nodeView.noHasMoreBlocks
-loop vendorExtensions.nodeView.itemsFromBodyBlocks
-loop vendorExtensions.nodeView.itemsFromPropertyBlocks
 loop enumLeadBlocks
 loop enumDeclarations
 loop members
@@ -298,7 +289,6 @@ loop lines
 loop deprecatedDescriptions
 loop bareDeprecatedBlocks
 loop plainDescriptions
-loop optionalBlocks
 loop nullableBlocks
 loop headerRows
 loop bareBlocks
@@ -323,7 +313,6 @@ loop superItems
 loop imports
 loop typeImports
 loop firstClientSchemes
-loop noClientSchemeBlocks
 loop decided.clientClientSchemes
 loop barrelBasicAuthBlocks
 loop barrelDigestAuthBlocks
@@ -343,8 +332,6 @@ loop variables
 loop plainBlocks
 loop manifestDescriptions
 loop manifestSubjects
-loop manifestLicenseIds
-loop manifestFileLicenseBlocks
 loop authorsJsonLines
 loop homepageUrlJsonLines
 loop repositoryUrlJsonLines
@@ -412,8 +399,6 @@ loop schemeDescriptionLines
 loop clientSchemeBlocks
 loop clientSchemeItems
 loop operations.operation
-loop vendorExtensions.nodeScopes
-loop vendorExtensions.nodeNoScopeBlocks
 loop schemeEnvironmentLines
 loop authorsLines
 loop homepageUrlLines
@@ -428,7 +413,6 @@ loop modelImports
 loop parameters
 loop arguments
 loop aliasDecoders
-loop assignedMarks
 loop bareDeprecatedBlocks
 loop bytesBlocks
 loop bytesItemBlocks
@@ -446,7 +430,6 @@ loop docComments
 loop docLines
 loop durationBlocks
 loop fieldRows
-loop initialisers
 loop int64Blocks
 loop int64Decoders
 loop libraries
@@ -461,7 +444,6 @@ loop objectBlocks
 loop objectElementRefs
 loop objectRefs
 loop objectValueRefs
-loop optionalMarks
 loop strictBlocks
 loop tagComments
 loop tags
@@ -488,7 +470,6 @@ loop vendorExtensions.nodeView.compositeBlocks
 loop vendorExtensions.nodeView.dateBlocks
 loop vendorExtensions.nodeView.dateItemBlocks
 loop vendorExtensions.nodeView.dateTimeBlocks
-loop vendorExtensions.nodeView.decimalEqualityArguments
 loop vendorExtensions.nodeView.decimalNumberBlocks
 loop vendorExtensions.nodeView.decimalNumberNames
 loop vendorExtensions.nodeView.decimalStringBlocks

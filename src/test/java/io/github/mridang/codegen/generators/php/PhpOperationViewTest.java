@@ -128,12 +128,15 @@ class PhpOperationViewTest {
 
     @Test
     void anAnonymousOperationIsNotAuthenticated() {
-        assertEquals(YES, view().get("authenticated"));
         assertEquals("null", view().get("authArgument"));
+        assertEquals("            /* The security requirement is passed below as scheme ids; null lets\n"
+                + "             * BaseApi pick the credential of the scheme the operation requires. */\n",
+                view().get("authNote"));
         decorators.put("securityNone", true);
-        assertEquals(YES, view().get("anonymous"));
-        assertEquals(NO, view().get("authenticated"));
         assertEquals("NoAuth::instance()", view().get("authArgument"));
+        assertEquals("            /* security:[] \u2014 explicitly unauthenticated; pass the NoAuth\n"
+                + "             * sentinel so BaseApi suppresses the client credential instead\n"
+                + "             * of falling back to it. */\n", view().get("authNote"));
     }
 
     @Test
@@ -146,10 +149,8 @@ class PhpOperationViewTest {
     @Test
     void aBinaryBodyIsSentRaw() {
         op.bodyParam = parameter("file", true);
-        assertEquals(NO, view().get("rawBodies"));
         assertEquals("", view().get("rawBodyLine"));
         op.bodyParam.isBinary = true;
-        assertEquals(YES, view().get("rawBodies"));
         assertEquals("\n            rawBody: true,", view().get("rawBodyLine"));
     }
 

@@ -130,11 +130,9 @@ loop textListReads
 loop textReads
 loop parsedListReads
 loop parsedReads
-loop integralValues
 loop params
 loop swiftDocs
 loop swiftDeprecations
-loop swiftNilDefaults
 loop swiftCursorCopies
 template swift/api/styled_path_value.mustache
 template swift/api/styled_query_value.mustache
@@ -151,15 +149,12 @@ template swift/api/param_cookie.mustache
 template swift/api/param_cookie_statement.mustache
 template swift/api/param_form.mustache
 template swift/api/operation_prelude.mustache
-loop alternatives
 loop contentQueries
 loop contentValues
 loop deepObjectQueries
 loop emptyGuards
 loop optionalFields
 loop optionalWrites
-loop partContentTypes
-loop partHeaders
 loop styledCookies
 loop styledQueries
 loop styledValues
@@ -168,7 +163,6 @@ loop vendorExtensions.swiftView.bodyRequests
 loop vendorExtensions.swiftView.consumedTypes
 loop vendorExtensions.swiftView.cookieParameters
 loop vendorExtensions.swiftView.errorSchemas
-loop vendorExtensions.swiftView.fixedContentTypes
 loop vendorExtensions.swiftView.formParameters
 loop vendorExtensions.swiftView.headerParameters
 loop vendorExtensions.swiftView.mediaRangePrefixes
@@ -176,8 +170,6 @@ loop vendorExtensions.swiftView.optionsArguments
 loop vendorExtensions.swiftView.pathParameters
 loop vendorExtensions.swiftView.producedTypes
 loop vendorExtensions.swiftView.queryParameters
-loop vendorExtensions.swiftView.requirementAuths
-loop vendorExtensions.swiftView.schemeAuths
 template swift/api/stream_decoder.mustache
 template swift/api/operation_pages.mustache
 template swift/api/api.mustache
@@ -194,8 +186,6 @@ loop serverSlots
 loop serverVariables
 loop templatedUrls
 loop tuples
-loop undescribedBodies
-loop undescribedPaths
 loop variants
 loop vendorExtensions.swiftView.argumentDocs
 loop vendorExtensions.swiftView.exposedExtensions
@@ -204,7 +194,6 @@ loop vendorExtensions.swiftView.namedExamples
 loop vendorExtensions.swiftView.notes
 loop vendorExtensions.swiftView.operationExamples
 loop vendorExtensions.swiftView.plainReturns
-loop vendorExtensions.swiftView.propertyItems
 loop vendorExtensions.swiftView.responseSummaries
 loop vendorExtensions.swiftView.scopeNotes
 loop vendorExtensions.swiftView.slotDocs
@@ -222,10 +211,7 @@ template swift/models/encode_field.mustache
 template swift/models/decode_temporal_container.mustache
 template swift/models/encode_temporal_container.mustache
 loop additionals
-loop boxed
 loop coded
-loop constants
-loop declaredKeys
 loop defaultedDecimalReads
 loop defaultedReads
 loop defaultedTemporalReads
@@ -244,7 +230,6 @@ loop model.vendorExtensions.swiftModel.objects
 loop model.vendorExtensions.swiftModel.oneOfs
 loop models
 loop nestedEnums
-loop noKeys
 loop nullableDecimalReads
 loop optionalDecimalReads
 loop optionalDecimalWrites
@@ -293,7 +278,6 @@ loop swiftClient.serverConfigs
 template swift/test/DefaultApiClientUnitTests.mustache
 template swift/makefile.mustache
 template swift/errors/schema_error.mustache
-loop fixedParents
 loop familyParents
 template swift/test/ApiErrorTests.mustache
 loop swiftClient.firstErrorSchemas
@@ -312,7 +296,6 @@ template swift/servers.mustache
 loop swiftClient.servers
 loop variableBlocks
 loop variables
-loop noVariables
 template swift/constraint_validator.mustache
 loop swiftClient.constraints
 loop checkedProperties
@@ -324,14 +307,9 @@ loop nestedItems
 template swift/auth/scheme_authenticator.mustache
 loop environmentBacked
 loop metadataUrls
-loop overrides
 loop parameters
-loop optional
-loop defaulted
-loop tries
 loop bearers
 loop explicitOnly
-loop throwsMark
 template swift/usage_statements.mustache
 loop swiftClient.exampleCalls
 loop returns
@@ -366,8 +344,6 @@ loop swiftClient.pagedCalls
 loop swiftClient.firstGroups
 loop swiftClient.sections.hasSecuritySchemeDescriptions
 loop swiftClient.scopeRows
-loop scopes
-loop unscoped
 loop swiftClient.schemeDescriptions
 loop swiftClient.firstClientSchemes
 template swift/skills.mustache
@@ -390,8 +366,6 @@ loop metadataUrlTests
 loop firstEnvVars
 loop emptyVariableTests
 loop swiftClient.groups
-loop vendorExtensions.op.scopedCalls
-loop schemes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template swift/secret_string.mustache

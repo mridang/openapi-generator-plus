@@ -80,6 +80,9 @@ class DartModelViewTest {
         .containsEntry("fieldConstructors", List.of(true))
         .containsEntry("extraConstructors", List.of())
         .containsEntry("emptyConstructors", List.of())
+        .containsEntry("constructorInitializer", "")
+        .containsEntry("equalityScope", "")
+        .containsEntry("dumpScope", "")
         .containsEntry("copies", List.of(true))
         .containsEntry("decoders", List.of(true))
         .containsEntry("dispatchers", List.of())
@@ -94,6 +97,17 @@ class DartModelViewTest {
     assertThat(declared.get("extras")).isEqualTo(List.of(Map.of("extraType", "int")));
     assertThat((List<?>) declared.get("typedExtras")).hasSize(1);
     assertThat(declared).containsEntry("untypedExtras", List.of());
+    assertThat(declared)
+        .containsEntry("constructorInitializer", " : _additionalProperties = additionalProperties")
+        .containsEntry("equalityScope", " (including the\n  /// additionalProperties map)")
+        .containsEntry("dumpScope", " and the additionalProperties map");
+    assertThat((List<?>) declared.get("equalities")).hasSize(2).last().isEqualTo(Map.of("lead", " &&\n        ",
+        "term", "const DeepCollectionEquality().equals(additionalProperties, other.additionalProperties)"));
+    final List<?> hashes = (List<?>) declared.get("hashes");
+    assertThat(hashes).hasSize(2);
+    assertThat(((Map<?, ?>) hashes.get(0)).get("separator")).isEqualTo(", ");
+    assertThat(hashes.get(1)).isEqualTo(Map.of(
+        "term", "const DeepCollectionEquality().hash(additionalProperties)", "separator", ""));
     assertThat(declared.get("dumps")).isEqualTo(List.of(
         Map.of("term", "name: $name", "separator", ", "),
         Map.of("term", "additionalProperties: $additionalProperties", "separator", "")));

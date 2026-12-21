@@ -51,9 +51,14 @@ class KotlinApiViewsTest {
     }
 
     @Test
+    void aFlagFillsTheSelectsBlock() {
+        assertEquals(List.of(true), view(Map.of("hasMultipleConsumes", true)).get("selects"));
+        assertEquals(List.of(), view(Map.of()).get("selects"));
+    }
+
+    @Test
     void aFlagFillsOneOfTwoBlocks() {
         for (final List<String> row : List.of(
-                List.of("hasMultipleConsumes", "selects", "fixedContentType"),
                 List.of("hasOptionsParam", "optionsDoc", "noOptionsDoc"),
                 List.of("hasMediaRangeConsumes", "mediaRanges", "noMediaRanges"),
                 List.of("streamOnly", "streamOnly", "buffered"))) {

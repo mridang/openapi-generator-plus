@@ -102,9 +102,11 @@ class PythonOperationViewTest {
     @Test
     void aReturnTypeChoosesTheReturningBlocks() {
         assertEquals(YES, view().when().getOrDefault("returningNothingFlag", java.util.List.of()));
+        assertEquals("None", view().returningNothingText());
         op.returnType = "Pet";
         assertEquals(YES, view().when().getOrDefault("returningFlag", java.util.List.of()));
         assertEquals(NO, view().when().getOrDefault("returningNothingFlag", java.util.List.of()));
+        assertEquals("", view().returningNothingText());
     }
 
     @Test

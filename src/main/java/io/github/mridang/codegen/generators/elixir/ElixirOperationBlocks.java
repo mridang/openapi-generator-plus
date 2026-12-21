@@ -540,7 +540,7 @@ public final class ElixirOperationBlocks {
             return "nil";
         }
         final List<String> items = typedItems();
-        return items.isEmpty() ? "" : "fn " + variable + " -> " + moduleName + ".ObjectSerializer.deserialize("
+        return items.isEmpty() ? "" : "fn " + variable + " -> " + escaped(moduleName) + ".ObjectSerializer.deserialize("
                 + variable + ", \"" + items.get(0) + "\") end";
     }
 
@@ -565,15 +565,6 @@ public final class ElixirOperationBlocks {
 
     public String hasBody() {
         return String.valueOf(bodyParameter() != null || op.getHasFormParams());
-    }
-
-    @javax.annotation.Nullable
-    public CodegenParameter singleUseBodies() {
-        return bodyParameter();
-    }
-
-    public boolean reusableBodies() {
-        return bodyParameter() == null;
     }
 
     /** The single_use_body option of a stream request: false when no body is sent, else the test of the body. */

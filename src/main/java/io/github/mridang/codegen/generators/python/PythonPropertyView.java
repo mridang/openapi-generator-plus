@@ -103,15 +103,7 @@ public final class PythonPropertyView {
         return when(DecidedModel.Field::deprecated);
     }
 
-    public boolean deferredDefaults() {
-        return when(f -> defaulted(f) && f.deferredDefault());
-    }
-
-    public boolean plainDefaults() {
-        return when(f -> defaulted(f) && !f.deferredDefault());
-    }
-
-    public boolean noneDefaults() {
+    private boolean noneDefaults() {
         return when(f -> !defaulted(f) && !f.required());
     }
 

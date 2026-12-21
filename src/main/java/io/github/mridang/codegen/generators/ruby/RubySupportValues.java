@@ -87,7 +87,7 @@ final class RubySupportValues {
         final Object description = read.apply("appDescription");
         data.put("rubyDescriptionLines", List.of(isSet(description)
                 ? quoted(description)
-                : quoted(text(read.apply("appNameBase")) + " Ruby Gem")));
+                : com.samskivert.mustache.Escapers.HTML.escape(text(read.apply("appNameBase"))) + " Ruby Gem"));
         final boolean spdx = isSet(read.apply("licenseIsSpdx"));
         data.put("rubyLicense", spdx ? text(read.apply("licenseId")) : "Nonstandard");
         url("rubyHomepages", "homepageUrl");

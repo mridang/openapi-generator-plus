@@ -346,6 +346,10 @@ class BetterPHPCodegenTest {
     }
 
     private static Map<String, Object> responseHeaders(String kind, boolean array) {
+        return responseHeaders(kind, array, "X-Value");
+    }
+
+    private static Map<String, Object> responseHeaders(String kind, boolean array, String wireName) {
         CodegenOperation op = new CodegenOperation();
         org.openapitools.codegen.CodegenResponse response = new org.openapitools.codegen.CodegenResponse();
         response.code = "200";
@@ -365,7 +369,7 @@ class BetterPHPCodegenTest {
             header.isContainer = true;
             header.items = item;
         }
-        header.baseName = "X-Value";
+        header.baseName = wireName;
         header.name = "xValue";
         response.headers.add(header);
         op.responses.add(response);
@@ -425,6 +429,12 @@ class BetterPHPCodegenTest {
     @Test
     void aBooleanListItemIsParsed() {
         assertEquals("self::parseBool('X-Value', trim($item))", itemExpressionOf("boolean"));
+    }
+
+    @Test
+    void aListItemEscapesTheWireNameAsTheScalarBranchDoes() {
+        assertEquals("self::parseBool('X-A&#39;B&amp;C', trim($item))",
+                only(only(responseHeaders("boolean", true, "X-A'B&C"), "headers"), "arrays").get("itemExpression"));
     }
 
     @Test

@@ -189,7 +189,6 @@ final class RubyOperationValues {
         view.put("choiceBlocks", when(choice));
         final String effective = String.valueOf(decorators.get("effectiveConsumes") == null ? ""
                 : decorators.get("effectiveConsumes"));
-        view.put("fixedContentTypes", OptionalBlock.of(choice ? null : effective));
         view.put("contentTypeArg", choice ? "resolved_content_type" : "'" + effective + "'");
         view.put("serverBlocks", when(server));
         final List<Map<String, Object>> arguments = new ArrayList<>();
@@ -223,7 +222,6 @@ final class RubyOperationValues {
     private static Map<String, Object> optionsRow(final DecidedOperationView.Argument argument, final boolean parameters) {
         final Map<String, Object> row = new HashMap<>();
         row.put("type", argument.get("dataType"));
-        row.put("parameterBlocks", when(parameters));
         final boolean optional = Boolean.TRUE.equals(argument.get("nullable"));
         row.put("optionals", when(optional));
         row.put("optionDoc", "per-call options: the optional timeout, headers and max_retries"
@@ -443,9 +441,6 @@ final class RubyOperationValues {
                         ? String.valueOf(op.operationId)
                         : op.operationIdOriginal));
         view.put("invokeMethod", call.callStreamsBinary() ? "invoke_api_for_stream" : "invoke_api_for_result");
-        view.put("fileReturns", when(op.isResponseFile));
-        view.put("typeReturns", OptionalBlock.of(!op.isResponseFile && call.callReturns() ? op.returnType : null));
-        view.put("noReturns", when(!op.isResponseFile && !call.callReturns()));
         view.put("returnDoc", op.isResponseFile ? "StringIO"
                 : call.callReturns() ? (op.returnType == null ? "" : op.returnType) : "nil");
     }
@@ -485,35 +480,26 @@ final class RubyOperationValues {
     }
 
     private static void putSuccess(final Map<String, Object> view, final CodegenOperation op, final DecidedOperationView call) {
-        List<Map<String, Object>> byStatus = List.of();
+        boolean byStatus = false;
         String type = null;
         final List<String> pairs = new ArrayList<>();
         if (call.callMultipleSuccesses()) {
             final List<?> responses = list(call.callSuccessResponses());
-            final List<Map<String, Object>> entries = new ArrayList<>();
             for (int i = 0; i < responses.size(); i++) {
                 final Map<?, ?> success = (Map<?, ?>) responses.get(i);
                 final boolean range = Boolean.TRUE.equals(success.get("isRange"));
-                final Map<String, Object> entry = new HashMap<>();
-                entry.put("ranges", OptionalBlock.of(range ? success.get("statusCode") : null));
-                entry.put("codes", OptionalBlock.of(range ? null : success.get("statusCode")));
-                entry.put("returnType", String.valueOf(success.get("returnType")));
-                entry.put("separator", i == responses.size() - 1 ? "" : ", ");
-                entries.add(entry);
+                final String separator = i == responses.size() - 1 ? "" : ", ";
                 final Object code = success.get("statusCode");
                 final String status = code == null ? "" : range ? "'" + code + "'" : String.valueOf(code);
-                pairs.add(status + " => '" + success.get("returnType") + "'" + entry.get("separator"));
+                pairs.add(status + " => '" + success.get("returnType") + "'" + separator);
             }
-            byStatus = List.of(Map.of("entries", entries));
+            byStatus = true;
         } else if (op.vendorExtensions.get("deserializeReturnType") != null) {
             type = String.valueOf(op.vendorExtensions.get("deserializeReturnType"));
         } else if (call.callReturns()) {
             type = op.returnType;
         }
-        view.put("successMaps", byStatus);
-        view.put("successTypes", OptionalBlock.of(type));
-        view.put("noSuccessTypes", when(byStatus.isEmpty() && type == null));
-        view.put("decodedType", !byStatus.isEmpty() ? "{ " + String.join("", pairs) + " }"
+        view.put("decodedType", byStatus ? "{ " + String.join("", pairs) + " }"
                 : type == null ? "nil" : "'" + type + "'");
     }
 

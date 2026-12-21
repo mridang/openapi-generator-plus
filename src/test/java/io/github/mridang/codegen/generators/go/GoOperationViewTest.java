@@ -343,6 +343,7 @@ class GoOperationViewTest {
     final GoOperationView plain = decidedBy(java.util.Map.of(), null, false);
     assertThat(plain.opt().getOrDefault("typedDecoders", java.util.List.of())).isEmpty();
     assertThat(plain.when().getOrDefault("textDecoders", java.util.List.of())).hasSize(1);
+    assertThat(plain.decoderArgument()).isEqualTo("decodeText");
     assertThat(plain.when().getOrDefault("bufferedCalls", java.util.List.of())).hasSize(1);
     assertThat(plain.when().getOrDefault("streamedCalls", java.util.List.of())).isEmpty();
     assertThat(plain.when().getOrDefault("plainDecoding", java.util.List.of())).hasSize(1);
@@ -351,6 +352,7 @@ class GoOperationViewTest {
         "streamsBinary", true, "hasMultiple2xx", true), null, false);
     assertThat(other.opt().getOrDefault("typedDecoders", java.util.List.of())).containsExactly("Pet");
     assertThat(other.when().getOrDefault("textDecoders", java.util.List.of())).isEmpty();
+    assertThat(other.decoderArgument()).isEqualTo("decodeItem[Pet]");
     assertThat(other.when().getOrDefault("streamedCalls", java.util.List.of())).hasSize(1);
     assertThat(other.when().getOrDefault("bufferedCalls", java.util.List.of())).isEmpty();
     assertThat(other.when().getOrDefault("statusDecoding", java.util.List.of())).hasSize(1);

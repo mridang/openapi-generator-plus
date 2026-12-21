@@ -83,7 +83,7 @@ public final class PythonSdkView {
     }
 
 
-    public boolean noApiKeyHeaders() {
+    private boolean noApiKeyHeaders() {
         return !has("hasApiKeyHeaderNames");
     }
 
@@ -210,8 +210,7 @@ public final class PythonSdkView {
             row.put("pyDescribed", OptionalBlock.when(OptionalBlock.isSet(row.get("serverDescription"))));
             final boolean variables = OptionalBlock.isSet(row.get("hasVariables"));
             row.put("pyWithVariables", OptionalBlock.when(variables));
-            row.put("pyWithoutVariables", OptionalBlock.when(!variables));
-        row.put("pyWithoutVariablesText", variables ? "" : "variables={},");
+            row.put("pyWithoutVariablesText", variables ? "" : "variables={},");
             final List<Map<String, Object>> rows = new ArrayList<>();
             final Object declared = row.get("serverVariables");
             for (final Object variable : declared instanceof List ? (List<?>) declared : List.of()) {

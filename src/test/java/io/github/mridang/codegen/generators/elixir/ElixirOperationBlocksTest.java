@@ -240,11 +240,11 @@ class ElixirOperationBlocksTest {
     @Test
     void theBodyStatementFollowsTheKindOfBody() {
         assertThat(blocks().noBodies()).isTrue();
-        assertThat(blocks().reusableBodies()).isTrue();
+        assertThat(blocks().singleUseBody()).isEqualTo("false");
         final CodegenParameter body = parameter("pet", true);
         op.bodyParam = body;
         assertThat(blocks().plainBodies()).containsExactly(body);
-        assertThat(blocks().opt().getOrDefault("singleUseBodies", java.util.List.of())).containsExactly(body);
+        assertThat(blocks().singleUseBody()).isEqualTo("Sdk.BodySource.single_use?(pet)");
         assertThat(blocks().hasBody()).isEqualTo("true");
         assertThat(blocks().bodyParameters()).containsExactly(body);
         body.isModel = true;
@@ -379,6 +379,16 @@ class ElixirOperationBlocksTest {
         op.servers = List.of(new CodegenServer());
         decided.put("hasMultipleConsumes", true);
         assertThat(blocks().validateKeys()).isEqualTo(base + ", :idle_timeout, :server, :content_type");
+    }
+
+    @Test
+    void aTypedDecoderEscapesTheModuleNameAsTheTemplateDid() {
+        decorate(Map.of("streamItem", "Pet"));
+        decided.put("streamTyped", true);
+        final ElixirOperationBlocks special = new ElixirOperationBlocks(op, new DecidedOperationView(op, decided::get),
+                "PetApi", "A&B", properties, text -> "<" + text + ">", "options", false, true);
+        assertThat(special.typedDataDecoder())
+                .isEqualTo("fn data -> A&amp;B.ObjectSerializer.deserialize(data, \"Pet\") end");
     }
 
     @Test

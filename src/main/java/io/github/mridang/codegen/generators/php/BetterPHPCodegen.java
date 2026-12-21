@@ -2251,7 +2251,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             read.put("doubles", OptionalBlock.when(header.isNumber()));
             read.put("booleans", OptionalBlock.when(header.isBoolean()));
             read.put("dateTimes", OptionalBlock.when(header.isDateTime()));
-            read.put("texts", OptionalBlock.when(header.isString()));
             read.put("itemExpression", itemExpression(header));
             final Map<String, Object> row = new HashMap<>();
             row.put("varName", header.varName());
@@ -2279,14 +2278,15 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     /**
      * The expression that reads one item of a list header inside the array mapper: the text is
      * trimmed, and a number, boolean or date is parsed from the trimmed text by the class's helper.
-     * Empty when the item kind has none of these, which the template prints as it is.
+     * Empty when the item kind has none of these, which the template prints as it is. The wire name and
+     * the kind are HTML-escaped, as the scalar branch of the template prints them.
      *
      * @param header the list header
      * @return the expression, without the trailing comma
      */
     static String itemExpression(DecidedResponseHeaders.Header header) {
-        final String wire = Objects.toString(header.wireName(), "");
-        final String kind = header.kind();
+        final String wire = com.samskivert.mustache.Escapers.HTML.escape(Objects.toString(header.wireName(), ""));
+        final String kind = com.samskivert.mustache.Escapers.HTML.escape(Objects.toString(header.kind(), ""));
         final StringBuilder out = new StringBuilder();
         if (header.isString()) {
             out.append("trim($item)");

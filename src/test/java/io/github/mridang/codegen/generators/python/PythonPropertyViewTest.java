@@ -45,20 +45,17 @@ class PythonPropertyViewTest {
 
     @Test
     void aFieldWithASpelledDefaultPrintsIt() {
-        assertEquals(true, with(field().withDefault("'x'")).plainDefaults());
-        assertEquals(false, view().deferredDefaults());
-        assertEquals(false, view().noneDefaults());
+        assertEquals("default='x', ", with(field().withDefault("'x'")).defaultArgText());
     }
 
     @Test
     void anOptionalFieldWithoutADefaultDefaultsToNone() {
-        assertEquals(true, with(field().withDefault("")).noneDefaults());
-        assertEquals(false, view().plainDefaults());
+        assertEquals("default=None, ", with(field().withDefault("")).defaultArgText());
     }
 
     @Test
     void aRequiredFieldWithoutADefaultPrintsNone() {
-        assertEquals(false, with(field("name").withDefault("")).noneDefaults());
+        assertEquals("", with(field("name").withDefault("")).defaultArgText());
     }
 
     @Test

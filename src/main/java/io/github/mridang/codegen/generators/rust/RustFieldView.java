@@ -63,14 +63,6 @@ public final class RustFieldView {
         return !field().holdsDiscriminator();
     }
 
-    public boolean enumShape() {
-        return enumShaped();
-    }
-
-    public boolean valueShape() {
-        return !enumShaped();
-    }
-
     private boolean serdeDefault() {
         return !field().holdsDiscriminator() && !field().required() && defaulted();
     }

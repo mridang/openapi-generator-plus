@@ -348,7 +348,6 @@ final class RubyModelValues {
         final boolean any = shape != null && shape.any();
         final boolean valueMark = shape != null && !any && shape.nullable();
         view.put("valueType", (any ? "untyped" : text(decided.additionalSignatureType())) + (valueMark ? "?" : ""));
-        view.put("nullableMarks", when(valueMark));
         return view;
     }
 
@@ -383,14 +382,8 @@ final class RubyModelValues {
         final boolean required = !tuple && field.required() && !field.nullable();
         final boolean optional = !field.required() || (tuple && field.nullable());
         final boolean omittable = !field.required();
-        row.put("anyTypes", when(any));
-        row.put("requiredTypes", when(required));
-        row.put("optionalTypes", when(optional));
-        row.put("omittableTypes", when(omittable));
         final String declared = field.defaultText();
         final boolean defaulted = isSet(declared);
-        row.put("storedDefaults", when(defaulted && field.emptyDefault()));
-        row.put("literalDefaults", OptionalBlock.of(defaulted && !field.emptyDefault() ? declared : null));
         row.put("attributeTail", (any ? "Types::Any" : "") + (required ? "Types::Required" : "")
                 + (optional ? ".optional" : "") + (omittable ? ".meta(omittable: true)" : "")
                 + (defaulted && field.emptyDefault() ? ".default(" + text(field.name()) + "_default.freeze)" : "")

@@ -243,13 +243,11 @@ class JavaOperationViewTest {
     }
 
     @Test
-    void theTerminatorIsPrintedWhenConfigured() {
-        assertEquals(YES, view.when().getOrDefault("noTerminatorFlag", java.util.List.of()));
-        assertEquals(List.of(), view.terminators());
+    void theTerminatorArgumentIsTheQuotedEventOrNull() {
+        assertEquals("null", view.terminatorArgument());
         final JavaOperationView configured =
                 new JavaOperationView(operation, new DocText(JavaModelDescriptor.DESCRIPTOR), "[DONE]");
-        assertEquals(List.of("[DONE]"), configured.terminators());
-        assertEquals(NO, configured.when().getOrDefault("noTerminatorFlag", java.util.List.of()));
+        assertEquals("\"[DONE]\"", configured.terminatorArgument());
     }
 
     @Test

@@ -228,14 +228,12 @@ class RubyModelValuesTest {
         assertEquals(NO, type.get("byteBlocks"));
         assertEquals(NO, type.get("nullableBlocks"));
         assertEquals("UUID", open.get("valueType"));
-        assertEquals(NO, open.get("nullableMarks"));
     }
 
     @Test
     void additionalPropertiesWithoutADecidedTypeDeclareNoTypeConstant() {
         final Map<?, ?> open = additional(new Schema<>());
         assertEquals(NO, open.get("types"));
-        assertEquals(NO, open.get("nullableMarks"));
     }
 
     @Test
@@ -264,19 +262,14 @@ class RubyModelValuesTest {
     @Test
     void aRequiredFieldIsDeclaredRequired() {
         final Map<String, Object> row = RubyModelValues.field(decided(pet("name")).fields().get(0));
-        assertEquals(YES, row.get("requiredTypes"));
-        assertEquals(NO, row.get("anyTypes"));
-        assertEquals(NO, row.get("optionalTypes"));
-        assertEquals(NO, row.get("omittableTypes"));
+        assertEquals("Types::Required", row.get("attributeTail"));
         assertEquals(row.get("storedSignatureType"), row.get("readerType"));
     }
 
     @Test
     void anOptionalFieldIsOmittable() {
         final Map<String, Object> row = RubyModelValues.field(decided(pet()).fields().get(0));
-        assertEquals(YES, row.get("anyTypes"));
-        assertEquals(YES, row.get("optionalTypes"));
-        assertEquals(YES, row.get("omittableTypes"));
+        assertEquals("Types::Any.optional.meta(omittable: true)", row.get("attributeTail"));
         assertEquals(row.get("storedSignatureType") + "?", row.get("readerType"));
     }
 
@@ -304,9 +297,10 @@ class RubyModelValuesTest {
     @Test
     void aDeclaredDefaultIsWrittenAsItIsAndAnEmptyOneFromItsVariable() {
         final DecidedModel.Field field = decided(pet()).fields().get(0);
-        assertEquals(List.of("'x'"), RubyModelValues.field(field.withDefault("'x'")).get("literalDefaults"));
+        assertEquals("Types::Any.optional.meta(omittable: true).default('x')",
+                RubyModelValues.field(field.withDefault("'x'")).get("attributeTail"));
         final Map<String, Object> empty = RubyModelValues.field(field.withDefault("[]").emptyDefault(true));
-        assertEquals(YES, empty.get("storedDefaults"));
-        assertEquals(NO, empty.get("literalDefaults"));
+        assertEquals("Types::Any.optional.meta(omittable: true).default(" + empty.get("name") + "_default.freeze)",
+                empty.get("attributeTail"));
     }
 }

@@ -222,12 +222,6 @@ public final class RustOperationView {
         return rows;
     }
 
-    /** The type a call of the operation resolves to, when it returns a value. */
-    public List<String> resultTypes() {
-        final String type = decided().opReturns();
-        return OptionalBlock.of(type == null || type.isEmpty() ? null : type);
-    }
-
     /** The return type as the request records it, empty when the operation returns nothing. */
     public String returnTypeName() {
         return RustTexts.text(decided().opReturns());
@@ -535,14 +529,6 @@ public final class RustOperationView {
 
     private boolean streamedBody() {
         return is(decided().opUploadsBodySource()) || (op.isMultipart && multipleConsumesValue());
-    }
-
-    public boolean streamedSource() {
-        return streamedBody();
-    }
-
-    public boolean noSource() {
-        return !streamedBody();
     }
 
 
