@@ -32,6 +32,14 @@ class SwiftRequestParameterTest {
     }
 
     @Test
+    void aFormFieldIsWrittenAsItsValueUnlessAnEncodingApplies() {
+        final CodegenParameter plain = decide(parameter(true, true));
+        assertEquals("options.id", row(plain).formValueExpression());
+        plain.isDate = true;
+        assertEquals("ValueSerializer.calendarDateValue(options.id, schemaType: \"date\")", row(plain).formValueExpression());
+    }
+
+    @Test
     void theEmptinessCheckFollowsWhetherTheValueMayBeNil() {
         assertEquals("!options.id.isEmpty", SwiftRequestParameter.emptyGuardCondition(false, "id"));
         assertEquals("options.id?.isEmpty != true", SwiftRequestParameter.emptyGuardCondition(true, "id"));
