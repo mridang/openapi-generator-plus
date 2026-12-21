@@ -132,9 +132,11 @@ class KotlinClientViewsTest {
     void aServerWithoutDescriptionNameOrVariablesTakesTheNullBlocks() {
         final Map<String, Object> row =
                 KotlinClientViews.servers(List.of(Map.of("serverUrl", "https://x"))).get(0);
-        assertEquals(List.of(true), row.get("undescribed"));
-        assertEquals(List.of(true), row.get("unnamed"));
-        assertEquals(List.of(true), row.get("noVariables"));
+        assertEquals(List.of(), row.get("descriptions"));
+        assertEquals("null", row.get("descriptionArgument"));
+        assertEquals("null", row.get("nameArgument"));
+        assertEquals(List.of(), row.get("variableMaps"));
+        assertEquals("emptyMap()", row.get("emptyVariableMap"));
         assertEquals("", row.get("separator"));
     }
 
@@ -150,8 +152,7 @@ class KotlinClientViewsTest {
         assertEquals(",", row.get("separator"));
         final Map<?, ?> map = (Map<?, ?>) first(Objects.requireNonNull(row.get("variableMaps")));
         final Map<?, ?> variable = (Map<?, ?>) first(Objects.requireNonNull(map.get("variables")));
-        assertEquals(List.of("d"), variable.get("descriptionLiterals"));
-        assertEquals(List.of(), variable.get("undescribed"));
+        assertEquals("\"d\"", variable.get("descriptionArgument"));
     }
 
     @Test

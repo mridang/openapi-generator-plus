@@ -56,9 +56,7 @@ class KotlinApiViewsTest {
                 List.of("hasMultipleConsumes", "selects", "fixedContentType"),
                 List.of("hasOptionsParam", "optionsDoc", "noOptionsDoc"),
                 List.of("hasMediaRangeConsumes", "mediaRanges", "noMediaRanges"),
-                List.of("streamTyped", "typedStream", "untypedStream"),
-                List.of("streamOnly", "streamOnly", "buffered"),
-                List.of("streamsBinary", "binary", "named"))) {
+                List.of("streamOnly", "streamOnly", "buffered"))) {
             final String flag = row.get(0);
             final String whenSet = row.get(1);
             final String otherwise = row.get(2);
@@ -69,6 +67,24 @@ class KotlinApiViewsTest {
             assertEquals(List.of(), unset.get(whenSet));
             assertEquals(List.of(true), unset.get(otherwise));
         }
+    }
+
+    @Test
+    void aTypedStreamDecodesEachItemAndAnUntypedStreamHandsOverText() {
+        final Consumer<CodegenOperation> item = op -> op.vendorExtensions.put("kotlinStreamItem", "Pet");
+        assertEquals("{ objectSerializer.deserialize<Pet>(it) }",
+                view(Map.of("streamTyped", true), item, "").get("decoder"));
+        assertEquals("null", view(Map.of(), item, "").get("decoder"));
+    }
+
+    @Test
+    void aBinaryStreamIsInvokedAsAStreamAndTakesNoNamedBlock() {
+        final Map<String, Object> set = view(Map.of("streamsBinary", true));
+        assertEquals(List.of(), set.get("named"));
+        assertEquals("invokeApiForStream", set.get("invoker"));
+        final Map<String, Object> unset = view(Map.of());
+        assertEquals(List.of(true), unset.get("named"));
+        assertEquals("invokeApiForResult<Unit>", unset.get("invoker"));
     }
 
     @Test

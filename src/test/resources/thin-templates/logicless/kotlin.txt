@@ -442,6 +442,7 @@ loop vendorExtensions.kt.noTerminator
 loop vendorExtensions.kt.notes
 loop vendorExtensions.kt.offset
 loop vendorExtensions.kt.optionsDoc
+loop vendorExtensions.kt.optionsDocLine
 loop vendorExtensions.kt.page
 loop vendorExtensions.kt.paged
 loop vendorExtensions.kt.pathParams
@@ -457,6 +458,7 @@ loop vendorExtensions.kt.signature
 loop vendorExtensions.kt.signatureNoServer
 loop vendorExtensions.kt.streamOnly
 loop vendorExtensions.kt.successes
+loop vendorExtensions.kt.terminatorArgument
 loop vendorExtensions.kt.terminators
 loop vendorExtensions.kt.token
 loop vendorExtensions.kt.typedErrors

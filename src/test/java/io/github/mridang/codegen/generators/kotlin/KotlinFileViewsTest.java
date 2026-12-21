@@ -14,17 +14,21 @@ class KotlinFileViewsTest {
         final Map<String, Object> context = new HashMap<>();
         context.put(
                 "constructorParams",
-                List.of(Map.of("name", "host", "kind", "host"), Map.of("name", "token", "kind", "credential")));
+                List.of(
+                        Map.of("name", "host", "kind", "host"),
+                        Map.of("name", "token", "kind", "credential", "variable", "API_TOKEN")));
         context.put("superArgs", List.of("host", "token"));
         KotlinFileViews.authenticator(context);
         assertEquals(
                 List.of(
                         Map.of(
                                 "name", "host", "kind", "host", "separator", "",
-                                "host", List.of(true), "credential", List.of(), "provider", List.of()),
+                                "declaredType", "String", "doc", "the base URL of the API"),
                         Map.of(
-                                "name", "token", "kind", "credential", "separator", ", ",
-                                "host", List.of(), "credential", List.of(true), "provider", List.of())),
+                                "name", "token", "kind", "credential", "variable", "API_TOKEN", "separator", ", ",
+                                "declaredType", "String? = null",
+                                "doc", "the token credential; left out, it is read once from `API_TOKEN` "
+                                        + "(an empty value counts as unset)")),
                 context.get("ktParameters"));
         assertEquals(
                 List.of(Map.of("text", "host", "separator", ""), Map.of("text", "token", "separator", ", ")),
