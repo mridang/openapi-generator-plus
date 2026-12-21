@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenMediaType;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenProperty;
 
 class RubyOperationValuesTest {
 
@@ -461,7 +462,7 @@ class RubyOperationValuesTest {
         final CodegenParameter content = new CodegenParameter();
         content.paramName = "tag";
         final LinkedHashMap<String, CodegenMediaType> media = new LinkedHashMap<>();
-        media.put("application/json", new CodegenMediaType());
+        media.put("application/json", new CodegenMediaType(new CodegenProperty(), new LinkedHashMap<>(), new HashMap<>()));
         content.setContent(media);
         assertEquals("::Opigen::Client::ValueSerializer.encode_content_cookie("
                 + "::Opigen::Client::ObjectSerializer.serialize(options.tag))",

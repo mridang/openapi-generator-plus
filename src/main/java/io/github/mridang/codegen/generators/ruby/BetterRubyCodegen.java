@@ -1464,11 +1464,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /**
-     * The RBS type of an Options field. An uploaded file is read, never
-     * reopened by path, so any readable IO is accepted, an in-memory StringIO
-     * included, not just a File.
-     */
-    /**
      * The type an options attribute reader declares: the RBS type, with a question mark when the option is optional.
      *
      * @param rbsType the RBS type of the option
@@ -1479,6 +1474,11 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return rbsType + (required ? "" : "?");
     }
 
+    /**
+     * The RBS type of an Options field. An uploaded file is read, never
+     * reopened by path, so any readable IO is accepted, an in-memory StringIO
+     * included, not just a File.
+     */
     private String optionRbsType(CodegenParameter p) {
         if (p.dataType != null && p.dataType.contains("BodySource")) {
             /* A multipart file part (D234) is the SDK's BodySource, not a model. */
