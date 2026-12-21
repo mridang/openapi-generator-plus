@@ -56,14 +56,15 @@ final class KotlinApiViews {
         out.put("contentTypeArgument", contentTypeArgument(selects, String.valueOf(view.get("effectiveConsumes"))));
         out.put("optionsDoc", OptionalBlock.when(call.callHasOptions()));
         out.put("noOptionsDoc", OptionalBlock.when(!call.callHasOptions()));
+        out.put("optionsDocLine", OptionalBlock.of(optionsDocLine(call.callHasOptions())));
         out.put("deprecated", OptionalBlock.when(op.isDeprecated));
         out.put("returns", OptionalBlock.when(call.callReturns()));
-        out.put("unit", OptionalBlock.when(!call.callReturns()));
-        out.put("binary", OptionalBlock.when(call.callStreamsBinary()));
+        out.put("returnPrefix", returnPrefix(call.callReturns()));
+        out.put("invoker", invoker(call.callStreamsBinary(), call.callReturns(), op.returnType));
+        out.put("contentTypeParameter", contentTypeParameter(selects));
+        out.put("contentTypeCallArgument", contentTypeCallArgument(selects));
         out.put("named", OptionalBlock.when(!call.callStreamsBinary()));
-        out.put("typedResult", OptionalBlock.when(!call.callStreamsBinary() && call.callReturns()));
-        out.put("unitResult", OptionalBlock.when(!call.callStreamsBinary() && !call.callReturns()));
-        stream(out, call, sseTerminator);
+        stream(out, call, sseTerminator, java.util.Objects.toString(op.vendorExtensions.get("kotlinStreamItem"), ""));
         authentication(out, call, view.get("scopedCalls"));
         out.put("servers", OptionalBlock.when(op.servers != null && !op.servers.isEmpty()));
         out.put("notes", OptionalBlock.of(OptionalBlock.isSet(op.notes) ? comment.apply(op.notes) : null));
@@ -100,13 +101,129 @@ final class KotlinApiViews {
         return out;
     }
 
-    private static void stream(Map<String, Object> out, DecidedOperationView call, String sseTerminator) {
+    private static void stream(Map<String, Object> out, DecidedOperationView call, String sseTerminator, String streamItem) {
         final boolean sse = call.callStreamsSse();
-        out.put("noTerminator", OptionalBlock.when(sse && sseTerminator.isEmpty()));
-        out.put("terminators", OptionalBlock.of(sse && !sseTerminator.isEmpty() ? sseTerminator : null));
+        out.put("terminatorArgument", OptionalBlock.of(terminatorArgument(sse, sseTerminator)));
         out.put("recordSeparated", OptionalBlock.when(!sse && call.callStreamRecordSeparated()));
-        out.put("typedStream", OptionalBlock.when(call.callStreamTyped()));
-        out.put("untypedStream", OptionalBlock.when(!call.callStreamTyped()));
+        out.put("decoder", decoder(call.callStreamTyped(), streamItem));
+    }
+
+    /**
+     * The doc line of the options parameter: whether the call takes query, header, form and cookie options.
+     *
+     * @param hasOptions whether the call has options beside its per-call settings
+     * @return the text after {@code @param options}
+     */
+    static String optionsDocLine(boolean hasOptions) {
+        return hasOptions
+                ? "options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery"
+                : "the per-call timeout, headers, maxRetries and rawQuery";
+    }
+
+    /**
+     * The word that returns the call's value, printed before the call.
+     *
+     * @param returns whether the operation returns a value
+     * @return {@code "return "} or nothing
+     */
+    static String returnPrefix(boolean returns) {
+        return returns ? "return " : "";
+    }
+
+    /**
+     * The function that invokes a buffered or streamed call, with the result type it names.
+     *
+     * @param binary whether the operation streams a binary body
+     * @param returns whether the operation returns a value
+     * @param returnType the Kotlin type the operation returns, printed when it returns one
+     * @return the invoker name, with its type argument when it has one
+     */
+    static String invoker(boolean binary, boolean returns, @Nullable String returnType) {
+        if (binary) {
+            return "invokeApiForStream";
+        }
+        if (returns) {
+            return "invokeApiForResult<\n            " + java.util.Objects.toString(returnType, "") + ",\n        >";
+        }
+        return "invokeApiForResult<Unit>";
+    }
+
+    /**
+     * The decoder argument of a stream: a typed decoder for each item, or null to hand the lines over as text.
+     *
+     * @param typed whether the stream carries typed items
+     * @param streamItem the Kotlin type of one item, printed when the stream is typed
+     * @return the Kotlin argument text
+     */
+    static String decoder(boolean typed, String streamItem) {
+        return typed ? "{ objectSerializer.deserialize<" + streamItem + ">(it) }" : "null";
+    }
+
+    /**
+     * The terminator argument of an event stream: null when the stream ends with no terminator, the text otherwise.
+     *
+     * @param sse whether the stream is an event stream
+     * @param sseTerminator the data that ends the stream, empty when there is none
+     * @return the Kotlin argument text, or null when the stream is not an event stream
+     */
+    @Nullable
+    static String terminatorArgument(boolean sse, String sseTerminator) {
+        if (!sse) {
+            return null;
+        }
+        return sseTerminator.isEmpty() ? "terminator = null," : "terminator = \"" + sseTerminator + "\",";
+    }
+
+    /**
+     * The request content-type parameter appended to a signature when the caller picks the type.
+     *
+     * @param selects whether the caller picks the content type at run time
+     * @return the parameter text, or nothing
+     */
+    static String contentTypeParameter(boolean selects) {
+        return selects ? ", requestContentType: String?" : "";
+    }
+
+    /**
+     * The request content-type argument passed on to the inner call when the caller picks the type.
+     *
+     * @param selects whether the caller picks the content type at run time
+     * @return the argument text, or nothing
+     */
+    static String contentTypeCallArgument(boolean selects) {
+        return selects ? ", requestContentType" : "";
+    }
+
+    /**
+     * The raw-query argument of a call: a paged call after its first page passes no raw query.
+     *
+     * @param urlPaged whether the operation is paged by URL
+     * @return the Kotlin argument text
+     */
+    static String rawQueryArgument(boolean urlPaged) {
+        return urlPaged ? "if (pageUrl != null) null else callRawQuery" : "callRawQuery";
+    }
+
+    /**
+     * The doc line tail of a parameter: its required label, and the deprecation note when it is deprecated.
+     *
+     * @param label the required or optional label, empty when there is none
+     * @param deprecated whether the parameter is deprecated
+     * @return the tail of the {@code @param} line
+     */
+    static String paramDocTail(@Nullable Object label, boolean deprecated) {
+        return java.util.Objects.toString(label, "") + (deprecated ? " (deprecated)" : "");
+    }
+
+    /**
+     * The status condition of a success response: a range of 2xx codes, or one status code.
+     *
+     * @param range whether the response declares a range
+     * @param statusCode the one status code, printed when there is no range
+     * @return the Kotlin condition text
+     */
+    static String successCondition(boolean range, @Nullable Object statusCode) {
+        return range ? "status in 200..299" : "status == " + String.valueOf(statusCode);
     }
 
     /**
@@ -214,7 +331,8 @@ final class KotlinApiViews {
             final Map<String, Object> item = new LinkedHashMap<>();
             item.put("parameter", param);
             item.put("doc", docLine(param.description));
-            item.put("deprecations", OptionalBlock.when(param.isDeprecated));
+            item.put("requiredDocWithDefault", paramDocTail(param.vendorExtensions.get("requiredLabelWithDefault"), param.isDeprecated));
+            item.put("requiredDoc", paramDocTail(param.vendorExtensions.get("requiredLabel"), param.isDeprecated));
             item.put("ktExamples", list(param.vendorExtensions.get("pluralExamples")));
             out.add(item);
         }
@@ -292,8 +410,7 @@ final class KotlinApiViews {
             final Map<?, ?> response = (Map<?, ?>) entry;
             final boolean range = OptionalBlock.isSet(response.get("isRange"));
             final Map<String, Object> item = new LinkedHashMap<>();
-            item.put("ranges", OptionalBlock.when(range));
-            item.put("codes", OptionalBlock.of(range ? null : String.valueOf(response.get("statusCode"))));
+            item.put("condition", successCondition(range, response.get("statusCode")));
             item.put("type", response.get("returnType"));
             out.add(item);
         }
@@ -321,6 +438,7 @@ final class KotlinApiViews {
         out.put("link", OptionalBlock.when(OptionalBlock.isSet(paged.get("isLink"))));
         out.put("nextUrl", OptionalBlock.when(OptionalBlock.isSet(paged.get("isBody"))));
         out.put("urlPaged", OptionalBlock.when(OptionalBlock.isSet(paged.get("isUrlPaged"))));
+        out.put("rawQueryArgument", rawQueryArgument(OptionalBlock.isSet(paged.get("isUrlPaged"))));
         out.put("cursorPaged", OptionalBlock.when(!OptionalBlock.isSet(paged.get("isUrlPaged"))));
         out.put("hasMore", OptionalBlock.when(OptionalBlock.isSet(paged.get("hasHasMore"))));
         out.put("itemsFromBody", OptionalBlock.when(OptionalBlock.isSet(paged.get("itemsFromBody"))));
