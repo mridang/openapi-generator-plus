@@ -166,6 +166,11 @@ public final class GoOperationView {
         return valueResults() ? "result, err :=" : "err =";
     }
 
+    /** The word nil the page list prints when no page flag says whether another page exists. */
+    public String unflaggedNil() {
+        return unflaggedPages() ? "nil" : "";
+    }
+
     /** The blank the skills print for a discarded value: the value's place, or nothing when there is none. */
     public String resultDiscard() {
         return valueResults() ? "_, " : "";

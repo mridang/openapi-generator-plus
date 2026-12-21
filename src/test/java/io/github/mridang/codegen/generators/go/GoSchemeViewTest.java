@@ -32,6 +32,12 @@ class GoSchemeViewTest {
   }
 
   @Test
+  void theMissingCredentialTestNamesTheBearerErrorOnlyForBearerSchemes() {
+    assertThat(view(Map.of("isBearer", true)).bearerErrorText()).isEqualTo(" and ErrInvalidBearerToken");
+    assertThat(view(Map.of()).bearerErrorText()).isEmpty();
+  }
+
+  @Test
   void parametersAndArgumentsAreSeparatedByCommas() {
     final GoSchemeView view = view(Map.of(
         "constructorParams", List.of(Map.of("name", "a", "type", "string"), Map.of("name", "b", "type", "string")),

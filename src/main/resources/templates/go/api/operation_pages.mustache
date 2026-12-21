@@ -81,7 +81,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx c
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})
 		},
-		{{#vendorExtensions.go.pageFlags}}func(body {{{type}}}) *bool { return pageFlag(body.{{{property}}}) }{{/vendorExtensions.go.pageFlags}}{{#vendorExtensions.go.when.unflaggedPages}}nil{{/vendorExtensions.go.when.unflaggedPages}})
+		{{#vendorExtensions.go.pageFlags}}func(body {{{type}}}) *bool { return pageFlag(body.{{{property}}}) }{{/vendorExtensions.go.pageFlags}}{{{vendorExtensions.go.unflaggedNil}}})
 {{/vendorExtensions.decided.when.pagingOffset}}
 {{#vendorExtensions.decided.when.pagingPage}}
 {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageBase}}}{{/vendorExtensions.decided.opSignatureArgs}}	return newPagePaginator(base.{{vendorExtensions.op.pagination.goCursorField}}, "{{{vendorExtensions.goUrlTemplateLiteral}}}",
@@ -93,7 +93,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx c
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})
 		},
-		{{#vendorExtensions.go.pageFlags}}func(body {{{type}}}) *bool { return pageFlag(body.{{{property}}}) }{{/vendorExtensions.go.pageFlags}}{{#vendorExtensions.go.when.unflaggedPages}}nil{{/vendorExtensions.go.when.unflaggedPages}})
+		{{#vendorExtensions.go.pageFlags}}func(body {{{type}}}) *bool { return pageFlag(body.{{{property}}}) }{{/vendorExtensions.go.pageFlags}}{{{vendorExtensions.go.unflaggedNil}}})
 {{/vendorExtensions.decided.when.pagingPage}}
 {{#vendorExtensions.decided.when.pagingLink}}
 	return newLinkPaginator(a.config.BaseURL(), "{{{vendorExtensions.goUrlTemplateLiteral}}}",

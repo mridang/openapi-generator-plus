@@ -32,6 +32,12 @@ class GoSchemeTestsViewTest {
   }
 
   @Test
+  void theBearerBehaviourIdIsTheFirstOrTheLaterOne() {
+    assertThat(row(Map.of("firstBearer", true)).get("bearerBhv")).isEqualTo("// bhv: auth004");
+    assertThat(row(Map.of("isBearer", true)).get("bearerBhv")).isEqualTo("// bhv: langgo116");
+  }
+
+  @Test
   void aFlagSelectsItsBlock() {
     final String[][] rows = {
       {"isBasic", "basics"},

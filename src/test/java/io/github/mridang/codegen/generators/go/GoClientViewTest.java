@@ -142,7 +142,6 @@ class GoClientViewTest {
     row.put("decided", io.github.mridang.codegen.generators.files.DecidedClient.row(root, row));
     final Map<String, Object> model = view(Map.of("roundTripModels", List.of(row))).roundTripModels().get(0);
     assertThat(model.get("classname")).isEqualTo("Pet");
-    assertThat(List.<List<Object>>of(List.of(), List.of((Object) true))).contains(java.util.Objects.requireNonNull((List<Object>) model.get("operatorComparisons")));
-    assertThat(model.get("operatorComparisons")).isNotEqualTo(model.get("equalComparisons"));
+    assertThat(model.get("comparison")).isEqualTo("first.Equal(second)");
   }
 }

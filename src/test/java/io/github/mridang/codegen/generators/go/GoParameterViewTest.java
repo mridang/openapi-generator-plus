@@ -22,6 +22,24 @@ class GoParameterViewTest {
   }
 
   @Test
+  void theAllowReservedWrappersAreEmptyUnlessTheParameterKeepsReservedCharacters() {
+    assertEquals("", view().pathOpen());
+    assertEquals("", view().pathClose());
+    assertEquals("", view().formOpen());
+    assertEquals("", view().formClose());
+  }
+
+  @Test
+  void aDeepObjectNeedsANilCheckOnlyWhenItsValueMayBeAbsent() {
+    p.required = true;
+    p.isNullable = false;
+    p.nameInPascalCase = "Limit";
+    assertEquals("", view().nilGuard());
+    p.required = false;
+    assertEquals("if options != nil && options.Limit != nil ", view().nilGuard());
+  }
+
+  @Test
   void aValueIsEitherContentOrStyled() {
     assertEquals(OFF, view().when().getOrDefault("contentValuesFlag", java.util.List.of()));
     assertEquals(ON, view().when().getOrDefault("styledValuesFlag", java.util.List.of()));

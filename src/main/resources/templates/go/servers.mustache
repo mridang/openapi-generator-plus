@@ -32,7 +32,7 @@ var (
 			"{{{nameLiteral}}}": NewServerVariable(
 				"{{{defaultLiteral}}}",
 				"{{{descriptionLiteral}}}",
-				{{#enums}}[]string{ {{#values}}"{{{value}}}"{{separator}}{{/values}} }{{/enums}}{{#open}}nil{{/open}},
+				{{#enums}}[]string{ {{#values}}"{{{value}}}"{{separator}}{{/values}} }{{/enums}}{{{openMark}}},
 			),
 {{/variables}}
 		{{/goVariableBlocks}}},

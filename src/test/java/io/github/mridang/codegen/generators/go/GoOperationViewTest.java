@@ -368,6 +368,11 @@ class GoOperationViewTest {
   }
 
   @Test
+  void aPageListWithoutAFlagPassesNilForThePresenceFunction() {
+    assertThat(decidedBy(java.util.Map.of(), null, false).unflaggedNil()).isEqualTo("nil");
+  }
+
+  @Test
   void theQuickstartPrintsTheResultOfAValueOperationAndDoneOtherwise() {
     final GoOperationView plain = decidedBy(java.util.Map.of(), null, false);
     assertThat(plain.resultDiscard()).isEmpty();

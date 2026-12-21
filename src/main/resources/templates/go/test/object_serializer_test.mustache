@@ -6081,7 +6081,7 @@ func TestObjectSerializer_EveryModelRoundTripsRandomSchemaValidValuesThroughJSON
 	}{
 {{#goClient.roundTripModels}}
 		{"{{classname}}", func(data []byte) (bool, error) {
-			return roundTripMatches(data, func(first, second *models.{{classname}}) bool { return {{#operatorComparisons}}*first == *second{{/operatorComparisons}}{{#equalComparisons}}first.Equal(second){{/equalComparisons}} })
+			return roundTripMatches(data, func(first, second *models.{{classname}}) bool { return {{{comparison}}} })
 		}},
 {{/goClient.roundTripModels}}
 	}

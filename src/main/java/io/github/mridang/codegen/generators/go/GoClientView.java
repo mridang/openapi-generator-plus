@@ -95,8 +95,7 @@ public final class GoClientView {
             final DecidedClient.Row view = (DecidedClient.Row) Objects.requireNonNull(row.get("decided"));
             final boolean operator = view.rowComparesByOperator();
             models.add(Map.of("classname", Objects.requireNonNull(row.get("classname")),
-                    "operatorComparisons", OptionalBlock.when(operator),
-                    "equalComparisons", OptionalBlock.when(!operator)));
+                    "comparison", operator ? "*first == *second" : "first.Equal(second)"));
         }
         return models;
     }

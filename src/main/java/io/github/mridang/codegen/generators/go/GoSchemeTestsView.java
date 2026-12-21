@@ -87,6 +87,7 @@ public final class GoSchemeTestsView {
         row.put("laterBearers", OptionalBlock.when(bearer && !firstBearer));
         row.put("laterApiKeys", OptionalBlock.when(apiKey && !firstApiKey));
         row.put("notFirstBearers", OptionalBlock.when(!firstBearer));
+        row.put("bearerBhv", (firstBearer ? "// bhv: auth004" : "") + (!firstBearer ? "// bhv: langgo116" : ""));
         row.put("notFirstEnvSchemes", OptionalBlock.when(!firstEnvScheme));
         row.put("neitherFirstBasicNorFirstEnv", OptionalBlock.when(!firstBasic && !firstEnvScheme));
         row.put("notFirstOfItsKind", OptionalBlock.when(!firstBasic && !firstBearer && !firstApiKey));

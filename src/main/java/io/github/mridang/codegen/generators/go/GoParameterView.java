@@ -27,6 +27,31 @@ public final class GoParameterView {
                 parameter.paramName);
     }
 
+    /** The call that keeps reserved characters of a path value literal, opened before the value. */
+    public String pathOpen() {
+        return decided().pathAllowReserved() ? "allowReservedInPath(" : "";
+    }
+
+    /** The close of the call that keeps reserved characters of a path value literal. */
+    public String pathClose() {
+        return decided().pathAllowReserved() ? ")" : "";
+    }
+
+    /** The call that keeps reserved characters of a form field literal, opened before the value. */
+    public String formOpen() {
+        return decided().formAllowReserved() ? "maybeAllowReserved(" : "";
+    }
+
+    /** The close of the call that keeps reserved characters of a form field literal. */
+    public String formClose() {
+        return decided().formAllowReserved() ? ", true)" : "";
+    }
+
+    /** The nil check a deep-object query needs before its value is read: none when the value is always set. */
+    public String nilGuard() {
+        return decided().valueAlwaysSet() ? "" : "if options != nil && options." + parameter.nameInPascalCase + " != nil ";
+    }
+
     private boolean content() {
         return isSet(decided().paramGoContent());
     }

@@ -556,7 +556,7 @@ func TestSchemeAuthenticator_EachPerSchemeAuthenticatorReadsTheEnvironmentOnce(t
 {{/goSchemeTests.when.hasSchemeBearer}}
 {{#goSchemeTests.schemes}}{{#bearers}}
 
-{{#firstBearers}}// bhv: auth004{{/firstBearers}}{{#notFirstBearers}}// bhv: langgo116{{/notFirstBearers}}
+{{{bearerBhv}}}
 func TestSchemeAuthenticator_{{className}}_WithProviderRejectsANilProvider(t *testing.T) {
 	a, err := {{package}}.New{{className}}WithProvider(schemeHost, nil)
 

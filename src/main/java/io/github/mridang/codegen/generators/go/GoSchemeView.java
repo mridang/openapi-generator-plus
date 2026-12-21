@@ -40,6 +40,11 @@ public final class GoSchemeView {
         return isSet(context.get("isBearer"));
     }
 
+    /** The words the missing-credential test adds for a Bearer scheme. */
+    public String bearerErrorText() {
+        return bearers() ? " and ErrInvalidBearerToken" : "";
+    }
+
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
         return io.github.mridang.codegen.generators.DecidedFlags.when(this, context);
