@@ -2580,6 +2580,7 @@ collection rubyBrandedRootBlocks
 collection rubyClientCredentialBlocks
 collection rubyClientSchemes
 collection rubyConstraintBlocks
+collection rubyDescriptionLines
 collection rubyDeviceAuthBlocks
 collection rubyDocumentations
 collection rubyEmails
