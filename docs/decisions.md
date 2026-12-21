@@ -1206,6 +1206,16 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Consequences.** Native-image works for the SDK's own types. zstd is not available in a native image, because its native library cannot be loaded there. The Graal wasm backend (`native-image --tool:svm-wasm`, Oracle GraalVM 25, binaryen 120) builds a program that uses only the models and the object mapper, and it does not build the client: it cannot analyse `Thread.isInterrupted` reached through the JDK's HTTP client and its threads. That failure is Graal's, is recorded on #514, and does not block. No public type or signature changes.
 
+## D303: The Java SDK stays blocking, and JSPI is the route to a JS host
+
+**Context.** [#525](https://github.com/mridang/openapi-generator-plus/issues/525) asks for every SDK to run on a WebAssembly JS host, where HTTP goes through `fetch`, which returns a Promise. The Java client blocks the calling thread. GraalVM Web Image has one Java thread. `Unsafe.park` throws, `Thread.start` does nothing and virtual threads throw, so a blocking call has nothing to wait on. A spike showed that a `CompletableFuture` completed from a `fetch` callback works and that `future.get()` traps.
+
+**Options.** (a) An async-only Java client. (b) A second async client beside the blocking one, as in [#529](https://github.com/mridang/openapi-generator-plus/issues/529). (c) Keep the blocking client and let blocking code suspend on a Promise with JSPI on a JS host.
+
+**Decision.** Option (c). Stainless, Speakeasy, Fern and the AWS SDK give Java two clients or two return types for the same operations. Kiota went the other way and removed its futures. An async-only client would break every current Java user and would still need the same change in the other eleven SDKs. The twelve SDKs share one API shape, so a second async surface in Java would have to be built in the other eleven as well. Virtual threads already give the blocking style its concurrency on Java 21 and later. On a JS host a loader wraps one named `@JS` import in `WebAssembly.Suspending` and the `main` export in `WebAssembly.promising`, and the generated JS stays as Graal wrote it. Graal has no option for this today. The mechanism, its tests and its limits are in `docs/design/wasm-and-wasi-support.md`.
+
+**Consequences.** No public type or signature changes. The wasm transport must call the suspending import itself, so `future.get()`, thread pools and `java.net.http` stay unavailable on that target. JSPI needs Node 25 or later, or `--experimental-wasm-jspi` on Node 24, and a browser from Chrome 137, Firefox 153 or Safari 27. The loader reads names inside Oracle's generated output, so the Graal version is pinned and a spec detects a change. The async client in #529 is parked until a user needs it.
+
 ## Decision numbers in use
 
-D293 and D303 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293 and D304 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

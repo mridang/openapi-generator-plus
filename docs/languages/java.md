@@ -232,6 +232,12 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - A schema named like one of the SDK's own types, such as `ClientException`, `ConflictException` or the root error, is generated as the model `<Name>Model` (`ClientErrorModel`). The same holds for a schema named like the Options or Server class of an operation (`SubmitTicketOptions` beside the operation `submitTicket`, D275). The same name is used in all twelve SDKs (D253, #301). The wire name is unchanged.
 - A model named `File` is generated as `File`, and the SDK writes `java.io.File` in full (D254). Your own code that imports both `java.io.File` and the models must name one of them in full.
 
+## Blocking calls and WebAssembly
+
+Every operation blocks the calling thread, and it stays that way (D303). To run calls in parallel, use virtual threads (Java 21 and later). A virtual thread that waits on a call costs almost nothing, so the blocking style does not limit concurrency. The SDK has no `CompletableFuture` variant of an operation.
+
+The SDK also compiles to WebAssembly with GraalVM Web Image, and a JS host (a browser, Node, Deno or Bun) reaches the network through `fetch`, which is asynchronous. The chosen route keeps the blocking API. The wasm build waits for `fetch` with JSPI (JavaScript Promise Integration), so a blocking call suspends the wasm code until the response arrives. A small loader wraps one import and the `main` export for this. Threads do not exist on that target: `Thread.start`, thread pools, virtual threads and `future.get()` do not work there. The wasm transport is a work in progress (#525). The facts, the tests and the open items are in [the WebAssembly design note](../design/wasm-and-wasi-support.md).
+
 ## Under review
 
 These are proposals from a review of the type mapping against current Java. None of them is decided, and none changes what the generator produces today.
