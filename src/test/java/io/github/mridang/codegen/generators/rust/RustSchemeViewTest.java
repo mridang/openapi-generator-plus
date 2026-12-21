@@ -36,10 +36,10 @@ class RustSchemeViewTest {
 
     @Test
     void aCredentialParameterIsToldApartFromARequiredOne() {
-        scheme.put("constructorParams", List.of(Map.of("isCredential", "true"), Map.of("name", "host")));
-        assertEquals(YES, view.parameters().get(0).get("credential"));
-        assertEquals(NO, view.parameters().get(0).get("typed"));
-        assertEquals(YES, view.parameters().get(1).get("typed"));
+        scheme.put("constructorParams", List.of(
+                Map.of("isCredential", "true", "type", "&str"), Map.of("name", "host", "type", "&str")));
+        assertEquals("Option<&str>", view.parameters().get(0).get("paramType"));
+        assertEquals("&str", view.parameters().get(1).get("paramType"));
     }
 
     @Test

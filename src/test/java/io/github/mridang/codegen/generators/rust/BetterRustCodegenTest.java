@@ -28,6 +28,19 @@ import org.openapitools.codegen.CodegenProperty;
 
 class BetterRustCodegenTest {
 
+  @TempDir Path tempDir;
+
+  @Test
+  void theOptionsModuleIsDeclaredOnlyInAnApiFolderThatHasOptions() throws IOException {
+    final Path api = Files.createDirectories(tempDir.resolve("api"));
+    final Path models = Files.createDirectories(tempDir.resolve("models"));
+    assertEquals("", BetterRustCodegen.optionsModuleDeclaration(api));
+    Files.createDirectories(api.resolve("options"));
+    Files.createDirectories(models.resolve("options"));
+    assertEquals("pub mod options;\n", BetterRustCodegen.optionsModuleDeclaration(api));
+    assertEquals("", BetterRustCodegen.optionsModuleDeclaration(models));
+  }
+
   private final BetterRustCodegen codegen = new BetterRustCodegen();
 
   @Test

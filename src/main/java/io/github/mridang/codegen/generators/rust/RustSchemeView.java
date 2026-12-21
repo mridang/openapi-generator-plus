@@ -39,8 +39,7 @@ public final class RustSchemeView {
         for (final Object parameter : RustTexts.items(scheme.get("constructorParams"))) {
             final Map<String, Object> row = RustTexts.copy(parameter);
             final boolean credential = OptionalBlock.isSet(row.get("isCredential"));
-            row.put("credential", OptionalBlock.when(credential));
-            row.put("typed", OptionalBlock.when(!credential));
+            row.put("paramType", credential ? "Option<&str>" : RustTexts.text(row.get("type")));
             rows.add(row);
         }
         return rows;

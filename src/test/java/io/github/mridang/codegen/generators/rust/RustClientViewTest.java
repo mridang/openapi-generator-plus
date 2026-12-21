@@ -149,8 +149,8 @@ class RustClientViewTest {
     @Test
     void aModuleIsReexportedOrInternal() {
         assertEquals(YES, RustClientView.moduleRow("a", true).get("reexported"));
-        assertEquals(NO, RustClientView.moduleRow("a", true).get("internal"));
-        assertEquals(YES, RustClientView.moduleRow("a", false).get("internal"));
+        assertEquals("", RustClientView.moduleRow("a", true).get("visibility"));
+        assertEquals("pub(crate) ", RustClientView.moduleRow("a", false).get("visibility"));
     }
 
     @Test
