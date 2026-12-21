@@ -378,7 +378,6 @@ loop vendorExtensions.go.scopes
 loop vendorExtensions.go.snippetParameters
 loop vendorExtensions.go.streamMethods
 loop headers
-loop vendorExtensions.go.encodedParts
 loop vendorExtensions.go.fixedContentTypes
 loop vendorExtensions.go.valueReturns
 loop vendorExtensions.op.scopedCalls

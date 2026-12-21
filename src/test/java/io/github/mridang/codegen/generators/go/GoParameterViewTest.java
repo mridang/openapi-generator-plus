@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.go;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenParameter;
@@ -117,15 +118,39 @@ class GoParameterViewTest {
   }
 
   @Test
-  void aFormFieldHasAnEncodedPartOnlyWhenItsEncodingDeclaresOne() {
-    assertEquals(List.of(), view().encodedParts());
+  void aFormFieldWithoutAnEncodingWritesItsValueBare() {
+    assertEquals("", view().encodedOpen());
+    assertEquals("", view().encodedClose());
+  }
+
+  @Test
+  void anEncodedFormFieldWritesItsMediaTypeWhenItDeclaresNoHeaders() {
     p.isFormParam = true;
     p.vendorExtensions.put("partEncoded", true);
     p.vendorExtensions.put("partContentType", "image/png");
-    p.vendorExtensions.put("partHeaders", List.of(java.util.Map.of("name", "X-A", "value", "1")));
-    assertEquals(List.of(java.util.Map.of("contentType", "image/png",
-        "headers", List.of(java.util.Map.of("name", "X-A", "value", "1")), "nestedPrefix", "",
-        "nestedSuffix", "")), view().encodedParts());
-    p.vendorExtensions.put("allowReserved", true);
+    assertEquals("newEncodedPart(", view().encodedOpen());
+    assertEquals(", \"image/png\")", view().encodedClose());
+  }
+
+  @Test
+  void anEncodedFormFieldWritesEachFixedHeaderInOrder() {
+    p.isFormParam = true;
+    p.vendorExtensions.put("partEncoded", true);
+    p.vendorExtensions.put("partContentType", "image/png");
+    p.vendorExtensions.put("partHeaders", List.of(
+        java.util.Map.of("name", "X-A", "value", "1"), java.util.Map.of("name", "X-B", "value", "2")));
+    assertEquals("newEncodedPart(", view().encodedOpen());
+    assertEquals(", \"image/png\", [2]string{\"X-A\", \"1\"}, [2]string{\"X-B\", \"2\"})", view().encodedClose());
+  }
+
+  @Test
+  void aNestedEncodedFormFieldWrapsItsPartInTheNestingCall() {
+    p.isFormParam = true;
+    p.vendorExtensions.put("partEncoded", true);
+    p.vendorExtensions.put("partContentType", "image/png");
+    p.vendorExtensions.put(PositionalParts.NESTED, java.util.Map.of());
+    assertEquals("withNestedEncoding(newEncodedPart(", view().encodedOpen());
+    assertEquals(", \"image/png\"), &nestedEncoding{named: map[string]partEncoding{}, prefix: []partEncoding{}, "
+        + "item: nil})", view().encodedClose());
   }
 }
