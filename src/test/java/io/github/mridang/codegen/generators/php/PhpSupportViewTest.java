@@ -195,7 +195,14 @@ class PhpSupportViewTest {
         assertEquals("https://a", server.get("urlLiteral"));
         assertEquals("null", server.get("serverDescriptionLiteral"));
         assertEquals("null", server.get("serverNameLiteral"));
-        assertEquals(List.of(true), server.get("noVariables"));
+        assertEquals("[]", server.get("emptyVariables"));
+    }
+
+    @Test
+    void aServerWithVariablesPrintsNoEmptyList() {
+        Map<?, ?> server = server(
+                Map.of("serverIndex", 0, "serverUrl", "https://a", "hasVariables", true));
+        assertEquals("", server.get("emptyVariables"));
     }
 
     @Test

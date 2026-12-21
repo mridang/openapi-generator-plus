@@ -54,7 +54,7 @@ final class {{className}}
 {{#arrays}}
         $raw = self::items($headers, '{{wireName}}');
         ${{varName}} = $raw === null ? null : array_map(
-            static fn (string $item): {{itemType}} => {{#texts}}trim($item){{/texts}}{{#integers}}self::parseInt('{{wireName}}', '{{kind}}', trim($item)){{/integers}}{{#doubles}}self::parseFloat('{{wireName}}', trim($item)){{/doubles}}{{#booleans}}self::parseBool('{{wireName}}', trim($item)){{/booleans}}{{#dateTimes}}self::parseDateTime('{{wireName}}', trim($item)){{/dateTimes}},
+            static fn (string $item): {{itemType}} => {{{itemExpression}}},
             $raw,
         );
 {{/arrays}}

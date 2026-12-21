@@ -184,7 +184,7 @@ final class PhpSupportView {
             row.put("variableSets", OptionalBlock.of(variables
                     ? Map.of("variables", variables(server.get("serverVariables")))
                     : null));
-            row.put("noVariables", OptionalBlock.when(!variables));
+            row.put("emptyVariables", variables ? "" : "[]");
             out.add(row);
         }
         return out;
