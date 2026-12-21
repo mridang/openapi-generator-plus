@@ -89,6 +89,29 @@ class SwiftOperationViewTest {
     }
 
     @Test
+    void theAuthArgumentIsTheSentinelOrAnAuthenticatorWithItsScopes() {
+        assertEquals("nil", view.authText());
+        decorators.put("securityNone", true);
+        assertEquals("BaseApi.noAuthSentinel", view.authText());
+        decorators.remove("securityNone");
+        decorators.put("hasSecuritySchemes", true);
+        decorators.put("securitySchemeOrder", List.of(Map.of("schemeId", "api_key")));
+        assertEquals("schemeAuthenticator([\"api_key\"])", view.authText());
+        decorators.put("scopedCalls", List.of(Map.of("schemes", List.of(Map.of(
+                "schemeLiteral", "api_key", "separator", "",
+                "scopes", List.of(Map.of("literal", "read", "separator", "")))))));
+        assertEquals("schemeAuthenticator([\"api_key\"], scopes: [\"api_key\": [\"read\"]])", view.authText());
+    }
+
+    @Test
+    void theContentTypeIsTheChosenOneOrTheFixedOne() {
+        decorators.put("effectiveConsumes", "application/json");
+        assertEquals("\"application/json\"", view.contentTypeArgument());
+        decorators.put("hasMultipleConsumes", true);
+        assertEquals("effectiveRequestContentType", view.contentTypeArgument());
+    }
+
+    @Test
     void theAuthenticatorFollowsTheSecurityDecision() {
         assertEquals(true, view.nilAuths());
         decorators.put("securityNone", true);
