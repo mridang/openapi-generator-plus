@@ -670,7 +670,8 @@ public final class ElixirOperationBlocks {
             return "";
         }
         final java.util.StringJoiner responses = new java.util.StringJoiner(", ", "[", "]");
-        for (final Map<?, ?> row : (List<Map<?, ?>>) multiple.get(0).get("responses")) {
+        for (final Object entry : (List<?>) multiple.get(0).get("responses")) {
+            final Map<?, ?> row = (Map<?, ?>) entry;
             responses.add("{\"" + row.get("code") + "\", \"" + row.get("type") + "\"}");
         }
         return "{\"" + multiple.get(0).get("type") + "\", " + responses + "}";
@@ -683,7 +684,8 @@ public final class ElixirOperationBlocks {
             return "%{}";
         }
         final StringBuilder map = new StringBuilder("%{\n");
-        for (final Map<?, ?> row : (List<Map<?, ?>>) modules.get(0).get("exRows")) {
+        for (final Object entry : (List<?>) modules.get(0).get("exRows")) {
+            final Map<?, ?> row = (Map<?, ?>) entry;
             map.append("        \"").append(row.get("status")).append("\" => ").append(escaped(moduleName))
                     .append(".Errors.").append(row.get("schemaClassName")).append(row.get("sep")).append('\n');
         }
