@@ -501,12 +501,12 @@ public final class GoModelView {
 
         /** The flags of the shared views this view reads, by name, printed when they are set. */
         public java.util.Map<String, List<Boolean>> when() {
-            return io.github.mridang.codegen.generators.DecidedFlags.when(field());
+            return io.github.mridang.codegen.generators.DecidedFlags.when(this, field());
         }
 
         /** The flags of the shared views this view reads, by name, printed when they are not set. */
         public java.util.Map<String, List<Boolean>> unless() {
-            return io.github.mridang.codegen.generators.DecidedFlags.unless(field());
+            return io.github.mridang.codegen.generators.DecidedFlags.unless(this, field());
         }
 
 

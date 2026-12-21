@@ -59,7 +59,7 @@ class RustModelViewTest {
         final RustModelView view = view(struct(string(null)));
         assertEquals(true, view.struct());
         assertEquals(NO, view.when().getOrDefault("positional", List.of()));
-        assertEquals(false, view.exclusiveUnion());
+        assertEquals(false, view.exclusiveUnionShape());
         assertEquals(false, view.baseUnion());
         assertEquals(false, view.inclusiveUnion());
         assertEquals(List.of(), view.enumerations());
@@ -83,7 +83,7 @@ class RustModelViewTest {
         final ComposedSchema union = new ComposedSchema();
         union.setOneOf((List) List.of(ref("Left"), string(null)));
         final RustModelView view = view(union);
-        assertEquals(true, view.exclusiveUnion());
+        assertEquals(true, view.exclusiveUnionShape());
         assertEquals(true, view.plainUnion());
         assertEquals(false, view.mappedUnion());
         assertEquals(YES, view.unless().getOrDefault("discriminatorDefault", List.of()));
@@ -182,7 +182,7 @@ class RustModelViewTest {
 
     @Test
     void aMapSchemaValueIsNotAUnion() {
-        assertEquals(false, view(struct(map(string(null)))).exclusiveUnion());
+        assertEquals(false, view(struct(map(string(null)))).exclusiveUnionShape());
     }
 
     @Test

@@ -25,8 +25,8 @@ class CSharpFileHeaderTest {
     void theLinesFollowTheMetadataAddedLater() {
         properties.put("appName", "Shelf");
         properties.put("appDescriptionProse", "Books");
-        assertEquals(List.of(true), header.appNameLines());
-        assertEquals(List.of(true), header.descriptionLines());
+        assertTrue(header.appNameLines());
+        assertTrue(header.descriptionLines());
     }
 
     @Test

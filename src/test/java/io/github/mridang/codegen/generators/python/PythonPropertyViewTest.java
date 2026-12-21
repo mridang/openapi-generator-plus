@@ -20,7 +20,6 @@ import org.openapitools.codegen.CodegenProperty;
 @SuppressWarnings("NullAway")
 class PythonPropertyViewTest {
 
-
     private final CodegenProperty property = new CodegenProperty();
 
     private PythonPropertyView view() {

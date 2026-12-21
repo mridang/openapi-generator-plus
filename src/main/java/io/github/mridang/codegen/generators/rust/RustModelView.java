@@ -94,7 +94,7 @@ public final class RustModelView {
         return !decided.positional() && decided.exclusiveUnion() && !decided.discriminatedByMapping();
     }
 
-    public boolean exclusiveUnion() {
+    public boolean exclusiveUnionShape() {
         final DecidedModel decided = model();
         return !decided.positional() && decided.exclusiveUnion();
     }

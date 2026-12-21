@@ -299,7 +299,7 @@ impl {{builtin.Default}} for {{classname}} {
 {{/vendorExtensions.rust.when.writtenDefault}}
 {{/vendorExtensions.rust.when.hasFields}}
 {{/vendorExtensions.rust.when.struct}}
-{{#vendorExtensions.rust.when.exclusiveUnion}}
+{{#vendorExtensions.rust.when.exclusiveUnionShape}}
 {{#vendorExtensions.rust.descriptions}}
 /// {{classname}} {{{.}}}
 {{/vendorExtensions.rust.descriptions}}
@@ -450,7 +450,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
     }
 }
 {{/vendorExtensions.rust.when.plainUnion}}
-{{/vendorExtensions.rust.when.exclusiveUnion}}
+{{/vendorExtensions.rust.when.exclusiveUnionShape}}
 {{#vendorExtensions.rust.when.baseUnion}}
 {{#vendorExtensions.rust.descriptions}}
 /// {{classname}} {{{.}}}
