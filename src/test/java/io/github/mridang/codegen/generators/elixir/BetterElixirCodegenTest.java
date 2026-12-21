@@ -20,6 +20,16 @@ import org.openapitools.codegen.CodegenProperty;
 
 class BetterElixirCodegenTest {
 
+  @Test
+  void aServerVariantNamesItsUrlArgumentByWhetherItHasVariables() {
+    final Map<String, Object> plain = new HashMap<>(Map.of("hasVariables", false));
+    BetterElixirCodegen.decideServerVariant(plain, text -> text);
+    assertThat(plain.get("urlArgument")).isEqualTo("_server");
+    final Map<String, Object> withVariables = new HashMap<>(Map.of("hasVariables", true));
+    BetterElixirCodegen.decideServerVariant(withVariables, text -> text);
+    assertThat(withVariables.get("urlArgument")).isEqualTo("%__MODULE__{} = server");
+  }
+
   /* A mix version must be semver; an info.version that is not (Discord's "10") keeps the default. */
   @Test
   void aNonSemverInfoVersionDoesNotReachTheMixProject(@TempDir final Path dir) throws IOException {

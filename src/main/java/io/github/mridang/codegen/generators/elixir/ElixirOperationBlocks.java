@@ -612,6 +612,99 @@ public final class ElixirOperationBlocks {
         return typedLineDecoder() + (isSet(view.opStreamRecordSeparated()) ? ",\n      record_separated: true" : "");
     }
 
+    /** The keyword keys a request that is not a stream validates: the per-call settings and the ones it takes. */
+    public String validateKeys() {
+        final StringBuilder keys = new StringBuilder(":timeout, :headers, :max_retries, :raw_query, :cancellation_token");
+        if (binaryStreams()) {
+            keys.append(", :idle_timeout");
+        }
+        if (serverOverrides()) {
+            keys.append(", :server");
+        }
+        if (isSet(view.opHasMultipleConsumes())) {
+            keys.append(", :content_type");
+        }
+        return keys.toString();
+    }
+
+    /** The optional parameters named in the options documentation, none when the operation has none. */
+    public String optionalParamsDoc() {
+        return optionalParameterNotes() ? ", the optional parameters (query, header, form, cookie)" : "";
+    }
+
+    /** The sentences the opts documentation adds after the per-call settings: the server and the content types. */
+    public String optsDoc() {
+        final StringBuilder doc = new StringBuilder();
+        if (serverOverrides()) {
+            doc.append(" Supports `:server` (per-call server override).");
+        }
+        for (final Map<String, Object> choice : contentTypeChoices()) {
+            final java.util.StringJoiner declared = new java.util.StringJoiner(", ");
+            for (final Object row : (List<?>) choice.get("exDeclared")) {
+                declared.add("`" + ((Map<?, ?>) row).get("mediaType") + "`");
+            }
+            doc.append(" Supports `:content_type` (select the request content-type among the declared types ")
+                    .append(declared).append("; defaults to `").append(choice.get("defaultType")).append("`).");
+        }
+        return doc.toString();
+    }
+
+    /** The result descriptor of the operation: nil, its one type, or one tuple per success status. */
+    public String responseSpec() {
+        if (noReturns()) {
+            return "nil";
+        }
+        final String single = singleReturns();
+        if (single != null) {
+            return "\"" + single + "\"";
+        }
+        final List<Map<String, Object>> multiple = multipleReturns();
+        if (multiple.isEmpty()) {
+            return "";
+        }
+        final java.util.StringJoiner responses = new java.util.StringJoiner(", ", "[", "]");
+        for (final Map<?, ?> row : (List<Map<?, ?>>) multiple.get(0).get("responses")) {
+            responses.add("{\"" + row.get("code") + "\", \"" + row.get("type") + "\"}");
+        }
+        return "{\"" + multiple.get(0).get("type") + "\", " + responses + "}";
+    }
+
+    /** The error map of the operation: the empty map, or one entry per status that has an error schema. */
+    public String errorModulesLiteral() {
+        final List<Map<String, Object>> modules = errorModules();
+        if (modules.isEmpty()) {
+            return "%{}";
+        }
+        final StringBuilder map = new StringBuilder("%{\n");
+        for (final Map<?, ?> row : (List<Map<?, ?>>) modules.get(0).get("exRows")) {
+            map.append("        \"").append(row.get("status")).append("\" => ").append(escaped(moduleName))
+                    .append(".Errors.").append(row.get("schemaClassName")).append(row.get("sep")).append('\n');
+        }
+        return map.append("      }").toString();
+    }
+
+    /** The function that picks the items of a paged response: the body itself, or one of its properties. */
+    public String pagingItemsFunction() {
+        if (isSet(view.pagingItemsFromBody())) {
+            return "fn page -> page end";
+        }
+        final String items = itemsProperties();
+        return isSet(items) ? "fn page -> page." + items + " end" : "";
+    }
+
+    /** The prose that says what the success response of a stream is; none for a call that is not a stream. */
+    public String streamResultDoc() {
+        final StringBuilder doc = new StringBuilder();
+        if (isSet(view.opStreamsSse())) {
+            doc.append("a server-sent events feed: the result is an `Enumerable` of `").append(escaped(moduleName))
+                    .append(".ServerSentEvent` structs");
+        }
+        if (isSet(view.opStreamsJsonLines())) {
+            doc.append("JSON Lines: the result is an `Enumerable` of the decoded items, one per line");
+        }
+        return doc.toString();
+    }
+
     /** One refusal of a missing required parameter. */
     public static final class Guard {
         private final CodegenParameter param;

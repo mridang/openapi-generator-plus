@@ -361,4 +361,79 @@ class ElixirOperationBlocksTest {
         decided.put("streamRecordSeparated", true);
         assertThat(blocks().jsonLinesDecoder()).isEqualTo("nil,\n      record_separated: true");
     }
+
+    @Test
+    void aCallValidatesTheKeysOnlyItTakes() {
+        final String base = ":timeout, :headers, :max_retries, :raw_query, :cancellation_token";
+        assertThat(blocks().validateKeys()).isEqualTo(base);
+        decorate(Map.of("streamsAny", true));
+        op.servers = List.of(new CodegenServer());
+        decided.put("hasMultipleConsumes", true);
+        assertThat(blocks().validateKeys()).isEqualTo(base + ", :idle_timeout, :server, :content_type");
+    }
+
+    @Test
+    void theOptionalParametersAreNamedOnlyWhenTheOperationHasThem() {
+        assertThat(blocks().optionalParamsDoc()).isEqualTo(", the optional parameters (query, header, form, cookie)");
+        final ElixirOperationBlocks none = new ElixirOperationBlocks(op, new DecidedOperationView(op, decided::get),
+                "PetApi", "Sdk", properties, text -> "<" + text + ">", "options", false, false);
+        assertThat(none.optionalParamsDoc()).isEmpty();
+    }
+
+    @Test
+    void theOptsDocumentationNamesTheServerAndTheContentTypesWhenTheyAreSet() {
+        assertThat(blocks().optsDoc()).isEmpty();
+        op.servers = List.of(new CodegenServer());
+        assertThat(blocks().optsDoc()).isEqualTo(" Supports `:server` (per-call server override).");
+        decorate(Map.of("effectiveConsumes", "application/json"));
+        op.consumes = List.of(Map.of("mediaType", "application/json"), Map.of("mediaType", "text/plain"));
+        decided.put("hasMultipleConsumes", true);
+        assertThat(blocks().optsDoc()).isEqualTo(" Supports `:server` (per-call server override). Supports "
+                + "`:content_type` (select the request content-type among the declared types `application/json`, "
+                + "`text/plain`; defaults to `application/json`).");
+    }
+
+    @Test
+    void theResponseSpecIsNilOneTypeOrOneTuplePerStatus() {
+        assertThat(blocks().responseSpec()).isEqualTo("nil");
+        op.returnType = "Pet";
+        assertThat(blocks().responseSpec()).isEqualTo("\"Pet\"");
+        decided.put("hasMultiple2xx", true);
+        decided.put("successResponses", List.of(
+                Map.of("statusCode", "200", "returnType", "Pet", "isLast", false),
+                Map.of("statusCode", "201", "returnType", "Pet2", "isLast", true)));
+        assertThat(blocks().responseSpec()).isEqualTo("{\"Pet\", [{\"200\", \"Pet\"}, {\"201\", \"Pet2\"}]}");
+    }
+
+    @Test
+    void theErrorMapHoldsOneEntryPerStatusThatHasASchema() {
+        assertThat(blocks().errorModulesLiteral()).isEqualTo("%{}");
+        decided.put("hasErrorSchemaResponses", true);
+        decided.put("errorSchemaResponses", List.of(
+                Map.of("status", "400", "schemaClassName", "Bad", "isLast", false),
+                Map.of("status", "500", "schemaClassName", "Boom", "isLast", true)));
+        assertThat(blocks().errorModulesLiteral())
+                .isEqualTo("%{\n        \"400\" => Sdk.Errors.Bad,\n        \"500\" => Sdk.Errors.Boom\n      }");
+    }
+
+    @Test
+    void thePagingItemsFunctionReadsTheBodyOrAProperty() {
+        assertThat(blocks().pagingItemsFunction()).isEmpty();
+        decorate(Map.of("pagination", Map.of("hasMorePropertyName", "more", "itemsPropertyName", "data")));
+        assertThat(blocks().pagingItemsFunction()).isEqualTo("fn page -> page.data end");
+        decided.put("pagination", Map.of("itemsFromBody", true));
+        assertThat(blocks().pagingItemsFunction()).isEqualTo("fn page -> page end");
+    }
+
+    @Test
+    void theStreamResultNamesTheFeedOrTheLinesOnlyForAStream() {
+        assertThat(blocks().streamResultDoc()).isEmpty();
+        decided.put("streamsSse", true);
+        assertThat(blocks().streamResultDoc()).isEqualTo("a server-sent events feed: the result is an `Enumerable` "
+                + "of `Sdk.ServerSentEvent` structs");
+        decided.remove("streamsSse");
+        decided.put("streamsJsonLines", true);
+        assertThat(blocks().streamResultDoc()).isEqualTo("JSON Lines: the result is an `Enumerable` of the decoded "
+                + "items, one per line");
+    }
 }

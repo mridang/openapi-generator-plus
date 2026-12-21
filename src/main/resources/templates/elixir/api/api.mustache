@@ -39,7 +39,7 @@ defmodule {{moduleName}}.Api.{{serverTypeName}}.{{variantName}} do
 
   {{/elixirStructs}}
   @impl true
-  def url({{#elixirStructs}}%__MODULE__{} = server{{/elixirStructs}}{{#elixirPlain}}_server{{/elixirPlain}}) do
+  def url({{{urlArgument}}}) do
   {{#elixirStructs}}
   {{#serverVariables}}
   {{#elixirEnums}}
@@ -209,10 +209,10 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{/vendorExtensions.ex.bodyParameters}}
 {{#vendorExtensions.ex.when.optionsDocs}}
   
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.ex.when.optionalParameterNotes}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.ex.when.optionalParameterNotes}}.
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{{vendorExtensions.ex.optionalParamsDoc}}}.
 {{/vendorExtensions.ex.when.optionsDocs}}
   
-    * `opts` - Keyword list.{{#vendorExtensions.ex.when.serverOverrides}} Supports `:server` (per-call server override).{{/vendorExtensions.ex.when.serverOverrides}}{{#vendorExtensions.ex.contentTypeChoices}} Supports `:content_type` (select the request content-type among the declared types {{#exDeclared}}`{{{mediaType}}}`{{sep}}{{/exDeclared}}; defaults to `{{{defaultType}}}`).{{/vendorExtensions.ex.contentTypeChoices}}
+    * `opts` - Keyword list.{{{vendorExtensions.ex.optsDoc}}}
 
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `{{moduleName}}.CancellationToken`: cancelling it cancels this call, which returns `{:error, %{{moduleName}}.Errors.CancelledException{}}`.
 {{#vendorExtensions.ex.when.opHasOperationExamples}}
@@ -335,7 +335,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token{{#vendorExtensions.ex.when.binaryStreams}}, :idle_timeout{{/vendorExtensions.ex.when.binaryStreams}}{{#vendorExtensions.ex.when.serverOverrides}}, :server{{/vendorExtensions.ex.when.serverOverrides}}{{#vendorExtensions.ex.when.opHasMultipleConsumes}}, :content_type{{/vendorExtensions.ex.when.opHasMultipleConsumes}}])
+    _ = Keyword.validate!(opts, [{{{vendorExtensions.ex.validateKeys}}}])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
     # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
@@ -609,14 +609,10 @@ defmodule {{moduleName}}.Api.{{classname}} do
       api, :{{httpMethod}}, path, query_params, header_params, request_body,
       [{{#vendorExtensions.ex.produces}}"{{{mediaType}}}"{{sep}}{{/vendorExtensions.ex.produces}}],
       {{{vendorExtensions.ex.contentTypeVariable}}}{{#vendorExtensions.ex.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.ex.fixedContentTypes}},
-      {{#vendorExtensions.ex.when.noReturns}}nil{{/vendorExtensions.ex.when.noReturns}}{{#vendorExtensions.ex.opt.singleReturns}}"{{{.}}}"{{/vendorExtensions.ex.opt.singleReturns}}{{#vendorExtensions.ex.multipleReturns}}{"{{{type}}}", [{{#responses}}{"{{{code}}}", "{{{type}}}"}{{sep}}{{/responses}}]}{{/vendorExtensions.ex.multipleReturns}},
+      {{{vendorExtensions.ex.responseSpec}}},
       auth,
       Keyword.put(call, :operation, {"{{{vendorExtensions.ex.operationLiteral}}}", "{{{vendorExtensions.ex.pathLiteral}}}"}),
-      {{#vendorExtensions.ex.unless.opHasErrorSchemaResponses}}%{}{{/vendorExtensions.ex.unless.opHasErrorSchemaResponses}}{{#vendorExtensions.ex.errorModules}}%{
-{{#exRows}}
-        "{{{status}}}" => {{moduleName}}.Errors.{{{schemaClassName}}}{{sep}}
-{{/exRows}}
-      }{{/vendorExtensions.ex.errorModules}}
+      {{{vendorExtensions.ex.errorModulesLiteral}}}
     )
   end
 {{#vendorExtensions.ex.when.opHasPagesMethod}}
@@ -718,7 +714,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     {{moduleName}}.Paginator.of_link(
       api.config.base_url,
       fn page_url -> {{operationId}}_page(api{{{vendorExtensions.elixirText.argPage}}}, opts, page_url) end,
-      {{#vendorExtensions.ex.when.pagingItemsFromBody}}fn page -> page end{{/vendorExtensions.ex.when.pagingItemsFromBody}}{{#vendorExtensions.ex.opt.itemsProperties}}fn page -> page.{{{.}}} end{{/vendorExtensions.ex.opt.itemsProperties}},
+      {{{vendorExtensions.ex.pagingItemsFunction}}},
       "{{{vendorExtensions.ex.pathLiteral}}}"
     )
 {{/vendorExtensions.ex.when.pagingLink}}
@@ -754,7 +750,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   **Deprecated**: This operation is deprecated.
 {{/vendorExtensions.ex.when.opDeprecated}}
 
-  The success response is {{#vendorExtensions.ex.when.opStreamsSse}}a server-sent events feed: the result is an `Enumerable` of `{{moduleName}}.ServerSentEvent` structs{{/vendorExtensions.ex.when.opStreamsSse}}{{#vendorExtensions.ex.when.opStreamsJsonLines}}JSON Lines: the result is an `Enumerable` of the decoded items, one per line{{/vendorExtensions.ex.when.opStreamsJsonLines}}. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
+  The success response is {{{vendorExtensions.ex.streamResultDoc}}}. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
 
   ## Parameters
   {{#pathParams}}
@@ -765,7 +761,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{/vendorExtensions.ex.bodyParameters}}
 {{#vendorExtensions.ex.when.optionsDocs}}
   
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.ex.when.optionalParameterNotes}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.ex.when.optionalParameterNotes}}.
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{{vendorExtensions.ex.optionalParamsDoc}}}.
 {{/vendorExtensions.ex.when.optionsDocs}}
   
     * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings {{{vendorExtensions.ex.streamOptionsDoc}}}

@@ -186,6 +186,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         final boolean variables = OptionalBlock.isSet(variant.get("hasVariables"));
         variant.put("elixirStructs", OptionalBlock.when(variables));
         variant.put("elixirPlain", OptionalBlock.when(!variables));
+        variant.put("urlArgument", variables ? "%__MODULE__{} = server" : "_server");
         final List<Map<String, Object>> vars = variant.get("serverVariables") instanceof List
                 ? (List<Map<String, Object>>) variant.get("serverVariables") : List.of();
         putSeparators(vars);
