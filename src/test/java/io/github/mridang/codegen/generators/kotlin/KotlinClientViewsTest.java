@@ -78,9 +78,9 @@ class KotlinClientViewsTest {
 
     @Test
     void theTestSourceLiteralsListTheExamplesOnlyWhenTheyAreGenerated() {
-        assertEquals("\"src/test/kotlin\", \"src/spec/kotlin\"", view(Map.of()).get("testSourceLiterals"));
+        assertEquals("\"\\\"src/test/kotlin\\\"\", \"\\\"src/spec/kotlin\\\"\"", view(Map.of()).get("testSourceLiterals"));
         assertEquals(
-                "\"src/test/kotlin\", \"src/spec/kotlin\", \"src/examples/kotlin\"",
+                "\"\\\"src/test/kotlin\\\"\", \"\\\"src/spec/kotlin\\\"\", \"\\\"src/examples/kotlin\\\"\"",
                 view(Map.of("generateExamples", true)).get("testSourceLiterals"));
     }
 

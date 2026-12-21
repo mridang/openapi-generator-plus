@@ -141,9 +141,9 @@ final class KotlinClientViews {
             directories.add(Map.of("path", path, "separator", directories.isEmpty() ? "" : ", "));
         }
         out.put("sourceDirectories", directories);
-        final List<String> testSources = new ArrayList<>(List.of("\"src/test/kotlin\"", "\"src/spec/kotlin\""));
+        final List<String> testSources = new ArrayList<>(List.of("\"\\\"src/test/kotlin\\\"\"", "\"\\\"src/spec/kotlin\\\"\""));
         if (OptionalBlock.isSet(data.get("generateExamples"))) {
-            testSources.add("\"src/examples/kotlin\"");
+            testSources.add("\"\\\"src/examples/kotlin\\\"\"");
         }
         out.put("testSourceLiterals", String.join(", ", testSources));
     }
