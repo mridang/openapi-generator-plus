@@ -598,6 +598,20 @@ class BetterElixirCodegenTest {
     }
 
     @Test
+    void theConstructorParamTextDefaultsOnlyTheCredentials() {
+        final Map<String, Object> ctx = new HashMap<>(Map.of(
+                "schemeDeprecated", false, "hasEnvVars", false, "hasOAuth2MetadataUrl", false,
+                "constructorParams", List.of(
+                        Map.of("name", "host"),
+                        Map.of("name", "token", "isCredential", true)),
+                "superArgs", List.of("host", "token")));
+        BetterElixirCodegen.putSchemeBlocks(ctx);
+        final List<?> params = (List<?>) java.util.Objects.requireNonNull(ctx.get("constructorParams"));
+        assertThat((Map<?, ?>) params.get(0)).containsEntry("paramText", "host").containsEntry("spacedComma", ", ");
+        assertThat((Map<?, ?>) params.get(1)).containsEntry("paramText", "token \\\\ nil").containsEntry("spacedComma", "");
+    }
+
+    @Test
     void theListsOfASchemaErrorAreSeparated() {
         final Map<String, Object> context = new HashMap<>(Map.of("statuses", List.of("400", "404")));
         BetterElixirCodegen.putErrorSchemaLists(context);
