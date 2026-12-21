@@ -200,6 +200,7 @@ final class NodeOperationBlocks {
         list(decided.get("responseSummaries")).forEach(summary -> summaries.add(doc.line(text(summary))));
         view.put("responseSummaryLines", summaries);
         view.put("deprecatedBlocks", OptionalBlock.when(op.isDeprecated));
+        view.put("deprecationLine", deprecationLine(op.isDeprecated));
         view.put("returnsBlocks", OptionalBlock.when(op.returnType != null));
         view.put("voidBlocks", OptionalBlock.when(op.returnType == null));
         view.put("returnTypeLines", NodeTemplateBlocks.text(op.returnType, UnaryOperator.identity()));
@@ -269,7 +270,7 @@ final class NodeOperationBlocks {
         row.put("name", parameter.paramName);
         row.put("descriptionLine", doc.line(text(parameter.description)));
         row.put("label", text(parameter.vendorExtensions.get("requiredLabel")));
-        row.put("deprecatedBlocks", OptionalBlock.when(parameter.isDeprecated));
+        row.put("deprecatedNote", deprecatedNote(parameter.isDeprecated));
         final List<Map<String, Object>> examples = new ArrayList<>();
         for (final Object entry : list(parameter.vendorExtensions.get("pluralExamples"))) {
             final Map<?, ?> example = (Map<?, ?>) entry;
@@ -278,6 +279,26 @@ final class NodeOperationBlocks {
         }
         row.put("exampleLines", examples);
         return row;
+    }
+
+    /**
+     * The doc line that marks an operation deprecated, printed above its declaration.
+     *
+     * @param deprecated whether the operation is deprecated
+     * @return the line with its line break, or empty
+     */
+    static String deprecationLine(boolean deprecated) {
+        return deprecated ? "  /** @deprecated This operation is deprecated. */\n" : "";
+    }
+
+    /**
+     * The note that a parameter's doc line adds when the parameter is deprecated.
+     *
+     * @param deprecated whether the parameter is deprecated
+     * @return the note, or empty
+     */
+    static String deprecatedNote(boolean deprecated) {
+        return deprecated ? " (deprecated)" : "";
     }
 
     private void request(CodegenOperation op, Map<?, ?> decided, Map<String, Object> view) {

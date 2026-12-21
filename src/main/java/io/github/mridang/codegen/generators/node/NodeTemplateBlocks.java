@@ -48,11 +48,22 @@ final class NodeTemplateBlocks {
     static void putProjectBlocks(Map<String, Object> data, UnaryOperator<String> literal) {
         data.put("exampleBlocks", OptionalBlock.when(OptionalBlock.isSet(data.get("generateExamples"))));
         data.put("testBlocks", OptionalBlock.when(OptionalBlock.isSet(data.get("generateTests"))));
+        data.put("lintedDirsSuffix", lintedDirsSuffix(OptionalBlock.isSet(data.get("generateTests"))));
         data.put("optionsBarrelBlocks", OptionalBlock.when(OptionalBlock.isSet(data.get("hasAnyOptionsClasses"))));
         data.put("npmNameLiteral", literal.apply(string(data.get("npmName"))));
         data.put("packageVersionLiteral", literal.apply(string(data.get("packageVersion"))));
     }
 
+
+    /**
+     * The words that add the test directory to the directories the linter covers.
+     *
+     * @param tests whether the package has generated tests
+     * @return the words, or empty
+     */
+    static String lintedDirsSuffix(boolean tests) {
+        return tests ? " and test/" : "";
+    }
 
     static String string(@Nullable Object value) {
         return value == null ? "" : value.toString();

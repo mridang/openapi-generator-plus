@@ -74,6 +74,12 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 .toString();
     }
 
+    @Override
+    protected void decorateErrorSchemaContext(Map<String, Object> context) {
+        context.put("superStatusArgument",
+                NodeSupportBlocks.superStatusArgument(OptionalBlock.isSet(context.get("familyParents"))));
+    }
+
     /**
      * Initializes the TypeScript language primitives and template paths, and keeps the model
      * property naming as written. The type mappings and reserved words are the data of

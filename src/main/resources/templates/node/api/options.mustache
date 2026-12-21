@@ -47,6 +47,6 @@ export interface {{className}} {
 {{#plainDescriptions}}
   /** {{{.}}} */
 {{/plainDescriptions}}
-  readonly {{paramName}}{{#optionalBlocks}}?{{/optionalBlocks}}: {{dataType}}{{#nullableBlocks}} | null{{/nullableBlocks}};
+  readonly {{paramName}}{{{optionalMark}}}: {{dataType}}{{{nullableSuffix}}};
 {{/params}}
 }

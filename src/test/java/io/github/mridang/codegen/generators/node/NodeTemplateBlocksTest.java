@@ -13,6 +13,12 @@ class NodeTemplateBlocksTest {
     private static final DocText DOC = new DocText(NodeModelDescriptor.DESCRIPTOR);
 
     @Test
+    void theLinterCoversTheTestDirectoryOnlyWhenThereAreTests() {
+        assertEquals(" and test/", NodeTemplateBlocks.lintedDirsSuffix(true));
+        assertEquals("", NodeTemplateBlocks.lintedDirsSuffix(false));
+    }
+
+    @Test
     void textIsAnEmptyBlockWhenMissingOrEmpty() {
         assertEquals(List.of(), NodeTemplateBlocks.text(null, v -> v + "!"));
         assertEquals(List.of(), NodeTemplateBlocks.text("", v -> v + "!"));

@@ -93,9 +93,21 @@ class NodeOperationBlocksTest {
         query.vendorExtensions.put("pluralExamples", List.of(Map.of("summary", "small", "value", "s")));
         op.queryParams.add(query);
         assertEquals(List.of(Map.of("prefix", "options.", "name", "kind", "descriptionLine", "",
-                "label", " (optional)", "deprecatedBlocks", YES,
+                "label", " (optional)", "deprecatedNote", " (deprecated)",
                 "exampleLines", List.of(Map.of("prefix", "options.", "name", "kind", "line", "small - s")))),
                 view(op, Map.of()).get("optionParamLines"));
+    }
+
+    @Test
+    void theDeprecationMarksFollowTheFlags() {
+        assertEquals("  /** @deprecated This operation is deprecated. */\n", NodeOperationBlocks.deprecationLine(true));
+        assertEquals("", NodeOperationBlocks.deprecationLine(false));
+        assertEquals(" (deprecated)", NodeOperationBlocks.deprecatedNote(true));
+        assertEquals("", NodeOperationBlocks.deprecatedNote(false));
+        final CodegenOperation op = new CodegenOperation();
+        op.isDeprecated = true;
+        assertEquals("  /** @deprecated This operation is deprecated. */\n",
+                view(op, Map.of()).get("deprecationLine"));
     }
 
     @Test

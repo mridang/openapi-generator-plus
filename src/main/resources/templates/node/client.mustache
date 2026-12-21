@@ -102,7 +102,7 @@ export interface {{clientClassName}}Interface {
  * const client = new {{clientClassName}}(authenticator);
  *
  * // One credential per security scheme, named after the scheme
- * const bySchemes = new {{clientClassName}}({ {{#firstClientSchemes}}{{{paramName}}}: schemeAuthenticator{{/firstClientSchemes}}{{#noClientSchemeBlocks}}authenticator{{/noClientSchemeBlocks}} });
+ * const bySchemes = new {{clientClassName}}({ {{{firstSchemeArgument}}} });
  *
  * // Custom transport (proxy, timeouts, etc.)
  * const transport = TransportOptions.builder()
