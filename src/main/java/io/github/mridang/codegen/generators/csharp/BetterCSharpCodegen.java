@@ -1125,6 +1125,45 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return model.vars.isEmpty();
         }
 
+        /** The text an equality over no properties adds before the properties: true, or nothing. */
+        public String emptyEqualityText() {
+            return emptyEqualities() ? "true" : "";
+        }
+
+        /** The modifier of the record that is the base of a discriminated union, or nothing. */
+        public String abstractModifier() {
+            return decided().discriminatedBase() ? "abstract " : "";
+        }
+
+        /** The access of the constructors: protected in a discriminated base, public otherwise. */
+        public String constructorModifier() {
+            return decided().discriminatedBase() ? "protected " : "public ";
+        }
+
+        /** The base the record derives from, with the separator before it, or nothing. */
+        public String parentText() {
+            return parents().isEmpty() ? "" : " : " + parents().get(0);
+        }
+
+        /** The decode hook the record implements, with the separator before it, or nothing. */
+        public String decodeHookText() {
+            return decodeHooks().isEmpty()
+                    ? ""
+                    : decodeHooks().get(0) + "global::System.Text.Json.Serialization.IJsonOnDeserialized";
+        }
+
+        /** The note that an open model also has the AdditionalProperties dictionary, with its line break, or nothing. */
+        public String openPropertiesDoc() {
+            return decided().openProperties()
+                    ? "\n    /// (including the AdditionalProperties dictionary)"
+                    : "";
+        }
+
+        /** The label of the AdditionalProperties entry in ToString, after a comma when fields come first. */
+        public String additionalPropertiesPrefix() {
+            return decided().hasFields() ? ", AdditionalProperties=" : "AdditionalProperties=";
+        }
+
         /** The flags of the shared views this view reads, by name, printed when they are set. */
         public java.util.Map<String, List<Boolean>> when() {
             return io.github.mridang.codegen.generators.DecidedFlags.when(this, decided());
@@ -1467,9 +1506,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         public List<Map<String, Object>> forwardedArguments() {
             final List<Map<String, Object>> out = new ArrayList<>();
             for (final DecidedOperationView.Argument arg : call().callSignature()) {
-                out.add(Map.of("separator", separator(out), "name", String.valueOf(arg.get("paramName")),
-                        "plains", OptionalBlock.when(!arg.argOptions()),
-                        "cursors", OptionalBlock.when(arg.argOptions())));
+                final String name = String.valueOf(arg.get("paramName"));
+                out.add(Map.of("separator", separator(out), "name", name,
+                        "text", arg.argOptions() ? "pageOptions.WithCursor(pageCursor)" : name));
             }
             return out;
         }
@@ -2089,6 +2128,25 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The conversion of a next URL that is declared as a Uri. */
         public boolean uriNextUrls() {
             return Boolean.TRUE.equals(paging("nextUrlIsUri"));
+        }
+
+        /** The text of the next URL's conversion to a string, when it is declared as a Uri, or nothing. */
+        public String nextUrlSuffix() {
+            return uriNextUrls() ? "?.ToString()" : "";
+        }
+
+        /** The has_more clause that ends the documentation of a list whose pages say whether more follow, or nothing. */
+        public String listEndText() {
+            return hasMoreFlags() ? " or when its has_more flag is false" : "";
+        }
+
+        /** The predicate that tells whether a page has more, or null for a list whose pages do not say. */
+        public String hasMoreArgument() {
+            if (!hasMoreFlags()) {
+                return "null";
+            }
+            final Object property = paging("hasMorePropertyName");
+            return "page => page." + (property == null ? "" : property) + " != false";
         }
 
         /** The summary as documentation text. */

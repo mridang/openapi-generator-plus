@@ -463,8 +463,35 @@ class BetterCSharpCodegenTest {
   private static Map<String, Object> forward(
       final String separator, final String name, final boolean options) {
     return Map.of("separator", separator, "name", name,
-        "plains", options ? List.of() : List.of(true),
-        "cursors", options ? List.of(true) : List.of());
+        "text", options ? "pageOptions.WithCursor(pageCursor)" : name);
+  }
+
+  @Test
+  @DisplayName("the pagination predicates and suffixes of an operation print what its pages say, or nothing")
+  void operationPageTexts() {
+    final BetterCSharpCodegen.OperationText cursor = operationText(false, false);
+    final BetterCSharpCodegen.OperationText url = operationText(true, false);
+
+    assertEquals(" or when its has_more flag is false", cursor.listEndText());
+    assertEquals("page => page.HasMore != false", cursor.hasMoreArgument());
+    assertEquals("", cursor.nextUrlSuffix());
+    assertEquals("?.ToString()", url.nextUrlSuffix());
+  }
+
+  @Test
+  @DisplayName("a list whose pages do not say whether more follow prints no has_more clause or predicate")
+  void operationCountedPageTexts() {
+    final org.openapitools.codegen.CodegenOperation op =
+        new org.openapitools.codegen.CodegenOperation();
+    op.operationId = "CountThings";
+    final Map<String, Object> deco = new HashMap<>();
+    deco.put("pagination", Map.of("isUrlPaged", false, "hasHasMore", false,
+        "hasMorePropertyName", "HasMore"));
+    final BetterCSharpCodegen.OperationText counted = operationTextWith(op, deco);
+
+    assertEquals("", counted.listEndText());
+    assertEquals("null", counted.hasMoreArgument());
+    assertEquals("", counted.cancellationLead());
   }
 
   @Test
@@ -1304,6 +1331,79 @@ class BetterCSharpCodegenTest {
       assertEquals(List.of("Animal"), cat.parents());
       assertEquals(List.of(), cat.decodeHooks());
       assertEquals(false, cat.baseConstructors());
+    }
+
+    private BetterCSharpCodegen.ModelText plainPet() {
+      return view(decide(schemas("Pet", object(schemas("name", string(null)))), "Pet"),
+          new CodegenModel());
+    }
+
+    @Test
+    void theModifiersOfARecordFollowItsDiscriminatedBase() {
+      final BetterCSharpCodegen.ModelText animal = base("Animal");
+      assertEquals(yes, animal.when().get("discriminatedBase"));
+      assertEquals("abstract ", animal.abstractModifier());
+      assertEquals("protected ", animal.constructorModifier());
+
+      final BetterCSharpCodegen.ModelText pet = plainPet();
+      assertEquals(no, pet.when().get("discriminatedBase"));
+      assertEquals("", pet.abstractModifier());
+      assertEquals("public ", pet.constructorModifier());
+    }
+
+    @Test
+    void theBaseListOfARecordIsWrittenOncePerDecision() {
+      final BetterCSharpCodegen.ModelText animal = base("Animal");
+      assertEquals("", animal.parentText());
+      assertEquals(" : global::System.Text.Json.Serialization.IJsonOnDeserialized",
+          animal.decodeHookText());
+
+      final BetterCSharpCodegen.ModelText cat = base("Cat");
+      assertEquals(" : Animal", cat.parentText());
+      assertEquals("", cat.decodeHookText());
+
+      final BetterCSharpCodegen.ModelText pet = plainPet();
+      assertEquals("", pet.parentText());
+      assertEquals("", pet.decodeHookText());
+    }
+
+    @Test
+    void theDocumentationOfAnOpenRecordNamesItsDictionary() {
+      final io.swagger.v3.oas.models.media.Schema<?> withMap = object(schemas("name", string(null)));
+      withMap.setAdditionalProperties(string(null));
+      final BetterCSharpCodegen.ModelText open =
+          view(decide(schemas("Bag", withMap), "Bag"), new CodegenModel());
+      assertEquals(yes, open.when().get("openProperties"));
+      assertEquals("\n    /// (including the AdditionalProperties dictionary)", open.openPropertiesDoc());
+
+      final io.swagger.v3.oas.models.media.Schema<?> closed = object(schemas("name", string(null)));
+      closed.setAdditionalProperties(false);
+      final BetterCSharpCodegen.ModelText shut =
+          view(decide(schemas("Box", closed), "Box"), new CodegenModel());
+      assertEquals(no, shut.when().get("openProperties"));
+      assertEquals("", shut.openPropertiesDoc());
+    }
+
+    @Test
+    void anEqualityOverNoPropertiesComparesTrue() {
+      final CodegenModel withProperty = new CodegenModel();
+      withProperty.vars.add(new org.openapitools.codegen.CodegenProperty());
+      assertEquals("true", view(decide(schemas("Pet", object(schemas("name", string(null)))), "Pet"),
+          new CodegenModel()).emptyEqualityText());
+      assertEquals("", view(decide(schemas("Pet", object(schemas("name", string(null)))), "Pet"),
+          withProperty).emptyEqualityText());
+    }
+
+    @Test
+    void theAdditionalPropertiesLabelFollowsTheFieldsBeforeIt() {
+      final BetterCSharpCodegen.ModelText named = plainPet();
+      assertEquals(yes, named.when().get("hasFields"));
+      assertEquals(", AdditionalProperties=", named.additionalPropertiesPrefix());
+
+      final BetterCSharpCodegen.ModelText empty =
+          view(decide(schemas("Empty", object(schemas())), "Empty"), new CodegenModel());
+      assertEquals(no, empty.when().get("hasFields"));
+      assertEquals("AdditionalProperties=", empty.additionalPropertiesPrefix());
     }
 
     @Test
