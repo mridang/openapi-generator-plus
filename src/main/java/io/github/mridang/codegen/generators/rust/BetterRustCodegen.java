@@ -1409,14 +1409,24 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
 
             final Map<String, Object> ctx = new HashMap<>();
             ctx.put("modules", modules);
-            ctx.put("optionModules", OptionalBlock.when(
-                    dir.endsWith("api") && Files.isDirectory(dir.resolve("options"))));
+            ctx.put("optionsModuleDeclaration", optionsModuleDeclaration(dir));
 
             writeFile(dir.resolve("mod.rs").toString(),
                     renderOptionsTemplate("module_index.mustache", ctx));
         } catch (IOException e) {
             LOGGER.warn("Failed to write mod.rs in {}: {}", dir, e.getMessage());
         }
+    }
+
+    /**
+     * The line that declares the options module in a module index: the API directory that has an
+     * options folder declares it, every other directory declares nothing.
+     *
+     * @param dir the directory the module index is written into
+     * @return the declaration with its line break, or empty
+     */
+    static String optionsModuleDeclaration(final Path dir) {
+        return dir.endsWith("api") && Files.isDirectory(dir.resolve("options")) ? "pub mod options;\n" : "";
     }
 
     /**

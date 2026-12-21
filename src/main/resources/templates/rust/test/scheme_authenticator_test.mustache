@@ -52,18 +52,15 @@ mod {{module}} {
     use super::*;
     use {{packageName}}::{{{path}}}::{{className}};
 
-{{#rust.when.unusedHelpers}}    #[allow(dead_code)]
-{{/rust.when.unusedHelpers}}    fn set_all() -> Vec<(&'static str, Option<&'static str>)> {
+{{{rust.allowDeadCode}}}    fn set_all() -> Vec<(&'static str, Option<&'static str>)> {
         vec![{{#envParams}}("{{envName}}", Some("value-{{name}}")), {{/envParams}}]
     }
 
-{{#rust.when.unusedHelpers}}    #[allow(dead_code)]
-{{/rust.when.unusedHelpers}}    fn unset_all() -> Vec<(&'static str, Option<&'static str>)> {
+{{{rust.allowDeadCode}}}    fn unset_all() -> Vec<(&'static str, Option<&'static str>)> {
         vec![{{#envParams}}("{{envName}}", None), {{/envParams}}]
     }
 
-{{#rust.when.unusedHelpers}}    #[allow(dead_code)]
-{{/rust.when.unusedHelpers}}    fn empty_all() -> Vec<(&'static str, Option<&'static str>)> {
+{{{rust.allowDeadCode}}}    fn empty_all() -> Vec<(&'static str, Option<&'static str>)> {
         vec![{{#envParams}}("{{envName}}", Some("")), {{/envParams}}]
     }
 
@@ -72,7 +69,7 @@ mod {{module}} {
     /* bhv: authbasic001 */
     fn basic_credentials_are_read_from_the_environment_when_none_are_passed() {
         with_variables(&set_all(), || {
-            assert!({{className}}::new({{#rust.bareArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.bareArguments}}).is_ok());
+            assert!({{className}}::new({{{rust.bareArgumentText}}}).is_ok());
         });
     }
 {{/rust.when.commonBhvOnce}}
@@ -82,7 +79,7 @@ mod {{module}} {
     /* bhv: authscheme002 */
     fn explicit_arguments_need_no_environment() {
         with_variables(&unset_all(), || {
-            assert!({{className}}::new({{#rust.explicitArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.explicitArguments}}).is_ok());
+            assert!({{className}}::new({{{rust.explicitArgumentText}}}).is_ok());
         });
     }
 {{/rust.when.commonBhvOnce}}
@@ -101,7 +98,7 @@ mod {{module}} {
     fn a_credential_passed_explicitly_wins_over_its_environment_variable() {
         let unusable: Vec<(&str, Option<&str>)> = vec![{{#envParams}}("{{envName}}", Some("bad\r\nvalue")), {{/envParams}}];
         with_variables(&unusable, || {
-            assert!({{className}}::new({{#rust.explicitArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.explicitArguments}}).is_ok());
+            assert!({{className}}::new({{{rust.explicitArgumentText}}}).is_ok());
         });
     }
 
@@ -109,7 +106,7 @@ mod {{module}} {
     /* bhv: auth003 */
     fn an_empty_or_unset_environment_variable_counts_as_no_value() {
         with_variables(&empty_all(), || {
-            assert!({{className}}::new({{#rust.explicitArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.explicitArguments}}).is_ok());
+            assert!({{className}}::new({{{rust.explicitArgumentText}}}).is_ok());
         });
     }
 
@@ -117,7 +114,7 @@ mod {{module}} {
     /* bhv: auth004 */
     fn an_authenticator_with_no_credential_source_is_refused_at_construction() {
         with_variables(&unset_all(), || {
-            assert!({{className}}::new({{#rust.bareArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.bareArguments}}).is_err());
+            assert!({{className}}::new({{{rust.bareArgumentText}}}).is_err());
         });
     }
 {{/rust.when.explicitWinsOnce}}
@@ -128,11 +125,11 @@ mod {{module}} {
     fn each_credential_field_takes_its_passed_value_or_else_its_own_environment_variable() {
         let rest: Vec<(&str, Option<&str>)> = vec![{{#restEnvParams}}("{{envName}}", Some("value-{{name}}")), {{/restEnvParams}}];
         with_variables(&rest, || {
-            assert!({{className}}::new({{#rust.mixedArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.mixedArguments}}).is_ok());
+            assert!({{className}}::new({{{rust.mixedArgumentText}}}).is_ok());
         });
         let rest_unset: Vec<(&str, Option<&str>)> = vec![{{#restEnvParams}}("{{envName}}", None), {{/restEnvParams}}];
         with_variables(&rest_unset, || {
-            let text = invalid_argument_text({{className}}::new({{#rust.mixedArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.mixedArguments}}));
+            let text = invalid_argument_text({{className}}::new({{{rust.mixedArgumentText}}}));
             assert!(text.contains("{{secondEnvName}}"), "{}", text);
         });
     }
@@ -143,7 +140,7 @@ mod {{module}} {
     /* bhv: authscheme010 */
     fn an_empty_bearer_scheme_environment_variable_counts_as_unset_and_fails_naming_it() {
         with_variables(&empty_all(), || {
-            let text = invalid_argument_text({{className}}::new({{#rust.bareArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.bareArguments}}));
+            let text = invalid_argument_text({{className}}::new({{{rust.bareArgumentText}}}));
             assert!(text.contains("{{firstEnvName}}"), "{}", text);
         });
     }
@@ -154,7 +151,7 @@ mod {{module}} {
     /* bhv: authscheme001 */
     fn a_scheme_reads_its_own_credential_variables_from_the_environment() {
         with_variables(&unset_all(), || {
-            let text = invalid_argument_text({{className}}::new({{#rust.bareArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.bareArguments}}));
+            let text = invalid_argument_text({{className}}::new({{{rust.bareArgumentText}}}));
             assert!(text.contains("{{firstEnvName}}"), "{}", text);
         });
     }
@@ -165,7 +162,7 @@ mod {{module}} {
     /* bhv: authbasic003 */
     fn missing_or_empty_credentials_fail_at_construction() {
         with_variables(&empty_all(), || {
-            let text = invalid_argument_text({{className}}::new({{#rust.bareArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.bareArguments}}));
+            let text = invalid_argument_text({{className}}::new({{{rust.bareArgumentText}}}));
             assert!(text.contains("{{firstEnvName}}"), "{}", text);
         });
     }
@@ -176,7 +173,7 @@ mod {{module}} {
     /* bhv: {{emptyVariableToken}} */
     fn an_empty_variable_is_unset_and_fails_naming_it() {
         with_variables(&empty_all(), || {
-            let text = invalid_argument_text({{className}}::new({{#rust.bareArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.bareArguments}}));
+            let text = invalid_argument_text({{className}}::new({{{rust.bareArgumentText}}}));
             assert!(text.contains("{{firstEnvName}}"), "{}", text);
         });
     }
@@ -190,7 +187,7 @@ mod {{module}} {
          * only succeed when they were never consulted. */
         let unusable: Vec<(&str, Option<&str>)> = vec![{{#envParams}}("{{envName}}", Some("bad\r\nvalue")), {{/envParams}}];
         with_variables(&unusable, || {
-            assert!({{className}}::new({{#rust.explicitArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.explicitArguments}}).is_ok());
+            assert!({{className}}::new({{{rust.explicitArgumentText}}}).is_ok());
         });
     }
 {{/rust.when.explicitNotOverriddenTest}}
@@ -201,7 +198,7 @@ mod {{module}} {
     fn explicit_credentials_win_over_the_environment() {
         let unusable: Vec<(&str, Option<&str>)> = vec![{{#envParams}}("{{envName}}", Some("bad\r\nvalue")), {{/envParams}}];
         with_variables(&unusable, || {
-            assert!({{className}}::new({{#rust.explicitArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.explicitArguments}}).is_ok());
+            assert!({{className}}::new({{{rust.explicitArgumentText}}}).is_ok());
         });
     }
 
@@ -209,7 +206,7 @@ mod {{module}} {
     /* bhv: authbasic012 */
     fn an_empty_variable_counts_as_unset() {
         with_variables(&empty_all(), || {
-            let text = invalid_argument_text({{className}}::new({{#rust.bareArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.bareArguments}}));
+            let text = invalid_argument_text({{className}}::new({{{rust.bareArgumentText}}}));
             assert!(text.contains("{{firstEnvName}}"), "{}", text);
         });
     }
@@ -218,7 +215,7 @@ mod {{module}} {
     /* bhv: authscheme003 */
     fn a_scheme_authenticator_fails_at_construction_naming_its_variable_when_it_is_empty() {
         with_variables(&empty_all(), || {
-            let text = invalid_argument_text({{className}}::new({{#rust.bareArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.bareArguments}}));
+            let text = invalid_argument_text({{className}}::new({{{rust.bareArgumentText}}}));
             assert!(text.contains("{{firstEnvName}}"), "{}", text);
         });
     }
@@ -230,7 +227,7 @@ mod {{module}} {
     fn an_explicit_key_wins_over_the_environment() {
         let unusable: Vec<(&str, Option<&str>)> = vec![{{#envParams}}("{{envName}}", Some("bad\r\nvalue")), {{/envParams}}];
         with_variables(&unusable, || {
-            assert!({{className}}::new({{#rust.explicitArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.explicitArguments}}).is_ok());
+            assert!({{className}}::new({{{rust.explicitArgumentText}}}).is_ok());
         });
     }
 
@@ -238,7 +235,7 @@ mod {{module}} {
     /* bhv: authapikey021 */
     async fn an_api_key_is_read_from_the_environment_when_none_is_passed_and_a_passed_key_wins() {
         let from_environment = with_variables(&set_all(), || {
-            {{className}}::new({{#rust.bareArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.bareArguments}}).unwrap()
+            {{className}}::new({{{rust.bareArgumentText}}}).unwrap()
         });
         let expected = "value-{{firstParam}}";
         let headers = from_environment.auth_headers().await;
@@ -250,7 +247,7 @@ mod {{module}} {
         );
 
         let explicit = with_variables(&set_all(), || {
-            {{className}}::new({{#rust.explicitArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.explicitArguments}}).unwrap()
+            {{className}}::new({{{rust.explicitArgumentText}}}).unwrap()
         });
         let headers = explicit.auth_headers().await;
         let query = explicit.query_params();
@@ -282,7 +279,7 @@ mod {{module}} {
     /* bhv: auth040 */
     fn an_environment_variable_that_is_set_but_empty_is_treated_as_unset() {
         with_variables(&empty_all(), || {
-            let text = invalid_argument_text({{className}}::new({{#rust.bareArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.bareArguments}}));
+            let text = invalid_argument_text({{className}}::new({{{rust.bareArgumentText}}}));
             assert!(text.contains("{{firstEnvName}}"), "{}", text);
         });
     }
@@ -301,7 +298,7 @@ mod {{module}} {
     /* bhv: lifecycle025 */
     async fn reads_the_environment_once_when_the_authenticator_is_built() {
         let auth = with_variables(&set_all(), || {
-            let auth = {{className}}::new({{#rust.bareArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.bareArguments}}).unwrap();
+            let auth = {{className}}::new({{{rust.bareArgumentText}}}).unwrap();
             std::env::set_var("{{firstEnvName}}", "changed-after-build");
             auth
         });
@@ -316,7 +313,7 @@ mod {{module}} {
     /* bhv: authbearer018 */
     async fn an_explicit_token_wins_over_the_environment() {
         let auth = with_variables(&set_all(), || {
-            {{className}}::new({{#rust.explicitArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.explicitArguments}}).unwrap()
+            {{className}}::new({{{rust.explicitArgumentText}}}).unwrap()
         });
         let headers = auth.auth_headers().await;
         assert_eq!(
@@ -329,7 +326,7 @@ mod {{module}} {
     /* bhv: authbearer019 */
     fn an_empty_environment_token_counts_as_unset_and_construction_fails_naming_the_variable() {
         with_variables(&empty_all(), || {
-            let text = invalid_argument_text({{className}}::new({{#rust.bareArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.bareArguments}}));
+            let text = invalid_argument_text({{className}}::new({{{rust.bareArgumentText}}}));
             assert!(text.contains("{{firstEnvName}}"), "{}", text);
         });
     }
@@ -337,7 +334,7 @@ mod {{module}} {
     #[tokio::test(flavor = "multi_thread")]
     /* bhv: authbearer023 */
     async fn generated_bearer_scheme_wrappers_emit_a_bearer_header_and_keep_their_own_name() {
-        let auth = {{className}}::new({{#rust.explicitArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.explicitArguments}}).unwrap();
+        let auth = {{className}}::new({{{rust.explicitArgumentText}}}).unwrap();
         let headers = auth.auth_headers().await;
         assert_eq!(
             headers.get("Authorization").map(|s| s.as_str()),
@@ -351,7 +348,7 @@ mod {{module}} {
     /* bhv: authbearer025 */
     async fn the_environment_variable_is_read_once_at_construction() {
         let auth = with_variables(&set_all(), || {
-            let auth = {{className}}::new({{#rust.bareArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.bareArguments}}).unwrap();
+            let auth = {{className}}::new({{{rust.bareArgumentText}}}).unwrap();
             std::env::set_var("{{firstEnvName}}", "changed-after-build");
             auth
         });
@@ -370,7 +367,7 @@ mod {{module}} {
     /* bhv: langrust082 */
     async fn the_explicit_token_is_the_one_sent_never_one_read_from_the_environment() {
         let auth = with_variables(&set_all(), || {
-            {{className}}::new({{#rust.explicitArguments}}{{#explicitly}}Some("explicit-{{name}}"){{/explicitly}}{{#unset}}None{{/unset}}{{#hostUrl}}"https://api.example.com"{{/hostUrl}}{{#callbackUrl}}"https://app.example.com/callback"{{/callbackUrl}}{{{separator}}}{{/rust.explicitArguments}}).unwrap()
+            {{className}}::new({{{rust.explicitArgumentText}}}).unwrap()
         });
         let headers = auth.auth_headers().await;
         assert_eq!(

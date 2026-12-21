@@ -36,10 +36,10 @@ class RustSchemeViewTest {
 
     @Test
     void aCredentialParameterIsToldApartFromARequiredOne() {
-        scheme.put("constructorParams", List.of(Map.of("isCredential", "true"), Map.of("name", "host")));
-        assertEquals(YES, view.parameters().get(0).get("credential"));
-        assertEquals(NO, view.parameters().get(0).get("typed"));
-        assertEquals(YES, view.parameters().get(1).get("typed"));
+        scheme.put("constructorParams", List.of(
+                Map.of("isCredential", "true", "type", "&str"), Map.of("name", "host", "type", "&str")));
+        assertEquals("Option<&str>", view.parameters().get(0).get("paramType"));
+        assertEquals("&str", view.parameters().get(1).get("paramType"));
     }
 
     @Test
@@ -104,6 +104,35 @@ class RustSchemeViewTest {
         on("explicitWinsOnce");
         assertEquals(NO, view.when().getOrDefault("explicitNotOverriddenTest", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("explicitWinsOnce", List.of()));
+    }
+
+    @Test
+    void theArgumentTextOfEveryKindOfCall() {
+        scheme.put("credentialParams", List.of(
+                Map.of("name", "host"),
+                Map.of("name", "user", "isCredential", "true"),
+                Map.of("name", "password", "isCredential", "true"),
+                Map.of("name", "redirect")));
+        assertEquals("\"https://api.example.com\", None, None, \"https://app.example.com/callback\"",
+                view.bareArgumentText());
+        assertEquals("\"https://api.example.com\", Some(\"explicit-user\"), Some(\"explicit-password\"), "
+                + "\"https://app.example.com/callback\"", view.explicitArgumentText());
+        assertEquals("\"https://api.example.com\", Some(\"explicit-user\"), None, \"https://app.example.com/callback\"",
+                view.mixedArgumentText());
+    }
+
+    @Test
+    void aCallWithNoCredentialsAndNoUrlsPrintsNothing() {
+        assertEquals("", view.bareArgumentText());
+        assertEquals("", view.explicitArgumentText());
+        assertEquals("", view.mixedArgumentText());
+    }
+
+    @Test
+    void theDeadCodeAllowanceIsPrintedOnlyWhileTheHelpersAreUnused() {
+        assertEquals("    #[allow(dead_code)]\n", view.allowDeadCode());
+        on("commonBhvOnce");
+        assertEquals("", view.allowDeadCode());
     }
 
     @Test

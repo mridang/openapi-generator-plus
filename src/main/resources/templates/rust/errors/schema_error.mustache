@@ -62,11 +62,7 @@ impl {{className}} {
             Ok(None) => return ApiException::status_error(base),
             Err(cause) => return ApiException::status_error(base.with_cause(Arc::new(cause))),
         };
-        let status_error: Option<{{parentClassName}}> = {{#rust.when.parentIsApi}}Some(base.clone()){{/rust.when.parentIsApi}}{{#rust.when.parentIsClient}}ClientException::try_from(base.clone()).ok(){{/rust.when.parentIsClient}}{{#rust.when.parentIsServer}}ServerException::try_from(base.clone()).ok(){{/rust.when.parentIsServer}}{{#rust.when.parentUnderClient}}ClientException::try_from(base.clone())
-            .ok()
-            .and_then(|client_error| {{parentClassName}}::try_from(client_error).ok()){{/rust.when.parentUnderClient}}{{#rust.when.parentUnderServer}}ServerException::try_from(base.clone())
-            .ok()
-            .and_then(|server_error| {{parentClassName}}::try_from(server_error).ok()){{/rust.when.parentUnderServer}};
+        let status_error: Option<{{parentClassName}}> = {{{rust.statusErrorConversion}}};
         match status_error {
             Some(status_error) => Box::new(Self {
                 status_error,

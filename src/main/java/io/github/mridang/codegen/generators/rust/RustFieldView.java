@@ -186,4 +186,61 @@ public final class RustFieldView {
         return !defaulted();
     }
 
+
+    private static final String SORTED_SET_OPTION =
+            ", serialize_with = \"crate::object_serializer::sorted_set::option\"";
+    private static final String SORTED_SET_SERIALIZE =
+            ", serialize_with = \"crate::object_serializer::sorted_set::serialize\"";
+    private static final String SORTED_MAP_OPTION =
+            ", serialize_with = \"crate::object_serializer::sorted_map::option\"";
+    private static final String SORTED_MAP_SERIALIZE =
+            ", serialize_with = \"crate::object_serializer::sorted_map::serialize\"";
+    private static final String UUID_DESERIALIZE =
+            ", deserialize_with = \"crate::object_serializer::canonical_uuid::deserialize\"";
+    private static final String UUID_OPTION =
+            ", deserialize_with = \"crate::object_serializer::canonical_uuid::option\"";
+
+    /** The expression one rule set writes the field with, empty when the shape has none. */
+    private String coded(String set) {
+        return RustTexts.text(field().coded().get(set));
+    }
+
+    /** The serde options after the rename of a required nullable field: deserializer, codec and sorted adapters. */
+    public String requiredNullableSerdeTail() {
+        return (nullableDeserializer()
+                        ? ", deserialize_with = \"crate::object_serializer::required_nullable::deserialize\""
+                        : "")
+                + coded("serdeNullable")
+                + (sortedSet() ? SORTED_SET_OPTION : "")
+                + (sortedListSet() ? SORTED_SET_OPTION : "")
+                + (sortedMap() ? SORTED_MAP_OPTION : "");
+    }
+
+    /** The serde options after the rename of a required field: codec, sorted adapters and UUID reader. */
+    public String requiredValueSerdeTail() {
+        return coded("serde")
+                + (sortedSet() ? SORTED_SET_SERIALIZE : "")
+                + (sortedListSet() ? SORTED_SET_SERIALIZE : "")
+                + (sortedMap() ? SORTED_MAP_SERIALIZE : "")
+                + (shape().uuid() ? UUID_DESERIALIZE : "");
+    }
+
+    /** The serde options after the rename of an optional field: default, skip, codec, sorted and UUID adapters. */
+    public String optionalSerdeTail() {
+        return (namedDefault() ? ", default = \"default_" + field().fieldBareName() + "\"" : "")
+                + (field().writesNull() ? "" : ", skip_serializing_if = \"Option::is_none\"")
+                + (namedDefault() ? coded("serdeSeeded") : "")
+                + (withoutDefault() ? coded("serdeOptional") : "")
+                + (sortedSet() ? SORTED_SET_OPTION : "")
+                + (sortedListSet() ? SORTED_SET_OPTION : "")
+                + (sortedMap() ? SORTED_MAP_OPTION : "")
+                + (uuidWithoutDefault() ? ", default" : "")
+                + (shape().uuid() ? UUID_OPTION : "");
+    }
+
+    /** The type a discriminator field is declared with: String for an enum shape, else its value type. */
+    public String discriminatorTypeText() {
+        return enumShaped() ? "String" : RustTexts.text(field().valueTypeText());
+    }
+
 }

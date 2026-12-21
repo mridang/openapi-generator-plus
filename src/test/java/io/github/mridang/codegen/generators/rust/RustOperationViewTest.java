@@ -154,6 +154,41 @@ class RustOperationViewTest {
     }
 
     @Test
+    void theResultPayloadIsTheReturnedTypeOrTheUnitType() {
+        assertEquals("()", view.resultPayload());
+        op.returnType = "Pet";
+        assertEquals("Pet", view.resultPayload());
+    }
+
+    @Test
+    void theContentTypeArgumentFollowsTheConsumesChoice() {
+        assertEquals("None,", view.contentTypeArgument());
+        decisions.put("hasMultipleConsumes", true);
+        assertEquals("request_content_type,", view.contentTypeArgument());
+    }
+
+    @Test
+    void theExampleArgumentsFollowTheConsumesChoice() {
+        assertEquals("", view.exampleNoneArgument());
+        assertEquals("", view.exampleContentTypeArgument());
+        decisions.put("hasMultipleConsumes", true);
+        assertEquals(", None", view.exampleNoneArgument());
+        assertEquals(", request_content_type", view.exampleContentTypeArgument());
+    }
+
+    @Test
+    void theScopeSummaryIsStatedOrNone() {
+        assertEquals("none", view.scopeSummaryText());
+    }
+
+    @Test
+    void theDefaultContentTypeClauseFollowsTheConsumesChoice() {
+        assertEquals("and this operation declares no alternative to select. */", view.defaultContentTypeClause());
+        decisions.put("hasMultipleConsumes", true);
+        assertEquals("when the caller passes no `request_content_type`. */", view.defaultContentTypeClause());
+    }
+
+    @Test
     void theAuthenticationLines() {
         assertEquals(YES, view.unless().getOrDefault("opAuthMethods", List.of()));
         assertEquals(YES, view.when().getOrDefault("securityInherited", java.util.List.of()));
@@ -301,10 +336,10 @@ class RustOperationViewTest {
 
     @Test
     void aStatusArmMatchesARangeOrOneStatus() {
-        op.vendorExtensions.put("op",
-                Map.of("successResponses", List.of(Map.of("isRange", true), Map.of("isRange", false))));
-        assertEquals(YES, view.statusArms().get(0).get("range"));
-        assertEquals(YES, view.statusArms().get(1).get("exact"));
+        op.vendorExtensions.put("op", Map.of("successResponses",
+                List.of(Map.of("isRange", true), Map.of("isRange", false, "statusCode", "404"))));
+        assertEquals("200..=299", view.statusArms().get(0).get("pattern"));
+        assertEquals("404", view.statusArms().get(1).get("pattern"));
     }
 
     private void paging(String key) {
@@ -354,6 +389,44 @@ class RustOperationViewTest {
         assertEquals(NO, view.when().getOrDefault("clonedCursor", java.util.List.of()));
         op.vendorExtensions.put("op", Map.of("pagination", Map.of("cursorIsString", true)));
         assertEquals(YES, view.when().getOrDefault("clonedCursor", java.util.List.of()));
+    }
+
+    @Test
+    void theCursorCloneSuffixIsSetOnlyForAStringCursor() {
+        assertEquals("", view.cursorCloneSuffix());
+        op.vendorExtensions.put("op", Map.of("pagination", Map.of("cursorIsString", true)));
+        assertEquals(".clone()", view.cursorCloneSuffix());
+    }
+
+    @Test
+    void thePaginatorPageKeyIsTheUnitTypeForAUrlPageOrTheCursorType() {
+        op.vendorExtensions.put("op", Map.of("pagination", Map.of("paginatorCursor", "String")));
+        assertEquals("String", view.paginatorPageKey());
+        paging("isUrlPaged");
+        assertEquals("()", view.paginatorPageKey());
+    }
+
+    @Test
+    void thePaginatorConstructorNamesTheLinkOrTheBodyPaging() {
+        assertEquals("", view.paginatorConstructor());
+        paging("isLink");
+        assertEquals("of_link", view.paginatorConstructor());
+        paging("isBody");
+        assertEquals("of_next_url", view.paginatorConstructor());
+    }
+
+    @Test
+    void theSourceArgumentIsTheStreamedBodyOrNone() {
+        assertEquals("None", view.sourceArgument());
+        decisions.put("uploadsBodySource", true);
+        assertEquals("request_source", view.sourceArgument());
+    }
+
+    @Test
+    void theUntypedStreamFlagIsTrueUnlessTheItemsAreTyped() {
+        assertEquals("true", view.untypedStreamFlag());
+        decisions.put("streamTyped", true);
+        assertEquals("false", view.untypedStreamFlag());
     }
 
     @Test

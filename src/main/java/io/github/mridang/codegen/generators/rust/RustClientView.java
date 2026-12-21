@@ -392,7 +392,7 @@ public final class RustClientView {
     static Map<String, Object> moduleRow(String name, boolean reexport) {
         final Map<String, Object> row = new HashMap<>();
         row.put("name", name);
-        row.put("internal", OptionalBlock.when(!reexport));
+        row.put("visibility", reexport ? "" : "pub(crate) ");
         row.put("reexported", OptionalBlock.when(reexport));
         return row;
     }

@@ -233,12 +233,51 @@ public final class RustOperationView {
         return RustTexts.text(decided().opReturns());
     }
 
+    /** The payload of the operation's result: the type it returns, or the unit type {@code ()}. */
+    public String resultPayload() {
+        return returns() ? returnTypeName() : "()";
+    }
+
+    /**
+     * The request Content-Type argument the shared implementation is called with: the caller's
+     * choice when several are declared, and no choice (the default) otherwise.
+     */
+    public String contentTypeArgument() {
+        return multipleConsumesValue() ? "request_content_type," : "None,";
+    }
+
+    /**
+     * The clause that ends the sentence about the default request Content-Type in the shared
+     * implementation's comment: the caller-chosen case when several are declared, the single case
+     * otherwise.
+     */
+    public String defaultContentTypeClause() {
+        return multipleConsumesValue()
+                ? "when the caller passes no `request_content_type`. */"
+                : "and this operation declares no alternative to select. */";
+    }
+
     public boolean returnsValue() {
         return returns();
     }
 
     public boolean returnsNothing() {
         return !returns();
+    }
+
+    /** The None argument an example of an operation with several request content types is given after its body. */
+    public String exampleNoneArgument() {
+        return multipleConsumesValue() ? ", None" : "";
+    }
+
+    /** The request content type argument an example is given, when the caller chooses it. */
+    public String exampleContentTypeArgument() {
+        return multipleConsumesValue() ? ", request_content_type" : "";
+    }
+
+    /** The scope summary the README states for the operation, or none. */
+    public String scopeSummaryText() {
+        return is(decided().opHasScopeSummary()) ? RustTexts.text(decorators().get("scopeSummary")) : "none";
     }
 
     public boolean urlPagedFlag() {
@@ -528,8 +567,7 @@ public final class RustOperationView {
         final List<Map<String, Object>> arms = new ArrayList<>();
         for (final Object response : RustTexts.items(decorators().get("successResponses"))) {
             final Map<String, Object> row = RustTexts.copy(response);
-            row.put("range", when(is(row.get("isRange"))));
-            row.put("exact", when(!is(row.get("isRange"))));
+            row.put("pattern", is(row.get("isRange")) ? "200..=299" : RustTexts.text(row.get("statusCode")));
             arms.add(row);
         }
         return arms;
@@ -556,6 +594,33 @@ public final class RustOperationView {
     /** A cursor that is a string is cloned out of the options. */
     public boolean clonedCursor() {
         return is(RustTexts.copy(decorators().get("pagination")).get("cursorIsString"));
+    }
+
+    /** The clone a string cursor is taken with out of the options, empty for any other cursor. */
+    public String cursorCloneSuffix() {
+        return clonedCursor() ? ".clone()" : "";
+    }
+
+    /** The page key the paginator is typed with: the unit type for a URL page, else the cursor type. */
+    public String paginatorPageKey() {
+        return urlPagedValue()
+                ? "()"
+                : RustTexts.text(RustTexts.copy(decorators().get("pagination")).get("paginatorCursor"));
+    }
+
+    /** The constructors a paginator of a link or of a body is built with, in that order. */
+    public String paginatorConstructor() {
+        return (is(decided().pagingLink()) ? "of_link" : "") + (is(decided().pagingBody()) ? "of_next_url" : "");
+    }
+
+    /** The request source argument: the streamed body when there is one, else none. */
+    public String sourceArgument() {
+        return streamedBody() ? "request_source" : "None";
+    }
+
+    /** The untyped-stream argument of a JSON Lines or SSE call: true unless the items are typed. */
+    public String untypedStreamFlag() {
+        return is(decided().opStreamTyped()) ? "false" : "true";
     }
 
     private List<Object> optionsSlots(boolean required) {

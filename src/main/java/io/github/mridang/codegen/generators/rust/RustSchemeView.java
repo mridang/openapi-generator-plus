@@ -39,8 +39,7 @@ public final class RustSchemeView {
         for (final Object parameter : RustTexts.items(scheme.get("constructorParams"))) {
             final Map<String, Object> row = RustTexts.copy(parameter);
             final boolean credential = OptionalBlock.isSet(row.get("isCredential"));
-            row.put("credential", OptionalBlock.when(credential));
-            row.put("typed", OptionalBlock.when(!credential));
+            row.put("paramType", credential ? "Option<&str>" : RustTexts.text(row.get("type")));
             rows.add(row);
         }
         return rows;
@@ -83,6 +82,52 @@ public final class RustSchemeView {
             credentials += credential ? 1 : 0;
         }
         return rows;
+    }
+
+    /** The arguments of a call that passes every credential, as the text the call prints. */
+    public String explicitArgumentText() {
+        return argumentText(explicitArguments());
+    }
+
+    /** The arguments of a call that leaves every credential to the environment, as the text the call prints. */
+    public String bareArgumentText() {
+        return argumentText(bareArguments());
+    }
+
+    /** The arguments of a call that passes the first credential, as the text the call prints. */
+    public String mixedArgumentText() {
+        return argumentText(mixedArguments());
+    }
+
+    /** One argument per row, each followed by its separator: the list between the brackets of a call. */
+    private static String argumentText(List<Map<String, Object>> rows) {
+        final StringBuilder text = new StringBuilder();
+        for (final Map<String, Object> row : rows) {
+            text.append(argumentOf(row)).append(java.util.Objects.toString(row.get("separator"), ""));
+        }
+        return text.toString();
+    }
+
+    /** The literal of one argument: a passed credential, an unset one, or the host or callback URL. */
+    private static String argumentOf(Map<String, Object> row) {
+        if (OptionalBlock.isSet(row.get("explicitly"))) {
+            return "Some(\"explicit-" + java.util.Objects.toString(row.get("name"), "") + "\")";
+        }
+        if (OptionalBlock.isSet(row.get("unset"))) {
+            return "None";
+        }
+        if (OptionalBlock.isSet(row.get("hostUrl"))) {
+            return "\"https://api.example.com\"";
+        }
+        if (OptionalBlock.isSet(row.get("callbackUrl"))) {
+            return "\"https://app.example.com/callback\"";
+        }
+        return "";
+    }
+
+    /** The dead-code allowance of the helpers that only the common tests call, or nothing. */
+    public String allowDeadCode() {
+        return unusedHelpers() ? "    #[allow(dead_code)]\n" : "";
     }
 
 

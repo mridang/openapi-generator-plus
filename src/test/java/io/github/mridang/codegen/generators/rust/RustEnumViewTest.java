@@ -69,8 +69,8 @@ class RustEnumViewTest {
     @Test
     void theFirstMemberIsTheDefault() {
         final List<Map<String, Object>> members = view(enumOf("on", "off")).members();
-        assertEquals(YES, members.get(0).get("defaulted"));
-        assertEquals(NO, members.get(1).get("defaulted"));
+        assertEquals("#[default]\n    ", members.get(0).get("defaultAttribute"));
+        assertEquals("", members.get(1).get("defaultAttribute"));
     }
 
     @Test

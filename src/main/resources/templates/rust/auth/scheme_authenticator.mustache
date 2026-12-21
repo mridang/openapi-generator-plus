@@ -37,7 +37,7 @@ impl {{className}} {
     /// environment, or when the [`{{baseClass}}`] rejects a credential.
     pub fn new(
 {{#rust.parameters}}
-        {{name}}: {{#credential}}Option<&str>{{/credential}}{{#typed}}{{type}}{{/typed}},
+        {{name}}: {{{paramType}}},
 {{/rust.parameters}}
     ) -> Result<Self, crate::errors::configuration_exception::ConfigurationException> {
 {{#envParams}}

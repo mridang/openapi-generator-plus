@@ -131,6 +131,16 @@ class RustModelViewTest {
     }
 
     @Test
+    void theDeriveListsFollowTheFlags() {
+        final RustModelView view = view(struct(string(null)));
+        assertEquals("Eq, Hash, ", view.hashDerives());
+        assertEquals(
+                "Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize",
+                view.modelDerives());
+        assertEquals(false, view(struct(primitive("string", "password"))).modelDerives().contains("Debug"));
+    }
+
+    @Test
     void aStructWithoutDefaultsDerivesDefault() {
         final RustModelView view = view(struct(string(null)));
         assertEquals(YES, view.when().getOrDefault("defaultDerive", java.util.List.of()));
@@ -158,6 +168,16 @@ class RustModelViewTest {
     }
 
     @Test
+    void anOpenBytesAdditionalPropertyIsDecodedFromBase64() {
+        final Schema<?> open = struct(string(null));
+        open.setAdditionalProperties(primitive("string", "byte"));
+        assertEquals(", deserialize_with = \"super::base64_serde::map::deserialize\"", view(open).additionalPropertiesDeserializer());
+        final Schema<?> plain = struct(string(null));
+        plain.setAdditionalProperties(string(null));
+        assertEquals("", view(plain).additionalPropertiesDeserializer());
+    }
+
+    @Test
     void additionalPropertiesOpenTheStruct() {
         final Schema<?> open = struct(string(null));
         open.setAdditionalProperties(primitive("string", "byte"));
@@ -177,6 +197,7 @@ class RustModelViewTest {
         assertEquals(YES, view.when().getOrDefault("hasSecrets", List.of()));
         assertEquals(NO, view.unless().getOrDefault("hasSecrets", List.of()));
         assertEquals(YES, view.debugFields().get(0).get("masked"));
+        assertEquals("&\"***\"", view.debugFields().get(0).get("value"));
         assertEquals(YES, view(struct(string(null))).unless().getOrDefault("hasSecrets", List.of()));
     }
 
@@ -190,4 +211,11 @@ class RustModelViewTest {
         assertEquals("kind", view(io.github.mridang.codegen.generators.helpers.ModelFixtures
                 .oneOf("kind", ref("Left"), ref("Right"))).tagKey());
     }
+
+    @Test
+    void aSecretFieldIsShownAsMaskedAndAPlainOneByName() {
+        final RustModelView plain = view(struct(string(null)));
+        assertEquals("&self." + plain.declaredFields().get(0).name(), plain.debugFields().get(0).get("value"));
+    }
+
 }
