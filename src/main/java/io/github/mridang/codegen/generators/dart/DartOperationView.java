@@ -482,6 +482,11 @@ public final class DartOperationView {
         return pagination instanceof Map && OptionalBlock.isSet(((Map<?, ?>) pagination).get("nextUrlIsUri"));
     }
 
+    /** The accessor that turns a next URL typed as a Uri into the text the page fetch takes, empty otherwise. */
+    public String nextUrlAccessor() {
+        return nextUrlIsUri() ? "?.toString()" : "";
+    }
+
     /** Printed when the operation declares security schemes. */
     public boolean schemeSecured() {
         return op.hasAuthMethods;

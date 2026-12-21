@@ -108,8 +108,10 @@ class DartOperationViewTest {
   @Test
   void aNextUrlTypedAsAUriIsNoted() {
     assertThat(view.nextUrlIsUri()).isFalse();
+    assertThat(view.nextUrlAccessor()).isEmpty();
     deco.put("pagination", Map.of("nextUrlIsUri", true));
     assertThat(view.nextUrlIsUri()).isTrue();
+    assertThat(view.nextUrlAccessor()).isEqualTo("?.toString()");
   }
 
   @Test

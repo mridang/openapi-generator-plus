@@ -337,6 +337,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         super.processOpts();
 
         additionalProperties.put("dartTests", OptionalBlock.when(generateTests));
+        additionalProperties.put("dartTestsScope", testsScope(generateTests));
         additionalProperties.put("dartExamples", OptionalBlock.when(generateExamples));
         additionalProperties.put("dartHeader", new DartHeaderView(additionalProperties, docText()));
         packageName = getPropertyOrDefault("packageName", packageName);
@@ -1249,13 +1250,13 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         final boolean optionsAbsent = !Boolean.TRUE.equals(decided.paramOptionsRequired());
         out.put("dartUnguarded", OptionalBlock.when(unguarded));
         out.put("dartGuarded", OptionalBlock.when(!unguarded));
-        out.put("dartOptionsChecks", OptionalBlock.when(!unguarded && optionsAbsent));
+        out.put("dartOptionsGuard", optionsGuard(!unguarded && optionsAbsent));
         out.put("dartQueryLeads", OptionalBlock.when(!decided.queryContent()));
         final boolean formAbsent = Boolean.TRUE.equals(decided.optionsMayBeAbsent());
         out.put("dartFormUnguarded", OptionalBlock.when(p.required && !formAbsent));
         out.put("dartFormPresence", OptionalBlock.when(p.required && formAbsent));
         out.put("dartFormGuarded", OptionalBlock.when(!p.required));
-        out.put("dartFormOptionsChecks", OptionalBlock.when(!p.required && formAbsent));
+        out.put("dartFormOptionsGuard", optionsGuard(!p.required && formAbsent));
         out.put("dartFormAssignment", formValue(p, decided, wire, p.required ? plain : forced));
         out.put("dartDeepObjectReader", p.isArray ? "indexedObject" : "parameterObject");
         final String styledPath = decided.queryContent()
@@ -1762,6 +1763,16 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 .map(DocText.Escape.DARTDOC::apply)
                 .collect(Collectors.joining("\n"))
                 + (lines.endsWith("\n") ? "\n" : ""));
+    }
+
+    /** The null check that opens a parameter's guard in the operation prelude, empty when the check is not needed. */
+    static String optionsGuard(final boolean guarded) {
+        return guarded ? "options != null && " : "";
+    }
+
+    /** The words that name the test directory in the analysis options comment, empty when there are no tests. */
+    static String testsScope(final boolean tests) {
+        return tests ? " and test/" : "";
     }
 
     /** Escapes text for the inside of a single-quoted Dart string literal. */

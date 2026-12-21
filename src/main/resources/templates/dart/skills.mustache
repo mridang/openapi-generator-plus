@@ -338,7 +338,7 @@ import 'package:{{packageName}}/{{packageName}}.dart';
 
 ### Credentials per security scheme
 
-{{clientClassName}} takes one optional credential for each security scheme of the API, named after the scheme{{#dartSchemeNotes}}: `{{#names}}{{paramName}}{{#continues}}`, `{{/continues}}{{/names}}`{{/dartSchemeNotes}}. Each operation uses the credential of the scheme its spec names; there is no per-call override. An optional `authenticator` serves any operation no scheme credential matches. The client is refused when it gets no credential at all.
+{{clientClassName}} takes one optional credential for each security scheme of the API, named after the scheme{{dartSchemeNotesColon}}. Each operation uses the credential of the scheme its spec names; there is no per-call override. An optional `authenticator` serves any operation no scheme credential matches. The client is refused when it gets no credential at all.
 
 ## Per-call options
 

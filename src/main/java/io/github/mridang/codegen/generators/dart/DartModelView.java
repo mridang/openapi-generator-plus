@@ -93,7 +93,7 @@ public final class DartModelView {
         describe(out);
         out.put("arity", view.arity());
         out.put("functionStem", view.functionStem());
-        out.put("singles", OptionalBlock.when(view.single()));
+        out.put("singleComma", view.single() ? "," : "");
         final List<Map<String, Object>> fields = new ArrayList<>();
         final List<Map<String, Object>> coded = new ArrayList<>();
         final List<DecidedModel.Field> declared = view.fields();
@@ -132,8 +132,7 @@ public final class DartModelView {
         final Map<String, Object> out = new HashMap<>();
         out.put("typeName", view.typeName());
         out.put("rawType", view.rawType());
-        out.put("textValued", OptionalBlock.when(view.stringValued()));
-        out.put("otherValued", OptionalBlock.when(!view.stringValued()));
+        out.put("toStringExpression", view.stringValued() ? "value" : "value.toString()");
         final List<Map<String, Object>> members = new ArrayList<>();
         for (final DecidedModel.Member member : view.members()) {
             final Map<String, Object> row = new HashMap<>();

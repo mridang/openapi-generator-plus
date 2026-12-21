@@ -55,8 +55,7 @@ class DartModelViewTest {
     Map<String, Object> declared = only(view.enumerations());
     assertThat((List<?>) declared.get("members")).hasSize(2);
     assertThat(declared)
-        .containsEntry("textValued", List.of(true))
-        .containsEntry("otherValued", List.of())
+        .containsEntry("toStringExpression", "value")
         .containsEntry("undescribed", List.of(true));
     assertThat(view.objects()).isEmpty();
     assertThat(view.tuples()).isEmpty();
@@ -308,7 +307,7 @@ class DartModelViewTest {
     pair.addExtension("x-generator-tuple", true);
     DartModelView view = view(decide(props("Pair", pair), "Pair"), new CodegenModel());
     Map<String, Object> tuple = only(view.tuples());
-    assertThat(tuple).containsEntry("arity", 2).containsEntry("singles", List.of());
+    assertThat(tuple).containsEntry("arity", 2).containsEntry("singleComma", "");
     assertThat(tuple.get("tupleFields")).isEqualTo(List.of(
         Map.of("typeText", "String", "separator", ", "), Map.of("typeText", "int", "separator", "")));
     assertThat((List<?>) tuple.get("codedFields")).hasSize(2);
@@ -363,7 +362,16 @@ class DartModelViewTest {
     Schema<?> single = object(props("item0", string(null)), "item0");
     single.addExtension("x-generator-tuple", true);
     Map<String, Object> tuple = only(view(decide(props("One", single), "One"), new CodegenModel()).tuples());
-    assertThat(tuple).containsEntry("arity", 1).containsEntry("singles", List.of(true));
+    assertThat(tuple).containsEntry("arity", 1).containsEntry("singleComma", ",");
+  }
+
+  @Test
+  void aNumberEnumWritesItsValueAsANumber() {
+    Schema<Object> levels = new Schema<>();
+    levels.setType("integer");
+    levels.setEnum(List.<Object>of(1, 2));
+    DartModelView view = view(decide(props("Level", levels), "Level"), new CodegenModel());
+    assertThat(only(view.enumerations())).containsEntry("toStringExpression", "value.toString()");
   }
 
   @Test
