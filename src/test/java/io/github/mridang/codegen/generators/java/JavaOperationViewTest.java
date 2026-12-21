@@ -418,6 +418,27 @@ class JavaOperationViewTest {
     }
 
     @Test
+    @DisplayName("the result is named by its type, or as no body when the operation returns nothing")
+    void theResultIsNamedByItsType() {
+        assertEquals("no body", view.resultDoc());
+        operation.returnType = "Pet";
+        assertEquals("{@code Pet}", view.resultDoc());
+    }
+
+    @Test
+    @DisplayName("the declared options are described by the parameters they carry")
+    void theDeclaredOptionsAreDescribedByTheirParameters() {
+        assertEquals("options for query, header, form, and cookie parameters", view.declaredOptionsDoc());
+    }
+
+    @Test
+    @DisplayName("the settings options are described by the per-call settings they carry")
+    void theSettingsOptionsAreDescribedBySettings() {
+        assertEquals("options carrying the per-call timeout, retry count, headers and raw query",
+                view.settingsOptionsDoc());
+    }
+
+    @Test
     @DisplayName("a part without nested encoding passes null, not a nested call")
     void aPartWithoutNestedEncodingPassesNull() {
         assertEquals("null", JavaOperationView.nestedExpression(null));

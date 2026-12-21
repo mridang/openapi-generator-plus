@@ -120,6 +120,11 @@ public final class JavaOperationView {
         return call().callStreamsBinary() ? "invokeApiForStream" : "invokeApiForResult";
     }
 
+    /** The result as the documentation names it: its type in code, or {@code no body} when there is none. */
+    public String resultDoc() {
+        return returning() ? "{@code " + operation.returnType + "}" : "no body";
+    }
+
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
         return io.github.mridang.codegen.generators.DecidedFlags.when(call(), operation, this);
@@ -166,6 +171,16 @@ public final class JavaOperationView {
     /** One item when the options object exists only for the per-call settings. */
     public boolean settingsOptions() {
         return !hasDeclaredOptions() && OptionalBlock.isSet(decorators().get("optionsForEveryOperation"));
+    }
+
+    /** The description of the options parameter when the operation declares parameters that travel on it. */
+    public String declaredOptionsDoc() {
+        return "options for query, header, form, and cookie parameters";
+    }
+
+    /** The description of the options parameter when it carries only the per-call settings. */
+    public String settingsOptionsDoc() {
+        return "options carrying the per-call timeout, retry count, headers and raw query";
     }
 
     @SuppressWarnings("unchecked")

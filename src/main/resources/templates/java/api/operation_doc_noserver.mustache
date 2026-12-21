@@ -13,7 +13,7 @@
 {{>api/operation_doc_args}}
 {{>api/operation_doc_options}}
 {{#vendorExtensions.javaOp.when.returning}}
-     * @return {@code {{{returnType}}}}
+     * @return {{{vendorExtensions.javaOp.resultDoc}}}
 {{/vendorExtensions.javaOp.when.returning}}
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
