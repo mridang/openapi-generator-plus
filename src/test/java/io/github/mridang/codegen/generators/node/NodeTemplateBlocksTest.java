@@ -59,6 +59,17 @@ class NodeTemplateBlocksTest {
         assertEquals(List.of(), data.get("optionsBarrelBlocks"));
         assertEquals("'shop'", data.get("npmNameLiteral"));
         assertEquals("'1.0.0'", data.get("packageVersionLiteral"));
+        assertEquals(" examples examples-run", data.get("makefileExampleTargets"));
+        assertEquals(", \"examples\"", data.get("jestExcludedExamples"));
+    }
+
+    @Test
+    void projectBlocksAreEmptyWhenExamplesAndTestsAreOff() {
+        Map<String, Object> data = new HashMap<>(Map.of("generateExamples", false, "generateTests", false));
+        NodeTemplateBlocks.putProjectBlocks(data, v -> "'" + v + "'");
+        assertEquals(List.of(), data.get("exampleBlocks"));
+        assertEquals(List.of(), data.get("testBlocks"));
+        assertEquals("", data.get("lintedDirsSuffix"));
         assertEquals("", data.get("makefileExampleTargets"));
         assertEquals("", data.get("jestExcludedExamples"));
     }

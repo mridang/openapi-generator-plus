@@ -100,13 +100,13 @@ class NodeOperationBlocksTest {
 
     @Test
     void theDeprecationMarksFollowTheFlags() {
-        assertEquals("  /** @deprecated This operation is deprecated. */\n", NodeOperationBlocks.deprecationLine(true));
-        assertEquals("", NodeOperationBlocks.deprecationLine(false));
+        assertEquals("  /** @deprecated This operation is deprecated. */\n  ", NodeOperationBlocks.deprecationLine(true));
+        assertEquals("  ", NodeOperationBlocks.deprecationLine(false));
         assertEquals(" (deprecated)", NodeOperationBlocks.deprecatedNote(true));
         assertEquals("", NodeOperationBlocks.deprecatedNote(false));
         final CodegenOperation op = new CodegenOperation();
         op.isDeprecated = true;
-        assertEquals("  /** @deprecated This operation is deprecated. */\n",
+        assertEquals("  /** @deprecated This operation is deprecated. */\n  ",
                 view(op, Map.of()).get("deprecationLine"));
     }
 

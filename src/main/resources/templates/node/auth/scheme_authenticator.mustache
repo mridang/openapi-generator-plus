@@ -20,7 +20,7 @@ export class {{className}} extends {{baseClass}} {
   static readonly METADATA_URL = {{{oauth2MetadataUrlLiteral}}};
 
 {{/metadataUrlBlocks}}
-  constructor({{#parameterRows}}{{name}}{{{optionalMark}}}:{{{type}}}{{separator}}{{/parameterRows}}) {
+  constructor({{#parameterRows}}{{name}}{{{optionalMark}}}: {{{type}}}{{separator}}{{/parameterRows}}) {
     super({{#superItems}}{{item}}{{separator}}{{/superItems}});
   }
 }
