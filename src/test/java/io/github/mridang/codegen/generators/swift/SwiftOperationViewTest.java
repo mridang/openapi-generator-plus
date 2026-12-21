@@ -212,6 +212,20 @@ class SwiftOperationViewTest {
     }
 
     @Test
+    void aProtocolRequirementCarriesTheContentTypeOnlyWhenTheCallerChoosesIt() {
+        assertEquals("", view.requestContentTypeRequirement());
+        decorators.put("hasMultipleConsumes", true);
+        assertEquals(", requestContentType: String?", view.requestContentTypeRequirement());
+    }
+
+    @Test
+    void theExtensionPassesNilForTheContentTypeOnlyWhenTheCallerChoosesIt() {
+        assertEquals("", view.requestContentTypeNil());
+        decorators.put("hasMultipleConsumes", true);
+        assertEquals(", requestContentType: nil", view.requestContentTypeNil());
+    }
+
+    @Test
     void aReturnClauseNamesTheReturnTypeOnlyWhenThereIsOne() {
         assertEquals("", view.returnClause());
         operation.returnType = "Pet";

@@ -219,6 +219,16 @@ public final class SwiftOperationView {
         return OptionalBlock.isSet(decorators.get("hasMultipleConsumes")) ? ", requestContentType: requestContentType" : "";
     }
 
+    /** The request content type requirement of a protocol, when the caller chooses the type; nothing otherwise. */
+    public String requestContentTypeRequirement() {
+        return OptionalBlock.isSet(decorators.get("hasMultipleConsumes")) ? ", requestContentType: String?" : "";
+    }
+
+    /** The argument the extension passes for the content type it leaves out: nil when the caller chooses it. */
+    public String requestContentTypeNil() {
+        return OptionalBlock.isSet(decorators.get("hasMultipleConsumes")) ? ", requestContentType: nil" : "";
+    }
+
     /** One item when the request has neither a body nor form fields. */
     public boolean bodylessRequests() {
         return !operation.getHasFormParams() && operation.bodyParam == null;
