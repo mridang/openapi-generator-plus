@@ -1188,6 +1188,24 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 **Consequences.** Large specifications only. The peak memory of the largest crate is about 4.5 GB. `cargo fmt --all` formats the workspace. Unit tests in `RustModelChunksTest` and `RustWorkspaceLayoutTest`.
 
+## D301: The C# SDK builds for Blazor WebAssembly and WASI, and its browser transport follows D299
+
+**Context.** [#512](https://github.com/mridang/openapi-generator-plus/issues/512) asks for the C# SDK to be built for WebAssembly, as Go, Rust and Dart already are. The committed golden compiled for `browser-wasm` and `wasi-wasm`, and a Blazor WebAssembly app built against it, with no change, because .NET compiles to the same IL and reference assemblies on every target. The compile does not show the browser problem: the platform analyzer (CA1416) reports that the browser does not provide the proxy, the custom root and certificate-validation handler, the redirect and cookie policy of `HttpClientHandler`, `BrotliStream`, `X509Chain.Build` and MD5 (digest authentication). A call to one of them throws `PlatformNotSupportedException` at run time, so a clean build does not prove the browser works.
+
+**Decision.** The browser transport is the one D299 describes. On `OperatingSystem.IsBrowser()` the client is `new HttpClient()` with the browser's own handler and no handler configuration. A proxy, a custom CA bundle or disabled TLS verification is refused when the options are built, with an `ArgumentException` whose message is the same as the Dart and Rust refusals. The SDK sends no `Accept-Encoding` of its own, passes on a body the browser has decoded, and leaves redirects and cookies to the browser. Digest authentication computes MD5 in managed code (RFC 1321), because the browser has no MD5. The guards are run-time checks, not compile-time symbols, because a consumer compiles the SDK once for its own target. The public API does not change; every change is `internal` or `private`.
+
+WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but the analyzer reports `BrotliStream` and `System.Net.Mime.ContentType` as unsupported on WASI, so the HTTP transport is not supported there.
+
+**Consequences.** `CSharpWasmSpec` runs the browser analyzer over the SDK and builds a Blazor WebAssembly app and a WASI console app against it. It is opt-in with `-Dwasm.csharp=true` and is never enabled in CI, because the .NET WebAssembly workloads are large. Running the SDK in a browser is not tested. The Rust and Dart transports are unchanged.
+
+## D302: The Java SDK builds with GraalVM native-image, and its reflection metadata covers every class Jackson and the codecs load
+
+**Context.** [#514](https://github.com/mridang/openapi-generator-plus/issues/514) asked whether the Java SDK builds ahead of time with GraalVM native-image and whether Graal's experimental wasm backend builds it. The reflection metadata the generator shipped listed the models and their inline enums only. A native binary of the petstore then failed at run time: Jackson could not find the `build` method of a model's nested `Builder`, could not construct a nested tuple or union codec, and `Class.forName` of the zstd codec loaded its native library, whose failure is a `LinkageError` and not the `ClassNotFoundException` the code caught, so a client crashed on its first request.
+
+**Decision.** The reflection metadata registers, for every model, its nested `Builder`; for a tuple, its serializer and deserializer; for a union that is not a discriminated base and does not extend its variants, its deserializer; and the optional brotli and zstd codec classes. A codec whose class or native library cannot load is unavailable: the client does not advertise it and a response in that encoding fails with the usual unavailable-library error, whether the failure is a `ClassNotFoundException` or a `LinkageError`. `JavaGraalWasmSpec` builds the petstore with native-image and runs the binary, opt-in with `-Dwasm.graal=true`.
+
+**Consequences.** Native-image works for the SDK's own types. zstd is not available in a native image, because its native library cannot be loaded there. The Graal wasm backend (`native-image --tool:svm-wasm`, Oracle GraalVM 25, binaryen 120) builds a program that uses only the models and the object mapper, and it does not build the client: it cannot analyse `Thread.isInterrupted` reached through the JDK's HTTP client and its threads. That failure is Graal's, is recorded on #514, and does not block. No public type or signature changes.
+
 ## Decision numbers in use
 
-D293 and D301 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293 and D303 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

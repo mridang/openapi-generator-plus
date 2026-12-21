@@ -8,7 +8,7 @@ The java generator (`java-plus`) emits a Maven project for Java 21 or newer (the
 - [Repository root rules](../../../../../../../../../AGENTS.md).
 - Codegen class: [BetterJavaCodegen.java](BetterJavaCodegen.java).
 - Templates: `src/main/resources/templates/java/` (the pointer file there leads back to this one).
-- Spec classes: `src/spec/java/io/github/mridang/codegen/spec/java/` (`JavaSpec`, `JavaBuildSpec`, `JavaClientSpec`, `JavaStaticAnalysisSpec`, `JavaRewriteSpec`, `JavaFormattingSpec`, `JavaReservedWordsSpec`).
+- Spec classes: `src/spec/java/io/github/mridang/codegen/spec/java/` (`JavaSpec`, `JavaBuildSpec`, `JavaClientSpec`, `JavaStaticAnalysisSpec`, `JavaRewriteSpec`, `JavaFormattingSpec`, `JavaReservedWordsSpec`, `JavaGraalWasmSpec`, opt-in with `-Dwasm.graal=true`).
 - Golden: `src/spec/resources/generated/java/` (never hand-edit; regenerate).
 
 ## Layout

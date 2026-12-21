@@ -146,4 +146,18 @@ class JavaFilesViewTest {
         assertEquals(List.of(), view.reflected());
         assertEquals(List.of(), view.constrained());
     }
+
+    @Test
+    void aModelWithoutADecisionIsReflectedWithoutABuilderAndEveryRowEndsWithAComma() {
+        final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+        model.classname = "Pet";
+        final org.openapitools.codegen.model.ModelMap entry = new org.openapitools.codegen.model.ModelMap();
+        entry.setModel(model);
+        data.put("models", List.of(entry));
+        final List<Map<String, Object>> rows = view.reflected();
+        assertEquals(1, rows.size());
+        assertEquals("Pet", rows.get(0).get("classname"));
+        assertEquals(List.of(), rows.get(0).get("nestedClasses"));
+        assertEquals(",\n", rows.get(0).get("end"));
+    }
 }

@@ -225,6 +225,32 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             return;
         }
 
+        if (OperatingSystem.IsBrowser())
+        {
+            /* On the web the browser's fetch owns the proxy, the TLS roots, the
+               redirects, the cookies and the content decoding (D299). A setting
+               fetch cannot honour is refused here, when the options are built,
+               with the same message as the other web transports. */
+            if (
+                transportOptions.Proxy != null
+                || transportOptions.CaCertPath != null
+                || !transportOptions.VerifySsl
+            )
+            {
+                throw new ArgumentException(
+                    "proxy routing, a custom CA certificate, and disabling TLS verification require a native runtime; this build is running on the web (fetch). Configure these on a native deployment or via your platform instead.",
+                    nameof(transportOptions)
+                );
+            }
+            _httpClient = new HttpClient();
+            if (transportOptions.Timeout.HasValue)
+            {
+                _httpClient.Timeout = Timeout.InfiniteTimeSpan;
+            }
+            ProxyAuthorizationHeader = null;
+            return;
+        }
+
         HttpClientHandler handler = new()
         {
             AutomaticDecompression = DecompressionMethods.None,
@@ -288,12 +314,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             }
             if (transportOptions.VerifySsl)
             {
-                handler.ServerCertificateCustomValidationCallback = (
-                    _,
-                    cert,
-                    serverChain,
-                    sslPolicyErrors
-                ) => IsTrustedByPinnedRoots(cert, serverChain, sslPolicyErrors, caCerts);
+                handler.ServerCertificateCustomValidationCallback = PinnedRootsValidator(caCerts);
             }
         }
         if (!transportOptions.VerifySsl)
@@ -904,8 +925,9 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             mergedHeaders["X-Request-ID"] = Guid.NewGuid().ToString();
         }
 
-        if (!HasHeader(mergedHeaders, "Accept-Encoding"))
+        if (!HasHeader(mergedHeaders, "Accept-Encoding") && !OperatingSystem.IsBrowser())
         {
+            /* The browser advertises its own encodings and decodes the body (D299). */
             /* D205: a registered decoder decodes a whole buffered body, so a streamed call
                advertises only the built-in codecs. */
             mergedHeaders["Accept-Encoding"] = streamed ? BuiltInEncodings() : SupportedEncodings();
@@ -1828,6 +1850,14 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         {
             return source;
         }
+        if (OperatingSystem.IsBrowser())
+        {
+            /* The browser has already decoded a body it knows (D299), so it is
+               passed on unchanged; any other coding is still refused. */
+            return codings[0].ToUpperInvariant() is "GZIP" or "X-GZIP" or "DEFLATE" or "BR"
+                ? source
+                : throw new NotSupportedException($"Unsupported Content-Encoding '{codings[0]}'");
+        }
         return codings[0].ToUpperInvariant() switch
         {
             "GZIP" or "X-GZIP" => new GZipStream(
@@ -1913,11 +1943,28 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <summary>
+    /// The server certificate check of a custom CA bundle: the certificate must chain to one of its roots.
+    /// </summary>
+    [System.Runtime.Versioning.UnsupportedOSPlatform("browser")]
+    private static Func<
+        HttpRequestMessage,
+        X509Certificate2?,
+        X509Chain?,
+        System.Net.Security.SslPolicyErrors,
+        bool
+    > PinnedRootsValidator(X509Certificate2Collection caCerts)
+    {
+        return (_, cert, serverChain, sslPolicyErrors) =>
+            IsTrustedByPinnedRoots(cert, serverChain, sslPolicyErrors, caCerts);
+    }
+
+    /// <summary>
     /// Whether a server certificate chains to one of the pinned CA certificates.
     /// The pinned roots replace the system trust store: a certificate the system
     /// would accept is refused unless it chains to a pinned root. Host name
     /// verification still applies.
     /// </summary>
+    [System.Runtime.Versioning.UnsupportedOSPlatform("browser")]
     internal static bool IsTrustedByPinnedRoots(
         X509Certificate2? cert,
         X509Chain? serverChain,
@@ -2697,6 +2744,15 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                 }
                 current = decoded;
                 continue;
+            }
+            if (OperatingSystem.IsBrowser())
+            {
+                /* The browser has already decoded a built-in codec (D299). */
+                if (coding is "GZIP" or "X-GZIP" or "DEFLATE" or "BR")
+                {
+                    continue;
+                }
+                throw new NotSupportedException($"Unsupported Content-Encoding '{encoding}'");
             }
             /* A non-empty gzip body is at least 18 bytes (a 10-byte header and an
              * 8-byte trailer). A shorter one is a truncated stream, which GZipStream

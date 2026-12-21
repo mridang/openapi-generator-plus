@@ -25,7 +25,7 @@ Generates a Swift package (`swift-plus`, class `BetterSwiftCodegen`): `Sources/<
 | `templates/swift/event_stream.mustache`, `json_lines_stream.mustache`, `sse_stream.mustache`, `server_sent_event.mustache`, `stream_options.mustache` | The line reader and SSE parser, `JsonLinesStream<T>`, `SseStream<T>`, `ServerSentEvent<T>`, `StreamOptions` | JSON Lines and server-sent events |
 | `templates/swift/object_serializer.mustache`, `value_serializer.mustache` | JSON serialisation and parameter styles | wire encoding |
 | `templates/swift/models/model.mustache` | structs, unions, `init(from:)`/`encode(to:)` | models |
-| `templates/swift/test/**` | generated Swift Testing sources | generated tests |
+| `templates/swift/test/**` | generated Swift Testing sources. A parameterised argument that holds a control character XML forbids (NUL, VT, FF, and the rest below U+0020 bar tab, LF and CR) is wrapped in `XMLSafeArgument("label", "raw value")` (`TestContainersHelper.mustache`), because Swift Testing writes the argument into the xunit name; `NoMocksInTemplatesTest.swiftTestArgumentsCarryNoXmlForbiddenCharacter` fails when one is not | generated tests |
 | `templates/swift/call_hook.mustache`, `call_info.mustache`, `call_outcome.mustache`, `call_hook_recipe.mustache` | The call hook types, and the OpenTelemetry recipe partial shared by the README and `test/CallHookRecipeTests.mustache` | the hook API, the recipe |
 | `templates/swift/readme.mustache`, `skills.mustache` | README and SKILLS.md | docs |
 | `templates/swift/package_swift.mustache`, `makefile.mustache`, `swift_format_json.mustache`, `swiftlint_yml.mustache` | package manifest and tooling config | build and lint settings |

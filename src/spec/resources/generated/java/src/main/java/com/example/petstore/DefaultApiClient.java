@@ -627,7 +627,7 @@ public final class DefaultApiClient implements ApiClient {
   private static void requireCodecClass(String encoding, String className) throws IOException {
     try {
       Class.forName(className);
-    } catch (ClassNotFoundException e) {
+    } catch (ClassNotFoundException | LinkageError e) {
       throw new IOException(
           "Received a "
               + encoding
@@ -661,7 +661,7 @@ public final class DefaultApiClient implements ApiClient {
         throw io;
       }
       throw new IOException("Failed to decode " + encoding + "-encoded response", cause);
-    } catch (ReflectiveOperationException e) {
+    } catch (ReflectiveOperationException | LinkageError e) {
       throw new IOException(
           "Received a "
               + encoding
@@ -2404,7 +2404,7 @@ public final class DefaultApiClient implements ApiClient {
                   .newInstance(new ByteArrayInputStream(data))) {
         return readCapped(in, limit);
       }
-    } catch (ClassNotFoundException e) {
+    } catch (ClassNotFoundException | LinkageError e) {
       throw new IOException(
           "Received a "
               + encoding
@@ -2445,13 +2445,13 @@ public final class DefaultApiClient implements ApiClient {
     try {
       Class.forName("org.brotli.dec.BrotliInputStream");
       sb.append(", br");
-    } catch (ClassNotFoundException ignored) {
+    } catch (ClassNotFoundException | LinkageError ignored) {
       /* Optional brotli dependency absent; do not advertise "br". */
     }
     try {
       Class.forName("com.github.luben.zstd.Zstd");
       sb.append(", zstd");
-    } catch (ClassNotFoundException ignored) {
+    } catch (ClassNotFoundException | LinkageError ignored) {
       /* Optional zstd dependency absent; do not advertise "zstd". */
     }
     return sb.toString();

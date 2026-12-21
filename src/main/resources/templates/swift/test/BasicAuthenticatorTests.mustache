@@ -48,16 +48,16 @@ import Testing
 
     /* Each rejection names the offending field exactly. */
     @Test(arguments: [
-        ("alice\r\n", "s3cret", "Basic auth username must not contain CR, LF, or NUL characters"),
-        ("alice", "s3c\u{0}ret", "Basic auth password must not contain CR, LF, or NUL characters"),
-        ("alice", "s3c\nret", "Basic auth password must not contain CR, LF, or NUL characters"),
-        ("ali:ce", "s3cret", "Basic auth username must not contain ':' (RFC 7617 \u{A7}2)"),
+        ("alice\r\n", XMLSafeArgument("plain password, CRLF in username", "s3cret"), "Basic auth username must not contain CR, LF, or NUL characters"),
+        ("alice", XMLSafeArgument("NUL in password", "s3c\u{0}ret"), "Basic auth password must not contain CR, LF, or NUL characters"),
+        ("alice", XMLSafeArgument("LF in password", "s3c\nret"), "Basic auth password must not contain CR, LF, or NUL characters"),
+        ("ali:ce", XMLSafeArgument("plain password, colon in username", "s3cret"), "Basic auth username must not contain ':' (RFC 7617 \u{A7}2)"),
     ])
     // bhv: errors081
-    func testACredentialRefusedAtConstructionNamesWhetherTheUsernameOrPasswordIsWrong(username: String, password: String, message: String) {
+    func testACredentialRefusedAtConstructionNamesWhetherTheUsernameOrPasswordIsWrong(username: String, password: XMLSafeArgument, message: String) {
         #expect(throws: ConfigurationException.invalidArgument(message)) {
             _ = try BasicAuthenticator(
-                host: "https://api.example.com", username: username, password: password)
+                host: "https://api.example.com", username: username, password: password.value)
         }
     }
 
@@ -107,17 +107,17 @@ import Testing
      * §2): each is rejected at construction with
      * ConfigurationException.invalidArgument, never a trap. */
     @Test(arguments: [
-        ("alice\r\n", "s3cret"),
-        ("alice", "s3c\u{0}ret"),
-        ("ali:ce", "s3cret"),
+        ("alice\r\n", XMLSafeArgument("plain password, CRLF in username", "s3cret")),
+        ("alice", XMLSafeArgument("NUL in password", "s3c\u{0}ret")),
+        ("ali:ce", XMLSafeArgument("plain password, colon in username", "s3cret")),
     ])
     // bhv: langswift016
-    func testBasicCredentialsThatCannotBeEncodedAreRejectedWhenTheAuthenticatorIsBuilt(username: String, password: String) {
+    func testBasicCredentialsThatCannotBeEncodedAreRejectedWhenTheAuthenticatorIsBuilt(username: String, password: XMLSafeArgument) {
         let error = #expect(throws: ConfigurationException.self) {
             _ = try BasicAuthenticator(
                 host: "https://api.example.com",
                 username: username,
-                password: password
+                password: password.value
             )
         }
         guard case .invalidArgument? = error else {
@@ -414,18 +414,18 @@ import Testing
     /* An empty username, a line break or NUL in either field, or a double quote
      * in the username fails at construction, and the string form masks the password. */
     @Test(arguments: [
-        ("", "pw", "Digest username must not be empty"),
-        ("ali\nce", "pw", "Digest credentials must not contain a line break or NUL"),
-        ("alice", "p\rw", "Digest credentials must not contain a line break or NUL"),
-        ("alice", "p\u{0}w", "Digest credentials must not contain a line break or NUL"),
-        ("ali\"ce", "pw", "Digest username must not contain a double quote"),
+        ("", XMLSafeArgument("plain password, empty username", "pw"), "Digest username must not be empty"),
+        ("ali\nce", XMLSafeArgument("plain password, LF in username", "pw"), "Digest credentials must not contain a line break or NUL"),
+        ("alice", XMLSafeArgument("CR in password", "p\rw"), "Digest credentials must not contain a line break or NUL"),
+        ("alice", XMLSafeArgument("NUL in password", "p\u{0}w"), "Digest credentials must not contain a line break or NUL"),
+        ("ali\"ce", XMLSafeArgument("plain password, quote in username", "pw"), "Digest username must not contain a double quote"),
     ])
     // bhv: authdigest706
     func testDigestCredentialsAreCheckedAtConstruction(
-        username: String, password: String, message: String
+        username: String, password: XMLSafeArgument, message: String
     ) throws {
         #expect(throws: ConfigurationException.invalidArgument(message)) {
-            _ = try DigestAuthenticator(host: "https://api.example.com", username: username, password: password)
+            _ = try DigestAuthenticator(host: "https://api.example.com", username: username, password: password.value)
         }
         let auth = try DigestAuthenticator(host: "https://api.example.com", username: "alice", password: "s3cret")
         #expect(String(describing: auth) == "DigestAuthenticator(host: https://api.example.com, username: alice, password: ***)")

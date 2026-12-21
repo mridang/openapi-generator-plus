@@ -169,12 +169,12 @@ import Testing
 
     /* F-A5-04: a token that would inject a header is rejected with
      * ConfigurationException.invalidArgument, never a trap, and is not stored. */
-    @Test(arguments: ["tok\r\nInjected: yes", "ñoño", "tok\u{0}"])
+    @Test(arguments: [XMLSafeArgument("CRLF injected", "tok\r\nInjected: yes"), XMLSafeArgument("non-ASCII", "ñoño"), XMLSafeArgument("NUL", "tok\u{0}")])
     // bhv: authoauthtwoimplicit013
-    func testThrowsWhenAccessTokenSetToEmpty(token: String) async {
+    func testThrowsWhenAccessTokenSetToEmpty(token: XMLSafeArgument) async {
         let auth = createAuthenticator()
         let error = #expect(throws: ConfigurationException.self) {
-            try auth.setAccessToken(token)
+            try auth.setAccessToken(token.value)
         }
         guard case .invalidArgument? = error else {
             Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")

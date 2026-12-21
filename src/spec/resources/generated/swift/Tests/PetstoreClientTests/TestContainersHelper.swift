@@ -13,12 +13,29 @@ import NIOHTTP1
 import NIOPosix
 import NIOSSL
 import TestcontainersCore
+import Testing
 
 @testable import PetstoreClient
 
 #if canImport(FoundationNetworking)
   import FoundationNetworking
 #endif
+
+/* A parameterised argument whose raw value may hold a character XML forbids (NUL, VT, FF). Swift
+ * Testing writes an argument's description into the xunit test-case name, so the name carries an
+ * ASCII label and the raw value travels in `value`. */
+struct XMLSafeArgument: Sendable, CustomStringConvertible, CustomTestStringConvertible {
+  let label: String
+  let value: String
+
+  init(_ label: String, _ value: String) {
+    self.label = label
+    self.value = value
+  }
+
+  var description: String { label }
+  var testDescription: String { label }
+}
 
 #if canImport(Glibc)
   import Glibc
