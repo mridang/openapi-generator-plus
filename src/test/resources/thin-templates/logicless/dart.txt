@@ -430,16 +430,13 @@ loop vendorExtensions.dartOp.leadingPageArguments
 loop vendorExtensions.dartOp.leadingParameters
 loop vendorExtensions.dartOp.mediaRangePrefixes
 loop vendorExtensions.dartOp.namedExampleDocs
-loop vendorExtensions.dartOp.nextUrlIsUri
 loop vendorExtensions.dartOp.notesDocs
 loop vendorExtensions.dartOp.operationExampleDocs
 loop vendorExtensions.dartOp.ownItemDecoders
 loop vendorExtensions.dartOp.parameterDocs
-loop vendorExtensions.dartOp.rawBody
 loop vendorExtensions.dartOp.requirementAuth
 loop vendorExtensions.dartOp.responseSummaryDocs
 loop vendorExtensions.dartOp.returnDeserializers
-loop vendorExtensions.dartOp.returning
 loop vendorExtensions.dartOp.schemeAuth
 loop vendorExtensions.dartOp.scopeNotes
 loop vendorExtensions.dartOp.successRows

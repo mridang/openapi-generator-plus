@@ -180,9 +180,9 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.decided.unless.opHasMultipleConsumes}}
       contentType: '{{{vendorExtensions.op.effectiveConsumes}}}',
 {{/vendorExtensions.decided.unless.opHasMultipleConsumes}}
-{{#vendorExtensions.dartOp.rawBody}}
+{{#vendorExtensions.dartOp.when.rawBody}}
       rawBody: true,
-{{/vendorExtensions.dartOp.rawBody}}
+{{/vendorExtensions.dartOp.when.rawBody}}
 {{#vendorExtensions.dartOp.when.opStreamRecordSeparated}}
       recordSeparated: true,
 {{/vendorExtensions.dartOp.when.opStreamRecordSeparated}}
@@ -258,7 +258,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.dartOp.when.deprecatedFlag}}
   @override
   Future<{{{vendorExtensions.dartOp.resultType}}}> {{operationId}}({{{vendorExtensions.dartOp.parameters}}}{{#vendorExtensions.decided.when.opHasMultipleConsumes}}, [String? requestContentType]{{/vendorExtensions.decided.when.opHasMultipleConsumes}}) async {
-{{#vendorExtensions.dartOp.returning}}
+{{#vendorExtensions.dartOp.when.returning}}
     final result = await {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.dartOp.argumentNames}}}{{#vendorExtensions.decided.when.opHasMultipleConsumes}}, requestContentType{{/vendorExtensions.decided.when.opHasMultipleConsumes}});
     final data = result.data;
     if (data == null) {
@@ -275,7 +275,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
       );
     }
     return data;
-{{/vendorExtensions.dartOp.returning}}
+{{/vendorExtensions.dartOp.when.returning}}
 {{#vendorExtensions.dartOp.when.returningNothingFlag}}
     await {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.dartOp.argumentNames}}}{{#vendorExtensions.decided.when.opHasMultipleConsumes}}, requestContentType{{/vendorExtensions.decided.when.opHasMultipleConsumes}});
 {{/vendorExtensions.dartOp.when.returningNothingFlag}}
@@ -332,9 +332,9 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.dartOp.unless.opStreamsBinary}}
       returnType: '{{{vendorExtensions.dartOp.returnTypeName}}}',
 {{/vendorExtensions.dartOp.unless.opStreamsBinary}}
-{{#vendorExtensions.dartOp.rawBody}}
+{{#vendorExtensions.dartOp.when.rawBody}}
       rawBody: true,
-{{/vendorExtensions.dartOp.rawBody}}
+{{/vendorExtensions.dartOp.when.rawBody}}
       {{! security-none suppression: an operation without auth methods is }}
       {{! declared `security: []` and must NOT inherit the client-level }}
       {{! authenticator. Pass the `noAuth` sentinel (not `null`, which means }}

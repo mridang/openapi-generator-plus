@@ -25,7 +25,7 @@ public final class KotlinInfo {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(properties);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(properties, this);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
@@ -38,8 +38,8 @@ public final class KotlinInfo {
      *
      * @return one item when the document has a description
      */
-    public List<Boolean> descriptions() {
-        return OptionalBlock.when(OptionalBlock.isSet(properties.get("appDescriptionProse")));
+    public boolean descriptions() {
+        return OptionalBlock.isSet(properties.get("appDescriptionProse"));
     }
 
     /**

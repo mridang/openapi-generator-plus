@@ -79,8 +79,8 @@ public final class DartOperationView {
     }
 
     /** Printed when the operation returns a value. */
-    public List<Boolean> returning() {
-        return OptionalBlock.when(OptionalBlock.isSet(op.returnType));
+    public boolean returning() {
+        return OptionalBlock.isSet(op.returnType);
     }
 
     /** Printed when the operation returns nothing. */
@@ -345,9 +345,9 @@ public final class DartOperationView {
     }
 
     /** Printed when the request body is sent as raw bytes. */
-    public List<Boolean> rawBody() {
+    public boolean rawBody() {
         final Object body = op.bodyParam == null ? null : op.bodyParam.vendorExtensions.get("decided");
-        return OptionalBlock.when(body instanceof DecidedParameter && OptionalBlock.isSet(((DecidedParameter) body).paramBinary()));
+        return body instanceof DecidedParameter && OptionalBlock.isSet(((DecidedParameter) body).paramBinary());
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
@@ -440,9 +440,9 @@ public final class DartOperationView {
 
 
     /** Printed when the next URL of a page is typed as a Uri. */
-    public List<Boolean> nextUrlIsUri() {
+    public boolean nextUrlIsUri() {
         final Object pagination = deco().get("pagination");
-        return OptionalBlock.when(pagination instanceof Map && OptionalBlock.isSet(((Map<?, ?>) pagination).get("nextUrlIsUri")));
+        return pagination instanceof Map && OptionalBlock.isSet(((Map<?, ?>) pagination).get("nextUrlIsUri"));
     }
 
     /** Printed when the operation declares security schemes. */

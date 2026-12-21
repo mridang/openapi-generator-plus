@@ -261,7 +261,6 @@ loop kotlinClient.sourceDirectories
 loop kotlinClient.spdxLicenses
 loop kotlinClient.sseStreams
 loop kotlinInfo.constraintModels
-loop kotlinInfo.descriptions
 loop kotlinModels
 loop ktAdditionalNullable
 loop ktBareDeprecatedDocs

@@ -103,7 +103,7 @@
       baseUrl: config.baseUrl,
       fetch: (pageUrl) => _{{operationId}}Page({{#vendorExtensions.dartOp.leadingPageArguments}}{{{.}}}, {{/vendorExtensions.dartOp.leadingPageArguments}}pageUrl),
       items: (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-      next: (page) => page.{{vendorExtensions.op.pagination.nextUrlPropertyName}}{{#vendorExtensions.dartOp.nextUrlIsUri}}?.toString(){{/vendorExtensions.dartOp.nextUrlIsUri}},
+      next: (page) => page.{{vendorExtensions.op.pagination.nextUrlPropertyName}}{{#vendorExtensions.dartOp.when.nextUrlIsUri}}?.toString(){{/vendorExtensions.dartOp.when.nextUrlIsUri}},
       requestPath: '{{{vendorExtensions.dartOp.urlTemplateLiteral}}}',
     );
 {{/vendorExtensions.dartOp.when.pagingBody}}

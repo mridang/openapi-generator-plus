@@ -22,9 +22,9 @@ class KotlinInfoTest {
 
     @Test
     void theDescriptionLineIsPrintedOnlyForADescribedDocument() {
-        assertEquals(List.of(), info.descriptions());
+        assertEquals(false, info.descriptions());
         properties.put("appDescriptionProse", "About things");
-        assertEquals(List.of(true), info.descriptions());
+        assertEquals(true, info.descriptions());
     }
 
     @Test

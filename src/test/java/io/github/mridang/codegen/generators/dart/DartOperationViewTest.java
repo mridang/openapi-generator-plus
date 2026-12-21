@@ -107,9 +107,9 @@ class DartOperationViewTest {
 
   @Test
   void aNextUrlTypedAsAUriIsNoted() {
-    assertThat(view.nextUrlIsUri()).isEmpty();
+    assertThat(view.nextUrlIsUri()).isFalse();
     deco.put("pagination", Map.of("nextUrlIsUri", true));
-    assertThat(view.nextUrlIsUri()).hasSize(1);
+    assertThat(view.nextUrlIsUri()).isTrue();
   }
 
   @Test
@@ -126,7 +126,7 @@ class DartOperationViewTest {
     assertThat(view.when().getOrDefault("returningNothingFlag", java.util.List.of())).hasSize(1);
     op.returnType = "Pet";
     assertThat(view.resultType()).isEqualTo("Pet");
-    assertThat(view.returning()).hasSize(1);
+    assertThat(view.returning()).isTrue();
     assertThat(view.when().getOrDefault("returningNothingFlag", java.util.List.of())).isEmpty();
   }
 
@@ -302,7 +302,7 @@ class DartOperationViewTest {
 
   @Test
   void anOperationWithoutABodyParameterIsNotRaw() {
-    assertThat(view.rawBody()).isEmpty();
+    assertThat(view.rawBody()).isFalse();
   }
 
   @Test
