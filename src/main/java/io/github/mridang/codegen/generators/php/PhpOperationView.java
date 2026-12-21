@@ -228,16 +228,16 @@ public final class PhpOperationView {
         final boolean anonymous = flag("securityNone");
         out.put("anonymous", OptionalBlock.when(anonymous));
         out.put("authenticated", OptionalBlock.when(!anonymous));
+        out.put("authArgument", anonymous ? "NoAuth::instance()" : "null");
         out.put("produces", mediaTypes(op.produces));
         out.put("rawBodies", OptionalBlock.when(op.bodyParam != null && op.bodyParam.isBinary));
 
         final boolean sse = flag("streamsSse");
         out.put("streamInvoker", sse ? "invokeApiForSse" : flag("streamsJsonLines") ? "invokeApiForJsonLines" : "");
-        out.put("typedItems", OptionalBlock.of(flag("streamTyped") ? decorators.get("streamItem") : null));
-        out.put("untypedItems", OptionalBlock.when(!flag("streamTyped")));
+        out.put("itemTypeArgument", itemTypeArgument());
         final boolean terminated = sseTerminator != null && !sseTerminator.isEmpty();
-        out.put("terminators", OptionalBlock.of(sse && terminated ? sseTerminator : null));
-        out.put("unterminated", OptionalBlock.when(sse && !terminated));
+        out.put("serverSentEvents", OptionalBlock.when(sse));
+        out.put("terminatorArgument", terminated ? "'" + sseTerminator + "'" : "null");
         out.put("recordSeparators", OptionalBlock.when(!sse && flag("streamRecordSeparated")));
 
         final boolean binary = flag("streamsBinary");
@@ -249,6 +249,18 @@ public final class PhpOperationView {
         out.put("specOperationId", PhpModelDescriptor.DESCRIPTOR.escapeString(
                 original == null || original.isEmpty() ? Objects.toString(op.operationId, "") : original));
         out.put("pathLiteral", PhpModelDescriptor.DESCRIPTOR.escapeString(Objects.toString(op.path, "")));
+    }
+
+    /**
+     * The item type argument of a stream: the quoted item class when the stream is typed, nothing when it
+     * is typed but names no item, and {@code null} when it is untyped.
+     */
+    private String itemTypeArgument() {
+        if (!flag("streamTyped")) {
+            return "null";
+        }
+        final Object item = decorators.get("streamItem");
+        return item == null ? "" : "'" + item + "'";
     }
 
     /** How the success type of an operation is named to the deserializer. */

@@ -397,7 +397,6 @@ loop phpSupport.authCodeSchemes
 loop phpSupport.basicSchemes
 loop phpSupport.bearerSchemes
 loop phpSupport.clientCredentialsSchemes
-loop phpSupport.clientSchemes
 loop phpSupport.constrained
 loop phpSupport.defaultDescriptions
 loop phpSupport.descriptions
@@ -412,7 +411,6 @@ loop phpSupport.firstSchemeCredentials
 loop phpSupport.implicitSchemes
 loop phpSupport.integrationTests
 loop phpSupport.metadataTests
-loop phpSupport.noClientSchemes
 loop phpSupport.noExampleCalls
 loop phpSupport.noUnitTests
 loop phpSupport.passwordSchemes
@@ -529,6 +527,7 @@ loop vendorExtensions.phpView.rangeChecks
 loop vendorExtensions.phpView.rangePrefixes
 loop vendorExtensions.phpView.rawBodies
 loop vendorExtensions.phpView.recordSeparators
+loop vendorExtensions.phpView.serverSentEvents
 loop vendorExtensions.phpView.requiredContent
 loop vendorExtensions.phpView.requiredNullable
 loop vendorExtensions.phpView.requiredPairs
@@ -553,11 +552,7 @@ loop vendorExtensions.phpView.styled
 loop vendorExtensions.phpView.styledOptional
 loop vendorExtensions.phpView.styledRequired
 loop vendorExtensions.phpView.successMaps
-loop vendorExtensions.phpView.terminators
-loop vendorExtensions.phpView.typedItems
 loop vendorExtensions.phpView.unscopedRows
-loop vendorExtensions.phpView.unterminated
-loop vendorExtensions.phpView.untypedItems
 loop vendorExtensions.phpView.urlPaged
 loop vendorExtensions.phpView.voidMethods
 loop voids

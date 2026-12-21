@@ -149,8 +149,16 @@ class PhpSupportViewTest {
 
     @Test
     void aClientWithSchemeCredentialsFallsBackToTheFirstOne() {
-        assertEquals(1, size(withClient("hasClientSchemes", true), "clientSchemes"));
-        assertEquals(1, size(view(), "noClientSchemes"));
+        assertEquals("$authenticator ?? (array_values($schemeAuthenticators)[0] ?? null)",
+                withClient("hasClientSchemes", true).get("hostAuthenticator"));
+        assertEquals("$authenticator, ...array_values($schemeAuthenticators)",
+                withClient("hasClientSchemes", true).get("credentialList"));
+    }
+
+    @Test
+    void aClientWithoutSchemeCredentialsUsesOnlyTheAuthenticator() {
+        assertEquals("$authenticator", view().get("hostAuthenticator"));
+        assertEquals("$authenticator", view().get("credentialList"));
     }
 
     @Test

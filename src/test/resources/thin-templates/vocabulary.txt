@@ -1570,6 +1570,7 @@ collection vendorExtensions.phpView.rangeChecks
 collection vendorExtensions.phpView.rangePrefixes
 collection vendorExtensions.phpView.rawBodies
 collection vendorExtensions.phpView.recordSeparators
+collection vendorExtensions.phpView.serverSentEvents
 collection vendorExtensions.phpView.requiredContent
 collection vendorExtensions.phpView.requiredNullable
 collection vendorExtensions.phpView.requiredPairs
@@ -1593,10 +1594,6 @@ collection vendorExtensions.phpView.styled
 collection vendorExtensions.phpView.styledOptional
 collection vendorExtensions.phpView.styledRequired
 collection vendorExtensions.phpView.successMaps
-collection vendorExtensions.phpView.terminators
-collection vendorExtensions.phpView.typedItems
-collection vendorExtensions.phpView.unterminated
-collection vendorExtensions.phpView.untypedItems
 collection vendorExtensions.phpView.urlPaged
 collection vendorExtensions.phpView.voidMethods
 collection backings
@@ -1721,11 +1718,9 @@ collection phpScheme.constructors
 collection phpScheme.deprecations
 collection phpScheme.environments
 collection phpScheme.metadata
-collection phpSupport.clientSchemes
 collection phpSupport.constrained
 collection phpSupport.firstGroups
 collection phpSupport.firstSchemeCredentials
-collection phpSupport.noClientSchemes
 collection phpSupport.unconstrained
 collection phpSupport.wrapperTests
 collection schemeCredentials

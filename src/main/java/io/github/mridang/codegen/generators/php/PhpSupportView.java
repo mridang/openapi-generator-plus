@@ -81,8 +81,12 @@ final class PhpSupportView {
         out.put("defaultDescriptions", OptionalBlock.when(description == null));
         out.put("roundTripClasses", roundTripClasses());
         final boolean clientSchemes = client != null && OptionalBlock.isSet(client.clientHasClientSchemes());
-        out.put("clientSchemes", OptionalBlock.when(clientSchemes));
-        out.put("noClientSchemes", OptionalBlock.when(!clientSchemes));
+        out.put("hostAuthenticator", clientSchemes
+                ? "$authenticator ?? (array_values($schemeAuthenticators)[0] ?? null)"
+                : "$authenticator");
+        out.put("credentialList", clientSchemes
+                ? "$authenticator, ...array_values($schemeAuthenticators)"
+                : "$authenticator");
         out.put("wrapperTests", OptionalBlock.when(OptionalBlock.isSet(data.get("hasSchemeCredentials"))));
         out.put("firstSchemeCredentials", first(data.get("schemeCredentials")));
         out.put("firstGroups", firstGroup());

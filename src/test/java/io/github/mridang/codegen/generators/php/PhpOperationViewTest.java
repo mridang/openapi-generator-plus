@@ -111,9 +111,11 @@ class PhpOperationViewTest {
     @Test
     void anAnonymousOperationIsNotAuthenticated() {
         assertEquals(YES, view().get("authenticated"));
+        assertEquals("null", view().get("authArgument"));
         decorators.put("securityNone", true);
         assertEquals(YES, view().get("anonymous"));
         assertEquals(NO, view().get("authenticated"));
+        assertEquals("NoAuth::instance()", view().get("authArgument"));
     }
 
     @Test
@@ -141,11 +143,16 @@ class PhpOperationViewTest {
 
     @Test
     void anItemTypeIsNamedOnlyWhenTheStreamIsTyped() {
-        assertEquals(YES, view().get("untypedItems"));
+        assertEquals("null", view().get("itemTypeArgument"));
         decorators.put("streamTyped", true);
         decorators.put("streamItem", "Event");
-        assertEquals(List.of("Event"), view().get("typedItems"));
-        assertEquals(NO, view().get("untypedItems"));
+        assertEquals("'Event'", view().get("itemTypeArgument"));
+    }
+
+    @Test
+    void aTypedStreamWithoutAnItemNamesNoItemType() {
+        decorators.put("streamTyped", true);
+        assertEquals("", view().get("itemTypeArgument"));
     }
 
     @Test
@@ -153,11 +160,18 @@ class PhpOperationViewTest {
         op.vendorExtensions.put("op", decorators);
         DocText text = new DocText(PhpModelDescriptor.DESCRIPTOR);
         PhpOperationView.attach(op, text, "[DONE]", true);
-        assertEquals(NO, ((Map<?, ?>) Objects.requireNonNull(op.vendorExtensions.get("phpView"))).get("terminators"));
+        assertEquals(NO, ((Map<?, ?>) Objects.requireNonNull(op.vendorExtensions.get("phpView"))).get("serverSentEvents"));
         decorators.put("streamsSse", true);
         PhpOperationView.attach(op, text, "[DONE]", true);
-        assertEquals(List.of("[DONE]"), ((Map<?, ?>) Objects.requireNonNull(op.vendorExtensions.get("phpView"))).get("terminators"));
-        assertEquals(YES, view().get("unterminated"));
+        Map<?, ?> sse = (Map<?, ?>) Objects.requireNonNull(op.vendorExtensions.get("phpView"));
+        assertEquals(YES, sse.get("serverSentEvents"));
+        assertEquals("'[DONE]'", sse.get("terminatorArgument"));
+    }
+
+    @Test
+    void aServerSentEventStreamWithoutATerminatorHasNullTerminator() {
+        decorators.put("streamsSse", true);
+        assertEquals("null", view().get("terminatorArgument"));
     }
 
     @Test
