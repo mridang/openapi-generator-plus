@@ -223,7 +223,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - A header sent on several lines keeps every line as its own value: `firstValue(name)` returns the first and `allValues(name)` returns every one; nothing is joined.
 - The SDK writes no logs and has no logging hook.
 - No `LICENSE` file is generated next to the pom.
-- Operations are blocking only, as a plain method call that blocks the calling thread, by decision D111. There is no asynchronous variant of an operation, because each SDK follows the style of its own language. Run the call on your own thread or task when you need concurrency.
+- Operations are blocking only, as a plain method call that blocks the calling thread, by decisions D111 and D303. There is no asynchronous variant of an operation, because each SDK follows the style of its own language. Run the call on your own thread or task when you need concurrency.
 - An optional and nullable property has no third state: an absent value and an explicit `null` are the same, by decision D112. A three-state type for PATCH-style APIs is declined for now.
 - An `integer` with no format is 64 bits, the same as `int64`, by decision D113 ([#159](https://github.com/mridang/openapi-generator-plus/issues/159)). A value above 2^31, such as a large identifier, decodes exactly.
 - A security requirement that names several schemes together (for example a bearer token and an API key) sends the credentials of all of them, by decision D116. The client must hold every credential of the requirement; an alternative the client holds only in part is used only when no other alternative is complete. A requirement that names one scheme works as before.
@@ -234,10 +234,9 @@ The generated test suite round-trips every model in the specification (D220). Ea
 
 ## Blocking calls and WebAssembly
 
-Every operation blocks the calling thread, and it stays that way (D303). To run calls in parallel, use virtual threads (Java 21 and later). A virtual thread that waits on a call costs almost nothing, so the blocking style does not limit concurrency. The SDK has no `CompletableFuture` variant of an operation.
+Every operation blocks the calling thread, and it stays that way (D111, D303). To run calls in parallel, use virtual threads (Java 21 and later). The SDK has no `CompletableFuture` variant of an operation.
 
-The SDK also compiles to WebAssembly with GraalVM Web Image, and a JS host (a browser, Node, Deno or Bun) reaches the network through `fetch`, which is asynchronous. The chosen route keeps the blocking API. The wasm build waits for `fetch` with JSPI (JavaScript Promise Integration), so a blocking call suspends the wasm code until the response arrives. A small loader wraps one import and the `main` export for this. Threads do not exist on that target: `Thread.start`, thread pools, virtual threads and `future.get()` do not work there. The wasm transport is a work in progress (#525). The facts, the tests and the open items are in [the WebAssembly design note](../design/wasm-and-wasi-support.md).
-
+The Java client does not run on a WebAssembly JS host yet. The full client does not build with GraalVM Web Image (D302). A JS host reaches the network through `fetch`, which is asynchronous. The planned route (#525) keeps the blocking API. The wasm build would wait for `fetch` with JSPI (JavaScript Promise Integration), so a blocking call suspends the wasm code until the response arrives. A spike showed this works for a small program with a loader that wraps one import and the `main` export. Threads do not exist on that target. `Thread.start`, thread pools, virtual threads and `future.get()` do not work there. The facts, the tests that are still to write and the open items are in [the WebAssembly design note](../design/wasm-and-wasi-support.md).
 ## Under review
 
 These are proposals from a review of the type mapping against current Java. None of them is decided, and none changes what the generator produces today.

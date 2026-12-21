@@ -173,7 +173,7 @@ The JSPI stack is 984 kB by default (`--wasm-stack-switching-stack-size`, in kB)
 | Node | Needs `--experimental-wasm-jspi` on 24.12.0 (tested). On by default since 25.0.0 (2025-10-15). Not run on 25 or 26. | [Node 25.0.0 notes](https://nodejs.org/blog/release/v25.0.0) |
 | Deno | Works with no flag since 2.3.2, says a Deno maintainer. Not run here. | [deno#30025](https://github.com/denoland/deno/issues/30025) |
 | Bun | Works with no flag since 1.3.14, says the closing comment. Not run here. | [bun#20878](https://github.com/oven-sh/bun/issues/20878) |
-| Cloudflare Workers | Not confirmed. `workerd` has a JSPI switch in `src/workerd/jsg/setup.h` and its Python Workers test JSPI. No public statement for user Workers was found. A Worker loads wasm as a precompiled module only, and the generated JS calls `WebAssembly.instantiate(bytes, ...)`. | `cloudflare/workerd` source |
+| Cloudflare Workers | Not confirmed. `workerd` has a JSPI switch in `src/workerd/jsg/setup.h`, and its Python Workers test JSPI. No public statement for user Workers was found. A Worker loads wasm as a precompiled module only. The generated JS passes bytes to `WebAssembly.instantiate`, so it would need a change. | `cloudflare/workerd` source |
 
 The spec is a phase 4 proposal of the WebAssembly community group. The web-features explorer reports Baseline "newly available" since 2026-09-14.
 
