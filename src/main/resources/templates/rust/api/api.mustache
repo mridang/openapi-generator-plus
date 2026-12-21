@@ -88,7 +88,7 @@ impl {{serverTypeName}}{{enumTypeName}} {
 #[derive(Debug, Clone)]
 pub struct {{serverTypeName}}{{variantName}} {
 {{#serverVariables}}
-    pub {{snakeName}}: {{#enumerated}}{{serverTypeName}}{{enumTypeName}}{{/enumerated}}{{#freeText}}String{{/freeText}},
+    pub {{snakeName}}: {{{variableType}}},
 {{/serverVariables}}
 }
 
@@ -307,7 +307,7 @@ impl {{classname}} {
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
-    ) -> Result<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.when.returnsNothing}}(){{/vendorExtensions.rust.when.returnsNothing}}, crate::Error> {
+    ) -> Result<{{{vendorExtensions.rust.resultPayload}}}, crate::Error> {
         let result = self.{{operationId}}_with_http_info({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
@@ -347,16 +347,11 @@ impl {{classname}} {
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
-    ) -> Result<ApiResult<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.when.returnsNothing}}(){{/vendorExtensions.rust.when.returnsNothing}}>, crate::Error> {
+    ) -> Result<ApiResult<{{{vendorExtensions.rust.resultPayload}}}>, crate::Error> {
         /* The shared implementation below checks a chosen Content-Type and
          * otherwise sends the default. The default request content-type,
          * {{{vendorExtensions.op.effectiveConsumesComment}}}, is the default
-{{#vendorExtensions.rust.when.multipleConsumes}}
-         * when the caller passes no `request_content_type`. */
-{{/vendorExtensions.rust.when.multipleConsumes}}
-{{#vendorExtensions.rust.when.singleConsumes}}
-         * and this operation declares no alternative to select. */
-{{/vendorExtensions.rust.when.singleConsumes}}
+         * {{{vendorExtensions.rust.defaultContentTypeClause}}}
         self.{{vendorExtensions.op.helperName}}_invoke({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
@@ -391,7 +386,7 @@ impl {{classname}} {
     ) -> Result<{{{returnType}}}, Box<dyn std::error::Error + Send + Sync>> {
 {{/vendorExtensions.rust.when.opStreamOnly}}
 {{#vendorExtensions.rust.unless.opStreamOnly}}
-    ) -> Result<ApiResult<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.when.returnsNothing}}(){{/vendorExtensions.rust.when.returnsNothing}}>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<{{{vendorExtensions.rust.resultPayload}}}>, Box<dyn std::error::Error + Send + Sync>> {
 {{/vendorExtensions.rust.unless.opStreamOnly}}
 {{#vendorExtensions.rust.when.multipleConsumes}}
         /* Reject an unrecognised request content-type client-side so a typo

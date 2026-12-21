@@ -233,6 +233,22 @@ public final class RustOperationView {
         return RustTexts.text(decided().opReturns());
     }
 
+    /** The payload of the operation's result: the type it returns, or the unit type {@code ()}. */
+    public String resultPayload() {
+        return returns() ? returnTypeName() : "()";
+    }
+
+    /**
+     * The clause that ends the sentence about the default request Content-Type in the shared
+     * implementation's comment: the caller-chosen case when several are declared, the single case
+     * otherwise.
+     */
+    public String defaultContentTypeClause() {
+        return multipleConsumesValue()
+                ? "when the caller passes no `request_content_type`. */"
+                : "and this operation declares no alternative to select. */";
+    }
+
     public boolean returnsValue() {
         return returns();
     }

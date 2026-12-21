@@ -147,7 +147,6 @@ public final class RustApiView {
             final Map<String, Object> variable = RustTexts.copy(variableRow);
             final boolean enumerated = OptionalBlock.isSet(variable.get("hasEnumValues"));
             variable.put("enumerated", OptionalBlock.when(enumerated));
-            variable.put("freeText", OptionalBlock.when(!enumerated));
             variables.add(variable);
         }
         for (int i = 0; i < variables.size(); i++) {

@@ -126,7 +126,6 @@ class RustApiViewTest {
         assertEquals(NO, last.get("opening"));
         assertEquals(YES, last.get("closing"));
         assertEquals(YES, first.get("enumerated"));
-        assertEquals(YES, last.get("freeText"));
         assertEquals(NO, decided.get("fixed"));
     }
 }

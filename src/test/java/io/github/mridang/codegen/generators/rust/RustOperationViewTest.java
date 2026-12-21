@@ -154,6 +154,20 @@ class RustOperationViewTest {
     }
 
     @Test
+    void theResultPayloadIsTheReturnedTypeOrTheUnitType() {
+        assertEquals("()", view.resultPayload());
+        op.returnType = "Pet";
+        assertEquals("Pet", view.resultPayload());
+    }
+
+    @Test
+    void theDefaultContentTypeClauseFollowsTheConsumesChoice() {
+        assertEquals("and this operation declares no alternative to select. */", view.defaultContentTypeClause());
+        decisions.put("hasMultipleConsumes", true);
+        assertEquals("when the caller passes no `request_content_type`. */", view.defaultContentTypeClause());
+    }
+
+    @Test
     void theAuthenticationLines() {
         assertEquals(YES, view.unless().getOrDefault("opAuthMethods", List.of()));
         assertEquals(YES, view.when().getOrDefault("securityInherited", java.util.List.of()));
