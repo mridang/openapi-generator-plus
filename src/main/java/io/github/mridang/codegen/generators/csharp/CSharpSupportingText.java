@@ -203,20 +203,29 @@ final class CSharpSupportingText {
 
     @SuppressWarnings("unchecked")
     private void completeSchemeTests() {
+        final String packageName = String.valueOf(lookup.apply("packageName"));
         for (final Object entry : rows(lookup.apply("schemeAuthTests"))) {
             final Map<String, Object> scheme = (Map<String, Object>) entry;
             SCHEME_TEST_FLAGS.forEach(
                     (flag, list) -> scheme.put(list, OptionalBlock.when(OptionalBlock.isSet(scheme.get(flag)))));
             scheme.put("csNotBasics", OptionalBlock.when(!OptionalBlock.isSet(scheme.get("isBasic"))));
-            final List<?> variables = rows(scheme.get("envVars"));
-            for (int i = 0; i < variables.size(); i++) {
-                final Map<String, Object> variable = (Map<String, Object>) variables.get(i);
-                variable.put("separators", OptionalBlock.when(i < variables.size() - 1));
+            scheme.put("qualifiedAuthenticator", packageName + "." + scheme.get("authNamespace") + "."
+                    + scheme.get("className"));
+            final List<String> names = new ArrayList<>();
+            final List<String> fields = new ArrayList<>();
+            for (final Object item : rows(scheme.get("envVars"))) {
+                final Map<String, Object> variable = (Map<String, Object>) item;
                 variable.put("csUris", OptionalBlock.when(OptionalBlock.isSet(variable.get("isUri"))));
                 variable.put("csStrings", OptionalBlock.when(!OptionalBlock.isSet(variable.get("isUri"))));
+                final String explicitValue = "ExplicitValue(\"" + variable.get("field") + "\")";
+                variable.put("explicitValue", explicitValue);
                 variable.put("explicitArgument", OptionalBlock.isSet(variable.get("isUri"))
-                        ? "ExplicitUri" : "ExplicitValue(\"" + variable.get("field") + "\")");
+                        ? "ExplicitUri" : explicitValue);
+                names.add("\"" + variable.get("envName") + "\"");
+                fields.add("\"" + variable.get("field") + "\"");
             }
+            scheme.put("variableNames", String.join(", ", names));
+            scheme.put("fieldNames", String.join(", ", fields));
         }
     }
 

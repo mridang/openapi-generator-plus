@@ -104,7 +104,7 @@ public sealed class SchemeAuthenticatorTest
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields, variable, ""), () =>
             {
-                var ex = Assert.Throws<InvalidOperationException>(() => new {{packageName}}.{{authNamespace}}.{{className}}(Host));
+                var ex = Assert.Throws<InvalidOperationException>(() => new {{qualifiedAuthenticator}}(Host));
                 Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
             });
         }
@@ -119,10 +119,10 @@ public sealed class SchemeAuthenticatorTest
 {{#csApiKeys}}
         WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
         {
-            var fromEnvironment = new {{packageName}}.{{authNamespace}}.{{className}}(Host);
+            var fromEnvironment = new {{qualifiedAuthenticator}}(Host);
             Assert.Contains(EnvValue("apiKey"), Carried(fromEnvironment));
 
-            var passed = new {{packageName}}.{{authNamespace}}.{{className}}(Host, ExplicitValue("apiKey"));
+            var passed = new {{qualifiedAuthenticator}}(Host, ExplicitValue("apiKey"));
             Assert.Contains(ExplicitValue("apiKey"), Carried(passed));
         });
 {{/csApiKeys}}
@@ -136,8 +136,8 @@ public sealed class SchemeAuthenticatorTest
 {{#schemeAuthTests}}
 {{#csApiKeys}}
         {
-            Assert.Throws<ArgumentException>(() => new {{packageName}}.{{authNamespace}}.{{className}}(Host, "tok\r\nInjected: yes"));
-            var masked = new {{packageName}}.{{authNamespace}}.{{className}}(Host, ExplicitValue("apiKey"));
+            Assert.Throws<ArgumentException>(() => new {{qualifiedAuthenticator}}(Host, "tok\r\nInjected: yes"));
+            var masked = new {{qualifiedAuthenticator}}(Host, ExplicitValue("apiKey"));
             Assert.DoesNotContain(ExplicitValue("apiKey"), masked.ToString(), StringComparison.Ordinal);
         }
 {{/csApiKeys}}
@@ -154,7 +154,7 @@ public sealed class SchemeAuthenticatorTest
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields, variable, ""), () =>
             {
-                var ex = Assert.Throws<InvalidOperationException>(() => new {{packageName}}.{{authNamespace}}.{{className}}(Host));
+                var ex = Assert.Throws<InvalidOperationException>(() => new {{qualifiedAuthenticator}}(Host));
                 Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
             });
         }
@@ -170,7 +170,7 @@ public sealed class SchemeAuthenticatorTest
 {{#csBearers}}
         WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
         {
-            var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host);
+            var auth = new {{qualifiedAuthenticator}}(Host);
             foreach (string variable in {{className}}Variables)
             {
                 {{{builtin.Environment}}}.SetEnvironmentVariable(variable, "changed");
@@ -188,7 +188,7 @@ public sealed class SchemeAuthenticatorTest
 {{#schemeAuthTests}}
         WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
         {
-            var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
+            var auth = new {{qualifiedAuthenticator}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
 {{#csBasics}}
             Assert.Equal(BasicHeader(ExplicitValue("username"), ExplicitValue("password")), auth.GetAuthHeaders()["Authorization"]);
 {{/csBasics}}
@@ -214,7 +214,7 @@ public sealed class SchemeAuthenticatorTest
     {
 {{#schemeAuthTests}}
 {{#csMetadataUrls}}
-        Assert.Equal("{{{oauth2MetadataUrlLiteral}}}", {{packageName}}.{{authNamespace}}.{{className}}.MetadataUrl);
+        Assert.Equal("{{{oauth2MetadataUrlLiteral}}}", {{qualifiedAuthenticator}}.MetadataUrl);
 {{/csMetadataUrls}}
 {{/schemeAuthTests}}
     }
@@ -229,7 +229,7 @@ public sealed class SchemeAuthenticatorTest
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields, variable, ""), () =>
             {
-                var ex = Assert.Throws<InvalidOperationException>(() => new {{packageName}}.{{authNamespace}}.{{className}}(Host));
+                var ex = Assert.Throws<InvalidOperationException>(() => new {{qualifiedAuthenticator}}(Host));
                 Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
             });
         }
@@ -239,9 +239,9 @@ public sealed class SchemeAuthenticatorTest
 
 {{#schemeAuthTests}}
 
-    private static readonly string[] {{className}}Variables = [{{#envVars}}"{{envName}}"{{#separators}}, {{/separators}}{{/envVars}}];
+    private static readonly string[] {{className}}Variables = [{{{variableNames}}}];
 
-    private static readonly string[] {{className}}Fields = [{{#envVars}}"{{field}}"{{#separators}}, {{/separators}}{{/envVars}}];
+    private static readonly string[] {{className}}Fields = [{{{fieldNames}}}];
 {{/schemeAuthTests}}
 
     [Fact(DisplayName = "basic credentials are read from the environment when none are passed")]
@@ -253,7 +253,7 @@ public sealed class SchemeAuthenticatorTest
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
             {
-                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host);
+                var auth = new {{qualifiedAuthenticator}}(Host);
                 Assert.Equal(BasicHeader(EnvValue("username"), EnvValue("password")), auth.GetAuthHeaders()["Authorization"]);
             });
         }
@@ -270,7 +270,7 @@ public sealed class SchemeAuthenticatorTest
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
             {
-                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host);
+                var auth = new {{qualifiedAuthenticator}}(Host);
 {{#csBearers}}
                 Assert.Equal("Bearer " + EnvValue("token"), auth.GetAuthHeaders()["Authorization"]);
 {{/csBearers}}
@@ -298,7 +298,7 @@ public sealed class SchemeAuthenticatorTest
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
             {
-                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
+                var auth = new {{qualifiedAuthenticator}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
                 Assert.Equal(BasicHeader(ExplicitValue("username"), ExplicitValue("password")), auth.GetAuthHeaders()["Authorization"]);
             });
         }
@@ -315,7 +315,7 @@ public sealed class SchemeAuthenticatorTest
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
             {
-                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
+                var auth = new {{qualifiedAuthenticator}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
                 Assert.Equal("Bearer " + ExplicitValue("token"), auth.GetAuthHeaders()["Authorization"]);
             });
         }
@@ -332,7 +332,7 @@ public sealed class SchemeAuthenticatorTest
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
             {
-                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
+                var auth = new {{qualifiedAuthenticator}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
                 Assert.Contains(ExplicitValue("apiKey"), Carried(auth));
             });
         }
@@ -358,7 +358,7 @@ public sealed class SchemeAuthenticatorTest
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
             {
-                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
+                var auth = new {{qualifiedAuthenticator}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
                 Assert.Contains("ClientId=" + ExplicitValue("clientId"), auth.ToString(), StringComparison.Ordinal);
             });
         }
@@ -377,7 +377,7 @@ public sealed class SchemeAuthenticatorTest
             {
                 WithEnvironment(Complete({{className}}Variables, {{className}}Fields, variable, ""), () =>
                 {
-                    var ex = Assert.Throws<InvalidOperationException>(() => new {{packageName}}.{{authNamespace}}.{{className}}(Host));
+                    var ex = Assert.Throws<InvalidOperationException>(() => new {{qualifiedAuthenticator}}(Host));
                     Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
                 });
             }
@@ -397,7 +397,7 @@ public sealed class SchemeAuthenticatorTest
             {
                 WithEnvironment(Complete({{className}}Variables, {{className}}Fields, variable, ""), () =>
                 {
-                    var ex = Assert.Throws<InvalidOperationException>(() => new {{packageName}}.{{authNamespace}}.{{className}}(Host));
+                    var ex = Assert.Throws<InvalidOperationException>(() => new {{qualifiedAuthenticator}}(Host));
                     Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
                 });
             }
@@ -416,7 +416,7 @@ public sealed class SchemeAuthenticatorTest
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields, variable, ""), () =>
             {
-                var ex = Assert.Throws<InvalidOperationException>(() => new {{packageName}}.{{authNamespace}}.{{className}}(Host));
+                var ex = Assert.Throws<InvalidOperationException>(() => new {{qualifiedAuthenticator}}(Host));
                 Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
             });
         }
@@ -435,7 +435,7 @@ public sealed class SchemeAuthenticatorTest
             {
                 WithEnvironment(Complete({{className}}Variables, {{className}}Fields, variable, ""), () =>
                 {
-                    var ex = Assert.Throws<InvalidOperationException>(() => new {{packageName}}.{{authNamespace}}.{{className}}(Host));
+                    var ex = Assert.Throws<InvalidOperationException>(() => new {{qualifiedAuthenticator}}(Host));
                     Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
                 });
             }
@@ -455,7 +455,7 @@ public sealed class SchemeAuthenticatorTest
             {
                 WithEnvironment(Complete({{className}}Variables, {{className}}Fields, variable, ""), () =>
                 {
-                    var ex = Assert.Throws<InvalidOperationException>(() => new {{packageName}}.{{authNamespace}}.{{className}}(Host));
+                    var ex = Assert.Throws<InvalidOperationException>(() => new {{qualifiedAuthenticator}}(Host));
                     Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
                 });
             }
@@ -475,7 +475,7 @@ public sealed class SchemeAuthenticatorTest
             {
                 WithEnvironment(Complete({{className}}Variables, {{className}}Fields, variable, ""), () =>
                 {
-                    var ex = Assert.Throws<InvalidOperationException>(() => new {{packageName}}.{{authNamespace}}.{{className}}(Host));
+                    var ex = Assert.Throws<InvalidOperationException>(() => new {{qualifiedAuthenticator}}(Host));
                     Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
                 });
             }
@@ -495,7 +495,7 @@ public sealed class SchemeAuthenticatorTest
             {
                 WithEnvironment(Complete({{className}}Variables, {{className}}Fields, variable, ""), () =>
                 {
-                    var ex = Assert.Throws<InvalidOperationException>(() => new {{packageName}}.{{authNamespace}}.{{className}}(Host));
+                    var ex = Assert.Throws<InvalidOperationException>(() => new {{qualifiedAuthenticator}}(Host));
                     Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
                 });
             }
@@ -514,7 +514,7 @@ public sealed class SchemeAuthenticatorTest
             {
                 WithEnvironment(Complete({{className}}Variables, {{className}}Fields, variable, null), () =>
                 {
-                    var ex = Assert.Throws<InvalidOperationException>(() => new {{packageName}}.{{authNamespace}}.{{className}}(Host));
+                    var ex = Assert.Throws<InvalidOperationException>(() => new {{qualifiedAuthenticator}}(Host));
                     Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
                 });
             }
@@ -532,7 +532,7 @@ public sealed class SchemeAuthenticatorTest
             {
                 WithEnvironment(Complete({{className}}Variables, {{className}}Fields, variable, null), () =>
                 {
-                    var ex = Assert.Throws<InvalidOperationException>(() => new {{packageName}}.{{authNamespace}}.{{className}}(Host));
+                    var ex = Assert.Throws<InvalidOperationException>(() => new {{qualifiedAuthenticator}}(Host));
                     Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
                 });
             }
@@ -602,7 +602,7 @@ public sealed class SchemeAuthenticatorTest
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
             {
-                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host);
+                var auth = new {{qualifiedAuthenticator}}(Host);
                 {{{builtin.Environment}}}.SetEnvironmentVariable({{className}}Variables[0], "changed-later");
 
                 Assert.Equal("Bearer " + EnvValue("token"), auth.GetAuthHeaders()["Authorization"]);
@@ -636,7 +636,7 @@ public sealed class SchemeAuthenticatorTest
 {{#schemeAuthTests}}
 {{#csApiKeys}}
         {
-            var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: ExplicitValue("{{field}}"){{/envVars}});
+            var auth = new {{qualifiedAuthenticator}}(Host{{#envVars}}, {{field}}: {{{explicitValue}}}{{/envVars}});
 
             Assert.Single(Carried(auth));
 {{#csHeaderKeys}}

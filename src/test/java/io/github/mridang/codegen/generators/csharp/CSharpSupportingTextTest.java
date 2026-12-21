@@ -46,6 +46,8 @@ class CSharpSupportingTextTest {
     complete(data);
     assertEquals("ExplicitUri", uri.get("explicitArgument"));
     assertEquals("ExplicitValue(\"Token\")", text.get("explicitArgument"));
+    assertEquals("ExplicitValue(\"Endpoint\")", uri.get("explicitValue"));
+    assertEquals("ExplicitValue(\"Token\")", text.get("explicitValue"));
   }
 
   @Test
@@ -161,7 +163,7 @@ class CSharpSupportingTextTest {
   }
 
   @Test
-  @DisplayName("the tests of a scheme are switched by its kind, and its variables are separated")
+  @DisplayName("the tests of a scheme are switched by its kind, and its variables are typed")
   void schemeTests() {
     final Map<String, Object> first = new HashMap<>(Map.of("isUri", true));
     final Map<String, Object> last = new HashMap<>();
@@ -171,10 +173,38 @@ class CSharpSupportingTextTest {
     assertEquals(List.of(true), scheme.get("csBearers"));
     assertEquals(List.of(true), scheme.get("csNotBasics"));
     assertEquals(List.of(), scheme.get("csApiKeys"));
-    assertEquals(List.of(true), first.get("separators"));
     assertEquals(List.of(true), first.get("csUris"));
-    assertEquals(List.of(), last.get("separators"));
     assertEquals(List.of(true), last.get("csStrings"));
+  }
+
+  @Test
+  @DisplayName("a scheme's tests name its authenticator by package, namespace and class")
+  void schemeTestClassName() {
+    final Map<String, Object> bearer = new HashMap<>(Map.of("className", "BearerAuthenticator",
+        "authNamespace", "Auth"));
+    final Map<String, Object> flow = new HashMap<>(Map.of("className", "OAuth2PasswordAuthenticator",
+        "authNamespace", "Auth.OAuth"));
+    complete(Map.of("packageName", "Acme", "schemeAuthTests", List.of(bearer, flow)));
+    assertEquals("Acme.Auth.BearerAuthenticator", bearer.get("qualifiedAuthenticator"));
+    assertEquals("Acme.Auth.OAuth.OAuth2PasswordAuthenticator", flow.get("qualifiedAuthenticator"));
+  }
+
+  @Test
+  @DisplayName("a scheme's variables are listed by name and by field, with no variable, one or many")
+  void schemeVariableLists() {
+    final Map<String, Object> none = new HashMap<>(Map.of("envVars", List.of()));
+    final Map<String, Object> one = new HashMap<>(Map.of("envVars",
+        List.of(new HashMap<>(Map.of("envName", "ACME_TOKEN", "field", "Token")))));
+    final Map<String, Object> many = new HashMap<>(Map.of("envVars", List.of(
+        new HashMap<>(Map.of("envName", "ACME_USER", "field", "Username")),
+        new HashMap<>(Map.of("envName", "ACME_PASS", "field", "Password")))));
+    complete(Map.of("schemeAuthTests", List.of(none, one, many)));
+    assertEquals("", none.get("variableNames"));
+    assertEquals("", none.get("fieldNames"));
+    assertEquals("\"ACME_TOKEN\"", one.get("variableNames"));
+    assertEquals("\"Token\"", one.get("fieldNames"));
+    assertEquals("\"ACME_USER\", \"ACME_PASS\"", many.get("variableNames"));
+    assertEquals("\"Username\", \"Password\"", many.get("fieldNames"));
   }
 
   @Test
