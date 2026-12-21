@@ -158,37 +158,46 @@ import Testing
 
   /* Each rejection branch reports its own exact message. */
   @Test(arguments: [
-    ("", ApiKeyLocation.header, "API key value for 'X-API-Key' must not be empty"),
-    ("  \t", ApiKeyLocation.cookie, "API key value for 'X-API-Key' must not be empty"),
-    ("\u{0B}\u{0C} ", ApiKeyLocation.query, "API key value for 'X-API-Key' must not be empty"),
     (
-      "abc\r\n", ApiKeyLocation.query,
+      XMLSafeArgument("empty value", ""), ApiKeyLocation.header,
+      "API key value for 'X-API-Key' must not be empty"
+    ),
+    (
+      XMLSafeArgument("blank value, spaces and tab", "  \t"), ApiKeyLocation.cookie,
+      "API key value for 'X-API-Key' must not be empty"
+    ),
+    (
+      XMLSafeArgument("VT and FF value", "\u{0B}\u{0C} "), ApiKeyLocation.query,
+      "API key value for 'X-API-Key' must not be empty"
+    ),
+    (
+      XMLSafeArgument("CRLF in value", "abc\r\n"), ApiKeyLocation.query,
       "API key value for 'X-API-Key' contains forbidden control characters (CR/LF/NUL)"
     ),
     (
-      "a\u{0}b", ApiKeyLocation.cookie,
+      XMLSafeArgument("NUL in value", "a\u{0}b"), ApiKeyLocation.cookie,
       "API key value for 'X-API-Key' contains forbidden control characters (CR/LF/NUL)"
     ),
     (
-      "a\nb", ApiKeyLocation.header,
+      XMLSafeArgument("LF in value", "a\nb"), ApiKeyLocation.header,
       "API key value for 'X-API-Key' contains forbidden control characters (CR/LF/NUL)"
     ),
     (
-      "kéy", ApiKeyLocation.header,
+      XMLSafeArgument("non-ASCII value", "kéy"), ApiKeyLocation.header,
       "API key for header 'X-API-Key' must contain only printable ASCII characters (RFC 7230 \u{A7}3.2.6)"
     ),
     (
-      "a\u{7F}b", ApiKeyLocation.header,
+      XMLSafeArgument("DEL in value", "a\u{7F}b"), ApiKeyLocation.header,
       "API key for header 'X-API-Key' must contain only printable ASCII characters (RFC 7230 \u{A7}3.2.6)"
     ),
   ])
   // bhv: auth012
   func testEachRejectedCredentialRaisesAMessageThatStatesWhyItWasRefused(
-    apiKey: String, location: ApiKeyLocation, message: String
+    apiKey: XMLSafeArgument, location: ApiKeyLocation, message: String
   ) {
     #expect(throws: ConfigurationException.invalidArgument(message)) {
       _ = try ApiKeyAuthenticator(
-        host: "https://api.example.com", keyParamName: "X-API-Key", apiKey: apiKey,
+        host: "https://api.example.com", keyParamName: "X-API-Key", apiKey: apiKey.value,
         location: location)
     }
   }
@@ -544,16 +553,17 @@ import Testing
 
   /* A control, NUL or non-ASCII character in a header or query key is refused with an error. */
   @Test(arguments: [
-    ("a\u{0}b", ApiKeyLocation.header), ("a\rb", ApiKeyLocation.query),
-    ("k\u{E9}y", ApiKeyLocation.header),
+    (XMLSafeArgument("NUL in value", "a\u{0}b"), ApiKeyLocation.header),
+    (XMLSafeArgument("CR in value", "a\rb"), ApiKeyLocation.query),
+    (XMLSafeArgument("non-ASCII value", "k\u{E9}y"), ApiKeyLocation.header),
   ])
   // bhv: auth035
   func testAHeaderValueWithAControlOrNonASCIICharacterIsRejectedWithAnError(
-    apiKey: String, location: ApiKeyLocation
+    apiKey: XMLSafeArgument, location: ApiKeyLocation
   ) {
     #expect(throws: ConfigurationException.self) {
       _ = try ApiKeyAuthenticator(
-        host: "https://api.example.com", keyParamName: "X-API-Key", apiKey: apiKey,
+        host: "https://api.example.com", keyParamName: "X-API-Key", apiKey: apiKey.value,
         location: location)
     }
   }

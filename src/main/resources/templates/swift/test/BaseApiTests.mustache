@@ -2675,15 +2675,15 @@ import Testing
     // ConfigurationException.invalidArgument the auth-cookie validation path
     // raises — and the transport must never be reached. Mirrors how
     // BaseApi.isValidCookieValue guards the auth-provided cookies.
-    @Test(arguments: ["abc\r\nInjected: yes", "abc\u{0000}def"])
+    @Test(arguments: [XMLSafeArgument("CRLF injected", "abc\r\nInjected: yes"), XMLSafeArgument("NUL in cookie", "abc\u{0000}def")])
     // bhv: operations029
-    func testDeletePetCookieParamWithCRLFFailsClosed(value: String) async throws {
+    func testDeletePetCookieParamWithCRLFFailsClosed(value: XMLSafeArgument) async throws {
         let mockClient = MockApiClient()
         let config = ConfigurationBuilder().baseURL("https://example.com").build()
         let api = PetApi(apiClient: mockClient, config: config)
 
         let error = await #expect(throws: ConfigurationException.self) {
-            try await api.deletePet(petId: 1, options: DeletePetOptions(apiKey: value))
+            try await api.deletePet(petId: 1, options: DeletePetOptions(apiKey: value.value))
         }
         guard case .invalidArgument(let reason)? = error else {
             Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")

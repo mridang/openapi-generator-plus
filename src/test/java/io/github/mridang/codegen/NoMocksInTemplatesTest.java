@@ -16,9 +16,11 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * Guards the owner's "no mocks, no spies" rule for every generated SDK. A generated test suite must
- * not use a mock or spy library, so the test templates of each language are scanned for the API of
- * the libraries that provide one, and its dependency manifests for their package names.
+ * Guards the test templates of every generated SDK. A generated test suite must not use a mock or
+ * spy library, so the test templates of each language are scanned for the API of the libraries that
+ * provide one, and its dependency manifests for their package names. It also guards the Swift test
+ * arguments: Swift Testing writes each argument into the xunit test-case name, so a raw control
+ * character there makes the report unparseable, and such a value must go through XMLSafeArgument.
  */
 public class NoMocksInTemplatesTest {
 
@@ -154,6 +156,85 @@ public class NoMocksInTemplatesTest {
         violations.isEmpty(),
         "Generated test dependency manifests must not declare a mock library; violations: "
             + violations);
+  }
+
+  /** The Swift test-template directory whose parameterised arguments reach the xunit report. */
+  private static final Path SWIFT_TESTS = TEMPLATES_DIR.resolve("swift").resolve("test");
+
+  /** Start of a parameterised Swift Testing macro. */
+  private static final Pattern SWIFT_ARGUMENTS = Pattern.compile("@Test\\(\\s*arguments:");
+
+  /** A value wrapped by the shared helper: XMLSafeArgument("label", "raw value"). */
+  private static final Pattern SWIFT_SAFE_ARGUMENT =
+      Pattern.compile(
+          "XMLSafeArgument\\(\\s*\"(?:\\\\.|[^\"\\\\])*\"\\s*,\\s*\"(?:\\\\.|[^\"\\\\])*\"\\s*\\)");
+
+  /** A Swift escape that writes a code point: the unicode form with braces, or the NUL escape. */
+  private static final Pattern SWIFT_ESCAPE =
+      Pattern.compile("\\\\u\\{([0-9a-fA-F]{1,8})\\}|\\\\0(?![0-9])");
+
+  @Test
+  void swiftTestArgumentsCarryNoXmlForbiddenCharacter() throws IOException {
+    List<String> hits = new ArrayList<>();
+    try (Stream<Path> files = Files.walk(SWIFT_TESTS)) {
+      for (Path file : files.filter(Files::isRegularFile).sorted().collect(Collectors.toList())) {
+        String text = Files.readString(file, StandardCharsets.UTF_8);
+        Matcher start = SWIFT_ARGUMENTS.matcher(text);
+        while (start.find()) {
+          int open = text.indexOf('(', start.start());
+          int close = matchingParen(text, open);
+          String list = text.substring(open, close + 1);
+          String bare = SWIFT_SAFE_ARGUMENT.matcher(list).replaceAll("");
+          long line = text.chars().limit(start.start()).filter(c -> c == '\n').count() + 1;
+          Matcher escape = SWIFT_ESCAPE.matcher(bare);
+          while (escape.find()) {
+            if (escape.group(1) == null || forbiddenInXml(Integer.parseInt(escape.group(1), 16))) {
+              hits.add(SWIFT_TESTS.relativize(file) + ":" + line + " argument " + escape.group());
+            }
+          }
+          for (int i = 0; i < bare.length(); i++) {
+            if (forbiddenInXml(bare.charAt(i))) {
+              hits.add(SWIFT_TESTS.relativize(file) + ":" + line + " raw control character");
+              break;
+            }
+          }
+        }
+      }
+    }
+    assertTrue(
+        hits.isEmpty(),
+        "Swift test arguments must wrap XML-forbidden characters in XMLSafeArgument; violations: "
+            + hits);
+  }
+
+  /** XML 1.0 allows tab, LF, CR and everything from U+0020 up, bar the two non-characters. */
+  private static boolean forbiddenInXml(int codePoint) {
+    return (codePoint < 0x20 && codePoint != '\t' && codePoint != '\n' && codePoint != '\r')
+        || codePoint == 0xFFFE
+        || codePoint == 0xFFFF;
+  }
+
+  /** Index of the parenthesis closing the one at {@code open}, skipping Swift string literals. */
+  private static int matchingParen(String text, int open) {
+    int depth = 0;
+    boolean inString = false;
+    for (int i = open; i < text.length(); i++) {
+      char c = text.charAt(i);
+      if (inString) {
+        if (c == '\\') {
+          i++;
+        } else if (c == '"') {
+          inString = false;
+        }
+      } else if (c == '"') {
+        inString = true;
+      } else if (c == '(') {
+        depth++;
+      } else if (c == ')' && --depth == 0) {
+        return i;
+      }
+    }
+    throw new IllegalStateException("unbalanced arguments list at offset " + open);
   }
 
   private static List<String> mockApiHits(Language lang) throws IOException {
