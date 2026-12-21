@@ -197,6 +197,26 @@ public final class SwiftModelView {
         return io.github.mridang.codegen.generators.DecidedFlags.unless(required(), this);
     }
 
+    /** The value a union of one of its variants switches on: the variant, or its encodable form for a tuple. */
+    public String oneOfSwitchValue() {
+        return hasTupleVariant() ? "Self.encodableValue(_value)" : "_value";
+    }
+
+    /** The value an any-of with one value switches on: the variant, or its encodable form for a tuple. */
+    public String anyOfSwitchValue() {
+        return hasTupleVariant() ? "Self.encodableValue(_values[0])" : "_values[0]";
+    }
+
+    /** The map that makes the variants of an any-of encodable, when one of them is a tuple. */
+    public String anyOfVariantMap() {
+        return hasTupleVariant() ? ".map(Self.encodableValue)" : "";
+    }
+
+    private boolean hasTupleVariant() {
+        final DecidedModel d = decided();
+        return d != null && d.hasTupleVariant();
+    }
+
 
     /** One item when the model reads and writes itself. */
     public List<Boolean> coded() {
