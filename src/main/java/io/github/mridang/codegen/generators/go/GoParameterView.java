@@ -227,18 +227,39 @@ public final class GoParameterView {
 
 
 
-    /** The media type and headers of the part, when the encoding of the form field declares them. */
-    public List<Map<String, Object>> encodedParts() {
+    /** The call that writes an encoded form part, opened before the value: empty unless the part declares an encoding. */
+    public String encodedOpen() {
         if (!decided().partEncoded()) {
-            return List.of();
+            return "";
         }
+        return nestedPrefix() + "newEncodedPart(";
+    }
+
+    /** The close of the call that writes an encoded form part: its media type, its fixed headers and its nesting. */
+    public String encodedClose() {
+        if (!decided().partEncoded()) {
+            return "";
+        }
+        final StringBuilder close = new StringBuilder(", \"")
+                .append(Objects.toString(decided().partContentType(), "")).append('"');
         final Object headers = decided().partHeaders();
+        if (headers instanceof List) {
+            for (final Object header : (List<?>) headers) {
+                final Map<?, ?> row = (Map<?, ?>) header;
+                close.append(", [2]string{\"").append(Objects.toString(row.get("name"), "")).append("\", \"")
+                        .append(Objects.toString(row.get("value"), "")).append("\"}");
+            }
+        }
+        return close.append(')').append(nestedSuffix()).toString();
+    }
+
+    private String nestedPrefix() {
+        return decided().partNested() == null ? "" : "withNestedEncoding(";
+    }
+
+    private String nestedSuffix() {
         final Object nested = decided().partNested();
-        return List.of(Map.of(
-                "contentType", Objects.toString(decided().partContentType(), ""),
-                "headers", headers instanceof List ? headers : List.of(),
-                "nestedPrefix", nested == null ? "" : "withNestedEncoding(",
-                "nestedSuffix", nested == null ? "" : ", " + GoOperationView.nestedExpression(nested) + ")"));
+        return nested == null ? "" : ", " + GoOperationView.nestedExpression(nested) + ")";
     }
 
     /** One item when the parameter is a file. */

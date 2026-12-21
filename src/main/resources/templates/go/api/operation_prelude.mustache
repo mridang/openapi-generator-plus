@@ -336,7 +336,7 @@
 		}
 {{/vendorExtensions.go.when.requiredStyledFields}}
 {{#vendorExtensions.go.when.requiredPlainFields}}
-		formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}{{{nestedPrefix}}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{{vendorExtensions.go.formOpen}}}options.{{nameInPascalCase}}{{{vendorExtensions.go.formClose}}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{{nestedSuffix}}}{{/vendorExtensions.go.encodedParts}}
+		formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{vendorExtensions.go.encodedOpen}}}{{{vendorExtensions.go.formOpen}}}options.{{nameInPascalCase}}{{{vendorExtensions.go.formClose}}}{{{vendorExtensions.go.encodedClose}}}
 {{/vendorExtensions.go.when.requiredPlainFields}}
 {{#vendorExtensions.go.when.requiredCheckedFields}}
 {{#vendorExtensions.go.checkedParts}}
@@ -353,7 +353,7 @@
 {{/vendorExtensions.go.when.requiredCheckedFields}}
 {{#vendorExtensions.go.when.optionalFileFields}}
 		if options.{{nameInPascalCase}} != nil {
-			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}{{{nestedPrefix}}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{{vendorExtensions.go.formOpen}}}options.{{nameInPascalCase}}{{{vendorExtensions.go.formClose}}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{{nestedSuffix}}}{{/vendorExtensions.go.encodedParts}}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{vendorExtensions.go.encodedOpen}}}{{{vendorExtensions.go.formOpen}}}options.{{nameInPascalCase}}{{{vendorExtensions.go.formClose}}}{{{vendorExtensions.go.encodedClose}}}
 		}
 {{/vendorExtensions.go.when.optionalFileFields}}
 {{#vendorExtensions.go.when.optionalValueFields}}
@@ -371,7 +371,7 @@
 			}
 {{/vendorExtensions.decided.when.formStyled}}
 {{#vendorExtensions.decided.unless.formStyled}}
-			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}{{{nestedPrefix}}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{{vendorExtensions.go.formOpen}}}*options.{{nameInPascalCase}}{{{vendorExtensions.go.formClose}}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{{nestedSuffix}}}{{/vendorExtensions.go.encodedParts}}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{vendorExtensions.go.encodedOpen}}}{{{vendorExtensions.go.formOpen}}}*options.{{nameInPascalCase}}{{{vendorExtensions.go.formClose}}}{{{vendorExtensions.go.encodedClose}}}
 {{/vendorExtensions.decided.unless.formStyled}}
 		}
 {{/vendorExtensions.go.when.optionalValueFields}}

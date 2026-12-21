@@ -970,7 +970,6 @@ collection vendorExtensions.go.pageFlags
 collection vendorExtensions.go.scopes
 collection vendorExtensions.go.snippetParameters
 collection vendorExtensions.go.streamMethods
-collection vendorExtensions.go.encodedParts
 collection vendorExtensions.go.fixedContentTypes
 collection vendorExtensions.go.valueReturns
 collection vendorExtensions.javaOp.notes
