@@ -39,7 +39,7 @@ public final class Servers {
                             "{{{defaultLiteral}}}",
                             {{{descriptionLiteral}}},
                             {{{varEnumValuesLiteral}}}){{end}}
-{{/variables}}            ){{/withVariables}}{{#withoutVariables}}Map.of(){{/withoutVariables}},
+{{/variables}}            ){{/withVariables}}{{{emptyVariablesMap}}},
             {{{nameLiteral}}});
 
 {{/javaFiles.servers}}

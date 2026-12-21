@@ -254,7 +254,7 @@ public final class JavaFilesView {
             row.put("nameLiteral", quotedName(name));
             final boolean variable = OptionalBlock.isSet(server.get("hasVariables"));
             row.put("withVariables", variable ? List.of(Map.of("variables", variables(server))) : List.of());
-            row.put("withoutVariables", OptionalBlock.when(!variable));
+            row.put("emptyVariablesMap", variable ? "" : "Map.of()");
             row.put("end", i == configs.size() - 1 ? "" : ",");
             out.add(row);
         }
