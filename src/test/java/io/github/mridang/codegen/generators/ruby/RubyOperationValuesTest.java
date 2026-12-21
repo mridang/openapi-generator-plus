@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Objects;
 import java.util.function.UnaryOperator;
+import javax.annotation.Nullable;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenMediaType;
 import org.openapitools.codegen.CodegenOperation;
@@ -552,6 +553,49 @@ class RubyOperationValuesTest {
         assertEquals("options&.tag", parameter(parameter).get("valueExpression"));
         assertEquals(YES, parameter(parameter).get("requiredPlainForms"));
         assertEquals(NO, parameter(parameter).get("parts"));
+    }
+
+    @Test
+    void aDeprecatedParameterNotesItsDeprecationOnTheDocLine() {
+        final CodegenParameter deprecated = new CodegenParameter();
+        deprecated.isDeprecated = true;
+        assertEquals(" (deprecated)", parameter(deprecated).get("deprecatedNote"));
+        assertEquals("", parameter(new CodegenParameter()).get("deprecatedNote"));
+    }
+
+    @Test
+    void anUntypedPartWritesItsDeclaredContentTypeOrNil() {
+        assertEquals(NO, parameter(new CodegenParameter()).get("parts"));
+        assertEquals("'image/png'", partOf(parameter(partParameter("image/png"))).get("untypedContentType"));
+        assertEquals("nil", partOf(parameter(partParameter(null))).get("untypedContentType"));
+    }
+
+    @Test
+    void aTypedPartIsNotUntypedWhateverItsContentType() {
+        final CodegenParameter typed = partParameter("image/png");
+        final CodegenParameter option = new CodegenParameter();
+        option.paramName = "kind";
+        option.vendorExtensions.put("decided", DecidedParameter.of(option, "String", "kind", false));
+        typed.vendorExtensions.put("partTypeOption", option);
+        final Map<?, ?> part = partOf(parameter(typed));
+        assertEquals(YES, part.get("typed"));
+        assertEquals(NO, part.get("untyped"));
+    }
+
+    private static CodegenParameter partParameter(@Nullable final String contentType) {
+        final CodegenParameter part = new CodegenParameter();
+        part.isFormParam = true;
+        part.baseName = "image";
+        part.vendorExtensions.put("partEncoded", true);
+        part.vendorExtensions.put("partHeaders", List.of());
+        if (contentType != null) {
+            part.vendorExtensions.put("partContentType", contentType);
+        }
+        return part;
+    }
+
+    private static Map<?, ?> partOf(final Map<String, Object> view) {
+        return (Map<?, ?>) Objects.requireNonNull(((List<?>) Objects.requireNonNull(view.get("parts"))).get(0));
     }
 
     @Test

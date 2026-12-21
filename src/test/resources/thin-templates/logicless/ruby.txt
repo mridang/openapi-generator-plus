@@ -230,8 +230,6 @@ loop ranges
 loop codes
 loop schemes
 loop alternatives
-loop contentTypes
-loop noContentTypes
 loop headers
 loop parameterBlocks
 loop optionals
@@ -297,7 +295,6 @@ loop vendorExtensions.rubyOp.urlPagedBlocks
 loop vendorExtensions.rubyOp.directBlocks
 loop vendorExtensions.rubyOp.pagedBlocks
 loop vendorExtensions.rubyP.descriptions
-loop vendorExtensions.rubyP.deprecations
 loop vendorExtensions.rubyP.examples
 loop vendorExtensions.rubyP.requiredBlocks
 loop vendorExtensions.rubyP.requiredStringBlocks
