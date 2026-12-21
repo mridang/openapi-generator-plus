@@ -196,9 +196,10 @@ class RustModelViewTest {
         final RustModelView view = view(struct(primitive("string", "password")));
         assertEquals(YES, view.when().getOrDefault("hasSecrets", List.of()));
         assertEquals(NO, view.unless().getOrDefault("hasSecrets", List.of()));
-        assertEquals(YES, view.debugFields().get(0).get("masked"));
         assertEquals("&\"***\"", view.debugFields().get(0).get("value"));
         assertEquals(YES, view(struct(string(null))).unless().getOrDefault("hasSecrets", List.of()));
+        final Map<String, Object> shown = view(struct(string(null))).debugFields().get(0);
+        assertEquals("&self." + shown.get("name"), shown.get("value"));
     }
 
     @Test

@@ -326,7 +326,6 @@ loop readOnlyBlocks
 loop writeOnlyBlocks
 loop emptyDefaults
 loop instanceTypes
-loop undescribed
 loop vendorExtensions.rubyM.defaultedFiles
 loop vendorExtensions.rubyM.parentFiles
 loop vendorExtensions.rubyM.enumerations

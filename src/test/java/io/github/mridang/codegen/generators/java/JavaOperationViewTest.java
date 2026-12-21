@@ -462,6 +462,19 @@ class JavaOperationViewTest {
     }
 
     @Test
+    @DisplayName("an ordered body is named after its parameter and is the argument that passes the body")
+    void anOrderedBodyIsNamedAfterItsParameter() {
+        operation.bodyParam = new CodegenParameter();
+        operation.bodyParam.paramName = "parts";
+        operation.bodyParam.vendorExtensions.put(
+                io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL, true);
+        assertEquals("partsOrdered", view.orderedName());
+        assertEquals("partsOrdered", view.bodyArgument());
+        operation.formParams = List.of(new CodegenParameter());
+        assertEquals("formBodypartsOrdered", view.bodyArgument());
+    }
+
+    @Test
     @DisplayName("a body-paged call reads the next URL of each page as a null-safe string")
     void aBodyPagedCallReadsTheNextUrlNullSafely() {
         decorators.put("pagination", Map.of("nextUrlPropertyName", "next"));

@@ -249,6 +249,16 @@ class RubyModelValuesTest {
     void additionalPropertiesWithoutADecidedTypeDeclareNoTypeConstant() {
         final Map<?, ?> open = additional(new Schema<>());
         assertEquals(NO, open.get("types"));
+        assertEquals("untyped", open.get("valueType"));
+    }
+
+    @Test
+    void aNullableAdditionalTypeIsMarkedOptionalInItsSignature() {
+        final Schema<?> nullable = string("uuid");
+        nullable.setNullable(true);
+        final Map<?, ?> open = additional(nullable);
+        assertEquals(YES, ((Map<?, ?>) ((List<?>) open.get("types")).get(0)).get("nullableBlocks"));
+        assertTrue(((String) open.get("valueType")).endsWith("UUID?"));
     }
 
     @Test
@@ -272,6 +282,28 @@ class RubyModelValuesTest {
     @Test
     void aModelWithoutAParentIsAPlainStruct() {
         assertEquals("Dry::Struct", view(decided(pet()), null).get("superclass"));
+    }
+
+    @Test
+    void aModelWithAParentExtendsIt() {
+        final io.github.mridang.codegen.generators.model.TypeNode text = io.github.mridang.codegen.generators.model.TypeNode.Scalar.of(
+                io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.STRING,
+                io.github.mridang.codegen.generators.model.TypeNode.Wire.JSON_STRING);
+        final io.github.mridang.codegen.generators.model.Model.Field kind = new io.github.mridang.codegen.generators.model.Model.Field(
+                "kind", text, io.github.mridang.codegen.generators.model.Presence.REQUIRED, null, false, false, null);
+        final io.github.mridang.codegen.generators.model.ObjectModel base =
+                new io.github.mridang.codegen.generators.model.ObjectModel(ModelId.of("BaseThing"), "", List.of(kind),
+                        null, null, "kind");
+        final io.github.mridang.codegen.generators.model.ObjectModel child =
+                new io.github.mridang.codegen.generators.model.ObjectModel(ModelId.of("Child"), "", List.of(kind),
+                        null, ModelId.of("BaseThing"), null);
+        final io.github.mridang.codegen.generators.model.ModelGraph graph = io.github.mridang.codegen.generators.model.ModelGraph.of(
+                List.of(base, child), List.<String>of());
+        final DecidedModel decided = io.github.mridang.codegen.generators.model.ModelRenderer.render(graph,
+                io.github.mridang.codegen.generators.model.ModelDecisions.decide(graph, RubyModelDescriptor.DESCRIPTOR),
+                RubyModelDescriptor.DESCRIPTOR).get(ModelId.of("Child"));
+        assertEquals("BaseThing", decided.parent());
+        assertEquals("BaseThing", view(decided, null).get("superclass"));
     }
 
     @Test

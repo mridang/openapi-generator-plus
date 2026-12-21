@@ -62,6 +62,27 @@ class JavaModelViewTest {
     }
 
     @Test
+    @SuppressWarnings("NullAway")
+    void eachUnionVariantRowCarriesTheTestsOfItsHeldAndRetainedValue() {
+        final Map<String, io.swagger.v3.oas.models.media.Schema<?>> components = new java.util.LinkedHashMap<>();
+        components.put("Id", io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf(null,
+                io.github.mridang.codegen.generators.helpers.ModelFixtures.string(null),
+                new io.swagger.v3.oas.models.media.Schema<>()));
+        final CodegenModel codegen = new CodegenModel();
+        codegen.vendorExtensions.put("decided", java.util.Objects.requireNonNull(
+                io.github.mridang.codegen.generators.model.SharedModelGenerator.generate(
+                        components, JavaModelDescriptor.DESCRIPTOR).models()
+                        .get(io.github.mridang.codegen.generators.model.ModelId.of("Id"))));
+        final List<Map<String, Object>> rows = new JavaModelView(codegen, new DocText(JavaModelDescriptor.DESCRIPTOR))
+                .variants();
+        assertEquals(2, rows.size());
+        assertEquals("actualInstance instanceof String", rows.get(0).get("heldTest"));
+        assertEquals("instance instanceof String", rows.get(0).get("retainedTest"));
+        assertEquals("actualInstance != null", rows.get(1).get("heldTest"));
+        assertEquals("instance != null", rows.get(1).get("retainedTest"));
+    }
+
+    @Test
     void equalsStartsWithTrueOnlyWithoutProperties() {
         assertEquals("true", view.equalityStart());
         model.vars.add(new org.openapitools.codegen.CodegenProperty());

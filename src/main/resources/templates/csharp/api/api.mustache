@@ -650,7 +650,8 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#vendorExtensions.cs.when.untypedResults}}
                 null,
 {{/vendorExtensions.cs.when.untypedResults}}
-                {{{vendorExtensions.cs.authArgument}}},
+                {{{vendorExtensions.cs.authArgument}}}{{#vendorExtensions.cs.rawBodyArguments}},
+                {{{.}}}{{/vendorExtensions.cs.rawBodyArguments}},
                 cancellationToken: cancellationToken,
                 operationName: "{{classname}}.{{operationId}}",
                 operationId: "{{{vendorExtensions.cs.specIdLiteral}}}",
@@ -684,7 +685,8 @@ public class {{classname}} : BaseApi, I{{classname}}
                     return lastVariant is null ? null : new {{{union}}}(lastVariant);
 {{/lastFallbacks}}
 {{/fallbacks}}
-                }{{/vendorExtensions.cs.statusDecoders}}{{{vendorExtensions.cs.streamArguments}}},
+                }{{/vendorExtensions.cs.statusDecoders}}{{#vendorExtensions.cs.streamArguments}},
+                {{{.}}}{{/vendorExtensions.cs.streamArguments}},
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,

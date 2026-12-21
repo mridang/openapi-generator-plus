@@ -99,7 +99,6 @@ public final class RustClientView {
             final Map<String, Object> row = RustTexts.copy(variable);
             row.put("descriptionInString", RustTexts.inString(RustTexts.text(row.get("varDescription"))));
             final boolean enumerated = OptionalBlock.isSet(row.get("hasEnumValues"));
-            row.put("enumerated", OptionalBlock.when(enumerated));
             final List<Object> values = RustTexts.items(row.get("varEnumValues"));
             final String items = java.util.stream.IntStream.range(0, values.size())
                     .mapToObj(i -> "\"" + RustTexts.inString(RustTexts.text(values.get(i))) + "\".to_string()"

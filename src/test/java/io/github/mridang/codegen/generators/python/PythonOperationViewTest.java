@@ -93,10 +93,14 @@ class PythonOperationViewTest {
         assertEquals("None", view().unnamedSchemesText());
         assertEquals("", view().contentTypeArgument());
         decorators.put("streamsSse", true);
+        decorators.put("streamsJsonLines", true);
         decorators.put("securityNone", true);
+        assertEquals("JSON Lines items", view().jsonLinesText());
         assertEquals("server-sent events", view().sseText());
         assertEquals("NO_AUTH", view().anonymousText());
         assertEquals("", view().unnamedSchemesText());
+        op.vendorExtensions.put("hasMultipleConsumes", true);
+        assertEquals("content_type", view().contentTypeArgument());
     }
 
     @Test

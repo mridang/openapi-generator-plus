@@ -1396,9 +1396,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return "this." + name;
         }
 
-        /** What joins the comparison to the one after it: a line break and the and-operator, or nothing. */
-        public String equalityJoin() {
-            return separators() ? "\n                    && " : "";
+        /** One item when the and-operator and a line break join the comparison to the one after it, none otherwise. */
+        public List<Boolean> equalityJoins() {
+            return OptionalBlock.when(separators());
         }
 
 
@@ -1642,22 +1642,22 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     : "InvokeApiForResultAsync<" + view.callReturnOrObject() + ">(";
         }
 
-        /** The named arguments that follow the decoder of a stream, each on its own line, in call order. */
-        public String streamArguments() {
-            final StringBuilder out = new StringBuilder();
+        /** The named arguments that follow the decoder of a stream, one per item, in call order. */
+        public List<String> streamArguments() {
+            final List<String> out = new ArrayList<>();
             for (final String terminator : terminators()) {
-                out.append(",\n                terminator: ").append(terminator);
+                out.add("terminator: " + terminator);
             }
             if (textStreams()) {
-                out.append(",\n                text: true");
+                out.add("text: true");
             }
             if (call().callStreamOnly()) {
-                out.append(",\n                streamOptions: streamOptions");
+                out.add("streamOptions: streamOptions");
             }
             if (recordSeparatedStreams()) {
-                out.append(",\n                recordSeparated: true");
+                out.add("recordSeparated: true");
             }
-            return out.toString();
+            return out;
         }
 
         /** The value of the rawQuery argument: the query of the page when it follows a URL, the query of the options otherwise. */
@@ -1688,7 +1688,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return out.toString();
         }
 
-        /** The credential argument of the transport call, then the raw body flag when the body is binary. */
+        /** The credential argument of the transport call. */
         public String authArgument() {
             final StringBuilder out = new StringBuilder();
             for (final Map<String, Object> requirement : requirementAuths()) {
@@ -1709,10 +1709,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             if (nullAuths()) {
                 out.append("null");
             }
-            if (rawBodies()) {
-                out.append(",\n                rawBody: true");
-            }
             return out.toString();
+        }
+
+        /** The argument that follows the credentials when the body is binary, one item, or none. */
+        public List<String> rawBodyArguments() {
+            return OptionalBlock.of(rawBodies() ? "rawBody: true" : null);
         }
 
         /** The scopes each scheme of the operation requests a token for, as the dictionaries of its calls. */

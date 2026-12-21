@@ -367,6 +367,9 @@ collection csCopies
 collection csHeaders
 collection csParseErrors
 collection vendorExtensions.cs.summaryTexts
+collection vendorExtensions.cs.equalityJoins
+collection vendorExtensions.cs.streamArguments
+collection vendorExtensions.cs.rawBodyArguments
 collection vendorExtensions.cs.tokenPages
 collection vendorExtensions.cs.idPages
 collection vendorExtensions.cs.offsetPages
@@ -1099,7 +1102,6 @@ collection kotlinApi.tagSummary
 collection kotlinInfo.descriptions
 collection objects
 collection server
-collection vendorExtensions.kt.binaryInvokers
 collection vendorExtensions.kt.body
 collection vendorExtensions.kt.buffered
 collection vendorExtensions.kt.consumes
@@ -1143,8 +1145,7 @@ collection vendorExtensions.kt.successes
 collection vendorExtensions.kt.terminatorArgument
 collection vendorExtensions.kt.token
 collection vendorExtensions.kt.typedErrors
-collection vendorExtensions.kt.typedInvokers
-collection vendorExtensions.kt.unitInvokers
+collection vendorExtensions.kt.typeArguments
 collection vendorExtensions.kt.urlPaged
 collection bareDeprecatedDocs
 collection decimalParsers

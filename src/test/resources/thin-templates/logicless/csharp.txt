@@ -23,6 +23,9 @@ loop examples
 loop csParseErrors
 template csharp/api/operation_pages.mustache
 loop vendorExtensions.cs.summaryTexts
+loop vendorExtensions.cs.equalityJoins
+loop vendorExtensions.cs.streamArguments
+loop vendorExtensions.cs.rawBodyArguments
 loop pathParams
 loop vendorExtensions.cs.descriptionTexts
 loop vendorExtensions.decided.callSignature
