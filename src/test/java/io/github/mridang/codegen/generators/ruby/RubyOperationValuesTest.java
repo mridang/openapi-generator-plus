@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.ruby;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import java.util.ArrayList;
@@ -10,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -46,6 +48,24 @@ class RubyOperationValuesTest {
         argument.put("paramName", paramName);
         argument.put("rubyRbs", rubyRbs);
         return argument;
+    }
+
+    private static Map<String, Object> slotArgument(final String paramName, final String kind, final boolean optional) {
+        final Map<String, Object> argument = new HashMap<>();
+        argument.put("paramName", paramName);
+        argument.put("nullable", optional);
+        argument.put("decidedSlot", new DecidedArgumentSlot(kind)
+                .withSignatureType(argument, UnaryOperator.identity())
+                .withSyntax(new BetterRubyCodegen().argumentSyntax()));
+        return argument;
+    }
+
+    private static CodegenOperation withFlags(final boolean choice, final boolean server) {
+        final CodegenOperation op = server ? operationWithServer() : operation();
+        if (choice) {
+            op.vendorExtensions.put("hasMultipleConsumes", true);
+        }
+        return op;
     }
 
     private static CodegenOperation operationWithServer() {
@@ -177,6 +197,83 @@ class RubyOperationValuesTest {
                 Map.of("ranges", List.of(), "codes", List.of("200"), "returnType", "Pet", "separator", ", "),
                 Map.of("ranges", List.of("2XX"), "codes", List.of(), "returnType", "Job", "separator", "")))),
                 many.get("successMaps"));
+    }
+
+    @Test
+    void theStreamMethodWritesItsKeywordsAfterItsArguments() {
+        final Map<String, Object> decorators = Map.of("signatureArgsNoServer", List.of(slotArgument("pet_id", "path", false)));
+        assertEquals("pet_id, stream_options = nil", decide(withFlags(false, false), decorators).get("streamDeclParams"));
+        assertEquals("pet_id, stream_options = nil, request_content_type: nil",
+                decide(withFlags(true, false), decorators).get("streamDeclParams"));
+        assertEquals("pet_id, stream_options = nil, server: nil",
+                decide(withFlags(false, true), decorators).get("streamDeclParams"));
+        assertEquals("pet_id, stream_options = nil, request_content_type: nil, server: nil",
+                decide(withFlags(true, true), decorators).get("streamDeclParams"));
+    }
+
+    @Test
+    void theMethodDeclarationsWriteOptionalArgumentsAndTheirKeywords() {
+        final Map<String, Object> decorators = Map.of("signatureArgsNoServer", List.of(
+                slotArgument("pet_id", "path", false), slotArgument("body", "body", true)));
+        assertEquals("pet_id, body = nil", decide(withFlags(false, false), decorators).get("callDeclParams"));
+        assertEquals("pet_id, body = nil, request_content_type: nil, server: nil",
+                decide(withFlags(true, true), decorators).get("callDeclParams"));
+        assertEquals("pet_id, body = nil", decide(withFlags(false, true), decorators).get("urlPagedDeclParams"));
+        assertEquals("pet_id, body = nil, request_content_type: nil",
+                decide(withFlags(true, true), decorators).get("urlPagedDeclParams"));
+        assertEquals("pet_id, body = nil, page_url: nil", decide(withFlags(false, false), decorators).get("pageDeclParams"));
+        assertEquals("pet_id, body = nil, request_content_type: nil, page_url: nil",
+                decide(withFlags(true, false), decorators).get("pageDeclParams"));
+    }
+
+    @Test
+    void theCallArgumentsPassTheSelectorAndTheServerOn() {
+        final Map<String, Object> decorators = Map.of("signatureArgsNoServer", List.of(
+                slotArgument("pet_id", "path", false), slotArgument("body", "body", true)));
+        assertEquals("pet_id, body", decide(withFlags(false, false), decorators).get("callArgs"));
+        assertEquals("pet_id, body, request_content_type: request_content_type",
+                decide(withFlags(true, false), decorators).get("callArgs"));
+        assertEquals("pet_id, body, server: server", decide(withFlags(false, true), decorators).get("callArgs"));
+        assertEquals("pet_id, body, request_content_type: request_content_type, server: server",
+                decide(withFlags(true, true), decorators).get("callArgs"));
+        assertEquals("pet_id, body", decide(withFlags(false, false), decorators).get("pageCallArgs"));
+        assertEquals("pet_id, body, request_content_type: request_content_type",
+                decide(withFlags(true, true), decorators).get("pageCallArgs"));
+    }
+
+    @Test
+    void theContentTypeArgumentIsTheSelectorOrTheDeclaredType() {
+        assertEquals("'application/json'", decide(operation(), Map.of("effectiveConsumes", "application/json"))
+                .get("contentTypeArg"));
+        assertEquals("''", decide(operation(), Map.of()).get("contentTypeArg"));
+        assertEquals("resolved_content_type", decide(withFlags(true, false), Map.of()).get("contentTypeArg"));
+    }
+
+    @Test
+    void theReturnDocumentationNamesTheFileTypeOrNil() {
+        final CodegenOperation file = operation();
+        file.isResponseFile = true;
+        assertEquals("StringIO", decide(file, Map.of()).get("returnDoc"));
+        final CodegenOperation typed = operation();
+        typed.returnType = "Pet";
+        assertEquals("Pet", decide(typed, Map.of()).get("returnDoc"));
+        assertEquals("nil", decide(operation(), Map.of()).get("returnDoc"));
+    }
+
+    @Test
+    void theDecodedTypeIsTheStatusMapTheTypeOrNil() {
+        assertEquals("nil", decide(operation(), Map.of()).get("decodedType"));
+        final CodegenOperation typed = operation();
+        typed.returnType = "Pet";
+        assertEquals("'Pet'", decide(typed, Map.of()).get("decodedType"));
+        final CodegenOperation deserialized = operation();
+        deserialized.vendorExtensions.put("deserializeReturnType", "ByteArray");
+        assertEquals("'ByteArray'", decide(deserialized, Map.of()).get("decodedType"));
+        assertEquals("{ 200 => 'Pet', '2XX' => 'Job' }", decide(operation(), Map.of("hasMultiple2xx", true,
+                "successResponses", List.of(
+                        Map.of("statusCode", "200", "returnType", "Pet"),
+                        Map.of("statusCode", "2XX", "isRange", true, "returnType", "Job"))))
+                .get("decodedType"));
     }
 
     @Test

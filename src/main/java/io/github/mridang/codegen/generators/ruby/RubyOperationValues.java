@@ -5,6 +5,7 @@ import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
@@ -184,9 +185,12 @@ final class RubyOperationValues {
         final boolean choice = op.vendorExtensions.get("hasMultipleConsumes") != null;
         final boolean server = op.servers != null && !op.servers.isEmpty();
         putRbsParameters(view, call, decorators, properties, choice, server);
+        putMethodForms(view, call, choice, server);
         view.put("choiceBlocks", when(choice));
-        view.put("fixedContentTypes", OptionalBlock.of(choice ? null
-                : String.valueOf(decorators.get("effectiveConsumes") == null ? "" : decorators.get("effectiveConsumes"))));
+        final String effective = String.valueOf(decorators.get("effectiveConsumes") == null ? ""
+                : decorators.get("effectiveConsumes"));
+        view.put("fixedContentTypes", OptionalBlock.of(choice ? null : effective));
+        view.put("contentTypeArg", choice ? "resolved_content_type" : "'" + effective + "'");
         view.put("serverBlocks", when(server));
         final List<Map<String, Object>> arguments = new ArrayList<>();
         final List<DecidedOperationView.Argument> signature = call.callSignatureNoServer();
@@ -351,6 +355,40 @@ final class RubyOperationValues {
     }
 
     /**
+     * The text of each method form the call template prints: the stream method, the method and its direct
+     * request, the URL-paged request and its page method, and the argument list of each call to a request.
+     * The content type selector and the server keyword are decided here as well.
+     */
+    private static void putMethodForms(final Map<String, Object> view, final DecidedOperationView call,
+            final boolean choice, final boolean server) {
+        final List<String> declared = new ArrayList<>();
+        final List<String> passed = new ArrayList<>();
+        for (final DecidedOperationView.Argument argument : call.callSignatureNoServer()) {
+            declared.add(parameterText(argument));
+            passed.add(Objects.toString(argument.get("paramName"), ""));
+        }
+        final String params = String.join(", ", declared);
+        final String names = String.join(", ", passed);
+        final String selector = choice ? ", request_content_type: nil" : "";
+        final String keyword = server ? ", server: nil" : "";
+        final String selectorArg = choice ? ", request_content_type: request_content_type" : "";
+        final String keywordArg = server ? ", server: server" : "";
+        view.put("streamDeclParams", params + ", stream_options = nil" + selector + keyword);
+        view.put("callDeclParams", params + selector + keyword);
+        view.put("urlPagedDeclParams", params + selector);
+        view.put("pageDeclParams", params + selector + ", page_url: nil");
+        view.put("callArgs", names + selectorArg + keywordArg);
+        view.put("pageCallArgs", names + selectorArg);
+    }
+
+    /** One argument as a method signature declares it, from its decided slot. */
+    private static String parameterText(final DecidedOperationView.Argument argument) {
+        final Object slot = argument.get("decidedSlot");
+        return slot instanceof DecidedArgumentSlot
+                ? Objects.toString(((DecidedArgumentSlot) slot).slotText().get("parameter"), "") : "";
+    }
+
+    /**
      * One argument of a signature as the signature file writes it: its options type or its value type, each
      * marked optional when nullable, or no text when the argument has neither.
      */
@@ -405,6 +443,8 @@ final class RubyOperationValues {
         view.put("fileReturns", when(op.isResponseFile));
         view.put("typeReturns", OptionalBlock.of(!op.isResponseFile && call.callReturns() ? op.returnType : null));
         view.put("noReturns", when(!op.isResponseFile && !call.callReturns()));
+        view.put("returnDoc", op.isResponseFile ? "StringIO"
+                : call.callReturns() ? (op.returnType == null ? "" : op.returnType) : "nil");
     }
 
     private static void putAuthenticator(final Map<String, Object> view, final DecidedOperationView call) {
@@ -442,6 +482,7 @@ final class RubyOperationValues {
     private static void putSuccess(final Map<String, Object> view, final CodegenOperation op, final DecidedOperationView call) {
         List<Map<String, Object>> byStatus = List.of();
         String type = null;
+        final List<String> pairs = new ArrayList<>();
         if (call.callMultipleSuccesses()) {
             final List<?> responses = list(call.callSuccessResponses());
             final List<Map<String, Object>> entries = new ArrayList<>();
@@ -454,6 +495,9 @@ final class RubyOperationValues {
                 entry.put("returnType", String.valueOf(success.get("returnType")));
                 entry.put("separator", i == responses.size() - 1 ? "" : ", ");
                 entries.add(entry);
+                final Object code = success.get("statusCode");
+                final String status = code == null ? "" : range ? "'" + code + "'" : String.valueOf(code);
+                pairs.add(status + " => '" + success.get("returnType") + "'" + entry.get("separator"));
             }
             byStatus = List.of(Map.of("entries", entries));
         } else if (op.vendorExtensions.get("deserializeReturnType") != null) {
@@ -464,6 +508,8 @@ final class RubyOperationValues {
         view.put("successMaps", byStatus);
         view.put("successTypes", OptionalBlock.of(type));
         view.put("noSuccessTypes", when(byStatus.isEmpty() && type == null));
+        view.put("decodedType", !byStatus.isEmpty() ? "{ " + String.join("", pairs) + " }"
+                : type == null ? "nil" : "'" + type + "'");
     }
 
     private static void putPages(final Map<String, Object> view, final DecidedOperationView call, final Map<?, ?> decorators) {
