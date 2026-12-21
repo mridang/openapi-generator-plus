@@ -171,6 +171,11 @@ public final class GoOperationView {
         return unflaggedPages() ? "nil" : "";
     }
 
+    /** The two method names of a plain operation in the list the client test checks, or nothing when it only streams. */
+    public String plainMethodNames() {
+        return plainMethodsFlag() ? "\"" + op.operationId + "\", \"" + op.operationId + "WithHTTPInfo\", " : "";
+    }
+
     /** The blank the skills print for a discarded value: the value's place, or nothing when there is none. */
     public String resultDiscard() {
         return valueResults() ? "_, " : "";
