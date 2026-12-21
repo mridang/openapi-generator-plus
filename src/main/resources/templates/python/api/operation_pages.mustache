@@ -36,10 +36,10 @@
 {{/vendorExtensions.py.when.bodyPaged}}
 
 {{#pathParams}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.when.deprecations}} (deprecated){{/vendorExtensions.py.when.deprecations}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
 {{/pathParams}}
 {{#vendorExtensions.py.bodies}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.when.deprecations}} (deprecated){{/vendorExtensions.py.when.deprecations}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
 {{/vendorExtensions.py.bodies}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget, repeated on every page
         :return: the paginator over the items

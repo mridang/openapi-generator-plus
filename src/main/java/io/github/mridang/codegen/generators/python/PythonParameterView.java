@@ -69,6 +69,11 @@ public final class PythonParameterView {
         return parameter.isDeprecated;
     }
 
+    /** The words a deprecated parameter adds to the end of its documentation line, or none. */
+    public String deprecatedText() {
+        return deprecations() ? " (deprecated)" : "";
+    }
+
     public List<Map<String, Object>> examples() {
         return examplesOf(parameter.vendorExtensions.get("pluralExamples"), comment);
     }
@@ -117,26 +122,19 @@ public final class PythonParameterView {
         return decided(d -> OptionalBlock.isSet(d.paramCollectionFormat()));
     }
 
-    public boolean noCollectionFormat() {
-        return !decided(d -> OptionalBlock.isSet(d.paramCollectionFormat()));
+    /** The argument that names the collection format of a styled query value, or None when it has none. */
+    public String collectionFormatArgument() {
+        return collectionFormatsFlag() ? "'" + parameter.collectionFormat + "'" : "None";
     }
 
-    /** Whether reserved characters stay literal. */
-    public boolean reservedAllowed() {
-        return decided(DecidedParameter::allowReserved);
+    /** The Python boolean that says whether reserved characters stay literal in a query value. */
+    public String reservedText() {
+        return decided(DecidedParameter::allowReserved) ? "True" : "False";
     }
 
-    public boolean reservedEncoded() {
-        return !decided(DecidedParameter::allowReserved);
-    }
-
-    /** Whether reserved characters of the form field stay literal. */
-    public boolean formReservedAllowed() {
-        return decided(d -> OptionalBlock.isSet(d.formAllowReserved()));
-    }
-
-    public boolean formReservedEncoded() {
-        return !decided(d -> OptionalBlock.isSet(d.formAllowReserved()));
+    /** The Python boolean that says whether reserved characters stay literal in a form value. */
+    public String formReservedText() {
+        return decided(d -> OptionalBlock.isSet(d.formAllowReserved())) ? "True" : "False";
     }
 
     public boolean cookieStyleFlag() {
@@ -235,12 +233,21 @@ public final class PythonParameterView {
         return decided(d -> OptionalBlock.isSet(d.partEncoded()));
     }
 
-    public boolean formReservedValue() {
-        return decided(d -> OptionalBlock.isSet(d.formAllowReserved()));
+    /** The check that a required string parameter adds to its None check, or nothing. */
+    public String emptyCheck() {
+        return stringChecks() ? " or " + parameter.paramName + " == ''" : "";
     }
 
-    public boolean formPlainValue() {
-        return !decided(d -> OptionalBlock.isSet(d.formAllowReserved()));
+    /** The same check on the options object that carries the parameter, or nothing. */
+    public String optionEmptyCheck() {
+        return stringChecks() ? " or options." + parameter.paramName + " == ''" : "";
+    }
+
+    /** The expression that a form value is sent as: its reserved-character form, or the value itself. */
+    public String formValueText() {
+        return decided(d -> OptionalBlock.isSet(d.formAllowReserved()))
+                ? "ValueSerializer.maybe_allow_reserved(options." + parameter.paramName + ", True)"
+                : "options." + parameter.paramName;
     }
 
     public boolean partTyped() {

@@ -86,6 +86,11 @@ public final class PythonSdkView {
         return !has("hasApiKeyHeaderNames");
     }
 
+    /** The words that say the spec declares no API-key header, or none. */
+    public String noApiKeyHeadersText() {
+        return noApiKeyHeaders() ? "none declared in this spec" : "";
+    }
+
     /** The API-key header names of the spec, each with the comma that separates it from the next. */
     public List<Map<String, Object>> apiKeyHeaderNames() {
         return PythonOperationView.separated(list("apiKeyHeaderNames"), ", ");
@@ -138,6 +143,33 @@ public final class PythonSdkView {
         return !has("licenseIsSpdx");
     }
 
+    /** The license line of the manifest for an SPDX identifier, or none. */
+    public String licenseLine() {
+        return has("licenseIsSpdx") ? "license = \"" + text("licenseId") + "\"" : "";
+    }
+
+    /** The license line of the manifest for a license file, or none. */
+    public String fileLicenseLine() {
+        return fileLicense() ? "license = {file = \"LICENSE\"}" : "";
+    }
+
+    /** The server-variable name that the server module imports, or none when there are no variables. */
+    public String serverVariableImport() {
+        return has("hasAnyServerVariables") ? ", ServerVariable" : "";
+    }
+
+    /** The test directory of the type-check target, or none when the SDK has no generated tests. */
+    public String typecheckTestsText() {
+        return has("generateTests")
+                ? " test/ $(if $(shell find spec -name '*.py' -print -quit 2>/dev/null),spec/)"
+                : "";
+    }
+
+    /** The export of the HTTP signing configuration in the package list, with its line break, or none. */
+    public String httpSigningExportLine() {
+        return has("hasHttpSignatureMethods") ? "'HttpSigningConfiguration',\n    " : "";
+    }
+
 
     /** The authors, each with the separator that follows it. */
     public List<Map<String, Object>> authorNames() {
@@ -178,6 +210,7 @@ public final class PythonSdkView {
             final boolean variables = OptionalBlock.isSet(row.get("hasVariables"));
             row.put("pyWithVariables", OptionalBlock.when(variables));
             row.put("pyWithoutVariables", OptionalBlock.when(!variables));
+        row.put("pyWithoutVariablesText", variables ? "" : "variables={},");
             final List<Map<String, Object>> rows = new ArrayList<>();
             final Object declared = row.get("serverVariables");
             for (final Object variable : declared instanceof List ? (List<?>) declared : List.of()) {
@@ -207,11 +240,10 @@ public final class PythonSdkView {
         return row;
     }
 
-    /** Puts the literal of a value under {@code key}, and whether there is none under {@code keyMissing}. */
+    /** Puts the literal of a value under {@code key} + "OrNone": the literal, or None when there is no value. */
     private void optional(Map<String, Object> row, String key, @Nullable Object value) {
         final boolean present = value != null && OptionalBlock.isSet(value);
-        row.put(key, OptionalBlock.of(present ? literal.apply(String.valueOf(value)) : null));
-        row.put(key + "Missing", OptionalBlock.when(!present));
+        row.put(key + "OrNone", present ? literal.apply(String.valueOf(value)) : "None");
     }
 
     private static Map<String, Object> copy(Object item) {
@@ -269,11 +301,9 @@ public final class PythonSdkView {
         return out;
     }
 
-    /** Puts whether a flag is set under {@code key}, and whether it is not under {@code keyOff}. */
+    /** Puts the Python boolean of a flag under {@code key} + "Text", True when the flag is set. */
     private static void flag(Map<String, Object> row, String key, @Nullable Object value) {
-        final boolean set = OptionalBlock.isSet(value);
-        row.put(key, OptionalBlock.when(set));
-        row.put(key + "Off", OptionalBlock.when(!set));
+        row.put(key + "Text", OptionalBlock.isSet(value) ? "True" : "False");
     }
 
     /** The API groups of the client, each with its operations as {@code pyOperations}. */
@@ -313,11 +343,13 @@ public final class PythonSdkView {
         final Object call = operation.vendorExtensions.get("decided");
         final boolean streamOnly = call instanceof DecidedOperationView && ((DecidedOperationView) call).callStreamOnly();
         row.put("pyStreamOnly", OptionalBlock.when(streamOnly));
+        row.put("streamSuffix", streamOnly ? "_stream" : "");
         row.put("pyNotStreamOnly", OptionalBlock.when(!streamOnly));
         final boolean scoped =
                 call instanceof DecidedOperationView && OptionalBlock.isSet(((DecidedOperationView) call).callScopeSummary());
-        row.put("pyScoped", OptionalBlock.when(scoped));
-        row.put("pyUnscoped", OptionalBlock.when(!scoped));
+        final Object opView = operation.vendorExtensions.get("op");
+        row.put("scopeOrNone", scoped && opView instanceof Map
+                ? String.valueOf(((Map<?, ?>) opView).get("scopeSummary")) : "none");
         final Object view = operation.vendorExtensions.get("op");
         final Object settingsOnly = view instanceof Map ? ((Map<?, ?>) view).get("optionsCallSettingsOnly") : null;
         flag(row, "pyCallSettingsOnly", settingsOnly);

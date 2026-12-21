@@ -126,7 +126,6 @@ loop pyDeprecations
 loop pyDescribed
 loop pyDescriptions
 loop pyEnums
-loop pyExacts
 loop pyExamples
 loop pyFields
 loop pyFile.groups
@@ -135,7 +134,6 @@ loop pyFile.serverTypes
 loop pyFile.tagParents
 loop pyNullableTypes
 loop pyPlainTypes
-loop pyRanges
 loop pyWithoutVariables
 loop queryParams
 loop requiredParams

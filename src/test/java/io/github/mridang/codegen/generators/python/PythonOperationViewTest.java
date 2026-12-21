@@ -78,10 +78,25 @@ class PythonOperationViewTest {
 
     @Test
     void successResponsesMatchARangeOrOneStatus() {
-        decorators.put("successResponses", List.of(Map.of("isRange", true), Map.of("isRange", false)));
-        assertEquals(YES, view().successResponses().get(0).get("pyRanges"));
-        assertEquals(NO, view().successResponses().get(0).get("pyExacts"));
-        assertEquals(YES, view().successResponses().get(1).get("pyExacts"));
+        decorators.put(
+                "successResponses",
+                List.of(Map.of("isRange", true), Map.of("isRange", false, "statusCode", "201")));
+        assertEquals("200 <= status_code < 300", view().successResponses().get(0).get("statusTest"));
+        assertEquals("status_code == 201", view().successResponses().get(1).get("statusTest"));
+    }
+
+    @Test
+    void theWordsOfAStreamAndOfAnAnonymousCallAreDecided() {
+        assertEquals("", view().sseText());
+        assertEquals("", view().jsonLinesText());
+        assertEquals("", view().anonymousText());
+        assertEquals("None", view().unnamedSchemesText());
+        assertEquals("", view().contentTypeArgument());
+        decorators.put("streamsSse", true);
+        decorators.put("securityNone", true);
+        assertEquals("server-sent events", view().sseText());
+        assertEquals("NO_AUTH", view().anonymousText());
+        assertEquals("", view().unnamedSchemesText());
     }
 
     @Test
@@ -112,6 +127,7 @@ class PythonOperationViewTest {
     void theBodyIsAnOptionalBlockAndAnArgument() {
         assertEquals(List.of(), view().bodies());
         assertEquals(List.of(true), view().when().getOrDefault("noBodyFlag", java.util.List.of()));
+        assertEquals("None", view().noBodyText());
         assertEquals(List.of(), view().bodyNames());
         assertEquals(NO, view().when().getOrDefault("rawBodiesFlag", java.util.List.of()));
         op.bodyParam = new CodegenParameter();
@@ -121,6 +137,7 @@ class PythonOperationViewTest {
         assertEquals(List.of("pet"), view().bodyNames());
         assertEquals(List.of(), view().when().getOrDefault("noBodyFlag", java.util.List.of()));
         assertEquals(YES, view().when().getOrDefault("rawBodiesFlag", java.util.List.of()));
+        assertEquals("", view().noBodyText());
     }
 
     @Test

@@ -13,9 +13,9 @@ SCHEMES: List[Tuple[str, str, List[Tuple[str, str]], bool, bool, bool]] = [
         '{{module}}',
         '{{className}}',
         [{{#pyEnvParams}}('{{name}}', '{{envName}}'){{separator}}{{/pyEnvParams}}],
-        {{#pyBearer}}True{{/pyBearer}}{{#pyBearerOff}}False{{/pyBearerOff}},
-        {{#pyBasic}}True{{/pyBasic}}{{#pyBasicOff}}False{{/pyBasicOff}},
-        {{#pyApiKey}}True{{/pyApiKey}}{{#pyApiKeyOff}}False{{/pyApiKeyOff}},
+        {{{pyBearerText}}},
+        {{{pyBasicText}}},
+        {{{pyApiKeyText}}},
     ),
 {{/pySdk.schemeEntries}}
 ]

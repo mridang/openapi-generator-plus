@@ -16,6 +16,14 @@ class PythonSchemeFileViewTest {
     private final PythonSchemeFileView view = new PythonSchemeFileView(context);
 
     @Test
+    void theTypingImportsNameWhatTheSchemeNeeds() {
+        assertEquals("", view.typingImports());
+        context.put("isBearer", true);
+        context.put("hasOAuth2MetadataUrl", true);
+        assertEquals("Callable, ClassVar, ", view.typingImports());
+    }
+
+    @Test
     void flagsThatAreNotSetPrintNothing() {
         assertEquals(NO, view.when().getOrDefault("isBearer", List.of()));
         assertEquals(NO, view.when().getOrDefault("hasOAuth2MetadataUrl", List.of()));

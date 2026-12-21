@@ -107,7 +107,7 @@ class {{classname}}Protocol(Protocol):
         self,
 {{>api/operation_args}}        stream_options: Optional[StreamOptions] = None,
     ) -> {{{returnType}}}:
-        """The ``{{operationId}}_stream`` operation: its {{#vendorExtensions.py.when.sseFlag}}server-sent events{{/vendorExtensions.py.when.sseFlag}}{{#vendorExtensions.py.when.jsonLinesFlag}}JSON Lines items{{/vendorExtensions.py.when.jsonLinesFlag}} as a stream."""
+        """The ``{{operationId}}_stream`` operation: its {{{vendorExtensions.py.sseText}}}{{{vendorExtensions.py.jsonLinesText}}} as a stream."""
         ...
 {{/vendorExtensions.py.when.streamOnly}}
 {{#vendorExtensions.py.when.paginated}}
@@ -160,10 +160,10 @@ class {{classname}}(BaseApi):
         {{{.}}}
 {{/vendorExtensions.py.responseSummaries}}
 {{#pathParams}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.when.deprecations}} (deprecated){{/vendorExtensions.py.when.deprecations}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
 {{/pathParams}}
 {{#vendorExtensions.py.bodies}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.when.deprecations}} (deprecated){{/vendorExtensions.py.when.deprecations}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
 {{/vendorExtensions.py.bodies}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
@@ -187,8 +187,8 @@ class {{classname}}(BaseApi):
             header_params,
             body,
             [{{#vendorExtensions.py.produces}}'{{{mediaType}}}'{{{separator}}}{{/vendorExtensions.py.produces}}],
-            {{#vendorExtensions.py.when.contentTypeChoice}}content_type{{/vendorExtensions.py.when.contentTypeChoice}}{{#vendorExtensions.py.when.fixedContentTypeFlag}}'{{{vendorExtensions.op.effectiveConsumes}}}'{{/vendorExtensions.py.when.fixedContentTypeFlag}},
-            {{#vendorExtensions.py.when.anonymous}}NO_AUTH{{/vendorExtensions.py.when.anonymous}}{{#vendorExtensions.py.when.combinedSchemes}}self._requirement_authenticator({{#vendorExtensions.py.securityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{{separator}}}{{/schemeIds}}){{{separator}}}{{/vendorExtensions.py.securityAlternatives}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.combinedSchemes}}{{#vendorExtensions.py.when.singleSchemes}}self._scheme_authenticator({{#vendorExtensions.py.schemeOrder}}"{{{schemeLiteral}}}"{{{separator}}}{{/vendorExtensions.py.schemeOrder}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.singleSchemes}}{{#vendorExtensions.py.when.unnamedSchemes}}None{{/vendorExtensions.py.when.unnamedSchemes}},
+            {{{vendorExtensions.py.contentTypeArgument}}}{{#vendorExtensions.py.when.fixedContentTypeFlag}}'{{{vendorExtensions.op.effectiveConsumes}}}'{{/vendorExtensions.py.when.fixedContentTypeFlag}},
+            {{{vendorExtensions.py.anonymousText}}}{{#vendorExtensions.py.when.combinedSchemes}}self._requirement_authenticator({{#vendorExtensions.py.securityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{{separator}}}{{/schemeIds}}){{{separator}}}{{/vendorExtensions.py.securityAlternatives}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.combinedSchemes}}{{#vendorExtensions.py.when.singleSchemes}}self._scheme_authenticator({{#vendorExtensions.py.schemeOrder}}"{{{schemeLiteral}}}"{{{separator}}}{{/vendorExtensions.py.schemeOrder}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.singleSchemes}}{{{vendorExtensions.py.unnamedSchemesText}}},
 {{#vendorExtensions.py.when.rawBodiesFlag}}
             raw_body=True,
 {{/vendorExtensions.py.when.rawBodiesFlag}}
@@ -237,7 +237,7 @@ class {{classname}}(BaseApi):
         {{{.}}}
 {{/vendorExtensions.py.responseSummaries}}
 {{#pathParams}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.when.deprecations}} (deprecated){{/vendorExtensions.py.when.deprecations}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
 {{#vendorExtensions.py.examples}}
         # {{{summary}}}
         # {{{pyComment}}}
@@ -245,7 +245,7 @@ class {{classname}}(BaseApi):
 {{/vendorExtensions.py.examples}}
 {{/pathParams}}
 {{#vendorExtensions.py.bodies}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.when.deprecations}} (deprecated){{/vendorExtensions.py.when.deprecations}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
 {{#vendorExtensions.py.examples}}
         # {{{summary}}}
         # {{{pyComment}}}
@@ -364,7 +364,7 @@ class {{classname}}(BaseApi):
         def decode_success(status_code: int, body: str) -> Any:
             """Decode the body by the status code the server answered with."""
 {{#vendorExtensions.py.successResponses}}
-            if {{#pyRanges}}200 <= status_code < 300{{/pyRanges}}{{#pyExacts}}status_code == {{statusCode}}{{/pyExacts}}:
+            if {{{statusTest}}}:
                 return {{{vendorExtensions.op.successUnionType}}}(self._object_serializer.deserialize(body, '{{{returnType}}}'))
 {{/vendorExtensions.py.successResponses}}
             return self._object_serializer.deserialize(body, '{{{vendorExtensions.op.successUnionType}}}')
@@ -381,11 +381,11 @@ class {{classname}}(BaseApi):
             header_params,
             body,
             [{{#vendorExtensions.py.produces}}'{{{mediaType}}}'{{{separator}}}{{/vendorExtensions.py.produces}}],
-            {{#vendorExtensions.py.when.contentTypeChoice}}content_type{{/vendorExtensions.py.when.contentTypeChoice}}{{#vendorExtensions.py.when.fixedContentTypeFlag}}'{{{vendorExtensions.op.effectiveConsumes}}}'{{/vendorExtensions.py.when.fixedContentTypeFlag}},
+            {{{vendorExtensions.py.contentTypeArgument}}}{{#vendorExtensions.py.when.fixedContentTypeFlag}}'{{{vendorExtensions.op.effectiveConsumes}}}'{{/vendorExtensions.py.when.fixedContentTypeFlag}},
 {{#vendorExtensions.py.when.decoded}}
-            {{#vendorExtensions.py.when.returningFlag}}'{{{returnType}}}'{{/vendorExtensions.py.when.returningFlag}}{{#vendorExtensions.py.when.returningNothingFlag}}None{{/vendorExtensions.py.when.returningNothingFlag}},
+            {{#vendorExtensions.py.when.returningFlag}}'{{{returnType}}}'{{/vendorExtensions.py.when.returningFlag}}{{{vendorExtensions.py.returningNothingText}}},
 {{/vendorExtensions.py.when.decoded}}
-            {{#vendorExtensions.py.when.anonymous}}NO_AUTH{{/vendorExtensions.py.when.anonymous}}{{#vendorExtensions.py.when.combinedSchemes}}self._requirement_authenticator({{#vendorExtensions.py.securityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{{separator}}}{{/schemeIds}}){{{separator}}}{{/vendorExtensions.py.securityAlternatives}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.combinedSchemes}}{{#vendorExtensions.py.when.singleSchemes}}self._scheme_authenticator({{#vendorExtensions.py.schemeOrder}}"{{{schemeLiteral}}}"{{{separator}}}{{/vendorExtensions.py.schemeOrder}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.singleSchemes}}{{#vendorExtensions.py.when.unnamedSchemes}}None{{/vendorExtensions.py.when.unnamedSchemes}},
+            {{{vendorExtensions.py.anonymousText}}}{{#vendorExtensions.py.when.combinedSchemes}}self._requirement_authenticator({{#vendorExtensions.py.securityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{{separator}}}{{/schemeIds}}){{{separator}}}{{/vendorExtensions.py.securityAlternatives}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.combinedSchemes}}{{#vendorExtensions.py.when.singleSchemes}}self._scheme_authenticator({{#vendorExtensions.py.schemeOrder}}"{{{schemeLiteral}}}"{{{separator}}}{{/vendorExtensions.py.schemeOrder}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.singleSchemes}}{{{vendorExtensions.py.unnamedSchemesText}}},
 {{#vendorExtensions.py.when.rawBodiesFlag}}
             raw_body=True,
 {{/vendorExtensions.py.when.rawBodiesFlag}}

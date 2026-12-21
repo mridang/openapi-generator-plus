@@ -90,6 +90,16 @@ public final class PythonOperationView {
         return flag("streamsSse");
     }
 
+    /** The words that name a server-sent events stream in the documentation, or none. */
+    public String sseText() {
+        return sseFlag() ? "server-sent events" : "";
+    }
+
+    /** The words that name a JSON Lines stream in the documentation, or none. */
+    public String jsonLinesText() {
+        return jsonLinesFlag() ? "JSON Lines items" : "";
+    }
+
     public boolean jsonLinesFlag() {
         return flag("streamsJsonLines");
     }
@@ -129,8 +139,7 @@ public final class PythonOperationView {
         final List<Map<String, Object>> rows = separated(decorators.get("successResponses"), "");
         for (final Map<String, Object> row : rows) {
             final boolean range = OptionalBlock.isSet(row.get("isRange"));
-            row.put("pyRanges", when(range));
-            row.put("pyExacts", when(!range));
+            row.put("statusTest", range ? "200 <= status_code < 300" : "status_code == " + row.get("statusCode"));
         }
         return rows;
     }
@@ -141,6 +150,11 @@ public final class PythonOperationView {
 
     public boolean returningNothingFlag() {
         return !returnsValue();
+    }
+
+    /** The argument that stands for a return of nothing in the call, or none. */
+    public String returningNothingText() {
+        return returningNothingFlag() ? "None" : "";
     }
 
     public boolean deprecations() {
@@ -255,6 +269,11 @@ public final class PythonOperationView {
         return operation.bodyParam == null;
     }
 
+    /** The body argument of an operation with no body, or none. */
+    public String noBodyText() {
+        return noBodyFlag() ? "None" : "";
+    }
+
     /** The link to the external documentation, as no item or one. */
     public List<Map<String, String>> seeAlso() {
         if (operation.externalDocs == null) {
@@ -296,6 +315,11 @@ public final class PythonOperationView {
         return extension("hasMultipleConsumes");
     }
 
+    /** The name of the content type argument of a call that chooses its content type, or none. */
+    public String contentTypeArgument() {
+        return contentTypeChoice() ? "content_type" : "";
+    }
+
     public boolean fixedContentTypeFlag() {
         return !extension("hasMultipleConsumes");
     }
@@ -316,6 +340,11 @@ public final class PythonOperationView {
         return flag("securityNone");
     }
 
+    /** The security argument of an operation that needs no authentication, or none. */
+    public String anonymousText() {
+        return anonymous() ? "NO_AUTH" : "";
+    }
+
     public boolean combinedSchemes() {
         return !flag("securityNone") && flag("hasSecuritySchemes") && flag("hasAllOfGroup");
     }
@@ -326,6 +355,11 @@ public final class PythonOperationView {
 
     public boolean unnamedSchemes() {
         return !flag("securityNone") && !flag("hasSecuritySchemes");
+    }
+
+    /** The security argument of an operation whose schemes are unnamed, or none. */
+    public String unnamedSchemesText() {
+        return unnamedSchemes() ? "None" : "";
     }
 
     public List<Map<String, Object>> schemeOrder() {

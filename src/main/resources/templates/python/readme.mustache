@@ -221,7 +221,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | --- | --- | --- |
 {{#pySdk.groups}}
 {{#pyOperations}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#pyScoped}}{{{vendorExtensions.op.scopeSummary}}}{{/pyScoped}}{{#pyUnscoped}}none{{/pyUnscoped}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{scopeOrNone}}} |
 {{/pyOperations}}
 {{/pySdk.groups}}
 
