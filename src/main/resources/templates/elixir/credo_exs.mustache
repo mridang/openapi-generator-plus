@@ -24,12 +24,10 @@
         included: [
           "lib/",
           "src/",
-{{#elixirView.when.generateTests}}          "test/",
-{{/elixirView.when.generateTests}}          "web/",
+{{{elixirView.testsDirectoryLine}}}          "web/",
           "apps/*/lib/",
           "apps/*/src/",
-{{#elixirView.when.generateTests}}          "apps/*/test/",
-{{/elixirView.when.generateTests}}          "apps/*/web/"
+{{{elixirView.appsTestsDirectoryLine}}}          "apps/*/web/"
         ],
         excluded: [~r"/_build/", ~r"/deps/", ~r"/node_modules/"]
       },

@@ -60,10 +60,6 @@ public final class ElixirClientBlocks {
         return isSet(value) ? List.of(String.valueOf(value)) : Collections.emptyList();
     }
 
-    private List<String> literal(@Nullable Object value) {
-        return isSet(value) ? List.of(spelling.literal.apply(String.valueOf(value))) : Collections.emptyList();
-    }
-
     /** Copies each row and adds the separators that follow it, which are empty after the last row. */
     static List<Map<String, Object>> separated(List<?> rows) {
         final List<Map<String, Object>> separated = new ArrayList<>();
@@ -168,10 +164,9 @@ public final class ElixirClientBlocks {
                 row.put("operationId", op.operationId);
                 row.put("httpMethod", op.httpMethod);
                 row.put("path", op.path);
-                row.put("exScopes", scoped
-                        ? OptionalBlock.of(map(op.vendorExtensions.get("op")).get("scopeSummary"))
-                        : Collections.emptyList());
-                row.put("exUnscoped", OptionalBlock.when(!scoped));
+                row.put("exScopeText", scoped
+                        ? Objects.toString(map(op.vendorExtensions.get("op")).get("scopeSummary"), "")
+                        : "none");
                 rows.add(row);
             }
         }
@@ -333,17 +328,17 @@ public final class ElixirClientBlocks {
             row.put("urlLiteral", spelling.literal.apply(Objects.toString(row.get("serverUrl"), "")));
             row.put("exDescriptionDocs", isSet(description)
                     ? List.of(spelling.comment.apply(String.valueOf(description))) : Collections.emptyList());
-            row.put("exDescriptionLiterals", literal(description));
-            row.put("exNoDescription", OptionalBlock.when(!isSet(description)));
-            row.put("exNameLiterals", literal(row.get("serverName")));
-            row.put("exNoName", OptionalBlock.when(!isSet(row.get("serverName"))));
+            row.put("exDescriptionText", isSet(description)
+                    ? spelling.literal.apply(String.valueOf(description)) : "nil");
+            row.put("exNameText", isSet(row.get("serverName"))
+                    ? spelling.literal.apply(String.valueOf(row.get("serverName"))) : "nil");
             row.put("exVariableMaps", OptionalBlock.when(isSet(row.get("hasVariables"))));
-            row.put("exNoVariables", OptionalBlock.when(!isSet(row.get("hasVariables"))));
+            row.put("exNoVariablesText", isSet(row.get("hasVariables")) ? "" : "%{}");
             final List<Map<String, Object>> variables = separated(list(row.get("serverVariables")));
             for (final Map<String, Object> variable : variables) {
                 variable.put("defaultLiteral", spelling.literal.apply(Objects.toString(variable.get("varDefault"), "")));
-                variable.put("exDescriptionLiterals", literal(variable.get("varDescription")));
-                variable.put("exNoDescription", OptionalBlock.when(!isSet(variable.get("varDescription"))));
+                variable.put("exDescriptionText", isSet(variable.get("varDescription"))
+                        ? spelling.literal.apply(String.valueOf(variable.get("varDescription"))) : "nil");
                 final List<Map<String, Object>> values = new ArrayList<>();
                 final List<?> declared = list(variable.get("varEnumValues"));
                 for (int i = 0; isSet(variable.get("hasEnumValues")) && i < declared.size(); i++) {

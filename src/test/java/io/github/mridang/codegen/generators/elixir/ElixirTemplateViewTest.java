@@ -50,4 +50,12 @@ class ElixirTemplateViewTest {
         assertEquals(List.of(true), of(Map.of("generateExamples", true)).when().getOrDefault("generateExamples", List.of()));
         assertEquals(List.of(), of(Map.of("generateExamples", false)).when().getOrDefault("generateExamples", List.of()));
     }
+
+    @Test
+    void theCredoTestDirectoriesAreListedOnlyWithTests() {
+        assertEquals("          \"test/\",\n", of(Map.of("generateTests", true)).testsDirectoryLine());
+        assertEquals("", of(Map.of("generateTests", false)).testsDirectoryLine());
+        assertEquals("          \"apps/*/test/\",\n", of(Map.of("generateTests", true)).appsTestsDirectoryLine());
+        assertEquals("", of(Map.of()).appsTestsDirectoryLine());
+    }
 }

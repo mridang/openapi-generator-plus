@@ -46,6 +46,16 @@ public final class ElixirTemplateView {
         return isSet("generateExamples") ? " examples examples-run" : "";
     }
 
+    /** The Credo line that includes the test directory, with its line break, or none without tests. */
+    public String testsDirectoryLine() {
+        return isSet("generateTests") ? "          \"test/\",\n" : "";
+    }
+
+    /** The Credo line that includes the test directory of the apps, with its line break, or none without tests. */
+    public String appsTestsDirectoryLine() {
+        return isSet("generateTests") ? "          \"apps/*/test/\",\n" : "";
+    }
+
     private boolean isSet(String key) {
         return OptionalBlock.isSet(properties.get(key));
     }

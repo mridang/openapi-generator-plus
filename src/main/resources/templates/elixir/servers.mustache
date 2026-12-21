@@ -26,15 +26,15 @@ defmodule {{moduleName}}.Servers do
   def server_{{serverIndex}} do
     %{{moduleName}}.ServerConfiguration{
       url_template: {{{urlLiteral}}},
-      description: {{#exDescriptionLiterals}}{{{.}}}{{/exDescriptionLiterals}}{{#exNoDescription}}nil{{/exNoDescription}},
+      description: {{{exDescriptionText}}},
       variables: {{#exVariableMaps}}%{
 {{#serverVariables}}        "{{{varName}}}" => %{{moduleName}}.ServerVariable{
           default_value: {{{defaultLiteral}}},
-          description: {{#exDescriptionLiterals}}{{{.}}}{{/exDescriptionLiterals}}{{#exNoDescription}}nil{{/exNoDescription}},
+          description: {{{exDescriptionText}}},
           enum_values: [{{#enumValues}}{{{literal}}}{{spacedComma}}{{/enumValues}}]
         }{{comma}}
-{{/serverVariables}}      }{{/exVariableMaps}}{{#exNoVariables}}%{}{{/exNoVariables}},
-      name: {{#exNameLiterals}}{{{.}}}{{/exNameLiterals}}{{#exNoName}}nil{{/exNoName}}
+{{/serverVariables}}      }{{/exVariableMaps}}{{{exNoVariablesText}}},
+      name: {{{exNameText}}}
     }
   end
 

@@ -112,8 +112,8 @@ class ElixirClientBlocksTest {
         data.put("apiInfo", Map.of("apis", List.of(Map.of("operations",
                 Map.of("operation", List.of(scoped, operation("u", Map.of())))))));
         final List<Map<String, Object>> rows = blocks.scopedOperations();
-        assertThat(rows.get(0)).containsEntry("exScopes", List.of("read")).containsEntry("exUnscoped", List.of());
-        assertThat(rows.get(1)).containsEntry("exScopes", List.of()).containsEntry("exUnscoped", List.of(true));
+        assertThat(rows.get(0)).containsEntry("exScopeText", "read");
+        assertThat(rows.get(1)).containsEntry("exScopeText", "none");
     }
 
     @Test
@@ -207,8 +207,8 @@ class ElixirClientBlocksTest {
     void aServerWithoutOptionalPartsPrintsNil() {
         data.put("serverConfigs", List.of(Map.of("serverUrl", "u")));
         final Map<String, Object> row = blocks.serverConfigs().get(0);
-        assertThat(row).containsEntry("urlLiteral", "\"u\"").containsEntry("exNoDescription", List.of(true))
-                .containsEntry("exNoName", List.of(true)).containsEntry("exNoVariables", List.of(true))
+        assertThat(row).containsEntry("urlLiteral", "\"u\"").containsEntry("exDescriptionText", "nil")
+                .containsEntry("exNameText", "nil").containsEntry("exNoVariablesText", "%{}")
                 .containsEntry("exVariableMaps", List.of()).containsEntry("exDescriptionDocs", List.of());
     }
 
@@ -218,10 +218,11 @@ class ElixirClientBlocksTest {
                 "hasVariables", true, "serverVariables", List.of(Map.of("varDefault", "a", "hasEnumValues", true,
                         "varEnumValues", List.of("a", "b"), "varDescription", "which")))));
         final Map<String, Object> row = blocks.serverConfigs().get(0);
-        assertThat(row).containsEntry("exDescriptionDocs", List.of("doc:d")).containsEntry("exNameLiterals", List.of("\"n\""));
+        assertThat(row).containsEntry("exDescriptionDocs", List.of("doc:d")).containsEntry("exNameText", "\"n\"")
+                .containsEntry("exDescriptionText", "\"d\"").containsEntry("exNoVariablesText", "");
         final Map<?, ?> variable = (Map<?, ?>) ((List<?>) java.util.Objects.requireNonNull(row.get("serverVariables"))).get(0);
         assertThat(variable.get("defaultLiteral")).isEqualTo("\"a\"");
-        assertThat(variable.get("exDescriptionLiterals")).isEqualTo(List.of("\"which\""));
+        assertThat(variable.get("exDescriptionText")).isEqualTo("\"which\"");
         assertThat(variable.get("enumValues")).isEqualTo(List.of(
                 Map.of("literal", "\"a\"", "spacedComma", ", "), Map.of("literal", "\"b\"", "spacedComma", "")));
     }

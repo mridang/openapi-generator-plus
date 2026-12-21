@@ -206,6 +206,11 @@ public final class ElixirModelBlocks {
         return view().discriminator() == null;
     }
 
+    /** The typespec of the argument of build/1: the map, list or nil of a discriminated union, or term(). */
+    public String exBuildTypespec() {
+        return view().discriminator() == null ? "term()" : "map() | list() | nil";
+    }
+
     @javax.annotation.Nullable
     public String exDiscriminatorDefaults() {
         return view().discriminatorDefault();
