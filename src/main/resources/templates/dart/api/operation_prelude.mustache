@@ -69,7 +69,7 @@
     queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.plainStyledQuery}}};
 {{/vendorExtensions.dartUnguarded}}
 {{#vendorExtensions.dartGuarded}}
-    if ({{#vendorExtensions.dartOptionsChecks}}options != null && {{/vendorExtensions.dartOptionsChecks}}options.{{paramName}} != null) {
+    if ({{{vendorExtensions.dartOptionsGuard}}}options.{{paramName}} != null) {
       queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.guardedStyledQuery}}};
     }
 {{/vendorExtensions.dartGuarded}}
@@ -82,7 +82,7 @@
 
 {{/vendorExtensions.dartUnguarded}}
 {{#vendorExtensions.dartGuarded}}
-    if ({{#vendorExtensions.dartOptionsChecks}}options != null && {{/vendorExtensions.dartOptionsChecks}}options.{{paramName}} != null) {
+    if ({{{vendorExtensions.dartOptionsGuard}}}options.{{paramName}} != null) {
       serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.decided.paramText.deepObjectReader}}}(options.{{paramName}})).forEach((k, v) {
         queryParams[k] = v;
       });
@@ -99,7 +99,7 @@
 
 {{/vendorExtensions.dartUnguarded}}
 {{#vendorExtensions.dartGuarded}}
-    if ({{#vendorExtensions.dartOptionsChecks}}options != null && {{/vendorExtensions.dartOptionsChecks}}options.{{paramName}} != null) {
+    if ({{{vendorExtensions.dartOptionsGuard}}}options.{{paramName}} != null) {
 {{#vendorExtensions.dartQueryLeads}}
 
 {{/vendorExtensions.dartQueryLeads}}
@@ -116,7 +116,7 @@
     headerParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.headerValue}}};
 {{/vendorExtensions.dartUnguarded}}
 {{#vendorExtensions.dartGuarded}}
-    if ({{#vendorExtensions.dartOptionsChecks}}options != null && {{/vendorExtensions.dartOptionsChecks}}options.{{paramName}} != null) {
+    if ({{{vendorExtensions.dartOptionsGuard}}}options.{{paramName}} != null) {
       headerParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.headerValue}}};
     }
 {{/vendorExtensions.dartGuarded}}
@@ -140,7 +140,7 @@
 {{/vendorExtensions.dartPlainCookies}}
 {{/vendorExtensions.dartUnguarded}}
 {{#vendorExtensions.dartGuarded}}
-    if ({{#vendorExtensions.dartOptionsChecks}}options != null && {{/vendorExtensions.dartOptionsChecks}}options.{{paramName}} != null) {
+    if ({{{vendorExtensions.dartOptionsGuard}}}options.{{paramName}} != null) {
 {{#vendorExtensions.dartStyledCookies}}
       cookieParts.addAll([cookiePairs({{{vendorExtensions.dartWire}}}, {{{vendorExtensions.decided.paramText.cookieValue}}}, {{vendorExtensions.dartExplode}})].where((pair) => pair.isNotEmpty));
 {{/vendorExtensions.dartStyledCookies}}
@@ -181,7 +181,7 @@
     }
 {{/vendorExtensions.dartFormPresence}}
 {{#vendorExtensions.dartFormGuarded}}
-    if ({{#vendorExtensions.dartFormOptionsChecks}}options != null && {{/vendorExtensions.dartFormOptionsChecks}}options.{{paramName}} != null) {
+    if ({{{vendorExtensions.dartFormOptionsGuard}}}options.{{paramName}} != null) {
       formBody['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.formAssignment}}};
     }
 {{/vendorExtensions.dartFormGuarded}}

@@ -134,12 +134,18 @@ public final class DartSupportViews {
                         "operationId", text(op.operationId),
                         "httpMethod", text(op.httpMethod),
                         "path", text(op.path),
-                        "scopes", scoped && deco instanceof Map
-                                ? List.of(text(map(deco).get("scopeSummary"))) : List.of(),
-                        "unscoped", OptionalBlock.when(!scoped)));
+                        "scopeText", scopeText(scoped, deco)));
             }
         }
         return out;
+    }
+
+    /** The scopes an operation's row names: its scope summary, empty when it has none, or none when it is unscoped. */
+    static String scopeText(boolean scoped, @Nullable Object deco) {
+        if (!scoped) {
+            return "none";
+        }
+        return deco instanceof Map ? text(map(deco).get("scopeSummary")) : "";
     }
 
     static List<Map<String, Object>> streamCall(
@@ -233,23 +239,41 @@ public final class DartSupportViews {
                 row.put(key, text(own == null ? api.get(key) : own));
             }
             row.put("calls", groupCalls(map(operations).get("operation")));
-            row.put("continues", OptionalBlock.when(i < apis.size() - 1));
-            row.put("ends", OptionalBlock.when(i == apis.size() - 1));
+            row.put("terminator", groupTerminator(i, apis.size()));
             groups.add(row);
         }
         data.put("dartApiGroups", groups);
         data.put("dartFirstClientGroups", groups.isEmpty() ? List.of() : List.of(groups.get(0)));
         final List<?> schemes = list(client.clientClientSchemes());
         data.put("dartSchemes", schemes);
-        final List<Map<String, Object>> names = new ArrayList<>();
-        for (int i = 0; i < schemes.size(); i++) {
-            names.add(Map.of(
-                    "paramName", DartOperationView.field(schemes.get(i), "paramName"),
-                    "continues", OptionalBlock.when(i < schemes.size() - 1)));
-        }
-        data.put("dartSchemeNotes", names.isEmpty() ? List.of() : List.of(Map.of("names", names)));
+        final String listed = schemeNames(schemes);
+        data.put("dartSchemeNotesParen", listed.isEmpty() ? "" : " (" + listed + ")");
+        data.put("dartSchemeNotesColon", listed.isEmpty() ? "" : ": " + listed);
         data.put("dartFirstSchemes", schemes.isEmpty() ? List.of() : List.of(schemes.get(0)));
         data.put("dartTokenPrefix", text(data.get("packageName")).toUpperCase(Locale.ROOT));
+    }
+
+    /**
+     * The text that follows an API group in the client's constructor: a comma and a line break indented to
+     * the next group, a semicolon after the last group that has a place in the list, and nothing otherwise.
+     */
+    static String groupTerminator(int index, int count) {
+        if (index < count - 1) {
+            return ",\n       ";
+        }
+        return index == count - 1 ? ";" : "";
+    }
+
+    /** The security schemes named as a list of backticked parameter names, empty when there are none. */
+    static String schemeNames(List<?> schemes) {
+        if (schemes.isEmpty()) {
+            return "";
+        }
+        final List<String> names = new ArrayList<>();
+        for (final Object scheme : schemes) {
+            names.add(text(DartOperationView.field(scheme, "paramName")));
+        }
+        return "`" + String.join("`, `", names) + "`";
     }
 
     static List<Map<String, Object>> groupCalls(@Nullable Object operations) {
@@ -399,7 +423,7 @@ public final class DartSupportViews {
             row.put("descriptionLiteral", BetterDartCodegen.escapeDartString(text(description)));
             row.put("nameLiteral", BetterDartCodegen.escapeDartString(text(server.get("serverName"))));
             final boolean hasVariables = OptionalBlock.isSet(server.get("hasVariables"));
-            row.put("noVariables", OptionalBlock.when(!hasVariables));
+            row.put("noVariablesLiteral", hasVariables ? "" : "{}");
             row.put("variableBlocks", hasVariables
                     ? List.of(Map.of("variables", serverVariables(server.get("serverVariables"))))
                     : List.of());
@@ -459,7 +483,7 @@ public final class DartSupportViews {
             final boolean options = ((DecidedArgumentSlot) Objects.requireNonNull(argument.get("decidedSlot")))
                     .slotOptions();
             final Map<String, Object> row = new HashMap<>();
-            row.put("placeholders", OptionalBlock.when(!options));
+            row.put("placeholderLiteral", options ? "" : "null, ");
             row.put("optionsTypes", options ? List.of(text(argument.get("dataType"))) : List.of());
             withOptions.add(row);
         }
@@ -495,11 +519,26 @@ public final class DartSupportViews {
 
     static Map<String, Object> sample(CodegenProperty property, boolean last) {
         return Map.of(
-                "decimals", OptionalBlock.when(property.isDouble || property.isFloat || property.isNumber),
-                "integers", OptionalBlock.when(property.isInteger || property.isLong),
-                "texts", OptionalBlock.when(property.isString),
-                "booleans", OptionalBlock.when(property.isBoolean),
+                "literal", sampleLiteral(property),
                 "separator", last ? "" : ", ");
+    }
+
+    /** The Dart literal a tuple round trip writes for one item, by the item's type (a decimal, an integer, a text or a boolean). */
+    static String sampleLiteral(CodegenProperty property) {
+        String literal = "";
+        if (property.isDouble || property.isFloat || property.isNumber) {
+            literal += "1.5";
+        }
+        if (property.isInteger || property.isLong) {
+            literal += "2";
+        }
+        if (property.isString) {
+            literal += "'sample'";
+        }
+        if (property.isBoolean) {
+            literal += "true";
+        }
+        return literal;
     }
 
     /**

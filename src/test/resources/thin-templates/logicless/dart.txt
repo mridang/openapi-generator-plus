@@ -168,7 +168,6 @@ loop closings
 loop codedFields
 loop composed
 loop constantDefaults
-loop continues
 loop cookieParams
 loop copies
 loop credentialEnvVars
@@ -265,7 +264,6 @@ loop dartReadmeRepositoryUrl
 loop dartRepositoryUrl
 loop dartRequired
 loop dartSchemeDescriptions
-loop dartSchemeNotes
 loop dartSchemes
 loop dartServerSections
 loop dartServers
@@ -286,7 +284,6 @@ loop dartTests
 loop dartTokenManager
 loop dartTupleRoundTrips
 loop decided.clientRoundTripSchemaChunks
-loop decimals
 loop declarations
 loop decoded
 loop decoders
@@ -299,7 +296,6 @@ loop dispatchers
 loop docs
 loop empties
 loop emptyConstructors
-loop ends
 loop enumValues
 loop envVars
 loop errorImports
@@ -327,7 +323,6 @@ loop lines
 loop vendorExtensions.importGroups
 loop integers
 loop keyed
-loop longKinds
 loop looseWrites
 loop mappedDecoders
 loop mappings
@@ -348,8 +343,6 @@ loop optionalParameters
 loop optionalReads
 loop optionsImports
 loop optionsTypes
-loop otherValued
-loop overrides
 loop pageOptions
 loop parameters
 loop params
@@ -382,13 +375,11 @@ loop serverTypeDefs
 loop serverVariables
 loop cookieLines
 loop silent
-loop singles
 loop statusCodes
 loop streamMethods
 loop strictWrites
 loop textList
 loop textValue
-loop textValued
 loop texts
 loop triedDecoders
 loop typeChecks
@@ -396,7 +387,6 @@ loop typedExtras
 loop undescribed
 loop undocumented
 loop unkeyed
-loop unscoped
 loop untypedExtras
 loop urls
 loop valueChecks
@@ -406,7 +396,6 @@ loop variables
 loop variants
 loop vendorExtensions.constraintProps
 loop vendorExtensions.dartFormGuarded
-loop vendorExtensions.dartFormOptionsChecks
 loop vendorExtensions.dartFormPresence
 loop vendorExtensions.dartFormUnguarded
 loop vendorExtensions.dartGuarded
@@ -443,7 +432,6 @@ loop vendorExtensions.dartOp.successRows
 loop vendorExtensions.dartOp.summaryDocs
 loop vendorExtensions.dartOp.terminators
 loop vendorExtensions.dartOp.thrownDocs
-loop vendorExtensions.dartOptionsChecks
 loop vendorExtensions.dartPlainCookies
 loop vendorExtensions.dartQuery.allowEmpty
 loop vendorExtensions.dartQuery.deepObject

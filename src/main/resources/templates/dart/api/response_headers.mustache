@@ -43,7 +43,7 @@ class {{className}} {
         {{varName}}: _readItems(
           headers,
           '{{{wireLiteral}}}',
-          (item) => {{parser}}('{{{wireLiteral}}}', item{{#longKinds}}, 'long'{{/longKinds}}),
+          (item) => {{parser}}('{{{wireLiteral}}}', item{{{longArgument}}}),
         ),
 {{/parsedList}}
 {{#textList}}
@@ -53,7 +53,7 @@ class {{className}} {
         {{varName}}: _read(
           headers,
           '{{{wireLiteral}}}',
-          (value) => {{parser}}('{{{wireLiteral}}}', value{{#longKinds}}, 'long'{{/longKinds}}),
+          (value) => {{parser}}('{{{wireLiteral}}}', value{{{longArgument}}}),
         ),
 {{/parsedValue}}
 {{#textValue}}

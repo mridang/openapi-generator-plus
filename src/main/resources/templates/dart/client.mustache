@@ -67,13 +67,12 @@ class {{clientClassName}} implements {{clientClassName}}Interface {
     required DefaultApiClient apiClient,
     CallHook? callHook,
   }) : _apiClient = apiClient,
-       {{#dartApiGroups}}{{clientPropertyName}} = _create{{classname}}(host, authenticator, schemes, apiClient, callHook){{#continues}},
-       {{/continues}}{{#ends}};{{/ends}}{{/dartApiGroups}}
+       {{#dartApiGroups}}{{clientPropertyName}} = _create{{classname}}(host, authenticator, schemes, apiClient, callHook){{{terminator}}}{{/dartApiGroups}}
 
   /// Creates a new client from its credentials and transport options.
   ///
   /// Each security scheme of the API has one optional credential, named after
-  /// the scheme{{#dartSchemeNotes}} (`{{#names}}{{paramName}}{{#continues}}`, `{{/continues}}{{/names}}`){{/dartSchemeNotes}}. An operation uses the credential
+  /// the scheme{{{dartSchemeNotesParen}}}. An operation uses the credential
   /// of the scheme its spec requires, and there is no per-call override. When
   /// no scheme you configured matches, the operation uses [authenticator] if
   /// one is given and otherwise fails before a request is sent. The base URL

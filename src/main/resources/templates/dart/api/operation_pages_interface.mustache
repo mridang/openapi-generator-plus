@@ -34,7 +34,7 @@
   /// followed only within the origin of the client.
 {{/vendorExtensions.dartOp.when.pagingBody}}
 {{#vendorExtensions.dartOp.when.optionsArgument}}
-  /// `options` {{#vendorExtensions.decided.when.opHasOptionsParam}}options for query, header, form, and cookie parameters{{/vendorExtensions.decided.when.opHasOptionsParam}}{{#vendorExtensions.decided.unless.opHasOptionsParam}}options carrying the per-call timeout, headers and retry budget{{/vendorExtensions.decided.unless.opHasOptionsParam}}
+  /// `options` {{{vendorExtensions.dartOp.optionsDoc}}}
 {{/vendorExtensions.dartOp.when.optionsArgument}}
 {{#vendorExtensions.dartOp.when.deprecatedFlag}}
   @Deprecated('This operation is deprecated.')

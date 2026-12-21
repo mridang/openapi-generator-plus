@@ -114,6 +114,15 @@ class DartFileViewsTest {
   }
 
   @Test
+  void aLongHeaderIsParsedWithTheLongKind() {
+    CodegenProperty number = header("X-Size", false, "");
+    number.isLong = true;
+    assertThat(DartFileViews.header(headers(number).headers().get(0))).containsEntry("longArgument", ", 'long'");
+    assertThat(DartFileViews.header(headers(header("X-Note", false, "")).headers().get(0)))
+        .containsEntry("longArgument", "");
+  }
+
+  @Test
   void aTextHeaderIsReadAsItsText() {
     Map<String, Object> row = DartFileViews.header(headers(header("X-Note", false, "A note")).headers().get(0));
     assertThat(row)

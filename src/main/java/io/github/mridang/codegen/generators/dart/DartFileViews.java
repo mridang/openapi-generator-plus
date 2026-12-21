@@ -102,7 +102,7 @@ public final class DartFileViews {
         row.put("parsedValue", OptionalBlock.when(one && parsed));
         row.put("textValue", OptionalBlock.when(one && !parsed));
         row.put("parser", Objects.toString(header.parser(), ""));
-        row.put("longKinds", OptionalBlock.when(header.isLong()));
+        row.put("longArgument", header.isLong() ? ", 'long'" : "");
         return row;
     }
 }

@@ -374,6 +374,42 @@ public final class DartOperationView {
         return OptionalBlock.isSet(decided().opStreamsSse()) ? "invokeApiForSse" : "invokeApiForJsonLines";
     }
 
+    /** The parameters inside the stream method's optional list: the request content type when the operation declares several, then the stream options. */
+    public String streamParameters() {
+        return (OptionalBlock.isSet(decided().opHasMultipleConsumes()) ? "String? requestContentType, " : "")
+                + "StreamOptions? streamOptions";
+    }
+
+    /** The optional content type parameter of a method that returns the full result, empty when the operation declares one type. */
+    public String contentTypeParameter() {
+        return OptionalBlock.isSet(decided().opHasMultipleConsumes()) ? ", [String? requestContentType]" : "";
+    }
+
+    /** The content type argument a method passes on to the full-result method, empty when the operation declares one type. */
+    public String contentTypeArgument() {
+        return OptionalBlock.isSet(decided().opHasMultipleConsumes()) ? ", requestContentType" : "";
+    }
+
+    /** The doc text of the options argument: what it carries depends on whether the operation takes query, header and cookie options. */
+    public String optionsDoc() {
+        return OptionalBlock.isSet(decided().opHasOptionsParam())
+                ? "options for query, header, form, and cookie parameters"
+                : "options carrying the per-call timeout, headers and retry budget";
+    }
+
+    /** The base-class call that performs a non-stream operation: the binary stream helper, or the typed result helper. */
+    public String invokeCall() {
+        return OptionalBlock.isSet(decided().opStreamsBinary())
+                ? "invokeApiForStream"
+                : "invokeApiForResult<" + resultType() + ">";
+    }
+
+    /** The rawQuery argument of the call: a page fetch that has its own URL sends no query of its own. */
+    public String rawQueryArgument() {
+        return (OptionalBlock.isSet(decided().pagingUrlPaged()) ? "pageUrl != null ? null : " : "")
+                + "options" + Objects.toString(deco().get("optionsSafeAccess"), "") + ".rawQuery";
+    }
+
     /** The decoder of a stream of models that have one of their own. */
     public List<String> ownItemDecoders() {
         final Object decode = deco().get("streamItemDecode");
@@ -422,8 +458,9 @@ public final class DartOperationView {
                 final Map<?, ?> row = (Map<?, ?>) item;
                 final boolean range = OptionalBlock.isSet(row.get("isRange"));
                 out.add(Map.of(
-                        "ranges", OptionalBlock.when(range),
-                        "statusCodes", range ? List.of() : List.of(Objects.toString(row.get("statusCode"), "")),
+                        "statusTest", range
+                                ? "statusCode >= 200 && statusCode < 300"
+                                : "statusCode == " + Objects.toString(row.get("statusCode"), ""),
                         "decodeText", Objects.toString(row.get("decodeText"), "")));
             }
         }
@@ -443,6 +480,11 @@ public final class DartOperationView {
     public boolean nextUrlIsUri() {
         final Object pagination = deco().get("pagination");
         return pagination instanceof Map && OptionalBlock.isSet(((Map<?, ?>) pagination).get("nextUrlIsUri"));
+    }
+
+    /** The accessor that turns a next URL typed as a Uri into the text the page fetch takes, empty otherwise. */
+    public String nextUrlAccessor() {
+        return nextUrlIsUri() ? "?.toString()" : "";
     }
 
     /** Printed when the operation declares security schemes. */

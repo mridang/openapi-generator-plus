@@ -32,7 +32,7 @@
 {{>models/enum_body}}
 
 {{/nestedEnums}}
-{{#abstractions}}abstract {{/abstractions}}class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} {
+{{{declaration}}}
 {{#variables}}
 {{#descriptions}}
   /// {{{.}}}
@@ -89,7 +89,7 @@
 {{#extras}}
     Map<String, {{{extraType}}}> additionalProperties = const {},
 {{/extras}}
-  }){{#extras}} : _additionalProperties = additionalProperties{{/extras}};
+  }){{{constructorInitializer}}};
 {{/fieldConstructors}}
 {{#extraConstructors}}
 {{#extras}}
@@ -228,8 +228,7 @@
 {{/decoders}}
 
   /// Converts this [{{classname}}] to a JSON map.
-{{#overrides}}  @override
-{{/overrides}}  Map<String, dynamic> toJson() {
+{{{toJsonOverride}}}  Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
 {{#modelFields}}
 {{#strictWrites}}
@@ -292,17 +291,14 @@
   }
 
 {{/copies}}
-  /// Value-equality based on all declared fields{{#extras}} (including the
-  /// additionalProperties map){{/extras}}. List, Map and Uint8List
+  /// Value-equality based on all declared fields{{{equalityScope}}}. List, Map and Uint8List
   /// fields are compared element-wise via `DeepCollectionEquality` (Dart's
   /// built-in `==` on those is identity), so two instances decoded from
   /// identical JSON are equal and usable as Set/Map keys.
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is {{classname}}{{#modelFields}} &&
-        {{#deepComparisons}}const DeepCollectionEquality().equals({{#shadowedFields}}this.{{/shadowedFields}}{{name}}, other.{{name}}){{/deepComparisons}}{{#plainComparisons}}{{#shadowedFields}}this.{{/shadowedFields}}{{name}} == other.{{name}}{{/plainComparisons}}{{/modelFields}}{{#extras}} &&
-        const DeepCollectionEquality().equals(additionalProperties, other.additionalProperties){{/extras}};
+    return other is {{classname}}{{#equalities}}{{{lead}}}{{{term}}}{{/equalities}};
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -311,14 +307,14 @@
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([{{#modelFields}}{{#deepComparisons}}const DeepCollectionEquality().hash({{name}}){{/deepComparisons}}{{#plainComparisons}}{{name}}{{/plainComparisons}}{{separator}}{{/modelFields}}{{#extraSeparators}}, {{/extraSeparators}}{{#extras}}const DeepCollectionEquality().hash(additionalProperties){{/extras}}]);
+  int get hashCode => Object.hashAll([{{#hashes}}{{{term}}}{{{separator}}}{{/hashes}}]);
 
-  /// Dumps every field{{#extras}} and the additionalProperties map{{/extras}}; lists, maps
+  /// Dumps every field{{{dumpScope}}}; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() => '{{classname}}({{#modelFields}}{{name}}: {{#redactions}}***{{/redactions}}{{#printed}}${{{name}}}{{/printed}}{{separator}}{{/modelFields}}{{#extraSeparators}}, {{/extraSeparators}}{{#extras}}additionalProperties: $additionalProperties{{/extras}})';
+  String toString() => '{{classname}}({{#dumps}}{{{term}}}{{{separator}}}{{/dumps}})';
 }
 {{/vendorExtensions.dartModel.objects}}
 {{#vendorExtensions.dartModel.valueOneOfs}}
