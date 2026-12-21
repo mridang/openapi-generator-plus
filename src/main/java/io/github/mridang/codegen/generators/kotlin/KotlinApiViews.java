@@ -63,7 +63,7 @@ final class KotlinApiViews {
         out.put("typedResult", OptionalBlock.when(!call.callStreamsBinary() && call.callReturns()));
         out.put("unitResult", OptionalBlock.when(!call.callStreamsBinary() && !call.callReturns()));
         stream(out, call, sseTerminator);
-        authentication(out, call);
+        authentication(out, call, view.get("scopedCalls"));
         out.put("servers", OptionalBlock.when(op.servers != null && !op.servers.isEmpty()));
         out.put("notes", OptionalBlock.of(OptionalBlock.isSet(op.notes) ? comment.apply(op.notes) : null));
         out.put("scopes", OptionalBlock.when(OptionalBlock.isSet(call.callScopeSummary())));
@@ -108,24 +108,68 @@ final class KotlinApiViews {
         out.put("untypedStream", OptionalBlock.when(!call.callStreamTyped()));
     }
 
-    private void authentication(Map<String, Object> out, DecidedOperationView call) {
+    /**
+     * The argument that selects the authenticator of an operation: no auth, the default one, one named scheme or a
+     * combination of schemes, with the scopes of the schemes that name any.
+     *
+     * @param out the view of the operation, which receives the argument as authArgument
+     * @param call the decided operation
+     * @param scopedCalls the scoped calls of the operation, empty or one item
+     */
+    private void authentication(Map<String, Object> out, DecidedOperationView call, @Nullable Object scopedCalls) {
         final boolean names = call.callNamesSchemes();
-        out.put("noAuth", OptionalBlock.when(!names && call.callAnonymous()));
-        out.put("defaultAuth", OptionalBlock.when(!names && !call.callAnonymous()));
-        out.put("schemeAuth", OptionalBlock.of(names && !call.callCombinesSchemes()
-                ? Map.of("ktSchemes", schemes(call.callSchemeOrder())) : null));
-        Map<String, Object> combined = null;
-        if (names && call.callCombinesSchemes()) {
-            final List<Map<String, Object>> requirements = new ArrayList<>();
-            combined = Map.of("requirements", requirements);
+        final String scopes = scopesArgument(scopedCalls);
+        if (!names) {
+            out.put("authArgument", call.callAnonymous() ? "NoAuth" : "null");
+        } else if (!call.callCombinesSchemes()) {
+            out.put("authArgument", "schemeAuthenticator(" + schemeIds(schemes(call.callSchemeOrder())) + scopes + ")");
+        } else {
+            final List<String> requirements = new ArrayList<>();
             for (final Object requirement : list(call.callSecurityAlternatives())) {
-                final Map<String, Object> item = new LinkedHashMap<>();
-                item.put("separator", separator(requirements.size()));
-                item.put("ktSchemes", schemes(((Map<?, ?>) requirement).get("schemeIds")));
-                requirements.add(item);
+                requirements.add(separator(requirements.size())
+                        + "arrayOf(" + schemeIds(schemes(((Map<?, ?>) requirement).get("schemeIds"))) + ")");
             }
+            out.put("authArgument", "requirementAuthenticator(" + String.join("", requirements) + scopes + ")");
         }
-        out.put("requirementAuth", OptionalBlock.of(combined));
+    }
+
+    /**
+     * The ids of schemes as the arguments of a call, each quoted and separated from the one before it.
+     *
+     * @param schemes the schemes, as built by {@link #schemes}
+     * @return the argument text
+     */
+    static String schemeIds(List<Map<String, Object>> schemes) {
+        final List<String> ids = new ArrayList<>();
+        for (final Map<String, Object> scheme : schemes) {
+            ids.add(scheme.get("separator") + "\"" + scheme.get("id") + "\"");
+        }
+        return String.join("", ids);
+    }
+
+    /**
+     * The named scopes of an operation, as the scopes argument of an authenticator call.
+     *
+     * @param scopedCalls the scoped calls, empty or one item holding the schemes that name scopes
+     * @return the argument text, empty when no scheme names a scope
+     */
+    static String scopesArgument(@Nullable Object scopedCalls) {
+        final List<String> calls = new ArrayList<>();
+        for (final Object call : list(scopedCalls)) {
+            final List<String> schemes = new ArrayList<>();
+            for (final Object scheme : list(((Map<?, ?>) call).get("schemes"))) {
+                final Map<?, ?> named = (Map<?, ?>) scheme;
+                final List<String> scopes = new ArrayList<>();
+                for (final Object scope : list(named.get("scopes"))) {
+                    final Map<?, ?> entry = (Map<?, ?>) scope;
+                    scopes.add("\"" + entry.get("literal") + "\"" + entry.get("separator"));
+                }
+                schemes.add("\"" + named.get("schemeLiteral") + "\" to listOf(" + String.join("", scopes) + ")"
+                        + named.get("separator"));
+            }
+            calls.add(", scopes = mapOf(" + String.join("", schemes) + ")");
+        }
+        return String.join("", calls);
     }
 
     private List<Map<String, Object>> schemes(@Nullable Object schemes) {

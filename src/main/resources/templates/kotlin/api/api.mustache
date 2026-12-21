@@ -169,7 +169,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 {{{vendorExtensions.kotlinBodyArgument}}},
                 arrayOf({{#vendorExtensions.kt.produces}}{{separator}}"{{{mediaType}}}"{{/vendorExtensions.kt.produces}}),
                 {{#vendorExtensions.kt.selects}}effectiveRequestContentType{{/vendorExtensions.kt.selects}}{{#vendorExtensions.kt.fixedContentType}}"{{{vendorExtensions.kt.contentType}}}"{{/vendorExtensions.kt.fixedContentType}},
-                {{#vendorExtensions.kt.noAuth}}NoAuth{{/vendorExtensions.kt.noAuth}}{{#vendorExtensions.kt.defaultAuth}}null{{/vendorExtensions.kt.defaultAuth}}{{#vendorExtensions.kt.schemeAuth}}schemeAuthenticator({{#ktSchemes}}{{separator}}"{{{id}}}"{{/ktSchemes}}{{#vendorExtensions.op.scopedCalls}}, scopes = mapOf({{#schemes}}"{{{schemeLiteral}}}" to listOf({{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}){{{separator}}}{{/schemes}}){{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.kt.schemeAuth}}{{#vendorExtensions.kt.requirementAuth}}requirementAuthenticator({{#requirements}}{{separator}}arrayOf({{#ktSchemes}}{{separator}}"{{{id}}}"{{/ktSchemes}}){{/requirements}}{{#vendorExtensions.op.scopedCalls}}, scopes = mapOf({{#schemes}}"{{{schemeLiteral}}}" to listOf({{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}){{{separator}}}{{/schemes}}){{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.kt.requirementAuth}},
+                {{{vendorExtensions.kt.authArgument}}},
                 callTimeout = callTimeout,
                 callHeaders = callHeaders,
                 callMaxRetries = callMaxRetries,
@@ -308,7 +308,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 {{{vendorExtensions.kotlinBodyArgument}}},
                 arrayOf({{#vendorExtensions.kt.produces}}{{separator}}"{{{mediaType}}}"{{/vendorExtensions.kt.produces}}),
                 {{#vendorExtensions.kt.selects}}effectiveRequestContentType{{/vendorExtensions.kt.selects}}{{#vendorExtensions.kt.fixedContentType}}"{{{vendorExtensions.kt.contentType}}}"{{/vendorExtensions.kt.fixedContentType}},
-                {{#vendorExtensions.kt.noAuth}}NoAuth{{/vendorExtensions.kt.noAuth}}{{#vendorExtensions.kt.defaultAuth}}null{{/vendorExtensions.kt.defaultAuth}}{{#vendorExtensions.kt.schemeAuth}}schemeAuthenticator({{#ktSchemes}}{{separator}}"{{{id}}}"{{/ktSchemes}}{{#vendorExtensions.op.scopedCalls}}, scopes = mapOf({{#schemes}}"{{{schemeLiteral}}}" to listOf({{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}){{{separator}}}{{/schemes}}){{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.kt.schemeAuth}}{{#vendorExtensions.kt.requirementAuth}}requirementAuthenticator({{#requirements}}{{separator}}arrayOf({{#ktSchemes}}{{separator}}"{{{id}}}"{{/ktSchemes}}){{/requirements}}{{#vendorExtensions.op.scopedCalls}}, scopes = mapOf({{#schemes}}"{{{schemeLiteral}}}" to listOf({{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}){{{separator}}}{{/schemes}}){{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.kt.requirementAuth}},
+                {{{vendorExtensions.kt.authArgument}}},
 {{#vendorExtensions.kt.named}}
                 "{{classname}}.{{operationId}}",
 {{/vendorExtensions.kt.named}}

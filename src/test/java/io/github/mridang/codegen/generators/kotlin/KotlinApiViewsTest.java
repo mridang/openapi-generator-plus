@@ -48,8 +48,7 @@ class KotlinApiViewsTest {
                 List.of("hasMediaRangeConsumes", "mediaRanges", "noMediaRanges"),
                 List.of("streamTyped", "typedStream", "untypedStream"),
                 List.of("streamOnly", "streamOnly", "buffered"),
-                List.of("streamsBinary", "binary", "named"),
-                List.of("securityNone", "noAuth", "defaultAuth"))) {
+                List.of("streamsBinary", "binary", "named"))) {
             final String flag = row.get(0);
             final String whenSet = row.get(1);
             final String otherwise = row.get(2);
@@ -124,24 +123,27 @@ class KotlinApiViewsTest {
 
     @Test
     void theAuthenticatorFollowsTheSecurityOfTheOperation() {
-        final Map<String, Object> schemes = view(Map.of("hasSecuritySchemes", true, "securitySchemeOrder",
-                List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))));
-        assertEquals(
-                List.of(Map.of("ktSchemes", List.of(
-                        Map.of("separator", "", "id", "s:a"), Map.of("separator", ", ", "id", "s:b")))),
-                schemes.get("schemeAuth"));
-        assertEquals(List.of(), schemes.get("requirementAuth"));
-        assertEquals(List.of(), schemes.get("defaultAuth"));
-        final Map<String, Object> combined = view(Map.of("hasSecuritySchemes", true, "hasAllOfGroup", true,
+        assertEquals("NoAuth", view(Map.of("securityNone", true)).get("authArgument"));
+        assertEquals("null", view(Map.of()).get("authArgument"));
+        assertEquals("schemeAuthenticator(\"s:a\", \"s:b\")", view(Map.of("hasSecuritySchemes", true,
+                "securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b")))).get("authArgument"));
+        assertEquals("requirementAuthenticator(arrayOf(\"s:a\"), arrayOf(\"s:c\"))", view(Map.of(
+                "hasSecuritySchemes", true, "hasAllOfGroup", true,
                 "securityAlternatives", List.of(
                         Map.of("schemeIds", List.of(Map.of("schemeId", "a"))),
-                        Map.of("schemeIds", List.of(Map.of("schemeId", "c"))))));
-        assertEquals(
-                List.of(Map.of("requirements", List.of(
-                        Map.of("separator", "", "ktSchemes", List.of(Map.of("separator", "", "id", "s:a"))),
-                        Map.of("separator", ", ", "ktSchemes", List.of(Map.of("separator", "", "id", "s:c")))))),
-                combined.get("requirementAuth"));
-        assertEquals(List.of(), combined.get("schemeAuth"));
+                        Map.of("schemeIds", List.of(Map.of("schemeId", "c")))))).get("authArgument"));
+    }
+
+    @Test
+    void aScopedCallAddsItsScopesToTheAuthenticator() {
+        assertEquals("", KotlinApiViews.scopesArgument(List.of()));
+        final Map<String, Object> first = Map.of("schemeLiteral", "s:a", "separator", ", ", "scopes", List.of(
+                Map.of("literal", "r1", "separator", ", "), Map.of("literal", "r2", "separator", "")));
+        final Map<String, Object> second = Map.of("schemeLiteral", "s:b", "separator", "", "scopes", List.of(
+                Map.of("literal", "r3", "separator", "")));
+        final Map<String, Object> call = Map.of("schemes", List.of(first, second));
+        assertEquals(", scopes = mapOf(\"s:a\" to listOf(\"r1\", \"r2\"), \"s:b\" to listOf(\"r3\"))",
+                KotlinApiViews.scopesArgument(List.of(call)));
     }
 
     @Test
