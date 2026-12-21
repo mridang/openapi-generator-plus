@@ -42,6 +42,8 @@ final class JavaOptionsView {
         final Object description = row.get("description");
         row.put("deprecatedMarks", when(OptionalBlock.isSet(row.get("deprecated"))));
         row.put("nullableMarks", when(nullable));
+        row.put("nullMark", nullable ? "@Nullable " : "");
+        row.put("nullDoc", nullable ? ", or {@code null}" : "");
         row.put("requiredFields", when(required));
         row.put("optionalFields", when(!required));
         row.put("fixedFields", when(required && !nullable));

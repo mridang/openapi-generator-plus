@@ -146,8 +146,7 @@ public final class JavaModelView {
             row.put("typeName", nested.typeName());
             row.put("rawType", nested.rawType());
             row.put("members", memberRows(nested.members(), docText));
-            row.put("primitiveComparison", when(nested.rawPrimitive()));
-            row.put("objectComparison", when(!nested.rawPrimitive()));
+            row.put("matchCheck", "if (" + matchTestOf(nested.rawPrimitive()) + ") ");
             out.add(row);
         }
         return out;

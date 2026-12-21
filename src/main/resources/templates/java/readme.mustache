@@ -244,7 +244,7 @@ class ListEverything {
         for ({{{vendorExtensions.op.pagination.itemType}}} item : list) {
             System.out.println(item);
         }
-        for (Page<{{{vendorExtensions.op.pagination.itemType}}}, {{#tokenPages}}{{{vendorExtensions.op.pagination.cursorType}}}{{/tokenPages}}{{#linkPages}}Void{{/linkPages}}> page : list.pages()) {
+        for (Page<{{{vendorExtensions.op.pagination.itemType}}}, {{{pageCursorType}}}> page : list.pages()) {
             System.out.println(page.items().size() + " items, status " + page.result().statusCode());
         }
     }
@@ -375,7 +375,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
 {{#javaDocs.scopeRows}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#scoped}}{{{.}}}{{/scoped}}{{#unscoped}}none{{/unscoped}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{scopeText}}} |
 {{/javaDocs.scopeRows}}
 
 ### Security schemes

@@ -138,10 +138,12 @@ class JavaOperationViewTest {
         assertEquals("id", doc.get("paramName"));
         assertEquals(id.vendorExtensions, doc.get("vendorExtensions"));
         assertEquals(YES, doc.get("deprecatedMarks"));
+        assertEquals(" (deprecated)", doc.get("deprecatedNote"));
         assertNull(doc.get("unknown"));
         assertEquals(List.of(), view.bodyParameterDocs());
         operation.bodyParam = new CodegenParameter();
         assertEquals(NO, view.bodyParameterDocs().get(0).get("deprecatedMarks"));
+        assertEquals("", view.bodyParameterDocs().get(0).get("deprecatedNote"));
     }
 
     @Test

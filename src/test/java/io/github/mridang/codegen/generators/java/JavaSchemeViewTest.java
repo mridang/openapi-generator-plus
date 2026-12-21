@@ -30,11 +30,30 @@ class JavaSchemeViewTest {
         final Map<?, ?> first = (Map<?, ?>) credentials.get(0);
         final Map<?, ?> second = (Map<?, ?>) credentials.get(1);
         assertEquals(List.of("USER"), first.get("environmentNames"));
-        assertEquals(List.of(), first.get("laterArguments"));
-        assertEquals(List.of(), second.get("nullables"));
+        assertEquals("", first.get("laterNull"));
+        assertEquals("", second.get("nullMark"));
+        assertEquals("@Nullable ", first.get("nullMark"));
+        assertEquals("", first.get("laterNull"));
+        assertEquals(", null", second.get("laterNull"));
         assertEquals(", ", second.get("lead"));
         assertEquals(List.of(Map.of("value", "host", "lead", ""), Map.of("value", "user", "lead", ", ")),
                 context.get("baseArguments"));
+    }
+
+    @Test
+    void aDigestWrapperImplementsTheChallengeAuthenticatorAndOtherWrappersDoNot() {
+        context.put("isDigestWrapper", true);
+        JavaSchemeView.attachScheme(context);
+        assertEquals(" implements ChallengeAuthenticator", context.get("implementsChallenge"));
+        assertEquals(List.of(true), context.get("digestParts"));
+    }
+
+    @Test
+    void aBearerOrBasicWrapperImplementsNoExtraInterface() {
+        context.put("isDigestWrapper", false);
+        JavaSchemeView.attachScheme(context);
+        assertEquals("", context.get("implementsChallenge"));
+        assertEquals(List.of(), context.get("digestParts"));
     }
 
     @Test
@@ -42,6 +61,7 @@ class JavaSchemeViewTest {
         context.put("statuses", List.of("404", "409"));
         context.put("parentIsFamily", true);
         JavaSchemeView.attachError(context);
+        assertEquals("statusCode, ", context.get("familyStatus"));
         assertEquals(List.of(true), context.get("familyParts"));
         assertEquals(List.of(Map.of("status", "404", "lead", ""), Map.of("status", "409", "lead", ", ")),
                 context.get("declaredStatuses"));
