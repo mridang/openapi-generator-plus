@@ -112,6 +112,15 @@ public final class SwiftRequestParameter {
         return parameter.required && parameter.isDate;
     }
 
+    /** The condition of each emptiness check: a nullable value is refused only when it is empty text. */
+    public String emptyGuardCondition() {
+        return emptyGuardCondition(decided().queryRequiredNullable(), parameter.paramName);
+    }
+
+    static String emptyGuardCondition(boolean nullable, String name) {
+        return nullable ? "options." + name + "?.isEmpty != true" : "!options." + name + ".isEmpty";
+    }
+
     /** One item for each emptiness check of a required options value. */
     public List<Boolean> emptyGuards() {
         final boolean checked = checksOptions && parameter.required;

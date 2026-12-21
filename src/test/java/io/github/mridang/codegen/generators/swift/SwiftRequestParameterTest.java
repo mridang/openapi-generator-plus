@@ -32,6 +32,12 @@ class SwiftRequestParameterTest {
     }
 
     @Test
+    void theEmptinessCheckFollowsWhetherTheValueMayBeNil() {
+        assertEquals("!options.id.isEmpty", SwiftRequestParameter.emptyGuardCondition(false, "id"));
+        assertEquals("options.id?.isEmpty != true", SwiftRequestParameter.emptyGuardCondition(true, "id"));
+    }
+
+    @Test
     void aRequiredValueIsCheckedOnlyWhenItsOptionsMustBePassed() {
         final CodegenParameter p = parameter(true, true);
         p.vendorExtensions.put("guardsEmpty", true);
