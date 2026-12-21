@@ -795,6 +795,10 @@ collection vendorExtensions.go.files
 collection vendorExtensions.go.jsonLinesStreams
 collection vendorExtensions.go.mediaRangePrefixes
 collection vendorExtensions.go.notesComments
+collection vendorExtensions.go.anyOfNotes
+collection vendorExtensions.go.objectNotes
+collection vendorExtensions.go.oneOfNotes
+collection vendorExtensions.go.undeclaredNotes
 collection vendorExtensions.go.rangeSuccesses
 collection vendorExtensions.go.requiredGuards
 collection vendorExtensions.go.responseSummaryComments
