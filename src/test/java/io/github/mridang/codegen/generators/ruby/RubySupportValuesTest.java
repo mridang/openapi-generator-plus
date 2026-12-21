@@ -52,8 +52,8 @@ class RubySupportValuesTest {
 
     @Test
     void theDescriptionIsQuotedOrStock() {
-        assertEquals(List.of("it\\'s"), put(Map.of("appDescription", "it's")).get("rubyQuotedDescriptions"));
-        assertEquals(YES, put(Map.of()).get("rubyStockDescriptions"));
+        assertEquals("it\\'s", put(Map.of("appDescription", "it's")).get("rubyDescription"));
+        assertEquals("Shop Ruby Gem", put(Map.of("appNameBase", "Shop")).get("rubyDescription"));
     }
 
     @Test

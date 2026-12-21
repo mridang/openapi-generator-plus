@@ -85,8 +85,9 @@ final class RubySupportValues {
                 OptionalBlock.of(listed ? null : text(isSet(contact) ? contact : read.apply("appNameBase"))));
         value("rubyEmails", "infoContactEmail");
         final Object description = read.apply("appDescription");
-        data.put("rubyQuotedDescriptions", OptionalBlock.of(isSet(description) ? quoted(description) : null));
-        data.put("rubyStockDescriptions", when(!isSet(description)));
+        data.put("rubyDescription", isSet(description)
+                ? quoted(description)
+                : quoted(text(read.apply("appNameBase")) + " Ruby Gem"));
         final boolean spdx = isSet(read.apply("licenseIsSpdx"));
         data.put("rubyLicenses", OptionalBlock.of(spdx ? text(read.apply("licenseId")) : null));
         data.put("rubyNonstandardLicenses", when(!spdx));
