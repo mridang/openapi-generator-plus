@@ -137,9 +137,11 @@ public final class SwiftResponseHeader {
      */
     public String parseBody() {
         String body = header.isBoolean() ? "Bool($0)" : "";
+        final StringBuilder integral = new StringBuilder();
         for (final String type : integralValues()) {
-            body += type + "($0)";
+            integral.append(type).append("($0)");
         }
+        body += integral;
         if (decimalValues()) {
             body += "ExactDecimal(string: $0)";
         }
