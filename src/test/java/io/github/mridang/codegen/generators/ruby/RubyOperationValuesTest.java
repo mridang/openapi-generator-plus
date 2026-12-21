@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Objects;
 import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenMediaType;
@@ -323,15 +324,17 @@ class RubyOperationValuesTest {
     @Test
     void theOptionsDocumentationNamesTheParametersOnlyWhenTheOperationAcceptsThem() {
         final Map<String, Object> decorators = new HashMap<>();
-        decorators.put("signatureArgs", List.of(argument("", List.of("ListPetsOptions"), List.of(), true)));
+        final Map<String, Object> optionsArgument = argument("", List.of("ListPetsOptions"), List.of(), true);
+        optionsArgument.put("isOptions", true);
+        decorators.put("signatureArgs", List.of(optionsArgument));
         final Map<?, ?> plain = decide(operation(), decorators);
         assertEquals("per-call options: the optional timeout, headers and max_retries",
-                ((Map<?, ?>) ((List<?>) plain.get("options")).get(0)).get("optionDoc"));
+                ((Map<?, ?>) ((List<?>) Objects.requireNonNull(plain.get("options"))).get(0)).get("optionDoc"));
         decorators.put("hasOptionsParam", true);
         final Map<?, ?> parameters = decide(operation(), decorators);
         assertEquals("per-call options: the optional timeout, headers and max_retries, plus the query, header,"
                 + " form and cookie parameters",
-                ((Map<?, ?>) ((List<?>) parameters.get("options")).get(0)).get("optionDoc"));
+                ((Map<?, ?>) ((List<?>) Objects.requireNonNull(parameters.get("options"))).get(0)).get("optionDoc"));
     }
 
     @Test
