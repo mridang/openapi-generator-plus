@@ -257,14 +257,16 @@ class {{classname}} : BaseApi, {{classname}}Interface {
         {{{vendorExtensions.kt.returnPrefix}}}{{operationId}}WithHttpInfo({{#vendorExtensions.kt.signature}}
             {{argument.paramName}},{{/vendorExtensions.kt.signature}}{{#vendorExtensions.kt.selects}}
             requestContentType,{{/vendorExtensions.kt.selects}}
-        ){{#vendorExtensions.kt.returns}}.let { result ->
+        {{{vendorExtensions.kt.callEnd}}}
+{{#vendorExtensions.kt.returns}}
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for {{operationId}} but received none",
                 result.headers,
                 result.rawBody,
             )
-        }{{/vendorExtensions.kt.returns}}
+        }
+{{/vendorExtensions.kt.returns}}
     }
 
     /** Same as [{{operationId}}] but returns the full [ApiResult] (status code, headers and body). */

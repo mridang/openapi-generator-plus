@@ -346,6 +346,12 @@ class KotlinApiViewsTest {
     }
 
     @Test
+    void theCallEndUnwrapsOnlyAReturningCall() {
+        assertEquals(").let { result ->", KotlinApiViews.callEnd(true));
+        assertEquals(")", KotlinApiViews.callEnd(false));
+    }
+
+    @Test
     void theInvokerIsTheStreamOrTheTypedOrUnitResult() {
         assertEquals("invokeApiForStream", KotlinApiViews.invoker(true, true, "Bytes"));
         assertEquals("invokeApiForStream", KotlinApiViews.invoker(true, false, null));

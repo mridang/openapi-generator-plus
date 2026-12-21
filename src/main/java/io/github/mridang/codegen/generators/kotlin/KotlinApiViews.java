@@ -60,6 +60,7 @@ final class KotlinApiViews {
         out.put("deprecated", OptionalBlock.when(op.isDeprecated));
         out.put("returns", OptionalBlock.when(call.callReturns()));
         out.put("returnPrefix", returnPrefix(call.callReturns()));
+        out.put("callEnd", callEnd(call.callReturns()));
         out.put("invoker", invoker(call.callStreamsBinary(), call.callReturns(), op.returnType));
         out.put("contentTypeParameter", contentTypeParameter(selects));
         out.put("contentTypeCallArgument", contentTypeCallArgument(selects));
@@ -118,6 +119,16 @@ final class KotlinApiViews {
         return hasOptions
                 ? "options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery"
                 : "the per-call timeout, headers, maxRetries and rawQuery";
+    }
+
+    /**
+     * The closing line of a call that wraps its result: a returning call unwraps the data, a unit call closes.
+     *
+     * @param returns whether the operation returns a value
+     * @return the closing text of the call's argument list, with the unwrap that follows it when it returns
+     */
+    static String callEnd(boolean returns) {
+        return returns ? ").let { result ->" : ")";
     }
 
     /**
