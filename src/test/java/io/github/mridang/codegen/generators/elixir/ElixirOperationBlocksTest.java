@@ -282,6 +282,22 @@ class ElixirOperationBlocksTest {
     }
 
     @Test
+    void theHelpersChooseTheirFunctionsOrNil() {
+        assertThat(blocks().hasMoreFunction()).isEqualTo("nil");
+        decorate(Map.of("pagination", Map.of("hasMorePropertyName", "more")));
+        decided.put("pagination", Map.of("hasHasMore", true));
+        assertThat(blocks().hasMoreFunction()).isEqualTo("fn page -> page.more end");
+        assertThat(blocks().terminator()).isEqualTo("nil");
+        assertThat(blocks().typedDataDecoder()).isEqualTo("nil");
+        decorate(Map.of("streamItem", "Pet"));
+        decided.put("streamTyped", true);
+        assertThat(blocks().typedLineDecoder()).isEqualTo("fn line -> Sdk.ObjectSerializer.deserialize(line, \"Pet\") end");
+        properties.put("hasSseTerminator", true);
+        properties.put("sseTerminator", "[DONE]");
+        assertThat(blocks().terminator()).isEqualTo("\"[DONE]\"");
+    }
+
+    @Test
     void anOrderedBodyIsItsOwnBlockAndNotAPlainBody() {
         final CodegenParameter body = new CodegenParameter();
         body.paramName = "parts";
