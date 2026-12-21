@@ -92,7 +92,7 @@ class GoParameterViewTest {
     assertEquals(OFF, optional.when().getOrDefault("requiredPlainFields", java.util.List.of()));
     p.isFile = true;
     assertEquals(ON, view().when().getOrDefault("optionalFileFields", java.util.List.of()));
-    assertEquals(ON, view().files());
+    assertEquals(true, view().files());
     p.required = true;
     assertEquals(styled ? ON : OFF, view().when().getOrDefault("requiredStyledFields", java.util.List.of()));
     assertEquals(styled ? OFF : ON, view().when().getOrDefault("requiredPlainFields", java.util.List.of()));

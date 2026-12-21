@@ -60,9 +60,9 @@ class GoOperationViewTest {
   @Test
   void flagsBecomeListsOfOneItemOrNone() {
     GoOperationView v = view();
-    assertEquals(OFF, v.deprecations());
-    assertEquals(OFF, v.binaryStreams());
-    assertEquals(OFF, v.jsonLinesStreams());
+    assertEquals(false, v.deprecations());
+    assertEquals(false, v.binaryStreams());
+    assertEquals(false, v.jsonLinesStreams());
     for (final String key : List.of("hasPagesMethod", "streamsBinary", "streamsSse", "streamsJsonLines",
         "hasScopeSummary", "hasOperationExamples", "hasExposedExtensions", "hasErrorResponses",
         "hasErrorSchemaResponses", "hasMultiple2xx")) {
@@ -70,9 +70,9 @@ class GoOperationViewTest {
     }
     op.isDeprecated = true;
     v = view();
-    assertEquals(ON, v.deprecations());
-    assertEquals(ON, v.binaryStreams());
-    assertEquals(ON, v.jsonLinesStreams());
+    assertEquals(true, v.deprecations());
+    assertEquals(true, v.binaryStreams());
+    assertEquals(true, v.jsonLinesStreams());
   }
 
   @Test

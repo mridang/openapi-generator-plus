@@ -2,9 +2,9 @@
 // the object and decodes each declared property; keys match the declared wire
 // names exactly, so a key that differs only in letter case is an undeclared
 // key.
-{{#vendorExtensions.go.open}}
+{{#vendorExtensions.go.when.open}}
 // An undeclared key is kept in AdditionalProperties.
-{{/vendorExtensions.go.open}}
+{{/vendorExtensions.go.when.open}}
 {{#vendorExtensions.decided.when.closed}}
 // An undeclared key is rejected (unevaluatedProperties:false).
 {{/vendorExtensions.decided.when.closed}}
@@ -43,7 +43,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 {{/unchecked}}
 	}
 {{/vendorExtensions.go.fieldViews}}
-{{#vendorExtensions.go.open}}
+{{#vendorExtensions.go.when.open}}
 	for _, key := range undeclaredKeys(members{{#fields}}, "{{{wireLiteral}}}"{{/fields}}) {
 		value := members[key]
 {{#vendorExtensions.go.when.nonNullExtras}}
@@ -67,7 +67,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 		}
 		out.AdditionalProperties[key] = extra
 	}
-{{/vendorExtensions.go.open}}
+{{/vendorExtensions.go.when.open}}
 {{#vendorExtensions.decided.when.closed}}
 	if keys := undeclaredKeys(members{{#fields}}, "{{{wireLiteral}}}"{{/fields}}); len(keys) > 0 {
 		return fmt.Errorf("unknown property '%s' on {{classname}} (unevaluatedProperties:false)", keys[0])

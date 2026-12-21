@@ -25,8 +25,8 @@ public final class GoSchemeView {
     }
 
     /** One item when the API marks the scheme deprecated. */
-    public List<Boolean> deprecations() {
-        return OptionalBlock.when(isSet(context.get("schemeDeprecated")));
+    public boolean deprecations() {
+        return isSet(context.get("schemeDeprecated"));
     }
 
     /** The metadata URL of the scheme as a Go string literal, when it declares one. */
@@ -36,8 +36,8 @@ public final class GoSchemeView {
     }
 
     /** One item when the scheme is a Bearer scheme. */
-    public List<Boolean> bearers() {
-        return OptionalBlock.when(isSet(context.get("isBearer")));
+    public boolean bearers() {
+        return isSet(context.get("isBearer"));
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */

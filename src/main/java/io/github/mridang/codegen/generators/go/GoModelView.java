@@ -64,18 +64,18 @@ public final class GoModelView {
     }
 
     /** One item when the model is an enumeration. */
-    public List<Boolean> enums() {
-        return OptionalBlock.when(!decided.positional() && decided.enumeration());
+    public boolean enums() {
+        return !decided.positional() && decided.enumeration();
     }
 
     /** One item when the model is a struct. */
-    public List<Boolean> objects() {
-        return OptionalBlock.when(plainObject());
+    public boolean objects() {
+        return plainObject();
     }
 
     /** One item when the model is a oneOf union. */
-    public List<Boolean> exclusiveUnions() {
-        return OptionalBlock.when(!decided.positional() && decided.exclusiveUnion());
+    public boolean exclusiveUnions() {
+        return !decided.positional() && decided.exclusiveUnion();
     }
 
     /** One item when the model is the union of the subtypes of a discriminated base. */
@@ -84,8 +84,8 @@ public final class GoModelView {
     }
 
     /** One item when the model is an anyOf union. */
-    public List<Boolean> inclusiveUnions() {
-        return OptionalBlock.when(!decided.positional() && decided.inclusiveUnion());
+    public boolean inclusiveUnions() {
+        return !decided.positional() && decided.inclusiveUnion();
     }
 
     /** The description of the model as a comment, when it has one. */
@@ -94,13 +94,13 @@ public final class GoModelView {
     }
 
     /** One item when the model has no description, for the generated sentence. */
-    public List<Boolean> undescribed() {
-        return OptionalBlock.when(!isSet(model.description));
+    public boolean undescribed() {
+        return !isSet(model.description);
     }
 
     /** One item when the model is noted as deprecated. */
-    public List<Boolean> deprecations() {
-        return OptionalBlock.when(decided.notedDeprecated());
+    public boolean deprecations() {
+        return decided.notedDeprecated();
     }
 
     /** The external documentation of the model, when it declares some. */
@@ -159,8 +159,8 @@ public final class GoModelView {
     }
 
     /** One item when the model keeps undeclared keys. */
-    public List<Boolean> open() {
-        return OptionalBlock.when(decided.openProperties());
+    public boolean open() {
+        return decided.openProperties();
     }
 
 
@@ -495,8 +495,8 @@ public final class GoModelView {
         }
 
         /** One item when the property is deprecated. */
-        public List<Boolean> deprecations() {
-            return OptionalBlock.when(field().deprecated());
+        public boolean deprecations() {
+            return field().deprecated();
         }
 
         /** The flags of the shared views this view reads, by name, printed when they are set. */
@@ -511,8 +511,8 @@ public final class GoModelView {
 
 
         /** One item when the key is left out of the JSON while the field is unset. */
-        public List<Boolean> omitted() {
-            return OptionalBlock.when(!field().required() && !field().writesNull());
+        public boolean omitted() {
+            return !field().required() && !field().writesNull();
         }
     }
 }

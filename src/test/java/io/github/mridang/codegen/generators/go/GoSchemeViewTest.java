@@ -14,8 +14,8 @@ class GoSchemeViewTest {
 
   @Test
   void deprecationAndMetadataFollowTheScheme() {
-    assertThat(view(Map.of("schemeDeprecated", true)).deprecations()).hasSize(1);
-    assertThat(view(Map.of("schemeDeprecated", false)).deprecations()).isEmpty();
+    assertThat(view(Map.of("schemeDeprecated", true)).deprecations()).isTrue();
+    assertThat(view(Map.of("schemeDeprecated", false)).deprecations()).isFalse();
     assertThat(view(Map.of("hasOAuth2MetadataUrl", true, "oauth2MetadataUrl", "u")).metadataUrls())
         .containsExactly("'u'");
     assertThat(view(Map.of("hasOAuth2MetadataUrl", false)).metadataUrls()).isEmpty();
@@ -27,8 +27,8 @@ class GoSchemeViewTest {
     assertThat(view(Map.of("fallible", true)).unless().getOrDefault("fallible", List.of())).isEmpty();
     assertThat(view(Map.of("fallible", false)).unless().getOrDefault("fallible", List.of())).hasSize(1);
     assertThat(view(Map.of("hasEnvVars", true)).when().getOrDefault("hasEnvVars", List.of())).hasSize(1);
-    assertThat(view(Map.of("isBearer", true)).bearers()).hasSize(1);
-    assertThat(view(Map.of("isBearer", false)).bearers()).isEmpty();
+    assertThat(view(Map.of("isBearer", true)).bearers()).isTrue();
+    assertThat(view(Map.of("isBearer", false)).bearers()).isFalse();
   }
 
   @Test

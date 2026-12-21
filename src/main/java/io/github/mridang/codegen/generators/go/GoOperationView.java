@@ -296,19 +296,19 @@ public final class GoOperationView {
 
 
     /** One item when the operation is deprecated. */
-    public List<Boolean> deprecations() {
-        return OptionalBlock.when(decided().opDeprecated());
+    public boolean deprecations() {
+        return decided().opDeprecated();
     }
 
     /** One item when the response is an unread byte stream. */
-    public List<Boolean> binaryStreams() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opStreamsBinary()));
+    public boolean binaryStreams() {
+        return OptionalBlock.isSet(decided().opStreamsBinary());
     }
 
 
     /** One item when the operation streams JSON lines. */
-    public List<Boolean> jsonLinesStreams() {
-        return OptionalBlock.when(OptionalBlock.isSet(decided().opStreamsJsonLines()));
+    public boolean jsonLinesStreams() {
+        return OptionalBlock.isSet(decided().opStreamsJsonLines());
     }
 
     /** The data value that ends the event stream, when one is configured. */

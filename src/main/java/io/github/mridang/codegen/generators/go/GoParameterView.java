@@ -217,7 +217,7 @@ public final class GoParameterView {
     }
 
     /** One item when the parameter is a file. */
-    public List<Boolean> files() {
-        return OptionalBlock.when(decided().paramFile());
+    public boolean files() {
+        return decided().paramFile();
     }
 }
