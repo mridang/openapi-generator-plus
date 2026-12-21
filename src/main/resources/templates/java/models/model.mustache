@@ -63,7 +63,7 @@ public enum {{classname}} {
   @com.fasterxml.jackson.annotation.JsonCreator
   public static {{classname}} fromValue({{{vendorExtensions.decided.rawType}}} value) {
     for ({{classname}} b : values()) {
-      {{#vendorExtensions.javaModel.when.primitiveComparison}}if (b.value == value) {{/vendorExtensions.javaModel.when.primitiveComparison}}{{#vendorExtensions.javaModel.when.objectComparison}}if (java.util.Objects.equals(b.value, value)) {{/vendorExtensions.javaModel.when.objectComparison}}{
+      if ({{{vendorExtensions.javaModel.valueMatchTest}}}) {
         return b;
       }
     }
@@ -209,7 +209,7 @@ public class {{classname}} {
    * @return {@code true} when the wrapped variant is a {@code {{{typeText}}}}
    */
   public boolean is{{name}}() {
-    return {{#anyValues}}actualInstance != null{{/anyValues}}{{#typedValues}}actualInstance instanceof {{{typeText}}}{{/typedValues}};
+    return {{{heldTest}}};
   }
 
   /**
@@ -412,7 +412,7 @@ public class {{classname}} {
    * @return {@code true} when a retained variant is a {@code {{{typeText}}}}
    */
   public boolean is{{name}}() {
-    return matchedInstances.stream().anyMatch(instance -> {{#anyValues}}instance != null{{/anyValues}}{{#typedValues}}instance instanceof {{{typeText}}}{{/typedValues}});
+    return matchedInstances.stream().anyMatch(instance -> {{{retainedTest}}});
   }
 
   /**
@@ -949,8 +949,7 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
     }
   }
 
-  /* Value-equality based on all declared fields{{#vendorExtensions.javaModel.extras}} (including
-   * the additionalProperties map){{/vendorExtensions.javaModel.extras}}. Generated so model
+  /* Value-equality based on all declared fields{{{vendorExtensions.javaModel.equalsScope}}}. Generated so model
    * instances work correctly as Set/Map keys and in test assertions.
    * Uses pattern-matching `instanceof other` (Java 16+) — required by
    * Error Prone's PatternMatchingInstanceof rule and avoids the
@@ -963,7 +962,7 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
     if (!(o instanceof {{classname}}{{vendorExtensions.javaModel.otherBinding}})) {
       return false;
     }
-    return {{#vendorExtensions.javaModel.when.propertyless}}true{{/vendorExtensions.javaModel.when.propertyless}}{{#vendorExtensions.javaModel.properties}}{{{andLead}}}{{{equality.equalsText}}}{{/vendorExtensions.javaModel.properties}}{{#vendorExtensions.javaModel.extras}}
+    return {{{vendorExtensions.javaModel.equalityStart}}}{{#vendorExtensions.javaModel.properties}}{{{andLead}}}{{{equality.equalsText}}}{{/vendorExtensions.javaModel.properties}}{{#vendorExtensions.javaModel.extras}}
         && {{invokerPackage}}.ObjectSerializer.structuralEquals(this.additionalProperties, other.additionalProperties){{/vendorExtensions.javaModel.extras}};
   }
 

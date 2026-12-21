@@ -46,6 +46,35 @@ class JavaModelViewTest {
     }
 
     @Test
+    void anEnumComparesAPrimitiveWithDoubleEqualsAndAnObjectWithEquals() {
+        assertEquals("b.value == value", JavaModelView.matchTestOf(true));
+        assertEquals("java.util.Objects.equals(b.value, value)", JavaModelView.matchTestOf(false));
+    }
+
+    @Test
+    void aUnionVariantIsHeldByNotNullWhenAnyAndByInstanceOfWhenTyped() {
+        assertEquals("actualInstance != null", JavaModelView.holdsTest(true, "Object", "actualInstance"));
+        assertEquals("instance != null", JavaModelView.holdsTest(true, null, "instance"));
+        assertEquals("instance instanceof Map<String, Integer>",
+                JavaModelView.holdsTest(false, "Map<String, Integer>", "instance"));
+        assertEquals("actualInstance instanceof String",
+                JavaModelView.holdsTest(false, "String", "actualInstance"));
+    }
+
+    @Test
+    void equalsNamesTheUndeclaredPropertiesOnlyWhenTheClassKeepsThem() {
+        assertEquals("", JavaModelView.equalsScopeOf(false));
+        assertEquals(" (including\n   * the additionalProperties map)", JavaModelView.equalsScopeOf(true));
+    }
+
+    @Test
+    void equalsStartsWithTrueOnlyWithoutProperties() {
+        assertEquals("true", view.equalityStart());
+        model.vars.add(new org.openapitools.codegen.CodegenProperty());
+        assertEquals("", view.equalityStart());
+    }
+
+    @Test
     void anEmptyListOfMembersGivesNoRows() {
         assertEquals(List.of(), JavaModelView.memberRows(List.of(), new DocText(JavaModelDescriptor.DESCRIPTOR)));
     }
