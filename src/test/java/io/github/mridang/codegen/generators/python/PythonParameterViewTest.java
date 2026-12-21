@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenParameter;
 
@@ -118,10 +119,37 @@ class PythonParameterViewTest {
         assertEquals(NO, view.when().getOrDefault("cookieStyleFlag", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("formField", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("formStyledFlag", java.util.List.of()));
-        assertEquals(YES, view.when().getOrDefault("partUntyped", java.util.List.of()));
-        assertEquals(NO, view.when().getOrDefault("partTyped", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("partEncodedFlag", java.util.List.of()));
+        assertEquals("", view.formPartOpen());
+        assertEquals("", view.formPartTypeArgument());
         assertEquals(List.of(), view.partHeaders());
+    }
+
+    private static CodegenParameter formPart(boolean encoded, @Nullable String contentType) {
+        final CodegenParameter parameter = new CodegenParameter();
+        parameter.isFormParam = true;
+        if (encoded) {
+            parameter.vendorExtensions.put("partEncoded", true);
+        }
+        if (contentType != null) {
+            parameter.vendorExtensions.put("partContentType", contentType);
+        }
+        parameter.vendorExtensions.put("decided", DecidedParameter.of(parameter, null, "getX", false));
+        return parameter;
+    }
+
+    @Test
+    void aMultipartPartIsWrittenThroughTheEncodedPartCallWithItsDeclaredTypeOrNone() {
+        assertEquals("", of(formPart(false, null)).formPartOpen());
+        assertEquals("", of(formPart(false, null)).formPartTypeArgument());
+        assertEquals("", of(formPart(false, "text/plain")).formPartOpen());
+        assertEquals("", of(formPart(false, "text/plain")).formPartTypeArgument());
+        assertEquals("ValueSerializer.encoded_part(", of(formPart(true, "text/plain")).formPartOpen());
+        assertEquals("'text/plain'", of(formPart(true, "text/plain")).formPartTypeArgument());
+        assertEquals("ValueSerializer.encoded_part(", of(formPart(true, null)).formPartOpen());
+        assertEquals("None", of(formPart(true, null)).formPartTypeArgument());
+        assertEquals("ValueSerializer.encoded_part(", of(formPart(true, "")).formPartOpen());
+        assertEquals("None", of(formPart(true, "")).formPartTypeArgument());
     }
 
     @Test
