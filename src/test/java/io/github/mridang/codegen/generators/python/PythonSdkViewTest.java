@@ -223,10 +223,12 @@ class PythonSdkViewTest {
     @Test
     void theSchemeCredentialsAreListedWithTheirPosition() {
         assertEquals("", view.schemesNoteText());
+        assertEquals("", view.schemesNoteRst());
         assertEquals(List.of(), view.firstSchemes());
         data.put("hasClientSchemes", true);
         data.put("clientSchemes", List.of(Map.of("paramName", "a"), Map.of("paramName", "b")));
         assertEquals(": `a`, `b`", view.schemesNoteText());
+        assertEquals(" (``a``, ``b``)", view.schemesNoteRst());
         assertEquals(YES, view.schemes().get(0).get("pyMore"));
         assertEquals(NO, view.schemes().get(1).get("pyMore"));
         assertEquals(List.of(Map.of("paramName", "a")), view.firstSchemes());

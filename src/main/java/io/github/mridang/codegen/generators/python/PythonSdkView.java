@@ -367,6 +367,15 @@ public final class PythonSdkView {
         return names.isEmpty() ? "" : ": " + String.join(", ", names);
     }
 
+    /** The scheme credential names as reStructuredText, " (``a``, ``b``)", or the empty text when the client has none. */
+    public String schemesNoteRst() {
+        final List<String> names = new ArrayList<>();
+        for (final Map<String, Object> scheme : schemes()) {
+            names.add("``" + Objects.toString(scheme.get("paramName"), "") + "``");
+        }
+        return names.isEmpty() ? "" : " (" + String.join(", ", names) + ")";
+    }
+
     /** The scheme credentials of the client, each marked when another one follows it. */
     public List<Map<String, Object>> schemes() {
         final List<?> items = list("clientSchemes");

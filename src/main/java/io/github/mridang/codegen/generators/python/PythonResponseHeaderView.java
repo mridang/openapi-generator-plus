@@ -43,6 +43,11 @@ public final class PythonResponseHeaderView {
         return header.parser();
     }
 
+    /** The reader that parses the field: {@code _read_list} for a list header, {@code _read} for any other. */
+    public String readerName() {
+        return header.isArray() ? "_read_list" : "_read";
+    }
+
     public List<String> pyDescriptions() {
         final String description = header.description();
         return OptionalBlock.of(header.hasDescription() ? comment.apply(description == null ? "" : description) : null);

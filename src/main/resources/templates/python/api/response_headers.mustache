@@ -56,7 +56,7 @@ class {{className}}:
         """
         return cls(
 {{#pyFields}}
-            {{varName}}=_read{{#decided.when.isArray}}_list{{/decided.when.isArray}}(headers, '{{{wireName}}}', '{{kind}}', {{{parser}}}),
+            {{varName}}={{{readerName}}}(headers, '{{{wireName}}}', '{{kind}}', {{{parser}}}),
 {{/pyFields}}
         )
 

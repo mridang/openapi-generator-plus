@@ -20,16 +20,19 @@ public final class PythonPropertyView {
     private final UnaryOperator<String> comment;
     private final UnaryOperator<String> memberDoc;
     private final UnaryOperator<String> literal;
+    private final String classname;
 
     PythonPropertyView(
             CodegenProperty property,
             UnaryOperator<String> comment,
             UnaryOperator<String> memberDoc,
-            UnaryOperator<String> literal) {
+            UnaryOperator<String> literal,
+            String classname) {
         this.property = property;
         this.comment = comment;
         this.memberDoc = memberDoc;
         this.literal = literal;
+        this.classname = classname;
     }
 
     private boolean field(Predicate<DecidedModel.Field> question) {
@@ -112,9 +115,47 @@ public final class PythonPropertyView {
         return when(f -> !defaulted(f) && !f.required());
     }
 
-    /** The default argument of a field that is optional and has none, or none. */
-    public String noneDefaultText() {
+    /**
+     * The default argument of the field declaration, with its comma: a factory for a default that
+     * builds a value, the value for a plain default, {@code None} for an optional field without one,
+     * and nothing for a required field.
+     */
+    public String defaultArgText() {
+        final Object view = property.vendorExtensions.get("decided");
+        if (!(view instanceof DecidedModel.Field)) {
+            return "";
+        }
+        final DecidedModel.Field field = (DecidedModel.Field) view;
+        if (defaulted(field)) {
+            return field.deferredDefault()
+                    ? "default_factory=lambda: " + field.defaultText() + ", "
+                    : "default=" + field.defaultText() + ", ";
+        }
         return noneDefaults() ? "default=None, " : "";
+    }
+
+    /** The json_schema_extra argument for a read-only, write-only or read-write-only field, or nothing. */
+    public String jsonSchemaExtraText() {
+        if (readOnlyOnly()) {
+            return ", json_schema_extra={\"readOnly\": True}";
+        }
+        if (readAndWriteOnly()) {
+            return ", json_schema_extra={\"readOnly\": True, \"writeOnly\": True}";
+        }
+        if (writeOnlyOnly()) {
+            return ", json_schema_extra={\"writeOnly\": True}";
+        }
+        return "";
+    }
+
+    /** The deprecated argument of a deprecated field, naming the field and its model, or nothing. */
+    public String deprecatedArgText() {
+        final Object view = property.vendorExtensions.get("decided");
+        if (!deprecations() || !(view instanceof DecidedModel.Field)) {
+            return "";
+        }
+        return ", deprecated=\"field '" + ((DecidedModel.Field) view).name() + "' on " + classname
+                + " is deprecated\"";
     }
 
     public boolean readOnlyOnly() {

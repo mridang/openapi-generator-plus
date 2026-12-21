@@ -54,5 +54,7 @@ class PythonResponseHeaderViewTest {
     void aListHeaderGetsTheListReader() {
         assertEquals(List.of(), of(false, "", "").decided().when().getOrDefault("isArray", java.util.List.of()));
         assertEquals(List.of(true), of(true, "", "").decided().when().getOrDefault("isArray", java.util.List.of()));
+        assertEquals("_read", of(false, "", "").readerName());
+        assertEquals("_read_list", of(true, "", "").readerName());
     }
 }
