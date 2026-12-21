@@ -322,10 +322,10 @@ class RustOperationViewTest {
 
     @Test
     void aStatusArmMatchesARangeOrOneStatus() {
-        op.vendorExtensions.put("op",
-                Map.of("successResponses", List.of(Map.of("isRange", true), Map.of("isRange", false))));
-        assertEquals(YES, view.statusArms().get(0).get("range"));
-        assertEquals(YES, view.statusArms().get(1).get("exact"));
+        op.vendorExtensions.put("op", Map.of("successResponses",
+                List.of(Map.of("isRange", true), Map.of("isRange", false, "statusCode", "404"))));
+        assertEquals("200..=299", view.statusArms().get(0).get("pattern"));
+        assertEquals("404", view.statusArms().get(1).get("pattern"));
     }
 
     private void paging(String key) {
@@ -375,6 +375,44 @@ class RustOperationViewTest {
         assertEquals(NO, view.when().getOrDefault("clonedCursor", java.util.List.of()));
         op.vendorExtensions.put("op", Map.of("pagination", Map.of("cursorIsString", true)));
         assertEquals(YES, view.when().getOrDefault("clonedCursor", java.util.List.of()));
+    }
+
+    @Test
+    void theCursorCloneSuffixIsSetOnlyForAStringCursor() {
+        assertEquals("", view.cursorCloneSuffix());
+        op.vendorExtensions.put("op", Map.of("pagination", Map.of("cursorIsString", true)));
+        assertEquals(".clone()", view.cursorCloneSuffix());
+    }
+
+    @Test
+    void thePaginatorPageKeyIsTheUnitTypeForAUrlPageOrTheCursorType() {
+        op.vendorExtensions.put("op", Map.of("pagination", Map.of("paginatorCursor", "String")));
+        assertEquals("String", view.paginatorPageKey());
+        paging("isUrlPaged");
+        assertEquals("()", view.paginatorPageKey());
+    }
+
+    @Test
+    void thePaginatorConstructorNamesTheLinkOrTheBodyPaging() {
+        assertEquals("", view.paginatorConstructor());
+        paging("isLink");
+        assertEquals("of_link", view.paginatorConstructor());
+        paging("isBody");
+        assertEquals("of_next_url", view.paginatorConstructor());
+    }
+
+    @Test
+    void theSourceArgumentIsTheStreamedBodyOrNone() {
+        assertEquals("None", view.sourceArgument());
+        decisions.put("uploadsBodySource", true);
+        assertEquals("request_source", view.sourceArgument());
+    }
+
+    @Test
+    void theUntypedStreamFlagIsTrueUnlessTheItemsAreTyped() {
+        assertEquals("true", view.untypedStreamFlag());
+        decisions.put("streamTyped", true);
+        assertEquals("false", view.untypedStreamFlag());
     }
 
     @Test

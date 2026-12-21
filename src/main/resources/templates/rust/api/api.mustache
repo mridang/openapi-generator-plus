@@ -996,7 +996,7 @@ impl {{classname}} {
             query_params,
             header_params,
             body: request_body,
-            source: {{#vendorExtensions.rust.when.streamedSource}}request_source{{/vendorExtensions.rust.when.streamedSource}}{{#vendorExtensions.rust.when.noSource}}None{{/vendorExtensions.rust.when.noSource}},
+            source: {{{vendorExtensions.rust.sourceArgument}}},
             multipart,
             ordered_multipart,
             accepts: vec![{{#vendorExtensions.rust.produces}}"{{{mediaType}}}"{{{separator}}}{{/vendorExtensions.rust.produces}}],
@@ -1049,7 +1049,7 @@ impl {{classname}} {
         /* A JSON Lines response is returned as a stream of decoded items, not
          * read yet; the call returns once the response headers have arrived. */
         self.base
-            .invoke_api_for_json_lines::<{{{vendorExtensions.op.streamItem}}}>(params, stream_options, {{#vendorExtensions.rust.unless.opStreamTyped}}true{{/vendorExtensions.rust.unless.opStreamTyped}}{{#vendorExtensions.rust.when.opStreamTyped}}false{{/vendorExtensions.rust.when.opStreamTyped}}, {{vendorExtensions.decided.opStreamRecordSeparated}})
+            .invoke_api_for_json_lines::<{{{vendorExtensions.op.streamItem}}}>(params, stream_options, {{{vendorExtensions.rust.untypedStreamFlag}}}, {{vendorExtensions.decided.opStreamRecordSeparated}})
             .await
 {{/vendorExtensions.rust.when.opStreamsJsonLines}}
 {{#vendorExtensions.rust.when.opStreamsSse}}
@@ -1067,7 +1067,7 @@ impl {{classname}} {
 {{/vendorExtensions.rust.unless.opAuthMethods}}
                 stream_options,
                 {{#rustApi.terminators}}Some("{{{.}}}"){{/rustApi.terminators}}{{#rustApi.when.noTerminatorFlag}}None{{/rustApi.when.noTerminatorFlag}},
-                {{#vendorExtensions.rust.unless.opStreamTyped}}true{{/vendorExtensions.rust.unless.opStreamTyped}}{{#vendorExtensions.rust.when.opStreamTyped}}false{{/vendorExtensions.rust.when.opStreamTyped}},
+                {{{vendorExtensions.rust.untypedStreamFlag}}},
             )
             .await
 {{/vendorExtensions.rust.when.opStreamsSse}}
@@ -1078,7 +1078,7 @@ impl {{classname}} {
         self.base
             .invoke_api_for_status_union::<{{{returnType}}}, _>(params, |status, body| match status {
 {{#vendorExtensions.rust.statusArms}}
-                {{#range}}200..=299{{/range}}{{#exact}}{{statusCode}}{{/exact}} => Ok(object_serializer::deserialize::<{{{returnType}}}>(body)?
+                {{pattern}} => Ok(object_serializer::deserialize::<{{{returnType}}}>(body)?
                     .map({{{vendorExtensions.op.successUnionType}}}::{{variantName}})),
 {{/vendorExtensions.rust.statusArms}}
                 _ => object_serializer::deserialize::<{{{vendorExtensions.decided.opReturns}}}>(body),
@@ -1133,14 +1133,14 @@ impl {{classname}} {
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
-    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{#vendorExtensions.rust.when.urlPagedFlag}}(){{/vendorExtensions.rust.when.urlPagedFlag}}{{#vendorExtensions.rust.when.cursorPaged}}{{{vendorExtensions.op.pagination.paginatorCursor}}}{{/vendorExtensions.rust.when.cursorPaged}}, {{{returnType}}}> {
+    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{{vendorExtensions.rust.paginatorPageKey}}}, {{{returnType}}}> {
         let api = self.clone();{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.baseOptionsLine}}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.rust.when.multipleConsumes}}
         let request_content_type: Option<String> = request_content_type.map(str::to_string);
 {{/vendorExtensions.rust.when.multipleConsumes}}
 {{#vendorExtensions.rust.when.cursorPaged}}
         Paginator::of_cursor(
-            base_options.as_ref().and_then(|options| options.{{vendorExtensions.op.pagination.requestParamName}}{{#vendorExtensions.rust.when.clonedCursor}}.clone(){{/vendorExtensions.rust.when.clonedCursor}}),
+            base_options.as_ref().and_then(|options| options.{{vendorExtensions.op.pagination.requestParamName}}{{{vendorExtensions.rust.cursorCloneSuffix}}}),
             move |cursor: Option<{{{vendorExtensions.op.pagination.cursorType}}}>| -> PageFuture<{{{returnType}}}> {
                 let api = api.clone();{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.cloneLine}}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.rust.when.multipleConsumes}}
@@ -1190,7 +1190,7 @@ impl {{classname}} {
         )
 {{/vendorExtensions.rust.when.cursorPaged}}
 {{#vendorExtensions.rust.when.urlPagedFlag}}
-        Paginator::{{#vendorExtensions.rust.when.pagingLink}}of_link{{/vendorExtensions.rust.when.pagingLink}}{{#vendorExtensions.rust.when.pagingBody}}of_next_url{{/vendorExtensions.rust.when.pagingBody}}(
+        Paginator::{{{vendorExtensions.rust.paginatorConstructor}}}(
             self.base.base_url().to_string(),
             move |page_url: Option<String>| -> PageFuture<{{{returnType}}}> {
                 let api = api.clone();{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.cloneLine}}}{{/vendorExtensions.decided.opSignatureArgs}}
@@ -1258,7 +1258,7 @@ pub trait {{classname}}Trait {
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
-    ) -> impl Future<Output = Result<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.when.returnsNothing}}(){{/vendorExtensions.rust.when.returnsNothing}}, crate::Error>>;
+    ) -> impl Future<Output = Result<{{{vendorExtensions.rust.resultPayload}}}, crate::Error>>;
 {{#vendorExtensions.rust.when.deprecations}}
     #[deprecated]
 {{/vendorExtensions.rust.when.deprecations}}
@@ -1268,7 +1268,7 @@ pub trait {{classname}}Trait {
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
-    ) -> impl Future<Output = Result<ApiResult<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.when.returnsNothing}}(){{/vendorExtensions.rust.when.returnsNothing}}>, crate::Error>>;
+    ) -> impl Future<Output = Result<ApiResult<{{{vendorExtensions.rust.resultPayload}}}>, crate::Error>>;
 {{#vendorExtensions.rust.when.opHasPagesMethod}}
 {{#vendorExtensions.rust.when.deprecations}}
     #[deprecated]
@@ -1279,7 +1279,7 @@ pub trait {{classname}}Trait {
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
-    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{#vendorExtensions.rust.when.urlPagedFlag}}(){{/vendorExtensions.rust.when.urlPagedFlag}}{{#vendorExtensions.rust.when.cursorPaged}}{{{vendorExtensions.op.pagination.paginatorCursor}}}{{/vendorExtensions.rust.when.cursorPaged}}, {{{returnType}}}>;
+    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{{vendorExtensions.rust.paginatorPageKey}}}, {{{returnType}}}>;
 {{/vendorExtensions.rust.when.opHasPagesMethod}}
 {{/vendorExtensions.rust.unless.opStreamOnly}}
 {{/operation}}
@@ -1319,7 +1319,7 @@ impl {{classname}}Trait for {{classname}} {
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
-    ) -> impl Future<Output = Result<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.when.returnsNothing}}(){{/vendorExtensions.rust.when.returnsNothing}}, crate::Error>> {
+    ) -> impl Future<Output = Result<{{{vendorExtensions.rust.resultPayload}}}, crate::Error>> {
         {{classname}}::{{operationId}}(
             self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
@@ -1338,7 +1338,7 @@ impl {{classname}}Trait for {{classname}} {
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
-    ) -> impl Future<Output = Result<ApiResult<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.when.returnsNothing}}(){{/vendorExtensions.rust.when.returnsNothing}}>, crate::Error>> {
+    ) -> impl Future<Output = Result<ApiResult<{{{vendorExtensions.rust.resultPayload}}}>, crate::Error>> {
         {{classname}}::{{operationId}}_with_http_info(
             self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
@@ -1358,7 +1358,7 @@ impl {{classname}}Trait for {{classname}} {
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
-    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{#vendorExtensions.rust.when.urlPagedFlag}}(){{/vendorExtensions.rust.when.urlPagedFlag}}{{#vendorExtensions.rust.when.cursorPaged}}{{{vendorExtensions.op.pagination.paginatorCursor}}}{{/vendorExtensions.rust.when.cursorPaged}}, {{{returnType}}}> {
+    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{{vendorExtensions.rust.paginatorPageKey}}}, {{{returnType}}}> {
         {{classname}}::{{vendorExtensions.op.pagesMethodName}}(
             self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
