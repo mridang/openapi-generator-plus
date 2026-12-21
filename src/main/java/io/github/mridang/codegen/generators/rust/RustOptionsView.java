@@ -32,17 +32,17 @@ public final class RustOptionsView {
         return found;
     }
 
-    public List<Boolean> modelImports() {
-        return OptionalBlock.when(is("hasModelParams"));
+    public boolean modelImports() {
+        return is("hasModelParams");
     }
 
-    public List<Boolean> bodySourceImports() {
-        return OptionalBlock.when(is("hasBodySourceParams"));
+    public boolean bodySourceImports() {
+        return is("hasBodySourceParams");
     }
 
     /** A struct with a required field cannot derive Default. */
-    public List<Boolean> withoutDefault() {
-        return OptionalBlock.when(is("hasRequiredParams"));
+    public boolean withoutDefault() {
+        return is("hasRequiredParams");
     }
 
     public boolean withDefault() {
@@ -123,8 +123,8 @@ public final class RustOptionsView {
             return examples;
         }
 
-        public List<Boolean> deprecations() {
-            return OptionalBlock.when(Boolean.TRUE.equals(row.get("deprecated")));
+        public boolean deprecations() {
+            return Boolean.TRUE.equals(row.get("deprecated"));
         }
 
         private boolean nullable() {

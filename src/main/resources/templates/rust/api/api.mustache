@@ -8,18 +8,18 @@ use crate::api::base_api::BaseApi;
 use crate::api::base_api::InvokeApiParams;
 use crate::api_client::ApiClient;
 use crate::api_client::MultipartValue;
-{{#rustApi.bodySourceImports}}
+{{#rustApi.when.bodySourceImports}}
 use crate::body_source::BodySource;
-{{/rustApi.bodySourceImports}}
-{{#rustApi.cursorImports}}
+{{/rustApi.when.bodySourceImports}}
+{{#rustApi.when.cursorImports}}
 use crate::paginator::CursorOf;
-{{/rustApi.cursorImports}}
-{{#rustApi.moreImports}}
+{{/rustApi.when.cursorImports}}
+{{#rustApi.when.moreImports}}
 use crate::paginator::MoreOf;
-{{/rustApi.moreImports}}
-{{#rustApi.urlImports}}
+{{/rustApi.when.moreImports}}
+{{#rustApi.when.urlImports}}
 use crate::paginator::UrlOf;
-{{/rustApi.urlImports}}
+{{/rustApi.when.urlImports}}
 {{#rustApi.when.hasPagedOps}}
 use crate::paginator::{ItemsOf, PageFuture, Paginator};
 {{/rustApi.when.hasPagedOps}}
@@ -39,9 +39,9 @@ use crate::sse_stream::SseStream;
 use crate::stream_options::StreamOptions;
 {{/rustApi.when.hasEventStream}}
 use crate::configuration::Configuration;
-{{#rustApi.modelImports}}
+{{#rustApi.when.modelImports}}
 use crate::models::*;
-{{/rustApi.modelImports}}
+{{/rustApi.when.modelImports}}
 {{#rustApi.when.usesObjectSerializer}}
 use crate::object_serializer;
 {{/rustApi.when.usesObjectSerializer}}
@@ -170,9 +170,9 @@ impl {{classname}} {
 {{#operation}}
 {{#vendorExtensions.rust.when.opStreamOnly}}
 
-{{#vendorExtensions.rust.summaries}}
+{{#vendorExtensions.rust.when.summaries}}
     /// {{{vendorExtensions.decided.opSummaryDoc}}}
-{{/vendorExtensions.rust.summaries}}
+{{/vendorExtensions.rust.when.summaries}}
 {{#vendorExtensions.rust.notes}}
     /// {{{.}}}
 {{/vendorExtensions.rust.notes}}
@@ -187,9 +187,9 @@ impl {{classname}} {
     /// returns once the response headers have arrived, and a status that is not a
     /// success raises the usual typed error. There is no buffered form of this
     /// operation.
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[deprecated]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
 {{#vendorExtensions.rust.externalDocs}}
     /// See <{{url}}> {{{descriptionLine}}}
 {{/vendorExtensions.rust.externalDocs}}
@@ -239,9 +239,9 @@ impl {{classname}} {
 {{/vendorExtensions.rust.when.opStreamOnly}}
 {{#vendorExtensions.rust.unless.opStreamOnly}}
 
-{{#vendorExtensions.rust.summaries}}
+{{#vendorExtensions.rust.when.summaries}}
     /// {{{vendorExtensions.decided.opSummaryDoc}}}
-{{/vendorExtensions.rust.summaries}}
+{{/vendorExtensions.rust.when.summaries}}
 {{#vendorExtensions.rust.notes}}
     /// {{{.}}}
 {{/vendorExtensions.rust.notes}}
@@ -251,9 +251,9 @@ impl {{classname}} {
 {{#vendorExtensions.rust.responseSummaries}}
     /// {{{.}}}
 {{/vendorExtensions.rust.responseSummaries}}
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[deprecated]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
 {{#vendorExtensions.rust.externalDocs}}
     /// See <{{url}}> {{{descriptionLine}}}
 {{/vendorExtensions.rust.externalDocs}}
@@ -338,9 +338,9 @@ impl {{classname}} {
     }
 
     /// Performs the {{operationId}} operation and returns the full API result.
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[deprecated]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
     pub async fn {{operationId}}_with_http_info(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
@@ -1139,9 +1139,9 @@ impl {{classname}} {
 {{#vendorExtensions.rust.when.pagingBody}}
     /// The page after each one is the URL that its body names, followed only within the origin of the client.
 {{/vendorExtensions.rust.when.pagingBody}}
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[deprecated]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
     pub fn {{vendorExtensions.op.pagesMethodName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
@@ -1251,9 +1251,9 @@ impl {{classname}} {
 pub trait {{classname}}Trait {
 {{#operation}}
 {{#vendorExtensions.rust.when.opStreamOnly}}
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[deprecated]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.streamMethodName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
@@ -1264,9 +1264,9 @@ pub trait {{classname}}Trait {
     ) -> impl Future<Output = Result<{{{returnType}}}, crate::Error>>;
 {{/vendorExtensions.rust.when.opStreamOnly}}
 {{#vendorExtensions.rust.unless.opStreamOnly}}
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[deprecated]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
     fn {{operationId}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
@@ -1274,9 +1274,9 @@ pub trait {{classname}}Trait {
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
     ) -> impl Future<Output = Result<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.when.returnsNothing}}(){{/vendorExtensions.rust.when.returnsNothing}}, crate::Error>>;
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[deprecated]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
     fn {{operationId}}_with_http_info(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
@@ -1285,9 +1285,9 @@ pub trait {{classname}}Trait {
 {{/vendorExtensions.rust.when.multipleConsumes}}
     ) -> impl Future<Output = Result<ApiResult<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.when.returnsNothing}}(){{/vendorExtensions.rust.when.returnsNothing}}>, crate::Error>>;
 {{#vendorExtensions.rust.when.opHasPagesMethod}}
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[deprecated]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.pagesMethodName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
@@ -1303,9 +1303,9 @@ pub trait {{classname}}Trait {
 impl {{classname}}Trait for {{classname}} {
 {{#operation}}
 {{#vendorExtensions.rust.when.opStreamOnly}}
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[allow(deprecated)]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.streamMethodName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
@@ -1325,9 +1325,9 @@ impl {{classname}}Trait for {{classname}} {
     }
 {{/vendorExtensions.rust.when.opStreamOnly}}
 {{#vendorExtensions.rust.unless.opStreamOnly}}
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[allow(deprecated)]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
     fn {{operationId}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
@@ -1344,9 +1344,9 @@ impl {{classname}}Trait for {{classname}} {
         )
     }
 
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[allow(deprecated)]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
     fn {{operationId}}_with_http_info(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
@@ -1364,9 +1364,9 @@ impl {{classname}}Trait for {{classname}} {
     }
 {{#vendorExtensions.rust.when.opHasPagesMethod}}
 
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[allow(deprecated)]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.pagesMethodName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 

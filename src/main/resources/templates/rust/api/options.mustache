@@ -1,11 +1,11 @@
 {{! The glob is emitted only when a parameter is actually model-typed, so an
     options struct made entirely of primitives carries no unused import. }}
-{{#rustOptions.modelImports}}
+{{#rustOptions.when.modelImports}}
 use crate::models::*;
-{{/rustOptions.modelImports}}
-{{#rustOptions.bodySourceImports}}
+{{/rustOptions.when.modelImports}}
+{{#rustOptions.when.bodySourceImports}}
 use crate::body_source::BodySource;
-{{/rustOptions.bodySourceImports}}
+{{/rustOptions.when.bodySourceImports}}
 use std::collections::HashMap;
 use std::time::Duration;
 
@@ -18,9 +18,9 @@ use std::time::Duration;
     constructor that forces the caller to supply every required field, matching
     the required-param enforcement the other SDKs provide. Structs with only
     optional fields keep the cheap Default derive and a no-arg new(). }}
-{{#rustOptions.withoutDefault}}
+{{#rustOptions.when.withoutDefault}}
 #[derive(Debug, Clone)]
-{{/rustOptions.withoutDefault}}
+{{/rustOptions.when.withoutDefault}}
 {{#rustOptions.when.withDefault}}
 #[derive(Debug, Clone, Default)]
 {{/rustOptions.when.withDefault}}

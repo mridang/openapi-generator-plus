@@ -22,12 +22,12 @@ public final class RustSchemeView {
         return OptionalBlock.isSet(scheme.get(key));
     }
 
-    private List<Boolean> when(String key) {
-        return OptionalBlock.when(is(key));
+    private boolean when(String key) {
+        return is(key);
     }
 
 
-    public List<Boolean> deprecations() {
+    public boolean deprecations() {
         return when("schemeDeprecated");
     }
 

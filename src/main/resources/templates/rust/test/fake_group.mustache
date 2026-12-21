@@ -24,9 +24,9 @@ impl Fake{{classname}} {
 impl {{classname}}Trait for Fake{{classname}} {
 {{#operation}}
 {{#vendorExtensions.rust.when.opStreamOnly}}
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[allow(deprecated)]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.streamMethodName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
@@ -41,9 +41,9 @@ impl {{classname}}Trait for Fake{{classname}} {
     }
 {{/vendorExtensions.rust.when.opStreamOnly}}
 {{#vendorExtensions.rust.unless.opStreamOnly}}
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[allow(deprecated)]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
     fn {{operationId}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
@@ -56,9 +56,9 @@ impl {{classname}}Trait for Fake{{classname}} {
         async move { Err(failure) }
     }
 
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[allow(deprecated)]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
     fn {{operationId}}_with_http_info(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
@@ -72,9 +72,9 @@ impl {{classname}}Trait for Fake{{classname}} {
     }
 {{#vendorExtensions.rust.when.opHasPagesMethod}}
 
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[allow(deprecated)]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.pagesMethodName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 

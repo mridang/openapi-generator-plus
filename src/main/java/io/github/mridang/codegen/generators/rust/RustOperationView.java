@@ -67,8 +67,8 @@ public final class RustOperationView {
     }
 
 
-    public List<Boolean> summaries() {
-        return when(is(op.summary));
+    public boolean summaries() {
+        return is(op.summary);
     }
 
     public List<String> notes() {
@@ -125,8 +125,8 @@ public final class RustOperationView {
         return summaries;
     }
 
-    public List<Boolean> deprecations() {
-        return when(op.isDeprecated);
+    public boolean deprecations() {
+        return op.isDeprecated;
     }
 
     /** The external documentation of the operation, when it names any. */

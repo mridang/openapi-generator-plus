@@ -63,8 +63,8 @@ public final class RustFieldView {
         return io.github.mridang.codegen.generators.DecidedFlags.unless(field(), shape(), this);
     }
 
-    public List<Boolean> plain() {
-        return when(!field().holdsDiscriminator());
+    public boolean plain() {
+        return !field().holdsDiscriminator();
     }
 
     public boolean enumShape() {
@@ -109,8 +109,8 @@ public final class RustFieldView {
         return examples;
     }
 
-    public List<Boolean> deprecations() {
-        return when(field().deprecated());
+    public boolean deprecations() {
+        return field().deprecated();
     }
 
     public boolean requiredDiscriminator() {
@@ -154,10 +154,10 @@ public final class RustFieldView {
         return !field().required();
     }
 
-    public List<Boolean> nullableDeserializer() {
+    public boolean nullableDeserializer() {
         final Shape shape = shape();
         final Shape item = shape.item();
-        return when(!bytes()
+        return (!bytes()
                 && !shape.duration()
                 && !shape.time()
                 && !shape.uri()
@@ -186,8 +186,8 @@ public final class RustFieldView {
         return defaulted();
     }
 
-    public List<Boolean> withoutDefault() {
-        return when(!defaulted());
+    public boolean withoutDefault() {
+        return !defaulted();
     }
 
 }

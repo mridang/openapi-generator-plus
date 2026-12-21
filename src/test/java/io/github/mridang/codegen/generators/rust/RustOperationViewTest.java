@@ -48,13 +48,13 @@ class RustOperationViewTest {
 
     @Test
     void theOperationTextsAreOptional() {
-        assertEquals(NO, view.summaries());
+        assertEquals(false, view.summaries());
         assertEquals(List.of(), view.notes());
         assertEquals(List.of(), view.externalDocs());
         op.summary = "Lists";
         op.notes = "one\ntwo";
         op.externalDocs = new ExternalDocumentation().url("https://example.com").description("Docs");
-        assertEquals(YES, view.summaries());
+        assertEquals(true, view.summaries());
         assertEquals(List.of("one\n/// two"), view.notes());
         assertEquals(List.of(Map.of("url", "https://example.com", "descriptionLine", "Docs")), view.externalDocs());
     }
@@ -68,7 +68,7 @@ class RustOperationViewTest {
     @Test
     void theFlagBlocksFollowTheDecisions() {
         assertEquals(NO, view.when().getOrDefault("opHasScopeSummary", List.of()));
-        assertEquals(NO, view.deprecations());
+        assertEquals(false, view.deprecations());
         assertEquals(NO, view.when().getOrDefault("opHasOperationExamples", List.of()));
         assertEquals(NO, view.when().getOrDefault("opHasExposedExtensions", List.of()));
         decisions.put("hasScopeSummary", true);
@@ -76,7 +76,7 @@ class RustOperationViewTest {
         decisions.put("hasExposedExtensions", true);
         op.isDeprecated = true;
         assertEquals(YES, view.when().getOrDefault("opHasScopeSummary", List.of()));
-        assertEquals(YES, view.deprecations());
+        assertEquals(true, view.deprecations());
         assertEquals(YES, view.when().getOrDefault("opHasOperationExamples", List.of()));
         assertEquals(YES, view.when().getOrDefault("opHasExposedExtensions", List.of()));
     }

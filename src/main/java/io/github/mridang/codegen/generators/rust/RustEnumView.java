@@ -63,8 +63,8 @@ public final class RustEnumView {
                 OptionalBlock.isSet(model.description) ? docText.comment(RustTexts.text(model.description)) : null);
     }
 
-    public List<Boolean> undescribed() {
-        return OptionalBlock.when(!OptionalBlock.isSet(model.description));
+    public boolean undescribed() {
+        return !OptionalBlock.isSet(model.description);
     }
 
     /** The description of an enum no property declares; a declared one is documented by its property. */

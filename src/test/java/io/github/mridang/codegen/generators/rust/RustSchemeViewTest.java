@@ -24,12 +24,12 @@ class RustSchemeViewTest {
     @Test
     void theOptionalPartsOfTheWrapper() {
         assertEquals(NO, view.when().getOrDefault("needsApiKeyLocation", List.of()));
-        assertEquals(NO, view.deprecations());
+        assertEquals(false, view.deprecations());
         assertEquals(NO, view.when().getOrDefault("hasOAuth2MetadataUrl", List.of()));
         assertEquals(NO, view.when().getOrDefault("isBearer", List.of()));
         on("needsApiKeyLocation", "schemeDeprecated", "hasOAuth2MetadataUrl", "isBearer");
         assertEquals(YES, view.when().getOrDefault("needsApiKeyLocation", List.of()));
-        assertEquals(YES, view.deprecations());
+        assertEquals(true, view.deprecations());
         assertEquals(YES, view.when().getOrDefault("hasOAuth2MetadataUrl", List.of()));
         assertEquals(YES, view.when().getOrDefault("isBearer", List.of()));
     }

@@ -30,8 +30,8 @@ public final class RustApiView {
         return file.containsKey(key) ? file.get(key) : client.get(key);
     }
 
-    private List<Boolean> when(String key) {
-        return OptionalBlock.when(OptionalBlock.isSet(value(key)));
+    private boolean when(String key) {
+        return OptionalBlock.isSet(value(key));
     }
 
     /** The operations of the file, as the one group the file is written for. */
@@ -39,24 +39,24 @@ public final class RustApiView {
         return List.of(operations);
     }
 
-    public List<Boolean> bodySourceImports() {
+    public boolean bodySourceImports() {
         return when("hasBodySource");
     }
 
 
-    private List<Boolean> pagedAnd(String key) {
-        return OptionalBlock.when(OptionalBlock.isSet(value("hasPagedOps")) && OptionalBlock.isSet(value(key)));
+    private boolean pagedAnd(String key) {
+        return OptionalBlock.isSet(value("hasPagedOps")) && OptionalBlock.isSet(value(key));
     }
 
-    public List<Boolean> cursorImports() {
+    public boolean cursorImports() {
         return pagedAnd("hasCursorPagedOps");
     }
 
-    public List<Boolean> moreImports() {
+    public boolean moreImports() {
         return pagedAnd("hasMorePagedOps");
     }
 
-    public List<Boolean> urlImports() {
+    public boolean urlImports() {
         return pagedAnd("hasBodyPagedOps");
     }
 
@@ -64,7 +64,7 @@ public final class RustApiView {
 
 
 
-    public List<Boolean> modelImports() {
+    public boolean modelImports() {
         return when("usesModels");
     }
 

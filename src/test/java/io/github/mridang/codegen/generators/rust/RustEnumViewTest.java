@@ -51,7 +51,7 @@ class RustEnumViewTest {
     @Test
     void anUndescribedEnumGetsTheStockText() {
         final RustEnumView view = view(enumOf("on"));
-        assertEquals(YES, view.undescribed());
+        assertEquals(true, view.undescribed());
         assertEquals(YES, view.when().getOrDefault("standaloneUndescribed", java.util.List.of()));
         assertEquals(List.of(), view.descriptions());
         assertEquals(List.of(), view.standaloneDescriptions());
@@ -63,7 +63,7 @@ class RustEnumViewTest {
         final RustEnumView view = view(enumOf("on"));
         assertEquals(List.of("one\n/// two"), view.descriptions());
         assertEquals(List.of("one\n/// two"), view.standaloneDescriptions());
-        assertEquals(NO, view.undescribed());
+        assertEquals(false, view.undescribed());
     }
 
     @Test

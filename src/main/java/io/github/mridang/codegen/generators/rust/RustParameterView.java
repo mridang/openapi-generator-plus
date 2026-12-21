@@ -187,8 +187,8 @@ public final class RustParameterView {
         return !parameter.isArray && !file() && !textValue() && !nested();
     }
 
-    public List<Boolean> encoded() {
-        return when(decided().partEncoded());
+    public boolean encoded() {
+        return decided().partEncoded();
     }
 
     /** The declared Content-Type of an encoded part, when it has one. */

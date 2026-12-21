@@ -33,7 +33,7 @@ pub type {{classname}} = ({{#vendorExtensions.rust.tupleItems}}{{{typeText}}}{{s
 {{#vendorExtensions.rust.enumerations}}
 {{>model_enum}}
 {{/vendorExtensions.rust.enumerations}}
-{{#vendorExtensions.rust.struct}}
+{{#vendorExtensions.rust.when.struct}}
 {{#vars}}
 {{#vendorExtensions.rust.decided}}
 {{#vendorExtensions.rust.when.holdsDiscriminator}}
@@ -74,15 +74,15 @@ fn default_{{fieldBareName}}() -> {{{typeText}}} {
 {{#vendorExtensions.rust.descriptions}}
 /// {{classname}} {{{.}}}
 {{/vendorExtensions.rust.descriptions}}
-{{#vendorExtensions.rust.undescribed}}
+{{#vendorExtensions.rust.when.undescribed}}
 /// {{classname}} is a model class generated from the OpenAPI schema.
-{{/vendorExtensions.rust.undescribed}}
+{{/vendorExtensions.rust.when.undescribed}}
 {{#vendorExtensions.rust.externalDocs}}
 /// See <{{url}}> {{{descriptionLine}}}
 {{/vendorExtensions.rust.externalDocs}}
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
 #[deprecated(note = "This schema is deprecated.")]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
 {{! When any optional field carries a schema `default` (or a discriminator), the
     derived `Default` impl would leave that field empty, diverging from `new()`,
     so the derive is dropped and a matching `Default` is written below. }}
@@ -119,9 +119,9 @@ pub struct {{classname}} {
     /// ```
 {{/vendorExtensions.rust.namedExamples}}
 {{#vendorExtensions.rust.decided}}
-{{#vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.when.deprecations}}
     #[deprecated(note = "This property is deprecated.")]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
 {{#vendorExtensions.rust.when.holdsDiscriminator}}
     /* Discriminator field — always present on the wire so the parent
      * untagged enum can dispatch. Initialised by `new()` to the
@@ -130,10 +130,10 @@ pub struct {{classname}} {
     #[serde(rename = "{{{wireLiteral}}}", default = "default_{{fieldBareName}}")]
     pub {{name}}: {{#vendorExtensions.rust.when.enumShape}}String{{/vendorExtensions.rust.when.enumShape}}{{#vendorExtensions.rust.when.valueShape}}{{{valueTypeText}}}{{/vendorExtensions.rust.when.valueShape}},
 {{/vendorExtensions.rust.when.holdsDiscriminator}}
-{{#vendorExtensions.rust.plain}}
+{{#vendorExtensions.rust.when.plain}}
 {{>model_field_serde}}
     pub {{name}}: {{{typeText}}},
-{{/vendorExtensions.rust.plain}}
+{{/vendorExtensions.rust.when.plain}}
 {{/vendorExtensions.rust.decided}}
 {{/vars}}
 {{#vendorExtensions.rust.when.openProperties}}
@@ -188,7 +188,7 @@ impl std::fmt::Debug for {{classname}} {
 {{#vendorExtensions.rust.when.hasFields}}
 impl {{classname}} {
     /// Creates a new {{classname}} instance with required parameters.
-    pub fn new({{#vars}}{{#vendorExtensions.rust.decided}}{{#vendorExtensions.rust.plain}}{{{fieldText.constructorParameter}}}{{/vendorExtensions.rust.plain}}{{/vendorExtensions.rust.decided}}{{/vars}}) -> Self {
+    pub fn new({{#vars}}{{#vendorExtensions.rust.decided}}{{#vendorExtensions.rust.when.plain}}{{{fieldText.constructorParameter}}}{{/vendorExtensions.rust.when.plain}}{{/vendorExtensions.rust.decided}}{{/vars}}) -> Self {
         Self {
 {{#vars}}
 {{#vendorExtensions.rust.decided}}
@@ -229,7 +229,7 @@ impl {{classname}} {
     }
 {{#vars}}
 {{#vendorExtensions.rust.decided}}
-{{#vendorExtensions.rust.plain}}
+{{#vendorExtensions.rust.when.plain}}
 
     /// Returns this value with `{{name}}` replaced, every other field kept.
     /// A model is not changed in place: bind the result, or call it on a
@@ -238,7 +238,7 @@ impl {{classname}} {
         self.{{name}} = {{{fieldText.assignedValue}}};
         self
     }
-{{/vendorExtensions.rust.plain}}
+{{/vendorExtensions.rust.when.plain}}
 {{/vendorExtensions.rust.decided}}
 {{/vars}}
 {{#vendorExtensions.rust.when.openProperties}}
@@ -298,18 +298,18 @@ impl {{builtin.Default}} for {{classname}} {
 }
 {{/vendorExtensions.rust.when.writtenDefault}}
 {{/vendorExtensions.rust.when.hasFields}}
-{{/vendorExtensions.rust.struct}}
-{{#vendorExtensions.rust.exclusiveUnion}}
+{{/vendorExtensions.rust.when.struct}}
+{{#vendorExtensions.rust.when.exclusiveUnion}}
 {{#vendorExtensions.rust.descriptions}}
 /// {{classname}} {{{.}}}
 {{/vendorExtensions.rust.descriptions}}
-{{#vendorExtensions.rust.undescribed}}
+{{#vendorExtensions.rust.when.undescribed}}
 /// {{classname}} is a union type (oneOf).
-{{/vendorExtensions.rust.undescribed}}
-{{#vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.undescribed}}
+{{#vendorExtensions.rust.when.deprecations}}
 #[deprecated(note = "This schema is deprecated.")]
-{{/vendorExtensions.rust.deprecations}}
-{{#vendorExtensions.rust.mappedUnion}}
+{{/vendorExtensions.rust.when.deprecations}}
+{{#vendorExtensions.rust.when.mappedUnion}}
 /* Discriminated oneOf — variant structs carry the discriminator
  * field themselves (initialised by their `new()`), so we use
  * `untagged` for `Serialize` and let each variant's own rename'd
@@ -376,8 +376,8 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         }
     }
 }
-{{/vendorExtensions.rust.mappedUnion}}
-{{#vendorExtensions.rust.plainUnion}}
+{{/vendorExtensions.rust.when.mappedUnion}}
+{{#vendorExtensions.rust.when.plainUnion}}
 {{! Non-discriminated oneOf. We iterate `composedSchemas.oneOf` (a list of
     CodegenProperty, declaration-ordered) rather than the bare `oneOf` set of
     type strings, because each property carries the byte/array metadata
@@ -449,18 +449,18 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         ))
     }
 }
-{{/vendorExtensions.rust.plainUnion}}
-{{/vendorExtensions.rust.exclusiveUnion}}
-{{#vendorExtensions.rust.baseUnion}}
+{{/vendorExtensions.rust.when.plainUnion}}
+{{/vendorExtensions.rust.when.exclusiveUnion}}
+{{#vendorExtensions.rust.when.baseUnion}}
 {{#vendorExtensions.rust.descriptions}}
 /// {{classname}} {{{.}}}
 {{/vendorExtensions.rust.descriptions}}
-{{#vendorExtensions.rust.undescribed}}
+{{#vendorExtensions.rust.when.undescribed}}
 /// {{classname}} is a union type (oneOf).
-{{/vendorExtensions.rust.undescribed}}
-{{#vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.undescribed}}
+{{#vendorExtensions.rust.when.deprecations}}
 #[deprecated(note = "This schema is deprecated.")]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
 /* Discriminated oneOf — variant structs carry the discriminator
  * field themselves (initialised by their `new()`), so we use
  * `untagged` for `Serialize` and let each variant's own rename'd
@@ -527,17 +527,17 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         }
     }
 }
-{{/vendorExtensions.rust.baseUnion}}
-{{#vendorExtensions.rust.inclusiveUnion}}
+{{/vendorExtensions.rust.when.baseUnion}}
+{{#vendorExtensions.rust.when.inclusiveUnion}}
 {{#vendorExtensions.rust.descriptions}}
 /// {{classname}} {{{.}}}
 {{/vendorExtensions.rust.descriptions}}
-{{#vendorExtensions.rust.undescribed}}
+{{#vendorExtensions.rust.when.undescribed}}
 /// {{classname}} is a union type (anyOf).
-{{/vendorExtensions.rust.undescribed}}
-{{#vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.undescribed}}
+{{#vendorExtensions.rust.when.deprecations}}
 #[deprecated(note = "This schema is deprecated.")]
-{{/vendorExtensions.rust.deprecations}}
+{{/vendorExtensions.rust.when.deprecations}}
 {{! Non-discriminated anyOf is RETAIN-ALL (lossless), unlike oneOf which is
     exactly-one. An anyOf payload may satisfy SEVERAL member schemas at once
     (e.g. an object carrying both Medication and Surgery fields). Modelling it
@@ -630,7 +630,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         Ok(composite)
     }
 }
-{{/vendorExtensions.rust.inclusiveUnion}}
+{{/vendorExtensions.rust.when.inclusiveUnion}}
 {{/vendorExtensions.rust.decided}}
 {{/model}}
 {{/models}}

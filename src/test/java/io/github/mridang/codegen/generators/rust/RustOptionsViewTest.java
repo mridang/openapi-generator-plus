@@ -35,7 +35,7 @@ class RustOptionsViewTest {
     void aStructWithoutRequiredFieldsDerivesDefault() {
         final RustOptionsView view = view(parameter("a", false));
         assertEquals(YES, view.when().getOrDefault("withDefault", java.util.List.of()));
-        assertEquals(NO, view.withoutDefault());
+        assertEquals(false, view.withoutDefault());
         assertEquals(NO, view.when().getOrDefault("someRequired", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("allRequired", java.util.List.of()));
     }
@@ -43,7 +43,7 @@ class RustOptionsViewTest {
     @Test
     void aStructWithBothKindsDocumentsItsSetters() {
         final RustOptionsView view = view(parameter("a", true), parameter("b", false));
-        assertEquals(YES, view.withoutDefault());
+        assertEquals(true, view.withoutDefault());
         assertEquals(YES, view.when().getOrDefault("someRequired", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("allRequired", java.util.List.of()));
         assertEquals(1, view.requiredFields().size());
@@ -63,12 +63,12 @@ class RustOptionsViewTest {
         final DecidedOptions options =
                 DecidedOptions.of(new CodegenOperation(), List.of(), "GetOptions", p -> false);
         final RustOptionsView view = new RustOptionsView(options, new DocText(RustModelDescriptor.DESCRIPTOR));
-        assertEquals(NO, view.modelImports());
-        assertEquals(NO, view.bodySourceImports());
+        assertEquals(false, view.modelImports());
+        assertEquals(false, view.bodySourceImports());
         options.context().put("hasModelParams", true);
         options.context().put("hasBodySourceParams", true);
-        assertEquals(YES, view.modelImports());
-        assertEquals(YES, view.bodySourceImports());
+        assertEquals(true, view.modelImports());
+        assertEquals(true, view.bodySourceImports());
     }
 
     @Test
@@ -99,9 +99,9 @@ class RustOptionsViewTest {
     @Test
     void aFieldIsDeprecatedWithItsParameter() {
         final CodegenParameter parameter = parameter("a", false);
-        assertEquals(NO, view(parameter).fields().get(0).deprecations());
+        assertEquals(false, view(parameter).fields().get(0).deprecations());
         parameter.isDeprecated = true;
-        assertEquals(YES, view(parameter).fields().get(0).deprecations());
+        assertEquals(true, view(parameter).fields().get(0).deprecations());
     }
 
     @Test

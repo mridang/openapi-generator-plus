@@ -50,7 +50,7 @@ class RustFieldViewTest {
     @Test
     void anOrdinaryFieldIsPlain() {
         final RustFieldView view = view(string(null), true);
-        assertEquals(YES, view.plain());
+        assertEquals(true, view.plain());
         assertEquals(NO, view.when().getOrDefault("holdsDiscriminator", List.of()));
         assertEquals(NO, view.when().getOrDefault("requiredDiscriminator", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("optionalDiscriminator", java.util.List.of()));
@@ -71,12 +71,12 @@ class RustFieldViewTest {
         final RustFieldView view = view(nullable(string(null)), true);
         assertEquals(YES, view.when().getOrDefault("requiredNullableFlag", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("requiredValue", java.util.List.of()));
-        assertEquals(YES, view.nullableDeserializer());
+        assertEquals(true, view.nullableDeserializer());
     }
 
     @Test
     void aNullableUriHasNoNullableDeserializer() {
-        assertEquals(NO, view(nullable(primitive("string", "uri")), true).nullableDeserializer());
+        assertEquals(false, view(nullable(primitive("string", "uri")), true).nullableDeserializer());
     }
 
     @Test
@@ -84,7 +84,7 @@ class RustFieldViewTest {
         final RustFieldView view = view(string(null), false);
         assertEquals(YES, view.when().getOrDefault("optionalFlag", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("optionalEmpty", java.util.List.of()));
-        assertEquals(YES, view.withoutDefault());
+        assertEquals(true, view.withoutDefault());
         assertEquals(YES, view.unless().getOrDefault("writesNull", List.of()));
         assertEquals(NO, view.when().getOrDefault("namedDefault", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("optionalSeeded", java.util.List.of()));
@@ -154,7 +154,7 @@ class RustFieldViewTest {
         readOnly.setReadOnly(true);
         assertEquals(NO, view(string(null), true).when().getOrDefault("readOnly", List.of()));
         assertEquals(NO, view(string(null), true).when().getOrDefault("writeOnly", List.of()));
-        assertEquals(NO, view(string(null), true).deprecations());
+        assertEquals(false, view(string(null), true).deprecations());
     }
 
     @Test

@@ -26,12 +26,12 @@ class RustApiViewTest {
 
     @Test
     void anImportIsPrintedOnlyWhenTheFileUsesIt() {
-        assertEquals(NO, view.bodySourceImports());
+        assertEquals(false, view.bodySourceImports());
         assertEquals(NO, view.when().getOrDefault("hasBinaryStream", List.of()));
         assertEquals(NO, view.when().getOrDefault("hasJsonLinesStream", List.of()));
         assertEquals(NO, view.when().getOrDefault("hasSseStream", List.of()));
         assertEquals(NO, view.when().getOrDefault("hasEventStream", List.of()));
-        assertEquals(NO, view.modelImports());
+        assertEquals(false, view.modelImports());
         assertEquals(NO, view.when().getOrDefault("usesObjectSerializer", List.of()));
         assertEquals(NO, view.when().getOrDefault("usesValueSerializer", List.of()));
         assertEquals(NO, view.when().getOrDefault("usesSerializedValue", List.of()));
@@ -40,12 +40,12 @@ class RustApiViewTest {
                 "usesSerializedValue")) {
             file.put(key, true);
         }
-        assertEquals(YES, view.bodySourceImports());
+        assertEquals(true, view.bodySourceImports());
         assertEquals(YES, view.when().getOrDefault("hasBinaryStream", List.of()));
         assertEquals(YES, view.when().getOrDefault("hasJsonLinesStream", List.of()));
         assertEquals(YES, view.when().getOrDefault("hasSseStream", List.of()));
         assertEquals(YES, view.when().getOrDefault("hasEventStream", List.of()));
-        assertEquals(YES, view.modelImports());
+        assertEquals(true, view.modelImports());
         assertEquals(YES, view.when().getOrDefault("usesObjectSerializer", List.of()));
         assertEquals(YES, view.when().getOrDefault("usesValueSerializer", List.of()));
         assertEquals(YES, view.when().getOrDefault("usesSerializedValue", List.of()));
@@ -56,12 +56,12 @@ class RustApiViewTest {
         operations.put("hasCursorPagedOps", true);
         operations.put("hasMorePagedOps", true);
         operations.put("hasBodyPagedOps", true);
-        assertEquals(NO, view.cursorImports());
+        assertEquals(false, view.cursorImports());
         assertEquals(NO, view.when().getOrDefault("hasPagedOps", List.of()));
         operations.put("hasPagedOps", true);
-        assertEquals(YES, view.cursorImports());
-        assertEquals(YES, view.moreImports());
-        assertEquals(YES, view.urlImports());
+        assertEquals(true, view.cursorImports());
+        assertEquals(true, view.moreImports());
+        assertEquals(true, view.urlImports());
         assertEquals(YES, view.when().getOrDefault("hasPagedOps", List.of()));
     }
 

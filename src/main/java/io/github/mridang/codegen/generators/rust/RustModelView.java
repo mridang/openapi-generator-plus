@@ -79,32 +79,32 @@ public final class RustModelView {
                 : List.of();
     }
 
-    public List<Boolean> struct() {
+    public boolean struct() {
         final DecidedModel decided = model();
         return when(!decided.positional() && decided.object() && !decided.discriminatedBase());
     }
 
-    public List<Boolean> mappedUnion() {
+    public boolean mappedUnion() {
         final DecidedModel decided = model();
         return when(!decided.positional() && decided.exclusiveUnion() && decided.discriminatedByMapping());
     }
 
-    public List<Boolean> plainUnion() {
+    public boolean plainUnion() {
         final DecidedModel decided = model();
         return when(!decided.positional() && decided.exclusiveUnion() && !decided.discriminatedByMapping());
     }
 
-    public List<Boolean> exclusiveUnion() {
+    public boolean exclusiveUnion() {
         final DecidedModel decided = model();
         return when(!decided.positional() && decided.exclusiveUnion());
     }
 
-    public List<Boolean> baseUnion() {
+    public boolean baseUnion() {
         final DecidedModel decided = model();
         return when(!decided.positional() && decided.discriminatedBase());
     }
 
-    public List<Boolean> inclusiveUnion() {
+    public boolean inclusiveUnion() {
         final DecidedModel decided = model();
         return when(!decided.positional() && decided.inclusiveUnion());
     }
@@ -114,8 +114,8 @@ public final class RustModelView {
                 OptionalBlock.isSet(model.description) ? docText.comment(RustTexts.text(model.description)) : null);
     }
 
-    public List<Boolean> undescribed() {
-        return when(!OptionalBlock.isSet(model.description));
+    public boolean undescribed() {
+        return !OptionalBlock.isSet(model.description);
     }
 
     public List<Map<String, Object>> externalDocs() {
@@ -127,8 +127,8 @@ public final class RustModelView {
                 "descriptionLine", docText.line(RustTexts.text(model.externalDocumentation.getDescription()))));
     }
 
-    public List<Boolean> deprecations() {
-        return when(model().notedDeprecated());
+    public boolean deprecations() {
+        return model().notedDeprecated();
     }
 
 

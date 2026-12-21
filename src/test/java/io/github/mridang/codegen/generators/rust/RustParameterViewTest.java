@@ -137,11 +137,11 @@ class RustParameterViewTest {
     @Test
     void anEncodedPartNamesItsContentTypeAndHeaders() {
         parameter.isFormParam = true;
-        assertEquals(NO, view().encoded());
+        assertEquals(false, view().encoded());
         parameter.vendorExtensions.put("partEncoded", true);
         parameter.vendorExtensions.put("partContentType", "image/png");
         parameter.vendorExtensions.put("partHeaders", List.of(Map.of("name", "X-A")));
-        assertEquals(YES, view().encoded());
+        assertEquals(true, view().encoded());
         assertEquals(List.of("image/png"), view().partContentTypes());
         assertEquals(List.of(Map.of("name", "X-A", "separator", "")), view().partHeaders());
     }
