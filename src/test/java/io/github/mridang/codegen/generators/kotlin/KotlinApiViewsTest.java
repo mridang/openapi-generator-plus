@@ -135,6 +135,12 @@ class KotlinApiViewsTest {
     }
 
     @Test
+    void theContentTypeIsChosenAtRunTimeOrDeclared() {
+        assertEquals("effectiveRequestContentType", KotlinApiViews.contentTypeArgument(true, "application/json"));
+        assertEquals("\"application/json\"", KotlinApiViews.contentTypeArgument(false, "application/json"));
+    }
+
+    @Test
     void aScopedCallAddsItsScopesToTheAuthenticator() {
         assertEquals("", KotlinApiViews.scopesArgument(List.of()));
         final Map<String, Object> first = Map.of("schemeLiteral", "s:a", "separator", ", ", "scopes", List.of(

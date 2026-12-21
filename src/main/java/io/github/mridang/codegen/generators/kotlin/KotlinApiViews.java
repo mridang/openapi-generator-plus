@@ -53,6 +53,7 @@ final class KotlinApiViews {
         out.put("selects", OptionalBlock.when(selects));
         out.put("fixedContentType", OptionalBlock.when(!selects));
         out.put("contentType", String.valueOf(view.get("effectiveConsumes")));
+        out.put("contentTypeArgument", contentTypeArgument(selects, String.valueOf(view.get("effectiveConsumes"))));
         out.put("optionsDoc", OptionalBlock.when(call.callHasOptions()));
         out.put("noOptionsDoc", OptionalBlock.when(!call.callHasOptions()));
         out.put("deprecated", OptionalBlock.when(op.isDeprecated));
@@ -106,6 +107,17 @@ final class KotlinApiViews {
         out.put("recordSeparated", OptionalBlock.when(!sse && call.callStreamRecordSeparated()));
         out.put("typedStream", OptionalBlock.when(call.callStreamTyped()));
         out.put("untypedStream", OptionalBlock.when(!call.callStreamTyped()));
+    }
+
+    /**
+     * The content type argument of a request: the variable that holds the chosen type, or the declared type quoted.
+     *
+     * @param selects whether the caller picks the content type at run time
+     * @param contentType the declared content type
+     * @return the Kotlin argument text
+     */
+    static String contentTypeArgument(boolean selects, String contentType) {
+        return selects ? "effectiveRequestContentType" : "\"" + contentType + "\"";
     }
 
     /**

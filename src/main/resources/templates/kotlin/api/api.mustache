@@ -168,7 +168,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 headerParams,
                 {{{vendorExtensions.kotlinBodyArgument}}},
                 arrayOf({{#vendorExtensions.kt.produces}}{{separator}}"{{{mediaType}}}"{{/vendorExtensions.kt.produces}}),
-                {{#vendorExtensions.kt.selects}}effectiveRequestContentType{{/vendorExtensions.kt.selects}}{{#vendorExtensions.kt.fixedContentType}}"{{{vendorExtensions.kt.contentType}}}"{{/vendorExtensions.kt.fixedContentType}},
+                {{{vendorExtensions.kt.contentTypeArgument}}},
                 {{{vendorExtensions.kt.authArgument}}},
                 callTimeout = callTimeout,
                 callHeaders = callHeaders,
@@ -307,7 +307,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 headerParams,
                 {{{vendorExtensions.kotlinBodyArgument}}},
                 arrayOf({{#vendorExtensions.kt.produces}}{{separator}}"{{{mediaType}}}"{{/vendorExtensions.kt.produces}}),
-                {{#vendorExtensions.kt.selects}}effectiveRequestContentType{{/vendorExtensions.kt.selects}}{{#vendorExtensions.kt.fixedContentType}}"{{{vendorExtensions.kt.contentType}}}"{{/vendorExtensions.kt.fixedContentType}},
+                {{{vendorExtensions.kt.contentTypeArgument}}},
                 {{{vendorExtensions.kt.authArgument}}},
 {{#vendorExtensions.kt.named}}
                 "{{classname}}.{{operationId}}",

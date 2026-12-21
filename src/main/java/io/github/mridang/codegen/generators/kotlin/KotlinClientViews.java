@@ -43,6 +43,8 @@ final class KotlinClientViews {
         final List<Map<String, Object>> headers = apiKeyHeaders(rows(data.get("apiKeyHeaderNames")));
         out.put("apiKeyHeaders", headers);
         out.put("firstApiKeyHeaders", headers.isEmpty() ? List.of() : List.of(headers.get(0)));
+        out.put("sensitiveWordTests", sensitiveWordTests(
+                io.github.mridang.codegen.generators.SensitiveValues.SENSITIVE_HEADER_WORDS));
         final List<Map<?, ?>> errors =
                 OptionalBlock.isSet(data.get("hasErrorSchemas")) ? rows(data.get("errorSchemas")) : List.of();
         out.put("firstErrorSchemas", errors.isEmpty() ? List.of() : List.of(errors.get(0)));
@@ -157,6 +159,22 @@ final class KotlinClientViews {
                 described ? List.of(Map.of("rows", descriptions)) : List.of());
         out.put("schemeVariables", OptionalBlock.isSet(data.get("hasSecuritySchemeEnvVars"))
                 ? List.of(Map.of("rows", rows(data.get("securitySchemeEnvVars")))) : List.of());
+    }
+
+    /**
+     * The test that a lower-cased header name contains one of the sensitive words, joined with the logical or.
+     *
+     * @param words the sensitive words, in any order
+     * @return the Kotlin condition text, the words sorted
+     */
+    static String sensitiveWordTests(java.util.Collection<String> words) {
+        final List<String> sorted = new java.util.ArrayList<>(words);
+        java.util.Collections.sort(sorted);
+        final List<String> tests = new java.util.ArrayList<>();
+        for (final String word : sorted) {
+            tests.add("lower.contains(\"" + word + "\")");
+        }
+        return String.join(" || ", tests);
     }
 
     private static List<Map<String, Object>> apiKeyHeaders(List<Map<?, ?>> headers) {
