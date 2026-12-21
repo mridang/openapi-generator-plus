@@ -89,8 +89,7 @@ final class RubySupportValues {
                 ? quoted(description)
                 : quoted(text(read.apply("appNameBase")) + " Ruby Gem"));
         final boolean spdx = isSet(read.apply("licenseIsSpdx"));
-        data.put("rubyLicenses", OptionalBlock.of(spdx ? text(read.apply("licenseId")) : null));
-        data.put("rubyNonstandardLicenses", when(!spdx));
+        data.put("rubyLicense", spdx ? text(read.apply("licenseId")) : "Nonstandard");
         url("rubyHomepages", "homepageUrl");
         url("rubyRepositories", "repositoryUrl");
         url("rubyDocumentations", "documentationUrl");
@@ -203,6 +202,7 @@ final class RubySupportValues {
         data.put("rubySchemeClientBlocks", when(schemes));
         data.put("rubyPlainClientBlocks", when(!schemes));
         final List<Map<String, Object>> rows = new ArrayList<>();
+        final StringBuilder schemeParams = new StringBuilder();
         final List<?> entries = list(read.apply("clientSchemes"));
         for (int i = 0; i < entries.size(); i++) {
             final Map<?, ?> scheme = (Map<?, ?>) entries.get(i);
@@ -210,8 +210,11 @@ final class RubySupportValues {
                     "idLine", doc.line(text(scheme.get("schemeId"))),
                     "quotedId", quoted(scheme.get("schemeId")),
                     "separator", separator(i, entries.size(), ", ")));
+            schemeParams.append(", ?").append(text(scheme.get("argName"))).append(": Auth::Authenticator?");
         }
         data.put("rubyClientSchemes", rows);
+        data.put("rubyInitializeParams", (schemes ? "?Auth::Authenticator?" : "Auth::Authenticator")
+                + ", ?TransportOptions?" + schemeParams + ", ?call_hook: _CallHook?, ?clock: untyped");
     }
 
     @SuppressWarnings("unchecked")

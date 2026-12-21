@@ -39,8 +39,8 @@ class RubySupportValuesTest {
 
     @Test
     void theLicenseIsItsIdOrNonstandard() {
-        assertEquals(List.of("MIT"), put(Map.of("licenseIsSpdx", true, "licenseId", "MIT")).get("rubyLicenses"));
-        assertEquals(YES, put(Map.of()).get("rubyNonstandardLicenses"));
+        assertEquals("MIT", put(Map.of("licenseIsSpdx", true, "licenseId", "MIT")).get("rubyLicense"));
+        assertEquals("Nonstandard", put(Map.of()).get("rubyLicense"));
     }
 
     @Test
@@ -125,6 +125,15 @@ class RubySupportValuesTest {
                 .get("rubyServers")).get(0);
         assertEquals("'it\\'s'", row.get("descriptionLiteral"));
         assertEquals("'main'", row.get("nameLiteral"));
+    }
+
+    @Test
+    void theInitializeSignatureNamesEachSchemeArgument() {
+        assertEquals("?Auth::Authenticator?, ?TransportOptions?, ?key: Auth::Authenticator?, ?call_hook: _CallHook?, ?clock: untyped",
+                put(Map.of("hasClientSchemes", true, "clientSchemes", List.of(Map.of("argName", "key", "schemeId", "k"))))
+                        .get("rubyInitializeParams"));
+        assertEquals("Auth::Authenticator, ?TransportOptions?, ?call_hook: _CallHook?, ?clock: untyped",
+                put(Map.of()).get("rubyInitializeParams"));
     }
 
     @Test

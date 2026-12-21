@@ -32,7 +32,9 @@ final class RubyTemplateValues {
      * @param properties the properties of the generation, read and extended
      */
     static void putOptions(final Map<String, Object> properties) {
-        properties.put("rubyTestBlocks", OptionalBlock.when(flag(properties.get("generateTests"))));
+        final boolean tests = flag(properties.get("generateTests"));
+        properties.put("rubyTestBlocks", OptionalBlock.when(tests));
+        properties.put("rubyLintedPaths", tests ? "lib/ and test/" : "lib/");
         properties.put("rubyExampleBlocks", OptionalBlock.when(flag(properties.get("generateExamples"))));
         properties.put("rubyUnitTestBlocks", OptionalBlock.when(flag(properties.get("emitUnitTests"))));
         properties.put("rubyErrorParentFiles", OptionalBlock.of(properties.get("apiErrorParentFile")));
