@@ -228,8 +228,7 @@
 {{/decoders}}
 
   /// Converts this [{{classname}}] to a JSON map.
-{{#overrides}}  @override
-{{/overrides}}  Map<String, dynamic> toJson() {
+{{{toJsonOverride}}}  Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
 {{#modelFields}}
 {{#strictWrites}}

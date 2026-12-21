@@ -302,6 +302,11 @@ public final class DartModelView {
                 + (has(parent) ? " extends " + parent : "") + " {";
     }
 
+    /** The override annotation printed above toJson: present only when the class extends a parent. */
+    static String toJsonOverride(@Nullable String parent) {
+        return has(parent) ? "  @override\n" : "";
+    }
+
     /** The class the model declares, when it is an object. */
     public List<Map<String, Object>> objects() {
         final DecidedModel view = decided();
@@ -323,7 +328,7 @@ public final class DartModelView {
         out.put("nestedEnums", nested);
         final String parent = view.parent();
         out.put("declaration", declaration(text(model.classname), view.extended(), parent));
-        out.put("overrides", OptionalBlock.when(has(parent)));
+        out.put("toJsonOverride", toJsonOverride(parent));
         out.put("variables", variables());
         out.put("modelFields", fields());
         final boolean extra = has(view.additionalPropertiesType());

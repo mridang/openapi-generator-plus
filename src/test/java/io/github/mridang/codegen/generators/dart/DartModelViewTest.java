@@ -145,6 +145,12 @@ class DartModelViewTest {
   }
 
   @Test
+  void toJsonIsOverriddenOnlyWhenTheClassExtendsAParent() {
+    assertThat(DartModelView.toJsonOverride("Vehicle")).isEqualTo("  @override\n");
+    assertThat(DartModelView.toJsonOverride(null)).isEmpty();
+  }
+
+  @Test
   void anOptionalFieldWithADefaultIsReadWithIt() {
     DecidedModel pet = decide(props("Pet", object(props("kind", withDefault(string(null), "cat")))), "Pet");
     Map<String, Object> field = DartModelView.field(pet.fields().get(0));
@@ -347,7 +353,7 @@ class DartModelViewTest {
     Map<String, Object> declared = only(view(decide(c, "Cat"), new CodegenModel()).objects());
     assertThat(declared)
         .containsEntry("parents", List.of("Animal"))
-        .containsEntry("overrides", List.of(true))
+        .containsEntry("toJsonOverride", "  @override\n")
         .containsEntry("abstractions", List.of())
         .containsEntry("decoders", List.of(true));
   }

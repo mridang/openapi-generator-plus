@@ -349,7 +349,6 @@ loop optionalReads
 loop optionsImports
 loop optionsTypes
 loop otherValued
-loop overrides
 loop pageOptions
 loop parameters
 loop params
