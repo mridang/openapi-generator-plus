@@ -98,6 +98,42 @@ public final class GoModelView {
         return !isSet(model.description);
     }
 
+    /** The summary an enumeration's comment states: its description, or the generated sentence. */
+    public String enumSummary() {
+        return String.join("", descriptions()) + (undescribed() ? "is an enumeration of allowed values." : "");
+    }
+
+    /** The comment line a model class without a description gets, as a list of one line or none. */
+    public List<String> objectNotes() {
+        return undescribed() ? List.of("// " + model.classname + " is a model class generated from the OpenAPI schema.")
+                : List.of();
+    }
+
+    /** The comment line a union without a description gets, when it is a oneOf union. */
+    public List<String> oneOfNotes() {
+        return undescribed() ? List.of("// " + model.classname + " is a union type (oneOf).") : List.of();
+    }
+
+    /** The comment line a union without a description gets, when it is an anyOf union. */
+    public List<String> anyOfNotes() {
+        return undescribed() ? List.of("// " + model.classname + " is a union type (anyOf).") : List.of();
+    }
+
+    /** The comment lines that say what the model does with keys it does not declare, in the order they are printed. */
+    public List<String> undeclaredNotes() {
+        final List<String> notes = new java.util.ArrayList<>();
+        if (open()) {
+            notes.add("// An undeclared key is kept in AdditionalProperties.");
+        }
+        if (decided.closed()) {
+            notes.add("// An undeclared key is rejected (unevaluatedProperties:false).");
+        }
+        if (skipping()) {
+            notes.add("// An undeclared key is skipped.");
+        }
+        return notes;
+    }
+
     /** One item when the model is noted as deprecated. */
     public boolean deprecations() {
         return decided.notedDeprecated();
@@ -446,6 +482,11 @@ public final class GoModelView {
         public boolean quoted() {
             return field.holdsDecimalString();
         }
+
+        /** The option that writes a decimal field as a quoted string, or nothing. */
+        public String quotedSuffix() {
+            return quoted() ? ", Quoted: true" : "";
+        }
     }
 
     /**
@@ -513,6 +554,11 @@ public final class GoModelView {
         /** One item when the key is left out of the JSON while the field is unset. */
         public boolean omitted() {
             return !field().required() && !field().writesNull();
+        }
+
+        /** The tag option that leaves the key out of the JSON while the field is unset, or nothing. */
+        public String omitEmpty() {
+            return omitted() ? ",omitempty" : "";
         }
     }
 }
