@@ -137,13 +137,13 @@ class JavaFilesViewTest {
         final Map<String, Object> first = view.servers().get(0);
         assertEquals("null", first.get("descriptionLiteral"));
         assertEquals("null", first.get("nameLiteral"));
-        assertEquals(YES, first.get("withoutVariables"));
+        assertEquals("Map.of()", first.get("emptyVariablesMap"));
         assertEquals(List.of(), first.get("withVariables"));
         assertEquals(",", first.get("end"));
         final Map<String, Object> second = view.servers().get(1);
         assertEquals("\"b\"", second.get("nameLiteral"));
         assertEquals("null", second.get("descriptionLiteral"));
-        assertEquals(List.of(), second.get("withoutVariables"));
+        assertEquals("", second.get("emptyVariablesMap"));
         assertEquals("", second.get("end"));
     }
 
