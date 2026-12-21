@@ -338,11 +338,9 @@ final class RubyOperationValues {
         view.put("sseBlocks", when(call.callStreamsSse()));
         view.put("recordSeparatedBlocks", when(call.callStreamRecordSeparated()));
         final boolean typed = call.callStreamTyped() && !decorators.isEmpty();
-        view.put("itemTypes", OptionalBlock.of(typed ? String.valueOf(decorators.get("streamItem")) : null));
-        view.put("untypedItems", when(!typed));
+        view.put("itemLiteral", typed ? "'" + decorators.get("streamItem") + "'" : "nil");
         final boolean terminated = Boolean.TRUE.equals(properties.get("hasSseTerminator"));
-        view.put("terminators", OptionalBlock.of(terminated ? String.valueOf(properties.get("sseTerminator")) : null));
-        view.put("noTerminators", when(!terminated));
+        view.put("terminatorLiteral", terminated ? "'" + properties.get("sseTerminator") + "'" : "nil");
         putAuthenticator(view, call);
         putSuccess(view, op, call);
         view.put("typedErrorBlocks", when(call.callTypedErrors()));
@@ -520,8 +518,7 @@ final class RubyOperationValues {
         view.put("allowReserved", String.valueOf(decided.allowReserved()));
         final String format = decided.paramCollectionFormat();
         final boolean formatted = format != null && !format.isEmpty();
-        view.put("collectionFormats", OptionalBlock.of(formatted ? parameter.collectionFormat : null));
-        view.put("noCollectionFormats", when(!formatted));
+        view.put("collectionFormatLiteral", formatted ? ":" + parameter.collectionFormat : "nil");
         view.put("style", parameter.style == null ? "" : parameter.style);
         final boolean path = parameter.isPathParam;
         final boolean base64 = path ? parameter.isByteArray : decided.paramByteArray();

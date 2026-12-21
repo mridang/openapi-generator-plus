@@ -75,8 +75,8 @@ class RubyOperationValuesTest {
         assertEquals(NO, view.get("callBlocks"));
         assertEquals(YES, view.get("sseBlocks"));
         assertEquals(NO, view.get("jsonLinesBlocks"));
-        assertEquals(YES, view.get("untypedItems"));
-        assertEquals(YES, view.get("noTerminators"));
+        assertEquals("nil", view.get("itemLiteral"));
+        assertEquals("nil", view.get("terminatorLiteral"));
     }
 
     @Test

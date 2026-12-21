@@ -333,9 +333,9 @@ final class RubyModelValues {
         }
         view.put("types", types);
         final boolean any = shape != null && shape.any();
-        view.put("untypedValues", when(any));
-        view.put("typedValues", OptionalBlock.of(any ? null : text(decided.additionalSignatureType())));
-        view.put("nullableMarks", when(shape != null && !any && shape.nullable()));
+        final boolean valueMark = shape != null && !any && shape.nullable();
+        view.put("valueType", (any ? "untyped" : text(decided.additionalSignatureType())) + (valueMark ? "?" : ""));
+        view.put("nullableMarks", when(valueMark));
         return view;
     }
 

@@ -203,12 +203,11 @@ class RubyModelValuesTest {
     @Test
     void typedAdditionalPropertiesDeclareTheirType() {
         final Map<?, ?> open = additional(string("uuid"));
-        assertEquals(NO, open.get("untypedValues"));
         final Map<?, ?> type = (Map<?, ?>) ((List<?>) open.get("types")).get(0);
         assertEquals(YES, type.get("uuidBlocks"));
         assertEquals(NO, type.get("byteBlocks"));
         assertEquals(NO, type.get("nullableBlocks"));
-        assertEquals(1, ((List<?>) open.get("typedValues")).size());
+        assertEquals("String", open.get("valueType"));
         assertEquals(NO, open.get("nullableMarks"));
     }
 

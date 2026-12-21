@@ -11,9 +11,9 @@
           spec_operation_id: '{{{vendorExtensions.rubyOp.specOperationId}}}',
           url_template: '{{{vendorExtensions.rubyOp.urlTemplate}}}',
           request_options: options{{#vendorExtensions.rubyOp.streamOnlyBlocks}},
-          item_type: {{#vendorExtensions.rubyOp.itemTypes}}'{{{.}}}'{{/vendorExtensions.rubyOp.itemTypes}}{{#vendorExtensions.rubyOp.untypedItems}}nil{{/vendorExtensions.rubyOp.untypedItems}},
+          item_type: {{{vendorExtensions.rubyOp.itemLiteral}}},
 {{#vendorExtensions.rubyOp.sseBlocks}}
-          terminator: {{#vendorExtensions.rubyOp.terminators}}'{{{.}}}'{{/vendorExtensions.rubyOp.terminators}}{{#vendorExtensions.rubyOp.noTerminators}}nil{{/vendorExtensions.rubyOp.noTerminators}},
+          terminator: {{{vendorExtensions.rubyOp.terminatorLiteral}}},
 {{/vendorExtensions.rubyOp.sseBlocks}}
           stream_options: stream_options{{#vendorExtensions.rubyOp.recordSeparatedBlocks}},
           record_separated: true{{/vendorExtensions.rubyOp.recordSeparatedBlocks}}{{/vendorExtensions.rubyOp.streamOnlyBlocks}}
