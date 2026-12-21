@@ -63,4 +63,13 @@ class PythonApiFileViewTest {
         assertEquals(List.of(), second.get("pyDescribed"));
         assertEquals(List.of(true), second.get("pyWithoutVariables"));
     }
+
+    @Test
+    void aVariantClassIsTheTypeNameFollowedByTheVariantName() {
+        operations.put(
+                "serverTypeDefs",
+                List.of(Map.of("serverTypeName", "Server", "variants", List.of(Map.of("variantName", "Prod")))));
+        final List<?> variants = (List<?>) java.util.Objects.requireNonNull(view.serverTypes().get(0).get("variants"));
+        assertEquals("ServerProd", ((Map<?, ?>) variants.get(0)).get("pyClassName"));
+    }
 }

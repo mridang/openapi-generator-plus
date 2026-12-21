@@ -23,7 +23,8 @@ class PythonPropertyViewTest {
     private final CodegenProperty property = new CodegenProperty();
 
     private PythonPropertyView view() {
-        return new PythonPropertyView(property, text -> "c:" + text, text -> "d:" + text, text -> "'" + text + "'");
+        return new PythonPropertyView(
+                property, text -> "c:" + text, text -> "d:" + text, text -> "'" + text + "'", "Pet");
     }
 
     private static DecidedModel.Field field(String... required) {
@@ -152,5 +153,40 @@ class PythonPropertyViewTest {
         final Schema<?> schema = string(null);
         schema.setDeprecated(true);
         assertEquals(true, with(fieldOf(schema)).deprecations());
+    }
+
+    @Test
+    void theDefaultArgumentIsPlainOptionalOrAbsent() {
+        assertEquals("default='x', ", with(field().withDefault("'x'")).defaultArgText());
+        assertEquals("default=None, ", with(field().withDefault("")).defaultArgText());
+        assertEquals("", with(field("name").withDefault("")).defaultArgText());
+        assertEquals("", view().defaultArgText());
+    }
+
+    @Test
+    void theJsonSchemaExtraIsOneOfTheThreeAccessForms() {
+        final Schema<?> readOnly = string(null);
+        readOnly.setReadOnly(true);
+        assertEquals(", json_schema_extra={\"readOnly\": True}", with(fieldOf(readOnly)).jsonSchemaExtraText());
+        final Schema<?> both = string(null);
+        both.setReadOnly(true);
+        both.setWriteOnly(true);
+        assertEquals(
+                ", json_schema_extra={\"readOnly\": True, \"writeOnly\": True}",
+                with(fieldOf(both)).jsonSchemaExtraText());
+        final Schema<?> writeOnly = string(null);
+        writeOnly.setWriteOnly(true);
+        assertEquals(", json_schema_extra={\"writeOnly\": True}", with(fieldOf(writeOnly)).jsonSchemaExtraText());
+        assertEquals("", with(field()).jsonSchemaExtraText());
+    }
+
+    @Test
+    void theDeprecatedArgumentNamesTheFieldAndTheModel() {
+        final Schema<?> schema = string(null);
+        schema.setDeprecated(true);
+        assertEquals(
+                ", deprecated=\"field 'name' on Pet is deprecated\"",
+                with(fieldOf(schema)).deprecatedArgText());
+        assertEquals("", with(field()).deprecatedArgText());
     }
 }
