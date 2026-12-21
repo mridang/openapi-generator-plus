@@ -641,17 +641,16 @@ public class {{classname}} : BaseApi, I{{classname}}
                 path,
                 queryParams,
                 headerParams,
-                {{#vendorExtensions.cs.when.formBlocks}}formBody{{/vendorExtensions.cs.when.formBlocks}}{{#vendorExtensions.cs.bodyNames}}{{{.}}}{{/vendorExtensions.cs.bodyNames}}{{#vendorExtensions.cs.orderedNames}}{{{.}}}{{/vendorExtensions.cs.orderedNames}}{{#vendorExtensions.cs.when.noBodies}}null{{/vendorExtensions.cs.when.noBodies}},
-                {{#vendorExtensions.cs.opt.acceptLists}}{{vendorExtensions.op.helperName}}Accepts{{/vendorExtensions.cs.opt.acceptLists}}{{#vendorExtensions.cs.when.noAccepts}}[]{{/vendorExtensions.cs.when.noAccepts}},
-                {{#vendorExtensions.cs.when.callSelectsContentType}}effectiveRequestContentType{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.cs.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.cs.fixedContentTypes}},
+                {{{vendorExtensions.cs.bodyArgument}}},
+                {{{vendorExtensions.cs.acceptsArgument}}},
+                {{{vendorExtensions.cs.contentTypeArgument}}},
 {{#vendorExtensions.cs.when.typedResults}}
                 typeof({{{returnType}}}),
 {{/vendorExtensions.cs.when.typedResults}}
 {{#vendorExtensions.cs.when.untypedResults}}
                 null,
 {{/vendorExtensions.cs.when.untypedResults}}
-                {{#vendorExtensions.cs.requirementAuths}}ResolveRequirementAuth({{#vendorExtensions.op.scopedCalls}}new Dictionary<string, string[]> { {{#schemes}}["{{{schemeLiteral}}}"] = [{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}} }, {{/vendorExtensions.op.scopedCalls}}{{#alternatives}}{{{separator}}}new List<string> { {{{ids}}} }{{/alternatives}}){{/vendorExtensions.cs.requirementAuths}}{{#vendorExtensions.cs.schemeAuths}}ResolveSchemeAuth({{#vendorExtensions.op.scopedCalls}}new Dictionary<string, string[]> { {{#schemes}}["{{{schemeLiteral}}}"] = [{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}} }, {{/vendorExtensions.op.scopedCalls}}{{{.}}}){{/vendorExtensions.cs.schemeAuths}}{{#vendorExtensions.cs.when.anonymousAuths}}NoAuth.Instance{{/vendorExtensions.cs.when.anonymousAuths}}{{#vendorExtensions.cs.when.nullAuths}}null{{/vendorExtensions.cs.when.nullAuths}}{{#vendorExtensions.cs.when.rawBodies}},
-                rawBody: true{{/vendorExtensions.cs.when.rawBodies}},
+                {{{vendorExtensions.cs.authArgument}}},
                 cancellationToken: cancellationToken,
                 operationName: "{{classname}}.{{operationId}}",
                 operationId: "{{{vendorExtensions.cs.specIdLiteral}}}",
@@ -659,7 +658,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                 decodeByStatus: (status, body) =>
                 {
 {{#branches}}
-                    if ({{#ranges}}status is >= 200 and < 300{{/ranges}}{{#codes}}status == {{{.}}}{{/codes}})
+                    if ({{{condition}}})
                     {
                         {{{type}}}? variant = Serializer.Deserialize<{{{type}}}>(body);
                         return variant is null ? null : new {{{union}}}(variant);
@@ -685,15 +684,11 @@ public class {{classname}} : BaseApi, I{{classname}}
                     return lastVariant is null ? null : new {{{union}}}(lastVariant);
 {{/lastFallbacks}}
 {{/fallbacks}}
-                }{{/vendorExtensions.cs.statusDecoders}}{{#vendorExtensions.cs.terminators}},
-                terminator: {{{.}}}{{/vendorExtensions.cs.terminators}}{{#vendorExtensions.cs.when.textStreams}},
-                text: true{{/vendorExtensions.cs.when.textStreams}}{{#vendorExtensions.cs.when.callStreamOnly}},
-                streamOptions: streamOptions{{/vendorExtensions.cs.when.callStreamOnly}}{{#vendorExtensions.cs.when.recordSeparatedStreams}},
-                recordSeparated: true{{/vendorExtensions.cs.when.recordSeparatedStreams}},
+                }{{/vendorExtensions.cs.statusDecoders}}{{{vendorExtensions.cs.streamArguments}}},
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
-                rawQuery: {{#vendorExtensions.cs.when.urlPagedMethods}}pageUrl == null ? options?.RawQuery : null{{/vendorExtensions.cs.when.urlPagedMethods}}{{#vendorExtensions.cs.when.plainMethods}}options?.RawQuery{{/vendorExtensions.cs.when.plainMethods}}{{#vendorExtensions.cs.when.callTypedErrors}},
+                rawQuery: {{{vendorExtensions.cs.rawQueryValue}}}{{#vendorExtensions.cs.when.callTypedErrors}},
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
 {{#vendorExtensions.decided.callErrorSchemaResponses}}

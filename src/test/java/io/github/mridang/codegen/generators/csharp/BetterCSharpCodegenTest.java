@@ -643,12 +643,137 @@ class BetterCSharpCodegenTest {
         Map.of("isRange", true, "isLast", true, "returnType", "Queued")));
     assertEquals(List.of(Map.of("union", "MadeOrQueued",
         "branches", List.of(
-            Map.of("type", "Made", "ranges", List.of(), "codes", List.of("201")),
-            Map.of("type", "Queued", "ranges", List.of(true), "codes", List.of())),
+            Map.of("type", "Made", "condition", "status == 201"),
+            Map.of("type", "Queued", "condition", "status is >= 200 and < 300")),
         "fallbacks", List.of(
             Map.of("type", "Made", "tries", List.of(true), "lastFallbacks", List.of()),
             Map.of("type", "Queued", "tries", List.of(), "lastFallbacks", List.of(true))))),
         operationTextWith(op, deco).statusDecoders());
+  }
+
+  @Test
+  @DisplayName("the body argument is the form body, the body as it is, the ordered parts, or null")
+  void bodyArgumentIsDecidedPerOperation() {
+    final org.openapitools.codegen.CodegenOperation none =
+        new org.openapitools.codegen.CodegenOperation();
+    final org.openapitools.codegen.CodegenOperation body =
+        new org.openapitools.codegen.CodegenOperation();
+    body.bodyParam = new CodegenParameter();
+    body.bodyParam.paramName = "thing";
+    final org.openapitools.codegen.CodegenOperation form =
+        new org.openapitools.codegen.CodegenOperation();
+    form.formParams.add(new CodegenParameter());
+
+    assertEquals("null", operationTextWith(none, new HashMap<>()).bodyArgument());
+    assertEquals("thing", operationTextWith(body, new HashMap<>()).bodyArgument());
+    assertEquals("formBody", operationTextWith(form, new HashMap<>()).bodyArgument());
+  }
+
+  @Test
+  @DisplayName("the accept argument names the accept list, then an empty array when none is declared")
+  void acceptsArgumentIsDecidedPerOperation() {
+    final org.openapitools.codegen.CodegenOperation declared =
+        new org.openapitools.codegen.CodegenOperation();
+    declared.produces = List.of(Map.of("mediaType", "application/json"));
+    final org.openapitools.codegen.CodegenOperation none =
+        new org.openapitools.codegen.CodegenOperation();
+    none.produces = List.of();
+    final Map<String, Object> deco = new HashMap<>();
+    deco.put("helperName", "Pets");
+
+    assertEquals("PetsAccepts", operationTextWith(declared, deco).acceptsArgument());
+    assertEquals("[]", operationTextWith(none, deco).acceptsArgument());
+  }
+
+  @Test
+  @DisplayName("the content type argument is the chosen one, or the one the operation fixes")
+  void contentTypeArgumentIsDecidedPerOperation() {
+    final Map<String, Object> chosen = new HashMap<>();
+    chosen.put("hasMultipleConsumes", true);
+    final Map<String, Object> fixed = new HashMap<>();
+    fixed.put("effectiveConsumes", "application/json");
+
+    assertEquals("effectiveRequestContentType", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), chosen).contentTypeArgument());
+    assertEquals("\"application/json\"", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), fixed).contentTypeArgument());
+  }
+
+  @Test
+  @DisplayName("the credential argument names the scheme, the alternatives, the scopes, or none, and the raw body flag")
+  void authArgumentIsDecidedPerOperation() {
+    final org.openapitools.codegen.CodegenSecurity key =
+        new org.openapitools.codegen.CodegenSecurity();
+    key.name = "key";
+    final org.openapitools.codegen.CodegenOperation scheme =
+        new org.openapitools.codegen.CodegenOperation();
+    scheme.authMethods = List.of(key);
+    scheme.hasAuthMethods = true;
+    final Map<String, Object> scoped = new HashMap<>();
+    scoped.put("scopedCalls", List.of(Map.of("schemes", List.of(Map.of(
+        "schemeLiteral", "key",
+        "scopes", List.of(Map.of("literal", "read", "separator", "")),
+        "separator", "")))));
+    final org.openapitools.codegen.CodegenOperation combined =
+        new org.openapitools.codegen.CodegenOperation();
+    combined.authMethods = List.of(key);
+    combined.hasAuthMethods = true;
+    final Map<String, Object> alternatives = new HashMap<>();
+    alternatives.put("hasAllOfGroup", true);
+    alternatives.put("securityAlternatives", List.of(
+        Map.of("schemeIds", List.of(Map.of("schemeId", "key"), Map.of("schemeId", "app"))),
+        Map.of("schemeIds", List.of(Map.of("schemeId", "token")))));
+    final org.openapitools.codegen.CodegenOperation raw =
+        new org.openapitools.codegen.CodegenOperation();
+    raw.bodyParam = new CodegenParameter();
+    raw.bodyParam.isBinary = true;
+    final Map<String, Object> anonymous = new HashMap<>();
+    anonymous.put("securityNone", true);
+
+    assertEquals("null", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), new HashMap<>()).authArgument());
+    assertEquals("NoAuth.Instance", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), anonymous).authArgument());
+    assertEquals("ResolveSchemeAuth(\"key\")", operationTextWith(scheme, new HashMap<>()).authArgument());
+    assertEquals("ResolveSchemeAuth(new Dictionary<string, string[]> { [\"key\"] = [\"read\"] }, \"key\")",
+        operationTextWith(scheme, scoped).authArgument());
+    assertEquals("ResolveRequirementAuth(new List<string> { \"key\", \"app\" }, new List<string> { \"token\" })",
+        operationTextWith(combined, alternatives).authArgument());
+    assertEquals("null,\n                rawBody: true", operationTextWith(raw, new HashMap<>()).authArgument());
+  }
+
+  @Test
+  @DisplayName("the raw query is the page's query after a URL, the options' query for a plain call, or none")
+  void rawQueryValueIsDecidedPerOperation() {
+    final Map<String, Object> urlPaged = new HashMap<>();
+    urlPaged.put("pagination", Map.of("isUrlPaged", true));
+
+    assertEquals("pageUrl == null ? options?.RawQuery : null", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), urlPaged).rawQueryValue());
+    assertEquals("options?.RawQuery", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), new HashMap<>()).rawQueryValue());
+  }
+
+  @Test
+  @DisplayName("a stream adds its terminator, text flag, stream options and record separation, in call order")
+  void streamArgumentsAreDecidedPerOperation() {
+    final org.openapitools.codegen.CodegenOperation sse =
+        new org.openapitools.codegen.CodegenOperation();
+    final Map<String, Object> sseDeco = new HashMap<>();
+    sseDeco.put("streamsSse", true);
+    sse.vendorExtensions.put("op", sseDeco);
+    sse.vendorExtensions.put("decided",
+        new io.github.mridang.codegen.generators.operation.DecidedOperationView(sse, sseDeco::get));
+
+    assertEquals("", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), new HashMap<>()).streamArguments());
+    assertEquals(",\n                terminator: \"done\"",
+        new BetterCSharpCodegen.OperationText(sse, "done").streamArguments());
+    assertEquals(",\n                text: true,\n                streamOptions: streamOptions",
+        streamingText(Map.of("streamOnly", true)).streamArguments());
+    assertEquals(",\n                streamOptions: streamOptions,\n                recordSeparated: true",
+        streamingText(Map.of("streamOnly", true, "streamTyped", true,
+            "streamRecordSeparated", true)).streamArguments());
   }
 
   @Test

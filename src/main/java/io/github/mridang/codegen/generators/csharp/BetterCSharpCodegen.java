@@ -1389,8 +1389,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 final boolean last = Boolean.TRUE.equals(row.get("isLast"));
                 final Object type = row.get("returnType");
                 branches.add(Map.of("type", String.valueOf(type),
-                        "ranges", OptionalBlock.when(range),
-                        "codes", OptionalBlock.of(range ? null : String.valueOf(row.get("statusCode")))));
+                        "condition", range
+                                ? "status is >= 200 and < 300"
+                                : "status == " + String.valueOf(row.get("statusCode"))));
                 fallbacks.add(Map.of("type", String.valueOf(type),
                         "tries", OptionalBlock.when(!last), "lastFallbacks", OptionalBlock.when(last)));
             }
@@ -1561,6 +1562,99 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return view.callStreamsAny()
                     ? ""
                     : "InvokeApiForResultAsync<" + view.callReturnOrObject() + ">(";
+        }
+
+        /** The named arguments that follow the decoder of a stream, each on its own line, in call order. */
+        public String streamArguments() {
+            final StringBuilder out = new StringBuilder();
+            for (final String terminator : terminators()) {
+                out.append(",\n                terminator: ").append(terminator);
+            }
+            if (textStreams()) {
+                out.append(",\n                text: true");
+            }
+            if (call().callStreamOnly()) {
+                out.append(",\n                streamOptions: streamOptions");
+            }
+            if (recordSeparatedStreams()) {
+                out.append(",\n                recordSeparated: true");
+            }
+            return out.toString();
+        }
+
+        /** The value of the rawQuery argument: the query of the page when it follows a URL, the query of the options otherwise. */
+        public String rawQueryValue() {
+            return (urlPagedMethods() ? "pageUrl == null ? options?.RawQuery : null" : "")
+                    + (plainMethods() ? "options?.RawQuery" : "");
+        }
+
+        /** The body argument of the transport call: the form body, the body as it is, its ordered parts, or null. */
+        public String bodyArgument() {
+            return (formBlocks() ? "formBody" : "") + String.join("", bodyNames())
+                    + String.join("", orderedNames()) + (noBodies() ? "null" : "");
+        }
+
+        /** The accept argument: the accept list of the operation, then an empty array when it declares no response type. */
+        public String acceptsArgument() {
+            return (acceptLists() == null ? "" : String.valueOf(decorators().get("helperName")) + "Accepts")
+                    + (noAccepts() ? "[]" : "");
+        }
+
+        /** The content type argument: the one the caller chooses, or the one the operation fixes. */
+        public String contentTypeArgument() {
+            final StringBuilder out = new StringBuilder(
+                    call().callSelectsContentType() ? "effectiveRequestContentType" : "");
+            for (final String type : fixedContentTypes()) {
+                out.append('"').append(type).append('"');
+            }
+            return out.toString();
+        }
+
+        /** The credential argument of the transport call, then the raw body flag when the body is binary. */
+        public String authArgument() {
+            final StringBuilder out = new StringBuilder();
+            for (final Map<String, Object> requirement : requirementAuths()) {
+                out.append("ResolveRequirementAuth(").append(scopedCallsText());
+                for (final Object alternative : rows(requirement.get("alternatives"))) {
+                    final Map<?, ?> row = (Map<?, ?>) alternative;
+                    out.append(row.get("separator")).append("new List<string> { ")
+                            .append(row.get("ids")).append(" }");
+                }
+                out.append(')');
+            }
+            for (final String names : schemeAuths()) {
+                out.append("ResolveSchemeAuth(").append(scopedCallsText()).append(names).append(')');
+            }
+            if (anonymousAuths()) {
+                out.append("NoAuth.Instance");
+            }
+            if (nullAuths()) {
+                out.append("null");
+            }
+            if (rawBodies()) {
+                out.append(",\n                rawBody: true");
+            }
+            return out.toString();
+        }
+
+        /** The scopes each scheme of the operation requests a token for, as the dictionaries of its calls. */
+        private String scopedCallsText() {
+            final StringBuilder out = new StringBuilder();
+            for (final Object requested : rows(decorators().get("scopedCalls"))) {
+                out.append("new Dictionary<string, string[]> { ");
+                for (final Object item : rows(((Map<?, ?>) requested).get("schemes"))) {
+                    final Map<?, ?> scheme = (Map<?, ?>) item;
+                    out.append("[\"").append(scheme.get("schemeLiteral")).append("\"] = [");
+                    for (final Object scope : rows(scheme.get("scopes"))) {
+                        final Map<?, ?> entry = (Map<?, ?>) scope;
+                        out.append('"').append(entry.get("literal")).append('"')
+                                .append(entry.get("separator"));
+                    }
+                    out.append(']').append(scheme.get("separator"));
+                }
+                out.append(" }, ");
+            }
+            return out.toString();
         }
 
         private String streamItem() {
