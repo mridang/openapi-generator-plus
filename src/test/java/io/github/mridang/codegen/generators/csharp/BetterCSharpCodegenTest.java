@@ -1421,8 +1421,12 @@ class BetterCSharpCodegenTest {
       assertEquals(yes, named.when().get("hasFields"));
       assertEquals(", AdditionalProperties=", named.additionalPropertiesPrefix());
 
+      final io.swagger.v3.oas.models.media.ComposedSchema noFields =
+          new io.swagger.v3.oas.models.media.ComposedSchema();
+      noFields.addAllOfItem(object(schemas()));
+      noFields.addAllOfItem(object(schemas()));
       final BetterCSharpCodegen.ModelText empty =
-          view(decide(schemas("Empty", object(schemas())), "Empty"), new CodegenModel());
+          view(decide(schemas("Empty", noFields), "Empty"), new CodegenModel());
       assertEquals(no, empty.when().get("hasFields"));
       assertEquals("AdditionalProperties=", empty.additionalPropertiesPrefix());
     }
