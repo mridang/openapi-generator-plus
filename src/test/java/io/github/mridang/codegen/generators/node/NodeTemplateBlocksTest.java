@@ -19,6 +19,12 @@ class NodeTemplateBlocksTest {
     }
 
     @Test
+    void theTypedocEntryTakesACommaOnlyWhenTestDependenciesFollow() {
+        assertEquals(",", NodeTemplateBlocks.typedocComma(true));
+        assertEquals("", NodeTemplateBlocks.typedocComma(false));
+    }
+
+    @Test
     void theExampleTargetsAndExclusionFollowTheExamplesOption() {
         assertEquals(" examples examples-run", NodeTemplateBlocks.makefileExampleTargets(true));
         assertEquals("", NodeTemplateBlocks.makefileExampleTargets(false));

@@ -50,8 +50,10 @@ final class NodeTemplateBlocks {
         data.put("exampleBlocks", OptionalBlock.when(examples));
         data.put("makefileExampleTargets", makefileExampleTargets(examples));
         data.put("jestExcludedExamples", jestExcludedExamples(examples));
-        data.put("testBlocks", OptionalBlock.when(OptionalBlock.isSet(data.get("generateTests"))));
-        data.put("lintedDirsSuffix", lintedDirsSuffix(OptionalBlock.isSet(data.get("generateTests"))));
+        final boolean tests = OptionalBlock.isSet(data.get("generateTests"));
+        data.put("testBlocks", OptionalBlock.when(tests));
+        data.put("typedocComma", typedocComma(tests));
+        data.put("lintedDirsSuffix", lintedDirsSuffix(tests));
         data.put("optionsBarrelBlocks", OptionalBlock.when(OptionalBlock.isSet(data.get("hasAnyOptionsClasses"))));
         data.put("npmNameLiteral", literal.apply(string(data.get("npmName"))));
         data.put("packageVersionLiteral", literal.apply(string(data.get("packageVersion"))));
@@ -66,6 +68,16 @@ final class NodeTemplateBlocks {
      */
     static String lintedDirsSuffix(boolean tests) {
         return tests ? " and test/" : "";
+    }
+
+    /**
+     * The comma that ends the typedoc entry when the test dependencies follow it.
+     *
+     * @param tests whether the package has generated tests
+     * @return the comma, or empty
+     */
+    static String typedocComma(boolean tests) {
+        return tests ? "," : "";
     }
 
     /**
