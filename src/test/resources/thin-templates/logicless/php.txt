@@ -300,9 +300,6 @@ loop model
 loop models
 loop namedExamples
 loop names
-loop noDescriptions
-loop noEnums
-loop noNames
 loop noVariables
 loop nullables
 loop objects
@@ -412,7 +409,6 @@ loop phpSupport.implicitSchemes
 loop phpSupport.integrationTests
 loop phpSupport.metadataTests
 loop phpSupport.noExampleCalls
-loop phpSupport.noUnitTests
 loop phpSupport.passwordSchemes
 loop phpSupport.roundTripClasses
 loop phpSupport.servers
@@ -473,7 +469,6 @@ loop vendorExtensions.phpView.bodies
 loop vendorExtensions.phpView.bodiless
 loop vendorExtensions.phpView.consumes
 loop vendorExtensions.phpView.content
-loop vendorExtensions.phpView.contentTypeChoices
 loop vendorExtensions.phpView.contentTypeSelections
 loop vendorExtensions.phpView.contentTypeTags
 loop vendorExtensions.phpView.cookies
@@ -499,7 +494,6 @@ loop vendorExtensions.phpView.itemsFromProperty
 loop vendorExtensions.phpView.listedPlains
 loop vendorExtensions.phpView.listedStreams
 loop vendorExtensions.phpView.methodTags
-loop vendorExtensions.phpView.nativeReturns
 loop vendorExtensions.phpView.noHasMore
 loop vendorExtensions.phpView.notes
 loop vendorExtensions.phpView.optionGuards
@@ -542,17 +536,14 @@ loop vendorExtensions.phpView.returnTags
 loop vendorExtensions.phpView.returnTypes
 loop vendorExtensions.phpView.returningMethods
 loop vendorExtensions.phpView.scopeNotes
-loop vendorExtensions.phpView.scopedRows
 loop vendorExtensions.phpView.separators
 loop vendorExtensions.phpView.serverOverrides
 loop vendorExtensions.phpView.streamMethods
 loop vendorExtensions.phpView.streamOptionsTags
-loop vendorExtensions.phpView.streamParameters
 loop vendorExtensions.phpView.styled
 loop vendorExtensions.phpView.styledOptional
 loop vendorExtensions.phpView.styledRequired
 loop vendorExtensions.phpView.successMaps
-loop vendorExtensions.phpView.unscopedRows
 loop vendorExtensions.phpView.urlPaged
 loop vendorExtensions.phpView.voidMethods
 loop voids

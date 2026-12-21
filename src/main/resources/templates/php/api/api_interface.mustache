@@ -44,7 +44,7 @@ interface {{classname}}Interface
 {{>api/operation_doc_see}}
      */
 {{#vendorExtensions.phpView.returningMethods}}
-    public function {{{vendorExtensions.phpView.methodName}}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}{{#vendorExtensions.phpView.streamParameters}}, ?StreamOptions $streamOptions = null{{/vendorExtensions.phpView.streamParameters}}){{#vendorExtensions.phpView.nativeReturns}}: {{{.}}}{{/vendorExtensions.phpView.nativeReturns}};
+    public function {{{vendorExtensions.phpView.methodName}}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}{{{vendorExtensions.phpView.streamOptionsParameter}}}){{{vendorExtensions.phpView.nativeReturnSuffix}}};
 {{/vendorExtensions.phpView.returningMethods}}
 {{#vendorExtensions.phpView.voidMethods}}
     public function {{operationId}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): void;

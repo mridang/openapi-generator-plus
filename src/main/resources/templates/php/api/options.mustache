@@ -87,7 +87,7 @@ class {{className}}
     {
         return new self(
 {{#arguments}}
-            {{paramName}}: {{#replaced}}$cursor{{/replaced}}{{#kept}}$this->{{paramName}}{{/kept}},
+            {{paramName}}: {{{argumentValue}}},
 {{/arguments}}
 {{#auth}}
             auth: $this->auth,

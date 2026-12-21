@@ -74,7 +74,7 @@ final class PhpSupportView {
         out.put("noExampleCalls", OptionalBlock.when(!OptionalBlock.isSet(data.get("hasExampleOperation"))));
         final boolean unitTests = OptionalBlock.isSet(data.get("emitUnitTests"));
         out.put("unitTests", OptionalBlock.when(unitTests));
-        out.put("noUnitTests", OptionalBlock.when(!unitTests));
+        out.put("noUnitTestsList", unitTests ? "" : " []");
         out.put("integrationTests", OptionalBlock.when(OptionalBlock.isSet(data.get("generateTests"))));
         final Object description = data.get("appDescription");
         out.put("descriptions", OptionalBlock.of(description == null ? null : jsonText.apply(description.toString())));
@@ -178,10 +178,8 @@ final class PhpSupportView {
             row.put("urlDoc", text.comment(Objects.toString(server.get("serverUrl"), "")));
             row.put("urlLiteral", literal(server.get("serverUrl")));
             row.put("descriptionDocs", OptionalBlock.of(description == null ? null : text.comment(description.toString())));
-            row.put("descriptions", OptionalBlock.of(description == null ? null : literal(description)));
-            row.put("noDescriptions", OptionalBlock.when(description == null));
-            row.put("names", OptionalBlock.of(name == null ? null : literal(name)));
-            row.put("noNames", OptionalBlock.when(name == null));
+            row.put("serverDescriptionLiteral", description == null ? "null" : "'" + literal(description) + "'");
+            row.put("serverNameLiteral", name == null ? "null" : "'" + literal(name) + "'");
             final boolean variables = OptionalBlock.isSet(server.get("hasVariables"));
             row.put("variableSets", OptionalBlock.of(variables
                     ? Map.of("variables", variables(server.get("serverVariables")))
@@ -201,21 +199,20 @@ final class PhpSupportView {
             final Map<?, ?> variable = (Map<?, ?>) each;
             final Object description = variable.get("varDescription");
             final boolean enumerated = OptionalBlock.isSet(variable.get("hasEnumValues"));
-            final List<Map<String, Object>> values = new ArrayList<>();
+            final StringBuilder values = new StringBuilder();
             final Object declared = variable.get("varEnumValues");
             if (enumerated && declared instanceof List) {
                 final List<?> list = (List<?>) declared;
                 for (int i = 0; i < list.size(); i++) {
-                    values.add(Map.of("literal", literal(list.get(i)), "separator", i + 1 < list.size() ? ", " : ""));
+                    values.append('\'').append(literal(list.get(i))).append('\'')
+                            .append(i + 1 < list.size() ? ", " : "");
                 }
             }
             final Map<String, Object> row = new HashMap<>();
             row.put("nameLiteral", literal(variable.get("varName")));
             row.put("defaultLiteral", literal(variable.get("varDefault")));
-            row.put("descriptions", OptionalBlock.of(description == null ? null : literal(description)));
-            row.put("noDescriptions", OptionalBlock.when(description == null));
-            row.put("enums", OptionalBlock.of(enumerated ? Map.of("values", values) : null));
-            row.put("noEnums", OptionalBlock.when(!enumerated));
+            row.put("descriptionLiteral", description == null ? "null" : "'" + literal(description) + "'");
+            row.put("enumValuesLiteral", "[" + values + "]");
             out.add(row);
         }
         return out;

@@ -94,9 +94,27 @@ class PhpOperationViewTest {
 
     @Test
     void theContentTypeArgumentExistsOnlyWhenTheCallerChooses() {
-        assertEquals(NO, view().get("contentTypeChoices"));
+        assertEquals("", view().get("contentTypeFallback"));
+        assertEquals("", view().get("contentTypeForward"));
+        assertEquals("", view().get("contentTypeParameter"));
         decorators.put("hasMultipleConsumes", true);
-        assertEquals(YES, view().get("contentTypeChoices"));
+        assertEquals("$requestContentType ?? ", view().get("contentTypeFallback"));
+        assertEquals(", $requestContentType", view().get("contentTypeForward"));
+        assertEquals(", ?string $requestContentType = null", view().get("contentTypeParameter"));
+    }
+
+    @Test
+    void theStreamOptionsParameterExistsOnlyForAStreamOnlyMethod() {
+        assertEquals("", view().get("streamOptionsParameter"));
+        decorators.put("streamOnly", true);
+        assertEquals(", ?StreamOptions $streamOptions = null", view().get("streamOptionsParameter"));
+    }
+
+    @Test
+    void aNativeReturnIsSuffixedOnlyWhenItIsSet() {
+        assertEquals("", view().get("nativeReturnSuffix"));
+        op.vendorExtensions.put("phpNativeReturnType", "ByteStream");
+        assertEquals(": ByteStream", view().get("nativeReturnSuffix"));
     }
 
     @Test
@@ -129,8 +147,10 @@ class PhpOperationViewTest {
     void aBinaryBodyIsSentRaw() {
         op.bodyParam = parameter("file", true);
         assertEquals(NO, view().get("rawBodies"));
+        assertEquals("", view().get("rawBodyLine"));
         op.bodyParam.isBinary = true;
         assertEquals(YES, view().get("rawBodies"));
+        assertEquals("\n            rawBody: true,", view().get("rawBodyLine"));
     }
 
     @Test
@@ -314,6 +334,7 @@ class PhpOperationViewTest {
         assertEquals(YES, view.get("pagedLink"));
         assertEquals(NO, view.get("pagedToken"));
         assertEquals(YES, view.get("urlPaged"));
+        assertEquals("$pageUrl !== null ? null : ", view.get("rawQueryPrefix"));
         assertEquals(YES, view.get("itemsFromBody"));
         assertEquals(NO, view.get("itemsFromProperty"));
         assertEquals(YES, view.get("noHasMore"));
@@ -368,9 +389,9 @@ class PhpOperationViewTest {
         Map<?, ?> view = view();
         assertEquals(YES, row(view, "methodTags", 0).get("tags"));
         assertEquals(List.of("The id"), row(view, "methodTags", 0).get("descriptions"));
-        assertEquals(YES, row(view, "methodTags", 0).get("deprecations"));
+        assertEquals(" (deprecated)", row(view, "methodTags", 0).get("deprecatedNote"));
         assertEquals(List.of("7 seven"), row(view, "methodTags", 0).get("examples"));
-        assertEquals(NO, row(view, "infoTags", 0).get("deprecations"));
+        assertEquals("", row(view, "infoTags", 0).get("deprecatedNote"));
         assertEquals(List.of(), row(view, "infoTags", 0).get("examples"));
     }
 
@@ -553,8 +574,13 @@ class PhpOperationViewTest {
 
     @Test
     void anOperationWithoutScopesIsListedAsNeedingNone() {
-        assertEquals(List.of(true), view().get("unscopedRows"));
-        assertEquals(List.of(), view().get("scopedRows"));
+        assertEquals("none", view().get("scopeCell"));
+    }
+
+    @Test
+    void aScopedOperationListsItsScopes() {
+        decorators.put("scopeSummary", "`read:pets`");
+        assertEquals("`read:pets`", view().get("scopeCell"));
     }
 
     @Test

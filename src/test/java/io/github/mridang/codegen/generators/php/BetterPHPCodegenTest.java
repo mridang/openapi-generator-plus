@@ -271,10 +271,10 @@ class BetterPHPCodegenTest {
                 "superArgs", List.of("$a", "$b"));
         assertEquals(List.of(Map.of(
                 "params", List.of(
-                        Map.of("attributes", List.of(), "type", "string", "name", "a", "defaults", List.of(),
+                        Map.of("attributePrefix", "", "type", "string", "name", "a", "defaultSuffix", "",
                                 "separator", ","),
-                        Map.of("attributes", List.of(true), "type", "?string", "name", "b", "defaults", List.of(true),
-                                "separator", "")),
+                        Map.of("attributePrefix", "#[\\SensitiveParameter] ", "type", "?string", "name", "b",
+                                "defaultSuffix", " = null", "separator", "")),
                 "args", List.of(Map.of("value", "$a", "separator", ","), Map.of("value", "$b", "separator", "")))),
                 view.get("constructors"));
     }
@@ -332,8 +332,8 @@ class BetterPHPCodegenTest {
                 List.of(Map.of("paramName", "after", "isPageCursor", true), Map.of("paramName", "limit")),
                 VARIANT_TEXT);
         assertEquals(List.of(
-                Map.of("paramName", "after", "replaced", List.of(true), "kept", List.of()),
-                Map.of("paramName", "limit", "replaced", List.of(), "kept", List.of(true))),
+                Map.of("paramName", "after", "argumentValue", "$cursor"),
+                Map.of("paramName", "limit", "argumentValue", "$this->limit")),
                 only(view, "cursors").get("arguments"));
     }
 

@@ -1518,7 +1518,6 @@ collection vendorExtensions.phpView.bodies
 collection vendorExtensions.phpView.bodiless
 collection vendorExtensions.phpView.consumes
 collection vendorExtensions.phpView.content
-collection vendorExtensions.phpView.contentTypeChoices
 collection vendorExtensions.phpView.contentTypeSelections
 collection vendorExtensions.phpView.contentTypeTags
 collection vendorExtensions.phpView.cookies
@@ -1542,7 +1541,6 @@ collection vendorExtensions.phpView.interfaceMethodTags
 collection vendorExtensions.phpView.itemsFromBody
 collection vendorExtensions.phpView.itemsFromProperty
 collection vendorExtensions.phpView.methodTags
-collection vendorExtensions.phpView.nativeReturns
 collection vendorExtensions.phpView.noHasMore
 collection vendorExtensions.phpView.notes
 collection vendorExtensions.phpView.optionGuards
@@ -1589,7 +1587,6 @@ collection vendorExtensions.phpView.separators
 collection vendorExtensions.phpView.serverOverrides
 collection vendorExtensions.phpView.streamMethods
 collection vendorExtensions.phpView.streamOptionsTags
-collection vendorExtensions.phpView.streamParameters
 collection vendorExtensions.phpView.styled
 collection vendorExtensions.phpView.styledOptional
 collection vendorExtensions.phpView.styledRequired
@@ -1655,9 +1652,7 @@ collection vendorExtensions.phpModel.tuples
 collection wires
 collection writtenNullTables
 collection storedFields
-collection noDescriptions
 collection noEnums
-collection noNames
 collection phpSchemaError.families
 collection phpSchemaError.statusRows
 collection phpSupport.apiKeyRedirects
@@ -1678,7 +1673,6 @@ collection phpSupport.implicitSchemes
 collection phpSupport.integrationTests
 collection phpSupport.metadataTests
 collection phpSupport.noExampleCalls
-collection phpSupport.noUnitTests
 collection phpSupport.passwordSchemes
 collection phpSupport.roundTripClasses
 collection phpSupport.servers
@@ -1769,8 +1763,6 @@ collection phpDocs.schemeDescriptions
 collection phpDocs.schemeParams
 collection phpDocs.sseOperations
 collection phpDocs.sseSignature
-collection vendorExtensions.phpView.scopedRows
-collection vendorExtensions.phpView.unscopedRows
 # Lists the logicless Rust templates loop over.
 collection rustFile.appNameComments
 collection rustFile.descriptionComments

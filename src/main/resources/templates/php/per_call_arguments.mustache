@@ -1,7 +1,7 @@
             timeout: $options{{{vendorExtensions.phpView.optionsArrow}}}timeout,
             headers: $options{{{vendorExtensions.phpView.optionsArrow}}}headers,
             maxRetries: $options{{{vendorExtensions.phpView.optionsArrow}}}maxRetries,
-            rawQuery: {{#vendorExtensions.phpView.urlPaged}}$pageUrl !== null ? null : {{/vendorExtensions.phpView.urlPaged}}$options{{{vendorExtensions.phpView.optionsArrow}}}rawQuery,
+            rawQuery: {{{vendorExtensions.phpView.rawQueryPrefix}}}$options{{{vendorExtensions.phpView.optionsArrow}}}rawQuery,
             cancellationToken: $options{{{vendorExtensions.phpView.optionsArrow}}}cancellationToken,
             operationId: '{{{vendorExtensions.phpView.specOperationId}}}',
             urlTemplate: '{{{vendorExtensions.phpView.pathLiteral}}}',

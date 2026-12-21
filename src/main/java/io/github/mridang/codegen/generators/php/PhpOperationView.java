@@ -174,7 +174,7 @@ public final class PhpOperationView {
         row.put("descriptions", described
                 ? List.of(text.line(DocText.Unescape.DOUBLE_QUOTED.apply(p.description)))
                 : List.of());
-        row.put("deprecations", OptionalBlock.when(described && method && p.isDeprecated));
+        row.put("deprecatedNote", described && method && p.isDeprecated ? " (deprecated)" : "");
         final List<String> examples = new ArrayList<>();
         final Object named = p.vendorExtensions.get("pluralExamples");
         if (method && named instanceof List) {
@@ -192,8 +192,7 @@ public final class PhpOperationView {
         out.put("streamMethods", OptionalBlock.when(streamOnly));
         final Object scopes = decorators.get("scopeSummary");
         final boolean scoped = flag("scopeSummary");
-        out.put("scopedRows", OptionalBlock.of(scoped ? Objects.toString(scopes, "") : null));
-        out.put("unscopedRows", OptionalBlock.when(!scoped));
+        out.put("scopeCell", scoped ? Objects.toString(scopes, "") : "none");
         out.put("listedStreams", OptionalBlock.of(flag("streamOnly")
                 ? Objects.toString(decorators.get("streamMethodName"), "")
                 : null));
@@ -204,8 +203,9 @@ public final class PhpOperationView {
         out.put("methodName", flag("streamOnly")
                 ? Objects.toString(decorators.get("streamMethodName"), "")
                 : Objects.toString(op.operationId, ""));
-        out.put("streamParameters", OptionalBlock.when(flag("streamOnly")));
-        out.put("nativeReturns", OptionalBlock.of(op.vendorExtensions.get("phpNativeReturnType")));
+        out.put("streamOptionsParameter", flag("streamOnly") ? ", ?StreamOptions $streamOptions = null" : "");
+        final Object nativeReturn = op.vendorExtensions.get("phpNativeReturnType");
+        out.put("nativeReturnSuffix", nativeReturn == null ? "" : ": " + nativeReturn);
 
         final List<String> parameters = new ArrayList<>();
         final List<String> forwarded = new ArrayList<>();
@@ -223,14 +223,19 @@ public final class PhpOperationView {
         out.put("leadingArguments", forwardedBefore.toString());
         out.put("leadingPageParameters", pageParameters.toString());
 
-        out.put("contentTypeChoices", OptionalBlock.when(flag("hasMultipleConsumes")));
+        final boolean multipleConsumes = flag("hasMultipleConsumes");
+        out.put("contentTypeFallback", multipleConsumes ? "$requestContentType ?? " : "");
+        out.put("contentTypeForward", multipleConsumes ? ", $requestContentType" : "");
+        out.put("contentTypeParameter", multipleConsumes ? ", ?string $requestContentType = null" : "");
         out.put("optionsArrow", flag("hasOptionsParam") && flag("optionsParamRequired") ? "->" : "?->");
         final boolean anonymous = flag("securityNone");
         out.put("anonymous", OptionalBlock.when(anonymous));
         out.put("authenticated", OptionalBlock.when(!anonymous));
         out.put("authArgument", anonymous ? "NoAuth::instance()" : "null");
         out.put("produces", mediaTypes(op.produces));
-        out.put("rawBodies", OptionalBlock.when(op.bodyParam != null && op.bodyParam.isBinary));
+        final boolean rawBody = op.bodyParam != null && op.bodyParam.isBinary;
+        out.put("rawBodies", OptionalBlock.when(rawBody));
+        out.put("rawBodyLine", rawBody ? "\n            rawBody: true," : "");
 
         final boolean sse = flag("streamsSse");
         out.put("streamInvoker", sse ? "invokeApiForSse" : flag("streamsJsonLines") ? "invokeApiForJsonLines" : "");
@@ -351,6 +356,7 @@ public final class PhpOperationView {
         out.put("paged", OptionalBlock.when(returns() && flag("hasPagesMethod")));
         final boolean urlPaged = OptionalBlock.isSet(pagination.get("isUrlPaged"));
         out.put("urlPaged", OptionalBlock.when(urlPaged));
+        out.put("rawQueryPrefix", urlPaged ? "$pageUrl !== null ? null : " : "");
         for (final String style : List.of("Token", "Id", "Offset", "Page", "Link", "Body")) {
             out.put("paged" + style, OptionalBlock.when(OptionalBlock.isSet(pagination.get("is" + style))));
         }

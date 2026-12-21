@@ -126,7 +126,8 @@ class PhpSupportViewTest {
     void theTestToolingFollowsTheOptions() {
         Map<String, Object> view = view("emitUnitTests", true, "generateTests", false);
         assertEquals(1, size(view, "unitTests"));
-        assertEquals(0, size(view, "noUnitTests"));
+        assertEquals("", view.get("noUnitTestsList"));
+        assertEquals(" []", view("emitUnitTests", false).get("noUnitTestsList"));
         assertEquals(0, size(view, "integrationTests"));
     }
 
@@ -192,17 +193,17 @@ class PhpSupportViewTest {
     void aBareServerHasNoDescriptionNameOrVariables() {
         Map<?, ?> server = server(Map.of("serverIndex", 0, "serverUrl", "https://a"));
         assertEquals("https://a", server.get("urlLiteral"));
-        assertEquals(List.of(true), server.get("noDescriptions"));
-        assertEquals(List.of(true), server.get("noNames"));
+        assertEquals("null", server.get("serverDescriptionLiteral"));
+        assertEquals("null", server.get("serverNameLiteral"));
         assertEquals(List.of(true), server.get("noVariables"));
     }
 
     @Test
     void aDescribedNamedServerStatesBoth() {
         Map<?, ?> server = server(Map.of("serverDescription", "it's", "serverName", "prod"));
-        assertEquals(List.of("it\\'s"), server.get("descriptions"));
+        assertEquals("'it\\'s'", server.get("serverDescriptionLiteral"));
         assertEquals(List.of("it's"), server.get("descriptionDocs"));
-        assertEquals(List.of("prod"), server.get("names"));
+        assertEquals("'prod'", server.get("serverNameLiteral"));
     }
 
     @Test
@@ -211,9 +212,8 @@ class PhpSupportViewTest {
                 Map.of("varName", "env", "varDefault", "a", "hasEnumValues", true,
                         "varEnumValues", List.of("a", "b"), "varDescription", "which"))));
         Map<?, ?> variable = first(first(server, "variableSets"), "variables");
-        assertEquals(List.of(Map.of("literal", "a", "separator", ", "), Map.of("literal", "b", "separator", "")),
-                first(variable, "enums").get("values"));
-        assertEquals(List.of("which"), variable.get("descriptions"));
+        assertEquals("['a', 'b']", variable.get("enumValuesLiteral"));
+        assertEquals("'which'", variable.get("descriptionLiteral"));
     }
 
     @Test
@@ -221,7 +221,7 @@ class PhpSupportViewTest {
         Map<?, ?> server = server(Map.of("hasVariables", true, "serverVariables", List.of(
                 Map.of("varName", "env", "varDefault", "a", "hasEnumValues", false))));
         Map<?, ?> variable = first(first(server, "variableSets"), "variables");
-        assertEquals(List.of(true), variable.get("noEnums"));
-        assertEquals(List.of(true), variable.get("noDescriptions"));
+        assertEquals("[]", variable.get("enumValuesLiteral"));
+        assertEquals("null", variable.get("descriptionLiteral"));
     }
 }
