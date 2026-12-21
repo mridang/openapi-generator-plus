@@ -1351,7 +1351,6 @@ collection ktPropertyExamples
 collection ktRawEnums
 collection ktRawNestedEnums
 collection ktReadOnly
-collection ktReceivers
 collection ktRedacted
 collection ktRendered
 collection ktStrictTyped
