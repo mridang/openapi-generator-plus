@@ -605,7 +605,7 @@ final class RubyOperationValues {
     private Map<String, Object> parameterDoc(final CodegenParameter parameter) {
         final Map<String, Object> view = new HashMap<>();
         view.put("descriptions", comments(parameter.description));
-        view.put("deprecations", when(parameter.isDeprecated));
+        view.put("deprecatedNote", parameter.isDeprecated ? " (deprecated)" : "");
         final List<Map<String, Object>> examples = new ArrayList<>();
         for (final Object entry : list(parameter.vendorExtensions.get("pluralExamples"))) {
             final Map<?, ?> example = (Map<?, ?>) entry;
@@ -739,8 +739,7 @@ final class RubyOperationValues {
                         "expression", "options&." + header.option().getterName()));
             }
             parts = List.of(Map.ofEntries(
-                    Map.entry("contentTypes", OptionalBlock.of(OptionalBlock.isSet(type) ? type : null)),
-                    Map.entry("noContentTypes", when(!OptionalBlock.isSet(type))),
+                    Map.entry("untypedContentType", OptionalBlock.isSet(type) ? "'" + type + "'" : "nil"),
                     Map.entry("typed", when(typeOption != null)),
                     Map.entry("untyped", when(typeOption == null)),
                     Map.entry("typeOption", typeOption == null ? "" : "options&." + typeOption.getterName()),

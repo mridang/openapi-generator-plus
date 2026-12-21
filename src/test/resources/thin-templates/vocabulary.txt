@@ -1458,7 +1458,6 @@ collection ktHash.plainNullable
 collection ktHash.plainPresent
 collection always
 collection content
-collection contentTypes
 collection deepObject
 collection encoded
 collection guards
@@ -2425,7 +2424,6 @@ collection rubyTagSummaries
 collection rubyTagDescriptions
 collection rubyTagParents
 collection rubyTagLinks
-collection noContentTypes
 collection parameterBlocks
 collection optionals
 collection vendorExtensions.rubyOp.exampleBreaks
@@ -2488,7 +2486,6 @@ collection vendorExtensions.rubyOp.urlPagedBlocks
 collection vendorExtensions.rubyOp.directBlocks
 collection vendorExtensions.rubyOp.pagedBlocks
 collection vendorExtensions.rubyP.descriptions
-collection vendorExtensions.rubyP.deprecations
 collection vendorExtensions.rubyP.examples
 collection vendorExtensions.rubyP.requiredBlocks
 collection vendorExtensions.rubyP.requiredStringBlocks
