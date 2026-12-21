@@ -345,9 +345,11 @@ class GoOperationViewTest {
   @Test
   void theQuickstartPrintsTheResultOfAValueOperationAndDoneOtherwise() {
     final GoOperationView plain = decidedBy(java.util.Map.of(), null, false);
+    assertThat(plain.resultDiscard()).isEmpty();
     assertThat(plain.resultAssignment()).isEqualTo("err =");
     assertThat(plain.resultPrint()).isEqualTo("fmt.Println(\"done\")");
     final GoOperationView valued = decidedBy(java.util.Map.of(), "Pet", false);
+    assertThat(valued.resultDiscard()).isEqualTo("_, ");
     assertThat(valued.resultAssignment()).isEqualTo("result, err :=");
     assertThat(valued.resultPrint()).isEqualTo("fmt.Println(result)");
   }
@@ -359,16 +361,14 @@ class GoOperationViewTest {
     assertThat(plain.when().getOrDefault("valueResults", java.util.List.of())).isEmpty();
     assertThat(plain.when().getOrDefault("plainMethodsFlag", java.util.List.of())).hasSize(1);
     assertThat(plain.streamMethods()).isEmpty();
-    assertThat(plain.when().getOrDefault("scopeless", java.util.List.of())).hasSize(1);
-    assertThat(plain.scopes()).isEmpty();
+    assertThat(plain.scopeText()).isEqualTo("none");
     final GoOperationView other = decidedBy(java.util.Map.of("streamOnly", true, "streamMethodName", "PingStream",
         "hasScopeSummary", true, "scopeSummary", "read"), "Pet", false);
     assertThat(other.when().getOrDefault("valueResults", java.util.List.of())).hasSize(1);
     assertThat(other.when().getOrDefault("voidResults", java.util.List.of())).isEmpty();
     assertThat(other.streamMethods()).containsExactly("PingStream");
     assertThat(other.when().getOrDefault("plainMethodsFlag", java.util.List.of())).isEmpty();
-    assertThat(other.scopes()).containsExactly("read");
-    assertThat(other.when().getOrDefault("scopeless", java.util.List.of())).isEmpty();
+    assertThat(other.scopeText()).isEqualTo("read");
   }
 
   @Test
@@ -389,7 +389,7 @@ class GoOperationViewTest {
       }
     }
     assertThat(rows.get(1).get("bodies")).isEqualTo(java.util.List.of(java.util.Map.of(
-        "name", "pet", "type", "Pet", "pointers", java.util.List.of(true), "modelPrefixes", java.util.List.of(true))));
+        "name", "pet", "type", "Pet", "typeText", "*models.Pet")));
     final GoOperationView bare = decidedBy(java.util.Map.of(), null, false);
     assertThat(bare.when().getOrDefault("snippetModelImports", java.util.List.of())).isEmpty();
     assertThat(bare.when().getOrDefault("snippetOptionsImports", java.util.List.of())).isEmpty();

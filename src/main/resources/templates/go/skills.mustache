@@ -310,8 +310,8 @@ import (
 {{/firstOperations}}
 )
 
-func {{#firstOperations}}{{vendorExtensions.decided.opLocalName}}OrReport(ctx context.Context, client *{{packageName}}.Client{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{#pointers}}*{{/pointers}}{{#modelPrefixes}}models.{{/modelPrefixes}}{{{type}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}){{/firstOperations}} {
-	{{#firstOperations}}{{#vendorExtensions.go.when.valueResults}}_, {{/vendorExtensions.go.when.valueResults}}{{/firstOperations}}err := client.{{baseName}}.{{#firstOperations}}{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}}){{/firstOperations}}
+func {{#firstOperations}}{{vendorExtensions.decided.opLocalName}}OrReport(ctx context.Context, client *{{packageName}}.Client{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{{typeText}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}){{/firstOperations}} {
+	{{#firstOperations}}{{{vendorExtensions.go.resultDiscard}}}{{/firstOperations}}err := client.{{baseName}}.{{#firstOperations}}{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}}){{/firstOperations}}
 	var notFound *{{packageName}}.NotFoundException
 	var clientErr *{{packageName}}.ClientException
 	var serverErr *{{packageName}}.ServerException
@@ -393,7 +393,7 @@ import (
 {{/vendorExtensions.go.when.snippetOptionsImports}}
 )
 
-func saveTo(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{#pointers}}*{{/pointers}}{{#modelPrefixes}}models.{{/modelPrefixes}}{{{type}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}, target string) error {
+func saveTo(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{{typeText}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}, target string) error {
 	stream, err := client.{{baseName}}.{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
@@ -434,7 +434,7 @@ import (
 {{/vendorExtensions.go.when.snippetOptionsImports}}
 )
 
-func readItems(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{#pointers}}*{{/pointers}}{{#modelPrefixes}}models.{{/modelPrefixes}}{{{type}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}) error {
+func readItems(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{{typeText}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}) error {
 	feed, err := client.{{baseName}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
@@ -468,7 +468,7 @@ import (
 {{/vendorExtensions.go.when.snippetOptionsImports}}
 )
 
-func readEvents(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{#pointers}}*{{/pointers}}{{#modelPrefixes}}models.{{/modelPrefixes}}{{{type}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}) error {
+func readEvents(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{{typeText}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}) error {
 	feed, err := client.{{baseName}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
@@ -579,14 +579,14 @@ import (
 {{/firstOperations}}
 )
 
-func {{#firstOperations}}{{vendorExtensions.decided.opLocalName}}WithCancel(client *{{packageName}}.Client{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{#pointers}}*{{/pointers}}{{#modelPrefixes}}models.{{/modelPrefixes}}{{{type}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}){{/firstOperations}} {
+func {{#firstOperations}}{{vendorExtensions.decided.opLocalName}}WithCancel(client *{{packageName}}.Client{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{{typeText}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}){{/firstOperations}} {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go func() {
 		time.Sleep(time.Second)
 		cancel()
 	}()
-	{{#firstOperations}}{{#vendorExtensions.go.when.valueResults}}_, {{/vendorExtensions.go.when.valueResults}}{{/firstOperations}}err := client.{{baseName}}.{{#firstOperations}}{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}}){{/firstOperations}}
+	{{#firstOperations}}{{{vendorExtensions.go.resultDiscard}}}{{/firstOperations}}err := client.{{baseName}}.{{#firstOperations}}{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}}){{/firstOperations}}
 	if errors.Is(err, context.Canceled) {
 		fmt.Println("cancelled")
 	}

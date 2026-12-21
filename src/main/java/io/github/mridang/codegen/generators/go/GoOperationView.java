@@ -166,6 +166,11 @@ public final class GoOperationView {
         return valueResults() ? "result, err :=" : "err =";
     }
 
+    /** The blank the skills print for a discarded value: the value's place, or nothing when there is none. */
+    public String resultDiscard() {
+        return valueResults() ? "_, " : "";
+    }
+
     /** The line the quickstart prints the outcome with: the value, or the word done when there is none. */
     public String resultPrint() {
         return valueResults() ? "fmt.Println(result)" : "fmt.Println(\"done\")";
@@ -182,15 +187,10 @@ public final class GoOperationView {
         return !OptionalBlock.isSet(decisions().get("streamOnly"));
     }
 
-    /** The OAuth scopes of the operation, when its security requirement names some. */
-    public List<String> scopes() {
-        return OptionalBlock.of(OptionalBlock.isSet(decisions().get("hasScopeSummary"))
-                ? Objects.toString(decisions().get("scopeSummary"), "") : null);
-    }
-
-    /** One item when the security requirement of the operation names no scope. */
-    public boolean scopeless() {
-        return !OptionalBlock.isSet(decisions().get("hasScopeSummary"));
+    /** The OAuth scopes the operation names as the document's summary, or the word none when it names none. */
+    public String scopeText() {
+        return OptionalBlock.isSet(decisions().get("hasScopeSummary"))
+                ? Objects.toString(decisions().get("scopeSummary"), "") : "none";
     }
 
     private List<Map<?, ?>> signature() {
@@ -227,8 +227,8 @@ public final class GoOperationView {
             final Map<String, Object> named = Map.of(
                     "name", Objects.toString(arg.get("paramName"), ""),
                     "type", Objects.toString(arg.get("dataType"), ""),
-                    "pointers", OptionalBlock.when(Boolean.TRUE.equals(arg.get("nullable"))),
-                    "modelPrefixes", OptionalBlock.when(modelBody()));
+                    "typeText", (Boolean.TRUE.equals(arg.get("nullable")) ? "*" : "")
+                            + (modelBody() ? "models." : "") + Objects.toString(arg.get("dataType"), ""));
             final Map<String, Object> row = new HashMap<>();
             row.put("paths", "path".equals(kind) ? List.of(named) : List.of());
             row.put("bodies", "body".equals(kind) ? List.of(named) : List.of());
