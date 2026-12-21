@@ -647,7 +647,7 @@ public final class ElixirOperationBlocks {
         }
         for (final Map<String, Object> choice : contentTypeChoices()) {
             final java.util.StringJoiner declared = new java.util.StringJoiner(", ");
-            for (final Object row : (List<?>) choice.get("exDeclared")) {
+            for (final Object row : (List<?>) java.util.Objects.requireNonNull(choice.get("exDeclared"))) {
                 declared.add("`" + ((Map<?, ?>) row).get("mediaType") + "`");
             }
             doc.append(" Supports `:content_type` (select the request content-type among the declared types ")
@@ -670,7 +670,7 @@ public final class ElixirOperationBlocks {
             return "";
         }
         final java.util.StringJoiner responses = new java.util.StringJoiner(", ", "[", "]");
-        for (final Object entry : (List<?>) multiple.get(0).get("responses")) {
+        for (final Object entry : (List<?>) java.util.Objects.requireNonNull(multiple.get(0).get("responses"))) {
             final Map<?, ?> row = (Map<?, ?>) entry;
             responses.add("{\"" + row.get("code") + "\", \"" + row.get("type") + "\"}");
         }
@@ -684,7 +684,7 @@ public final class ElixirOperationBlocks {
             return "%{}";
         }
         final StringBuilder map = new StringBuilder("%{\n");
-        for (final Object entry : (List<?>) modules.get(0).get("exRows")) {
+        for (final Object entry : (List<?>) java.util.Objects.requireNonNull(modules.get(0).get("exRows"))) {
             final Map<?, ?> row = (Map<?, ?>) entry;
             map.append("        \"").append(row.get("status")).append("\" => ").append(escaped(moduleName))
                     .append(".Errors.").append(row.get("schemaClassName")).append(row.get("sep")).append('\n');
