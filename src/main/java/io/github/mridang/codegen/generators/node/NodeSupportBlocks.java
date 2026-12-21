@@ -174,7 +174,7 @@ final class NodeSupportBlocks {
 
     /** Puts the lists of the servers class and of each of its servers. */
     void servers(Map<String, Object> data) {
-        data.put("serverVariableImportBlocks", when(data.get("hasAnyServerVariables")));
+        data.put("serverVariableImport", on(data.get("hasAnyServerVariables")) ? ", ServerVariable" : "");
         final List<Map<String, Object>> rows = new ArrayList<>();
         final List<Map<String, Object>> names = new ArrayList<>();
         final List<?> configs = list(data.get("serverConfigs"));

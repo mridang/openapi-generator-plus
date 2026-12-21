@@ -2231,7 +2231,6 @@ collection barrelOAuth2DeviceAuthorizationBlocks
 collection barrelOpenIdConnectBlocks
 collection barrelClientAuthMethodBlocks
 collection perSchemeAuthExports
-collection serverVariableImportBlocks
 collection serverNames
 collection serverRows
 collection plainBlocks

@@ -56,6 +56,16 @@ class NodeSupportBlocksTest {
     }
 
     @Test
+    void theServerVariableImportIsNamedOnlyWhenAServerHasVariables() {
+        final Map<String, Object> with = new HashMap<>(Map.of("hasAnyServerVariables", true));
+        BLOCKS.servers(with);
+        assertEquals(", ServerVariable", with.get("serverVariableImport"));
+        final Map<String, Object> without = new HashMap<>(Map.of("hasAnyServerVariables", false));
+        BLOCKS.servers(without);
+        assertEquals("", without.get("serverVariableImport"));
+    }
+
+    @Test
     void aServerVariableListsItsAllowedValues() {
         final Map<String, Object> data = new HashMap<>(Map.of("serverConfigs", List.of(
                 Map.of("serverIndex", 0, "serverUrl", "https://{env}", "hasVariables", true,

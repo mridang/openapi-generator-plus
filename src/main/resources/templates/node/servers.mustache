@@ -1,6 +1,6 @@
 {{>api_info}}
 
-import { ServerConfiguration{{#serverVariableImportBlocks}}, ServerVariable{{/serverVariableImportBlocks}} } from './server-configuration{{importFileExtension}}';
+import { ServerConfiguration{{{serverVariableImport}}} } from './server-configuration{{importFileExtension}}';
 
 /**
  * Generated server configurations from the OpenAPI specification.
