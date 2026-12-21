@@ -282,13 +282,14 @@ final class NodeOperationBlocks {
     }
 
     /**
-     * The doc line that marks an operation deprecated, printed above its declaration.
+     * The text that opens an operation declaration in the API interface: the deprecation doc line
+     * when the operation is deprecated, then the two-space indent of the member.
      *
      * @param deprecated whether the operation is deprecated
-     * @return the line with its line break, or empty
+     * @return the doc line with its line break and the indent, or only the indent
      */
     static String deprecationLine(boolean deprecated) {
-        return deprecated ? "  /** @deprecated This operation is deprecated. */\n" : "";
+        return (deprecated ? "  /** @deprecated This operation is deprecated. */\n" : "") + "  ";
     }
 
     /**
