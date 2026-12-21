@@ -51,10 +51,6 @@ final class CSharpSupportingText {
         out.put("csClientSchemes", clientSchemes());
         out.put("csDigests", when("hasDigestAuth"));
         final boolean digests = OptionalBlock.isSet(lookup.apply("hasDigestAuth"));
-        out.put("digestNoteText", digests
-                ? " A Digest\n           authenticator that accepts the response's challenge answers it in the"
-                        + "\n           rebuilt headers and is replayed under the same rules (D192)."
-                : "");
         out.put("digestCheckText", digests ? " || AcceptsChallenge(effectiveAuth, response.Headers)" : "");
         out.put("csTests", when("generateTests"));
         out.put("csExamples", when("generateExamples"));

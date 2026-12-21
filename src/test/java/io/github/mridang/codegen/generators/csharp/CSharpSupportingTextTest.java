@@ -138,16 +138,14 @@ class CSharpSupportingTextTest {
   }
 
   @Test
-  @DisplayName("a digest authenticator adds its replay note and its challenge check, and nothing otherwise")
+  @DisplayName("a digest authenticator opens its replay note block and adds its challenge check, and nothing otherwise")
   void digestTexts() {
     final Map<String, Object> digest = complete(Map.of("hasDigestAuth", true));
-    assertEquals(" A Digest\n           authenticator that accepts the response's challenge answers it in the"
-        + "\n           rebuilt headers and is replayed under the same rules (D192).",
-        digest.get("digestNoteText"));
+    assertEquals(List.of(true), digest.get("csDigests"));
     assertEquals(" || AcceptsChallenge(effectiveAuth, response.Headers)", digest.get("digestCheckText"));
 
     final Map<String, Object> plain = complete(Map.of("hasDigestAuth", false));
-    assertEquals("", plain.get("digestNoteText"));
+    assertEquals(List.of(), plain.get("csDigests"));
     assertEquals("", plain.get("digestCheckText"));
   }
 

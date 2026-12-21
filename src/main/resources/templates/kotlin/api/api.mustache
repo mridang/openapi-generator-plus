@@ -255,7 +255,8 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{/vendorExtensions.kt.deprecated}}
     override suspend fun {{operationId}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}): {{{vendorExtensions.decided.callReturnOrUnit}}} {
         {{{vendorExtensions.kt.returnPrefix}}}{{operationId}}WithHttpInfo({{#vendorExtensions.kt.signature}}
-            {{argument.paramName}},{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.requestContentArgument}}}
+            {{argument.paramName}},{{/vendorExtensions.kt.signature}}{{#vendorExtensions.kt.selects}}
+            requestContentType,{{/vendorExtensions.kt.selects}}
         {{{vendorExtensions.kt.callEnd}}}
 {{#vendorExtensions.kt.returns}}
             result.data ?: throw ApiException(
@@ -289,7 +290,9 @@ class {{classname}} : BaseApi, {{classname}}Interface {
             queryParams.clear()
         }
 {{/vendorExtensions.kt.urlPaged}}
-        return {{{vendorExtensions.kt.invoker}}}(
+        return {{#vendorExtensions.kt.binaryInvokers}}invokeApiForStream{{/vendorExtensions.kt.binaryInvokers}}{{#vendorExtensions.kt.typedInvokers}}invokeApiForResult<
+            {{{.}}},
+        >{{/vendorExtensions.kt.typedInvokers}}{{#vendorExtensions.kt.unitInvokers}}invokeApiForResult<Unit>{{/vendorExtensions.kt.unitInvokers}}(
                 "{{httpMethod}}",
                 path,
                 queryParams,

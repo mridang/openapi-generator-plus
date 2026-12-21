@@ -528,7 +528,8 @@ public {{{vendorExtensions.cs.abstractModifier}}}record {{classname}}{{{vendorEx
 {{/vendorExtensions.decided.unless.composesBase}}
 {{/vendorExtensions.decided.when.guardsAny}}
 {{/vendorExtensions.decided.unless.discriminatedBase}}
-    /// <summary>Value-equality based on all declared fields{{{vendorExtensions.cs.openPropertiesDoc}}}. Generated so
+    /// <summary>Value-equality based on all declared fields{{#vendorExtensions.decided.when.openProperties}}
+    /// (including the AdditionalProperties dictionary){{/vendorExtensions.decided.when.openProperties}}. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals({{classname}}? other)
@@ -635,7 +636,8 @@ public {{{vendorExtensions.cs.abstractModifier}}}record {{classname}}{{{vendorEx
 {{#vars}}{{>decode_guard}}{{/vars}}    }
 
 {{/vendorExtensions.decided.when.discriminatedBase}}
-    /// <summary>Value-equality based on all declared fields{{{vendorExtensions.cs.openPropertiesDoc}}}.</summary>
+    /// <summary>Value-equality based on all declared fields{{#vendorExtensions.decided.when.openProperties}}
+    /// (including the AdditionalProperties dictionary){{/vendorExtensions.decided.when.openProperties}}.</summary>
     public virtual bool Equals({{classname}}? other)
     {
         return other is not null

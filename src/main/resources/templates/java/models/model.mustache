@@ -949,7 +949,8 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
     }
   }
 
-  /* Value-equality based on all declared fields{{{vendorExtensions.javaModel.equalsScope}}}. Generated so model
+  /* Value-equality based on all declared fields{{#vendorExtensions.javaModel.extras}} (including
+   * the additionalProperties map){{/vendorExtensions.javaModel.extras}}. Generated so model
    * instances work correctly as Set/Map keys and in test assertions.
    * Uses pattern-matching `instanceof other` (Java 16+) — required by
    * Error Prone's PatternMatchingInstanceof rule and avoids the

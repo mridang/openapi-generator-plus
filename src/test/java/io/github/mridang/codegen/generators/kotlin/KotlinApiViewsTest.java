@@ -35,16 +35,6 @@ class KotlinApiViewsTest {
         return view(decorators, op -> { }, "");
     }
 
-    @Test
-    void aCallThatPicksItsContentTypeTakesARequestContentTypeArgumentLine() {
-        assertEquals("\n            requestContentType,", KotlinApiViews.requestContentArgument(true));
-    }
-
-    @Test
-    void aCallThatFixesItsContentTypeTakesNoRequestContentTypeArgumentLine() {
-        assertEquals("", KotlinApiViews.requestContentArgument(false));
-    }
-
     @SuppressWarnings("unchecked")
     private static List<Map<String, Object>> items(Map<String, Object> view, String key) {
         return (List<Map<String, Object>>) java.util.Objects.requireNonNull(view.get(key));
@@ -57,9 +47,16 @@ class KotlinApiViewsTest {
     }
 
     @Test
+    void theOptionsFlagChoosesTheOptionsDocLine() {
+        assertEquals(
+                List.of(KotlinApiViews.optionsDocLine(true)),
+                view(Map.of("hasOptionsParam", true)).get("optionsDocLine"));
+        assertEquals(List.of(KotlinApiViews.optionsDocLine(false)), view(Map.of()).get("optionsDocLine"));
+    }
+
+    @Test
     void aFlagFillsOneOfTwoBlocks() {
         for (final List<String> row : List.of(
-                List.of("hasOptionsParam", "optionsDoc", "noOptionsDoc"),
                 List.of("hasMediaRangeConsumes", "mediaRanges", "noMediaRanges"),
                 List.of("streamOnly", "streamOnly", "buffered"))) {
             final String flag = row.get(0);
@@ -86,10 +83,14 @@ class KotlinApiViewsTest {
     void aBinaryStreamIsInvokedAsAStreamAndTakesNoNamedBlock() {
         final Map<String, Object> set = view(Map.of("streamsBinary", true));
         assertEquals(List.of(), set.get("named"));
-        assertEquals("invokeApiForStream", set.get("invoker"));
+        assertEquals(List.of(true), set.get("binaryInvokers"));
+        assertEquals(List.of(), set.get("typedInvokers"));
+        assertEquals(List.of(), set.get("unitInvokers"));
         final Map<String, Object> unset = view(Map.of());
         assertEquals(List.of(true), unset.get("named"));
-        assertEquals("invokeApiForResult<Unit>", unset.get("invoker"));
+        assertEquals(List.of(), unset.get("binaryInvokers"));
+        assertEquals(List.of(), unset.get("typedInvokers"));
+        assertEquals(List.of(true), unset.get("unitInvokers"));
     }
 
     @Test
@@ -134,9 +135,12 @@ class KotlinApiViewsTest {
     void aReturningOperationGetsTheTypedResult() {
         final Map<String, Object> typed = view(Map.of(), op -> op.returnType = "Thing", "");
         assertEquals(List.of(true), typed.get("returns"));
-        assertEquals("invokeApiForResult<\n            Thing,\n        >", typed.get("invoker"));
+        assertEquals(List.of("Thing"), typed.get("typedInvokers"));
+        assertEquals(List.of(), typed.get("unitInvokers"));
+        assertEquals(List.of(), typed.get("binaryInvokers"));
         final Map<String, Object> unit = view(Map.of());
-        assertEquals("invokeApiForResult<Unit>", unit.get("invoker"));
+        assertEquals(List.of(true), unit.get("unitInvokers"));
+        assertEquals(List.of(), unit.get("typedInvokers"));
     }
 
     @Test
@@ -382,11 +386,13 @@ class KotlinApiViewsTest {
     }
 
     @Test
-    void theInvokerIsTheStreamOrTheTypedOrUnitResult() {
-        assertEquals("invokeApiForStream", KotlinApiViews.invoker(true, true, "Bytes"));
-        assertEquals("invokeApiForStream", KotlinApiViews.invoker(true, false, null));
-        assertEquals("invokeApiForResult<\n            Thing,\n        >", KotlinApiViews.invoker(false, true, "Thing"));
-        assertEquals("invokeApiForResult<Unit>", KotlinApiViews.invoker(false, false, null));
+    void aBinaryStreamIsInvokedAsAStreamWhetherOrNotItReturns() {
+        for (final String returnType : new String[] {"Bytes", null}) {
+            final Map<String, Object> binary = view(Map.of("streamsBinary", true), op -> op.returnType = returnType, "");
+            assertEquals(List.of(true), binary.get("binaryInvokers"));
+            assertEquals(List.of(), binary.get("typedInvokers"));
+            assertEquals(List.of(), binary.get("unitInvokers"));
+        }
     }
 
     @Test

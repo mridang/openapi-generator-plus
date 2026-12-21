@@ -987,7 +987,9 @@ public abstract class BaseApi
            reported below as the usual error. A single-use body source, or a
            multipart body holding one, was consumed by the first send and is never
            replayed, and the API key,
-           basic and bearer authenticators never replay.{{{digestNoteText}}} */
+           basic and bearer authenticators never replay.{{#csDigests}} A Digest
+           authenticator that accepts the response's challenge answers it in the
+           rebuilt headers and is replayed under the same rules (D192).{{/csDigests}} */
         if (
             response.StatusCode == 401
             && (effectiveAuth is IInvalidatableAuthenticator{{{digestCheckText}}})

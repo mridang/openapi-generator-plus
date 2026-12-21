@@ -62,12 +62,6 @@ class JavaModelViewTest {
     }
 
     @Test
-    void equalsNamesTheUndeclaredPropertiesOnlyWhenTheClassKeepsThem() {
-        assertEquals("", JavaModelView.equalsScopeOf(false));
-        assertEquals(" (including\n   * the additionalProperties map)", JavaModelView.equalsScopeOf(true));
-    }
-
-    @Test
     void equalsStartsWithTrueOnlyWithoutProperties() {
         assertEquals("true", view.equalityStart());
         model.vars.add(new org.openapitools.codegen.CodegenProperty());

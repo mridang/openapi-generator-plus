@@ -439,7 +439,7 @@ class RubyOperationValuesTest {
     void anOptionsFieldIsDocumentedFromItsRow() {
         final Map<String, Object> row = new HashMap<>(Map.of("description", "one", "deprecated", true));
         VALUES.putOptionRow(row);
-        assertEquals(List.of(DOC.comment("one")), row.get("rubyDescriptions"));
+        assertEquals(" " + DOC.comment("one") + " (deprecated)", row.get("paramDoc"));
         assertEquals(YES, row.get("rubyDeprecations"));
         assertEquals(List.of(), row.get("rubyExamples"));
     }

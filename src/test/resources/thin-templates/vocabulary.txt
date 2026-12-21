@@ -428,7 +428,6 @@ collection exampleValues
 collection lastFallbacks
 collection vendorExtensions.cs.decodeGuards
 collection vendorExtensions.cs.contentValues
-collection vendorExtensions.cs.comparedValues
 collection vendorExtensions.cs.separators
 collection vendorExtensions.cs.pluralExampleTexts
 collection vendorExtensions.cs.annotationLines
@@ -1100,6 +1099,7 @@ collection kotlinApi.tagSummary
 collection kotlinInfo.descriptions
 collection objects
 collection server
+collection vendorExtensions.kt.binaryInvokers
 collection vendorExtensions.kt.body
 collection vendorExtensions.kt.buffered
 collection vendorExtensions.kt.consumes
@@ -1124,10 +1124,8 @@ collection vendorExtensions.kt.multipleSuccesses
 collection vendorExtensions.kt.named
 collection vendorExtensions.kt.nextUrl
 collection vendorExtensions.kt.noMediaRanges
-collection vendorExtensions.kt.noOptionsDoc
 collection vendorExtensions.kt.notes
 collection vendorExtensions.kt.offset
-collection vendorExtensions.kt.optionsDoc
 collection vendorExtensions.kt.optionsDocLine
 collection vendorExtensions.kt.page
 collection vendorExtensions.kt.paged
@@ -1145,6 +1143,8 @@ collection vendorExtensions.kt.successes
 collection vendorExtensions.kt.terminatorArgument
 collection vendorExtensions.kt.token
 collection vendorExtensions.kt.typedErrors
+collection vendorExtensions.kt.typedInvokers
+collection vendorExtensions.kt.unitInvokers
 collection vendorExtensions.kt.urlPaged
 collection bareDeprecatedDocs
 collection decimalParsers

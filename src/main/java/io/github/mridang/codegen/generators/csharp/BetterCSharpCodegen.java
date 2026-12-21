@@ -1158,13 +1158,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     : decodeHooks().get(0) + "global::System.Text.Json.Serialization.IJsonOnDeserialized";
         }
 
-        /** The note that an open model also has the AdditionalProperties dictionary, with its line break, or nothing. */
-        public String openPropertiesDoc() {
-            return decided().openProperties()
-                    ? "\n    /// (including the AdditionalProperties dictionary)"
-                    : "";
-        }
-
         /** The label of the AdditionalProperties entry in ToString, after a comma when fields come first. */
         public String additionalPropertiesPrefix() {
             return decided().hasFields() ? ", AdditionalProperties=" : "AdditionalProperties=";
@@ -1243,10 +1236,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         private DecidedModel.Field decided() {
             return Objects.requireNonNull((DecidedModel.Field) property.vendorExtensions.get("decided"));
-        }
-
-        public String rootNamespace() {
-            return rootNamespace;
         }
 
         public String className() {
@@ -1369,11 +1358,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The property is compared and hashed by its content. */
         public boolean contentValues() {
             return decided().equality().content();
-        }
-
-        /** The property is compared and hashed as it is. */
-        public boolean comparedValues() {
-            return !decided().equality().content();
         }
 
         public boolean leadingSeparators() {
@@ -2168,11 +2152,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The text for a list whose pages say whether more follow. */
         public boolean hasMoreFlags() {
             return Boolean.TRUE.equals(paging("hasHasMore"));
-        }
-
-        /** The text for a counted list whose pages do not say whether more follow. */
-        public boolean noHasMoreFlags() {
-            return !Boolean.TRUE.equals(paging("hasHasMore"));
         }
 
         /** The member access of a page whose items are a property of it. */

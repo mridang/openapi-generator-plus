@@ -417,15 +417,6 @@ public final class JavaModelView {
         return decided().additionalShape();
     }
 
-    /** What the comment on equals adds about the undeclared properties, when the class keeps them. */
-    public String equalsScope() {
-        return equalsScopeOf(!extras().isEmpty());
-    }
-
-    static String equalsScopeOf(boolean keepsExtras) {
-        return keepsExtras ? " (including\n   * the additionalProperties map)" : "";
-    }
-
     /** What the return of equals starts with: {@code true} when there is no property to compare. */
     public String equalityStart() {
         return propertyless() ? "true" : "";

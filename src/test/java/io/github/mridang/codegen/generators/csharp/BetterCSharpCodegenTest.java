@@ -911,7 +911,6 @@ class BetterCSharpCodegenTest {
     assertEquals("ListThingsOptions", cursor.optionsType());
     assertEquals(false, url.cursorOptions());
     assertEquals(true, cursor.hasMoreFlags());
-    assertEquals(false, cursor.noHasMoreFlags());
     assertEquals(false, cursor.uriNextUrls());
     assertEquals(true, url.uriNextUrls());
     assertEquals(true, url.urlPagedMethods());
@@ -1387,14 +1386,12 @@ class BetterCSharpCodegenTest {
       final BetterCSharpCodegen.ModelText open =
           view(decide(schemas("Bag", withMap), "Bag"), new CodegenModel());
       assertEquals(yes, open.when().get("openProperties"));
-      assertEquals("\n    /// (including the AdditionalProperties dictionary)", open.openPropertiesDoc());
 
       final io.swagger.v3.oas.models.media.Schema<?> closed = object(schemas("name", string(null)));
       closed.setAdditionalProperties(false);
       final BetterCSharpCodegen.ModelText shut =
           view(decide(schemas("Box", closed), "Box"), new CodegenModel());
       assertEquals(no, shut.when().get("openProperties"));
-      assertEquals("", shut.openPropertiesDoc());
     }
 
     @Test
@@ -1446,7 +1443,6 @@ class BetterCSharpCodegenTest {
       final BetterCSharpCodegen.PropertyText text =
           property(string(null), true, new org.openapitools.codegen.CodegenProperty());
       assertEquals("Holder", text.className());
-      assertEquals("Probe", text.rootNamespace());
       assertEquals(yes, text.unless().getOrDefault("inherited", List.of()));
       assertEquals(true, text.decodeGuards());
       assertEquals(true, text.jsonRequireds());
@@ -1508,7 +1504,6 @@ class BetterCSharpCodegenTest {
       final BetterCSharpCodegen.PropertyText bytes =
           property(string("byte"), true, new org.openapitools.codegen.CodegenProperty());
       assertEquals(true, bytes.contentValues());
-      assertEquals(false, bytes.comparedValues());
     }
 
     @Test

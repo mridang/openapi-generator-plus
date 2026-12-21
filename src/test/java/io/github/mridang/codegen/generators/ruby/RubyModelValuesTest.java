@@ -218,13 +218,14 @@ class RubyModelValuesTest {
         tuple.addExtension(io.github.mridang.codegen.rules.NormalizePrefixItemsRule.X_TUPLE, true);
         final Map<String, Schema<?>> components = new LinkedHashMap<>();
         components.put("Pet", tuple);
-        final Map<?, ?> view = view(SharedModelGenerator.generate(components, javaWithoutCapabilities())
-                .models().get(ModelId.of("Pet")), null);
+        final DecidedModel decided = SharedModelGenerator.generate(components, javaWithoutCapabilities())
+                .models().get(ModelId.of("Pet"));
+        final Map<?, ?> view = view(decided, null);
         final List<?> fields = (List<?>) view.get("tupleFields");
         final Map<?, ?> id = (Map<?, ?>) fields.get(0);
         final Map<?, ?> nilable = (Map<?, ?>) fields.get(1);
-        assertEquals(id.get("storedSignatureType"), id.get("readerType"));
-        assertEquals(nilable.get("storedSignatureType") + "?", nilable.get("readerType"));
+        assertEquals(decided.fields().get(0).storedSignatureType(), id.get("readerType"));
+        assertEquals(decided.fields().get(1).storedSignatureType() + "?", nilable.get("readerType"));
     }
 
     private static Map<?, ?> additional(final Object declared) {

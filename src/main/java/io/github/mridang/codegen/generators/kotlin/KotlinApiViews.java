@@ -51,11 +51,8 @@ final class KotlinApiViews {
         final Map<String, Object> out = new LinkedHashMap<>();
         final boolean selects = call.callSelectsContentType();
         out.put("selects", OptionalBlock.when(selects));
-        out.put("requestContentArgument", requestContentArgument(selects));
         out.put("contentType", String.valueOf(view.get("effectiveConsumes")));
         out.put("contentTypeArgument", contentTypeArgument(selects, String.valueOf(view.get("effectiveConsumes"))));
-        out.put("optionsDoc", OptionalBlock.when(call.callHasOptions()));
-        out.put("noOptionsDoc", OptionalBlock.when(!call.callHasOptions()));
         out.put("optionsDocLine", OptionalBlock.of(optionsDocLine(call.callHasOptions())));
         out.put("deprecated", OptionalBlock.when(op.isDeprecated));
         out.put("returns", OptionalBlock.when(call.callReturns()));
@@ -63,7 +60,10 @@ final class KotlinApiViews {
         out.put("requestContentParameter", requestContentParameter(selects));
         out.put("requestContentNamed", requestContentNamed(selects));
         out.put("callEnd", callEnd(call.callReturns()));
-        out.put("invoker", invoker(call.callStreamsBinary(), call.callReturns(), op.returnType));
+        out.put("binaryInvokers", OptionalBlock.when(call.callStreamsBinary()));
+        out.put("typedInvokers", OptionalBlock.of(!call.callStreamsBinary() && call.callReturns()
+                ? java.util.Objects.toString(op.returnType, "") : null));
+        out.put("unitInvokers", OptionalBlock.when(!call.callStreamsBinary() && !call.callReturns()));
         out.put("contentTypeParameter", contentTypeParameter(selects));
         out.put("contentTypeCallArgument", contentTypeCallArgument(selects));
         out.put("named", OptionalBlock.when(!call.callStreamsBinary()));
@@ -144,24 +144,6 @@ final class KotlinApiViews {
     }
 
     /**
-     * The function that invokes a buffered or streamed call, with the result type it names.
-     *
-     * @param binary whether the operation streams a binary body
-     * @param returns whether the operation returns a value
-     * @param returnType the Kotlin type the operation returns, printed when it returns one
-     * @return the invoker name, with its type argument when it has one
-     */
-    static String invoker(boolean binary, boolean returns, @Nullable String returnType) {
-        if (binary) {
-            return "invokeApiForStream";
-        }
-        if (returns) {
-            return "invokeApiForResult<\n            " + java.util.Objects.toString(returnType, "") + ",\n        >";
-        }
-        return "invokeApiForResult<Unit>";
-    }
-
-    /**
      * The decoder argument of a stream: a typed decoder for each item, or null to hand the lines over as text.
      *
      * @param typed whether the stream carries typed items
@@ -205,16 +187,6 @@ final class KotlinApiViews {
      */
     static String contentTypeCallArgument(boolean selects) {
         return selects ? ", requestContentType" : "";
-    }
-
-    /**
-     * The request content-type argument listed after the signature arguments of a call when the caller picks the type.
-     *
-     * @param selects whether the caller picks the content type at run time
-     * @return the argument line, starting with its own line break, or nothing
-     */
-    static String requestContentArgument(boolean selects) {
-        return selects ? "\n            requestContentType," : "";
     }
 
     /**

@@ -185,7 +185,6 @@ final class RubyModelValues {
             final DecidedModel.Field field = fields.get(i);
             rows.add(Map.of("name", text(field.name()), "typeText", text(field.typeText()),
                     "separator", separator(i, fields.size(), ", "),
-                    "storedSignatureType", text(field.storedSignatureType()),
                     "readerType", readerType(field.storedSignatureType(), field.nullable())));
             final Shape shape = field.shape();
             if (shape != null && shape.bytes()) {

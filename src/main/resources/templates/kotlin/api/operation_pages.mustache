@@ -39,12 +39,9 @@
 {{#vendorExtensions.kt.body}}
      * @param {{parameter.paramName}} {{{doc}}}{{parameter.vendorExtensions.requiredLabel}}
 {{/vendorExtensions.kt.body}}
-{{#vendorExtensions.kt.optionsDoc}}
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-{{/vendorExtensions.kt.optionsDoc}}
-{{#vendorExtensions.kt.noOptionsDoc}}
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
-{{/vendorExtensions.kt.noOptionsDoc}}
+{{#vendorExtensions.kt.optionsDocLine}}
+     * @param options {{{.}}}
+{{/vendorExtensions.kt.optionsDocLine}}
      * @return the paginator over the items
 {{#vendorExtensions.kt.deprecated}}
      * @deprecated This operation is deprecated.

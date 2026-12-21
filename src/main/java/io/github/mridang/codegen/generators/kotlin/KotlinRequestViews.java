@@ -222,8 +222,6 @@ final class KotlinRequestViews {
 
     private static Map<String, Object> header(DecidedParameter decided, CodegenParameter param) {
         final Map<String, Object> row = common(param);
-        row.put("content", OptionalBlock.when(decided.queryContent()));
-        row.put("styled", OptionalBlock.when(!decided.queryContent()));
         row.put("valueExpression", serializedWrite("header", decided, param));
         return row;
     }

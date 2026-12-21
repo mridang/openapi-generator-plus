@@ -394,6 +394,7 @@ loop variables
 loop variants
 loop vendorExtensions.decided.opResponseSummaryDocs
 loop vendorExtensions.decided.callExposedExtensions
+loop vendorExtensions.kt.binaryInvokers
 loop vendorExtensions.kt.body
 loop vendorExtensions.kt.buffered
 loop vendorExtensions.kt.consumes
@@ -418,10 +419,8 @@ loop vendorExtensions.kt.multipleSuccesses
 loop vendorExtensions.kt.named
 loop vendorExtensions.kt.nextUrl
 loop vendorExtensions.kt.noMediaRanges
-loop vendorExtensions.kt.noOptionsDoc
 loop vendorExtensions.kt.notes
 loop vendorExtensions.kt.offset
-loop vendorExtensions.kt.optionsDoc
 loop vendorExtensions.kt.optionsDocLine
 loop vendorExtensions.kt.page
 loop vendorExtensions.kt.paged
@@ -439,6 +438,8 @@ loop vendorExtensions.kt.successes
 loop vendorExtensions.kt.terminatorArgument
 loop vendorExtensions.kt.token
 loop vendorExtensions.kt.typedErrors
+loop vendorExtensions.kt.typedInvokers
+loop vendorExtensions.kt.unitInvokers
 loop vendorExtensions.kt.urlPaged
 loop vendorExtensions.ktRequest.checks
 loop vendorExtensions.ktRequest.cookies

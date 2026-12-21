@@ -528,7 +528,6 @@ final class RubyOperationValues {
      */
     void putOptionRow(final Map<String, Object> row) {
         final List<String> descriptions = comments(row.get("description"));
-        row.put("rubyDescriptions", descriptions);
         row.put("rubyDeprecations", when(isSet(row.get("deprecated"))));
         final StringBuilder doc = new StringBuilder();
         for (final String description : descriptions) {
