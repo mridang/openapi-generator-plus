@@ -218,7 +218,6 @@ loop rustApi.tagDescriptions
 loop rustApi.tagExternalDocs
 loop rustApi.tagParents
 loop rustApi.tagSummaries
-loop rustApi.terminators
 loop rustClient.authors
 loop rustClient.binaryGroups
 loop rustClient.binaryOperations
@@ -298,7 +297,6 @@ loop vendorExtensions.rust.optionalSerializedBody
 loop vendorExtensions.rust.optionsSlots
 loop vendorExtensions.rust.parameterDocs
 loop vendorExtensions.rust.parameterExamples
-loop vendorExtensions.rust.partContentTypes
 loop vendorExtensions.rust.partHeaders
 loop vendorExtensions.rust.produces
 loop vendorExtensions.rust.rawFileParts

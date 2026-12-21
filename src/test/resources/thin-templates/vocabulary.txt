@@ -1779,7 +1779,6 @@ collection rustApi.tagDescriptions
 collection rustApi.tagExternalDocs
 collection rustApi.tagParents
 collection rustApi.tagSummaries
-collection rustApi.terminators
 collection rustApi.urlImports
 collection vendorExtensions.rust.consumes
 collection vendorExtensions.rust.deprecations
@@ -1795,7 +1794,6 @@ collection vendorExtensions.rust.optionalSerializedBody
 collection vendorExtensions.rust.optionsSlots
 collection vendorExtensions.rust.parameterDocs
 collection vendorExtensions.rust.parameterExamples
-collection vendorExtensions.rust.partContentTypes
 collection vendorExtensions.rust.partHeaders
 collection vendorExtensions.rust.produces
 collection vendorExtensions.rust.rawFileParts

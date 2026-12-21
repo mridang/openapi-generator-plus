@@ -66,13 +66,28 @@ class RustApiViewTest {
     }
 
     @Test
-    void theEndMarkerOfAnEventStreamIsOptional() {
-        assertEquals(List.of(), view.terminators());
-        assertEquals(YES, view.when().getOrDefault("noTerminatorFlag", java.util.List.of()));
+    void anEventStreamWithoutAnEndMarkerPassesNone() {
+        assertEquals("None", view.terminatorArgument());
+    }
+
+    @Test
+    void anEventStreamWithAnEndMarkerPassesItAsSome() {
         client.put("hasSseTerminator", true);
         client.put("sseTerminator", "[DONE]");
-        assertEquals(List.of("[DONE]"), view.terminators());
-        assertEquals(NO, view.when().getOrDefault("noTerminatorFlag", java.util.List.of()));
+        assertEquals("Some(\"[DONE]\")", view.terminatorArgument());
+    }
+
+    @Test
+    void anEmptyEndMarkerIsStillSome() {
+        client.put("hasSseTerminator", true);
+        client.put("sseTerminator", "");
+        assertEquals("Some(\"\")", view.terminatorArgument());
+    }
+
+    @Test
+    void aDeclaredEndMarkerWithoutATextPassesNothing() {
+        client.put("hasSseTerminator", true);
+        assertEquals("", view.terminatorArgument());
     }
 
     @Test

@@ -284,6 +284,11 @@ public final class RustOperationView {
         return urlPagedValue();
     }
 
+    /** The binding of the request parameters: mutable when a URL-paged cursor rewrites them. */
+    public String paramsBinding() {
+        return urlPagedValue() ? "mut params" : "params";
+    }
+
     public boolean cursorPaged() {
         return !urlPagedValue();
     }

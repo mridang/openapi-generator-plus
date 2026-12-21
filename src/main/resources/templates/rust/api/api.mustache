@@ -465,8 +465,8 @@ impl {{classname}} {
 {{/vendorExtensions.rust.when.arrayFlag}}
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "{{{vendorExtensions.wireLiteral}}}",
-            {{#vendorExtensions.rust.when.arrayFlag}}None{{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}Some(&object_serializer::stringify_param(&{{paramName}}, "{{style}}", {{isExplode}})?){{/vendorExtensions.rust.when.singleFlag}},
-            {{#vendorExtensions.rust.when.arrayFlag}}Some(&items){{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}None{{/vendorExtensions.rust.when.singleFlag}},
+            {{{vendorExtensions.rust.pathValueArgument}}},
+            {{{vendorExtensions.rust.itemsArgument}}},
             "path",
             "{{dataType}}",
             "",
@@ -590,9 +590,8 @@ impl {{classname}} {
                     }
                 } else if let Some(serialized) = value_serializer::serialize_styled(
                     "{{{vendorExtensions.wireLiteral}}}",
-                    {{#vendorExtensions.rust.when.arrayFlag}}None,
-                    Some(&items),{{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}Some(&object_serializer::stringify_param(val, "{{style}}", {{isExplode}})?),
-                    None,{{/vendorExtensions.rust.when.singleFlag}}
+                    {{{vendorExtensions.rust.queryValueArgument}}},
+                    {{{vendorExtensions.rust.itemsArgument}}},
                     "query",
                     "{{{dataType}}}",
                     "{{{vendorExtensions.rust.collectionFormat}}}",
@@ -771,7 +770,7 @@ impl {{classname}} {
 {{#vendorExtensions.decided.unless.cookieStyle}}
                 if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
                     "{{{vendorExtensions.wireLiteral}}}",
-                    {{#vendorExtensions.decided.when.queryContent}}Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(val)?)){{/vendorExtensions.decided.when.queryContent}}{{#vendorExtensions.decided.unless.queryContent}}Some(&object_serializer::stringify(val)){{/vendorExtensions.decided.unless.queryContent}},
+                    {{{vendorExtensions.rust.cookieValueArgument}}},
                     None,
                     "cookie",
                     "{{{dataType}}}",
@@ -840,7 +839,7 @@ impl {{classname}} {
         if let Some(opts) = options {
 {{/vendorExtensions.rust.unless.opRequiredMultipartBody}}
 {{#formParams}}
-{{{vendorExtensions.decided.paramText.partOpen}}}multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.rust.when.staticEncoded}}MultipartValue::encoded({{/vendorExtensions.rust.when.staticEncoded}}{{#vendorExtensions.rust.when.dynamicEncoded}}MultipartValue::encoded_chosen({{/vendorExtensions.rust.when.dynamicEncoded}}{{#vendorExtensions.rust.when.fileListPart}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|b| MultipartValue::File(b.clone())).collect()){{/vendorExtensions.rust.when.fileListPart}}{{#vendorExtensions.rust.when.textListPart}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|v| MultipartValue::Text(object_serializer::stringify(v))).collect()){{/vendorExtensions.rust.when.textListPart}}{{#vendorExtensions.rust.when.filePart}}MultipartValue::File({{{vendorExtensions.decided.paramText.partValue}}}.clone()){{/vendorExtensions.rust.when.filePart}}{{#vendorExtensions.rust.when.textPart}}MultipartValue::Text(object_serializer::stringify({{{vendorExtensions.decided.paramText.partBorrowed}}})){{/vendorExtensions.rust.when.textPart}}{{#vendorExtensions.rust.when.jsonPart}}MultipartValue::Json(object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?){{/vendorExtensions.rust.when.jsonPart}}{{#vendorExtensions.rust.when.nestedNamedPart}}MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?, named: &[{{{vendorExtensions.rust.nestedNamed}}}] } }{{/vendorExtensions.rust.when.nestedNamedPart}}{{#vendorExtensions.rust.when.nestedNamedList}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|element| -> Result<MultipartValue, crate::errors::configuration_exception::ConfigurationException> { Ok(MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: object_serializer::serialize(element)?, named: &[{{{vendorExtensions.rust.nestedNamed}}}] } }) }).collect::<Result<Vec<_>, _>>()?){{/vendorExtensions.rust.when.nestedNamedList}}{{#vendorExtensions.rust.when.nestedPositional}}MultipartValue::Nested { body: crate::api_client::NestedBody::Ordered { items: {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|element| -> Result<MultipartValue, crate::errors::configuration_exception::ConfigurationException> { Ok({{{vendorExtensions.rust.nestedElementPart}}}) }).collect::<Result<Vec<_>, _>>()?, prefix: &[{{{vendorExtensions.rust.nestedPrefix}}}], item: {{{vendorExtensions.rust.nestedItem}}} } }{{/vendorExtensions.rust.when.nestedPositional}}{{#vendorExtensions.rust.when.staticEncoded}}, {{#vendorExtensions.rust.partContentTypes}}Some("{{{.}}}"){{/vendorExtensions.rust.partContentTypes}}{{#vendorExtensions.decided.unless.partContentType}}None{{/vendorExtensions.decided.unless.partContentType}}, &[{{#vendorExtensions.rust.partHeaders}}("{{name}}", r#"{{{value}}}"#){{{separator}}}{{/vendorExtensions.rust.partHeaders}}]){{/vendorExtensions.rust.when.staticEncoded}}{{#vendorExtensions.rust.when.dynamicEncoded}}, {{{vendorExtensions.rust.partContentTypeArgument}}}, {{{vendorExtensions.rust.partHeadersArgument}}}){{/vendorExtensions.rust.when.dynamicEncoded}}));{{{vendorExtensions.decided.paramText.partClose}}}
+{{{vendorExtensions.decided.paramText.partOpen}}}multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{{vendorExtensions.rust.partEncoderOpener}}}{{#vendorExtensions.rust.when.fileListPart}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|b| MultipartValue::File(b.clone())).collect()){{/vendorExtensions.rust.when.fileListPart}}{{#vendorExtensions.rust.when.textListPart}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|v| MultipartValue::Text(object_serializer::stringify(v))).collect()){{/vendorExtensions.rust.when.textListPart}}{{#vendorExtensions.rust.when.filePart}}MultipartValue::File({{{vendorExtensions.decided.paramText.partValue}}}.clone()){{/vendorExtensions.rust.when.filePart}}{{#vendorExtensions.rust.when.textPart}}MultipartValue::Text(object_serializer::stringify({{{vendorExtensions.decided.paramText.partBorrowed}}})){{/vendorExtensions.rust.when.textPart}}{{#vendorExtensions.rust.when.jsonPart}}MultipartValue::Json(object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?){{/vendorExtensions.rust.when.jsonPart}}{{#vendorExtensions.rust.when.nestedNamedPart}}MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?, named: &[{{{vendorExtensions.rust.nestedNamed}}}] } }{{/vendorExtensions.rust.when.nestedNamedPart}}{{#vendorExtensions.rust.when.nestedNamedList}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|element| -> Result<MultipartValue, crate::errors::configuration_exception::ConfigurationException> { Ok(MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: object_serializer::serialize(element)?, named: &[{{{vendorExtensions.rust.nestedNamed}}}] } }) }).collect::<Result<Vec<_>, _>>()?){{/vendorExtensions.rust.when.nestedNamedList}}{{#vendorExtensions.rust.when.nestedPositional}}MultipartValue::Nested { body: crate::api_client::NestedBody::Ordered { items: {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|element| -> Result<MultipartValue, crate::errors::configuration_exception::ConfigurationException> { Ok({{{vendorExtensions.rust.nestedElementPart}}}) }).collect::<Result<Vec<_>, _>>()?, prefix: &[{{{vendorExtensions.rust.nestedPrefix}}}], item: {{{vendorExtensions.rust.nestedItem}}} } }{{/vendorExtensions.rust.when.nestedPositional}}{{#vendorExtensions.rust.when.staticEncoded}}, {{{vendorExtensions.rust.staticPartContentType}}}, &[{{#vendorExtensions.rust.partHeaders}}("{{name}}", r#"{{{value}}}"#){{{separator}}}{{/vendorExtensions.rust.partHeaders}}]){{/vendorExtensions.rust.when.staticEncoded}}{{#vendorExtensions.rust.when.dynamicEncoded}}, {{{vendorExtensions.rust.partContentTypeArgument}}}, {{{vendorExtensions.rust.partHeadersArgument}}}){{/vendorExtensions.rust.when.dynamicEncoded}}));{{{vendorExtensions.decided.paramText.partClose}}}
 {{/formParams}}
 {{#vendorExtensions.rust.unless.opRequiredMultipartBody}}
         }
@@ -895,7 +894,7 @@ impl {{classname}} {
 {{#vendorExtensions.rust.when.arrayFlag}}
             let items: Vec<String> = opts.{{paramName}}.iter().map(object_serializer::stringify).collect();
 {{/vendorExtensions.rust.when.arrayFlag}}
-            for (k, v) in value_serializer::styled_form_pairs("{{{vendorExtensions.wireLiteral}}}", &opts.{{paramName}}, {{#vendorExtensions.rust.when.arrayFlag}}Some(&items){{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}None{{/vendorExtensions.rust.when.singleFlag}}, "{{style}}", {{isExplode}})? {
+            for (k, v) in value_serializer::styled_form_pairs("{{{vendorExtensions.wireLiteral}}}", &opts.{{paramName}}, {{{vendorExtensions.rust.itemsArgument}}}, "{{style}}", {{isExplode}})? {
                 form_pairs.push((k, serde_json::Value::String(v), {{vendorExtensions.decided.formAllowReserved}}));
             }
 {{/vendorExtensions.decided.when.formStyled}}
@@ -914,7 +913,7 @@ impl {{classname}} {
 {{#vendorExtensions.rust.when.arrayFlag}}
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
 {{/vendorExtensions.rust.when.arrayFlag}}
-                for (k, v) in value_serializer::styled_form_pairs("{{{vendorExtensions.wireLiteral}}}", val, {{#vendorExtensions.rust.when.arrayFlag}}Some(&items){{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}None{{/vendorExtensions.rust.when.singleFlag}}, "{{style}}", {{isExplode}})? {
+                for (k, v) in value_serializer::styled_form_pairs("{{{vendorExtensions.wireLiteral}}}", val, {{{vendorExtensions.rust.itemsArgument}}}, "{{style}}", {{isExplode}})? {
                     form_pairs.push((k, serde_json::Value::String(v), {{vendorExtensions.decided.formAllowReserved}}));
                 }
 {{/vendorExtensions.decided.when.formStyled}}
@@ -987,7 +986,7 @@ impl {{classname}} {
         }
 {{/vendorExtensions.rust.when.urlPagedFlag}}
         let ordered_multipart = {{{vendorExtensions.rust.orderedMultipart}}};
-        let {{#vendorExtensions.rust.when.urlPagedFlag}}mut {{/vendorExtensions.rust.when.urlPagedFlag}}params = InvokeApiParams {
+        let {{{vendorExtensions.rust.paramsBinding}}} = InvokeApiParams {
             operation: "{{classname}}.{{operationId}}",
             method: "{{httpMethod}}",
             path: &path,
@@ -1066,7 +1065,7 @@ impl {{classname}} {
                 None,
 {{/vendorExtensions.rust.unless.opAuthMethods}}
                 stream_options,
-                {{#rustApi.terminators}}Some("{{{.}}}"){{/rustApi.terminators}}{{#rustApi.when.noTerminatorFlag}}None{{/rustApi.when.noTerminatorFlag}},
+                {{{rustApi.terminatorArgument}}},
                 {{{vendorExtensions.rust.untypedStreamFlag}}},
             )
             .await
