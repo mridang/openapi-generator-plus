@@ -143,11 +143,11 @@ class GoOperationViewTest {
 
   @Test
   void anErrorResponseIsDocumentedByItsSchemaOrItsStatus() {
-    decisions.put("errorResponses", List.of(Map.of("hasSchema", true), Map.of("hasSchema", false)));
-    assertEquals(ON, view().errorResponses().get(0).get("schemaErrors"));
-    assertEquals(OFF, view().errorResponses().get(0).get("statusErrors"));
-    assertEquals(OFF, view().errorResponses().get(1).get("schemaErrors"));
-    assertEquals(ON, view().errorResponses().get(1).get("statusErrors"));
+    decisions.put("errorResponses", List.of(
+        Map.of("hasSchema", true, "schemaClassName", "PetError", "schemaName", "Pet", "statusClassName", "NotFound"),
+        Map.of("hasSchema", false, "schemaClassName", "", "schemaName", "", "statusClassName", "NotFound")));
+    assertEquals("PetError, whose Body is a Pet", view().errorResponses().get(0).get("declaration"));
+    assertEquals("NotFound", view().errorResponses().get(1).get("declaration"));
   }
 
   @Test
@@ -299,6 +299,31 @@ class GoOperationViewTest {
       operation.vendorExtensions.put("hasMultipleConsumes", true);
     }
     return new GoOperationView(operation, new DocText(new BetterGoCodegen().modelDescriptor()), null);
+  }
+
+  @Test
+  void theCallTextsFollowTheResultAndTheStream() {
+    final GoOperationView plain = decidedBy(java.util.Map.of(), null, false);
+    assertThat(plain.resultType()).isEqualTo("any");
+    assertThat(plain.signatureReturns()).isEmpty();
+    assertThat(plain.zeroPrefix()).isEmpty();
+    assertThat(plain.zeroValue()).isEqualTo("nil");
+    assertThat(plain.dereference()).isEmpty();
+    assertThat(plain.callHead()).isEqualTo("response, err := a.invokeApi(");
+    assertThat(plain.authArgument()).isEqualTo("nil");
+    assertThat(plain.contentTypeHead()).isEmpty();
+    assertThat(plain.decodeCall()).isEqualTo("deserialize([]byte(response.Body), &data)");
+    assertThat(plain.callOptionsNote()).isEmpty();
+    final GoOperationView valued = decidedBy(java.util.Map.of(), "Pet", false);
+    assertThat(valued.resultType()).isEqualTo("Pet");
+    assertThat(valued.signatureReturns()).isEqualTo("*Pet, ");
+    assertThat(valued.zeroPrefix()).isEqualTo("nil, ");
+    final GoOperationView events = decidedBy(java.util.Map.of("streamOnly", true, "streamsSse", true,
+        "streamsBinary", true), "Pet", true);
+    assertThat(events.callHead()).isEqualTo("streamed, err := a.invokeApiForStream(");
+    assertThat(events.contentTypeHead()).isEqualTo("requestContentTypeValue");
+    assertThat(events.callOptionsNote()).isEqualTo(" and WithRequestContentType, WithIdleTimeout and WithMaxEventBytes,"
+        + " and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID");
   }
 
   @Test
