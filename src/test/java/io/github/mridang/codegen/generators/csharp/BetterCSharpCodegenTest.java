@@ -1569,4 +1569,71 @@ class BetterCSharpCodegenTest {
         org.junit.jupiter.api.Assertions.assertTrue(expression.contains("ValueSerializer.NestedEncodingOf(new Dictionary<string, ValueSerializer.PartEncoding>"), expression);
         org.junit.jupiter.api.Assertions.assertEquals("null", BetterCSharpCodegen.OperationText.nestedExpression(null));
     }
+
+    private static java.util.Map<String, io.github.mridang.codegen.generators.model.DecidedModel.Field> decidedFields(
+            java.util.Map<String, io.swagger.v3.oas.models.media.Schema<?>> props) {
+        java.util.Map<String, io.swagger.v3.oas.models.media.Schema<?>> components = new java.util.LinkedHashMap<>();
+        components.put("Pet", io.github.mridang.codegen.generators.helpers.ModelFixtures.object(props));
+        java.util.Map<String, io.github.mridang.codegen.generators.model.DecidedModel.Field> out = new java.util.LinkedHashMap<>();
+        for (io.github.mridang.codegen.generators.model.DecidedModel model : io.github.mridang.codegen.generators.model.SharedModelGenerator
+                .generate(components, CSharpModelDescriptor.DESCRIPTOR).models().values()) {
+            for (io.github.mridang.codegen.generators.model.DecidedModel.Field field : model.fields()) {
+                out.put(field.name(), field);
+            }
+        }
+        return out;
+    }
+
+    private static java.util.List<BetterCSharpCodegen.PropertyText> propertyTexts(
+            io.github.mridang.codegen.generators.model.DecidedModel.Field... fields) {
+        CodegenModel model = new CodegenModel();
+        java.util.List<org.openapitools.codegen.CodegenProperty> properties = new java.util.ArrayList<>();
+        for (io.github.mridang.codegen.generators.model.DecidedModel.Field field : fields) {
+            org.openapitools.codegen.CodegenProperty property = new org.openapitools.codegen.CodegenProperty();
+            property.vendorExtensions.put("decided", field);
+            property.baseName = "p" + model.vars.size();
+            model.vars.add(property);
+            properties.add(property);
+        }
+        java.util.List<BetterCSharpCodegen.PropertyText> out = new java.util.ArrayList<>();
+        for (org.openapitools.codegen.CodegenProperty property : properties) {
+            out.add(new BetterCSharpCodegen.PropertyText(model, property, "Acme"));
+        }
+        return out;
+    }
+
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("a property describes and compares itself by its decided redaction, content and position")
+    void aPropertyTextFollowsItsDecidedFlags() {
+        java.util.Map<String, io.github.mridang.codegen.generators.model.DecidedModel.Field> f = decidedFields(java.util.Map.of(
+                "Name", io.github.mridang.codegen.generators.helpers.ModelFixtures.string(null),
+                "Secret", io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive("string", "password"),
+                "Tags", io.github.mridang.codegen.generators.helpers.ModelFixtures.array(
+                        io.github.mridang.codegen.generators.helpers.ModelFixtures.string(null))));
+        org.junit.jupiter.api.Assertions.assertTrue(f.get("Secret").redacted());
+        java.util.List<BetterCSharpCodegen.PropertyText> first = propertyTexts(f.get("Name"), f.get("Tags"), f.get("Secret"));
+        java.util.List<BetterCSharpCodegen.PropertyText> second = propertyTexts(f.get("Secret"), f.get("Name"), f.get("Tags"));
+        String join = "\n                    && ";
+        org.junit.jupiter.api.Assertions.assertEquals(
+                java.util.List.of("", ", ", ", ", ""),
+                java.util.List.of(first.get(0).describeSeparator(), first.get(1).describeSeparator(),
+                        first.get(2).describeSeparator(), second.get(0).describeSeparator()));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                java.util.List.of("global::Acme.ObjectSerializer.Describe(this.Name)",
+                        "global::Acme.ObjectSerializer.Describe(this.Tags)",
+                        "this.Secret is null ? \"null\" : \"***\"",
+                        "this.Secret is null ? \"null\" : \"***\""),
+                java.util.List.of(first.get(0).describeValue(), first.get(1).describeValue(),
+                        first.get(2).describeValue(), second.get(0).describeValue()));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                java.util.List.of(join, join, "", join),
+                java.util.List.of(first.get(0).equalityJoin(), first.get(1).equalityJoin(),
+                        first.get(2).equalityJoin(), second.get(0).equalityJoin()));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "global::Acme.ObjectSerializer.StructuralEquals(this.Tags, other.Tags)",
+                first.get(1).equalityTerm());
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "EqualityComparer<" + first.get(0).typeText() + ">.Default.Equals(this.Name, other.Name)",
+                first.get(0).equalityTerm());
+    }
 }

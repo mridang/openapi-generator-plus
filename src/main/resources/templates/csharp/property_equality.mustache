@@ -1,2 +1,1 @@
-{{#vendorExtensions.cs.when.contentValues}}global::{{vendorExtensions.cs.rootNamespace}}.ObjectSerializer.StructuralEquals(this.{{{vendorExtensions.cs.name}}}, other.{{{vendorExtensions.cs.name}}}){{/vendorExtensions.cs.when.contentValues}}{{#vendorExtensions.cs.when.comparedValues}}EqualityComparer<{{{vendorExtensions.cs.typeText}}}>.Default.Equals(this.{{{vendorExtensions.cs.name}}}, other.{{{vendorExtensions.cs.name}}}){{/vendorExtensions.cs.when.comparedValues}}{{#vendorExtensions.cs.when.separators}}
-                    && {{/vendorExtensions.cs.when.separators}}
+{{{vendorExtensions.cs.equalityTerm}}}{{{vendorExtensions.cs.equalityJoin}}}

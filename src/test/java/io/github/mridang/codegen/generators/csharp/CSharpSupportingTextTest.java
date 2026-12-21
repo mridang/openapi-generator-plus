@@ -73,15 +73,15 @@ class CSharpSupportingTextTest {
     final Map<String, Object> bare = complete(Map.of("packageName", "Acme"));
     assertEquals("Acme", bare.get("csTitle"));
     assertEquals(List.of(true), bare.get("csUndescribed"));
-    assertEquals(List.of(true), bare.get("csLicenseFiles"));
+    assertEquals("    <PackageLicenseFile>LICENSE</PackageLicenseFile>", bare.get("csLicenseXml"));
     assertEquals(List.of(), bare.get("csAuthors"));
     final Map<String, Object> full = complete(Map.of("appName", "Shop", "appDescription", "a\nb",
-        "licenseIsSpdx", true, "authors", "me", "homepageUrl", "h", "repositoryUrl", "r",
+        "licenseIsSpdx", true, "licenseId", "MIT", "authors", "me", "homepageUrl", "h", "repositoryUrl", "r",
         "repositoryIsGitHub", true));
     assertEquals("Shop", full.get("csTitle"));
     assertEquals(List.of("Shop"), full.get("csAppNames"));
     assertEquals(List.of("a b"), full.get("csDescriptionLines"));
-    assertEquals(List.of(true), full.get("csSpdxLicenses"));
+    assertEquals("    <PackageLicenseExpression>MIT</PackageLicenseExpression>", full.get("csLicenseXml"));
     assertEquals(List.of(true), full.get("csGitHubRepositories"));
   }
 
@@ -163,6 +163,10 @@ class CSharpSupportingTextTest {
     CSharpSupportingText.completeErrorSchema(schema);
     assertEquals("400, 422", schema.get("csStatuses"));
     assertEquals(List.of(), schema.get("csFamilies"));
+    assertEquals("", schema.get("csBaseStatusArgs"));
+    final Map<String, Object> family = new HashMap<>(Map.of("statuses", List.of("400"), "parentIsFamily", true));
+    CSharpSupportingText.completeErrorSchema(family);
+    assertEquals("statusCode, ", family.get("csBaseStatusArgs"));
   }
 
   @Test

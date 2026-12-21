@@ -1374,6 +1374,34 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return model.vars.indexOf(property) != 0;
         }
 
+        /** What starts the property's entry in the describe text: a comma after the first, or nothing. */
+        public String describeSeparator() {
+            return leadingSeparators() ? ", " : "";
+        }
+
+        /** The C# expression that describes the property's value: a mask when it is redacted. */
+        public String describeValue() {
+            final String name = name();
+            return decided().redacted()
+                    ? "this." + name + " is null ? \"null\" : \"***\""
+                    : "global::" + rootNamespace + ".ObjectSerializer.Describe(this." + name + ")";
+        }
+
+        /** The C# expression that compares the property: by its content, or as it is. */
+        public String equalityTerm() {
+            final String name = name();
+            if (contentValues()) {
+                return "global::" + rootNamespace + ".ObjectSerializer.StructuralEquals(this." + name
+                        + ", other." + name + ")";
+            }
+            return "EqualityComparer<" + typeText() + ">.Default.Equals(this." + name + ", other." + name + ")";
+        }
+
+        /** What joins the comparison to the one after it: a line break and the and-operator, or nothing. */
+        public String equalityJoin() {
+            return separators() ? "\n                    && " : "";
+        }
+
 
     }
 

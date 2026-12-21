@@ -298,12 +298,20 @@ final class CSharpSupportingText {
         out.put("csUndescribed", unless("appDescription"));
         out.put("csDescriptionLines", OptionalBlock.isSet(description)
                 ? List.of(singleLine.apply(String.valueOf(description))) : List.of());
-        out.put("csSpdxLicenses", when("licenseIsSpdx"));
-        out.put("csLicenseFiles", unless("licenseIsSpdx"));
+        out.put("csLicenseXml", licenseXml());
         out.put("csAuthors", when("authors"));
         out.put("csHomepages", when("homepageUrl"));
         out.put("csRepositories", when("repositoryUrl"));
         out.put("csGitHubRepositories", when("repositoryIsGitHub"));
+    }
+
+    /** The license line of the project file: the SPDX expression, or the license file when there is none. */
+    private String licenseXml() {
+        if (OptionalBlock.isSet(lookup.apply("licenseIsSpdx"))) {
+            return "    <PackageLicenseExpression>" + Objects.toString(lookup.apply("licenseId"), "")
+                    + "</PackageLicenseExpression>";
+        }
+        return "    <PackageLicenseFile>LICENSE</PackageLicenseFile>";
     }
 
     private List<String> literals(@Nullable Object value) {
@@ -402,6 +410,7 @@ final class CSharpSupportingText {
         rows(schema.get("statuses")).forEach(status -> statuses.add(String.valueOf(status)));
         schema.put("csStatuses", String.join(", ", statuses));
         schema.put("csFamilies", OptionalBlock.when(OptionalBlock.isSet(schema.get("parentIsFamily"))));
+        schema.put("csBaseStatusArgs", OptionalBlock.isSet(schema.get("parentIsFamily")) ? "statusCode, " : "");
     }
 
     /** Decides what the template of a per-scheme authenticator prints. */
