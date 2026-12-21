@@ -201,6 +201,10 @@ loop vendorExtensions.go.examples
 loop vendorExtensions.go.externalDocs
 loop vendorExtensions.go.mediaRangePrefixes
 loop vendorExtensions.go.notesComments
+loop vendorExtensions.go.anyOfNotes
+loop vendorExtensions.go.objectNotes
+loop vendorExtensions.go.oneOfNotes
+loop vendorExtensions.go.undeclaredNotes
 loop vendorExtensions.go.rangeSuccesses
 loop vendorExtensions.go.requiredGuards
 loop vendorExtensions.go.responseSummaryComments
