@@ -59,8 +59,9 @@ final class JavaApiView {
     @SuppressWarnings("unchecked")
     static void variant(Map<String, Object> variant, DocText docText) {
         final boolean described = OptionalBlock.isSet(variant.get("hasDescription"));
-        variant.put("describedVariants", OptionalBlock.when(described));
-        variant.put("undescribedVariants", OptionalBlock.when(!described));
+        variant.put("variantDoc", described
+                ? Objects.toString(variant.get("descriptionDoc"), "")
+                : "The " + Objects.toString(variant.get("variantName"), "") + " server variant.");
         final Object variables = variant.get("serverVariables");
         if (!(variables instanceof List)) {
             return;

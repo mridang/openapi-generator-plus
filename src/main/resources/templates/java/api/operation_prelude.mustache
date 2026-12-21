@@ -90,13 +90,13 @@
         String path{{#vendorExtensions.javaRequest.when.literalPath}} = "{{{path}}}";{{/vendorExtensions.javaRequest.when.literalPath}}{{#vendorExtensions.javaRequest.when.templatedPath}} =
                 "{{{path}}}"{{#vendorExtensions.javaRequest.pathValues}}{{#contentValue}}
                         .replace(
-                                "{" + "{{{vendorExtensions.wireLiteral}}}" + "}",
+                                {{{pathPlaceholder}}},
                                 ValueSerializer.encodePathSegment(objectSerializer.serialize({{{paramName}}}))){{/contentValue}}{{#reservedValue}}
                         .replace(
-                                "{" + "{{{vendorExtensions.wireLiteral}}}" + "}",
+                                {{{pathPlaceholder}}},
                                 ValueSerializer.allowReservedInPath((String) ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{{paramName}}}, "path", "{{{dataType}}}", null, "{{style}}", {{isExplode}}))){{/reservedValue}}{{#styledValue}}
                         .replace(
-                                "{" + "{{{vendorExtensions.wireLiteral}}}" + "}",
+                                {{{pathPlaceholder}}},
                                 (String) ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{{paramName}}}, "path", "{{{dataType}}}", null, "{{style}}", {{isExplode}})){{/styledValue}}{{/vendorExtensions.javaRequest.pathValues}};{{/vendorExtensions.javaRequest.when.templatedPath}}
 {{#vendorExtensions.javaOp.firstServers}}
         if (server != null) {
@@ -164,15 +164,15 @@
 {{#styleCookie}}
         if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
             /* OpenAPI 3.2 style: cookie, sent as-is; every item must already be cookie-octets. */
-            String {{paramName}}CookiePairs = ValueSerializer.cookiePairs("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), {{isExplode}});
-            if (!{{paramName}}CookiePairs.isEmpty()) {
-                cookieJoiner.add({{paramName}}CookiePairs);
+            String {{{cookiePairsName}}} = ValueSerializer.cookiePairs("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), {{isExplode}});
+            if (!{{{cookiePairsName}}}.isEmpty()) {
+                cookieJoiner.add({{{cookiePairsName}}});
             }
         }
 {{/styleCookie}}
 {{#contentCookie}}
         if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
-            String {{paramName}}CookieValue = encodeContentCookie(objectSerializer.serialize(options.{{vendorExtensions.decided.getterName}}()));
+            String {{{cookieValueName}}} = encodeContentCookie(objectSerializer.serialize(options.{{vendorExtensions.decided.getterName}}()));
             /* RFC 6265 — the value is sent exactly as given when every character is a
              * legal cookie-octet (a value the caller percent-encoded stays as written),
              * and is refused before any request otherwise: the SDK never encodes a
@@ -183,17 +183,17 @@
                 throw new IllegalArgumentException(
                         "Cookie name '{{{vendorExtensions.wireLiteral}}}' contains characters forbidden by RFC 6265");
             }
-            if (!isValidCookieValue({{paramName}}CookieValue)) {
+            if (!isValidCookieValue({{{cookieValueName}}})) {
                 throw new IllegalArgumentException(
                         "Cookie value for '{{{vendorExtensions.wireLiteral}}}' contains characters outside the RFC 6265"
                                 + " cookie-octet set; percent-encode the value before passing it");
             }
-            cookieJoiner.add("{{{vendorExtensions.wireLiteral}}}=" + {{paramName}}CookieValue);
+            cookieJoiner.add({{{cookieAssignment}}});
         }
 {{/contentCookie}}
 {{#styledCookie}}
         if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
-            String {{paramName}}CookieValue = String.valueOf(
+            String {{{cookieValueName}}} = String.valueOf(
                     ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "cookie", "{{{dataType}}}", null, "{{style}}", {{isExplode}}));
             /* RFC 6265 — the value is sent exactly as given when every character is a
              * legal cookie-octet (a value the caller percent-encoded stays as written),
@@ -205,12 +205,12 @@
                 throw new IllegalArgumentException(
                         "Cookie name '{{{vendorExtensions.wireLiteral}}}' contains characters forbidden by RFC 6265");
             }
-            if (!isValidCookieValue({{paramName}}CookieValue)) {
+            if (!isValidCookieValue({{{cookieValueName}}})) {
                 throw new IllegalArgumentException(
                         "Cookie value for '{{{vendorExtensions.wireLiteral}}}' contains characters outside the RFC 6265"
                                 + " cookie-octet set; percent-encode the value before passing it");
             }
-            cookieJoiner.add("{{{vendorExtensions.wireLiteral}}}=" + {{paramName}}CookieValue);
+            cookieJoiner.add({{{cookieAssignment}}});
         }
 {{/styledCookie}}
 {{/vendorExtensions.javaRequest.cookieValues}}
@@ -219,7 +219,7 @@
         }
 {{/vendorExtensions.javaRequest.when.getHasCookieParams}}
 {{#vendorExtensions.javaOp.positionalBody}}
-        ObjectSerializer.OrderedParts {{argName}}Ordered = ValueSerializer.orderedParts({{argName}}, java.util.List.of({{{prefixText}}}), {{{itemText}}});
+        ObjectSerializer.OrderedParts {{{vendorExtensions.javaOp.orderedName}}} = ValueSerializer.orderedParts({{argName}}, java.util.List.of({{{prefixText}}}), {{{itemText}}});
 {{/vendorExtensions.javaOp.positionalBody}}
 {{#vendorExtensions.javaRequest.when.formFlag}}
         Map<String, Object> formBody = new LinkedHashMap<>();

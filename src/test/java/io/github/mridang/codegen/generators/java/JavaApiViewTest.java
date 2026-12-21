@@ -38,6 +38,17 @@ class JavaApiViewTest {
     }
 
     @Test
+    void aVariantIsDocumentedByItsDescriptionOrByItsName() {
+        final Map<String, Object> described = new HashMap<>(Map.of("hasDescription", true,
+                "descriptionDoc", "The EU server.", "variantName", "Eu"));
+        final Map<String, Object> undescribed = new HashMap<>(Map.of("variantName", "Us"));
+        JavaApiView.variant(described, docText);
+        JavaApiView.variant(undescribed, docText);
+        assertEquals("The EU server.", described.get("variantDoc"));
+        assertEquals("The Us server variant.", undescribed.get("variantDoc"));
+    }
+
+    @Test
     void aVariantSaysWhetherItIsDescribedAndSeparatesItsVariables() {
         final Map<String, Object> first = new HashMap<>(Map.of("hasEnumValues", true, "enumValues",
                 List.of(Map.of("name", "EU", "value", "eu"), Map.of("name", "US", "value", "us"))));
@@ -45,8 +56,6 @@ class JavaApiViewTest {
         final Map<String, Object> variant =
                 new HashMap<>(Map.of("serverVariables", new ArrayList<>(List.of(first, second))));
         JavaApiView.variant(variant, docText);
-        assertEquals(List.of(), variant.get("describedVariants"));
-        assertEquals(List.of(true), variant.get("undescribedVariants"));
         assertEquals("", first.get("javaLead"));
         assertEquals(", ", second.get("javaLead"));
         assertEquals(List.of(Map.of("constants", List.of(

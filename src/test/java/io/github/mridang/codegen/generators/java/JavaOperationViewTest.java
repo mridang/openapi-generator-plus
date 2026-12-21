@@ -418,6 +418,146 @@ class JavaOperationViewTest {
     }
 
     @Test
+    @DisplayName("the result is named by its type, or as no body when the operation returns nothing")
+    void theResultIsNamedByItsType() {
+        assertEquals("no body", view.resultDoc());
+        operation.returnType = "Pet";
+        assertEquals("{@code Pet}", view.resultDoc());
+    }
+
+    @Test
+    @DisplayName("the declared options are described by the parameters they carry")
+    void theDeclaredOptionsAreDescribedByTheirParameters() {
+        assertEquals("options for query, header, form, and cookie parameters", view.declaredOptionsDoc());
+    }
+
+    @Test
+    @DisplayName("the settings options are described by the per-call settings they carry")
+    void theSettingsOptionsAreDescribedBySettings() {
+        assertEquals("options carrying the per-call timeout, retry count, headers and raw query",
+                view.settingsOptionsDoc());
+    }
+
+    @Test
+    @DisplayName("the body argument is the form, the ordered parts, the body parameter or null")
+    void theBodyArgumentFollowsTheBodyKind() {
+        assertEquals("null", view.bodyArgument());
+        operation.bodyParam = new CodegenParameter();
+        operation.bodyParam.paramName = "body";
+        assertEquals("body", view.bodyArgument());
+        operation.formParams = List.of(new CodegenParameter());
+        assertEquals("formBody", view.bodyArgument());
+    }
+
+    @Test
+    @DisplayName("an unordered body has no ordered name")
+    void anUnorderedBodyHasNoOrderedName() {
+        assertEquals("", view.orderedName());
+    }
+
+    @Test
+    @DisplayName("a body-paged call reads the next URL of each page as a null-safe string")
+    void aBodyPagedCallReadsTheNextUrlNullSafely() {
+        decorators.put("pagination", Map.of("nextUrlPropertyName", "next"));
+        assertEquals("page.next == null ? null : page.next.toString()", view.nextUrlValue());
+    }
+
+    @Test
+    @DisplayName("the content-type argument is the caller's choice, or the fixed type in quotes")
+    void theContentTypeArgumentFollowsTheChoice() {
+        decorators.put("effectiveConsumes", "application/json");
+        assertEquals("\"application/json\"", view.contentTypeArgument());
+        operation.vendorExtensions.put("hasMultipleConsumes", true);
+        assertEquals("effectiveRequestContentType", view.contentTypeArgument());
+    }
+
+    @Test
+    @DisplayName("the settings arguments are the call's own values, or null when the client's settings apply")
+    void theSettingsArgumentsFollowThePassedSettings() {
+        assertEquals("null", view.timeoutArgument());
+        assertEquals("null", view.maxRetriesArgument());
+        assertEquals("null", view.rawQueryArgument());
+        decorators.put("optionsParamRequired", true);
+        assertEquals("callTimeout", view.timeoutArgument());
+        assertEquals("callMaxRetries", view.maxRetriesArgument());
+        assertEquals("callRawQuery", view.rawQueryArgument());
+    }
+
+    @Test
+    @DisplayName("a call streaming typed items passes its named item type, and any other call passes null")
+    void theStreamItemArgumentNamesTheItemType() {
+        operation.operationId = "listPets";
+        assertEquals("null", view.streamItemArgument());
+        decorators.put("streamTyped", true);
+        assertEquals("listPetsItemType", view.streamItemArgument());
+    }
+
+    @Test
+    @DisplayName("the terminator argument is its quoted literal, or null when none is configured")
+    void theTerminatorArgumentIsQuotedOrNull() {
+        assertEquals("null", view.terminatorArgument());
+        final JavaOperationView configured =
+                new JavaOperationView(operation, new DocText(JavaModelDescriptor.DESCRIPTOR), "[DONE]");
+        assertEquals("\"[DONE]\"", configured.terminatorArgument());
+    }
+
+    @Test
+    @DisplayName("the arguments before a page URL each carry their comma and space")
+    void thePageLeadArgumentsEndWithTheirSeparator() {
+        assertEquals("", view.pageLeadArguments());
+        decorators.put("signatureArgs", List.of(Map.of("paramName", "id"),
+                Map.of("paramName", "server", "isServer", true)));
+        assertEquals("id, server, ", view.pageLeadArguments());
+    }
+
+    @Test
+    @DisplayName("the page signature names each leading parameter with its comma and space")
+    void thePageSignatureNamesEachLeadingParameter() {
+        assertEquals("", view.pageSignature());
+        decorators.put("signatureArgs", List.of(Map.of("dataType", "int", "paramName", "page")));
+        assertEquals("int page, ", view.pageSignature());
+    }
+
+    @Test
+    @DisplayName("the type reference of a call is named after its operation")
+    void theResultTypeReferenceIsNamedAfterTheOperation() {
+        operation.operationId = "listPets";
+        assertEquals("listPetsTypeRef", view.resultTypeReferenceName());
+    }
+
+    @Test
+    @DisplayName("an anonymous call passes NO_AUTH, and a default call passes null")
+    void theAuthArgumentIsNoAuthOrNull() {
+        assertEquals("null", view.authArgument());
+        decorators.put("securityNone", true);
+        assertEquals("NO_AUTH", view.authArgument());
+    }
+
+    @Test
+    @DisplayName("a call naming single schemes resolves them in their declared order")
+    void theSchemeAuthArgumentListsTheSchemesInOrder() {
+        decorators.put("hasSecuritySchemes", true);
+        decorators.put("securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b")));
+        assertEquals("resolveSchemeAuth(\"a\", \"b\")", view.authArgument());
+    }
+
+    @Test
+    @DisplayName("a call needing several schemes at once passes their scopes and alternatives")
+    void theRequirementAuthArgumentListsScopesAndAlternatives() {
+        decorators.put("hasSecuritySchemes", true);
+        decorators.put("hasAllOfGroup", true);
+        decorators.put("scopedCalls", List.of(Map.of("schemes", List.of(
+                Map.of("schemeLiteral", "oauth", "separator", ", ", "scopes", List.of(
+                        Map.of("literal", "read", "separator", ", "),
+                        Map.of("literal", "write", "separator", ""))),
+                Map.of("schemeLiteral", "key", "separator", "", "scopes", List.of())))));
+        decorators.put("securityAlternatives", List.of(Map.of("schemeIds", List.of(
+                Map.of("schemeId", "oauth"), Map.of("schemeId", "key")))));
+        assertEquals("resolveRequirementAuth(java.util.Map.of(\"oauth\", java.util.List.of(\"read\", \"write\"), "
+                + "\"key\", java.util.List.of()), new String[] { \"oauth\", \"key\" })", view.authArgument());
+    }
+
+    @Test
     @DisplayName("a part without nested encoding passes null, not a nested call")
     void aPartWithoutNestedEncodingPassesNull() {
         assertEquals("null", JavaOperationView.nestedExpression(null));

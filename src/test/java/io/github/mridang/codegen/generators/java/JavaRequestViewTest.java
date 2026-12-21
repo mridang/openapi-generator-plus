@@ -58,7 +58,29 @@ class JavaRequestViewTest {
         operation.pathParams = List.of(id);
         assertEquals(List.of(), view.when().getOrDefault("literalPath", java.util.List.of()));
         assertEquals(List.of(true), view.when().getOrDefault("templatedPath", java.util.List.of()));
-        assertEquals(List.of(Map.of("styledValue", List.of(id))), view.pathValues());
+        assertEquals(
+                List.of(Map.of("styledValue", List.of(id), "pathPlaceholder", "\"{\" + \"\" + \"}\"")),
+                view.pathValues());
+    }
+
+    @Test
+    void aPathPlaceholderIsTheWireNameInBraces() {
+        final CodegenParameter id = parameter(true, "String");
+        id.vendorExtensions.put("wireLiteral", "petId");
+        operation.pathParams = List.of(id);
+        assertEquals("\"{\" + \"petId\" + \"}\"", view.pathValues().get(0).get("pathPlaceholder"));
+    }
+
+    @Test
+    void aCookieNamesItsVariablesAndThePairItAddsToTheHeader() {
+        final CodegenParameter session = parameter(false, "String");
+        session.paramName = "session";
+        session.vendorExtensions.put("wireLiteral", "sid");
+        operation.cookieParams = List.of(session);
+        final Map<String, Object> cookie = view.cookieValues().get(0);
+        assertEquals("sessionCookiePairs", cookie.get("cookiePairsName"));
+        assertEquals("sessionCookieValue", cookie.get("cookieValueName"));
+        assertEquals("\"sid=\" + sessionCookieValue", cookie.get("cookieAssignment"));
     }
 
     @Test
