@@ -209,4 +209,11 @@ class KotlinClientViewsTest {
         model.isEnum = true;
         assertEquals(List.of(), KotlinClientViews.modelCopies(List.of(entry)));
     }
+
+    @Test
+    void theSensitiveWordsBecomeOneOrChainOfContainsTests() {
+        assertEquals("lower.contains(\"key\") || lower.contains(\"secret\") || lower.contains(\"token\")",
+                KotlinClientViews.sensitiveWordTests(java.util.Set.of("token", "key", "secret")));
+        assertEquals("", KotlinClientViews.sensitiveWordTests(java.util.Set.of()));
+    }
 }

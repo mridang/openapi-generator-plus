@@ -92,6 +92,7 @@ template kotlin/makefile.mustache
 template kotlin/models/model.mustache
 template kotlin/models/property_equals.mustache
 template kotlin/models/property_hash.mustache
+template kotlin/models/union_deep_helpers.mustache
 template kotlin/object_serializer.mustache
 template kotlin/open_telemetry_call_hook.mustache
 template kotlin/page.mustache

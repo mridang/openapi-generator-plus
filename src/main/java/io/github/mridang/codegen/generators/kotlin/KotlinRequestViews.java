@@ -138,8 +138,52 @@ final class KotlinRequestViews {
         row.put("joined", OptionalBlock.when(joined));
         row.put("unjoined", OptionalBlock.when(!joined));
         row.put("collectionFormat", String.valueOf(param.collectionFormat));
+        row.put("collectionArgument", collectionArgument(joined, String.valueOf(param.collectionFormat)));
         row.put("reserved", String.valueOf(decided.allowReserved()));
         return row;
+    }
+
+    /**
+     * The collection format argument of a serializer call: the quoted format for a joined collection, null otherwise.
+     *
+     * @param joined whether the collection is joined into one value
+     * @param collectionFormat the spec's collection format, as written
+     * @return the Kotlin argument text
+     */
+    static String collectionArgument(boolean joined, String collectionFormat) {
+        return joined ? "\"" + collectionFormat + "\"" : "null";
+    }
+
+    /**
+     * The serializer call that writes a header or cookie value, as a Kotlin expression without the trailing cast.
+     *
+     * @param where the location the value is written to, such as header or cookie
+     * @param content whether the parameter is serialized as content (a media type) rather than with a style
+     * @param wire the wire name, already escaped for a string literal
+     * @param read the Kotlin expression that reads the value
+     * @param dataType the spec data type
+     * @param style the parameter style
+     * @param explode whether the parameter explodes, as the literal true or false
+     * @return the expression text
+     */
+    static String serializedValue(
+            String where, boolean content, String wire, String read, String dataType, String style, String explode) {
+        if (content) {
+            return "ValueSerializer.serializeContent(\"" + wire + "\", " + read + ", \"" + where + "\")";
+        }
+        return "ValueSerializer.serializeStyled(\"" + wire + "\", " + read + ", \"" + where + "\", \"" + dataType
+                + "\", null, \"" + style + "\", " + explode + ")";
+    }
+
+    /**
+     * The expression that writes a form value, with reserved characters allowed when the parameter asks for it.
+     *
+     * @param reserved whether reserved characters are allowed in the value
+     * @param value the Kotlin expression that reads the value
+     * @return the expression text
+     */
+    static String formValueExpression(boolean reserved, String value) {
+        return reserved ? "ValueSerializer.maybeAllowReserved(" + value + ", true)" : value;
     }
 
     static String queryKind(DecidedParameter.Query query) {
@@ -161,11 +205,24 @@ final class KotlinRequestViews {
         final Map<String, Object> row = common(param);
         row.put("content", OptionalBlock.when(decided.queryContent()));
         row.put("styled", OptionalBlock.when(!decided.queryContent()));
+        row.put("valueExpression", serializedWrite("header", decided, param));
         return row;
+    }
+
+    private static String serializedWrite(String where, DecidedParameter decided, CodegenParameter param) {
+        return KotlinRequestViews.serializedValue(
+                where,
+                decided.queryContent(),
+                String.valueOf(param.vendorExtensions.get("wireLiteral")),
+                String.valueOf(param.vendorExtensions.get("optionRead")),
+                String.valueOf(param.dataType),
+                String.valueOf(param.style),
+                String.valueOf(param.isExplode));
     }
 
     private static Map<String, Object> cookie(DecidedParameter decided, CodegenParameter param) {
         final Map<String, Object> row = header(decided, param);
+        row.put("valueExpression", serializedWrite("cookie", decided, param));
         row.put("always", OptionalBlock.when(param.required));
         row.put("pairs", OptionalBlock.when(decided.cookieStyle()));
         row.put("validated", OptionalBlock.when(!decided.cookieStyle()));
@@ -181,14 +238,13 @@ final class KotlinRequestViews {
         row.put("value", (param.required || !nullableOptions ? "options." : "options!!.") + param.paramName);
         final boolean reserved = OptionalBlock.isSet(decided.formAllowReserved());
         row.put("reserved", String.valueOf(reserved));
-        row.put("reservedValue", OptionalBlock.when(reserved));
-        row.put("rawValue", OptionalBlock.when(!reserved));
         final boolean styled = OptionalBlock.isSet(decided.formStyled());
         final boolean encoded = !styled && OptionalBlock.isSet(decided.partEncoded());
         row.put("styled", OptionalBlock.when(styled));
         row.put("encoded", OptionalBlock.when(encoded));
         row.put("plain", OptionalBlock.when(!styled && !encoded));
         final String access = param.required || !nullableOptions ? "options." : "options!!.";
+        row.put("valueExpression", formValueExpression(reserved, access + param.paramName));
         row.put("typeExpression", typeExpression(param, decided, access));
         row.put("headersExpression", headersExpression(param, decided, access));
         final Object nested = decided.partNested();
