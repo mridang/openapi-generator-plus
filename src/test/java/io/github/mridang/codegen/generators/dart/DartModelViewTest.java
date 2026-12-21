@@ -93,7 +93,10 @@ class DartModelViewTest {
     Map<String, Object> declared = only(view(decide(props("Pet", open), "Pet"), new CodegenModel()).objects());
     assertThat(declared.get("extras")).isEqualTo(List.of(Map.of("extraType", "int")));
     assertThat((List<?>) declared.get("typedExtras")).hasSize(1);
-    assertThat(declared).containsEntry("untypedExtras", List.of()).containsEntry("extraSeparators", List.of(true));
+    assertThat(declared).containsEntry("untypedExtras", List.of());
+    assertThat(declared.get("dumps")).isEqualTo(List.of(
+        Map.of("term", "name: $name", "separator", ", "),
+        Map.of("term", "additionalProperties: $additionalProperties", "separator", "")));
   }
 
   @Test
@@ -327,9 +330,11 @@ class DartModelViewTest {
             ref("Animal"), object(props("lives", primitive("integer", "int64")))));
     DecidedModel animal = decide(c, "Animal");
     assertThat(animal.extended()).isTrue();
-    Map<String, Object> declared = only(view(animal, new CodegenModel()).objects());
+    CodegenModel named = new CodegenModel();
+    named.classname = "Animal";
+    Map<String, Object> declared = only(view(animal, named).objects());
     assertThat(declared)
-        .containsEntry("abstractions", List.of(true))
+        .containsEntry("declaration", "abstract class Animal {")
         .containsEntry("decoders", List.of())
         .containsEntry("copies", List.of())
         .containsEntry("closings", List.of());
@@ -349,11 +354,12 @@ class DartModelViewTest {
         "Animal", base,
         "Cat", io.github.mridang.codegen.generators.helpers.ModelFixtures.allOf(
             ref("Animal"), object(props("lives", primitive("integer", "int64")))));
-    Map<String, Object> declared = only(view(decide(c, "Cat"), new CodegenModel()).objects());
+    CodegenModel named = new CodegenModel();
+    named.classname = "Cat";
+    Map<String, Object> declared = only(view(decide(c, "Cat"), named).objects());
     assertThat(declared)
-        .containsEntry("parents", List.of("Animal"))
+        .containsEntry("declaration", "class Cat extends Animal {")
         .containsEntry("toJsonOverride", "  @override\n")
-        .containsEntry("abstractions", List.of())
         .containsEntry("decoders", List.of(true));
   }
 
