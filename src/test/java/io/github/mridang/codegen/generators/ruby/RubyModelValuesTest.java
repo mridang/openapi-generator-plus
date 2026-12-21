@@ -6,6 +6,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaWit
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
@@ -70,6 +71,14 @@ class RubyModelValuesTest {
         assertEquals(List.of(DOC.comment("A pet")), view(decided(pet()), "A pet").get("descriptions"));
         assertEquals(NO, view(decided(pet()), "A pet").get("undescribed"));
         assertEquals(YES, view(decided(pet()), null).get("undescribed"));
+    }
+
+    @Test
+    void anEnumerationDocLineIsItsDescriptionOrAStockSentence() {
+        final Map<?, ?> described = (Map<?, ?>) ((List<?>) view(decided(enumOf("open")), "States").get("enumerations")).get(0);
+        assertEquals(DOC.comment("States"), described.get("docLine"));
+        final Map<?, ?> stock = (Map<?, ?>) ((List<?>) view(decided(enumOf("open")), null).get("enumerations")).get(0);
+        assertTrue(((String) stock.get("docLine")).startsWith("Enumeration of allowed values for "));
     }
 
     @Test
@@ -228,8 +237,7 @@ class RubyModelValuesTest {
 
     @Test
     void aModelWithoutAParentIsAPlainStruct() {
-        assertEquals(YES, view(decided(pet()), null).get("plainStructs"));
-        assertEquals(NO, view(decided(pet()), null).get("parents"));
+        assertEquals("Dry::Struct", view(decided(pet()), null).get("superclass"));
     }
 
     @Test

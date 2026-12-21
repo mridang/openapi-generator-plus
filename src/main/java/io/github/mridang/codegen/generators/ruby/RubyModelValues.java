@@ -65,8 +65,7 @@ final class RubyModelValues {
         view.put("parentFiles", OptionalBlock.of(isSet(parentFile) ? parentFile : null));
         putDocs(view, model, decided);
         final String parent = decided.parent();
-        view.put("plainStructs", when(!isSet(parent)));
-        view.put("parents", OptionalBlock.of(isSet(parent) ? parent : null));
+        view.put("superclass", isSet(parent) ? parent : "Dry::Struct");
         view.put("enumerations", OptionalBlock.of(decided.enumeration() ? enumeration(model, decided) : null));
         view.put("exclusiveUnions", when(decided.exclusiveUnion()));
         view.put("inclusiveUnions", when(decided.inclusiveUnion()));
@@ -100,8 +99,8 @@ final class RubyModelValues {
     private Map<String, Object> enumeration(final CodegenModel model, final DecidedModel decided) {
         final Map<String, Object> view = new HashMap<>();
         view.put("typeName", decided.typeName());
-        view.put("descriptions", comments(model.description));
-        view.put("undescribed", when(!isSet(model.description)));
+        view.put("docLine", isSet(model.description)
+                ? text(doc.comment(text(model.description))) : "Enumeration of allowed values for " + model.classname + ".");
         view.put("members", members(decided));
         view.put("rawType", text(decided.rawType()));
         return view;

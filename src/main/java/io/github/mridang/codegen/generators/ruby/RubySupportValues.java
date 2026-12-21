@@ -154,12 +154,11 @@ final class RubySupportValues {
             row.put("index", text(server.get("serverIndex")));
             row.put("url", text(server.get("serverUrl")));
             row.put("quotedUrl", quoted(server.get("serverUrl")));
-            putDescription(row, server.get("serverDescription"));
+            row.put("descriptionLiteral", rubyLiteral(server.get("serverDescription")));
             final Object description = server.get("serverDescription");
             row.put("docLines", OptionalBlock.of(isSet(description) ? doc.line(text(description)) : null));
             final Object name = server.get("serverName");
-            row.put("names", OptionalBlock.of(isSet(name) ? quoted(name) : null));
-            row.put("unnamed", when(!isSet(name)));
+            row.put("nameLiteral", rubyLiteral(name));
             final boolean variable = isSet(server.get("hasVariables"));
             row.put("noVariables", when(!variable));
             row.put("variableBlocks", OptionalBlock.of(variable ? variables(list(server.get("serverVariables"))) : null));
@@ -169,9 +168,14 @@ final class RubySupportValues {
         data.put("rubyServers", rows);
     }
 
-    private static void putDescription(final Map<String, Object> row, @Nullable final Object description) {
-        row.put("descriptions", OptionalBlock.of(isSet(description) ? quoted(description) : null));
-        row.put("undescribed", when(!isSet(description)));
+    /**
+     * The Ruby literal of an optional text: a single-quoted string, or {@code nil} when it is not set.
+     *
+     * @param value the text, or null
+     * @return the literal, ready to print
+     */
+    static String rubyLiteral(@Nullable final Object value) {
+        return isSet(value) ? "'" + quoted(value) + "'" : "nil";
     }
 
     private static Map<String, Object> variables(final List<?> variables) {
@@ -181,15 +185,13 @@ final class RubySupportValues {
             final Map<String, Object> row = new HashMap<>();
             row.put("name", quoted(variable.get("varName")));
             row.put("defaultValue", quoted(variable.get("varDefault")));
-            putDescription(row, variable.get("varDescription"));
+            row.put("descriptionLiteral", rubyLiteral(variable.get("varDescription")));
             final boolean enumerated = isSet(variable.get("hasEnumValues"));
-            final List<?> declared = list(variable.get("varEnumValues"));
-            final List<Map<String, Object>> words = new ArrayList<>();
-            for (int j = 0; j < declared.size(); j++) {
-                words.add(Map.of("word", text(declared.get(j)), "gap", separator(j, declared.size(), " ")));
+            final List<String> declared = new ArrayList<>();
+            for (final Object word : list(variable.get("varEnumValues"))) {
+                declared.add(text(word));
             }
-            row.put("enumBlocks", OptionalBlock.of(enumerated ? Map.of("words", words) : null));
-            row.put("noEnums", when(!enumerated));
+            row.put("enumLiteral", enumerated ? "%w[" + String.join(" ", declared) + "]" : "[]");
             row.put("separator", separator(i, variables.size(), ","));
             rows.add(row);
         }

@@ -62,7 +62,7 @@ module {{moduleName}}::Models
   end
 {{/vendorExtensions.rubyM.signatureTuples}}
 {{#vendorExtensions.rubyM.signatureClasses}}
-  class {{classname}} < {{#vendorExtensions.rubyM.plainStructs}}Dry::Struct{{/vendorExtensions.rubyM.plainStructs}}{{#vendorExtensions.rubyM.parents}}{{{.}}}{{/vendorExtensions.rubyM.parents}}
+  class {{classname}} < {{{vendorExtensions.rubyM.superclass}}}
 {{#vendorExtensions.rubyM.nestedEnums}}
     class {{typeName}}
 {{#members}}

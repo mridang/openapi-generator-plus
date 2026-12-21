@@ -22,7 +22,7 @@ module {{moduleName}}
   module Models
 {{#rubyModels}}
 {{#vendorExtensions.rubyM.enumerations}}
-    # {{#descriptions}}{{{.}}}{{/descriptions}}{{#undescribed}}Enumeration of allowed values for {{classname}}.{{/undescribed}}
+    # {{{docLine}}}
     class {{typeName}}{{#members}}
 {{#docs}}
       # {{{.}}}
@@ -438,7 +438,7 @@ module {{moduleName}}
     {{#vendorExtensions.rubyM.links}}
     # @see {{{url}}} {{{explanation}}}
     {{/vendorExtensions.rubyM.links}}
-    class {{classname}} < {{#vendorExtensions.rubyM.plainStructs}}Dry::Struct{{/vendorExtensions.rubyM.plainStructs}}{{#vendorExtensions.rubyM.parents}}{{{.}}}{{/vendorExtensions.rubyM.parents}}
+    class {{classname}} < {{{vendorExtensions.rubyM.superclass}}}
 {{#vendorExtensions.rubyM.nestedEnums}}
       # Allowed values of the {{declaringField}} property.
       class {{typeName}}{{#members}}
@@ -707,7 +707,7 @@ module {{moduleName}}
     {{#vendorExtensions.rubyM.links}}
     # @see {{{url}}} {{{explanation}}}
     {{/vendorExtensions.rubyM.links}}
-    class {{classname}} < {{#vendorExtensions.rubyM.plainStructs}}Dry::Struct{{/vendorExtensions.rubyM.plainStructs}}{{#vendorExtensions.rubyM.parents}}{{{.}}}{{/vendorExtensions.rubyM.parents}}
+    class {{classname}} < {{{vendorExtensions.rubyM.superclass}}}
       ATTRIBUTE_MAP = {}.freeze
       JSON_KEY_MAP = ATTRIBUTE_MAP.invert.freeze
       OPENAPI_TYPES = {}.freeze

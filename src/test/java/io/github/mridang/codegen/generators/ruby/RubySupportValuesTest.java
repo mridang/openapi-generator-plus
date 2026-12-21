@@ -100,8 +100,8 @@ class RubySupportValuesTest {
     void aServerWithoutOptionalPartsOpensTheEmptyBranches() {
         final Map<?, ?> row = (Map<?, ?>) ((List<?>) put(Map.of("serverConfigs",
                 List.of(Map.of("serverIndex", 0, "serverUrl", "https://x")))).get("rubyServers")).get(0);
-        assertEquals(YES, row.get("undescribed"));
-        assertEquals(YES, row.get("unnamed"));
+        assertEquals("nil", row.get("descriptionLiteral"));
+        assertEquals("nil", row.get("nameLiteral"));
         assertEquals(YES, row.get("noVariables"));
         assertEquals(NO, row.get("variableBlocks"));
     }
@@ -114,9 +114,17 @@ class RubySupportValuesTest {
                         "varEnumValues", List.of("a", "b"))))))).get("rubyServers")).get(0);
         final Map<?, ?> block = (Map<?, ?>) ((List<?>) row.get("variableBlocks")).get(0);
         final Map<?, ?> variable = (Map<?, ?>) ((List<?>) block.get("variables")).get(0);
-        assertEquals(List.of(Map.of("words", List.of(Map.of("word", "a", "gap", " "), Map.of("word", "b", "gap", "")))), variable.get("enumBlocks"));
-        assertEquals(NO, variable.get("noEnums"));
+        assertEquals("%w[a b]", variable.get("enumLiteral"));
         assertEquals("", variable.get("separator"));
+    }
+
+    @Test
+    void aDescribedServerIsASingleQuotedLiteral() {
+        final Map<?, ?> row = (Map<?, ?>) ((List<?>) put(Map.of("serverConfigs", List.of(Map.of(
+                "serverIndex", 0, "serverUrl", "https://x", "serverDescription", "it's", "serverName", "main"))))
+                .get("rubyServers")).get(0);
+        assertEquals("'it\\'s'", row.get("descriptionLiteral"));
+        assertEquals("'main'", row.get("nameLiteral"));
     }
 
     @Test
