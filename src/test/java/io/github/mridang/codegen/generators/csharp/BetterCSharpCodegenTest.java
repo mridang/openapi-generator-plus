@@ -511,7 +511,7 @@ class BetterCSharpCodegenTest {
     op.authMethods = List.of(key);
     op.hasAuthMethods = true;
     assertEquals(List.of("\"key\""), operationTextWith(op, deco).schemeAuths());
-    assertEquals(false, operationTextWith(op, deco).requirementAuths());
+    assertEquals(List.of(), operationTextWith(op, deco).requirementAuths());
     deco.put("hasAllOfGroup", true);
     deco.put("securityAlternatives", List.of(
         Map.of("schemeIds", List.of(Map.of("schemeId", "key"), Map.of("schemeId", "app"))),
@@ -529,7 +529,7 @@ class BetterCSharpCodegenTest {
     final Map<String, Object> deco = new HashMap<>();
     final org.openapitools.codegen.CodegenOperation op =
         new org.openapitools.codegen.CodegenOperation();
-    assertEquals(false, operationTextWith(op, deco).statusDecoders());
+    assertEquals(List.of(), operationTextWith(op, deco).statusDecoders());
     deco.put("hasMultiple2xx", true);
     deco.put("successUnionType", "MadeOrQueued");
     deco.put("successResponses", List.of(
@@ -569,7 +569,7 @@ class BetterCSharpCodegenTest {
     BetterCSharpCodegen.OperationText text = operationTextWith(op, deco);
     assertEquals(true, text.noAccepts());
     assertEquals(List.of(), text.opt().getOrDefault("acceptLists", java.util.List.of()));
-    assertEquals(false, text.mediaRangeLists());
+    assertEquals(List.of(), text.mediaRangeLists());
     assertEquals(true, text.noBodies());
     assertEquals(false, text.rawBodies());
     assertEquals(List.of("application/json"), text.fixedContentTypes());
@@ -658,7 +658,7 @@ class BetterCSharpCodegenTest {
     final BetterCSharpCodegen.ParameterText plain = formField(none);
     assertEquals(true, plain.plainFields());
     assertEquals(List.of(), plain.when().getOrDefault("reservedFields", java.util.List.of()));
-    assertEquals(false, plain.partTails());
+    assertEquals(List.of(), plain.partTails());
 
     final BetterCSharpCodegen.ParameterText reserved = formField(Map.of("allowReserved", true));
     assertEquals(List.of(true), reserved.when().getOrDefault("reservedFields", java.util.List.of()));
@@ -983,7 +983,7 @@ class BetterCSharpCodegenTest {
           view(decided, new CodegenModel());
       assertEquals(true, view.undiscriminated());
       assertEquals(false, view.discriminated());
-      assertEquals(false, view.parents());
+      assertEquals(List.of(), view.parents());
       assertEquals(List.of(Map.of("separator", "", "type", "string", "name", "name")), view.requiredParameters());
       assertEquals(true, view.emptyEqualities());
       assertEquals(yes, view.when().getOrDefault("hasFields", List.of()));
@@ -993,14 +993,14 @@ class BetterCSharpCodegenTest {
     void aRecordWithoutRequiredPropertiesIsPlain() {
       final BetterCSharpCodegen.ModelText view =
           view(decide(schemas("Pet", object(schemas("name", string(null)))), "Pet"), new CodegenModel());
-      assertEquals(false, view.requiredParameters());
+      assertEquals(List.of(), view.requiredParameters());
     }
 
     @Test
     void descriptionAndExternalLinkArePrintedOnlyWhenDeclared() {
       final io.github.mridang.codegen.generators.model.DecidedModel pet =
           decide(schemas("Pet", object(schemas("name", string(null)))), "Pet");
-      assertEquals(false, view(pet, new CodegenModel()).descriptionTexts());
+      assertEquals(List.of(), view(pet, new CodegenModel()).descriptionTexts());
       assertEquals(false, view(pet, new CodegenModel()).externalLinks());
       final CodegenModel model = new CodegenModel();
       model.description = "A pet";
@@ -1023,7 +1023,7 @@ class BetterCSharpCodegenTest {
       final BetterCSharpCodegen.ModelText text = view(decide(schemas("Mode", enumOf("on", "off")), "Mode"),
           new CodegenModel());
       assertEquals(1, text.textEnums().size());
-      assertEquals(false, text.integerEnums());
+      assertEquals(List.of(), text.integerEnums());
       final io.swagger.v3.oas.models.media.IntegerSchema numbers = new io.swagger.v3.oas.models.media.IntegerSchema();
       numbers.setEnum(List.of(1, 2));
       final BetterCSharpCodegen.ModelText integer = view(decide(schemas("Level", numbers), "Level"),
@@ -1039,7 +1039,7 @@ class BetterCSharpCodegenTest {
       final List<Map<String, Object>> members = view(decide(schemas("Mode", enumOf("on", "off")), "Mode"),
           new CodegenModel()).textEnums().get(0).members();
       assertEquals(2, members.size());
-      assertEquals(true, members.get(0).get("separators"));
+      assertEquals(List.of(true), members.get(0).get("separators"));
       assertEquals(false, members.get(1).get("separators"));
       assertEquals(false, members.get(0).get("docTexts"));
     }
@@ -1071,7 +1071,7 @@ class BetterCSharpCodegenTest {
     void aSubtypeComposesItsBaseAndLeavesTheDecodeHookToIt() {
       final BetterCSharpCodegen.ModelText cat = base("Cat");
       assertEquals(List.of("Animal"), cat.parents());
-      assertEquals(false, cat.decodeHooks());
+      assertEquals(List.of(), cat.decodeHooks());
       assertEquals(false, cat.baseConstructors());
     }
 
@@ -1079,7 +1079,7 @@ class BetterCSharpCodegenTest {
     void theDiscriminatorDefaultIsPrintedOnlyWhenSet() {
       final io.github.mridang.codegen.generators.model.DecidedModel pet =
           decide(schemas("Pet", object(schemas("name", string(null)))), "Pet");
-      assertEquals(false, view(pet, new CodegenModel()).discriminatorDefaults());
+      assertEquals(List.of(), view(pet, new CodegenModel()).discriminatorDefaults());
       final CodegenModel model = new CodegenModel();
       model.vendorExtensions.put("discriminatorDefault", "Cat");
       assertEquals(List.of("Cat"), view(pet, model).discriminatorDefaults());
@@ -1134,7 +1134,7 @@ class BetterCSharpCodegenTest {
       declared.vendorExtensions.put("siblingDefaultEnumVar", "On");
       assertEquals(List.of(Map.of("namespace", "Probe", "type", "Mode", "member", "On")),
           property(string(null), false, declared).enumDefaults());
-      assertEquals(false, property(string(null), true, declared).enumDefaults());
+      assertEquals(List.of(), property(string(null), true, declared).enumDefaults());
       assertEquals(List.of(),
           property(string(null), false, new org.openapitools.codegen.CodegenProperty()).enumDefaults());
     }
@@ -1167,7 +1167,7 @@ class BetterCSharpCodegenTest {
       assertEquals(1, text.pluralExampleTexts().size());
       final BetterCSharpCodegen.PropertyText bare =
           property(string(null), true, new org.openapitools.codegen.CodegenProperty());
-      assertEquals(false, bare.descriptionTexts());
+      assertEquals(List.of(), bare.descriptionTexts());
       assertEquals(false, bare.exampleTexts());
       assertEquals(false, bare.pluralExampleTexts());
     }
