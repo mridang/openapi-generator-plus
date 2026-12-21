@@ -142,7 +142,69 @@ class RustParameterViewTest {
         parameter.vendorExtensions.put("partContentType", "image/png");
         parameter.vendorExtensions.put("partHeaders", List.of(Map.of("name", "X-A")));
         assertEquals(true, view().encoded());
-        assertEquals(List.of("image/png"), view().partContentTypes());
+        assertEquals("Some(\"image/png\")", view().staticPartContentType());
         assertEquals(List.of(Map.of("name", "X-A", "separator", "")), view().partHeaders());
+    }
+
+    @Test
+    void aFixedContentTypeIsSomeOfItOrNone() {
+        parameter.isFormParam = true;
+        parameter.vendorExtensions.put("partEncoded", true);
+        assertEquals("None", view().staticPartContentType());
+        parameter.vendorExtensions.put("partContentType", "");
+        assertEquals("None", view().staticPartContentType());
+        parameter.vendorExtensions.put("partContentType", "image/png");
+        assertEquals("Some(\"image/png\")", view().staticPartContentType());
+    }
+
+    @Test
+    void anEncoderOpensOnlyForAnEncodedPart() {
+        parameter.isFormParam = true;
+        assertEquals("", view().partEncoderOpener());
+        parameter.vendorExtensions.put("partEncoded", true);
+        assertEquals("MultipartValue::encoded(", view().partEncoderOpener());
+        final CodegenParameter option = new CodegenParameter();
+        option.vendorExtensions.put("decided", DecidedParameter.of(option, "String", "get", false));
+        parameter.vendorExtensions.put("partTypeOption", option);
+        assertEquals("MultipartValue::encoded_chosen(", view().partEncoderOpener());
+    }
+
+    @Test
+    void theItemsArgumentIsTheItemsOfAnArray() {
+        assertEquals("None", view().itemsArgument());
+        parameter.isArray = true;
+        assertEquals("Some(&items)", view().itemsArgument());
+    }
+
+    @Test
+    void aPathValueIsSerializedUnlessItIsAnArray() {
+        parameter.paramName = "petId";
+        parameter.style = "simple";
+        parameter.isExplode = false;
+        assertEquals("Some(&object_serializer::stringify_param(&petId, \"simple\", false)?)", view().pathValueArgument());
+        parameter.isArray = true;
+        assertEquals("None", view().pathValueArgument());
+    }
+
+    @Test
+    void aQueryValueIsSerializedUnlessItIsAnArray() {
+        parameter.style = "form";
+        parameter.isExplode = true;
+        assertEquals("Some(&object_serializer::stringify_param(val, \"form\", true)?)", view().queryValueArgument());
+        parameter.isArray = true;
+        assertEquals("None", view().queryValueArgument());
+    }
+
+    @Test
+    void aCookieValueIsPlainUnlessItIsContent() {
+        assertEquals("Some(&object_serializer::stringify(val))", view().cookieValueArgument());
+        final java.util.LinkedHashMap<String, org.openapitools.codegen.CodegenMediaType> content =
+                new java.util.LinkedHashMap<>();
+        content.put("application/json", new org.openapitools.codegen.CodegenMediaType(
+                new CodegenProperty(), new java.util.LinkedHashMap<>(), new java.util.HashMap<>()));
+        parameter.setContent(content);
+        assertEquals(
+                "Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(val)?))",
+                view().cookieValueArgument());
     }
 }

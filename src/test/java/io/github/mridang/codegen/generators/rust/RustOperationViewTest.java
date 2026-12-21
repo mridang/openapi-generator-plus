@@ -342,6 +342,15 @@ class RustOperationViewTest {
         assertEquals("404", view.statusArms().get(1).get("pattern"));
     }
 
+    @Test
+    void theRequestParametersAreMutableOnlyForAUrlPagedCursor() {
+        assertEquals("params", view.paramsBinding());
+        paging("isToken");
+        assertEquals("params", view.paramsBinding());
+        paging("isUrlPaged");
+        assertEquals("mut params", view.paramsBinding());
+    }
+
     private void paging(String key) {
         decisions.put("pagination", Map.of(key, true));
     }

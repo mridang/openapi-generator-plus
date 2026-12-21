@@ -71,13 +71,16 @@ public final class RustApiView {
 
 
 
-    /** The end marker of an event stream, when the client is generated with one. */
-    public List<Object> terminators() {
-        return OptionalBlock.of(OptionalBlock.isSet(value("hasSseTerminator")) ? value("sseTerminator") : null);
-    }
-
-    public boolean noTerminatorFlag() {
-        return !OptionalBlock.isSet(value("hasSseTerminator"));
+    /**
+     * The end marker argument of an event stream: None when the client has no end marker, Some of the
+     * marker when it has one, and empty when the marker is declared but has no text.
+     */
+    public String terminatorArgument() {
+        if (!OptionalBlock.isSet(value("hasSseTerminator"))) {
+            return "None";
+        }
+        final Object marker = value("sseTerminator");
+        return marker == null ? "" : "Some(\"" + RustTexts.text(marker) + "\")";
     }
 
     /** The flags of this view and the shared views it reads, by name, printed when they are set. */

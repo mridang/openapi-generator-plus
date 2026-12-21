@@ -187,10 +187,46 @@ public final class RustParameterView {
         return decided().partEncoded();
     }
 
-    /** The declared Content-Type of an encoded part, when it has one. */
-    public List<Object> partContentTypes() {
+    /** The declared Content-Type of an encoded part as a Some argument, or None when it has none. */
+    public String staticPartContentType() {
         final Object type = decided().partContentType();
-        return OptionalBlock.of(OptionalBlock.isSet(type) ? type : null);
+        return OptionalBlock.isSet(type) ? "Some(\"" + RustTexts.text(type) + "\")" : "None";
+    }
+
+    /** The text that opens the encoder of an encoded part, empty when the part is not encoded. */
+    public String partEncoderOpener() {
+        if (staticEncoded()) {
+            return "MultipartValue::encoded(";
+        }
+        return dynamicEncoded() ? "MultipartValue::encoded_chosen(" : "";
+    }
+
+    /** The item list argument of a styled value: the items of an array, otherwise None. */
+    public String itemsArgument() {
+        return parameter.isArray ? "Some(&items)" : "None";
+    }
+
+    /** The value argument of a styled path value: None for an array, the serialized value otherwise. */
+    public String pathValueArgument() {
+        return parameter.isArray
+                ? "None"
+                : "Some(&object_serializer::stringify_param(&" + RustTexts.text(parameter.paramName) + ", \""
+                        + RustTexts.text(parameter.style) + "\", " + parameter.isExplode + ")?)";
+    }
+
+    /** The value argument of a styled query value: None for an array, the serialized value otherwise. */
+    public String queryValueArgument() {
+        return parameter.isArray
+                ? "None"
+                : "Some(&object_serializer::stringify_param(val, \"" + RustTexts.text(parameter.style) + "\", "
+                        + parameter.isExplode + ")?)";
+    }
+
+    /** The value argument of a cookie: the JSON of a content parameter, or the plain value. */
+    public String cookieValueArgument() {
+        return decided().queryContent()
+                ? "Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(val)?))"
+                : "Some(&object_serializer::stringify(val))";
     }
 
 
