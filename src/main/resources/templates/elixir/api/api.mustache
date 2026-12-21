@@ -190,7 +190,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
   ## Parameters
   {{#pathParams}}
-    * `{{paramName}}` - {{{dataType}}}{{#vendorExtensions.ex.descriptions}} - {{{.}}}{{/vendorExtensions.ex.descriptions}}
+    * `{{paramName}}` - {{{dataType}}}{{{vendorExtensions.ex.descriptionSuffix}}}
   {{#vendorExtensions.ex.exNamedExamples}}
 
   ### `{{paramName}}` example — {{{decidedDoc.docSummary}}}
@@ -199,7 +199,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{/vendorExtensions.ex.exNamedExamples}}
   {{/pathParams}}
   {{#vendorExtensions.ex.bodyParameters}}
-    * `{{paramName}}` - {{{dataType}}}{{#vendorExtensions.ex.descriptions}} - {{{.}}}{{/vendorExtensions.ex.descriptions}}
+    * `{{paramName}}` - {{{dataType}}}{{{vendorExtensions.ex.descriptionSuffix}}}
   {{#vendorExtensions.ex.exNamedExamples}}
 
   ### `{{paramName}}` example — {{{decidedDoc.docSummary}}}
@@ -249,7 +249,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   gives the error of its status class, such as `{{moduleName}}.Errors.ClientException`.
   {{#vendorExtensions.ex.errorResponses}}
 
-    * HTTP {{status}}: `{{moduleName}}.Errors.{{{className}}}`{{#exSchemaNames}}, whose `typed_error_body/1` is a `{{moduleName}}.Models.{{{.}}}`{{/exSchemaNames}}
+    * HTTP {{status}}: `{{moduleName}}.Errors.{{{className}}}`{{{schemaNote}}}
   {{/vendorExtensions.ex.errorResponses}}
   {{/vendorExtensions.ex.when.opHasErrorResponses}}
   {{#vendorExtensions.ex.externalDocs}}
@@ -441,7 +441,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{/vendorExtensions.ex.when.queryStyledAllowEmpty}}
 {{#vendorExtensions.ex.when.queryStyled}}
     query_params =
-      if not is_nil(options) and not is_nil(options.{{paramName}}){{#vendorExtensions.ex.when.emptyListGuards}} and options.{{paramName}} != []{{/vendorExtensions.ex.when.emptyListGuards}} do
+      if not is_nil(options) and not is_nil(options.{{paramName}}){{{vendorExtensions.ex.listGuard}}} do
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
           {{{vendorExtensions.elixirText.value}}}}]
       else
@@ -635,12 +635,12 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{#vendorExtensions.ex.when.pagingOffset}}
   The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is the offset of the first item, and each
   page after one is requested at the offset past the items it received. The list ends on an empty page
-  {{#vendorExtensions.ex.opt.hasMoreProperties}}or when its `{{{.}}}` is false{{/vendorExtensions.ex.opt.hasMoreProperties}}.
+  {{{vendorExtensions.ex.hasMoreClause}}}.
 {{/vendorExtensions.ex.when.pagingOffset}}
 {{#vendorExtensions.ex.when.pagingPage}}
   The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is the page number of the first request, and
   each page after one is requested with the next page number. The list ends on an empty page
-  {{#vendorExtensions.ex.opt.hasMoreProperties}}or when its `{{{.}}}` is false{{/vendorExtensions.ex.opt.hasMoreProperties}}.
+  {{{vendorExtensions.ex.hasMoreClause}}}.
 {{/vendorExtensions.ex.when.pagingPage}}
 {{#vendorExtensions.ex.when.pagingLink}}
   The page after each one is the `rel="next"` link of its `Link` header, followed only within the
@@ -754,10 +754,10 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
   ## Parameters
   {{#pathParams}}
-    * `{{paramName}}` - {{{dataType}}}{{#vendorExtensions.ex.descriptions}} - {{{.}}}{{/vendorExtensions.ex.descriptions}}
+    * `{{paramName}}` - {{{dataType}}}{{{vendorExtensions.ex.descriptionSuffix}}}
   {{/pathParams}}
   {{#vendorExtensions.ex.bodyParameters}}
-    * `{{paramName}}` - {{{dataType}}}{{#vendorExtensions.ex.descriptions}} - {{{.}}}{{/vendorExtensions.ex.descriptions}}
+    * `{{paramName}}` - {{{dataType}}}{{{vendorExtensions.ex.descriptionSuffix}}}
   {{/vendorExtensions.ex.bodyParameters}}
 {{#vendorExtensions.ex.when.optionsDocs}}
   

@@ -51,6 +51,17 @@ public final class ElixirParameterBlocks {
         return param.isExplode;
     }
 
+    /** The guard that refuses an empty list of an exploded parameter, none when the parameter is not exploded. */
+    public String listGuard() {
+        return emptyListGuards() ? " and options." + ElixirOperationBlocks.escaped(param.paramName) + " != []" : "";
+    }
+
+    /** The text the description adds after the parameter name in the parameter list, none when it has none. */
+    public String descriptionSuffix() {
+        final List<String> described = descriptions();
+        return described.isEmpty() ? "" : " - " + described.get(0);
+    }
+
 
 
     public boolean requiredFieldsFlag() {

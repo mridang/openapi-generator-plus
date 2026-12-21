@@ -169,7 +169,8 @@ public final class ElixirOperationBlocks {
             final Map<String, Object> row = new HashMap<>();
             row.put("status", text(response.get("status")));
             row.put("className", text(response.get(schema ? "schemaClassName" : "statusClassName")));
-            row.put("exSchemaNames", OptionalBlock.of(schema ? text(response.get("schemaName")) : null));
+            row.put("schemaNote", schema ? ", whose `typed_error_body/1` is a `" + escaped(moduleName) + ".Models."
+                    + text(response.get("schemaName")) + "`" : "");
             rows.add(row);
         }
         return rows;
@@ -507,6 +508,12 @@ public final class ElixirOperationBlocks {
 
     public List<String> typedItems() {
         return OptionalBlock.of(isSet(view.opStreamTyped()) ? text(decorators.get("streamItem")) : null);
+    }
+
+    /** The clause that ends an offset or page list at the flag, none when the operation has no such flag. */
+    public String hasMoreClause() {
+        final String property = hasMoreProperties();
+        return property == null ? "" : "or when its `" + property + "` is false";
     }
 
     /** The function that tells whether another page follows: nil when the operation has no such property. */

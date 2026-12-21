@@ -115,8 +115,17 @@ class ElixirOperationBlocksTest {
                 Map.of("status", "400", "hasSchema", true, "schemaClassName", "Bad", "schemaName", "Problem"),
                 Map.of("status", "404", "hasSchema", false, "statusClassName", "NotFoundException")));
         assertThat(blocks().errorResponses()).containsExactly(
-                Map.of("status", "400", "className", "Bad", "exSchemaNames", List.of("Problem")),
-                Map.of("status", "404", "className", "NotFoundException", "exSchemaNames", List.of()));
+                Map.of("status", "400", "className", "Bad", "schemaNote",
+                        ", whose `typed_error_body/1` is a `Sdk.Models.Problem`"),
+                Map.of("status", "404", "className", "NotFoundException", "schemaNote", ""));
+    }
+
+    @Test
+    void theHasMoreClauseNamesTheFlagOnlyWhenThePagingHasOne() {
+        decorate(Map.of("pagination", Map.of("hasMorePropertyName", "more")));
+        assertThat(blocks().hasMoreClause()).isEmpty();
+        decided.put("pagination", Map.of("hasHasMore", true));
+        assertThat(blocks().hasMoreClause()).isEqualTo("or when its `more` is false");
     }
 
     @Test
