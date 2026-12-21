@@ -99,7 +99,7 @@ class PythonOperationViewTest {
         decorators.put("hasErrorSchemaResponses", true);
         decorators.put("hasExposedExtensions", true);
         decorators.put("hasOperationExamples", true);
-        assertEquals(YES, view().deprecations());
+        assertEquals(true, view().deprecations());
         assertEquals(YES, view().when().getOrDefault("scopeNotesFlag", java.util.List.of()));
         assertEquals(YES, view().when().getOrDefault("typedErrors", java.util.List.of()));
         assertEquals(YES, view().when().getOrDefault("extensionGaps", java.util.List.of()));

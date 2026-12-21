@@ -143,8 +143,8 @@ public final class PythonOperationView {
         return !returnsValue();
     }
 
-    public List<Boolean> deprecations() {
-        return when(operation.isDeprecated);
+    public boolean deprecations() {
+        return operation.isDeprecated;
     }
 
     public boolean typedErrors() {

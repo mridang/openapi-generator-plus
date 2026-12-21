@@ -50,9 +50,9 @@ class PythonModelViewTest {
     @Test
     void anEnumIsWrittenAsAnEnumFile() {
         final PythonModelView view = of(enumOf("open", "closed"));
-        assertEquals(YES, view.enumFiles());
-        assertEquals(NO, view.classFiles());
-        assertEquals(NO, view.tupleFiles());
+        assertEquals(true, view.enumFiles());
+        assertEquals(false, view.classFiles());
+        assertEquals(false, view.tupleFiles());
         assertEquals(2, view.members().size());
         assertEquals(List.of(), view.members().get(0).get("pyDocs"));
     }
@@ -60,13 +60,13 @@ class PythonModelViewTest {
     @Test
     void anObjectIsWrittenAsAClass() {
         final PythonModelView view = objectModel();
-        assertEquals(YES, view.classFiles());
-        assertEquals(YES, view.objects());
-        assertEquals(NO, view.enumFiles());
-        assertEquals(NO, view.exclusiveUnions());
-        assertEquals(NO, view.inclusiveUnions());
-        assertEquals(YES, view.declaredProperties());
-        assertEquals(NO, view.openProperties());
+        assertEquals(true, view.classFiles());
+        assertEquals(true, view.objects());
+        assertEquals(false, view.enumFiles());
+        assertEquals(false, view.exclusiveUnions());
+        assertEquals(false, view.inclusiveUnions());
+        assertEquals(true, view.declaredProperties());
+        assertEquals(false, view.openProperties());
         assertEquals(1, view.models().size());
         assertEquals(1, view.decidedModels().size());
         assertEquals(1, view.tupleSlots().size());
@@ -75,11 +75,11 @@ class PythonModelViewTest {
     @Test
     void aOneOfIsWrittenAsAnExclusiveUnion() {
         final PythonModelView view = of(oneOf(null, string(null), primitive("integer", null)));
-        assertEquals(YES, view.exclusiveUnions());
-        assertEquals(NO, view.objects());
+        assertEquals(true, view.exclusiveUnions());
+        assertEquals(false, view.objects());
         assertEquals(2, view.variants().size());
-        assertEquals(YES, view.validatedUnions());
-        assertEquals(NO, view.mappedUnions());
+        assertEquals(true, view.validatedUnions());
+        assertEquals(false, view.mappedUnions());
         assertEquals(List.of(), view.discriminatorMapping());
         assertEquals(List.of(), view(new CodegenModel()).discriminatorMapping());
         assertEquals(List.of(), view.discriminatorValues());
@@ -117,13 +117,13 @@ class PythonModelViewTest {
     @Test
     void flagsThatAreNotSetPrintNothing() {
         final PythonModelView view = objectModel();
-        assertEquals(NO, view.deprecations());
+        assertEquals(false, view.deprecations());
         assertEquals(List.of(), view.discriminatorDefaults());
-        assertEquals(NO, view.nullableUnions());
-        assertEquals(NO, view.composedBases());
-        assertEquals(NO, view.discriminatedBases());
-        assertEquals(NO, view.nullWriters());
-        assertEquals(NO, view.closed());
+        assertEquals(false, view.nullableUnions());
+        assertEquals(false, view.composedBases());
+        assertEquals(false, view.discriminatedBases());
+        assertEquals(false, view.nullWriters());
+        assertEquals(false, view.closed());
         assertEquals(YES, view.when().getOrDefault("untypedAdditional", java.util.List.of()));
     }
 
@@ -132,7 +132,7 @@ class PythonModelViewTest {
         final PythonModelView view = view(new CodegenModel());
         assertEquals(List.of(), view.decidedModels());
         assertEquals(List.of(), view.members());
-        assertEquals(NO, view.classFiles());
+        assertEquals(false, view.classFiles());
     }
 
     private static PythonModelView in(String name, Map<String, Schema<?>> components) {
@@ -148,7 +148,7 @@ class PythonModelViewTest {
     void anAnyOfIsWrittenAsAnInclusiveUnion() {
         final ComposedSchema schema = new ComposedSchema();
         schema.setAnyOf(List.of(string(null), primitive("integer", null)));
-        assertEquals(YES, of(schema).inclusiveUnions());
+        assertEquals(true, of(schema).inclusiveUnions());
     }
 
     @Test
@@ -161,8 +161,8 @@ class PythonModelViewTest {
         union.getDiscriminator().setMapping(Map.of("cat", "#/components/schemas/Cat"));
         components.put("Thing", union);
         final PythonModelView view = in("Thing", components);
-        assertEquals(YES, view.mappedUnions());
-        assertEquals(NO, view.validatedUnions());
+        assertEquals(true, view.mappedUnions());
+        assertEquals(false, view.validatedUnions());
         assertEquals("kind", view.discriminatorName());
     }
 
@@ -176,7 +176,7 @@ class PythonModelViewTest {
         final Map<String, Schema<?>> components = new LinkedHashMap<>();
         components.put("Animal", base);
         components.put("Dog", child);
-        assertEquals(YES, in("Animal", components).discriminatedBases());
+        assertEquals(true, in("Animal", components).discriminatedBases());
         assertEquals(List.of("Animal"), in("Dog", components).parents());
         assertEquals(NO, in("Dog", components).when().getOrDefault("noParent", java.util.List.of()));
     }
@@ -186,8 +186,8 @@ class PythonModelViewTest {
         final Schema<?> schema = object(Map.of("name", string(null)));
         schema.setAdditionalProperties(string(null));
         final PythonModelView view = of(schema);
-        assertEquals(YES, view.openProperties());
-        assertEquals(NO, view.declaredProperties());
+        assertEquals(true, view.openProperties());
+        assertEquals(false, view.declaredProperties());
         assertEquals(List.of("String"), view.additionalTypes());
         assertEquals(NO, view.when().getOrDefault("untypedAdditional", java.util.List.of()));
     }
@@ -198,7 +198,7 @@ class PythonModelViewTest {
         final Schema<?> forbidden = new io.swagger.v3.oas.models.media.JsonSchema();
         forbidden.setBooleanSchemaValue(false);
         schema.setUnevaluatedProperties(forbidden);
-        assertEquals(YES, of(schema).closed());
+        assertEquals(true, of(schema).closed());
     }
 
     @Test
@@ -210,6 +210,6 @@ class PythonModelViewTest {
         decided.note(true, List.of());
         final CodegenModel model = new CodegenModel();
         model.vendorExtensions.put("decided", decided);
-        assertEquals(YES, view(model).deprecations());
+        assertEquals(true, view(model).deprecations());
     }
 }

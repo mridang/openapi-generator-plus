@@ -36,18 +36,18 @@
 {{/vendorExtensions.py.when.bodyPaged}}
 
 {{#pathParams}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.deprecations}} (deprecated){{/vendorExtensions.py.deprecations}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.when.deprecations}} (deprecated){{/vendorExtensions.py.when.deprecations}}
 {{/pathParams}}
 {{#vendorExtensions.py.bodies}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.deprecations}} (deprecated){{/vendorExtensions.py.deprecations}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.when.deprecations}} (deprecated){{/vendorExtensions.py.when.deprecations}}
 {{/vendorExtensions.py.bodies}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget, repeated on every page
         :return: the paginator over the items
-{{>api/operation_doc_raises}}{{#vendorExtensions.py.deprecations}}
+{{>api/operation_doc_raises}}{{#vendorExtensions.py.when.deprecations}}
 
         .. deprecated::
             This operation is deprecated.
-{{/vendorExtensions.py.deprecations}}
+{{/vendorExtensions.py.when.deprecations}}
         """
 {{#vendorExtensions.py.when.optionsRequired}}
         page_options = options

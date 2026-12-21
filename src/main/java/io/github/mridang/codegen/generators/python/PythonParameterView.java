@@ -69,8 +69,8 @@ public final class PythonParameterView {
         return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
-    public List<Boolean> deprecations() {
-        return when(parameter.isDeprecated);
+    public boolean deprecations() {
+        return parameter.isDeprecated;
     }
 
     public List<Map<String, Object>> examples() {

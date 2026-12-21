@@ -160,20 +160,20 @@ class {{classname}}(BaseApi):
         {{{.}}}
 {{/vendorExtensions.py.responseSummaries}}
 {{#pathParams}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.deprecations}} (deprecated){{/vendorExtensions.py.deprecations}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.when.deprecations}} (deprecated){{/vendorExtensions.py.when.deprecations}}
 {{/pathParams}}
 {{#vendorExtensions.py.bodies}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.deprecations}} (deprecated){{/vendorExtensions.py.deprecations}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.when.deprecations}} (deprecated){{/vendorExtensions.py.when.deprecations}}
 {{/vendorExtensions.py.bodies}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
         :return: {{{returnType}}}
         :raises ApiException: if the first request fails
-{{>api/operation_doc_raises}}{{>api/operation_doc_examples}}{{#vendorExtensions.py.deprecations}}
+{{>api/operation_doc_raises}}{{>api/operation_doc_examples}}{{#vendorExtensions.py.when.deprecations}}
 
         .. deprecated::
             This operation is deprecated.
-{{/vendorExtensions.py.deprecations}}
+{{/vendorExtensions.py.when.deprecations}}
         """
 {{>api/operation_prelude}}
 {{#vendorExtensions.py.when.typedErrors}}
@@ -237,7 +237,7 @@ class {{classname}}(BaseApi):
         {{{.}}}
 {{/vendorExtensions.py.responseSummaries}}
 {{#pathParams}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.deprecations}} (deprecated){{/vendorExtensions.py.deprecations}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.when.deprecations}} (deprecated){{/vendorExtensions.py.when.deprecations}}
 {{#vendorExtensions.py.examples}}
         # {{{summary}}}
         # {{{pyComment}}}
@@ -245,7 +245,7 @@ class {{classname}}(BaseApi):
 {{/vendorExtensions.py.examples}}
 {{/pathParams}}
 {{#vendorExtensions.py.bodies}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.deprecations}} (deprecated){{/vendorExtensions.py.deprecations}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.py.when.deprecations}} (deprecated){{/vendorExtensions.py.when.deprecations}}
 {{#vendorExtensions.py.examples}}
         # {{{summary}}}
         # {{{pyComment}}}
@@ -260,11 +260,11 @@ class {{classname}}(BaseApi):
         :return: {{{returnType}}}
 {{/vendorExtensions.py.when.returningFlag}}
         :raises ApiException: if fails to make API call
-{{>api/operation_doc_raises}}{{>api/operation_doc_examples}}{{#vendorExtensions.py.deprecations}}
+{{>api/operation_doc_raises}}{{>api/operation_doc_examples}}{{#vendorExtensions.py.when.deprecations}}
 
         .. deprecated::
             This operation is deprecated.
-{{/vendorExtensions.py.deprecations}}
+{{/vendorExtensions.py.when.deprecations}}
 {{#vendorExtensions.py.seeAlso}}
 
         .. seealso::
@@ -329,11 +329,11 @@ class {{classname}}(BaseApi):
 {{/vendorExtensions.py.when.contentTypeChoice}}
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
-{{>api/operation_doc_raises}}{{#vendorExtensions.py.deprecations}}
+{{>api/operation_doc_raises}}{{#vendorExtensions.py.when.deprecations}}
 
         .. deprecated::
             This operation is deprecated.
-{{/vendorExtensions.py.deprecations}}
+{{/vendorExtensions.py.when.deprecations}}
         """
 {{#vendorExtensions.py.when.urlPagedFlag}}
         return await self._{{operationId}}_page(

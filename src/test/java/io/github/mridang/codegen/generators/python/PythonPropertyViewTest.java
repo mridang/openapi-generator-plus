@@ -47,34 +47,34 @@ class PythonPropertyViewTest {
 
     @Test
     void aFieldWithASpelledDefaultPrintsIt() {
-        assertEquals(YES, with(field().withDefault("'x'")).plainDefaults());
-        assertEquals(NO, view().deferredDefaults());
-        assertEquals(NO, view().noneDefaults());
+        assertEquals(true, with(field().withDefault("'x'")).plainDefaults());
+        assertEquals(false, view().deferredDefaults());
+        assertEquals(false, view().noneDefaults());
     }
 
     @Test
     void anOptionalFieldWithoutADefaultDefaultsToNone() {
-        assertEquals(YES, with(field().withDefault("")).noneDefaults());
-        assertEquals(NO, view().plainDefaults());
+        assertEquals(true, with(field().withDefault("")).noneDefaults());
+        assertEquals(false, view().plainDefaults());
     }
 
     @Test
     void aRequiredFieldWithoutADefaultPrintsNone() {
-        assertEquals(NO, with(field("name").withDefault("")).noneDefaults());
+        assertEquals(false, with(field("name").withDefault("")).noneDefaults());
     }
 
     @Test
     void theAccessMarksChooseOneExtra() {
         final DecidedModel.Field plain = field();
-        assertEquals(NO, with(plain).readOnlyOnly());
-        assertEquals(NO, view().writeOnlyOnly());
-        assertEquals(NO, view().readAndWriteOnly());
+        assertEquals(false, with(plain).readOnlyOnly());
+        assertEquals(false, view().writeOnlyOnly());
+        assertEquals(false, view().readAndWriteOnly());
     }
 
     @Test
     void flagsThatAreNotSetPrintNothing() {
-        assertEquals(NO, with(field()).deprecations());
-        assertEquals(NO, view().writesNull());
+        assertEquals(false, with(field()).deprecations());
+        assertEquals(false, view().writesNull());
         assertEquals(field().annotationLines(), view().annotationLines());
         property.vendorExtensions.clear();
         assertEquals(List.of(), view().annotationLines());
@@ -137,23 +137,23 @@ class PythonPropertyViewTest {
     void aReadOnlyField() {
         final Schema<?> schema = string(null);
         schema.setReadOnly(true);
-        assertEquals(YES, with(fieldOf(schema)).readOnlyOnly());
-        assertEquals(NO, view().writeOnlyOnly());
-        assertEquals(NO, view().readAndWriteOnly());
+        assertEquals(true, with(fieldOf(schema)).readOnlyOnly());
+        assertEquals(false, view().writeOnlyOnly());
+        assertEquals(false, view().readAndWriteOnly());
     }
 
     @Test
     void aWriteOnlyField() {
         final Schema<?> schema = string(null);
         schema.setWriteOnly(true);
-        assertEquals(YES, with(fieldOf(schema)).writeOnlyOnly());
-        assertEquals(NO, view().readOnlyOnly());
+        assertEquals(true, with(fieldOf(schema)).writeOnlyOnly());
+        assertEquals(false, view().readOnlyOnly());
     }
 
     @Test
     void aDeprecatedField() {
         final Schema<?> schema = string(null);
         schema.setDeprecated(true);
-        assertEquals(YES, with(fieldOf(schema)).deprecations());
+        assertEquals(true, with(fieldOf(schema)).deprecations());
     }
 }

@@ -50,10 +50,10 @@ class PythonParameterViewTest {
         parameter.isDeprecated = true;
         assertEquals(YES, of(parameter).when().getOrDefault("requiredFlag", java.util.List.of()));
         assertEquals(YES, of(parameter).when().getOrDefault("stringChecks", java.util.List.of()));
-        assertEquals(YES, of(parameter).deprecations());
+        assertEquals(true, of(parameter).deprecations());
         assertEquals(NO, of(new CodegenParameter()).when().getOrDefault("requiredFlag", java.util.List.of()));
         assertEquals(NO, of(new CodegenParameter()).when().getOrDefault("stringChecks", java.util.List.of()));
-        assertEquals(NO, of(new CodegenParameter()).deprecations());
+        assertEquals(false, of(new CodegenParameter()).deprecations());
     }
 
     @Test

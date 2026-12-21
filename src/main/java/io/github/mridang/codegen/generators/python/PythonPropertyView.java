@@ -37,8 +37,18 @@ public final class PythonPropertyView {
         return view instanceof DecidedModel.Field && question.test((DecidedModel.Field) view);
     }
 
-    private List<Boolean> when(Predicate<DecidedModel.Field> question) {
-        return OptionalBlock.when(field(question));
+    private boolean when(Predicate<DecidedModel.Field> question) {
+        return field(question);
+    }
+
+    /** The flags of this view, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    }
+
+    /** The flags of this view, by name, printed when they are not set. */
+    public java.util.Map<String, List<Boolean>> unless() {
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
     }
 
     private static boolean defaulted(DecidedModel.Field field) {
@@ -86,35 +96,35 @@ public final class PythonPropertyView {
         return view instanceof DecidedModel.Field ? ((DecidedModel.Field) view).annotationLines() : List.of();
     }
 
-    public List<Boolean> deprecations() {
+    public boolean deprecations() {
         return when(DecidedModel.Field::deprecated);
     }
 
-    public List<Boolean> deferredDefaults() {
+    public boolean deferredDefaults() {
         return when(f -> defaulted(f) && f.deferredDefault());
     }
 
-    public List<Boolean> plainDefaults() {
+    public boolean plainDefaults() {
         return when(f -> defaulted(f) && !f.deferredDefault());
     }
 
-    public List<Boolean> noneDefaults() {
+    public boolean noneDefaults() {
         return when(f -> !defaulted(f) && !f.required());
     }
 
-    public List<Boolean> readOnlyOnly() {
+    public boolean readOnlyOnly() {
         return when(f -> f.readOnly() && !f.writeOnly());
     }
 
-    public List<Boolean> readAndWriteOnly() {
+    public boolean readAndWriteOnly() {
         return when(f -> f.readOnly() && f.writeOnly());
     }
 
-    public List<Boolean> writeOnlyOnly() {
+    public boolean writeOnlyOnly() {
         return when(f -> !f.readOnly() && f.writeOnly());
     }
 
-    public List<Boolean> writesNull() {
+    public boolean writesNull() {
         return when(DecidedModel.Field::writesNull);
     }
 
