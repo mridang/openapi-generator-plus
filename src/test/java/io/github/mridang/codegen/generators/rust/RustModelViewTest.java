@@ -61,7 +61,7 @@ class RustModelViewTest {
         assertEquals(NO, view.when().getOrDefault("positional", List.of()));
         assertEquals(false, view.exclusiveUnionShape());
         assertEquals(false, view.baseUnion());
-        assertEquals(false, view.inclusiveUnion());
+        assertEquals(false, view.inclusiveUnionShape());
         assertEquals(List.of(), view.enumerations());
         assertEquals(1, view.decided().size());
     }
@@ -96,7 +96,7 @@ class RustModelViewTest {
     void anAnyOfIsAnInclusiveUnion() {
         final ComposedSchema union = new ComposedSchema();
         union.setAnyOf((List) List.of(ref("Left"), ref("Right")));
-        assertEquals(true, view(union).inclusiveUnion());
+        assertEquals(true, view(union).inclusiveUnionShape());
     }
 
     @Test

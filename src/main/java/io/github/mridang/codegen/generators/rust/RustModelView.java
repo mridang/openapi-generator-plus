@@ -104,7 +104,7 @@ public final class RustModelView {
         return !decided.positional() && decided.discriminatedBase();
     }
 
-    public boolean inclusiveUnion() {
+    public boolean inclusiveUnionShape() {
         final DecidedModel decided = model();
         return !decided.positional() && decided.inclusiveUnion();
     }

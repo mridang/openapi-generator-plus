@@ -528,7 +528,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
     }
 }
 {{/vendorExtensions.rust.when.baseUnion}}
-{{#vendorExtensions.rust.when.inclusiveUnion}}
+{{#vendorExtensions.rust.when.inclusiveUnionShape}}
 {{#vendorExtensions.rust.descriptions}}
 /// {{classname}} {{{.}}}
 {{/vendorExtensions.rust.descriptions}}
@@ -630,7 +630,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         Ok(composite)
     }
 }
-{{/vendorExtensions.rust.when.inclusiveUnion}}
+{{/vendorExtensions.rust.when.inclusiveUnionShape}}
 {{/vendorExtensions.rust.decided}}
 {{/model}}
 {{/models}}
