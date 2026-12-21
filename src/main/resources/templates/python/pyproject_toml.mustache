@@ -2,7 +2,7 @@
 name = "{{projectName}}"
 version = "{{packageVersion}}"
 description = "{{#pySdk.manifestDescriptions}}{{{.}}}{{/pySdk.manifestDescriptions}}{{#pySdk.opt.manifestProjectNames}}{{{.}}} - OpenAPI client{{/pySdk.opt.manifestProjectNames}}"
-{{#decided.clientWhen.licenseIsSpdx}}license = "{{licenseId}}"{{/decided.clientWhen.licenseIsSpdx}}{{#pySdk.when.fileLicense}}license = {file = "LICENSE"}{{/pySdk.when.fileLicense}}
+{{{pySdk.licenseLine}}}{{{pySdk.fileLicenseLine}}}
 requires-python = ">=3.10"
 {{#decided.clientWhen.hasAuthors}}
 authors = [{{#pySdk.authorNames}}{ name = "{{{name}}}" }{{{separator}}}{{/pySdk.authorNames}}]

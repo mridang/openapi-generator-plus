@@ -143,6 +143,33 @@ public final class PythonSdkView {
         return !has("licenseIsSpdx");
     }
 
+    /** The license line of the manifest for an SPDX identifier, or none. */
+    public String licenseLine() {
+        return has("licenseIsSpdx") ? "license = \"" + text("licenseId") + "\"" : "";
+    }
+
+    /** The license line of the manifest for a license file, or none. */
+    public String fileLicenseLine() {
+        return fileLicense() ? "license = {file = \"LICENSE\"}" : "";
+    }
+
+    /** The server-variable name that the server module imports, or none when there are no variables. */
+    public String serverVariableImport() {
+        return has("hasAnyServerVariables") ? ", ServerVariable" : "";
+    }
+
+    /** The test directory of the type-check target, or none when the SDK has no generated tests. */
+    public String typecheckTestsText() {
+        return has("generateTests")
+                ? " test/ $(if $(shell find spec -name '*.py' -print -quit 2>/dev/null),spec/)"
+                : "";
+    }
+
+    /** The export of the HTTP signing configuration in the package list, with its line break, or none. */
+    public String httpSigningExportLine() {
+        return has("hasHttpSignatureMethods") ? "'HttpSigningConfiguration',\n    " : "";
+    }
+
 
     /** The authors, each with the separator that follows it. */
     public List<Map<String, Object>> authorNames() {
@@ -183,6 +210,7 @@ public final class PythonSdkView {
             final boolean variables = OptionalBlock.isSet(row.get("hasVariables"));
             row.put("pyWithVariables", OptionalBlock.when(variables));
             row.put("pyWithoutVariables", OptionalBlock.when(!variables));
+        row.put("pyWithoutVariablesText", variables ? "" : "variables={},");
             final List<Map<String, Object>> rows = new ArrayList<>();
             final Object declared = row.get("serverVariables");
             for (final Object variable : declared instanceof List ? (List<?>) declared : List.of()) {

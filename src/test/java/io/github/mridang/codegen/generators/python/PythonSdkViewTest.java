@@ -256,4 +256,23 @@ class PythonSdkViewTest {
         data.put("roundTripModels", data.get("models"));
         assertEquals(List.of("Pet"), view.roundTripNames());
     }
+
+    @Test
+    void theManifestServerAndTypecheckTextsFollowTheirFlags() {
+        assertEquals("license = {file = \"LICENSE\"}", view.fileLicenseLine());
+        assertEquals("", view.licenseLine());
+        data.put("licenseIsSpdx", true);
+        data.put("licenseId", "MIT");
+        assertEquals("license = \"MIT\"", view.licenseLine());
+        assertEquals("", view.fileLicenseLine());
+        assertEquals("", view.serverVariableImport());
+        data.put("hasAnyServerVariables", true);
+        assertEquals(", ServerVariable", view.serverVariableImport());
+        assertEquals("", view.typecheckTestsText());
+        data.put("generateTests", true);
+        assertEquals(" test/ $(if $(shell find spec -name '*.py' -print -quit 2>/dev/null),spec/)", view.typecheckTestsText());
+        assertEquals("", view.httpSigningExportLine());
+        data.put("hasHttpSignatureMethods", true);
+        assertEquals("'HttpSigningConfiguration',\n    ", view.httpSigningExportLine());
+    }
 }

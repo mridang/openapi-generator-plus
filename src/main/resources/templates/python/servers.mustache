@@ -17,7 +17,7 @@ For servers with variables, pass overrides::
 
 from typing import Tuple
 
-from {{packageName}}.server_configuration import ServerConfiguration{{#decided.clientWhen.hasAnyServerVariables}}, ServerVariable{{/decided.clientWhen.hasAnyServerVariables}}
+from {{packageName}}.server_configuration import ServerConfiguration{{{pySdk.serverVariableImport}}}
 
 
 {{#pySdk.servers}}
@@ -30,7 +30,7 @@ SERVER_{{serverIndex}}: ServerConfiguration = ServerConfiguration(
             description={{{pyDescriptionOrNone}}},
             enum_values=({{#pyEnumValues}}{{{literal}}},{{{separator}}}{{/pyEnumValues}}),
         ),
-{{/pyVariables}}    },{{/pyWithVariables}}{{#pyWithoutVariables}}variables={},{{/pyWithoutVariables}}
+{{/pyVariables}}    },{{/pyWithVariables}}{{{pyWithoutVariablesText}}}
     name={{{pyNameOrNone}}},
 )
 """Server {{serverIndex}}: {{{serverUrl}}}{{#pyDescribed}}

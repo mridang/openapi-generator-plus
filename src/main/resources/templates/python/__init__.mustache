@@ -57,8 +57,7 @@ __all__ = [
     'SerializationException',
     'OAuth2ServerException',
     'OAuth2TokenException',
-    {{#decided.clientWhen.hasHttpSignatureMethods}}'HttpSigningConfiguration',
-    {{/decided.clientWhen.hasHttpSignatureMethods}}{{#pySdk.modelExports}}'{{classname}}',{{#pyMore}}
+    {{{pySdk.httpSigningExportLine}}}{{#pySdk.modelExports}}'{{classname}}',{{#pyMore}}
     {{/pyMore}}{{/pySdk.modelExports}}
 ]
 
