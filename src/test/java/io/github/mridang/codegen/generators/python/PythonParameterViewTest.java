@@ -57,6 +57,19 @@ class PythonParameterViewTest {
     }
 
     @Test
+    void theEmptyChecksAndFormValueNameTheParameter() {
+        final CodegenParameter parameter = query();
+        parameter.paramName = "limit";
+        parameter.isString = true;
+        assertEquals(" or limit == ''", of(parameter).emptyCheck());
+        assertEquals(" or options.limit == ''", of(parameter).optionEmptyCheck());
+        assertEquals("options.limit", of(parameter).formValueText());
+        parameter.isString = false;
+        assertEquals("", of(parameter).emptyCheck());
+        assertEquals("", of(parameter).optionEmptyCheck());
+    }
+
+    @Test
     void theReservedAndFormatArgumentsAreDecidedValues() {
         final CodegenParameter parameter = query();
         assertEquals("False", of(parameter).reservedText());
@@ -105,8 +118,6 @@ class PythonParameterViewTest {
         assertEquals(NO, view.when().getOrDefault("cookieStyleFlag", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("formField", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("formStyledFlag", java.util.List.of()));
-        assertEquals(YES, view.when().getOrDefault("formPlainValue", java.util.List.of()));
-        assertEquals(NO, view.when().getOrDefault("formReservedValue", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("partUntyped", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("partTyped", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("partEncodedFlag", java.util.List.of()));

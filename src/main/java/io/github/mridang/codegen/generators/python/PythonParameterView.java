@@ -233,12 +233,21 @@ public final class PythonParameterView {
         return decided(d -> OptionalBlock.isSet(d.partEncoded()));
     }
 
-    public boolean formReservedValue() {
-        return decided(d -> OptionalBlock.isSet(d.formAllowReserved()));
+    /** The check that a required string parameter adds to its None check, or nothing. */
+    public String emptyCheck() {
+        return stringChecks() ? " or " + parameter.paramName + " == ''" : "";
     }
 
-    public boolean formPlainValue() {
-        return !decided(d -> OptionalBlock.isSet(d.formAllowReserved()));
+    /** The same check on the options object that carries the parameter, or nothing. */
+    public String optionEmptyCheck() {
+        return stringChecks() ? " or options." + parameter.paramName + " == ''" : "";
+    }
+
+    /** The expression that a form value is sent as: its reserved-character form, or the value itself. */
+    public String formValueText() {
+        return decided(d -> OptionalBlock.isSet(d.formAllowReserved()))
+                ? "ValueSerializer.maybe_allow_reserved(options." + parameter.paramName + ", True)"
+                : "options." + parameter.paramName;
     }
 
     public boolean partTyped() {

@@ -1,6 +1,6 @@
 {{#pathParams}}
 {{#vendorExtensions.py.when.requiredFlag}}
-        if {{paramName}} is None{{#vendorExtensions.py.when.stringChecks}} or {{paramName}} == ''{{/vendorExtensions.py.when.stringChecks}}:
+        if {{paramName}} is None{{{vendorExtensions.py.emptyCheck}}}:
             raise ValueError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
 
 {{/vendorExtensions.py.when.requiredFlag}}
@@ -14,33 +14,33 @@
 {{/vendorExtensions.py.bodies}}
 {{#queryParams}}
 {{#vendorExtensions.py.when.requiredNullableChecks}}
-        if options is None{{#vendorExtensions.py.when.stringChecks}} or options.{{paramName}} == ''{{/vendorExtensions.py.when.stringChecks}}:
+        if options is None{{{vendorExtensions.py.optionEmptyCheck}}}:
             raise ValueError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
 
 {{/vendorExtensions.py.when.requiredNullableChecks}}
 {{#vendorExtensions.py.when.requiredValueChecks}}
-        if options is None or options.{{paramName}} is None{{#vendorExtensions.py.when.stringChecks}} or options.{{paramName}} == ''{{/vendorExtensions.py.when.stringChecks}}:
+        if options is None or options.{{paramName}} is None{{{vendorExtensions.py.optionEmptyCheck}}}:
             raise ValueError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
 
 {{/vendorExtensions.py.when.requiredValueChecks}}
 {{/queryParams}}
 {{#headerParams}}
 {{#vendorExtensions.py.when.requiredFlag}}
-        if options is None or options.{{paramName}} is None{{#vendorExtensions.py.when.stringChecks}} or options.{{paramName}} == ''{{/vendorExtensions.py.when.stringChecks}}:
+        if options is None or options.{{paramName}} is None{{{vendorExtensions.py.optionEmptyCheck}}}:
             raise ValueError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
 
 {{/vendorExtensions.py.when.requiredFlag}}
 {{/headerParams}}
 {{#formParams}}
 {{#vendorExtensions.py.when.requiredFlag}}
-        if options is None or options.{{paramName}} is None{{#vendorExtensions.py.when.stringChecks}} or options.{{paramName}} == ''{{/vendorExtensions.py.when.stringChecks}}:
+        if options is None or options.{{paramName}} is None{{{vendorExtensions.py.optionEmptyCheck}}}:
             raise ValueError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
 
 {{/vendorExtensions.py.when.requiredFlag}}
 {{/formParams}}
 {{#cookieParams}}
 {{#vendorExtensions.py.when.requiredFlag}}
-        if options is None or options.{{paramName}} is None{{#vendorExtensions.py.when.stringChecks}} or options.{{paramName}} == ''{{/vendorExtensions.py.when.stringChecks}}:
+        if options is None or options.{{paramName}} is None{{{vendorExtensions.py.optionEmptyCheck}}}:
             raise ValueError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
 
 {{/vendorExtensions.py.when.requiredFlag}}
@@ -144,7 +144,7 @@
 {{/vendorExtensions.py.when.formStyledFlag}}
 {{#vendorExtensions.py.when.formField}}
         {{{vendorExtensions.decided.paramText.formGuard}}}
-            body['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.py.when.partEncodedFlag}}ValueSerializer.encoded_part({{/vendorExtensions.py.when.partEncodedFlag}}{{#vendorExtensions.py.when.formReservedValue}}ValueSerializer.maybe_allow_reserved(options.{{paramName}}, True){{/vendorExtensions.py.when.formReservedValue}}{{#vendorExtensions.py.when.formPlainValue}}options.{{paramName}}{{/vendorExtensions.py.when.formPlainValue}}{{#vendorExtensions.py.when.partEncodedFlag}}, {{#vendorExtensions.py.when.partTyped}}'{{{vendorExtensions.param.partContentType}}}'{{/vendorExtensions.py.when.partTyped}}{{#vendorExtensions.py.when.partUntyped}}None{{/vendorExtensions.py.when.partUntyped}}, { {{#vendorExtensions.py.partHeaders}}'{{name}}': '{{{value}}}'{{{separator}}}{{/vendorExtensions.py.partHeaders}} }, {{{vendorExtensions.py.partNestedLiteral}}}){{/vendorExtensions.py.when.partEncodedFlag}}
+            body['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.py.when.partEncodedFlag}}ValueSerializer.encoded_part({{/vendorExtensions.py.when.partEncodedFlag}}{{{vendorExtensions.py.formValueText}}}{{#vendorExtensions.py.when.partEncodedFlag}}, {{#vendorExtensions.py.when.partTyped}}'{{{vendorExtensions.param.partContentType}}}'{{/vendorExtensions.py.when.partTyped}}{{#vendorExtensions.py.when.partUntyped}}None{{/vendorExtensions.py.when.partUntyped}}, { {{#vendorExtensions.py.partHeaders}}'{{name}}': '{{{value}}}'{{{separator}}}{{/vendorExtensions.py.partHeaders}} }, {{{vendorExtensions.py.partNestedLiteral}}}){{/vendorExtensions.py.when.partEncodedFlag}}
 {{/vendorExtensions.py.when.formField}}
 {{#vendorExtensions.py.when.dynamicPart}}
         {{{vendorExtensions.decided.paramText.formGuard}}}
