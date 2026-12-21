@@ -133,7 +133,7 @@ func requireScheme{{className}}Credentials(t *testing.T, a *{{package}}.{{classN
 func scheme{{className}}ReadsEveryCredential(t *testing.T) {
 	setSchemeEnvironment(t, scheme{{className}}Variables, scheme{{className}}Fields, "", "")
 
-	a, err := {{package}}.New{{className}}(schemeHost{{#envVars}}, ""{{/envVars}})
+	a, err := {{package}}.New{{className}}(schemeHost{{{blankArguments}}})
 	if err != nil {
 		t.Fatalf("expected the environment to supply every credential, got %v", err)
 	}
@@ -144,7 +144,7 @@ func scheme{{className}}ReadsEveryCredential(t *testing.T) {
 func scheme{{className}}PrefersTheArguments(t *testing.T) {
 	setSchemeEnvironment(t, scheme{{className}}Variables, scheme{{className}}Fields, "", "")
 
-	a, err := {{package}}.New{{className}}(schemeHost{{#envVars}}, schemeArgValue("{{field}}"){{/envVars}})
+	a, err := {{package}}.New{{className}}(schemeHost{{{explicitArguments}}})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -157,7 +157,7 @@ func scheme{{className}}EmptyVariableIsUnset(t *testing.T) {
 		t.Run(variable, func(t *testing.T) {
 			setSchemeEnvironment(t, scheme{{className}}Variables, scheme{{className}}Fields, variable, "empty")
 
-			a, err := {{package}}.New{{className}}(schemeHost{{#envVars}}, schemeArgValue("{{field}}"){{/envVars}})
+			a, err := {{package}}.New{{className}}(schemeHost{{{explicitArguments}}})
 			if err != nil {
 				t.Fatalf("expected the arguments to be used when the variable is empty, got %v", err)
 			}
@@ -172,7 +172,7 @@ func scheme{{className}}RejectsAnEmptyKey(t *testing.T) {
 	for _, variable := range scheme{{className}}Variables {
 		setSchemeEnvironment(t, scheme{{className}}Variables, scheme{{className}}Fields, variable, "unset")
 
-		a, err := {{package}}.New{{className}}(schemeHost{{#envVars}}, ""{{/envVars}})
+		a, err := {{package}}.New{{className}}(schemeHost{{{blankArguments}}})
 		if err == nil {
 			t.Errorf("expected an empty key to be refused at construction for %s", variable)
 		}
@@ -189,7 +189,7 @@ func scheme{{className}}FailsNamingVariable(t *testing.T) {
 			t.Run(scheme{{className}}Fields[i]+"/"+mode, func(t *testing.T) {
 				setSchemeEnvironment(t, scheme{{className}}Variables, scheme{{className}}Fields, variable, mode)
 
-				a, err := {{package}}.New{{className}}(schemeHost{{#envVars}}, ""{{/envVars}})
+				a, err := {{package}}.New{{className}}(schemeHost{{{blankArguments}}})
 
 				requireMissingCredential(t, err, variable)
 				if a != nil {
@@ -211,7 +211,7 @@ func scheme{{className}}FailsByIdentifier(t *testing.T) {
 			t.Run(scheme{{className}}Fields[i]+"/"+mode, func(t *testing.T) {
 				setSchemeEnvironment(t, scheme{{className}}Variables, scheme{{className}}Fields, variable, mode)
 
-				a, err := {{package}}.New{{className}}(schemeHost{{#envVars}}, ""{{/envVars}})
+				a, err := {{package}}.New{{className}}(schemeHost{{{blankArguments}}})
 
 				requireMissingCredential(t, err, variable)
 				if a != nil {
@@ -233,7 +233,7 @@ func scheme{{className}}FailsByMode(t *testing.T) {
 			t.Run(scheme{{className}}Fields[i]+"/"+mode, func(t *testing.T) {
 				setSchemeEnvironment(t, scheme{{className}}Variables, scheme{{className}}Fields, variable, mode)
 
-				a, err := {{package}}.New{{className}}(schemeHost{{#envVars}}, ""{{/envVars}})
+				a, err := {{package}}.New{{className}}(schemeHost{{{blankArguments}}})
 
 				requireMissingCredential(t, err, variable)
 				if a != nil {
@@ -253,7 +253,7 @@ func scheme{{className}}FailsByMode(t *testing.T) {
 func scheme{{className}}ReadsTheEnvironmentOnce(t *testing.T) {
 	setSchemeEnvironment(t, scheme{{className}}Variables, scheme{{className}}Fields, "", "")
 
-	a, err := {{package}}.New{{className}}(schemeHost{{#envVars}}, ""{{/envVars}})
+	a, err := {{package}}.New{{className}}(schemeHost{{{blankArguments}}})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -371,13 +371,13 @@ func TestSchemeAuthenticator_{{className}}WrappersRejectAnEmptyKeyAtConstruction
 func TestSchemeAuthenticator_{{className}}AnAPIKeyIsReadFromTheEnvironmentWhenNoneIsPassedAndAPassedKeyWins(t *testing.T) {
 	setSchemeEnvironment(t, scheme{{className}}Variables, scheme{{className}}Fields, "", "")
 
-	fromEnvironment, err := {{package}}.New{{className}}(schemeHost{{#envVars}}, ""{{/envVars}})
+	fromEnvironment, err := {{package}}.New{{className}}(schemeHost{{{blankArguments}}})
 	if err != nil {
 		t.Fatalf("expected the environment to supply the key, got %v", err)
 	}
 	requireScheme{{className}}Credentials(t, fromEnvironment, schemeEnvValue)
 
-	passed, err := {{package}}.New{{className}}(schemeHost{{#envVars}}, schemeArgValue("{{field}}"){{/envVars}})
+	passed, err := {{package}}.New{{className}}(schemeHost{{{explicitArguments}}})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -389,7 +389,7 @@ func TestSchemeAuthenticator_{{className}}AnAPIKeyIsReadFromTheEnvironmentWhenNo
 func TestSchemeAuthenticator_{{className}}GeneratedAPIKeySchemeWrappersMaskTheKeyInTheirDebugOutput(t *testing.T) {
 	setSchemeEnvironment(t, scheme{{className}}Variables, scheme{{className}}Fields, "", "")
 
-	a, err := {{package}}.New{{className}}(schemeHost{{#envVars}}, ""{{/envVars}})
+	a, err := {{package}}.New{{className}}(schemeHost{{{blankArguments}}})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -481,7 +481,7 @@ func TestSchemeAuthenticator_{{className}}ASchemeAuthenticatorFailsAtConstructio
 		t.Run(scheme{{className}}Fields[i], func(t *testing.T) {
 			setSchemeEnvironment(t, scheme{{className}}Variables, scheme{{className}}Fields, variable, "empty")
 
-			a, err := {{package}}.New{{className}}(schemeHost{{#envVars}}, ""{{/envVars}})
+			a, err := {{package}}.New{{className}}(schemeHost{{{blankArguments}}})
 
 			requireMissingCredential(t, err, variable)
 			if a != nil {
@@ -494,7 +494,7 @@ func TestSchemeAuthenticator_{{className}}ASchemeAuthenticatorFailsAtConstructio
 // A per-scheme basic wrapper emits the same Authorization header as the base authenticator it wraps.
 // bhv: authbasic019
 func TestSchemeAuthenticator_{{className}}GeneratedBasicSchemeWrappersEmitTheSameBasicHeaderAsTheBaseAuthenticator(t *testing.T) {
-	a, err := {{package}}.New{{className}}(schemeHost{{#envVars}}, schemeArgValue("{{field}}"){{/envVars}})
+	a, err := {{package}}.New{{className}}(schemeHost{{{explicitArguments}}})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -576,7 +576,7 @@ func TestSchemeAuthenticator_ASchemeWrapperWithNoTokenFromItsArgumentOrEnvironme
 	t.Run("{{className}}", func(t *testing.T) {
 		setSchemeEnvironment(t, scheme{{className}}Variables, scheme{{className}}Fields, "*", "")
 
-		if _, err := {{package}}.New{{className}}(schemeHost{{#envVars}}, ""{{/envVars}}); err == nil {
+		if _, err := {{package}}.New{{className}}(schemeHost{{{blankArguments}}}); err == nil {
 			t.Error("expected an error when no token is passed or set in the environment")
 		}
 	})
@@ -591,7 +591,7 @@ func TestSchemeAuthenticator_WhenACredentialIsFoundNowhereTheErrorNamesTheVariab
 	t.Run("{{className}}", func(t *testing.T) {
 		setSchemeEnvironment(t, scheme{{className}}Variables, scheme{{className}}Fields, "*", "")
 
-		_, err := {{package}}.New{{className}}(schemeHost{{#envVars}}, ""{{/envVars}})
+		_, err := {{package}}.New{{className}}(schemeHost{{{blankArguments}}})
 		requireMissingCredential(t, err, scheme{{className}}Variables[0])
 	})
 {{/schemes}}
