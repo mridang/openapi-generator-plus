@@ -628,10 +628,23 @@ final class RubyOperationValues {
      */
     static String valueExpression(final String paramName, final String module, final boolean base64,
             final boolean uuid, final boolean safeNav) {
+        return encodedValue("options" + (safeNav ? "&" : "") + "." + paramName, module, base64, uuid);
+    }
+
+    /**
+     * Wraps a value read by the given expression in its base64 or UUID encoding, as a call prints it.
+     *
+     * @param read the expression that reads the value
+     * @param module the module name of the generated gem
+     * @param base64 whether the value is base64 encoded
+     * @param uuid whether the value is validated as a UUID
+     * @return the expression
+     */
+    static String encodedValue(final String read, final String module, final boolean base64, final boolean uuid) {
         final String prefix = "::" + module + "::";
         return (base64 ? prefix + "ObjectSerializer.encode_base64_param(" : "")
                 + (uuid ? prefix + "ObjectSerializer.validate_uuid(" : "")
-                + "options" + (safeNav ? "&" : "") + "." + paramName
+                + read
                 + (base64 || uuid ? ")" : "");
     }
 
@@ -686,6 +699,7 @@ final class RubyOperationValues {
         final boolean safeNav = parameter.isFormParam && parameter.required;
         view.put("valueExpression", valueExpression(Objects.toString(parameter.paramName, ""), module, base64, uuid,
                 safeNav));
+        view.put("pathValue", encodedValue(Objects.toString(parameter.paramName, ""), module, base64, uuid));
         view.put("cookieValue", cookieValue(parameter, module, decided, Objects.toString(parameter.style, "")));
         view.put("contentValues", when(decided.queryContent()));
         view.put("styledValues", when(!decided.queryContent()));

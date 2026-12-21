@@ -516,6 +516,25 @@ class RubyOperationValuesTest {
     }
 
     @Test
+    void aPathValueIsWrappedFromTheBareParameterNotTheOptions() {
+        final CodegenParameter bytes = new CodegenParameter();
+        bytes.isPathParam = true;
+        bytes.isByteArray = true;
+        assertEquals("::Opigen::Client::ObjectSerializer.encode_base64_param(tag)",
+                parameter(bytes).get("pathValue"));
+
+        final CodegenParameter uuid = new CodegenParameter();
+        uuid.isPathParam = true;
+        uuid.isUuid = true;
+        assertEquals("::Opigen::Client::ObjectSerializer.validate_uuid(tag)",
+                parameter(uuid).get("pathValue"));
+
+        final CodegenParameter plain = new CodegenParameter();
+        plain.isPathParam = true;
+        assertEquals("tag", parameter(plain).get("pathValue"));
+    }
+
+    @Test
     void aRequiredParameterIsCheckedAndAStringAlsoForEmptiness() {
         final CodegenParameter parameter = new CodegenParameter();
         parameter.required = true;
