@@ -768,7 +768,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.ex.when.optionalParameterNotes}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.ex.when.optionalParameterNotes}}.
 {{/vendorExtensions.ex.when.optionsDocs}}
   
-    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings `:idle_timeout`{{#vendorExtensions.ex.when.opStreamsSse}}, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`{{/vendorExtensions.ex.when.opStreamsSse}}, `:max_event_bytes`.{{#vendorExtensions.ex.when.serverOverrides}} Supports `:server` (per-call server override).{{/vendorExtensions.ex.when.serverOverrides}}{{#vendorExtensions.ex.when.opHasMultipleConsumes}} Supports `:content_type`.{{/vendorExtensions.ex.when.opHasMultipleConsumes}}
+    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings {{{vendorExtensions.ex.streamOptionsDoc}}}
 {{#vendorExtensions.ex.when.opHasOperationExamples}}
 
 {{/vendorExtensions.ex.when.opHasOperationExamples}}
@@ -804,7 +804,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   @impl true
   def {{operationId}}_stream(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
     _ =
-      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token, :idle_timeout, :max_event_bytes{{#vendorExtensions.ex.when.opStreamsSse}}, :max_reconnects, :reconnect_delay, :last_event_id{{/vendorExtensions.ex.when.opStreamsSse}}{{#vendorExtensions.ex.when.serverOverrides}}, :server{{/vendorExtensions.ex.when.serverOverrides}}{{#vendorExtensions.ex.when.opHasMultipleConsumes}}, :content_type{{/vendorExtensions.ex.when.opHasMultipleConsumes}}])
+      Keyword.validate!(opts, [{{{vendorExtensions.ex.streamValidateKeys}}}])
 
 {{#vendorExtensions.ex.when.opStreamsSse}}
     {{moduleName}}.SseStream.open(
@@ -813,7 +813,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       decoder: {{{vendorExtensions.ex.typedDataDecoder}}},
       terminator: {{{vendorExtensions.ex.terminator}}},
       has_body: {{{vendorExtensions.ex.hasBody}}},
-      single_use_body: {{#vendorExtensions.ex.when.reusableBodies}}false{{/vendorExtensions.ex.when.reusableBodies}}{{#vendorExtensions.ex.opt.singleUseBodies}}{{moduleName}}.BodySource.single_use?({{{paramName}}}){{/vendorExtensions.ex.opt.singleUseBodies}},
+      single_use_body: {{{vendorExtensions.ex.singleUseBody}}},
       api_client: api.api_client
     )
 {{/vendorExtensions.ex.when.opStreamsSse}}
@@ -821,8 +821,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     {{moduleName}}.JsonLinesStream.open(
       fn request_opts -> {{operationId}}_open(api{{{vendorExtensions.elixirText.argNames}}}, request_opts) end,
       opts,
-      decoder: {{{vendorExtensions.ex.typedLineDecoder}}}{{#vendorExtensions.ex.when.opStreamRecordSeparated}},
-      record_separated: true{{/vendorExtensions.ex.when.opStreamRecordSeparated}}
+      decoder: {{{vendorExtensions.ex.jsonLinesDecoder}}}
     )
 {{/vendorExtensions.ex.when.opStreamsJsonLines}}
   end

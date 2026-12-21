@@ -21,6 +21,11 @@ import org.openapitools.codegen.CodegenParameter;
  */
 public final class ElixirOperationBlocks {
 
+    /** The keys a stream operation takes on top of the per-call settings, as the signature lists them. */
+    private static final String SSE_KEYS = ", :max_reconnects, :reconnect_delay, :last_event_id";
+    /** The same keys as the options documentation names them. */
+    private static final String SSE_KEYS_DOC = ", `:max_reconnects`, `:reconnect_delay`, `:last_event_id`";
+
     private final CodegenOperation op;
     private final DecidedOperationView view;
     private final Map<?, ?> decorators;
@@ -562,6 +567,49 @@ public final class ElixirOperationBlocks {
 
     public boolean reusableBodies() {
         return bodyParameter() == null;
+    }
+
+    /** The single_use_body option of a stream request: false when no body is sent, else the test of the body. */
+    public String singleUseBody() {
+        final CodegenParameter body = bodyParameter();
+        return body == null ? "false" : escaped(moduleName) + ".BodySource.single_use?(" + body.paramName + ")";
+    }
+
+    /** The keyword keys a stream operation validates, in the order its signature lists them. */
+    public String streamValidateKeys() {
+        final StringBuilder keys = new StringBuilder(
+                ":timeout, :headers, :max_retries, :raw_query, :cancellation_token, :idle_timeout, :max_event_bytes");
+        if (isSet(view.opStreamsSse())) {
+            keys.append(SSE_KEYS);
+        }
+        if (serverOverrides()) {
+            keys.append(", :server");
+        }
+        if (isSet(view.opHasMultipleConsumes())) {
+            keys.append(", :content_type");
+        }
+        return keys.toString();
+    }
+
+    /** The end of the opts documentation of a stream operation: the stream settings and the optional per-call ones. */
+    public String streamOptionsDoc() {
+        final StringBuilder doc = new StringBuilder("`:idle_timeout`");
+        if (isSet(view.opStreamsSse())) {
+            doc.append(SSE_KEYS_DOC);
+        }
+        doc.append(", `:max_event_bytes`.");
+        if (serverOverrides()) {
+            doc.append(" Supports `:server` (per-call server override).");
+        }
+        if (isSet(view.opHasMultipleConsumes())) {
+            doc.append(" Supports `:content_type`.");
+        }
+        return doc.toString();
+    }
+
+    /** The decoder option of a JSON Lines stream, with the record separator option when it reads records. */
+    public String jsonLinesDecoder() {
+        return typedLineDecoder() + (isSet(view.opStreamRecordSeparated()) ? ",\n      record_separated: true" : "");
     }
 
     /** One refusal of a missing required parameter. */

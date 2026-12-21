@@ -10,6 +10,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenServer;
 
 class ElixirOperationBlocksTest {
 
@@ -320,5 +321,44 @@ class ElixirOperationBlocksTest {
                 "%{named: %{\"b\" => {\"text/plain\", []}}, prefix: [], item: nil}",
                 ElixirOperationBlocks.nestedExpression(java.util.Map.of("named", named)));
         org.junit.jupiter.api.Assertions.assertEquals("nil", ElixirOperationBlocks.nestedExpression(null));
+    }
+
+    @Test
+    void aStreamValidatesOnlyTheOptionsItTakes() {
+        final String base = ":timeout, :headers, :max_retries, :raw_query, :cancellation_token, :idle_timeout, "
+                + ":max_event_bytes";
+        assertThat(blocks().streamValidateKeys()).isEqualTo(base);
+        decided.put("streamsSse", true);
+        op.servers = List.of(new CodegenServer());
+        decided.put("hasMultipleConsumes", true);
+        assertThat(blocks().streamValidateKeys()).isEqualTo(base
+                + ", :max_reconnects, :reconnect_delay, :last_event_id, :server, :content_type");
+    }
+
+    @Test
+    void theStreamOptionsDocumentationNamesTheSameOptions() {
+        assertThat(blocks().streamOptionsDoc()).isEqualTo("`:idle_timeout`, `:max_event_bytes`.");
+        decided.put("streamsSse", true);
+        op.servers = List.of(new CodegenServer());
+        decided.put("hasMultipleConsumes", true);
+        assertThat(blocks().streamOptionsDoc()).isEqualTo("`:idle_timeout`, `:max_reconnects`, `:reconnect_delay`, "
+                + "`:last_event_id`, `:max_event_bytes`. Supports `:server` (per-call server override). "
+                + "Supports `:content_type`.");
+    }
+
+    @Test
+    void theSingleUseBodyIsTestedOnlyWhenThereIsABody() {
+        assertThat(blocks().singleUseBody()).isEqualTo("false");
+        final CodegenParameter body = new CodegenParameter();
+        body.paramName = "body";
+        op.bodyParam = body;
+        assertThat(blocks().singleUseBody()).isEqualTo("Sdk.BodySource.single_use?(body)");
+    }
+
+    @Test
+    void theJsonLinesDecoderNamesTheRecordSeparatorOnlyWhenItReadsRecords() {
+        assertThat(blocks().jsonLinesDecoder()).isEqualTo("nil");
+        decided.put("streamRecordSeparated", true);
+        assertThat(blocks().jsonLinesDecoder()).isEqualTo("nil,\n      record_separated: true");
     }
 }
