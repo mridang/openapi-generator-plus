@@ -6,4 +6,4 @@
 {{#vendorExtensions.kt.deprecated}}
     @Deprecated("This operation is deprecated.")
 {{/vendorExtensions.kt.deprecated}}
-    fun {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullDefault}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.requestContentParameter}}}):{{{vendorExtensions.op.pagination.paginatorType}}}
+    fun {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullDefault}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.requestContentParameter}}}): {{{vendorExtensions.op.pagination.paginatorType}}}
