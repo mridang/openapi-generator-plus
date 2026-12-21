@@ -238,7 +238,7 @@ extension {{modelName}}: CustomReflectable {
             self,
             children: [
 {{#storedFields}}
-                (label: "{{name}}", value: {{#when.redacted}}"***" as Any{{/when.redacted}}{{#unless.redacted}}{{name}} as Any{{/unless.redacted}}),
+                (label: "{{name}}", value: {{{mirroredValue}}}),
 {{/storedFields}}
             ],
             displayStyle: .struct)

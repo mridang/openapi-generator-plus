@@ -54,6 +54,15 @@ public final class SwiftFieldView {
         return field.name();
     }
 
+    /** The value a mirror shows for the property: its name, or the mask when the property is redacted. */
+    public String mirroredValue() {
+        return mirroredValue(field.redacted(), field.name());
+    }
+
+    static String mirroredValue(boolean redacted, String name) {
+        return redacted ? "\"***\" as Any" : name + " as Any";
+    }
+
     /** The declared type of the property. */
     public String typeText() {
         return field.typeText();

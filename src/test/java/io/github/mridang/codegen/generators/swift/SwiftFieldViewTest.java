@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.swift;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Method;
@@ -8,6 +9,12 @@ import org.junit.jupiter.api.Test;
 
 /** The choices of a field view are exercised end to end by the goldens; this pins their contract. */
 class SwiftFieldViewTest {
+
+    @Test
+    void aRedactedPropertyMirrorsItsMask() {
+        assertEquals("\"***\" as Any", SwiftFieldView.mirroredValue(true, "password"));
+        assertEquals("name as Any", SwiftFieldView.mirroredValue(false, "name"));
+    }
 
     @Test
     void everyChoiceIsAListATemplateLoopsOver() {
