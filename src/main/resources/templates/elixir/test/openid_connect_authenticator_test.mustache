@@ -272,7 +272,7 @@ defmodule {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticatorTest do
         end
 
       # A wrong call order is not an SDK error.
-      refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
+      refute {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(err)
     end
 
     # OIDC discovery is an HTTP call like any other: a 404 is a NotFoundException,

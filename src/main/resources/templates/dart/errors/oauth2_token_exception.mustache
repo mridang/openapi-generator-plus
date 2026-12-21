@@ -7,7 +7,7 @@ import '{{errorPrefixSnake}}_exception.dart';
 /// represents any non-2xx answer) so callers can recover differently —
 /// typically a malformed-server-response bug needs operator attention rather
 /// than a client-side retry.
-class OAuth2TokenException extends {{errorPrefix}}Exception {
+class OAuth2TokenException extends {{rootErrorClassName}} {
   /// The detail message.
   @override
   final String message;

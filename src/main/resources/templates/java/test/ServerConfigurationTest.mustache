@@ -5,7 +5,7 @@ package {{invokerPackage}};
 import org.junit.jupiter.api.DisplayName;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import {{invokerPackage}}.errors.{{errorPrefix}}Exception;
+import {{invokerPackage}}.errors.{{rootErrorClassName}};
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -92,7 +92,7 @@ class ServerConfigurationTest {
                 IllegalArgumentException.class,
                 () -> config.getUrl(Map.of("env", "dev")));
         // A server variable outside its enum is a caller mistake, not an SDK error.
-        assertFalse(((Object) ex) instanceof {{errorPrefix}}Exception);
+        assertFalse(((Object) ex) instanceof {{rootErrorClassName}});
         assertEquals(
                 "Invalid value 'dev' for server variable 'env'. Allowed values: [prod, staging]",
                 ex.getMessage());

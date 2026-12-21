@@ -26,7 +26,7 @@ __all__ = [
     'TransportOptions',
     'ServerConfiguration',
     'ServerVariable',
-    '{{errorPrefix}}Exception',
+    '{{rootErrorClassName}}',
     'ApiException',
     'ClientException',
     'ServerException',
@@ -89,7 +89,7 @@ from {{packageName}}.call_hook import chain as chain
 from {{packageName}}.transport_options import TransportOptions as TransportOptions
 from {{packageName}}.server_configuration import ServerConfiguration as ServerConfiguration
 from {{packageName}}.server_configuration import ServerVariable as ServerVariable
-from {{packageName}}.errors import {{errorPrefix}}Exception as {{errorPrefix}}Exception
+from {{packageName}}.errors import {{rootErrorClassName}} as {{rootErrorClassName}}
 from {{packageName}}.errors import ApiException as ApiException
 from {{packageName}}.errors import ClientException as ClientException
 from {{packageName}}.errors import ServerException as ServerException

@@ -9,7 +9,7 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
-import {{invokerPackage}}.errors.{{errorPrefix}}Exception
+import {{invokerPackage}}.errors.{{rootErrorClassName}}
 
 class TransportOptionsTest {
 
@@ -210,7 +210,7 @@ class TransportOptionsTest {
                 TransportOptions.builder().proxy("not a valid url ^%$").build()
             }
             // A bad proxy URL is a configuration mistake, not an SDK error.
-            assertFalse({{errorPrefix}}Exception::class.java.isInstance(ex))
+            assertFalse({{rootErrorClassName}}::class.java.isInstance(ex))
         }
 
         @Test

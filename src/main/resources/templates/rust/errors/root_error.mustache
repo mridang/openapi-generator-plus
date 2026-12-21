@@ -41,7 +41,7 @@ use crate::errors::{{snakeName}}::{{className}};
 /// Branded root of the SDK error hierarchy.
 ///
 /// Rust has no class inheritance, so the "every SDK-thrown error is a
-/// `{{errorPrefix}}Exception`" relationship that the OO SDKs express via a base class is
+/// `{{rootErrorClassName}}`" relationship that the OO SDKs express via a base class is
 /// modelled here as a marker trait. Every error type this client produces —
 /// the transport/API root [`ApiException`] and its per-status wrappers
 /// ([`ClientException`]/[`ServerException`] and the concrete 4xx/5xx types,
@@ -49,22 +49,22 @@ use crate::errors::{{snakeName}}::{{className}};
 /// [`ResponseTooLargeException`] for a buffered body past the size limit), the
 /// pattern-matching [`ApiErrorKind`] view, the (de)serialization
 /// [`SerializationException`], the [`PaginationException`] of a list that cannot be followed, and the token-endpoint [`OAuth2ServerException`] and
-/// [`OAuth2TokenException`] — has an explicit `impl {{errorPrefix}}Exception`, so a single
-/// `&dyn {{errorPrefix}}Exception` / `Box<dyn {{errorPrefix}}Exception>` can hold any of them.
+/// [`OAuth2TokenException`] — has an explicit `impl {{rootErrorClassName}}`, so a single
+/// `&dyn {{rootErrorClassName}}` / `Box<dyn {{rootErrorClassName}}>` can hold any of them.
 ///
 /// The trait is implemented *explicitly* (not via a blanket
-/// `impl<T: std::error::Error> {{errorPrefix}}Exception for T`) precisely so it stays
+/// `impl<T: std::error::Error> {{rootErrorClassName}} for T`) precisely so it stays
 /// branded: only the SDK's own error types qualify, mirroring the
-/// `instanceof {{errorPrefix}}Exception` / `except {{errorPrefix}}Exception` check the Node and
+/// `instanceof {{rootErrorClassName}}` / `except {{rootErrorClassName}}` check the Node and
 /// Python SDKs use to tell SDK-originated errors apart from unrelated ones.
 ///
-/// `{{errorPrefix}}Exception` is a supertrait of [`std::error::Error`] (plus `Send + Sync`
-/// for use across threads), so any `&dyn {{errorPrefix}}Exception` already gives you
+/// `{{rootErrorClassName}}` is a supertrait of [`std::error::Error`] (plus `Send + Sync`
+/// for use across threads), so any `&dyn {{rootErrorClassName}}` already gives you
 /// [`std::fmt::Display`], [`std::fmt::Debug`], and
 /// [`std::error::Error::source`] chaining for free.
 ///
 /// ```ignore
-/// fn classify(err: &dyn {{errorPrefix}}Exception) {
+/// fn classify(err: &dyn {{rootErrorClassName}}) {
 ///     // Display + Debug + source() are all available through the supertrait.
 ///     eprintln!("SDK error: {err}");
 ///     let mut cause = std::error::Error::source(err);
@@ -74,41 +74,41 @@ use crate::errors::{{snakeName}}::{{className}};
 ///     }
 /// }
 /// ```
-pub trait {{errorPrefix}}Exception: std::error::Error + Send + Sync {}
+pub trait {{rootErrorClassName}}: std::error::Error + Send + Sync {}
 
-impl {{errorPrefix}}Exception for ApiException {}
-impl {{errorPrefix}}Exception for ApiErrorKind {}
-impl {{errorPrefix}}Exception for ClientException {}
-impl {{errorPrefix}}Exception for ServerException {}
-impl {{errorPrefix}}Exception for BadRequestException {}
-impl {{errorPrefix}}Exception for UnauthorizedException {}
-impl {{errorPrefix}}Exception for ForbiddenException {}
-impl {{errorPrefix}}Exception for NotFoundException {}
-impl {{errorPrefix}}Exception for ConflictException {}
-impl {{errorPrefix}}Exception for UnprocessableEntityException {}
-impl {{errorPrefix}}Exception for TooManyRequestsException {}
-impl {{errorPrefix}}Exception for PaymentRequiredException {}
-impl {{errorPrefix}}Exception for MethodNotAllowedException {}
-impl {{errorPrefix}}Exception for RequestTimeoutException {}
-impl {{errorPrefix}}Exception for GoneException {}
-impl {{errorPrefix}}Exception for PayloadTooLargeException {}
-impl {{errorPrefix}}Exception for UnsupportedMediaTypeException {}
-impl {{errorPrefix}}Exception for LockedException {}
-impl {{errorPrefix}}Exception for NotImplementedException {}
-impl {{errorPrefix}}Exception for BadGatewayException {}
-impl {{errorPrefix}}Exception for ServiceUnavailableException {}
-impl {{errorPrefix}}Exception for GatewayTimeoutException {}
-impl {{errorPrefix}}Exception for InternalServerErrorException {}
-impl {{errorPrefix}}Exception for NetworkException {}
-impl {{errorPrefix}}Exception for NetworkTimeoutException {}
-impl {{errorPrefix}}Exception for StreamException {}
-impl {{errorPrefix}}Exception for ResponseTooLargeException {}
-impl {{errorPrefix}}Exception for SerializationException {}
-impl {{errorPrefix}}Exception for PaginationException {}
-impl {{errorPrefix}}Exception for OAuth2ServerException {}
-impl {{errorPrefix}}Exception for OAuth2TokenException {}
+impl {{rootErrorClassName}} for ApiException {}
+impl {{rootErrorClassName}} for ApiErrorKind {}
+impl {{rootErrorClassName}} for ClientException {}
+impl {{rootErrorClassName}} for ServerException {}
+impl {{rootErrorClassName}} for BadRequestException {}
+impl {{rootErrorClassName}} for UnauthorizedException {}
+impl {{rootErrorClassName}} for ForbiddenException {}
+impl {{rootErrorClassName}} for NotFoundException {}
+impl {{rootErrorClassName}} for ConflictException {}
+impl {{rootErrorClassName}} for UnprocessableEntityException {}
+impl {{rootErrorClassName}} for TooManyRequestsException {}
+impl {{rootErrorClassName}} for PaymentRequiredException {}
+impl {{rootErrorClassName}} for MethodNotAllowedException {}
+impl {{rootErrorClassName}} for RequestTimeoutException {}
+impl {{rootErrorClassName}} for GoneException {}
+impl {{rootErrorClassName}} for PayloadTooLargeException {}
+impl {{rootErrorClassName}} for UnsupportedMediaTypeException {}
+impl {{rootErrorClassName}} for LockedException {}
+impl {{rootErrorClassName}} for NotImplementedException {}
+impl {{rootErrorClassName}} for BadGatewayException {}
+impl {{rootErrorClassName}} for ServiceUnavailableException {}
+impl {{rootErrorClassName}} for GatewayTimeoutException {}
+impl {{rootErrorClassName}} for InternalServerErrorException {}
+impl {{rootErrorClassName}} for NetworkException {}
+impl {{rootErrorClassName}} for NetworkTimeoutException {}
+impl {{rootErrorClassName}} for StreamException {}
+impl {{rootErrorClassName}} for ResponseTooLargeException {}
+impl {{rootErrorClassName}} for SerializationException {}
+impl {{rootErrorClassName}} for PaginationException {}
+impl {{rootErrorClassName}} for OAuth2ServerException {}
+impl {{rootErrorClassName}} for OAuth2TokenException {}
 {{#decided.clientErrorSchemas}}
-impl {{errorPrefix}}Exception for {{className}} {}
+impl {{rootErrorClassName}} for {{className}} {}
 {{/decided.clientErrorSchemas}}
 
 /// The error every operation returns.
@@ -334,7 +334,7 @@ impl std::error::Error for Error {
     }
 }
 
-impl {{errorPrefix}}Exception for Error {}
+impl {{rootErrorClassName}} for Error {}
 
 /// Implements `From<T> for Error` for each SDK error type and the variant
 /// that holds it, so `?` lifts any of them into [`Error`].

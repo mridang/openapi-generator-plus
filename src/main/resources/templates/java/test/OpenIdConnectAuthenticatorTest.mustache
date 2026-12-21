@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import {{invokerPackage}}.ApiClient;
 import {{invokerPackage}}.ApiHttpResponse;
 import {{invokerPackage}}.ObjectSerializer;
-import {{invokerPackage}}.errors.{{errorPrefix}}Exception;
+import {{invokerPackage}}.errors.{{rootErrorClassName}};
 import {{invokerPackage}}.errors.InternalServerErrorException;
 import {{invokerPackage}}.errors.NetworkException;
 import {{invokerPackage}}.errors.NotFoundException;
@@ -241,7 +241,7 @@ class OpenIdConnectAuthenticatorTest {
         InternalServerErrorException ex = assertThrowsExactly(
                 InternalServerErrorException.class, () -> auth.buildAuthorizationUrl(null));
         assertEquals(500, ex.getStatusCode());
-        assertInstanceOf({{errorPrefix}}Exception.class, ex);
+        assertInstanceOf({{rootErrorClassName}}.class, ex);
     }
 
     @Test
@@ -358,7 +358,7 @@ class OpenIdConnectAuthenticatorTest {
         SerializationException ex = assertThrowsExactly(
                 SerializationException.class,
                 () -> auth.buildAuthorizationUrl(null));
-        assertInstanceOf({{errorPrefix}}Exception.class, ex);
+        assertInstanceOf({{rootErrorClassName}}.class, ex);
     }
 
     @Test

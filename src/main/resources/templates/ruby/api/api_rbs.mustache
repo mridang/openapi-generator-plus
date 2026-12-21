@@ -33,7 +33,7 @@ module {{moduleName}}
 {{/vendorExtensions.rubyOp.streamOnlyBlocks}}
 {{#vendorExtensions.rubyOp.callBlocks}}
       def {{operationId}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> {{{vendorExtensions.rbsMethodReturn}}}
-      def {{operationId}}_with_http_info: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
+      def {{vendorExtensions.op.httpInfoName}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
       {{#vendorExtensions.rubyOp.pagedBlocks}}
       def {{vendorExtensions.op.pagesMethodName}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::Paginator[{{{vendorExtensions.op.pagination.rbsItemType}}}, {{{vendorExtensions.op.pagination.rbsPagerCursor}}}]
       {{/vendorExtensions.rubyOp.pagedBlocks}}
@@ -48,7 +48,7 @@ module {{moduleName}}
 {{/vendorExtensions.rubyOp.streamOnlyBlocks}}
 {{#vendorExtensions.rubyOp.callBlocks}}
       def {{operationId}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> {{{vendorExtensions.rbsMethodReturn}}}
-      def {{operationId}}_with_http_info: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
+      def {{vendorExtensions.op.httpInfoName}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
 {{#vendorExtensions.rubyOp.urlPagedBlocks}}
       def {{operationId}}_page: ({{{vendorExtensions.rubyOp.rbsPageUrlArgs}}}) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
 {{/vendorExtensions.rubyOp.urlPagedBlocks}}

@@ -13,7 +13,7 @@ import javax.annotation.Nullable;
  * A failure with no response behind it, such as encoding a request body, has the status code
  * {@code 0} and no response context.
  */
-public class SerializationException extends {{errorPrefix}}Exception {
+public class SerializationException extends {{rootErrorClassName}} {
     @java.io.Serial
     private static final long serialVersionUID = 1L;
 

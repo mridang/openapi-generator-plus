@@ -89,7 +89,7 @@ class {{classname}}Protocol(Protocol):
         """The ``{{operationId}}`` operation."""
         ...
 
-    async def {{operationId}}_with_http_info(
+    async def {{vendorExtensions.op.httpInfoName}}(
         self,
 {{#vendorExtensions.decided.callSignature}}
         {{{decidedSlot.slotText.parameter}}},
@@ -103,11 +103,11 @@ class {{classname}}Protocol(Protocol):
 {{/vendorExtensions.py.when.standard}}
 {{#vendorExtensions.py.when.streamOnly}}
 
-    async def {{operationId}}_stream(
+    async def {{vendorExtensions.op.streamMethodName}}(
         self,
 {{>api/operation_args}}        stream_options: Optional[StreamOptions] = None,
     ) -> {{{returnType}}}:
-        """The ``{{operationId}}_stream`` operation: its {{{vendorExtensions.py.sseText}}}{{{vendorExtensions.py.jsonLinesText}}} as a stream."""
+        """The ``{{vendorExtensions.op.streamMethodName}}`` operation: its {{{vendorExtensions.py.sseText}}}{{{vendorExtensions.py.jsonLinesText}}} as a stream."""
         ...
 {{/vendorExtensions.py.when.streamOnly}}
 {{#vendorExtensions.py.when.paginated}}
@@ -145,7 +145,7 @@ class {{classname}}(BaseApi):
 {{#operation}}
 {{#vendorExtensions.py.when.streamOnly}}
 
-    async def {{operationId}}_stream(
+    async def {{vendorExtensions.op.streamMethodName}}(
         self,
 {{>api/operation_args}}        stream_options: Optional[StreamOptions] = None,
     ) -> {{{returnType}}}:
@@ -271,7 +271,7 @@ class {{classname}}(BaseApi):
             `{{{description}}} <{{{url}}}>`_
 {{/vendorExtensions.py.seeAlso}}
         """
-        result = await self.{{operationId}}_with_http_info(
+        result = await self.{{vendorExtensions.op.httpInfoName}}(
 {{#vendorExtensions.decided.callSignatureNoServer}}
             {{{decidedSlot.slotText.forward}}},
 {{/vendorExtensions.decided.callSignatureNoServer}}
@@ -298,7 +298,7 @@ class {{classname}}(BaseApi):
 {{/vendorExtensions.py.when.returningFlag}}
         return result.data
 
-    async def {{operationId}}_with_http_info(
+    async def {{vendorExtensions.op.httpInfoName}}(
         self,
 {{#vendorExtensions.decided.callSignature}}
         {{{decidedSlot.slotText.parameter}}},

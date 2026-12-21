@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace {{invokerPackage}}\Test;
 
-use {{invokerPackage}}\Api\Options\ListPetCatalogOptions;
-use {{invokerPackage}}\Api\Options\ListPetFeedOptions;
-use {{invokerPackage}}\Api\PetApi;
-use {{invokerPackage}}\Api\StoreApi;
+use {{apiPackage}}\Options\ListPetCatalogOptions;
+use {{apiPackage}}\Options\ListPetFeedOptions;
+use {{apiPackage}}\PetApi;
+use {{apiPackage}}\StoreApi;
 use {{invokerPackage}}\Auth\Authenticator;
 use {{invokerPackage}}\CancellationScope;
 use {{invokerPackage}}\CancellationToken;
@@ -20,9 +20,9 @@ use {{invokerPackage}}\Errors\NetworkTimeoutException;
 use {{invokerPackage}}\Errors\NotFoundException;
 use {{invokerPackage}}\Errors\PaginationException;
 use {{invokerPackage}}\Errors\SerializationException;
-use {{invokerPackage}}\Errors\{{errorPrefix}}Exception;
-use {{invokerPackage}}\Models\Pet;
-use {{invokerPackage}}\Models\PetCatalogPage;
+use {{invokerPackage}}\Errors\{{rootErrorClassName}};
+use {{modelPackage}}\Pet;
+use {{modelPackage}}\PetCatalogPage;
 use {{invokerPackage}}\Page;
 use {{invokerPackage}}\Paginator;
 use {{invokerPackage}}\TransportOptions;
@@ -670,7 +670,7 @@ test('a vendor extension on an operation is read as a hint and the override opti
 })->group('pagination030');
 
 test('a repeated cursor failure is a pagination error and is not a network error or an API error', function (): void {
-    expect(get_parent_class(PaginationException::class))->toBe({{errorPrefix}}Exception::class);
+    expect(get_parent_class(PaginationException::class))->toBe({{rootErrorClassName}}::class);
     $server = RawServer::serve(<<<'PHP'
         replyJson($socket, 200, '{"items":[],"next_cursor":"c1"}');
         PHP);
@@ -678,7 +678,7 @@ test('a repeated cursor failure is a pagination error and is not a network error
     try {
         petNames(pagedApi($server)->listPetCatalogPages(new ListPetCatalogOptions(cursor: 'c1')));
         test()->fail('Expected the repeated cursor to raise');
-    } catch ({{errorPrefix}}Exception $failure) {
+    } catch ({{rootErrorClassName}} $failure) {
         expect($failure)->toBeInstanceOf(PaginationException::class);
         expect($failure)->not->toBeInstanceOf(ApiException::class);
         expect($failure)->not->toBeInstanceOf(NetworkException::class);

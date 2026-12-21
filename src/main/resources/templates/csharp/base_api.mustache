@@ -1005,7 +1005,7 @@ public abstract class BaseApi
             {
                 replayHeaders = await BuildHeadersAsync(true).ConfigureAwait(false);
             }
-            catch ({{errorPrefix}}Exception)
+            catch ({{rootErrorClassName}})
             {
                 /* A failed re-authentication leaves the 401 as it is: the
                    replay is not sent and the first response is reported below. */

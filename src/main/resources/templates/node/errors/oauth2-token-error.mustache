@@ -1,6 +1,6 @@
 {{>api_info}}
 
-import { {{errorPrefix}}Exception } from './{{errorPrefixKebab}}-exception{{importFileExtension}}';
+import { {{rootErrorClassName}} } from './{{errorPrefixKebab}}-exception{{importFileExtension}}';
 
 /**
  * Thrown when the OAuth2 token endpoint returns a 2xx response that cannot
@@ -9,7 +9,7 @@ import { {{errorPrefix}}Exception } from './{{errorPrefixKebab}}-exception{{impo
  * represents non-2xx responses) so callers can recover differently via
  * `instanceof`.
  */
-export class OAuth2TokenException extends {{errorPrefix}}Exception {
+export class OAuth2TokenException extends {{rootErrorClassName}} {
   constructor(message: string) {
     super(message);
     this.name = 'OAuth2TokenException';

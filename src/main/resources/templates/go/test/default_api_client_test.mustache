@@ -1037,9 +1037,9 @@ func TestDefaultApiClient_CloseReleasesUnderlyingClient(t *testing.T) {
 	if !errors.Is(err, ErrClientClosed) {
 		t.Errorf("expected ErrClientClosed, got %v", err)
 	}
-	var root pkgerrors.{{errorPrefix}}Exception
+	var root pkgerrors.{{rootErrorClassName}}
 	if errors.As(err, &root) {
-		t.Errorf("use after close is a caller mistake and must not be a {{errorPrefix}}Exception, got %T", err)
+		t.Errorf("use after close is a caller mistake and must not be a {{rootErrorClassName}}, got %T", err)
 	}
 }
 
