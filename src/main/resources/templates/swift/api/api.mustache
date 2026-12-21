@@ -95,7 +95,7 @@ public final class {{operations.classname}}: BaseApi, {{operations.classname}}Pr
     ///
     /// - Parameters:
 {{#vendorExtensions.swiftView.argumentDocs}}
-    ///   - {{paramName}}: {{#descriptions}}{{{.}}}{{/descriptions}}{{#undescribedPaths}}The {{paramName}} path parameter.{{/undescribedPaths}}{{#undescribedBodies}}The request body.{{/undescribedBodies}}
+    ///   - {{paramName}}: {{{doc}}}
 {{/vendorExtensions.swiftView.argumentDocs}}
 {{#vendorExtensions.swiftView.slotDocs}}
 {{#optionSlots}}
@@ -141,7 +141,7 @@ public final class {{operations.classname}}: BaseApi, {{operations.classname}}Pr
 {{/vendorExtensions.swiftView.exposedExtensions}}
 {{#vendorExtensions.swiftView.when.streamOnly}}
 {{>api/deprecation}}
-    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.when.hasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.swiftView.when.hasMultipleConsumes}}{{vendorExtensions.swiftView.afterSignature}}streamOptions: StreamOptions? = nil) async throws -> {{{returnType}}} {
+    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeParameter}}}{{vendorExtensions.swiftView.afterSignature}}streamOptions: StreamOptions? = nil) async throws -> {{{returnType}}} {
 {{>api/operation_prelude}}
 
 {{#vendorExtensions.swiftView.when.streamsSse}}
@@ -161,8 +161,8 @@ public final class {{operations.classname}}: BaseApi, {{operations.classname}}Pr
 {{/vendorExtensions.swiftView.when.streamOnly}}
 {{#vendorExtensions.swiftView.when.calls}}
 {{>api/deprecation}}
-    public func {{operationId}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.when.hasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.swiftView.when.hasMultipleConsumes}}) async throws{{#vendorExtensions.swiftView.returns}} -> {{{.}}}{{/vendorExtensions.swiftView.returns}} {
-        let result = try await {{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.when.hasMultipleConsumes}}, requestContentType: requestContentType{{/vendorExtensions.swiftView.when.hasMultipleConsumes}})
+    public func {{operationId}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeParameter}}}) async throws{{{vendorExtensions.swiftView.returnClause}}} {
+        let result = try await {{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeArgument}}})
 {{#vendorExtensions.swiftView.returns}}
         guard let data = result.data else {
             throw ApiException(
@@ -182,7 +182,7 @@ public final class {{operations.classname}}: BaseApi, {{operations.classname}}Pr
     /// Performs the {{operationId}} operation and returns the full API result.
 {{>api/operation_doc_throws}}
 {{>api/deprecation}}
-    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.when.hasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.swiftView.when.hasMultipleConsumes}}) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {
+    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeParameter}}}) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {
 {{#vendorExtensions.swiftView.when.pageRequests}}
         return try await {{operationId}}Page({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}, {{/vendorExtensions.swiftView.signature}}pageURL: nil)
     }
@@ -200,8 +200,8 @@ public final class {{operations.classname}}: BaseApi, {{operations.classname}}Pr
             switch response.statusCode {
 {{#vendorExtensions.swiftView.successResponses}}
             case {{statusCode}}:
-                return try ObjectSerializer.deserialize(response.body, as: {{{returnType}}}{{#tuples}}TupleBox{{/tuples}}.self)
-                    .map {{#tuples}}{ $0.value }.map {{/tuples}}{ {{{vendorExtensions.op.successUnionType}}}($0) }
+                return try ObjectSerializer.deserialize(response.body, as: {{{decodedType}}}.self)
+                    .map {{{unionMap}}}
 {{/vendorExtensions.swiftView.successResponses}}
             default:
                 /* An undeclared success status takes the first success schema that
@@ -209,7 +209,7 @@ public final class {{operations.classname}}: BaseApi, {{operations.classname}}Pr
                 var lastError: Error?
 {{#vendorExtensions.swiftView.successResponses}}
                 do {
-                    if let value = try ObjectSerializer.deserialize(response.body, as: {{{returnType}}}{{#tuples}}TupleBox{{/tuples}}.self){{#tuples}}?.value{{/tuples}} {
+                    if let value = try ObjectSerializer.deserialize(response.body, as: {{{decodedType}}}.self){{{tupleValue}}} {
                         return {{{vendorExtensions.op.successUnionType}}}(value)
                     }
                 } catch {

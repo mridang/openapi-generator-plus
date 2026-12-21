@@ -17,6 +17,19 @@ class SwiftFieldViewTest {
     }
 
     @Test
+    void anInitialiserParameterDefaultsToItsSchemaDefaultThenToNilWhenOptional() {
+        assertEquals(" = 3", SwiftFieldView.initDefault("3", true));
+        assertEquals(" = 3", SwiftFieldView.initDefault("3", false));
+        assertEquals(" = nil", SwiftFieldView.initDefault(null, false));
+        assertEquals("", SwiftFieldView.initDefault(null, true));
+    }
+
+    @Test
+    void aTupleElementIsReachedByItsIndex() {
+        assertEquals(List.of(".0", ".1"), SwiftFieldView.memberAccess(List.of("0", "1")));
+    }
+
+    @Test
     void everyChoiceIsAListATemplateLoopsOver() {
         int choices = 0;
         for (Method method : SwiftFieldView.class.getDeclaredMethods()) {

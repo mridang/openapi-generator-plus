@@ -108,20 +108,25 @@ public final class SwiftFieldView {
         return last ? "" : " && ";
     }
 
-    /** The default value of the initialiser parameter, when the schema declares one. */
-    @javax.annotation.Nullable
-    public String parameterDefaults() {
-        return defaulted() ? defaultText() : null;
-    }
-
     /** The values of this view by name, as blocks of one item or none. */
     public java.util.Map<String, List<Object>> opt() {
         return io.github.mridang.codegen.generators.DecidedFlags.value(this);
     }
 
-    /** One item when the initialiser parameter defaults to nil. */
-    public boolean nilDefaults() {
-        return !defaulted() && !required();
+    /**
+     * The default clause of the initialiser parameter: the schema default when the schema declares one, else
+     * {@code nil} for an optional field, else nothing.
+     */
+    public String initDefault() {
+        return initDefault(defaulted() ? defaultText() : null, required());
+    }
+
+    /** The default clause for a field whose schema default (or null) and requiredness are given. */
+    static String initDefault(@javax.annotation.Nullable String defaultText, boolean required) {
+        if (defaultText != null) {
+            return " = " + defaultText;
+        }
+        return required ? "" : " = nil";
     }
 
     /** The checked number reader of the property, when it has one. */
@@ -139,9 +144,18 @@ public final class SwiftFieldView {
         return when(field.tupleArity() == null);
     }
 
-    /** The element indexes of the tuple the property holds. */
+    /** The member access of each element of the tuple the property holds, such as {@code .0}. */
     public List<String> tupleSlots() {
-        return field.tupleSlots();
+        return memberAccess(field.tupleSlots());
+    }
+
+    /** The member access of each element index, such as {@code .0} for index {@code 0}. */
+    static List<String> memberAccess(List<String> indexes) {
+        final List<String> slots = new java.util.ArrayList<>();
+        for (final String index : indexes) {
+            slots.add("." + index);
+        }
+        return slots;
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */

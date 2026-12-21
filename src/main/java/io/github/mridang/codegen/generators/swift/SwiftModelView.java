@@ -139,6 +139,11 @@ public final class SwiftModelView {
         return rows;
     }
 
+    /** The keyword and access of a stored property: a boxed one is indirect and settable inside only. */
+    static String declaration(boolean boxed) {
+        return boxed ? "@Indirect public private(set) var" : "public let";
+    }
+
     static Map<String, Object> property(
             CodegenProperty var, UnaryOperator<String> comment, UnaryOperator<String> line) {
         final DecidedModel.Field field =
@@ -163,8 +168,7 @@ public final class SwiftModelView {
                 "readOnlyNotes", when(field.notedReadOnly()),
                 "writeOnlyNotes", when(field.notedWriteOnly()),
                 "deprecations", when(field.deprecated()),
-                "boxed", when(field.boxed()),
-                "constants", when(!field.boxed()),
+                "declaration", declaration(field.boxed()),
                 "name", field.name(),
                 "typeText", field.typeText());
     }
@@ -258,8 +262,7 @@ public final class SwiftModelView {
         return Map.of(
                 "type", valueType == null ? "AnyCodable" : valueType,
                 "lead", hasFields ? ", " : "",
-                "declaredKeys", when(hasFields),
-                "noKeys", when(!hasFields));
+                "declaredKeySet", hasFields ? "Set(CodingKeys.allCases.map { $0.rawValue })" : "Set<String>()");
     }
 
     /** The types a union can be built from without naming the variant, each with its comment text. */

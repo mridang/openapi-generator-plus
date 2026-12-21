@@ -190,7 +190,32 @@ class SwiftOperationViewTest {
         operation.allParams.add(path);
         operation.allParams.add(query);
         assertEquals(1, view.argumentDocs().size());
-        assertEquals(List.of(true), view.argumentDocs().get(0).get("undescribedPaths"));
+        assertEquals("The id path parameter.", view.argumentDocs().get(0).get("doc"));
+    }
+
+    @Test
+    void anUndescribedBodyIsDocumentedAsTheRequestBody() {
+        org.openapitools.codegen.CodegenParameter body = new org.openapitools.codegen.CodegenParameter();
+        body.paramName = "pet";
+        body.isBodyParam = true;
+        operation.allParams.add(body);
+        assertEquals("The request body.", view.argumentDocs().get(0).get("doc"));
+    }
+
+    @Test
+    void aRequestContentTypeIsAParameterOnlyWhenTheCallerChoosesIt() {
+        assertEquals("", view.requestContentTypeParameter());
+        assertEquals("", view.requestContentTypeArgument());
+        decorators.put("hasMultipleConsumes", true);
+        assertEquals(", requestContentType: String? = nil", view.requestContentTypeParameter());
+        assertEquals(", requestContentType: requestContentType", view.requestContentTypeArgument());
+    }
+
+    @Test
+    void aReturnClauseNamesTheReturnTypeOnlyWhenThereIsOne() {
+        assertEquals("", view.returnClause());
+        operation.returnType = "Pet";
+        assertEquals(" -> Pet", view.returnClause());
     }
 
     @Test
@@ -248,8 +273,20 @@ class SwiftOperationViewTest {
 
     @Test
     void aSuccessResponseSaysWhetherItIsATuple() {
+        decorators.put("successUnionType", "Pets");
         decorators.put("successResponses", List.of(Map.of("statusCode", "200", "returnType", "P", "swiftTuple", true)));
-        assertEquals(List.of(true), view.successResponses().get(0).get("tuples"));
+        assertEquals("PTupleBox", view.successResponses().get(0).get("decodedType"));
+        assertEquals("?.value", view.successResponses().get(0).get("tupleValue"));
+        assertEquals("{ $0.value }.map { Pets($0) }", view.successResponses().get(0).get("unionMap"));
+    }
+
+    @Test
+    void aSuccessResponseThatIsNotATupleIsDecodedAsItsOwnType() {
+        decorators.put("successUnionType", "Pets");
+        decorators.put("successResponses", List.of(Map.of("statusCode", "200", "returnType", "P")));
+        assertEquals("P", view.successResponses().get(0).get("decodedType"));
+        assertEquals("", view.successResponses().get(0).get("tupleValue"));
+        assertEquals("{ Pets($0) }", view.successResponses().get(0).get("unionMap"));
     }
 
     @Test

@@ -68,7 +68,7 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
 {{#deprecations}}
     @available(*, deprecated, message: "This property is deprecated.")
 {{/deprecations}}
-    {{#boxed}}@Indirect public private(set) var{{/boxed}}{{#constants}}public let{{/constants}} {{name}}: {{{typeText}}}
+    {{{declaration}}} {{name}}: {{{typeText}}}
 {{/properties}}
 {{#when.hasTupleField}}
 
@@ -80,7 +80,7 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
     public func hash(into hasher: inout Hasher) {
 {{#storedFields}}
 {{#tupleSlots}}
-        hasher.combine({{name}}{{{fieldText.chain}}}.{{.}})
+        hasher.combine({{name}}{{{fieldText.chain}}}{{.}})
 {{/tupleSlots}}
 {{#singles}}
         hasher.combine({{name}})
@@ -104,7 +104,7 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
 
 {{#coded}}
     /// Creates a new {{modelName}} instance.
-    public init({{#requiredThenOptional}}{{name}}: {{{typeText}}}{{#opt.parameterDefaults}} = {{{.}}}{{/opt.parameterDefaults}}{{#when.nilDefaults}} = nil{{/when.nilDefaults}}{{separator}}{{/requiredThenOptional}}{{#additionals}}{{lead}}additionalProperties: [String: {{{type}}}] = [:]{{/additionals}}) {
+    public init({{#requiredThenOptional}}{{name}}: {{{typeText}}}{{{initDefault}}}{{separator}}{{/requiredThenOptional}}{{#additionals}}{{lead}}additionalProperties: [String: {{{type}}}] = [:]{{/additionals}}) {
 {{#requiredThenOptional}}
         self.{{name}} = {{name}}
 {{/requiredThenOptional}}
@@ -147,7 +147,7 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
 {{#additionals}}
 
         /* Decode additional properties */
-        let knownKeys = {{#declaredKeys}}Set(CodingKeys.allCases.map { $0.rawValue }){{/declaredKeys}}{{#noKeys}}Set<String>(){{/noKeys}}
+        let knownKeys = {{{declaredKeySet}}}
         let dynamicContainer = try decoder.container(keyedBy: DynamicCodingKey.self)
         var additionalProperties = [String: {{{type}}}]()
         for key in dynamicContainer.allKeys {
@@ -218,7 +218,7 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
 
         /* Encode additional properties */
         var dynamicContainer = encoder.container(keyedBy: DynamicCodingKey.self)
-        let declaredKeys = {{#declaredKeys}}Set(CodingKeys.allCases.map { $0.rawValue }){{/declaredKeys}}{{#noKeys}}Set<String>(){{/noKeys}}
+        let declaredKeys = {{{declaredKeySet}}}
         for (key, value) in additionalProperties where !declaredKeys.contains(key) {
             let codingKey = DynamicCodingKey(stringValue: key)
             try dynamicContainer.encode(value, forKey: codingKey)

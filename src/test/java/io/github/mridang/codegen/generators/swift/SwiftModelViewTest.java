@@ -53,8 +53,14 @@ class SwiftModelViewTest {
     @Test
     void additionalPropertiesFollowTheDeclaredOnes() {
         assertEquals(", ", SwiftModelView.additional(true, null).get("lead"));
-        assertEquals(List.of(true), SwiftModelView.additional(true, null).get("declaredKeys"));
+        assertEquals("Set(CodingKeys.allCases.map { $0.rawValue })", SwiftModelView.additional(true, null).get("declaredKeySet"));
         assertEquals("", SwiftModelView.additional(false, null).get("lead"));
-        assertEquals(List.of(true), SwiftModelView.additional(false, null).get("noKeys"));
+        assertEquals("Set<String>()", SwiftModelView.additional(false, null).get("declaredKeySet"));
+    }
+
+    @Test
+    void aBoxedPropertyIsIndirectAndEveryOtherIsALet() {
+        assertEquals("@Indirect public private(set) var", SwiftModelView.declaration(true));
+        assertEquals("public let", SwiftModelView.declaration(false));
     }
 }
