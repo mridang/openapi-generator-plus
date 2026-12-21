@@ -6,6 +6,8 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaWit
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
@@ -73,6 +75,14 @@ class RubyModelValuesTest {
     }
 
     @Test
+    void anEnumerationDocLineIsItsDescriptionOrAStockSentence() {
+        final Map<?, ?> described = (Map<?, ?>) ((List<?>) view(decided(enumOf("open")), "States").get("enumerations")).get(0);
+        assertEquals(DOC.comment("States"), described.get("docLine"));
+        final Map<?, ?> stock = (Map<?, ?>) ((List<?>) view(decided(enumOf("open")), null).get("enumerations")).get(0);
+        assertTrue(((String) stock.get("docLine")).startsWith("Enumeration of allowed values for "));
+    }
+
+    @Test
     void anEnumerationOpensItsBlockWithItsMembers() {
         final Map<?, ?> view = view(decided(enumOf("open", "closed")), null);
         final Map<?, ?> enumeration = (Map<?, ?>) ((List<?>) view.get("enumerations")).get(0);
@@ -103,8 +113,7 @@ class RubyModelValuesTest {
         final List<?> formats = (List<?>) view(decided(pet()), null).get("formats");
         assertEquals(1, formats.size());
         assertEquals("id", ((Map<?, ?>) formats.get(0)).get("name"));
-        assertEquals(YES, ((Map<?, ?>) formats.get(0)).get("uuidFormats"));
-        assertEquals(NO, ((Map<?, ?>) formats.get(0)).get("byteFormats"));
+        assertEquals("uuid", ((Map<?, ?>) formats.get(0)).get("spelling"));
     }
 
     @Test
@@ -143,6 +152,8 @@ class RubyModelValuesTest {
         assertEquals(NO, ((Map<?, ?>) variants.get(0)).get("byteScalars"));
         assertEquals(NO, ((Map<?, ?>) variants.get(0)).get("byteLists"));
         assertEquals(2, ((List<?>) view.get("classVariants")).size());
+        assertNotEquals("Object", ((Map<?, ?>) variants.get(0)).get("typeText"));
+        assertNotEquals("AnyType", ((Map<?, ?>) variants.get(0)).get("typeText"));
     }
 
     @Test
@@ -192,12 +203,11 @@ class RubyModelValuesTest {
     @Test
     void typedAdditionalPropertiesDeclareTheirType() {
         final Map<?, ?> open = additional(string("uuid"));
-        assertEquals(NO, open.get("untypedValues"));
         final Map<?, ?> type = (Map<?, ?>) ((List<?>) open.get("types")).get(0);
         assertEquals(YES, type.get("uuidBlocks"));
         assertEquals(NO, type.get("byteBlocks"));
         assertEquals(NO, type.get("nullableBlocks"));
-        assertEquals(1, ((List<?>) open.get("typedValues")).size());
+        assertEquals("UUID", open.get("valueType"));
         assertEquals(NO, open.get("nullableMarks"));
     }
 
@@ -228,8 +238,7 @@ class RubyModelValuesTest {
 
     @Test
     void aModelWithoutAParentIsAPlainStruct() {
-        assertEquals(YES, view(decided(pet()), null).get("plainStructs"));
-        assertEquals(NO, view(decided(pet()), null).get("parents"));
+        assertEquals("Dry::Struct", view(decided(pet()), null).get("superclass"));
     }
 
     @Test

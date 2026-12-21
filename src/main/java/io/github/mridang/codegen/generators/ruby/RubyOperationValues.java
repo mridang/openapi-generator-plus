@@ -331,18 +331,16 @@ final class RubyOperationValues {
             final Map<?, ?> decorators, final Map<String, Object> properties) {
         view.put("streamOnlyBlocks", when(call.callStreamOnly()));
         view.put("callBlocks", when(!call.callStreamOnly()));
-        view.put("jsonLinesBlocks", when(!call.callStreamsSse()));
         view.put("returningBlocks", when(call.callReturns()));
         view.put("silentBlocks", when(!call.callReturns()));
         view.put("decodedBlocks", when(!call.callStreamsBinary()));
         view.put("sseBlocks", when(call.callStreamsSse()));
+        view.put("streamInvoke", call.callStreamsSse() ? "invoke_api_for_sse" : "invoke_api_for_json_lines");
         view.put("recordSeparatedBlocks", when(call.callStreamRecordSeparated()));
         final boolean typed = call.callStreamTyped() && !decorators.isEmpty();
-        view.put("itemTypes", OptionalBlock.of(typed ? String.valueOf(decorators.get("streamItem")) : null));
-        view.put("untypedItems", when(!typed));
+        view.put("itemLiteral", typed ? "'" + decorators.get("streamItem") + "'" : "nil");
         final boolean terminated = Boolean.TRUE.equals(properties.get("hasSseTerminator"));
-        view.put("terminators", OptionalBlock.of(terminated ? String.valueOf(properties.get("sseTerminator")) : null));
-        view.put("noTerminators", when(!terminated));
+        view.put("terminatorLiteral", terminated ? "'" + properties.get("sseTerminator") + "'" : "nil");
         putAuthenticator(view, call);
         putSuccess(view, op, call);
         view.put("typedErrorBlocks", when(call.callTypedErrors()));
@@ -359,7 +357,7 @@ final class RubyOperationValues {
                 op.operationIdOriginal == null || op.operationIdOriginal.isEmpty()
                         ? String.valueOf(op.operationId)
                         : op.operationIdOriginal));
-        view.put("binaryBlocks", when(call.callStreamsBinary()));
+        view.put("invokeMethod", call.callStreamsBinary() ? "invoke_api_for_stream" : "invoke_api_for_result");
         view.put("fileReturns", when(op.isResponseFile));
         view.put("typeReturns", OptionalBlock.of(!op.isResponseFile && call.callReturns() ? op.returnType : null));
         view.put("noReturns", when(!op.isResponseFile && !call.callReturns()));
@@ -520,8 +518,7 @@ final class RubyOperationValues {
         view.put("allowReserved", String.valueOf(decided.allowReserved()));
         final String format = decided.paramCollectionFormat();
         final boolean formatted = format != null && !format.isEmpty();
-        view.put("collectionFormats", OptionalBlock.of(formatted ? parameter.collectionFormat : null));
-        view.put("noCollectionFormats", when(!formatted));
+        view.put("collectionFormatLiteral", formatted ? ":" + parameter.collectionFormat : "nil");
         view.put("style", parameter.style == null ? "" : parameter.style);
         final boolean path = parameter.isPathParam;
         final boolean base64 = path ? parameter.isByteArray : decided.paramByteArray();

@@ -61,9 +61,9 @@ class RubyDocValuesTest {
 
     @Test
     void anOperationWithoutScopesReadsNone() {
-        assertEquals(YES, RubyDocValues.scopeRow(operation(Map.of())).get("unscoped"));
-        assertEquals(List.of("read"), RubyDocValues.scopeRow(
-                operation(Map.of("hasScopeSummary", true, "scopeSummary", "read"))).get("scopes"));
+        assertEquals("none", RubyDocValues.scopeRow(operation(Map.of())).get("scopeText"));
+        assertEquals("read", RubyDocValues.scopeRow(
+                operation(Map.of("hasScopeSummary", true, "scopeSummary", "read"))).get("scopeText"));
     }
 
     @Test

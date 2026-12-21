@@ -33,6 +33,7 @@ class RubyTemplateValuesTest {
         final Map<String, Object> properties = new HashMap<>(Map.of("generateTests", true, "emitUnitTests", false));
         RubyTemplateValues.putOptions(properties);
         assertEquals(List.of(true), properties.get("rubyTestBlocks"));
+        assertEquals("lib/ and test/", properties.get("rubyLintedPaths"));
         assertEquals(List.of(), properties.get("rubyExampleBlocks"));
         assertEquals(List.of(), properties.get("rubyUnitTestBlocks"));
     }
