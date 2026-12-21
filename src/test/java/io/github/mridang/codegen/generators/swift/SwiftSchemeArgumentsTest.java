@@ -68,7 +68,7 @@ class SwiftSchemeArgumentsTest {
 
     @Test
     void theBaseCallIsTriedOnlyWhenTheInitializerValidates() {
-        assertTrue(((String) decide(false, "BasicAuthenticator").get("superInit")).startsWith("try super.init("));
-        assertTrue(((String) decide(false, OAUTH).get("superInit")).startsWith("super.init("));
+        assertTrue(((String) java.util.Objects.requireNonNull(decide(false, "BasicAuthenticator").get("superInit"))).startsWith("try super.init("));
+        assertTrue(((String) java.util.Objects.requireNonNull(decide(false, OAUTH).get("superInit"))).startsWith("super.init("));
     }
 }

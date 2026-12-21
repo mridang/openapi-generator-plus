@@ -1584,6 +1584,10 @@ class BetterCSharpCodegenTest {
         return out;
     }
 
+    private static <T> T nn(@javax.annotation.Nullable T value) {
+        return java.util.Objects.requireNonNull(value);
+    }
+
     private static java.util.List<BetterCSharpCodegen.PropertyText> propertyTexts(
             io.github.mridang.codegen.generators.model.DecidedModel.Field... fields) {
         CodegenModel model = new CodegenModel();
@@ -1606,13 +1610,13 @@ class BetterCSharpCodegenTest {
     @org.junit.jupiter.api.DisplayName("a property describes and compares itself by its decided redaction, content and position")
     void aPropertyTextFollowsItsDecidedFlags() {
         java.util.Map<String, io.github.mridang.codegen.generators.model.DecidedModel.Field> f = decidedFields(java.util.Map.of(
-                "Name", io.github.mridang.codegen.generators.helpers.ModelFixtures.string(null),
+                "Name", io.github.mridang.codegen.generators.helpers.ModelFixtures.plainString(),
                 "Secret", io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive("string", "password"),
                 "Tags", io.github.mridang.codegen.generators.helpers.ModelFixtures.array(
-                        io.github.mridang.codegen.generators.helpers.ModelFixtures.string(null))));
-        org.junit.jupiter.api.Assertions.assertTrue(f.get("Secret").redacted());
-        java.util.List<BetterCSharpCodegen.PropertyText> first = propertyTexts(f.get("Name"), f.get("Tags"), f.get("Secret"));
-        java.util.List<BetterCSharpCodegen.PropertyText> second = propertyTexts(f.get("Secret"), f.get("Name"), f.get("Tags"));
+                        io.github.mridang.codegen.generators.helpers.ModelFixtures.plainString())));
+        org.junit.jupiter.api.Assertions.assertTrue(java.util.Objects.requireNonNull(f.get("Secret")).redacted());
+        java.util.List<BetterCSharpCodegen.PropertyText> first = propertyTexts(nn(f.get("Name")), nn(f.get("Tags")), nn(f.get("Secret")));
+        java.util.List<BetterCSharpCodegen.PropertyText> second = propertyTexts(nn(f.get("Secret")), nn(f.get("Name")), nn(f.get("Tags")));
         String join = "\n                    && ";
         org.junit.jupiter.api.Assertions.assertEquals(
                 java.util.List.of("", ", ", ", ", ""),

@@ -136,7 +136,7 @@ class ElixirClientBlocksTest {
         data.put("exampleOperationGroup", Map.of("classname", "PetApi", "clientPropertyName", "pets"));
         final List<?> arguments = (List<?>) java.util.Objects.requireNonNull(
                 blocks.exampleCalls().get(0).get("exArguments"));
-        return (String) ((Map<?, ?>) arguments.get(0)).get("exArgumentText");
+        return (String) java.util.Objects.requireNonNull(((Map<?, ?>) arguments.get(0)).get("exArgumentText"));
     }
 
     @Test
