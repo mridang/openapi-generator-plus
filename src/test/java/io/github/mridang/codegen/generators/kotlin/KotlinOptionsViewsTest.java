@@ -177,6 +177,6 @@ class KotlinOptionsViewsTest {
     @Test
     void aLiteralDefaultOfAnOptionalBodyParameterIsWrittenAsItIs() {
         assertEquals("42", KotlinOptionsViews.initializer(true, false, "42"));
-        assertEquals("true", KotlinOptionsViews.initializer(true, false, Boolean.TRUE));
+        assertEquals("true", KotlinOptionsViews.initializer(true, false, true));
     }
 }

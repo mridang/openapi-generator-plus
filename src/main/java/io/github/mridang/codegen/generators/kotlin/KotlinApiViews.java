@@ -116,7 +116,7 @@ final class KotlinApiViews {
      * The doc line of the options parameter: whether the call takes query, header, form and cookie options.
      *
      * @param hasOptions whether the call has options beside its per-call settings
-     * @return the text after {@code @param options}
+     * @return the text after the {@code options} param tag
      */
     static String optionsDocLine(boolean hasOptions) {
         return hasOptions
