@@ -207,7 +207,7 @@ class RubyModelValuesTest {
         assertEquals(YES, type.get("uuidBlocks"));
         assertEquals(NO, type.get("byteBlocks"));
         assertEquals(NO, type.get("nullableBlocks"));
-        assertEquals("String", open.get("valueType"));
+        assertEquals("UUID", open.get("valueType"));
         assertEquals(NO, open.get("nullableMarks"));
     }
 
