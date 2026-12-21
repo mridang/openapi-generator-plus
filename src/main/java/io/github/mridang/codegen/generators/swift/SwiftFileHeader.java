@@ -37,7 +37,7 @@ public final class SwiftFileHeader {
 
     /** One item when the document has a description. */
     public boolean descriptions() {
-        return (present("appDescriptionProse"));
+        return present("appDescriptionProse");
     }
 
     /** The document version as comment text, empty when the document has none. */

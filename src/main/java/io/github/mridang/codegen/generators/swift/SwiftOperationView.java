@@ -53,13 +53,13 @@ public final class SwiftOperationView {
 
     /** One item when the operation is deprecated. */
     public boolean deprecations() {
-        return (operation.isDeprecated);
+        return operation.isDeprecated;
     }
 
 
     /** One item when the operation answers with one result. */
     public boolean calls() {
-        return (!OptionalBlock.isSet(decorators.get("streamOnly")));
+        return !OptionalBlock.isSet(decorators.get("streamOnly"));
     }
 
 
@@ -535,7 +535,7 @@ public final class SwiftOperationView {
 
     /** One item when the operation returns nothing. */
     public boolean voids() {
-        return (returns().isEmpty());
+        return returns().isEmpty();
     }
 
 

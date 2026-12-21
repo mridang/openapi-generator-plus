@@ -1008,7 +1008,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** What a deprecated schema adds. */
         public boolean deprecations() {
-            return (decided().notedDeprecated());
+            return decided().notedDeprecated();
         }
 
 
@@ -1031,11 +1031,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
 
         public boolean discriminated() {
-            return (discriminator() != null);
+            return discriminator() != null;
         }
 
         public boolean undiscriminated() {
-            return (discriminator() == null);
+            return discriminator() == null;
         }
 
         @Nullable
@@ -1121,12 +1121,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The parameterless constructor of an abstract base that composes no base itself. */
         public boolean baseConstructors() {
-            return (decided().discriminatedBase() && !decided().composesBase());
+            return decided().discriminatedBase() && !decided().composesBase();
         }
 
         /** What an equality over no properties compares. */
         public boolean emptyEqualities() {
-            return (model.vars.isEmpty());
+            return model.vars.isEmpty();
         }
 
         /** The flags of the shared views this view reads, by name, printed when they are set. */
@@ -1230,7 +1230,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The check that refuses a null this property was decoded with, when it takes none. */
         public boolean decodeGuards() {
-            return (!decided().inherited() && decided().guarded());
+            return !decided().inherited() && decided().guarded();
         }
 
         /** The flags of the shared views this view reads, by name, printed when they are set. */
@@ -1266,7 +1266,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
 
         public boolean deprecations() {
-            return (decided().deprecated());
+            return decided().deprecated();
         }
 
 
@@ -1275,16 +1275,16 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         public boolean jsonRequireds() {
-            return (decided().defaultText() == null && decided().required());
+            return decided().defaultText() == null && decided().required();
         }
 
         /** The attribute that keeps a null on the wire. */
         public boolean neverIgnores() {
             final DecidedModel.Field field = decided();
             if (field.defaultText() != null || field.required()) {
-                return (field.nullable());
+                return field.nullable();
             }
-            return (Boolean.TRUE.equals(property.vendorExtensions.get("writesNull")));
+            return Boolean.TRUE.equals(property.vendorExtensions.get("writesNull"));
         }
 
         /** The default the property is initialised with, when it has one. */
@@ -1300,12 +1300,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The declaration of a property that checks for null through a backing field. */
         public boolean guardedBodies() {
-            return (decided().defaultText() == null && decided().guarded());
+            return decided().defaultText() == null && decided().guarded();
         }
 
         /** The declaration of a property with no default and no backing field. */
         public boolean plainBodies() {
-            return (decided().defaultText() == null && !decided().guarded());
+            return decided().defaultText() == null && !decided().guarded();
         }
 
 
@@ -1321,21 +1321,21 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** What separates the property from the one after it. */
         public boolean separators() {
-            return (model.vars.indexOf(property) < model.vars.size() - 1);
+            return model.vars.indexOf(property) < model.vars.size() - 1;
         }
 
         /** The property is compared and hashed by its content. */
         public boolean contentValues() {
-            return (decided().equality().content());
+            return decided().equality().content();
         }
 
         /** The property is compared and hashed as it is. */
         public boolean comparedValues() {
-            return (!decided().equality().content());
+            return !decided().equality().content();
         }
 
         public boolean leadingSeparators() {
-            return (model.vars.indexOf(property) != 0);
+            return model.vars.indexOf(property) != 0;
         }
 
 
@@ -1517,12 +1517,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The documentation of an Options parameter that carries parameters of the operation. */
         public boolean fieldOptionsDocs() {
-            return (hasOptions() && hasFields());
+            return hasOptions() && hasFields();
         }
 
         /** The documentation of an Options parameter that carries only per-call settings. */
         public boolean settingsOptionsDocs() {
-            return (hasOptions() && !hasFields());
+            return hasOptions() && !hasFields();
         }
 
         /** The documentation of the content-type selector, holding the declared types. */
@@ -1629,12 +1629,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The body argument of an operation that sends nothing. */
         public boolean noBodies() {
-            return (!op.getHasFormParams() && op.bodyParam == null);
+            return !op.getHasFormParams() && op.bodyParam == null;
         }
 
         /** The accept argument of an operation that declares no response types. */
         public boolean noAccepts() {
-            return (op.produces == null || op.produces.isEmpty());
+            return op.produces == null || op.produces.isEmpty();
         }
 
         /** The request content type of an operation that offers no choice of one. */
@@ -1645,12 +1645,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The argument line that carries the response type. */
         public boolean typedResults() {
-            return (!call().callStreamsAny() && call().callReturns());
+            return !call().callStreamsAny() && call().callReturns();
         }
 
         /** The argument line of a whole response that has no body type. */
         public boolean untypedResults() {
-            return (!call().callStreamsAny() && !call().callReturns());
+            return !call().callStreamsAny() && !call().callReturns();
         }
 
         private boolean combines() {
@@ -1686,27 +1686,27 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The credential of an operation that is declared anonymous. */
         public boolean anonymousAuths() {
-            return (!op.hasAuthMethods && call().callAnonymous());
+            return !op.hasAuthMethods && call().callAnonymous();
         }
 
         /** The credential of an operation that declares nothing about security. */
         public boolean nullAuths() {
-            return (!op.hasAuthMethods && !call().callAnonymous());
+            return !op.hasAuthMethods && !call().callAnonymous();
         }
 
         /** The argument of a binary request body, which is sent as it is. */
         public boolean rawBodies() {
-            return (!op.getHasFormParams() && op.bodyParam != null && op.bodyParam.isBinary);
+            return !op.getHasFormParams() && op.bodyParam != null && op.bodyParam.isBinary;
         }
 
         /** The argument of a stream whose items are text. */
         public boolean textStreams() {
-            return (call().callStreamOnly() && !call().callStreamTyped());
+            return call().callStreamOnly() && !call().callStreamTyped();
         }
 
         /** The argument of a stream whose records are separated by the record separator. */
         public boolean recordSeparatedStreams() {
-            return (call().callStreamOnly() && call().callStreamRecordSeparated());
+            return call().callStreamOnly() && call().callStreamRecordSeparated();
         }
 
         @Nullable
@@ -1717,12 +1717,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The method and the arguments of a list that follows a URL. */
         public boolean urlPagedMethods() {
-            return (Boolean.TRUE.equals(paging("isUrlPaged")));
+            return Boolean.TRUE.equals(paging("isUrlPaged"));
         }
 
         /** The method and the arguments of an operation that follows no URL. */
         public boolean plainMethods() {
-            return (!Boolean.TRUE.equals(paging("isUrlPaged")));
+            return !Boolean.TRUE.equals(paging("isUrlPaged"));
         }
 
         /** The type of the Options object, nothing without one. */
@@ -1756,7 +1756,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The tags around the descriptions of the responses, when there is any. */
         public boolean responseRemarks() {
-            return (!rows(call().callResponseSummaries()).isEmpty());
+            return !rows(call().callResponseSummaries()).isEmpty();
         }
 
         /** The descriptions of the responses, as documentation text. */
@@ -1774,12 +1774,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** What an operation with servers of its own adds for the server argument. */
         public boolean serverSelectors() {
-            return (op.servers != null && !op.servers.isEmpty());
+            return op.servers != null && !op.servers.isEmpty();
         }
 
         /** The empty comment line before the examples, when there is any. */
         public boolean exampleMarkers() {
-            return (!rows(call().callExamples()).isEmpty());
+            return !rows(call().callExamples()).isEmpty();
         }
 
         /** The declared examples of the operation, as documentation text. */
@@ -1798,7 +1798,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The empty comment line before the exposed extensions, when there is any. */
         public boolean extensionMarkers() {
-            return (!rows(call().callExposedExtensions()).isEmpty());
+            return !rows(call().callExposedExtensions()).isEmpty();
         }
 
         /** The exposed extensions of the operation, as documentation text. */
@@ -1844,12 +1844,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** What an operation with cookie parameters adds. */
         public boolean cookieBlocks() {
-            return (!op.cookieParams.isEmpty());
+            return !op.cookieParams.isEmpty();
         }
 
         /** What an operation with form fields adds. */
         public boolean formBlocks() {
-            return (!op.formParams.isEmpty());
+            return !op.formParams.isEmpty();
         }
 
 
@@ -1865,7 +1865,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The marker of a deprecated operation. */
         public boolean deprecations() {
-            return (call().callDeprecated());
+            return call().callDeprecated();
         }
 
 
@@ -1875,64 +1875,64 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The text of a list that pages by token. */
         public boolean tokenPages() {
-            return (pages("isToken"));
+            return pages("isToken");
         }
 
         /** The text of a list that pages by the id of an item. */
         public boolean idPages() {
-            return (pages("isId"));
+            return pages("isId");
         }
 
         /** The text of a list that pages by offset. */
         public boolean offsetPages() {
-            return (pages("isOffset"));
+            return pages("isOffset");
         }
 
         /** The text of a list that pages by page number. */
         public boolean numberedPages() {
-            return (pages("isPage"));
+            return pages("isPage");
         }
 
         /** The text of a list that follows the Link header. */
         public boolean linkPages() {
-            return (pages("isLink"));
+            return pages("isLink");
         }
 
         /** The text of a list that follows a URL in the body. */
         public boolean nextUrlPages() {
-            return (pages("isBody"));
+            return pages("isBody");
         }
 
         /** The text for a method that takes an Options object. */
         public boolean optionsArguments() {
-            return (call().callSignature().stream().anyMatch(DecidedOperationView.Argument::argOptions));
+            return call().callSignature().stream().anyMatch(DecidedOperationView.Argument::argOptions);
         }
 
 
 
         /** The Options object of the first page, for a list that sends a cursor in it. */
         public boolean cursorOptions() {
-            return (!Boolean.TRUE.equals(paging("isUrlPaged")));
+            return !Boolean.TRUE.equals(paging("isUrlPaged"));
         }
 
         /** The text for a list whose pages say whether more follow. */
         public boolean hasMoreFlags() {
-            return (Boolean.TRUE.equals(paging("hasHasMore")));
+            return Boolean.TRUE.equals(paging("hasHasMore"));
         }
 
         /** The text for a counted list whose pages do not say whether more follow. */
         public boolean noHasMoreFlags() {
-            return (!Boolean.TRUE.equals(paging("hasHasMore")));
+            return !Boolean.TRUE.equals(paging("hasHasMore"));
         }
 
         /** The member access of a page whose items are a property of it. */
         public boolean itemsMembers() {
-            return (!Boolean.TRUE.equals(paging("itemsFromBody")));
+            return !Boolean.TRUE.equals(paging("itemsFromBody"));
         }
 
         /** The conversion of a next URL that is declared as a Uri. */
         public boolean uriNextUrls() {
-            return (Boolean.TRUE.equals(paging("nextUrlIsUri")));
+            return Boolean.TRUE.equals(paging("nextUrlIsUri"));
         }
 
         /** The summary as documentation text. */
@@ -1970,7 +1970,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The marker of a deprecated parameter. */
         public boolean deprecations() {
-            return (p.isDeprecated);
+            return p.isDeprecated;
         }
 
         /** The operation the parameter belongs to, as the message about a missing value names it. */
@@ -1999,7 +1999,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The check that this field of the Options object is set. */
         public boolean requiredChecks() {
-            return (p.required && !nullableQuery());
+            return p.required && !nullableQuery();
         }
 
         /** The check that a required query value that may be null is not the empty text. */
@@ -2023,7 +2023,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The empty-text check of a path parameter. */
         public boolean emptyGuards() {
-            return (flagged("guardsEmpty"));
+            return flagged("guardsEmpty");
         }
 
         /** The examples of the parameter, as documentation text. */
@@ -2053,12 +2053,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** A form field that is always sent. */
         public boolean requiredFields() {
-            return (p.required);
+            return p.required;
         }
 
         /** A form field that is sent when it is set. */
         public boolean optionalFields() {
-            return (!p.required);
+            return !p.required;
         }
 
         private DecidedParameter decided() {
@@ -2086,17 +2086,17 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** A header or cookie value written by the value serializer. */
         public boolean styledValues() {
-            return (!contentJson());
+            return !contentJson();
         }
 
         /** A path value that keeps reserved characters. */
         public boolean reservedPaths() {
-            return (!contentJson() && decided().pathAllowReserved());
+            return !contentJson() && decided().pathAllowReserved();
         }
 
         /** A path value written by the value serializer alone. */
         public boolean styledPaths() {
-            return (!contentJson() && !decided().pathAllowReserved());
+            return !contentJson() && !decided().pathAllowReserved();
         }
 
         /** A deep object read from a dictionary. */
