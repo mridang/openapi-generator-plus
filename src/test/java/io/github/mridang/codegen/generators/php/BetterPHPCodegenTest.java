@@ -353,6 +353,7 @@ class BetterPHPCodegenTest {
         CodegenProperty item = new CodegenProperty();
         item.isString = "string".equals(kind);
         item.isInteger = "integer".equals(kind);
+        item.isLong = "long".equals(kind);
         item.isNumber = "number".equals(kind);
         item.isBoolean = "boolean".equals(kind);
         item.isDateTime = "date-time".equals(kind);
@@ -394,6 +395,40 @@ class BetterPHPCodegenTest {
         Map<String, Object> view = responseHeaders("boolean", true);
         assertEquals(List.of(true), only(only(view, "headers"), "arrays").get("booleans"));
         assertEquals(List.of(true), view.get("lists"));
+    }
+
+    private static Object itemExpressionOf(String kind) {
+        return only(only(responseHeaders(kind, true), "headers"), "arrays").get("itemExpression");
+    }
+
+    @Test
+    void aTextListItemIsOnlyTrimmed() {
+        assertEquals("trim($item)", itemExpressionOf("string"));
+    }
+
+    @Test
+    void anIntegerListItemIsParsedWithItsKind() {
+        assertEquals("self::parseInt('X-Value', 'integer', trim($item))", itemExpressionOf("integer"));
+    }
+
+    @Test
+    void aLongListItemIsParsedWithItsKind() {
+        assertEquals("self::parseInt('X-Value', 'long', trim($item))", itemExpressionOf("long"));
+    }
+
+    @Test
+    void aNumberListItemIsParsedAsAFloat() {
+        assertEquals("self::parseFloat('X-Value', trim($item))", itemExpressionOf("number"));
+    }
+
+    @Test
+    void aBooleanListItemIsParsed() {
+        assertEquals("self::parseBool('X-Value', trim($item))", itemExpressionOf("boolean"));
+    }
+
+    @Test
+    void aDateTimeListItemIsParsed() {
+        assertEquals("self::parseDateTime('X-Value', trim($item))", itemExpressionOf("date-time"));
     }
 
     @Test
