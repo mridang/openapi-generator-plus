@@ -25,10 +25,6 @@ public final class RustParameterView {
         return (DecidedParameter) Objects.requireNonNull(parameter.vendorExtensions.get("decided"));
     }
 
-    private static List<Boolean> when(boolean printed) {
-        return OptionalBlock.when(printed);
-    }
-
     public boolean requiredFlag() {
         return parameter.required;
     }

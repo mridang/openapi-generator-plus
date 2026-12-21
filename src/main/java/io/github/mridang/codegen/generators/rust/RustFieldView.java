@@ -28,10 +28,6 @@ public final class RustFieldView {
         return (DecidedModel.Field) Objects.requireNonNull(property.vendorExtensions.get("decided"));
     }
 
-    private static List<Boolean> when(boolean printed) {
-        return OptionalBlock.when(printed);
-    }
-
     private Shape shape() {
         return Objects.requireNonNull(field().shape());
     }
