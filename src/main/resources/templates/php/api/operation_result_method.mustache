@@ -1,4 +1,4 @@
-    public function {{operationId}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}){{#vendorExtensions.phpView.nativeReturns}}: {{{.}}}{{/vendorExtensions.phpView.nativeReturns}}
+    public function {{operationId}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}){{{vendorExtensions.phpView.nativeReturnSuffix}}}
     {
         $apiResult = $this->{{operationId}}WithHttpInfo({{{vendorExtensions.phpView.arguments}}}{{>api/content_type_forward}});
         if ($apiResult->data === null) {
