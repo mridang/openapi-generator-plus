@@ -269,6 +269,11 @@ public final class PythonOperationView {
         return operation.bodyParam == null;
     }
 
+    /** The body argument of an operation with no body, or none. */
+    public String noBodyText() {
+        return noBodyFlag() ? "None" : "";
+    }
+
     /** The link to the external documentation, as no item or one. */
     public List<Map<String, String>> seeAlso() {
         if (operation.externalDocs == null) {

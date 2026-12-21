@@ -122,26 +122,19 @@ public final class PythonParameterView {
         return decided(d -> OptionalBlock.isSet(d.paramCollectionFormat()));
     }
 
-    public boolean noCollectionFormat() {
-        return !decided(d -> OptionalBlock.isSet(d.paramCollectionFormat()));
+    /** The argument that names the collection format of a styled query value, or None when it has none. */
+    public String collectionFormatArgument() {
+        return collectionFormatsFlag() ? "'" + parameter.collectionFormat + "'" : "None";
     }
 
-    /** Whether reserved characters stay literal. */
-    public boolean reservedAllowed() {
-        return decided(DecidedParameter::allowReserved);
+    /** The Python boolean that says whether reserved characters stay literal in a query value. */
+    public String reservedText() {
+        return decided(DecidedParameter::allowReserved) ? "True" : "False";
     }
 
-    public boolean reservedEncoded() {
-        return !decided(DecidedParameter::allowReserved);
-    }
-
-    /** Whether reserved characters of the form field stay literal. */
-    public boolean formReservedAllowed() {
-        return decided(d -> OptionalBlock.isSet(d.formAllowReserved()));
-    }
-
-    public boolean formReservedEncoded() {
-        return !decided(d -> OptionalBlock.isSet(d.formAllowReserved()));
+    /** The Python boolean that says whether reserved characters stay literal in a form value. */
+    public String formReservedText() {
+        return decided(d -> OptionalBlock.isSet(d.formAllowReserved())) ? "True" : "False";
     }
 
     public boolean cookieStyleFlag() {

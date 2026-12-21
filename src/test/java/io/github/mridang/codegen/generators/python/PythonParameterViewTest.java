@@ -57,6 +57,13 @@ class PythonParameterViewTest {
     }
 
     @Test
+    void theReservedAndFormatArgumentsAreDecidedValues() {
+        final CodegenParameter parameter = query();
+        assertEquals("False", of(parameter).reservedText());
+        assertEquals("False", of(parameter).formReservedText());
+    }
+
+    @Test
     void aDeprecatedParameterNamesItsDeprecationInTheDocumentationLine() {
         final CodegenParameter parameter = new CodegenParameter();
         parameter.isDeprecated = true;
@@ -90,11 +97,10 @@ class PythonParameterViewTest {
         assertEquals(NO, view.when().getOrDefault("contentFlag", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("pathPlain", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("pathReserved", java.util.List.of()));
-        assertEquals(YES, view.when().getOrDefault("noCollectionFormat", java.util.List.of()));
+        assertEquals("None", view.collectionFormatArgument());
         assertEquals(NO, view.when().getOrDefault("collectionFormatsFlag", java.util.List.of()));
-        assertEquals(List.of(true), view.when().getOrDefault("reservedEncoded", java.util.List.of()));
-        assertEquals(List.of(), view.when().getOrDefault("formReservedAllowed", java.util.List.of()));
-        assertEquals(List.of(true), view.when().getOrDefault("formReservedEncoded", java.util.List.of()));
+        assertEquals("False", view.reservedText());
+        assertEquals("False", view.formReservedText());
         assertEquals(YES, view.when().getOrDefault("cookieValue", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("cookieStyleFlag", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("formField", java.util.List.of()));
@@ -112,7 +118,7 @@ class PythonParameterViewTest {
         final CodegenParameter parameter = query();
         parameter.collectionFormat = "csv";
         assertEquals(YES, of(parameter).when().getOrDefault("collectionFormatsFlag", java.util.List.of()));
-        assertEquals(NO, of(parameter).when().getOrDefault("noCollectionFormat", java.util.List.of()));
+        assertEquals("'csv'", of(parameter).collectionFormatArgument());
     }
 
     @Test

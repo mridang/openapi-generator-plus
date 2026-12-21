@@ -127,6 +127,7 @@ class PythonOperationViewTest {
     void theBodyIsAnOptionalBlockAndAnArgument() {
         assertEquals(List.of(), view().bodies());
         assertEquals(List.of(true), view().when().getOrDefault("noBodyFlag", java.util.List.of()));
+        assertEquals("None", view().noBodyText());
         assertEquals(List.of(), view().bodyNames());
         assertEquals(NO, view().when().getOrDefault("rawBodiesFlag", java.util.List.of()));
         op.bodyParam = new CodegenParameter();
@@ -136,6 +137,7 @@ class PythonOperationViewTest {
         assertEquals(List.of("pet"), view().bodyNames());
         assertEquals(List.of(), view().when().getOrDefault("noBodyFlag", java.util.List.of()));
         assertEquals(YES, view().when().getOrDefault("rawBodiesFlag", java.util.List.of()));
+        assertEquals("", view().noBodyText());
     }
 
     @Test
