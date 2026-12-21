@@ -225,12 +225,7 @@ impl {{classname}} {
     ) -> Result<{{{returnType}}}, crate::Error> {
         self.{{vendorExtensions.op.helperName}}_invoke({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.rust.when.multipleConsumes}}
-            request_content_type,
-{{/vendorExtensions.rust.when.multipleConsumes}}
-{{#vendorExtensions.rust.when.singleConsumes}}
-            None,
-{{/vendorExtensions.rust.when.singleConsumes}}
+            {{{vendorExtensions.rust.contentTypeArgument}}}
             stream_options,
         )
         .await
@@ -354,12 +349,7 @@ impl {{classname}} {
          * {{{vendorExtensions.rust.defaultContentTypeClause}}}
         self.{{vendorExtensions.op.helperName}}_invoke({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.rust.when.multipleConsumes}}
-            request_content_type,
-{{/vendorExtensions.rust.when.multipleConsumes}}
-{{#vendorExtensions.rust.when.singleConsumes}}
-            None,
-{{/vendorExtensions.rust.when.singleConsumes}}
+            {{{vendorExtensions.rust.contentTypeArgument}}}
 {{#vendorExtensions.rust.when.urlPagedFlag}}
             None,
 {{/vendorExtensions.rust.when.urlPagedFlag}}

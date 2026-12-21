@@ -239,6 +239,14 @@ public final class RustOperationView {
     }
 
     /**
+     * The request Content-Type argument the shared implementation is called with: the caller's
+     * choice when several are declared, and no choice (the default) otherwise.
+     */
+    public String contentTypeArgument() {
+        return multipleConsumesValue() ? "request_content_type," : "None,";
+    }
+
+    /**
      * The clause that ends the sentence about the default request Content-Type in the shared
      * implementation's comment: the caller-chosen case when several are declared, the single case
      * otherwise.

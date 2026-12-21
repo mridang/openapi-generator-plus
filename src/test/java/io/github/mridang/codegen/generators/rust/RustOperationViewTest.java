@@ -161,6 +161,13 @@ class RustOperationViewTest {
     }
 
     @Test
+    void theContentTypeArgumentFollowsTheConsumesChoice() {
+        assertEquals("None,", view.contentTypeArgument());
+        decisions.put("hasMultipleConsumes", true);
+        assertEquals("request_content_type,", view.contentTypeArgument());
+    }
+
+    @Test
     void theDefaultContentTypeClauseFollowsTheConsumesChoice() {
         assertEquals("and this operation declares no alternative to select. */", view.defaultContentTypeClause());
         decisions.put("hasMultipleConsumes", true);
