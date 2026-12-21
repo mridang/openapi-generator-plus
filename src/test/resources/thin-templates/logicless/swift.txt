@@ -112,6 +112,7 @@ template swift/api_info.mustache
 template swift/api/operation_doc_throws.mustache
 template swift/api/deprecation.mustache
 template swift/api/api_protocol.mustache
+loop unknownKeyLines
 loop vendorExtensions.decided.opErrorResponses
 loop schemaBodies
 loop operations.operation

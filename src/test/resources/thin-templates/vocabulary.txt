@@ -21,6 +21,7 @@ collection hashes
 collection dumps
 collection swiftAppleRuntimeAliases
 collection model
+collection unknownKeyLines
 collection vars
 collection allVars
 collection schemaBodies
