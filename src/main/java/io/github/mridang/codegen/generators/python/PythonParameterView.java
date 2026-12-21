@@ -250,12 +250,27 @@ public final class PythonParameterView {
                 : "options." + parameter.paramName;
     }
 
-    public boolean partTyped() {
-        return decided(d -> OptionalBlock.isSet(d.partContentType()));
+    /**
+     * The call that a multipart part's form value is wrapped in (D166), or nothing for a part with no declared type or
+     * headers.
+     */
+    public String formPartOpen() {
+        return partEncodedFlag() ? "ValueSerializer.encoded_part(" : "";
     }
 
-    public boolean partUntyped() {
-        return !decided(d -> OptionalBlock.isSet(d.partContentType()));
+    /**
+     * The content-type argument of a multipart part written through {@code ValueSerializer.encoded_part}: the type the
+     * document declares as a literal, or {@code None} when it declares none. Nothing for a value that is not such a
+     * part.
+     */
+    public String formPartTypeArgument() {
+        final DecidedParameter decided = decidedView();
+        if (decided == null || !decided.partEncoded()) {
+            return "";
+        }
+        return OptionalBlock.isSet(decided.partContentType())
+                ? "'" + String.valueOf(decided.partContentType()) + "'"
+                : "None";
     }
 
     /** The Python expression of the nested encoding of a multipart part, or {@code None} when it declares none (#69). */
