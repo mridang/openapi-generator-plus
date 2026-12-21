@@ -56,7 +56,7 @@ from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set, Tuple, U
 {{/vendorExtensions.typeImports}}
 
 
-class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{#vendorExtensions.py.when.noParent}}ApiModel{{/vendorExtensions.py.when.noParent}}):
+class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{{vendorExtensions.py.noParentText}}}):
     """
     {{{vendorExtensions.classDocstring}}}
 {{#vendorExtensions.py.when.deprecations}}
@@ -241,7 +241,7 @@ from {{packageName}}._types import ApiModel, hash_model, lenient_init
 {{/vendorExtensions.typeImports}}
 
 
-class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{#vendorExtensions.py.when.noParent}}ApiModel{{/vendorExtensions.py.when.noParent}}):
+class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{{vendorExtensions.py.noParentText}}}):
     """
     {{{vendorExtensions.classDocstring}}}
 {{#vendorExtensions.py.when.deprecations}}
@@ -409,7 +409,7 @@ from typing import Any, Callable, ClassVar, Dict, List, Optional, Set, Union
 {{{.}}}
 {{/vendorExtensions.typeImports}}
 {{#vendorExtensions.py.when.composedBases}}
-from {{packageName}}.models.{{parentFile}} import {{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{#vendorExtensions.py.when.noParent}}ApiModel{{/vendorExtensions.py.when.noParent}}
+from {{packageName}}.models.{{parentFile}} import {{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{{vendorExtensions.py.noParentText}}}
 {{/vendorExtensions.py.when.composedBases}}
 {{! A bare number default is built as a Decimal; ruff prunes it when unused. }}
 from decimal import Decimal
@@ -444,7 +444,7 @@ class {{typeName}}({{{enumClause}}}):
 {{/vars}}
 
 
-class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{#vendorExtensions.py.when.noParent}}ApiModel{{/vendorExtensions.py.when.noParent}}):
+class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{{vendorExtensions.py.noParentText}}}):
     """
     {{{vendorExtensions.classDocstring}}}
 {{#vendorExtensions.py.when.deprecations}}
@@ -472,11 +472,11 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
 {{#vendorExtensions.py.when.deprecations}}
     # .. deprecated:: This property is deprecated.
 {{/vendorExtensions.py.when.deprecations}}
-    {{name}}: {{{typeText}}} = Field({{#vendorExtensions.py.when.deferredDefaults}}default_factory=lambda: {{{defaultText}}}, {{/vendorExtensions.py.when.deferredDefaults}}{{#vendorExtensions.py.when.plainDefaults}}default={{{defaultText}}}, {{/vendorExtensions.py.when.plainDefaults}}{{#vendorExtensions.py.when.noneDefaults}}default=None, {{/vendorExtensions.py.when.noneDefaults}}alias='{{{vendorExtensions.wireLiteral}}}'{{#vendorExtensions.py.descriptions}}, description="{{{.}}}"{{/vendorExtensions.py.descriptions}}{{#vendorExtensions.py.when.readOnlyOnly}}, json_schema_extra={"readOnly": True}{{/vendorExtensions.py.when.readOnlyOnly}}{{#vendorExtensions.py.when.readAndWriteOnly}}, json_schema_extra={"readOnly": True, "writeOnly": True}{{/vendorExtensions.py.when.readAndWriteOnly}}{{#vendorExtensions.py.when.writeOnlyOnly}}, json_schema_extra={"writeOnly": True}{{/vendorExtensions.py.when.writeOnlyOnly}}{{#vendorExtensions.py.annotationLines}}, {{{.}}}{{/vendorExtensions.py.annotationLines}}{{#vendorExtensions.py.when.deprecations}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/vendorExtensions.py.when.deprecations}})
+    {{name}}: {{{typeText}}} = Field({{#vendorExtensions.py.when.deferredDefaults}}default_factory=lambda: {{{defaultText}}}, {{/vendorExtensions.py.when.deferredDefaults}}{{#vendorExtensions.py.when.plainDefaults}}default={{{defaultText}}}, {{/vendorExtensions.py.when.plainDefaults}}{{{vendorExtensions.py.noneDefaultText}}}alias='{{{vendorExtensions.wireLiteral}}}'{{#vendorExtensions.py.descriptions}}, description="{{{.}}}"{{/vendorExtensions.py.descriptions}}{{#vendorExtensions.py.when.readOnlyOnly}}, json_schema_extra={"readOnly": True}{{/vendorExtensions.py.when.readOnlyOnly}}{{#vendorExtensions.py.when.readAndWriteOnly}}, json_schema_extra={"readOnly": True, "writeOnly": True}{{/vendorExtensions.py.when.readAndWriteOnly}}{{#vendorExtensions.py.when.writeOnlyOnly}}, json_schema_extra={"writeOnly": True}{{/vendorExtensions.py.when.writeOnlyOnly}}{{#vendorExtensions.py.annotationLines}}, {{{.}}}{{/vendorExtensions.py.annotationLines}}{{#vendorExtensions.py.when.deprecations}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/vendorExtensions.py.when.deprecations}})
 {{/vendorExtensions.py.fields}}
 {{/vars}}
 {{#vendorExtensions.py.when.openProperties}}
-    additional_properties: Dict[str, {{#vendorExtensions.py.additionalTypes}}{{{.}}}{{/vendorExtensions.py.additionalTypes}}{{#vendorExtensions.py.when.untypedAdditional}}Any{{/vendorExtensions.py.when.untypedAdditional}}] = Field(default_factory=dict)
+    additional_properties: Dict[str, {{#vendorExtensions.py.additionalTypes}}{{{.}}}{{/vendorExtensions.py.additionalTypes}}{{{vendorExtensions.py.untypedAdditionalText}}}] = Field(default_factory=dict)
 
     @model_validator(mode='before')
     @classmethod

@@ -273,11 +273,9 @@ public final class PythonSdkView {
         return out;
     }
 
-    /** Puts whether a flag is set under {@code key}, and whether it is not under {@code keyOff}. */
+    /** Puts the Python boolean of a flag under {@code key} + "Text", True when the flag is set. */
     private static void flag(Map<String, Object> row, String key, @Nullable Object value) {
-        final boolean set = OptionalBlock.isSet(value);
-        row.put(key, OptionalBlock.when(set));
-        row.put(key + "Off", OptionalBlock.when(!set));
+        row.put(key + "Text", OptionalBlock.isSet(value) ? "True" : "False");
     }
 
     /** The API groups of the client, each with its operations as {@code pyOperations}. */
@@ -317,6 +315,7 @@ public final class PythonSdkView {
         final Object call = operation.vendorExtensions.get("decided");
         final boolean streamOnly = call instanceof DecidedOperationView && ((DecidedOperationView) call).callStreamOnly();
         row.put("pyStreamOnly", OptionalBlock.when(streamOnly));
+        row.put("streamSuffix", streamOnly ? "_stream" : "");
         row.put("pyNotStreamOnly", OptionalBlock.when(!streamOnly));
         final boolean scoped =
                 call instanceof DecidedOperationView && OptionalBlock.isSet(((DecidedOperationView) call).callScopeSummary());

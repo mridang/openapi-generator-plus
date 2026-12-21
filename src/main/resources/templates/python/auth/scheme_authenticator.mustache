@@ -1,6 +1,6 @@
 {{>api_info}}
 
-from typing import {{#pyOne.when.isBearer}}Callable, {{/pyOne.when.isBearer}}{{#pyOne.when.hasOAuth2MetadataUrl}}ClassVar, {{/pyOne.when.hasOAuth2MetadataUrl}}Optional, Union
+from typing import {{{pyOne.typingImports}}}Optional, Union
 
 {{#imports}}
 from {{module}} import {{classNames}}

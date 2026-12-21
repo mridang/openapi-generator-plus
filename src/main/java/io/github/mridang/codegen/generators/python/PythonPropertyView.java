@@ -112,6 +112,11 @@ public final class PythonPropertyView {
         return when(f -> !defaulted(f) && !f.required());
     }
 
+    /** The default argument of a field that is optional and has none, or none. */
+    public String noneDefaultText() {
+        return noneDefaults() ? "default=None, " : "";
+    }
+
     public boolean readOnlyOnly() {
         return when(f -> f.readOnly() && !f.writeOnly());
     }

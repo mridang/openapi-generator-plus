@@ -90,6 +90,11 @@ public final class PythonModelView {
         return parents().isEmpty();
     }
 
+    /** The base class a model without a parent takes, or none. */
+    public String noParentText() {
+        return noParent() ? "ApiModel" : "";
+    }
+
     /** The flags of this view and the shared views it reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
         return io.github.mridang.codegen.generators.DecidedFlags.when(this);
@@ -231,6 +236,11 @@ public final class PythonModelView {
 
     public boolean untypedAdditional() {
         return additionalTypes().isEmpty();
+    }
+
+    /** The type of the additional properties of a model that declares none, or none. */
+    public String untypedAdditionalText() {
+        return untypedAdditional() ? "Any" : "";
     }
 
     public boolean nullWriters() {

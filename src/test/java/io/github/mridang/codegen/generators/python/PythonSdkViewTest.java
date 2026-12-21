@@ -190,9 +190,9 @@ class PythonSdkViewTest {
         data.put("perSchemeAuthEntries", List.of(Map.of(
                 "isBearer", true, "envParams", List.of(Map.of("name", "a"), Map.of("name", "b")))));
         final Map<String, Object> row = view.schemeEntries().get(0);
-        assertEquals(YES, row.get("pyBearer"));
-        assertEquals(YES, row.get("pyBasicOff"));
-        assertEquals(YES, row.get("pyApiKeyOff"));
+        assertEquals("True", row.get("pyBearerText"));
+        assertEquals("False", row.get("pyBasicText"));
+        assertEquals("False", row.get("pyApiKeyText"));
         assertEquals(2, ((List<?>) row.get("pyEnvParams")).size());
     }
 
@@ -212,8 +212,9 @@ class PythonSdkViewTest {
         assertEquals("PetApi", first.get("classname"));
         final Map<?, ?> call = (Map<?, ?>) ((List<?>) first.get("pyOperations")).get(0);
         assertEquals("list_pets", call.get("operationId"));
-        assertEquals(YES, call.get("pyCallSettingsOnly"));
+        assertEquals("True", call.get("pyCallSettingsOnlyText"));
         assertEquals(NO, call.get("pyStreamOnly"));
+        assertEquals("", call.get("streamSuffix"));
         assertEquals(YES, call.get("pyNotStreamOnly"));
         assertEquals("none", call.get("scopeOrNone"));
         assertEquals(List.of(), view.groups().get(1).get("pyOperations"));
