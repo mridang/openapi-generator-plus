@@ -26,12 +26,12 @@ public final class GoResponseHeadersView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(decided);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this, decided);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this, decided);
     }
 
 

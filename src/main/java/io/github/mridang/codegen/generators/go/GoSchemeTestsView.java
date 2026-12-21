@@ -35,12 +35,12 @@ public final class GoSchemeTestsView {
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(data);
+        return io.github.mridang.codegen.generators.DecidedFlags.when(this, data);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are not set. */
     public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(data);
+        return io.github.mridang.codegen.generators.DecidedFlags.unless(this, data);
     }
 
     /** One item when some scheme carries an API key. */
@@ -87,6 +87,7 @@ public final class GoSchemeTestsView {
         row.put("laterBearers", OptionalBlock.when(bearer && !firstBearer));
         row.put("laterApiKeys", OptionalBlock.when(apiKey && !firstApiKey));
         row.put("notFirstBearers", OptionalBlock.when(!firstBearer));
+        row.put("bearerBhv", (firstBearer ? "// bhv: auth004" : "") + (!firstBearer ? "// bhv: langgo116" : ""));
         row.put("notFirstEnvSchemes", OptionalBlock.when(!firstEnvScheme));
         row.put("neitherFirstBasicNorFirstEnv", OptionalBlock.when(!firstBasic && !firstEnvScheme));
         row.put("notFirstOfItsKind", OptionalBlock.when(!firstBasic && !firstBearer && !firstApiKey));

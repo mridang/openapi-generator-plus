@@ -39,7 +39,7 @@ func (a {{className}}) GoString() string {
 {{/envVars}}
 //
 // A credential found in neither place returns an error that matches
-// ErrMissingCredential{{#go.when.bearers}} and ErrInvalidBearerToken{{/go.when.bearers}}, naming the variable.
+// ErrMissingCredential{{{go.bearerErrorText}}}, naming the variable.
 {{#go.when.fallible}}
 // Any other error comes from the {{baseClass}} constructor, when a credential is
 // invalid. Match it with errors.Is.

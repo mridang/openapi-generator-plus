@@ -72,7 +72,7 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 }
 {{/vendorExtensions.go.when.structTuples}}
 {{#vendorExtensions.go.when.enums}}
-// {{classname}} {{#vendorExtensions.go.descriptions}}{{{.}}}{{/vendorExtensions.go.descriptions}}{{#vendorExtensions.go.when.undescribed}}is an enumeration of allowed values.{{/vendorExtensions.go.when.undescribed}}
+// {{classname}} {{{vendorExtensions.go.enumSummary}}}
 type {{classname}} {{{rawType}}}
 
 const (
@@ -149,9 +149,9 @@ func (v {{classname}}) MarshalJSON() ([]byte, error) {
 {{#vendorExtensions.go.descriptions}}
 // {{classname}} {{{.}}}
 {{/vendorExtensions.go.descriptions}}
-{{#vendorExtensions.go.when.undescribed}}
-// {{classname}} is a model class generated from the OpenAPI schema.
-{{/vendorExtensions.go.when.undescribed}}
+{{#vendorExtensions.go.objectNotes}}
+{{{.}}}
+{{/vendorExtensions.go.objectNotes}}
 {{#vendorExtensions.go.when.deprecations}}
 //
 // Deprecated: This schema is deprecated.
@@ -254,7 +254,7 @@ type {{classname}} struct {
 {{/vendorExtensions.go.when.writeOnly}}
 	{{! A required key is always written. A nullable optional with a schema default writes a nil
 	    as null (D222); any other optional field is omitted when unset. }}
-	{{name}} {{{typeText}}} `json:"{{{wireLiteral}}}{{#vendorExtensions.go.when.omitted}},omitempty{{/vendorExtensions.go.when.omitted}}"`
+	{{name}} {{{typeText}}} `json:"{{{wireLiteral}}}{{{vendorExtensions.go.omitEmpty}}}"`
 {{/vendorExtensions.go.fields}}
 {{/vars}}
 {{#vendorExtensions.go.when.open}}
@@ -400,7 +400,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 {{/vendorExtensions.decided.when.hasDurations}}
 {{#vendorExtensions.decided.when.hasDecimals}}
 	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
-	if b, err = exactdecimal.EncodeFields(b{{#vendorExtensions.go.decimalFields}}, exactdecimal.Field{Key: "{{{wireLiteral}}}", Value: o.{{name}}{{{fieldText.access}}}{{#when.quoted}}, Quoted: true{{/when.quoted}}}{{/vendorExtensions.go.decimalFields}}); err != nil {
+	if b, err = exactdecimal.EncodeFields(b{{#vendorExtensions.go.decimalFields}}, exactdecimal.Field{Key: "{{{wireLiteral}}}", Value: o.{{name}}{{{fieldText.access}}}{{{quotedSuffix}}}}{{/vendorExtensions.go.decimalFields}}); err != nil {
 		return nil, err
 	}
 {{/vendorExtensions.decided.when.hasDecimals}}
@@ -457,7 +457,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 {{/vendorExtensions.decided.when.hasDurations}}
 {{#vendorExtensions.decided.when.hasDecimals}}
 	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
-	if b, err = exactdecimal.EncodeFields(b{{#vendorExtensions.go.decimalFields}}, exactdecimal.Field{Key: "{{{wireLiteral}}}", Value: o.{{name}}{{{fieldText.access}}}{{#when.quoted}}, Quoted: true{{/when.quoted}}}{{/vendorExtensions.go.decimalFields}}); err != nil {
+	if b, err = exactdecimal.EncodeFields(b{{#vendorExtensions.go.decimalFields}}, exactdecimal.Field{Key: "{{{wireLiteral}}}", Value: o.{{name}}{{{fieldText.access}}}{{{quotedSuffix}}}}{{/vendorExtensions.go.decimalFields}}); err != nil {
 		return nil, err
 	}
 {{/vendorExtensions.decided.when.hasDecimals}}
@@ -481,9 +481,9 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 {{#vendorExtensions.go.descriptions}}
 // {{classname}} {{{.}}}
 {{/vendorExtensions.go.descriptions}}
-{{#vendorExtensions.go.when.undescribed}}
-// {{classname}} is a union type (oneOf).
-{{/vendorExtensions.go.when.undescribed}}
+{{#vendorExtensions.go.oneOfNotes}}
+{{{.}}}
+{{/vendorExtensions.go.oneOfNotes}}
 {{#vendorExtensions.go.when.deprecations}}
 //
 // Deprecated: This schema is deprecated.
@@ -615,9 +615,9 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 {{#vendorExtensions.go.descriptions}}
 // {{classname}} {{{.}}}
 {{/vendorExtensions.go.descriptions}}
-{{#vendorExtensions.go.when.undescribed}}
-// {{classname}} is a union type (oneOf).
-{{/vendorExtensions.go.when.undescribed}}
+{{#vendorExtensions.go.oneOfNotes}}
+{{{.}}}
+{{/vendorExtensions.go.oneOfNotes}}
 {{#vendorExtensions.go.when.deprecations}}
 //
 // Deprecated: This schema is deprecated.
@@ -749,9 +749,9 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 {{#vendorExtensions.go.descriptions}}
 // {{classname}} {{{.}}}
 {{/vendorExtensions.go.descriptions}}
-{{#vendorExtensions.go.when.undescribed}}
-// {{classname}} is a union type (anyOf).
-{{/vendorExtensions.go.when.undescribed}}
+{{#vendorExtensions.go.anyOfNotes}}
+{{{.}}}
+{{/vendorExtensions.go.anyOfNotes}}
 {{#vendorExtensions.go.when.deprecations}}
 //
 // Deprecated: This schema is deprecated.

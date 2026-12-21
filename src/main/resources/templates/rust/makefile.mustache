@@ -1,4 +1,4 @@
-.PHONY: all build test lint format audit docs clean{{#decided.clientWhen.generateExamples}} examples examples-run{{/decided.clientWhen.generateExamples}}
+.PHONY: all build test lint format audit docs clean{{{rustClient.examplesPhony}}}
 
 all: build
 

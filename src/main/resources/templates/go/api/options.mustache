@@ -55,7 +55,7 @@ type {{className}} struct {
 	// Deprecated: This parameter is deprecated.
 {{/goDeprecations}}
 {{#goRequiredFields}}
-	{{name}} {{#goPointerMarks}}*{{/goPointerMarks}}{{{dataType}}}
+	{{name}} {{{pointerMark}}}{{{dataType}}}
 {{/goRequiredFields}}
 {{#goReaderFields}}
 	{{name}} {{{dataType}}}

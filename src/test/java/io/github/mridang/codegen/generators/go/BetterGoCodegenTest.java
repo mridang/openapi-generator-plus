@@ -457,9 +457,9 @@ class BetterGoCodegenTest {
         Map.of("nameLiteral", "region", "defaultLiteral", "eu", "descriptionLiteral", "",
             "enums", List.of(Map.of("values", List.of(
                 Map.of("value", "eu", "separator", ", "), Map.of("value", "us", "separator", "")))),
-            "open", List.of()),
+            "openMark", ""),
         Map.of("nameLiteral", "port", "defaultLiteral", "443", "descriptionLiteral", "the port",
-            "enums", List.of(), "open", List.of(true))))), texts.get("goVariableBlocks"));
+            "enums", List.of(), "openMark", "nil")))), texts.get("goVariableBlocks"));
   }
 
   @Test

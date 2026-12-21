@@ -139,7 +139,7 @@ import (
 {{/vendorExtensions.go.when.snippetOptionsImports}}
 )
 
-func saveTo(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{#pointers}}*{{/pointers}}{{#modelPrefixes}}models.{{/modelPrefixes}}{{{type}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}, target string) error {
+func saveTo(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{{typeText}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}, target string) error {
 	stream, err := client.{{baseName}}.{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
@@ -180,7 +180,7 @@ import (
 {{/vendorExtensions.go.when.snippetOptionsImports}}
 )
 
-func readItems(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{#pointers}}*{{/pointers}}{{#modelPrefixes}}models.{{/modelPrefixes}}{{{type}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}) error {
+func readItems(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{{typeText}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}) error {
 	feed, err := client.{{baseName}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
@@ -214,7 +214,7 @@ import (
 {{/vendorExtensions.go.when.snippetOptionsImports}}
 )
 
-func readEvents(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{#pointers}}*{{/pointers}}{{#modelPrefixes}}models.{{/modelPrefixes}}{{{type}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}) error {
+func readEvents(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{{typeText}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}) error {
 	feed, err := client.{{baseName}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
@@ -327,7 +327,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
 {{#goDocs.operations}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.go.scopes}}{{{.}}}{{/vendorExtensions.go.scopes}}{{#vendorExtensions.go.when.scopeless}}none{{/vendorExtensions.go.when.scopeless}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{vendorExtensions.go.scopeText}}} |
 {{/goDocs.operations}}
 
 ### Security schemes

@@ -161,6 +161,31 @@ public final class GoOperationView {
         return op.returnType == null;
     }
 
+    /** The assignment the quickstart makes of the call: the value and the error, or the error alone. */
+    public String resultAssignment() {
+        return valueResults() ? "result, err :=" : "err =";
+    }
+
+    /** The word nil the page list prints when no page flag says whether another page exists. */
+    public String unflaggedNil() {
+        return unflaggedPages() ? "nil" : "";
+    }
+
+    /** The two method names of a plain operation in the list the client test checks, or nothing when it only streams. */
+    public String plainMethodNames() {
+        return plainMethodsFlag() ? "\"" + op.operationId + "\", \"" + op.operationId + "WithHTTPInfo\", " : "";
+    }
+
+    /** The blank the skills print for a discarded value: the value's place, or nothing when there is none. */
+    public String resultDiscard() {
+        return valueResults() ? "_, " : "";
+    }
+
+    /** The line the quickstart prints the outcome with: the value, or the word done when there is none. */
+    public String resultPrint() {
+        return valueResults() ? "fmt.Println(result)" : "fmt.Println(\"done\")";
+    }
+
     /** The name of the stream method, when the operation only streams. */
     public List<String> streamMethods() {
         return OptionalBlock.of(OptionalBlock.isSet(decisions().get("streamOnly"))
@@ -172,15 +197,10 @@ public final class GoOperationView {
         return !OptionalBlock.isSet(decisions().get("streamOnly"));
     }
 
-    /** The OAuth scopes of the operation, when its security requirement names some. */
-    public List<String> scopes() {
-        return OptionalBlock.of(OptionalBlock.isSet(decisions().get("hasScopeSummary"))
-                ? Objects.toString(decisions().get("scopeSummary"), "") : null);
-    }
-
-    /** One item when the security requirement of the operation names no scope. */
-    public boolean scopeless() {
-        return !OptionalBlock.isSet(decisions().get("hasScopeSummary"));
+    /** The OAuth scopes the operation names as the document's summary, or the word none when it names none. */
+    public String scopeText() {
+        return OptionalBlock.isSet(decisions().get("hasScopeSummary"))
+                ? Objects.toString(decisions().get("scopeSummary"), "") : "none";
     }
 
     private List<Map<?, ?>> signature() {
@@ -217,8 +237,8 @@ public final class GoOperationView {
             final Map<String, Object> named = Map.of(
                     "name", Objects.toString(arg.get("paramName"), ""),
                     "type", Objects.toString(arg.get("dataType"), ""),
-                    "pointers", OptionalBlock.when(Boolean.TRUE.equals(arg.get("nullable"))),
-                    "modelPrefixes", OptionalBlock.when(modelBody()));
+                    "typeText", (Boolean.TRUE.equals(arg.get("nullable")) ? "*" : "")
+                            + (modelBody() ? "models." : "") + Objects.toString(arg.get("dataType"), ""));
             final Map<String, Object> row = new HashMap<>();
             row.put("paths", "path".equals(kind) ? List.of(named) : List.of());
             row.put("bodies", "body".equals(kind) ? List.of(named) : List.of());
@@ -231,6 +251,68 @@ public final class GoOperationView {
 
     private boolean byValue() {
         return Boolean.TRUE.equals(op.vendorExtensions.get("returnByValue"));
+    }
+
+    /** The result type inside the ApiResult wrapper: the return type, or any when there is none. */
+    public String resultType() {
+        return op.returnType != null ? op.returnType : "any";
+    }
+
+    /** The return types of a signature: the pointer or the value, each with the comma that follows it. */
+    public String signatureReturns() {
+        return (pointerReturns() != null ? "*" + pointerReturns() + ", " : "")
+                + (valueReturns().isEmpty() ? "" : valueReturns().get(0) + ", ");
+    }
+
+    /** The zero values an error return starts with: nil for a pointer, empty for a value. */
+    public String zeroPrefix() {
+        return (pointerReturns() != null ? "nil, " : "") + (valueReturns().isEmpty() ? "" : "empty, ");
+    }
+
+    /** The zero value a body-returning call gives with its error: empty for a value, nil for a pointer. */
+    public String zeroValue() {
+        return (emptyZeros() ? "empty" : "") + (nilZeros() ? "nil" : "");
+    }
+
+    /** The star that dereferences the decoded body when the method returns a value. */
+    public String dereference() {
+        return emptyZeros() ? "*" : "";
+    }
+
+    /** The transport call the operation makes: the streamed or the buffered one, with the open parenthesis. */
+    public String callHead() {
+        return (streamedCalls() ? "streamed, err := a.invokeApiForStream(" : "")
+                + (bufferedCalls() ? "response, err := a.invokeApi(" : "");
+    }
+
+    /** The authentication argument of the call: the noAuth sentinel, or nil for the client's own. */
+    public String authArgument() {
+        return (noAuth() ? "noAuth" : "") + (clientAuth() ? "nil" : "");
+    }
+
+    /** The content type the request names when the caller chooses it. */
+    public String contentTypeHead() {
+        return chosenContentTypes() ? "requestContentTypeValue" : "";
+    }
+
+    /** The decoder argument of a stream: the typed item decoder, or the text decoder. */
+    public String decoderArgument() {
+        return (typedDecoders() != null ? "decodeItem[" + typedDecoders() + "]" : "")
+                + (textDecoders() ? "decodeText" : "");
+    }
+
+    /** The call that decodes a successful body: by the status that arrived, or plainly. */
+    public String decodeCall() {
+        return (statusDecoding() ? "decodeSuccess(response.StatusCode, []byte(response.Body), &data)" : "")
+                + (plainDecoding() ? "deserialize([]byte(response.Body), &data)" : "");
+    }
+
+    /** The sentences of the call options that the operation's content type and stream add to the list. */
+    public String callOptionsNote() {
+        return (contentTypeOptions() ? " and WithRequestContentType" : "")
+                + (streamOptions() ? ", WithIdleTimeout and WithMaxEventBytes" : "")
+                + (reconnectionOptions()
+                        ? ", and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID" : "");
     }
 
     /** The return type, when the method returns a pointer to it. */
@@ -418,8 +500,10 @@ public final class GoOperationView {
         final List<Map<String, Object>> responses = rows(decided().opErrorResponses());
         for (final Map<String, Object> response : responses) {
             final boolean schema = OptionalBlock.isSet(response.get("hasSchema"));
-            response.put("schemaErrors", OptionalBlock.when(schema));
-            response.put("statusErrors", OptionalBlock.when(!schema));
+            response.put("declaration", schema
+                    ? Objects.toString(response.get("schemaClassName"), "") + ", whose Body is a "
+                            + Objects.toString(response.get("schemaName"), "")
+                    : Objects.toString(response.get("statusClassName"), ""));
         }
         return responses;
     }

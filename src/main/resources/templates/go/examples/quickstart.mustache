@@ -24,11 +24,11 @@ func run() error {
 	{{>usage_statements}}
 {{#goClient.exampleOperations}}
 
-	{{#vendorExtensions.go.when.valueResults}}result, err :={{/vendorExtensions.go.when.valueResults}}{{#vendorExtensions.go.when.voidResults}}err ={{/vendorExtensions.go.when.voidResults}} client.{{exampleOperationApi}}.{{operationId}}(context.Background(){{#vendorExtensions.decided.opSignatureArgs}}, {{{decidedSlot.slotText.nilArgument}}}{{/vendorExtensions.decided.opSignatureArgs}})
+	{{{vendorExtensions.go.resultAssignment}}} client.{{exampleOperationApi}}.{{operationId}}(context.Background(){{#vendorExtensions.decided.opSignatureArgs}}, {{{decidedSlot.slotText.nilArgument}}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
 	}
-	{{#vendorExtensions.go.when.valueResults}}fmt.Println(result){{/vendorExtensions.go.when.valueResults}}{{#vendorExtensions.go.when.voidResults}}fmt.Println("done"){{/vendorExtensions.go.when.voidResults}}
+	{{{vendorExtensions.go.resultPrint}}}
 {{/goClient.exampleOperations}}
 	return nil
 }

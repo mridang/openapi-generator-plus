@@ -107,8 +107,8 @@ type {{operations.classname}}Interface interface {
 	{{vendorExtensions.op.streamMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*{{{returnType}}}, error)
 {{/vendorExtensions.go.when.streaming}}
 {{#vendorExtensions.go.when.unary}}
-	{{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{#vendorExtensions.go.opt.pointerReturns}}*{{{.}}}, {{/vendorExtensions.go.opt.pointerReturns}}{{#vendorExtensions.go.valueReturns}}{{{.}}}, {{/vendorExtensions.go.valueReturns}}error)
-	{{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{#vendorExtensions.go.when.valueResults}}{{{returnType}}}{{/vendorExtensions.go.when.valueResults}}{{#vendorExtensions.go.when.voidResults}}any{{/vendorExtensions.go.when.voidResults}}], error)
+	{{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{{vendorExtensions.go.signatureReturns}}}error)
+	{{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{{vendorExtensions.go.resultType}}}], error)
 {{/vendorExtensions.go.when.unary}}
 {{#vendorExtensions.decided.when.opHasPagesMethod}}
 {{>api/operation_pages_interface}}
@@ -145,7 +145,7 @@ var _ {{operations.classname}}Interface = (*{{operations.classname}})(nil)
 {{#vendorExtensions.go.when.emptyOptionsDocs}}
 // param options: Options for this operation; it has no parameters of its own, so pass nil.
 {{/vendorExtensions.go.when.emptyOptionsDocs}}
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries{{#vendorExtensions.go.when.contentTypeOptions}} and WithRequestContentType{{/vendorExtensions.go.when.contentTypeOptions}}{{#vendorExtensions.go.when.streamOptions}}, WithIdleTimeout and WithMaxEventBytes{{/vendorExtensions.go.when.streamOptions}}{{#vendorExtensions.go.when.reconnectionOptions}}, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID{{/vendorExtensions.go.when.reconnectionOptions}}.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries{{{vendorExtensions.go.callOptionsNote}}}.
 {{#allParams}}
 {{#vendorExtensions.decided.namedExamples}}
 // Example for `{{paramName}}` — {{{summary}}}: {{{value}}}
@@ -171,7 +171,7 @@ var _ {{operations.classname}}Interface = (*{{operations.classname}})(nil)
 //
 // Declared errors:
 {{#vendorExtensions.go.errorResponses}}
-//   - HTTP {{status}}: *{{#schemaErrors}}{{{schemaClassName}}}, whose Body is a {{{schemaName}}}{{/schemaErrors}}{{#statusErrors}}{{{statusClassName}}}{{/statusErrors}}
+//   - HTTP {{status}}: *{{{declaration}}}
 {{/vendorExtensions.go.errorResponses}}
 {{/vendorExtensions.decided.when.opHasErrorResponses}}
 {{#vendorExtensions.go.when.streaming}}
@@ -206,8 +206,8 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.streamMethodName}}(ctx 
 		headerParams: headerParams,
 		body:         requestBody,
 		accepts:      []string{ {{#vendorExtensions.go.accepts}}"{{{mediaType}}}"{{separator}}{{/vendorExtensions.go.accepts}} },
-		contentType:  {{#vendorExtensions.go.when.chosenContentTypes}}requestContentTypeValue{{/vendorExtensions.go.when.chosenContentTypes}}{{#vendorExtensions.go.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.go.fixedContentTypes}},
-		auth:         {{#vendorExtensions.go.when.noAuth}}noAuth{{/vendorExtensions.go.when.noAuth}}{{#vendorExtensions.go.when.clientAuth}}nil{{/vendorExtensions.go.when.clientAuth}},
+		contentType:  {{{vendorExtensions.go.contentTypeHead}}}{{#vendorExtensions.go.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.go.fixedContentTypes}},
+		auth:         {{{vendorExtensions.go.authArgument}}},
 		schemes:      []string{ {{#vendorExtensions.go.schemes}}"{{{name}}}"{{separator}}{{/vendorExtensions.go.schemes}} },
 		schemeGroups: [][]string{ {{#vendorExtensions.go.schemeGroups}}{ {{#schemeIds}}"{{{schemeId}}}"{{separator}}{{/schemeIds}} }, {{/vendorExtensions.go.schemeGroups}} },{{#vendorExtensions.op.scopedCalls}}
 		scopes:       map[string][]string{ {{#schemes}}"{{{schemeLiteral}}}": { {{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}} }{{{separator}}}{{/schemes}} },{{/vendorExtensions.op.scopedCalls}}
@@ -222,34 +222,34 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.streamMethodName}}(ctx 
 {{#vendorExtensions.decided.when.opStreamsSse}}
 {{#vendorExtensions.go.sseTerminators}}
 	terminator := "{{{.}}}"
-	return invokeSse(a.baseApi, params, {{#vendorExtensions.go.opt.typedDecoders}}decodeItem[{{{.}}}]{{/vendorExtensions.go.opt.typedDecoders}}{{#vendorExtensions.go.when.textDecoders}}decodeText{{/vendorExtensions.go.when.textDecoders}}, &terminator)
+	return invokeSse(a.baseApi, params, {{{vendorExtensions.go.decoderArgument}}}, &terminator)
 {{/vendorExtensions.go.sseTerminators}}
 {{#vendorExtensions.go.when.sseUnterminated}}
-	return invokeSse(a.baseApi, params, {{#vendorExtensions.go.opt.typedDecoders}}decodeItem[{{{.}}}]{{/vendorExtensions.go.opt.typedDecoders}}{{#vendorExtensions.go.when.textDecoders}}decodeText{{/vendorExtensions.go.when.textDecoders}}, nil)
+	return invokeSse(a.baseApi, params, {{{vendorExtensions.go.decoderArgument}}}, nil)
 {{/vendorExtensions.go.when.sseUnterminated}}
 {{/vendorExtensions.decided.when.opStreamsSse}}
 {{#vendorExtensions.go.when.jsonLinesStreams}}
-	return invokeJsonLines(a.baseApi, params, {{#vendorExtensions.go.opt.typedDecoders}}decodeItem[{{{.}}}]{{/vendorExtensions.go.opt.typedDecoders}}{{#vendorExtensions.go.when.textDecoders}}decodeText{{/vendorExtensions.go.when.textDecoders}}, {{vendorExtensions.goRecordSeparated}})
+	return invokeJsonLines(a.baseApi, params, {{{vendorExtensions.go.decoderArgument}}}, {{vendorExtensions.goRecordSeparated}})
 {{/vendorExtensions.go.when.jsonLinesStreams}}
 }
 {{/vendorExtensions.go.when.streaming}}
 {{#vendorExtensions.go.when.unary}}
-func (a *{{operations.classname}}) {{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{#vendorExtensions.go.opt.pointerReturns}}*{{{.}}}, {{/vendorExtensions.go.opt.pointerReturns}}{{#vendorExtensions.go.valueReturns}}{{{.}}}, {{/vendorExtensions.go.valueReturns}}error) {
+func (a *{{operations.classname}}) {{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{{vendorExtensions.go.signatureReturns}}}error) {
 {{#vendorExtensions.go.opt.emptyValues}}
 	var empty {{{.}}}
 {{/vendorExtensions.go.opt.emptyValues}}
 	result, err := a.{{operationId}}WithHTTPInfo(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
 	if err != nil {
-		return {{#vendorExtensions.go.opt.pointerReturns}}nil, {{/vendorExtensions.go.opt.pointerReturns}}{{#vendorExtensions.go.valueReturns}}empty, {{/vendorExtensions.go.valueReturns}}err
+		return {{{vendorExtensions.go.zeroPrefix}}}err
 	}
 {{#vendorExtensions.go.returning}}
 	/* A body-returning operation that receives no decodable body must surface
 	 * a typed ApiException rather than hand back a silent nil / zero-value,
 	 * matching the throw-on-empty canonical of the other SDKs. */
 	if result.Data == nil {
-		return {{#vendorExtensions.go.when.emptyZeros}}empty{{/vendorExtensions.go.when.emptyZeros}}{{#vendorExtensions.go.when.nilZeros}}nil{{/vendorExtensions.go.when.nilZeros}}, newEmptyBodyError("{{operationId}}", result.StatusCode, result.RawBody, result.Headers)
+		return {{{vendorExtensions.go.zeroValue}}}, newEmptyBodyError("{{operationId}}", result.StatusCode, result.RawBody, result.Headers)
 	}
-	return {{#vendorExtensions.go.when.emptyZeros}}*{{/vendorExtensions.go.when.emptyZeros}}result.Data, nil
+	return {{{vendorExtensions.go.dereference}}}result.Data, nil
 {{/vendorExtensions.go.returning}}
 {{#vendorExtensions.go.when.returningNothingFlag}}
 	_ = result
@@ -263,16 +263,16 @@ func (a *{{operations.classname}}) {{operationId}}(ctx context.Context, {{#vendo
 // Deprecated: This operation is deprecated.
 {{/vendorExtensions.go.when.deprecations}}
 {{#vendorExtensions.go.when.urlPagedFlag}}
-func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{#vendorExtensions.go.when.valueResults}}{{{returnType}}}{{/vendorExtensions.go.when.valueResults}}{{#vendorExtensions.go.when.voidResults}}any{{/vendorExtensions.go.when.voidResults}}], error) {
+func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{{vendorExtensions.go.resultType}}}], error) {
 	return a.fetch{{operationId}}Page(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}nil, callOptions...)
 }
 
 /* fetch{{operationId}}Page sends one page of the list: the first when pageURL is nil,
  * else the URL the Link header of the page before it named. */
-func (a *{{operations.classname}}) fetch{{operationId}}Page(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL *string, callOptions ...RequestOption) (_ *ApiResult[{{#vendorExtensions.go.when.valueResults}}{{{returnType}}}{{/vendorExtensions.go.when.valueResults}}{{#vendorExtensions.go.when.voidResults}}any{{/vendorExtensions.go.when.voidResults}}], callErr error) {
+func (a *{{operations.classname}}) fetch{{operationId}}Page(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL *string, callOptions ...RequestOption) (_ *ApiResult[{{{vendorExtensions.go.resultType}}}], callErr error) {
 {{/vendorExtensions.go.when.urlPagedFlag}}
 {{#vendorExtensions.go.when.directlySent}}
-func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (_ *ApiResult[{{#vendorExtensions.go.when.valueResults}}{{{returnType}}}{{/vendorExtensions.go.when.valueResults}}{{#vendorExtensions.go.when.voidResults}}any{{/vendorExtensions.go.when.voidResults}}], callErr error) {
+func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (_ *ApiResult[{{{vendorExtensions.go.resultType}}}], callErr error) {
 {{/vendorExtensions.go.when.directlySent}}
 {{>api/operation_prelude}}
 {{#vendorExtensions.go.when.urlPagedFlag}}
@@ -283,7 +283,7 @@ func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Conte
 		settings.rawQuery = ""
 	}
 {{/vendorExtensions.go.when.urlPagedFlag}}
-	{{#vendorExtensions.go.when.streamedCalls}}streamed, err := a.invokeApiForStream({{/vendorExtensions.go.when.streamedCalls}}{{#vendorExtensions.go.when.bufferedCalls}}response, err := a.invokeApi({{/vendorExtensions.go.when.bufferedCalls}}invokeApiParams{
+	{{{vendorExtensions.go.callHead}}}invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "{{{vendorExtensions.goOperationIdLiteral}}}",
@@ -296,7 +296,7 @@ func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Conte
 		headerParams: headerParams,
 		body:         requestBody,
 		accepts:      []string{ {{#vendorExtensions.go.accepts}}"{{{mediaType}}}"{{separator}}{{/vendorExtensions.go.accepts}} },
-		contentType:  {{#vendorExtensions.go.when.chosenContentTypes}}requestContentTypeValue{{/vendorExtensions.go.when.chosenContentTypes}}{{#vendorExtensions.go.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.go.fixedContentTypes}},
+		contentType:  {{{vendorExtensions.go.contentTypeHead}}}{{#vendorExtensions.go.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.go.fixedContentTypes}},
 		returnType:   "{{#vendorExtensions.go.returning}}{{{.}}}{{/vendorExtensions.go.returning}}",
 		{{! An operation declared `security: []` has no auth
 		    methods. It must pass the noAuth sentinel (not nil) so base_api applies
@@ -306,7 +306,7 @@ func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Conte
 {{#vendorExtensions.go.when.rawBodiesFlag}}
 		rawBody:      true,
 {{/vendorExtensions.go.when.rawBodiesFlag}}
-		auth:         {{#vendorExtensions.go.when.noAuth}}noAuth{{/vendorExtensions.go.when.noAuth}}{{#vendorExtensions.go.when.clientAuth}}nil{{/vendorExtensions.go.when.clientAuth}},
+		auth:         {{{vendorExtensions.go.authArgument}}},
 		schemes:      []string{ {{#vendorExtensions.go.schemes}}"{{{name}}}"{{separator}}{{/vendorExtensions.go.schemes}} },
 		schemeGroups: [][]string{ {{#vendorExtensions.go.schemeGroups}}{ {{#schemeIds}}"{{{schemeId}}}"{{separator}}{{/schemeIds}} }, {{/vendorExtensions.go.schemeGroups}} },{{#vendorExtensions.op.scopedCalls}}
 		scopes:       map[string][]string{ {{#schemes}}"{{{schemeLiteral}}}": { {{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}} }{{{separator}}}{{/schemes}} },{{/vendorExtensions.op.scopedCalls}}
@@ -389,7 +389,7 @@ func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Conte
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
-			} else if err := {{#vendorExtensions.go.when.statusDecoding}}decodeSuccess(response.StatusCode, []byte(response.Body), &data){{/vendorExtensions.go.when.statusDecoding}}{{#vendorExtensions.go.when.plainDecoding}}deserialize([]byte(response.Body), &data){{/vendorExtensions.go.when.plainDecoding}}; err != nil {
+			} else if err := {{{vendorExtensions.go.decodeCall}}}; err != nil {
 				return nil, attachResponseContext(err, response, "{{httpMethod}}", path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {

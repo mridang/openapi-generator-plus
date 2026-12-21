@@ -64,7 +64,7 @@
 		if styledErr != nil {
 			return nil, styledErr
 		}
-		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.when.pathAllowReserved}}allowReservedInPath({{/vendorExtensions.decided.when.pathAllowReserved}}fmt.Sprintf("%v", styledValue){{#vendorExtensions.decided.when.pathAllowReserved}}){{/vendorExtensions.decided.when.pathAllowReserved}})
+		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.go.pathOpen}}}fmt.Sprintf("%v", styledValue){{{vendorExtensions.go.pathClose}}})
 	}
 {{/vendorExtensions.go.when.datePaths}}
 {{#vendorExtensions.go.when.styledPathsFlag}}
@@ -77,7 +77,7 @@
 		if styledErr != nil {
 			return nil, styledErr
 		}
-		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.when.pathAllowReserved}}allowReservedInPath({{/vendorExtensions.decided.when.pathAllowReserved}}fmt.Sprintf("%v", styledValue){{#vendorExtensions.decided.when.pathAllowReserved}}){{/vendorExtensions.decided.when.pathAllowReserved}})
+		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.go.pathOpen}}}fmt.Sprintf("%v", styledValue){{{vendorExtensions.go.pathClose}}})
 	}
 {{/vendorExtensions.go.when.styledPathsFlag}}
 {{/pathParams}}
@@ -109,7 +109,7 @@
 	}
 {{/vendorExtensions.decided.when.queryStyledAllowEmpty}}
 {{#vendorExtensions.decided.when.queryDeepObject}}
-	{{#vendorExtensions.decided.unless.valueAlwaysSet}}if options != nil && options.{{nameInPascalCase}} != nil {{/vendorExtensions.decided.unless.valueAlwaysSet}}{
+	{{{vendorExtensions.go.nilGuard}}}{
 		deepParams, err := serializeDeepObject("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}})
 		if err != nil {
 			return nil, err
@@ -336,7 +336,7 @@
 		}
 {{/vendorExtensions.go.when.requiredStyledFields}}
 {{#vendorExtensions.go.when.requiredPlainFields}}
-		formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}{{{nestedPrefix}}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{#vendorExtensions.decided.when.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.decided.when.formAllowReserved}}options.{{nameInPascalCase}}{{#vendorExtensions.decided.when.formAllowReserved}}, true){{/vendorExtensions.decided.when.formAllowReserved}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{{nestedSuffix}}}{{/vendorExtensions.go.encodedParts}}
+		formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}{{{nestedPrefix}}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{{vendorExtensions.go.formOpen}}}options.{{nameInPascalCase}}{{{vendorExtensions.go.formClose}}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{{nestedSuffix}}}{{/vendorExtensions.go.encodedParts}}
 {{/vendorExtensions.go.when.requiredPlainFields}}
 {{#vendorExtensions.go.when.requiredCheckedFields}}
 {{#vendorExtensions.go.checkedParts}}
@@ -353,7 +353,7 @@
 {{/vendorExtensions.go.when.requiredCheckedFields}}
 {{#vendorExtensions.go.when.optionalFileFields}}
 		if options.{{nameInPascalCase}} != nil {
-			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}{{{nestedPrefix}}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{#vendorExtensions.decided.when.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.decided.when.formAllowReserved}}options.{{nameInPascalCase}}{{#vendorExtensions.decided.when.formAllowReserved}}, true){{/vendorExtensions.decided.when.formAllowReserved}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{{nestedSuffix}}}{{/vendorExtensions.go.encodedParts}}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}{{{nestedPrefix}}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{{vendorExtensions.go.formOpen}}}options.{{nameInPascalCase}}{{{vendorExtensions.go.formClose}}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{{nestedSuffix}}}{{/vendorExtensions.go.encodedParts}}
 		}
 {{/vendorExtensions.go.when.optionalFileFields}}
 {{#vendorExtensions.go.when.optionalValueFields}}
@@ -371,7 +371,7 @@
 			}
 {{/vendorExtensions.decided.when.formStyled}}
 {{#vendorExtensions.decided.unless.formStyled}}
-			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}{{{nestedPrefix}}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{#vendorExtensions.decided.when.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.decided.when.formAllowReserved}}*options.{{nameInPascalCase}}{{#vendorExtensions.decided.when.formAllowReserved}}, true){{/vendorExtensions.decided.when.formAllowReserved}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{{nestedSuffix}}}{{/vendorExtensions.go.encodedParts}}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}{{{nestedPrefix}}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{{vendorExtensions.go.formOpen}}}*options.{{nameInPascalCase}}{{{vendorExtensions.go.formClose}}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{{nestedSuffix}}}{{/vendorExtensions.go.encodedParts}}
 {{/vendorExtensions.decided.unless.formStyled}}
 		}
 {{/vendorExtensions.go.when.optionalValueFields}}

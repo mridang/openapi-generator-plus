@@ -419,7 +419,7 @@ func TestClient_EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInf
 {{#goClient.apiGroups}}
 	var _ {{packageName}}.{{classname}}Interface = (*{{packageName}}.{{classname}})(nil)
 	group{{classname}} := reflect.TypeOf((*{{packageName}}.{{classname}}Interface)(nil)).Elem()
-	for _, name := range []string{ {{#operation}}{{#vendorExtensions.go.streamMethods}}"{{{.}}}", {{/vendorExtensions.go.streamMethods}}{{#vendorExtensions.go.when.plainMethodsFlag}}"{{operationId}}", "{{operationId}}WithHTTPInfo", {{/vendorExtensions.go.when.plainMethodsFlag}}{{/operation}} } {
+	for _, name := range []string{ {{#operation}}{{#vendorExtensions.go.streamMethods}}"{{{.}}}", {{/vendorExtensions.go.streamMethods}}{{{vendorExtensions.go.plainMethodNames}}}{{/operation}} } {
 		if _, ok := group{{classname}}.MethodByName(name); !ok {
 			t.Errorf("expected {{classname}}Interface to list %s", name)
 		}

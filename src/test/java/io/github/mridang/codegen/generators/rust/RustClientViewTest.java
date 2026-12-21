@@ -200,6 +200,7 @@ class RustClientViewTest {
         assertEquals("", server.get("descriptionInString"));
         assertEquals(YES, server.get("withoutVariables"));
         assertEquals(List.of(), server.get("names"));
+        assertEquals("HashMap::new()", server.get("noVariablesLiteral"));
     }
 
     @Test
@@ -218,10 +219,36 @@ class RustClientViewTest {
         final Map<?, ?> first = (Map<?, ?>) variables.get(0);
         final Map<?, ?> second = (Map<?, ?>) variables.get(1);
         assertEquals(YES, first.get("enumerated"));
-        assertEquals(List.of(Map.of("value", "a", "separator", ", "), Map.of("value", "b", "separator", "")),
-                first.get("enumItems"));
+        assertEquals("vec![\"a\".to_string(), \"b\".to_string()]", first.get("valuesLiteral"));
         assertEquals(YES, second.get("unrestricted"));
+        assertEquals("vec![]", second.get("valuesLiteral"));
         assertEquals("free", second.get("descriptionInString"));
+        assertEquals("", server.get("noVariablesLiteral"));
+    }
+
+    @Test
+    void theLicenceFileLineIsOnlyForANonSpdxLicence() {
+        assertEquals("license-file = \"LICENSE\"", view.licenseFileLine());
+        data.put("licenseIsSpdx", true);
+        assertEquals("", view.licenseFileLine());
+    }
+
+    @Test
+    void theFallbackDescriptionNamesTheGeneratedClient() {
+        data.put("packageName", "pets");
+        assertEquals("Generated API client for pets", view.descriptionFallback());
+        data.put("appDescription", "Pets");
+        assertEquals("", view.descriptionFallback());
+    }
+
+    @Test
+    void theExampleTargetsAndTheBaseTestAreOptional() {
+        assertEquals("", view.examplesPhony());
+        assertEquals("", view.baseApiTestComment());
+        data.put("generateExamples", true);
+        data.put("generateTests", true);
+        assertEquals(" examples examples-run", view.examplesPhony());
+        assertEquals(", tests/base_api_test.rs", view.baseApiTestComment());
     }
 
     @Test

@@ -67,13 +67,11 @@ class GoClientViewTest {
 
   @Test
   void thePackageDocumentationNamesTheApplicationWhenItCan() {
-    assertThat(view(Map.of("appName", "Shop", "appDescriptionProse", "Sells.")).appNames())
-        .containsExactly(new DocText(new BetterGoCodegen().modelDescriptor()).comment("Shop"));
+    assertThat(view(Map.of("appName", "Shop", "appDescriptionProse", "Sells.")).appLabel())
+        .isEqualTo(new DocText(new BetterGoCodegen().modelDescriptor()).comment("Shop"));
     assertThat(view(Map.of("appDescriptionProse", "Sells.")).descriptions())
         .containsExactly(new DocText(new BetterGoCodegen().modelDescriptor()).comment("Sells."));
-    assertThat(view(Map.of("appName", "Shop")).when().getOrDefault("unnamed", java.util.List.of())).isEmpty();
-    assertThat(view(Map.of()).when().getOrDefault("unnamed", java.util.List.of())).hasSize(1);
-    assertThat(view(Map.of()).appNames()).isEmpty();
+    assertThat(view(Map.of()).appLabel()).isEqualTo("the API");
     assertThat(view(Map.of()).descriptions()).isEmpty();
   }
 
@@ -88,6 +86,8 @@ class GoClientViewTest {
     assertThat(view(Map.of("generateTests", true)).when().getOrDefault("testsFlag", java.util.List.of())).hasSize(1);
     assertThat(view(Map.of("generateTests", false)).when().getOrDefault("testsFlag", java.util.List.of())).isEmpty();
     assertThat(view(Map.of()).dirToken()).isEqualTo("{{.Dir}}");
+    assertThat(view(Map.of("generateTests", true)).docExcludeDirs()).isEqualTo("./test/...,./examples/...");
+    assertThat(view(Map.of()).docExcludeDirs()).isEqualTo("./examples/...");
   }
 
   @Test
@@ -142,7 +142,6 @@ class GoClientViewTest {
     row.put("decided", io.github.mridang.codegen.generators.files.DecidedClient.row(root, row));
     final Map<String, Object> model = view(Map.of("roundTripModels", List.of(row))).roundTripModels().get(0);
     assertThat(model.get("classname")).isEqualTo("Pet");
-    assertThat(List.<List<Object>>of(List.of(), List.of((Object) true))).contains(java.util.Objects.requireNonNull((List<Object>) model.get("operatorComparisons")));
-    assertThat(model.get("operatorComparisons")).isNotEqualTo(model.get("equalComparisons"));
+    assertThat(model.get("comparison")).isEqualTo("first.Equal(second)");
   }
 }

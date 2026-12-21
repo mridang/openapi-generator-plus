@@ -2,15 +2,9 @@
 // the object and decodes each declared property; keys match the declared wire
 // names exactly, so a key that differs only in letter case is an undeclared
 // key.
-{{#vendorExtensions.go.when.open}}
-// An undeclared key is kept in AdditionalProperties.
-{{/vendorExtensions.go.when.open}}
-{{#vendorExtensions.decided.when.closed}}
-// An undeclared key is rejected (unevaluatedProperties:false).
-{{/vendorExtensions.decided.when.closed}}
-{{#vendorExtensions.go.when.skipping}}
-// An undeclared key is skipped.
-{{/vendorExtensions.go.when.skipping}}
+{{#vendorExtensions.go.undeclaredNotes}}
+{{{.}}}
+{{/vendorExtensions.go.undeclaredNotes}}
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
 func (o *{{classname}}) UnmarshalJSON(data []byte) error {

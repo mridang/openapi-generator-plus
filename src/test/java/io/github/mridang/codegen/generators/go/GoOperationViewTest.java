@@ -143,11 +143,11 @@ class GoOperationViewTest {
 
   @Test
   void anErrorResponseIsDocumentedByItsSchemaOrItsStatus() {
-    decisions.put("errorResponses", List.of(Map.of("hasSchema", true), Map.of("hasSchema", false)));
-    assertEquals(ON, view().errorResponses().get(0).get("schemaErrors"));
-    assertEquals(OFF, view().errorResponses().get(0).get("statusErrors"));
-    assertEquals(OFF, view().errorResponses().get(1).get("schemaErrors"));
-    assertEquals(ON, view().errorResponses().get(1).get("statusErrors"));
+    decisions.put("errorResponses", List.of(
+        Map.of("hasSchema", true, "schemaClassName", "PetError", "schemaName", "Pet", "statusClassName", "NotFound"),
+        Map.of("hasSchema", false, "schemaClassName", "", "schemaName", "", "statusClassName", "NotFound")));
+    assertEquals("PetError, whose Body is a Pet", view().errorResponses().get(0).get("declaration"));
+    assertEquals("NotFound", view().errorResponses().get(1).get("declaration"));
   }
 
   @Test
@@ -302,6 +302,31 @@ class GoOperationViewTest {
   }
 
   @Test
+  void theCallTextsFollowTheResultAndTheStream() {
+    final GoOperationView plain = decidedBy(java.util.Map.of(), null, false);
+    assertThat(plain.resultType()).isEqualTo("any");
+    assertThat(plain.signatureReturns()).isEmpty();
+    assertThat(plain.zeroPrefix()).isEmpty();
+    assertThat(plain.zeroValue()).isEqualTo("nil");
+    assertThat(plain.dereference()).isEmpty();
+    assertThat(plain.callHead()).isEqualTo("response, err := a.invokeApi(");
+    assertThat(plain.authArgument()).isEqualTo("nil");
+    assertThat(plain.contentTypeHead()).isEmpty();
+    assertThat(plain.decodeCall()).isEqualTo("deserialize([]byte(response.Body), &data)");
+    assertThat(plain.callOptionsNote()).isEmpty();
+    final GoOperationView valued = decidedBy(java.util.Map.of(), "Pet", false);
+    assertThat(valued.resultType()).isEqualTo("Pet");
+    assertThat(valued.signatureReturns()).isEqualTo("*Pet, ");
+    assertThat(valued.zeroPrefix()).isEqualTo("nil, ");
+    final GoOperationView events = decidedBy(java.util.Map.of("streamOnly", true, "streamsSse", true,
+        "streamsBinary", true), "Pet", true);
+    assertThat(events.callHead()).isEqualTo("streamed, err := a.invokeApiForStream(");
+    assertThat(events.contentTypeHead()).isEqualTo("requestContentTypeValue");
+    assertThat(events.callOptionsNote()).isEqualTo(" and WithRequestContentType, WithIdleTimeout and WithMaxEventBytes,"
+        + " and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID");
+  }
+
+  @Test
   void theCallOptionsFollowTheStreamKindAndTheContentTypes() {
     final GoOperationView plain = decidedBy(java.util.Map.of(), null, false);
     assertThat(plain.when().getOrDefault("contentTypeOptions", java.util.List.of())).isEmpty();
@@ -343,22 +368,49 @@ class GoOperationViewTest {
   }
 
   @Test
+  void aPlainOperationNamesItsTwoMethodsInTheClientTest() {
+    final org.openapitools.codegen.CodegenOperation operation = new org.openapitools.codegen.CodegenOperation();
+    operation.operationId = "ping";
+    operation.vendorExtensions.put("op", java.util.Map.of());
+    final GoOperationView view = new GoOperationView(operation, new io.github.mridang.codegen.generators.model.DocText(
+        new BetterGoCodegen().modelDescriptor()), null);
+    assertThat(view.plainMethodNames()).isEqualTo("\"ping\", \"pingWithHTTPInfo\", ");
+    assertThat(decidedBy(java.util.Map.of("streamOnly", true, "streamMethodName", "PingStream"), null, false)
+        .plainMethodNames()).isEmpty();
+  }
+
+  @Test
+  void aPageListWithoutAFlagPassesNilForThePresenceFunction() {
+    assertThat(decidedBy(java.util.Map.of(), null, false).unflaggedNil()).isEqualTo("nil");
+  }
+
+  @Test
+  void theQuickstartPrintsTheResultOfAValueOperationAndDoneOtherwise() {
+    final GoOperationView plain = decidedBy(java.util.Map.of(), null, false);
+    assertThat(plain.resultDiscard()).isEmpty();
+    assertThat(plain.resultAssignment()).isEqualTo("err =");
+    assertThat(plain.resultPrint()).isEqualTo("fmt.Println(\"done\")");
+    final GoOperationView valued = decidedBy(java.util.Map.of(), "Pet", false);
+    assertThat(valued.resultDiscard()).isEqualTo("_, ");
+    assertThat(valued.resultAssignment()).isEqualTo("result, err :=");
+    assertThat(valued.resultPrint()).isEqualTo("fmt.Println(result)");
+  }
+
+  @Test
   void theResultMethodsAndScopesFollowTheOperation() {
     final GoOperationView plain = decidedBy(java.util.Map.of(), null, false);
     assertThat(plain.when().getOrDefault("voidResults", java.util.List.of())).hasSize(1);
     assertThat(plain.when().getOrDefault("valueResults", java.util.List.of())).isEmpty();
     assertThat(plain.when().getOrDefault("plainMethodsFlag", java.util.List.of())).hasSize(1);
     assertThat(plain.streamMethods()).isEmpty();
-    assertThat(plain.when().getOrDefault("scopeless", java.util.List.of())).hasSize(1);
-    assertThat(plain.scopes()).isEmpty();
+    assertThat(plain.scopeText()).isEqualTo("none");
     final GoOperationView other = decidedBy(java.util.Map.of("streamOnly", true, "streamMethodName", "PingStream",
         "hasScopeSummary", true, "scopeSummary", "read"), "Pet", false);
     assertThat(other.when().getOrDefault("valueResults", java.util.List.of())).hasSize(1);
     assertThat(other.when().getOrDefault("voidResults", java.util.List.of())).isEmpty();
     assertThat(other.streamMethods()).containsExactly("PingStream");
     assertThat(other.when().getOrDefault("plainMethodsFlag", java.util.List.of())).isEmpty();
-    assertThat(other.scopes()).containsExactly("read");
-    assertThat(other.when().getOrDefault("scopeless", java.util.List.of())).isEmpty();
+    assertThat(other.scopeText()).isEqualTo("read");
   }
 
   @Test
@@ -379,7 +431,7 @@ class GoOperationViewTest {
       }
     }
     assertThat(rows.get(1).get("bodies")).isEqualTo(java.util.List.of(java.util.Map.of(
-        "name", "pet", "type", "Pet", "pointers", java.util.List.of(true), "modelPrefixes", java.util.List.of(true))));
+        "name", "pet", "type", "Pet", "typeText", "*models.Pet")));
     final GoOperationView bare = decidedBy(java.util.Map.of(), null, false);
     assertThat(bare.when().getOrDefault("snippetModelImports", java.util.List.of())).isEmpty();
     assertThat(bare.when().getOrDefault("snippetOptionsImports", java.util.List.of())).isEmpty();
