@@ -199,9 +199,9 @@ class ElixirClientBlocksTest {
 
     @Test
     void packageLinksAreAMapOnlyWhenThereAreSome() {
-        assertThat(blocks.packageLinks()).isEmpty();
+        assertThat(blocks.packageLinks()).isFalse();
         data.put("manifestLinks", List.of(Map.of("label", "\"Homepage\"", "url", "\"u\"")));
-        assertThat(blocks.packageLinks()).containsExactly(true);
+        assertThat(blocks.packageLinks()).isTrue();
         assertThat(blocks.manifestLinks()).extracting(row -> row.get("spacedComma")).containsExactly("");
         assertThat(blocks.mapOpen()).isEqualTo("%{");
     }

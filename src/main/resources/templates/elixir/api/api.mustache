@@ -207,12 +207,12 @@ defmodule {{moduleName}}.Api.{{classname}} do
       {{{decidedDoc.docValue}}}
   {{/vendorExtensions.ex.exNamedExamples}}
   {{/vendorExtensions.ex.bodyParameters}}
-{{#vendorExtensions.ex.optionsDocs}}
+{{#vendorExtensions.ex.when.optionsDocs}}
   
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.ex.optionalParameterNotes}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.ex.optionalParameterNotes}}.
-{{/vendorExtensions.ex.optionsDocs}}
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.ex.when.optionalParameterNotes}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.ex.when.optionalParameterNotes}}.
+{{/vendorExtensions.ex.when.optionsDocs}}
   
-    * `opts` - Keyword list.{{#vendorExtensions.ex.serverOverrides}} Supports `:server` (per-call server override).{{/vendorExtensions.ex.serverOverrides}}{{#vendorExtensions.ex.contentTypeChoices}} Supports `:content_type` (select the request content-type among the declared types {{#exDeclared}}`{{{mediaType}}}`{{sep}}{{/exDeclared}}; defaults to `{{{defaultType}}}`).{{/vendorExtensions.ex.contentTypeChoices}}
+    * `opts` - Keyword list.{{#vendorExtensions.ex.when.serverOverrides}} Supports `:server` (per-call server override).{{/vendorExtensions.ex.when.serverOverrides}}{{#vendorExtensions.ex.contentTypeChoices}} Supports `:content_type` (select the request content-type among the declared types {{#exDeclared}}`{{{mediaType}}}`{{sep}}{{/exDeclared}}; defaults to `{{{defaultType}}}`).{{/vendorExtensions.ex.contentTypeChoices}}
 
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `{{moduleName}}.CancellationToken`: cancelling it cancels this call, which returns `{:error, %{{moduleName}}.Errors.CancelledException{}}`.
 {{#vendorExtensions.ex.when.opHasOperationExamples}}
@@ -335,17 +335,17 @@ defmodule {{moduleName}}.Api.{{classname}} do
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token{{#vendorExtensions.ex.binaryStreams}}, :idle_timeout{{/vendorExtensions.ex.binaryStreams}}{{#vendorExtensions.ex.serverOverrides}}, :server{{/vendorExtensions.ex.serverOverrides}}{{#vendorExtensions.ex.when.opHasMultipleConsumes}}, :content_type{{/vendorExtensions.ex.when.opHasMultipleConsumes}}])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token{{#vendorExtensions.ex.when.binaryStreams}}, :idle_timeout{{/vendorExtensions.ex.when.binaryStreams}}{{#vendorExtensions.ex.when.serverOverrides}}, :server{{/vendorExtensions.ex.when.serverOverrides}}{{#vendorExtensions.ex.when.opHasMultipleConsumes}}, :content_type{{/vendorExtensions.ex.when.opHasMultipleConsumes}}])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
     # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = {{moduleName}}.Api.BaseApi.call_settings({{{vendorExtensions.ex.callOptions}}}, opts)
-{{#vendorExtensions.ex.binaryStreams}}
+{{#vendorExtensions.ex.when.binaryStreams}}
 
     # A binary response is returned as a `ByteStream`, read as it arrives: the
     # call is made as a stream.
     call = Keyword.put(call, :stream, true)
-{{/vendorExtensions.ex.binaryStreams}}
+{{/vendorExtensions.ex.when.binaryStreams}}
 
 {{#vendorExtensions.ex.when.opHasSecuritySchemes}}
     # The credential of the first scheme in this operation's own security
@@ -359,7 +359,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{#vendorExtensions.ex.schemeAuths}}
     auth = {{moduleName}}.Api.BaseApi.scheme_auth(api, [{{#exSchemes}}"{{{schemeId}}}"{{sep}}{{/exSchemes}}]{{#vendorExtensions.op.scopedCalls}}, %{ {{#schemes}}"{{{schemeLiteral}}}" => [{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}} }{{/vendorExtensions.op.scopedCalls}})
 {{/vendorExtensions.ex.schemeAuths}}
-{{#vendorExtensions.ex.noAuths}}
+{{#vendorExtensions.ex.when.noAuths}}
     # Operation declared `security: []` — no auth applied even if the client
     # has a default authenticator configured (OpenAPI 3.0 spec). Pass the
     # BaseApi no-auth SENTINEL (not nil) so BaseApi suppresses the client
@@ -367,12 +367,12 @@ defmodule {{moduleName}}.Api.{{classname}} do
     # client-level authenticator and leak the credential on this unauthenticated
     # operation.
     auth = {{moduleName}}.Api.BaseApi.no_auth()
-{{/vendorExtensions.ex.noAuths}}
-{{#vendorExtensions.ex.clientAuths}}
+{{/vendorExtensions.ex.when.noAuths}}
+{{#vendorExtensions.ex.when.clientAuths}}
     # The operation names no scheme the client can hold a credential for; pass
     # nil so BaseApi falls back to the client-level authenticator.
     auth = nil
-{{/vendorExtensions.ex.clientAuths}}
+{{/vendorExtensions.ex.when.clientAuths}}
 {{#vendorExtensions.ex.guards}}
 {{>api/required_guard}}
 {{/vendorExtensions.ex.guards}}
@@ -380,7 +380,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{#pathParams}}
     path = String.replace(path, "{{{vendorExtensions.ex.placeholder}}}", {{{vendorExtensions.elixirText.value}}})
 {{/pathParams}}
-{{#vendorExtensions.ex.serverOverrides}}
+{{#vendorExtensions.ex.when.serverOverrides}}
     # Per-operation server override: `:server` carries one of this operation's
     # typed server variants, each generated as its own module above. Resolve the
     # URL by dispatching on the passed variant's own `url/1` — a variant with no
@@ -397,7 +397,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     else
       path
     end
-{{/vendorExtensions.ex.serverOverrides}}
+{{/vendorExtensions.ex.when.serverOverrides}}
     query_params = []
 {{#queryParams}}
 {{#vendorExtensions.decided.when.queryDeepObject}}
@@ -499,12 +499,12 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{/cookieParams}}
     header_params = if cookie_parts != [], do: Map.put(header_params, "Cookie", Enum.join(cookie_parts, "; ")), else: header_params
 {{/vendorExtensions.ex.when.getHasCookieParams}}
-{{#vendorExtensions.ex.formBodies}}
+{{#vendorExtensions.ex.when.formBodies}}
     request_body = []
-{{/vendorExtensions.ex.formBodies}}
-{{#vendorExtensions.ex.noBodies}}
+{{/vendorExtensions.ex.when.formBodies}}
+{{#vendorExtensions.ex.when.noBodies}}
     request_body = nil
-{{/vendorExtensions.ex.noBodies}}
+{{/vendorExtensions.ex.when.noBodies}}
 {{#vendorExtensions.ex.binaryBodies}}
     # A format:binary body is a BodySource, sent as it is read whichever declared
     # content-type is selected; the tag keeps it out of the serializer.
@@ -578,7 +578,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
           end
       end
 
-{{#vendorExtensions.ex.rawBodyDispatches}}
+{{#vendorExtensions.ex.when.rawBodyDispatches}}
     # octet-stream-vs-multipart dispatch: this operation declares both
     # multipart/form-data and a non-multipart binary content-type. The
     # request_body above is always built as a multipart parts map, but that is
@@ -597,7 +597,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{/vendorExtensions.ex.singleFileParameters}}
       end
 
-{{/vendorExtensions.ex.rawBodyDispatches}}
+{{/vendorExtensions.ex.when.rawBodyDispatches}}
 {{/vendorExtensions.ex.when.opHasMultipleConsumes}}
 {{#vendorExtensions.ex.when.pagingUrlPaged}}
     {path, query_params} = if page_url, do: {page_url, []}, else: {path, query_params}
@@ -609,7 +609,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       api, :{{httpMethod}}, path, query_params, header_params, request_body,
       [{{#vendorExtensions.ex.produces}}"{{{mediaType}}}"{{sep}}{{/vendorExtensions.ex.produces}}],
       {{{vendorExtensions.ex.contentTypeVariable}}}{{#vendorExtensions.ex.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.ex.fixedContentTypes}},
-      {{#vendorExtensions.ex.noReturns}}nil{{/vendorExtensions.ex.noReturns}}{{#vendorExtensions.ex.opt.singleReturns}}"{{{.}}}"{{/vendorExtensions.ex.opt.singleReturns}}{{#vendorExtensions.ex.multipleReturns}}{"{{{type}}}", [{{#responses}}{"{{{code}}}", "{{{type}}}"}{{sep}}{{/responses}}]}{{/vendorExtensions.ex.multipleReturns}},
+      {{#vendorExtensions.ex.when.noReturns}}nil{{/vendorExtensions.ex.when.noReturns}}{{#vendorExtensions.ex.opt.singleReturns}}"{{{.}}}"{{/vendorExtensions.ex.opt.singleReturns}}{{#vendorExtensions.ex.multipleReturns}}{"{{{type}}}", [{{#responses}}{"{{{code}}}", "{{{type}}}"}{{sep}}{{/responses}}]}{{/vendorExtensions.ex.multipleReturns}},
       auth,
       Keyword.put(call, :operation, {"{{{vendorExtensions.ex.operationLiteral}}}", "{{{vendorExtensions.ex.pathLiteral}}}"}),
       {{#vendorExtensions.ex.unless.opHasErrorSchemaResponses}}%{}{{/vendorExtensions.ex.unless.opHasErrorSchemaResponses}}{{#vendorExtensions.ex.errorModules}}%{
@@ -763,12 +763,12 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{#vendorExtensions.ex.bodyParameters}}
     * `{{paramName}}` - {{{dataType}}}{{#vendorExtensions.ex.descriptions}} - {{{.}}}{{/vendorExtensions.ex.descriptions}}
   {{/vendorExtensions.ex.bodyParameters}}
-{{#vendorExtensions.ex.optionsDocs}}
+{{#vendorExtensions.ex.when.optionsDocs}}
   
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.ex.optionalParameterNotes}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.ex.optionalParameterNotes}}.
-{{/vendorExtensions.ex.optionsDocs}}
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.ex.when.optionalParameterNotes}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.ex.when.optionalParameterNotes}}.
+{{/vendorExtensions.ex.when.optionsDocs}}
   
-    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings `:idle_timeout`{{#vendorExtensions.ex.when.opStreamsSse}}, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`{{/vendorExtensions.ex.when.opStreamsSse}}, `:max_event_bytes`.{{#vendorExtensions.ex.serverOverrides}} Supports `:server` (per-call server override).{{/vendorExtensions.ex.serverOverrides}}{{#vendorExtensions.ex.when.opHasMultipleConsumes}} Supports `:content_type`.{{/vendorExtensions.ex.when.opHasMultipleConsumes}}
+    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings `:idle_timeout`{{#vendorExtensions.ex.when.opStreamsSse}}, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`{{/vendorExtensions.ex.when.opStreamsSse}}, `:max_event_bytes`.{{#vendorExtensions.ex.when.serverOverrides}} Supports `:server` (per-call server override).{{/vendorExtensions.ex.when.serverOverrides}}{{#vendorExtensions.ex.when.opHasMultipleConsumes}} Supports `:content_type`.{{/vendorExtensions.ex.when.opHasMultipleConsumes}}
 {{#vendorExtensions.ex.when.opHasOperationExamples}}
 
 {{/vendorExtensions.ex.when.opHasOperationExamples}}
@@ -804,16 +804,16 @@ defmodule {{moduleName}}.Api.{{classname}} do
   @impl true
   def {{operationId}}_stream(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
     _ =
-      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token, :idle_timeout, :max_event_bytes{{#vendorExtensions.ex.when.opStreamsSse}}, :max_reconnects, :reconnect_delay, :last_event_id{{/vendorExtensions.ex.when.opStreamsSse}}{{#vendorExtensions.ex.serverOverrides}}, :server{{/vendorExtensions.ex.serverOverrides}}{{#vendorExtensions.ex.when.opHasMultipleConsumes}}, :content_type{{/vendorExtensions.ex.when.opHasMultipleConsumes}}])
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token, :idle_timeout, :max_event_bytes{{#vendorExtensions.ex.when.opStreamsSse}}, :max_reconnects, :reconnect_delay, :last_event_id{{/vendorExtensions.ex.when.opStreamsSse}}{{#vendorExtensions.ex.when.serverOverrides}}, :server{{/vendorExtensions.ex.when.serverOverrides}}{{#vendorExtensions.ex.when.opHasMultipleConsumes}}, :content_type{{/vendorExtensions.ex.when.opHasMultipleConsumes}}])
 
 {{#vendorExtensions.ex.when.opStreamsSse}}
     {{moduleName}}.SseStream.open(
       fn request_opts -> {{operationId}}_open(api{{{vendorExtensions.elixirText.argNames}}}, request_opts) end,
       opts,
       decoder: {{#vendorExtensions.ex.unless.opStreamTyped}}nil{{/vendorExtensions.ex.unless.opStreamTyped}}{{#vendorExtensions.ex.typedItems}}fn data -> {{moduleName}}.ObjectSerializer.deserialize(data, "{{{.}}}") end{{/vendorExtensions.ex.typedItems}},
-      terminator: {{#vendorExtensions.ex.noTerminator}}nil{{/vendorExtensions.ex.noTerminator}}{{#vendorExtensions.ex.terminators}}"{{{.}}}"{{/vendorExtensions.ex.terminators}},
+      terminator: {{#vendorExtensions.ex.when.noTerminator}}nil{{/vendorExtensions.ex.when.noTerminator}}{{#vendorExtensions.ex.terminators}}"{{{.}}}"{{/vendorExtensions.ex.terminators}},
       has_body: {{{vendorExtensions.ex.hasBody}}},
-      single_use_body: {{#vendorExtensions.ex.reusableBodies}}false{{/vendorExtensions.ex.reusableBodies}}{{#vendorExtensions.ex.opt.singleUseBodies}}{{moduleName}}.BodySource.single_use?({{{paramName}}}){{/vendorExtensions.ex.opt.singleUseBodies}},
+      single_use_body: {{#vendorExtensions.ex.when.reusableBodies}}false{{/vendorExtensions.ex.when.reusableBodies}}{{#vendorExtensions.ex.opt.singleUseBodies}}{{moduleName}}.BodySource.single_use?({{{paramName}}}){{/vendorExtensions.ex.opt.singleUseBodies}},
       api_client: api.api_client
     )
 {{/vendorExtensions.ex.when.opStreamsSse}}

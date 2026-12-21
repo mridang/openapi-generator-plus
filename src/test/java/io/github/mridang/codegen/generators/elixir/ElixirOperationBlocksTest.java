@@ -55,9 +55,9 @@ class ElixirOperationBlocksTest {
 
     @Test
     void theOptionsDocumentationFollowsTheSignature() {
-        assertThat(blocks().optionsDocs()).containsExactly(true);
-        assertThat(blocks(null, false).optionsDocs()).isEmpty();
-        assertThat(blocks().optionalParameterNotes()).containsExactly(true);
+        assertThat(blocks().optionsDocs()).isTrue();
+        assertThat(blocks(null, false).optionsDocs()).isFalse();
+        assertThat(blocks().optionalParameterNotes()).isTrue();
     }
 
     @Test
@@ -150,9 +150,9 @@ class ElixirOperationBlocksTest {
 
     @Test
     void theReturnDescriptorIsNilOneTypeOrOnePerStatus() {
-        assertThat(blocks().noReturns()).containsExactly(true);
+        assertThat(blocks().noReturns()).isTrue();
         op.returnType = "Pet";
-        assertThat(blocks().noReturns()).isEmpty();
+        assertThat(blocks().noReturns()).isFalse();
         assertThat(blocks().opt().getOrDefault("singleReturns", java.util.List.of())).containsExactly("Pet");
         decided.put("hasMultiple2xx", true);
         decided.put("successResponses", List.of(Map.of("statusCode", "200", "returnType", "Pet", "isLast", true)));
@@ -160,21 +160,21 @@ class ElixirOperationBlocksTest {
         assertThat(blocks().multipleReturns()).containsExactly(Map.of("type", "Pet",
                 "responses", List.of(Map.of("code", "200", "type", "Pet", "sep", ""))));
         decorate(Map.of("streamsAny", true));
-        assertThat(blocks().noReturns()).containsExactly(true);
+        assertThat(blocks().noReturns()).isTrue();
         assertThat(blocks().multipleReturns()).isEmpty();
-        assertThat(blocks().binaryStreams()).containsExactly(true);
+        assertThat(blocks().binaryStreams()).isTrue();
     }
 
     @Test
     void theCredentialIsChosenByTheOperationsSecurity() {
-        assertThat(blocks().clientAuths()).containsExactly(true);
+        assertThat(blocks().clientAuths()).isTrue();
         assertThat(blocks().when().getOrDefault("opHasSecuritySchemes", List.of())).isEmpty();
         decided.put("securityNone", true);
-        assertThat(blocks().noAuths()).containsExactly(true);
-        assertThat(blocks().clientAuths()).isEmpty();
+        assertThat(blocks().noAuths()).isTrue();
+        assertThat(blocks().clientAuths()).isFalse();
         decided.put("hasSecuritySchemes", true);
         decided.put("securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b")));
-        assertThat(blocks().noAuths()).isEmpty();
+        assertThat(blocks().noAuths()).isFalse();
         assertThat(blocks().schemeAuths()).containsExactly(Map.of("exSchemes",
                 List.of(Map.of("schemeId", "a", "sep", ", "), Map.of("schemeId", "b", "sep", ""))));
         assertThat(blocks().requirementAuths()).isEmpty();
@@ -231,8 +231,8 @@ class ElixirOperationBlocksTest {
 
     @Test
     void theBodyStatementFollowsTheKindOfBody() {
-        assertThat(blocks().noBodies()).containsExactly(true);
-        assertThat(blocks().reusableBodies()).containsExactly(true);
+        assertThat(blocks().noBodies()).isTrue();
+        assertThat(blocks().reusableBodies()).isTrue();
         final CodegenParameter body = parameter("pet", true);
         op.bodyParam = body;
         assertThat(blocks().plainBodies()).containsExactly(body);
@@ -275,12 +275,12 @@ class ElixirOperationBlocksTest {
 
     @Test
     void theSseTerminatorComesFromTheGeneratorOptions() {
-        assertThat(blocks().noTerminator()).containsExactly(true);
+        assertThat(blocks().noTerminator()).isTrue();
         assertThat(blocks().terminators()).isEmpty();
         properties.put("hasSseTerminator", true);
         properties.put("sseTerminator", "[DONE]");
         assertThat(blocks().terminators()).containsExactly("[DONE]");
-        assertThat(blocks().noTerminator()).isEmpty();
+        assertThat(blocks().noTerminator()).isFalse();
     }
 
     @Test

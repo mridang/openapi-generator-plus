@@ -106,16 +106,16 @@ public final class ElixirOperationBlocks {
         return OptionalBlock.of(isSet(body) ? body : null);
     }
 
-    public List<Boolean> optionsDocs() {
-        return OptionalBlock.when(optionsName != null);
+    public boolean optionsDocs() {
+        return optionsName != null;
     }
 
-    public List<Boolean> optionalParameterNotes() {
-        return OptionalBlock.when(hasOptionsParams);
+    public boolean optionalParameterNotes() {
+        return hasOptionsParams;
     }
 
-    public List<Boolean> serverOverrides() {
-        return OptionalBlock.when(op.servers != null && !op.servers.isEmpty());
+    public boolean serverOverrides() {
+        return op.servers != null && !op.servers.isEmpty();
     }
 
     public List<Map<String, Object>> contentTypeChoices() {
@@ -191,8 +191,8 @@ public final class ElixirOperationBlocks {
 
 
 
-    public List<Boolean> binaryStreams() {
-        return when(decorators.get("streamsAny"));
+    public boolean binaryStreams() {
+        return isSet(decorators.get("streamsAny"));
     }
 
     public String callOptions() {
@@ -231,12 +231,12 @@ public final class ElixirOperationBlocks {
         return rows;
     }
 
-    public List<Boolean> noAuths() {
-        return OptionalBlock.when(!isSet(view.opHasSecuritySchemes()) && isSet(view.opSecurityNone()));
+    public boolean noAuths() {
+        return !isSet(view.opHasSecuritySchemes()) && isSet(view.opSecurityNone());
     }
 
-    public List<Boolean> clientAuths() {
-        return OptionalBlock.when(!isSet(view.opHasSecuritySchemes()) && !isSet(view.opSecurityNone()));
+    public boolean clientAuths() {
+        return !isSet(view.opHasSecuritySchemes()) && !isSet(view.opSecurityNone());
     }
 
     /** The checks that refuse a call without a required parameter, in the order they run. */
@@ -272,12 +272,12 @@ public final class ElixirOperationBlocks {
         return body instanceof CodegenParameter ? (CodegenParameter) body : op.bodyParam;
     }
 
-    public List<Boolean> formBodies() {
-        return OptionalBlock.when(formBody());
+    public boolean formBodies() {
+        return formBody();
     }
 
-    public List<Boolean> noBodies() {
-        return OptionalBlock.when(!formBody() && bodyParameter() == null);
+    public boolean noBodies() {
+        return !formBody() && bodyParameter() == null;
     }
 
     public List<CodegenParameter> binaryBodies() {
@@ -387,8 +387,8 @@ public final class ElixirOperationBlocks {
         return List.of(Map.of("exPrefixes", rows));
     }
 
-    public List<Boolean> rawBodyDispatches() {
-        return OptionalBlock.when(formBody());
+    public boolean rawBodyDispatches() {
+        return formBody();
     }
 
     public List<CodegenParameter> singleFileParameters() {
@@ -427,9 +427,9 @@ public final class ElixirOperationBlocks {
         return io.github.mridang.codegen.generators.DecidedFlags.value(this);
     }
 
-    public List<Boolean> noReturns() {
-        return OptionalBlock.when(isSet(decorators.get("streamsAny"))
-                || (!isSet(view.opHasMultiple2xx()) && !isSet(op.returnType)));
+    public boolean noReturns() {
+        return isSet(decorators.get("streamsAny"))
+                || (!isSet(view.opHasMultiple2xx()) && !isSet(op.returnType));
     }
 
     public List<Map<String, Object>> multipleReturns() {
@@ -512,8 +512,8 @@ public final class ElixirOperationBlocks {
         return OptionalBlock.of(isSet(properties.get("hasSseTerminator")) ? text(properties.get("sseTerminator")) : null);
     }
 
-    public List<Boolean> noTerminator() {
-        return unless(properties.get("hasSseTerminator"));
+    public boolean noTerminator() {
+        return !isSet(properties.get("hasSseTerminator"));
     }
 
     public String hasBody() {
@@ -525,8 +525,8 @@ public final class ElixirOperationBlocks {
         return bodyParameter();
     }
 
-    public List<Boolean> reusableBodies() {
-        return OptionalBlock.when(bodyParameter() == null);
+    public boolean reusableBodies() {
+        return bodyParameter() == null;
     }
 
     /** One refusal of a missing required parameter. */

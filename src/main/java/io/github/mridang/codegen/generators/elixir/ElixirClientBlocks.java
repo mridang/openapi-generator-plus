@@ -368,8 +368,8 @@ public final class ElixirClientBlocks {
         return "%{";
     }
 
-    public List<Boolean> packageLinks() {
-        return OptionalBlock.when(!list(data.get("manifestLinks")).isEmpty());
+    public boolean packageLinks() {
+        return !list(data.get("manifestLinks")).isEmpty();
     }
 
     public List<Map<String, Object>> manifestLinks() {
