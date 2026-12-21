@@ -63,4 +63,16 @@ class SwiftModelViewTest {
         assertEquals("@Indirect public private(set) var", SwiftModelView.declaration(true));
         assertEquals("public let", SwiftModelView.declaration(false));
     }
+
+    @Test
+    void aClosedModelRefusesUndeclaredKeysAndAnIgnoringOneIgnoresThem() {
+        assertEquals("Unknown JSON keys are REJECTED — the schema declares", SwiftModelView.unknownKeyLinesFor(true).get(0));
+        assertEquals("Unknown JSON keys are silently ignored — matching the cross-language", SwiftModelView.unknownKeyLinesFor(false).get(0));
+    }
+
+    @Test
+    void anAdditionalPropertiesInitParameterFollowsTheDeclaredKeysAndTheValueType() {
+        assertEquals(", additionalProperties: [String: AnyCodable] = [:]", SwiftModelView.additionalInitParameter(true, null));
+        assertEquals("additionalProperties: [String: Int?] = [:]", SwiftModelView.additionalInitParameter(false, "Int?"));
+    }
 }
