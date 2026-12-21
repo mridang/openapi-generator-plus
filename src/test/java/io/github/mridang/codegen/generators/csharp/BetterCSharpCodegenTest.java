@@ -1001,7 +1001,7 @@ class BetterCSharpCodegenTest {
       final io.github.mridang.codegen.generators.model.DecidedModel pet =
           decide(schemas("Pet", object(schemas("name", string(null)))), "Pet");
       assertEquals(List.of(), view(pet, new CodegenModel()).descriptionTexts());
-      assertEquals(false, view(pet, new CodegenModel()).externalLinks());
+      assertEquals(List.of(), view(pet, new CodegenModel()).externalLinks());
       final CodegenModel model = new CodegenModel();
       model.description = "A pet";
       model.setExternalDocumentation(
@@ -1029,7 +1029,7 @@ class BetterCSharpCodegenTest {
       final BetterCSharpCodegen.ModelText integer = view(decide(schemas("Level", numbers), "Level"),
           new CodegenModel());
       assertEquals(1, integer.integerEnums().size());
-      assertEquals(false, integer.textEnums());
+      assertEquals(List.of(), integer.textEnums());
       assertEquals(1, integer.integerEnums().get(0).integers().size());
       assertEquals(false, integer.integerEnums().get(0).texts());
     }
@@ -1040,7 +1040,7 @@ class BetterCSharpCodegenTest {
           new CodegenModel()).textEnums().get(0).members();
       assertEquals(2, members.size());
       assertEquals(List.of(true), members.get(0).get("separators"));
-      assertEquals(false, members.get(1).get("separators"));
+      assertEquals(List.of(), members.get(1).get("separators"));
       assertEquals(false, members.get(0).get("docTexts"));
     }
 
@@ -1168,7 +1168,7 @@ class BetterCSharpCodegenTest {
       final BetterCSharpCodegen.PropertyText bare =
           property(string(null), true, new org.openapitools.codegen.CodegenProperty());
       assertEquals(List.of(), bare.descriptionTexts());
-      assertEquals(false, bare.exampleTexts());
+      assertEquals(List.of(), bare.exampleTexts());
       assertEquals(false, bare.pluralExampleTexts());
     }
 
