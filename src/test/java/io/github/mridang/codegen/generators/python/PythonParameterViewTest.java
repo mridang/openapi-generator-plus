@@ -57,6 +57,14 @@ class PythonParameterViewTest {
     }
 
     @Test
+    void aDeprecatedParameterNamesItsDeprecationInTheDocumentationLine() {
+        final CodegenParameter parameter = new CodegenParameter();
+        parameter.isDeprecated = true;
+        assertEquals(" (deprecated)", of(parameter).deprecatedText());
+        assertEquals("", of(new CodegenParameter()).deprecatedText());
+    }
+
+    @Test
     void examplesHaveTheirDescriptionMadeSafe() {
         assertEquals(
                 List.of(

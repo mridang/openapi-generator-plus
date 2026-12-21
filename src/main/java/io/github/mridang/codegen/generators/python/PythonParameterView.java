@@ -69,6 +69,11 @@ public final class PythonParameterView {
         return parameter.isDeprecated;
     }
 
+    /** The words a deprecated parameter adds to the end of its documentation line, or none. */
+    public String deprecatedText() {
+        return deprecations() ? " (deprecated)" : "";
+    }
+
     public List<Map<String, Object>> examples() {
         return examplesOf(parameter.vendorExtensions.get("pluralExamples"), comment);
     }
