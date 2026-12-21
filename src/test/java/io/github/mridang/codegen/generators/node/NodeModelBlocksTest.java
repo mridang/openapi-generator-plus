@@ -123,4 +123,37 @@ class NodeModelBlocksTest {
         assertEquals(List.of(), view.get("mapDecoders"));
         assertEquals(List.of(), view.get("enumDeclarations"));
     }
+
+    @Test
+    void theMarksAndTheInitialiserOfAFieldFollowItsRequiredness() {
+        assertEquals("", NodeModelBlocks.nameMark(false, false));
+        assertEquals("?", NodeModelBlocks.nameMark(true, false));
+        assertEquals("!", NodeModelBlocks.nameMark(false, true));
+        assertEquals("", NodeModelBlocks.initialiserClause(null));
+        assertEquals(" = 3", NodeModelBlocks.initialiserClause("3"));
+    }
+
+    @Test
+    void aDecimalItemMayBeNullOnlyWhenItsArrayIsNullable() {
+        assertEquals(", true", NodeModelBlocks.decimalArguments(true));
+        assertEquals("", NodeModelBlocks.decimalArguments(false));
+    }
+
+    @Test
+    void theDecimalEqualityArgumentIsRepeatedForEachDecimalValue() {
+        assertEquals("", NodeModelBlocks.decimalEqualityArgument(0));
+        assertEquals(", true, true", NodeModelBlocks.decimalEqualityArgument(2));
+    }
+
+    @Test
+    void theEqualityCommentNamesTheOpenKeysOnlyForAnOpenModel() {
+        assertEquals(" (including the\n   * additionalProperties index keys)", NodeModelBlocks.equalityScope(true));
+        assertEquals("", NodeModelBlocks.equalityScope(false));
+    }
+
+    @Test
+    void theExtendsClauseNamesTheParentOnlyWhenThereIsOne() {
+        assertEquals(" extends Base", NodeModelBlocks.extendsClause("Base"));
+        assertEquals("", NodeModelBlocks.extendsClause(null));
+    }
 }

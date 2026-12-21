@@ -11,6 +11,7 @@ import java.util.Objects;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenServer;
 import org.openapitools.codegen.model.OperationsMap;
 
 class NodeOperationBlocksTest {
@@ -127,21 +128,66 @@ class NodeOperationBlocksTest {
     @Test
     void pagingChoosesOneKindOfPaginator() {
         final Map<String, Object> view = view(new CodegenOperation(),
-                Map.of("pagination", Map.of("isOffset", true, "hasHasMore", true)));
+                Map.of("pagination", Map.of("isOffset", true, "hasHasMore", true, "hasMorePropertyName", "more")));
         assertEquals(YES, view.get("offsetBlocks"));
         assertEquals(NO, view.get("tokenBlocks"));
-        assertEquals(YES, view.get("hasMoreBlocks"));
-        assertEquals(NO, view.get("noHasMoreBlocks"));
+        assertEquals(" or when its `more` is false", view.get("hasMoreClause"));
+        assertEquals("(page) => page.more,", view.get("hasMoreArgument"));
         assertEquals(YES, view.get("singleRequestBlocks"));
     }
 
     @Test
-    void theStreamItemDecoderIsModelTypedOrAbsent() {
-        assertEquals(YES, view(new CodegenOperation(), Map.of("streamIsModel", true)).get("modelItemBlocks"));
-        assertEquals(YES, view(new CodegenOperation(), Map.of("streamTyped", true)).get("typedItemBlocks"));
-        assertEquals(YES, view(new CodegenOperation(), Map.of()).get("untypedItemBlocks"));
+    void theHasMoreClauseNamesTheFlagOnlyWhenThePaginatorHasOne() {
+        assertEquals(" or when its `more` is false", NodeOperationBlocks.hasMoreClause(true, "more"));
+        assertEquals("", NodeOperationBlocks.hasMoreClause(false, "more"));
+    }
+
+    @Test
+    void aPaginatorWithoutAHasMoreFlagPassesUndefined() {
+        assertEquals("undefined,", view(new CodegenOperation(),
+                Map.of("pagination", Map.of("isOffset", true))).get("hasMoreArgument"));
+    }
+
+    @Test
+    void theItemsFunctionTakesTheBodyOrTheNamedProperty() {
+        assertEquals("(page) => page,", view(new CodegenOperation(),
+                Map.of("pagination", Map.of("isLink", true, "itemsFromBody", true))).get("itemsArgument"));
+        assertEquals("(page) => page.items,", view(new CodegenOperation(),
+                Map.of("pagination", Map.of("isLink", true, "itemsPropertyName", "items"))).get("itemsArgument"));
+    }
+
+    @Test
+    void theStreamItemDecoderIsModelTypedOrNull() {
+        assertEquals("(json: unknown) => ObjectSerializer.deserialize(json, Pet)!",
+                view(new CodegenOperation(), Map.of("streamIsModel", true, "streamItem", "Pet"))
+                        .get("streamItemDecoder"));
+        assertEquals("(json: unknown) => json as string",
+                view(new CodegenOperation(), Map.of("streamTyped", true, "streamItem", "string"))
+                        .get("streamItemDecoder"));
+        assertEquals("null", view(new CodegenOperation(), Map.of()).get("streamItemDecoder"));
         assertEquals("invokeApiForJsonLines",
                 view(new CodegenOperation(), Map.of("streamsJsonLines", true)).get("streamInvoker"));
+    }
+
+    @Test
+    void aUrlPagedRequestPassesThePageUrlAndItsOptions() {
+        final Map<String, Object> paged = view(new CodegenOperation(),
+                Map.of("pagination", Map.of("isUrlPaged", true)));
+        assertEquals("pageUrl ?? path", paged.get("requestPathArgument"));
+        assertEquals("pageUrl !== undefined && requestOptions !== undefined"
+                + " ? { ...requestOptions, rawQuery: undefined } : requestOptions", paged.get("requestOptionsArgument"));
+        final Map<String, Object> plain = view(new CodegenOperation(), Map.of());
+        assertEquals("path", plain.get("requestPathArgument"));
+        assertEquals("requestOptions", plain.get("requestOptionsArgument"));
+    }
+
+    @Test
+    void aServerPrefixesThePathOnlyWhenTheOperationHasOne() {
+        final CodegenOperation withServer = new CodegenOperation();
+        withServer.servers = List.of(new CodegenServer());
+        assertEquals("serverUrl && (serverUrl.startsWith('http://') || serverUrl.startsWith('https://'))"
+                + " ? serverUrl + path : path", view(withServer, Map.of()).get("pathArgument"));
+        assertEquals("path", view(new CodegenOperation(), Map.of()).get("pathArgument"));
     }
 
     @Test
@@ -169,8 +215,13 @@ class NodeOperationBlocksTest {
         op.path = "/items";
         blocks("[DONE]").operation(op);
         final Map<?, ?> view = (Map<?, ?>) Objects.requireNonNull(op.vendorExtensions.get("nodeView"));
-        assertEquals(YES, view.get("terminatorBlocks"));
+        assertEquals("'[DONE]'", view.get("terminatorArgument"));
         assertEquals("[DONE]", view.get("terminator"));
+    }
+
+    @Test
+    void aStreamWithoutATerminatorPassesNull() {
+        assertEquals("null", view(new CodegenOperation(), Map.of()).get("terminatorArgument"));
     }
 
     @Test
