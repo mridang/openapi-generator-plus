@@ -214,6 +214,8 @@ final class CSharpSupportingText {
                 variable.put("separators", OptionalBlock.when(i < variables.size() - 1));
                 variable.put("csUris", OptionalBlock.when(OptionalBlock.isSet(variable.get("isUri"))));
                 variable.put("csStrings", OptionalBlock.when(!OptionalBlock.isSet(variable.get("isUri"))));
+                variable.put("explicitArgument", OptionalBlock.isSet(variable.get("isUri"))
+                        ? "ExplicitUri" : "ExplicitValue(\"" + variable.get("field") + "\")");
             }
         }
     }

@@ -37,6 +37,18 @@ class CSharpSupportingTextTest {
   }
 
   @Test
+  @DisplayName("a credential argument is the URI or the string form of its field, decided here")
+  void explicitArgumentOfEachCredential() {
+    final Map<String, Object> uri = new HashMap<>(Map.of("isUri", true, "field", "Endpoint"));
+    final Map<String, Object> text = new HashMap<>(Map.of("field", "Token"));
+    final Map<String, Object> data = new HashMap<>(Map.of("schemeAuthTests",
+        List.of(new HashMap<>(Map.of("isBearer", true, "envVars", List.of(uri, text))))));
+    complete(data);
+    assertEquals("ExplicitUri", uri.get("explicitArgument"));
+    assertEquals("ExplicitValue(\"Token\")", text.get("explicitArgument"));
+  }
+
+  @Test
   @DisplayName("every API group of the client is one row")
   void apiGroups() {
     final Map<String, Object> group = Map.of("classname", "PetApi");

@@ -188,7 +188,7 @@ public sealed class SchemeAuthenticatorTest
 {{#schemeAuthTests}}
         WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
         {
-            var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{#csUris}}ExplicitUri{{/csUris}}{{#csStrings}}ExplicitValue("{{field}}"){{/csStrings}}{{/envVars}});
+            var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
 {{#csBasics}}
             Assert.Equal(BasicHeader(ExplicitValue("username"), ExplicitValue("password")), auth.GetAuthHeaders()["Authorization"]);
 {{/csBasics}}
@@ -298,7 +298,7 @@ public sealed class SchemeAuthenticatorTest
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
             {
-                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{#csUris}}ExplicitUri{{/csUris}}{{#csStrings}}ExplicitValue("{{field}}"){{/csStrings}}{{/envVars}});
+                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
                 Assert.Equal(BasicHeader(ExplicitValue("username"), ExplicitValue("password")), auth.GetAuthHeaders()["Authorization"]);
             });
         }
@@ -315,7 +315,7 @@ public sealed class SchemeAuthenticatorTest
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
             {
-                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{#csUris}}ExplicitUri{{/csUris}}{{#csStrings}}ExplicitValue("{{field}}"){{/csStrings}}{{/envVars}});
+                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
                 Assert.Equal("Bearer " + ExplicitValue("token"), auth.GetAuthHeaders()["Authorization"]);
             });
         }
@@ -332,7 +332,7 @@ public sealed class SchemeAuthenticatorTest
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
             {
-                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{#csUris}}ExplicitUri{{/csUris}}{{#csStrings}}ExplicitValue("{{field}}"){{/csStrings}}{{/envVars}});
+                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
                 Assert.Contains(ExplicitValue("apiKey"), Carried(auth));
             });
         }
@@ -358,7 +358,7 @@ public sealed class SchemeAuthenticatorTest
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
             {
-                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{#csUris}}ExplicitUri{{/csUris}}{{#csStrings}}ExplicitValue("{{field}}"){{/csStrings}}{{/envVars}});
+                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
                 Assert.Contains("ClientId=" + ExplicitValue("clientId"), auth.ToString(), StringComparison.Ordinal);
             });
         }
@@ -660,7 +660,7 @@ public sealed class SchemeAuthenticatorTest
     public async {{builtin.Task}} {{className}}SchemeWrapperSendsTheSpecScopesAndUrls()
     {
         var client = new CapturingTokenClient();
-        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{#csUris}}ExplicitUri{{/csUris}}{{#csStrings}}ExplicitValue("{{field}}"){{/csStrings}}{{/envVars}});
+        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
         auth.SetApiClient(client);
 
         await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
@@ -680,7 +680,7 @@ public sealed class SchemeAuthenticatorTest
     public async {{builtin.Task}} {{className}}SchemeWrapperSendsTheSpecScopesToTheSpecTokenUrl()
     {
         var client = new CapturingTokenClient();
-        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{#csUris}}ExplicitUri{{/csUris}}{{#csStrings}}ExplicitValue("{{field}}"){{/csStrings}}{{/envVars}});
+        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
         auth.SetApiClient(client);
 
         await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
@@ -699,7 +699,7 @@ public sealed class SchemeAuthenticatorTest
     [Trait("bhv", "authoauthtwoauthcode020")]
     public void {{className}}SchemeWrapperSendsTheSpecScopesAndUrls()
     {
-        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{#csUris}}ExplicitUri{{/csUris}}{{#csStrings}}ExplicitValue("{{field}}"){{/csStrings}}{{/envVars}});
+        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
 
         string url = auth.BuildAuthorizationUrl().OriginalString;
 
@@ -717,7 +717,7 @@ public sealed class SchemeAuthenticatorTest
     [Trait("bhv", "authoauthtwoimplicit006")]
     public void {{className}}GeneratedSchemeWrapperUsesItsSpecUrlAndScopes()
     {
-        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{#csUris}}ExplicitUri{{/csUris}}{{#csStrings}}ExplicitValue("{{field}}"){{/csStrings}}{{/envVars}});
+        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
 
         string url = auth.BuildAuthorizationUrl().OriginalString;
 
