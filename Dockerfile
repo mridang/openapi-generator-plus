@@ -1,4 +1,4 @@
-FROM maven:3.10.0-amazoncorretto-27 AS builder
+FROM maven:3.10.2-amazoncorretto-27 AS builder
 
 WORKDIR /app
 
