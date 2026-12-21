@@ -188,13 +188,14 @@ class CSharpSupportingTextTest {
   @DisplayName("a scheme authenticator takes a URI or a string for each credential")
   void scheme() {
     final Map<String, Object> uri = new HashMap<>(Map.of("isUri", true));
+    final Map<String, Object> text = new HashMap<>();
     final Map<String, Object> context =
-        new HashMap<>(Map.of("isBearer", true, "credentialParams", List.of(uri)));
-    CSharpSupportingText.completeScheme(context);
+        new HashMap<>(Map.of("isBearer", true, "credentialParams", List.of(uri, text)));
+    CSharpSupportingText.completeScheme(context, "global::System.Uri");
     assertEquals(List.of(true), context.get("csBearers"));
     assertEquals(List.of(), context.get("csDeprecations"));
-    assertEquals(List.of(true), uri.get("csUris"));
-    assertEquals(List.of(), uri.get("csStrings"));
+    assertEquals("global::System.Uri", uri.get("credentialType"));
+    assertEquals("string", text.get("credentialType"));
   }
 
   @Test
