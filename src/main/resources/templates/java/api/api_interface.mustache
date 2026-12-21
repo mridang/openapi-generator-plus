@@ -70,7 +70,7 @@ public interface {{classname}}Interface {
     @Deprecated
 {{/vendorExtensions.javaOp.when.deprecatedFlag}}
     default {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServer}}) {
-        {{#vendorExtensions.javaOp.when.returning}}return {{operationId}}({{#vendorExtensions.javaOp.nullServerArguments}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.nullServerArguments}});{{/vendorExtensions.javaOp.when.returning}}{{#vendorExtensions.javaOp.unless.callReturns}}{{operationId}}({{#vendorExtensions.javaOp.nullServerArguments}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.nullServerArguments}});{{/vendorExtensions.javaOp.unless.callReturns}}
+        {{{vendorExtensions.javaOp.returnKeyword}}}{{operationId}}({{#vendorExtensions.javaOp.nullServerArguments}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.nullServerArguments}});
     }
 
 {{>api/operation_doc_result_noserver}}
@@ -100,7 +100,7 @@ public interface {{classname}}Interface {
     @Deprecated
 {{/vendorExtensions.javaOp.when.deprecatedFlag}}
     default {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signatureNoServerNoOptions}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServerNoOptions}}) {
-        {{#vendorExtensions.javaOp.when.returning}}return {{operationId}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});{{/vendorExtensions.javaOp.when.returning}}{{#vendorExtensions.javaOp.unless.callReturns}}{{operationId}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});{{/vendorExtensions.javaOp.unless.callReturns}}
+        {{{vendorExtensions.javaOp.returnKeyword}}}{{operationId}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});
     }
 
     /**
@@ -138,7 +138,7 @@ public interface {{classname}}Interface {
     @Deprecated
 {{/vendorExtensions.javaOp.when.deprecatedFlag}}
     default {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}() {
-        {{#vendorExtensions.javaOp.when.returning}}return {{operationId}}(null);{{/vendorExtensions.javaOp.when.returning}}{{#vendorExtensions.javaOp.unless.callReturns}}{{operationId}}(null);{{/vendorExtensions.javaOp.unless.callReturns}}
+        {{{vendorExtensions.javaOp.returnKeyword}}}{{operationId}}(null);
     }
 
     /**

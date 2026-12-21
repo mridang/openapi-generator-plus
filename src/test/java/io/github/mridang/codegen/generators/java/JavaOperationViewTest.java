@@ -383,6 +383,41 @@ class JavaOperationViewTest {
     }
 
     @Test
+    @DisplayName("the return word is printed only for an operation that returns a value")
+    void theReturnWordFollowsTheReturnType() {
+        assertEquals("", view.returnKeyword());
+        operation.returnType = "Pet";
+        assertEquals("return ", view.returnKeyword());
+    }
+
+    @Test
+    @DisplayName("the requireBody wrapper names the operation and is printed only when a value is returned")
+    void theRequireBodyWrapperNamesTheOperation() {
+        operation.operationId = "getPet";
+        assertEquals("", view.requireBodyOpen());
+        assertEquals("", view.requireBodyClose());
+        operation.returnType = "Pet";
+        assertEquals("return requireBody(", view.requireBodyOpen());
+        assertEquals(", \"getPet\")", view.requireBodyClose());
+    }
+
+    @Test
+    @DisplayName("a call streaming server-sent events or JSON lines names its own invoker")
+    void theSseInvokerFollowsTheStreamKind() {
+        assertEquals("invokeApiForJsonLines", view.sseInvokerName());
+        decorators.put("streamsSse", true);
+        assertEquals("invokeApiForSse", view.sseInvokerName());
+    }
+
+    @Test
+    @DisplayName("a call streaming bytes names the stream invoker, a call returning a result the result invoker")
+    void theBinaryInvokerFollowsTheStreamKind() {
+        assertEquals("invokeApiForResult", view.binaryInvokerName());
+        decorators.put("streamsBinary", true);
+        assertEquals("invokeApiForStream", view.binaryInvokerName());
+    }
+
+    @Test
     @DisplayName("a part without nested encoding passes null, not a nested call")
     void aPartWithoutNestedEncodingPassesNull() {
         assertEquals("null", JavaOperationView.nestedExpression(null));
