@@ -1063,6 +1063,9 @@ collection unidentifiedFailures
 collection unnamedFailures
 collection bodies
 collection enums
+
+# Nested classes a model registers for reflection: its builder, codecs and enums, each prepared in Java.
+collection nestedClasses
 collection goVariableBlocks
 collection modelPrefixes
 collection open
