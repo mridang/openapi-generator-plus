@@ -607,8 +607,12 @@ class BetterElixirCodegenTest {
                 "superArgs", List.of("host", "token")));
         BetterElixirCodegen.putSchemeBlocks(ctx);
         final List<?> params = (List<?>) java.util.Objects.requireNonNull(ctx.get("constructorParams"));
-        assertThat((Map<?, ?>) params.get(0)).containsEntry("paramText", "host").containsEntry("spacedComma", ", ");
-        assertThat((Map<?, ?>) params.get(1)).containsEntry("paramText", "token \\\\ nil").containsEntry("spacedComma", "");
+        final Map<?, ?> host = (Map<?, ?>) params.get(0);
+        final Map<?, ?> token = (Map<?, ?>) params.get(1);
+        assertThat(host.get("paramText")).isEqualTo("host");
+        assertThat(host.get("spacedComma")).isEqualTo(", ");
+        assertThat(token.get("paramText")).isEqualTo("token \\\\ nil");
+        assertThat(token.get("spacedComma")).isEqualTo("");
     }
 
     @Test
