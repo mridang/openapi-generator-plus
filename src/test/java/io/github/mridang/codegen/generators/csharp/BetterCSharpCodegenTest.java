@@ -486,6 +486,112 @@ class BetterCSharpCodegenTest {
     assertEquals(List.of("ThingPage"), text.opt().getOrDefault("taskResults", java.util.List.of()));
   }
 
+  private static BetterCSharpCodegen.OperationText streamingText(final Map<String, Object> flags) {
+    final org.openapitools.codegen.CodegenOperation op =
+        new org.openapitools.codegen.CodegenOperation();
+    op.operationId = "Pull";
+    op.returnType = "Thing";
+    final Map<String, Object> deco = new HashMap<>(flags);
+    deco.put("streamItem", "Thing");
+    return operationTextWith(op, deco);
+  }
+
+  @Test
+  @DisplayName("a task carries the returned type in brackets, and none when nothing is returned")
+  void taskArgumentsCarryTheReturnedType() {
+    final org.openapitools.codegen.CodegenOperation none =
+        new org.openapitools.codegen.CodegenOperation();
+    none.operationId = "Ping";
+
+    assertEquals("<ThingPage>", operationText(false, false).taskArguments());
+    assertEquals("", operationTextWith(none, new HashMap<>()).taskArguments());
+  }
+
+  @Test
+  @DisplayName("a stream-only method is named, typed and documented as the open stream")
+  void aStreamOnlyMethodIsNamedAsTheStream() {
+    final BetterCSharpCodegen.OperationText stream = streamingText(Map.of("streamOnly", true));
+
+    assertEquals("Thing", stream.plainReturnType());
+    assertEquals("StreamAsync", stream.plainMethodSuffix());
+    assertEquals("StreamOptions? streamOptions = null, ", stream.streamOptionsParam());
+    assertEquals("", stream.httpInfoSummarySuffix());
+    assertEquals("The open stream; dispose it (<c>await using</c>) when you stop early.",
+        stream.returnsDoc());
+  }
+
+  @Test
+  @DisplayName("a method that returns the result is named with HTTP info and documents the envelope")
+  void aResultMethodIsNamedWithHttpInfo() {
+    final BetterCSharpCodegen.OperationText result = streamingText(Map.of());
+
+    assertTrue(result.plainReturnType().startsWith("ApiResult<"));
+    assertEquals("WithHttpInfoAsync", result.plainMethodSuffix());
+    assertEquals("", result.streamOptionsParam());
+    assertEquals(" (with HTTP info)", result.httpInfoSummarySuffix());
+    assertEquals("ApiResult containing the response data, status code, raw body, and headers.",
+        result.returnsDoc());
+  }
+
+  @Test
+  @DisplayName("a binary stream is invoked as a stream")
+  void aBinaryStreamIsInvokedAsAStream() {
+    assertEquals("InvokeApiForStreamAsync(",
+        streamingText(Map.of("streamsBinary", true)).invokeHead());
+  }
+
+  @Test
+  @DisplayName("server-sent events are invoked with the item they decode to")
+  void serverSentEventsAreInvokedWithTheirItem() {
+    assertEquals("InvokeApiForSseAsync<Thing>(",
+        streamingText(Map.of("streamsSse", true)).invokeHead());
+  }
+
+  @Test
+  @DisplayName("JSON Lines are invoked with the item they decode to")
+  void jsonLinesAreInvokedWithTheirItem() {
+    assertEquals("InvokeApiForJsonLinesAsync<Thing>(",
+        streamingText(Map.of("streamsJsonLines", true)).invokeHead());
+  }
+
+  @Test
+  @DisplayName("an operation that does not stream is invoked for its result envelope")
+  void aResultOperationIsInvokedForItsEnvelope() {
+    final String head = streamingText(Map.of()).invokeHead();
+
+    assertTrue(head.startsWith("InvokeApiForResultAsync<") && head.endsWith(">("), head);
+  }
+
+  @Test
+  @DisplayName("a deprecated parameter marks its documentation, and a live one does not")
+  void aDeprecatedParameterMarksItsDocumentation() {
+    final CodegenParameter deprecated = new CodegenParameter();
+    deprecated.isDeprecated = true;
+    final CodegenParameter live = new CodegenParameter();
+
+    assertEquals(" (deprecated)", new BetterCSharpCodegen.ParameterText(deprecated).deprecatedSuffix());
+    assertEquals("", new BetterCSharpCodegen.ParameterText(live).deprecatedSuffix());
+  }
+
+  @Test
+  @DisplayName("the content type and the separator before the cancellation token are decided per operation")
+  void theParametersAroundTheCancellationTokenAreDecided() {
+    final Map<String, Object> chosen = new HashMap<>();
+    chosen.put("hasMultipleConsumes", true);
+    chosen.put("cancellationLeadComma", true);
+    final BetterCSharpCodegen.OperationText withType = operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), chosen);
+    final BetterCSharpCodegen.OperationText withoutType = operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), new HashMap<>());
+
+    assertEquals(", string? requestContentType = null", withType.contentTypeParam());
+    assertEquals(", requestContentType", withType.contentTypeArg());
+    assertEquals(", ", withType.cancellationLead());
+    assertEquals("", withoutType.contentTypeParam());
+    assertEquals("", withoutType.contentTypeArg());
+    assertEquals("", withoutType.cancellationLead());
+  }
+
   private static BetterCSharpCodegen.OperationText operationTextWith(
       final org.openapitools.codegen.CodegenOperation op, final Map<String, Object> deco) {
     op.vendorExtensions.put("op", deco);

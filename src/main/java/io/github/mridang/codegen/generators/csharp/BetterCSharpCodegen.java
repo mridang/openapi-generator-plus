@@ -1493,6 +1493,80 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return call().callReturns() ? op.returnType : null;
         }
 
+        /** The type arguments printed after the {@code Task} name: the result in brackets, or none. */
+        public String taskArguments() {
+            final String result = taskResults();
+            return result == null ? "" : "<" + result + ">";
+        }
+
+        /** The suffix of the summary of a method that returns the HTTP result, not a stream. */
+        public String httpInfoSummarySuffix() {
+            return call().callStreamOnly() ? "" : " (with HTTP info)";
+        }
+
+        /** The sentence that describes the return value of a method, as its documentation names it. */
+        public String returnsDoc() {
+            return call().callStreamOnly()
+                    ? "The open stream; dispose it (<c>await using</c>) when you stop early."
+                    : "ApiResult containing the response data, status code, raw body, and headers.";
+        }
+
+        /** The type a plain method returns inside its task: the stream's type, or the result envelope. */
+        public String plainReturnType() {
+            return call().callStreamOnly()
+                    ? op.returnType
+                    : "ApiResult<" + call().callReturnOrObject() + ">";
+        }
+
+        /** The name suffix of a plain method, which says whether it streams or returns the result. */
+        public String plainMethodSuffix() {
+            return call().callStreamOnly() ? "StreamAsync" : "WithHttpInfoAsync";
+        }
+
+        /** The stream options parameter of a plain method that streams, with its separator. */
+        public String streamOptionsParam() {
+            return call().callStreamOnly() ? "StreamOptions? streamOptions = null, " : "";
+        }
+
+        /** The request content-type parameter of a method, with its separator, when the caller chooses it. */
+        public String contentTypeParam() {
+            return call().callSelectsContentType() ? ", string? requestContentType = null" : "";
+        }
+
+        /** The request content type passed on to the call, with its separator, when the caller chooses it. */
+        public String contentTypeArg() {
+            return call().callSelectsContentType() ? ", requestContentType" : "";
+        }
+
+        /** The separator between the last parameter and the cancellation token, when a parameter precedes it. */
+        public String cancellationLead() {
+            return call().callCommaBeforeCancellation() ? ", " : "";
+        }
+
+        /**
+         * The call that runs the transport of the operation, with the type its response decodes to:
+         * the binary stream, the server-sent events, the JSON Lines, or the result envelope.
+         */
+        public String invokeHead() {
+            final DecidedOperationView view = call();
+            if (view.callStreamsBinary()) {
+                return "InvokeApiForStreamAsync(";
+            }
+            if (view.callStreamsSse()) {
+                return "InvokeApiForSseAsync<" + streamItem() + ">(";
+            }
+            if (view.callStreamsJsonLines()) {
+                return "InvokeApiForJsonLinesAsync<" + streamItem() + ">(";
+            }
+            return view.callStreamsAny()
+                    ? ""
+                    : "InvokeApiForResultAsync<" + view.callReturnOrObject() + ">(";
+        }
+
+        private String streamItem() {
+            return Objects.toString(decorators().get("streamItem"), "");
+        }
+
         /** The values of this view by name, as blocks of one item or none. */
         public java.util.Map<String, List<Object>> opt() {
             return io.github.mridang.codegen.generators.DecidedFlags.value(this);
@@ -1959,6 +2033,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The marker of a deprecated parameter. */
         public boolean deprecations() {
             return p.isDeprecated;
+        }
+
+        /** The text a deprecated parameter adds to its documentation, or none. */
+        public String deprecatedSuffix() {
+            return p.isDeprecated ? " (deprecated)" : "";
         }
 
         /** The operation the parameter belongs to, as the message about a missing value names it. */

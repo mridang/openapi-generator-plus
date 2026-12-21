@@ -149,13 +149,13 @@ public class {{classname}} : BaseApi, I{{classname}}
     /// </remarks>
 {{/vendorExtensions.cs.when.responseRemarks}}
     {{#pathParams}}
-    /// <param name="{{paramName}}">{{#vendorExtensions.cs.descriptionTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.descriptionTexts}}{{#vendorExtensions.cs.when.deprecations}} (deprecated){{/vendorExtensions.cs.when.deprecations}}</param>
+    /// <param name="{{paramName}}">{{#vendorExtensions.cs.descriptionTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.descriptionTexts}}{{{vendorExtensions.cs.deprecatedSuffix}}}</param>
     {{#vendorExtensions.cs.exampleTexts}}
     /// <example>{{{open}}}{{{first}}}: {{{second}}}{{{close}}}</example>
     {{/vendorExtensions.cs.exampleTexts}}
     {{/pathParams}}
     {{#vendorExtensions.cs.opt.bodyParams}}
-    /// <param name="{{paramName}}">{{#vendorExtensions.cs.descriptionTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.descriptionTexts}}{{#vendorExtensions.cs.when.deprecations}} (deprecated){{/vendorExtensions.cs.when.deprecations}}</param>
+    /// <param name="{{paramName}}">{{#vendorExtensions.cs.descriptionTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.descriptionTexts}}{{{vendorExtensions.cs.deprecatedSuffix}}}</param>
     {{#vendorExtensions.cs.exampleTexts}}
     /// <example>{{{open}}}{{{first}}}: {{{second}}}{{{close}}}</example>
     {{/vendorExtensions.cs.exampleTexts}}
@@ -214,10 +214,10 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#vendorExtensions.cs.when.deprecations}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.cs.when.deprecations}}
-    public async {{builtin.Task}}{{#vendorExtensions.cs.opt.taskResults}}<{{{.}}}>{{/vendorExtensions.cs.opt.taskResults}} {{operationId}}Async({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.when.callSelectsContentType}}, string? requestContentType = null{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}CancellationToken cancellationToken = default)
+    public async {{builtin.Task}}{{{vendorExtensions.cs.taskArguments}}} {{operationId}}Async({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.contentTypeParam}}}{{{vendorExtensions.cs.cancellationLead}}}CancellationToken cancellationToken = default)
     {
         {{#vendorExtensions.cs.when.callReturns}}
-        {{builtin.Task}}<ApiResult<{{{returnType}}}>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.forwardedArguments}}{{{separator}}}{{{name}}}{{/vendorExtensions.cs.forwardedArguments}}{{#vendorExtensions.cs.when.callSelectsContentType}}, requestContentType{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}cancellationToken);
+        {{builtin.Task}}<ApiResult<{{{returnType}}}>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.forwardedArguments}}{{{separator}}}{{{name}}}{{/vendorExtensions.cs.forwardedArguments}}{{{vendorExtensions.cs.contentTypeArg}}}{{{vendorExtensions.cs.cancellationLead}}}cancellationToken);
         ApiResult<{{{returnType}}}> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -244,7 +244,7 @@ public class {{classname}} : BaseApi, I{{classname}}
         return result.Data!;
         {{/vendorExtensions.cs.when.callReturns}}
         {{#vendorExtensions.cs.unless.callReturns}}
-        {{builtin.Task}}<ApiResult<object?>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.forwardedArguments}}{{{separator}}}{{{name}}}{{/vendorExtensions.cs.forwardedArguments}}{{#vendorExtensions.cs.when.callSelectsContentType}}, requestContentType{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}cancellationToken);
+        {{builtin.Task}}<ApiResult<object?>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.forwardedArguments}}{{{separator}}}{{{name}}}{{/vendorExtensions.cs.forwardedArguments}}{{{vendorExtensions.cs.contentTypeArg}}}{{{vendorExtensions.cs.cancellationLead}}}cancellationToken);
         _ = await task.ConfigureAwait(false);
         {{/vendorExtensions.cs.unless.callReturns}}
     }
@@ -252,7 +252,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/vendorExtensions.cs.unless.callStreamOnly}}
 
     /// <summary>
-    /// {{#vendorExtensions.cs.summaryTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.summaryTexts}}{{#vendorExtensions.cs.unless.callStreamOnly}} (with HTTP info){{/vendorExtensions.cs.unless.callStreamOnly}}
+    /// {{#vendorExtensions.cs.summaryTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.summaryTexts}}{{{vendorExtensions.cs.httpInfoSummarySuffix}}}
     /// </summary>
 {{#vendorExtensions.cs.noteTexts}}
     /// <remarks>{{{open}}}{{{first}}}{{{close}}}</remarks>
@@ -270,10 +270,10 @@ public class {{classname}} : BaseApi, I{{classname}}
     /// </remarks>
 {{/vendorExtensions.cs.when.responseRemarks}}
     {{#pathParams}}
-    /// <param name="{{paramName}}">{{#vendorExtensions.cs.descriptionTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.descriptionTexts}}{{#vendorExtensions.cs.when.deprecations}} (deprecated){{/vendorExtensions.cs.when.deprecations}}</param>
+    /// <param name="{{paramName}}">{{#vendorExtensions.cs.descriptionTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.descriptionTexts}}{{{vendorExtensions.cs.deprecatedSuffix}}}</param>
     {{/pathParams}}
     {{#vendorExtensions.cs.opt.bodyParams}}
-    /// <param name="{{paramName}}">{{#vendorExtensions.cs.descriptionTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.descriptionTexts}}{{#vendorExtensions.cs.when.deprecations}} (deprecated){{/vendorExtensions.cs.when.deprecations}}</param>
+    /// <param name="{{paramName}}">{{#vendorExtensions.cs.descriptionTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.descriptionTexts}}{{{vendorExtensions.cs.deprecatedSuffix}}}</param>
     {{/vendorExtensions.cs.opt.bodyParams}}
 {{#vendorExtensions.cs.when.serverSelectors}}
     /// <param name="server">Optional per-operation server override.</param>
@@ -313,14 +313,14 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#vendorExtensions.cs.extensionTexts}}
     /// <remarks>{{{open}}}Extension {{{first}}}: {{{second}}}{{{close}}}</remarks>
 {{/vendorExtensions.cs.extensionTexts}}
-    /// <returns>{{#vendorExtensions.cs.when.callStreamOnly}}The open stream; dispose it (<c>await using</c>) when you stop early.{{/vendorExtensions.cs.when.callStreamOnly}}{{#vendorExtensions.cs.unless.callStreamOnly}}ApiResult containing the response data, status code, raw body, and headers.{{/vendorExtensions.cs.unless.callStreamOnly}}</returns>
+    /// <returns>{{{vendorExtensions.cs.returnsDoc}}}</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>{{#vendorExtensions.cs.errorDocs}}
     /// <exception cref="{{{cref}}}">Thrown on HTTP {{{status}}}{{#schemas}} with a <see cref="{{{.}}}"/> body{{/schemas}}.</exception>{{/vendorExtensions.cs.errorDocs}}
 {{#vendorExtensions.cs.when.deprecations}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.cs.when.deprecations}}
 {{#vendorExtensions.cs.when.urlPagedMethods}}
-    public {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}CancellationToken cancellationToken = default)
+    public {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.cancellationLead}}}CancellationToken cancellationToken = default)
     {
         return {{operationId}}PageAsync({{#vendorExtensions.decided.callSignature}}{{paramName}}, {{/vendorExtensions.decided.callSignature}}null, cancellationToken);
     }
@@ -329,7 +329,7 @@ public class {{classname}} : BaseApi, I{{classname}}
     private async {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{operationId}}PageAsync({{#vendorExtensions.cs.pageArguments}}{{>api/declared_argument}}, {{/vendorExtensions.cs.pageArguments}}string? pageUrl, CancellationToken cancellationToken)
 {{/vendorExtensions.cs.when.urlPagedMethods}}
 {{#vendorExtensions.cs.when.plainMethods}}
-    public async {{builtin.Task}}<{{#vendorExtensions.cs.when.callStreamOnly}}{{{returnType}}}{{/vendorExtensions.cs.when.callStreamOnly}}{{#vendorExtensions.cs.unless.callStreamOnly}}ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>{{/vendorExtensions.cs.unless.callStreamOnly}}> {{operationId}}{{#vendorExtensions.cs.when.callStreamOnly}}StreamAsync{{/vendorExtensions.cs.when.callStreamOnly}}{{#vendorExtensions.cs.unless.callStreamOnly}}WithHttpInfoAsync{{/vendorExtensions.cs.unless.callStreamOnly}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.when.callSelectsContentType}}, string? requestContentType = null{{/vendorExtensions.cs.when.callSelectsContentType}}{{#vendorExtensions.decided.when.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.when.callCommaBeforeCancellation}}{{#vendorExtensions.cs.when.callStreamOnly}}StreamOptions? streamOptions = null, {{/vendorExtensions.cs.when.callStreamOnly}}CancellationToken cancellationToken = default)
+    public async {{builtin.Task}}<{{{vendorExtensions.cs.plainReturnType}}}> {{operationId}}{{{vendorExtensions.cs.plainMethodSuffix}}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.contentTypeParam}}}{{{vendorExtensions.cs.cancellationLead}}}{{{vendorExtensions.cs.streamOptionsParam}}}CancellationToken cancellationToken = default)
 {{/vendorExtensions.cs.when.plainMethods}}
     {
 {{! L10: only guard `options` against null when the Options arg is non-nullable
@@ -636,7 +636,7 @@ public class {{classname}} : BaseApi, I{{classname}}
             queryParams.Clear();
         }
 {{/vendorExtensions.cs.when.urlPagedMethods}}
-        return await {{#vendorExtensions.decided.when.callStreamsBinary}}InvokeApiForStreamAsync({{/vendorExtensions.decided.when.callStreamsBinary}}{{#vendorExtensions.decided.when.callStreamsSse}}InvokeApiForSseAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.decided.when.callStreamsSse}}{{#vendorExtensions.decided.when.callStreamsJsonLines}}InvokeApiForJsonLinesAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.decided.when.callStreamsJsonLines}}{{#vendorExtensions.decided.unless.callStreamsAny}}InvokeApiForResultAsync<{{{vendorExtensions.decided.callReturnOrObject}}}>({{/vendorExtensions.decided.unless.callStreamsAny}}
+        return await {{{vendorExtensions.cs.invokeHead}}}
                 "{{httpMethod}}",
                 path,
                 queryParams,
