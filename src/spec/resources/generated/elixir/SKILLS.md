@@ -170,7 +170,7 @@ end
 The client takes one optional credential for each security scheme, named after the scheme, in the keyword list that is its third argument: `pet_store_basic`, `admin_basic`, `archive_digest`, `pet_store_bearer`, `service_token`, `api_key_header`, `internal_api_key`, `api_key_query`, `session_cookie`, `api_key`, `machine_auth`, `legacy_auth`, `user_auth`, `browser_auth`, `device_auth`, `adoption_auth`, `pkce_auth`, `adoption_client_auth`, `sso_auth`, `partner_auth`. An operation uses the credential of the first scheme its own security requirement lists that the client holds; the authenticator in the first argument serves an operation that none of them matches, and an operation declared `security: []` sends no credential. There is no per-call override, and the client is refused when it gets no credential at all.
 
 ```elixir file
-defmodule SchemeCredential do
+defmodule EnvironmentCredential do
   def client(credential) do
     PetstoreClient.Client.new(nil, nil, pet_store_basic: credential)
   end

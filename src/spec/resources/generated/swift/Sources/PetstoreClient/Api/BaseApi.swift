@@ -678,12 +678,12 @@ public class BaseApi: @unchecked Sendable {
         if let answer = Self.challengeAnswer(auth, method: method, url: url) {
           fresh["Authorization"] = answer
         }
-        // A header of the caller replaces the one of the authenticator (D21).
+        /* A header of the caller replaces the one of the authenticator (D21). */
         return Self.mergeHeaders(fresh, overriding: perCall)
       }
     }
-    // A 401 to the caller's own Authorization says nothing about the authenticator's credential, so
-    // nothing is renewed and nothing is sent again.
+    /* A 401 to the caller's own Authorization says nothing about the authenticator's credential, so
+       nothing is renewed and nothing is sent again. */
     let ownAuthorization =
       params.requestHeaders?.keys.contains { $0.lowercased() == "authorization" } == true
     return PreparedCall(

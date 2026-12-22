@@ -180,7 +180,7 @@ end
 The client takes one optional credential for each security scheme, named after the scheme, in the keyword list that is its third argument: {{#ex.clientSchemes}}`{{snakeName}}`{{spacedComma}}{{/ex.clientSchemes}}. An operation uses the credential of the first scheme its own security requirement lists that the client holds; the authenticator in the first argument serves an operation that none of them matches, and an operation declared `security: []` sends no credential. There is no per-call override, and the client is refused when it gets no credential at all.
 
 ```elixir file
-defmodule SchemeCredential do
+defmodule EnvironmentCredential do
   def client(credential) do
     {{moduleName}}.{{clientClassName}}.new(nil, nil, {{elixirFirstSchemeName}}: credential)
   end
