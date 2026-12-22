@@ -590,10 +590,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                             "test/call_hook_recipe_test.mustache",
                             "test",
                             "call_hook_recipe_test.rb");
-            filePlan.add(
-                            "test/scheme_authenticator_test.mustache",
-                            "test",
-                            "scheme_authenticator_test.rb");
         });
         // The generated client has no gem_rbs_collection, so steep cannot see Faraday's
         // types from a vendored gem signature the way the real SDKs do. Emit a stub
@@ -602,6 +598,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         // sig/vendor.rbs still adds the Connection#proxy= reopen the gem omits.
         filePlan.add("faraday_rbs.mustache", "sig", "faraday.rbs");
         filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(
+                            "test/scheme_authenticator_test.mustache",
+                            "test",
+                            "scheme_authenticator_test.rb");
             filePlan.add(
                             "test/api/pet_api_test.mustache",
                             Path.of("test", "api").toString(),
