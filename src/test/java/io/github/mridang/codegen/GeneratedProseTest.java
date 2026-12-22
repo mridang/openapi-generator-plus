@@ -7,7 +7,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
@@ -47,13 +49,59 @@ class GeneratedProseTest {
     return matcher.group(1).strip();
   }
 
-  @Test
-  void theTokenCachingSectionIsTheSameTextInEveryLanguage() throws IOException {
-    final String expected = section(read("java", "SKILLS.md"), "Token caching");
-    assertThat(expected).contains("half of the token's lifetime", "without `expires_in` is cached until");
-    for (final String language : LANGUAGES) {
-      assertThat(section(read(language, "SKILLS.md"), "Token caching")).as(language).isEqualTo(expected);
+  /** The headings outside code fences, with their level. A fence closes with a line of three backticks alone. */
+  private static List<String> outline(String text) {
+    final List<String> headings = new ArrayList<>();
+    boolean fence = false;
+    for (final String line : text.split("\n", -1)) {
+      if (line.startsWith("```")) {
+        fence = line.strip().length() > 3 || !fence;
+      } else if (!fence && line.matches("#+ .*")) {
+        headings.add(line);
+      }
     }
+    return headings;
+  }
+
+  /** The sections that hold no token of a language, so their text is the same in every SDK. */
+  private static final Map<String, List<String>> VERBATIM = Map.of(
+      "README.md", List.of(
+          "Expired tokens", "Unknown enum values and discriminators", "Configuration and transport options",
+          "Versioning", "Webhooks and callbacks", "XML bodies and `nodeType`", "Link Objects",
+          "Conditional-required validation (`dependentRequired` / `dependentSchemas`)"),
+      "SKILLS.md", List.of(
+          "Expired tokens", "Token caching", "Response compression, logging and versioning"));
+
+  @Test
+  void theOutlineIsTheSameInEveryLanguage() throws IOException {
+    for (final String file : VERBATIM.keySet()) {
+      final List<String> expected = outline(read("java", file));
+      assertThat(expected).hasSizeGreaterThan(40);
+      for (final String language : LANGUAGES) {
+        assertThat(outline(read(language, file))).as("%s/%s", language, file).isEqualTo(expected);
+      }
+    }
+  }
+
+  @Test
+  void aSectionWithoutLanguageTokensIsTheSameTextInEveryLanguage() throws IOException {
+    for (final Map.Entry<String, List<String>> entry : VERBATIM.entrySet()) {
+      for (final String heading : entry.getValue()) {
+        final String expected = section(read("java", entry.getKey()), heading);
+        assertThat(expected).isNotEmpty();
+        for (final String language : LANGUAGES) {
+          final String actual = section(read(language, entry.getKey()), heading);
+          assertThat("Configuration and transport options".equals(heading) ? actual.split("\n\n", 2)[0] : actual)
+              .as("%s/%s: %s", language, entry.getKey(), heading).isEqualTo(expected);
+        }
+      }
+    }
+  }
+
+  @Test
+  void theTokenCachingSectionStatesTheCapAndTheMissingLifetime() throws IOException {
+    assertThat(section(read("java", "SKILLS.md"), "Token caching"))
+        .contains("half of the token's lifetime", "without `expires_in` is cached until");
   }
 
   @Test

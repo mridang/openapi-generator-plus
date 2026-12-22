@@ -94,7 +94,7 @@ func TestReadme_ReadmeCancellationSectionDescribesTheContextParameter(t *testing
 func TestReadme_ReadmeConfigurationSectionDocumentsTheRetries(t *testing.T) {
 	t.Parallel()
 	readme := readSourceFile(t, "../README.md")
-	for _, want := range []string{"## Configuration", "### Retries", "`MaxRetries(0)` disables retries", "`Retry-After`", "408, 409, 429 and 500-599 except 501", "`InvalidateAccessToken`"} {
+	for _, want := range []string{"### Configuration and transport options", "### Automatic retries", "`MaxRetries(0)` disables retries", "`Retry-After`", "408, 409, 429 and 500-599 except 501", "the cached access token is dropped"} {
 		if !strings.Contains(readme, want) {
 			t.Errorf("expected the README to contain %q", want)
 		}
@@ -107,8 +107,8 @@ func TestReadme_ReadmeHasTheSharedSectionsInTheSharedOrder(t *testing.T) {
 	readme := readSourceFile(t, "../README.md")
 	position := -1
 	for _, heading := range []string{
-		"## Installation", "## Usage", "## Configuration", "### Raw responses", "### Timeouts", "### Retries",
-		"### Expired tokens", "### Request id", "### Cancellation", "### Custom HTTP client", "### Testing your code", "## Build", "## Test",
+		"## Installation", "## Usage", "### Raw responses", "### Timeouts", "### Automatic retries",
+		"### Expired tokens", "### Request id", "### Cancellation", "### Custom HTTP client", "### Testing your code", "### Build", "### Test",
 		"## Caveats", "### Schema constraints", "## Not supported", "### Webhooks and callbacks",
 		"### XML bodies and `nodeType`", "### Link Objects", "### Mutual TLS security schemes",
 	} {

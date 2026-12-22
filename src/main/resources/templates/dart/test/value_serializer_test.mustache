@@ -884,7 +884,7 @@ void main() {
 
     test('an object valued path or query parameter is written with the prefix separators and explode of its style', tags: ['serialization015'], () {
       expect(serializeStyled('color', {'R': '100', 'G': '200'}, 'path', 'object', '', 'simple', false),
-          equals('R,100,G,200'));
+          equals('G,200,R,100'));
       expect(serializeStyled('color', {'R': '100'}, 'path', 'object', '', 'label', false),
           equals('.R,100'));
     });
@@ -917,7 +917,7 @@ void main() {
 
     test('an object valued parameter in a delimited style alternates keys and values joined by the delimiter', tags: ['serialization016'], () {
       expect(serializeStyled('color', {'R': '100', 'G': '200'}, 'query', 'object', '', 'form', false),
-          equals('R,100,G,200'));
+          equals('G,200,R,100'));
     });
 
     test('a form token request writes a space as plus and encodes other reserved punctuation', tags: ['auth017'], () {

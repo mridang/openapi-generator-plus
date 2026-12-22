@@ -17,18 +17,6 @@ Pets, owners and orders for integration tests
 - **Java 21** (LTS) or newer — minimum required JDK to build and run
 - **Maven 3.9+** — build tool
 
-### Tooling
-
-The generated project comes pre-wired with the following Maven plugins:
-
-| Tool | Plugin | Invoke |
-| --- | --- | --- |
-| Formatter | `spotless-maven-plugin` (google-java-format) | `mvn spotless:apply` (write) / `mvn spotless:check` (verify) |
-| Linter | `maven-checkstyle-plugin` (bundled `google_checks.xml` plus `checkstyle-suppressions.xml`) | `mvn checkstyle:check` |
-| Static analyser | `spotbugs-maven-plugin` | `mvn spotbugs:check` |
-| Static analyser (compile-time) | Error Prone + NullAway (via `maven-compiler-plugin`) | `mvn compile` |
-| Auto-upgrader | `rewrite-maven-plugin` (`org.openrewrite.java.migrate.UpgradeToJava25` recipe) | `mvn rewrite:run` |
-
 ## Installation
 
 Add the dependency to your `pom.xml`:
@@ -54,12 +42,7 @@ try (Client client = Client.withToken(host, token)) {
 }
 ```
 
-The client is `AutoCloseable`: close it (or use try-with-resources) to release
-its connections. `close()` is graceful and idempotent: it marks the client closed and
-returns, requests already in flight finish, the transport the SDK created is released
-when the last of them completes, and a second `close()` does nothing. A request issued
-after that throws `IllegalStateException` ("ApiClient has been closed and can no longer
-send requests"). Streams that are still open are cancelled. A `java.net.http.HttpClient` you supplied is never closed. Errors derive
+Errors derive
 from `ApiException`; `NetworkException` and `NetworkTimeoutException` mean no
 HTTP response arrived, and `TooManyRequestsException` is HTTP 429. See
 [SKILLS.md](SKILLS.md) for authentication, servers and error handling.
@@ -76,10 +59,9 @@ An operation whose success response declares headers also has a `<Operation>Resp
 
 ### Timeouts
 
-`TransportOptions.builder().timeout(5000)` sets one end-to-end budget in
-milliseconds (a positive integer) for the whole call, redirects and the one
-stale-connection retry included. A call that exceeds it fails with
-`NetworkTimeoutException`; the default is 60000 ms.
+`TransportOptions.builder().timeout(5000)` sets one end-to-end budget in milliseconds for the whole call: the connection, every redirect, every retry and the response body. A call that exceeds it fails with `NetworkTimeoutException`. The default is 60000 ms, and `null` waits indefinitely.
+
+`TransportOptions.builder().maxResponseBytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
 
 ### Automatic retries
 
@@ -96,22 +78,13 @@ retried, and every retry is a fresh request with the same headers.
 
 `TransportOptions.builder().clock(clock)` injects the clock the SDK reads time from and waits on: a `Clock` (by default `SystemClock`) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions.builder().jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
-`TransportOptions.builder().maxResponseBytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
-
 ### Expired tokens
 
-When an OAuth2 or OpenID Connect call is answered with 401, the cached access
-token is dropped (the refresh token is kept) and the request is sent once more
-with fresh headers. A second 401 is raised as `UnauthorizedException`. A single-use body,
-or a multipart body with a single-use file part, is not replayed, and API key, basic and bearer
-authenticators never replay.
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
 
 ### Request id
 
-The SDK sends no request id by default. `TransportOptions.builder().injectRequestId(true)`
-adds a unique `X-Request-ID` header to every request unless you set your own
-(header names are matched case-insensitively). Quote it when you report a
-problem with a call.
+The SDK sends no request id by default. `TransportOptions.builder().injectRequestId(true)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
 
 ### Cancellation
 
@@ -497,6 +470,61 @@ Each operation is listed with the OAuth scopes its security requirement declares
 
 - `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
 
+### Credentials
+
+The authenticator generated for each security scheme reads a credential you leave
+out from an environment variable, once, when the authenticator is built. A value
+you pass always wins; a `null` or empty value (and an empty variable) counts as
+not set. A credential found in neither place fails the constructor with an
+`IllegalArgumentException` that names the variable. A token that rotates comes
+from a callback instead: `new BearerAuthenticator(host, () -> currentToken())`
+runs it before every request (passing both a token and a callback is refused).
+The variables are:
+
+| Scheme | Credential | Variable |
+| --- | --- | --- |
+| `adminBasic` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` |
+| `adminBasic` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` |
+| `adoptionAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID` |
+| `adoptionAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET` |
+| `adoptionAuth` | `redirectUri` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI` |
+| `adoptionClientAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID` |
+| `adoptionClientAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` |
+| `apiKeyHeader` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` |
+| `apiKeyQuery` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` |
+| `api_key` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` |
+| `archiveDigest` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME` |
+| `archiveDigest` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD` |
+| `browserAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID` |
+| `deviceAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID` |
+| `internalApiKey` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY` |
+| `legacyAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID` |
+| `legacyAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET` |
+| `legacyAuth` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME` |
+| `legacyAuth` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD` |
+| `machineAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID` |
+| `machineAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET` |
+| `partnerAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID` |
+| `partnerAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET` |
+| `petStoreBasic` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME` |
+| `petStoreBasic` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD` |
+| `petStoreBearer` | `token` | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN` |
+| `pkceAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID` |
+| `pkceAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET` |
+| `pkceAuth` | `redirectUri` | `SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI` |
+| `serviceToken` | `token` | `SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN` |
+| `sessionCookie` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY` |
+| `ssoAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID` |
+| `ssoAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET` |
+| `ssoAuth` | `redirectUri` | `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI` |
+| `userAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID` |
+| `userAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET` |
+| `userAuth` | `redirectUri` | `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI` |
+
+The prefix `SWAGGER_PETSTORE_OPEN_API_3_0` comes from the `envVarPrefix` generator option, or
+the API title when the option is not set. The general `BearerAuthenticator`,
+`BasicAuthenticator` and `ApiKeyAuthenticator` classes never read the environment.
+
 ### Credentials per security scheme
 
 `Client.builder(host)` takes one optional credential per security scheme,
@@ -588,66 +616,7 @@ HTTP Digest schemes get a DigestAuthenticator built from a username and a passwo
 
 ### Cookie parameters
 
-A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265
-cookie-octet (a `%` is one, so a value you percent-encoded yourself goes out unchanged). A
-value with a space, double quote, comma, semicolon, backslash, control character or
-non-ASCII character fails with `IllegalArgumentException` before any request is sent;
-percent-encode it first. The SDK never encodes a cookie value for you.
-
-### Credentials from the environment
-
-The authenticator generated for each security scheme reads a credential you leave
-out from an environment variable, once, when the authenticator is built. A value
-you pass always wins; a `null` or empty value (and an empty variable) counts as
-not set. A credential found in neither place fails the constructor with an
-`IllegalArgumentException` that names the variable. A token that rotates comes
-from a callback instead: `new BearerAuthenticator(host, () -> currentToken())`
-runs it before every request (passing both a token and a callback is refused).
-The variables are:
-
-| Scheme | Credential | Variable |
-| --- | --- | --- |
-| `adminBasic` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` |
-| `adminBasic` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` |
-| `adoptionAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID` |
-| `adoptionAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET` |
-| `adoptionAuth` | `redirectUri` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI` |
-| `adoptionClientAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID` |
-| `adoptionClientAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` |
-| `apiKeyHeader` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` |
-| `apiKeyQuery` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` |
-| `api_key` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` |
-| `archiveDigest` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME` |
-| `archiveDigest` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD` |
-| `browserAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID` |
-| `deviceAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID` |
-| `internalApiKey` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY` |
-| `legacyAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID` |
-| `legacyAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET` |
-| `legacyAuth` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME` |
-| `legacyAuth` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD` |
-| `machineAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID` |
-| `machineAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET` |
-| `partnerAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID` |
-| `partnerAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET` |
-| `petStoreBasic` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME` |
-| `petStoreBasic` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD` |
-| `petStoreBearer` | `token` | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN` |
-| `pkceAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID` |
-| `pkceAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET` |
-| `pkceAuth` | `redirectUri` | `SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI` |
-| `serviceToken` | `token` | `SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN` |
-| `sessionCookie` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY` |
-| `ssoAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID` |
-| `ssoAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET` |
-| `ssoAuth` | `redirectUri` | `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI` |
-| `userAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID` |
-| `userAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET` |
-| `userAuth` | `redirectUri` | `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI` |
-
-The prefix `SWAGGER_PETSTORE_OPEN_API_3_0` comes from the `envVarPrefix` generator option, or
-the API title when the option is not set. The general `BearerAuthenticator`,
-`BasicAuthenticator` and `ApiKeyAuthenticator` classes never read the environment.
+A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `IllegalArgumentException` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
 
 ### Errors
 
@@ -657,7 +626,11 @@ and `getRequestPath()` (the path without its query string), and `toString()`
 renders them on a `Request: GET /items/1` line, so a log line names the call
 without the URL's query string, which may hold a credential.
 
-### Models are immutable
+### Operations with several success responses
+
+When an operation declares several 2xx responses with different schemas, it returns a union, and the body is decoded as the schema of the status code the server answered with, never by guessing from its shape. `isVariant()` tells which schema it holds and `asVariant()` reads it.
+
+### Models
 
 A model's fields are `final`. Build one with `Model.builder()` (or its
 constructor when it has required properties) and copy it with one property
@@ -668,66 +641,14 @@ exposes them read-only through `getAdditionalProperties()` and writes them with
 the builder's `putAdditionalProperty`, `putAllAdditionalProperties`,
 `removeAdditionalProperty` and `additionalProperties(map)`.
 
-### Unions
-
-A `oneOf` or `anyOf` model has a typed factory per variant (`Union.ofVariant(v)`)
+**Unions.** A `oneOf` or `anyOf` model has a typed factory per variant (`Union.ofVariant(v)`)
 and, for a variant that is a plain class, `isVariant()` and `asVariant()`
 (an `Optional`). An operation with several `2xx` responses decodes the body as
 the schema of the status that arrived and returns the union.
 
-## Build
+### Closing the client
 
-```bash
-mvn compile
-```
-
-## Test
-
-```bash
-mvn test
-```
-
-## Package
-
-- Group: `com.example.petstore`
-- Artifact: `petstore-client`
-- Version: `2.4.1`
-
-## GraalVM native image
-
-This SDK ships GraalVM reflection metadata
-(`META-INF/native-image/.../reflect-config.json`) registering every generated
-model with its nested Jackson builder, the codecs of its tuples and unions and
-its inline enums, so Jackson can (de)serialize the models reflectively in the
-native binary. Drop the dependency into a native-image project and build as
-usual; no agent run or hand-written `reflect-config` is required for the SDK's
-own types. (TLS for the HTTP client still needs `--enable-url-protocols=https`.)
-The zstd decoder loads a native library, which a native image cannot load, so
-the SDK does not advertise `zstd` there and a zstd-encoded response fails with
-an error saying the library is unavailable. The brotli decoder is pure Java and
-is found when its jar is on the class path.
-
-## Caveats
-
-### Optional and nullable are one `null`
-
-A property that is optional and one that is nullable both read as `null`: the
-model cannot tell a missing key from an explicit `null`. The one exception is a
-property that is both required and nullable, which must be present when decoding
-and is always written, `null` included. A required nullable query parameter is kept the same way: when its value is `null` the key is still sent, with an empty value (`?key=`).
-
-### Unknown enum values and discriminators fail loudly
-
-An enum value the spec does not list, and a discriminator value that maps to no
-variant, are errors (`SerializationException`), never a silent fallback. Regenerate
-the client when the API adds a value.
-
-### Response headers keep every line
-
-`ApiResult.headers()` and `ApiException.getResponseHeaders()` keep every repeated line
-of a header as its own value, in the order received, under its lower-cased name. Nothing is
-joined: `firstValue(name)` returns the first value and `allValues(name)` returns every value.
-`Set-Cookie` lines are masked in error text.
+`client.close()` closes the client, and closing it twice does nothing more. A `try`-with-resources block closes it for you. The client is marked closed at once, so a call that starts afterwards fails with `IllegalStateException`. A call already in flight finishes, retries included, and the connections the SDK created are released when the last one ends. Streams that are still open are cancelled. The SDK never closes a `java.net.http.HttpClient` you supplied.
 
 ### Response compression
 
@@ -745,20 +666,69 @@ The SDK writes no log output and has no logging hook. To log requests, wrap the
 transport, or give `TransportOptions.builder().httpClient(...)` a `HttpClient` of
 your own.
 
-### Configuration and `TransportOptions` stay separate
+### Configuration and transport options
 
-`Configuration` holds what belongs to the API (the base URL and default headers);
-`TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries,
-redirects). They are two types on purpose and the `Client` client
-builds the first from the authenticator and takes the second as an argument.
+`Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
 
 ### Versioning
 
-`2.4.1` is the version the generator was given (`artifactVersion`).
-It is not derived from the spec, so regenerating from a changed spec without
-raising the version produces different code under the same number.
+The version of this package is `2.4.1`. It is the version the generator was given and is not derived from the API document, so raise it when you generate from a changed document. The package follows semantic versioning: the clients, the options, the models and the errors are its public API. The oldest supported runtime is under Requirements, and it moves up when that release reaches its end of life.
 
-### Decimal / `format: number` precision
+## Development
+
+The package has a `Makefile` with a target for each step below.
+
+### Build
+
+```bash
+mvn compile
+```
+
+### Test
+
+```bash
+mvn test
+```
+
+### Format and lint
+
+The generated project comes pre-wired with the following Maven plugins:
+
+| Tool | Plugin | Invoke |
+| --- | --- | --- |
+| Formatter | `spotless-maven-plugin` (google-java-format) | `mvn spotless:apply` (write) / `mvn spotless:check` (verify) |
+| Linter | `maven-checkstyle-plugin` (bundled `google_checks.xml` plus `checkstyle-suppressions.xml`) | `mvn checkstyle:check` |
+| Static analyser | `spotbugs-maven-plugin` | `mvn spotbugs:check` |
+| Static analyser (compile-time) | Error Prone + NullAway (via `maven-compiler-plugin`) | `mvn compile` |
+| Auto-upgrader | `rewrite-maven-plugin` (`org.openrewrite.java.migrate.UpgradeToJava25` recipe) | `mvn rewrite:run` |
+
+### Dependency audit
+
+The package has no `audit` target, because the toolchain has no audit command of its own. Use the dependency alerts of your repository host.
+
+### Package
+
+- Group: `com.example.petstore`
+- Artifact: `petstore-client`
+- Version: `2.4.1`
+
+## Platform notes
+
+**GraalVM native image.** This SDK ships GraalVM reflection metadata
+(`META-INF/native-image/.../reflect-config.json`) registering every generated
+model with its nested Jackson builder, the codecs of its tuples and unions and
+its inline enums, so Jackson can (de)serialize the models reflectively in the
+native binary. Drop the dependency into a native-image project and build as
+usual; no agent run or hand-written `reflect-config` is required for the SDK's
+own types. (TLS for the HTTP client still needs `--enable-url-protocols=https`.)
+The zstd decoder loads a native library, which a native image cannot load, so
+the SDK does not advertise `zstd` there and a zstd-encoded response fails with
+an error saying the library is unavailable. The brotli decoder is pure Java and
+is found when its jar is on the class path.
+
+## Caveats
+
+### Decimal precision
 
 `format: number` / `format: decimal` fields are typed as
 `java.math.BigDecimal` and serialized through a precision-preserving
@@ -778,6 +748,18 @@ yourself.
 
 `format: int64` is unaffected — Java's `long` natively represents the
 full 64-bit range without precision loss.
+
+### Optional and nullable
+
+A property that is optional and a property that is nullable are both `null`, so a missing key and an explicit `null` read the same once decoded, and neither is written back. A property that is required and nullable must be present when decoding and is always written, as `null` when it has no value. A required nullable query parameter is kept the same way: when its value is `null` the key is still sent, with an empty value (`?key=`).
+
+### Unknown enum values and discriminators
+
+An enum value the document does not list, and a discriminator value that maps to no schema, fail loudly with `SerializationException` when a response is decoded. They are never replaced by a default or kept as a raw value, so generate the SDK again when the API adds a value.
+
+### Response headers
+
+Every line of a header the server repeats is kept as its own value, in the order received, and nothing is joined. Names match without regard to case. `firstValue(name)` returns the first value and `allValues(name)` returns every value, so a `Set-Cookie` whose `Expires` contains a comma comes back intact.
 
 ### Schema constraints
 
@@ -809,19 +791,15 @@ payload (e.g. by reusing the relevant request-body model).
 
 ### XML bodies and `nodeType`
 
-Request and response bodies in `application/xml` and the XML `nodeType`
-keyword are not generated. An operation that only declares XML has
-no usable body in this SDK.
+Request and response bodies in `application/xml` and the `xml` keywords of a schema (`name`, `attribute`, `wrapped`, `nodeType`) are not generated. An operation that declares only XML has no usable body in this SDK, so encode and decode the XML yourself.
 
 ### Link Objects
 
-OpenAPI Link Objects are ignored.
+OpenAPI Link Objects are ignored. Make the follow-up call yourself.
 
 ### Mutual TLS security schemes
 
-`mutualTLS` security schemes produce no authenticator. Configure a client
-certificate on your own `java.net.http.HttpClient` and pass it with
-`TransportOptions.builder().httpClient(client)`.
+`mutualTLS` security schemes produce no authenticator. Configure the client certificate on your own `java.net.http.HttpClient` and pass it as described under Custom HTTP client.
 
 ### Conditional-required validation (`dependentRequired` / `dependentSchemas`)
 

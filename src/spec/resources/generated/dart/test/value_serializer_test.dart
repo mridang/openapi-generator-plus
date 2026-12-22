@@ -1756,7 +1756,7 @@ void main() {
             'simple',
             false,
           ),
-          equals('R,100,G,200'),
+          equals('G,200,R,100'),
         );
         expect(
           serializeStyled(
@@ -1852,7 +1852,7 @@ void main() {
             'form',
             false,
           ),
-          equals('R,100,G,200'),
+          equals('G,200,R,100'),
         );
       },
     );

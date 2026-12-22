@@ -53,9 +53,9 @@ describe 'README' do
   # bhv: langruby072
   it 'the README documents per call options error request context and design notes' do
     ['### Per-call options', '### Errors', '`request_path`', '### Response compression', '### Logging',
-     '### Streaming', '### Versioning', '### Credentials', '### Optional and nullable are not told apart',
-     '### An unknown enum value or discriminator fails loudly', '### Repeated response headers', '`get_fields(name)`',
-     '### `Configuration` and `TransportOptions`'].each do |text|
+     '### Streaming', '### Versioning', '### Credentials', '### Optional and nullable',
+     '### Unknown enum values and discriminators', '### Response headers', '`get_fields(name)`',
+     '### Configuration and transport options'].each do |text|
       _(readme).must_include text
     end
   end
@@ -79,7 +79,7 @@ describe 'README' do
     _(readme).must_include 'there is no per-call override'
 {{/rubySchemeClientBlocks}}
     _(readme).must_include '### Closing the client'
-    _(readme).must_include 'a request already in flight finishes'
+    _(readme).must_include 'A call already in flight finishes'
     _(readme).must_include '### Cookie parameters'
     _(readme).must_include 'RFC 6265 cookie-octet'
   end

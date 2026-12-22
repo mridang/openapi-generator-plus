@@ -707,9 +707,9 @@ class MetadataTest {
     @DisplayName("the README has a Testing your code section that names the interfaces and shows a fake")
     fun theREADMEHasATestingYourCodeSectionThatNamesTheInterfacesAndShowsAFake() {
         val readme = java.io.File("README.md").readText()
-        val start = readme.indexOf("\n## Testing your code\n")
-        assertTrue(start >= 0, "the README must have the heading ## Testing your code")
-        val end = readme.indexOf("\n## ", start + 4)
+        val start = readme.indexOf("\n### Testing your code\n")
+        assertTrue(start >= 0, "the README must have the heading ### Testing your code")
+        val end = readme.indexOf("\n### ", start + 4)
         val section = if (end < 0) readme.substring(start) else readme.substring(start, end)
         assertTrue(section.contains("AdoptionsApiInterface"), "the section must name the group interface")
         assertTrue(section.contains("ClientInterface"), "the section must name the client interface")

@@ -29,7 +29,6 @@ All authentication is handled via `Authenticator` implementations passed to the 
 {{/rustClient.schemeDescriptions}}
 
 {{/decided.clientWhen.hasSecuritySchemeDescriptions}}
-
 ### Bearer Token
 
 ```rust file
@@ -44,31 +43,6 @@ fn new_client() -> Result<{{clientClassName}}, ConfigurationException> {
 ```
 
 `with_token(host, access_token, transport_options)` takes `Option<&str>` values: an argument wins, then `{{envBaseUrlVariable}}` and `{{envTokenVariable}}` are read once at construction (an empty variable is unset), and a value that is neither passed nor set fails with `ConfigurationException::InvalidArgument`. `with_token_provider(host, provider, transport_options)` takes an `Arc<dyn Fn() -> Result<String, Box<dyn std::error::Error + Send + Sync>> + Send + Sync>` that is called for every request; an error it returns fails that request with that same error.
-
-{{#decided.clientWhen.hasSecuritySchemeEnvVars}}
-### Credentials from the environment
-
-The authenticator written for each security scheme takes every credential as an `Option<&str>`. The value you pass wins; with `None` the variable below is read once, when the authenticator is built (an empty variable is unset). A credential found in neither place fails `new` with `ConfigurationException::InvalidArgument` naming the variable, before the client exists. A Bearer scheme's authenticator also has `with_token_provider(host, provider)`, which reads no variable.
-
-| Scheme | Field | Environment variable |
-|---|---|---|
-{{#decided.clientSecuritySchemeEnvVars}}
-| `{{schemeId}}` | `{{field}}` | `{{envName}}` |
-{{/decided.clientSecuritySchemeEnvVars}}
-
-{{/decided.clientWhen.hasSecuritySchemeEnvVars}}
-
-### Per-call options
-
-Every operation takes `options: Option<&...Options>`, including one with no parameters and no security. Besides the operation's own optional parameters it carries `timeout(Duration)`, `max_retries(u32)`, `header(name, value)` and `raw_query(&str)` for that one call; they replace the client's timeout and retry budget and win over its default headers. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
-
-### Errors with request context
-
-`ApiException::request_method()` and `request_path()` (also on `ApiErrorFields`, and through `api_error()` on every status wrapper) name the request that failed, without its query string.
-
-### Compression, logging and versioning
-
-Responses are decoded from gzip, deflate, br and zstd. The crate does not log; with the `opentelemetry` feature the W3C trace context is injected. The minimum supported Rust version is 1.89.
 
 {{#decided.clientWhen.hasBasicAuth}}
 ### Basic Auth
@@ -183,6 +157,22 @@ fn new_client() -> {{clientClassName}} {
 ```
 
 {{/decided.clientWhen.hasOpenIdConnect}}
+### Credentials per security scheme
+
+`{{clientClassName}}::with_credentials` takes a `Credentials` with one optional authenticator for each security scheme of the API, in a field named after the scheme. Each operation uses the credential of the first scheme in its own security requirement that you configured, and there is no per-call override. The single authenticator, when there is one, serves an operation none of your scheme credentials matches. An operation that declares no security never sends a credential.
+
+{{#decided.clientWhen.hasSecuritySchemeEnvVars}}
+### Credentials from the environment
+
+The authenticator written for each security scheme takes every credential as an `Option<&str>`. The value you pass wins; with `None` the variable below is read once, when the authenticator is built (an empty variable is unset). A credential found in neither place fails `new` with `ConfigurationException::InvalidArgument` naming the variable, before the client exists. A Bearer scheme's authenticator also has `with_token_provider(host, provider)`, which reads no variable.
+
+| Scheme | Field | Environment variable |
+|---|---|---|
+{{#decided.clientSecuritySchemeEnvVars}}
+| `{{schemeId}}` | `{{field}}` | `{{envName}}` |
+{{/decided.clientSecuritySchemeEnvVars}}
+
+{{/decided.clientWhen.hasSecuritySchemeEnvVars}}
 {{#decided.clientWhen.hasAnyOAuth2}}
 ### OAuth2 token lifecycle
 
@@ -196,7 +186,11 @@ When an OAuth2 grant (Authorization Code, Password, or OpenID Connect) returns a
 
 #### Expired tokens
 
-When the API answers an OAuth2 or OpenID Connect request with `401`, the authenticator drops the cached access token (`invalidate_access_token()`, the refresh token is kept) and the request is sent once more with fresh headers. A second `401` is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not replayed; API key, basic and bearer authenticators never replay.
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+
+#### PKCE
+
+The authorization code and OpenID Connect flows use PKCE with S256 (RFC 7636). `build_authorization_url` adds the `code_challenge` to the URL and keeps the matching verifier in the authenticator, and `exchange_code` sends it as `code_verifier`. Build the URL and exchange the code on the same authenticator.
 
 #### Token caching
 
@@ -223,10 +217,6 @@ fn new_authenticator() -> OAuth2ClientCredentialsAuthenticator {
 
 {{/decided.clientWhen.hasAnyOAuth2}}
 {{#decided.clientWhen.hasServers}}
-### Hooks and telemetry
-
-One optional hook runs around every call: `client.with_call_hook(Arc::new(hook))` (or `Configuration::builder().call_hook(hook)`). `CallHook::start(info, headers)` runs once per call after the headers are final and may edit them; it returns a `CallObserver` (or `None`) whose `finish(outcome)` runs exactly once with the status (`0` when no response arrived), the lower-cased headers (`None` when none arrived), the error and the `duration`, the time on the client's clock from right after `start` returns to the moment the outcome is known, before `finish` runs. `info` carries `clock`, the clock the client was built with. A panic in `start` reaches the caller; a panic in `finish` is swallowed. `call_hook::chain(vec![a, b])` starts in order and finishes in reverse. `OpenTelemetryCallHook::new()` (feature `opentelemetry`) records one span, `http.client.request.count` and `http.client.request.duration` per call.
-
 ## Servers
 
 If the OpenAPI spec defines multiple servers, the generated `{{packageName}}::servers` module exposes each as a `server_N()` function returning a `ServerConfiguration`, plus an `all_servers()` function returning a `Vec` of them. A server the spec gives a name is also found by that name with `servers::by_name("name")`, which fails with `ConfigurationException::InvalidArgument` when no server has the name. Pass the desired server's URL to the client:
@@ -245,7 +235,6 @@ fn new_client() -> Result<{{clientClassName}}, ConfigurationException> {
 ```
 
 {{/decided.clientWhen.hasServers}}
-
 ## Testing
 
 The `Authenticator` trait is the seam for tests: substitute a fake authenticator that returns a known header map, and assert your code calls the API the way you expect.
@@ -278,6 +267,8 @@ fn new_test_client() -> {{clientClassName}} {
 ```
 
 ## Error Handling
+
+`ApiException::request_method()` and `request_path()` (also on `ApiErrorFields`, and through `api_error()` on every status wrapper) name the request that failed, without its query string.
 
 Every failure the SDK produces implements the `{{rootErrorClassName}}` marker trait, so a `&dyn {{rootErrorClassName}}` holds any of them. It has four direct kinds: `ApiException` (an HTTP response or a transport failure), `SerializationException` (a request or response body that cannot be encoded or decoded), `OAuth2ServerException` (the token endpoint answered with an error) and `OAuth2TokenException` (the token response was unusable). The last two surface from the first authenticated call, so they are siblings of `ApiException`, not subtypes of it. Caller mistakes (a bad argument, a closed client) are the separate `ConfigurationException`. The error hierarchy is:
 
@@ -534,13 +525,29 @@ The SDK sends every request through your `reqwest::Client` and never shuts it do
 
 Drop the future to cancel a call, or wrap it in `tokio::time::timeout` or `tokio::select!`. A `CancellationToken` set with `TransportOptionsBuilder::cancellation_token` cancels every call of the client (`RequestOptions::cancellation_token` sets one for a single transport request): the call fails with `CancelledException` ("The call was cancelled"). It covers a streamed body for its whole life: cancelling it while the body is open aborts the connection, and the next read raises the same error. `TransportOptions::timeout` bounds a call and fails with `NetworkTimeoutException`; cancellation is never reported as one.
 
+### Per-call options
+
+Every operation takes `options: Option<&...Options>`, including one with no parameters and no security. Besides the operation's own optional parameters it carries `timeout(Duration)`, `max_retries(u32)`, `header(name, value)` and `raw_query(&str)` for that one call; they replace the client's timeout and retry budget and win over its default headers. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
+
 ### Raw responses, timeouts and the request id
 
-Each operation has a `..._with_http_info` variant returning `ApiResult<T>` (`status_code()`, `data()`, `raw_body()`, `headers()`). `timeout` is one end-to-end budget in milliseconds (default 60000). `inject_request_id(true)` adds an `X-Request-ID` header to each request unless you set one.
+Every operation has a `..._with_http_info` variant that returns an `ApiResult` with the status code, the headers, the raw body and the decoded data; it is the way to read a response header. `timeout` on the transport options is one end-to-end budget in milliseconds for the whole call (default 60000), and a call that exceeds it fails with `NetworkTimeoutException`. `TransportOptions::builder().inject_request_id(true)` adds a unique `X-Request-ID` header to every request unless you set your own.
 
-`TransportOptions::builder().content_decoder(name, decoder)` registers a response decoder for a `Content-Encoding` the SDK has no codec for: on a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with it is decoded through the decoder, a function from the encoded body bytes to the decoded bytes.
+### Cookie parameters
 
-`TransportOptions::builder().max_response_bytes(Some(n))` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
+A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `ConfigurationException::InvalidArgument` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
+
+### Closing the client
+
+`client.close()` closes the client, and closing it twice does nothing more. The client is marked closed at once, so a call that starts afterwards fails with `ConfigurationException::InvalidState`. A call already in flight finishes, retries included, and the connections the SDK created are released when the last one ends. Streams that are still open are cancelled. The SDK never closes a `reqwest::Client` you supplied.
+
+### Response compression, logging and versioning
+
+A compressed response is decoded for you, and [README.md](README.md) lists the encodings. The SDK writes no logs; the README shows how to see the requests. The package follows semantic versioning.
+
+### Hooks and telemetry
+
+One optional hook runs around every call: `client.with_call_hook(Arc::new(hook))` (or `Configuration::builder().call_hook(hook)`). `CallHook::start(info, headers)` runs once per call after the headers are final and may edit them; it returns a `CallObserver` (or `None`) whose `finish(outcome)` runs exactly once with the status (`0` when no response arrived), the lower-cased headers (`None` when none arrived), the error and the `duration`, the time on the client's clock from right after `start` returns to the moment the outcome is known, before `finish` runs. `info` carries `clock`, the clock the client was built with. A panic in `start` reaches the caller; a panic in `finish` is swallowed. `call_hook::chain(vec![a, b])` starts in order and finishes in reverse. `OpenTelemetryCallHook::new()` (feature `opentelemetry`) records one span, `http.client.request.count` and `http.client.request.duration` per call.
 
 ## API Methods
 

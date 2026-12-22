@@ -42,6 +42,232 @@ ensure
 end
 ```
 
+### Raw responses
+
+Every operation has a `<operation>_with_http_info` variant returning an `ApiResult` with `status_code`, `headers` (a frozen `ResponseHeaders` whose names are lower-cased) and `data`. It is the way to read a response header: `result.headers.get('x-revision')` returns the first value of the header, or `nil` when it is absent, and `result.headers.get_fields('set-cookie')` returns every `Set-Cookie` value in order. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `<Operation><Status>ResponseHeaders` type, where the status is the code (404), Client for 4XX, Server for 5XX or Default, read the same way from the error's response headers.
+
+### Timeouts
+
+`TransportOptions.builder.timeout(5000)` sets one end-to-end budget in milliseconds for the whole call: the connection, every redirect, every retry and the response body. A call that exceeds it fails with `NetworkTimeoutException`. The default is 60000 ms, and `nil` waits indefinitely.
+
+`TransportOptions.builder.max_response_bytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
+
+### Automatic retries
+
+`TransportOptions.builder.max_retries(n)` sets how many times a failed request is sent again (default `2`; `0` turns retries off). A request is retried after a network error that happened before any response, and after a `408`, `409`, `429` or `5xx` (not `501`) response. The wait starts at 0.5 seconds and doubles up to 8 seconds, with up to 25% jitter; a `Retry-After` header (seconds or an HTTP date, at most 60 seconds) is honoured instead. The `timeout` budget is never extended by retries, a TLS failure is not retried, and a single-use `BodySource`, or a multipart body with a single-use file part, is never sent twice. Every retry is a new request: its headers, authentication included, are built again.
+
+The `clock:` keyword of the client's `new` injects the clock the SDK reads time from and waits on: an object that responds to `now`, `monotonic` and `sleep(seconds)` (by default `SystemClock`). It supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions.builder.jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
+
+### Expired tokens
+
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+
+### Request id
+
+The SDK sends no request id by default. `TransportOptions.builder.inject_request_id(true)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
+
+### Cancellation
+
+Ruby's native mechanisms (`Timeout`, raising into or killing the thread) cancel a call. A `CancellationToken` set with `TransportOptions.builder.cancellation_token(token)` cancels every call of the client: `token.cancel` aborts the calls in flight and refuses the later ones with `Errors::CancelledException` ("The call was cancelled"). It covers a streamed body for its whole life: cancelling it while the body is open aborts the connection, and the next read raises the same error. A call that exceeds the request timeout fails with `NetworkTimeoutException`.
+
+### Streaming
+
+An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the response headers (a `ResponseHeaders`) and an idempotent `close` that aborts the connection instead of draining it, so close it when you stop early (`ensure`). `read_all` reads the rest into memory and leaves the stream closed.
+
+```ruby file
+require 'petstore_client'
+
+def save_to(client, pet_id, document_id, options, path)
+  stream = client.pet.download_pet_document(pet_id, document_id, options)
+  puts stream.status_code
+  File.open(path, 'wb') { |file| stream.each { |chunk| file.write(chunk) } }
+ensure
+  stream&.close
+end
+```
+
+The call `timeout` covers the wait for the response headers and stops there. `idle_timeout` (in `TransportOptions`, default 60 seconds, `0` or `nil` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutException`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamException`, a `NetworkException` with status 0. `client.close` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `send_streaming` fails a stream call with `NotImplementedException` naming it, and its buffered calls keep working.
+
+An operation whose request body is raw binary (`type: string, format: binary`) takes a `BodySource` instead of buffering the bytes, so a large upload never has to fit in memory. A `BodySource` is replayable, made with `BodySource.of(bytes)`, `BodySource.of_file(path)` or `BodySource.from_factory(factory)` (a factory that opens a fresh stream each time), or single use, made with `BodySource.once(stream)`. The body is sent as it is read: a known length (bytes, a file, or a length you pass) goes out as `Content-Length` and an unknown length is sent chunked. A replayable body is read again for a retry after a 5xx, a 429 or a network error and for a 307 or 308 redirect. A single-use body is never retried, so the original error is raised unchanged, and a 307 or 308 is refused with `Refusing to replay a streamed request body`; it is never buffered to make a replay possible. The SDK never closes a stream you pass to `once` and closes the streams it opens itself from a file or a factory. It is replayed for a retry or a redirect only when every file part is replayable, and a single-use file part makes the whole body single use, under the same rules as above. A 401 that refreshes the token follows the same rule, and an event stream request with a single-use body is never reconnected. A multipart file part is a `BodySource` too, and it is streamed: the parts are sent in order and each file part is read from its source as the body is sent, never held whole in memory, with `Content-Length` when every part's length is known and chunked otherwise. A multipart body is sent again for a retry, a redirect or a token refresh only when every file part is replayable.
+
+An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered method. It has a `<operation>_stream` method that takes the operation's parameters, its options object and a trailing `StreamOptions`, and returns a `JsonLinesStream` of the schema type or an `SseStream` of `ServerSentEvent` (`id`, `event`, `data`, `retry` and the raw `data` text; the `data` is decoded as the schema of the payload, or is a string). Iterate it, and close it when you stop early. A JSON Lines line or JSON sequence record that does not decode, and a line or event longer than `max_event_bytes` (1 MiB), raise `SerializationException` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
+
+```ruby file
+require 'petstore_client'
+
+def read_feed(client, options)
+  feed = client.store.export_order_lines_stream(options)
+  feed.each { |item| puts item }
+ensure
+  feed&.close
+end
+```
+
+```ruby file
+require 'petstore_client'
+
+def read_events(client, options)
+  events = client.store.follow_orders_stream(options)
+  events.each { |event| puts event.data }
+ensure
+  events&.close
+end
+```
+
+An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnect_delay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `max_reconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idle_timeout` and `last_event_id`.
+
+### Pagination
+
+An operation that returns a list one page at a time has a `<operation>_pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator`, an `Enumerable` of the item type. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Iterate the paginator for the items, call `items` for an `Enumerator` of items, or call `pages` for an `Enumerator` of `Page` values with `items`, `next_cursor` and `result`, the same `ApiResult` that the `_with_http_info` variant returns, so the status and headers stay reachable. Iterating again starts again from the starting position.
+
+```ruby file
+require 'petstore_client'
+
+def read_everything(client, options)
+  list = client.pet.list_pet_catalog_pages(options)
+  list.each { |item| puts item }
+  list.pages.each { |page| puts "#{page.items.size} items, status #{page.result.status_code}" }
+end
+```
+
+The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `nil` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `OpenAPIException`, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `first(n)`.
+
+How each style ends and resumes: an id list passes the `last_id` or `next_cursor` of each page as the starting cursor of the next request and ends when a declared `has_more` is false. An offset list starts at the offset you pass, sends the offset past the items it received on each next request, and ends on an empty page or when a declared `has_more` is false. A page-number list sends the page you pass, or none, and then asks for the page after each one, and ends on an empty page or when a declared `has_more` is false. A next URL list takes the URL in the body of each page, follows it only within the origin of the client, and ends when the property is absent, `null` or empty. A cursor, offset or page that does not advance raises `PaginationException` as a token cursor does.
+
+A list that is followed by a `Link` header (`rel="next"`, RFC 8288) takes the next URL from the header of each response. A next URL that leaves the scheme, host or port of the client is refused with `PaginationException` and nothing, no credentials either, is sent to it; such a method has no starting cursor, so it cannot resume.
+
+A list whose page body carries the next URL in a property (a next URL list) is followed in the same way as a `Link` list: the URL is taken from the body of each response, a next URL that leaves the scheme, host or port of the client is refused with `PaginationException`, nothing is sent to it, and such a method cannot resume from a saved position.
+
+The generator finds a paged operation by its names and shape. The operation must be a GET with one JSON 2xx response, and it must match exactly one of these styles. A token cursor is one query parameter among `cursor`, `after`, `page_token`, `next_token`, `continuation_token` and `marker`, paired with a next-cursor property among `next_cursor`, `next_page_token`, `next_token`, `next_marker`, `next_continuation_token`, `continuation_token` and `next` of the same type. An id cursor is one query parameter among `starting_after`, `after_id` and `after`, paired with a boolean `has_more` and a string `last_id` or `next_cursor` property. A `Link` list has a `Link` header declared on the response. An offset list has an `offset` query parameter with a `limit`, and a page-number list has a `page` query parameter with one of `per_page`, `page_size`, `size` or `limit`. A next URL list has no cursor parameter and a string property with `format: uri` or `uri-reference`, or one named `next_url`, `next_uri`, `nextlink` or `next_link`, that is optional or nullable. An operation that matches more than one style is ambiguous, and one that is streamed is never paged; either keeps only its plain method, and the generation log names it and says why. The `x-fern-pagination` and `x-speakeasy-pagination` (cursor type) extensions are read as hints. The generator option `paginationOverrides` (a JSON object that maps an operation id to `none` or to `{style, requestParam, responseProperty, itemsProperty, hasMoreProperty}`, where the style is `token`, `link`, `id`, `offset`, `page` or `body`) wins over a hint and over inference, and `pagination=off` switches the feature off.
+
+### Custom HTTP client
+
+`TransportOptions.builder.connection(faraday_connection)` supplies your own `Faraday::Connection`. The SDK keeps applying its timeout, user agent, redirect policy and query encoding, and never closes a connection you supplied. The SDK's own connection keeps up to 100 sockets alive between calls through `faraday-net_http_persistent`, closing each after 5 seconds idle. A connection you supply can use any Faraday adapter, and its pool is yours to manage.
+
+### Testing your code
+
+Every API group has an interface (`_AdoptionsApiInterface`, an RBS interface) and the client has one (`_PetstoreInterface`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+
+```ruby statements
+# A fake is any object that responds to the operations you use; Ruby needs no base class.
+fake = Class.new do
+  def close; end
+end.new
+
+# Code under test takes anything that satisfies the group interface, never the generated class.
+use = ->(api) { api }
+use.call(fake)
+```
+
+A new operation in the API adds a method to the interface, so a fake that must satisfy the whole interface for Steep fails to type-check after you regenerate; fake only the operations your code calls, or delegate the rest to a base fake.
+
+### Per-call options
+
+Every operation takes an optional Options object, which accepts four members that apply to that call alone: `timeout` (milliseconds, replacing the client's end-to-end timeout), `headers` (sent in addition to the default headers, and replacing a default of the same name), `max_retries` (replacing the client's retry count) and `raw_query`. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. A member left `nil` keeps the client's value. A client built with your own `ApiClient` receives the headers and the raw query only. An operation that has no query, header, form or cookie parameter and no security has an Options object that carries only these four members.
+
+```ruby file
+require 'petstore_client'
+
+def search_documents_within_two_seconds(client)
+  options = Petstore::Client::Api::Options::SearchDocumentsOptions.new(timeout: 2_000, headers: { 'X-Tenant' => 'a' }, max_retries: 0)
+  client.documents.search_documents(options)
+end
+```
+
+### Hooks and telemetry
+
+Every operation calls one small, optional hook around the call. The hook can edit the request headers before the request is sent and observe the status or the error afterwards, and without a hook set the call does nothing extra.
+
+A hook is any object that responds to `start(info, headers)`. `info` is a `CallInfo` with `operation_id` (exactly as the spec writes it), `http_method`, `url_template` (the spec path, for example `/items/{id}`), `url` (without query string and fragment) and `server_address` (the host, lower-case, without port or IPv6 brackets) and `clock` (the clock the client was built with). `headers` is the final, mutable set of request headers: defaults, call headers, authentication, cookies and trace context are already in it. `start` returns an observer, an object that responds to `finish(outcome)`, or `nil`. `outcome` is a `CallOutcome` with `status_code` (0 when no response arrived), `headers` (a read-only `ResponseHeaders`, `nil` when no response arrived) and `error` (the very error the caller receives, or `nil`) and `duration` (the time from the start of the call to its end, on the client's clock). Set the hook with `Configuration.builder.call_hook(hook)` or the `call_hook:` keyword of the client, and use `CallHook.chain(first, second)` to run several: they start in the order given and finish in the reverse order.
+
+`start` runs once per operation call, however many times the transport sends the request, and `finish` runs exactly once on every way the call can end. A header the hook sets is on every send of the call, and the fresh credentials of the one replay after a 401 still replace a header of the same name. An error raised by `start` reaches the caller unchanged and nothing is sent. An error raised by `finish` is swallowed. The hook runs above the transport, so it also runs when you supply your own, and it runs inline on the calling thread, so it must not block. Headers are a plain `Hash`: reuse the spelling of an existing name to replace it.
+
+```ruby statements
+require 'petstore_client'
+
+tenant_hook = Class.new do
+  def start(_info, headers)
+    headers['X-Tenant'] = 'a'
+    nil
+  end
+end.new
+
+client = Petstore::Client::Petstore.with_token('/api/v3', 'token', call_hook: tenant_hook)
+```
+
+**OpenTelemetry.** This SDK ships no OpenTelemetry adapter and the SDK itself depends on no OpenTelemetry gem: the Ruby OpenTelemetry metrics API is not stable yet, so the same hook is shown as a recipe instead. It records one span per call, named with the operation id, of kind client, with `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (the status code as text for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). It also records the counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`, the call's `duration` in seconds) with the same attributes, under an instrumentation scope named after the gem and carrying its version. It injects the `traceparent` header itself, so the span sent to the server is the client span. Add `opentelemetry-api` and `opentelemetry-metrics-api` to your own `Gemfile`; without an OpenTelemetry SDK it does nothing.
+
+```rb
+require 'opentelemetry-api'
+require 'opentelemetry-metrics-api'
+
+# A call hook that records one span, one request count and one duration per
+# call. It needs the opentelemetry-api and opentelemetry-metrics-api gems, and
+# does nothing until you configure an OpenTelemetry SDK or pass providers. The
+# duration is the +duration+ of the call outcome, measured on the client's clock,
+# so it follows a fake clock in tests.
+class TelemetryCallHook
+  # Ends the span and records the count and the duration of one call.
+  class Observer
+    def initialize(span, attributes, count, duration)
+      @span = span
+      @attributes = attributes
+      @count = count
+      @duration = duration
+    end
+
+    def finish(outcome)
+      attributes = @attributes.dup
+      attributes['http.response.status_code'] = outcome.status_code if outcome.status_code.positive?
+      failure = error_type(outcome)
+      attributes['error.type'] = failure if failure
+      @span.add_attributes(attributes.slice('http.response.status_code', 'error.type'))
+      @span.status = OpenTelemetry::Trace::Status.error(failure) if failure
+      @span.finish
+      @count.add(1, attributes: attributes)
+      @duration.record(outcome.duration.to_seconds.to_f, attributes: attributes)
+    end
+
+    private
+
+    def error_type(outcome)
+      return outcome.status_code.to_s if outcome.status_code >= 400
+
+      case outcome.error
+      when nil then nil
+      when ::Petstore::Client::Errors::NetworkTimeoutException then 'timeout'
+      when ::Petstore::Client::Errors::NetworkException then 'network_error'
+      when ::Petstore::Client::Errors::SerializationException then 'serialization_error'
+      when ::SignalException then 'cancelled'
+      else '_OTHER'
+      end
+    end
+  end
+
+  def initialize(tracer_provider: OpenTelemetry.tracer_provider, meter_provider: OpenTelemetry.meter_provider)
+    @tracer = tracer_provider.tracer('petstore_client', ::Petstore::Client::VERSION)
+    meter = meter_provider.meter('petstore_client', version: ::Petstore::Client::VERSION)
+    @count = meter.create_counter('http.client.request.count', unit: '{request}')
+    @duration = meter.create_histogram('http.client.request.duration', unit: 's')
+  end
+
+  def start(info, headers)
+    attributes = {
+      'http.request.method' => info.http_method,
+      'url.template' => info.url_template,
+      'server.address' => info.server_address
+    }
+    span = @tracer.start_span(info.operation_id, kind: :client, attributes: attributes)
+    OpenTelemetry.propagation.inject(headers, context: OpenTelemetry::Trace.context_with_span(span))
+    Observer.new(span, attributes, @count, @duration)
+  end
+end
+```
+
+```rb
+client = Petstore::Client::Petstore.with_token('/api/v3', 'token', call_hook: TelemetryCallHook.new)
+```
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
@@ -226,133 +452,9 @@ HTTP Digest schemes get a DigestAuthenticator built from a username and a passwo
 
 See [SKILLS.md](SKILLS.md) for authentication, errors, transport options and a worked example.
 
-## Configuration
-
-`TransportOptions.builder` sets `timeout` (milliseconds, one end-to-end budget across redirects; a non-positive value raises `ArgumentError`), `proxy`, `verify_ssl`, `ca_cert_path`, `follow_redirects`, `max_redirects`, `user_agent`, `default_headers`, `inject_request_id`, `max_retries` and `max_response_bytes`. The proxy is exactly what you configure: `HTTP_PROXY` and `NO_PROXY` are ignored. Every request carries an `X-Request-ID` header unless you send one.
-
-`TransportOptions.builder.max_response_bytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
-
-### Closing the client
-
-`client.close` is graceful and idempotent. The client is marked closed at once and a request started afterwards raises a `RuntimeError` ("ApiClient has been closed and can no longer send requests"); a request already in flight finishes, and the connection the SDK built is released when the last one completes. Streams that are still open are cancelled. A second `close` does nothing, and a `Faraday::Connection` you supplied is never closed.
-
 ### Cookie parameters
 
-A cookie parameter is sent as it is, without percent-encoding, when every character of its value is a legal RFC 6265 cookie-octet (printable ASCII except space, double quote, comma, semicolon and backslash). Any other value raises an `ArgumentError` before the request is sent, so encode the value yourself first if it holds one of those characters.
-
-### Streaming
-
-An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the response headers (a `ResponseHeaders`) and an idempotent `close` that aborts the connection instead of draining it, so close it when you stop early (`ensure`). `read_all` reads the rest into memory and leaves the stream closed.
-
-```ruby file
-require 'petstore_client'
-
-def save_to(client, pet_id, document_id, options, path)
-  stream = client.pet.download_pet_document(pet_id, document_id, options)
-  puts stream.status_code
-  File.open(path, 'wb') { |file| stream.each { |chunk| file.write(chunk) } }
-ensure
-  stream&.close
-end
-```
-
-The call `timeout` covers the wait for the response headers and stops there. `idle_timeout` (in `TransportOptions`, default 60 seconds, `0` or `nil` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutException`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamException`, a `NetworkException` with status 0. `client.close` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `send_streaming` fails a stream call with `NotImplementedException` naming it, and its buffered calls keep working.
-
-An operation whose request body is raw binary (`type: string, format: binary`) takes a `BodySource` instead of buffering the bytes, so a large upload never has to fit in memory. A `BodySource` is replayable, made with `BodySource.of(bytes)`, `BodySource.of_file(path)` or `BodySource.from_factory(factory)` (a factory that opens a fresh stream each time), or single use, made with `BodySource.once(stream)`. The body is sent as it is read: a known length (bytes, a file, or a length you pass) goes out as `Content-Length` and an unknown length is sent chunked. A replayable body is read again for a retry after a 5xx, a 429 or a network error and for a 307 or 308 redirect. A single-use body is never retried, so the original error is raised unchanged, and a 307 or 308 is refused with `Refusing to replay a streamed request body`; it is never buffered to make a replay possible. The SDK never closes a stream you pass to `once` and closes the streams it opens itself from a file or a factory. It is replayed for a retry or a redirect only when every file part is replayable, and a single-use file part makes the whole body single use, under the same rules as above. A 401 that refreshes the token follows the same rule, and an event stream request with a single-use body is never reconnected. A multipart file part is a `BodySource` too, and it is streamed: the parts are sent in order and each file part is read from its source as the body is sent, never held whole in memory, with `Content-Length` when every part's length is known and chunked otherwise. A multipart body is sent again for a retry, a redirect or a token refresh only when every file part is replayable.
-
-An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered method. It has a `<operation>_stream` method that takes the operation's parameters, its options object and a trailing `StreamOptions`, and returns a `JsonLinesStream` of the schema type or an `SseStream` of `ServerSentEvent` (`id`, `event`, `data`, `retry` and the raw `data` text; the `data` is decoded as the schema of the payload, or is a string). Iterate it, and close it when you stop early. A JSON Lines line or JSON sequence record that does not decode, and a line or event longer than `max_event_bytes` (1 MiB), raise `SerializationException` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
-
-```ruby file
-require 'petstore_client'
-
-def read_feed(client, options)
-  feed = client.store.export_order_lines_stream(options)
-  feed.each { |item| puts item }
-ensure
-  feed&.close
-end
-```
-
-```ruby file
-require 'petstore_client'
-
-def read_events(client, options)
-  events = client.store.follow_orders_stream(options)
-  events.each { |event| puts event.data }
-ensure
-  events&.close
-end
-```
-
-An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnect_delay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `max_reconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idle_timeout` and `last_event_id`.
-
-### Pagination
-
-An operation that returns a list one page at a time has a `<operation>_pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator`, an `Enumerable` of the item type. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Iterate the paginator for the items, call `items` for an `Enumerator` of items, or call `pages` for an `Enumerator` of `Page` values with `items`, `next_cursor` and `result`, the same `ApiResult` that the `_with_http_info` variant returns, so the status and headers stay reachable. Iterating again starts again from the starting position.
-
-```ruby file
-require 'petstore_client'
-
-def read_everything(client, options)
-  list = client.pet.list_pet_catalog_pages(options)
-  list.each { |item| puts item }
-  list.pages.each { |page| puts "#{page.items.size} items, status #{page.result.status_code}" }
-end
-```
-
-The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `nil` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `OpenAPIException`, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `first(n)`.
-
-How each style ends and resumes: an id list passes the `last_id` or `next_cursor` of each page as the starting cursor of the next request and ends when a declared `has_more` is false. An offset list starts at the offset you pass, sends the offset past the items it received on each next request, and ends on an empty page or when a declared `has_more` is false. A page-number list sends the page you pass, or none, and then asks for the page after each one, and ends on an empty page or when a declared `has_more` is false. A next URL list takes the URL in the body of each page, follows it only within the origin of the client, and ends when the property is absent, `null` or empty. A cursor, offset or page that does not advance raises `PaginationException` as a token cursor does.
-
-A list that is followed by a `Link` header (`rel="next"`, RFC 8288) takes the next URL from the header of each response. A next URL that leaves the scheme, host or port of the client is refused with `PaginationException` and nothing, no credentials either, is sent to it; such a method has no starting cursor, so it cannot resume.
-
-A list whose page body carries the next URL in a property (a next URL list) is followed in the same way as a `Link` list: the URL is taken from the body of each response, a next URL that leaves the scheme, host or port of the client is refused with `PaginationException`, nothing is sent to it, and such a method cannot resume from a saved position.
-
-The generator finds a paged operation by its names and shape. The operation must be a GET with one JSON 2xx response, and it must match exactly one of these styles. A token cursor is one query parameter among `cursor`, `after`, `page_token`, `next_token`, `continuation_token` and `marker`, paired with a next-cursor property among `next_cursor`, `next_page_token`, `next_token`, `next_marker`, `next_continuation_token`, `continuation_token` and `next` of the same type. An id cursor is one query parameter among `starting_after`, `after_id` and `after`, paired with a boolean `has_more` and a string `last_id` or `next_cursor` property. A `Link` list has a `Link` header declared on the response. An offset list has an `offset` query parameter with a `limit`, and a page-number list has a `page` query parameter with one of `per_page`, `page_size`, `size` or `limit`. A next URL list has no cursor parameter and a string property with `format: uri` or `uri-reference`, or one named `next_url`, `next_uri`, `nextlink` or `next_link`, that is optional or nullable. An operation that matches more than one style is ambiguous, and one that is streamed is never paged; either keeps only its plain method, and the generation log names it and says why. The `x-fern-pagination` and `x-speakeasy-pagination` (cursor type) extensions are read as hints. The generator option `paginationOverrides` (a JSON object that maps an operation id to `none` or to `{style, requestParam, responseProperty, itemsProperty, hasMoreProperty}`, where the style is `token`, `link`, `id`, `offset`, `page` or `body`) wins over a hint and over inference, and `pagination=off` switches the feature off.
-
-### Custom HTTP client
-
-`TransportOptions.builder.connection(faraday_connection)` supplies your own `Faraday::Connection`. The SDK keeps applying its timeout, user agent, redirect policy and query encoding, and never closes a connection you supplied. The SDK's own connection keeps up to 100 sockets alive between calls through `faraday-net_http_persistent`, closing each after 5 seconds idle. A connection you supply can use any Faraday adapter, and its pool is yours to manage.
-
-### Testing your code
-
-Every API group has an interface (`_AdoptionsApiInterface`, an RBS interface) and the client has one (`_PetstoreInterface`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
-
-```ruby statements
-# A fake is any object that responds to the operations you use; Ruby needs no base class.
-fake = Class.new do
-  def close; end
-end.new
-
-# Code under test takes anything that satisfies the group interface, never the generated class.
-use = ->(api) { api }
-use.call(fake)
-```
-
-A new operation in the API adds a method to the interface, so a fake that must satisfy the whole interface for Steep fails to type-check after you regenerate; fake only the operations your code calls, or delegate the rest to a base fake.
-
-### Automatic retries
-
-`TransportOptions.builder.max_retries(n)` sets how many times a failed request is sent again (default `2`; `0` turns retries off). A request is retried after a network error that happened before any response, and after a `408`, `409`, `429` or `5xx` (not `501`) response. The wait starts at 0.5 seconds and doubles up to 8 seconds, with up to 25% jitter; a `Retry-After` header (seconds or an HTTP date, at most 60 seconds) is honoured instead. The `timeout` budget is never extended by retries, a TLS failure is not retried, and a single-use `BodySource`, or a multipart body with a single-use file part, is never sent twice. Every retry is a new request: its headers, authentication included, are built again.
-
-The `clock:` keyword of the client's `new` injects the clock the SDK reads time from and waits on: an object that responds to `now`, `monotonic` and `sleep(seconds)` (by default `SystemClock`). It supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions.builder.jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
-
-### Per-call options
-
-Every operation takes an optional Options object, which accepts four members that apply to that call alone: `timeout` (milliseconds, replacing the client's end-to-end timeout), `headers` (sent in addition to the default headers, and replacing a default of the same name), `max_retries` (replacing the client's retry count) and `raw_query`. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. A member left `nil` keeps the client's value. A client built with your own `ApiClient` receives the headers and the raw query only. An operation that has no query, header, form or cookie parameter and no security has an Options object that carries only these four members.
-
-```ruby file
-require 'petstore_client'
-
-def search_documents_within_two_seconds(client)
-  options = Petstore::Client::Api::Options::SearchDocumentsOptions.new(timeout: 2_000, headers: { 'X-Tenant' => 'a' }, max_retries: 0)
-  client.documents.search_documents(options)
-end
-```
-
-### `Configuration` and `TransportOptions`
-
-`Configuration` holds what a request says (the base URL and the default headers) and `TransportOptions` holds how it is sent (timeouts, proxy, TLS, redirects, retries). They stay two objects on purpose: a `Configuration` is cheap to rebuild per tenant, while a `TransportOptions` owns the connection settings the client reuses.
+A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `ArgumentError` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
 
 ### Errors
 
@@ -360,13 +462,22 @@ An `ApiException` (and every subclass, `NetworkException` included) carries `sta
 
 An operation that declares an error response with a schema raises a class of its own for it: one error class per distinct schema, named after the schema with an `Error` suffix, subclassing the class of the status it is declared under (`4XX` gives `ClientException`, `5XX` gives `ServerException`, `default` gives `ApiException`). Its `error_body` is the decoded schema object, and the same status can be a different class in two operations. A body that does not match the schema never hides the real error: the status error is raised with the raw body and the decoding failure as its `cause`. `retryable?` is true for the statuses the client itself retries and `request_id` is the `x-request-id` response header. A response body that cannot be decoded raises a `SerializationException` carrying `status_code`, `response_headers`, `response_body`, `request_method` and `request_path`.
 
-### Raw responses
+**Discriminator no-match raises.** A `oneOf` payload whose discriminator value is missing, or whose
+value is not listed in the schema's `discriminator.mapping`, raises
+`SerializationException` instead of silently falling through to the
+base type.
 
-Every operation has a `<operation>_with_http_info` variant returning an `ApiResult` with `status_code`, `headers` (a frozen `ResponseHeaders` whose names are lower-cased) and `data`. It is the way to read a response header: `result.headers.get('x-revision')` returns the first value of the header, or `nil` when it is absent, and `result.headers.get_fields('set-cookie')` returns every `Set-Cookie` value in order. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `<Operation><Status>ResponseHeaders` type, where the status is the code (404), Client for 4XX, Server for 5XX or Default, read the same way from the error's response headers.
+### Operations with several success responses
 
-### Cancellation
+When an operation declares several 2xx responses with different schemas, it returns a union, and the body is decoded as the schema of the status code the server answered with, never by guessing from its shape. `<variant>_variant?` tells which schema it holds and `as_<variant>` reads it.
 
-Ruby's native mechanisms (`Timeout`, raising into or killing the thread) cancel a call. A `CancellationToken` set with `TransportOptions.builder.cancellation_token(token)` cancels every call of the client: `token.cancel` aborts the calls in flight and refuses the later ones with `Errors::CancelledException` ("The call was cancelled"). It covers a streamed body for its whole life: cancelling it while the body is open aborts the connection, and the next read raises the same error. A call that exceeds the request timeout fails with `NetworkTimeoutException`.
+### Models
+
+Models are immutable: a model has no writers. `with` returns a copy with the given attributes replaced and leaves the original as it was, and `additional_properties` holds the extra keys of a schema that allows them.
+
+### Closing the client
+
+`client.close` closes the client, and closing it twice does nothing more. The client is marked closed at once, so a call that starts afterwards fails with `RuntimeError`. A call already in flight finishes, retries included, and the connections the SDK created are released when the last one ends. Streams that are still open are cancelled. The SDK never closes a `Faraday::Connection` you supplied.
 
 ### Response compression
 
@@ -378,107 +489,54 @@ To decode an encoding the SDK has no codec for, register a decoder on the transp
 
 The SDK writes no log. To log requests, supply a `Faraday::Connection` with the logging middleware you want through `TransportOptions.builder.connection(...)`. Authorization headers and other credentials are never part of an error message or of `inspect`.
 
-### Hooks and telemetry
+### Configuration and transport options
 
-Every operation calls one small, optional hook around the call. The hook can edit the request headers before the request is sent and observe the status or the error afterwards, and without a hook set the call does nothing extra.
+`Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
 
-A hook is any object that responds to `start(info, headers)`. `info` is a `CallInfo` with `operation_id` (exactly as the spec writes it), `http_method`, `url_template` (the spec path, for example `/items/{id}`), `url` (without query string and fragment) and `server_address` (the host, lower-case, without port or IPv6 brackets) and `clock` (the clock the client was built with). `headers` is the final, mutable set of request headers: defaults, call headers, authentication, cookies and trace context are already in it. `start` returns an observer, an object that responds to `finish(outcome)`, or `nil`. `outcome` is a `CallOutcome` with `status_code` (0 when no response arrived), `headers` (a read-only `ResponseHeaders`, `nil` when no response arrived) and `error` (the very error the caller receives, or `nil`) and `duration` (the time from the start of the call to its end, on the client's clock). Set the hook with `Configuration.builder.call_hook(hook)` or the `call_hook:` keyword of the client, and use `CallHook.chain(first, second)` to run several: they start in the order given and finish in the reverse order.
-
-`start` runs once per operation call, however many times the transport sends the request, and `finish` runs exactly once on every way the call can end. A header the hook sets is on every send of the call, and the fresh credentials of the one replay after a 401 still replace a header of the same name. An error raised by `start` reaches the caller unchanged and nothing is sent. An error raised by `finish` is swallowed. The hook runs above the transport, so it also runs when you supply your own, and it runs inline on the calling thread, so it must not block. Headers are a plain `Hash`: reuse the spelling of an existing name to replace it.
-
-```ruby statements
-require 'petstore_client'
-
-tenant_hook = Class.new do
-  def start(_info, headers)
-    headers['X-Tenant'] = 'a'
-    nil
-  end
-end.new
-
-client = Petstore::Client::Petstore.with_token('/api/v3', 'token', call_hook: tenant_hook)
-```
-
-#### OpenTelemetry
-
-This SDK ships no OpenTelemetry adapter and the SDK itself depends on no OpenTelemetry gem: the Ruby OpenTelemetry metrics API is not stable yet, so the same hook is shown as a recipe instead. It records one span per call, named with the operation id, of kind client, with `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (the status code as text for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). It also records the counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`, the call's `duration` in seconds) with the same attributes, under an instrumentation scope named after the gem and carrying its version. It injects the `traceparent` header itself, so the span sent to the server is the client span. Add `opentelemetry-api` and `opentelemetry-metrics-api` to your own `Gemfile`; without an OpenTelemetry SDK it does nothing.
-
-```rb
-require 'opentelemetry-api'
-require 'opentelemetry-metrics-api'
-
-# A call hook that records one span, one request count and one duration per
-# call. It needs the opentelemetry-api and opentelemetry-metrics-api gems, and
-# does nothing until you configure an OpenTelemetry SDK or pass providers. The
-# duration is the +duration+ of the call outcome, measured on the client's clock,
-# so it follows a fake clock in tests.
-class TelemetryCallHook
-  # Ends the span and records the count and the duration of one call.
-  class Observer
-    def initialize(span, attributes, count, duration)
-      @span = span
-      @attributes = attributes
-      @count = count
-      @duration = duration
-    end
-
-    def finish(outcome)
-      attributes = @attributes.dup
-      attributes['http.response.status_code'] = outcome.status_code if outcome.status_code.positive?
-      failure = error_type(outcome)
-      attributes['error.type'] = failure if failure
-      @span.add_attributes(attributes.slice('http.response.status_code', 'error.type'))
-      @span.status = OpenTelemetry::Trace::Status.error(failure) if failure
-      @span.finish
-      @count.add(1, attributes: attributes)
-      @duration.record(outcome.duration.to_seconds.to_f, attributes: attributes)
-    end
-
-    private
-
-    def error_type(outcome)
-      return outcome.status_code.to_s if outcome.status_code >= 400
-
-      case outcome.error
-      when nil then nil
-      when ::Petstore::Client::Errors::NetworkTimeoutException then 'timeout'
-      when ::Petstore::Client::Errors::NetworkException then 'network_error'
-      when ::Petstore::Client::Errors::SerializationException then 'serialization_error'
-      when ::SignalException then 'cancelled'
-      else '_OTHER'
-      end
-    end
-  end
-
-  def initialize(tracer_provider: OpenTelemetry.tracer_provider, meter_provider: OpenTelemetry.meter_provider)
-    @tracer = tracer_provider.tracer('petstore_client', ::Petstore::Client::VERSION)
-    meter = meter_provider.meter('petstore_client', version: ::Petstore::Client::VERSION)
-    @count = meter.create_counter('http.client.request.count', unit: '{request}')
-    @duration = meter.create_histogram('http.client.request.duration', unit: 's')
-  end
-
-  def start(info, headers)
-    attributes = {
-      'http.request.method' => info.http_method,
-      'url.template' => info.url_template,
-      'server.address' => info.server_address
-    }
-    span = @tracer.start_span(info.operation_id, kind: :client, attributes: attributes)
-    OpenTelemetry.propagation.inject(headers, context: OpenTelemetry::Trace.context_with_span(span))
-    Observer.new(span, attributes, @count, @duration)
-  end
-end
-```
-
-```rb
-client = Petstore::Client::Petstore.with_token('/api/v3', 'token', call_hook: TelemetryCallHook.new)
-```
+`TransportOptions.builder` sets `timeout` (milliseconds, one end-to-end budget across redirects; a non-positive value raises `ArgumentError`), `proxy`, `verify_ssl`, `ca_cert_path`, `follow_redirects`, `max_redirects`, `user_agent`, `default_headers`, `inject_request_id`, `max_retries` and `max_response_bytes`. The proxy is exactly what you configure: `HTTP_PROXY` and `NO_PROXY` are ignored.
 
 ### Versioning
 
-The gem follows semantic versioning (`2.4.1` today). The supported Ruby versions are `>= 4.0` today; dropping an end-of-life Ruby is a minor release.
+The version of this package is `2.4.1`. It is the version the generator was given and is not derived from the API document, so raise it when you generate from a changed document. The package follows semantic versioning: the clients, the options, the models and the errors are its public API. The oldest supported runtime is under Requirements, and it moves up when that release reaches its end of life.
 
-## Dependency audit
+## Development
+
+The package has a `Makefile` with a target for each step below.
+
+```bash
+bundle install
+```
+
+### Build
+
+```bash
+make build
+```
+
+### Test
+
+```bash
+bundle exec rake test
+```
+
+### Format and lint
+
+`rubocop` is the formatter and the linter. Lint without modifying
+files, then auto-correct in place:
+
+```bash
+bundle exec rubocop          # lint only
+bundle exec rubocop -A       # auto-correct (format)
+```
+
+`steep` type-checks the gem against the bundled RBS signatures in
+`sig/`:
+
+```bash
+bundle exec steep check
+```
+
+### Dependency audit
 
 ```bash
 make audit
@@ -486,35 +544,15 @@ make audit
 
 Fails when a dependency has a known vulnerability (`bundle-audit check --update`, every locked gem).
 
-## Gem
+### Package
 
 - Name: `petstore_client`
 - Version: `2.4.1`
 - License: Apache-2.0
 
-## Caveats
+## Platform notes
 
-### Decimal / `format: number` precision
-
-`format: decimal` / `format: number` values are typed as `BigDecimal`
-(stdlib `bigdecimal`). A typed field is read from the JSON text with
-`decimal_class: BigDecimal`, so no digit passes through a binary float, and it
-is written back as a bare JSON number in plain notation with no exponent. A
-decoded value keeps the decimal places it was read with, so `12.50` is written
-as `12.50`. A
-`type: string` decimal is read from a JSON string only and written as a JSON
-string. A number in an untyped or free-form value is still a `Float`, and
-`format: float` / `format: double` map to `Float`, which **cannot** represent
-every decimal fraction exactly (`0.1 + 0.2` is `0.30000000000000004`): do not
-use a `Float`-typed field for money.
-
-`format: int64` is unaffected — Ruby's `Integer` is arbitrary-
-precision (`Bignum`) and represents the full 64-bit range without
-loss.
-
-### `format: byte` is base64-decoded into binary Strings
-
-Properties typed `string` + `format: byte` are exposed as raw,
+**`format: byte` is base64-decoded into binary Strings.** Properties typed `string` + `format: byte` are exposed as raw,
 binary-encoded Ruby `String`s on the model surface — **not** as the
 base64 text from the wire. The transport layer base64-decodes on
 read and base64-encodes (strict, no line breaks) on write.
@@ -532,68 +570,44 @@ Assigning a non-base64 string when serializing raises
 `SerializationException`. Round-tripping a wire value preserves the
 original bytes exactly.
 
-### `format: uuid` is a validated String
-
-Properties typed `string` + `format: uuid` remain Ruby `String`s
+**`format: uuid` is a validated String.** Properties typed `string` + `format: uuid` remain Ruby `String`s
 (no `uuid` gem dependency), but are validated against RFC 4122
 canonical form (`/\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/`) on both
 the deserialize and serialize paths. Invalid values raise
 `SerializationException`. Use `SecureRandom.uuid` to generate new
 identifiers.
 
-### Optional and nullable are not told apart
+## Caveats
 
-A property that is optional and a property that is nullable both read as `nil` when absent or `null`. Use `with` to build a changed copy of a model (models have no writers) and `additional_properties` where the schema allows extras. A required nullable query parameter is kept the same way: when its value is `nil` the key is still sent, with an empty value (`?key=`).
+### Decimal precision
 
-### An unknown enum value or discriminator fails loudly
+`format: decimal` / `format: number` values are typed as `BigDecimal`
+(stdlib `bigdecimal`). A typed field is read from the JSON text with
+`decimal_class: BigDecimal`, so no digit passes through a binary float, and it
+is written back as a bare JSON number in plain notation with no exponent. A
+decoded value keeps the decimal places it was read with, so `12.50` is written
+as `12.50`. A
+`type: string` decimal is read from a JSON string only and written as a JSON
+string. A number in an untyped or free-form value is still a `Float`, and
+`format: float` / `format: double` map to `Float`, which **cannot** represent
+every decimal fraction exactly (`0.1 + 0.2` is `0.30000000000000004`): do not
+use a `Float`-typed field for money.
 
-A response holding an enum value the SDK does not list, or a discriminator it does not map, raises `SerializationException` instead of being kept as a raw value.
+`format: int64` is unaffected — Ruby's `Integer` is arbitrary-
+precision (`Bignum`) and represents the full 64-bit range without
+loss.
 
-### Repeated response headers
+### Optional and nullable
 
-`headers` of a response is a `ResponseHeaders`: every line of a header the server sent several times is kept as its own value, in the order received, and nothing is joined. `get(name)` returns the first value, or `nil` when the header is absent. `get_fields(name)` returns an array of every value, `Set-Cookie` included, and an empty array when the header is absent. Names are matched without regard to case, and a `Set-Cookie` whose `Expires` date contains a comma comes back intact.
+A property that is optional and a property that is nullable are both `nil`, so a missing key and an explicit `null` read the same once decoded, and neither is written back. A property that is required and nullable must be present when decoding and is always written, as `null` when it has no value. A required nullable query parameter is kept the same way: when its value is `nil` the key is still sent, with an empty value (`?key=`).
 
-### Several 2xx responses decode by status
+### Unknown enum values and discriminators
 
-An operation that declares different schemas for several 2xx statuses returns the union, and the body is decoded as the schema of the status the response actually carries; use `as_<variant>`, `<variant>_variant?` and `from_<variant>` on the union module to narrow the result.
+An enum value the document does not list, and a discriminator value that maps to no schema, fail loudly with `SerializationException` when a response is decoded. They are never replaced by a default or kept as a raw value, so generate the SDK again when the API adds a value.
 
-### Discriminator no-match raises
+### Response headers
 
-A `oneOf` payload whose discriminator value is missing, or whose
-value is not listed in the schema's `discriminator.mapping`, raises
-`SerializationException` instead of silently falling through to the
-base type.
-
-## Not supported
-
-### Webhooks and callbacks
-
-This SDK is **client → server** only. Spec entries describing
-server-initiated calls — OAS 3.1 top-level `webhooks` and OAS 3.0
-per-operation `callbacks` — are intentionally skipped during code
-generation. If you need to receive webhook deliveries, write the
-handler yourself and use this SDK only to deserialize the incoming
-payload (e.g. by reusing the relevant request-body model).
-
-### XML bodies and `nodeType`
-
-Only JSON, form, multipart and binary bodies are generated. `application/xml` request and response bodies and the `xml` schema keywords (`nodeType`, `attribute`, `wrapped`) are not supported.
-
-### Link Objects
-
-Response Link Objects are ignored; follow links in your own code.
-
-### Mutual TLS security schemes
-
-`mutualTLS` security schemes are not generated. Supply a client certificate through your own `Faraday::Connection` (see Custom HTTP client).
-
-### Conditional-required validation (`dependentRequired` / `dependentSchemas`)
-
-JSON Schema 2019-09 keywords for "if field X is present, field Y is
-also required" are **not enforced** by this SDK. No mainstream
-OpenAPI client codegen implements them. The server is the authoritative
-validator; if you want client-side checking, plug in a JSON Schema
-validator library for your language.
+Every line of a header the server repeats is kept as its own value, in the order received, and nothing is joined. Names match without regard to case. `get(name)` returns the first value and `get_fields(name)` returns every value, so a `Set-Cookie` whose `Expires` contains a comma comes back intact.
 
 ### Schema constraints
 
@@ -608,6 +622,37 @@ validator.
 order: the SDK does not sort it, so do not rely on the order of the values on the wire.
 
 Constraint validation can be turned on with the `validate_constraints` configuration option, which is off by default. The SDK then checks every request body against the `minLength`, `maxLength`, `pattern`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`, `minItems`, `maxItems`, `minProperties` and `maxProperties` keywords of its schema and of the models it holds before the request is sent, and refuses a body that breaks one with an argument error such as `Invalid request body: label must be at least 2 characters long`. Responses are never checked, and a pattern the regular expression engine cannot compile is not enforced.
+
+## Not supported
+
+### Webhooks and callbacks
+
+This SDK is **client → server** only. Spec entries describing
+server-initiated calls — OAS 3.1 top-level `webhooks` and OAS 3.0
+per-operation `callbacks` — are intentionally skipped during code
+generation. If you need to receive webhook deliveries, write the
+handler yourself and use this SDK only to deserialize the incoming
+payload (e.g. by reusing the relevant request-body model).
+
+### XML bodies and `nodeType`
+
+Request and response bodies in `application/xml` and the `xml` keywords of a schema (`name`, `attribute`, `wrapped`, `nodeType`) are not generated. An operation that declares only XML has no usable body in this SDK, so encode and decode the XML yourself.
+
+### Link Objects
+
+OpenAPI Link Objects are ignored. Make the follow-up call yourself.
+
+### Mutual TLS security schemes
+
+`mutualTLS` security schemes produce no authenticator. Configure the client certificate on your own `Faraday::Connection` and pass it as described under Custom HTTP client.
+
+### Conditional-required validation (`dependentRequired` / `dependentSchemas`)
+
+JSON Schema 2019-09 keywords for "if field X is present, field Y is
+also required" are **not enforced** by this SDK. No mainstream
+OpenAPI client codegen implements them. The server is the authoritative
+validator; if you want client-side checking, plug in a JSON Schema
+validator library for your language.
 
 ### SOCKS proxies
 
@@ -627,36 +672,3 @@ into the generated tree as part of your release pipeline before
 publishing to a registry — most registries warn or block on a missing
 file, and the GitHub license auto-detect cannot pick up a manifest-only
 declaration.
-
-## Development
-
-### Install
-
-```bash
-bundle install
-```
-
-### Test
-
-```bash
-bundle exec rake test
-```
-
-### Lint / Format
-
-`rubocop` is the formatter and the linter. Lint without modifying
-files, then auto-correct in place:
-
-```bash
-bundle exec rubocop          # lint only
-bundle exec rubocop -A       # auto-correct (format)
-```
-
-### Static analysis
-
-`steep` type-checks the gem against the bundled RBS signatures in
-`sig/`:
-
-```bash
-bundle exec steep check
-```

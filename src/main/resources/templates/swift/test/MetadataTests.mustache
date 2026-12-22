@@ -388,18 +388,18 @@ import Testing
 
     /* The README states the behaviours a caller cannot see from a signature. */
     @Test(arguments: [
-        "## Per-call options",
-        "## Error details",
-        "## Immutable models",
-        "## Several success responses",
-        "## Credentials from the environment",
-        "## Response compression",
-        "## Logging",
-        "## Optional versus nullable",
-        "## Unknown enum values and discriminators",
-        "## Response headers",
-        "## Streaming",
-        "## Configuration and transport options",
+        "### Per-call options",
+        "### Errors",
+        "### Models",
+        "### Operations with several success responses",
+        "### Credentials",
+        "### Response compression",
+        "### Logging",
+        "### Optional and nullable",
+        "### Unknown enum values and discriminators",
+        "### Response headers",
+        "### Streaming",
+        "### Configuration and transport options",
     ])
     // bhv: langswift042
     func testTheREADMEHasEachSectionTheGeneratedPackagePromises(heading: String) throws {
@@ -412,9 +412,9 @@ import Testing
     @Test("the README has a testing your code section that names the interfaces and shows a fake")
     func testTheREADMEHasATestingYourCodeSectionThatNamesTheInterfacesAndShowsAFake() throws {
         let text = try readme()
-        let start = try #require(text.range(of: "\n## Testing your code\n"))
+        let start = try #require(text.range(of: "\n### Testing your code\n"))
         let rest = text[start.upperBound...]
-        let section = rest.range(of: "\n## ").map { String(rest[..<$0.lowerBound]) } ?? String(rest)
+        let section = rest.range(of: "\n### ").map { String(rest[..<$0.lowerBound]) } ?? String(rest)
         #expect(section.contains("ApiProtocol"))
         #expect(section.contains("ClientProtocol"))
         #expect(section.contains("A fake conforms to the interface"))

@@ -63,8 +63,8 @@ private struct ChainedCallHook: CallHook {
                     observers.append(observer)
                 }
             } catch {
-                // The hooks that already started learn that the call was refused. It never began, so its
-                // duration is zero (D141), and an error their finish throws never hides the refusal.
+                /* The hooks that already started learn that the call was refused. It never began, so its
+                   duration is zero (D141), and an error their finish throws never hides the refusal. */
                 let refused = CallOutcome(statusCode: 0, headers: nil, error: error, duration: .zero)
                 try? ChainedCallObserver(observers: Array(observers.reversed())).finish(refused)
                 throw error

@@ -26,7 +26,6 @@ All authentication is handled via `IAuthenticator` implementations passed to the
 {{/csSchemeRows}}
 
 {{/csSchemeDocs}}
-
 ### Bearer Token
 
 ```csharp statements
@@ -128,6 +127,22 @@ await authenticator.ExchangeCodeAsync("authorization-code");
 ```
 
 {{/csOpenIdAuths}}
+### Credentials per security scheme
+
+The constructor of `{{clientClassName}}` that takes a `host` has one optional argument for each security scheme of the API, named after the scheme. Each operation uses the credential of the first scheme in its own security requirement that you configured, and there is no per-call override. The single authenticator, when there is one, serves an operation none of your scheme credentials matches. An operation that declares no security never sends a credential.
+
+### Credentials from the environment
+
+Each per-scheme authenticator takes optional credential arguments. A value you pass wins, else the environment variable is read once in the constructor (an empty value counts as unset), and a missing credential throws `InvalidOperationException` naming the variable. A bearer authenticator also accepts a `tokenProvider` callback, which wins over the environment.
+{{#csEnvVarTables}}
+
+| Variable | Scheme | Credential |
+|---|---|---|
+{{#decided.clientSecuritySchemeEnvVars}}
+| `{{envName}}` | `{{schemeId}}` | `{{field}}` |
+{{/decided.clientSecuritySchemeEnvVars}}
+{{/csEnvVarTables}}
+
 {{#csOAuths}}
 ### OAuth2 token lifecycle
 
@@ -138,6 +153,14 @@ OAuth2 authenticators resolve the access token by making an HTTP call to the tok
 #### Refresh tokens
 
 When an OAuth2 grant (Authorization Code, Password, or OpenID Connect) returns a `refresh_token` alongside the access token, the generated `OAuth2TokenManager` will automatically use `grant_type=refresh_token` to obtain a fresh access token when the cached one expires. If the refresh attempt fails (for example because the refresh token itself has been revoked or has expired), the token manager falls back to re-running the original grant. Client Credentials never receives a refresh token; that flow always re-runs the client-credentials grant.
+
+#### Expired tokens
+
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+
+#### PKCE
+
+The authorization code and OpenID Connect flows use PKCE with S256 (RFC 7636). `BuildAuthorizationUrl` adds the `code_challenge` to the URL and keeps the matching verifier in the authenticator, and `ExchangeCodeAsync` sends it as `code_verifier`. Build the URL and exchange the code on the same authenticator.
 
 #### Token caching
 
@@ -173,7 +196,6 @@ var client = global::{{packageName}}.{{clientClassName}}.WithToken(Servers.Serve
 ```
 
 {{/csServerSections}}
-
 ## Testing
 
 The `IAuthenticator` interface is the seam for tests: substitute a fake authenticator that returns a known header map, and assert your code calls the API the way you expect.
@@ -303,30 +325,6 @@ The client implements `IDisposable`. Use `using` statements or call `Dispose()` 
 
 `TransportOptionsBuilder.TimeProvider(timeProvider)` injects the clock the SDK reads time from and waits on: a `System.TimeProvider` (by default `TimeProvider.System`) that supplies the time for token expiry, `Retry-After` dates, call deadlines and the call duration a hook reads, and the waits for retries. A test passes a time provider whose clock and timers it controls. `TransportOptionsBuilder.Jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
-### Per-call options
-
-Every operation takes an optional options object (`<Operation>Options`) that also carries `Timeout` (milliseconds), `MaxRetries`, `Headers` and `RawQuery` for that call only; null keeps the transport's setting, and an operation with no parameters and no security has an options object with just these four. `RawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `Client.FromEnvironment()` builds a bearer client from `{{envBaseUrlVariable}}` and `{{envTokenVariable}}` (explicit arguments win, a `tokenProvider` callback replaces the token).
-
-### Hooks and telemetry
-
-One optional hook runs around every call: `{{clientClassName}}.WithToken(host, token, callHook: hook)` (or `Configuration.Builder().CallHook(hook)`). `ICallHook.Start(info, headers)` runs once per call after the headers are final and may edit them; it returns an `ICallObserver` (or `null`) whose `Finish(outcome)` runs exactly once with the status (`0` when no response arrived), the lower-cased headers (`null` when none arrived), the error and the `Duration` (the time from the moment `Start` returns to the end of the call, on the client's clock, so `Start`'s own time is excluded). `info.Clock` is the clock the client was built with. An error from `Start` reaches the caller; an error from `Finish` is swallowed. `ICallHook.Chain(a, b)` starts in order and finishes in reverse. `new OpenTelemetryCallHook()` records one span, `http.client.request.count` and `http.client.request.duration` per call; it needs no package, only `AddSource` and `AddMeter` for `{{packageName}}`.
-
-### Credentials from the environment
-
-Each per-scheme authenticator takes optional credential arguments. A value you pass wins, else the environment variable is read once in the constructor (an empty value counts as unset), and a missing credential throws `InvalidOperationException` naming the variable. A bearer authenticator also accepts a `tokenProvider` callback, which wins over the environment.
-{{#csEnvVarTables}}
-
-| Variable | Scheme | Credential |
-|---|---|---|
-{{#decided.clientSecuritySchemeEnvVars}}
-| `{{envName}}` | `{{schemeId}}` | `{{field}}` |
-{{/decided.clientSecuritySchemeEnvVars}}
-{{/csEnvVarTables}}
-
-### Cancellation
-
-Every operation takes a trailing `CancellationToken cancellationToken = default`. Cancelling it raises `OperationCanceledException` (not `NetworkTimeoutException`). `TransportOptions.Builder().CancellationToken(token)` adds a client-level token linked with each call's token. It covers a streamed body for its whole life: cancelling it while the body is open aborts the connection, and the next read raises the same error.
-
 ### Streaming
 
 An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the lower-cased headers and an idempotent `Dispose()` that aborts the connection instead of draining it, so close it when you stop early (`await using`). `ReadAllAsync()` reads the rest into memory and leaves the stream closed.
@@ -454,9 +452,37 @@ A list whose page body carries the next URL in a property (a next URL list) is f
 
 The generator finds a paged operation by its names and shape. The operation must be a GET with one JSON 2xx response, and it must match exactly one of these styles. A token cursor is one query parameter among `cursor`, `after`, `page_token`, `next_token`, `continuation_token` and `marker`, paired with a next-cursor property among `next_cursor`, `next_page_token`, `next_token`, `next_marker`, `next_continuation_token`, `continuation_token` and `next` of the same type. An id cursor is one query parameter among `starting_after`, `after_id` and `after`, paired with a boolean `has_more` and a string `last_id` or `next_cursor` property. A `Link` list has a `Link` header declared on the response. An offset list has an `offset` query parameter with a `limit`, and a page-number list has a `page` query parameter with one of `per_page`, `page_size`, `size` or `limit`. A next URL list has no cursor parameter and a string property with `format: uri` or `uri-reference`, or one named `next_url`, `next_uri`, `nextlink` or `next_link`, that is optional or nullable. An operation that matches more than one style is ambiguous, and one that is streamed is never paged; either keeps only its plain method, and the generation log names it and says why. The `x-fern-pagination` and `x-speakeasy-pagination` (cursor type) extensions are read as hints. The generator option `paginationOverrides` (a JSON object that maps an operation id to `none` or to `{style, requestParam, responseProperty, itemsProperty, hasMoreProperty}`, where the style is `token`, `link`, `id`, `offset`, `page` or `body`) wins over a hint and over inference, and `pagination=off` switches the feature off.
 
-### Custom HTTP transport
+### Custom HTTP client
 
 `TransportOptions.Builder().HttpClient(httpClient)` or `.HttpMessageHandler(handler)` carries requests on your own transport. SDK defaults (timeout, user agent, default headers, redirect policy) still apply, the SDK never disposes it, and combining it with `Proxy`, `CaCertPath` or `VerifySsl(false)` throws `ArgumentException` in `Build()`.
+
+### Cancellation
+
+Every operation takes a trailing `CancellationToken cancellationToken = default`. Cancelling it raises `OperationCanceledException` (not `NetworkTimeoutException`). `TransportOptions.Builder().CancellationToken(token)` adds a client-level token linked with each call's token. It covers a streamed body for its whole life: cancelling it while the body is open aborts the connection, and the next read raises the same error.
+
+### Per-call options
+
+Every operation takes an optional options object (`<Operation>Options`) that also carries `Timeout` (milliseconds), `MaxRetries`, `Headers` and `RawQuery` for that call only; null keeps the transport's setting, and an operation with no parameters and no security has an options object with just these four. `RawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `Client.FromEnvironment()` builds a bearer client from `{{envBaseUrlVariable}}` and `{{envTokenVariable}}` (explicit arguments win, a `tokenProvider` callback replaces the token).
+
+### Raw responses, timeouts and the request id
+
+Every operation has a `...WithHttpInfoAsync` variant that returns an `ApiResult` with the status code, the headers, the raw body and the decoded data; it is the way to read a response header. `timeout` on the transport options is one end-to-end budget in milliseconds for the whole call (default 60000), and a call that exceeds it fails with `NetworkTimeoutException`. `TransportOptions.Builder().InjectRequestId(true)` adds a unique `X-Request-ID` header to every request unless you set your own.
+
+### Cookie parameters
+
+A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `ArgumentException` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
+
+### Closing the client
+
+`client.Dispose()` closes the client, and closing it twice does nothing more. A `using` declaration disposes it for you. The client is marked closed at once, so a call that starts afterwards fails with `InvalidOperationException`. A call already in flight finishes, retries included, and the connections the SDK created are released when the last one ends. Streams that are still open are cancelled. The SDK never closes an `HttpClient` you supplied.
+
+### Response compression, logging and versioning
+
+A compressed response is decoded for you, and [README.md](README.md) lists the encodings. The SDK writes no logs; the README shows how to see the requests. The package follows semantic versioning.
+
+### Hooks and telemetry
+
+One optional hook runs around every call: `{{clientClassName}}.WithToken(host, token, callHook: hook)` (or `Configuration.Builder().CallHook(hook)`). `ICallHook.Start(info, headers)` runs once per call after the headers are final and may edit them; it returns an `ICallObserver` (or `null`) whose `Finish(outcome)` runs exactly once with the status (`0` when no response arrived), the lower-cased headers (`null` when none arrived), the error and the `Duration` (the time from the moment `Start` returns to the end of the call, on the client's clock, so `Start`'s own time is excluded). `info.Clock` is the clock the client was built with. An error from `Start` reaches the caller; an error from `Finish` is swallowed. `ICallHook.Chain(a, b)` starts in order and finishes in reverse. `new OpenTelemetryCallHook()` records one span, `http.client.request.count` and `http.client.request.duration` per call; it needs no package, only `AddSource` and `AddMeter` for `{{packageName}}`.
 
 ## API Methods
 

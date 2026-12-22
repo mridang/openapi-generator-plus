@@ -16,9 +16,6 @@ Pets, owners and orders for integration tests
 
 - **Swift 6.0+** (toolchain available at <https://swift.org/download/>)
 - **macOS 13+, iOS 16+, tvOS 16+ or watchOS 9+**, or a Linux distribution supported by the Swift toolchain.
-  On Linux `URLSession` has no proxy support and no CA pinning: a client built with a proxy, a CA
-  certificate path or `verifySsl(false)` throws a `ConfigurationException`, and an `ApiClient` built
-  on AsyncHTTPClient is the way to get them there
 - [`swift-format`](https://github.com/apple/swift-format) (bundled with the
   Swift 6.0 toolchain) — formatter and basic linter
 - [`swiftlint`](https://github.com/realm/SwiftLint) — opinionated linter
@@ -62,63 +59,50 @@ let result = try await client.documents.searchDocuments()
 print(result)
 ```
 
-## Build
+### Raw responses
 
-```bash
-swift build
-```
+Every operation has a `*WithHTTPInfo` variant that returns an `ApiResult`
+holding the status code, the response headers, the raw body and the decoded
+data; use it when you need to read a header. An operation whose success
+response declares headers also has a `<Operation>ResponseHeaders` type;
+`<Operation>ResponseHeaders.from(result.headers)` reads them in their declared
+types, and a declared `Set-Cookie` field is the list of every line the response
+carried.
+A 4xx, 5xx or default response that declares headers has its own
+<Operation><Status>ResponseHeaders type, where the status is the code (404),
+Client for 4XX, Server for 5XX or Default, read the same way from the error's
+response headers.
 
-## Test
+### Timeouts
 
-```bash
-swift test
-```
+`TransportOptionsBuilder().timeout(5000)` sets one end-to-end budget in milliseconds for the whole call: the connection, every redirect, every retry and the response body. A call that exceeds it fails with `NetworkTimeoutException`. The default is 60000 ms, and `nil` waits indefinitely.
 
-## Format, lint and analyse
+`TransportOptionsBuilder().maxResponseBytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
 
-```bash
-# Apply formatting in-place
-make format
+### Automatic retries
 
-# Fail the build on any formatting or lint violation
-make lint
+`TransportOptionsBuilder.maxRetries(_:)` sets how many times a failed call is
+retried (default 2; 0 disables retries). A call is retried after a network
+error that happened before any response, and after a response with status 408,
+409, 429 or 500 to 599 except 501. The wait starts at 0.5 s, doubles up to 8 s
+and loses up to 25% to jitter; a `Retry-After` header (seconds or an HTTP date,
+capped at 60 s) is used instead when the server sends one. The request timeout
+is the single end-to-end budget: retries never extend it, and a wait that does
+not fit in what is left is skipped. Every retry is a fresh request that asks the
+authenticator for its headers again. A single-use `BodySource` and the OAuth2 token request
+are never retried, and a request that timed out is not retried.
 
-# Static-analyse with strict concurrency and warnings-as-errors
-make analyse
-```
+`TransportOptionsBuilder.clock(_:)` injects the clock the SDK reads time from and waits on: a value conforming to `SDKClock` (by default `.system`) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptionsBuilder.jitter(_:)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
-`swift-format` is configured via `.swift-format` and `swiftlint` via
-`.swiftlint.yml` at the package root. Both files ship alongside the
-generated sources and can be customised in place.
+### Expired tokens
 
-No generated source file disables a linter or a rule: `.swiftlint.yml`
-relaxes nothing, and every `swift-format` rule the generated code cannot
-satisfy is named in `.swift-format` — JSON carries no comments, so the
-reason for each is recorded here.
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
 
-| Rule | Why the generated code cannot satisfy it |
-|---|---|
-| `AlwaysUseLowerCamelCase` | Enum cases come verbatim from the OpenAPI document (`US`, `SANDBOX`, `V2`) and are the identifiers the other SDKs expose for the same schema. |
-| `NoBlockComments` | Generated sources comment with `/* ... */` by convention across all twelve SDKs, and the generator's own spec fails the build on a `//` comment in a generated source. The two rules are mutually exclusive. |
-| `AllPublicDeclarationsHaveDocumentation` | A schema or operation without a `description` has no documentation to emit, and inventing one would put generator prose in the caller's API docs. |
-| `BeginDocumentationCommentWithOneLineSummary` | Doc comments are the document's own `description` text, reproduced unaltered; it is not the generator's to re-punctuate into a one-line summary. |
-| `ValidateDocumentationComments` | Same reason: a document's `description` does not list the operation's Swift parameters. |
-| `NoLeadingUnderscores` | An underscore-prefixed stored property is the backing store for a same-named computed property, which Swift has no other spelling for. |
-| `OmitExplicitReturns`, `UseEarlyExits`, `UseWhereClausesInForLoops`, `NoEmptyLinesOpeningClosingBraces`, `AlwaysUseLiteralForEmptyCollectionInit` | Body shape is emitted uniformly from one template that must cover every document shape, so it cannot be rewritten per call site. |
+### Request id
 
-## Package
+The SDK sends no request id by default. `TransportOptionsBuilder().injectRequestID(true)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
 
-- Name: `PetstoreClient`
-- Version: managed via git tags (SwiftPM)
-- License: Apache-2.0
-
-The package follows semantic versioning: a patch release only fixes bugs, a minor
-release only adds members, and a major release may change the public API. The
-package builds with Swift 6.0 or newer and the platforms listed under
-Requirements; a toolchain or platform that its vendor stops supporting is
-dropped from the supported set in a major release.
-
-## Cancellation
+### Cancellation
 
 Cancel the Swift `_Concurrency.Task` that made the call and the in-flight `URLSession` task
 is cancelled with it, the call throwing `CancellationError`. A
@@ -142,7 +126,7 @@ func searchDocumentsCancelled(client: Client) async {
 }
 ```
 
-## Streaming
+### Streaming
 
 An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the lower-cased headers and an idempotent `close()` that aborts the connection instead of draining it, so close it when you stop early (`defer`). `readAll()` reads the rest into memory and leaves the stream closed.
 
@@ -195,7 +179,7 @@ func readSseFeed(client: Client) async throws {
 
 An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnectDelay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `maxReconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close()`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idleTimeout` and `lastEventId`.
 
-## Pagination
+### Pagination
 
 An operation that returns a list one page at a time has a `<operation>Pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator<T, C>`, where `T` is the item type and `C` is the type of the cursor parameter. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Read the items with `for try await item in paginator`, or the pages with `pages()`, an `AsyncSequence` of `Page<T, C>` whose values have `items`, `nextCursor` and `result`, the same `ApiResult` that the `WithHTTPInfo` variant returns, so the status and headers stay reachable. Reading again starts again from the starting position.
 
@@ -223,7 +207,7 @@ A list whose page body carries the next URL in a property (a next URL list) is f
 
 The generator finds a paged operation by its names and shape. The operation must be a GET with one JSON 2xx response, and it must match exactly one of these styles. A token cursor is one query parameter among `cursor`, `after`, `page_token`, `next_token`, `continuation_token` and `marker`, paired with a next-cursor property among `next_cursor`, `next_page_token`, `next_token`, `next_marker`, `next_continuation_token`, `continuation_token` and `next` of the same type. An id cursor is one query parameter among `starting_after`, `after_id` and `after`, paired with a boolean `has_more` and a string `last_id` or `next_cursor` property. A `Link` list has a `Link` header declared on the response. An offset list has an `offset` query parameter with a `limit`, and a page-number list has a `page` query parameter with one of `per_page`, `page_size`, `size` or `limit`. A next URL list has no cursor parameter and a string property with `format: uri` or `uri-reference`, or one named `next_url`, `next_uri`, `nextlink` or `next_link`, that is optional or nullable. An operation that matches more than one style is ambiguous, and one that is streamed is never paged; either keeps only its plain method, and the generation log names it and says why. The `x-fern-pagination` and `x-speakeasy-pagination` (cursor type) extensions are read as hints. The generator option `paginationOverrides` (a JSON object that maps an operation id to `none` or to `{style, requestParam, responseProperty, itemsProperty, hasMoreProperty}`, where the style is `token`, `link`, `id`, `offset`, `page` or `body`) wins over a hint and over inference, and `pagination=off` switches the feature off.
 
-## Custom HTTP client
+### Custom HTTP client
 
 `TransportOptionsBuilder.session(_:)` sends every request through your own `URLSession`
 you supply. The timeout, `User-Agent`, default headers and request id still
@@ -232,7 +216,7 @@ cannot be combined with the SDK's own `proxy`, `caCertPath`, `verifySsl(false)`,
 `followRedirects(false)` or `maxRedirects`, because those are properties of the
 session itself; `build()` throws a `ConfigurationException` naming the conflict.
 
-## Testing your code
+### Testing your code
 
 Every API group has an interface (`AdoptionsApiProtocol`) and the client has one (`ClientProtocol`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
@@ -248,45 +232,7 @@ func use<A: AdoptionsApiProtocol>(_ api: A) {}
 
 A new operation in the API adds a requirement to the interface, so a fake that conforms to the whole interface stops compiling after you regenerate; keep the fake in one place, or wrap the generated type and forward the operations you do not fake, so only the operation you fake is written.
 
-## Raw responses, timeouts and request ids
-
-Every operation has a `*WithHTTPInfo` variant that returns an `ApiResult`
-holding the status code, the response headers, the raw body and the decoded
-data; use it when you need to read a header. An operation whose success
-response declares headers also has a `<Operation>ResponseHeaders` type;
-`<Operation>ResponseHeaders.from(result.headers)` reads them in their declared
-types, and a declared `Set-Cookie` field is the list of every line the response
-carried.
-A 4xx, 5xx or default response that declares headers has its own
-<Operation><Status>ResponseHeaders type, where the status is the code (404),
-Client for 4XX, Server for 5XX or Default, read the same way from the error's
-response headers.
-
-`TransportOptionsBuilder.timeout(_:)` is in milliseconds (default 60000) and is
-one end-to-end budget for the whole call: connection, every redirect hop and
-the response body. When it elapses the call throws `NetworkTimeoutException`.
-With `injectRequestID(true)` (off by default), the SDK sends a generated
-`X-Request-ID` header on every request, and a header of the same name that you
-supply always wins.
-
-## Retries
-
-`TransportOptionsBuilder.maxRetries(_:)` sets how many times a failed call is
-retried (default 2; 0 disables retries). A call is retried after a network
-error that happened before any response, and after a response with status 408,
-409, 429 or 500 to 599 except 501. The wait starts at 0.5 s, doubles up to 8 s
-and loses up to 25% to jitter; a `Retry-After` header (seconds or an HTTP date,
-capped at 60 s) is used instead when the server sends one. The request timeout
-is the single end-to-end budget: retries never extend it, and a wait that does
-not fit in what is left is skipped. Every retry is a fresh request that asks the
-authenticator for its headers again. A single-use `BodySource` and the OAuth2 token request
-are never retried, and a request that timed out is not retried.
-
-`TransportOptionsBuilder.clock(_:)` injects the clock the SDK reads time from and waits on: a value conforming to `SDKClock` (by default `.system`) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptionsBuilder.jitter(_:)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
-
-`TransportOptions.builder().maxResponseBytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
-
-## Per-call options
+### Per-call options
 
 Every operation takes an options struct (`<Operation>Options`) as its last
 argument, and the argument can be left out. Next to the operation's own query,
@@ -298,213 +244,7 @@ a header of the same name. `rawQuery` appends query text after the encoded query
 operation with no parameters and no security requirement still has the struct,
 with only these four settings: `try await api.operation(options: OperationOptions(timeout: 2000))`.
 
-### Operations and OAuth scopes
-
-Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
-
-| Operation | Method and path | OAuth scopes |
-| --- | --- | --- |
-| `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
-| `findPetsByStatus` | `GET /pet/findByStatus` | none |
-| `getAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
-| `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
-| `searchDocuments` | `GET /search/documents` | none |
-| `pingHealth` | `GET /health/ping` | none |
-| `probeHealth` | `GET /health/probe/{probe}` | none |
-| `acknowledgeNotice` | `POST /notices/acknowledgement` | none |
-| `attachNoticeImage` | `PUT /notices/attachment` | none |
-| `addPet` | `POST /pet` | none |
-| `addPetLabel` | `POST /pet/{petId}/label` | none |
-| `addPetLabelForm` | `POST /pet/{petId}/label` | none |
-| `addPetPhotos` | `POST /pet/{petId}/photos` | none |
-| `addPetTreatment` | `POST /pet/{petId}/treatment` | none |
-| `appendPetNote` | `POST /pet/{petId}/notes/append` | none |
-| `attachPetFiles` | `POST /pet/{petId}/attachments` | none |
-| `attachPetImage` | `POST /pet/{petId}/images` | none |
-| `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
-| `deletePet` | `DELETE /pet/{petId}` | `pets:write` of `machineAuth` |
-| `downloadPetDocument` | `GET /pet/{petId}/documents/{documentId}` | none |
-| `findPetsBornOn` | `GET /pet/born-on/{bornOn}` | none |
-| `findPetsByStatus` | `GET /pet/findByStatus` | none |
-| `getExternalPetInfo` | `GET /pet/{petId}/external` | none |
-| `getMultiServerPetInfo` | `GET /pet/{petId}/multi` | none |
-| `getPetAvatar` | `GET /pet/{petId}/avatar` | none |
-| `getPetAvatarThumbnail` | `GET /pet/{petId}/avatar/thumbnail` | none |
-| `getPetById` | `GET /pet/{petId}` | none |
-| `getPetByName` | `GET /pet/byName/{name}` | none |
-| `getPetByNote` | `GET /pet/byNote` | none |
-| `getPetPassport` | `GET /pet/{petId}/passport` | none |
-| `getPetPhoto` | `GET /pet/{petId}/photos/{photoId}` | none |
-| `getPetPhotoJpeg` | `GET /pet/{petId}/photos/{photoId}` | none |
-| `getPetPhotoPng` | `GET /pet/{petId}/photos/{photoId}` | none |
-| `getPetSummary` | `GET /pet/{petId}/summary/{asOf}` | none |
-| `getPetTag` | `GET /pet/{petId}/tag/{tagName}` | none |
-| `getStagingPetInfo` | `GET /pet/{petId}/staging` | none |
-| `listPetArchive` | `GET /pet/archive` | none |
-| `listPetCatalog` | `GET /pet/catalog` | none |
-| `listPetEvents` | `GET /pet/events` | none |
-| `listPetFeed` | `GET /pet/feed` | none |
-| `listPetMatches` | `GET /pet/matches` | none |
-| `listPetNextUrl` | `GET /pet/next` | none |
-| `listPetNotes` | `GET /pet/notes` | none |
-| `listPetOffsets` | `GET /pet/offsets` | none |
-| `listPetPageNumbers` | `GET /pet/pages` | none |
-| `listPetsAfter` | `GET /pet/after` | none |
-| `postNote` | `POST /notes` | none |
-| `postNoteXml` | `POST /notes` | none |
-| `readPetAsMachine` | `GET /pet/{petId}/machine-read` | `pets:read` of `machineAuth` |
-| `recordPetCatalogEntry` | `POST /pet/{petId}/catalog-entries` | none |
-| `registerPetWebhook` | `POST /pet/{petId}/webhooks` | none |
-| `schedulePetReminder` | `POST /pet/{petId}/reminder` | none |
-| `searchPetsByOwner` | `GET /pet/search` | none |
-| `setPetAvatar` | `PUT /pet/{petId}/avatar` | none |
-| `setPetAvatarJpeg` | `PUT /pet/{petId}/avatar` | none |
-| `setPetAvatarPng` | `PUT /pet/{petId}/avatar` | none |
-| `setPetAvatarThumbnail` | `PUT /pet/{petId}/avatar/thumbnail` | none |
-| `setPetPreferences` | `POST /pet/{petId}/preferences` | none |
-| `updatePet` | `PUT /pet/{petId}` | none |
-| `uploadPetCertificate` | `POST /pet/{petId}/certificate` | none |
-| `uploadPetDocument` | `POST /pet/{petId}/documents` | none |
-| `uploadPetDocumentOctet` | `POST /pet/{petId}/documents` | none |
-| `uploadPetScan` | `PUT /pet/{petId}/scan` | none |
-| `getFallback` | `GET /fallbacks/{fallbackId}` | none |
-| `getMember` | `GET /members/{memberId}` | none |
-| `getProject` | `GET /projects/{projectId}` | none |
-| `getRange` | `GET /ranges/{rangeId}` | none |
-| `getUpstream` | `GET /upstreams/{upstreamId}` | none |
-| `takeLock` | `PUT /locks/{lockId}` | none |
-| `auditShelves` | `GET /store/shelf-audit` | none |
-| `auditr153` | `GET /store/tickets/audits` | none |
-| `countShelves` | `GET /store/shelf-count` | none |
-| `createAccount` | `POST /store/account` | none |
-| `deleteOrder` | `DELETE /store/order/{orderId}` | none |
-| `exportOrderLines` | `GET /store/orders/lines` | none |
-| `exportOrderParts` | `GET /store/orders/parts` | none |
-| `exportOrders` | `GET /store/orders/export` | none |
-| `exportOrdersSequence` | `GET /store/orders/sequence` | none |
-| `followOrders` | `GET /store/orders/feed` | none |
-| `followOrders` | `GET /store/orders/feed` | none |
-| `getAuditTrail` | `GET /store/audit` | none |
-| `getBySwatch` | `GET /store/by-swatch/{pathSwatch}` | none |
-| `getDefaults` | `GET /store/defaults` | none |
-| `getDepartment` | `GET /store/department` | none |
-| `getGroupedCategories` | `GET /store/grouped-categories` | none |
-| `getInventory` | `GET /store/inventory` | none |
-| `getLedgerEntry` | `GET /store/ledgers/{accountId}/{path}` | none |
-| `getMatrix` | `GET /store/matrix` | none |
-| `getMemo` | `GET /store/memos/{memoId}` | none |
-| `getNativeAmount` | `GET /store/native-values/amount` | none |
-| `getNativeValues` | `GET /store/native-values` | none |
-| `getOrderById` | `GET /store/order/{orderId}` | none |
-| `getOrderByTrackingId` | `GET /store/order/by-tracking/{trackingId}` | none |
-| `getStockItem` | `GET /store/stock-item` | none |
-| `getSwatch` | `GET /store/swatch` | none |
-| `getSwatchGroups` | `GET /store/swatch-groups` | none |
-| `getTimestampGroups` | `GET /store/timestamp-groups` | none |
-| `getTree` | `GET /store/tree` | none |
-| `getWorkspace` | `GET /store/workspaces/{quote}` | none |
-| `headMemo` | `HEAD /store/memos/{memoId}/revisions` | none |
-| `listNativeAmounts` | `GET /store/native-values/amounts` | none |
-| `lookupAccount` | `GET /store/account/lookup` | none |
-| `optionsMemo` | `OPTIONS /store/memos/{memoId}/revisions` | none |
-| `patchMemo` | `PATCH /store/memos/{memoId}/revisions` | none |
-| `placeOrder` | `POST /store/order` | none |
-| `planShelves` | `POST /store/shelf-plan` | none |
-| `reserveStock` | `POST /store/reservation` | none |
-| `searchStore` | `GET /store/search` | none |
-| `submitAllowance` | `POST /store/allowance` | none |
-| `submitTicket` | `POST /store/tickets` | none |
-| `submitTicket_0` | `POST /store/tickets/resubmissions` | none |
-| `ticketsSettings` | `GET /store/tickets/settings/{ticketCode}` | none |
-| `traceMemo` | `TRACE /store/memos/{memoId}/revisions` | none |
-| `watchNotices` | `GET /store/notices` | none |
-| `watchOrderEnvelopes` | `GET /store/orders/envelopes` | none |
-| `watchOrders` | `GET /store/orders/events` | none |
-| `getCurrentTask` | `GET /tasks/current` | none |
-
-### Security schemes
-
-- `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
-
-## One credential per security scheme
-
-An API that declares several security schemes does not need one authenticator that
-fits them all. `Client(host:...)` takes one optional credential per scheme,
-each named after its scheme, and any ``Authenticator`` will do:
-
-```swift file
-import PetstoreClient
-
-func clientWithSchemeCredential(authenticator: any Authenticator) throws -> Client {
-    try Client(host: "https://api.example.com", petStoreBasic: authenticator)
-}
-```
-
-| Scheme | Argument | Typical authenticator |
-|---|---|---|
-| `petStoreBasic` | `petStoreBasic` | `PetStoreBasicAuthenticator` |
-| `adminBasic` | `adminBasic` | `AdminBasicAuthenticator` |
-| `archiveDigest` | `archiveDigest` | `ArchiveDigestAuthenticator` |
-| `petStoreBearer` | `petStoreBearer` | `PetStoreBearerAuthenticator` |
-| `serviceToken` | `serviceToken` | `ServiceTokenAuthenticator` |
-| `apiKeyHeader` | `apiKeyHeader` | `ApiKeyHeaderAuthenticator` |
-| `internalApiKey` | `internalApiKey` | `InternalApiKeyAuthenticator` |
-| `apiKeyQuery` | `apiKeyQuery` | `ApiKeyQueryAuthenticator` |
-| `sessionCookie` | `sessionCookie` | `SessionCookieAuthenticator` |
-| `api_key` | `apiKey` | `ApiKeySchemeAuthenticator` |
-| `machineAuth` | `machineAuth` | `MachineAuthClientCredentialsAuthenticator` |
-| `legacyAuth` | `legacyAuth` | `LegacyAuthPasswordAuthenticator` |
-| `userAuth` | `userAuth` | `UserAuthAuthorizationCodeAuthenticator` |
-| `browserAuth` | `browserAuth` | `BrowserAuthImplicitAuthenticator` |
-| `deviceAuth` | `deviceAuth` | `DeviceAuthDeviceAuthorizationAuthenticator` |
-| `adoptionAuth` | `adoptionAuth` | `AdoptionAuthAuthorizationCodeAuthenticator` |
-| `pkceAuth` | `pkceAuth` | `PkceAuthAuthorizationCodeAuthenticator` |
-| `adoptionClientAuth` | `adoptionClientAuth` | `AdoptionClientAuthClientCredentialsAuthenticator` |
-| `ssoAuth` | `ssoAuth` | `SsoAuthAuthenticator` |
-| `partnerAuth` | `partnerAuth` | `PartnerAuthClientCredentialsAuthenticator` |
-
-Each operation uses the credential of the first scheme its own spec lists that you
-gave the client, so a credential never goes to an operation that does not accept its
-scheme, and a call cannot pick another scheme: there is no per-call authenticator. An
-operation declared without security (`security: []`) never carries a credential. An
-operation none of whose schemes has a credential uses the single authenticator of
-`Client(authenticator:)` when the client was built from one, and is sent
-without a credential otherwise. A credential that makes HTTP calls of its own (OAuth2,
-OpenID Connect) is given the client's transport, so it shares its proxy, TLS and
-timeout settings.
-
-The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call requestDeviceAuthorization() to get the user code and verification URI to show to the user, then pollForToken() to wait for the approval.
-
-HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
-
-## Closing the client
-
-`client.close()` is graceful and idempotent. It marks the client closed at once: a
-request made afterwards throws `ConfigurationException.invalidState` with the text
-`ApiClient has been closed and can no longer send requests`. A request already in
-flight finishes, retries included, and the `URLSession` the SDK built is released when
-the last of them ends (at once when none is running). Streams that are still open are
-cancelled. A second `close()` does nothing,
-and a `URLSession` you supplied is never invalidated.
-
-## Cookie parameters
-
-A cookie parameter is sent exactly as you pass it when every character is an RFC 6265
-cookie-octet: printable ASCII except space, double quote, comma, semicolon and
-backslash (a percent sign is allowed). Any other character throws
-`ConfigurationException.invalidArgument` before a request is sent, so percent-encode a
-value that needs it yourself; the SDK never encodes a cookie value for you. A cookie
-declared with `content:` holds a typed value, which the SDK serialises to JSON and
-percent-encodes.
-
-## Error details
-
-An `ApiException` and every subclass carry `requestMethod` and `requestPath` (the
-path without its query string) next to `statusCode` and `responseBody`, and the
-message names them: `API returned status code 404 for GET /items/7`. The query
-string is left out so a key or token sent in it never reaches a log.
-
-## Hooks and telemetry
+### Hooks and telemetry
 
 Every operation calls one small, optional hook around the call: it can edit the request headers before the request is sent and observe the status or the error afterwards, and it does nothing when no hook is set. Set it once on the client or on the `Configuration`, and combine several with `CallHooks.chain`, which starts them in the order given and finishes their observers in the reverse order.
 
@@ -669,32 +409,135 @@ func tracedClient() throws -> Client {
 }
 ```
 
-## Immutable models
+### Operations and OAuth scopes
 
-Model properties are `let`, so a model is never changed after it is built. Copy
-it with `copy(...)`, which replaces the properties you pass and keeps the rest:
-`let next = item.copy(name: "x")`. A bare `nil` also means "keep"; to clear an
-optional property pass `.some(nil)`. The copy is shallow, so an array or
-dictionary property still holds the same elements. A union (`oneOf`) wrapper is
-immutable too: build it with `Wrapper.fromVariant(value)` or `Wrapper(value)`
-and read it back with `isVariant` and `asVariant`.
+Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
 
-## Building a model checks nothing
+| Operation | Method and path | OAuth scopes |
+| --- | --- | --- |
+| `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
+| `findPetsByStatus` | `GET /pet/findByStatus` | none |
+| `getAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
+| `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `searchDocuments` | `GET /search/documents` | none |
+| `pingHealth` | `GET /health/ping` | none |
+| `probeHealth` | `GET /health/probe/{probe}` | none |
+| `acknowledgeNotice` | `POST /notices/acknowledgement` | none |
+| `attachNoticeImage` | `PUT /notices/attachment` | none |
+| `addPet` | `POST /pet` | none |
+| `addPetLabel` | `POST /pet/{petId}/label` | none |
+| `addPetLabelForm` | `POST /pet/{petId}/label` | none |
+| `addPetPhotos` | `POST /pet/{petId}/photos` | none |
+| `addPetTreatment` | `POST /pet/{petId}/treatment` | none |
+| `appendPetNote` | `POST /pet/{petId}/notes/append` | none |
+| `attachPetFiles` | `POST /pet/{petId}/attachments` | none |
+| `attachPetImage` | `POST /pet/{petId}/images` | none |
+| `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
+| `deletePet` | `DELETE /pet/{petId}` | `pets:write` of `machineAuth` |
+| `downloadPetDocument` | `GET /pet/{petId}/documents/{documentId}` | none |
+| `findPetsBornOn` | `GET /pet/born-on/{bornOn}` | none |
+| `findPetsByStatus` | `GET /pet/findByStatus` | none |
+| `getExternalPetInfo` | `GET /pet/{petId}/external` | none |
+| `getMultiServerPetInfo` | `GET /pet/{petId}/multi` | none |
+| `getPetAvatar` | `GET /pet/{petId}/avatar` | none |
+| `getPetAvatarThumbnail` | `GET /pet/{petId}/avatar/thumbnail` | none |
+| `getPetById` | `GET /pet/{petId}` | none |
+| `getPetByName` | `GET /pet/byName/{name}` | none |
+| `getPetByNote` | `GET /pet/byNote` | none |
+| `getPetPassport` | `GET /pet/{petId}/passport` | none |
+| `getPetPhoto` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `getPetPhotoJpeg` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `getPetPhotoPng` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `getPetSummary` | `GET /pet/{petId}/summary/{asOf}` | none |
+| `getPetTag` | `GET /pet/{petId}/tag/{tagName}` | none |
+| `getStagingPetInfo` | `GET /pet/{petId}/staging` | none |
+| `listPetArchive` | `GET /pet/archive` | none |
+| `listPetCatalog` | `GET /pet/catalog` | none |
+| `listPetEvents` | `GET /pet/events` | none |
+| `listPetFeed` | `GET /pet/feed` | none |
+| `listPetMatches` | `GET /pet/matches` | none |
+| `listPetNextUrl` | `GET /pet/next` | none |
+| `listPetNotes` | `GET /pet/notes` | none |
+| `listPetOffsets` | `GET /pet/offsets` | none |
+| `listPetPageNumbers` | `GET /pet/pages` | none |
+| `listPetsAfter` | `GET /pet/after` | none |
+| `postNote` | `POST /notes` | none |
+| `postNoteXml` | `POST /notes` | none |
+| `readPetAsMachine` | `GET /pet/{petId}/machine-read` | `pets:read` of `machineAuth` |
+| `recordPetCatalogEntry` | `POST /pet/{petId}/catalog-entries` | none |
+| `registerPetWebhook` | `POST /pet/{petId}/webhooks` | none |
+| `schedulePetReminder` | `POST /pet/{petId}/reminder` | none |
+| `searchPetsByOwner` | `GET /pet/search` | none |
+| `setPetAvatar` | `PUT /pet/{petId}/avatar` | none |
+| `setPetAvatarJpeg` | `PUT /pet/{petId}/avatar` | none |
+| `setPetAvatarPng` | `PUT /pet/{petId}/avatar` | none |
+| `setPetAvatarThumbnail` | `PUT /pet/{petId}/avatar/thumbnail` | none |
+| `setPetPreferences` | `POST /pet/{petId}/preferences` | none |
+| `updatePet` | `PUT /pet/{petId}` | none |
+| `uploadPetCertificate` | `POST /pet/{petId}/certificate` | none |
+| `uploadPetDocument` | `POST /pet/{petId}/documents` | none |
+| `uploadPetDocumentOctet` | `POST /pet/{petId}/documents` | none |
+| `uploadPetScan` | `PUT /pet/{petId}/scan` | none |
+| `getFallback` | `GET /fallbacks/{fallbackId}` | none |
+| `getMember` | `GET /members/{memberId}` | none |
+| `getProject` | `GET /projects/{projectId}` | none |
+| `getRange` | `GET /ranges/{rangeId}` | none |
+| `getUpstream` | `GET /upstreams/{upstreamId}` | none |
+| `takeLock` | `PUT /locks/{lockId}` | none |
+| `auditShelves` | `GET /store/shelf-audit` | none |
+| `auditr153` | `GET /store/tickets/audits` | none |
+| `countShelves` | `GET /store/shelf-count` | none |
+| `createAccount` | `POST /store/account` | none |
+| `deleteOrder` | `DELETE /store/order/{orderId}` | none |
+| `exportOrderLines` | `GET /store/orders/lines` | none |
+| `exportOrderParts` | `GET /store/orders/parts` | none |
+| `exportOrders` | `GET /store/orders/export` | none |
+| `exportOrdersSequence` | `GET /store/orders/sequence` | none |
+| `followOrders` | `GET /store/orders/feed` | none |
+| `followOrders` | `GET /store/orders/feed` | none |
+| `getAuditTrail` | `GET /store/audit` | none |
+| `getBySwatch` | `GET /store/by-swatch/{pathSwatch}` | none |
+| `getDefaults` | `GET /store/defaults` | none |
+| `getDepartment` | `GET /store/department` | none |
+| `getGroupedCategories` | `GET /store/grouped-categories` | none |
+| `getInventory` | `GET /store/inventory` | none |
+| `getLedgerEntry` | `GET /store/ledgers/{accountId}/{path}` | none |
+| `getMatrix` | `GET /store/matrix` | none |
+| `getMemo` | `GET /store/memos/{memoId}` | none |
+| `getNativeAmount` | `GET /store/native-values/amount` | none |
+| `getNativeValues` | `GET /store/native-values` | none |
+| `getOrderById` | `GET /store/order/{orderId}` | none |
+| `getOrderByTrackingId` | `GET /store/order/by-tracking/{trackingId}` | none |
+| `getStockItem` | `GET /store/stock-item` | none |
+| `getSwatch` | `GET /store/swatch` | none |
+| `getSwatchGroups` | `GET /store/swatch-groups` | none |
+| `getTimestampGroups` | `GET /store/timestamp-groups` | none |
+| `getTree` | `GET /store/tree` | none |
+| `getWorkspace` | `GET /store/workspaces/{quote}` | none |
+| `headMemo` | `HEAD /store/memos/{memoId}/revisions` | none |
+| `listNativeAmounts` | `GET /store/native-values/amounts` | none |
+| `lookupAccount` | `GET /store/account/lookup` | none |
+| `optionsMemo` | `OPTIONS /store/memos/{memoId}/revisions` | none |
+| `patchMemo` | `PATCH /store/memos/{memoId}/revisions` | none |
+| `placeOrder` | `POST /store/order` | none |
+| `planShelves` | `POST /store/shelf-plan` | none |
+| `reserveStock` | `POST /store/reservation` | none |
+| `searchStore` | `GET /store/search` | none |
+| `submitAllowance` | `POST /store/allowance` | none |
+| `submitTicket` | `POST /store/tickets` | none |
+| `submitTicket_0` | `POST /store/tickets/resubmissions` | none |
+| `ticketsSettings` | `GET /store/tickets/settings/{ticketCode}` | none |
+| `traceMemo` | `TRACE /store/memos/{memoId}/revisions` | none |
+| `watchNotices` | `GET /store/notices` | none |
+| `watchOrderEnvelopes` | `GET /store/orders/envelopes` | none |
+| `watchOrders` | `GET /store/orders/events` | none |
+| `getCurrentTask` | `GET /tasks/current` | none |
 
-A model's initializer never validates and never throws: a value the schema would
-refuse is still a value you can build, and an unknown enum string builds no enum at
-all (`Status(rawValue: "x")` is `nil`). Checking happens when the SDK decodes a payload: an
-unknown enum string, a missing required property or a `format: uri` that is not an
-absolute URI throws `SerializationException`.
+### Security schemes
 
-## Several success responses
+- `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
 
-An operation that declares more than one 2xx response with different schemas
-returns a union, and the body is decoded as the schema of the status that
-arrived: `200` as the first, `201` as the second. Ask the union which one it
-holds with its `is...` and `as...` members.
-
-## Credentials from the environment
+### Credentials
 
 `Client.fromEnvironment()` reads the host from `SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL` and
 the bearer token from `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN`, once, when the client is built; an empty
@@ -749,7 +592,93 @@ variable names start with `SWAGGER_PETSTORE_OPEN_API_3_0`; the `envVarPrefix` ge
 | `userAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET` |
 | `userAuth` | `redirectUri` | `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI` |
 
-## Response compression
+### Credentials per security scheme
+
+An API that declares several security schemes does not need one authenticator that
+fits them all. `Client(host:...)` takes one optional credential per scheme,
+each named after its scheme, and any ``Authenticator`` will do:
+
+```swift file
+import PetstoreClient
+
+func clientWithSchemeCredential(authenticator: any Authenticator) throws -> Client {
+    try Client(host: "https://api.example.com", petStoreBasic: authenticator)
+}
+```
+
+| Scheme | Argument | Typical authenticator |
+|---|---|---|
+| `petStoreBasic` | `petStoreBasic` | `PetStoreBasicAuthenticator` |
+| `adminBasic` | `adminBasic` | `AdminBasicAuthenticator` |
+| `archiveDigest` | `archiveDigest` | `ArchiveDigestAuthenticator` |
+| `petStoreBearer` | `petStoreBearer` | `PetStoreBearerAuthenticator` |
+| `serviceToken` | `serviceToken` | `ServiceTokenAuthenticator` |
+| `apiKeyHeader` | `apiKeyHeader` | `ApiKeyHeaderAuthenticator` |
+| `internalApiKey` | `internalApiKey` | `InternalApiKeyAuthenticator` |
+| `apiKeyQuery` | `apiKeyQuery` | `ApiKeyQueryAuthenticator` |
+| `sessionCookie` | `sessionCookie` | `SessionCookieAuthenticator` |
+| `api_key` | `apiKey` | `ApiKeySchemeAuthenticator` |
+| `machineAuth` | `machineAuth` | `MachineAuthClientCredentialsAuthenticator` |
+| `legacyAuth` | `legacyAuth` | `LegacyAuthPasswordAuthenticator` |
+| `userAuth` | `userAuth` | `UserAuthAuthorizationCodeAuthenticator` |
+| `browserAuth` | `browserAuth` | `BrowserAuthImplicitAuthenticator` |
+| `deviceAuth` | `deviceAuth` | `DeviceAuthDeviceAuthorizationAuthenticator` |
+| `adoptionAuth` | `adoptionAuth` | `AdoptionAuthAuthorizationCodeAuthenticator` |
+| `pkceAuth` | `pkceAuth` | `PkceAuthAuthorizationCodeAuthenticator` |
+| `adoptionClientAuth` | `adoptionClientAuth` | `AdoptionClientAuthClientCredentialsAuthenticator` |
+| `ssoAuth` | `ssoAuth` | `SsoAuthAuthenticator` |
+| `partnerAuth` | `partnerAuth` | `PartnerAuthClientCredentialsAuthenticator` |
+
+Each operation uses the credential of the first scheme its own spec lists that you
+gave the client, so a credential never goes to an operation that does not accept its
+scheme, and a call cannot pick another scheme: there is no per-call authenticator. An
+operation declared without security (`security: []`) never carries a credential. An
+operation none of whose schemes has a credential uses the single authenticator of
+`Client(authenticator:)` when the client was built from one, and is sent
+without a credential otherwise. A credential that makes HTTP calls of its own (OAuth2,
+OpenID Connect) is given the client's transport, so it shares its proxy, TLS and
+timeout settings.
+
+The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call requestDeviceAuthorization() to get the user code and verification URI to show to the user, then pollForToken() to wait for the approval.
+
+HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
+
+### Cookie parameters
+
+A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `ConfigurationException.invalidArgument` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
+
+### Errors
+
+An `ApiException` and every subclass carry `requestMethod` and `requestPath` (the
+path without its query string) next to `statusCode` and `responseBody`, and the
+message names them: `API returned status code 404 for GET /items/7`. The query
+string is left out so a key or token sent in it never reaches a log.
+
+### Operations with several success responses
+
+When an operation declares several 2xx responses with different schemas, it returns a union, and the body is decoded as the schema of the status code the server answered with, never by guessing from its shape. `isVariant` tells which schema it holds and `asVariant` reads it.
+
+### Models
+
+Model properties are `let`, so a model is never changed after it is built. Copy
+it with `copy(...)`, which replaces the properties you pass and keeps the rest:
+`let next = item.copy(name: "x")`. A bare `nil` also means "keep"; to clear an
+optional property pass `.some(nil)`. The copy is shallow, so an array or
+dictionary property still holds the same elements. A union (`oneOf`) wrapper is
+immutable too: build it with `Wrapper.fromVariant(value)` or `Wrapper(value)`
+and read it back with `isVariant` and `asVariant`.
+
+**Building a model checks nothing.** A model's initializer never validates and never throws: a value the schema would
+refuse is still a value you can build, and an unknown enum string builds no enum at
+all (`Status(rawValue: "x")` is `nil`). Checking happens when the SDK decodes a payload: an
+unknown enum string, a missing required property or a `format: uri` that is not an
+absolute URI throws `SerializationException`.
+
+### Closing the client
+
+`client.close()` closes the client, and closing it twice does nothing more. The client is marked closed at once, so a call that starts afterwards fails with `ConfigurationException.invalidState`. A call already in flight finishes, retries included, and the connections the SDK created are released when the last one ends. Streams that are still open are cancelled. The SDK never closes a `URLSession` you supplied.
+
+### Response compression
 
 `URLSession` decodes `gzip` and `deflate` itself, so the body you read is always
 the decoded one. A buffered call asks for `gzip, deflate`, and a body the SDK finds
@@ -757,39 +686,91 @@ still gzip encoded after the transport is decoded by the SDK.
 
 To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptionsBuilder().contentDecoder("zstd") { encoded in try ZSTD.decompress(encoded) }`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
 
-## Logging
+### Logging
 
 The SDK writes no logs. To see requests and responses, pass your own `URLSession`
 through `TransportOptionsBuilder.session(_:)` with a `URLProtocol` that records
 them, or wrap the `ApiClient` you inject.
 
-## Optional versus nullable
+### Configuration and transport options
 
-A property that is optional is `T?` and `nil` means it was absent. A property that
-is optional and also `nullable: true` collapses into the same `T?`: an absent key
-and an explicit `null` read the same, and neither is written back. A required
-nullable property keeps its key and is written as `null`. A required nullable query parameter is kept the same way: when its value is `nil` the key is still sent, with an empty value (`?key=`).
+`Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
 
-## Unknown enum values and discriminators
+### Versioning
 
-An enum value, or a `oneOf` discriminator value, that the SDK does not know fails
-loudly with a decoding error (a `SerializationException` at the call) instead of being
-kept as a raw string. Regenerate the SDK when the API adds a value.
+The version of this package is `2.4.1`. It is the version the generator was given and is not derived from the API document, so raise it when you generate from a changed document. The package follows semantic versioning: the clients, the options, the models and the errors are its public API. The oldest supported runtime is under Requirements, and it moves up when that release reaches its end of life.
 
-## Response headers
+## Development
 
-`ApiResult.headers` and `ApiException.responseHeaders` are a `ResponseHeaders` with lower-cased names. Every line of a repeated header is its own value, in the order it arrived, and nothing is joined. `value(forName:)` returns the first value, or nil when the header is absent, and `values(forName:)` returns every value in order, an empty array when it is absent. `cookies` holds the cookies the response set, parsed by `HTTPCookie.cookies(withResponseHeaderFields:for:)`, so `values(forName: "Set-Cookie")` keeps every cookie whole, even when its `Expires` contains a comma.
+The package has a `Makefile` with a target for each step below.
 
-## Configuration and transport options
+### Build
 
-`Configuration` holds what belongs to the API (the base URL and default headers)
-and `TransportOptions` holds how bytes travel (proxy, TLS, timeouts, retries). They
-stay separate: the transport is shared by every API group, the configuration is
-per group.
+```bash
+swift build
+```
+
+### Test
+
+```bash
+swift test
+```
+
+### Format and lint
+
+```bash
+# Apply formatting in-place
+make format
+
+# Fail the build on any formatting or lint violation
+make lint
+
+# Static-analyse with strict concurrency and warnings-as-errors
+make analyse
+```
+
+`swift-format` is configured via `.swift-format` and `swiftlint` via
+`.swiftlint.yml` at the package root. Both files ship alongside the
+generated sources and can be customised in place.
+
+No generated source file disables a linter or a rule: `.swiftlint.yml`
+relaxes nothing, and every `swift-format` rule the generated code cannot
+satisfy is named in `.swift-format` — JSON carries no comments, so the
+reason for each is recorded here.
+
+| Rule | Why the generated code cannot satisfy it |
+|---|---|
+| `AlwaysUseLowerCamelCase` | Enum cases come verbatim from the OpenAPI document (`US`, `SANDBOX`, `V2`) and are the identifiers the other SDKs expose for the same schema. |
+| `NoBlockComments` | Generated sources comment with `/* ... */` by convention across all twelve SDKs, and the generator's own spec fails the build on a `//` comment in a generated source. The two rules are mutually exclusive. |
+| `AllPublicDeclarationsHaveDocumentation` | A schema or operation without a `description` has no documentation to emit, and inventing one would put generator prose in the caller's API docs. |
+| `BeginDocumentationCommentWithOneLineSummary` | Doc comments are the document's own `description` text, reproduced unaltered; it is not the generator's to re-punctuate into a one-line summary. |
+| `ValidateDocumentationComments` | Same reason: a document's `description` does not list the operation's Swift parameters. |
+| `NoLeadingUnderscores` | An underscore-prefixed stored property is the backing store for a same-named computed property, which Swift has no other spelling for. |
+| `OmitExplicitReturns`, `UseEarlyExits`, `UseWhereClausesInForLoops`, `NoEmptyLinesOpeningClosingBraces`, `AlwaysUseLiteralForEmptyCollectionInit` | Body shape is emitted uniformly from one template that must cover every document shape, so it cannot be rewritten per call site. |
+
+### Dependency audit
+
+The package has no `audit` target, because the toolchain has no audit command of its own. Use the dependency alerts of your repository host.
+
+### Package
+
+- Name: `PetstoreClient`
+- Version: managed via git tags (SwiftPM)
+- License: Apache-2.0
+
+The package follows semantic versioning: a patch release only fixes bugs, a minor
+release only adds members, and a major release may change the public API. The
+package builds with Swift 6.0 or newer and the platforms listed under
+Requirements; a toolchain or platform that its vendor stops supporting is
+dropped from the supported set in a major release.
+
+## Platform notes
+
+On Linux `URLSession` has no proxy support and no CA pinning: a client built with a proxy, a CA certificate path or `verifySsl(false)` throws a `ConfigurationException`. An `ApiClient` built on AsyncHTTPClient is the way to get them there.
 
 ## Caveats
 
-### Decimal / `format: number` precision
+### Decimal precision
 
 `format: decimal` fields and parameters are typed as `ExactDecimal`,
 the SDK's own exact decimal type. The digits are read from the JSON
@@ -810,40 +791,17 @@ represent every decimal fraction exactly (`0.1 + 0.2` is
 `format: int64` is unaffected — Swift's `Int` is 64-bit on all
 supported platforms and represents the full range without loss.
 
-## Not supported
+### Optional and nullable
 
-### Webhooks and callbacks
+A property that is optional and a property that is nullable are both an optional (`T?`), so a missing key and an explicit `null` read the same once decoded, and neither is written back. A property that is required and nullable must be present when decoding and is always written, as `null` when it has no value. A required nullable query parameter is kept the same way: when its value is `nil` the key is still sent, with an empty value (`?key=`).
 
-This SDK is **client → server** only. Spec entries describing
-server-initiated calls — OAS 3.1 top-level `webhooks` and OAS 3.0
-per-operation `callbacks` — are intentionally skipped during code
-generation. If you need to receive webhook deliveries, write the
-handler yourself and use this SDK only to deserialize the incoming
-payload (e.g. by reusing the relevant request-body model).
+### Unknown enum values and discriminators
 
-### XML bodies and `nodeType`
+An enum value the document does not list, and a discriminator value that maps to no schema, fail loudly with `SerializationException` when a response is decoded. They are never replaced by a default or kept as a raw value, so generate the SDK again when the API adds a value.
 
-Only JSON, form, multipart and binary bodies are generated. An operation that
-offers only `application/xml` has no usable request or response body; encode
-and decode the XML yourself.
+### Response headers
 
-### Link Objects
-
-Response `links` are ignored; build the follow-up call yourself.
-
-### Mutual TLS security schemes
-
-A `mutualTLS` security scheme is not generated. Configure the client
-certificate on the `URLSession` you pass to
-`TransportOptionsBuilder.session(_:)`.
-
-### Conditional-required validation (`dependentRequired` / `dependentSchemas`)
-
-JSON Schema 2019-09 keywords for "if field X is present, field Y is
-also required" are **not enforced** by this SDK. No mainstream
-OpenAPI client codegen implements them. The server is the authoritative
-validator; if you want client-side checking, plug in a JSON Schema
-validator library for your language.
+Every line of a header the server repeats is kept as its own value, in the order received, and nothing is joined. Names match without regard to case. `value(forName: name)` returns the first value and `values(forName: name)` returns every value, so a `Set-Cookie` whose `Expires` contains a comma comes back intact.
 
 ### Schema constraints
 
@@ -860,6 +818,37 @@ before the network round trip, plug in a JSON Schema validator library.
 sorted.
 
 Constraint validation can be turned on with the `validateConstraints` configuration option, which is off by default. The SDK then checks every request body against the `minLength`, `maxLength`, `pattern`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`, `minItems`, `maxItems`, `minProperties` and `maxProperties` keywords of its schema and of the models it holds before the request is sent, and refuses a body that breaks one with an argument error such as `Invalid request body: label must be at least 2 characters long`. Responses are never checked, and a pattern the regular expression engine cannot compile is not enforced.
+
+## Not supported
+
+### Webhooks and callbacks
+
+This SDK is **client → server** only. Spec entries describing
+server-initiated calls — OAS 3.1 top-level `webhooks` and OAS 3.0
+per-operation `callbacks` — are intentionally skipped during code
+generation. If you need to receive webhook deliveries, write the
+handler yourself and use this SDK only to deserialize the incoming
+payload (e.g. by reusing the relevant request-body model).
+
+### XML bodies and `nodeType`
+
+Request and response bodies in `application/xml` and the `xml` keywords of a schema (`name`, `attribute`, `wrapped`, `nodeType`) are not generated. An operation that declares only XML has no usable body in this SDK, so encode and decode the XML yourself.
+
+### Link Objects
+
+OpenAPI Link Objects are ignored. Make the follow-up call yourself.
+
+### Mutual TLS security schemes
+
+`mutualTLS` security schemes produce no authenticator. Configure the client certificate on your own `URLSession` and pass it as described under Custom HTTP client.
+
+### Conditional-required validation (`dependentRequired` / `dependentSchemas`)
+
+JSON Schema 2019-09 keywords for "if field X is present, field Y is
+also required" are **not enforced** by this SDK. No mainstream
+OpenAPI client codegen implements them. The server is the authoritative
+validator; if you want client-side checking, plug in a JSON Schema
+validator library for your language.
 
 ### SOCKS proxies
 

@@ -18,56 +18,15 @@ Pets, owners and orders for integration tests
 - **Erlang/OTP** 27+
 - **mix** (ships with Elixir)
 
-## Build
+## Installation
 
-```bash
-mix deps.get && mix compile
+Add the package to the `deps` in `mix.exs`, and run `mix deps.get`:
+
+```text
+{:petstore_client, "~> 2.4.1"}
 ```
-
-## Test
-
-```bash
-mix test
-```
-
-## Format
-
-```bash
-mix format
-```
-
-## Lint
-
-```bash
-mix credo --strict
-```
-
-## Static analysis
-
-```bash
-mix dialyzer
-```
-
-## Dependency audit
-
-```bash
-mix hex.audit
-```
-
-## Package
-
-- Name: `petstore_client`
-- Version: `2.4.1`
-- License: Apache-2.0
-- Authors: Ada Lovelace, Grace Hopper
-- Repository: <https://example.com/acme/petstore-client>
-- Homepage: <https://example.com/petstore>
-- Documentation: <https://example.com/petstore/docs>
-- Issue tracker: <https://example.com/acme/petstore-client/issues>
 
 ## Usage
-
-Add `{:petstore_client, "~> 2.4.1"}` to the `deps` in `mix.exs`, then:
 
 ```elixir statements
 host = System.fetch_env!("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")
@@ -85,6 +44,50 @@ end
 ```
 
 [SKILLS.md](SKILLS.md) covers authentication, error handling, transport options and models.
+
+### Raw responses
+
+Every operation has a `_with_http_info` variant that returns the status, headers and body as an `ApiResult`. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` struct in `Api.ResponseHeaders`; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `<Operation><Status>ResponseHeaders` type, where the status is the code (404), `Client` for 4XX, `Server` for 5XX or `Default`, read the same way from the error's response headers.
+
+### Timeouts
+
+`TransportOptions.new(timeout: 5000)` sets one end-to-end budget in milliseconds for the whole call: the connection, every redirect, every retry and the response body. A call that exceeds it fails with `NetworkTimeoutException`. The default is 60000 ms, and `nil` waits indefinitely.
+
+`TransportOptions.new(max_response_bytes: n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
+
+### Automatic retries
+
+A failed call is retried up to `max_retries` times (default `2`; `0` turns retries off): after a network error that happened before any response, and after a response with status 408, 409, 429 or 500 to 599 other than 501. The wait starts at 0.5 s and doubles up to 8 s, less up to 25% jitter, and a `Retry-After` header (seconds or an HTTP date, capped at 60 s) replaces it. Every retry is a fresh request with its authentication headers rebuilt, and no retry runs past the end-to-end `timeout`. A 401 on a call authenticated by OAuth2 or OpenID Connect drops the cached access token (the refresh token is kept) and replays the request once, rebuilt; a second 401 is the usual `UnauthorizedException`.
+
+```elixir file
+defmodule Retries do
+  def transport, do: PetstoreClient.TransportOptions.new(max_retries: 0)
+end
+```
+
+`PetstoreClient.TransportOptions.new(clock: MyClock)` injects the clock the SDK reads time from and waits on: a module that implements the `PetstoreClient.Clock` behaviour (by default `PetstoreClient.Clock.System`), which supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `PetstoreClient.TransportOptions.new(jitter: false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
+
+### Expired tokens
+
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+
+### Request id
+
+The SDK sends no request id by default. `TransportOptions.new(inject_request_id: true)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
+
+### Cancellation
+
+Every operation takes a `:cancellation_token` option in its trailing `opts`, next to `:timeout`, `:headers` and `:max_retries`: a `PetstoreClient.CancellationToken`. Cancelling it with `CancellationToken.cancel/1` shuts down the request in flight, which closes its connection, and the call returns `{:error, %PetstoreClient.Errors.CancelledException{}}` (the bang form raises it). A call whose token is already cancelled is refused before any request is sent, a token request included, and a token request the call started is stopped with it. `TransportOptions.new(cancellation_token: token)` sets a client-level token; the client-level and the per-call tokens are merged, so either one cancels the call. A streamed body is covered for its whole life: cancelling either token while the body is open aborts the connection, and the next read raises `CancelledException`. Cancellation is distinct from the timeout, which still fails with `NetworkTimeoutException`. Ending the process that makes a call stops it as well.
+
+```elixir file
+defmodule Cancelling do
+  def call(api) do
+    token = PetstoreClient.CancellationToken.new()
+    {:ok, _timer} = :timer.apply_after(2_000, PetstoreClient.CancellationToken, :cancel, [token])
+    PetstoreClient.Api.DocumentsApi.search_documents(api, nil, cancellation_token: token)
+  end
+end
+```
 
 ### Streaming
 
@@ -198,20 +201,6 @@ end
 
 A new operation in the API adds a callback to the behaviour, and the loop above gives it a stub the moment you regenerate, so a fake module that implements the whole behaviour never warns about a missing callback; keep one fake module in your test support code so only the operation you fake is written.
 
-### Retries
-
-A failed call is retried up to `max_retries` times (default `2`; `0` turns retries off): after a network error that happened before any response, and after a response with status 408, 409, 429 or 500 to 599 other than 501. The wait starts at 0.5 s and doubles up to 8 s, less up to 25% jitter, and a `Retry-After` header (seconds or an HTTP date, capped at 60 s) replaces it. Every retry is a fresh request with its authentication headers rebuilt, and no retry runs past the end-to-end `timeout`. A 401 on a call authenticated by OAuth2 or OpenID Connect drops the cached access token (the refresh token is kept) and replays the request once, rebuilt; a second 401 is the usual `UnauthorizedException`.
-
-```elixir file
-defmodule Retries do
-  def transport, do: PetstoreClient.TransportOptions.new(max_retries: 0)
-end
-```
-
-`PetstoreClient.TransportOptions.new(clock: MyClock)` injects the clock the SDK reads time from and waits on: a module that implements the `PetstoreClient.Clock` behaviour (by default `PetstoreClient.Clock.System`), which supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `PetstoreClient.TransportOptions.new(jitter: false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
-
-`TransportOptions.new(max_response_bytes: n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
-
 ### Per-call options
 
 Every operation takes an optional options struct, even one with no query, header, form or cookie parameter. It carries the per-call settings `timeout` (milliseconds), `headers` (a map), `max_retries` and `raw_query`; there is no per-call credential (see Credentials). The same four settings can also be passed as `:timeout`, `:headers`, `:max_retries` and `:raw_query` in the trailing `opts` keyword list. A setting replaces the client's own for that call only; the `opts` key wins over the options struct. `headers` are merged after the default headers and before the authentication headers, and replace a header of the same name in any casing. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
@@ -222,6 +211,152 @@ defmodule PerCall do
     options = %PetstoreClient.Api.Options.SearchDocumentsOptions{timeout: 5_000, headers: %{"X-Trace" => "1"}, max_retries: 0}
     PetstoreClient.Api.DocumentsApi.search_documents(api, options)
     PetstoreClient.Api.DocumentsApi.search_documents(api, nil, timeout: 5_000)
+  end
+end
+```
+
+### Hooks and telemetry
+
+Every operation calls one small, optional hook around the call. The hook can edit the request headers before the request is sent and observe the status or the error afterwards, and without a hook set the call does nothing extra.
+
+A hook is a module that implements the `PetstoreClient.CallHook` behaviour, or `{module, opts}`, which is called as `module.start(info, headers, opts)`. `info` is a `CallInfo` with `operation_id` (exactly as the spec writes it), `method`, `url_template` (the spec path, for example `/items/{id}`), `url` (without query string and fragment), `server_address` (the host, lower-case, without port or IPv6 brackets) and `clock` (the clock the client was built with). `headers` is the final set of request headers: defaults, call headers, authentication, cookies and trace context are already in it. `start` returns the headers to send and a state, or `nil` for no change and nothing to observe. When the state is not `nil`, `finish(state, outcome)` is called once the call has ended. `outcome` is a `CallOutcome` with `status_code` (0 when no response arrived), `headers` (a `ResponseHeaders`, `nil` when no response arrived), `error` (the very error the caller receives, or `nil`) and `duration` (the time from the start of the call to its end, on the client's clock). Set the hook with the `call_hook:` option of `Configuration.new/1` or of the client, and use `CallHook.chain([first, second])` to run several: they start in the order given and finish in the reverse order.
+
+`start` runs once per operation call, however many times the transport sends the request, and `finish` runs exactly once on every way the call can end. A header the hook sets is on every send of the call, and the fresh credentials of the one replay after a 401 still replace a header of the same name. An error raised by `start` reaches the caller unchanged and nothing is sent. An error raised by `finish` is swallowed. The hook runs above the transport, so it also runs when you supply your own, and it runs inline in the calling process, so it must not block. Headers are a plain map: reuse the spelling of an existing name to replace it.
+
+```elixir file
+defmodule TenantHook do
+  @behaviour PetstoreClient.CallHook
+
+  @impl true
+  def start(_info, headers), do: {Map.put(headers, "X-Tenant", "a"), nil}
+
+  @impl true
+  def finish(_state, _outcome), do: :ok
+end
+
+defmodule TenantClient do
+  def build do
+    PetstoreClient.Client.with_token("https://api.example.com", "token", nil, call_hook: TenantHook)
+  end
+end
+```
+
+**OpenTelemetry.** This SDK ships no OpenTelemetry adapter and the SDK itself depends on no OpenTelemetry package: the Elixir OpenTelemetry metrics API is not stable yet, so the same hook is shown as a recipe instead. It records one span per call, named with the operation id, of kind client, with `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (the status code as text for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). It also records the counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`, taken from the outcome's `duration`) with the same attributes, under an instrumentation scope named after the package and carrying its version. It injects the `traceparent` header itself, so the span sent to the server is the client span. Add `opentelemetry_api` and `opentelemetry_api_experimental` to your own `mix.exs`; without an OpenTelemetry SDK it does nothing. The module at the end of the recipe passes it as the `call_hook`.
+
+```elixir file
+defmodule TelemetryCallHook do
+  @moduledoc """
+  A call hook that records one span, one request count and one duration per
+  call. It needs `opentelemetry_api` and `opentelemetry_api_experimental` in
+  your own `mix.exs`, and records nothing until an OpenTelemetry SDK runs.
+
+  Pass it as `{TelemetryCallHook, tracer: tracer, meter: meter}` to use a
+  tracer and a meter other than the global ones.
+  """
+
+  @behaviour PetstoreClient.CallHook
+
+  @scope_name :petstore_client
+  @scope_version "2.4.1"
+
+  @impl true
+  def start(info, headers), do: start(info, headers, [])
+
+  @impl true
+  def start(info, headers, opts) do
+    tracer =
+      Keyword.get_lazy(opts, :tracer, fn ->
+        :opentelemetry.get_tracer(@scope_name, @scope_version, :undefined)
+      end)
+
+    meter =
+      Keyword.get_lazy(opts, :meter, fn ->
+        :opentelemetry_experimental.get_meter(
+          :opentelemetry.instrumentation_scope(@scope_name, @scope_version, :undefined)
+        )
+      end)
+
+    attributes = %{
+      "http.request.method" => info.method,
+      "url.template" => info.url_template,
+      "server.address" => info.server_address
+    }
+
+    span =
+      :otel_tracer.start_span(tracer, info.operation_id, %{
+        kind: :client,
+        attributes: attributes
+      })
+
+    # The hook writes the traceparent itself, so the request names the client span.
+    headers =
+      :otel_propagator_text_map.inject_from(
+        :otel_tracer.set_current_span(:otel_ctx.get_current(), span),
+        :opentelemetry.get_text_map_injector(),
+        headers,
+        fn key, value, carrier -> Map.put(carrier, key, value) end
+      )
+
+    {headers, %{span: span, meter: meter, attributes: attributes}}
+  end
+
+  @impl true
+  def finish(state, outcome) do
+    failure = error_type(outcome)
+
+    attributes =
+      state.attributes
+      |> then(fn attributes ->
+        if outcome.status_code > 0,
+          do: Map.put(attributes, "http.response.status_code", outcome.status_code),
+          else: attributes
+      end)
+      |> then(fn attributes ->
+        if failure, do: Map.put(attributes, "error.type", failure), else: attributes
+      end)
+
+    :otel_span.set_attributes(
+      state.span,
+      Map.take(attributes, ["http.response.status_code", "error.type"])
+    )
+
+    if failure, do: :otel_span.set_status(state.span, :opentelemetry.status(:error, failure))
+    :otel_span.end_span(state.span)
+
+    seconds = outcome.duration.second + elem(outcome.duration.microsecond, 0) / 1_000_000
+
+    context = :otel_ctx.get_current()
+    :otel_counter.create(state.meter, :"http.client.request.count", %{unit: :"{request}"})
+    :otel_counter.add(context, state.meter, :"http.client.request.count", 1, attributes)
+    :otel_histogram.create(state.meter, :"http.client.request.duration", %{unit: :s})
+
+    :otel_histogram.record(
+      context,
+      state.meter,
+      :"http.client.request.duration",
+      seconds,
+      attributes
+    )
+
+    :ok
+  end
+
+  defp error_type(%{status_code: status}) when status >= 400, do: Integer.to_string(status)
+  defp error_type(%{error: nil}), do: nil
+  defp error_type(%{error: %PetstoreClient.Errors.NetworkTimeoutException{}}), do: "timeout"
+  defp error_type(%{error: %PetstoreClient.Errors.NetworkException{}}), do: "network_error"
+  defp error_type(%{error: %PetstoreClient.Errors.StreamException{}}), do: "network_error"
+
+  defp error_type(%{error: %PetstoreClient.Errors.SerializationException{}}),
+    do: "serialization_error"
+
+  defp error_type(%{error: {:exit, _reason}}), do: "cancelled"
+  defp error_type(_outcome), do: "_OTHER"
+end
+
+defmodule TelemetryClient do
+  def build do
+    PetstoreClient.Client.with_token("https://api.example.com", "token", nil, call_hook: TelemetryCallHook)
   end
 end
 ```
@@ -356,16 +491,6 @@ Each operation is listed with the OAuth scopes its security requirement declares
 
 ### Credentials
 
-`PetstoreClient.Client.new/3` takes one optional credential for each security scheme of the API, named after the scheme in a keyword list: `pet_store_basic`, `admin_basic`, `archive_digest`, `pet_store_bearer`, `service_token`, `api_key_header`, `internal_api_key`, `api_key_query`, `session_cookie`, `api_key`, `machine_auth`, `legacy_auth`, `user_auth`, `browser_auth`, `device_auth`, `adoption_auth`, `pkce_auth`, `adoption_client_auth`, `sso_auth`, `partner_auth`. Each is an authenticator. An operation uses the credential of the first scheme its own security requirement lists that the client holds, and there is no per-call override. The optional first argument, the authenticator, serves an operation that none of the scheme credentials matches. An operation whose spec says `security: []` sends no credential. The base URL comes from the first credential given, the authenticator first. The client is refused (`ArgumentError`) when it gets no credential at all, or a key that names no scheme of this API.
-
-```elixir file
-defmodule SchemeCredential do
-  def client(credential) do
-    PetstoreClient.Client.new(nil, nil, pet_store_basic: credential)
-  end
-end
-```
-
 An authenticator takes its credentials as arguments. A credential you do not pass (a `nil`) is read, once, when the authenticator is built, from an environment variable; an argument you pass always wins, and an empty variable counts as unset. A required credential found in neither place raises `ArgumentError` when the authenticator, and so the client, is built. A bearer token or an API key may also be a zero-argument function, called for every request, so a token that rotates is read fresh each time.
 
 Each security scheme reads its own variables, named `SWAGGER_PETSTORE_OPEN_API_3_0_<FIELD>`, or `SWAGGER_PETSTORE_OPEN_API_3_0_<SCHEME>_<FIELD>` for every scheme that shares a field name with another:
@@ -416,181 +541,37 @@ The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthen
 
 HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
 
-### Cancellation
+### Credentials per security scheme
 
-Every operation takes a `:cancellation_token` option in its trailing `opts`, next to `:timeout`, `:headers` and `:max_retries`: a `PetstoreClient.CancellationToken`. Cancelling it with `CancellationToken.cancel/1` shuts down the request in flight, which closes its connection, and the call returns `{:error, %PetstoreClient.Errors.CancelledException{}}` (the bang form raises it). A call whose token is already cancelled is refused before any request is sent, a token request included, and a token request the call started is stopped with it. `TransportOptions.new(cancellation_token: token)` sets a client-level token; the client-level and the per-call tokens are merged, so either one cancels the call. A streamed body is covered for its whole life: cancelling either token while the body is open aborts the connection, and the next read raises `CancelledException`. Cancellation is distinct from the timeout, which still fails with `NetworkTimeoutException`. Ending the process that makes a call stops it as well.
+`PetstoreClient.Client.new/3` takes one optional credential for each security scheme of the API, named after the scheme in a keyword list: `pet_store_basic`, `admin_basic`, `archive_digest`, `pet_store_bearer`, `service_token`, `api_key_header`, `internal_api_key`, `api_key_query`, `session_cookie`, `api_key`, `machine_auth`, `legacy_auth`, `user_auth`, `browser_auth`, `device_auth`, `adoption_auth`, `pkce_auth`, `adoption_client_auth`, `sso_auth`, `partner_auth`. Each is an authenticator. An operation uses the credential of the first scheme its own security requirement lists that the client holds, and there is no per-call override. The optional first argument, the authenticator, serves an operation that none of the scheme credentials matches. An operation whose spec says `security: []` sends no credential. The base URL comes from the first credential given, the authenticator first. The client is refused (`ArgumentError`) when it gets no credential at all, or a key that names no scheme of this API.
 
 ```elixir file
-defmodule Cancelling do
-  def call(api) do
-    token = PetstoreClient.CancellationToken.new()
-    {:ok, _timer} = :timer.apply_after(2_000, PetstoreClient.CancellationToken, :cancel, [token])
-    PetstoreClient.Api.DocumentsApi.search_documents(api, nil, cancellation_token: token)
+defmodule SchemeCredential do
+  def client(credential) do
+    PetstoreClient.Client.new(nil, nil, pet_store_basic: credential)
   end
 end
 ```
-
-### Closing the client
-
-`PetstoreClient.Client.close/1` closes the client and is idempotent. A call already in flight finishes; a call that starts after it raises `RuntimeError` with the message "ApiClient has been closed and can no longer send requests". Streams that are still open are cancelled. The processes the SDK started for the client (OAuth2 token managers, OpenID Connect discovery) are stopped when the last call in flight is over, or at once when none is. Req and Finch own the HTTP pool, and a transport you supply through `req_options` is never closed by the SDK.
 
 ### Cookie parameters
 
-A cookie parameter goes into the `Cookie` header exactly as given when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `ArgumentError` before the request is sent, so percent-encode such a value yourself first. The SDK never encodes it for you, because a cookie parser does not decode it.
+A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `ArgumentError` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
 
-### Raw responses, request id and logging
+### Errors
 
-Every operation has a `_with_http_info` variant that returns the status, headers and body as an `ApiResult`. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` struct in `Api.ResponseHeaders`; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `<Operation><Status>ResponseHeaders` type, where the status is the code (404), `Client` for 4XX, `Server` for 5XX or `Default`, read the same way from the error's response headers. With `inject_request_id: true` on `TransportOptions`, the SDK sends an `X-Request-ID` it generates, unless the caller already set one. It does not log: wrap a call, or give `TransportOptions` a Req `:adapter` or step through `req_options`, to log requests.
+An `ApiException` and every other error of a response carry the request that failed: `request_method` and `request_path` (the path without its query string), next to the status code, the headers and the body. The message has a `Request: GET /path` line after the status line.
 
-An error carries the request it answers: `request_method` and `request_path` (the path without the query string), and its message has a `Request: GET /path` line after the status line.
+### Operations with several success responses
 
-### Hooks and telemetry
+When an operation declares several 2xx responses with different schemas, it returns a union, and the body is decoded as the schema of the status code the server answered with, never by guessing from its shape. `<variant>?/1` tells which schema it holds and `as_<variant>/1` reads it.
 
-Every operation calls one small, optional hook around the call. The hook can edit the request headers before the request is sent and observe the status or the error afterwards, and without a hook set the call does nothing extra.
+### Models
 
-A hook is a module that implements the `PetstoreClient.CallHook` behaviour, or `{module, opts}`, which is called as `module.start(info, headers, opts)`. `info` is a `CallInfo` with `operation_id` (exactly as the spec writes it), `method`, `url_template` (the spec path, for example `/items/{id}`), `url` (without query string and fragment), `server_address` (the host, lower-case, without port or IPv6 brackets) and `clock` (the clock the client was built with). `headers` is the final set of request headers: defaults, call headers, authentication, cookies and trace context are already in it. `start` returns the headers to send and a state, or `nil` for no change and nothing to observe. When the state is not `nil`, `finish(state, outcome)` is called once the call has ended. `outcome` is a `CallOutcome` with `status_code` (0 when no response arrived), `headers` (a `ResponseHeaders`, `nil` when no response arrived), `error` (the very error the caller receives, or `nil`) and `duration` (the time from the start of the call to its end, on the client's clock). Set the hook with the `call_hook:` option of `Configuration.new/1` or of the client, and use `CallHook.chain([first, second])` to run several: they start in the order given and finish in the reverse order.
+A model is a struct, and a struct never changes in place. Make a changed copy with the update syntax, `%{model | name: "new"}`, which leaves the original as it was.
 
-`start` runs once per operation call, however many times the transport sends the request, and `finish` runs exactly once on every way the call can end. A header the hook sets is on every send of the call, and the fresh credentials of the one replay after a 401 still replace a header of the same name. An error raised by `start` reaches the caller unchanged and nothing is sent. An error raised by `finish` is swallowed. The hook runs above the transport, so it also runs when you supply your own, and it runs inline in the calling process, so it must not block. Headers are a plain map: reuse the spelling of an existing name to replace it.
+### Closing the client
 
-```elixir file
-defmodule TenantHook do
-  @behaviour PetstoreClient.CallHook
-
-  @impl true
-  def start(_info, headers), do: {Map.put(headers, "X-Tenant", "a"), nil}
-
-  @impl true
-  def finish(_state, _outcome), do: :ok
-end
-
-defmodule TenantClient do
-  def build do
-    PetstoreClient.Client.with_token("https://api.example.com", "token", nil, call_hook: TenantHook)
-  end
-end
-```
-
-#### OpenTelemetry
-
-This SDK ships no OpenTelemetry adapter and the SDK itself depends on no OpenTelemetry package: the Elixir OpenTelemetry metrics API is not stable yet, so the same hook is shown as a recipe instead. It records one span per call, named with the operation id, of kind client, with `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (the status code as text for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). It also records the counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`, taken from the outcome's `duration`) with the same attributes, under an instrumentation scope named after the package and carrying its version. It injects the `traceparent` header itself, so the span sent to the server is the client span. Add `opentelemetry_api` and `opentelemetry_api_experimental` to your own `mix.exs`; without an OpenTelemetry SDK it does nothing. The module at the end of the recipe passes it as the `call_hook`.
-
-```elixir file
-defmodule TelemetryCallHook do
-  @moduledoc """
-  A call hook that records one span, one request count and one duration per
-  call. It needs `opentelemetry_api` and `opentelemetry_api_experimental` in
-  your own `mix.exs`, and records nothing until an OpenTelemetry SDK runs.
-
-  Pass it as `{TelemetryCallHook, tracer: tracer, meter: meter}` to use a
-  tracer and a meter other than the global ones.
-  """
-
-  @behaviour PetstoreClient.CallHook
-
-  @scope_name :petstore_client
-  @scope_version "2.4.1"
-
-  @impl true
-  def start(info, headers), do: start(info, headers, [])
-
-  @impl true
-  def start(info, headers, opts) do
-    tracer =
-      Keyword.get_lazy(opts, :tracer, fn ->
-        :opentelemetry.get_tracer(@scope_name, @scope_version, :undefined)
-      end)
-
-    meter =
-      Keyword.get_lazy(opts, :meter, fn ->
-        :opentelemetry_experimental.get_meter(
-          :opentelemetry.instrumentation_scope(@scope_name, @scope_version, :undefined)
-        )
-      end)
-
-    attributes = %{
-      "http.request.method" => info.method,
-      "url.template" => info.url_template,
-      "server.address" => info.server_address
-    }
-
-    span =
-      :otel_tracer.start_span(tracer, info.operation_id, %{
-        kind: :client,
-        attributes: attributes
-      })
-
-    # The hook writes the traceparent itself, so the request names the client span.
-    headers =
-      :otel_propagator_text_map.inject_from(
-        :otel_tracer.set_current_span(:otel_ctx.get_current(), span),
-        :opentelemetry.get_text_map_injector(),
-        headers,
-        fn key, value, carrier -> Map.put(carrier, key, value) end
-      )
-
-    {headers, %{span: span, meter: meter, attributes: attributes}}
-  end
-
-  @impl true
-  def finish(state, outcome) do
-    failure = error_type(outcome)
-
-    attributes =
-      state.attributes
-      |> then(fn attributes ->
-        if outcome.status_code > 0,
-          do: Map.put(attributes, "http.response.status_code", outcome.status_code),
-          else: attributes
-      end)
-      |> then(fn attributes ->
-        if failure, do: Map.put(attributes, "error.type", failure), else: attributes
-      end)
-
-    :otel_span.set_attributes(
-      state.span,
-      Map.take(attributes, ["http.response.status_code", "error.type"])
-    )
-
-    if failure, do: :otel_span.set_status(state.span, :opentelemetry.status(:error, failure))
-    :otel_span.end_span(state.span)
-
-    seconds = outcome.duration.second + elem(outcome.duration.microsecond, 0) / 1_000_000
-
-    context = :otel_ctx.get_current()
-    :otel_counter.create(state.meter, :"http.client.request.count", %{unit: :"{request}"})
-    :otel_counter.add(context, state.meter, :"http.client.request.count", 1, attributes)
-    :otel_histogram.create(state.meter, :"http.client.request.duration", %{unit: :s})
-
-    :otel_histogram.record(
-      context,
-      state.meter,
-      :"http.client.request.duration",
-      seconds,
-      attributes
-    )
-
-    :ok
-  end
-
-  defp error_type(%{status_code: status}) when status >= 400, do: Integer.to_string(status)
-  defp error_type(%{error: nil}), do: nil
-  defp error_type(%{error: %PetstoreClient.Errors.NetworkTimeoutException{}}), do: "timeout"
-  defp error_type(%{error: %PetstoreClient.Errors.NetworkException{}}), do: "network_error"
-  defp error_type(%{error: %PetstoreClient.Errors.StreamException{}}), do: "network_error"
-
-  defp error_type(%{error: %PetstoreClient.Errors.SerializationException{}}),
-    do: "serialization_error"
-
-  defp error_type(%{error: {:exit, _reason}}), do: "cancelled"
-  defp error_type(_outcome), do: "_OTHER"
-end
-
-defmodule TelemetryClient do
-  def build do
-    PetstoreClient.Client.with_token("https://api.example.com", "token", nil, call_hook: TelemetryCallHook)
-  end
-end
-```
+`PetstoreClient.Client.close(client)` closes the client, and closing it twice does nothing more. The client is marked closed at once, so a call that starts afterwards fails with `RuntimeError`. A call already in flight finishes, retries included, and the connections the SDK created are released when the last one ends. Streams that are still open are cancelled. The SDK never closes a Req `:adapter` you supplied.
 
 ### Response compression
 
@@ -598,25 +579,72 @@ The SDK sends `Accept-Encoding` for the codecs it can decode (`gzip` and `deflat
 
 To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.new(content_decoders: [{"zstd", &:ezstd.decompress/1}])`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
 
+### Logging
+
+The SDK writes no logs. To log requests, wrap a call, or give `TransportOptions` a Req `:adapter` or step through `req_options`.
+
+### Configuration and transport options
+
+`Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
+
 ### Versioning
 
-The package follows semantic versioning: a new operation or field is a minor release, a removed or renamed one is a major release, and a deprecated operation is marked `@deprecated` before it goes. The Elixir floor is the oldest release that still gets security fixes (1.17 today) and moves up when that release reaches end of life.
+The version of this package is `2.4.1`. It is the version the generator was given and is not derived from the API document, so raise it when you generate from a changed document. The package follows semantic versioning: the clients, the options, the models and the errors are its public API. The oldest supported runtime is under Requirements, and it moves up when that release reaches its end of life.
 
-### Models are immutable
+## Development
 
-A model is a struct, and a struct never changes in place. Make a changed copy with the update syntax, `%{model | name: "new"}`, which leaves the original as it was.
+The package has a `Makefile` with a target for each step below.
 
-### Behaviours that differ from what you may expect
+### Build
 
-- An optional property that is absent and a property that is `null` both decode to `nil`; the model cannot tell them apart. A required property that is also nullable must be present, and an explicit `null` is kept. A required nullable query parameter is kept the same way: when its value is `nil` the key is still sent, with an empty value (`?key=`).
-- An enum value or a discriminator value the SDK does not know raises a `SerializationException` instead of passing through, so a spec that is out of date fails loudly.
-- A response header that repeats keeps every line as its own value, and nothing is joined. `ResponseHeaders.get(headers, name)` returns the first value, or `nil` when the header is absent, and `ResponseHeaders.get_all(headers, name)` returns every value in order, `[]` when absent. A `Set-Cookie` whose `Expires` date contains a comma comes back intact through `get_all`.
-- A request body (except a raw binary upload, which is a `BodySource`) and a JSON, text or form response body are held in memory. A binary, JSON Lines or server-sent events response is a stream (see the Streaming section).
-- `Configuration` (the base URL and the headers of API calls) and `TransportOptions` (proxy, TLS, timeouts, retries) stay separate structs on purpose: the first describes the API, the second the connection.
+```bash
+mix deps.get && mix compile
+```
+
+### Test
+
+```bash
+mix test
+```
+
+### Format and lint
+
+```bash
+mix format
+```
+
+```bash
+mix credo --strict
+```
+
+```bash
+mix dialyzer
+```
+
+### Dependency audit
+
+```bash
+mix hex.audit
+```
+
+### Package
+
+- Name: `petstore_client`
+- Version: `2.4.1`
+- License: Apache-2.0
+- Authors: Ada Lovelace, Grace Hopper
+- Repository: <https://example.com/acme/petstore-client>
+- Homepage: <https://example.com/petstore>
+- Documentation: <https://example.com/petstore/docs>
+- Issue tracker: <https://example.com/acme/petstore-client/issues>
+
+## Platform notes
+
+A request body (except a raw binary upload, which is a `BodySource`) and a JSON, text or form response body are held in memory. A binary, JSON Lines or server-sent events response is a stream (see Streaming).
 
 ## Caveats
 
-### Decimal / `format: number` precision
+### Decimal precision
 
 `format: decimal` values are `Decimal.t()` from the `decimal` package.
 Their digits are read from the JSON text without passing through a
@@ -636,24 +664,17 @@ other money-typed fields typed that way.
 `format: int64` is unaffected — Elixir integers are arbitrary-precision
 and represent the full 64-bit range without loss.
 
-## Not supported
+### Optional and nullable
 
-### Webhooks and callbacks
+A property that is optional and a property that is nullable are both `nil`, so a missing key and an explicit `null` read the same once decoded, and neither is written back. A property that is required and nullable must be present when decoding and is always written, as `null` when it has no value. A required nullable query parameter is kept the same way: when its value is `nil` the key is still sent, with an empty value (`?key=`).
 
-This SDK is **client → server** only. Spec entries describing
-server-initiated calls — OAS 3.1 top-level `webhooks` and OAS 3.0
-per-operation `callbacks` — are intentionally skipped during code
-generation. If you need to receive webhook deliveries, write the
-handler yourself and use this SDK only to deserialize the incoming
-payload (e.g. by reusing the relevant request-body model).
+### Unknown enum values and discriminators
 
-### Conditional-required validation (`dependentRequired` / `dependentSchemas`)
+An enum value the document does not list, and a discriminator value that maps to no schema, fail loudly with `SerializationException` when a response is decoded. They are never replaced by a default or kept as a raw value, so generate the SDK again when the API adds a value.
 
-JSON Schema 2019-09 keywords for "if field X is present, field Y is
-also required" are **not enforced** by this SDK. No mainstream
-OpenAPI client codegen implements them. The server is the authoritative
-validator; if you want client-side checking, plug in a JSON Schema
-validator library for your language.
+### Response headers
+
+Every line of a header the server repeats is kept as its own value, in the order received, and nothing is joined. Names match without regard to case. `ResponseHeaders.get(headers, name)` returns the first value and `ResponseHeaders.get_all(headers, name)` returns every value, so a `Set-Cookie` whose `Expires` contains a comma comes back intact.
 
 ### Schema constraints
 
@@ -673,6 +694,37 @@ enumeration order, not sorted.
 
 Constraint validation can be turned on with the `validate_constraints` configuration option, which is off by default. The SDK then checks every request body against the `minLength`, `maxLength`, `pattern`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`, `minItems`, `maxItems`, `minProperties` and `maxProperties` keywords of its schema and of the models it holds before the request is sent, and refuses a body that breaks one with an argument error such as `Invalid request body: label must be at least 2 characters long`. Responses are never checked, and a pattern the regular expression engine cannot compile is not enforced.
 
+## Not supported
+
+### Webhooks and callbacks
+
+This SDK is **client → server** only. Spec entries describing
+server-initiated calls — OAS 3.1 top-level `webhooks` and OAS 3.0
+per-operation `callbacks` — are intentionally skipped during code
+generation. If you need to receive webhook deliveries, write the
+handler yourself and use this SDK only to deserialize the incoming
+payload (e.g. by reusing the relevant request-body model).
+
+### XML bodies and `nodeType`
+
+Request and response bodies in `application/xml` and the `xml` keywords of a schema (`name`, `attribute`, `wrapped`, `nodeType`) are not generated. An operation that declares only XML has no usable body in this SDK, so encode and decode the XML yourself.
+
+### Link Objects
+
+OpenAPI Link Objects are ignored. Make the follow-up call yourself.
+
+### Mutual TLS security schemes
+
+`mutualTLS` security schemes produce no authenticator. Configure the client certificate on your own Req options and pass it as described under Custom HTTP client.
+
+### Conditional-required validation (`dependentRequired` / `dependentSchemas`)
+
+JSON Schema 2019-09 keywords for "if field X is present, field Y is
+also required" are **not enforced** by this SDK. No mainstream
+OpenAPI client codegen implements them. The server is the authoritative
+validator; if you want client-side checking, plug in a JSON Schema
+validator library for your language.
+
 ### SOCKS proxies
 
 The `proxy:` option of `TransportOptions.new/1` accepts only `http://` and `https://` URLs.
@@ -682,11 +734,6 @@ require enabling extra dependencies / feature flags on the underlying
 HTTP library in every one of the 12 SDKs we generate, with non-trivial
 API divergence; we explicitly chose not to. If you need SOCKS, route
 through a local HTTP-CONNECT bridge or configure it at the OS level.
-
-### XML bodies, Link Objects and mutual TLS
-
-XML request and response bodies (including `xml` `nodeType` annotations),
-OpenAPI Link Objects and `mutualTLS` security schemes are not generated.
 
 ### `LICENSE` file is not auto-emitted
 
