@@ -347,7 +347,7 @@ test('every SDK class autoloads from its own file in a fresh process', function 
 })->group('langphp041');
 
 test('the README names the environment variable of every credential', function (): void {
-    $readme = (string) file_get_contents(dirname(__DIR__) . '/README.md');
+    $readme = (string) file_get_contents(__DIR__ . '/../README.md');
 
 {{#decided.clientSecuritySchemeEnvVars}}
     expect($readme)->toContain('`{{envName}}`');

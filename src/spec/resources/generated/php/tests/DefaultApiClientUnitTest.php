@@ -2026,7 +2026,7 @@ test('same origin redirect keeps sensitive headers', function (string $start, st
 test('a response compressed with an uninstalled codec raises an error not the encoded body', function (string $encoding, string $library): void {
     /* A fresh process with the decoder disabled sees what an installation without the extension
      * sees, whether or not this one has it. */
-    $code = 'require ' . var_export(dirname(__DIR__) . '/vendor/autoload.php', true) . ';'
+    $code = 'require ' . var_export(__DIR__ . '/../vendor/autoload.php', true) . ';'
         . ' $response = new \\' . MockResponse::class . "('encoded-bytes', ['http_code' => 200,"
         . " 'response_headers' => ['Content-Encoding' => '$encoding']]);"
         . ' $client = new \\' . StubbedDefaultApiClient::class . '(new \\' . MockHttpClient::class . '($response));'

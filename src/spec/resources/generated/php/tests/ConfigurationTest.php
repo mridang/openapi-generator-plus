@@ -347,7 +347,7 @@ test('every SDK class autoloads from its own file in a fresh process', function 
 })->group('langphp041');
 
 test('the README names the environment variable of every credential', function (): void {
-    $readme = (string) file_get_contents(dirname(__DIR__) . '/README.md');
+    $readme = (string) file_get_contents(__DIR__ . '/../README.md');
 
     expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME`');
     expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD`');
