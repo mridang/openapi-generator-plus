@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.swift;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.ModelSentence;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -84,18 +85,13 @@ public final class SwiftModelView {
         return model.classname;
     }
 
-    private boolean described() {
-        return OptionalBlock.isSet(model.description);
-    }
-
-    /** The description as comment text, when the schema has one. */
-    public List<String> descriptions() {
-        return OptionalBlock.of(described() ? comment.apply(model.description) : null);
-    }
-
-    /** One item when the schema has no description, for the default sentence. */
-    public List<Boolean> undescribed() {
-        return when(!described());
+    /** What the comment of the type says: its description, or the sentence of its kind. */
+    public String docLine() {
+        if (!OptionalBlock.isSet(model.description)) {
+            return (oneOfs().isEmpty() ? ModelSentence.of(decided()) : ModelSentence.ONE_OF).about(model.classname);
+        }
+        final String text = comment.apply(model.description);
+        return enumerations().isEmpty() ? model.classname + " " + text : text;
     }
 
     /** One item when the schema is deprecated. */

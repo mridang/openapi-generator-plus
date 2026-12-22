@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Default do
   @moduledoc """
-  Model for Default.
+  Default is a model class generated from the OpenAPI schema.
 
   """
 

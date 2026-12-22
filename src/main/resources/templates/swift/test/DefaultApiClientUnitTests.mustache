@@ -972,10 +972,10 @@ import FoundationNetworking
     @Test("sensitive header names includes api key header names")
     func testSensitiveHeaderNamesIncludesApiKeyHeaderNames() {
         let lowered = Set(DefaultApiClient.sensitiveRedirectHeaders.map { $0.lowercased() })
-        {{#swiftClient.apiKeyHeaders}}
-        #expect(lowered.contains("{{{lowerLiteral}}}"),
+        {{#decided.clientApiKeyHeaderLiterals}}
+        #expect(lowered.contains("{{{.}}}"),
             "spec apiKey header must be on the strip-list")
-        {{/swiftClient.apiKeyHeaders}}
+        {{/decided.clientApiKeyHeaderLiterals}}
     }
     {{/decided.clientWhen.hasApiKeyHeaderNames}}
 

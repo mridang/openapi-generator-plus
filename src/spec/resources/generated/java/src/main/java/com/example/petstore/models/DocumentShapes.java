@@ -22,7 +22,7 @@ public class DocumentShapes {
 
   /** Allowed values for the {@code signers} property. */
   public enum SignersEnum {
-    /** The {@code "email"} value. */
+    /** Represents the value "email". */
     EMAIL("email");
 
     private final String value;
@@ -71,9 +71,9 @@ public class DocumentShapes {
 
   /** Allowed values for the {@code mode} property. */
   public enum ModeEnum {
-    /** The {@code "on"} value. */
+    /** Represents the value "on". */
     ON("on"),
-    /** The {@code "off"} value. */
+    /** Represents the value "off". */
     OFF("off");
 
     private final String value;
@@ -122,13 +122,13 @@ public class DocumentShapes {
 
   /** Allowed values for the {@code direction} property. */
   public enum DirectionEnum {
-    /** The {@code "ASC"} value. */
+    /** Represents the value "ASC". */
     ASC("ASC"),
-    /** The {@code "DESC"} value. */
+    /** Represents the value "DESC". */
     DESC("DESC"),
-    /** The {@code "asc"} value. */
+    /** Represents the value "asc". */
     ASC2("asc"),
-    /** The {@code "desc"} value. */
+    /** Represents the value "desc". */
     DESC2("desc");
 
     private final String value;

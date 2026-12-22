@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.TicketKeyProof do
   @moduledoc """
-  Model for TicketKeyProof.
+  TicketKeyProof is a model class generated from the OpenAPI schema.
 
   """
 

@@ -97,6 +97,6 @@ public class BasicAuthenticator : BaseAuthenticator
     /// </summary>
     public override string ToString()
     {
-        return $"{GetType().Name}(Host={_host}, Username={_username}, Password=***)";
+        return $"{GetType().Name}(Host={_host}, Username={_username}, Password={{secretPlaceholder}})";
     }
 }

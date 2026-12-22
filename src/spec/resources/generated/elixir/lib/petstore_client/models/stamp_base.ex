@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.StampBase do
   @moduledoc """
-  Model for StampBase.
+  StampBase is a model class generated from the OpenAPI schema.
 
   """
 

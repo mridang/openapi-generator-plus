@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Union type for TracingConfiguration.
+    # TracingConfiguration is a union type (oneOf).
     module TracingConfiguration
       class << self
         # List of class defined in oneOf (OpenAPI v3)

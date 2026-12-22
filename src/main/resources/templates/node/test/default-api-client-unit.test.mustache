@@ -1449,7 +1449,7 @@ describe('SENSITIVE_HEADER_NAMES allowlist', () => {
 
   /*
    * node-hardcoded-redirect-strip-list: the stripped set must be derived
-   * from the spec's apiKey-in-header security schemes ({{#apiKeyHeaderItems}}{{item.name}}{{separator}}{{/apiKeyHeaderItems}})
+   * from the spec's apiKey-in-header security schemes ({{#apiKeyHeaderItems}}{{{item.name}}}{{separator}}{{/apiKeyHeaderItems}})
    * rather than a hardcoded SaaS-provider list. Every apiKey-in-header
    * scheme this spec declares must be present; query/cookie apiKeys are NOT
    * header credentials and must be absent.
@@ -1466,7 +1466,7 @@ describe('SENSITIVE_HEADER_NAMES allowlist', () => {
     const own = fs.readFileSync(path.join(process.cwd(), 'test', 'default-api-client-unit.test.ts'), 'utf8');
     const listed = new RegExp('security schemes \\(([^)]*)\\)').exec(own);
 
-    expect(listed?.[1]).toBe([{{#apiKeyHeaderItems}}'{{item.name}}'{{separator}}{{/apiKeyHeaderItems}}].join(', '));
+    expect(listed?.[1]).toBe([{{#apiKeyHeaderItems}}'{{{item.nameLiteral}}}'{{separator}}{{/apiKeyHeaderItems}}].join(', '));
   });
 
   // bhv: langnode071
@@ -1617,7 +1617,7 @@ describe('cross-origin redirect strips API-key headers', () => {
       {
         Authorization: 'Bearer secret',
 {{#decided.clientApiKeyHeaderNames}}
-        '{{name}}': 'k-12345',
+        '{{{nameLiteral}}}': 'k-12345',
 {{/decided.clientApiKeyHeaderNames}}
         Cookie: 'session=xyz',
         'Proxy-Authorization': 'Basic abc',

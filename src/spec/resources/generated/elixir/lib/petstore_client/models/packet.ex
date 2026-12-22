@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Packet do
   @moduledoc """
-  Model for Packet.
+  Packet is a model class generated from the OpenAPI schema.
 
   """
 

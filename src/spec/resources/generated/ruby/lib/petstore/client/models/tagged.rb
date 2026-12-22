@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for Tagged.
+    # Tagged is a model class generated from the OpenAPI schema.
     class Tagged < Dry::Struct
       # Allowed values of the modes property.
       class ModesEnum

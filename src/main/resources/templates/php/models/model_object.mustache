@@ -271,7 +271,7 @@ class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} implements \Ds\Hasha
         $vars = get_object_vars($this);
         foreach ([{{#secrets}}'{{.}}', {{/secrets}}] as $name) {
             if (($vars[$name] ?? null) !== null) {
-                $vars[$name] = '***';
+                $vars[$name] = '{{secretPlaceholder}}';
             }
         }
 
@@ -291,7 +291,7 @@ class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} implements \Ds\Hasha
 {{#maskings}}
             $masked = in_array($name, [{{#secrets}}'{{.}}', {{/secrets}}], true);
             $parts[] = $name . '=' . ($masked && $value !== null
-                ? '***'
+                ? '{{secretPlaceholder}}'
                 : \{{invokerPackage}}\ObjectSerializer::describeValue($value));
 {{/maskings}}
 {{#unmasked}}

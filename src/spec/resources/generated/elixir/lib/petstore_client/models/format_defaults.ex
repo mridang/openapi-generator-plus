@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.FormatDefaults do
   @moduledoc """
-  Model for FormatDefaults.
+  FormatDefaults is a model class generated from the OpenAPI schema.
 
   """
 

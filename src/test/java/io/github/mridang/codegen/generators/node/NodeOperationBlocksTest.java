@@ -124,7 +124,8 @@ class NodeOperationBlocksTest {
         op.bodyParam = parameter("item");
         assertEquals(List.of(), view(op, Map.of()).get("bodyGuards"));
         op.bodyParam.required = true;
-        assertEquals(List.of(Map.of("name", "item")), view(op, Map.of()).get("bodyGuards"));
+        op.bodyParam.vendorExtensions.put("missingMessage", "no item");
+        assertEquals(List.of(Map.of("name", "item", "missingMessage", "no item")), view(op, Map.of()).get("bodyGuards"));
     }
 
     @Test

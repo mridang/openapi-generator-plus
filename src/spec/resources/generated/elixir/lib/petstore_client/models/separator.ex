@@ -18,16 +18,16 @@ defmodule PetstoreClient.Models.Separator do
 
   @typedoc "One of the allowed enum atoms for Separator."
   @type t :: :space_1 | :value_0040_0040 | :a_b | :a_b_2
-  @doc "Enum value `space_1`"
+  @doc "Represents the value \" \"."
   def space_1, do: :space_1
 
-  @doc "Enum value `value_0040_0040`"
+  @doc "Represents the value \"@@\"."
   def value_0040_0040, do: :value_0040_0040
 
-  @doc "Enum value `a_b`"
+  @doc "Represents the value \"a-b\"."
   def a_b, do: :a_b
 
-  @doc "Enum value `a_b_2`"
+  @doc "Represents the value \"a_b\"."
   def a_b_2, do: :a_b_2
 
   @doc "All allowed values as atoms."

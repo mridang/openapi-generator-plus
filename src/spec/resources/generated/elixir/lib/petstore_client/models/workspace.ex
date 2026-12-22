@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Workspace do
   @moduledoc """
-  Model for Workspace.
+  Workspace is a model class generated from the OpenAPI schema.
 
   """
 
@@ -20,10 +20,10 @@ defmodule PetstoreClient.Models.Workspace do
     @typedoc "One of the allowed enum atoms for Workspace.outcome."
     @type t :: :reserved_name | :invalid_profile
 
-    @doc "Enum value `reserved_name`"
+    @doc "Represents the value \"reserved_name\"."
     def reserved_name, do: :reserved_name
 
-    @doc "Enum value `invalid_profile`"
+    @doc "Represents the value \"invalid_profile\"."
     def invalid_profile, do: :invalid_profile
 
     @doc "All allowed values as atoms."

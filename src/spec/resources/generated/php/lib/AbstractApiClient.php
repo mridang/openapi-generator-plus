@@ -603,7 +603,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                             $lower = strtolower((string) $hname);
                             if (
                                 in_array($lower, static::SENSITIVE_HEADER_NAMES, true)
-                                || preg_match('/key|token|secret|auth|credential/', $lower) === 1
+                                || preg_match('/key|secret|token|auth|credential/', $lower) === 1
                                 || (
                                     $lower !== 'user-agent'
                                     && array_key_exists($lower, $defaultHeaderNames)

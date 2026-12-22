@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.SubmitTicketOptionsModel do
   @moduledoc """
-  Model for SubmitTicketOptionsModel.
+  SubmitTicketOptionsModel is a model class generated from the OpenAPI schema.
 
   """
 

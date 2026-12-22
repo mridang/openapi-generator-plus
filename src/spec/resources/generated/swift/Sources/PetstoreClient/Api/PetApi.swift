@@ -1459,7 +1459,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     }
     guard !options.xCorrelationId.isEmpty else {
       throw ConfigurationException.invalidArgument(
-        "Missing the required parameter 'xCorrelationId' when calling PetApi.getPetByName")
+        "Missing the required parameter 'X-Correlation-Id' when calling PetApi.getPetByName")
     }
 
     var path = "/pet/byName/{name}"
@@ -3186,7 +3186,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     }
     guard !options.url.isEmpty else {
       throw ConfigurationException.invalidArgument(
-        "Missing the required parameter 'url' when calling PetApi.registerPetWebhook")
+        "Missing the required parameter 'Url' when calling PetApi.registerPetWebhook")
     }
 
     var path = "/pet/{petId}/webhooks"

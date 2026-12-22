@@ -42,26 +42,35 @@ class CSharpResponseHeaderTest {
         assertEquals(List.of(true), header.when().getOrDefault("valueReads", java.util.List.of()));
         assertEquals(List.of(true), header.decided().when().getOrDefault("isString", java.util.List.of()));
         assertEquals(List.of(), header.decided().unless().getOrDefault("isString", java.util.List.of()));
-        assertEquals("header0", header.value());
+        assertEquals("header0", header.valueRead());
+        assertEquals(List.of(), header.itemReads());
     }
 
     @Test
     void eachKindHasItsOwnParse() {
         CodegenProperty property = typed("int");
         property.isInteger = true;
-        assertEquals(List.of(true), header(property).decided().when().getOrDefault("isInteger", java.util.List.of()));
+        assertEquals(tryParse("int", "AllowLeadingSign", "integer"), header(property).valueRead());
         property = typed("long");
         property.isLong = true;
-        assertEquals(List.of(true), header(property).decided().when().getOrDefault("isLong", java.util.List.of()));
+        assertEquals(tryParse("long", "AllowLeadingSign", "long"), header(property).valueRead());
         property = typed("double");
         property.isNumber = true;
-        assertEquals(List.of(true), header(property).decided().when().getOrDefault("isNumber", java.util.List.of()));
+        assertEquals(tryParse("double", "Float", "number"), header(property).valueRead());
         property = typed("bool");
         property.isBoolean = true;
-        assertEquals(List.of(true), header(property).decided().when().getOrDefault("isBoolean", java.util.List.of()));
+        assertEquals("header0 switch { \"true\" => true, \"false\" => false, _ => throw Invalid(\"X-Thing\", \"boolean\", header0) }",
+                header(property).valueRead());
         property = typed("DateTimeOffset");
         property.isDateTime = true;
-        assertEquals(List.of(true), header(property).decided().when().getOrDefault("isDateTime", java.util.List.of()));
+        assertEquals("OpenApi.ObjectSerializer.ParseDateTimeOrNull(header0)"
+                + " ?? throw Invalid(\"X-Thing\", \"date-time\", header0)", header(property).valueRead());
+    }
+
+    private static String tryParse(String type, String style, String kind) {
+        return type + ".TryParse(header0, System.Globalization.NumberStyles." + style
+                + ", System.Globalization.CultureInfo.InvariantCulture, out " + type
+                + " header0Value) ? header0Value : throw Invalid(\"X-Thing\", \"" + kind + "\", header0)";
     }
 
     @Test
@@ -73,7 +82,9 @@ class CSharpResponseHeaderTest {
         final CSharpResponseHeader header = header(property);
         assertEquals(List.of(true), header.when().getOrDefault("listReads", java.util.List.of()));
         assertEquals(List.of(), header.when().getOrDefault("valueReads", java.util.List.of()));
-        assertEquals("item", header.value());
+        assertEquals(List.of("int.TryParse(item, System.Globalization.NumberStyles.AllowLeadingSign,"
+                + " System.Globalization.CultureInfo.InvariantCulture, out int header0Value) ? header0Value"
+                + " : throw Invalid(\"X-Thing\", \"integer\", item)"), header.itemReads());
     }
 
     @Test

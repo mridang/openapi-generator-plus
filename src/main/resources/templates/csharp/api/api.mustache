@@ -349,7 +349,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#vendorExtensions.cs.when.emptyGuards}}
         if (string.IsNullOrEmpty({{paramName}}))
         {
-            throw new ArgumentException("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}", nameof({{paramName}}));
+            throw new ArgumentException("{{{vendorExtensions.missingMessage}}}", nameof({{paramName}}));
         }
 {{/vendorExtensions.cs.when.emptyGuards}}
 {{/pathParams}}

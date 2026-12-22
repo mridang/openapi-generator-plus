@@ -26,11 +26,11 @@ public class Defaults {
 
   /** Allowed values for the {@code mode} property. */
   public enum ModeEnum {
-    /** The {@code "low"} value. */
+    /** Represents the value "low". */
     LOW("low"),
-    /** The {@code "medium"} value. */
+    /** Represents the value "medium". */
     MEDIUM("medium"),
-    /** The {@code "high"} value. */
+    /** Represents the value "high". */
     HIGH("high");
 
     private final String value;
@@ -79,11 +79,11 @@ public class Defaults {
 
   /** Allowed values for the {@code modes} property. */
   public enum ModesEnum {
-    /** The {@code "low"} value. */
+    /** Represents the value "low". */
     LOW("low"),
-    /** The {@code "medium"} value. */
+    /** Represents the value "medium". */
     MEDIUM("medium"),
-    /** The {@code "high"} value. */
+    /** Represents the value "high". */
     HIGH("high");
 
     private final String value;

@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Reading do
   @moduledoc """
-  Model for Reading.
+  Reading is a model class generated from the OpenAPI schema.
 
   """
 

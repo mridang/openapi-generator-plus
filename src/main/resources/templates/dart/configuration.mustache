@@ -59,7 +59,7 @@ class Configuration {
   @override
   String toString() {
     final shown = _defaultHeaders.map(
-      (name, value) => MapEntry(name, _isSecretHeader(name) ? '***' : value),
+      (name, value) => MapEntry(name, _isSecretHeader(name) ? '{{secretPlaceholder}}' : value),
     );
     return 'Configuration(baseUrl: $baseUrl, defaultHeaders: $shown)';
   }

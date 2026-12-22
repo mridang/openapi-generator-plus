@@ -25,11 +25,11 @@ public class Allowance {
 
   /** Allowed values for the {@code grade} property. */
   public enum GradeEnum {
-    /** The {@code 1} value. */
+    /** Represents the value 1. */
     NUMBER_1(1),
-    /** The {@code 2} value. */
+    /** Represents the value 2. */
     NUMBER_2(2),
-    /** The {@code 3} value. */
+    /** Represents the value 3. */
     NUMBER_3(3);
 
     private final int value;
@@ -78,11 +78,11 @@ public class Allowance {
 
   /** Allowed values for the {@code offset} property. */
   public enum OffsetEnum {
-    /** The {@code -1} value. */
+    /** Represents the value -1. */
     NUMBER_MINUS_1(-1),
-    /** The {@code 0} value. */
+    /** Represents the value 0. */
     NUMBER_0(0),
-    /** The {@code 1} value. */
+    /** Represents the value 1. */
     NUMBER_1(1);
 
     private final int value;
@@ -131,11 +131,11 @@ public class Allowance {
 
   /** Allowed values for the {@code weight} property. */
   public enum WeightEnum {
-    /** The {@code 0.5D} value. */
+    /** Represents the value 0.5D. */
     NUMBER_0_DOT_5(0.5D),
-    /** The {@code 1.0D} value. */
+    /** Represents the value 1.0D. */
     NUMBER_1_DOT_0(1.0D),
-    /** The {@code 2.5D} value. */
+    /** Represents the value 2.5D. */
     NUMBER_2_DOT_5(2.5D);
 
     private final double value;
@@ -184,7 +184,7 @@ public class Allowance {
 
   /** Allowed values for the {@code confirmed} property. */
   public enum ConfirmedEnum {
-    /** The {@code true} value. */
+    /** Represents the value true. */
     TRUE_VALUE(true);
 
     private final boolean value;

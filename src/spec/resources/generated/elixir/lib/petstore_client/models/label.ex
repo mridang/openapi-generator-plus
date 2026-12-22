@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Label do
   @moduledoc """
-  Model for Label.
+  Label is a model class generated from the OpenAPI schema.
 
   """
 

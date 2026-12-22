@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Error do
   @moduledoc """
-  Model for Error.
+  Error is a model class generated from the OpenAPI schema.
 
   """
 

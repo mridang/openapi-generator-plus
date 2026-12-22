@@ -109,7 +109,7 @@ func (a *DigestAuthenticator) Host() string {
 // String returns a string representation that redacts the password so
 // credentials never leak into logs or stack traces (matching the other SDKs).
 func (a DigestAuthenticator) String() string {
-	return fmt.Sprintf("DigestAuthenticator{host: %q, username: %q, password: ***}", a.host, a.username)
+	return fmt.Sprintf("DigestAuthenticator{host: %q, username: %q, password: {{secretPlaceholder}}}", a.host, a.username)
 }
 
 // GoString redacts the same secrets for the %#v verb.

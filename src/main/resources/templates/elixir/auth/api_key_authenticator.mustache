@@ -23,7 +23,7 @@ defmodule {{moduleName}}.Auth.ApiKeyAuthenticator do
     def inspect(auth, opts), do: Inspect.Any.inspect(%{auth | api_key: mask(auth.api_key)}, opts)
 
     defp mask(nil), do: nil
-    defp mask(_secret), do: "***"
+    defp mask(_secret), do: "{{secretPlaceholder}}"
   end
 
   @doc """

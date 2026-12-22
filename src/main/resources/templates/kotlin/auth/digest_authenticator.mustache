@@ -158,7 +158,7 @@ open class DigestAuthenticator internal constructor(
      * @return a redacted string representation
      */
     override fun toString(): String =
-        "${this::class.simpleName}(host=$host, username=$username, password=***)"
+        "${this::class.simpleName}(host=$host, username=$username, password={{secretPlaceholder}})"
 
     private class Challenge(
         val realm: String,

@@ -20,7 +20,7 @@ require_relative 'tier'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for Subscription.
+    # Subscription is a model class generated from the OpenAPI schema.
     class Subscription < Dry::Struct
       # Allowed values of the interval property.
       class IntervalEnum

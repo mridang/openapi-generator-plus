@@ -256,7 +256,7 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator implements 
         return [
             'host' => $this->host,
             'clientId' => $this->clientId,
-            'clientSecret' => '***',
+            'clientSecret' => '{{secretPlaceholder}}',
             'authorizationUrl' => $this->authorizationUrl,
             'tokenUrl' => $this->tokenUrl,
             'refreshUrl' => $this->refreshUrl,

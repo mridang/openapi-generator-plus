@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.NumberChoice do
   @moduledoc """
-  Model for NumberChoice.
+  NumberChoice is a model class generated from the OpenAPI schema.
 
   """
 

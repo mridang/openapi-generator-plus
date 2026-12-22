@@ -5,6 +5,7 @@ import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.ModelSentence;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -83,35 +84,10 @@ public final class GoModelView {
         return !decided.positional() && decided.inclusiveUnion();
     }
 
-    /** The description of the model as a comment, when it has one. */
-    public List<String> descriptions() {
-        return OptionalBlock.of(isSet(model.description) ? doc.comment(model.description) : null);
-    }
-
-    /** One item when the model has no description, for the generated sentence. */
-    public boolean undescribed() {
-        return !isSet(model.description);
-    }
-
-    /** The summary an enumeration's comment states: its description, or the generated sentence. */
-    public String enumSummary() {
-        return String.join("", descriptions()) + (undescribed() ? "is an enumeration of allowed values." : "");
-    }
-
-    /** The comment line a model class without a description gets, as a list of one line or none. */
-    public List<String> objectNotes() {
-        return undescribed() ? List.of("// " + model.classname + " is a model class generated from the OpenAPI schema.")
-                : List.of();
-    }
-
-    /** The comment line a union without a description gets, when it is a oneOf union. */
-    public List<String> oneOfNotes() {
-        return undescribed() ? List.of("// " + model.classname + " is a union type (oneOf).") : List.of();
-    }
-
-    /** The comment line a union without a description gets, when it is an anyOf union. */
-    public List<String> anyOfNotes() {
-        return undescribed() ? List.of("// " + model.classname + " is a union type (anyOf).") : List.of();
+    /** What the comment of the model says: its description after its name, or the sentence of its kind. */
+    public String docLine() {
+        return isSet(model.description) ? model.classname + " " + doc.comment(model.description)
+                : (bases() ? ModelSentence.ONE_OF : ModelSentence.of(decided)).about(model.classname);
     }
 
     /** The comment lines that say what the model does with keys it does not declare, in the order they are printed. */
@@ -312,12 +288,20 @@ public final class GoModelView {
         private final String name;
         private final String literal;
         private final List<String> docs;
+        private final String valueNote;
 
         Member(String name, String literal, @javax.annotation.Nullable String text, DocText doc) {
             this.name = name;
             this.literal = literal;
             this.docs = OptionalBlock.of(isSet(text)
                     ? doc.line(DocText.Unescape.DOUBLE_QUOTED.apply(Objects.requireNonNull(text))) : null);
+            final String sentence = ModelSentence.aboutValue(DocText.Escape.BLOCK_END.apply(literal));
+            this.valueNote = Character.toLowerCase(sentence.charAt(0)) + sentence.substring(1);
+        }
+
+        /** What the block comment of a member without a description says after its name. */
+        public String valueNote() {
+            return valueNote;
         }
 
         public String name() {

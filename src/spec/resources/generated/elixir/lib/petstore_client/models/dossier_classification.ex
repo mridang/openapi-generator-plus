@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.DossierClassification do
   @moduledoc """
-  Model for DossierClassification.
+  DossierClassification is a model class generated from the OpenAPI schema.
 
   """
 
@@ -20,10 +20,10 @@ defmodule PetstoreClient.Models.DossierClassification do
     @typedoc "One of the allowed enum atoms for DossierClassification.$template."
     @type t :: :confidential | :open
 
-    @doc "Enum value `confidential`"
+    @doc "Represents the value \"confidential\"."
     def confidential, do: :confidential
 
-    @doc "Enum value `open`"
+    @doc "Represents the value \"open\"."
     def open, do: :open
 
     @doc "All allowed values as atoms."

@@ -417,11 +417,11 @@ public class ApiException : {{rootErrorClassName}}
                 IReadOnlyList<string> lines = headers.GetValues(name);
                 if (string.Equals(name, "set-cookie", StringComparison.OrdinalIgnoreCase))
                 {
-                    shown[name] = lines.Select(_ => "***").ToArray();
+                    shown[name] = lines.Select(_ => "{{secretPlaceholder}}").ToArray();
                 }
                 else
                 {
-                    shown[name] = IsSensitiveHeader(name) ? "***" : string.Join(", ", lines);
+                    shown[name] = IsSensitiveHeader(name) ? "{{secretPlaceholder}}" : string.Join(", ", lines);
                 }
             }
             rendered

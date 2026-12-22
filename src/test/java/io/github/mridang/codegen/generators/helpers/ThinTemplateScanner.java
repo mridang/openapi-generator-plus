@@ -26,8 +26,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -73,8 +71,6 @@ public final class ThinTemplateScanner {
           "decided.");
   private static final Set<String> FLAG_BLOCKS = Set.of("clientWhen", "clientUnless", "when", "unless", "opt");
   private static final Set<String> SCOPES = Set.of("decided", "vendorExtensions.decided");
-  private static final Pattern TAG =
-      Pattern.compile("\\{\\{\\{\\s*(.*?)\\s*}}}|\\{\\{\\s*([#^/>!&=]?)(.*?)\\s*}}", Pattern.DOTALL);
 
   private final Set<String> decided;
   private final Set<String> decidedLists;
@@ -214,35 +210,71 @@ public final class ThinTemplateScanner {
     return counts;
   }
 
+  /**
+   * One tag of a template.
+   *
+   * @param kind the sigil of the tag, or {@code v} for a value written with two or three braces
+   * @param name what the tag names, without the white space around it
+   */
+  record Tag(char kind, String name) {}
+
+  /**
+   * The tags of a template in order, read as the template engine reads them: a tag that meets an
+   * opening brace before it closes is text, and the search starts again at that brace. Code of the
+   * generated language such as {@code [][]byte{{}, x}} is therefore no tag. A comment is the one tag
+   * that may hold an opening brace.
+   */
+  static List<Tag> tags(String template) {
+    final List<Tag> tags = new ArrayList<>();
+    int at = template.indexOf("{{");
+    while (at >= 0) {
+      final boolean triple = template.startsWith("{", at + 2);
+      final int body = at + (triple ? 3 : 2);
+      final int close = template.indexOf(triple ? "}}}" : "}}", body);
+      final int brace = template.indexOf('{', body);
+      final boolean comment = template.startsWith("!", body);
+      if (close < 0) {
+        at = brace < 0 ? -1 : template.indexOf("{{", brace);
+      } else if (!comment && brace >= 0 && brace < close) {
+        at = template.startsWith("{", brace + 1) ? brace : template.indexOf("{{", brace + 1);
+      } else {
+        tags.add(tag(template.substring(body, close).strip(), triple));
+        at = template.indexOf("{{", close + (triple ? 3 : 2));
+      }
+    }
+    return tags;
+  }
+
+  private static Tag tag(String text, boolean triple) {
+    final char sigil = text.isEmpty() || triple ? VALUE : text.charAt(0);
+    return switch (sigil) {
+      case '#', '^', '/', '>', '!', '=' -> new Tag(sigil, text.substring(1).strip());
+      case '&' -> new Tag(VALUE, text.substring(1).strip());
+      default -> new Tag(VALUE, text);
+    };
+  }
+
   @Nullable
   private static Node parse(String template) {
     final Node root = new Node('#', "");
     final Deque<Node> open = new ArrayDeque<>();
     open.push(root);
-    final Matcher m = TAG.matcher(template);
-    while (m.find()) {
+    for (final Tag tag : tags(template)) {
       final Node top = java.util.Objects.requireNonNull(open.peek());
-      if (m.group(1) != null) {
-        top.children.add(new Node(VALUE, m.group(1)));
-        continue;
-      }
-      final String sigil = m.group(2);
-      final String name = m.group(3).strip();
-      switch (sigil.isEmpty() ? VALUE : sigil.charAt(0)) {
+      switch (tag.kind()) {
         case '#', '^' -> {
-          final Node section = new Node(sigil.charAt(0), name);
+          final Node section = new Node(tag.kind(), tag.name());
           top.children.add(section);
           open.push(section);
         }
         case '/' -> {
-          if (open.size() < 2 || !top.name.equals(name)) {
+          if (open.size() < 2 || !top.name.equals(tag.name())) {
             return null;
           }
           open.pop();
         }
-        case '>' -> top.children.add(new Node('>', name));
         case '!', '=' -> {}
-        default -> top.children.add(new Node(VALUE, name));
+        default -> top.children.add(new Node(tag.kind(), tag.name()));
       }
     }
     return open.size() == 1 ? root : null;

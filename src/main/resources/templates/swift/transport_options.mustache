@@ -529,7 +529,7 @@ extension TransportOptions: CustomStringConvertible, CustomDebugStringConvertibl
         if let proxy = proxy {
             var parts = URLComponents(url: proxy, resolvingAgainstBaseURL: false)
             if parts?.password != nil {
-                parts?.password = "***"
+                parts?.password = "{{secretPlaceholder}}"
             }
             shownProxy = parts?.string ?? proxy.absoluteString
         }

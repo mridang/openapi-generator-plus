@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Union type for DossierEither.
+    # DossierEither is a union type (anyOf).
     module DossierEither
       # Composite returned by DossierEither.build when an anyOf payload
       # satisfies MORE THAN ONE variant at once.

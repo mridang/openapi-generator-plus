@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.ApprovedAdoption do
   @moduledoc """
-  Model for ApprovedAdoption.
+  ApprovedAdoption is a model class generated from the OpenAPI schema.
 
   """
 

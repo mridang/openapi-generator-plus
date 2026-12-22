@@ -1982,7 +1982,7 @@ describe 'DefaultApiClientUnit' do
     client = {{moduleName}}::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
     headers = {
 {{#rubyApiKeyHeaders}}
-      '{{name}}' => 'secret-api-key-value',
+      '{{{nameLiteral}}}' => 'secret-api-key-value',
 {{/rubyApiKeyHeaders}}
     }
     client.send_request(:GET, 'http://localhost/start', headers, nil)

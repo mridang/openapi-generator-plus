@@ -1,15 +1,15 @@
 {{#vendorExtensions.cs.when.requiredChecks}}
-        RequireOption(options.{{{vendorExtensions.pascalName}}}, nameof(options) + "." + nameof(options.{{{vendorExtensions.pascalName}}}), "Missing the required parameter '{{{paramName}}}' when calling {{{vendorExtensions.cs.callName}}}");
+        RequireOption(options.{{{vendorExtensions.pascalName}}}, nameof(options) + "." + nameof(options.{{{vendorExtensions.pascalName}}}), "{{{vendorExtensions.missingMessage}}}");
 {{/vendorExtensions.cs.when.requiredChecks}}
 {{#vendorExtensions.cs.when.emptyNullableChecks}}
         if (options.{{{vendorExtensions.pascalName}}} is { Length: 0 })
         {
-            throw new ArgumentException("Missing the required parameter '{{{paramName}}}' when calling {{{vendorExtensions.cs.callName}}}", nameof(options) + "." + nameof(options.{{{vendorExtensions.pascalName}}}));
+            throw new ArgumentException("{{{vendorExtensions.missingMessage}}}", nameof(options) + "." + nameof(options.{{{vendorExtensions.pascalName}}}));
         }
 {{/vendorExtensions.cs.when.emptyNullableChecks}}
 {{#vendorExtensions.cs.when.emptyTextChecks}}
         if (options.{{{vendorExtensions.pascalName}}}.ToString().Length == 0)
         {
-            throw new ArgumentException("Missing the required parameter '{{{paramName}}}' when calling {{{vendorExtensions.cs.callName}}}", nameof(options) + "." + nameof(options.{{{vendorExtensions.pascalName}}}));
+            throw new ArgumentException("{{{vendorExtensions.missingMessage}}}", nameof(options) + "." + nameof(options.{{{vendorExtensions.pascalName}}}));
         }
 {{/vendorExtensions.cs.when.emptyTextChecks}}

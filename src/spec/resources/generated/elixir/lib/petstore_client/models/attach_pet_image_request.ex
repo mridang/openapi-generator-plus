@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.AttachPetImageRequest do
   @moduledoc """
-  Model for AttachPetImageRequest.
+  AttachPetImageRequest is a model class generated from the OpenAPI schema.
 
   """
 

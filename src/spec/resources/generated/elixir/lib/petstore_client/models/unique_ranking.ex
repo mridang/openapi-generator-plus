@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.UniqueRanking do
   @moduledoc """
-  Model for UniqueRanking.
+  UniqueRanking is a model class generated from the OpenAPI schema.
 
   """
 

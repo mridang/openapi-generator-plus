@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.PlanShelvesRequest do
   @moduledoc """
-  Model for PlanShelvesRequest.
+  PlanShelvesRequest is a model class generated from the OpenAPI schema.
 
   """
 
