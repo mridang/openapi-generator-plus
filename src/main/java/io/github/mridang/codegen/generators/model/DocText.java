@@ -12,6 +12,18 @@ import javax.annotation.Nullable;
  */
 public final class DocText {
 
+    /** The characters Sphinx reads as inline markup. */
+    private static final Pattern RST_MARKUP = Pattern.compile("([\\\\*`|_])");
+
+    /** A run of white space. */
+    private static final Pattern WHITE_SPACE = Pattern.compile("\\s+");
+
+    /** Line breaks with the white space around them. */
+    private static final Pattern LINE_BREAKS = Pattern.compile("\\s*[\\r\\n]+\\s*");
+
+    /** One line break with the white space around it. */
+    private static final Pattern LINE_BREAK = Pattern.compile("\\s*(\\r\\n|\\r|\\n)\\s*");
+
     /** What a language escapes in one line of documentation prose. */
     public enum Escape {
         /** Nothing: the prose is written as it is. */
@@ -138,7 +150,7 @@ public final class DocText {
         RST {
             @Override
             public String apply(String line) {
-                return line.replaceAll("([\\\\*`|_])", "\\\\$1");
+                return RST_MARKUP.matcher(line).replaceAll("\\\\$1");
             }
         },
         /** A star in a Python docstring, which reStructuredText reads as emphasis. */
@@ -238,7 +250,7 @@ public final class DocText {
      * @param text the raw text, or {@code null}, which is empty
      */
     public static String markdownLine(@Nullable String text) {
-        return text == null ? "" : text.replaceAll("\\s+", " ").trim().replace("<", "\\<");
+        return text == null ? "" : WHITE_SPACE.matcher(text).replaceAll(" ").trim().replace("<", "\\<");
     }
 
     /**
@@ -275,7 +287,7 @@ public final class DocText {
      * the language's escaping of such a context.
      */
     public String singleLine(String text) {
-        return descriptor.docSingleLineEscape().apply(text.replaceAll("\\s*[\\r\\n]+\\s*", " ").trim());
+        return descriptor.docSingleLineEscape().apply(LINE_BREAKS.matcher(text).replaceAll(" ").trim());
     }
 
     /** One line of prose made safe for the language's comment syntax. */
@@ -286,7 +298,7 @@ public final class DocText {
     /** A text folded onto one line and made safe for the language's comment syntax. */
     public String line(String text) {
         if (descriptor.docLineKeepsEdges()) {
-            return escapeLine(text.replaceAll("\\s*(\\r\\n|\\r|\\n)\\s*", " "));
+            return escapeLine(LINE_BREAK.matcher(text).replaceAll(" "));
         }
         return escapeLine(singleLine(text));
     }

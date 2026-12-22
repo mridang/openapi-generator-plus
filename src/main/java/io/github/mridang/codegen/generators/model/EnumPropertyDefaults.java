@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.model;
 import io.swagger.v3.oas.models.media.Schema;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenProperty;
@@ -12,6 +13,9 @@ import org.openapitools.codegen.CodegenProperty;
  * its member by wire value, then spelled as the {@link ModelDescriptor} says.
  */
 public final class EnumPropertyDefaults {
+
+    /** The dot between an enum and its member. */
+    private static final Pattern MEMBER_DOT = Pattern.compile("\\s*\\.\\s*");
 
     /** What the decision reads from the generator that writes the defaults. */
     public interface Host {
@@ -100,7 +104,7 @@ public final class EnumPropertyDefaults {
             // its owner, so the member is written as the descriptor's member of OrderStatusEnum.
             if (prop.defaultValue != null && prop.isEnum && !prop.isContainer && prop.defaultValue.contains(".")
                     && !host.isQuotedLiteral(prop.defaultValue)) {
-                final String[] parts = prop.defaultValue.split("\\s*\\.\\s*", 2);
+                final String[] parts = MEMBER_DOT.split(prop.defaultValue, 2);
                 if (parts.length == 2) {
                     prop.defaultValue = host.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER,
                             model.classname + parts[0], parts[1]);

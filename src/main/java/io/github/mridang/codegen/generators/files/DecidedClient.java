@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.files;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.Regexes;
 import io.github.mridang.codegen.generators.operation.PaginationDetector;
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import org.openapitools.codegen.CodegenModel;
@@ -160,7 +161,7 @@ public class DecidedClient {
     final String title = text("appNameLine");
     return description.isEmpty() || description.startsWith(STOCK_DESCRIPTION)
         ? "Generated API client for " + (title.isEmpty() ? text("appName") : title)
-        : description.replaceAll("\\s+", " ");
+        : Regexes.replaceAll(description, "\\s+", " ");
   }
 
   /** The decided value of {@code clientSchemes}. */

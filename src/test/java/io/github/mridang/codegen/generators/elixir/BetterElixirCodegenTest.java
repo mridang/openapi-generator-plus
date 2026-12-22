@@ -650,4 +650,9 @@ class BetterElixirCodegenTest {
         assertThat(Files.readString(dir.resolve("mix.exs")))
                 .contains(":opentelemetry").doesNotContain("testcontainers");
     }
+
+    @Test
+    void aLineCommentKeepsLinesAndFoldsWhiteSpace() {
+        assertEquals("# one two\n# three", BetterElixirCodegen.toLineComment("one \t two\r\nthree"));
+    }
 }

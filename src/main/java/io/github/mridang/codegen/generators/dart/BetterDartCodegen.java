@@ -17,6 +17,7 @@ import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
+import com.samskivert.mustache.Template;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.CodeNames;
@@ -45,6 +46,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
@@ -72,6 +74,12 @@ import org.slf4j.LoggerFactory;
  */
 @SuppressWarnings("unused")
 public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFileEmitter {
+
+    /** The underscores at the end of a name. */
+    private static final Pattern TRAILING_UNDERSCORES = Pattern.compile("_+$");
+
+    /** The name of a class. */
+    private static final Pattern CLASS_NAME = Pattern.compile("[A-Z][A-Za-z0-9_]*");
 
     /** Dart's model naming, casing, layout and type text, as data for the shared model generator. */
     @Override
@@ -330,7 +338,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     /** Without the underscore that escapes a reserved word: {@code enum_} is asked as {@code enumWithHttpInfo}. */
     @Override
     protected String httpInfoMethod(CodegenOperation op) {
-        return op.operationId.replaceAll("_+$", "");
+        return TRAILING_UNDERSCORES.matcher(op.operationId).replaceAll("");
     }
 
     @Override
@@ -1387,7 +1395,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             op.returnBaseType = "ByteStream";
         } else if (stream.events()) {
             final String item = String.valueOf(decorators.get("streamItem"));
-            decorators.put("streamItemIsModel", item.matches("[A-Z][A-Za-z0-9_]*")
+            decorators.put("streamItemIsModel", CLASS_NAME.matcher(item).matches()
                     && !Set.of("String", "Object", "DateTime", "Duration", "Uint8List", "UuidValue").contains(item));
             op.returnBaseType = stream.sse() ? "SseStream" : "JsonLinesStream";
             op.returnType = op.returnBaseType + "<" + item + ">";
@@ -1837,12 +1845,13 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 text -> applyLambda(lambdas, "pascalcase", text));
     }
 
+    /** Compiled once, because the views run a transform for every name; a compiled template is safe to share. */
+    private static final Template TRANSFORM =
+            Mustache.compiler().escapeHTML(false).compile("{{#transform}}{{{text}}}{{/transform}}");
+
     /** Runs one of the generator's registered text transforms over a value. */
     static String applyLambda(Map<String, Object> lambdas, String name, String text) {
-        return Mustache.compiler()
-                .escapeHTML(false)
-                .compile("{{#transform}}{{{text}}}{{/transform}}")
-                .execute(Map.of("transform", Objects.requireNonNull(lambdas.get(name)), "text", text));
+        return TRANSFORM.execute(Map.of("transform", Objects.requireNonNull(lambdas.get(name)), "text", text));
     }
 
     @Override

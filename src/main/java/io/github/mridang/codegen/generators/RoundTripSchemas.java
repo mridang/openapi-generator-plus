@@ -48,6 +48,9 @@ import org.openapitools.codegen.model.ModelsMap;
  */
 public final class RoundTripSchemas {
 
+    /** Writes the descriptors; it is safe to share between threads. */
+    private static final ObjectMapper WRITER = new ObjectMapper();
+
     /** The number of characters of base64 per chunk. */
     static final int CHUNK = 76;
 
@@ -151,7 +154,7 @@ public final class RoundTripSchemas {
 
     static String encode(final Map<String, Object> document) {
         try {
-            final String json = new ObjectMapper().writeValueAsString(document);
+            final String json = WRITER.writeValueAsString(document);
             return Base64.getEncoder().encodeToString(json.getBytes(StandardCharsets.UTF_8));
         } catch (final JsonProcessingException e) {
             throw new IllegalStateException("The round-trip descriptor could not be written", e);

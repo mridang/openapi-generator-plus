@@ -16,6 +16,10 @@ A model is never changed after it is built. To change one, you make a copy with 
 
 An author can name the members of an enum with `x-enum-varnames`, `x-enumNames` or `x-enumnames` (an array by position in the `enum` list, or an object keyed by wire value) and describe them with `x-enum-descriptions`, `x-enumDescriptions` or `x-enumdescriptions`. If more than one spelling of a key is present the first in the order written here wins and generation logs a warning. A supplied name is treated as a source word: it is cleaned and cased exactly like a name derived from the wire value (so `on hold` is `ON_HOLD`, `OnHold`, `onHold` or `on_hold` by language), and two names that collide after casing get a numbered suffix. The wire value never changes, and only it is written and accepted on the wire; decoding a member name fails like any unknown value. A member with a description carries it as the one-line doc comment directly above it; a member without one keeps the comment it has today, so a spec without these keys generates identical code. A default on an enum property names the member that has the supplied name. A specification that already carried one of these keys may see members renamed (for example `LOW` becoming `Low` in a language that does not keep the author's casing).
 
+The JSON Schema spelling of the same thing is read too (#676). A `oneOf` whose members are all `const` values is one enum; the `description` of each member is that member's description, and when the values are not strings (integer codes, for example) the `title` of each member is its name, provided every member has one. A string enum written this way keeps the names derived from its values. A member of the null type (`{type: 'null'}`) makes the enum nullable. An `x-enum-varnames` or `x-enum-descriptions` key on the schema wins over the titles and descriptions.
+
+An enum type has values of one JSON type. An `enum` that mixes them, such as `enum: [1, a, true]`, is not generated as an enum in any SDK: the value is any JSON value (or the union its type array declares), it is written and read as it is, and generation logs a specification warning (#743). A `type: string` schema is the exception: its unquoted `1.0` or `yes` are the texts the author meant, so it stays a string enum.
+
 ## Descriptions show their quotes as written
 
 A description from the spec is shown in the generated doc comments as the spec states it. A triple quote inside a parameter description appears as three plain double quotes in the Kotlin and PHP doc comments. Python is the one exception, because a Python docstring ends at a bare triple quote, so there the quotes are written with a backslash in front of each one. Nothing else in the generated code changes.
@@ -59,6 +63,8 @@ Swift is the one place the platform joins repeated lines before the SDK sees the
 **Decision.** Every SDK picks the first requirement whose every scheme the client holds and sends the headers, query parameters and cookies of all of them; when no requirement is complete it uses the first one the client holds in part; when none matches it falls back to the client-level authenticator. A composite that includes a token authenticator hands the transport to it and drops its cached token on a 401, as a single token authenticator does. The shape is the same in each language: a requirement-aware resolver next to the existing scheme resolver (`resolveRequirementAuth`, `requirementAuthenticator`, `requirement_authenticator`, `requirement_auth`) and a composite authenticator class.
 
 **Consequences.** An operation whose requirement names two schemes now sends both credentials in all twelve languages, with a tagged test per language (misc074). The exceptions for misc074 are removed.
+
+**No credential at all (#675).** An operation whose `security`, its own or the one it inherits from the document, is the empty list or lists only empty requirements (`security: [{}]`) takes no credential: no SDK attaches the client's credential to it. A list that names a scheme beside an empty requirement is optional security, and the credential is sent when the client holds one.
 
 ## D118: Streaming goes through one transport method that returns an unread body
 
@@ -313,7 +319,7 @@ Superseded by D214: the Go SDK decodes with the standard `encoding/json` again.
 
 ## D155: A path item's summary and description document its operations
 
-**Decision.** A Path Item Object's `summary` and `description` are the summary and description of each operation under it that has none of its own; an operation's own text wins. A path item that is a `$ref` (to `components.pathItems` or another path) is inlined first, with the referencing item's own fields winning over the target's, so its text reaches the operations the same way. No template changes: every SDK already prints the operation summary and description in its generated documentation (#58).
+**Decision.** A Path Item Object's `summary` and `description` are the summary and description of each operation under it that has none of its own; an operation's own text wins. A path item that is a `$ref` (to `components.pathItems` or another path) is inlined first, with the referencing item's own fields winning over the target's, so its text reaches the operations the same way. An operation reached through a reusable path item is generated exactly as the same operation written under `paths`: the early rules that give a streamed response its item schema and a tuple its model read `components.pathItems` too (#714). A path item that refers to a path item that is itself a reference is followed to the end of the chain, the nearer item's fields winning at each hop; a chain that comes back to itself is skipped with a warning (#741). No template changes: every SDK already prints the operation summary and description in its generated documentation (#58).
 
 **Consequences.** Text written once on a path is shown on every operation under it. The path item's text is not shown in addition to an operation's own text.
 
@@ -483,6 +489,8 @@ Java is decided separately. A schema named `File` is a model and is referenced a
 
 **Decision.** A schema's `patternProperties` describe keys a client cannot name in advance, which is what the map of extra properties already holds, so the value schema of the patterns types that map: a schema with `patternProperties: {'^s[0-9]+$': {type: integer}}` exposes its extra keys as a string-keyed map of integers in every SDK, with the same checks as a typed `additionalProperties` (a value of the wrong type fails the decode). When the patterns declare different value schemas, or `additionalProperties` declares a different schema or `true`, the extras stay free-form. The key patterns and `propertyNames` are not checked, like the other validation keywords (S3), and `propertyNames` is logged as ignored (#84).
 
+The value schema of a pattern is read like any other schema of the model, so a type array, a null type or a reference with neighbours in it means what it means in `additionalProperties` (#678).
+
 **Consequences.** A pattern-keyed map needs no new public field and no template change, and an SDK reads it exactly like a typed `additionalProperties` map. A key that does not match the pattern is still kept as an extra property.
 
 ## D186: A conditional schema is one model with the properties of both branches
@@ -504,6 +512,8 @@ Java is decided separately. A schema named `File` is a model and is referenced a
 **Decision.** A `prefixItems` tuple is a native positional type in every language: a tuple component such as `GeoPoint` (read from the document as written, since the normaliser drops `prefixItems`) and a tuple declared inline in a property are both typed. An inline tuple is hoisted into a named component `<Owner><Property>` (for example `LetterRoute` for the property `route` of `Letter`), and the property refers to it. Each slot is named by its item's title when that is a plain identifier unique in the tuple, otherwise `item0`, `item1` and so on. The shared model code marks the tuple with `x-generator-tuple`, and each language renders its own tuple form with a JSON array codec that refuses an array of the wrong length (#85, #235).
 
 **Consequences.** A tuple field is typed in all twelve SDKs, so the type of the position is known to the caller. An inline tuple whose generated name is already taken by another component is kept as a list of any values, and the generator logs it at debug level. Items after the declared prefix are not modelled.
+
+A tuple anywhere else in an OpenAPI 3.1 document (the items of an array, the value of a map, a member of a union, a parameter, a request body or a response) is typed too, as it always was in a 3.2 document: it is rewritten before the normaliser can drop it and takes the name the generator gives any inline model there (#679). The ordered parts of a multipart request body are not a tuple model.
 
 
 ## D189: Constraint validation is an opt-in check of the request body
@@ -923,7 +933,7 @@ Each item below was weighed and left out on purpose, or deferred to an open issu
 
 ### Deferred to an issue
 
-* **Sequential request bodies (#71).** A request body that is a stream of JSON Lines items or multipart parts is not generated; request bodies stream only as bytes (O5). A caller serialises the items and passes the bytes.
+* **Sequential request bodies (#71).** A request body that is a stream of JSON Lines items or multipart parts is not generated; request bodies stream only as bytes (O5). A caller serialises the items and passes the bytes. A JSON Lines or JSON text sequence request body is therefore a binary body in every SDK, whatever `schema` or `itemSchema` it declares, and generation logs a specification warning for it (#677).
 * **Typed tuples (#85, D188)** change generated output in all twelve languages and are waiting for their own change. Positional multipart parts (#69, D172) are done in D287.
 * **Minimum-runtime test runs for java, php, ruby, dart, go and swift (#111) and the Dart browser client (#115).** The README and SKILLS fences are compiled already; these runs extend the test setup and do not change the SDKs.
 
@@ -1022,6 +1032,8 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Consequences.** A child of an `allOf` base may list an inherited optional property as required, whether or not the base has a discriminator (#430); the property stays optional in the child, because a subclass cannot narrow the type of an inherited member. The child's own validation therefore does not require that property. The petstore `WeeklyRestriction` case pins it in all twelve SDKs. The discriminator property of a mapped `allOf` base stays optional when the base declares it so, and every child keeps it optional with its mapping value as the default (`Vessel`, `Boat` and `Ship` in the petstore description pin it in all twelve SDKs). PHP used to give a child's defaulted optional property the non-null type, which narrowed the base's `?string`; a redeclared inherited property now takes the type the base gives it, so a PHP child's discriminator property is `?string` like the base's, as it already was in the other eleven.
 
+**A base inside a union (#797).** A discriminated `allOf` base may also be a member of a `oneOf` or `anyOf`, or one of two success bodies of an operation. Every SDK holds a union member as a value, never as a subclass of the union, so the base keeps its children and its own decoder still picks the child from the discriminator. Generation used to stop on this shape.
+
 ## D282: Annotated wrappers and object keywords on scalars are removed before the inline models are named
 
 **Decision.** An `allOf` of one inline schema and members that only annotate it (a description, a title, `deprecated`, an example) is replaced by that inline schema, which takes the annotations. A schema whose one type is a string, a number, an integer or a boolean loses its `properties`, `required` and `additionalProperties`, with a warning. Both rewrites run in `SpecPreChecks`, before the stock normaliser and the inline model resolver. An inline enum is named from the first letter of its property, so `$template` gives `TemplateEnum`. A field called `other` is read through `this` in the equality of Dart and Kotlin models, and C# turns off `CA1712`.
@@ -1065,6 +1077,8 @@ Nothing below is decided. Each item is an open issue, and the list can change.
 **Consequences.** The petstore fixture gains `exportOrderParts` and the 3.2 fixture `streamLedgerParts`. `OnlyAllowJsonRule` now keeps `multipart/mixed`. Request bodies of sequential types stay deferred.
 
 **Several framings in one response (#560).** A response may offer JSON text sequences and JSON Lines for the same items. The stream reads the framing its response `Content-Type` names (`json-seq`, the JSON Lines types, `multipart/mixed`, and their vendor suffixes) and uses the declared one when the type names none. Test: `streaming045`.
+
+**Events beside JSON values (#766).** Server-sent events are a different stream type, so one stream method cannot read both. A response that declares `text/event-stream` and a JSON Lines or JSON text sequence type keeps the framing it declares first; the other media type is removed from that response, is not sent in `Accept`, and generation logs a specification warning.
 
 ## D288: A sensitive value is a SecretString in every SDK, and one predicate decides what is sensitive
 

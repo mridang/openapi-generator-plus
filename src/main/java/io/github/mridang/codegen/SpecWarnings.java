@@ -6,6 +6,7 @@ import io.swagger.v3.core.util.Json31;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.slf4j.Logger;
 
@@ -27,6 +28,9 @@ import java.util.Set;
  * strictness, any warning fails the run instead.
  */
 public final class SpecWarnings {
+
+    /** A URL that starts with a scheme. */
+    private static final Pattern URL_SCHEME = Pattern.compile("(?s)^[A-Za-z][A-Za-z0-9+.-]*:.*");
 
     /**
      * The system property that makes every warning fail the run. It is read as a boolean, so
@@ -149,7 +153,7 @@ public final class SpecWarnings {
      */
     public static boolean isRelativeServerUrl(@Nullable String url) {
         return url != null && !url.isEmpty() && !url.startsWith("{")
-            && !url.matches("(?s)^[A-Za-z][A-Za-z0-9+.-]*:.*");
+            && !URL_SCHEME.matcher(url).matches();
     }
 
     /**

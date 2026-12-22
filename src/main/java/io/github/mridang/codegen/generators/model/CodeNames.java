@@ -17,6 +17,15 @@ import javax.annotation.Nullable;
  */
 public final class CodeNames {
 
+    /** Anything but a lower-case letter or a digit. */
+    private static final Pattern NOT_LOWER_ALPHANUMERIC = Pattern.compile("[^a-z0-9]");
+
+    /** A run of characters that are neither letters nor digits. */
+    private static final Pattern SYMBOLS = Pattern.compile("[^A-Za-z0-9]+");
+
+    /** The underscores at the start and at the end of a name. */
+    private static final Pattern OUTER_UNDERSCORES = Pattern.compile("^_+|_+$");
+
     private final ModelDescriptor descriptor;
     private final UnaryOperator<String> sanitizer;
     private final Supplier<PipelineInput> input;
@@ -223,7 +232,9 @@ public final class CodeNames {
      */
     public static String schemeClassName(String schemeName, String flowSuffix) {
         String base = NamingConvention.PASCAL_CASE.apply(schemeName);
-        String full = (base + flowSuffix + "Authenticator").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+        String full = NOT_LOWER_ALPHANUMERIC
+                .matcher((base + flowSuffix + "Authenticator").toLowerCase(Locale.ROOT))
+                .replaceAll("");
         return BUILT_IN_AUTHENTICATORS.contains(full) ? base + "Scheme" : base;
     }
 
@@ -329,7 +340,7 @@ public final class CodeNames {
             @Nullable String description, int index, Set<String> earlier, Set<String> typeNames) {
         String fromDescription = description == null || description.isBlank()
                 ? ""
-                : NamingConvention.PASCAL_CASE.apply(description.replaceAll("[^a-zA-Z0-9]+", "_").trim());
+                : NamingConvention.PASCAL_CASE.apply(SYMBOLS.matcher(description).replaceAll("_").trim());
         if (!fromDescription.isEmpty()
                 && Character.isLetter(fromDescription.charAt(0))
                 && !earlier.contains(fromDescription)
@@ -350,7 +361,7 @@ public final class CodeNames {
      * letter {@code N}. The name is not yet unique within its enum.
      */
     public static String serverEnumConstantName(String value) {
-        String cleaned = value.replaceAll("[^A-Za-z0-9]+", "_").replaceAll("^_+|_+$", "");
+        String cleaned = OUTER_UNDERSCORES.matcher(SYMBOLS.matcher(value).replaceAll("_")).replaceAll("");
         if (cleaned.isEmpty()) {
             return value.isEmpty() ? "EMPTY" : NamePipeline.emptyFallback(value);
         }

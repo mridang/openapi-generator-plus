@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenProperty;
@@ -22,6 +23,9 @@ import org.openapitools.codegen.CodegenProperty;
  * are written, as lists the logicless template loops over.
  */
 public final class ElixirModelBlocks {
+
+    /** A name Elixir reads as one word. */
+    private static final Pattern BARE_ATOM = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
 
     private final CodegenModel model;
 
@@ -225,7 +229,7 @@ public final class ElixirModelBlocks {
 
     /** The atom that spells {@code name}: bare when Elixir reads the name as one word, quoted otherwise. */
     static String atom(final String name) {
-        return name.matches("[A-Za-z_][A-Za-z0-9_]*") ? ":" + name
+        return BARE_ATOM.matcher(name).matches() ? ":" + name
                 : ":" + ElixirModelDescriptor.DESCRIPTOR.stringLiteral(name);
     }
 
