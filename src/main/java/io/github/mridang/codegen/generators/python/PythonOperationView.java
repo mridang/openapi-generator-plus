@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
@@ -148,13 +149,9 @@ public final class PythonOperationView {
         return returnsValue();
     }
 
-    public boolean returningNothingFlag() {
-        return !returnsValue();
-    }
-
-    /** The argument that stands for a return of nothing in the call, or none. */
-    public String returningNothingText() {
-        return returningNothingFlag() ? "None" : "";
+    /** The return type argument of a decoded call: the type in quotes, or none when nothing is returned. */
+    public String returnTypeArgument() {
+        return returnsValue() ? "'" + operation.returnType + "'" : "None";
     }
 
     public boolean deprecations() {
@@ -315,13 +312,11 @@ public final class PythonOperationView {
         return extension("hasMultipleConsumes");
     }
 
-    /** The name of the content type argument of a call that chooses its content type, or none. */
+    /** The content type argument of a call: the name of the selector, or the declared type in quotes. */
     public String contentTypeArgument() {
-        return contentTypeChoice() ? "content_type" : "";
-    }
-
-    public boolean fixedContentTypeFlag() {
-        return !extension("hasMultipleConsumes");
+        return contentTypeChoice()
+                ? "content_type"
+                : "'" + Objects.toString(decorators.get("effectiveConsumes"), "") + "'";
     }
 
     public boolean mediaRangesFlag() {
@@ -336,37 +331,65 @@ public final class PythonOperationView {
         return separated(decorators.get("mediaRangePrefixes"), ", ");
     }
 
-    public boolean anonymous() {
-        return flag("securityNone");
+    /**
+     * The security argument of a call: no authentication, unnamed schemes, the combined requirements or the
+     * first accepted scheme, each followed by the scopes the operation asks for.
+     */
+    public String authenticatorArgument() {
+        if (flag("securityNone")) {
+            return "NO_AUTH";
+        }
+        if (!flag("hasSecuritySchemes")) {
+            return "None";
+        }
+        final boolean combined = flag("hasAllOfGroup");
+        final StringBuilder out = new StringBuilder(
+                combined ? "self._requirement_authenticator(" : "self._scheme_authenticator(");
+        if (combined) {
+            for (final Map<String, Object> alternative : securityAlternatives()) {
+                out.append('(');
+                for (final Object id : entries(alternative.get("schemeIds"))) {
+                    final Map<?, ?> row = (Map<?, ?>) id;
+                    out.append('"').append(row.get("schemeLiteral")).append("\",").append(row.get("separator"));
+                }
+                out.append(')').append(alternative.get("separator"));
+            }
+        } else {
+            for (final Map<String, Object> scheme : schemeOrder()) {
+                out.append('"').append(scheme.get("schemeLiteral")).append('"').append(scheme.get("separator"));
+            }
+        }
+        out.append(scopeArgument());
+        return out.append(')').toString();
     }
 
-    /** The security argument of an operation that needs no authentication, or none. */
-    public String anonymousText() {
-        return anonymous() ? "NO_AUTH" : "";
+    /** The scopes the operation asks for, as the keyword argument of an authenticator, or nothing. */
+    private String scopeArgument() {
+        final Object calls = decorators.get("scopedCalls");
+        if (!(calls instanceof List) || ((List<?>) calls).isEmpty()) {
+            return "";
+        }
+        final StringBuilder out = new StringBuilder(", scopes={ ");
+        for (final Object scheme : entries(((Map<?, ?>) ((List<?>) calls).get(0)).get("schemes"))) {
+            final Map<?, ?> row = (Map<?, ?>) scheme;
+            out.append('"').append(row.get("schemeLiteral")).append("\": (");
+            for (final Object scope : entries(row.get("scopes"))) {
+                out.append('"').append(((Map<?, ?>) scope).get("literal")).append("\",");
+            }
+            out.append("), ");
+        }
+        return out.append(" }").toString();
     }
 
-    public boolean combinedSchemes() {
-        return !flag("securityNone") && flag("hasSecuritySchemes") && flag("hasAllOfGroup");
+    private static List<?> entries(@Nullable Object value) {
+        return value instanceof List ? (List<?>) value : List.of();
     }
 
-    public boolean singleSchemes() {
-        return !flag("securityNone") && flag("hasSecuritySchemes") && !flag("hasAllOfGroup");
-    }
-
-    public boolean unnamedSchemes() {
-        return !flag("securityNone") && !flag("hasSecuritySchemes");
-    }
-
-    /** The security argument of an operation whose schemes are unnamed, or none. */
-    public String unnamedSchemesText() {
-        return unnamedSchemes() ? "None" : "";
-    }
-
-    public List<Map<String, Object>> schemeOrder() {
+    private List<Map<String, Object>> schemeOrder() {
         return separated(decorators.get("securitySchemeOrder"), ", ");
     }
 
-    public List<Map<String, Object>> securityAlternatives() {
+    private List<Map<String, Object>> securityAlternatives() {
         final List<Map<String, Object>> rows = separated(decorators.get("securityAlternatives"), ", ");
         for (final Map<String, Object> row : rows) {
             row.put("schemeIds", separated(row.get("schemeIds"), " "));

@@ -290,9 +290,9 @@ class {{classname}} : BaseApi, {{classname}}Interface {
             queryParams.clear()
         }
 {{/vendorExtensions.kt.urlPaged}}
-        return {{#vendorExtensions.kt.binaryInvokers}}invokeApiForStream{{/vendorExtensions.kt.binaryInvokers}}{{#vendorExtensions.kt.typedInvokers}}invokeApiForResult<
+        return {{{vendorExtensions.kt.invoker}}}{{#vendorExtensions.kt.typeArguments}}<
             {{{.}}},
-        >{{/vendorExtensions.kt.typedInvokers}}{{#vendorExtensions.kt.unitInvokers}}invokeApiForResult<Unit>{{/vendorExtensions.kt.unitInvokers}}(
+        >{{/vendorExtensions.kt.typeArguments}}(
                 "{{httpMethod}}",
                 path,
                 queryParams,

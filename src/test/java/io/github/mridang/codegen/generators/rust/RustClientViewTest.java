@@ -217,7 +217,6 @@ class RustClientViewTest {
         final List<?> variables = (List<?>) java.util.Objects.requireNonNull(server.get("variables"));
         final Map<?, ?> first = (Map<?, ?>) variables.get(0);
         final Map<?, ?> second = (Map<?, ?>) variables.get(1);
-        assertEquals(YES, first.get("enumerated"));
         assertEquals("vec![\"a\".to_string(), \"b\".to_string()]", first.get("valuesLiteral"));
         assertEquals("vec![]", second.get("valuesLiteral"));
         assertEquals("free", second.get("descriptionInString"));

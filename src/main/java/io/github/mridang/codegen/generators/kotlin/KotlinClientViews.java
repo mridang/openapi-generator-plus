@@ -358,8 +358,6 @@ final class KotlinClientViews {
         final Map<?, ?> paged = pagination instanceof Map ? (Map<?, ?>) pagination : Map.of();
         out.put("itemModels", ofValue(paged.get("itemModel")));
         final boolean url = OptionalBlock.isSet(paged.get("isUrlPaged"));
-        out.put("urlPaged", OptionalBlock.when(url));
-        out.put("cursorPaged", OptionalBlock.when(!url));
         out.put("pageKeyType", url ? "Unit" : java.util.Objects.toString(paged.get("cursorType"), ""));
         return out;
     }

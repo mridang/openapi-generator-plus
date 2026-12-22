@@ -24,7 +24,8 @@ import org.openapitools.codegen.CodegenProperty;
 public final class DartModelView {
 
     /** The line break and indentation that join the terms of the equality operator. */
-    private static final String EQUALITY_LEAD = " &&\n        ";
+    private static final String EQUALITY_JOIN = " &&";
+    private static final String EQUALITY_END = ";";
 
     private static final String EXTRA_INITIALIZER = " : _additionalProperties = additionalProperties";
     private static final String EXTRA_EQUALITY_SCOPE = " (including the\n  /// additionalProperties map)";
@@ -261,16 +262,28 @@ public final class DartModelView {
         return rows;
     }
 
-    /** One line of the equality operator per declared field and the extra properties, each joined by &&. */
+    /**
+     * One line of the equality operator per declared field and the extra properties. Each line ends with the
+     * join that continues the expression, and the last one with the semicolon that ends it.
+     */
     private List<Map<String, Object>> equalities(DecidedModel view, boolean extra) {
-        final List<Map<String, Object>> rows = new ArrayList<>();
+        final List<String> terms = new ArrayList<>();
         for (final DecidedModel.Field field : view.fields()) {
-            rows.add(Map.of("lead", EQUALITY_LEAD, "term", equalityTerm(field)));
+            terms.add(equalityTerm(field));
         }
         if (extra) {
-            rows.add(Map.of("lead", EQUALITY_LEAD, "term", EXTRA_EQUALITY));
+            terms.add(EXTRA_EQUALITY);
+        }
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        for (int i = 0; i < terms.size(); i++) {
+            rows.add(Map.of("term", terms.get(i), "terminator", i == terms.size() - 1 ? EQUALITY_END : EQUALITY_JOIN));
         }
         return rows;
+    }
+
+    /** The text that ends the line of the type test: the join to the first term, or the semicolon without any. */
+    private static String equalityHead(boolean any) {
+        return any ? EQUALITY_JOIN : EQUALITY_END;
     }
 
     private static List<String> hashTerms(DecidedModel view, boolean extra) {
@@ -295,15 +308,14 @@ public final class DartModelView {
         return terms;
     }
 
-    /** The header of the class: abstract when it is the base of a discriminated allOf, and its parent. */
-    static String declaration(String classname, boolean extended, @Nullable String parent) {
-        return (extended ? "abstract " : "") + "class " + classname
-                + (has(parent) ? " extends " + parent : "") + " {";
+    /** The word before the class keyword: abstract when the class is the base of a discriminated allOf. */
+    static String abstractPrefix(boolean extended) {
+        return extended ? "abstract " : "";
     }
 
-    /** The override annotation printed above toJson: present only when the class extends a parent. */
-    static String toJsonOverride(@Nullable String parent) {
-        return has(parent) ? "  @override\n" : "";
+    /** The clause after the class name that names the parent, or nothing when the class has none. */
+    static String extendsClause(@Nullable String parent) {
+        return has(parent) ? " extends " + parent : "";
     }
 
     /** The class the model declares, when it is an object. */
@@ -326,8 +338,9 @@ public final class DartModelView {
         }
         out.put("nestedEnums", nested);
         final String parent = view.parent();
-        out.put("declaration", declaration(text(model.classname), view.extended(), parent));
-        out.put("toJsonOverride", toJsonOverride(parent));
+        out.put("abstractPrefix", abstractPrefix(view.extended()));
+        out.put("extendsClause", extendsClause(parent));
+        out.put("toJsonOverrides", OptionalBlock.when(has(parent)));
         out.put("variables", variables());
         out.put("modelFields", fields());
         final boolean extra = has(view.additionalPropertiesType());
@@ -336,7 +349,9 @@ public final class DartModelView {
         out.put("constructorInitializer", extra ? EXTRA_INITIALIZER : "");
         out.put("equalityScope", extra ? EXTRA_EQUALITY_SCOPE : "");
         out.put("dumpScope", extra ? EXTRA_DUMP_SCOPE : "");
-        out.put("equalities", equalities(view, extra));
+        final List<Map<String, Object>> equalities = equalities(view, extra);
+        out.put("equalityHead", equalityHead(!equalities.isEmpty()));
+        out.put("equalities", equalities);
         out.put("hashes", separated(hashTerms(view, extra)));
         out.put("dumps", separated(dumpTerms(view, extra)));
         out.put("fieldConstructors", OptionalBlock.when(hasFields));

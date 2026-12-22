@@ -1,6 +1,8 @@
 package io.github.mridang.codegen.generators.swift;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import java.util.List;
@@ -63,8 +65,8 @@ class SwiftResponseHeaderTest {
         assertEquals(1, row.parsedReads().size());
         assertEquals(1, row.decided().when().getOrDefault("isBoolean", java.util.List.of()).size());
         assertEquals(List.of(), row.integralValues());
-        assertEquals(List.of(), row.opt().getOrDefault("floatingValues", java.util.List.of()));
-        assertEquals(0, row.when().getOrDefault("decimalValues", java.util.List.of()).size());
+        assertNull(row.floatingValues());
+        assertFalse(row.decimalValues());
         assertEquals(0, row.decided().when().getOrDefault("isDateTime", java.util.List.of()).size());
     }
 

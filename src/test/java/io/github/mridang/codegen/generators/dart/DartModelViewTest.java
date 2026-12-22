@@ -101,8 +101,9 @@ class DartModelViewTest {
         .containsEntry("constructorInitializer", " : _additionalProperties = additionalProperties")
         .containsEntry("equalityScope", " (including the\n  /// additionalProperties map)")
         .containsEntry("dumpScope", " and the additionalProperties map");
-    assertThat((List<?>) declared.get("equalities")).hasSize(2).last().isEqualTo(Map.of("lead", " &&\n        ",
+    assertThat((List<?>) declared.get("equalities")).hasSize(2).last().isEqualTo(Map.of("terminator", ";",
         "term", "const DeepCollectionEquality().equals(additionalProperties, other.additionalProperties)"));
+    assertThat(declared).containsEntry("equalityHead", " &&");
     final List<?> hashes = (List<?>) declared.get("hashes");
     assertThat(hashes).hasSize(2);
     assertThat(((Map<?, ?>) hashes.get(0)).get("separator")).isEqualTo(", ");
@@ -155,15 +156,10 @@ class DartModelViewTest {
 
   @Test
   void aDeclarationIsAbstractOnlyWhenItIsAnAllOfBase() {
-    assertThat(DartModelView.declaration("Pet", false, null)).isEqualTo("class Pet {");
-    assertThat(DartModelView.declaration("Car", true, "Vehicle")).isEqualTo("abstract class Car extends Vehicle {");
-    assertThat(DartModelView.declaration("Car", false, "Vehicle")).isEqualTo("class Car extends Vehicle {");
-  }
-
-  @Test
-  void toJsonIsOverriddenOnlyWhenTheClassExtendsAParent() {
-    assertThat(DartModelView.toJsonOverride("Vehicle")).isEqualTo("  @override\n");
-    assertThat(DartModelView.toJsonOverride(null)).isEmpty();
+    assertThat(DartModelView.abstractPrefix(false)).isEmpty();
+    assertThat(DartModelView.abstractPrefix(true)).isEqualTo("abstract ");
+    assertThat(DartModelView.extendsClause(null)).isEmpty();
+    assertThat(DartModelView.extendsClause("Vehicle")).isEqualTo(" extends Vehicle");
   }
 
   @Test
@@ -348,7 +344,9 @@ class DartModelViewTest {
     named.classname = "Animal";
     Map<String, Object> declared = only(view(animal, named).objects());
     assertThat(declared)
-        .containsEntry("declaration", "abstract class Animal {")
+        .containsEntry("abstractPrefix", "abstract ")
+        .containsEntry("extendsClause", "")
+        .containsEntry("toJsonOverrides", List.of())
         .containsEntry("decoders", List.of())
         .containsEntry("copies", List.of())
         .containsEntry("closings", List.of());
@@ -372,8 +370,9 @@ class DartModelViewTest {
     named.classname = "Cat";
     Map<String, Object> declared = only(view(decide(c, "Cat"), named).objects());
     assertThat(declared)
-        .containsEntry("declaration", "class Cat extends Animal {")
-        .containsEntry("toJsonOverride", "  @override\n")
+        .containsEntry("abstractPrefix", "")
+        .containsEntry("extendsClause", " extends Animal")
+        .containsEntry("toJsonOverrides", List.of(true))
         .containsEntry("decoders", List.of(true));
   }
 

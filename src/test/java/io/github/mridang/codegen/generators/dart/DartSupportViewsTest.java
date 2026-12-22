@@ -207,7 +207,7 @@ class DartSupportViewsTest {
     DartSupportViews.client(data, DecidedClient.of(data));
     List<?> groups = (List<?>) data.get("dartApiGroups");
     assertThat(groups).hasSize(2);
-    assertThat(((Map<?, ?>) groups.get(0)).get("terminator")).isEqualTo(",\n       ");
+    assertThat(((Map<?, ?>) groups.get(0)).get("terminator")).isEqualTo(",");
     assertThat(((Map<?, ?>) groups.get(1)).get("terminator")).isEqualTo(";");
     assertThat((List<?>) data.get("dartFirstClientGroups")).hasSize(1);
     assertThat(data)
@@ -366,7 +366,7 @@ class DartSupportViewsTest {
 
   @Test
   void aGroupEndsTheClientConstructorWithItsTerminator() {
-    assertThat(DartSupportViews.groupTerminator(0, 2)).isEqualTo(",\n       ");
+    assertThat(DartSupportViews.groupTerminator(0, 2)).isEqualTo(",");
     assertThat(DartSupportViews.groupTerminator(1, 2)).isEqualTo(";");
     assertThat(DartSupportViews.groupTerminator(0, 1)).isEqualTo(";");
   }
