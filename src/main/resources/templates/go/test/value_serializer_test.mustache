@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/netip"
 	"net/url"
+	"reflect"
 	"errors"
 	"strings"
 	"testing"
@@ -1038,6 +1039,39 @@ func TestValueSerializer_AnAllowReservedQueryValueKeepsItsReservedCharactersLite
 }
 
 // ── SerializeDeepObject ──
+
+// bhv: serializationparam504
+func TestValueSerializer_AQuerystringParameterRepeatsAKeyPerItemAppliesTheEncodingsAndRefusesANestedObject(t *testing.T) {
+	t.Parallel()
+	fields := map[string]any{
+		"term":   "a b",
+		"tags":   []string{"x", "y"},
+		"states": []string{"on", "off"},
+		"path":   "a/b",
+		"extra":  []int{1, 2},
+		"unset":  nil,
+		"none":   []string{},
+	}
+	result, err := serializeQueryString("q", fields, map[string]string{"states": "|", "extra": "json"}, map[string]bool{"path": true})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	want := map[string]any{
+		"term":   "a b",
+		"tags":   []string{"x", "y"},
+		"states": "on|off",
+		"path":   maybeAllowReserved("a/b", true),
+		"extra":  "[1,2]",
+	}
+	if !reflect.DeepEqual(result, want) {
+		t.Errorf("expected %v, got %v", want, result)
+	}
+	_, err = serializeQueryString("q", map[string]any{"inner": map[string]any{"deeper": 1}}, nil, nil)
+	var refused *pkgerrors.SerializationException
+	if !errors.As(err, &refused) {
+		t.Errorf("expected a *SerializationException, got %v", err)
+	}
+}
 
 // bhv: serializationparam111
 func TestValueSerializer_ADeepObjectParameterWritesEachPropertyAsNameKey(t *testing.T) {

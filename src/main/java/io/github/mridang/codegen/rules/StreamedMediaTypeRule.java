@@ -13,6 +13,7 @@ import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -35,7 +36,11 @@ import org.slf4j.Logger;
  * carry the decoded value of the {@code contentSchema} of {@code data} when that is JSON, and a
  * string otherwise, and the rule rewrites the media type's schema to that payload schema. A schema
  * with no {@code data} property is the event data itself, so the stream is typed by that schema
- * and the rule leaves it alone.
+ * and the rule leaves it alone. The {@code data} property is found through {@code $ref} and
+ * {@code allOf}, and a {@code oneOf} or {@code anyOf} of envelopes is an envelope.
+ *
+ * <p>Without an item schema, an array is the complete content of a JSON Lines or JSON text sequence
+ * body, and its {@code items} is the schema of each item.
  */
 public final class StreamedMediaTypeRule implements CustomNormalizationRule {
 
@@ -50,6 +55,9 @@ public final class StreamedMediaTypeRule implements CustomNormalizationRule {
 
     private static final Set<String> JSON_LINES =
             Set.of("application/x-ndjson", "application/jsonl", "application/jsonlines");
+
+    /** The structured suffixes of a vendor type whose body is JSON Lines. */
+    private static final List<String> JSON_LINES_SUFFIXES = List.of("+x-ndjson", "+jsonl", "+jsonlines");
 
     private static final String SSE = "text/event-stream";
 
@@ -131,7 +139,7 @@ public final class StreamedMediaTypeRule implements CustomNormalizationRule {
         final String base = baseType(mediaType);
         final boolean sse = SSE.equals(base);
         final boolean parts = MULTIPART_MIXED.equals(base);
-        if (!sse && !parts && !JSON_LINES.contains(base) && !isJsonSeq(base)) {
+        if (!sse && !parts && !isJsonLines(base) && !isJsonSeq(base)) {
             return;
         }
         final Object raw = media.getExtensions() == null
@@ -147,9 +155,16 @@ public final class StreamedMediaTypeRule implements CustomNormalizationRule {
             if (parts) {
                 media.addExtension(SEQUENTIAL_EXTENSION, true);
             }
+        } else if (!sse && !parts && (media.getExtensions() == null
+                || !media.getExtensions().containsKey(SEQUENTIAL_EXTENSION))) {
+            // The schema describes the complete content, read as an array, so its items are the lines.
+            final Schema<?> whole = resolve(openAPI, media.getSchema());
+            if (whole != null && whole.getItems() != null) {
+                media.setSchema(whole.getItems());
+            }
         }
         if (sse && media.getSchema() != null) {
-            final Schema<?> payload = eventDataSchema(openAPI, media.getSchema());
+            final Schema<?> payload = eventDataSchema(openAPI, media.getSchema(), new HashSet<>());
             if (payload != null) {
                 media.setSchema(payload);
             }
@@ -159,17 +174,57 @@ public final class StreamedMediaTypeRule implements CustomNormalizationRule {
     /**
      * The schema of the data of one event when the schema is an envelope with a {@code data}
      * property: the {@code contentSchema} of {@code data} when that is a JSON media type,
-     * otherwise a string. Returns null when the schema has no {@code data} property, so the
-     * schema is the event data itself.
+     * otherwise a string. The property may be declared by a member of {@code allOf}, where a member
+     * with a JSON payload wins over one that only says {@code data} is text. A union is an envelope
+     * when every variant is one; its payload is the one all variants share, or a string. Returns
+     * null when the schema has no {@code data} property, so the schema is the event data itself.
      */
     @Nullable
-    private static Schema<?> eventDataSchema(OpenAPI openAPI, Schema<?> envelope) {
+    private static Schema<?> eventDataSchema(OpenAPI openAPI, Schema<?> envelope, Set<Schema<?>> open) {
         final Schema<?> resolved = resolve(openAPI, envelope);
-        if (resolved == null || resolved.getProperties() == null
-                || !resolved.getProperties().containsKey("data")) {
+        if (resolved == null || open.contains(resolved)) {
             return null;
         }
-        final Schema<?> data = resolve(openAPI, resolved.getProperties().get("data"));
+        final Set<Schema<?>> inside = new HashSet<>(open);
+        inside.add(resolved);
+        Schema<?> payload = null;
+        if (resolved.getAllOf() != null) {
+            for (Schema<?> member : resolved.getAllOf()) {
+                payload = narrower(payload, eventDataSchema(openAPI, member, inside));
+            }
+        }
+        if (resolved.getProperties() != null && resolved.getProperties().containsKey("data")) {
+            payload = narrower(payload, payloadOf(openAPI, resolved.getProperties().get("data")));
+        }
+        if (payload != null) {
+            return payload;
+        }
+        final List<Schema<?>> variants = new ArrayList<>();
+        if (resolved.getOneOf() != null) {
+            resolved.getOneOf().forEach(variants::add);
+        }
+        if (resolved.getAnyOf() != null) {
+            resolved.getAnyOf().forEach(variants::add);
+        }
+        final Set<Schema<?>> payloads = new HashSet<>();
+        for (Schema<?> variant : variants) {
+            payloads.add(eventDataSchema(openAPI, variant, inside));
+        }
+        if (payloads.isEmpty() || payloads.contains(null)) {
+            return null;
+        }
+        return payloads.size() == 1 ? payloads.iterator().next() : new StringSchema();
+    }
+
+    /** The payload of an envelope that two members of an {@code allOf} describe: a text one never replaces another. */
+    @Nullable
+    private static Schema<?> narrower(@Nullable Schema<?> known, @Nullable Schema<?> next) {
+        return next == null || (known != null && next.equals(new StringSchema())) ? known : next;
+    }
+
+    /** The schema of what a {@code data} property holds: its JSON {@code contentSchema}, or a string. */
+    private static Schema<?> payloadOf(OpenAPI openAPI, @Nullable Schema<?> property) {
+        final Schema<?> data = resolve(openAPI, property);
         if (data != null && data.getContentSchema() != null && isJson(data.getContentMediaType())) {
             return data.getContentSchema();
         }
@@ -199,7 +254,23 @@ public final class StreamedMediaTypeRule implements CustomNormalizationRule {
         return "application/json".equals(base) || base.endsWith("+json");
     }
 
-    private static boolean isJsonSeq(String base) {
+    /**
+     * Whether a media type is JSON Lines: one of its three names or a vendor type with such a suffix.
+     *
+     * @param base the media type in lower case, without parameters
+     * @return whether each line of the body is one JSON value
+     */
+    public static boolean isJsonLines(String base) {
+        return JSON_LINES.contains(base) || JSON_LINES_SUFFIXES.stream().anyMatch(base::endsWith);
+    }
+
+    /**
+     * Whether a media type is a JSON text sequence (RFC 7464), read in records instead of lines.
+     *
+     * @param base the media type in lower case, without parameters
+     * @return whether each record of the body is one JSON value
+     */
+    public static boolean isJsonSeq(String base) {
         return "application/json-seq".equals(base) || base.endsWith("+json-seq");
     }
 

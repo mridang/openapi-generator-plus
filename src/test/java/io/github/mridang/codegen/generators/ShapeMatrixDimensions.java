@@ -837,7 +837,14 @@ final class ShapeMatrixDimensions {
      * the test, which knows whether the row is escaped.
      */
     List<String> expectedFacts(boolean document32) {
-      List<String> facts = new ArrayList<>(feature.facts(document32));
+      // The parts of a multipart body have a position and no name, so a tuple stays a list there (#544).
+      boolean parts =
+          document32
+              && feature == Feature.TUPLE_PREFIX_ITEMS
+              && slot == Slot.REQUEST_BODY_MULTIPART
+              && !nullable;
+      List<String> facts =
+          new ArrayList<>(parts ? List.of("type:array") : feature.facts(document32));
       facts.add("description");
       if (nullable) {
         facts.add("anyOf:2");

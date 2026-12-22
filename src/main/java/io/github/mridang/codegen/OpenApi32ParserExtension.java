@@ -10,6 +10,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.swagger.v3.core.util.Json;
 import io.swagger.v3.core.util.Yaml;
 import io.github.mridang.codegen.rules.NormalizePrefixItemsRule;
+import io.github.mridang.codegen.rules.StreamedMediaTypeRule;
 import io.swagger.v3.parser.OpenAPIV3Parser;
 import io.swagger.v3.parser.core.extensions.SwaggerParserExtension;
 import io.swagger.v3.parser.core.models.AuthorizationValue;
@@ -42,12 +43,19 @@ import javax.annotation.Nullable;
  * hands the result to the stock 3.1 reader:
  *
  * <ul>
+ *   <li>an object of another document that is not a schema (a path item, a response, a parameter, a
+ *       media type) is copied to where it is referenced ({@link ExternalObjects}), so its 3.2
+ *       constructs are converted with the document's own;
  *   <li>{@code $self} becomes the base URI that relative references are resolved against, and a
  *       reference that points back into the document itself becomes a local one;
  *   <li>a Media Type Object referenced from {@code components.mediaTypes} is inlined where it is
  *       referenced, so it generates exactly what the inline object generates;
  *   <li>a Media Type Object's {@code itemSchema} becomes its {@code schema} when it has none, the
  *       item schema of a streamed response (D120);
+ *   <li>a multipart request body whose schema is an array, a tuple or an {@code itemSchema} is a
+ *       list of unnamed parts, marked with {@link #ORDERED_BODY} (D287);
+ *   <li>the {@code defaultMapping} of a Discriminator Object moves to the carrier
+ *       {@link #DEFAULT_MAPPING} on the schema that declares it;
  *   <li>an Example Object's {@code dataValue} becomes its {@code value}, and a
  *       {@code serializedValue} under a JSON media type becomes the parsed value when there is no
  *       data value;
@@ -96,6 +104,15 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
      */
     public static final String LOADER_WARNINGS = "x-oas32-warnings";
 
+    /**
+     * Carries a Discriminator Object's {@code defaultMapping} on the schema that declares the discriminator, so that it
+     * follows an inline union into the component the inliner makes of it.
+     */
+    public static final String DEFAULT_MAPPING = "x-oas32-defaultMapping";
+
+    /** Marks a multipart Media Type Object of a request body whose parts are ordered and unnamed (D287). */
+    public static final String ORDERED_BODY = "x-oas32-ordered";
+
     /** Carries a Media Type Object's {@code prefixEncoding}, the encodings of the leading ordered parts (#69). */
     public static final String PREFIX_ENCODING_CARRIER = "x-oas32-prefixEncoding";
 
@@ -125,11 +142,17 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
     private static final java.util.regex.Pattern CUSTOM_METHOD =
             java.util.regex.Pattern.compile("[A-Z][A-Z0-9_]*");
 
+    /** What separates the words of a path. */
+    private static final java.util.regex.Pattern WORD_BREAK = java.util.regex.Pattern.compile("[^A-Za-z0-9]+");
+
     /**
      * The carrier of a parameter's 3.2 location {@code querystring}, which the loader rewrites to
      * an exploded form-style query parameter (D161).
      */
     public static final String PARAMETER_IN = "x-oas32-in";
+
+    /** The carrier of the Encoding Objects of a querystring parameter's content, by property name (D165). */
+    public static final String QUERY_ENCODING = "x-oas32-queryEncoding";
 
     /**
      * The carrier of a cookie parameter's 3.2 {@code style: cookie}, which the parser's style enum
@@ -248,7 +271,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         final ObjectNode root = (ObjectNode) tree;
         final String version = root.get("openapi").asText().trim();
         final String base = baseLocation(root, location);
-        toParsable(root, base);
+        toParsable(root, base, external -> readContent(external, auth));
         final String converted;
         try {
             converted = Json.mapper().writeValueAsString(root);
@@ -288,7 +311,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         if (root.equals(tree)) {
             return null;
         }
-        resolveReferences(root, locationUri(location));
+        resolveReferences(root, locationUri(location), "");
         try {
             return new OpenAPIV3Parser()
                     .readContents(Json.mapper().writeValueAsString(root), auth, options, null);
@@ -324,30 +347,45 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
     }
 
     /**
-     * Rewrites a 3.2 document tree in place into the form the 3.1 reader accepts. See the class
-     * comment for the rules.
+     * Rewrites a 3.2 document tree in place into the form the 3.1 reader accepts, without reading any other document.
      *
      * @param root the document as written
      * @param base the base location of the document, or null
      */
     static void toParsable(final ObjectNode root, @Nullable final String base) {
+        toParsable(root, base, external -> null);
+    }
+
+    /**
+     * Rewrites a 3.2 document tree in place into the form the 3.1 reader accepts. See the class
+     * comment for the rules. References are resolved first, then the reusable Media Type Objects are
+     * inlined, so each later step sees the object a reference stands for.
+     *
+     * @param root the document as written
+     * @param base the base location of the document, or null
+     * @param reader reads the text of another document at a location, or returns null
+     */
+    static void toParsable(final ObjectNode root, @Nullable final String base,
+            final ExternalObjects.Reader reader) {
         root.put("openapi", READ_AS_VERSION);
         root.remove("$self");
         final ArrayNode warnings = root.arrayNode();
-        relocateOperations(root, warnings);
-        rewriteQueryStrings(root, warnings);
-        rewritePrefixItems(root);
+        final ExternalObjects externals = new ExternalObjects(reader, base);
         if (base != null) {
-            resolveReferences(root, locationUri(base));
+            resolveReferences(root, locationUri(base), "");
+            externals.inline(root);
         }
         final JsonNode components = root.get("components");
-        final JsonNode mediaTypes =
-                components == null ? null : components.get("mediaTypes");
         inlineContentReferences(root, root, false);
-        inlineMediaTypes(root, mediaTypes);
+        inlineMediaTypes(root, components == null ? null : components.get("mediaTypes"));
         if (components instanceof ObjectNode objectNode) {
             objectNode.remove("mediaTypes");
         }
+        relocateOperations(root, warnings);
+        rewriteQueryStrings(root, warnings);
+        orderMultipartBodies(root, externals);
+        carryDefaultMappings(root);
+        rewritePrefixItems(root);
         rewriteMediaTypes(root, false, "#", warnings);
         final JsonNode tags = root.get("tags");
         if (tags instanceof ArrayNode) {
@@ -404,7 +442,8 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
      * after its own path item, carrying its method in
      * {@link #OPERATION_METHOD} and a copy of the path item's {@code summary},
      * {@code description}, {@code servers} and {@code parameters}. A path item that is a local
-     * reference to {@code components.pathItems} contributes the operations of its target. An
+     * reference to {@code components.pathItems} or to another path contributes the operations of its
+     * target, and one whose operationId is taken gets the id its path and method give. An
      * {@code additionalOperations} entry whose method is a fixed field of the path item, or is
      * not a method the SDKs can send (see {@link #CUSTOM_METHOD}), is left out and reported.
      *
@@ -412,26 +451,49 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
      * @param warnings the list the problems are added to
      */
     static void relocateOperations(final ObjectNode root, final ArrayNode warnings) {
-        final JsonNode components = root.get("components");
-        final JsonNode pathItems = components == null ? null : components.get("pathItems");
-        final ObjectNode paths = relocateItems(root, root.get("paths"), pathItems, "#/paths/",
-                warnings);
+        final Set<String> ids = new java.util.HashSet<>();
+        final List<JsonNode> maps = java.util.Arrays.asList(
+                root.get("paths"), root.get("webhooks"), root.path("components").get("pathItems"));
+        for (final JsonNode items : maps.subList(0, 2)) {
+            collectOperationIds(items, ids);
+        }
+        final ObjectNode paths = relocateItems(root, maps.get(0), "#/paths/", ids, warnings);
+        final ObjectNode webhooks = relocateItems(root, maps.get(1), "#/webhooks/", ids, warnings);
+        // A path item is read again for each reference to it, so its fields go once all are read. A
+        // reusable path item is generated only where a path or webhook references it, and that
+        // reference has its operations copied above. Keeping relocated copies there would repeat
+        // each operationId and key them by a name the reader rejects, so they are dropped.
+        for (final JsonNode items : maps) {
+            if (items instanceof ObjectNode) {
+                for (final JsonNode item : items) {
+                    if (item instanceof ObjectNode objectNode) {
+                        objectNode.remove("query");
+                        objectNode.remove("additionalOperations");
+                    }
+                }
+            }
+        }
         if (paths != null) {
             root.set("paths", paths);
         }
-        final ObjectNode webhooks = relocateItems(root, root.get("webhooks"), pathItems,
-                "#/webhooks/", warnings);
         if (webhooks != null) {
             root.set("webhooks", webhooks);
         }
-        if (pathItems instanceof ObjectNode) {
-            // A reusable path item is generated only where a path or webhook references it, and
-            // that reference has its operations copied above. Keeping relocated copies here would
-            // repeat each operationId and key them by a name the reader rejects, so they are dropped.
-            for (final JsonNode item : pathItems) {
-                if (item instanceof ObjectNode objectNode) {
-                    objectNode.remove("query");
-                    objectNode.remove("additionalOperations");
+    }
+
+    /** Adds the operationId of every operation the path items of a map declare themselves. */
+    private static void collectOperationIds(@Nullable final JsonNode items, final Set<String> ids) {
+        if (items == null) {
+            return;
+        }
+        for (final JsonNode item : items) {
+            final List<JsonNode> operations = new ArrayList<>();
+            OPERATION_FIELD_ORDER.forEach(field -> operations.add(item.path(field)));
+            item.path("additionalOperations").forEach(operations::add);
+            for (final JsonNode operation : operations) {
+                final JsonNode id = operation.path("operationId");
+                if (id.isTextual()) {
+                    ids.add(id.asText());
                 }
             }
         }
@@ -443,7 +505,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
      * sits right after its own item.
      */
     @Nullable private static ObjectNode relocateItems(final ObjectNode root,
-            @Nullable final JsonNode items, @Nullable final JsonNode pathItems, final String prefix,
+            @Nullable final JsonNode items, final String prefix, final Set<String> ids,
             final ArrayNode warnings) {
         if (!(items instanceof ObjectNode)) {
             return null;
@@ -457,10 +519,16 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
                 continue;
             }
             final ObjectNode item = (ObjectNode) entry.getValue();
-            final ObjectNode source = referencedPathItem(item, pathItems);
+            final ObjectNode source = referencedPathItem(root, item);
             final Map<String, ObjectNode> extras = new java.util.LinkedHashMap<>();
             if (source != null) {
                 extras.putAll(extraOperations(source, refPointer(item), warnings));
+                for (final Map.Entry<String, ObjectNode> copied : extras.entrySet()) {
+                    final JsonNode id = copied.getValue().get("operationId");
+                    if (id != null && !ids.add(id.asText())) {
+                        copied.getValue().put("operationId", copiedId(entry.getKey(), copied.getKey()));
+                    }
+                }
             }
             extras.putAll(extraOperations(item, prefix + escape(entry.getKey()), warnings));
             for (final Map.Entry<String, ObjectNode> extra : extras.entrySet()) {
@@ -471,23 +539,44 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
                 synthetic.set("post", extra.getValue());
                 rebuilt.set(entry.getKey() + METHOD_SEPARATOR + extra.getKey(), synthetic);
             }
-            item.remove("query");
-            item.remove("additionalOperations");
         }
         return rebuilt;
     }
 
-    /** The target of a path item that is a local reference to {@code components.pathItems}. */
-    @Nullable private static ObjectNode referencedPathItem(
-            final ObjectNode item, @Nullable final JsonNode pathItems) {
-        final JsonNode ref = item.get("$ref");
-        final String prefix = "#/components/pathItems/";
-        if (pathItems == null || ref == null || !ref.isTextual() || !ref.asText().startsWith(prefix)) {
-            return null;
+    /** The operationId of a copied operation: the words of its path and then its method, as in {@code findQuery}. */
+    private static String copiedId(final String path, final String method) {
+        final StringBuilder id = new StringBuilder();
+        for (final String word : (Iterable<String>) WORD_BREAK.splitAsStream(
+                path + "/" + method.toLowerCase(Locale.ROOT))::iterator) {
+            if (!word.isEmpty()) {
+                id.append(id.length() == 0 ? word.substring(0, 1)
+                        : word.substring(0, 1).toUpperCase(Locale.ROOT)).append(word.substring(1));
+            }
         }
-        final JsonNode target = pathItems.get(
-                ref.asText().substring(prefix.length()).replace("~1", "/").replace("~0", "~"));
-        return target instanceof ObjectNode objectNode ? objectNode : null;
+        return id.toString();
+    }
+
+    /**
+     * The path item at the end of a chain of local references, to {@code components.pathItems} or to another path or
+     * webhook, or null when the item is no reference or the chain does not end.
+     */
+    @Nullable private static ObjectNode referencedPathItem(final ObjectNode root, final ObjectNode item) {
+        JsonNode at = item;
+        for (int hops = 0; hops < 32; hops++) {
+            final JsonNode ref = at.get("$ref");
+            if (ref == null) {
+                return hops == 0 ? null : (ObjectNode) at;
+            }
+            if (!ref.asText().startsWith("#/components/pathItems/") && !ref.asText().startsWith("#/paths/")
+                    && !ref.asText().startsWith("#/webhooks/")) {
+                return null;
+            }
+            at = ExternalObjects.at(root, ref.asText().substring(1));
+            if (!(at instanceof ObjectNode)) {
+                return null;
+            }
+        }
+        return null;
     }
 
     private static String refPointer(final ObjectNode item) {
@@ -627,7 +716,8 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
      * {@code content} is {@code application/x-www-form-urlencoded} is the query string written as
      * the form pairs of its value, which is exactly an exploded form-style query parameter of the
      * same schema, so it becomes one: {@code in: query}, {@code style: form},
-     * {@code explode: true}, the content's schema as its {@code schema}. A querystring parameter
+     * {@code explode: true}, the content's schema as its {@code schema} and its Encoding Objects in
+     * {@link #QUERY_ENCODING}. A querystring parameter
      * with any other media type is left out and reported, together with every reference to it.
      * An operation whose querystring parameter sits beside a query parameter, or beside a second
      * querystring parameter, is reported, since the specification forbids both; its parameters
@@ -760,6 +850,9 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         parameter.set("schema", schema == null ? parameter.objectNode().put("type", "object")
                 : schema.deepCopy());
         parameter.put(PARAMETER_IN, "querystring");
+        if (form.path("encoding").isObject()) {
+            parameter.set(QUERY_ENCODING, form.get("encoding").deepCopy());
+        }
         return true;
     }
 
@@ -812,21 +905,41 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
      * Resolves every relative reference against the base URI of the document (D151). A reference
      * that points at the document itself becomes a local one, and any other becomes an absolute
      * location (a file path or a URL), so the stock reader loads it without a base and never
-     * fetches the document's own references.
+     * fetches the document's own references. The values of a discriminator's {@code mapping} are
+     * resolved in the same way, except for one that is a schema name.
+     *
+     * @param node the tree, changed in place
+     * @param base the base URI of the document the tree was read from
+     * @param self the location to write before a reference into that document, empty to keep it local
      */
-    private static void resolveReferences(final JsonNode node, final URI base) {
+    static void resolveReferences(final JsonNode node, final URI base, final String self) {
         if (node instanceof ObjectNode object) {
             final JsonNode ref = object.get("$ref");
-            if (ref != null && ref.isTextual() && !ref.asText().startsWith("#")) {
-                final String resolved = resolveReference(ref.asText(), base);
-                if (resolved != null) {
-                    object.put("$ref", resolved);
+            if (ref != null && ref.isTextual()) {
+                object.put("$ref", located(ref.asText(), base, self));
+            }
+            final JsonNode mapping = object.path("discriminator").get("mapping");
+            if (mapping instanceof ObjectNode && object.path("discriminator").path("propertyName").isTextual()) {
+                for (final Map.Entry<String, JsonNode> entry : mapping.properties()) {
+                    final String target = entry.getValue().asText();
+                    if (entry.getValue().isTextual() && target.indexOf('#') >= 0) {
+                        entry.setValue(TextNode.valueOf(located(target, base, self)));
+                    }
                 }
             }
         }
         for (final JsonNode child : node) {
-            resolveReferences(child, base);
+            resolveReferences(child, base, self);
         }
+    }
+
+    /** The reference as the tree carries it: resolved against the base, or as written when it is not a URI reference. */
+    private static String located(final String reference, final URI base, final String self) {
+        final String resolved = reference.startsWith("#") ? reference : resolveReference(reference, base);
+        if (resolved == null) {
+            return reference;
+        }
+        return resolved.startsWith("#") ? self + resolved : resolved;
     }
 
     /** Returns the reference resolved against the base, or null when it is not a URI reference. */
@@ -980,8 +1093,9 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
                     }
                 }
                 final JsonNode examples = object.get("examples");
-                if (examples instanceof ObjectNode objectNode && !object.has("content")) {
-                    rewriteExamples(objectNode, false);
+                if (examples instanceof ObjectNode objectNode) {
+                    rewriteExamples(objectNode, content instanceof ObjectNode && content.size() == 1
+                            && isJson(content.properties().iterator().next().getKey()));
                 }
             }
             final Iterator<Map.Entry<String, JsonNode>> fields = object.properties().iterator();
@@ -1007,13 +1121,20 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
             final ArrayNode warnings) {
         if (object.has("itemSchema")) {
             final JsonNode itemSchema = object.remove("itemSchema");
-            object.put("x-oas32-sequential", true);
-            if (!object.has("schema")) {
+            if (!isStreamed(mediaType)) {
+                // One item is not the whole body, so the body has the schema it declares or is bytes.
+                warn(warnings, pointer, "no SDK reads the items of the media type '" + mediaType
+                        + "'; the itemSchema is ignored" + (object.has("schema") ? "" : " and the body is binary"));
+                if (!object.has("schema")) {
+                    object.set("schema", object.objectNode().put("type", "string").put("format", "binary"));
+                }
+            } else {
+                object.put(StreamedMediaTypeRule.SEQUENTIAL_EXTENSION, true);
+                if (object.has("schema")) {
+                    warn(warnings, pointer, "the schema is ignored for streaming; the itemSchema is"
+                            + " the schema of each item");
+                }
                 object.set("schema", itemSchema);
-            } else if (isStreamed(mediaType)) {
-                object.set("schema", itemSchema);
-                warn(warnings, pointer, "the schema is ignored for streaming; the itemSchema is"
-                        + " the schema of each item");
             }
         }
         rewritePositionalEncoding(mediaType, object, pointer, warnings);
@@ -1129,10 +1250,8 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
 
     private static boolean isStreamed(final String mediaType) {
         final String base = mediaType.toLowerCase(Locale.ROOT).split(";", 2)[0].trim();
-        return base.equals("text/event-stream") || base.equals("application/x-ndjson")
-                || base.equals("application/jsonl") || base.equals("application/jsonlines")
-                || base.equals("application/json-seq") || base.endsWith("+json-seq")
-                || base.equals("multipart/mixed");
+        return base.equals("text/event-stream") || StreamedMediaTypeRule.isJsonLines(base)
+                || StreamedMediaTypeRule.isJsonSeq(base) || base.equals("multipart/mixed");
     }
 
     private static boolean isJson(final String mediaType) {
@@ -1171,6 +1290,70 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
             } catch (IOException e) {
                 example.set("value", TextNode.valueOf(serializedValue.asText()));
             }
+        }
+    }
+
+    /**
+     * Makes every multipart request body with ordered parts a list, and marks it with {@link #ORDERED_BODY} (D287):
+     * one whose schema is an array, written inline or behind a reference, or that declares an {@code itemSchema}. A
+     * {@code prefixItems} tuple is a list too, since its parts have a position and no name. Its item type is the type
+     * all its positions share, and any value when they differ.
+     *
+     * @param root the document, changed in place
+     * @param externals reads a schema that sits in another document
+     */
+    static void orderMultipartBodies(final ObjectNode root, final ExternalObjects externals) {
+        final List<JsonNode> bodies = new ArrayList<>();
+        root.path("components").path("requestBodies").forEach(bodies::add);
+        for (final JsonNode items : List.of(root.path("paths"), root.path("components").path("pathItems"))) {
+            for (final JsonNode item : items) {
+                OPERATION_FIELD_ORDER.forEach(field -> bodies.add(item.path(field).path("requestBody")));
+            }
+        }
+        for (final JsonNode body : bodies) {
+            for (final Map.Entry<String, JsonNode> media : body.path("content").properties()) {
+                if (isMultipart(media.getKey()) && media.getValue() instanceof ObjectNode objectNode) {
+                    orderMultipartBody(root, objectNode, externals);
+                }
+            }
+        }
+    }
+
+    private static void orderMultipartBody(
+            final ObjectNode root, final ObjectNode media, final ExternalObjects externals) {
+        final JsonNode schema = externals.target(root, media.path("schema"));
+        final JsonNode prefix = schema.path("prefixItems");
+        if (prefix.isArray() && !prefix.isEmpty()) {
+            final Set<JsonNode> types = new java.util.LinkedHashSet<>();
+            prefix.forEach(types::add);
+            if (schema.path("items").isObject()) {
+                types.add(schema.get("items"));
+            }
+            final JsonNode item = types.size() == 1 ? types.iterator().next() : root.objectNode();
+            final ObjectNode list = schema.deepCopy();
+            list.remove("prefixItems");
+            if (!list.has("type")) {
+                list.put("type", "array");
+            }
+            media.set("schema", list.set("items", item.deepCopy()));
+        } else if (media.has("itemSchema")) {
+            media.set("schema", root.objectNode().put("type", "array").set("items", media.get("itemSchema")));
+        } else if (!"array".equals(schema.path("type").asText()) && !(schema.has("items") && !schema.has("type"))) {
+            return;
+        }
+        media.remove("itemSchema");
+        media.put(ORDERED_BODY, true);
+    }
+
+    /** Moves the {@code defaultMapping} of every discriminator to {@link #DEFAULT_MAPPING} on its schema. */
+    private static void carryDefaultMappings(final JsonNode node) {
+        if (node instanceof ObjectNode objectNode && node.path("discriminator").path("defaultMapping").isTextual()
+                && node.path("discriminator").path("propertyName").isTextual()) {
+            objectNode.set(DEFAULT_MAPPING,
+                    ((ObjectNode) node.get("discriminator")).remove("defaultMapping"));
+        }
+        for (final JsonNode child : node) {
+            carryDefaultMappings(child);
         }
     }
 

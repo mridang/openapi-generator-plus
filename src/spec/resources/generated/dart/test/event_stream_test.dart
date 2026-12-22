@@ -374,6 +374,29 @@ void main() {
     );
 
     test(
+      'a JSON stream is read in the framing of its response content type',
+      tags: ['streaming045'],
+      () async {
+        final stream = JsonLinesStream<String>(
+          _multipartBytes('1\n2\n', 'application/jsonl'),
+          (line) => line,
+          1024,
+          'GET',
+          '/items',
+          true,
+        );
+        expect(await stream.toList(), equals(['1', '2']));
+        expect(
+          await _parts(
+            '\u001e1\n\u001e2\n',
+            'application/json-seq; charset=utf-8',
+          ),
+          equals(['1', '2']),
+        );
+      },
+    );
+
+    test(
       'a line or event longer than the limit raises a serialization error and ends the stream',
       tags: ['streaming005'],
       () async {

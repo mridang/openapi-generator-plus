@@ -337,3 +337,10 @@ template csharp/secret_string.mustache
 template csharp/test/SecretStringTest.mustache
 loop vendorExtensions.cs.orderedTable
 loop itemReads
+loop vendorExtensions.cs.dispatches
+loop entries
+loop vendorExtensions.cs.trials
+loop refusals
+loop vendorExtensions.decided.queryStrings
+loop forms
+loop reserved

@@ -201,6 +201,11 @@ public final class SwiftRequestParameter {
         return when(plainQuery() && !parameter.isAllowEmptyValue && decided().queryDeepObject());
     }
 
+    /** One item when the query value is the whole query. */
+    public List<Object> queryStrings() {
+        return decided().queryStrings();
+    }
+
     /** One item when the query value is written as a document. */
     public List<Boolean> contentQueries() {
         return when(plainQuery() && !parameter.isAllowEmptyValue && !decided().queryDeepObject()
@@ -210,7 +215,7 @@ public final class SwiftRequestParameter {
     /** One item when the query value is written with its style. */
     public List<Boolean> styledQueries() {
         return when(plainQuery() && !parameter.isAllowEmptyValue && !decided().queryDeepObject()
-                && !decided().queryContent());
+                && !decided().queryContent() && !decided().queryString());
     }
 
     /** One item when a header or cookie is written without unwrapping anything. */

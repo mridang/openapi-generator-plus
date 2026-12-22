@@ -123,6 +123,13 @@
 {{#vendorExtensions.rubyP.deepObjectQueries}}
         query_params.merge!(::{{moduleName}}::ValueSerializer.serialize_deep_object('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}})) unless options.nil? || options.{{paramName}}.nil?
 {{/vendorExtensions.rubyP.deepObjectQueries}}
+{{#vendorExtensions.decided.queryStrings}}
+        unless options.nil? || options.{{paramName}}.nil?
+          query_params.merge!(
+            ::{{moduleName}}::ValueSerializer.serialize_query_string('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, { {{#forms}}'{{{name}}}' => '{{{form}}}'{{{separator}}}{{/forms}} }, [{{#reserved}}'{{{name}}}'{{{separator}}}{{/reserved}}])
+          )
+        end
+{{/vendorExtensions.decided.queryStrings}}
 {{#vendorExtensions.rubyP.contentQueries}}
         query_params['{{{vendorExtensions.wireLiteral}}}'] = ::{{moduleName}}::ObjectSerializer.serialize(options.{{paramName}}) unless options.nil? || options.{{paramName}}.nil?
 {{/vendorExtensions.rubyP.contentQueries}}

@@ -352,6 +352,27 @@ describe("the line splitter and the JSON Lines stream", () => {
     );
   });
 
+  // bhv: streaming045
+  test("a JSON stream is read in the framing of its response content type", async () => {
+    const stream = new JsonLinesStream<string>(
+      multipartBytes("1\n2\n", "application/jsonl"),
+      (line) => line,
+      1024,
+      "GET",
+      "/items",
+      true,
+    );
+    const lines: string[] = [];
+    for await (const line of stream) {
+      lines.push(line);
+    }
+
+    expect(lines).toEqual(["1", "2"]);
+    expect(
+      await parts("\u001e1\n\u001e2\n", "application/json-seq; charset=utf-8"),
+    ).toEqual(["1", "2"]);
+  });
+
   // bhv: streaming005
   test("a line or event longer than the limit raises a serialization error and ends the stream", async () => {
     const lineStream = new JsonLinesStream<string>(

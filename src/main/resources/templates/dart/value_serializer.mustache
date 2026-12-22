@@ -663,6 +663,50 @@ Map<String, String> serializeDeepObject(
   return result;
 }
 
+/// Serializes a parameter that is the whole query string (OpenAPI 3.2
+/// `in: querystring`).
+///
+/// Each property of [value], a model or a map, is one query parameter under its
+/// own wire name, as in a form body: a list gives one pair per item, and an unset
+/// property is left out. [forms] says how a property whose encoding is not the
+/// default is written: the delimiter that joins the items of a list, or `json` for
+/// one JSON text. The reserved characters of the [reserved] properties stay
+/// literal. A property that holds an object is a [SerializationException].
+Map<String, Object> serializeQueryString(
+  String paramName,
+  Object? value,
+  Map<String, String> forms,
+  Set<String> reserved,
+) {
+  final result = <String, Object>{};
+  for (final MapEntry(key: name, value: item)
+      in (parameterObject(value) ?? const <String, Object?>{}).entries) {
+    if (item == null || (item is Iterable<Object?> && item.isEmpty)) continue;
+    String text(Object? part) {
+      if (part is Map<Object?, Object?> || part is Iterable<Object?>) {
+        throw SerializationException(
+          "Parameter '$paramName' has a nested value under '$name', which "
+          'cannot be written in this style',
+        );
+      }
+      return stringify(part);
+    }
+
+    final form = forms[name];
+    final Object written;
+    if (form == 'json') {
+      written = jsonEncode(item);
+    } else if (item is Iterable<Object?>) {
+      final texts = item.map(text).toList();
+      written = form == null ? texts : texts.join(form);
+    } else {
+      written = text(item);
+    }
+    result[name] = reserved.contains(name) ? AllowReservedValue(written) : written;
+  }
+  return result;
+}
+
 /// Formats a `format: date` value as YYYY-MM-DD.
 ///
 /// Uses the DateTime's own calendar fields (UTC if the DateTime is UTC, local

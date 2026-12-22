@@ -69,6 +69,10 @@
         if options is not None and options.{{paramName}} is not None:
             query_params.update(ValueSerializer.serialize_deep_object('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}))
 {{/vendorExtensions.py.when.deepObject}}
+{{#vendorExtensions.decided.queryStrings}}
+        if options is not None and options.{{paramName}} is not None:
+            query_params.update(ValueSerializer.serialize_query_string('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, { {{#forms}}'{{{name}}}': '{{{form}}}'{{{separator}}}{{/forms}} }, [{{#reserved}}'{{{name}}}'{{{separator}}}{{/reserved}}]))
+{{/vendorExtensions.decided.queryStrings}}
 {{#vendorExtensions.py.when.contentFlag}}
         if options is not None and options.{{paramName}} is not None:
             query_params['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer.encode_content('{{{vendorExtensions.wireLiteral}}}', self._object_serializer.serialize(options.{{paramName}}), 'query')

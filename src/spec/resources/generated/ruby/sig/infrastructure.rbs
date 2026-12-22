@@ -374,6 +374,8 @@ module Petstore::Client
     include Enumerable[untyped]
     RECORD_SEPARATOR: String
     MULTIPART_MIXED: Regexp
+    RECORD_MEDIA_TYPE: Regexp
+    LINE_MEDIA_TYPE: Regexp
     BOUNDARY_PARAMETER: Regexp
     def initialize: (source: ByteStream, decoder: (^(String) -> untyped)?, max_line_bytes: Integer, method: String, path: String, ?record_separated: bool) -> void
     def status_code: () -> Integer
@@ -855,6 +857,8 @@ module Petstore::Client
     def self.serialize_deep_object: (String, untyped) -> Hash[String, String]
     def self.deep_object_items: (String, Array[untyped]) -> Hash[String, String]
     def self.query_entries: (String, untyped, String, Symbol?, String?, bool, bool) -> Hash[String, untyped]
+    def self.serialize_query_string: (String, untyped, Hash[String, String], Array[String]) -> Hash[String, untyped]
+    def self.query_string_value: (String, String, untyped, String?) -> untyped
     def self.encode_query_allowing_reserved: (String?) -> String
     def self.maybe_allow_reserved: (untyped, bool) -> untyped
     def self.encoded_part: (untyped, String?, Array[[String, String]], ?NestedEncoding?) -> untyped

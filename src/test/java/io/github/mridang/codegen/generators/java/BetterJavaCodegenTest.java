@@ -1076,4 +1076,39 @@ class BetterJavaCodegenTest {
         "<![CDATA[a \"b\" c's */ d ]]]]><![CDATA[> $e #{f} \\g]]>",
         new BetterJavaCodegen().manifestDescriptionText("a \"b\" c's */ d ]]> $e #{f} \\g"));
   }
+
+    @Test
+    void aUnionWhoseVariantsBelongToAnotherUnionReadsItsDiscriminator(
+            @org.junit.jupiter.api.io.TempDir java.nio.file.Path directory) throws java.io.IOException {
+        final String text = io.github.mridang.codegen.generators.ProbeGenerator.generateText("java-plus",
+                io.github.mridang.codegen.generators.ProbeGenerator.SHARED_VARIANTS_SPEC, directory);
+        final String type = "com.fasterxml.jackson.core.type.TypeReference<";
+        assertTrue(text.contains("java.util.Map.entry(\"kitty\", new " + type + "Cat>() {})"));
+        assertTrue(text.contains("java.util.Map.entry(\"puppy\", new " + type + "Dog>() {})"));
+        assertTrue(text.contains("ONE_OF_DEFAULT = new " + type + "Other>() {}"));
+        assertTrue(text.contains("ONE_OF_DEFAULT = null"));
+        assertTrue(text.contains("java.util.Map.entry(\"bare\", new " + type + "Map<String, Object>>() {})"));
+        assertTrue(text.contains("ONE_OF_DEFAULT = new " + type + "Map<String, Object>>() {}"));
+        assertTrue(text.contains("@javax.annotation.Nullable\n  private static final " + type + "?> ONE_OF_DEFAULT"));
+        assertFalse(text.contains("ONE_OF_SCHEMAS"), "a union read by its discriminator has no variants to try");
+    }
+
+    @Test
+    void anOrderedMultipartBodyNamesItsTypeWithThePackageSinceTheApiClassImportsNone(
+            @org.junit.jupiter.api.io.TempDir java.nio.file.Path directory) throws java.io.IOException {
+        final String text = io.github.mridang.codegen.generators.ProbeGenerator.generateText("java-plus", """
+                openapi: 3.2.0
+                info: {title: Probe, version: 1.0.0}
+                paths:
+                  /parts:
+                    post:
+                      operationId: sendParts
+                      requestBody:
+                        required: true
+                        content: {multipart/mixed: {schema: {type: array, items: {type: string}}}}
+                      responses: {'204': {description: ok}}
+                """, directory);
+        assertTrue(java.util.regex.Pattern.compile("[a-z]\\.ObjectSerializer\\.OrderedParts requestBodyOrdered =")
+                .matcher(text).find());
+    }
 }

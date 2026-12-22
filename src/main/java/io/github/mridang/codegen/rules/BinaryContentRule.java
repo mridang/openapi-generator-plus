@@ -189,6 +189,7 @@ public class BinaryContentRule extends SchemaWalkingRule {
         final String base = base(mediaType);
         return !isJson(base) && !base.startsWith("text/") && !base.startsWith("multipart/")
                 && !base.endsWith("+xml") && !base.endsWith("+yaml") && !base.endsWith("+json-seq")
-                && !"application/json-seq".equals(base) && !TEXTUAL.contains(base);
+                && !"application/json-seq".equals(base) && !StreamedMediaTypeRule.isJsonLines(base)
+                && !TEXTUAL.contains(base);
     }
 }

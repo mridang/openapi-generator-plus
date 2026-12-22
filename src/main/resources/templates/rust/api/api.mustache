@@ -545,6 +545,18 @@ impl {{classname}} {
             }
         }
 {{/vendorExtensions.rust.when.optionalDeepObject}}
+{{#vendorExtensions.rust.requiredQueryStrings}}
+        /* Required querystring parameter: a missing Options is rejected. */
+        let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}")))
+        })?;
+        query_params.extend(object_serializer::query_string_pairs("{{{vendorExtensions.wireLiteral}}}", &opts.{{paramName}}, &[{{#forms}}("{{{name}}}", "{{{form}}}"){{{separator}}}{{/forms}}], &[{{#reserved}}"{{{name}}}"{{{separator}}}{{/reserved}}])?);
+{{/vendorExtensions.rust.requiredQueryStrings}}
+{{#vendorExtensions.rust.optionalQueryStrings}}
+        if let Some(val) = options.and_then(|opts| opts.{{paramName}}.as_ref()) {
+            query_params.extend(object_serializer::query_string_pairs("{{{vendorExtensions.wireLiteral}}}", val, &[{{#forms}}("{{{name}}}", "{{{form}}}"){{{separator}}}{{/forms}}], &[{{#reserved}}"{{{name}}}"{{{separator}}}{{/reserved}}])?);
+        }
+{{/vendorExtensions.rust.optionalQueryStrings}}
 {{#vendorExtensions.rust.when.requiredQueryContent}}
         /* Required content query parameter: a missing Options is rejected. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {

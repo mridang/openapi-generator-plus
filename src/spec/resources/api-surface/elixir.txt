@@ -3143,6 +3143,7 @@ def PetstoreClient.ValueSerializer.part_content_type/3 (String.t(), String.t() |
 def PetstoreClient.ValueSerializer.part_headers/3 (String.t(), [{String.t(), String.t()}], [{String.t(), String.t() | nil}]) :: [{String.t(), String.t()}]
 def PetstoreClient.ValueSerializer.serialize/4 (term(), atom(), String.t(), keyword()) :: String.t() | [String.t()] | nil
 def PetstoreClient.ValueSerializer.serialize_deep_object/2 (String.t(), map() | list() | nil) :: [{String.t(), String.t()}]
+def PetstoreClient.ValueSerializer.serialize_query_string/4 (String.t(), term(), %{optional(String.t()) => String.t()}, [String.t()]) :: [{String.t(), term()}]
 def PetstoreClient.ValueSerializer.serialize_styled/7 (String.t(), term(), atom(), String.t(), atom() | nil, String.t() | nil, boolean()) :: String.t() | [String.t()] | {:exploded_object, [{String.t(), String.t()}]} | nil
 def PetstoreClient.error?/1 (term()) :: boolean()
 def PetstoreClient.errors/0 () :: [module(), ...]

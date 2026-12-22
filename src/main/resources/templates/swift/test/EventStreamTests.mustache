@@ -283,6 +283,25 @@ import FoundationNetworking
         #expect(failure?.message.contains("no boundary") == true)
     }
 
+    /* A JSON stream is read in the framing of its response content type. */
+    // bhv: streaming045
+    @Test("a JSON stream is read in the framing of its response content type")
+    func testAJSONStreamIsReadInTheFramingOfItsResponseContentType() async throws {
+        for (contentType, text, declared) in [
+            ("application/jsonl", "1\n2\n", true),
+            ("application/json-seq; charset=utf-8", "\u{1E}1\n\u{1E}2\n", false),
+        ] {
+            let stream = JsonLinesStream<String>(
+                source: multipartBytes(contentType, text), decode: { (line: String) -> String in line },
+                maxLineBytes: 1024, method: "GET", path: "/items", recordSeparated: declared)
+            var items: [String] = []
+            for try await item in stream {
+                items.append(item)
+            }
+            #expect(items == ["1", "2"])
+        }
+    }
+
     /* A line or event longer than the limit raises a serialization error and ends the stream. */
     // bhv: streaming005
     @Test("a line or event longer than the limit raises a serialization error and ends the stream")

@@ -481,6 +481,18 @@ describe Petstore::Client::ValueSerializer do
       _(list).must_equal({ 'expand[0]' => 'a', 'expand[1]' => 'b' })
     end
 
+    # bhv: serializationparam504
+    it 'a querystring parameter repeats a key per item applies the encodings and refuses a nested object' do
+      fields = { 'term' => 'a b', 'tags' => %w[x y], 'states' => %w[on off], 'extra' => [1, 2], 'unset' => nil, 'none' => [] }
+      result = Petstore::Client::ValueSerializer.serialize_query_string('q', fields, { 'states' => '|', 'extra' => 'json' }, [])
+      _(result).must_equal({ 'term' => 'a b', 'tags' => %w[x y], 'states' => 'on|off', 'extra' => '[1,2]' })
+      reserved = Petstore::Client::ValueSerializer.serialize_query_string('q', { 'path' => 'a/b' }, {}, ['path'])
+      _(reserved['path']).wont_be_kind_of(String)
+      assert_raises(Petstore::Client::Errors::SerializationException) do
+        Petstore::Client::ValueSerializer.serialize_query_string('q', { 'inner' => { 'deeper' => 1 } }, {}, [])
+      end
+    end
+
     # bhv: serializationparam111
     it 'a deep Object parameter writes each property as name key' do
       result = Petstore::Client::ValueSerializer.serialize_deep_object('filter', { 'type' => 'dog', 'status' => 'active' })

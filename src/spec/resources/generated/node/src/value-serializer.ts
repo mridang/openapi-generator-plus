@@ -719,6 +719,63 @@ export class ValueSerializer {
     }
     return result;
   }
+
+  /**
+   * Serialize a parameter that is the whole query string (OpenAPI 3.2 `in: querystring`). Each property of the
+   * value is one query parameter under its own wire name, as in a form body: a list gives one pair per item, and
+   * an unset property is left out.
+   *
+   * @param paramName the parameter name, for the error message
+   * @param value the model or map to serialize
+   * @param forms how a property whose encoding is not the default is written, by name: the delimiter that joins the
+   *   items of a list, or `json` for one JSON text
+   * @param reserved the properties whose reserved characters stay literal
+   * @returns the query parameters in the order of the properties
+   * @throws SerializationException if a property holds an object, or a list holds an object or a list
+   */
+  static serializeQueryString(
+    paramName: string,
+    value: object,
+    forms: Readonly<Record<string, string>>,
+    reserved: readonly string[],
+  ): Record<string, string | string[] | AllowReservedValue> {
+    const plain = JSON.parse(ObjectSerializer.serialize(value)) as Record<
+      string,
+      unknown
+    >;
+    const text = (name: string, part: unknown): string => {
+      if (part !== null && typeof part === "object") {
+        throw new SerializationException(
+          `Parameter '${paramName}' has a nested value under '${name}', which cannot be written in this style`,
+        );
+      }
+      return String(part);
+    };
+    const result: Record<string, string | string[] | AllowReservedValue> = {};
+    for (const [name, item] of Object.entries(plain)) {
+      if (
+        item === null ||
+        item === undefined ||
+        (Array.isArray(item) && item.length === 0)
+      ) {
+        continue;
+      }
+      const form = Object.hasOwn(forms, name) ? forms[name] : undefined;
+      let written: string | string[];
+      if (form === "json") {
+        written = JSON.stringify(item);
+      } else if (Array.isArray(item)) {
+        const texts = item.map((part: unknown) => text(name, part));
+        written = form === undefined ? texts : texts.join(form);
+      } else {
+        written = text(name, item);
+      }
+      result[name] = reserved.includes(name)
+        ? new AllowReservedValue(written)
+        : written;
+    }
+    return result;
+  }
 }
 
 /**

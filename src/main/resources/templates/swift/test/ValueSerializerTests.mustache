@@ -522,6 +522,28 @@ import Testing
 
     // MARK: - SerializeDeepObject
 
+    // bhv: serializationparam504
+    @Test("a querystring parameter repeats a key per item applies the encodings and refuses a nested object")
+    func testAQuerystringParameterRepeatsAKeyPerItemAppliesTheEncodingsAndRefusesANestedObject() throws {
+        let fields: [String: AnyCodable] = [
+            "term": AnyCodable("a b"), "tags": AnyCodable(["x", "y"]), "states": AnyCodable(["on", "off"]),
+            "path": AnyCodable("a/b"), "extra": AnyCodable([1, 2]), "none": AnyCodable([String]()),
+        ]
+        let pairs = try ValueSerializer.serializeQueryString(
+            "q", value: fields, forms: ["states": "|", "extra": "json"], reserved: ["path"])
+        let result = Dictionary(uniqueKeysWithValues: pairs.map { ($0.key, $0.value) })
+        #expect(Set(result.keys) == ["term", "tags", "states", "path", "extra"])
+        #expect(result["term"] as? String == "a b")
+        #expect(result["tags"] as? [String] == ["x", "y"])
+        #expect(result["states"] as? String == "on|off")
+        #expect(result["extra"] as? String == "[1,2]")
+        #expect((result["path"] as? ValueSerializer.AllowReservedValue)?.value as? String == "a/b")
+        #expect(throws: SerializationException.self) {
+            _ = try ValueSerializer.serializeQueryString(
+                "q", value: ["inner": AnyCodable(["deeper": 1])], forms: [:], reserved: [])
+        }
+    }
+
     // bhv: serializationparam111
     @Test("a deep object parameter writes each property as name key")
     func testADeepObjectParameterWritesEachPropertyAsNameKey() throws {

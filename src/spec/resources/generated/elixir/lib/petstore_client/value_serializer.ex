@@ -846,4 +846,50 @@ defmodule PetstoreClient.ValueSerializer do
   def serialize_deep_object(param_name, value) when is_map(value) do
     Enum.map(object_pairs(param_name, value), fn {key, val} -> {"#{param_name}[#{key}]", val} end)
   end
+
+  @doc """
+  Serialize a parameter that is the whole query string (OpenAPI 3.2 `in: querystring`).
+
+  Each property of the value is one query parameter under its own wire name, as in a form body: a
+  list gives one pair per item, and an unset property is left out. `forms` says how a property whose
+  encoding is not the default is written: the delimiter that joins the items of a list, or `json` for
+  one JSON text. The reserved characters of the `reserved` properties stay literal. A property that
+  holds an object raises a `SerializationException`.
+  """
+  @spec serialize_query_string(String.t(), term(), %{optional(String.t()) => String.t()}, [
+          String.t()
+        ]) ::
+          [{String.t(), term()}]
+  def serialize_query_string(param_name, value, forms, reserved) do
+    value
+    |> PetstoreClient.ObjectSerializer.serialize()
+    |> Jason.decode!(objects: :ordered_objects)
+    |> Enum.reject(fn {_name, item} -> is_nil(item) or item == [] end)
+    |> Enum.map(fn {name, item} ->
+      {name,
+       maybe_allow_reserved(
+         query_string_value(param_name, name, item, forms[name]),
+         name in reserved
+       )}
+    end)
+  end
+
+  defp query_string_value(_param_name, _name, item, "json"), do: Jason.encode!(item)
+
+  defp query_string_value(param_name, name, items, form) when is_list(items) do
+    texts = Enum.map(items, &query_string_text(param_name, name, &1))
+    if form, do: Enum.join(texts, form), else: texts
+  end
+
+  defp query_string_value(param_name, name, item, _form),
+    do: query_string_text(param_name, name, item)
+
+  defp query_string_text(param_name, name, part) when is_list(part) or is_map(part) do
+    raise PetstoreClient.Errors.SerializationException,
+      message:
+        "Parameter '#{param_name}' has a nested value under '#{name}', which cannot be written in this style"
+  end
+
+  defp query_string_text(_param_name, _name, part),
+    do: PetstoreClient.ObjectSerializer.stringify(part)
 end
