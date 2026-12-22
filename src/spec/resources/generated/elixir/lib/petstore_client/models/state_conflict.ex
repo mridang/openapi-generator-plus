@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.StateConflict do
   @moduledoc """
-  Model for StateConflict.
+  StateConflict is a model class generated from the OpenAPI schema.
 
   """
 

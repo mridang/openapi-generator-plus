@@ -14,7 +14,7 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
-/// DossierVerdict is a union type (oneOf) of primitive/array variants.
+/// DossierVerdict is a union type (oneOf).
 class DossierVerdict {
   /// The decoded payload. For a `string`/`byte` variant this is a
   /// [Uint8List]; for an array variant a [List]; for an object variant the

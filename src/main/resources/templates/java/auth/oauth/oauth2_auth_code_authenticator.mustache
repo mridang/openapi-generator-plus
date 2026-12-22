@@ -321,7 +321,7 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
     public String toString() {
         return getClass().getSimpleName() + "(host=" + host
                 + ", clientId=" + clientId
-                + ", clientSecret=***, authorizationUrl=" + authorizationUrl
+                + ", clientSecret={{secretPlaceholder}}, authorizationUrl=" + authorizationUrl
                 + ", tokenUrl=" + tokenUrl
                 + ", refreshUrl=" + refreshUrl
                 + ", redirectUri=" + redirectUri

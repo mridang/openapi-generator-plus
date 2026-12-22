@@ -331,10 +331,10 @@ export class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
    * so `console.log(auth)` / `util.inspect(auth)` / JSON.stringify never
    * exfiltrate the credential into application logs. */
   [Symbol.for('nodejs.util.inspect.custom')](): string {
-    return `OAuth2AuthorizationCodeAuthenticator(host=${this.host}, clientId=${this.clientId}, clientSecret=***)`;
+    return `OAuth2AuthorizationCodeAuthenticator(host=${this.host}, clientId=${this.clientId}, clientSecret={{secretPlaceholder}})`;
   }
 
   toJSON(): Record<string, string> {
-    return { host: this.host, clientId: this.clientId, clientSecret: '***' };
+    return { host: this.host, clientId: this.clientId, clientSecret: '{{secretPlaceholder}}' };
   }
 }

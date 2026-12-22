@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.PostNoteRequest do
   @moduledoc """
-  Model for PostNoteRequest.
+  PostNoteRequest is a model class generated from the OpenAPI schema.
 
   """
 

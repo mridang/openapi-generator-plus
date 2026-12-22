@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.ParcelListParcelsItem do
   @moduledoc """
-  Model for ParcelListParcelsItem.
+  ParcelListParcelsItem is a model class generated from the OpenAPI schema.
 
   """
 

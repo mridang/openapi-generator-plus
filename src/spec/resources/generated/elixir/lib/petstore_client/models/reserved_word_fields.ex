@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.ReservedWordFields do
   @moduledoc """
-  Model for ReservedWordFields.
+  ReservedWordFields is a model class generated from the OpenAPI schema.
 
   """
 

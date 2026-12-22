@@ -21,7 +21,7 @@ public class StampedRecord {
 
   /** Allowed values for the {@code object} property. */
   public enum ObjectEnum {
-    /** The {@code "stamp"} value. */
+    /** Represents the value "stamp". */
     STAMP("stamp");
 
     private final String value;

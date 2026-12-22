@@ -115,6 +115,6 @@ public class ApiKeyAuthenticator : BaseAuthenticator
     /// </summary>
     public override string ToString()
     {
-        return $"{GetType().Name}(Host={_host}, KeyParamName={_keyParamName}, ApiKey=***, Location={_location})";
+        return $"{GetType().Name}(Host={_host}, KeyParamName={_keyParamName}, ApiKey={{secretPlaceholder}}, Location={_location})";
     }
 }

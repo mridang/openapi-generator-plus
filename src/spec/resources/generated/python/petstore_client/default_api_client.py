@@ -30,7 +30,7 @@ import random
 import threading
 import uuid
 import zlib
-from email.utils import parsedate_to_datetime
+from datetime import datetime, timezone
 from urllib.parse import quote as _url_quote, unquote as _url_unquote, urljoin, urlsplit
 
 import urllib3
@@ -249,6 +249,33 @@ _RETRY_BASE_DELAY_S = 0.5
 _RETRY_MAX_DELAY_S = 8.0
 _RETRY_AFTER_CAP_S = 60.0
 _RETRY_AFTER_SECONDS = re.compile(r"[0-9]+(?:\.[0-9]+)?")
+_HTTP_MONTHS = "JanFebMarAprMayJunJulAugSepOctNovDec"
+_HTTP_MONTH = r"(?P<month>Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)"
+_HTTP_TIME = r"(?P<hour>[01][0-9]|2[0-3]):(?P<minute>[0-5][0-9]):(?P<second>[0-5][0-9])"
+_HTTP_DATES = (
+    # An IMF-fixdate, an RFC 850 date and an asctime date.
+    re.compile(
+        r"(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), (?P<day>[0-9]{2}) "
+        + _HTTP_MONTH
+        + r" (?P<year>[0-9]{4}) "
+        + _HTTP_TIME
+        + r" GMT"
+    ),
+    re.compile(
+        r"(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (?P<day>[0-9]{2})-"
+        + _HTTP_MONTH
+        + r"-(?P<year>[0-9]{2}) "
+        + _HTTP_TIME
+        + r" GMT"
+    ),
+    re.compile(
+        r"(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) "
+        + _HTTP_MONTH
+        + r" (?P<day>[ 0-9][0-9]) "
+        + _HTTP_TIME
+        + r" (?P<year>[0-9]{4})"
+    ),
+)
 
 
 def _is_retryable_status(status: int) -> bool:
@@ -256,21 +283,44 @@ def _is_retryable_status(status: int) -> bool:
     return status in (408, 409, 429) or (500 <= status <= 599 and status != 501)
 
 
-def _retry_after_seconds(retry_after: Optional[str], *, now: float) -> Optional[float]:
-    """Seconds a ``Retry-After`` header asks to wait (delta seconds or an HTTP date, capped at 60 s).
+def _http_date(text: str, now: float) -> Optional[float]:
+    """The epoch seconds of an HTTP date (RFC 9110 section 5.6.7), or ``None`` when it is not one.
 
-    ``None`` when the header is absent or unusable.
+    The two-digit year of an RFC 850 date is the latest one that is at most 50 years ahead of ``now``.
+    """
+    date = next(
+        (found for form in _HTTP_DATES if (found := form.fullmatch(text))), None
+    )
+    if date is None:
+        return None
+    year = int(date["year"])
+    if len(date["year"]) == 2:
+        limit = datetime.fromtimestamp(now, timezone.utc).year + 50
+        year = limit - (limit - year) % 100
+    try:
+        return datetime(
+            year,
+            _HTTP_MONTHS.index(date["month"]) // 3 + 1,
+            int(date["day"]),
+            int(date["hour"]),
+            int(date["minute"]),
+            int(date["second"]),
+            tzinfo=timezone.utc,
+        ).timestamp()
+    except ValueError:
+        return None
+
+
+def _retry_after_seconds(retry_after: Optional[str], *, now: float) -> Optional[float]:
+    """Seconds a ``Retry-After`` header asks to wait, capped at 60 s.
+
+    The value is digits with an optional fraction, or an HTTP date in one of its three
+    forms. ``None`` when the header is absent or anything else.
     """
     header = (retry_after or "").strip()
-    if not header:
-        return None
     if _RETRY_AFTER_SECONDS.fullmatch(header):
         return min(float(header), _RETRY_AFTER_CAP_S)
-    when: Optional[float]
-    try:
-        when = parsedate_to_datetime(header).timestamp()
-    except (TypeError, ValueError, IndexError):
-        when = None
+    when = _http_date(header, now)
     if when is None:
         return None
     return min(max(when - now, 0.0), _RETRY_AFTER_CAP_S)

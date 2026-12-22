@@ -231,7 +231,6 @@ loop arrays
 loop assignments
 loop auth
 loop backings
-loop booleans
 loop byteFields
 loop byteLists
 loop byteScalars
@@ -249,7 +248,6 @@ loop copies
 loop credentialSchemeEnvVars
 loop dateTables
 loop dateTimeItemTables
-loop dateTimes
 loop decided.clientApiKeyHeaderNames
 loop declarations
 loop declared
@@ -264,7 +262,6 @@ loop descriptions
 loop direct
 loop discriminations
 loop docs
-loop doubles
 loop elements
 loop enumParamImports
 loop enumValues
@@ -280,7 +277,6 @@ loop imports
 loop inclusiveUnions
 loop int32Tables
 loop int32s
-loop integers
 loop kinds
 loop lists
 loop mapTypes

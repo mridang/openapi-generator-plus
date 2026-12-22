@@ -274,14 +274,15 @@ class PhpOperationViewTest {
         op.pathParams.add(uuid);
         CodegenParameter query = parameter("q", true);
         query.vendorExtensions.put("phpStringTyped", true);
-        query.vendorExtensions.put("wireLiteralDouble", "q.wire");
+        query.vendorExtensions.put("missingMessage", "no q");
+        id.vendorExtensions.put("missingMessage", "no id");
         op.queryParams.add(query);
         op.headerParams.add(parameter("n", true));
         op.headerParams.add(parameter("o", false));
         Map<?, ?> view = view();
-        assertEquals(List.of(Map.of("variable", "$id", "name", "id")), view.get("emptyGuards"));
+        assertEquals(List.of(Map.of("variable", "$id", "missingMessage", "no id")), view.get("emptyGuards"));
         assertEquals(List.of(
-                Map.of("guards", List.of(Map.of("variable", "$options->q", "name", "q.wire"))),
+                Map.of("guards", List.of(Map.of("variable", "$options->q", "missingMessage", "no q"))),
                 Map.of("guards", List.of())), view.get("optionGuards"));
     }
 

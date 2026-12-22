@@ -327,7 +327,7 @@ func compactHeadersJSON(headers ResponseHeaders) string {
 		for i, line := range lines {
 			masked[i] = line
 			if isSecretResponseHeader(name) {
-				masked[i] = "***"
+				masked[i] = "{{secretPlaceholder}}"
 			}
 		}
 		// A header sent once is a string; a repeated header is an array holding

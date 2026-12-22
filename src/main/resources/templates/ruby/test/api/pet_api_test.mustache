@@ -1068,7 +1068,7 @@ describe {{moduleName}}::Api::PetApi do
         options = {{moduleName}}::Api::Options::GetPetByNameOptions.new(category: 'dogs', x_correlation_id: missing)
 
         err = assert_raises(ArgumentError) { api.get_pet_by_name('Rex', options) }
-        _(err.message).must_equal("Missing the required parameter 'x_correlation_id' when calling PetApi.get_pet_by_name")
+        _(err.message).must_equal("Missing the required parameter 'X-Correlation-Id' when calling PetApi.get_pet_by_name")
         _(client.calls).must_equal(0)
       end
     end

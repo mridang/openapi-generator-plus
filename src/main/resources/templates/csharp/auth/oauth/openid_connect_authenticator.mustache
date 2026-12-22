@@ -43,7 +43,7 @@ public partial class OpenIdConnectAuthenticator
     private string? _discoveredEndpoints;
     private readonly object _discoveryLock = new();
     private {{builtin.Task}}<OAuth2AuthorizationCodeAuthenticator>? _discovery;
-    /* The issuer named by the last discovery document, or null when it named none. */
+    /* The issuer named by the last discovery document, or null before the first. */
     private volatile string? _discoveredIssuer;
     /* The nonce of the last authorization URL built, until the code exchange uses it. */
     private string? _pendingNonce;
@@ -155,6 +155,12 @@ public partial class OpenIdConnectAuthenticator
            API Authorization or key header) stay off it, like the token POST. */
         IApiClient apiClient = _apiClient ?? throw new InvalidOperationException(
             "ApiClient has not been injected. Call SetApiClient() before discovery.");
+        /* The document names the endpoints that later receive the client secret,
+           so it is only fetched over https or from a loopback host. */
+        if (!IsSecureOrLoopback(_openIdConnectUrl))
+        {
+            throw new ArgumentException("OIDC discovery URL must use https");
+        }
         Dictionary<string, string> headers = new() { ["Accept"] = "application/json" };
         ApiHttpResponse response = await apiClient
             .SendRequestAsync("GET", _openIdConnectUrl, headers, null, true)
@@ -175,9 +181,9 @@ public partial class OpenIdConnectAuthenticator
         JsonElement root = doc.RootElement;
         {{builtin.Uri}} authorizationEndpoint = RequireEndpoint(root, "authorization_endpoint");
         {{builtin.Uri}} tokenEndpoint = RequireEndpoint(root, "token_endpoint");
+        string issuer = RequireMatchingIssuer(root);
         RequireSecureEndpoint(authorizationEndpoint, "authorization_endpoint");
         RequireSecureEndpoint(tokenEndpoint, "token_endpoint");
-        RequireMatchingIssuer(root);
 
         /* The session (tokens and the exchanged flag) lives in the token manager,
            which outlives discovery: a document that names the same endpoints keeps
@@ -214,11 +220,7 @@ public partial class OpenIdConnectAuthenticator
             );
         }
         _discoveredEndpoints = endpoints;
-        _discoveredIssuer =
-            root.TryGetProperty("issuer", out JsonElement issuerClaim)
-            && issuerClaim.ValueKind == JsonValueKind.String
-                ? issuerClaim.GetString()
-                : null;
+        _discoveredIssuer = issuer;
         _delegate.SetApiClient(_apiClient);
         _discoveryExpiry = _timeProvider.GetUtcNow().AddSeconds(ParseMaxAge(response.Headers));
         return _delegate;
@@ -274,51 +276,65 @@ public partial class OpenIdConnectAuthenticator
     /// </summary>
     private static void RequireSecureEndpoint({{builtin.Uri}} endpoint, string field)
     {
-        bool secure =
-            endpoint.Scheme == {{builtin.Uri}}.UriSchemeHttps
-            || (endpoint.Scheme == {{builtin.Uri}}.UriSchemeHttp && endpoint.IsLoopback);
-        if (!secure)
+        if (!IsSecureOrLoopback(endpoint))
         {
-            throw new SerializationException(
-                $"OIDC discovery document {field} must use https unless the host is loopback"
-            );
+            throw new SerializationException($"OIDC discovery document '{field}' must be an https URL");
         }
     }
 
     /// <summary>
-    /// OpenID Connect Discovery 1.0 section 4.3: when the document names an
-    /// issuer it must equal the discovery URL without its well-known suffix,
-    /// ignoring one trailing slash; a mismatch is the mix-up attack.
+    /// Whether a URL is https, or http on a loopback host: <c>localhost</c>, an
+    /// address of <c>127.0.0.0/8</c> or <c>::1</c>.
     /// </summary>
-    private void RequireMatchingIssuer(JsonElement root)
+    private static bool IsSecureOrLoopback({{builtin.Uri}} url)
+    {
+        if (url.Scheme == {{builtin.Uri}}.UriSchemeHttps)
+        {
+            return true;
+        }
+        if (url.Scheme != {{builtin.Uri}}.UriSchemeHttp)
+        {
+            return false;
+        }
+        if (string.Equals(url.Host, "localhost", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+        return System.Net.IPAddress.TryParse(url.DnsSafeHost, out System.Net.IPAddress? address)
+            && !address.IsIPv4MappedToIPv6
+            && System.Net.IPAddress.IsLoopback(address);
+    }
+
+    /// <summary>
+    /// OpenID Connect Discovery 1.0 section 4.3: the document names an issuer,
+    /// which must equal the discovery URL without its well-known suffix, ignoring
+    /// a trailing slash; a mismatch is the mix-up attack. A discovery URL of
+    /// another shape has no issuer to compare.
+    /// </summary>
+    /// <returns>The issuer the document names.</returns>
+    private string RequireMatchingIssuer(JsonElement root)
     {
         const string suffix = "/.well-known/openid-configuration";
-        if (
-            !root.TryGetProperty("issuer", out JsonElement issuerElement)
-            || issuerElement.ValueKind != JsonValueKind.String
-        )
-        {
-            return;
-        }
         string discovery = _openIdConnectUrl.OriginalString;
-        int at = discovery.IndexOf(suffix, StringComparison.Ordinal);
-        if (at < 0)
-        {
-            return;
-        }
-        string issuer = issuerElement.GetString() ?? "";
-        if (
-            !string.Equals(
-                issuer.TrimEnd('/'),
-                discovery[..at].TrimEnd('/'),
+        string? issuer =
+            root.TryGetProperty("issuer", out JsonElement issuerElement)
+            && issuerElement.ValueKind == JsonValueKind.String
+                ? issuerElement.GetString()
+                : null;
+        bool matches =
+            !discovery.EndsWith(suffix, StringComparison.Ordinal)
+            || string.Equals(
+                issuer?.TrimEnd('/'),
+                discovery[..^suffix.Length].TrimEnd('/'),
                 StringComparison.Ordinal
-            )
-        )
+            );
+        if (issuer is null || !matches)
         {
             throw new SerializationException(
-                $"OIDC discovery document issuer '{issuer}' does not match the discovery URL"
+                "OIDC discovery document issuer does not match the discovery URL"
             );
         }
+        return issuer;
     }
 
     /// <summary>
@@ -533,6 +549,6 @@ public partial class OpenIdConnectAuthenticator
     /// </summary>
     public override string ToString()
     {
-        return $"{GetType().Name}(Host={_host}, OpenIdConnectUrl={_openIdConnectUrl}, ClientId={_clientId}, ClientSecret=***)";
+        return $"{GetType().Name}(Host={_host}, OpenIdConnectUrl={_openIdConnectUrl}, ClientId={_clientId}, ClientSecret={{secretPlaceholder}})";
     }
 }

@@ -7579,6 +7579,7 @@ variant petstore::errors::ConfigurationException::InvalidRawQuery
 variant petstore::errors::ConfigurationException::InvalidRequestBody(String)
 variant petstore::errors::ConfigurationException::InvalidServerVariable(String)
 variant petstore::errors::ConfigurationException::InvalidState(String)
+variant petstore::errors::ConfigurationException::InvalidStreamOption(String)
 variant petstore::errors::ConfigurationException::InvalidTimeout(i64)
 variant petstore::errors::Error::AccessRefusalException(Box<petstore::errors::AccessRefusalException>)
 variant petstore::errors::Error::Api(Box<petstore::errors::ApiException>)

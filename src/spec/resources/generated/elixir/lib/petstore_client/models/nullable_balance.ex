@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.NullableBalance do
   @moduledoc """
-  Model for NullableBalance.
+  NullableBalance is a model class generated from the OpenAPI schema.
 
   """
 

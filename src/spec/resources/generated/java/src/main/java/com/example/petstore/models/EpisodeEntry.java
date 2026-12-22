@@ -25,7 +25,7 @@ public class EpisodeEntry extends CatalogEntry {
 
   /** Allowed values for the {@code type} property. */
   public enum TypeEnum {
-    /** The {@code "episode"} value. */
+    /** Represents the value "episode". */
     EPISODE("episode");
 
     private final String value;

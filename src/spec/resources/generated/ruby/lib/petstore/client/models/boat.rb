@@ -20,7 +20,7 @@ require 'petstore/client/models/vessel'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for Boat.
+    # Boat is a model class generated from the OpenAPI schema.
     class Boat < Vessel
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {

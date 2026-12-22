@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.CatalogEntryBase do
   @moduledoc """
-  Model for CatalogEntryBase.
+  CatalogEntryBase is a model class generated from the OpenAPI schema.
 
   **Deprecated field** `legacy_code` — this property is deprecated.
 

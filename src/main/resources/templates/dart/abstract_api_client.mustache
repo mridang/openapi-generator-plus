@@ -858,9 +858,9 @@ abstract class AbstractApiClient
 {{#sensitiveHeaderNames}}
         '{{name}}',
 {{/sensitiveHeaderNames}}
-{{#dartApiKeyHeaderLines}}
+{{#decided.clientApiKeyHeaderLiterals}}
         '{{{.}}}',
-{{/dartApiKeyHeaderLines}}
+{{/decided.clientApiKeyHeaderLiterals}}
       };
       var hops = 0;
       var currentMethod = method;
@@ -1503,7 +1503,7 @@ abstract class AbstractApiClient
    * redaction rule), which catches bespoke headers a custom authenticator or
    * a default header attaches. */
   static final RegExp _credentialName =
-      RegExp(r'key|token|secret', caseSensitive: false);
+      RegExp(r'{{#sensitiveHeaderWords}}{{word}}{{pipe}}{{/sensitiveHeaderWords}}', caseSensitive: false);
 
   static bool _isCredentialHeader(String name, Set<String> sensitive) =>
       sensitive.contains(name.toLowerCase()) || _credentialName.hasMatch(name);

@@ -178,7 +178,7 @@ module {{moduleName}}
         # @return [String]
         def inspect
           "#<#{self.class.name} host=#{@host.inspect} client_id=#{@client_id.inspect} " \
-            'client_secret="***">'
+            'client_secret="{{secretPlaceholder}}">'
         end
         alias to_s inspect
       end

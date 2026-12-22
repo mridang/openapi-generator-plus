@@ -20,7 +20,7 @@ require_relative 'availability'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for StockItem.
+    # StockItem is a model class generated from the OpenAPI schema.
     class StockItem < Dry::Struct
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {

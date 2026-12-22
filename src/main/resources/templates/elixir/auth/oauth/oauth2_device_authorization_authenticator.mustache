@@ -81,7 +81,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
     end
 
     defp mask(nil), do: nil
-    defp mask(_value), do: "***"
+    defp mask(_value), do: "{{secretPlaceholder}}"
   end
 
   @doc """

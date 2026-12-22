@@ -13,7 +13,7 @@ use super::AllowanceBadge;
 use super::AllowanceTier;
 use super::Reference;
 
-/// Allowance is an enumeration of allowed integer values.
+/// AllowanceGradeEnum is an enumeration of allowed values.
 ///
 /// Integer-backed enums serialize as JSON numbers, which serde's string-only
 /// `rename` cannot express; `serde_repr` derives the numeric representation
@@ -65,7 +65,7 @@ impl AllowanceGradeEnum {
     }
 }
 
-/// Allowance is an enumeration of allowed integer values.
+/// AllowanceOffsetEnum is an enumeration of allowed values.
 ///
 /// Integer-backed enums serialize as JSON numbers, which serde's string-only
 /// `rename` cannot express; `serde_repr` derives the numeric representation

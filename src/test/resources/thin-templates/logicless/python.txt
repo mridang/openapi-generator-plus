@@ -188,7 +188,6 @@ template python/models/__init__.mustache
 template python/models/model.mustache
 loop deviceAuthorizationSchemes
 loop errorSchemas
-loop pySdk.apiKeyHeaderLiterals
 loop pySdk.apiKeyHeaderNames
 loop pySdk.exampleGroups
 loop pySdk.exampleOperations

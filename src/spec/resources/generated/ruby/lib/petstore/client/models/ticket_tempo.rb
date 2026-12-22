@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Enumeration of allowed values for TicketTempo.
+    # TicketTempo is an enumeration of allowed values.
     class TicketTempo
       NUMBER_1 = 1
       NUMBER_2 = 2

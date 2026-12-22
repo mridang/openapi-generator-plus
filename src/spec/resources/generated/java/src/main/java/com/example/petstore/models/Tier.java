@@ -10,7 +10,7 @@
 
 package com.example.petstore.models;
 
-/** Tier. */
+/** Tier is an enumeration of allowed values. */
 public enum Tier {
   /** The smallest tier. */
   SMALL("s"),

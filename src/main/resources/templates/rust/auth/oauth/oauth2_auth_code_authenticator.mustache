@@ -190,7 +190,7 @@ impl std::fmt::Debug for OAuth2AuthorizationCodeAuthenticator {
         f.debug_struct("OAuth2AuthorizationCodeAuthenticator")
             .field("host", &self.host)
             .field("client_id", &self.client_id)
-            .field("client_secret", &"***")
+            .field("client_secret", &"{{secretPlaceholder}}")
             .field("authorization_url", &self.authorization_url)
             .field("token_url", &self.token_url)
             .field("refresh_url", &self.refresh_url)

@@ -35,7 +35,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2ImplicitAuthenticator do
     def inspect(auth, opts), do: Inspect.Any.inspect(%{auth | access_token: mask(auth.access_token)}, opts)
 
     defp mask(nil), do: nil
-    defp mask(_secret), do: "***"
+    defp mask(_secret), do: "{{secretPlaceholder}}"
   end
 
   @doc """

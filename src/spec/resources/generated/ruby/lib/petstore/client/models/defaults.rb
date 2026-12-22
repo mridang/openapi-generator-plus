@@ -21,7 +21,7 @@ require_relative 'swatch'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for Defaults.
+    # Defaults is a model class generated from the OpenAPI schema.
     class Defaults < Dry::Struct
       # Allowed values of the mode property.
       class ModeEnum

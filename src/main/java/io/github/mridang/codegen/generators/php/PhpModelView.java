@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.php;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.ModelSentence;
 import io.github.mridang.codegen.generators.model.Shape;
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import java.util.ArrayList;
@@ -51,7 +52,7 @@ final class PhpModelView {
         final boolean inclusive = classLike && view.inclusiveUnion();
         out.put("enumerations", enumeration
                 ? List.of(enumeration(view, text, description(model,
-                        model.classname + " is an enumeration of allowed values.")))
+                        ModelSentence.ENUMERATION.about(model.classname))))
                 : List.of());
         out.put("tuples", positional ? List.of(tuple(model)) : List.of());
         final Map<String, Object> form = new HashMap<>();

@@ -7,7 +7,7 @@
 		return nil, err
 	}
 {{#pathParams}}
-	if err := requirePathParam("{{paramName}}", {{paramName}}); err != nil {
+	if err := requirePathParam("{{{vendorExtensions.missingName}}}", {{paramName}}); err != nil {
 		return nil, fmt.Errorf("%w when calling {{operations.classname}}.{{operationId}}", err)
 	}
 {{/pathParams}}
@@ -39,7 +39,7 @@
 {{#arrays}}
 	if len(options.{{{field}}}) == 0 {
 {{/arrays}}
-		return nil, fmt.Errorf("%w '%s' when calling {{{operations.classname}}}.{{{operationId}}}", ErrMissingRequiredParameter, "{{{paramName}}}")
+		return nil, fmt.Errorf("%w '%s' when calling {{{operations.classname}}}.{{{operationId}}}", ErrMissingRequiredParameter, "{{{missingName}}}")
 	}
 {{/vendorExtensions.go.requiredGuards}}
 

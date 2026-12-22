@@ -72,12 +72,6 @@ class PythonSdkViewTest {
     }
 
     @Test
-    void apiKeyHeaderLiteralsSkipNamesThatAreMissing() {
-        data.put("apiKeyHeaderNames", List.of(Map.of("nameLower", "x-key"), Map.of("nameLower", ""), Map.of()));
-        assertEquals(List.of("'x-key'"), view.apiKeyHeaderLiterals());
-    }
-
-    @Test
     void theFirstErrorSchema() {
         assertEquals(List.of(), view.firstErrorSchemas());
         data.put("errorSchemas", List.of("a", "b"));

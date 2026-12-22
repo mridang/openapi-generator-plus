@@ -1452,7 +1452,7 @@ describe('SENSITIVE_HEADER_NAMES allowlist', () => {
 
   /*
    * node-hardcoded-redirect-strip-list: the stripped set must be derived
-   * from the spec's apiKey-in-header security schemes ({{#apiKeyHeaderItems}}{{item.name}}{{separator}}{{/apiKeyHeaderItems}})
+   * from the spec's apiKey-in-header security schemes ({{#apiKeyHeaderItems}}{{{item.name}}}{{separator}}{{/apiKeyHeaderItems}})
    * rather than a hardcoded SaaS-provider list. Every apiKey-in-header
    * scheme this spec declares must be present; query/cookie apiKeys are NOT
    * header credentials and must be absent.
@@ -1469,7 +1469,7 @@ describe('SENSITIVE_HEADER_NAMES allowlist', () => {
     const own = fs.readFileSync(path.join(process.cwd(), 'test', 'default-api-client-unit.test.ts'), 'utf8');
     const listed = new RegExp('security schemes \\(([^)]*)\\)').exec(own);
 
-    expect(listed?.[1]).toBe([{{#apiKeyHeaderItems}}'{{item.name}}'{{separator}}{{/apiKeyHeaderItems}}].join(', '));
+    expect(listed?.[1]).toBe([{{#apiKeyHeaderItems}}'{{{item.nameLiteral}}}'{{separator}}{{/apiKeyHeaderItems}}].join(', '));
   });
 
   // bhv: langnode071
@@ -1620,7 +1620,7 @@ describe('cross-origin redirect strips API-key headers', () => {
       {
         Authorization: 'Bearer secret',
 {{#decided.clientApiKeyHeaderNames}}
-        '{{name}}': 'k-12345',
+        '{{{nameLiteral}}}': 'k-12345',
 {{/decided.clientApiKeyHeaderNames}}
         Cookie: 'session=xyz',
         'Proxy-Authorization': 'Basic abc',
@@ -3800,6 +3800,48 @@ describe('automatic retries (TransportOptions.maxRetries)', () => {
     expect(delays).toHaveLength(1);
     expect(delays[0]!).toBeGreaterThanOrEqual(375);
     expect(delays[0]!).toBeLessThanOrEqual(500);
+  });
+
+  /* The clock stands at Sun, 06 Nov 1994 08:49:37 GMT. The two-digit year 01 is 2001, seven years ahead, and not 1901. */
+  // bhv: retries052
+  it('the retry after header is read by one grammar and any other value falls back to the backoff', async () => {
+    const now = Date.UTC(1994, 10, 6, 8, 49, 37);
+    const waits: Array<[string, number]> = [
+      ['0', 0],
+      ['7', 7000],
+      ['1.5', 1500],
+      ['99999999999999999999', 60000],
+      ['Sun, 06 Nov 1994 08:49:47 GMT', 10000],
+      ['Sunday, 06-Nov-94 08:49:47 GMT', 10000],
+      ['Sun Nov  6 08:49:47 1994', 10000],
+      ['Sun, 06 Nov 1994 08:49:00 GMT', 0],
+      ['Sunday, 06-Nov-01 08:49:47 GMT', 60000]
+    ];
+    for (const [value, millis] of waits) {
+      expect([value, DefaultApiClient.retryAfterMillis(value, now)]).toEqual([value, millis]);
+    }
+    for (const value of [
+      '1e1',
+      '+5',
+      '-1',
+      '1.',
+      '.5',
+      'Infinity',
+      'NaN',
+      '0x10',
+      'tomorrow',
+      '1994-11-06T08:49:47Z',
+      'Sun, 06 Nov 1994 08:49:47 +0000',
+      'sun, 06 nov 1994 08:49:47 gmt',
+      'Sun, 06 Nov 1994 24:00:00 GMT',
+      'Thu, 31 Feb 2094 08:49:47 GMT'
+    ]) {
+      expect([value, DefaultApiClient.retryAfterMillis(value, now)]).toEqual([value, null]);
+      delays.length = 0;
+      calls.length = 0;
+      await send(clientPlaying([reply(503, { 'Retry-After': value }), reply(200)], (builder) => builder.jitter(false)));
+      expect([value, ...delays]).toEqual([value, 500]);
+    }
   });
 
   // bhv: retries047

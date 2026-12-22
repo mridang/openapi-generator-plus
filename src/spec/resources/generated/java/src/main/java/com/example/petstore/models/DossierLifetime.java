@@ -22,11 +22,11 @@ public class DossierLifetime {
 
   /** Allowed values for the {@code channels} property. */
   public enum ChannelsEnum {
-    /** The {@code "portal"} value. */
+    /** Represents the value "portal". */
     PORTAL("portal"),
-    /** The {@code "event"} value. */
+    /** Represents the value "event". */
     EVENT("event"),
-    /** The {@code "courier"} value. */
+    /** Represents the value "courier". */
     COURIER("courier");
 
     private final String value;

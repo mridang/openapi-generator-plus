@@ -6,14 +6,14 @@
     presence. The harmonised message matches the cross-SDK canonical. }}
 {{#vendorExtensions.phpView.emptyGuards}}
         if ({{{variable}}} === '') {
-            throw new \InvalidArgumentException("Missing the required parameter '{{{name}}}' when calling {{classname}}.{{operationId}}");
+            throw new \InvalidArgumentException("{{{missingMessage}}}");
         }
 {{/vendorExtensions.phpView.emptyGuards}}
 {{#vendorExtensions.phpView.optionGuards}}
 {{#guards}}
 
         if ({{{variable}}} === '') {
-            throw new \InvalidArgumentException("Missing the required parameter '{{{name}}}' when calling {{classname}}.{{operationId}}");
+            throw new \InvalidArgumentException("{{{missingMessage}}}");
         }
 {{/guards}}
 

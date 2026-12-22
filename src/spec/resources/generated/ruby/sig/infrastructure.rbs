@@ -123,6 +123,7 @@ module Petstore::Client
     def self.builder: () -> TransportOptions::Builder
     def self.follows_redirects?: (untyped) -> bool
     def self.validate_proxy!: (String?) -> void
+    def self.validate_timeout!: (untyped) -> Numeric?
     def self.validate_max_retries!: (untyped) -> Integer
     def self.validate_max_redirects!: (untyped) -> untyped
     def self.validate_idle_timeout!: (untyped) -> (Integer | Float)?
@@ -327,7 +328,7 @@ module Petstore::Client
     def inspect: () -> String
     def to_s: () -> String
     private
-    def non_negative!: (Symbol, untyped) -> Integer?
+    def at_least!: (Integer, untyped, String) -> Integer?
   end
 
   module EventStream
@@ -751,6 +752,9 @@ module Petstore::Client
     RETRY_MAX_DELAY_S: Float
     RETRY_JITTER: Float
     RETRY_AFTER_CAP_S: Float
+    HTTP_MONTH: Regexp
+    HTTP_TIME: Regexp
+    HTTP_DATES: Array[Regexp]
     STREAM_ENCODINGS: String
     STREAM_READ_TIMEOUT_S: Integer
     DECODE_INPUT_SLICE: Integer
@@ -778,6 +782,8 @@ module Petstore::Client
     def send_streaming: (Symbol | String, String, Hash[String, String], untyped, ?no_redirect: bool, ?retry_headers: (^() -> Hash[String, String])?, ?no_default_headers: bool, ?timeout: (Numeric | false)?, ?max_retries: Integer?, ?idle_timeout: (Integer | Float)?) -> ApiStreamResponse
     def close: () -> void
     def self.supported_encodings: () -> String
+    def self.retry_after_seconds: (String?, Time) -> Float?
+    def self.http_date: (String, Time) -> Time?
     private
     def perform_stream: (Symbol | String, String, Hash[String, String], untyped, bool, (^() -> Hash[String, String])?, bool, (Numeric | false)?, Integer?, (Integer | Float)?) -> ApiStreamResponse
     def open_stream: (StreamBody) -> ApiStreamResponse
@@ -796,8 +802,6 @@ module Petstore::Client
     def renewed_headers: (^() -> Hash[String, String]) -> Hash[String, String]?
     def replayable_body?: (untyped) -> bool
     def retry_delay: (Integer, untyped) -> Float
-    def retry_after: (untyped) -> Float?
-    def http_date_wait: (String) -> Float?
     def pause: (Float) -> void
     def jitter_sample: () -> Float
     def run_hop: (Symbol, String, untyped, Hash[String, String], Float?, Numeric?, ?StreamSpec?) -> untyped
@@ -1193,6 +1197,7 @@ module Petstore::Client
         private
         def resolve_delegate: () -> OAuth2AuthorizationCodeAuthenticator
         def discover_delegate: () -> OAuth2AuthorizationCodeAuthenticator
+        LOOPBACK_HOST: Regexp
         def parse_max_age: (ResponseHeaders?) -> Integer
         def validate_discovery!: (Hash[String, untyped], untyped, untyped) -> void
         def secure_endpoint?: (String) -> bool

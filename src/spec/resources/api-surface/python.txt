@@ -4905,6 +4905,7 @@ petstore_client.stream_options.StreamOptions.__eq__(self, other)
 petstore_client.stream_options.StreamOptions.__init__(self, idle_timeout: int | None = None, max_reconnects: int | None = None, reconnect_delay: int | None = None, last_event_id: str | None = None, max_event_bytes: int | None = None) -> None
 petstore_client.stream_options.StreamOptions.__repr__(self)
 petstore_client.stream_options.StreamOptions.__setattr__(self, name, value)
+petstore_client.stream_options.StreamOptions.__post_init__(self) -> None
 petstore_client.stream_options.StreamOptions.idle_timeout: int | None
 petstore_client.stream_options.StreamOptions.last_event_id: str | None
 petstore_client.stream_options.StreamOptions.max_event_bytes: int | None

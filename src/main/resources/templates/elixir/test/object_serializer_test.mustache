@@ -3433,7 +3433,7 @@ defmodule {{moduleName}}.ObjectSerializerTest do
 
     @tag bhv: "enums010"
     test "a member without a description keeps the comment it has today" do
-      assert member_doc({{moduleName}}.Models.Rank, :medium) == "Enum value `medium`"
+      assert member_doc({{moduleName}}.Models.Rank, :medium) == "Represents the value 2."
     end
 
     @tag bhv: "enums011"

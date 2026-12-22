@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Platform do
   @moduledoc """
-  Model for Platform.
+  Platform is a model class generated from the OpenAPI schema.
 
   """
 

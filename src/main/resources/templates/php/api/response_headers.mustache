@@ -49,7 +49,7 @@ final class {{className}}
 {{/texts}}
 {{#scalars}}
         $raw = $headers->getFirstHeader('{{{wireLiteral}}}');
-        ${{varName}} = $raw === null ? null : {{#integers}}self::parseInt('{{{wireLiteral}}}', '{{kind}}', $raw){{/integers}}{{#doubles}}self::parseFloat('{{{wireLiteral}}}', $raw){{/doubles}}{{#booleans}}self::parseBool('{{{wireLiteral}}}', $raw){{/booleans}}{{#dateTimes}}self::parseDateTime('{{{wireLiteral}}}', $raw){{/dateTimes}};
+        ${{varName}} = $raw === null ? null : {{{.}}};
 {{/scalars}}
 {{#arrays}}
         $raw = self::items($headers, '{{{wireLiteral}}}');

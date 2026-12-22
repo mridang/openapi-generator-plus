@@ -136,7 +136,7 @@ func (a *OAuth2ImplicitAuthenticator) BuildAuthorizationURL(state string) string
 func (a *OAuth2ImplicitAuthenticator) String() string {
 	masked := ""
 	if a.token() != "" {
-		masked = "***"
+		masked = "{{secretPlaceholder}}"
 	}
 	return fmt.Sprintf(
 		"OAuth2ImplicitAuthenticator{host: %q, clientID: %q, authorizationURL: %q, scopes: %q, accessToken: %s}",

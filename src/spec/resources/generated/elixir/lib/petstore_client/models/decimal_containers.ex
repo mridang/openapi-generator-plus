@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.DecimalContainers do
   @moduledoc """
-  Model for DecimalContainers.
+  DecimalContainers is a model class generated from the OpenAPI schema.
 
   """
 

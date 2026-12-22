@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.PetPassport do
   @moduledoc """
-  Model for PetPassport.
+  PetPassport is a model class generated from the OpenAPI schema.
 
   """
 

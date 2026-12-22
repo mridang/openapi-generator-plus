@@ -31,6 +31,7 @@ import '../clock.dart';
 import '../configuration.dart';
 import '../constraint_validator.dart';
 import '../default_api_client.dart';
+import '../event_stream.dart';
 import '../header_selector.dart';
 import '../json_lines_stream.dart';
 import '../object_serializer.dart';
@@ -825,6 +826,7 @@ class BaseApi {
     bool recordSeparated = false,
   }) async {
     final options = streamOptions ?? const StreamOptions();
+    checkStreamOptions(options);
     final result = await invokeApiForStream(
       method: method,
       operation: operation,

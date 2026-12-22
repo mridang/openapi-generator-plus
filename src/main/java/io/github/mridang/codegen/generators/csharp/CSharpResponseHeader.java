@@ -36,17 +36,18 @@ public final class CSharpResponseHeader {
         return header.fieldType();
     }
 
-    public String itemType() {
-        return header.itemType();
-    }
-
     public int index() {
         return header.index();
     }
 
-    /** The variable that holds the text of one value: an item of a list, or the header itself. */
-    public String value() {
-        return header.isArray() ? "item" : "header" + header.index();
+    /** The expression that reads the one value of the header. */
+    public String valueRead() {
+        return header.read("header" + header.index());
+    }
+
+    /** The expression that parses an item of a list, when an item is more than its text. */
+    public List<String> itemReads() {
+        return OptionalBlock.of(header.isString() ? null : header.read("item"));
     }
 
     /** The declared description, when there is one. */

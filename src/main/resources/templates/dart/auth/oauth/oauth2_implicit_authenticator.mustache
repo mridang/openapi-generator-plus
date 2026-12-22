@@ -109,5 +109,5 @@ class OAuth2ImplicitAuthenticator extends BaseAuthenticator
   String toString() =>
       '$runtimeType(host: $_host, clientId: $_clientId, '
       'authorizationUrl: $_authorizationUrl, scopes: $_scopes, '
-      'accessToken: ${_accessToken.isEmpty ? 'null' : '***'})';
+      'accessToken: ${_accessToken.isEmpty ? 'null' : '{{secretPlaceholder}}'})';
 }

@@ -3794,6 +3794,46 @@ class DefaultApiClientUnitTest {
     }
   }
 
+  /* The clock stands at Sun, 06 Nov 1994 08:49:37 GMT. The two-digit year 01 is 2001, seven years ahead, and not 1901. */
+  @Test
+  @Tag("retries052")
+  @DisplayName(
+      "the retry after header is read by one grammar and any other value falls back to the backoff")
+  void retryAfterHeaderIsReadByOneGrammarAndAnyOtherValueFallsBackToTheBackoff() {
+    java.time.Instant now = java.time.Instant.parse("1994-11-06T08:49:37Z");
+    Map<String, Long> waits = new java.util.LinkedHashMap<>();
+    waits.put("0", 0L);
+    waits.put("7", 7000L);
+    waits.put("1.5", 1500L);
+    waits.put("99999999999999999999", 60000L);
+    waits.put("Sun, 06 Nov 1994 08:49:47 GMT", 10000L);
+    waits.put("Sunday, 06-Nov-94 08:49:47 GMT", 10000L);
+    waits.put("Sun Nov  6 08:49:47 1994", 10000L);
+    waits.put("Sun, 06 Nov 1994 08:49:00 GMT", 0L);
+    waits.put("Sunday, 06-Nov-01 08:49:47 GMT", 60000L);
+    waits.forEach(
+        (value, millis) ->
+            assertEquals(millis, DefaultApiClient.retryAfterMillis(value, now), value));
+    for (String value :
+        List.of(
+            "1e1",
+            "+5",
+            "-1",
+            "1.",
+            ".5",
+            "Infinity",
+            "NaN",
+            "0x10",
+            "tomorrow",
+            "1994-11-06T08:49:47Z",
+            "Sun, 06 Nov 1994 08:49:47 +0000",
+            "sun, 06 nov 1994 08:49:47 gmt",
+            "Sun, 06 Nov 1994 24:00:00 GMT",
+            "Thu, 31 Feb 2094 08:49:47 GMT")) {
+      assertEquals(-1L, DefaultApiClient.retryAfterMillis(value, now), value);
+    }
+  }
+
   @Test
   @Tag("retries023")
   @DisplayName("retry after is capped at 60 seconds")
