@@ -447,6 +447,7 @@ loop calls
 loop words
 loop scopes
 loop vendorExtensions.op.scopedCalls
+loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template ruby/secret_string.mustache

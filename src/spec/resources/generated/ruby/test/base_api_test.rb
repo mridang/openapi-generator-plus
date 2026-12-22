@@ -1883,10 +1883,9 @@ describe Petstore::Client::Api::BaseApi do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
-    test_api.call('GET', '/test', { 'tags' => [], 'limit' => 10 }, {}, nil,
+    test_api.call('GET', '/test', { 'unset' => nil, 'tags' => [], 'q' => '' }, {}, nil,
                   ['application/json'], 'application/json', nil)
-    _(client.captured_url).wont_include 'tags'
-    _(client.captured_url).must_include 'limit=10'
+    _(client.captured_url).must_equal 'http://localhost/test?q='
   end
 
   # ── Typed error body (#7) ──

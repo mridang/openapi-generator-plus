@@ -31,7 +31,6 @@ import (
 	"io"
 	"iter"
 	"math/big"
-	"mime"
 	"mime/multipart"
 	"net"
 	"net/http"
@@ -1045,6 +1044,9 @@ func TestDefaultApiClientUnit_MultipartFilenameNonAsciiEmitsRfc5987(t *testing.T
 	}
 	if !strings.HasPrefix(directive, `filename="`) {
 		t.Errorf("must include an ASCII fallback filename=\"...\", got: %q", directive)
+	}
+	if got := buildFilenameDirective("résumé+a&b.pdf"); !strings.HasSuffix(got, "filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf") {
+		t.Errorf("the plus sign and the ampersand must be percent-encoded, got: %q", got)
 	}
 }
 
@@ -2524,14 +2526,8 @@ func TestDefaultApiClientUnit_MultipartFilePartContentTypeFollowsTheFilenameExte
 		"noextension": "application/octet-stream",
 	}
 	for filename, want := range cases {
-		got := mimeTypeForFilename(filename)
-		// mime.TypeByExtension may add a charset parameter; compare the media type.
-		mediaType, _, _ := mime.ParseMediaType(got)
-		if mediaType == "" {
-			mediaType = got
-		}
-		if mediaType != want {
-			t.Errorf("mimeTypeForFilename(%q) = %q, want %q", filename, mediaType, want)
+		if got := mimeTypeForFilename(filename); got != want {
+			t.Errorf("mimeTypeForFilename(%q) = %q, want %q", filename, got, want)
 		}
 	}
 }

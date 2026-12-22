@@ -427,6 +427,7 @@ loop vendorExtensions.dartUnguarded
 loop vendorExtensions.decided.opErrorSchemaResponses
 loop writeOnlyNotes
 loop vendorExtensions.op.scopedCalls
+loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template dart/secret_string.mustache

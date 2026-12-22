@@ -526,6 +526,7 @@ loop vendorExtensions.nodeView.writesNullNames
 loop gapBlocks
 loop links
 loop secretBlocks
+loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 loop vendorExtensions.nodeView.secretBlocks

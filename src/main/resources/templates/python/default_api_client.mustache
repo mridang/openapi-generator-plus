@@ -5,7 +5,6 @@ import base64
 import contextlib
 import contextvars
 import gzip
-import mimetypes
 import re
 import socket
 import ssl
@@ -532,12 +531,21 @@ def _sanitize_multipart_field_name(name: str) -> str:
     return name.replace('\\', '\\\\').replace('"', '\\"')
 
 
+_FILE_MEDIA_TYPES = {
+{{#fileMediaTypes}}
+    '{{extension}}': '{{{mediaType}}}',
+{{/fileMediaTypes}}
+}
+
+
 def _guess_content_type(filename: Optional[str]) -> str:
-    """Guess a Content-Type from a filename, defaulting to octet-stream."""
-    if not filename:
-        return 'application/octet-stream'
-    guessed, _ = mimetypes.guess_type(filename)
-    return guessed or 'application/octet-stream'
+    """Return the media type of a multipart file part from the extension of its name.
+
+    Every SDK carries the same table and asks neither the platform nor a library, so a name has one
+    type on every host. A missing or unknown extension is ``application/octet-stream``.
+    """
+    _, dot, extension = (filename or '').rpartition('.')
+    return _FILE_MEDIA_TYPES.get(extension.lower() if dot else '', 'application/octet-stream')
 
 
 def _is_text_content_type(content_type: str) -> bool:
@@ -2068,7 +2076,7 @@ class DefaultApiClient:
 
         Accepts strings, bytes, a :class:`BodySource` (a file part, streamed), ``(filename, content)``
         tuples whose content is bytes or a :class:`BodySource`, and pydantic model instances. The
-        per-part ``Content-Type`` is derived from the filename extension via :mod:`mimetypes`,
+        per-part ``Content-Type`` is derived from the filename extension,
         falling back to ``application/octet-stream``.
 
         Args:

@@ -756,10 +756,6 @@ namespace {
         expect(ValueSerializer::serializeStyled('X-Items', ['a', 'b'], 'header', 'array', null, 'simple', false))->toBe('a,b');
     })->group('serialization013');
 
-    test('a query parameter whose value is empty or unset produces no query entry at all', function (): void {
-        expect(ValueSerializer::serializeStyled('c', null, 'query', 'SerializerProbe', null, 'form', true))->toBeNull();
-    })->group('serialization014');
-
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     test('an object valued path or query parameter is written with the prefix separators and explode of its style', function (): void {
         $criteria = new SerializerProbe(breed: 'lab', minAge: 3);

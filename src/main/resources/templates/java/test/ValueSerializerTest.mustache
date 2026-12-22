@@ -1114,10 +1114,13 @@ class ValueSerializerTest {
     @Test
     @Tag("serialization014")
     @DisplayName("a query parameter whose value is empty or unset produces no query entry at all")
-    void queryParameterWhoseValueIsEmptyOrUnsetProducesNoQueryEntryAtAll() {
+    void queryParameterWhoseValueIsEmptyOrUnsetProducesNoQueryEntryAtAll() throws Exception {
         java.util.Map<String, Object> query = new java.util.LinkedHashMap<>();
         ValueSerializer.putQuery(query, "absent", null, false);
         assertTrue(query.isEmpty());
+        assertTrue(wireQuery("q", null, false).endsWith("/test/echo"));
+        assertTrue(wireQuery("q", List.of(), false).endsWith("/test/echo"));
+        assertTrue(wireQuery("q", "", false).endsWith("/test/echo?q="));
     }
 
     @Test

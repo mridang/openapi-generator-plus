@@ -1218,6 +1218,13 @@ class ValueSerializerTest {
             val query = mutableMapOf<String, Any?>()
             ValueSerializer.putQuery(query, "filter", null, false)
             assertFalse(query.containsKey("filter"))
+            val client = BaseApiTest.CapturingApiClient()
+            kotlinx.coroutines.runBlocking {
+                BaseApiTest
+                    .TestableApiWithClient(client, "http://localhost")
+                    .call("GET", "/test/echo", mutableMapOf("unset" to null, "tags" to emptyList<String>(), "q" to ""))
+            }
+            assertEquals("http://localhost/test/echo?q=", client.capturedUrl.toString())
         }
 
         @Test

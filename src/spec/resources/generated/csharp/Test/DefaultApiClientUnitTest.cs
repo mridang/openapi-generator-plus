@@ -1606,6 +1606,11 @@ public class DefaultApiClientUnitTest
         Assert.Contains("filename*=UTF-8''", directive, StringComparison.Ordinal);
         Assert.Contains("%E6%97%A5%E6%9C%AC", directive, StringComparison.Ordinal);
         Assert.StartsWith("filename=\"", directive, StringComparison.Ordinal);
+        Assert.EndsWith(
+            "filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf",
+            DefaultApiClient.BuildFilenameDirective("résumé+a&b.pdf"),
+            StringComparison.Ordinal
+        );
     }
 
     [Theory(DisplayName = "a non BMP character in a multipart filename becomes one underscore")]
@@ -7638,6 +7643,15 @@ public class DefaultApiClientUnitTest
             "Content-Type: application/octet-stream",
             wireText,
             StringComparison.Ordinal
+        );
+        Assert.Equal("text/csv", DefaultApiClient.GetMimeType("table.csv"));
+        Assert.Equal("video/mp4", DefaultApiClient.GetMimeType("clip.MP4"));
+        Assert.Equal("text/html", DefaultApiClient.GetMimeType("page.html"));
+        Assert.Equal("text/javascript", DefaultApiClient.GetMimeType("app.js"));
+        Assert.Equal("application/octet-stream", DefaultApiClient.GetMimeType("png"));
+        Assert.Equal(
+            "application/octet-stream",
+            DefaultApiClient.GetMimeType("data.zzzunknownext")
         );
     }
 

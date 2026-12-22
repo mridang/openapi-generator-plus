@@ -1037,11 +1037,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
     var queryParams: OrderedParams<Any?> = [:]
     if let options = options, let val = options.status {
-      queryParams["status"] = ValueSerializer.allowEmptyQuery(
-        ValueSerializer.maybeAllowReserved(
-          ValueSerializer.serializeStyled(
-            "status", value: val, location: "query", schemaType: "String", collectionFormat: "",
-            style: "form", explode: true), allowReserved: false))
+      queryParams["status"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "status", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          style: "form", explode: true), allowReserved: false)
     }
     if let options = options, let val = options.filter {
       for (k, v) in try ValueSerializer.serializeDeepObjectValue("filter", value: val) {
@@ -1574,7 +1573,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
           "note", value: val, location: "query", schemaType: "String", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     } else {
-      queryParams["note"] = ValueSerializer.allowEmptyQuery("")
+      queryParams["note"] = ""
     }
     if let val = options.rank {
       queryParams["rank"] = ValueSerializer.maybeAllowReserved(
@@ -1582,7 +1581,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
           "rank", value: val, location: "query", schemaType: "Int64", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     } else {
-      queryParams["rank"] = ValueSerializer.allowEmptyQuery("")
+      queryParams["rank"] = ""
     }
 
     let headerParams: [String: String] = [:]
@@ -2077,11 +2076,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
           style: "spaceDelimited", explode: false), allowReserved: false)
     }
     if let options = options, let val = options.filter {
-      queryParams["filter"] = ValueSerializer.allowEmptyQuery(
-        ValueSerializer.maybeAllowReserved(
-          ValueSerializer.serializeStyled(
-            "filter", value: val, location: "query", schemaType: "String", collectionFormat: "",
-            style: "form", explode: true), allowReserved: false))
+      queryParams["filter"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "filter", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          style: "form", explode: true), allowReserved: false)
     }
     if let options = options, let val = options.revision {
       queryParams["revision"] = ValueSerializer.maybeAllowReserved(

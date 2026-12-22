@@ -21,13 +21,11 @@ import (
 	"io"
 	"math"
 	"math/rand/v2"
-	"mime"
 	"mime/multipart"
 	"net/http"
 	"net/textproto"
 	"net/url"
 	"os"
-	"path/filepath"
 	"reflect"
 	"sort"
 	"strconv"
@@ -1762,30 +1760,108 @@ func decodeBinaryResponse(body string) ([]byte, error) {
 	return base64.StdEncoding.DecodeString(body)
 }
 
-// mimeTypeForFilename returns a Content-Type guess derived from the file
-// extension. Falls back to application/octet-stream when the extension is
-// unknown or absent. Used by multipart writers so that each file part
-// advertises a meaningful Content-Type rather than the generic default.
+// mimeTypeForFilename returns the media type of a multipart file part from the
+// extension of its name. Every SDK carries the same table and asks neither the
+// platform nor a library, so a name has one type on every host. A missing or
+// unknown extension is application/octet-stream.
 func mimeTypeForFilename(filename string) string {
-	ext := strings.ToLower(filepath.Ext(filename))
-	switch ext {
-	case ".png":
-		return "image/png"
-	case ".jpg", ".jpeg":
-		return "image/jpeg"
-	case ".gif":
-		return "image/gif"
-	case ".pdf":
-		return "application/pdf"
-	case ".json":
-		return "application/json"
-	case ".txt":
-		return "text/plain"
-	case ".html", ".htm":
-		return "text/html"
+	dot := strings.LastIndexByte(filename, '.')
+	if dot < 0 {
+		return "application/octet-stream"
 	}
-	if t := mime.TypeByExtension(ext); t != "" {
-		return t
+	switch strings.ToLower(filename[dot+1:]) {
+	case "png":
+		return "image/png"
+	case "jpg":
+		return "image/jpeg"
+	case "jpeg":
+		return "image/jpeg"
+	case "gif":
+		return "image/gif"
+	case "webp":
+		return "image/webp"
+	case "avif":
+		return "image/avif"
+	case "heic":
+		return "image/heic"
+	case "bmp":
+		return "image/bmp"
+	case "svg":
+		return "image/svg+xml"
+	case "tif":
+		return "image/tiff"
+	case "tiff":
+		return "image/tiff"
+	case "ico":
+		return "image/x-icon"
+	case "pdf":
+		return "application/pdf"
+	case "json":
+		return "application/json"
+	case "xml":
+		return "application/xml"
+	case "yaml":
+		return "application/yaml"
+	case "yml":
+		return "application/yaml"
+	case "zip":
+		return "application/zip"
+	case "gz":
+		return "application/gzip"
+	case "gzip":
+		return "application/gzip"
+	case "tar":
+		return "application/x-tar"
+	case "7z":
+		return "application/x-7z-compressed"
+	case "rtf":
+		return "application/rtf"
+	case "txt":
+		return "text/plain"
+	case "md":
+		return "text/markdown"
+	case "csv":
+		return "text/csv"
+	case "html":
+		return "text/html"
+	case "htm":
+		return "text/html"
+	case "css":
+		return "text/css"
+	case "js":
+		return "text/javascript"
+	case "mp3":
+		return "audio/mpeg"
+	case "m4a":
+		return "audio/mp4"
+	case "aac":
+		return "audio/aac"
+	case "flac":
+		return "audio/flac"
+	case "wav":
+		return "audio/wav"
+	case "ogg":
+		return "audio/ogg"
+	case "mp4":
+		return "video/mp4"
+	case "webm":
+		return "video/webm"
+	case "mov":
+		return "video/quicktime"
+	case "avi":
+		return "video/x-msvideo"
+	case "doc":
+		return "application/msword"
+	case "docx":
+		return "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+	case "xls":
+		return "application/vnd.ms-excel"
+	case "xlsx":
+		return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+	case "ppt":
+		return "application/vnd.ms-powerpoint"
+	case "pptx":
+		return "application/vnd.openxmlformats-officedocument.presentationml.presentation"
 	}
 	return "application/octet-stream"
 }

@@ -762,7 +762,7 @@ describe("BaseApi", () => {
     await testApi.call(
       "GET",
       "/test/echo",
-      { filter: undefined },
+      { filter: undefined, unset: null, tags: [] },
       {},
       null,
       ["application/json"],
@@ -770,6 +770,17 @@ describe("BaseApi", () => {
       null,
     );
     expect(client.capturedUrl).toBe("http://localhost/test/echo");
+    await testApi.call(
+      "GET",
+      "/test/echo",
+      { q: "" },
+      {},
+      null,
+      ["application/json"],
+      "application/json",
+      null,
+    );
+    expect(client.capturedUrl).toBe("http://localhost/test/echo?q=");
   });
 
   // bhv: serializationwire016

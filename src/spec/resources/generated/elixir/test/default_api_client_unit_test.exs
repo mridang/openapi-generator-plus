@@ -3432,6 +3432,9 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     assert String.contains?(cd, "filename*=UTF-8''")
     assert String.contains?(cd, "%E6%97%A5%E6%9C%AC")
     assert String.contains?(cd, "filename=\"")
+
+    assert PetstoreClient.DefaultApiClient.build_content_disposition("file", "résumé+a&b.pdf") =~
+             "filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf"
   end
 
   @tag bhv: "serialization124"

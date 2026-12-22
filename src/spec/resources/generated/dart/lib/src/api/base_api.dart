@@ -13,7 +13,6 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' show RequestAbortedException;
-import 'package:mime/mime.dart';
 
 import '../api_client.dart';
 import '../api_http_response.dart';
@@ -1771,8 +1770,7 @@ class BaseApi {
        * doubles as the filename here because the spec models a binary form
        * field as raw bytes with no separate filename slot. */
       validateMultipartFilename(name);
-      final mimeType =
-          contentType ?? lookupMimeType(name) ?? 'application/octet-stream';
+      final mimeType = contentType ?? mediaTypeForFilename(name);
       /* A non-ASCII filename must be emitted as an RFC 5987
        * `filename*=UTF-8''<pct-encoded>` parameter (with an ASCII
        * `filename="..."` fallback), not as raw UTF-8 bytes inside the quoted

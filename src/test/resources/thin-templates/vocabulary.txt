@@ -2540,6 +2540,7 @@ collection kotlinInfo.constraintParts
 collection partModels
 
 # Secret values (D288) and the one shared header rule: lists Java prepares.
+collection fileMediaTypes
 collection sensitiveHeaderNames
 collection sensitiveHeaderWords
 collection secretImports

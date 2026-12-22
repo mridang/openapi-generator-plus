@@ -541,6 +541,7 @@ loop voids
 loop wires
 loop writeOnlys
 loop writtenNullTables
+loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template php/secret_string.mustache

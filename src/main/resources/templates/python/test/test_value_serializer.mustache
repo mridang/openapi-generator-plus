@@ -767,15 +767,12 @@ class TestObjectValuedParameters:
         result = ValueSerializer.serialize_styled('c', {'a b': 'x/y'}, 'path', 'Obj', None, 'simple', False)
         assert result == 'a%20b,x%2Fy'
 
-    @pytest.mark.bhv("serialization014")
-    def test_a_query_parameter_whose_value_is_empty_or_unset_produces_no_query_entry_at_all(self) -> None:
-        assert ValueSerializer.serialize_styled('c', {}, 'query', 'Obj', None, 'form', True) is None
-
     @pytest.mark.bhv("langpython202")
     def test_query_entries_expand_an_exploded_object(self) -> None:
         assert ValueSerializer.query_entries('c', {'a': '1'}) == {'a': '1'}
         assert ValueSerializer.query_entries('c', 'v') == {'c': 'v'}
         assert ValueSerializer.query_entries('c', None) == {}
+        assert ValueSerializer.serialize_styled('c', {}, 'query', 'Obj', None, 'form', True) is None
 
     @pytest.mark.bhv("misc107")
     def test_a_scalar_form_query_parameter_is_emitted_under_its_own_name_with_its_string_value(self) -> None:

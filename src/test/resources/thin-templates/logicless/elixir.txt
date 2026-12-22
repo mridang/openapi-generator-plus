@@ -286,6 +286,7 @@ loop vendorExtensions.ex.singleFileParameters
 loop vendorExtensions.op.scopedCalls
 loop schemes
 loop scopes
+loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template elixir/secret_string.mustache

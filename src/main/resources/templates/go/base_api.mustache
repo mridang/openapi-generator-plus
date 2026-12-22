@@ -11,13 +11,11 @@ import (
 	"io"
 	"math"
 	"math/rand/v2"
-	"mime"
 	"mime/multipart"
 	"net/http"
 	"net/textproto"
 	"net/url"
 	"os"
-	"path/filepath"
 	"reflect"
 	"sort"
 	"strconv"
@@ -1752,30 +1750,20 @@ func decodeBinaryResponse(body string) ([]byte, error) {
 	return base64.StdEncoding.DecodeString(body)
 }
 
-// mimeTypeForFilename returns a Content-Type guess derived from the file
-// extension. Falls back to application/octet-stream when the extension is
-// unknown or absent. Used by multipart writers so that each file part
-// advertises a meaningful Content-Type rather than the generic default.
+// mimeTypeForFilename returns the media type of a multipart file part from the
+// extension of its name. Every SDK carries the same table and asks neither the
+// platform nor a library, so a name has one type on every host. A missing or
+// unknown extension is application/octet-stream.
 func mimeTypeForFilename(filename string) string {
-	ext := strings.ToLower(filepath.Ext(filename))
-	switch ext {
-	case ".png":
-		return "image/png"
-	case ".jpg", ".jpeg":
-		return "image/jpeg"
-	case ".gif":
-		return "image/gif"
-	case ".pdf":
-		return "application/pdf"
-	case ".json":
-		return "application/json"
-	case ".txt":
-		return "text/plain"
-	case ".html", ".htm":
-		return "text/html"
+	dot := strings.LastIndexByte(filename, '.')
+	if dot < 0 {
+		return "application/octet-stream"
 	}
-	if t := mime.TypeByExtension(ext); t != "" {
-		return t
+	switch strings.ToLower(filename[dot+1:]) {
+{{#fileMediaTypes}}
+	case "{{extension}}":
+		return "{{{mediaType}}}"
+{{/fileMediaTypes}}
 	}
 	return "application/octet-stream"
 }

@@ -1869,22 +1869,62 @@ pub fn rfc5987_encode_value(s: &str) -> String {
     out
 }
 
-/// Maps a filename extension to a MIME type. Falls back to
-/// `application/octet-stream` for unknown or missing extensions.
+/// The media type of a multipart file part, from the extension of its name.
+///
+/// Every SDK carries the same table and asks neither the platform nor a crate,
+/// so a name has one type on every host. A missing or unknown extension is
+/// `application/octet-stream`.
 pub fn mime_for_filename(filename: &str) -> &'static str {
-    let lower = filename.to_lowercase();
-    let ext = match lower.rfind('.') {
-        Some(idx) => &lower[idx + 1..],
-        None => return "application/octet-stream",
+    let Some((_, extension)) = filename.rsplit_once('.') else {
+        return "application/octet-stream";
     };
-    match ext {
+    match extension.to_ascii_lowercase().as_str() {
         "png" => "image/png",
-        "jpg" | "jpeg" => "image/jpeg",
+        "jpg" => "image/jpeg",
+        "jpeg" => "image/jpeg",
         "gif" => "image/gif",
+        "webp" => "image/webp",
+        "avif" => "image/avif",
+        "heic" => "image/heic",
+        "bmp" => "image/bmp",
+        "svg" => "image/svg+xml",
+        "tif" => "image/tiff",
+        "tiff" => "image/tiff",
+        "ico" => "image/x-icon",
         "pdf" => "application/pdf",
         "json" => "application/json",
+        "xml" => "application/xml",
+        "yaml" => "application/yaml",
+        "yml" => "application/yaml",
+        "zip" => "application/zip",
+        "gz" => "application/gzip",
+        "gzip" => "application/gzip",
+        "tar" => "application/x-tar",
+        "7z" => "application/x-7z-compressed",
+        "rtf" => "application/rtf",
         "txt" => "text/plain",
-        "html" | "htm" => "text/html",
+        "md" => "text/markdown",
+        "csv" => "text/csv",
+        "html" => "text/html",
+        "htm" => "text/html",
+        "css" => "text/css",
+        "js" => "text/javascript",
+        "mp3" => "audio/mpeg",
+        "m4a" => "audio/mp4",
+        "aac" => "audio/aac",
+        "flac" => "audio/flac",
+        "wav" => "audio/wav",
+        "ogg" => "audio/ogg",
+        "mp4" => "video/mp4",
+        "webm" => "video/webm",
+        "mov" => "video/quicktime",
+        "avi" => "video/x-msvideo",
+        "doc" => "application/msword",
+        "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "xls" => "application/vnd.ms-excel",
+        "xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "ppt" => "application/vnd.ms-powerpoint",
+        "pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
         _ => "application/octet-stream",
     }
 }
@@ -3017,6 +3057,12 @@ mod tests {
             "expected ASCII fallback filename=\"...\" prefix, got: {}",
             directive
         );
+        let reserved = build_filename_directive("résumé+a&b.pdf");
+        assert!(
+            reserved.ends_with("filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf"),
+            "got: {}",
+            reserved
+        );
     }
 
     /// ASCII-only filenames must NOT emit a filename*= parameter.
@@ -3368,6 +3414,16 @@ mod tests {
             "{}",
             text
         );
+        for (name, media_type) in [
+            ("table.csv", "text/csv"),
+            ("clip.MP4", "video/mp4"),
+            ("page.html", "text/html"),
+            ("app.js", "text/javascript"),
+            ("png", "application/octet-stream"),
+            ("data.zzzunknownext", "application/octet-stream"),
+        ] {
+            assert_eq!(media_type, mime_for_filename(name), "{name}");
+        }
     }
 
     #[test]

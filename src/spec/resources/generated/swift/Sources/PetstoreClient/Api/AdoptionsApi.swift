@@ -124,11 +124,10 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
 
     var queryParams: OrderedParams<Any?> = [:]
     if let options = options, let val = options.status {
-      queryParams["status"] = ValueSerializer.allowEmptyQuery(
-        ValueSerializer.maybeAllowReserved(
-          ValueSerializer.serializeStyled(
-            "status", value: val, location: "query", schemaType: "String", collectionFormat: "",
-            style: "form", explode: true), allowReserved: false))
+      queryParams["status"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "status", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          style: "form", explode: true), allowReserved: false)
     }
     if let options = options, let val = options.filter {
       for (k, v) in try ValueSerializer.serializeDeepObjectValue("filter", value: val) {

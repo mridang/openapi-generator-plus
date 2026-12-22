@@ -1470,6 +1470,9 @@ describe("DefaultApiClient.buildContentDisposition multipart filename safety", (
     const header = DefaultApiClient.buildContentDisposition("file", "日本.pdf");
     expect(header).toContain("filename*=UTF-8''%E6%97%A5%E6%9C%AC.pdf");
     expect(header).toMatch(/filename="[^"]*\.pdf"/);
+    expect(
+      DefaultApiClient.buildContentDisposition("file", "résumé+a&b.pdf"),
+    ).toContain("filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf");
   });
 
   // bhv: serializationwire041
@@ -5973,6 +5976,15 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
       "application/octet-stream",
     );
     expect(DefaultApiClient.mimeTypeForFilename("data.zzzunknownext")).toBe(
+      "application/octet-stream",
+    );
+    expect(DefaultApiClient.mimeTypeForFilename("table.csv")).toBe("text/csv");
+    expect(DefaultApiClient.mimeTypeForFilename("clip.MP4")).toBe("video/mp4");
+    expect(DefaultApiClient.mimeTypeForFilename("page.html")).toBe("text/html");
+    expect(DefaultApiClient.mimeTypeForFilename("app.js")).toBe(
+      "text/javascript",
+    );
+    expect(DefaultApiClient.mimeTypeForFilename("png")).toBe(
       "application/octet-stream",
     );
   });

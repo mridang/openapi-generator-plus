@@ -154,6 +154,10 @@ func TestValueSerializer_AQueryParameterWhoseValueIsEmptyOrUnsetProducesNoQueryE
 	if result != nil {
 		t.Errorf("expected nil for nil query value, got %v", result)
 	}
+	query := map[string]any{"unset": nil, "tags": []string{}, "q": ""}
+	if got := buildQueryStringOrdered(query, []string{"unset", "tags", "q"}); got != "q=" {
+		t.Errorf("expected only the explicit empty string as q=, got %q", got)
+	}
 }
 
 // bhv: serializationparam067

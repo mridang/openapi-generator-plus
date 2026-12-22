@@ -448,6 +448,7 @@ loop vendorExtensions.ktRequest.templatedPaths
 loop vendorExtensions.op.successVariants
 loop kotlinInfo.constraintParts
 loop partModels
+loop fileMediaTypes
 loop sensitiveHeaderNames
 template kotlin/secret_string.mustache
 template kotlin/test/SecretStringTest.mustache

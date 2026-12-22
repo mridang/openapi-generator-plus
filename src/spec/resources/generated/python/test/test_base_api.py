@@ -335,6 +335,29 @@ class TestExceptionDispatch:
 
         assert "q=a%2Fb%3Ac" in client.captured_url
 
+    @pytest.mark.bhv("serialization014")
+    async def test_a_query_parameter_whose_value_is_empty_or_unset_produces_no_query_entry_at_all(
+        self,
+    ) -> None:
+        client = CapturingApiClient()
+        api = StubApi(
+            api_client=client, config=Configuration(base_url="http://localhost")
+        )
+        query = {"unset": None, "tags": [], "q": ""}
+
+        await api.call(
+            "GET",
+            "/test/echo",
+            query,
+            {},
+            None,
+            ["application/json"],
+            "application/json",
+            None,
+        )
+
+        assert client.captured_url == "http://localhost/test/echo?q="
+
     @pytest.mark.bhv("misc255")
     async def test_separate_query_parameters_encode_a_space_as_20(self) -> None:
         client = CapturingApiClient()

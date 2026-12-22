@@ -850,7 +850,7 @@ serializationwire040 | Multipart file without extension defaults to octet stream
 serializationwire041 | Multipart filename ascii only omits filename star
 serializationwire042 | Multipart filename backslash escapes quotes
 serializationwire043 | Multipart filename crlf rejected
-serializationwire044 | Multipart filename non ascii emits rfc 5987
+serializationwire044 | Multipart filename non ascii emits rfc 5987, whose filename* value encodes every character but the RFC 3986 unreserved ones, + and & included
 serializationwire045 | Multipart model part uses wire property names and date time format
 serializationwire046 | Multipart non ascii field name preserved as utf8
 serializationwire047 | Multipart png file gets image png content type
@@ -1319,7 +1319,7 @@ serialization010 | A body is sent with exactly the content type the caller decla
 serialization011 | Query parameters and model keys are written in the order the caller or schema gives them, never sorted.
 serialization012 | Keys of maps and additional properties are written in ascending order, so equal data always produces identical output.
 serialization013 | A set or array parameter in an unstyled, header or simple style is written as its items.
-serialization014 | A query parameter whose value is empty or unset produces no query entry at all.
+serialization014 | A query parameter whose value is empty or unset produces no query entry at all: unset, null and an exploded empty array are left out, and an explicit empty string is not empty and is sent as key=.
 serialization015 | An object-valued path or query parameter is written with the prefix, separators and explode behaviour of its declared style.
 serialization016 | An object-valued parameter in a delimited style is written as alternating keys and values joined by that delimiter under the parameter name, whether explode is true or false.
 serialization017 | An object-valued parameter built from a model is written under each property's wire name, in declaration order, in every style.
@@ -1911,7 +1911,7 @@ serialization116 | A property whose name is a language keyword keeps its exact w
 serialization117 | A protobuf duration string decodes into a duration value, both as a model property and as a standalone value.
 serialization118 | A date-time query or path parameter keeps its full ISO-8601 time and offset rather than being cut to the date.
 serialization119 | A response body is decoded using its declared charset label, falling back to UTF-8 when the label is absent or unknown, and BOM-less UTF-16 is read as big-endian.
-serialization120 | A multipart file part takes its Content-Type from its file extension, and uses application/octet-stream when the extension is missing or unknown.
+serialization120 | A multipart file part takes its Content-Type from its file extension, and uses application/octet-stream when the extension is missing or unknown. One table holds the types for all twelve languages, so csv, mp4 and html are typed alike on every host.
 serialization121 | A model sent as a multipart part is serialized with its wire property names and the SDK's date-time format.
 serialization122 | A form-urlencoded body repeats the key for each element of an array property and keeps the order of its pairs.
 serialization123 | A multipart field name or filename containing a carriage return, line feed or NUL is rejected before any request is sent, and a double quote is backslash-escaped, so the part header stays well formed.

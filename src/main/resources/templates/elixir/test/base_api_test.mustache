@@ -2285,9 +2285,9 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     config = {{moduleName}}.Configuration.new(base_url: "http://localhost")
     state = %{config: config, api_client: UrlCapturingApiClient}
 
-    _result = {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/echo", %{"unset" => nil, "tags" => [], "kept" => "x"}, %{}, nil, ["application/json"], "application/json", nil)
+    _result = {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/echo", %{"unset" => nil, "tags" => [], "q" => ""}, %{}, nil, ["application/json"], "application/json", nil)
     url = UrlCapturingApiClient.captured_url(name)
-    assert String.ends_with?(url, "/test/echo?kept=x"), "Only the kept parameter may appear, got: #{url}"
+    assert String.ends_with?(url, "/test/echo?q="), "Only the explicit empty string may appear, got: #{url}"
 
     Agent.stop(name)
   end
@@ -2818,6 +2818,18 @@ defmodule {{moduleName}}.Api.BaseApiTest do
 
     bare = {{moduleName}}.DefaultApiClient.build_multipart_body(%{"file" => {:file, "README", <<1, 2, 3>>}}, "BOUNDARY")
     assert String.contains?(bare, "Content-Type: application/octet-stream")
+
+    for {name, type} <- [
+          {"table.csv", "text/csv"},
+          {"clip.MP4", "video/mp4"},
+          {"page.html", "text/html"},
+          {"app.js", "text/javascript"},
+          {"png", "application/octet-stream"},
+          {"data.zzzunknownext", "application/octet-stream"}
+        ] do
+      part = {{moduleName}}.DefaultApiClient.build_multipart_body(%{"file" => {:file, name, <<1, 2, 3>>}}, "BOUNDARY")
+      assert String.contains?(part, "Content-Type: #{type}\r\n"), "#{name}: #{inspect(part)}"
+    end
   end
 
   @tag bhv: "serializationwire039"

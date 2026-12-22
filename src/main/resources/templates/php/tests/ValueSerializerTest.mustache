@@ -713,10 +713,6 @@ test('a set or array parameter in unstyled header or simple style is written as 
     expect(ValueSerializer::serializeStyled('X-Items', ['a', 'b'], 'header', 'array', null, 'simple', false))->toBe('a,b');
 })->group('serialization013');
 
-test('a query parameter whose value is empty or unset produces no query entry at all', function (): void {
-    expect(ValueSerializer::serializeStyled('c', null, 'query', 'SerializerProbe', null, 'form', true))->toBeNull();
-})->group('serialization014');
-
 test('an object valued path or query parameter is written with the prefix separators and explode of its style', function (): void {
     $criteria = new SerializerProbe(breed: 'lab', minAge: 3);
     expect(ValueSerializer::serializeStyled('c', $criteria, 'path', 'SerializerProbe', null, 'matrix', true))

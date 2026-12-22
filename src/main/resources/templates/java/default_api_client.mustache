@@ -11,7 +11,6 @@ import java.io.InputStream;
 import java.net.InetSocketAddress;
 import java.net.ProxySelector;
 import java.net.URI;
-import java.net.URLConnection;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -2819,17 +2818,8 @@ public final class DefaultApiClient implements ApiClient {
         if (value instanceof java.io.File file) {
             String fileName = file.getName();
             validateMultipartFilename(fileName);
-            String mimeType;
-            try {
-                mimeType = Files.probeContentType(file.toPath());
-            } catch (IOException e) {
-                mimeType = null;
-            }
-            if (mimeType == null) {
-                mimeType = guessMimeTypeFromName(fileName);
-            }
             disposition = "\"" + safeName + "\"; " + buildFilenameDirective(fileName);
-            contentType = mimeType;
+            contentType = guessMimeTypeFromName(fileName);
             /* A file is read from disk as the body is sent, never held whole in memory, and is
              * opened again for every send. */
             if (!Files.isReadable(file.toPath())) {
@@ -3005,21 +2995,23 @@ public final class DefaultApiClient implements ApiClient {
     }
 
     /**
-     * Best-effort MIME type lookup from a filename's extension.
-     *
-     * <p>Uses {@link URLConnection#guessContentTypeFromName(String)}; falls back
-     * to {@code application/octet-stream} when the JDK does not recognize the
-     * extension or when the name has no usable hint.
+     * The media type of a multipart file part, from the extension of its name. Every SDK carries the
+     * same table and asks neither the platform nor a library, so a name has one type on every host.
      *
      * @param filename the filename (may be {@code null})
-     * @return a non-null MIME type
+     * @return the media type, {@code application/octet-stream} for a missing or unknown extension
      */
     static String guessMimeTypeFromName(@Nullable String filename) {
-        if (filename == null || filename.isEmpty()) {
+        if (filename == null) {
             return "application/octet-stream";
         }
-        String guess = URLConnection.guessContentTypeFromName(filename);
-        return guess != null ? guess : "application/octet-stream";
+        int dot = filename.lastIndexOf('.');
+        return switch (dot < 0 ? "" : filename.substring(dot + 1).toLowerCase(Locale.ROOT)) {
+{{#fileMediaTypes}}
+            case "{{extension}}" -> "{{{mediaType}}}";
+{{/fileMediaTypes}}
+            default -> "application/octet-stream";
+        };
     }
 
     /**

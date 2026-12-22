@@ -367,6 +367,7 @@ loop metadataUrlTests
 loop firstEnvVars
 loop emptyVariableTests
 loop swiftClient.groups
+loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template swift/secret_string.mustache

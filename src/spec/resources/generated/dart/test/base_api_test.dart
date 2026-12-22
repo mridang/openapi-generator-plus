@@ -4965,6 +4965,15 @@ void main() {
           client.capturedBody,
           contains('Content-Type: application/octet-stream'),
         );
+        expect(mediaTypeForFilename('table.csv'), equals('text/csv'));
+        expect(mediaTypeForFilename('clip.MP4'), equals('video/mp4'));
+        expect(mediaTypeForFilename('page.html'), equals('text/html'));
+        expect(mediaTypeForFilename('app.js'), equals('text/javascript'));
+        expect(mediaTypeForFilename('png'), equals('application/octet-stream'));
+        expect(
+          mediaTypeForFilename('data.zzzunknownext'),
+          equals('application/octet-stream'),
+        );
       },
     );
 
@@ -8289,6 +8298,14 @@ void main() {
           expect(capturedUrl, isNot(contains('colors')), reason: capturedUrl);
           expect(capturedUrl, isNot(contains('sizes')), reason: capturedUrl);
           expect(capturedUrl, isNot(contains('revision')), reason: capturedUrl);
+
+          final wire = _CapturingApiClient();
+          await _RecordingApi(wire).invokeApi(
+            method: 'GET',
+            path: '/test/echo',
+            queryParams: {'unset': null, 'tags': <String>[], 'q': ''},
+          );
+          expect(wire.capturedUrl.toString(), endsWith('/test/echo?q='));
         } finally {
           await server.close();
         }

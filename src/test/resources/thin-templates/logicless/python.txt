@@ -288,6 +288,7 @@ template python/skills.mustache
 loop vendorExtensions.py.parents
 loop vendorExtensions.py.additionalTypes
 loop vendorExtensions.py.bodyNames
+loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template python/secret_string.mustache

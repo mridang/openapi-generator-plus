@@ -329,6 +329,16 @@ test('a per call max retries value overrides the client setting for that call', 
     expect(count($attempts))->toBe(3);
 })->group('misc229');
 
+test('a query parameter whose value is empty or unset produces no query entry at all', function (): void {
+    $client = new CapturingApiClient();
+    $api = new TestableApi($client, new Configuration('http://localhost'));
+    $query = ['unset' => null, 'tags' => [], 'q' => ''];
+
+    $api->call('GET', '/test/echo', $query, [], null, ['application/json'], null);
+
+    expect($client->capturedUrl)->toBe('http://localhost/test/echo?q=');
+})->group('serialization014');
+
 test('an operations query parameter is serialized when no authenticator is configured', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
