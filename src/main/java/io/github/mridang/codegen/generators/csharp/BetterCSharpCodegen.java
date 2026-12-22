@@ -1617,14 +1617,14 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return op.operationId + "Async";
         }
 
-        /** The name of the method that streams the operation, with the Async suffix. */
+        /** The name of the method that streams the operation. C# names are never snake case, so no underscore rule applies. */
         public String streamAsyncName() {
-            return Objects.toString(decorators().get("streamMethodName"), "") + "Async";
+            return op.operationId + "StreamAsync";
         }
 
         /** The name of the method that pages through the operation, with the Async suffix. */
         public String pagesAsyncName() {
-            return Objects.toString(decorators().get("pagesMethodName"), "") + "Async";
+            return op.operationId + "PagesAsync";
         }
 
         /** The stream options parameter of a plain method that streams, with its separator. */

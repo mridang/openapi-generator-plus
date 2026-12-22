@@ -520,8 +520,6 @@ class BetterCSharpCodegenTest {
     op.returnType = "Thing";
     final Map<String, Object> deco = new HashMap<>(flags);
     deco.put("streamItem", "Thing");
-    deco.put("streamMethodName", "PullStream");
-    deco.put("pagesMethodName", "PullPages");
     deco.put("httpInfoName", "PullWithHttpInfoAsync");
     return operationTextWith(op, deco);
   }
@@ -577,6 +575,10 @@ class BetterCSharpCodegenTest {
   @DisplayName("the methods of an operation are named from its decided names and the Async suffix")
   void theMethodsOfAnOperationAreNamedFromItsDecidedNames() {
     final BetterCSharpCodegen.OperationText text = streamingText(Map.of());
+    final org.openapitools.codegen.CodegenOperation escaped = new org.openapitools.codegen.CodegenOperation();
+    escaped.operationId = "_Finally";
+    assertEquals("_FinallyStreamAsync", operationTextWith(escaped, new HashMap<>()).streamAsyncName());
+    assertEquals("_FinallyPagesAsync", operationTextWith(escaped, new HashMap<>()).pagesAsyncName());
 
     assertEquals("PullAsync", text.asyncName());
     assertEquals("PullStreamAsync", text.streamAsyncName());
