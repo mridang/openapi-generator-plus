@@ -192,6 +192,18 @@ class RustFieldViewTest {
                 view.requiredValueSerdeTail());
     }
 
+    @Test
+    void aFloatFieldIsReadWithTheFiniteCheckAndADoubleIsNot() {
+        final String finite = ", deserialize_with = \"crate::object_serializer::finite_float::deserialize\"";
+        assertEquals(finite, view(primitive("number", "float"), true).requiredValueSerdeTail());
+        assertEquals(SKIP + coded("serdeOptional") + ", default" + finite,
+                view(primitive("number", "float"), false).optionalSerdeTail());
+        assertEquals(finite + coded("serdeNullable"),
+                view(nullable(primitive("number", "float")), true).requiredNullableSerdeTail());
+        assertEquals(SKIP + coded("serdeOptional"),
+                view(primitive("number", "double"), false).optionalSerdeTail());
+    }
+
     private static final String SORTED_SET_OPTION =
             ", serialize_with = \"crate::object_serializer::sorted_set::option\"";
     private static final String SORTED_SET_SERIALIZE =

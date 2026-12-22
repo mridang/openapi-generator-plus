@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Serializer;
 
+use PetstoreClient\ObjectSerializer;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareTrait;
@@ -46,7 +47,7 @@ final class DsSetNormalizer implements NormalizerInterface, DenormalizerInterfac
     {
         \assert($object instanceof \Ds\Set);
         $out = [];
-        foreach ($object as $item) {
+        foreach (ObjectSerializer::sortedSetItems($object) as $item) {
             $out[] = is_scalar($item) || $item === null
                 ? $item
                 : $this->normalizer->normalize($item, $format, $context);

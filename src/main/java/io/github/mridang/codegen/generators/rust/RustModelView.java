@@ -148,9 +148,15 @@ public final class RustModelView {
         return additionalBytes();
     }
 
-    /** The deserializer of open additional properties, written only when they hold bytes. */
+    /** The deserializer of open additional properties, written only when they hold bytes or 32-bit floats. */
     public String additionalPropertiesDeserializer() {
-        return additionalBytesAttribute() ? ", deserialize_with = \"super::base64_serde::map::deserialize\"" : "";
+        if (additionalBytesAttribute()) {
+            return ", deserialize_with = \"super::base64_serde::map::deserialize\"";
+        }
+        final Shape additional = model().additionalShape();
+        final boolean float32 = additional != null && additional.leaf().floating()
+                && RustTexts.text(additional.leaf().typeText()).contains("f32");
+        return float32 ? ", deserialize_with = \"crate::object_serializer::finite_float::deserialize\"" : "";
     }
 
     /** The Eq and Hash derives, written only when the model is hashable. */

@@ -1321,6 +1321,7 @@ import FoundationNetworking
         let error = await #expect(throws: NetworkTimeoutException.self) {
             _ = try await iterator.next()
         }
+        #expect(error?.message == "The response body was silent for 300 ms")
         #expect(error?.statusCode == 0)
         #expect(Date().timeIntervalSince(started) < 5, "the stall ended by the idle timeout and not by the server")
         #expect(server.hits == 1, "a stalled body is not retried")

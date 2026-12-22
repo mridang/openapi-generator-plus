@@ -75,7 +75,7 @@ class JournalEntry {
     if (_values.length == 1) {
       final v = _values.first;
       if (v == null) return null;
-      if (v is Map) return v;
+      if (v is Map) return wireValue(v);
       try {
         return (v as dynamic).toJson();
       } catch (_) {

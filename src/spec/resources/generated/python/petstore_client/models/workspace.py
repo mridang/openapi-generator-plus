@@ -48,7 +48,7 @@ class Workspace(ApiModel):
     ipam: Optional[IPAM] = Field(default=None, alias="IPAM")
     outcome: Optional[WorkspaceOutcomeEnum] = Field(default=None, alias="outcome")
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.

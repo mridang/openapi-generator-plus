@@ -67,7 +67,7 @@ class Category {
       json['name'] = name;
     }
     if (annotation != null) {
-      json['annotation'] = annotation;
+      json['annotation'] = wireValue(annotation);
     }
     if (type != null) {
       json['type'] = type;

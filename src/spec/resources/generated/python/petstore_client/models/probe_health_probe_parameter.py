@@ -15,7 +15,6 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     SerializationInfo,
-    StrictInt,
     StrictStr,
     TypeAdapter,
     ValidationError,
@@ -24,7 +23,7 @@ from pydantic import (
     model_validator,
 )
 
-from petstore_client._types import ApiModel, hash_model, lenient_init
+from petstore_client._types import ApiModel, Int64, hash_model, lenient_init
 
 
 class ProbeHealthProbeParameter(ApiModel):
@@ -43,14 +42,14 @@ class ProbeHealthProbeParameter(ApiModel):
     # `get_discriminator_value` in `ObjectSerializer._deserialize_composed`,
     # which gives us the same explicit-error guarantee as the native form
     # without needing a template-level overhaul of the child models.
-    actual_instance: Optional[Union[StrictStr, StrictInt]] = None
+    actual_instance: Optional[Union[StrictStr, Int64]] = None
     # Declared-order tuple (NOT a set): the serializer trials these candidate
     # schemas in order and the model validators promise "first declared
     # variant wins". A set literal would iterate in hash order and break that
     # contract, so we preserve the oneOf declaration order here.
     one_of_schemas: ClassVar[Tuple[str, ...]] = (
         "StrictStr",
-        "StrictInt",
+        "Int64",
     )
 
     # Pydantic default mode (lenient) is kept here. strict=True was tried
@@ -131,12 +130,12 @@ class ProbeHealthProbeParameter(ApiModel):
         except (ValidationError, ValueError) as e:
             error_messages.append(str(e))
         try:
-            TypeAdapter(StrictInt).validate_python(v)
+            TypeAdapter(Int64).validate_python(v)
             return v
         except (ValidationError, ValueError) as e:
             error_messages.append(str(e))
         raise ValueError(
-            "No match found when setting `actual_instance` in ProbeHealthProbeParameter with oneOf schemas: StrictStr, StrictInt. Details: "
+            "No match found when setting `actual_instance` in ProbeHealthProbeParameter with oneOf schemas: StrictStr, Int64. Details: "
             + ", ".join(error_messages)
         )
 

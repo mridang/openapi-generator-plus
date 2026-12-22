@@ -5,7 +5,7 @@ from __future__ import annotations
 {{#pyFile.when.hasServerTypeDefs}}from abc import ABC, abstractmethod
 from enum import Enum
 {{/pyFile.when.hasServerTypeDefs}}from typing import Any, Dict, List, Mapping, Optional, Protocol
-from pydantic import AwareDatetime, StrictBool, StrictFloat, StrictInt, StrictStr
+from pydantic import AwareDatetime, StrictBool, StrictFloat, StrictStr
 
 {{#imports}}
 {{import}}

@@ -1759,7 +1759,7 @@ test('a unique items array of strings is written in sorted order as sets are', f
     $pet = ObjectSerializer::deserialize('{"name":"n","photoUrls":["b","a","c"]}', Pet::class);
 
     expect($pet->photoUrls->toArray())->toBe(['b', 'a', 'c']);
-    expect(ObjectSerializer::serialize($pet))->toContain('"photoUrls":["b","a","c"]');
+    expect(ObjectSerializer::serialize($pet))->toContain('"photoUrls":["a","b","c"]');
 })->group('serializationobject015');
 
 test('a tuple of prefix items keeps its mixed items in order', function (): void {
@@ -2750,6 +2750,22 @@ test('from Json throws when a required field is absent', function (): void {
 test('malformed UUID string raises Serialization Exception on decode', function (): void {
     expect(fn () => ObjectSerializer::deserialize('{"trackingId":"not-a-uuid"}', Order::class))
         ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+    foreach (
+        [
+            '{3f2504e0-4f89-11d3-9a0c-0305e82c3301}',
+            '3f2504e04f8911d39a0c0305e82c3301',
+            'urn:uuid:3f2504e0-4f89-11d3-9a0c-0305e82c3301',
+            '',
+            ' 3f2504e0-4f89-11d3-9a0c-0305e82c3301 ',
+            '3f2504e0-4f89-11d3-9a0c-0305e82c3301\n',
+            '7x59qCWG5tYPXPPq3Wjbuh',
+        ] as $form
+    ) {
+        expect(fn () => ObjectSerializer::deserialize('{"trackingId":"' . $form . '"}', Order::class))
+            ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+        expect(fn () => ObjectSerializer::deserialize('"' . $form . '"', \Symfony\Component\Uid\Uuid::class))
+            ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+    }
 })->group('serializationobject103');
 
 test('referenced enum field rejects an unknown wire value', function (): void {
@@ -2820,6 +2836,10 @@ test('a collection of unique values is written as a JSON array of its members', 
 test('keys of maps and additional properties are written in ascending order so output is stable', function (): void {
     expect(ObjectSerializer::serialize(['b' => 2, 'a' => 1]))->toBe('{"a":1,"b":2}');
     expect(ObjectSerializer::serialize(new \Ds\Map(['b' => 2, 'a' => 1])))->toBe('{"a":1,"b":2}');
+    $metadata = (new Metadata())->withAdditionalProperties(new \Ds\Map(['y' => '1', 'x' => '2']));
+    expect(ObjectSerializer::serialize($metadata))->toBe('{"x":"2","y":"1"}');
+    $allowance = new \PetstoreClient\Models\Allowance(limits: new \Ds\Map(['b' => 2, 'a' => 1]));
+    expect(ObjectSerializer::serialize($allowance))->toContain('"limits":{"a":1,"b":2}');
 })->group('serialization012');
 
 test('a field the caller leaves unset is written with its schema default value', function (): void {
@@ -2855,7 +2875,30 @@ test('an integer field refuses any number written with a fraction or an exponent
         ->toThrow(\PetstoreClient\Errors\SerializationException::class);
     expect(fn (): mixed => ObjectSerializer::deserialize('{"id":1e2,"name":"Dogs"}', Category::class))
         ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+    expect(fn (): mixed => ObjectSerializer::deserialize('{"quantity":1.0}', Order::class))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
 })->group('serialization032');
+
+test('an integer outside the 64 bit range is refused in a field and in an array', function (): void {
+    expect(fn (): mixed => ObjectSerializer::deserialize('{"id":9223372036854775808}', Order::class))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+    $payloads = [
+        '{"entryId":9223372036854775808}',
+        '{"entryId":1,"entryIds":[9223372036854775808]}',
+        '{"entryId":1,"entryIds":["1"]}',
+    ];
+    foreach ($payloads as $json) {
+        expect(fn (): mixed => ObjectSerializer::deserialize($json, \PetstoreClient\Models\Ledger::class))
+            ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+    }
+})->group('serialization870');
+
+test('a number token that is not JSON such as a leading plus or a bare point is refused', function (): void {
+    foreach (['+1.5', '.5', '5.', '007'] as $token) {
+        expect(fn (): mixed => ObjectSerializer::deserialize('{"ratio":' . $token . '}', Defaults::class))
+            ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+    }
+})->group('serialization871');
 
 test('each leaf of an integer map or nested integer array must be a plain integer in range', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('[1,"2"]', 'int[]'))
@@ -3006,6 +3049,10 @@ test('a decimal string field decodes a quoted number and rejects a bare JSON num
     expect(ObjectSerializer::serialize($values))->toBe('{"ledger":"12.50"}');
     expect(fn () => ObjectSerializer::deserialize('{"ledger":12.50}', NativeValues::class))
         ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+    foreach (['1e2', '+1.5', '.5', '5.', ' 1.5', '1_000', '1.5\n'] as $text) {
+        expect(fn () => ObjectSerializer::deserialize('{"ledger":"' . $text . '"}', NativeValues::class))
+            ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+    }
 })->group('serializationobject411');
 
 test('a number the native decimal cannot hold fails with the serialization error never rounded', function (): void {

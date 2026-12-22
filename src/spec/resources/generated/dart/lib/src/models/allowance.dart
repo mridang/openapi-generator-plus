@@ -311,7 +311,7 @@ class Allowance {
       json['codes'] = wireListOrNull(codes, codes);
     }
     if (limits != null) {
-      json['limits'] = limits;
+      json['limits'] = wireValue(limits);
     }
     if (tier != null) {
       json['tier'] = tier!.toJson();
@@ -329,7 +329,7 @@ class Allowance {
       json['reference'] = reference!.toJson();
     }
     if (referencesByName != null) {
-      json['referencesByName'] = referencesByName;
+      json['referencesByName'] = wireValue(referencesByName);
     }
     if (badges != null) {
       json['badges'] = wireListOrNull(badges, badges?.map((e) => e.toJson()));

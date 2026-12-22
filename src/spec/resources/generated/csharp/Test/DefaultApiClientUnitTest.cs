@@ -8103,6 +8103,7 @@ public class DefaultApiClientUnitTest
             }
         );
 
+        Assert.Equal("The response body was silent for 300 ms", timeout.Message);
         Assert.Equal(0, timeout.StatusCode);
         Assert.True(
             Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(5),

@@ -12,8 +12,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 from petstore_client._duration import ProtobufDuration
-from petstore_client._types import LaxFloat
-from pydantic import AwareDatetime, StrictBool, StrictInt, StrictStr
+from petstore_client._types import Int32, LaxFloat
+from pydantic import AwareDatetime, StrictBool, StrictStr
 from typing import Dict, List, Mapping, Optional
 from petstore_client.transport_options import _validated_call_headers
 
@@ -40,13 +40,13 @@ class SetPetPreferencesOptions:
     note: Optional[StrictStr] = None
     renewal_date: Optional[date] = None
     reminder: Optional[AwareDatetime] = None
-    interval_days: Optional[StrictInt] = None
+    interval_days: Optional[Int32] = None
     ratio: Optional[LaxFloat] = None
     urgent: Optional[StrictBool] = None
     snooze: Optional[ProtobufDuration] = None
     route: Optional[StrictStr] = None
     aliases: Optional[List[StrictStr]] = None
-    limits: Optional[Dict[str, StrictInt]] = None
+    limits: Optional[Dict[str, Int32]] = None
     labels: Optional[List[StrictStr]] = None
     timeout: Optional[int] = None
     headers: Optional[Mapping[str, str]] = None

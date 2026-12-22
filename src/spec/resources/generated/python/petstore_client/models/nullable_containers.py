@@ -11,16 +11,9 @@ from __future__ import annotations
 
 from typing import Any, Callable, Dict, List, Optional
 
-from pydantic import (
-    ConfigDict,
-    Field,
-    SerializationInfo,
-    StrictInt,
-    StrictStr,
-    model_serializer,
-)
+from pydantic import ConfigDict, Field, SerializationInfo, StrictStr, model_serializer
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, Int64, hash_model
 
 
 class NullableContainers(ApiModel):
@@ -31,7 +24,7 @@ class NullableContainers(ApiModel):
     labels: Optional[Dict[str, StrictStr]] = Field(alias="labels")
     tags: Optional[List[StrictStr]] = Field(default=None, alias="tags")
     aliases: Optional[Dict[str, StrictStr]] = Field(default=None, alias="aliases")
-    counters: Dict[str, StrictInt] = Field(default_factory=lambda: {}, alias="counters")
+    counters: Dict[str, Int64] = Field(default_factory=lambda: {}, alias="counters")
 
     @model_serializer(mode="wrap")
     def _write_required_nullable(
@@ -47,7 +40,7 @@ class NullableContainers(ApiModel):
         data.setdefault("labels" if info.by_alias else "labels", None)
         return data
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.

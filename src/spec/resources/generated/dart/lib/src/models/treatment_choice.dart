@@ -54,7 +54,7 @@ class TreatmentChoice {
   Object? toJson() {
     final v = _value;
     if (v == null) return null;
-    if (v is Map) return v;
+    if (v is Map) return wireValue(v);
     if (!(v is Medication || v is Surgery || false)) {
       throw SerializationException(
         'Cannot serialize TreatmentChoice: ${v.runtimeType} is not a variant of TreatmentChoice',

@@ -15,14 +15,13 @@ from pydantic import (
     ConfigDict,
     Field,
     SerializationInfo,
-    StrictInt,
     StrictStr,
     ValidationInfo,
     model_serializer,
     model_validator,
 )
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, Int32, hash_model
 
 
 class Counters(ApiModel):
@@ -31,7 +30,7 @@ class Counters(ApiModel):
     """
 
     label: Optional[StrictStr] = Field(default=None, alias="label")
-    additional_properties: Dict[str, StrictInt] = Field(default_factory=dict)
+    additional_properties: Dict[str, Int32] = Field(default_factory=dict)
 
     @model_validator(mode="before")
     @classmethod
@@ -137,7 +136,7 @@ class Counters(ApiModel):
                     data[key] = value
         return data
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.

@@ -12,10 +12,10 @@ from __future__ import annotations
 from datetime import date
 from typing import Dict, List, Optional
 
-from pydantic import ConfigDict, Field, StrictBool, StrictInt, StrictStr
+from pydantic import ConfigDict, Field, StrictBool, StrictStr
 
 from petstore_client._duration import ProtobufDuration
-from petstore_client._types import ApiModel, LaxFloat, OffsetDateTime, hash_model
+from petstore_client._types import ApiModel, Int32, LaxFloat, OffsetDateTime, hash_model
 
 
 class SetPetPreferencesRequest(ApiModel):
@@ -28,18 +28,16 @@ class SetPetPreferencesRequest(ApiModel):
     note: Optional[StrictStr] = Field(default=None, alias="note")
     renewal_date: Optional[date] = Field(default=None, alias="renewalDate")
     reminder: Optional[OffsetDateTime] = Field(default=None, alias="reminder")
-    interval_days: Optional[StrictInt] = Field(
-        default=None, alias="intervalDays", ge=-2147483648, le=2147483647
-    )
+    interval_days: Optional[Int32] = Field(default=None, alias="intervalDays")
     ratio: Optional[LaxFloat] = Field(default=None, alias="ratio")
     urgent: Optional[StrictBool] = Field(default=None, alias="urgent")
     snooze: Optional[ProtobufDuration] = Field(default=None, alias="snooze")
     route: Optional[StrictStr] = Field(default=None, alias="route")
     aliases: Optional[List[StrictStr]] = Field(default=None, alias="aliases")
-    limits: Optional[Dict[str, StrictInt]] = Field(default=None, alias="limits")
+    limits: Optional[Dict[str, Int32]] = Field(default=None, alias="limits")
     labels: Optional[List[StrictStr]] = Field(default=None, alias="labels")
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.

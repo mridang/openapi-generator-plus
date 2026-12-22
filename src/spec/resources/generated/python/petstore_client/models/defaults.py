@@ -20,13 +20,14 @@ from pydantic import (
     Field,
     SerializationInfo,
     StrictBool,
-    StrictInt,
     StrictStr,
     model_serializer,
 )
 
 from petstore_client._types import (
     ApiModel,
+    Int32,
+    Int64,
     JsonNumber,
     LaxFloat,
     OffsetDateTime,
@@ -63,9 +64,7 @@ class Defaults(ApiModel):
     Defaults
     """
 
-    retries: Optional[StrictInt] = Field(
-        default=3, alias="retries", ge=-2147483648, le=2147483647
-    )
+    retries: Optional[Int32] = Field(default=3, alias="retries")
     mode: Optional[DefaultsModeEnum] = Field(
         default=DefaultsModeEnum.MEDIUM, alias="mode"
     )
@@ -79,12 +78,12 @@ class Defaults(ApiModel):
     ratio: Optional[JsonNumber] = Field(default=Decimal("1.5"), alias="ratio")
     scale: Optional[LaxFloat] = Field(default=0.25, alias="scale")
     weight: Optional[LaxFloat] = Field(default=2, alias="weight")
-    ceiling: Optional[StrictInt] = Field(default=9000000000, alias="ceiling")
+    ceiling: Optional[Int64] = Field(default=9000000000, alias="ceiling")
     enabled: Optional[StrictBool] = Field(default=True, alias="enabled")
     tags: Optional[List[StrictStr]] = Field(
         default_factory=lambda: ["alpha", "beta"], alias="tags"
     )
-    limits: Optional[Dict[str, StrictInt]] = Field(
+    limits: Optional[Dict[str, Int32]] = Field(
         default_factory=lambda: {"low": 1, "high": 9}, alias="limits"
     )
     since: Optional[date] = Field(
@@ -137,7 +136,7 @@ class Defaults(ApiModel):
         data.setdefault("label" if info.by_alias else "label", None)
         return data
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.

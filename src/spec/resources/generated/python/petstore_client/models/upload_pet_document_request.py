@@ -12,9 +12,9 @@ from __future__ import annotations
 from enum import Enum
 from typing import Optional
 
-from pydantic import ConfigDict, Field, StrictBool, StrictInt, StrictStr
+from pydantic import ConfigDict, Field, StrictBool, StrictStr
 
-from petstore_client._types import ApiModel, OffsetDateTime, hash_model
+from petstore_client._types import ApiModel, Int64, OffsetDateTime, hash_model
 
 
 class UploadPetDocumentRequestDocumentTypeEnum(str, Enum):
@@ -40,13 +40,13 @@ class UploadPetDocumentRequest(ApiModel):
     )
     notes: Optional[StrictStr] = Field(default=None, alias="notes")
     is_primary: Optional[StrictBool] = Field(default=None, alias="isPrimary")
-    page_count: Optional[StrictInt] = Field(default=None, alias="pageCount")
+    page_count: Optional[Int64] = Field(default=None, alias="pageCount")
     taken_at: Optional[OffsetDateTime] = Field(default=None, alias="takenAt")
     swatch: Optional[Swatch] = Field(
         default_factory=lambda: Swatch.GREEN, alias="swatch"
     )
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.

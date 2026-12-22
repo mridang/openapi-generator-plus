@@ -4856,6 +4856,7 @@ async fn the_idle_timeout_raises_a_network_timeout_error_when_the_server_stalls_
     let timeout = failure
         .downcast_ref::<NetworkTimeoutException>()
         .unwrap_or_else(|| panic!("expected a NetworkTimeoutException, got: {failure}"));
+    assert!(timeout.to_string().contains("the response body was silent for 300 ms"), "{timeout}");
     assert_eq!(0, timeout.network_error().api_error().status_code());
     assert!(
         started.elapsed() < std::time::Duration::from_secs(5),
@@ -5065,7 +5066,18 @@ async fn closing_a_stream_twice_is_safe_and_aborts_the_connection() {
         server.await_gone(10).await,
         "the server saw the connection dropped and was not made to finish the body"
     );
-    assert!(stream.next().await.is_none(), "a closed stream has ended");
+    let refused = stream.next().await.expect("a read after close is an item").expect_err("and it is an error");
+    assert!(
+        matches!(
+            refused.downcast_ref::<ConfigurationException>(),
+            Some(ConfigurationException::InvalidState(reason))
+                if reason == "ByteStream has been closed and can no longer be read"
+        ),
+        "expected ConfigurationException::InvalidState, got: {refused}"
+    );
+    assert!(stream.next().await.is_none(), "the error is yielded once, so a loop over the stream ends");
+    let rest = stream.read_all().await.expect_err("a closed stream is not an empty body");
+    assert!(rest.downcast_ref::<ConfigurationException>().is_some(), "{rest}");
 }
 
 #[tokio::test]

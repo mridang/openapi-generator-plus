@@ -110,11 +110,11 @@ Test: `test_required_nullable_null_is_kept`, `test_required_nullable_missing_key
 
 Query side (D98): a required nullable query parameter is an `Option<T>` field that `new(...)` still requires; `None` pushes `(name, String::new(), false)`.
 
-### uniqueItems order unspecified (S6, D69)
-Rule: sets are sent in the language's natural order; for rust the D69 rule applies and scalar sets are written sorted (numbers numerically, strings by code point, booleans false first) through `object_serializer::sorted_set::serialize` (and `::option`). Byte-array items are excluded. Do not add sorting elsewhere.
-Why: a `HashSet` iterates in random order, so unsorted bytes would differ per run.
-Where: `models/model.mustache`, `object_serializer.mustache`.
-Test: `sorted_set` tests in `object_serializer.mustache`; the model golden.
+### uniqueItems arrays are written sorted (S6)
+Rule: a set of strings is written in code point order and a set of numbers in numeric order, whatever order the members were added in; the README says so and promises nothing for other members.
+Why: equal sets must give equal bytes in all twelve; the rule and its history are in S6 of the shared file.
+Where: `sorted_set` in `object_serializer.mustache`, `readme.mustache`.
+Test: catalogue ids `misc111` and `serializationobject015`.
 
 ### Cancellation is dropping the future (S7)
 Rule: rust adds no cancellation parameter and no client signal: a caller cancels by dropping the future or wrapping it in `tokio::time::timeout`/`select!`, and `TransportOptions.timeout` bounds a call. Cancellation is never reported as `NetworkTimeoutException`. Superseded in part by D202: a tokio-util `CancellationToken` (re-exported as `CancellationToken`) on `TransportOptionsBuilder::cancellation_token` (client) or `RequestOptions::cancellation_token` (one transport request) cancels the request in flight through `default_api_client::cancellable`, which fails with `CancelledException` ("The call was cancelled"); a token already cancelled sends nothing. `wire_body` watches the same tokens on every chunk read, so a streamed body is covered for its whole life and the next read after a cancel fails with `CancelledException` (streaming800). Dropping the future still cancels a call.

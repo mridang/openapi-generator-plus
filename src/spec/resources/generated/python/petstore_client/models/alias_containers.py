@@ -9,12 +9,11 @@
 
 from __future__ import annotations
 
-import uuid
 from typing import Any, Callable, Dict, List, Optional, Set
 
 from pydantic import ConfigDict, Field, SerializationInfo, StrictStr, model_serializer
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, CanonicalUuid, hash_model
 
 
 class AliasContainers(ApiModel):
@@ -25,7 +24,7 @@ class AliasContainers(ApiModel):
     ids: Optional[List[StrictStr]] = Field(default=None, alias="ids")
     unique_ids: Optional[Set[StrictStr]] = Field(default=None, alias="uniqueIds")
     ids_by_name: Optional[Dict[str, StrictStr]] = Field(default=None, alias="idsByName")
-    sessions: Optional[List[uuid.UUID]] = Field(default=None, alias="sessions")
+    sessions: Optional[List[CanonicalUuid]] = Field(default=None, alias="sessions")
     bags: Optional[List[Dict[str, object]]] = Field(default=None, alias="bags")
     bags_by_name: Optional[Dict[str, Dict[str, object]]] = Field(
         default=None, alias="bagsByName"
@@ -57,7 +56,7 @@ class AliasContainers(ApiModel):
         data.setdefault("bagsOrNone" if info.by_alias else "bags_or_none", None)
         return data
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.

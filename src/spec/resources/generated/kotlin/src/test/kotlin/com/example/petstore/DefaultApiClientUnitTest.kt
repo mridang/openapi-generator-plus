@@ -6014,6 +6014,7 @@ class DefaultApiClientUnitTest {
                         assertThrows(NetworkTimeoutException::class.java) {
                             runBlocking { response.body.read(ByteArray(8)) }
                         }
+                    assertEquals("The response body was silent for 300 ms", timeout.message)
                     assertEquals(0, timeout.statusCode)
                     assertTrue(
                         System.nanoTime() - started <

@@ -30,7 +30,9 @@ use crate::api_stream_response::BodyStream;
 ///
 /// [`close`](Self::close) is idempotent and aborts the connection instead of
 /// draining the rest of the body; dropping the stream does the same, so stopping
-/// early never leaves a connection busy. A failure after the headers is the last
+/// early never leaves a connection busy. A read after `close` is a
+/// [`ConfigurationException::InvalidState`](crate::errors::ConfigurationException::InvalidState),
+/// never a clean end, so a cut download is not taken for a complete one. A failure after the headers is the last
 /// item, a [`StreamException`](crate::errors::StreamException); a stall longer than the
 /// transport's `idle_timeout` is a
 /// [`NetworkTimeoutException`](crate::errors::NetworkTimeoutException). Closing the
@@ -44,6 +46,8 @@ pub struct ByteStream {
     headers: ResponseHeaders,
     body: Option<BodyStream>,
     delivered: u64,
+    closed: bool,
+    refused: bool,
 }
 
 impl ByteStream {
@@ -54,6 +58,8 @@ impl ByteStream {
             headers,
             body: Some(body),
             delivered: 0,
+            closed: false,
+            refused: false,
         }
     }
 
@@ -77,17 +83,22 @@ impl ByteStream {
         self.body.is_none()
     }
 
-    /// Aborts the connection and ends the stream; the next read finds it ended.
-    /// Closing again does nothing.
+    /// Aborts the connection. The next read fails, because the rest of the body
+    /// was never read. Closing again does nothing.
     pub fn close(&mut self) {
         self.body = None;
+        self.closed = true;
     }
 
     /// Reads the rest of the body into memory and leaves the stream closed. A
     /// failure in the middle of the body is returned and also leaves the stream
-    /// closed.
+    /// closed. A stream that [`close`](Self::close) closed is an error, not an
+    /// empty body.
     pub async fn read_all(&mut self) -> Result<Vec<u8>, Box<dyn std::error::Error + Send + Sync>> {
         use futures_util::StreamExt as _;
+        if self.closed {
+            return Err(read_after_close());
+        }
         let mut all: Vec<u8> = Vec::new();
         while let Some(chunk) = self.next().await {
             all.extend_from_slice(&chunk?);
@@ -96,10 +107,22 @@ impl ByteStream {
     }
 }
 
+/// The failure of a read on a stream the caller has closed.
+fn read_after_close() -> Box<dyn std::error::Error + Send + Sync> {
+    Box::new(crate::errors::ConfigurationException::InvalidState(
+        "ByteStream has been closed and can no longer be read".to_string(),
+    ))
+}
+
 impl Stream for ByteStream {
     type Item = Result<Bytes, Box<dyn std::error::Error + Send + Sync>>;
 
     fn poll_next(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
+        /* One error, then the end: a caller that skips failed items still stops. */
+        if self.closed && !self.refused {
+            self.refused = true;
+            return Poll::Ready(Some(Err(read_after_close())));
+        }
         let Some(body) = self.body.as_mut() else {
             return Poll::Ready(None);
         };
