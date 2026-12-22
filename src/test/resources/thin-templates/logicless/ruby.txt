@@ -226,7 +226,6 @@ loop schemaBodies
 loop descriptions
 loop schemes
 loop alternatives
-loop headers
 loop optionals
 loop cursors
 loop plains
@@ -291,16 +290,12 @@ loop vendorExtensions.rubyP.contentQueries
 loop vendorExtensions.rubyP.styledQueries
 loop vendorExtensions.rubyP.contentValues
 loop vendorExtensions.rubyP.styledValues
-loop vendorExtensions.rubyP.reservedPaths
 loop vendorExtensions.rubyP.styledCookies
 loop vendorExtensions.rubyP.plainCookies
 loop vendorExtensions.rubyP.requiredStyledForms
 loop vendorExtensions.rubyP.requiredPlainForms
 loop vendorExtensions.rubyP.optionalStyledForms
 loop vendorExtensions.rubyP.optionalPlainForms
-loop vendorExtensions.rubyP.formReservedMarks
-loop vendorExtensions.rubyP.partMarks
-loop vendorExtensions.rubyP.parts
 loop rubyModelRequireBlocks
 loop modelRequires
 loop rubyDeprecations
@@ -457,8 +452,3 @@ loop sensitiveHeaderWords
 template ruby/secret_string.mustache
 template ruby/test/secret_string_test.mustache
 loop vendorExtensions.rubyOp.orderedTable
-loop supplied
-loop suppliedHeaders
-loop unsupplied
-loop typed
-loop untyped

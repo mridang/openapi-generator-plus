@@ -137,7 +137,6 @@ loop pyPlainTypes
 loop pyWithoutVariables
 loop queryParams
 loop requiredParams
-loop schemeIds
 loop serverVariables
 loop variants
 loop vendorExtensions.decided.callExposedExtensions
@@ -152,8 +151,6 @@ loop vendorExtensions.py.notes
 loop vendorExtensions.py.partHeaders
 loop vendorExtensions.py.produces
 loop vendorExtensions.py.responseSummaries
-loop vendorExtensions.py.schemeOrder
-loop vendorExtensions.py.securityAlternatives
 loop vendorExtensions.py.seeAlso
 loop vendorExtensions.py.successResponses
 template python/api/__init__.mustache
@@ -288,9 +285,6 @@ template python/skills.mustache
 loop vendorExtensions.py.parents
 loop vendorExtensions.py.additionalTypes
 loop vendorExtensions.py.bodyNames
-loop vendorExtensions.op.scopedCalls
-loop schemes
-loop scopes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template python/secret_string.mustache

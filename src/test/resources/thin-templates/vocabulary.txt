@@ -1328,7 +1328,6 @@ collection plain
 collection present
 collection styled
 collection styledAllowEmpty
-collection untyped
 collection validated
 collection vendorExtensions.ktRequest.checks
 collection vendorExtensions.ktRequest.cookies
@@ -1721,7 +1720,6 @@ collection rustClient.summaries
 collection rustClient.termsOfService
 collection vendorExtensions.rust.sentModels
 collection vendorExtensions.rust.slotImports
-collection typed
 collection rustClient.manifestDescriptions
 # Lists the logicless python templates loop over, built by the python view classes.
 collection pyHeader.appNames
@@ -1749,8 +1747,6 @@ collection vendorExtensions.py.notes
 collection vendorExtensions.py.partHeaders
 collection vendorExtensions.py.produces
 collection vendorExtensions.py.responseSummaries
-collection vendorExtensions.py.schemeOrder
-collection vendorExtensions.py.securityAlternatives
 collection vendorExtensions.py.seeAlso
 collection vendorExtensions.py.successResponses
 collection apiInfo.apis
@@ -2266,16 +2262,12 @@ collection vendorExtensions.rubyP.contentQueries
 collection vendorExtensions.rubyP.styledQueries
 collection vendorExtensions.rubyP.contentValues
 collection vendorExtensions.rubyP.styledValues
-collection vendorExtensions.rubyP.reservedPaths
 collection vendorExtensions.rubyP.styledCookies
 collection vendorExtensions.rubyP.plainCookies
 collection vendorExtensions.rubyP.requiredStyledForms
 collection vendorExtensions.rubyP.requiredPlainForms
 collection vendorExtensions.rubyP.optionalStyledForms
 collection vendorExtensions.rubyP.optionalPlainForms
-collection vendorExtensions.rubyP.formReservedMarks
-collection vendorExtensions.rubyP.partMarks
-collection vendorExtensions.rubyP.parts
 collection rubyModelRequireBlocks
 collection modelRequires
 collection rubyDeprecations
@@ -2596,7 +2588,6 @@ collection vendorExtensions.py.orderedTable
 collection vendorExtensions.rubyOp.orderedTable
 collection nestedArguments
 collection vendorExtensions.go.checkedParts
-collection supplied
 collection suppliedHeaders
 collection unsupplied
 collection rustApi.bodySourceImports
@@ -2610,3 +2601,4 @@ collection coreModules
 collection modelCrates
 collection hasRustVersion
 collection hasBase64
+collection toJsonOverrides

@@ -426,11 +426,6 @@ public final class ElixirOperationBlocks {
                 && isSet(op.returnType) ? op.returnType : null;
     }
 
-    /** The values of this view by name, as blocks of one item or none. */
-    public java.util.Map<String, List<Object>> opt() {
-        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
-    }
-
     public boolean noReturns() {
         return isSet(decorators.get("streamsAny"))
                 || (!isSet(view.opHasMultiple2xx()) && !isSet(op.returnType));

@@ -28,11 +28,6 @@ public final class RustHeadersView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(decided);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided);
-    }
-
     /** One declared header. */
     public static final class Header {
         private final DecidedResponseHeaders.Header header;
@@ -98,11 +93,6 @@ public final class RustHeadersView {
         /** The flags of this view and the shared views it reads, by name, printed when they are set. */
         public java.util.Map<String, List<Boolean>> when() {
             return io.github.mridang.codegen.generators.DecidedFlags.when(this);
-        }
-
-        /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
-        public java.util.Map<String, List<Boolean>> unless() {
-            return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
         }
 
 

@@ -163,10 +163,10 @@ class ElixirOperationBlocksTest {
         assertThat(blocks().noReturns()).isTrue();
         op.returnType = "Pet";
         assertThat(blocks().noReturns()).isFalse();
-        assertThat(blocks().opt().getOrDefault("singleReturns", java.util.List.of())).containsExactly("Pet");
+        assertThat(blocks().singleReturns()).isEqualTo("Pet");
         decided.put("hasMultiple2xx", true);
         decided.put("successResponses", List.of(Map.of("statusCode", "200", "returnType", "Pet", "isLast", true)));
-        assertThat(blocks().opt().getOrDefault("singleReturns", java.util.List.of())).isEmpty();
+        assertThat(blocks().singleReturns()).isNull();
         assertThat(blocks().multipleReturns()).containsExactly(Map.of("type", "Pet",
                 "responses", List.of(Map.of("code", "200", "type", "Pet", "sep", ""))));
         decorate(Map.of("streamsAny", true));
@@ -266,8 +266,8 @@ class ElixirOperationBlocksTest {
     void pagingPropertiesAreReadFromTheDecorators() {
         decorate(Map.of("pagination", Map.of("hasMorePropertyName", "more", "itemsPropertyName", "data")));
         assertThat(blocks().unless().getOrDefault("pagingHasHasMore", List.of())).containsExactly(true);
-        assertThat(blocks().opt().getOrDefault("hasMoreProperties", java.util.List.of())).isEmpty();
-        assertThat(blocks().opt().getOrDefault("itemsProperties", java.util.List.of())).containsExactly("data");
+        assertThat(blocks().hasMoreProperties()).isNull();
+        assertThat(blocks().itemsProperties()).isEqualTo("data");
         assertThat(blocks().when().getOrDefault("pagingItemsFromBody", List.of())).isEmpty();
     }
 

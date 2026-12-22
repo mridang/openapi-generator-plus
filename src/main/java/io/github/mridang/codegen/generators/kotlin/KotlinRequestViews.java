@@ -156,7 +156,6 @@ final class KotlinRequestViews {
             row.put(name, OptionalBlock.when(name.equals(kind)));
         }
         final boolean joined = OptionalBlock.isSet(decided.paramCollectionFormat());
-        row.put("collectionFormat", String.valueOf(param.collectionFormat));
         row.put("collectionArgument", collectionArgument(joined, String.valueOf(param.collectionFormat)));
         row.put("reserved", String.valueOf(decided.allowReserved()));
         return row;
