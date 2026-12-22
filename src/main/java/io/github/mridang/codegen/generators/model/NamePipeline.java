@@ -66,7 +66,7 @@ public final class NamePipeline {
                 : kind == CasingKind.FIELD ? sanitizeFieldName(raw, descriptor) : raw;
         if (typeLike && !hasWordCharacter(cleaned)) {
             // The same name typeName gives a key with nothing to name a type from, so a type and its file agree.
-            cleaned = descriptor.typeEscapeWord() + hashOf(raw.replaceFirst("^_+", ""));
+            cleaned = descriptor.typeEscapeWord() + hashOf(Regexes.replaceFirst(raw, "^_+", ""));
         }
         String cased = kind == CasingKind.FIELD ? caseField(cleaned, descriptor)
                 : descriptor.casing(kind).apply(cleaned);
@@ -79,7 +79,7 @@ public final class NamePipeline {
     public static String sanitizeFieldName(String raw, ModelDescriptor descriptor) {
         String name = raw;
         for (Map.Entry<String, String> rule : descriptor.fieldNameSanitizers().entrySet()) {
-            String next = name.replaceAll(rule.getKey(), rule.getValue());
+            String next = Regexes.replaceAll(name, rule.getKey(), rule.getValue());
             if (!next.isEmpty()) {
                 name = next;
             }
@@ -91,7 +91,7 @@ public final class NamePipeline {
     public static String sanitizeTypeName(String raw, ModelDescriptor descriptor) {
         String name = latinised(raw);
         for (Map.Entry<String, String> rule : descriptor.typeNameSanitizers().entrySet()) {
-            name = name.replaceAll(rule.getKey(), rule.getValue());
+            name = Regexes.replaceAll(name, rule.getKey(), rule.getValue());
         }
         return name;
     }
@@ -114,9 +114,9 @@ public final class NamePipeline {
         NamingConvention casing = descriptor.casing(CasingKind.FIELD);
         switch (descriptor.uppercaseNames()) {
             case PRESERVE:
-                return raw.matches("^[A-Z0-9_]*$") ? capitalsWithoutEdges(raw, casing) : casing.apply(raw);
+                return Regexes.matches(raw, "^[A-Z0-9_]*$") ? capitalsWithoutEdges(raw, casing) : casing.apply(raw);
             case LOWERCASE_FIRST:
-                return raw.matches("^[A-Z_]*$") ? casing.apply(capitalsWithoutEdges(raw, casing).toLowerCase(Locale.ROOT))
+                return Regexes.matches(raw, "^[A-Z_]*$") ? casing.apply(capitalsWithoutEdges(raw, casing).toLowerCase(Locale.ROOT))
                         : casing.apply(raw);
             case APPLY_CASING:
             default:
@@ -130,7 +130,7 @@ public final class NamePipeline {
      * is only underscores is cased as any other.
      */
     private static String capitalsWithoutEdges(String raw, NamingConvention casing) {
-        String trimmed = raw.replaceAll("^_+|_+$", "");
+        String trimmed = Regexes.replaceAll(raw, "^_+|_+$", "");
         return trimmed.isEmpty() ? casing.apply(raw) : trimmed;
     }
 
@@ -140,7 +140,7 @@ public final class NamePipeline {
             @Nullable CasingKind kind) {
         String name = cased;
         // Step 3: replace each character the language cannot use; a casing's own separator stays.
-        name = name.replaceAll(keepsHyphen ? INVALID_KEBAB : INVALID, "_");
+        name = Regexes.replaceAll(name, keepsHyphen ? INVALID_KEBAB : INVALID, "_");
         if (name.isEmpty()) {
             name = "_";
         }
@@ -303,7 +303,7 @@ public final class NamePipeline {
             // Nothing of the key survives (a key in another script, or only punctuation): the name is the
             // escape word and a stable hash of the key, so it is legal, unique to the key and the same
             // in every language.
-            name = descriptor.typeEscapeWord() + hashOf(raw.replaceFirst("^_+", ""));
+            name = descriptor.typeEscapeWord() + hashOf(Regexes.replaceFirst(raw, "^_+", ""));
         }
         return limitTypeName(uncappedTypeName(name, descriptor, input), descriptor);
     }
@@ -375,7 +375,7 @@ public final class NamePipeline {
         if (ascii) {
             return raw;
         }
-        String decomposed = Normalizer.normalize(raw, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
+        String decomposed = Regexes.replaceAll(Normalizer.normalize(raw, Normalizer.Form.NFD), "\\p{M}+", "");
         StringBuilder out = new StringBuilder(decomposed.length());
         for (int i = 0; i < decomposed.length(); i++) {
             char c = decomposed.charAt(i);
@@ -522,7 +522,8 @@ public final class NamePipeline {
         if (symbol != null) {
             return casing.apply(symbol);
         }
-        String cleaned = casing.apply(input.sanitize(value)).replaceFirst("^_", "").replaceFirst("_$", "");
+        String cleaned = Regexes.replaceFirst(
+                Regexes.replaceFirst(casing.apply(input.sanitize(value)), "^_", ""), "_$", "");
         if (cleaned.replace("_", "").isEmpty()) {
             return casing.apply(emptyFallback(value));
         }
@@ -636,7 +637,7 @@ public final class NamePipeline {
     }
 
     private static String casedSuffix(String name, String text) {
-        String stem = name.replaceFirst("^_+", "");
+        String stem = Regexes.replaceFirst(name, "^_+", "");
         if (stem.isEmpty()) {
             return "underscore" + text;
         }

@@ -144,6 +144,7 @@ import io.github.mridang.codegen.generators.operation.MixedStreamResponses;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import io.github.mridang.codegen.generators.model.PipelineInput;
+import io.github.mridang.codegen.generators.model.Regexes;
 import io.github.mridang.codegen.generators.model.PropertyNames;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.model.TypeRef;
@@ -3094,7 +3095,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return true when the complexType is set and is not a single identifier
      */
     protected static boolean isInlineTypeExpression(@Nullable final String complexType) {
-        return complexType != null && !complexType.matches("[A-Za-z_$][\\w$]*");
+        return complexType != null && !Regexes.matches(complexType, "[A-Za-z_$][\\w$]*");
     }
 
     /**
@@ -3750,8 +3751,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (setType != null && property.isArray && property.getUniqueItems()) {
             final String pattern = getArrayContainerPattern();
             property.datatypeWithEnum =
-                    property.datatypeWithEnum.replaceFirst(pattern, setType);
-            property.dataType = property.dataType.replaceFirst(pattern, setType);
+                    Regexes.replaceFirst(property.datatypeWithEnum, pattern, setType);
+            property.dataType = Regexes.replaceFirst(property.dataType, pattern, setType);
         }
     }
 
@@ -3932,13 +3933,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String word = "\\b" + java.util.regex.Pattern.quote(source) + "\\b";
         final String text = java.util.regex.Matcher.quoteReplacement(target);
         if (property.dataType != null) {
-            property.dataType = property.dataType.replaceAll(word, text);
+            property.dataType = Regexes.replaceAll(property.dataType, word, text);
         }
         if (property.datatypeWithEnum != null) {
-            property.datatypeWithEnum = property.datatypeWithEnum.replaceAll(word, text);
+            property.datatypeWithEnum = Regexes.replaceAll(property.datatypeWithEnum, word, text);
         }
         if (items && property.items.dataType != null) {
-            property.items.dataType = property.items.dataType.replaceAll(word, text);
+            property.items.dataType = Regexes.replaceAll(property.items.dataType, word, text);
         }
     }
 
@@ -4881,7 +4882,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 if (supplied == null) {
                     continue;
                 }
-                if (!supplied.matches("(?s).*[\\p{L}\\p{N}].*")) {
+                if (!Regexes.matches(supplied, "(?s).*[\\p{L}\\p{N}].*")) {
                     warnOnce(
                             "Enum member name '" + supplied + "' for " + enumLabel(enumVars)
                                     + " has no letter or digit; the derived name is kept");
@@ -6755,7 +6756,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     final Map<String, Object> option = new LinkedHashMap<>();
                     option.put("name", name);
                     option.put("param", partOption(
-                            part.baseName + "_" + name.replaceAll("[^0-9A-Za-z]+", "_"),
+                            part.baseName + "_" + Regexes.replaceAll(name, "[^0-9A-Za-z]+", "_"),
                             "The value of the " + name + " header of the " + part.baseName + " part.",
                             taken, imports));
                     options.add(option);
@@ -7267,13 +7268,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private void addModelBaseTypeToSet(Set<String> types, CodegenParameter p) {
         if (p.baseType != null
                 && !languageSpecificPrimitives.contains(p.baseType)
-                && p.baseType.matches("^[A-Z]\\w*$")) {
+                && Regexes.matches(p.baseType, "^[A-Z]\\w*$")) {
             types.add(p.baseType);
         }
         if (p.items != null
                 && p.items.baseType != null
                 && !languageSpecificPrimitives.contains(p.items.baseType)
-                && p.items.baseType.matches("^[A-Z]\\w*$")) {
+                && Regexes.matches(p.items.baseType, "^[A-Z]\\w*$")) {
             types.add(p.items.baseType);
         }
     }
@@ -8559,7 +8560,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             // {{#lambda.lowercase}}{{name}}{{/lambda.lowercase}}.
                             for (final Map<String, String> ev : enumVals) {
                                 ev.put("nameLowercase", String.valueOf(ev.get("name")).toLowerCase(Locale.ROOT));
-                                ev.put("identifierPart", String.valueOf(ev.get("name")).replaceAll("[^A-Za-z0-9]", ""));
+                                ev.put("identifierPart", Regexes.replaceAll(String.valueOf(ev.get("name")), "[^A-Za-z0-9]", ""));
                             }
                             varMap.put("enumValues", enumVals);
                             final Map<String, Object> serverEnum = new HashMap<>(varMap);
@@ -9100,7 +9101,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return "";
         }
         final String trimmed = title.trim();
-        final String stripped = trimmed.replaceFirst("(?i)\\s+sdk$", "").trim();
+        final String stripped = Regexes.replaceFirst(trimmed, "(?i)\\s+sdk$", "").trim();
         return stripped.isEmpty() ? trimmed : stripped;
     }
 
