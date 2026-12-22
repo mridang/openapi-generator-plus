@@ -2,11 +2,13 @@ package io.github.mridang.codegen;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import io.swagger.v3.core.util.Yaml;
+import io.swagger.v3.parser.core.models.AuthorizationValue;
 import java.io.File;
 import java.io.IOException;
 import java.lang.ref.SoftReference;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -20,6 +22,10 @@ import javax.annotation.Nullable;
  * by its absolute path and stamped with its modification time and size, so an edited file is read
  * again. The entries are soft, so a large document does not stay in memory after the generation.
  *
+ * <p>A document read from a URL or from the class path has no file to stamp. Its entry is keyed by
+ * the location and starts afresh with every {@link #remember} and {@link #offer(String, JsonNode)},
+ * which the readers call each time they read the document.
+ *
  * <p>The tree is shared and must only be read: a reader that changes it takes {@link
  * JsonNode#deepCopy()} first.
  */
@@ -29,7 +35,45 @@ public final class SpecDocuments {
 
     private static final ConcurrentMap<String, AtomicLong> TREE_PARSES = new ConcurrentHashMap<>();
 
+    private static final ConcurrentMap<String, Remote> REMOTES = new ConcurrentHashMap<>();
+
     private SpecDocuments() {}
+
+    /**
+     * Returns the tree of the document at a location: a local file, a URL or a class path resource.
+     *
+     * @param location the location the document was read from
+     * @return the tree, shared and not to be changed, or null when it cannot be read or parsed
+     */
+    @Nullable public static JsonNode treeAt(final String location) {
+        final Path file = OpenApi32ParserExtension.localFile(location);
+        return file != null ? tree(file)
+                : REMOTES.computeIfAbsent(location, key -> new Remote(null)).tree(location);
+    }
+
+    /**
+     * Forgets what is kept of a document that is not a local file and keeps the authorisation it
+     * is read with, so the next reader reads the document again with the same authorisation.
+     *
+     * @param location the URL or class path resource
+     * @param auth the authorisation, or null for none
+     */
+    public static void remember(final String location, @Nullable final List<AuthorizationValue> auth) {
+        if (OpenApi32ParserExtension.localFile(location) == null) {
+            REMOTES.put(location, new Remote(auth));
+        }
+    }
+
+    /**
+     * Keeps the tree a reader parsed from a URL or a class path resource, so the next reader does
+     * not read the document again.
+     *
+     * @param location the location the tree was read from
+     * @param tree the tree as written, before any change
+     */
+    public static void offer(final String location, final JsonNode tree) {
+        REMOTES.computeIfAbsent(location, key -> new Remote(null)).keep(tree);
+    }
 
     /**
      * Returns how many times this class has parsed the file into a tree since the JVM started.
@@ -97,6 +141,37 @@ public final class SpecDocuments {
             }
             return new Entry(file, stamp);
         });
+    }
+
+    /** The tree of a document that is not a local file, and the authorisation to read it with. */
+    private static final class Remote {
+        @Nullable private final List<AuthorizationValue> auth;
+        private SoftReference<JsonNode> tree = new SoftReference<>(null);
+
+        Remote(@Nullable final List<AuthorizationValue> auth) {
+            this.auth = auth == null ? null : List.copyOf(auth);
+        }
+
+        @Nullable synchronized JsonNode tree(final String location) {
+            JsonNode kept = tree.get();
+            if (kept == null) {
+                final String content = OpenApi32ParserExtension.readContent(location, auth);
+                if (content == null) {
+                    return null;
+                }
+                try {
+                    kept = Yaml.mapper().readTree(content);
+                } catch (IOException | RuntimeException e) {
+                    return null;
+                }
+                tree = new SoftReference<>(kept);
+            }
+            return kept;
+        }
+
+        synchronized void keep(final JsonNode parsed) {
+            tree = new SoftReference<>(parsed);
+        }
     }
 
     private static final class Entry {
