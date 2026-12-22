@@ -44,7 +44,7 @@ defmodule {{moduleName}}.Auth.ApiKeyAuthenticatorTest do
 
     @tag bhv: "authapikey021"
     test "an API key is read from the environment when none is passed and a passed key wins" do
-      name = "{{envVarPrefix}}_API_KEY"
+      name = "{{envApiKeyVariable}}"
       System.put_env(name, "from-env")
       on_exit(fn -> System.delete_env(name) end)
 
@@ -60,7 +60,7 @@ defmodule {{moduleName}}.Auth.ApiKeyAuthenticatorTest do
 
     @tag bhv: "serializationobject187"
     test "an explicit key wins over the environment" do
-      name = "{{envVarPrefix}}_API_KEY"
+      name = "{{envApiKeyVariable}}"
       System.put_env(name, "env-key")
       on_exit(fn -> System.delete_env(name) end)
 
@@ -70,7 +70,7 @@ defmodule {{moduleName}}.Auth.ApiKeyAuthenticatorTest do
 
     @tag bhv: "authscheme012"
     test "an empty API key scheme environment variable counts as unset and fails naming it" do
-      name = "{{envVarPrefix}}_API_KEY"
+      name = "{{envApiKeyVariable}}"
       on_exit(fn -> System.delete_env(name) end)
       message = "Missing the credential 'api_key': pass it, or set the environment variable #{name}"
 
@@ -390,7 +390,7 @@ defmodule {{moduleName}}.Auth.ApiKeyAuthenticatorTest do
 
     @tag bhv: "auth023"
     test "an explicitly passed empty credential is refused and not replaced by the environment value" do
-      name = "{{envVarPrefix}}_API_KEY"
+      name = "{{envApiKeyVariable}}"
       System.put_env(name, "from-env")
       on_exit(fn -> System.delete_env(name) end)
 
@@ -448,7 +448,7 @@ defmodule {{moduleName}}.Auth.ApiKeyAuthenticatorTest do
 
     @tag bhv: "auth040"
     test "an environment variable that is set but empty is treated as unset" do
-      name = "{{envVarPrefix}}_API_KEY"
+      name = "{{envApiKeyVariable}}"
       System.put_env(name, "")
       on_exit(fn -> System.delete_env(name) end)
 
@@ -459,7 +459,7 @@ defmodule {{moduleName}}.Auth.ApiKeyAuthenticatorTest do
 
     @tag bhv: "auth041"
     test "a value passed to a constructor takes precedence over the same environment variable" do
-      name = "{{envVarPrefix}}_API_KEY"
+      name = "{{envApiKeyVariable}}"
       System.put_env(name, "from-env")
       on_exit(fn -> System.delete_env(name) end)
 
@@ -469,7 +469,7 @@ defmodule {{moduleName}}.Auth.ApiKeyAuthenticatorTest do
 
     @tag bhv: "auth042"
     test "an explicitly passed empty value is rejected by its own validation not the environment" do
-      name = "{{envVarPrefix}}_API_KEY"
+      name = "{{envApiKeyVariable}}"
       System.put_env(name, "from-env")
       on_exit(fn -> System.delete_env(name) end)
 

@@ -12,7 +12,10 @@ export class PatchMemoResponseHeaders {
    * # A line that starts with a hash mark, which a comment reads as a marker.
    * A line that closes *\/ early, and one that holds """ triple quotes. */
   readonly xRevision: number | undefined;
-  /** The labels of the memo */
+  /**
+   * The labels of the memo
+   * Example: ["C:\\users\\Nina","*\/*"]
+   */
   readonly xLabels: Array<string> | undefined;
   /**
    * Whether the memo is archived

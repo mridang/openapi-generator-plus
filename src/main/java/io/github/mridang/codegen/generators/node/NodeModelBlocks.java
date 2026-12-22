@@ -278,7 +278,7 @@ final class NodeModelBlocks {
         view.put("parentNames", OptionalBlock.of(OptionalBlock.isSet(decided.parent()) ? decided.parent() : null));
         view.put("extendsClause", extendsClause(decided.parent()));
         view.put("openBlocks", when(decided.openProperties()));
-        view.put("equalityScope", equalityScope(decided.openProperties()));
+        view.put("openKeyScopes", OptionalBlock.when(decided.openProperties()));
         view.put("closedOverBlocks", when(!decided.openProperties()));
         view.put("closedBlocks", when(decided.closed()));
         final Shape additional = decided.additionalShape();
@@ -428,16 +428,6 @@ final class NodeModelBlocks {
      */
     static String decimalEqualityArgument(int decimals) {
         return ", true".repeat(decimals);
-    }
-
-    /**
-     * The words the value-equality comment adds when the model keeps its open keys.
-     *
-     * @param open whether the model keeps additional properties
-     * @return the words, or empty for a closed model
-     */
-    static String equalityScope(boolean open) {
-        return open ? " (including the\n   * additionalProperties index keys)" : "";
     }
 
     /**

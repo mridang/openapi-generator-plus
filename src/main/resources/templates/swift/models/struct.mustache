@@ -225,7 +225,7 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
 {{#when.hasPassword}}
 
 /* A `format: password` property never reaches a log: reflection, print and
-   dump show it as ***. The wire form is unchanged. */
+   dump show it as {{secretPlaceholder}}. The wire form is unchanged. */
 extension {{modelName}}: CustomReflectable {
     public var customMirror: Mirror {
         return Mirror(

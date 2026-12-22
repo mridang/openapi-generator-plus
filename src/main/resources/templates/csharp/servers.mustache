@@ -27,7 +27,7 @@ public static class Servers
     ///
     /// {{{open}}}{{{first}}}{{{close}}}{{/descriptionTexts}}
     /// </summary>
-    {{#plains}}public static readonly ServerConfiguration Server{{serverIndex}} = new("{{{urlLiteral}}}", {{{descriptionArgument}}}, []{{{plainNameText}}});{{/plains}}{{#templated}}public static readonly ServerConfiguration Server{{serverIndex}} = new(
+    {{#plains}}public static readonly ServerConfiguration Server{{serverIndex}} = new("{{{urlLiteral}}}", {{{descriptionArgument}}}, []{{#names}}, "{{{.}}}"{{/names}});{{/plains}}{{#templated}}public static readonly ServerConfiguration Server{{serverIndex}} = new(
         "{{{urlLiteral}}}",
         {{{descriptionArgument}}},
         new Dictionary<string, ServerVariable>
@@ -36,7 +36,8 @@ public static class Servers
                 "{{{defaultLiteral}}}",
                 {{{descriptionArgument}}},
                 {{{varEnumValuesLiteral}}}),
-{{/serverVariables}}        }{{{templatedNameText}}}
+{{/serverVariables}}        }{{#names}},
+        "{{{.}}}"{{/names}}
     );{{/templated}}
 
 {{/csServers}}

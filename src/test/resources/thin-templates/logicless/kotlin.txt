@@ -455,6 +455,8 @@ template kotlin/secret_string.mustache
 template kotlin/test/SecretStringTest.mustache
 loop vendorExtensions.kotlinOrdered
 loop nestedArguments
+loop argument.decidedSlot.slotLines.optionsImport
+loop argument.decidedSlot.slotLines.pageOptions
 loop queryStrings
 loop forms
 loop reserved

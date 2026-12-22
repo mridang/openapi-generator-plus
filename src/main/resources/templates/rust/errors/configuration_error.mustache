@@ -17,7 +17,7 @@ use std::fmt;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ConfigurationException {
     /// The proxy URL does not parse, is not http(s), or has no host. Holds the full
-    /// message, with any userinfo shown as `***@`.
+    /// message, with any userinfo shown as `{{secretPlaceholder}}@`.
     InvalidProxy(String),
     /// The CA certificate file cannot be read or holds no PEM certificate. Holds the
     /// full message.

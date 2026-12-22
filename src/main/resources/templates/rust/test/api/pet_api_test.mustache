@@ -642,7 +642,7 @@ async fn an_operation_uses_the_first_scheme_of_its_security_requirement_that_the
             {{packageName}}::auth::BearerAuthenticator::new(&host, "bearer-token").expect("valid bearer token"),
         )
         .with_api_key_header(ApiKeyHeaderAuthenticator::new(&host, Some("key-token")).expect("valid api key"));
-    let client = {{packageName}}::Client::with_credentials(&host, credentials, None);
+    let client = {{packageName}}::{{clientClassName}}::with_credentials(&host, credentials, None);
 
     let _ = client.pet.add_pet(Pet::new("Rex".to_string(), HashSet::new()), None).await;
 
@@ -675,7 +675,7 @@ async fn an_alternative_whose_requirement_names_two_schemes_sends_the_credential
             {{packageName}}::auth::BearerAuthenticator::new(&host, "bearer-token").expect("valid bearer token"),
         )
         .with_api_key_header(ApiKeyHeaderAuthenticator::new(&host, Some("key-token")).expect("valid api key"));
-    let client = {{packageName}}::Client::with_credentials(&host, credentials, None);
+    let client = {{packageName}}::{{clientClassName}}::with_credentials(&host, credentials, None);
 
     let _ = client.store.get_audit_trail(None).await;
 

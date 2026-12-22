@@ -1766,7 +1766,7 @@ public class BaseApiTest
             // getInventory is security:[]; the captured request is what matters.
             await api.GetInventoryAsync();
         }
-        catch (OpenAPIException)
+        catch ({{rootErrorClassName}})
         {
             // The captured request is asserted regardless of the response shape.
         }
@@ -1798,7 +1798,7 @@ public class BaseApiTest
         {
             await api.GetAuditTrailAsync();
         }
-        catch (OpenAPIException)
+        catch ({{rootErrorClassName}})
         {
             // The captured request is asserted regardless of the response shape.
         }
@@ -1868,7 +1868,7 @@ public class BaseApiTest
             // per-call override the client authenticator must be applied.
             await api.GetPetByIdAsync(42L);
         }
-        catch (OpenAPIException)
+        catch ({{rootErrorClassName}})
         {
             // The {} response body does not deserialize to a Pet; the request
             // is already captured by the time deserialization fails.
@@ -1926,7 +1926,7 @@ public class BaseApiTest
             // getInventory is security:[]; no scheme credential may reach the wire.
             await api.GetInventoryAsync();
         }
-        catch (OpenAPIException)
+        catch ({{rootErrorClassName}})
         {
             // The captured request is asserted regardless of the response shape.
         }
@@ -2094,7 +2094,7 @@ public class BaseApiTest
         {
             await api.FindPetsByStatusAsync(new FindPetsByStatusOptions { Status = "" });
         }
-        catch (OpenAPIException)
+        catch ({{rootErrorClassName}})
         {
             // Response deserialization may fail; we only care about the captured URL
         }
@@ -2476,7 +2476,7 @@ public class BaseApiTest
         {
             await api.FindPetsByStatusAsync(new FindPetsByStatusOptions());
         }
-        catch (OpenAPIException)
+        catch ({{rootErrorClassName}})
         {
             // Response deserialization may fail; we only care about the captured URL
         }
@@ -2611,7 +2611,7 @@ public class BaseApiTest
         {
             await api.FindPetsByStatusAsync(new FindPetsByStatusOptions());
         }
-        catch (OpenAPIException)
+        catch ({{rootErrorClassName}})
         {
             // The captured request is asserted regardless of the response shape.
         }
@@ -2989,12 +2989,12 @@ public class BaseApiTest
         var config = new Configuration("http://localhost");
         var api = new PetApi(client, config, clientAuth);
 
-        var pet = new PetstoreClient.Models.Pet { Name = "Rex", PhotoUrls = ["http://example/p.png"] };
+        var pet = new {{packageName}}.Models.Pet { Name = "Rex", PhotoUrls = ["http://example/p.png"] };
         try
         {
             await api.AddPetAsync(pet);
         }
-        catch (OpenAPIException)
+        catch ({{rootErrorClassName}})
         {
             // Captured request is asserted regardless of response shape.
         }
@@ -3151,7 +3151,7 @@ public class BaseApiTest
         {
             await api.GetInventoryAsync();
         }
-        catch (OpenAPIException)
+        catch ({{rootErrorClassName}})
         {
             // The captured request is asserted regardless of the response shape.
         }
@@ -3314,7 +3314,7 @@ public class BaseApiTest
         {
             await api.GetPetByIdAsync(7L);
         }
-        catch (OpenAPIException)
+        catch ({{rootErrorClassName}})
         {
             // The request is captured before the empty body fails to deserialize.
         }
@@ -4425,4 +4425,23 @@ public class BaseApiTest
         Assert.Equal(3, client.Sent.Count);
     }
 
+    private static readonly string[] ExpectedHostileValues = ["o'neil", "a&b"];
+
+    [Fact(DisplayName = "the third global server keeps its hostile text unchanged")]
+    [Trait("bhv", "servers013")]
+    public void TheThirdGlobalServerKeepsItsHostileTextUnchanged()
+    {
+        ServerConfiguration server = Servers.All[2];
+
+        Assert.Equal("https://{tenant}.example.com/api", server.UrlTemplate);
+        Assert.Equal("Bob's \"sandbox\" & co: $5 #{x} a*/b", server.Description);
+        ServerVariable tenant = server.Variables["tenant"];
+        Assert.Equal("o'neil", tenant.DefaultValue);
+        Assert.Equal("Tenant's \"id\"", tenant.Description);
+        Assert.Equal(ExpectedHostileValues, tenant.EnumValues);
+        Assert.Equal("https://o'neil.example.com/api", server.GetUrl());
+        Assert.Equal(
+            "https://a&b.example.com/api",
+            server.GetUrl(new Dictionary<string, string> { ["tenant"] = "a&b" }));
+    }
 }

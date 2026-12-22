@@ -159,7 +159,7 @@ describe('ServerConfiguration', () => {
 
   // bhv: servers502
   it('looking up a server by a name that no server has fails listing the known names', () => {
-    expect(() => Servers.byName('missing')).toThrow(new TypeError("Unknown server name 'missing'. Known names: []"));
+    expect(() => Servers.byName('missing')).toThrow(new TypeError("Unknown server name 'missing'. Known names: [{{{knownServerNamesLiteral}}}]"));
   });
 
   // bhv: servers012

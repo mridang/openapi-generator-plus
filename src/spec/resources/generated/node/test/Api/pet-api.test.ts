@@ -2940,6 +2940,8 @@ describe("PetApi misc behaviours", () => {
   test("a call whose required argument is nil raises an argument error naming it and nothing is sent", async () => {
     const error = await api.addPet(null as never).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(TypeError);
-    expect((error as Error).message).toContain("'pet'");
+    expect((error as Error).message).toBe(
+      "Missing the required parameter 'pet' when calling PetApi.addPet",
+    );
   });
 });

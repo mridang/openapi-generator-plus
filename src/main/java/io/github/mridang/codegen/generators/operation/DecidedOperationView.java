@@ -148,11 +148,6 @@ public final class DecidedOperationView {
         return io.github.mridang.codegen.generators.NamingConvention.CAMEL_CASE.apply(operation.operationId);
     }
 
-    /** Whether the operation declares security schemes. */
-    public boolean opAuthMethods() {
-        return operation.hasAuthMethods;
-    }
-
     /** The operation id as the document writes it. */
     @Nullable
     public String opIdAsWritten() {

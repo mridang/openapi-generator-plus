@@ -175,6 +175,7 @@ public final class GoModelDescriptor {
                 .reservedFor(CasingKind.TYPE, RESERVED_TYPE_NAMES)
                 .reservedFor(CasingKind.FIELD, FIELD_RESERVED, ModelDescriptor.EscapeRule.SUFFIX, "_")
                 .escape(EscapeRule.PREFIX, "_")
+                .enumMembersShareTypeScope()
                 // Upper-case abbreviations such as HTTP, URL and ID are kept as written.
                 .uppercaseNames(UppercaseNames.PRESERVE)
                 // An integer enum member is PascalCase like every other member (F308).

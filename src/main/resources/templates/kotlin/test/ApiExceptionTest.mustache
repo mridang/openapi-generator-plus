@@ -619,9 +619,9 @@ class ApiExceptionTest {
 
         assertEquals(
             "no\nHTTP status code: 401\nResponse headers: " +
-                "{\"authorization\":\"***\",\"proxy-authenticate\":\"***\",\"retry-after\":\"5\"," +
-                "\"set-cookie\":\"***\",\"www-authenticate\":\"***\",\"x-api-key\":\"***\"," +
-                "\"x-client-secret\":\"***\",\"x-session-token\":\"***\"}",
+                "{\"authorization\":\"{{secretPlaceholder}}\",\"proxy-authenticate\":\"{{secretPlaceholder}}\",\"retry-after\":\"5\"," +
+                "\"set-cookie\":\"{{secretPlaceholder}}\",\"www-authenticate\":\"{{secretPlaceholder}}\",\"x-api-key\":\"{{secretPlaceholder}}\"," +
+                "\"x-client-secret\":\"{{secretPlaceholder}}\",\"x-session-token\":\"{{secretPlaceholder}}\"}",
             ex.toString(),
         )
         assertEquals("sid=abc", ex.responseHeaders!!["Set-Cookie"])

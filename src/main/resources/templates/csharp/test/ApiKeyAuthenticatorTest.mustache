@@ -144,7 +144,7 @@ public class ApiKeyAuthenticatorTest
 
     /// <summary>
     /// The default ToString() must mask the stored API key: the secret value
-    /// must be absent and a *** redaction marker present.
+    /// must be absent and a {{secretPlaceholder}} redaction marker present.
     /// </summary>
     [Fact(DisplayName = "redacts the API key in to string")]
     [Trait("bhv", "authapikey010")]
@@ -154,7 +154,7 @@ public class ApiKeyAuthenticatorTest
             "https://api.example.com", "X-API-Key", "abc123", ApiKeyLocation.Header);
         string repr = auth.ToString();
         Assert.DoesNotContain("abc123", repr, StringComparison.Ordinal);
-        Assert.Contains("***", repr, StringComparison.Ordinal);
+        Assert.Contains("{{secretPlaceholder}}", repr, StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "the redacted repr shows the non secret fields and masks the key")]
@@ -166,7 +166,7 @@ public class ApiKeyAuthenticatorTest
 
         Assert.Equal(
             "ApiKeyAuthenticator(Host=https://api.example.com, KeyParamName=X-API-Key, "
-            + "ApiKey=***, Location=Header)",
+            + "ApiKey={{secretPlaceholder}}, Location=Header)",
             auth.ToString());
     }
 

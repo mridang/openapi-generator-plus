@@ -9,7 +9,7 @@ import {{invokerPackage}}.{{secretTypeName}}
  * as a header, query parameter, or cookie.
  *
  * The key is [apiKey], or whatever [apiKeyProvider] returns on every
- * request, for a key that rotates, or else the environment variable `{{envVarPrefix}}_API_KEY` (read
+ * request, for a key that rotates, or else the environment variable `{{envApiKeyVariable}}` (read
  * once, here; an empty value counts as unset; a provider that is passed wins over it). When none of
  * them is given, building the authenticator
  * fails.
@@ -31,7 +31,7 @@ open class ApiKeyAuthenticator internal constructor(
 ) : BaseAuthenticator() {
 
     /**
-     * Creates an authenticator that reads `{{envVarPrefix}}_API_KEY` when no key is passed.
+     * Creates an authenticator that reads `{{envApiKeyVariable}}` when no key is passed.
      *
      * @param host the base URL of the API
      * @param keyParamName the name of the header, query parameter, or cookie carrying the key
@@ -46,7 +46,7 @@ open class ApiKeyAuthenticator internal constructor(
         apiKey: String? = null,
         location: ApiKeyLocation,
         apiKeyProvider: (suspend () -> String)? = null,
-    ) : this(host, keyParamName, apiKey, location, apiKeyProvider, "{{envVarPrefix}}_API_KEY")
+    ) : this(host, keyParamName, apiKey, location, apiKeyProvider, "{{envApiKeyVariable}}")
 
     private val apiKeySecret: {{secretTypeName}}? =
         (if (apiKeyProvider != null) {

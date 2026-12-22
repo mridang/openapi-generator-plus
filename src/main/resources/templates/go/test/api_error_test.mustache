@@ -1615,7 +1615,7 @@ func TestApiError_TheRenderedErrorTextShowsTheRequestLineOnlyWhenTheMethodAndPat
 func TestApiError_AServerErrorIsAnSDKRootErrorWhoseCauseIsTheAPIErrorItWraps(t *testing.T) {
 	t.Parallel()
 	err := apierrors.FromResponse(503, {{packageName}}.NewResponseHeaders(nil), "{}")
-	var root apierrors.OpenAPIException
+	var root apierrors.{{rootErrorClassName}}
 	var server *apierrors.ServerException
 	if !errors.As(err, &root) || !errors.As(err, &server) {
 		t.Errorf("expected the root error and the server class, got %T: %v", err, err)

@@ -449,7 +449,7 @@ class TransportOptionsTest {
         IllegalArgumentException ex = assertThrowsExactly(IllegalArgumentException.class, () ->
                 TransportOptions.builder().proxy("socks5://svc:s3cret@proxy.example.com:1080").build());
         assertFalse(String.valueOf(ex.getMessage()).contains("s3cret"));
-        assertTrue(String.valueOf(ex.getMessage()).contains("***@proxy.example.com:1080"));
+        assertTrue(String.valueOf(ex.getMessage()).contains("{{secretPlaceholder}}@proxy.example.com:1080"));
     }
 
 
@@ -481,7 +481,7 @@ class TransportOptionsTest {
                 .build()
                 .toString();
         assertFalse(text.contains("s3cret"));
-        assertTrue(text.contains("***@proxy.example.com:8080"));
+        assertTrue(text.contains("{{secretPlaceholder}}@proxy.example.com:8080"));
         assertTrue(text.contains("trace-1"));
     }
 

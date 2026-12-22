@@ -165,7 +165,7 @@ func isSecretHeaderName(name string) bool {
 }
 
 // redactedHeaders renders default headers in sorted name order with every
-// secret value replaced by ***.
+// secret value replaced by {{secretPlaceholder}}.
 func redactedHeaders(headers map[string]string) string {
 	names := make([]string, 0, len(headers))
 	for name := range headers {
@@ -183,7 +183,7 @@ func redactedHeaders(headers map[string]string) string {
 	return "map[" + strings.Join(parts, ", ") + "]"
 }
 
-// redactedProxy renders a proxy URL with its password (userinfo) replaced by ***.
+// redactedProxy renders a proxy URL with its password (userinfo) replaced by {{secretPlaceholder}}.
 func redactedProxy(proxy *url.URL) string {
 	if proxy == nil {
 		return "<nil>"

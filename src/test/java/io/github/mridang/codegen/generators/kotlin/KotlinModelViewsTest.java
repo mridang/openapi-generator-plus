@@ -130,4 +130,14 @@ class KotlinModelViewsTest {
     void aPropertyThatIsNotRedactedIsRenderedInTheStringForm() {
         assertEquals("renderForToString(name)", KotlinModelViews.valueText(false, "name"));
     }
+
+    @Test
+    void anExampleIsOneLineThatNoCommentDelimiterEnds() {
+        assertEquals(
+                List.of("Example \"Any * / *\" — l:a /* b; value: image/ *", "Example \"Cron\"; value: * /5 *"),
+                new KotlinModelViews(text -> text, text -> text.isEmpty() ? "" : "l:" + text).pluralExamples(List.of(
+                        Map.of("summary", "Any */*", "description", "a /* b", "value", "image/*"),
+                        Map.of("summary", "Cron", "description", "", "value", "*/5 *"))));
+        assertEquals(List.of(), views.pluralExamples(null));
+    }
 }

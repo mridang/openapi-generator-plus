@@ -1088,7 +1088,7 @@ import Testing
       lowered.contains("x-internal-key"),
       "spec apiKey header must be on the strip-list")
     #expect(
-      lowered.contains("x-legacy-key"),
+      lowered.contains("x-legacy'n&key"),
       "spec apiKey header must be on the strip-list")
   }
 

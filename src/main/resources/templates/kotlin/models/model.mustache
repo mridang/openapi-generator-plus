@@ -913,7 +913,7 @@ data class {{classname}}(
   {{/ktWriteOnly}}
   {{#ktPluralExamples}}
    *
-   * Example "{{{example.summary}}}" — {{{text}}}; value: {{{example.value}}}
+   * {{{.}}}
   {{/ktPluralExamples}}
   {{#ktDeprecatedProperty}}
    *
@@ -1132,7 +1132,7 @@ data class {{classname}}(
    * bucket and does not look inside containers. This override keeps the
    * data-class shape but renders byte data by content, containers
    * element-wise and appends additionalProperties. A `format: password`
-   * property prints as `***`. */
+   * property prints as `{{secretPlaceholder}}`. */
   override fun toString(): String =
     listOf(
 {{#ktProperties}}

@@ -103,7 +103,7 @@ test('the redacted repr shows the non secret fields and masks the key', function
 
     expect($printR)->toContain('[host] => https://api.example.com');
     expect($printR)->toContain('[keyParamName] => X-API-Key');
-    expect($printR)->toContain('[apiKey] => ***');
+    expect($printR)->toContain('[apiKey] => {{secretPlaceholder}}');
     expect($printR)->toContain('[location] => HEADER');
 })->group('authapikey012');
 
@@ -465,7 +465,7 @@ test('generated API key scheme wrappers mask the key in their debug output', fun
         $wrappers++;
         $auth = newApiKeyWrapper($class, 'https://api.example.com', 'wrapper-key-3');
 
-        expect(print_r($auth, true))->toContain('***');
+        expect(print_r($auth, true))->toContain('{{secretPlaceholder}}');
         expect(print_r($auth, true))->not->toContain('wrapper-key-3');
         expect(json_encode($auth))->not->toContain('wrapper-key-3');
     }

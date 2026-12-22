@@ -307,13 +307,13 @@ class JavaModelDescriptorTest {
         assertEquals("builder.blob == null ? null : builder.blob.clone()", blob.get("copyNullableProperty"));
         assertEquals("java.util.Objects.requireNonNull(builder.blob, \"blob is required\").clone()",
                 blob.get("copyRequiredProperty"));
-        assertEquals("java.util.Collections.unmodifiableList(\n            new java.util.ArrayList<>(tags))",
+        assertEquals("java.util.Collections.unmodifiableList(new java.util.ArrayList<>(tags))",
                 fields.get(1).coded().get("copyParameter"));
-        assertEquals("seen == null\n          ? null\n          : java.util.Collections.unmodifiableSet(\n"
-                        + "              new java.util.LinkedHashSet<>(seen))",
+        assertEquals("seen == null ? null : java.util.Collections.unmodifiableSet("
+                        + "new java.util.LinkedHashSet<>(seen))",
                 fields.get(2).coded().get("copySetterArgument"));
-        assertEquals("java.util.Collections.unmodifiableMap(\n            new java.util.LinkedHashMap<>(\n"
-                        + "                java.util.Objects.requireNonNull(builder.counts, \"counts is required\")))",
+        assertEquals("java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>("
+                        + "java.util.Objects.requireNonNull(builder.counts, \"counts is required\")))",
                 fields.get(3).coded().get("copyRequiredProperty"));
         assertEquals("name", fields.get(4).coded().get("copySetterArgument"));
     }

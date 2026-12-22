@@ -4179,3 +4179,12 @@ test('null and absent values are not checked', function (): void {
     expect($error)->toBeNull();
     expect($sends)->toBe(1);
 })->group('models709');
+
+test('a form urlencoded body repeats the key for each array element keeping the pairs order', function (): void {
+    $client = new CapturingApiClient();
+    $api = new TestableApi($client, new Configuration('http://localhost'));
+
+    $api->call('POST', '/form', [], [], ['ids' => [1, 2]], ['application/json'], 'application/x-www-form-urlencoded');
+
+    expect($client->capturedBody)->toBe('ids=1&ids=2');
+})->group('serialization122');

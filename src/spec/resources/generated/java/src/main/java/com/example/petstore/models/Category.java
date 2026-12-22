@@ -34,6 +34,8 @@ public class Category {
    * <p>Small breed: {@code Chihuahua}
    *
    * <p>Large breed: {@code GreatDane}
+   *
+   * <p>Any breed, as in *{@literal /}*: *{@literal /}*
    */
   @JsonProperty("name")
   @Nullable

@@ -134,6 +134,15 @@ class DocTextTest {
                 DocText.Escape.PHPDOC.apply("a manager is written `\"the boss\"` in the records"));
     }
 
+    /** An open quote reads on to the next one, over the {@code @param} between them (phpdoc-parser). */
+    @Test
+    void aPhpDocQuoteWithoutAPartnerOpensNoString() {
+        assertAll(
+                () -> assertEquals("a 5' board", DocText.Escape.PHPDOC.apply("a 5\" board")),
+                () -> assertEquals("holds \"\"' quotes", DocText.Escape.PHPDOC.apply("holds \"\"\" quotes")),
+                () -> assertEquals("[\"a\",\"b\"]", DocText.Escape.PHPDOC.apply("[\"a\",\"b\"]")));
+    }
+
     @Test
     void squareBracketsInDartdocProseAreEscapedButALinkIsKept() {
         assertAll(

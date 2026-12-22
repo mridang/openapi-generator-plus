@@ -1273,7 +1273,7 @@ var sensitiveHeaderAllowlist = []string{
 	"www-authenticate",
 	"x-api-key",
 	"x-internal-key",
-	"x-legacy-key",
+	"x-legacy'n&key",
 }
 
 // sameOrigin reports whether two URLs share scheme, host, and effective

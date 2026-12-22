@@ -400,7 +400,7 @@ public final class DefaultApiClient implements ApiClient {
     s.add("www-authenticate");
     s.add("x-api-key");
     s.add("x-internal-key");
-    s.add("x-legacy-key");
+    s.add("x-legacy'n&key");
     SENSITIVE_HEADER_NAMES = java.util.Collections.unmodifiableSet(s);
   }
 

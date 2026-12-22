@@ -174,7 +174,7 @@ fn looking_up_a_server_by_a_name_that_no_server_has_fails_listing_the_known_name
     assert_eq!(
         result.err(),
         Some(ConfigurationException::InvalidArgument(
-            "Unknown server name 'missing'. Known names: []".to_string()
+            "Unknown server name 'missing'. Known names: [{{{knownServerNamesLiteral}}}]".to_string()
         ))
     );
 }

@@ -2379,7 +2379,7 @@ void main() {
         final apiKeyHeader = <String>[
           'X-API-Key',
           'X-Internal-Key',
-          'X-Legacy-Key',
+          'X-Legacy\'n&Key',
         ].first;
 
         String? targetApiKey;

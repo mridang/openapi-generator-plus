@@ -3340,7 +3340,7 @@ class ObjectSerializerTest {
         fun passwordIsRedactedInToString() {
             val account = {{modelPackage}}.Account(username = "u", password = {{secretTypeName}}("hunter2"))
             assertFalse(account.toString().contains("hunter2"), account.toString())
-            assertTrue(account.toString().contains("password=***"), account.toString())
+            assertTrue(account.toString().contains("password={{secretPlaceholder}}"), account.toString())
             assertTrue(serializer.serialize(account).contains("\"password\":\"hunter2\""))
         }
 

@@ -1,7 +1,12 @@
 {{#kotlinClient.examples}}
 ```kotlin file
 import {{invokerPackage}}.{{clientClassName}}
-{{#arguments}}{{{argument.decidedSlot.slotText.optionsImport}}}{{/arguments}}
+{{#arguments}}
+{{#argument.decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/argument.decidedSlot.slotLines.optionsImport}}
+{{/arguments}}
+
 suspend fun {{operation.operationId}}WithOptions(client: {{clientClassName}}) {
 {{#options}}
     client.{{property}}.{{operation.operationId}}(options = {{{dataType}}}(timeout = 2_000, maxRetries = 0))

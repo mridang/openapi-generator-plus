@@ -24,7 +24,9 @@ public final class DocText {
         /**
          * Javadoc: angle brackets and a bare ampersand are markup to doclint and a comment terminator
          * ends the comment, so each is wrapped in an inline literal tag. The ampersand goes first, so
-         * the tags added after it are not rewritten. An inline tag in the prose is written inert.
+         * the tags added after it are not rewritten. An inline tag in the prose is written inert. A
+         * backslash before a {@code u} is a Unicode escape to the compiler even in a comment, so the
+         * two are kept apart.
          */
         JAVADOC {
             @Override
@@ -36,6 +38,7 @@ public final class DocText {
                         .replace("<", "{@literal <}")
                         .replace(">", "{@literal >}")
                         .replace("*/", "*{@literal /}")
+                        .replace("\\u", "\\{@literal u}")
                         .replace("\u0000", "{{@literal @}");
             }
         },
@@ -60,11 +63,20 @@ public final class DocText {
                 return "<![CDATA[" + line.replace("]]>", "]]]]><![CDATA[>") + "]]>";
             }
         },
-        /** PHPDoc: no comment terminator and no code span. */
+        /**
+         * PHPDoc: no comment terminator and no code span. A double quote without a partner opens a string that
+         * the parsers of the comment read up to the next quote, over the tags between the two, so it is written
+         * as a single quote.
+         */
         PHPDOC {
             @Override
             public String apply(String line) {
-                return line.replace("*/", "*_/").replace("`", "");
+                final String text = line.replace("*/", "*_/").replace("`", "");
+                if (text.chars().filter(c -> c == '"').count() % 2 == 0) {
+                    return text;
+                }
+                final int unpaired = text.lastIndexOf('"');
+                return text.substring(0, unpaired) + "'" + text.substring(unpaired + 1);
             }
         },
         /** TSDoc: no comment terminator, and an inline tag the prose writes ({@code x}) is escaped so TypeDoc keeps it as text. */
@@ -110,6 +122,16 @@ public final class DocText {
             @Override
             public String apply(String line) {
                 return line.replace("\"\"\"", "\\\"\\\"\\\"");
+            }
+        },
+        /**
+         * Raw text of the document inside a Python docstring, which is not a raw string: a backslash starts an
+         * escape sequence and a triple quote ends the string.
+         */
+        DOCSTRING_TEXT {
+            @Override
+            public String apply(String line) {
+                return DOCSTRING.apply(line.replace("\\", "\\\\"));
             }
         },
         /** reStructuredText: the characters Sphinx reads as inline markup are escaped. */

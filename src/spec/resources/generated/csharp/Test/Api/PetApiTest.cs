@@ -1452,7 +1452,7 @@ public class PetApiTest
 
         try
         {
-            await api.AddPetTreatmentAsync(1L, new PetTreatment(pet));
+            await api.GetPetByIdAsync(1L);
         }
         catch (OpenAPIException)
         {

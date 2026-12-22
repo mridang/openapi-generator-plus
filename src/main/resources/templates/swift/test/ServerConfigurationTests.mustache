@@ -139,7 +139,7 @@ import Testing
     // bhv: servers502
     @Test("looking up a server by a name that no server has fails listing the known names")
     func testLookingUpAServerByANameThatNoServerHasFailsListingTheKnownNames() {
-        #expect(throws: ConfigurationException.invalidArgument("Unknown server name 'missing'. Known names: []")) {
+        #expect(throws: ConfigurationException.invalidArgument("Unknown server name 'missing'. Known names: [{{{knownServerNamesLiteral}}}]")) {
             try Servers.byName("missing")
         }
     }

@@ -23,11 +23,11 @@ import 'base_authenticator.dart';
 class DigestAuthenticator extends BaseAuthenticator {
   /// The environment variable read for the user name when no credential is
   /// given and no [usernameVariable] names another one.
-  static const String defaultUsernameVariable = '{{envVarPrefix}}_USERNAME';
+  static const String defaultUsernameVariable = '{{envUsernameVariable}}';
 
   /// The environment variable read for the password when no credential is
   /// given and no [passwordVariable] names another one.
-  static const String defaultPasswordVariable = '{{envVarPrefix}}_PASSWORD';
+  static const String defaultPasswordVariable = '{{envPasswordVariable}}';
 
   static const Set<String> _algorithms = {
     'MD5',

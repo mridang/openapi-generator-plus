@@ -1628,7 +1628,6 @@ public class DefaultApiClientUnitTest
         Assert.Equal("Basic dXNlcjpwYXNz", client.ProxyAuthorizationHeader);
     }
 
-    {{#csApiKeyBlocks}}
     [Theory(DisplayName = "strips default headers and credential named headers on a cross origin redirect")]
     [Trait("bhv", "redirects025")]
     [InlineData("Cookie")]
@@ -1865,6 +1864,7 @@ public class DefaultApiClientUnitTest
     // X-Api-Key. When the spec declares no such schemes only the canonical
     // trio is present (see SensitiveHeaderNamesIncludesUniversalCredentialHeaders).
 
+    {{#csApiKeyBlocks}}
     [Fact(DisplayName = "sensitive header names includes api key header names")]
     [Trait("bhv", "transport056")]
     public void SensitiveHeaderNamesIncludesApiKeyHeaderNames()
@@ -4719,7 +4719,7 @@ public class DefaultApiClientUnitTest
     [Trait("bhv", "misc219")]
     public async {{builtin.Task}} AnOperationWithSeveralServersSendsItsRequestToTheServerChosenForIt()
     {
-        var chosen = Servers.Server1.GetUrl();
+        var chosen = new ServerConfiguration("https://eu.example.com", null, new Dictionary<string, ServerVariable>()).GetUrl();
         var handler = new SequenceHandler(_ => Respond(200, null));
         var client = new DefaultApiClient(new HttpClient(handler), TransportOptions.Builder().Build());
 
@@ -4746,6 +4746,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal("{\"label\":\"ok\"}", response.Body);
     }
 
+    {{#csApiKeyBlocks}}
     [Fact(DisplayName = "a credential is sent with the security scheme the operation declares such as an API key header")]
     [Trait("bhv", "misc221")]
     public async {{builtin.Task}} ACredentialIsSentWithTheSecuritySchemeTheOperationDeclaresSuchAsAnAPIKeyHeader()
@@ -4772,6 +4773,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal("secret", sent!.Headers.GetValues(apiKeyHeader).Single());
         Assert.Null(sent.Headers.Authorization);
     }
+    {{/csApiKeyBlocks}}
 
     [Fact(DisplayName = "a success response with a 201 status and an empty body returns no data without an error")]
     [Trait("bhv", "misc222")]

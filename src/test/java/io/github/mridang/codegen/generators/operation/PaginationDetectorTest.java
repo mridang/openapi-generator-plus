@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.operation.DecidedPagination.Style;
 import java.util.ArrayList;
@@ -175,5 +176,27 @@ class PaginationDetectorTest {
         list.add(map);
         detector.capture(list);
         assertEquals(2, list.reads);
+    }
+
+    @Test
+    void theDocumentationListsEveryNameTheDetectorCompares() {
+        final String text = PaginationDetector.documentation();
+        for (final String name : List.of("cursor", "after", "page_token", "next_token", "continuation_token", "marker",
+                "next_cursor", "next_page_token", "next_marker", "next_continuation_token", "next", "starting_after",
+                "after_id", "last_id", "offset", "limit", "page", "per_page", "page_size", "size", "has_more",
+                "next_url", "next_uri", "nextlink", "next_link", "token", "link", "id", "body")) {
+            assertTrue(text.contains("`" + name + "`"), name);
+        }
+        assertTrue(text.contains("one of `per_page`, `page_size`, `size` or `limit`. "), text);
+    }
+
+    @Test
+    void aListedNameIsComparedWithoutCaseUnderscoreAndHyphen() {
+        for (final String name : List.of("pageToken", "Page-Token", "page_token")) {
+            CodegenOperation op = listing("application/json");
+            op.queryParams.get(0).baseName = name;
+            assertEquals(name, java.util.Objects.requireNonNull(
+                    decide(PaginationDetector.fromOptions(null, null), op)).requestParam());
+        }
     }
 }

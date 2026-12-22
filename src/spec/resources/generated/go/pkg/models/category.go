@@ -22,6 +22,7 @@ type Category struct {
 	// Example: Dogs
 	// Small breed — Chihuahua
 	// Large breed — GreatDane
+	// Any breed, as in */* — */*
 	Name *string `json:"name,omitempty"`
 	/* Annotation A free-form value, or null. An anyOf of untyped branches. */
 	Annotation *any    `json:"annotation,omitempty"`

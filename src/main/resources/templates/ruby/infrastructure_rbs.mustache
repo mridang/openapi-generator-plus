@@ -1236,9 +1236,9 @@
 {{/rubyAnyOAuthBlocks}}
   end
 
-  interface _{{clientClassName}}Interface
+  interface {{clientInterfaceName}}
 {{#rubyApis}}
-    def {{clientPropertyName}}: () -> Api::_{{classname}}Interface
+    def {{clientPropertyName}}: () -> Api::{{apiInterfaceName}}
 {{/rubyApis}}
     def close: () -> void
   end

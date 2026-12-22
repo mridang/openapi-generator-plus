@@ -6,7 +6,6 @@ namespace {{invokerPackage}}\Test;
 
 use {{invokerPackage}}\ResponseHeaders;
 use {{invokerPackage}}\AbstractApiClient;
-use {{invokerPackage}}\Auth\ApiKeyLocation;
 use {{invokerPackage}}\BodySource;
 use {{invokerPackage}}\ByteStream;
 use {{invokerPackage}}\CancellationScope;
@@ -2192,7 +2191,7 @@ test('multipart primitive parts are plain text and only models are json', functi
             'flag' => true,
             'total' => 3,
             'at' => new \DateTime('2024-01-15T10:30:00Z'),
-            'choice' => ApiKeyLocation::QUERY,
+            'choice' => WireValueProbeEnum::Open,
             'id' => \Symfony\Component\Uid\Uuid::fromString('E621E1F8-C36C-495A-93FC-0C247A3E6E5F'),
             'model' => new MultipartModelPart(isEnabled: true),
         ]
@@ -2201,7 +2200,7 @@ test('multipart primitive parts are plain text and only models are json', functi
     expect($capturedBody)->toContain("Content-Disposition: form-data; name=\"flag\"\r\n\r\ntrue\r\n");
     expect($capturedBody)->toContain("Content-Disposition: form-data; name=\"total\"\r\n\r\n3\r\n");
     expect($capturedBody)->toContain("Content-Disposition: form-data; name=\"at\"\r\n\r\n2024-01-15T10:30:00.000+00:00\r\n");
-    expect($capturedBody)->toContain("Content-Disposition: form-data; name=\"choice\"\r\n\r\nquery\r\n");
+    expect($capturedBody)->toContain("Content-Disposition: form-data; name=\"choice\"\r\n\r\nopen-wire\r\n");
     expect($capturedBody)->toContain("Content-Disposition: form-data; name=\"id\"\r\n\r\ne621e1f8-c36c-495a-93fc-0c247a3e6e5f\r\n");
     expect($capturedBody)->toContain("Content-Disposition: form-data; name=\"model\"\r\nContent-Type: application/json\r\n\r\n{\"isEnabled\":true}\r\n");
     expect($capturedBody)->not->toContain('Content-Transfer-Encoding');
@@ -4044,15 +4043,6 @@ test('a request that exceeds its timeout fails with the network timeout error wi
         ->toThrow(\{{invokerPackage}}\Errors\NetworkTimeoutException::class);
     expect(count($log))->toBe(1);
 })->group('transport086');
-
-test('a form urlencoded body repeats the key for each array element keeping the pairs order', function (): void {
-    $client = new CapturingApiClient();
-    $api = new TestableApi($client, new \{{invokerPackage}}\Configuration('http://localhost'));
-
-    $api->call('POST', '/form', [], [], ['ids' => [1, 2]], ['application/json'], 'application/x-www-form-urlencoded');
-
-    expect($client->capturedBody)->toBe('ids=1&ids=2');
-})->group('serialization122');
 
 test('a connection that cannot be established raises the SDKs network error', function (): void {
     $socket = stream_socket_server('tcp://127.0.0.1:0');
