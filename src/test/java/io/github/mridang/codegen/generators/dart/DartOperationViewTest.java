@@ -99,6 +99,14 @@ class DartOperationViewTest {
   }
 
   @Test
+  void theHasMoreClauseNamesTheFlagOnlyWhenThePageHasOne() {
+    deco.put("pagination", Map.of("hasMoreProperty", "more"));
+    assertThat(view.hasMoreClause()).isEmpty();
+    keys.put("pagination", Map.of("hasHasMore", true));
+    assertThat(view.hasMoreClause()).isEqualTo(" or when its `more` is false");
+  }
+
+  @Test
   void itemsAreAPropertyUnlessTheyAreTheBody() {
     assertThat(view.unless().getOrDefault("pagingItemsFromBody", List.of())).hasSize(1);
     keys.put("pagination", Map.of("itemsFromBody", true));
