@@ -4281,6 +4281,51 @@ public class DefaultApiClientUnitTest
         Assert.DoesNotContain("\"location\"", wireText, StringComparison.Ordinal);
     }
 
+    [Fact(DisplayName = "a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part")]
+    [Trait("bhv", "serializationwire510")]
+    public async {{builtin.Task}} AMultipartDecimalAndSecretAreTextPartsAListOfIntegersRepeatsItsPartAndAMapIsOneJsonPart()
+    {
+        string? wireText = null;
+        var handler = new CapturingHandler(async req => wireText = await req.Content!.ReadAsStringAsync());
+        var client = new DefaultApiClient(new HttpClient(handler));
+
+        _ = await client.SendRequestAsync(
+            "POST",
+            new {{builtin.Uri}}("http://example.com/upload"),
+            new Dictionary<string, string>(),
+            new Dictionary<string, object>
+            {
+                ["price"] = 12.5m,
+                ["code"] = new {{secretTypeName}}("abc"),
+                ["sizes"] = new List<int> { 1, 300 },
+                ["labels"] = new Dictionary<string, int> { ["a"] = 1 },
+            });
+
+        Assert.NotNull(wireText);
+        Assert.Contains("Content-Disposition: form-data; name=\"price\"\r\n\r\n12.5\r\n", wireText, StringComparison.Ordinal);
+        Assert.Contains("Content-Disposition: form-data; name=\"code\"\r\n\r\nabc\r\n", wireText, StringComparison.Ordinal);
+        Assert.Contains("Content-Disposition: form-data; name=\"sizes\"\r\n\r\n1\r\n", wireText, StringComparison.Ordinal);
+        Assert.Contains("Content-Disposition: form-data; name=\"sizes\"\r\n\r\n300\r\n", wireText, StringComparison.Ordinal);
+        Assert.Contains("Content-Disposition: form-data; name=\"labels\"\r\nContent-Type: application/json\r\n\r\n{\"a\":1}\r\n", wireText, StringComparison.Ordinal);
+    }
+
+    [Fact(DisplayName = "a multipart part that cannot be serialized raises the serialization error and sends nothing")]
+    [Trait("bhv", "serializationwire511")]
+    public async {{builtin.Task}} AMultipartPartThatCannotBeSerializedRaisesTheSerializationErrorAndSendsNothing()
+    {
+        var handler = new SequenceHandler(_ => Respond(200, null));
+        var client = new DefaultApiClient(new HttpClient(handler));
+
+        _ = await Assert.ThrowsAsync<{{packageName}}.Errors.SerializationException>(() =>
+            client.SendRequestAsync(
+                "POST",
+                new {{builtin.Uri}}("http://example.com/upload"),
+                new Dictionary<string, string>(),
+                new Dictionary<string, object> { ["meta"] = new Dictionary<string, double> { ["v"] = double.NaN } }));
+
+        Assert.Empty(handler.Requests);
+    }
+
     [Fact(DisplayName = "multipart primitive parts are plain text and only models are json")]
     [Trait("bhv", "serializationwire048")]
     public async {{builtin.Task}} MultipartPrimitivePartsArePlainTextAndOnlyModelsAreJson()

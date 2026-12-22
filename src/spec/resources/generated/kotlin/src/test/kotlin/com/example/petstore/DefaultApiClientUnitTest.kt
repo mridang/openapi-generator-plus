@@ -768,6 +768,50 @@ class DefaultApiClientUnitTest {
         }
 
         @Test
+        @Tag("serializationwire510")
+        @DisplayName("a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part")
+        fun aMultipartDecimalAndSecretAreTextPartsAListOfIntegersRepeatsItsPartAndAMapIsOneJsonPart() {
+            var wire = ""
+            val client = mockClient(requestCapture = { request -> wire = String(runBlocking { request.body.toByteArray() }) })
+            val form: Map<String, Any?> =
+                linkedMapOf(
+                    "price" to java.math.BigDecimal("12.5"),
+                    "code" to SecretString("abc"),
+                    "sizes" to listOf(1, 300),
+                    "labels" to mapOf("a" to 1),
+                )
+            runBlocking { DefaultApiClient(client).sendRequest("POST", "http://localhost/upload", emptyMap(), form) }
+            for (part in listOf(
+                "Content-Disposition: form-data; name=\"price\"\r\n\r\n12.5\r\n",
+                "Content-Disposition: form-data; name=\"code\"\r\n\r\nabc\r\n",
+                "Content-Disposition: form-data; name=\"sizes\"\r\n\r\n1\r\n",
+                "Content-Disposition: form-data; name=\"sizes\"\r\n\r\n300\r\n",
+                "Content-Disposition: form-data; name=\"labels\"\r\nContent-Type: application/json\r\n\r\n{\"a\":1}\r\n",
+            )) {
+                assertTrue(wire.contains(part), "missing $part in: $wire")
+            }
+        }
+
+        @Test
+        @Tag("serializationwire511")
+        @DisplayName("a multipart part that cannot be serialized raises the serialization error and sends nothing")
+        fun aMultipartPartThatCannotBeSerializedRaisesTheSerializationErrorAndSendsNothing() {
+            var requests = 0
+            val client = mockClient(requestCapture = { requests++ })
+            assertThrows(com.example.petstore.errors.SerializationException::class.java) {
+                runBlocking {
+                    DefaultApiClient(client).sendRequest(
+                        "POST",
+                        "http://localhost/upload",
+                        emptyMap(),
+                        mapOf("meta" to mapOf("v" to Double.NaN)),
+                    )
+                }
+            }
+            assertEquals(0, requests)
+        }
+
+        @Test
         @Tag("serializationwire048")
         @DisplayName("multipart primitive parts are plain text and only models are json")
         fun primitivePartsArePlainTextAndObjectsAreJson() {

@@ -62,6 +62,41 @@ describe("chain", () => {
     ]);
   });
 
+  // bhv: hooks022
+  test("a later hook that refuses the call finishes the observers already started and the caller gets its error", () => {
+    const order: string[] = [];
+    const told: CallOutcome[] = [];
+    const named = (name: string): CallHook => ({
+      start: () => {
+        order.push(`start ${name}`);
+        return {
+          finish: (ended) => {
+            order.push(`finish ${name}`);
+            told.push(ended);
+          },
+        };
+      },
+    });
+    const refusal = new Error("refused");
+    const refusing: CallHook = {
+      start: () => {
+        throw refusal;
+      },
+    };
+
+    expect(() =>
+      chain(named("a"), named("b"), refusing, named("c")).start(info, {}),
+    ).toThrow(refusal);
+
+    expect(order).toEqual(["start a", "start b", "finish b", "finish a"]);
+    expect(told[0]).toMatchObject({
+      statusCode: 0,
+      headers: null,
+      error: refusal,
+    });
+    expect(told[0]!.duration.total("milliseconds")).toBe(0);
+  });
+
   // bhv: langnode034
   test("every hook sees the same headers so a later hook sees an earlier hooks edit", () => {
     const first: CallHook = {

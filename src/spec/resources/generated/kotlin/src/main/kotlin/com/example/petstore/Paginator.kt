@@ -169,7 +169,7 @@ class Paginator<T, C> private constructor(
                 fetch,
                 items,
                 { result ->
-                    LinkHeader.next(result.headers["link"])
+                    LinkHeader.next(result.headers.getAll("link").joinToString(", "))
                 },
                 requestPath,
             )
@@ -260,7 +260,7 @@ class Paginator<T, C> private constructor(
                         val link = nextOf(result)
                         var target: String? = null
                         var refusal: PaginationException? = null
-                        if (link != null) {
+                        if (!link.isNullOrBlank()) {
                             try {
                                 target = resolve(baseUrl, url, link, requestPath)
                             } catch (refused: PaginationException) {

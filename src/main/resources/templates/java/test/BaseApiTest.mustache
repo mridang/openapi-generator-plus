@@ -560,7 +560,7 @@ public class BaseApiTest {
             if (statuses[index] == 401) {
                 responseHeaders.put(
                         "WWW-Authenticate",
-                        List.of("Basic realm=\"test\", Digest realm=\"test\", qop=\"auth\", nonce=\"abc\""));
+                        List.of("Basic realm=\"test\"", "Digest realm=\"test\", qop=\"auth\", nonce=\"abc\""));
             }
             return new ApiHttpResponse(
                     statuses[index], "{}", ApiHttpResponse.ResponseHeaders.of(responseHeaders));
@@ -5285,6 +5285,47 @@ public class BaseApiTest {
                         "the URL on another origin is refused");
                 assertFalse(String.valueOf(refused.getMessage()).contains("p=1"), "the message holds no query");
                 assertEquals(0, elsewhere.seen.size(), "nothing was sent to the other origin");
+            }
+        }
+
+        @Test
+        @Tag("pagination033")
+        @DisplayName("a Link header on several lines is read whole and a rel next on the second line is followed")
+        void linkHeaderOnSeveralLinesIsReadWholeAndARelNextOnTheSecondLineIsFollowed() {
+            List<String> asked = new java.util.ArrayList<>();
+            {{invokerPackage}}.Paginator<String, Void> pages = {{invokerPackage}}.Paginator.ofLink(
+                    "http://localhost/items",
+                    url -> {
+                        asked.add(String.valueOf(url));
+                        Map<String, List<String>> headers = url == null
+                                ? Map.of("Link", List.of("</items?page=0>; rel=\"prev\"", "</items?page=2>; rel=\"next\""))
+                                : Map.of();
+                        return new ApiResult<>(200, List.of("i" + asked.size()), "",
+                                ApiHttpResponse.ResponseHeaders.of(headers));
+                    },
+                    body -> body,
+                    "/items");
+            assertEquals(List.of("i1", "i2"), pages.stream().toList());
+            assertEquals(List.of("null", "http://localhost/items?page=2"), asked);
+        }
+
+        @Test
+        @Tag("pagination034")
+        @DisplayName("an empty or blank next URL in the body ends the list after one request")
+        void emptyOrBlankNextURLInTheBodyEndsTheListAfterOneRequest() {
+            for (String next : List.of("", "  ")) {
+                List<String> asked = new java.util.ArrayList<>();
+                {{invokerPackage}}.Paginator<String, Void> pages = {{invokerPackage}}.Paginator.ofNextUrl(
+                        "http://localhost/items",
+                        url -> {
+                            asked.add(String.valueOf(url));
+                            return new ApiResult<>(200, List.of("i0"), "", ApiHttpResponse.ResponseHeaders.empty());
+                        },
+                        body -> body,
+                        body -> next,
+                        "/items");
+                assertEquals(List.of("i0"), pages.stream().toList());
+                assertEquals(1, asked.size());
             }
         }
 

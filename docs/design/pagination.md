@@ -32,7 +32,7 @@ The experimental and above-floor features that could touch pagination are in sec
 - `src/main/java/.../generators/csharp/AGENTS.md` ("Batch 7 follow-up"): pagination is "a separate additively named method per operation (`<Operation>PagesAsync` returning `IAsyncEnumerable<T>`), never a change to the return type of the existing data method."
 - Issue #163: the progenitor comparison (#134) found pagination only through Dropshot vendor extensions and the ogen comparison (#131) found none; detection must work "without vendor extensions", an ambiguous spec must "do nothing and leave the manual call, never guess", and there is "no client-side validation, and no vendor extensions in templates".
 - Root `AGENTS.md`: never depend on a spec-sourced `x-*` key in a template; a value the generator computes is handed to the template under a name without an `x-` prefix (`vendorExtensions.<name>`). The public API shape is fixed so later features are additive.
-- `docs/decisions.md`: repeated response headers are joined with `, ` (so a `Link` header arrives as one comma-joined string, which matters in section 4), `...WithHttpInfo` returns status, headers and decoded body, and errors carry the method and the path without the query.
+- `docs/decisions.md`: repeated response headers are kept as separate lines (the paginator joins the lines of a `Link` header itself, which matters in section 4), `...WithHttpInfo` returns status, headers and decoded body, and errors carry the method and the path without the query.
 - The fixture `testResponseHeaders` in `src/spec/resources/specs/petstore/openapi.yaml` already declares a two-value `Link` header. No fixture operation has a cursor, offset or page parameter, so a paged fixture has to be added (open item, 6.2).
 
 This design keeps the separate additive method, named `<operation>Pages` in the language's casing, and drops the `x-pagination` extension that F1100 named: F1100 is rewritten with this design (Q12).
@@ -170,7 +170,7 @@ Styles, in priority order. Names are compared case-insensitively with `_` and `-
 | 2 | id cursor | `starting_after` or `after` or `after_id` | boolean `has_more` AND a string property `last_id` or `next_cursor`; if only item `id`s exist and no such property, the operation is left manual | `has_more` is false | Stripe, OpenAI, Anthropic [S3][S20][S22] |
 | 3 | `Link` header | none | the 2xx response declares a `Link` header | no `rel="next"` | Octokit [S23] |
 | 4 | offset and limit, or page and size | `offset` with `limit`, or `page` with one of `per_page`, `page_size`, `size`, `limit` | none required; `has_more` / `hasMore` is used if declared | the items array is empty, or the declared `has_more` is false | Speakeasy `offsetLimit` ends on an empty results array [S25] |
-| 5 | next URL in the body | none | one string property with `format: uri` or `uri-reference`, or named `next_url`, `next_uri`, `nextlink`, `next_link`, optional or nullable (a plain string named `next` is tier 1, a token) | the property is absent, null or empty | Fern `next_uri`, `x-ms-pageable.nextLinkName`, Speakeasy `url` [S24][S31][S25] |
+| 5 | next URL in the body | none | one string property with `format: uri` or `uri-reference`, or named `next_url`, `next_uri`, `nextlink`, `next_link`, optional or nullable (a plain string named `next` is tier 1, a token) | the property is absent, null, empty or blank | Fern `next_uri`, `x-ms-pageable.nextLinkName`, Speakeasy `url` [S24][S31][S25] |
 
 Order of shipping (Q7): tiers 1 and 3 are inferred and generated first. Tiers 2, 4 and 5 are the weakest inferences (or, for 5, new); they come later and are reached through the override option or a vendor hint (below) before any inference for them is switched on. Tier 5 follows the same origin check as tier 3: a next URL on another scheme or origin is refused.
 
@@ -184,7 +184,7 @@ Vendor hints (Q8, decided). The Java generator, never a template, reads the indu
 
 Link-header details that need care:
 
-- `docs/decisions.md` says repeated headers are joined with `, `, so a Link value reaches the paginator as one string. The parser must follow RFC 8288 (angle-bracketed URI, `rel` parameter, commas inside the URI or quoted strings). The fixture already carries a two-value `Link` example.
+- A server may send one `Link` header or several. The paginator joins every line with `, ` before it parses, so `rel="next"` is found on any of them (#628). The parser must follow RFC 8288 (angle-bracketed URI, `rel` parameter, commas inside the URI or quoted strings). The fixture already carries a two-value `Link` example.
 - The next URL must be refused if it changes scheme or origin, because following it would send the credentials to another host. Redirect handling in the SDK already strips credentials across origins; a `Link` hop must be at least as strict.
 - A Link-style `Pages` method has no starting-cursor parameter, so it cannot resume from a saved position in v1.
 

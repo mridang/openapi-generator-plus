@@ -642,8 +642,9 @@ public abstract class BaseApi
         {
             return false;
         }
-        string? challenge = ResponseHeaders.FirstOf(headers.GetValues("WWW-Authenticate"));
-        return challenge is not null && challenged.AcceptChallenge(challenge);
+        /* A server may send one line per scheme, so every line is read, joined as one value. */
+        string challenge = string.Join(", ", headers.GetValues("WWW-Authenticate"));
+        return challenged.AcceptChallenge(challenge);
     }
 
     /// <summary>The most of an error body a stream call reads before it raises the error.</summary>

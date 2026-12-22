@@ -2360,7 +2360,7 @@ function digestChallenge(): ApiHttpResponse
 {
     return new ApiHttpResponse(401, '{}', new ResponseHeaders([
         'content-type' => 'application/json',
-        'www-authenticate' => 'Basic realm="other", Digest realm="r", nonce="n", qop="auth"',
+        'www-authenticate' => ['Basic realm="other"', 'Digest realm="r", nonce="n", qop="auth"'],
     ]));
 }
 

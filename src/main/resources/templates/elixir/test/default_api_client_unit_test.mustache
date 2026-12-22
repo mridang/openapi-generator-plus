@@ -2916,6 +2916,42 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   end
 
   describe "multipart parts" do
+    @tag bhv: "serializationwire510"
+    test "a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part" do
+      body =
+        {{moduleName}}.DefaultApiClient.build_multipart_body(
+          [
+            {"price", Decimal.new("12.5")},
+            {"code", {{moduleName}}.{{secretTypeName}}.new("abc")},
+            {"sizes", [1, 300]},
+            {"labels", %{"a" => 1}}
+          ],
+          "b"
+        )
+
+      assert body ==
+               ~s(--b\r\nContent-Disposition: form-data; name="price"\r\n\r\n12.5\r\n) <>
+                 ~s(--b\r\nContent-Disposition: form-data; name="code"\r\n\r\nabc\r\n) <>
+                 ~s(--b\r\nContent-Disposition: form-data; name="sizes"\r\n\r\n1\r\n) <>
+                 ~s(--b\r\nContent-Disposition: form-data; name="sizes"\r\n\r\n300\r\n) <>
+                 ~s(--b\r\nContent-Disposition: form-data; name="labels"\r\n) <>
+                 ~s(Content-Type: application/json\r\n\r\n{"a":1}\r\n) <>
+                 "--b--\r\n"
+    end
+
+    @tag bhv: "serializationwire511"
+    test "a multipart part that cannot be serialized raises the serialization error and sends nothing" do
+      {base_url, _port} = start_header_capture_server()
+      client = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new())
+
+      # Elixir has no NaN, so the value that JSON cannot carry is a byte string that is not UTF-8.
+      assert_raise {{moduleName}}.Errors.SerializationException, fn ->
+        {{moduleName}}.DefaultApiClient.send_request(client, :post, "#{base_url}/upload", %{}, %{"meta" => %{"v" => <<255>>}})
+      end
+
+      refute_received {:captured_headers, _}
+    end
+
     @tag bhv: "serializationwire048"
     test "multipart primitive parts are plain text and only models are json" do
       body =

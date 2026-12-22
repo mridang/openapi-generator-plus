@@ -65,8 +65,12 @@ import {
   NetworkTimeoutException,
   SerializationException,
 } from "../src/errors/index.js";
-import { chain } from "../src/call-hook.js";
-import type { CallHook, CallInfo, CallOutcome } from "../src/call-hook.js";
+import type {
+  CallHook,
+  CallInfo,
+  CallObserver,
+  CallOutcome,
+} from "../src/call-hook.js";
 import { TransportOptions } from "../src/transport-options.js";
 import { Paginator } from "../src/paginator.js";
 import type { Page } from "../src/paginator.js";
@@ -1482,8 +1486,10 @@ describe("BaseApi", () => {
   describe("a 401 with a Digest challenge", () => {
     const challengeHeaders = new ResponseHeaders({
       "content-type": "application/json",
-      "www-authenticate":
-        'Basic realm="other", Digest realm="r", nonce="n", qop="auth"',
+      "www-authenticate": [
+        'Basic realm="other"',
+        'Digest realm="r", nonce="n", qop="auth"',
+      ],
     });
 
     /* An API that answers 401 with the challenge until a Digest answer arrives. */
@@ -4040,18 +4046,14 @@ describe("BaseApi call hook", () => {
     const { client, sent } = scripted({ status: 200 });
     const failure = new Error("refused by the hook");
     let finished = 0;
-    const hook: CallHook = {
+    const hook: CallHook & CallObserver = {
       start() {
         throw failure;
       },
-    };
-    const observed: CallHook = {
-      start: () => ({ finish: () => void finished++ }),
+      finish: () => void finished++,
     };
 
-    await expect(get(hooked(client, chain(observed, hook)))).rejects.toBe(
-      failure,
-    );
+    await expect(get(hooked(client, hook))).rejects.toBe(failure);
 
     expect(sent).toHaveLength(0);
     expect(finished).toBe(0);
@@ -6036,6 +6038,63 @@ describe("BaseApi paged lists", () => {
     ]);
 
     expect(paramsSeen(server, "cursor")).toEqual([undefined, undefined, "c1"]);
+  });
+
+  // bhv: pagination033
+  test("a Link header on several lines is read whole and a rel next on the second line is followed", async () => {
+    const asked: Array<string | undefined> = [];
+    const pages = Paginator.ofLink<string, string[]>(
+      "http://localhost/items",
+      async (url) => {
+        asked.push(url);
+        const links = {
+          link: ['</items?page=0>; rel="prev"', '</items?page=2>; rel="next"'],
+        };
+        const headers = new ResponseHeaders(url === undefined ? links : {});
+        return {
+          statusCode: 200,
+          data: [`i${asked.length}`],
+          rawBody: "",
+          headers,
+        };
+      },
+      (body) => body,
+      "/items",
+    );
+    const items: string[] = [];
+    for await (const item of pages) {
+      items.push(item);
+    }
+    expect(items).toEqual(["i1", "i2"]);
+    expect(asked).toEqual([undefined, "http://localhost/items?page=2"]);
+  });
+
+  // bhv: pagination034
+  test("an empty or blank next URL in the body ends the list after one request", async () => {
+    for (const next of ["", "  "]) {
+      let requests = 0;
+      const pages = Paginator.ofNextUrl<string, string[]>(
+        "http://localhost/items",
+        async () => {
+          requests++;
+          return {
+            statusCode: 200,
+            data: ["i0"],
+            rawBody: "",
+            headers: new ResponseHeaders(),
+          };
+        },
+        (body) => body,
+        () => next,
+        "/items",
+      );
+      const items: string[] = [];
+      for await (const item of pages) {
+        items.push(item);
+      }
+      expect(items).toEqual(["i0"]);
+      expect(requests).toBe(1);
+    }
   });
 
   // bhv: pagination029

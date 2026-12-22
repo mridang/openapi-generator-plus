@@ -2160,6 +2160,58 @@ class DefaultApiClientUnitTest {
   {{! -- no spec is guaranteed to contain a model with these properties. }}
 
   @Test
+  @Tag("serializationwire510")
+  @DisplayName("a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part")
+  void multipartDecimalAndSecretAreTextPartsAListOfIntegersRepeatsItsPartAndAMapIsOneJsonPart()
+      throws Exception {
+    assertEquals(
+        "--BOUNDARY\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n12.5\r\n",
+        renderMultipartPart("price", new java.math.BigDecimal("12.5")));
+    assertEquals(
+        "--BOUNDARY\r\nContent-Disposition: form-data; name=\"code\"\r\n\r\nabc\r\n",
+        renderMultipartPart("code", new {{secretTypeName}}("abc")));
+    String labels = renderMultipartPart("labels", Map.of("a", 1));
+    assertTrue(labels.contains("Content-Type: application/json\r\n\r\n{\"a\":1}\r\n"), labels);
+    List<String> bodies = new java.util.concurrent.CopyOnWriteArrayList<>();
+    HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
+    server.createContext(
+        "/upload",
+        exchange -> {
+          bodies.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+          exchange.sendResponseHeaders(204, -1);
+          exchange.close();
+        });
+    server.start();
+    try {
+      new DefaultApiClient()
+          .sendRequest(
+              "POST",
+              "http://localhost:" + server.getAddress().getPort() + "/upload",
+              Map.of(),
+              Map.of("sizes", List.of(1, 300)));
+    } finally {
+      server.stop(0);
+    }
+    assertTrue(bodies.get(0).contains("Content-Disposition: form-data; name=\"sizes\"\r\n\r\n1\r\n"), bodies.get(0));
+    assertTrue(bodies.get(0).contains("Content-Disposition: form-data; name=\"sizes\"\r\n\r\n300\r\n"), bodies.get(0));
+  }
+
+  @Test
+  @Tag("serializationwire511")
+  @DisplayName("a multipart part that cannot be serialized raises the serialization error and sends nothing")
+  void multipartPartThatCannotBeSerializedRaisesTheSerializationErrorAndSendsNothing() {
+    RecordingHttpClient transport = new RecordingHttpClient();
+    DefaultApiClient client =
+        new DefaultApiClient(TransportOptions.builder().httpClient(transport).build());
+    assertThrows(
+        {{invokerPackage}}.errors.SerializationException.class,
+        () ->
+            client.sendRequest(
+                "POST", "http://example.test/upload", Map.of(), Map.of("meta", Map.of("v", Double.NaN))));
+    assertTrue(transport.requests.isEmpty());
+  }
+
+  @Test
   @Tag("serializationwire048")
   @DisplayName("multipart primitive parts are plain text and only models are json")
   void multipartPrimitivePartsArePlainTextAndOnlyModelsAreJson() throws Exception {

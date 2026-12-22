@@ -623,7 +623,7 @@ class TestReadmeAndSkillsText:
     ) -> None:
         makefile = self._read("Makefile")
         assert "\nexamples: install\n" in makefile
-        assert "\nexamples-run: install\n" in makefile
+        assert "\nexamples-run: examples\n" in makefile
         assert "mypy examples/" in makefile
 
 

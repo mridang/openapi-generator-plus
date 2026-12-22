@@ -772,7 +772,8 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		 * cannot be replayed is not sent again. */
 		if response.StatusCode == http.StatusUnauthorized && !replayed && !streamBody {
 			if challenger, ok := effectiveAuth.(auth.ChallengeAuthenticator); ok {
-				if challenge := response.Headers.Get("WWW-Authenticate"); challenge != "" && challenger.AcceptChallenge(challenge) {
+				// A server may send one line per scheme, so every line is read, joined as one value.
+				if challenge := strings.Join(response.Headers.Values("WWW-Authenticate"), ", "); challenge != "" && challenger.AcceptChallenge(challenge) {
 					replayed = true
 					lastFailure = failure
 					continue

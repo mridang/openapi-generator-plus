@@ -54,6 +54,28 @@ class CallHookTest {
     }
 
     @Test
+    @Tag("hooks022")
+    @DisplayName("a later hook that refuses the call finishes the observers already started and the caller gets its error")
+    fun aLaterHookThatRefusesTheCallFinishesTheObserversAlreadyStartedAndTheCallerGetsItsError() {
+        val log = mutableListOf<String>()
+        val outcomes = mutableListOf<CallOutcome>()
+        val watching = CallHook { _, _ -> CallObserver { outcomes.add(it) } }
+        val refused = IllegalStateException("refused")
+        val refusing = CallHook { _, _ -> throw refused }
+
+        val caught =
+            assertThrows(IllegalStateException::class.java) {
+                CallHook
+                    .chain(recording("a", log), watching, recording("b", log), refusing, recording("c", log))
+                    .start(info, mutableMapOf())
+            }
+
+        assertSame(refused, caught)
+        assertEquals(listOf("start a", "start b", "finish b", "finish a"), log)
+        assertEquals(listOf(CallOutcome(0, null, refused, java.time.Duration.ZERO)), outcomes)
+    }
+
+    @Test
     @Tag("langkotlin010")
     @DisplayName("a failing observer does not stop the other observers from being told the outcome")
     fun aFailingObserverDoesNotStopTheOtherObserversFromBeingToldTheOutcome() {

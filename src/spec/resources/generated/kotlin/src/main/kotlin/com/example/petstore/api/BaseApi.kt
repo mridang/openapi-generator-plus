@@ -627,7 +627,13 @@ abstract class BaseApi {
             /* A Digest authenticator answers the server's challenge and the request is replayed once
              * under the same rules as the token replay below; a second 401 stands (D192). */
             if (transport.statusOf(response) == 401 && effectiveAuth is DigestAuthenticator) {
-                val challenge = transport.headersOf(response)["WWW-Authenticate"]
+                // A server may send one line per scheme, so every line is read, joined as one value.
+                val challenge =
+                    transport
+                        .headersOf(response)
+                        .getAll("WWW-Authenticate")
+                        .joinToString(", ")
+                        .ifEmpty { null }
                 if (challenge != null &&
                     effectiveAuth.acceptChallenge(challenge) &&
                     isReplayableRequestBody(requestBody)

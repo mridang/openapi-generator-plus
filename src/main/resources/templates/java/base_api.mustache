@@ -1486,8 +1486,9 @@ public abstract class BaseApi {
             String method,
             String url,
             @Nullable Object requestBody) {
-        String challenge = responseHeaders.firstValue("WWW-Authenticate").orElse(null);
-        if (challenge == null || !challenged.acceptChallenge(challenge)) {
+        /* A server may send one line per scheme, so every line is read, joined as one value. */
+        String challenge = String.join(", ", responseHeaders.allValues("WWW-Authenticate"));
+        if (!challenged.acceptChallenge(challenge)) {
             return null;
         }
         boolean replayable =

@@ -27,7 +27,7 @@ examples: install
 	mypy examples/
 	python -m py_compile examples/*.py
 
-examples-run: install
+examples-run: examples
 	{{envBaseUrlVariable}}="$(API_BASE_URL)" {{envTokenVariable}}=placeholder python examples/quickstart.py
 
 # Fails when an installed distribution has a known vulnerability.

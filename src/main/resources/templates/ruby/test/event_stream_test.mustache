@@ -106,7 +106,7 @@ describe '{{moduleName}}::EventStream' do
     items = []
     failure = assert_raises({{moduleName}}::Errors::SerializationException) { stream.each { |item| items << item } }
     _(items).must_equal [1, 2]
-    _(failure.message).must_include 'Line 3'
+    _(failure.message).must_include 'Line 3 of the JSON Lines response does not decode: '
     _(stream.to_a).must_equal []
   end
 
@@ -132,7 +132,7 @@ describe '{{moduleName}}::EventStream' do
     items = []
     failure = assert_raises({{moduleName}}::Errors::SerializationException) { stream.each { |item| items << item } }
     _(items).must_equal [1, 2]
-    _(failure.message).must_include 'Record 3'
+    _(failure.message).must_include 'Record 3 of the JSON sequence response does not decode: '
     _(stream.to_a).must_equal []
   end
 
@@ -190,12 +190,14 @@ describe '{{moduleName}}::EventStream' do
     line_stream = {{moduleName}}::JsonLinesStream.new(source: bytes("ok\n#{'x' * 50}\nlater\n"), decoder: nil,
                                                        max_line_bytes: 10, method: 'GET', path: '/items')
     items = []
-    assert_raises({{moduleName}}::Errors::SerializationException) { line_stream.each { |item| items << item } }
+    long_line = assert_raises({{moduleName}}::Errors::SerializationException) { line_stream.each { |item| items << item } }
+    _(long_line.message).must_include 'Line 2 of the JSON Lines response is too long: A line is longer than 10 bytes'
     _(items).must_equal ['ok']
     _(line_stream.to_a).must_equal []
 
     events = sse(script("data: #{'y' * 50}\n\n"), {{moduleName}}::StreamOptions.new(max_event_bytes: 10))
-    assert_raises({{moduleName}}::Errors::SerializationException) { events.to_a }
+    long_event = assert_raises({{moduleName}}::Errors::SerializationException) { events.to_a }
+    _(long_event.message).must_include 'An event of the stream is too long: A line is longer than 10 bytes'
     _(events.to_a).must_equal []
   end
 

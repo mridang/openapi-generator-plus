@@ -3332,14 +3332,17 @@ public class BaseApiTest
         {
             Authorizations.Add(headers.GetValueOrDefault("Authorization"));
             int status = statuses[Math.Min(Authorizations.Count, statuses.Length) - 1];
-            Dictionary<string, string> responseHeaders = new()
+            Dictionary<string, IEnumerable<string>> responseHeaders = new()
             {
-                { "Content-Type", "application/json" },
+                { "Content-Type", ["application/json"] },
             };
             if (status == 401)
             {
                 responseHeaders["WWW-Authenticate"] =
-                    "Basic realm=\"test\", Digest realm=\"test\", qop=\"auth\", nonce=\"abc\"";
+                [
+                    "Basic realm=\"test\"",
+                    "Digest realm=\"test\", qop=\"auth\", nonce=\"abc\"",
+                ];
             }
             return global::System.Threading.Tasks.Task.FromResult(
                 new ApiHttpResponse(status, "{}", ResponseHeaders.From(responseHeaders))
@@ -5756,6 +5759,78 @@ public class BaseApiTest
 
         Assert.DoesNotContain("p=1", refused.Message, StringComparison.Ordinal);
         Assert.Empty(elsewhere.Seen);
+    }
+
+    [Fact(
+        DisplayName = "a Link header on several lines is read whole and a rel next on the second line is followed"
+    )]
+    [Trait("bhv", "pagination033")]
+    public async global::System.Threading.Tasks.Task ALinkHeaderOnSeveralLinesIsReadWholeAndARelNextOnTheSecondLineIsFollowed()
+    {
+        List<string?> asked = [];
+        Dictionary<string, IEnumerable<string>> links = new()
+        {
+            ["Link"] = ["</items?page=0>; rel=\"prev\"", "</items?page=2>; rel=\"next\""],
+        };
+        Paginator<string, string?> pages = Paginator<string, string?>.OfLink<List<string>>(
+            "http://localhost/items",
+            (url, _) =>
+            {
+                asked.Add(url);
+                ResponseHeaders headers = url is null
+                    ? ResponseHeaders.From(links)
+                    : ResponseHeaders.Empty;
+                return global::System.Threading.Tasks.Task.FromResult(
+                    new ApiResult<List<string>>(200, ["i" + asked.Count], "", headers)
+                );
+            },
+            body => body,
+            "/items",
+            CancellationToken.None
+        );
+
+        Assert.Equal(["i1", "i2"], await ItemsOfAsync(pages));
+        Assert.Equal([null, "http://localhost/items?page=2"], asked);
+    }
+
+    [Theory(DisplayName = "an empty or blank next URL in the body ends the list after one request")]
+    [InlineData("")]
+    [InlineData("  ")]
+    [Trait("bhv", "pagination034")]
+    public async global::System.Threading.Tasks.Task AnEmptyOrBlankNextURLInTheBodyEndsTheListAfterOneRequest(
+        string next
+    )
+    {
+        int requests = 0;
+        Paginator<string, string?> pages = Paginator<string, string?>.OfNextUrl<List<string>>(
+            "http://localhost/items",
+            (_, _) =>
+            {
+                requests++;
+                return global::System.Threading.Tasks.Task.FromResult(
+                    new ApiResult<List<string>>(200, ["i0"], "", ResponseHeaders.Empty)
+                );
+            },
+            body => body,
+            _ => next,
+            "/items",
+            CancellationToken.None
+        );
+
+        Assert.Equal(["i0"], await ItemsOfAsync(pages));
+        Assert.Equal(1, requests);
+    }
+
+    private static async global::System.Threading.Tasks.Task<List<string>> ItemsOfAsync(
+        IAsyncEnumerable<string> pages
+    )
+    {
+        List<string> items = [];
+        await foreach (string item in pages)
+        {
+            items.Add(item);
+        }
+        return items;
     }
 
     [Fact(

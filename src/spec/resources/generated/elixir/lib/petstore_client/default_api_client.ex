@@ -2051,7 +2051,15 @@ defmodule PetstoreClient.DefaultApiClient do
     do: {"Content-Disposition: form-data", nil, value}
 
   defp unnamed_part(%struct{} = value)
-       when struct in [DateTime, NaiveDateTime, Date, Time, Duration] do
+       when struct in [
+              DateTime,
+              NaiveDateTime,
+              Date,
+              Time,
+              Duration,
+              Decimal,
+              PetstoreClient.SecretString
+            ] do
     {"Content-Disposition: form-data", nil, PetstoreClient.ObjectSerializer.stringify(value)}
   end
 
@@ -2084,7 +2092,7 @@ defmodule PetstoreClient.DefaultApiClient do
     {text_disposition(name), nil, value}
   end
 
-  # A date, date-time, time or duration is a primitive: a plain text part in
+  # A date, date-time, time, duration, decimal or secret is a primitive: a plain text part in
   # the canonical stringify form, like a boolean, number or enum, with no part
   # Content-Type. Only an object/model/map is an application/json part.
   # A BodySource given as a part is a file part named by its field, as a raw one is.
@@ -2093,7 +2101,15 @@ defmodule PetstoreClient.DefaultApiClient do
   end
 
   defp multipart_part(name, %struct{} = value)
-       when struct in [DateTime, NaiveDateTime, Date, Time, Duration] do
+       when struct in [
+              DateTime,
+              NaiveDateTime,
+              Date,
+              Time,
+              Duration,
+              Decimal,
+              PetstoreClient.SecretString
+            ] do
     multipart_text_part(name, value)
   end
 

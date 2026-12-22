@@ -5,6 +5,7 @@ import json
 import threading
 import time
 import zlib
+from decimal import Decimal
 from email.utils import formatdate
 
 import pytest
@@ -25,6 +26,7 @@ from {{packageName}}.default_api_client import (
     _sanitize_multipart_filename,
 )
 from {{packageName}}.body_source import BodySource
+from {{packageName}}.secret_string import {{secretTypeName}}
 from {{packageName}}.byte_stream import ByteStream
 from {{packageName}}.json_lines_stream import JsonLinesStream
 from {{packageName}}.sse_stream import SseStream
@@ -36,6 +38,7 @@ from {{packageName}}.errors import (
     NetworkTimeoutException,
     ResponseTooLargeException,
     StreamException,
+    SerializationException,
 )
 from {{packageName}}.transport_options import TransportOptions
 
@@ -1036,6 +1039,39 @@ class TestMultipartContentType:
             b'Content-Disposition: form-data; name="note"\r\n'
             b'Content-Type: application/json\r\n\r\n'
         ) in body
+
+    @pytest.mark.bhv("serializationwire510")
+    def test_a_multipart_decimal_and_secret_are_text_parts_a_list_of_integers_repeats_its_part_and_a_map_is_one_json_part(
+        self,
+    ) -> None:
+        body = _multipart_bytes(DefaultApiClient()._build_multipart_body(
+            {
+                'price': Decimal('12.5'),
+                'code': {{secretTypeName}}('abc'),
+                'sizes': [1, 300],
+                'labels': {'a': 1},
+                'rows': [{'b': 2}],
+            },
+            'b',
+        ))
+        assert body == (
+            b'--b\r\nContent-Disposition: form-data; name="price"\r\n\r\n12.5\r\n'
+            b'--b\r\nContent-Disposition: form-data; name="code"\r\n\r\nabc\r\n'
+            b'--b\r\nContent-Disposition: form-data; name="sizes"\r\n\r\n1\r\n'
+            b'--b\r\nContent-Disposition: form-data; name="sizes"\r\n\r\n300\r\n'
+            b'--b\r\nContent-Disposition: form-data; name="labels"\r\nContent-Type: application/json\r\n\r\n{"a":1}\r\n'
+            b'--b\r\nContent-Disposition: form-data; name="rows"\r\nContent-Type: application/json\r\n\r\n{"b":2}\r\n'
+            b'--b--\r\n'
+        )
+
+    @pytest.mark.bhv("serializationwire511")
+    def test_a_multipart_part_that_cannot_be_serialized_raises_the_serialization_error_and_sends_nothing(
+        self, raw_server: Any
+    ) -> None:
+        server = raw_server(_receiving([]))
+        with pytest.raises(SerializationException):
+            DefaultApiClient().send_request('POST', server.url('/upload'), {}, {'meta': {'v': float('nan')}})
+        assert server.heads == []
 
     @pytest.mark.bhv("serializationwire048")
     def test_multipart_primitive_parts_are_plain_text_and_only_models_are_json(self) -> None:

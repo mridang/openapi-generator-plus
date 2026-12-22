@@ -7912,6 +7912,59 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert seen_param(server, "cursor") == [nil, nil, "c1"]
   end
 
+  @tag bhv: "pagination033"
+  test "a Link header on several lines is read whole and a rel next on the second line is followed" do
+    test_pid = self()
+
+    fetch = fn url ->
+      send(test_pid, {:asked, url})
+
+      links =
+        if is_nil(url),
+          do: %{"link" => [~s(</items?page=0>; rel="prev"), ~s(</items?page=2>; rel="next")]},
+          else: %{}
+
+      {:ok,
+       %PetstoreClient.ApiResult{
+         status_code: 200,
+         data: [url || "first"],
+         headers: PetstoreClient.ResponseHeaders.new(links)
+       }}
+    end
+
+    pages = PetstoreClient.Paginator.of_link("http://localhost/items", fetch, & &1, "/items")
+
+    assert pages |> PetstoreClient.Paginator.items() |> Enum.to_list() == [
+             "first",
+             "http://localhost/items?page=2"
+           ]
+  end
+
+  @tag bhv: "pagination034"
+  test "an empty or blank next URL in the body ends the list after one request" do
+    for next <- ["", "  "] do
+      test_pid = self()
+
+      fetch = fn url ->
+        send(test_pid, {:asked, url})
+        {:ok, %PetstoreClient.ApiResult{status_code: 200, data: ["i0"]}}
+      end
+
+      pages =
+        PetstoreClient.Paginator.of_next_url(
+          "http://localhost/items",
+          fetch,
+          & &1,
+          fn _body -> next end,
+          "/items"
+        )
+
+      assert pages |> PetstoreClient.Paginator.items() |> Enum.to_list() == ["i0"]
+      assert_received {:asked, nil}
+      refute_received {:asked, _}
+    end
+  end
+
   @tag bhv: "pagination029"
   test "a next URL in the body is followed and a next URL on another origin is refused" do
     server = next_url_server(3)
@@ -8004,7 +8057,12 @@ defmodule PetstoreClient.Api.BaseApiTest do
     def sent(%__MODULE__{agent: agent}), do: Agent.get(agent, & &1)
 
     def digest_challenge_headers(401),
-      do: %{"www-authenticate" => ~s(Digest realm="api", nonce="abc", qop="auth")}
+      do: %{
+        "www-authenticate" => [
+          ~s(Basic realm="api"),
+          ~s(Digest realm="api", nonce="abc", qop="auth")
+        ]
+      }
 
     def digest_challenge_headers(_status), do: %{"content-type" => "application/octet-stream"}
   end

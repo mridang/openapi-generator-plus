@@ -79,7 +79,7 @@ func TestCallHook_CallHookChainOfHooksThatObserveNothingReturnsNoObserver(t *tes
 	}
 }
 
-// bhv: langgo021
+// bhv: hooks022
 func TestCallHook_CallHookChainFinishesTheObserversAlreadyStartedWhenAlaterHookFailsToStart(t *testing.T) {
 	t.Parallel()
 	var log []string
@@ -135,7 +135,7 @@ func (o durationRecorder) Finish(outcome CallOutcome) {
 	*o.outcome = outcome
 }
 
-// bhv: langgo021
+// bhv: hooks022
 // An observer that a chain started before a later hook refused the call is
 // finished with no duration: the chain never returned, so the time the refusing
 // hook took (250 ms here) is excluded like the time of any hook's start.

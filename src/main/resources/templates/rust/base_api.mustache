@@ -871,15 +871,14 @@ impl BaseApi {
                     /* A 401 with a challenge the challenge authenticator (HTTP
                      * Digest) accepts is answered: the request is replayed once
                      * with the answer. */
-                    let challenge = response.headers().get("www-authenticate");
-                    if let Some(challenge) = challenge {
-                        if auth.accept_challenge(&challenge) {
-                            if let Some(answer) =
-                                auth.challenge_authorization(params.method, &request_target_of(&request_url))
-                            {
-                                insert_header(&mut headers, "Authorization".to_string(), answer);
-                                continue;
-                            }
+                    /* A server may send one line per scheme, so every line is read, joined as one value. */
+                    let challenge = response.headers().get_all("www-authenticate").join(", ");
+                    if auth.accept_challenge(&challenge) {
+                        if let Some(answer) =
+                            auth.challenge_authorization(params.method, &request_target_of(&request_url))
+                        {
+                            insert_header(&mut headers, "Authorization".to_string(), answer);
+                            continue;
                         }
                     }
                     if auth.invalidate_access_token().await {

@@ -2809,6 +2809,7 @@ public final class DefaultApiClient implements ApiClient {
         || value instanceof java.time.Duration
         || value instanceof java.util.Date
         || value instanceof UUID
+        || value instanceof SecretString
         || value instanceof java.net.URI) {
       content = ObjectSerializer.toFormValue(value).getBytes(StandardCharsets.UTF_8);
       contentType = null;
@@ -3002,6 +3003,7 @@ public final class DefaultApiClient implements ApiClient {
         || value instanceof java.time.Duration
         || value instanceof java.util.Date
         || value instanceof UUID
+        || value instanceof SecretString
         || value instanceof java.net.URI) {
       /* OAS Encoding Object: a primitive part is text/plain, so it is a
        * plain text part (no part Content-Type) carrying the canonical

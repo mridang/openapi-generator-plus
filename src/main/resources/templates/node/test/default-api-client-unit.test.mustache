@@ -14,8 +14,10 @@ import { JsonLinesStream } from '../src/json-lines-stream{{importFileExtension}}
 import { SseStream } from '../src/sse-stream{{importFileExtension}}';
 import { DefaultApiClient, SENSITIVE_HEADER_NAMES } from '../src/default-api-client{{importFileExtension}}';
 import { ApiException } from '../src/errors/api-exception{{importFileExtension}}';
-import { {{rootErrorClassName}}, NetworkException, NetworkTimeoutException, ResponseTooLargeException, StreamException } from '../src/errors/index{{importFileExtension}}';
+import { {{rootErrorClassName}}, NetworkException, NetworkTimeoutException, ResponseTooLargeException, SerializationException, StreamException } from '../src/errors/index{{importFileExtension}}';
 import { ClientException } from '../src/errors/client-exception{{importFileExtension}}';
+import { Decimal } from '../src/brand{{importFileExtension}}';
+import { {{secretTypeName}} } from '../src/secret-string{{importFileExtension}}';
 import { TransportOptions } from '../src/transport-options{{importFileExtension}}';
 import { FakeClock } from './fake-clock{{importFileExtension}}';
 import { Account, EdgeCases } from '../src/models/index{{importFileExtension}}';
@@ -1216,6 +1218,40 @@ describe('DefaultApiClient multipart wire form (canonical behaviors #4, #5)', ()
       await client.sendRequest('POST', url, {}, { 'avatar.png': Buffer.from([0x89, 0x50, 0x4e, 0x47]) });
       const body = getBody().toString('binary');
       expect(body).toContain('Content-Type: image/png');
+    } finally {
+      close();
+    }
+  });
+
+  // bhv: serializationwire510
+  it('a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part', async () => {
+    const { url, getBody, close } = await captureRawBody();
+    try {
+      await new DefaultApiClient().sendRequest('POST', url, {}, {
+        price: new Decimal('12.5'),
+        code: new {{secretTypeName}}('abc'),
+        sizes: [1, 300],
+        labels: { a: 1 },
+      });
+      const body = getBody().toString('utf-8');
+      expect(body).toContain("Content-Disposition: form-data; name=\"price\"\r\n\r\n12.5\r\n");
+      expect(body).toContain("Content-Disposition: form-data; name=\"code\"\r\n\r\nabc\r\n");
+      expect(body).toContain("Content-Disposition: form-data; name=\"sizes\"\r\n\r\n1\r\n");
+      expect(body).toContain("Content-Disposition: form-data; name=\"sizes\"\r\n\r\n300\r\n");
+      expect(body).toContain("Content-Disposition: form-data; name=\"labels\"\r\nContent-Type: application/json\r\n\r\n{\"a\":1}\r\n");
+    } finally {
+      close();
+    }
+  });
+
+  // bhv: serializationwire511
+  it('a multipart part that cannot be serialized raises the serialization error and sends nothing', async () => {
+    const { url, getBody, close } = await captureRawBody();
+    try {
+      await expect(
+        new DefaultApiClient().sendRequest('POST', url, {}, { meta: { v: Number.NaN } }),
+      ).rejects.toThrow(SerializationException);
+      expect(getBody()).toHaveLength(0);
     } finally {
       close();
     }

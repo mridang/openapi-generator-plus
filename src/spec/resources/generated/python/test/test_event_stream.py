@@ -173,7 +173,10 @@ class TestJsonLines:
         assert await stream.__anext__() == 2
         with pytest.raises(SerializationException) as failure:
             await stream.__anext__()
-        assert "Line 3" in failure.value.message
+        assert (
+            "Line 3 of the JSON Lines response does not decode: "
+            in failure.value.message
+        )
         assert failure.value.status_code == 200
         with pytest.raises(StopAsyncIteration):
             await stream.__anext__()
@@ -217,7 +220,10 @@ class TestJsonLines:
         assert await stream.__anext__() == 2
         with pytest.raises(SerializationException) as failure:
             await stream.__anext__()
-        assert "Record 3" in failure.value.message
+        assert (
+            "Record 3 of the JSON sequence response does not decode: "
+            in failure.value.message
+        )
         with pytest.raises(StopAsyncIteration):
             await stream.__anext__()
 
@@ -299,16 +305,24 @@ class TestJsonLines:
             "/items",
         )
         assert await line_stream.__anext__() == "ok"
-        with pytest.raises(SerializationException):
+        with pytest.raises(SerializationException) as long_line:
             await line_stream.__anext__()
+        assert (
+            "Line 2 of the JSON Lines response is too long: A line is longer than 10 bytes"
+            in long_line.value.message
+        )
         with pytest.raises(StopAsyncIteration):
             await line_stream.__anext__()
 
         events = await _sse(
             _Script("data: " + "y" * 50 + "\n\n"), StreamOptions(max_event_bytes=10)
         )
-        with pytest.raises(SerializationException):
+        with pytest.raises(SerializationException) as long_event:
             await events.__anext__()
+        assert (
+            "An event of the stream is too long: A line is longer than 10 bytes"
+            in long_event.value.message
+        )
         with pytest.raises(StopAsyncIteration):
             await events.__anext__()
 

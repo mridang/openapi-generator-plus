@@ -474,9 +474,10 @@ public class BaseApi: @unchecked Sendable {
   private static func answerChallenge(
     _ auth: Authenticator?, _ responseHeaders: ResponseHeaders, method: String, url: String
   ) -> String? {
+    // A server may send one line per scheme, so every line is read, joined as one value.
     guard let challenger = auth as? ChallengeAuthenticating,
-      let challenge = responseHeaders.value(forName: "WWW-Authenticate"),
-      challenger.acceptChallenge(challenge)
+      challenger.acceptChallenge(
+        responseHeaders.values(forName: "WWW-Authenticate").joined(separator: ", "))
     else { return nil }
     return challenger.authorization(method: method, requestTarget: requestTarget(of: url))
   }
@@ -1457,17 +1458,11 @@ public class BaseApi: @unchecked Sendable {
             .utf8))
     } else {
       /* Model objects -- serialize to JSON */
-      if let jsonString = try? ObjectSerializer.serialize(value) {
-        body.append(
-          Data(
-            "--\(boundary)\r\nContent-Disposition: \(dispositionName)\(partHeaders("application/json"))\r\n\r\n\(jsonString)\r\n"
-              .utf8))
-      } else {
-        body.append(
-          Data(
-            "--\(boundary)\r\nContent-Disposition: \(dispositionName)\(partHeaders(nil))\r\n\r\n\(value)\r\n"
-              .utf8))
-      }
+      let jsonString = try ObjectSerializer.serialize(value)
+      body.append(
+        Data(
+          "--\(boundary)\r\nContent-Disposition: \(dispositionName)\(partHeaders("application/json"))\r\n\r\n\(jsonString)\r\n"
+            .utf8))
     }
   }
 
@@ -1538,11 +1533,12 @@ public class BaseApi: @unchecked Sendable {
 
   /// Whether a non-string multipart value is a primitive that is written as
   /// a plain text part: a boolean, any integer or floating-point width, a
-  /// date-time, a uuid, or an enum.
+  /// date-time, a uuid, an exact decimal, a secret, or an enum.
   static func isMultipartPrimitive(_ value: Any) -> Bool {
     return value is Bool || value is any BinaryInteger || value is any BinaryFloatingPoint
       || value is Date || value is DateComponents || value is UUID || value is Duration
       || value is any RawRepresentable
+      || value is ExactDecimal || value is SecretString
   }
 
   /// Validates and escapes a value destined for a quoted multipart header.

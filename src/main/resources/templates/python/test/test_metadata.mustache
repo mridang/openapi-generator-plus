@@ -507,7 +507,7 @@ class TestReadmeAndSkillsText:
     def test_the_makefile_has_an_examples_target_that_checks_the_examples_directory(self) -> None:
         makefile = self._read('Makefile')
         assert '\nexamples: install\n' in makefile
-        assert '\nexamples-run: install\n' in makefile
+        assert '\nexamples-run: examples\n' in makefile
         assert 'mypy examples/' in makefile
 
 class TestOptionsImmutability:

@@ -29,9 +29,12 @@ import {
   NetworkException,
   NetworkTimeoutException,
   ResponseTooLargeException,
+  SerializationException,
   StreamException,
 } from "../src/errors/index.js";
 import { ClientException } from "../src/errors/client-exception.js";
+import { Decimal } from "../src/brand.js";
+import { SecretString } from "../src/secret-string.js";
 import { TransportOptions } from "../src/transport-options.js";
 import { FakeClock } from "./fake-clock.js";
 import { Account, EdgeCases } from "../src/models/index.js";
@@ -1579,6 +1582,60 @@ describe("DefaultApiClient multipart wire form (canonical behaviors #4, #5)", ()
       );
       const body = getBody().toString("binary");
       expect(body).toContain("Content-Type: image/png");
+    } finally {
+      close();
+    }
+  });
+
+  // bhv: serializationwire510
+  it("a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part", async () => {
+    const { url, getBody, close } = await captureRawBody();
+    try {
+      await new DefaultApiClient().sendRequest(
+        "POST",
+        url,
+        {},
+        {
+          price: new Decimal("12.5"),
+          code: new SecretString("abc"),
+          sizes: [1, 300],
+          labels: { a: 1 },
+        },
+      );
+      const body = getBody().toString("utf-8");
+      expect(body).toContain(
+        'Content-Disposition: form-data; name="price"\r\n\r\n12.5\r\n',
+      );
+      expect(body).toContain(
+        'Content-Disposition: form-data; name="code"\r\n\r\nabc\r\n',
+      );
+      expect(body).toContain(
+        'Content-Disposition: form-data; name="sizes"\r\n\r\n1\r\n',
+      );
+      expect(body).toContain(
+        'Content-Disposition: form-data; name="sizes"\r\n\r\n300\r\n',
+      );
+      expect(body).toContain(
+        'Content-Disposition: form-data; name="labels"\r\nContent-Type: application/json\r\n\r\n{"a":1}\r\n',
+      );
+    } finally {
+      close();
+    }
+  });
+
+  // bhv: serializationwire511
+  it("a multipart part that cannot be serialized raises the serialization error and sends nothing", async () => {
+    const { url, getBody, close } = await captureRawBody();
+    try {
+      await expect(
+        new DefaultApiClient().sendRequest(
+          "POST",
+          url,
+          {},
+          { meta: { v: Number.NaN } },
+        ),
+      ).rejects.toThrow(SerializationException);
+      expect(getBody()).toHaveLength(0);
     } finally {
       close();
     }

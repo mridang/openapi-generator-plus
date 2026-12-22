@@ -942,7 +942,7 @@ class DefaultApiClient internal constructor(
             is BodySource -> parts.filePart(null, null, declaredType ?: "application/octet-stream", value, partHeaders)
             is ByteArray -> parts.part(null, null, declaredType ?: "application/octet-stream", value, partHeaders)
             is String, is Number, is Boolean, is Enum<*>, is java.time.temporal.TemporalAccessor,
-            is java.time.Duration, is java.net.URI,
+            is java.time.Duration, is java.net.URI, is SecretString,
             -> parts.part(null, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
             else ->
                 parts.part(
@@ -1068,7 +1068,7 @@ class DefaultApiClient internal constructor(
             // duration, uri, uuid) is a plain text part carrying the canonical
             // stringify form; only an object or model becomes a JSON part.
             is String, is Number, is Boolean, is Enum<*>, is java.time.temporal.TemporalAccessor,
-            is java.time.Duration, is java.net.URI,
+            is java.time.Duration, is java.net.URI, is SecretString,
             -> parts.part(fieldName, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
             else ->
                 if (value::class.qualifiedName == "kotlin.uuid.Uuid") {

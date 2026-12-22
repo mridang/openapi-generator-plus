@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'bigdecimal'
 require 'minitest/autorun'
 require 'json'
 require 'openssl'
@@ -964,6 +965,34 @@ describe 'DefaultApiClientUnit' do
     ]
     _(parts.last).must_include "Content-Disposition: form-data; name=\"meta\"\r\nContent-Type: application/json\r\n\r\n{\"isEnabled\":true"
     stubs.verify_stubbed_calls
+  end
+
+  # bhv: serializationwire510
+  it 'a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part' do
+    server, received = upload_server(204)
+    form = { 'price' => BigDecimal('12.5'), 'code' => Petstore::Client::SecretString.new('abc'),
+             'sizes' => [1, 300], 'labels' => { 'a' => 1 } }
+    uploading_client.send_request(:POST, server.url('/upload'), {}, form)
+    body = received.first.last
+    [
+      "Content-Disposition: form-data; name=\"price\"\r\n\r\n12.5\r\n",
+      "Content-Disposition: form-data; name=\"code\"\r\n\r\nabc\r\n",
+      "Content-Disposition: form-data; name=\"sizes\"\r\n\r\n1\r\n",
+      "Content-Disposition: form-data; name=\"sizes\"\r\n\r\n300\r\n",
+      "Content-Disposition: form-data; name=\"labels\"\r\nContent-Type: application/json\r\n\r\n{\"a\":1}\r\n"
+    ].each { |part| _(body).must_include part }
+  ensure
+    server&.close
+  end
+
+  # bhv: serializationwire511
+  it 'a multipart part that cannot be serialized raises the serialization error and sends nothing' do
+    server, received = upload_server(204)
+    _ { uploading_client.send_request(:POST, server.url('/upload'), {}, { 'meta' => { 'v' => Float::NAN } }) }
+      .must_raise Petstore::Client::Errors::SerializationException
+    _(received).must_be_empty
+  ensure
+    server&.close
   end
 
   # bhv: serializationwire048

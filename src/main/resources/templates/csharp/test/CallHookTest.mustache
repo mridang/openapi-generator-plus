@@ -68,7 +68,7 @@ public class CallHookTest
     }
 
     [Fact(DisplayName = "an error from a later hook reaches the caller and finishes the observers already started")]
-    [Trait("bhv", "langcsharp052")]
+    [Trait("bhv", "hooks022")]
     public void AnErrorFromALaterHookReachesTheCallerAndFinishesTheObserversAlreadyStarted()
     {
         var log = new List<string>();

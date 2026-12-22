@@ -268,8 +268,9 @@ module {{moduleName}}
             # HTTP Digest (D192): the first request goes without credentials. A
             # Digest challenge the authenticator accepts is answered and the
             # request replayed once; anything else leaves the 401 as is.
-            challenge = response.headers.get('WWW-Authenticate')
-            if challenge && effective_auth.accept_challenge(challenge)
+            # A server may send one line per scheme, so every line is read, joined as one value.
+            challenge = response.headers.get_fields('WWW-Authenticate').join(', ')
+            if effective_auth.accept_challenge(challenge)
               # The refused response is closed unread before the replay.
               response.close if stream
               response = send_call(stream, method, url, fresh_headers.call(true), serialized_body, fresh_headers,

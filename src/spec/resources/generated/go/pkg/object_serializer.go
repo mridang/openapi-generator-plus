@@ -548,15 +548,16 @@ func stringify(value any) string {
 }
 
 // isTemporalScalar reports whether a struct value is a date-time (time.Time or
-// a type defined on it, such as DateTime), a calendar date (civil.Date) or a
-// decimal (decimal.Decimal). All are written as scalars.
+// a type defined on it, such as DateTime), a calendar date (civil.Date), a
+// decimal (decimal.Decimal) or a secret. All are written as scalars.
 func isTemporalScalar(rv reflect.Value) bool {
 	if rv.Kind() != reflect.Struct {
 		return false
 	}
 	return rv.Type().ConvertibleTo(reflect.TypeOf(time.Time{})) ||
 		rv.Type() == reflect.TypeOf(civil.Date{}) ||
-		rv.Type() == reflect.TypeOf(decimal.Decimal{})
+		rv.Type() == reflect.TypeOf(decimal.Decimal{}) ||
+		rv.Type() == reflect.TypeOf(SecretString{})
 }
 
 // toPathValue converts a value to a string suitable for use as a URL path parameter.

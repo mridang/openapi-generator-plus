@@ -29,6 +29,7 @@ import 'errors/network_timeout_exception.dart';
 import 'errors/response_too_large_exception.dart';
 import 'errors/stream_exception.dart';
 import 'object_serializer.dart';
+import 'secret_string.dart';
 import 'transport_options.dart';
 
 /// Transport-agnostic base for [ApiClient] implementations.
@@ -746,6 +747,10 @@ abstract class AbstractApiClient
        * scheme, refused downgrade, too many redirects) already carry the
        * right type — surface them unchanged rather than re-wrapping. */
       rethrow;
+    } on SerializationException {
+      /* A body that cannot be written was never sent, so it is not a failure
+       * of the transport. */
+      rethrow;
     } on ArgumentError {
       /* A caller mistake the transport itself rejected is not a network
        * failure. */
@@ -1325,12 +1330,12 @@ abstract class AbstractApiClient
       final name = entry.key;
       final value = entry.value;
       if (value == null) continue;
-      /* A binary part (`Uint8List`/`List<int>`) must be handled as a single
-       * file part — NOT iterated as a repeated field. `Uint8List` satisfies
-       * `value is List`, so the `List<int>` check has to come first;
-       * otherwise each individual byte is stringified into its own numeric
-       * form field and the file content is destroyed. */
-      if (value is List<int>) {
+      /* A binary part (`Uint8List`) must be handled as a single file part, NOT
+       * iterated as a repeated field. It satisfies `value is List`, so its
+       * check has to come first; otherwise each individual byte is stringified
+       * into its own numeric form field and the file content is destroyed. Any
+       * other `List<int>` is an array of integers. */
+      if (value is Uint8List) {
         _addMultipartField(multipartRequest, name, value);
       } else if (value is List) {
         /* A non-binary array form field expands into one part per element
@@ -1392,6 +1397,8 @@ abstract class AbstractApiClient
         value is DateTime ||
         value is Duration ||
         value is Enum ||
+        value is Decimal ||
+        value is SecretString ||
         value is UuidValue) {
       /* A primitive is a text part carrying the canonical [stringify] form
        * (`true`, `2024-01-15T10:30:00.000+00:00`, an enum's wire value);

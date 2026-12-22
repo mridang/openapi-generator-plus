@@ -228,7 +228,7 @@ extension Paginator where C == Void {
     return Paginator<T, Void> {
       LinkWalker<T, B>(
         baseURL: baseURL, requestPath: requestPath, fetch: fetch, items: items,
-        nextLink: { LinkHeader.next($0.headers.value(forName: "link")) })
+        nextLink: { LinkHeader.next($0.headers.values(forName: "link").joined(separator: ", ")) })
     }
   }
 
@@ -251,9 +251,7 @@ extension Paginator where C == Void {
       LinkWalker<T, B>(
         baseURL: baseURL, requestPath: requestPath, fetch: fetch, items: items,
         nextLink: { (result: ApiResult<B>) -> String? in
-          result.data.flatMap { next($0) }.flatMap { (url: String) -> String? in
-            url.isEmpty ? nil : url
-          }
+          result.data.flatMap { next($0) }
         })
     }
   }
@@ -423,7 +421,7 @@ final class LinkWalker<T: Sendable, B: Sendable>: PageWalker<T, Void> {
       throw error
     }
     let list = result.data.flatMap { items($0) } ?? []
-    guard let link = nextLink(result) else {
+    guard let link = nextLink(result), !link.trimmingCharacters(in: .whitespaces).isEmpty else {
       finished = true
       return Page(items: list, nextCursor: nil, result: Self.erased(result))
     }

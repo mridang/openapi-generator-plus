@@ -30,6 +30,31 @@ test('chained hooks start in order finish their observers in reverse and skip a 
     expect($log->getArrayCopy())->toBe(['start:a', 'start:b', 'start:c', 'finish:c', 'finish:b', 'finish:a']);
 })->group('hooks020');
 
+test('a later hook that refuses the call finishes the observers already started and the caller gets its error', function (): void {
+    /** @var \ArrayObject<int, string> $log */
+    $log = new \ArrayObject();
+    $refusal = new \RuntimeException('refused');
+    $first = new RecordingCallHook(name: 'a', log: $log);
+    $second = new RecordingCallHook(name: 'b', log: $log);
+    $refusing = new RecordingCallHook(failOnStart: $refusal, name: 'c', log: $log);
+    $headers = [];
+
+    $caught = null;
+    try {
+        CallHookChain::chain($first, $second, $refusing)->start(chainTestInfo(), $headers);
+    } catch (\RuntimeException $failure) {
+        $caught = $failure;
+    }
+
+    expect($caught)->toBe($refusal);
+    expect(array_slice($log->getArrayCopy(), -2))->toBe(['finish:b', 'finish:a']);
+    expect($first->outcomes)->toHaveCount(1);
+    expect($first->outcomes[0]->statusCode)->toBe(0);
+    expect($first->outcomes[0]->headers)->toBeNull();
+    expect($first->outcomes[0]->error)->toBe($refusal);
+    expect($first->outcomes[0]->duration)->toEqual(new PreciseDuration());
+})->group('hooks022');
+
 test('a hook that returns no observer is skipped while the other hooks still finish', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();

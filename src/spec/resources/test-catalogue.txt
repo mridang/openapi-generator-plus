@@ -856,6 +856,8 @@ serializationwire045 | Multipart model part uses wire property names and date ti
 serializationwire046 | Multipart non ascii field name preserved as utf8
 serializationwire047 | Multipart png file gets image png content type
 serializationwire048 | Multipart primitive parts are plain text and only models are json
+serializationwire510 | An exact decimal and a secret in a multipart body are plain text parts, a list of integers is one text part per item, and a map is one application/json part
+serializationwire511 | A multipart part that cannot be serialized raises the serialization error and no request is sent
 serializationwire049 | Multipart raw bytes part reuses field name as filename with octet stream
 serializationwire050 | Rejects multipart filename containing NUL
 serializationwire051 | Returns json body for vendor json content type
@@ -1116,7 +1118,7 @@ lifecycle032 | A token passed to the client is preferred to the one in the envir
 authbearer028 | A bearer token containing CRLF is rejected at construction
 authdigest700 | The MD5 answer to the RFC 7616 example challenge (Mufasa, http-auth@example.org, GET /dir/index.html, the example nonce, cnonce and opaque) has the response 8ca523f5e9506fed4657c9700eebdbec and the header fields in the fixed order
 authdigest701 | The SHA-256 answer to the RFC 7616 example challenge has the response 753927fa0e85d155564e2e272a28d1802ca10daf4496794697cf8db5856cb6c1, and the -sess variants hash the first value with the nonce and cnonce
-authdigest702 | A request is sent without credentials, a 401 with a Digest challenge is answered and the request replayed once with the Authorization header, and a second 401 is returned as is
+authdigest702 | A request is sent without credentials, a 401 with a Digest challenge on a header line after a Basic one is answered and the request replayed once with the Authorization header, and a second 401 is returned as is
 authdigest703 | A later request answers the remembered challenge up front with the nonce count incremented to 00000002
 authdigest704 | A challenge without qop is answered in the RFC 2069 form (no qop, nc or cnonce), opaque is echoed only when sent and algorithm only when named
 authdigest705 | A challenge that offers only qop=auth-int or an unknown algorithm is not answered and the 401 stands
@@ -1473,6 +1475,7 @@ hooks018 | An error thrown by start reaches the caller unchanged, nothing is sen
 hooks019 | An error thrown by finish is swallowed and the caller still gets its result or its own error
 hooks020 | chain starts the hooks in order and finishes their observers in reverse order, and a hook that returns nothing is skipped
 hooks021 | The url given to the hook never carries the query string or the fragment
+hooks022 | When a later hook of a chain throws from start, the observers already started are finished in reverse order with status 0, no headers, that error and a zero duration, and the caller receives the same error | multi
 telemetry001 | The span is named with the spec operation id and has kind client
 telemetry002 | A 2xx sets http.request.method, url.template, server.address and http.response.status_code and leaves the span status unset
 telemetry003 | A 4xx or 5xx sets error.type to the status code as text and marks the span as an error
@@ -2031,7 +2034,6 @@ langswift075 | A redirect chain that finishes inside the timeout budget complete
 langswift076 | A default configuration has no call hook
 langswift077 | A client built without a hook has none on any API
 langswift078 | A hook given to the client fires with a supplied transport and reaches every API
-langswift079 | A call hook chain stops at the hook whose start throws and starts no later hook
 langswift080 | A call hook chain finishes every observer even when one throws and throws the first error
 langswift081 | CallInfo cuts the query string and the fragment from the url and reads the host
 langswift082 | CallInfo reads the lower-case host without port, userinfo or brackets as the server address
@@ -2388,7 +2390,6 @@ langnode027 | A request is never replayed for a scheme that has no replay suppor
 langnode028 | A form-urlencoded body rejects a lone surrogate with a URI error
 langnode029 | A scheme name never resolves to an Object.prototype member
 langcsharp051 | A chain of hooks that observe nothing returns no observer
-langcsharp052 | An error from a later hook reaches the caller and finishes the observers already started
 langcsharp053 | A call hook chain refuses a null hook list
 langnode030 | A token provider may return a promise
 langnode031 | A token provider is used in place of the environment variable
@@ -2980,7 +2981,6 @@ langgo017 | Base retries anetwork error that happened before aresponse.
 langgo018 | Base per call timeout longer than the clients lets aslow response through.
 langgo019 | Base attach request context is kept once and ignores other errors.
 langgo020 | Call hook chain of hooks that observe nothing returns no observer.
-langgo021 | Call hook chain finishes the observers already started when alater hook fails to start. | multi
 langgo022 | Call hook anew call info cuts the query and the fragment and reads the host.
 langgo023 | Client sub accessors use short group names.
 langgo024 | Client with token fails when acredential cannot be resolved.
@@ -3281,6 +3281,8 @@ pagination029 | A next URL in the body is followed and a next URL on another ori
 pagination030 | A vendor extension on an operation is read as a hint, and the override option wins over it
 pagination031 | The repeated-cursor failure is a PaginationError and is not a network error or an API error
 pagination032 | An operation that is streamed is never also given a paged method
+pagination033 | A Link header sent on several lines is read whole, so a rel=next on the second line is followed
+pagination034 | An empty or blank next URL in the body ends the list after one request
 enums013 | A referenced enum property whose enum component declares a default starts at that member when it is absent
 servers031 | An operation under a path item that declares its own servers is sent to the server chosen from them
 operations166 | A PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method
@@ -3309,7 +3311,7 @@ headers800 | A declared response header of format date-time is read into the SDK
 headers801 | A declared date-time response header whose value is not an RFC 3339 date-time with an offset raises the serialization error naming the header and the kind date-time
 headers802 | A header declared on an error response is read through the headers type named for the operation and the status, such as a 404, in its declared type, whatever the case of the header name, and leaves an absent header empty
 headers803 | A header declared on a status range response, such as 5XX, is read through the headers type named for the operation and the class of the range, Server for 5XX
-headers810 | A GET and a DELETE without a body carry no Content-Length header, and a POST without one declares a length of zero
+headers810 | A GET without a body carries no Content-Length header, and a POST without one declares a length of zero
 authoauthtwotokenmgr800 | An injected clock decides when a cached token expires: a token with expires_in 60 is fetched once, reused after the clock moves 29 s, and fetched again after 2 s more
 authoauthtwotokenmgr801 | Many virtual threads that ask one token manager for a token at the same time share one token request
 authoauthtwotokenmgr802 | A caller that waits for a token request in flight parks its thread instead of blocking on a monitor

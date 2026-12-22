@@ -144,7 +144,7 @@ void main() {
       await expectLater(
         reader.moveNext(),
         throwsA(isA<SerializationException>()
-            .having((e) => e.message, 'message', contains('Line 3'))),
+            .having((e) => e.message, 'message', contains('Line 3 of the JSON Lines response does not decode: '))),
       );
       expect(await reader.moveNext(), isFalse,
           reason: 'the stream ended at the bad line');
@@ -173,7 +173,7 @@ void main() {
       await expectLater(
         reader.moveNext(),
         throwsA(isA<SerializationException>()
-            .having((e) => e.message, 'message', contains('Record 3'))),
+            .having((e) => e.message, 'message', contains('Record 3 of the JSON sequence response does not decode: '))),
       );
       expect(await reader.moveNext(), isFalse,
           reason: 'the stream ended at the bad record');
@@ -240,13 +240,19 @@ void main() {
       final lines = StreamIterator(lineStream);
       expect(await lines.moveNext(), isTrue);
       expect(lines.current, equals('ok'));
-      await expectLater(lines.moveNext(), throwsA(isA<SerializationException>()));
+      await expectLater(
+          lines.moveNext(),
+          throwsA(isA<SerializationException>().having((e) => e.message, 'message',
+              contains('Line 2 of the JSON Lines response is too long: A line is longer than 10 bytes'))));
       expect(await lines.moveNext(), isFalse);
 
       final events = await _sse<String>(
           _Script(['data: ${'y' * 50}\n\n']), const StreamOptions(maxEventBytes: 10));
       final reader = StreamIterator(events);
-      await expectLater(reader.moveNext(), throwsA(isA<SerializationException>()));
+      await expectLater(
+          reader.moveNext(),
+          throwsA(isA<SerializationException>().having((e) => e.message, 'message',
+              contains('An event of the stream is too long: A line is longer than 10 bytes'))));
       expect(await reader.moveNext(), isFalse);
     });
 

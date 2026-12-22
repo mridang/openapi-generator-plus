@@ -1000,8 +1000,9 @@ class BaseApi:
         ):
             # HTTP Digest (D192): a challenge the authenticator accepts is
             # answered and the request replayed once; a second 401 stands.
-            challenge = response.headers.get('www-authenticate')
-            if challenge is not None and auth.accept_challenge(challenge):
+            # A server may send one line per scheme, so every line is read, joined as one value.
+            challenge = ', '.join(response.headers.get_all('www-authenticate'))
+            if auth.accept_challenge(challenge):
                 fresh_headers = await rebuild_headers(True)
                 self._discard(response)
                 return await self._send_with_retries(

@@ -2902,6 +2902,36 @@ describe Petstore::Client::Api::PetApi do
       server&.close
     end
 
+    # bhv: pagination033
+    it 'a Link header on several lines is read whole and a rel next on the second line is followed' do
+      asked = []
+      fetch = lambda do |url|
+        asked << url
+        links = url.nil? ? { 'Link' => ['</items?page=0>; rel="prev"', '</items?page=2>; rel="next"'] } : {}
+        Petstore::Client::ApiResult.new(status_code: 200, data: ["i#{asked.size}"], raw_body: '', headers: links)
+      end
+      pages = Petstore::Client::Paginator.of_link(base_url: 'http://localhost/items', fetch: fetch,
+                                                  items: :itself.to_proc, request_path: '/items')
+      _(pages.to_a).must_equal %w[i1 i2]
+      _(asked).must_equal [nil, 'http://localhost/items?page=2']
+    end
+
+    # bhv: pagination034
+    it 'an empty or blank next URL in the body ends the list after one request' do
+      ['', '  '].each do |following|
+        requests = 0
+        fetch = lambda do |_url|
+          requests += 1
+          Petstore::Client::ApiResult.new(status_code: 200, data: ['i0'], raw_body: '', headers: {})
+        end
+        pages = Petstore::Client::Paginator.of_next_url(base_url: 'http://localhost/items', fetch: fetch,
+                                                        items: :itself.to_proc, next_url: ->(_body) { following },
+                                                        request_path: '/items')
+        _(pages.to_a).must_equal %w[i0]
+        _(requests).must_equal 1
+      end
+    end
+
     # bhv: pagination029
     it 'a next URL in the body is followed and a next URL on another origin is refused' do
       server = next_url_server(3)

@@ -207,10 +207,11 @@ class _ClockedClient implements RetryingApiClient, ClockedApiClient {
 
 /// A [BaseApi] that records the waits before a retry instead of sleeping.
 class _RecordingApi extends BaseApi {
-  _RecordingApi(ApiClient client, {Authenticator? authenticator})
+  _RecordingApi(ApiClient client,
+      {Authenticator? authenticator, String baseUrl = 'https://api.example.com'})
       : super(
           apiClient: client,
-          config: ConfigurationBuilder().baseUrl('https://api.example.com').build(),
+          config: ConfigurationBuilder().baseUrl(baseUrl).build(),
           authenticator: authenticator,
         );
 
@@ -345,9 +346,9 @@ class _ScriptedStreamingClient implements RetryingApiClient, StreamingApiClient 
 
 {{#dartDigest}}
 /// The headers of a scripted response: a 401 carries a Digest challenge.
-ResponseHeaders _digestHeaders(int status) => ResponseHeaders.fromMap(status == 401
-    ? {'WWW-Authenticate': 'Digest realm="api", nonce="abc", qop="auth"'}
-    : {'content-type': 'application/octet-stream'});
+ResponseHeaders _digestHeaders(int status) => ResponseHeaders(status == 401
+    ? {'WWW-Authenticate': ['Basic realm="api"', 'Digest realm="api", nonce="abc", qop="auth"']}
+    : {'content-type': ['application/octet-stream']});
 
 /// Answers each stream call from a script of statuses, every 401 with a
 /// Digest challenge, and keeps the headers each call was sent.
@@ -3169,6 +3170,45 @@ void main() {
      * addPetPhotos operation) against a loopback server that captures the
      * raw multipart bytes. The cross-language contract must hold byte-for-
      * byte across all 12 SDKs. */
+    test('a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part', tags: ['serializationwire510'], () async {
+      final bodies = <String>[];
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        bodies.add(await utf8.decoder.bind(request).join());
+        request.response
+          ..statusCode = 204
+          ..close();
+      });
+      try {
+        final form = <String, Object?>{
+          'price': Decimal.parse('12.5'),
+          'code': const {{secretTypeName}}('abc'),
+          'sizes': <int>[1, 300],
+          'labels': {'a': 1},
+        };
+        final base = 'http://127.0.0.1:${server.port}';
+        await _RecordingApi(DefaultApiClient(), baseUrl: base).invokeApi(
+            method: 'POST',
+            path: '/upload',
+            body: form,
+            contentType: 'multipart/form-data');
+        await DefaultApiClient().sendRequest('POST', '$base/upload', {}, form);
+      } finally {
+        await server.close();
+      }
+      expect(bodies[0], contains('Content-Disposition: form-data; name="price"\r\n\r\n12.5\r\n'));
+      expect(bodies[0], contains('Content-Disposition: form-data; name="code"\r\n\r\nabc\r\n'));
+      expect(bodies[0], contains('Content-Disposition: form-data; name="sizes"\r\n\r\n1\r\n'));
+      expect(bodies[0], contains('Content-Disposition: form-data; name="sizes"\r\n\r\n300\r\n'));
+      expect(bodies[0], contains('Content-Disposition: form-data; name="labels"\r\nContent-Type: application/json\r\n\r\n{"a":1}\r\n'));
+      // The transport's own form body has the same parts, with the header lines in its order.
+      for (final part in ['price"\r\n\r\n12.5\r\n', 'code"\r\n\r\nabc\r\n', 'labels"\r\n\r\n{"a":1}\r\n']) {
+        expect(bodies[1], contains('name="$part'));
+      }
+      expect(RegExp('name="sizes"').allMatches(bodies[1]), hasLength(2));
+      expect('content-type: application/json'.allMatches(bodies[1]), hasLength(1));
+    });
+
     test('a multipart model part is sent with wire property names and ISO date time values', tags: ['langdart013'], () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       String receivedBody = '';
@@ -7475,6 +7515,48 @@ void main() {
             reason: 'the page with has_more false was the last request');
       } finally {
         await server.close();
+      }
+    });
+
+    test('a Link header on several lines is read whole and a rel next on the second line is followed', tags: ['pagination033'], () async {
+      final asked = <String?>[];
+      final pages = Paginator.ofLink<String, List<String>>(
+        baseUrl: 'http://localhost/items',
+        fetch: (url) async {
+          asked.add(url);
+          return ApiResult(
+              statusCode: 200,
+              data: ['i${asked.length}'],
+              rawBody: '',
+              headers: ResponseHeaders(url == null
+                  ? {
+                      'Link': ['</items?page=0>; rel="prev"', '</items?page=2>; rel="next"']
+                    }
+                  : const {}));
+        },
+        items: (body) => body,
+        requestPath: '/items',
+      );
+      expect(await pages.items().toList(), equals(['i1', 'i2']));
+      expect(asked, equals([null, 'http://localhost/items?page=2']));
+    });
+
+    test('an empty or blank next URL in the body ends the list after one request', tags: ['pagination034'], () async {
+      for (final next in ['', '  ']) {
+        var requests = 0;
+        final pages = Paginator.ofNextUrl<String, List<String>>(
+          baseUrl: 'http://localhost/items',
+          fetch: (_) async {
+            requests++;
+            return ApiResult(
+                statusCode: 200, data: ['i0'], rawBody: '', headers: ResponseHeaders.empty);
+          },
+          items: (body) => body,
+          next: (_) => next,
+          requestPath: '/items',
+        );
+        expect(await pages.items().toList(), equals(['i0']));
+        expect(requests, equals(1));
       }
     });
 

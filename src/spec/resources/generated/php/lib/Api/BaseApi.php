@@ -1916,9 +1916,8 @@ class BaseApi
      */
     private function acceptsChallenge(DigestAuthenticator $auth, ResponseHeaders $headers): bool
     {
-        $challenge = $headers->getFirstHeader('www-authenticate');
-
-        return $challenge !== null && $auth->acceptChallenge($challenge);
+        /* A server may send one line per scheme, so every line is read, joined as one value. */
+        return $auth->acceptChallenge(implode(', ', $headers->getHeader('www-authenticate')));
     }
 
     /**

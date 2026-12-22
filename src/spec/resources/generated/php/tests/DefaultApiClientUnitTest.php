@@ -2256,6 +2256,47 @@ test('multipart primitive parts are plain text and only models are json', functi
     expect(substr_count($capturedBody, 'Content-Type:'))->toBe(1);
 })->group('serializationwire048');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part', function (): void {
+    $sent = '';
+    $transport = new MockHttpClient(function (string $method, string $url, array $options) use (&$sent): MockResponse {
+        $sent = collectDefaultApiClientRequestBody($options['body'] ?? '');
+
+        return new MockResponse('{}', ['http_code' => 200]);
+    });
+
+    (new StubbedDefaultApiClient($transport))->sendRequest('POST', 'http://example.com/upload', [], [
+        'price' => \Brick\Math\BigDecimal::of('12.5'),
+        'code' => new \PetstoreClient\SecretString('abc'),
+        'sizes' => [1, 300],
+        'labels' => ['a' => 1],
+        'rows' => [['b' => 2]],
+    ]);
+
+    expect($sent)->toContain("Content-Disposition: form-data; name=\"price\"\r\n\r\n12.5\r\n");
+    expect($sent)->toContain("Content-Disposition: form-data; name=\"code\"\r\n\r\nabc\r\n");
+    expect($sent)->toContain("Content-Disposition: form-data; name=\"sizes\"\r\n\r\n1\r\n");
+    expect($sent)->toContain("Content-Disposition: form-data; name=\"sizes\"\r\n\r\n300\r\n");
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect($sent)->toContain("Content-Disposition: form-data; name=\"labels\"\r\nContent-Type: application/json\r\n\r\n{\"a\":1}\r\n");
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect($sent)->toContain("Content-Disposition: form-data; name=\"rows\"\r\nContent-Type: application/json\r\n\r\n{\"b\":2}\r\n");
+})->group('serializationwire510');
+
+test('a multipart part that cannot be serialized raises the serialization error and sends nothing', function (): void {
+    $requests = 0;
+    $transport = new MockHttpClient(function () use (&$requests): MockResponse {
+        ++$requests;
+
+        return new MockResponse('{}', ['http_code' => 200]);
+    });
+    $client = new StubbedDefaultApiClient($transport);
+
+    expect(fn (): mixed => $client->sendRequest('POST', 'http://example.com/upload', [], ['meta' => ['v' => NAN]]))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+    expect($requests)->toBe(0);
+})->group('serializationwire511');
+
 test('an allow Reserved query value keeps its reserved characters literal on the wire', function (): void {
     $capturedUrl = '';
     $mockClient = new MockHttpClient(

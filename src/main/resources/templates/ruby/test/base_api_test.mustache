@@ -208,7 +208,7 @@ class DigestChallengeApiClient
 
   def response_headers(status)
     headers = { 'content-type' => 'application/json' }
-    headers['WWW-Authenticate'] = 'Digest realm="api", nonce="abc", qop="auth"' if status == 401
+    headers['WWW-Authenticate'] = ['Basic realm="api"', 'Digest realm="api", nonce="abc", qop="auth"'] if status == 401
     headers
   end
 end

@@ -469,6 +469,16 @@ async fn adding_pet_photos_sends_the_photos_and_returns_the_pet() {
 }
 
 #[tokio::test]
+/* bhv: serializationwire511 */
+async fn a_multipart_part_that_cannot_be_serialized_raises_the_serialization_error_and_sends_nothing() {
+    let (api, _) = new_pet_api_for_mock(200, "application/json", "[]");
+    let location = PhotoMetadataLocation::new().with_lat(f64::NAN);
+    let opts = AddPetPhotosOptions::new(vec![b"photo".to_vec().into()], PhotoMetadata::new().with_location(location));
+    let refused = api.add_pet_photos(1, Some(&opts)).await.expect_err("a NaN cannot be written as JSON");
+    assert!(matches!(refused, {{packageName}}::Error::Serialization(_)), "{:?}", refused);
+}
+
+#[tokio::test]
 /* bhv: streaming009 */
 async fn a_stream_exposes_the_status_and_the_lower_cased_response_headers() {
     let api = new_pet_api_for_integration();

@@ -1902,7 +1902,7 @@ defmodule {{moduleName}}.DefaultApiClient do
 
   defp unnamed_part(value) when is_binary(value), do: {"Content-Disposition: form-data", nil, value}
 
-  defp unnamed_part(%struct{} = value) when struct in [DateTime, NaiveDateTime, Date, Time, Duration] do
+  defp unnamed_part(%struct{} = value) when struct in [DateTime, NaiveDateTime, Date, Time, Duration, Decimal, {{moduleName}}.{{secretTypeName}}] do
     {"Content-Disposition: form-data", nil, {{moduleName}}.ObjectSerializer.stringify(value)}
   end
 
@@ -1932,7 +1932,7 @@ defmodule {{moduleName}}.DefaultApiClient do
     {text_disposition(name), nil, value}
   end
 
-  # A date, date-time, time or duration is a primitive: a plain text part in
+  # A date, date-time, time, duration, decimal or secret is a primitive: a plain text part in
   # the canonical stringify form, like a boolean, number or enum, with no part
   # Content-Type. Only an object/model/map is an application/json part.
   # A BodySource given as a part is a file part named by its field, as a raw one is.
@@ -1941,7 +1941,7 @@ defmodule {{moduleName}}.DefaultApiClient do
   end
 
   defp multipart_part(name, %struct{} = value)
-       when struct in [DateTime, NaiveDateTime, Date, Time, Duration] do
+       when struct in [DateTime, NaiveDateTime, Date, Time, Duration, Decimal, {{moduleName}}.{{secretTypeName}}] do
     multipart_text_part(name, value)
   end
 

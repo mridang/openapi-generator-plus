@@ -222,7 +222,11 @@ public class EventStreamTest
             }
         );
 
-        Assert.Contains("Line 3", failure.Message, StringComparison.Ordinal);
+        Assert.Contains(
+            "Line 3 of the JSON Lines response does not decode: ",
+            failure.Message,
+            StringComparison.Ordinal
+        );
         Assert.False(await stream.MoveNextAsync(default), "the stream ended at the bad line");
     }
 
@@ -286,7 +290,11 @@ public class EventStreamTest
             }
         );
 
-        Assert.Contains("Record 3", failure.Message, StringComparison.Ordinal);
+        Assert.Contains(
+            "Record 3 of the JSON sequence response does not decode: ",
+            failure.Message,
+            StringComparison.Ordinal
+        );
         Assert.False(await stream.MoveNextAsync(default), "the stream ended at the bad record");
     }
 
@@ -413,17 +421,29 @@ public class EventStreamTest
         );
         Assert.True(await lines.MoveNextAsync(default));
         Assert.Equal("ok", lines.Current);
-        _ = await Assert.ThrowsAsync<SerializationException>(async () =>
-        {
-            _ = await lines.MoveNextAsync(default);
-        });
+        SerializationException tooLong = await Assert.ThrowsAsync<SerializationException>(
+            async () =>
+            {
+                _ = await lines.MoveNextAsync(default);
+            }
+        );
+        Assert.Contains(
+            "Line 2 of the JSON Lines response is too long: A line is longer than 10 bytes",
+            tooLong.Message,
+            StringComparison.Ordinal
+        );
         Assert.False(await lines.MoveNextAsync(default));
 
         await using SseStream<string> events = await SseAsync(
             new Script("data: " + new string('y', 50) + "\n\n"),
             new StreamOptions { MaxEventBytes = 10 }
         );
-        _ = await Assert.ThrowsAsync<SerializationException>(() => DataOfAsync(events));
+        tooLong = await Assert.ThrowsAsync<SerializationException>(() => DataOfAsync(events));
+        Assert.Contains(
+            "An event of the stream is too long: A line is longer than 10 bytes",
+            tooLong.Message,
+            StringComparison.Ordinal
+        );
         Assert.Empty(await DataOfAsync(events));
     }
 

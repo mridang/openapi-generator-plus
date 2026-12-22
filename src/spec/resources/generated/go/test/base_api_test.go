@@ -2742,7 +2742,7 @@ func (c *digestScriptedClient) SendRequestWithOptions(method, url string, header
 	status := c.statuses[min(len(c.sent), len(c.statuses)-1)]
 	c.sent = append(c.sent, headers["Authorization"])
 	if status == 401 {
-		return &petstore.ApiHttpResponse{StatusCode: 401, Body: `{"message":"challenge"}`, Headers: petstore.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}, "www-authenticate": {digestChallengeHeader}})}, nil
+		return &petstore.ApiHttpResponse{StatusCode: 401, Body: `{"message":"challenge"}`, Headers: petstore.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}, "www-authenticate": {`Basic realm="api"`, digestChallengeHeader}})}, nil
 	}
 	return &petstore.ApiHttpResponse{StatusCode: 200, Body: `{"id":1,"name":"Test","photoUrls":[]}`, Headers: petstore.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}})}, nil
 }

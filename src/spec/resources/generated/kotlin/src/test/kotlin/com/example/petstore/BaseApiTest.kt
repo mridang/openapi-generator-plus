@@ -368,11 +368,11 @@ class BaseApiTest {
         ): ApiHttpResponse {
             sentHeaders.add(headers.toMap())
             val status = statuses[minOf(sentHeaders.size - 1, statuses.size - 1)]
-            val responseHeaders = mutableMapOf("Content-Type" to "application/json")
+            val responseHeaders = mutableMapOf("Content-Type" to listOf("application/json"))
             if (status == 401) {
-                responseHeaders["WWW-Authenticate"] = "Basic realm=\"test\", Digest realm=\"test\", qop=\"auth\", nonce=\"abc\""
+                responseHeaders["WWW-Authenticate"] = listOf("Basic realm=\"test\"", "Digest realm=\"test\", qop=\"auth\", nonce=\"abc\"")
             }
-            return ApiHttpResponse(status, "{}", ResponseHeaders.of(responseHeaders.mapValues { listOf(it.value) }))
+            return ApiHttpResponse(status, "{}", ResponseHeaders.of(responseHeaders))
         }
     }
 
@@ -5278,6 +5278,49 @@ class BaseApiTest {
                     assertFalse(failure.message.orEmpty().contains("p=1"), "the message holds no query")
                     assertEquals(0, elsewhere.seen.size, "nothing was sent to the other origin")
                 }
+            }
+        }
+
+        @Test
+        @Tag("pagination033")
+        @DisplayName("a Link header on several lines is read whole and a rel next on the second line is followed")
+        fun aLinkHeaderOnSeveralLinesIsReadWholeAndARelNextOnTheSecondLineIsFollowed() {
+            val asked = mutableListOf<String?>()
+            val pages =
+                com.example.petstore.Paginator.ofLink<String, List<String>>(
+                    "http://localhost/items",
+                    { url ->
+                        asked.add(url)
+                        val links = listOf("</items?page=0>; rel=\"prev\"", "</items?page=2>; rel=\"next\"")
+                        val headers = if (url == null) mapOf("Link" to links) else emptyMap()
+                        ApiResult(200, listOf("i${asked.size}"), "", ResponseHeaders.of(headers))
+                    },
+                    { it },
+                    "/items",
+                )
+            assertEquals(listOf("i1", "i2"), runBlocking { pages.items().toList() })
+            assertEquals(listOf(null, "http://localhost/items?page=2"), asked)
+        }
+
+        @Test
+        @Tag("pagination034")
+        @DisplayName("an empty or blank next URL in the body ends the list after one request")
+        fun anEmptyOrBlankNextURLInTheBodyEndsTheListAfterOneRequest() {
+            for (next in listOf("", "  ")) {
+                var requests = 0
+                val pages =
+                    com.example.petstore.Paginator.ofNextUrl<String, List<String>>(
+                        "http://localhost/items",
+                        {
+                            requests++
+                            ApiResult(200, listOf("i0"), "", ResponseHeaders.of(emptyMap()))
+                        },
+                        { it },
+                        { next },
+                        "/items",
+                    )
+                assertEquals(listOf("i0"), runBlocking { pages.items().toList() })
+                assertEquals(1, requests)
             }
         }
 

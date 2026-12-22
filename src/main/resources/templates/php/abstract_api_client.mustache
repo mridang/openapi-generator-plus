@@ -1895,7 +1895,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                 self::validateMultipartFieldName((string) $name);
             }
             $quotedName = $name === null ? '' : self::escapeMultipartFieldName((string) $name);
-            $values = $ordered || !is_array($value) ? [$value] : $value;
+            /* A list is one part per item; an array with keys is a map, which is one JSON part. */
+            $values = $ordered || !is_array($value) || !array_is_list($value) ? [$value] : $value;
             foreach ($values as $v) {
                 /* A part whose Encoding Object declares a Content-Type or part headers. */
                 $encoding = null;
@@ -1972,7 +1973,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                     if ($name !== null) {
                         $disposition .= '; ' . self::buildFilenameDirective($filename);
                     }
-                } elseif (is_object($v)) {
+                } elseif (is_object($v) || is_array($v)) {
                     $partType = 'application/json';
                     $content = ObjectSerializer::serialize($v);
                 }

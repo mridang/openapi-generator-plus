@@ -43,7 +43,7 @@ import { Configuration } from "../configuration.js";
 import { ConstraintValidator } from "../constraint-validator.js";
 import { DefaultApiClient } from "#transport";
 import { HeaderSelector } from "../header-selector.js";
-import { ObjectSerializer, isTemporalValue } from "../object-serializer.js";
+import { ObjectSerializer, isScalarObject } from "../object-serializer.js";
 import {
   AllowReservedValue,
   EncodedPart,
@@ -1226,8 +1226,9 @@ export abstract class BaseApi {
     url: string,
     responseHeaders: ResponseHeaders,
   ): string | null {
-    const challenge = responseHeaders.get("www-authenticate");
-    if (challenge === undefined || !auth.acceptChallenge(challenge)) {
+    /* A server may send one line per scheme, so every line is read, joined as one value. */
+    const challenge = responseHeaders.getAll("www-authenticate").join(", ");
+    if (!auth.acceptChallenge(challenge)) {
       return null;
     }
     return auth.authorization(method, BaseApi.requestTarget(url));
@@ -1685,13 +1686,12 @@ export abstract class BaseApi {
       };
       /* A model, map or nested array is written as compact JSON, the default
        * contentType of the specification for such a value. */
-      const isScalarObject = (value: object): boolean =>
-        value instanceof Date ||
-        value instanceof Uint8Array ||
-        isTemporalValue(value);
       const fieldText = (value: unknown): string =>
         wellFormed(
-          typeof value === "object" && value !== null && !isScalarObject(value)
+          typeof value === "object" &&
+            value !== null &&
+            !(value instanceof Uint8Array) &&
+            !isScalarObject(value)
             ? ObjectSerializer.serialize(value)
             : ObjectSerializer.stringify(value),
         );

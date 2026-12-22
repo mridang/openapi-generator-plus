@@ -80,7 +80,7 @@ defmodule PetstoreClient.CallHook do
   def start(info, headers, hooks) do
     {headers, observers} =
       Enum.reduce(hooks, {headers, []}, fn hook, {acc, observers} ->
-        case start_one(hook, info, acc) do
+        case start_or_refuse(hook, info, acc, observers) do
           nil -> {acc, observers}
           {new_headers, nil} -> {new_headers, observers}
           {new_headers, state} -> {new_headers, [{hook, state} | observers]}
@@ -88,6 +88,25 @@ defmodule PetstoreClient.CallHook do
       end)
 
     {headers, if(observers == [], do: nil, else: observers)}
+  end
+
+  # The hooks that already started learn that a later one refused the call. It never began, so its
+  # duration is zero (D141).
+  defp start_or_refuse(hook, info, headers, observers) do
+    start_one(hook, info, headers)
+  catch
+    kind, reason ->
+      error =
+        if kind == :error, do: Exception.normalize(kind, reason, __STACKTRACE__), else: reason
+
+      finish(observers, %CallOutcome{
+        status_code: 0,
+        headers: nil,
+        error: error,
+        duration: %Duration{}
+      })
+
+      :erlang.raise(kind, reason, __STACKTRACE__)
   end
 
   @doc false

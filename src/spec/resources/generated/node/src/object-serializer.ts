@@ -361,6 +361,22 @@ export function isTemporalValue(value: unknown, kind?: string): boolean {
 }
 
 /**
+ * Whether an object is a primitive of the schema, which a form field writes as plain text: a date, a
+ * Temporal value, an exact decimal or a secret. A model, map or array is not, and is written as JSON.
+ *
+ * @param value the object to test
+ * @returns true when the value has a plain text form
+ */
+export function isScalarObject(value: unknown): boolean {
+  return (
+    value instanceof Date ||
+    isTemporalValue(value) ||
+    isDecimal(value) ||
+    value instanceof SecretString
+  );
+}
+
+/**
  * Total nanoseconds in a `Temporal.Duration` as an exact BigInt.
  *
  * Avoids `Duration.prototype.total()` (which returns a `number` and loses

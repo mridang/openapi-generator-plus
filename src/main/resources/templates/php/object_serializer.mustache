@@ -799,7 +799,7 @@ class ObjectSerializer
 
     /**
      * Whether a value is a primitive that {@see stringify()} renders as plain
-     * text: a scalar, a date-time, a duration, a uuid or a backed enum. Models,
+     * text: a scalar, a decimal, a secret, a date-time, a duration, a uuid or a backed enum. Models,
      * maps and lists are not primitives.
      */
     public static function isPrimitiveValue(mixed $value): bool
@@ -808,6 +808,8 @@ class ObjectSerializer
             || $value instanceof \DateTimeInterface
             || $value instanceof \DateInterval
             || $value instanceof \UnitEnum
+            || $value instanceof BigDecimal
+            || $value instanceof {{secretTypeName}}
             || $value instanceof \Symfony\Component\Uid\Uuid;
     }
 

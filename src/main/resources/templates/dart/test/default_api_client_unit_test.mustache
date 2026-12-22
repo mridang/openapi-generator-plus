@@ -3873,6 +3873,23 @@ void main() {
       }
     });
 
+    test('a multipart part that cannot be serialized raises the serialization error and sends nothing', tags: ['serializationwire511'], () async {
+      var requests = 0;
+      final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .httpClient(MockClient((_) async {
+                requests++;
+                return http.Response('', 204);
+              }))
+              .build());
+
+      await expectLater(
+          client.sendRequest('POST', 'http://example.com/upload', {},
+              {'meta': {'v': double.nan}}),
+          throwsA(isA<SerializationException>()));
+      expect(requests, equals(0));
+    });
+
     test('multipart primitive parts are plain text and only models are json', tags: ['serializationwire048'], () async {
       String body = '';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);

@@ -706,6 +706,13 @@ mod tests {
             .expect("the failure")
             .expect_err("line 2 is too long");
         assert!(failure.is::<SerializationException>());
+        assert!(
+            failure.to_string().contains(
+                "Line 2 of the JSON Lines response is too long: A line is longer than 10 bytes"
+            ),
+            "{}",
+            failure
+        );
         assert!(lines.next().await.is_none());
 
         let (opener, _) = script(vec![Connection::Text(
@@ -719,6 +726,13 @@ mod tests {
             .expect("the failure")
             .expect_err("the event is too long");
         assert!(failure.is::<SerializationException>());
+        assert!(
+            failure
+                .to_string()
+                .contains("An event of the stream is too long: A line is longer than 10 bytes"),
+            "{}",
+            failure
+        );
         assert!(events.next().await.is_none());
     }
 

@@ -24,7 +24,7 @@ import { ApiStreamResponse } from "./api-stream-response.js";
 import { ResponseHeaders } from "./response-headers.js";
 import { BodySource } from "./body-source.js";
 import type { OpenedBody } from "./body-source.js";
-import { ObjectSerializer, isTemporalValue } from "./object-serializer.js";
+import { ObjectSerializer, isScalarObject } from "./object-serializer.js";
 import { TransportOptions, type ContentDecoder } from "./transport-options.js";
 import { systemClock, type Clock } from "./clock.js";
 import {
@@ -2259,8 +2259,7 @@ export abstract class AbstractApiClient implements ApiClient {
         utf8Bytes("\r\n"),
       ];
     }
-    const isScalarObject = value instanceof Date || isTemporalValue(value);
-    if (typeof value === "object" && value !== null && !isScalarObject) {
+    if (typeof value === "object" && value !== null && !isScalarObject(value)) {
       const json = ObjectSerializer.serialize(value);
       return [
         utf8Bytes(
@@ -2377,11 +2376,10 @@ export abstract class AbstractApiClient implements ApiClient {
         BodySource.fromFactory(() => value.stream(), value.size),
       );
     }
-    /* A date, date-time, time or duration is a primitive in the schema, so
+    /* A date, date-time, time, duration or decimal is a primitive in the schema, so
      * it is a plain text part in its canonical stringify form; only a
      * model, map or array is a JSON part. */
-    const isScalarObject = value instanceof Date || isTemporalValue(value);
-    if (typeof value === "object" && value !== null && !isScalarObject) {
+    if (typeof value === "object" && value !== null && !isScalarObject(value)) {
       AbstractApiClient.assertNoControlChars(name, "multipart field name");
       const escapedName = name.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
       /*

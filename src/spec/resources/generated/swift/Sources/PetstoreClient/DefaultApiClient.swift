@@ -1385,12 +1385,11 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
        * ObjC NSInvalidArgumentException that `try?` cannot catch. Routing
        * through ObjectSerializer.serialize mirrors BaseApi.appendMultipartField
        * and keeps both multipart builders agreeing on date encoding. */
-      if let json = try? ObjectSerializer.serialize(value) {
-        body.append(
-          Data(
-            "\(separator)\"\(safeName)\"\(crlf)Content-Type: application/json\(crlf)\(crlf)\(json)\(crlf)"
-              .utf8))
-      }
+      let json = try ObjectSerializer.serialize(value)
+      body.append(
+        Data(
+          "\(separator)\"\(safeName)\"\(crlf)Content-Type: application/json\(crlf)\(crlf)\(json)\(crlf)"
+            .utf8))
     }
   }
 

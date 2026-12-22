@@ -102,7 +102,13 @@ class _ChainedHook:
     def start(self, info: CallInfo, headers: Dict[str, str]) -> Optional[CallObserver]:
         observers: List[CallObserver] = []
         for hook in self._hooks:
-            observer = hook.start(info, headers)
+            try:
+                observer = hook.start(info, headers)
+            except BaseException as failure:
+                # The hooks that already started learn that the call was refused. It
+                # never began, so its duration is zero (D141).
+                _ChainedObserver(observers).finish(CallOutcome(0, None, failure, timedelta()))
+                raise
             if observer is not None:
                 observers.append(observer)
         return _ChainedObserver(observers)

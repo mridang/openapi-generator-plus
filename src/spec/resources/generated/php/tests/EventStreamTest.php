@@ -188,7 +188,7 @@ test('a JSON Lines line that does not decode raises a serialization error naming
         }
         test()->fail('Expected the bad line to raise');
     } catch (SerializationException $failure) {
-        expect($failure->getMessage())->toContain('Line 3');
+        expect($failure->getMessage())->toContain('Line 3 of the JSON Lines response does not decode: ');
     }
 
     expect($seen)->toBe([1, 2]);
@@ -218,7 +218,7 @@ test('a JSON sequence record that does not decode names its record number and en
         }
         test()->fail('Expected the bad record to raise');
     } catch (SerializationException $failure) {
-        expect($failure->getMessage())->toContain('Record 3');
+        expect($failure->getMessage())->toContain('Record 3 of the JSON sequence response does not decode: ');
     }
 
     expect($seen)->toBe([1, 2]);
@@ -289,13 +289,18 @@ test('a line or event longer than the limit raises a serialization error and end
     expect($lines->current())->toBe('ok');
     expect(function () use ($lines): void {
         $lines->next();
-    })->toThrow(SerializationException::class);
+    })->toThrow(static function (SerializationException $failure): void {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        expect($failure->getMessage())->toContain('Line 2 of the JSON Lines response is too long: A line is longer than 10 bytes');
+    });
     expect($lines->valid())->toBeFalse();
 
     $ids = [];
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $events = openEvents(scriptedOpener(["data: " . str_repeat('y', 50) . "\n\n"], $ids), new StreamOptions(reconnectDelay: 1, maxEventBytes: 10));
-    expect(fn (): array => eventData($events))->toThrow(SerializationException::class);
+    expect(fn (): array => eventData($events))->toThrow(static function (SerializationException $failure): void {
+        expect($failure->getMessage())->toContain('An event of the stream is too long: A line is longer than 10 bytes');
+    });
 })->group('streaming005');
 
 test('an SSE stream yields the id event data and retry of each event with message as default', function (): void {

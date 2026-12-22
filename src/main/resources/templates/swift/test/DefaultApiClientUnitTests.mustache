@@ -630,6 +630,48 @@ import FoundationNetworking
             "expected UTF-8 bytes for é in the multipart body")
     }
 
+    // bhv: serializationwire510
+    @Test("a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part")
+    func testAMultipartDecimalAndSecretAreTextPartsAListOfIntegersRepeatsItsPartAndAMapIsOneJsonPart() throws {
+        let form: [String: Any] = [
+            "price": try #require(ExactDecimal(string: "12.5")),
+            "code": {{secretTypeName}}("abc"),
+            "sizes": [1, 300],
+            "labels": ["a": 1],
+        ]
+        let bodies = [
+            try DefaultApiClient.buildMultipartBody(form, boundary: "b"),
+            try BaseApi.buildMultipartBody(form, boundary: "b"),
+        ]
+        for body in bodies.map({ String(data: $0, encoding: .utf8) ?? "" }) {
+            #expect(body.contains("Content-Disposition: form-data; name=\"price\"\r\n\r\n12.5\r\n"))
+            #expect(body.contains("Content-Disposition: form-data; name=\"code\"\r\n\r\nabc\r\n"))
+            #expect(body.contains("Content-Disposition: form-data; name=\"sizes\"\r\n\r\n1\r\n"))
+            #expect(body.contains("Content-Disposition: form-data; name=\"sizes\"\r\n\r\n300\r\n"))
+            #expect(
+                body.contains(
+                    "Content-Disposition: form-data; name=\"labels\"\r\nContent-Type: application/json\r\n\r\n{\"a\":1}\r\n"))
+        }
+    }
+
+    // bhv: serializationwire511
+    @Test("a multipart part that cannot be serialized raises the serialization error and sends nothing")
+    func testAMultipartPartThatCannotBeSerializedRaisesTheSerializationErrorAndSendsNothing() async throws {
+        var requests = 0
+        let (client, origin) = try makeClient { _ in
+            requests += 1
+            return (Data(), 204, [:])
+        }
+        let form: [String: Any] = ["meta": ["v": Double.nan]]
+        await #expect(throws: SerializationException.self) {
+            _ = try await client.sendRequest(method: "POST", url: origin + "/upload", headers: [:], body: form)
+        }
+        #expect(throws: SerializationException.self) {
+            _ = try BaseApi.buildMultipartBody(form, boundary: "b")
+        }
+        #expect(requests == 0)
+    }
+
     /* Every primitive is a plain text part in its canonical stringify form
      * with no part Content-Type; only a model is an application/json part. */
     // bhv: serializationwire048

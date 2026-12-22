@@ -13,6 +13,8 @@ defmodule PetstoreClient.CallHookTest do
     def start(_info, headers, opts) do
       send(opts.pid, {:started, opts.name})
 
+      if opts[:start_raises], do: raise(opts.start_raises)
+
       if opts[:nothing] do
         nil
       else
@@ -25,8 +27,9 @@ defmodule PetstoreClient.CallHookTest do
     end
 
     @impl true
-    def finish(opts, _outcome) do
+    def finish(opts, outcome) do
       send(opts.pid, {:finished, opts.name})
+      if opts[:watch], do: send(opts.pid, {:outcome, outcome})
 
       if opts[:finish_raises], do: raise("finish failed")
     end
@@ -70,6 +73,33 @@ defmodule PetstoreClient.CallHookTest do
       })
 
     assert events() == [finished: :b, finished: :a]
+  end
+
+  @tag bhv: "hooks022"
+  test "a later hook that refuses the call finishes the observers already started and the caller gets its error" do
+    refusal = RuntimeError.exception("refused")
+
+    chained =
+      PetstoreClient.CallHook.chain([
+        hook(:a),
+        hook(:b, %{watch: true}),
+        hook(:refusing, %{start_raises: refusal}),
+        hook(:c)
+      ])
+
+    assert_raise RuntimeError, "refused", fn ->
+      PetstoreClient.CallHook.start_one(chained, info(), %{})
+    end
+
+    assert_received {:outcome,
+                     %PetstoreClient.CallOutcome{
+                       status_code: 0,
+                       headers: nil,
+                       error: ^refusal,
+                       duration: %Duration{second: 0}
+                     }}
+
+    assert events() == [started: :a, started: :b, started: :refusing, finished: :b, finished: :a]
   end
 
   @tag bhv: "langelixir042"

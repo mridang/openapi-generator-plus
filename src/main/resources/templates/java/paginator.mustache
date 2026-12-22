@@ -369,7 +369,7 @@ public final class Paginator<T, C> implements Iterable<T> {
             B body = result.data();
             List<T> list = body == null ? null : items.apply(body);
             String link = nextOf.apply(result);
-            if (link == null) {
+            if (link == null || link.isBlank()) {
                 done = true;
             } else {
                 /* The page itself is good: it is delivered, and the next read raises. */

@@ -147,7 +147,7 @@ describe('the line splitter and the JSON Lines stream', () => {
     const failure = await stream.next().catch((error: unknown) => error);
 
     expect(failure).toBeInstanceOf(SerializationException);
-    expect((failure as SerializationException).message).toContain('Line 3');
+    expect((failure as SerializationException).message).toContain('Line 3 of the JSON Lines response does not decode: ');
     expect((await stream.next()).done).toBe(true);
   });
 
@@ -175,7 +175,7 @@ describe('the line splitter and the JSON Lines stream', () => {
     const failure = await stream.next().catch((error: unknown) => error);
 
     expect(failure).toBeInstanceOf(SerializationException);
-    expect((failure as SerializationException).message).toContain('Record 3');
+    expect((failure as SerializationException).message).toContain('Record 3 of the JSON sequence response does not decode: ');
     expect((await stream.next()).done).toBe(true);
   });
 
@@ -235,11 +235,15 @@ describe('the line splitter and the JSON Lines stream', () => {
   test('a line or event longer than the limit raises a serialization error and ends the stream', async () => {
     const lineStream = new JsonLinesStream<string>(bytes(`ok\n${'x'.repeat(50)}\nlater\n`), (line) => line, 10, 'GET', '/items');
     expect((await lineStream.next()).value).toBe('ok');
-    await expect(lineStream.next()).rejects.toBeInstanceOf(SerializationException);
+    const longLine: unknown = await lineStream.next().catch((error: unknown) => error);
+    expect(longLine).toBeInstanceOf(SerializationException);
+    expect((longLine as SerializationException).message).toContain('Line 2 of the JSON Lines response is too long: A line is longer than 10 bytes');
     expect((await lineStream.next()).done).toBe(true);
 
     const events = await sse(new Script(`data: ${'y'.repeat(50)}\n\n`), { maxEventBytes: 10 });
-    await expect(events.next()).rejects.toBeInstanceOf(SerializationException);
+    const longEvent: unknown = await events.next().catch((error: unknown) => error);
+    expect(longEvent).toBeInstanceOf(SerializationException);
+    expect((longEvent as SerializationException).message).toContain('An event of the stream is too long: A line is longer than 10 bytes');
     expect((await events.next()).done).toBe(true);
   });
 });
