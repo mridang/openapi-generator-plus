@@ -4,7 +4,7 @@ defmodule {{moduleName}}.ClientTest do
 
   @tag bhv: "lifecycle012"
   test "construct with authenticator only" do
-    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "test-token")
+    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "test-token")
 
     client = {{moduleName}}.{{clientClassName}}.new(authenticator)
 
@@ -13,7 +13,7 @@ defmodule {{moduleName}}.ClientTest do
 
   @tag bhv: "lifecycle010"
   test "construct with authenticator and nil transport options" do
-    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "test-token")
+    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "test-token")
 
     client = {{moduleName}}.{{clientClassName}}.new(authenticator, nil)
 
@@ -22,7 +22,7 @@ defmodule {{moduleName}}.ClientTest do
 
   @tag bhv: "lifecycle011"
   test "construct with authenticator and transport options" do
-    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "test-token")
+    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "test-token")
     transport = {{moduleName}}.TransportOptions.new()
 
     client = {{moduleName}}.{{clientClassName}}.new(authenticator, transport)
@@ -40,7 +40,7 @@ defmodule {{moduleName}}.ClientTest do
     end
 
     transport = {{moduleName}}.TransportOptions.new(req_options: [adapter: adapter])
-    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "test-token")
+    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "test-token")
     client = {{moduleName}}.{{clientClassName}}.new(authenticator, transport)
 
     assert {:ok, _result} = call_through(client).()
@@ -51,7 +51,7 @@ defmodule {{moduleName}}.ClientTest do
   test "closing a client releases its transport and its authenticators token manager" do
     authenticator =
       {{moduleName}}.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.new(
-        "{{{basePath}}}",
+        "{{{basePathLiteral}}}",
         "id",
         "secret",
         "https://auth.example.com/token",
@@ -91,7 +91,7 @@ defmodule {{moduleName}}.ClientTest do
       Process.sleep(20_000)
     end)
 
-    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "test-token")
+    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "test-token")
     client = {{moduleName}}.{{clientClassName}}.new(authenticator)
     url = "http://127.0.0.1:#{port}/items/events"
     open = {{moduleName}}.DefaultApiClient.send_streaming(client.api_client, :get, url, %{}, nil)
@@ -111,7 +111,7 @@ defmodule {{moduleName}}.ClientTest do
 
   @tag bhv: "langelixir021"
   test "closing a client works when its authenticator holds no resources to release" do
-    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "test-token")
+    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "test-token")
     client = {{moduleName}}.{{clientClassName}}.new(authenticator)
 
     assert {{moduleName}}.{{clientClassName}}.close(client) == :ok
@@ -249,7 +249,7 @@ defmodule {{moduleName}}.ClientTest do
     System.put_env(name, "env-token")
     on_exit(fn -> System.delete_env(name) end)
 
-    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "passed-token")
+    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "passed-token")
     client = {{moduleName}}.{{clientClassName}}.new(authenticator)
 
     assert {{moduleName}}.Auth.BearerAuthenticator.auth_headers(client.authenticator)["Authorization"] == "Bearer passed-token"
@@ -368,7 +368,7 @@ defmodule {{moduleName}}.ClientTest do
 {{#decided.clientWhen.hasClientSchemes}}
   @tag bhv: "lifecycle015"
   test "takes one optional keyword credential per security scheme named after it" do
-    credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "scheme-token")
+    credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "scheme-token")
 
     client = {{moduleName}}.{{clientClassName}}.new(nil, nil, {{elixirFirstSchemeName}}: credential)
 
@@ -396,7 +396,7 @@ defmodule {{moduleName}}.ClientTest do
 
   @tag bhv: "langelixir022"
   test "a credential keyed to a name that is not a declared security scheme is refused" do
-    credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "scheme-token")
+    credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "scheme-token")
 
     assert_raise ArgumentError, ~r/unknown keys \[:no_such_scheme\]/, fn ->
       {{moduleName}}.{{clientClassName}}.new(credential, nil, no_such_scheme: credential)
@@ -422,7 +422,7 @@ defmodule {{moduleName}}.ClientTest do
   test "leaving the languages scoped disposal construct closes the client and its transport" do
     authenticator =
       {{moduleName}}.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.new(
-        "{{{basePath}}}",
+        "{{{basePathLiteral}}}",
         "id",
         "secret",
         "https://auth.example.com/token",
@@ -478,14 +478,14 @@ defmodule {{moduleName}}.ClientTest do
   test "api key header rejects crlf and non ascii" do
     for key <- ["abc\r", "abc\n", "kéy"] do
       assert_raise ArgumentError, fn ->
-        {{moduleName}}.Auth.ApiKeyAuthenticator.new("{{{basePath}}}", "X-Api-Key", key, :header)
+        {{moduleName}}.Auth.ApiKeyAuthenticator.new("{{{basePathLiteral}}}", "X-Api-Key", key, :header)
       end
     end
   end
 
   @tag bhv: "lifecycle003"
   test "api key query accepts non ascii" do
-    authenticator = {{moduleName}}.Auth.ApiKeyAuthenticator.new("{{{basePath}}}", "api_key", "kéy ñ", :query)
+    authenticator = {{moduleName}}.Auth.ApiKeyAuthenticator.new("{{{basePathLiteral}}}", "api_key", "kéy ñ", :query)
 
     assert {{moduleName}}.Auth.ApiKeyAuthenticator.query_params(authenticator) == %{"api_key" => "kéy ñ"}
   end
@@ -506,7 +506,7 @@ defmodule {{moduleName}}.ClientTest do
   test "with Token takes a token provider instead of a token" do
     {:ok, counter} = Agent.start_link(fn -> 0 end)
     provider = fn -> "t" <> Integer.to_string(Agent.get_and_update(counter, fn n -> {n + 1, n + 1} end)) end
-    client = {{moduleName}}.{{clientClassName}}.new({{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", provider))
+    client = {{moduleName}}.{{clientClassName}}.new({{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", provider))
 
     assert {{moduleName}}.Auth.BearerAuthenticator.auth_headers(client.authenticator)["Authorization"] == "Bearer t1"
     assert {{moduleName}}.Auth.BearerAuthenticator.auth_headers(client.authenticator)["Authorization"] == "Bearer t2"
@@ -515,11 +515,11 @@ defmodule {{moduleName}}.ClientTest do
   @tag bhv: "lifecycle006"
   test "the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230" do
     assert_raise ArgumentError, fn ->
-      {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "tok\r\nInjected: yes")
+      {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "tok\r\nInjected: yes")
     end
 
     assert_raise ArgumentError, fn ->
-      {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "ñoño")
+      {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "ñoño")
     end
   end
 
@@ -529,11 +529,11 @@ defmodule {{moduleName}}.ClientTest do
     # bare "Authorization: Bearer " header, sending the request
     # unauthenticated, so new/2 must reject it.
     assert_raise ArgumentError, fn ->
-      {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "")
+      {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "")
     end
 
     assert_raise ArgumentError, fn ->
-      {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "   ")
+      {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "   ")
     end
   end
 
@@ -543,15 +543,15 @@ defmodule {{moduleName}}.ClientTest do
     # to prevent header injection (\r\n) and silent UTF-8 mangling that
     # varies per HTTP lib.
     assert_raise ArgumentError, fn ->
-      {{moduleName}}.Auth.ApiKeyAuthenticator.new("{{{basePath}}}", "X-Api-Key", "abc\r\nInjected: yes", :header)
+      {{moduleName}}.Auth.ApiKeyAuthenticator.new("{{{basePathLiteral}}}", "X-Api-Key", "abc\r\nInjected: yes", :header)
     end
 
     assert_raise ArgumentError, fn ->
-      {{moduleName}}.Auth.ApiKeyAuthenticator.new("{{{basePath}}}", "X-Api-Key", "kéy", :header)
+      {{moduleName}}.Auth.ApiKeyAuthenticator.new("{{{basePathLiteral}}}", "X-Api-Key", "kéy", :header)
     end
 
     # Non-header locations accept arbitrary chars.
-    query_auth = {{moduleName}}.Auth.ApiKeyAuthenticator.new("{{{basePath}}}", "api_key", "kéy", :query)
+    query_auth = {{moduleName}}.Auth.ApiKeyAuthenticator.new("{{{basePathLiteral}}}", "api_key", "kéy", :query)
     assert {{moduleName}}.Auth.ApiKeyAuthenticator.query_params(query_auth) == %{"api_key" => "kéy"}
   end
 
@@ -625,7 +625,7 @@ defmodule {{moduleName}}.ClientTest do
 
   @tag bhv: "lifecycle001"
   test "api groups are accessible" do
-    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "test-token")
+    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "test-token")
 
     client = {{moduleName}}.{{clientClassName}}.new(authenticator)
 
@@ -637,7 +637,7 @@ defmodule {{moduleName}}.ClientTest do
   test "a credential that sends HTTP requests uses the clients transport" do
     authenticator =
       {{moduleName}}.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.new(
-        "{{{basePath}}}",
+        "{{{basePathLiteral}}}",
         "id",
         "secret",
         "https://auth.example.com/token",
@@ -659,7 +659,7 @@ defmodule {{moduleName}}.ClientTest do
     end
 
     transport = {{moduleName}}.TransportOptions.new(req_options: [adapter: adapter])
-    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "default-token")
+    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "default-token")
     client = {{moduleName}}.{{clientClassName}}.new(authenticator, transport)
     state = %{
       api_client: client.api_client,
@@ -682,7 +682,7 @@ defmodule {{moduleName}}.ClientTest do
     end
 
     transport = {{moduleName}}.TransportOptions.new(req_options: [adapter: adapter])
-    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", fn -> "provider-token" end)
+    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", fn -> "provider-token" end)
     client = {{moduleName}}.{{clientClassName}}.new(authenticator, transport)
     state = %{
       api_client: client.api_client,
@@ -698,7 +698,7 @@ defmodule {{moduleName}}.ClientTest do
   @tag bhv: "misc067"
   test "when a token provider raises an error the request fails with that same error" do
     authenticator =
-      {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", fn -> raise RuntimeError, "vault unavailable" end)
+      {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", fn -> raise RuntimeError, "vault unavailable" end)
 
     assert_raise RuntimeError, "vault unavailable", fn ->
       {{moduleName}}.Auth.BearerAuthenticator.auth_headers(authenticator)
@@ -708,12 +708,12 @@ defmodule {{moduleName}}.ClientTest do
 {{#decided.clientWhen.hasClientSchemes}}
   @tag bhv: "misc065"
   test "scheme credentials are copied when the API is built so later map changes do not reach it" do
-    credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "first-token")
+    credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "first-token")
 
     client =
       {{moduleName}}.{{clientClassName}}.new(nil, nil, {{elixirFirstSchemeName}}: credential)
 
-    credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "second-token")
+    credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "second-token")
 
     assert {{moduleName}}.Auth.BearerAuthenticator.auth_headers(client.schemes["{{{elixirFirstSchemeId}}}"])["Authorization"] == "Bearer first-token"
     assert credential != client.schemes["{{{elixirFirstSchemeId}}}"]
@@ -725,7 +725,7 @@ defmodule {{moduleName}}.ClientTest do
   test "a client level credential that needs the HTTP transport receives the clients own transport" do
     authenticator =
       {{moduleName}}.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.new(
-        "{{{basePath}}}",
+        "{{{basePathLiteral}}}",
         "id",
         "secret",
         "https://auth.example.com/token",
@@ -740,8 +740,8 @@ defmodule {{moduleName}}.ClientTest do
 {{#decided.clientWhen.hasClientSchemes}}
   @tag bhv: "misc072"
   test "each API group of a client holds the default and scheme credentials it was built with" do
-    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "default-token")
-    credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "scheme-token")
+    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "default-token")
+    credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "scheme-token")
 
     client =
       {{moduleName}}.{{clientClassName}}.new(authenticator, nil, {{elixirFirstSchemeName}}: credential)
@@ -756,7 +756,7 @@ defmodule {{moduleName}}.ClientTest do
 
   @tag bhv: "misc075"
   test "a credential keyed to a scheme the API does not declare is refused when the client is built" do
-    credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "scheme-token")
+    credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "scheme-token")
 
     assert_raise ArgumentError, ~r/unknown keys \[:undeclared_scheme\]/, fn ->
       {{moduleName}}.{{clientClassName}}.new(credential, nil, undeclared_scheme: credential)
@@ -824,7 +824,7 @@ defmodule {{moduleName}}.ClientTest do
 
   @tag bhv: "langelixir024"
   test "a call hook set on the client reaches the configuration of every API module" do
-    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "test-token")
+    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "test-token")
     hook = {{moduleName}}.CallHook.chain([])
 
     client = {{moduleName}}.{{clientClassName}}.new(authenticator, nil, [], call_hook: hook)

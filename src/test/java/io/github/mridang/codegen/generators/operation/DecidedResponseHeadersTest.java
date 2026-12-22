@@ -92,6 +92,18 @@ class DecidedResponseHeadersTest {
     }
 
     @Test
+    void theNameIsWrittenTheWayTheLanguageEscapesALiteralAndADoc() {
+        final Header header = decide(SetCookie.NONE, response(true, scalar("X-R&D's", Kind.STRING)))
+                .withLiteralSpelling(text -> text.replace("'", "\\'"))
+                .withDocBlock(text -> "<" + text + ">")
+                .headers().get(0);
+        assertEquals("X-R&D\\'s", header.wireLiteral());
+        assertEquals("x-r&d\\'s", header.lowerLiteral());
+        assertEquals("<X-R&D's>", header.headerNameDoc());
+        assertEquals("X-R&D's", header.wireName());
+    }
+
+    @Test
     void anOperationWithoutDeclaredHeadersHasNone() {
         assertFalse(decide(SetCookie.NONE, response(false, scalar("X-Error", Kind.STRING))).present());
         assertFalse(DecidedResponseHeaders.of(new CodegenOperation(), "Read", dialect(SetCookie.NONE)).present());

@@ -1073,7 +1073,7 @@ class StoreApi(BaseApi):
             "{" + "orderId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "orderId", order_id, "path", "Int64", None, "simple", False
+                    "orderId", order_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -1759,7 +1759,7 @@ class StoreApi(BaseApi):
             "{" + "accountId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "accountId", account_id, "path", "StrictStr", None, "simple", False
+                    "accountId", account_id, "path", "string", None, "simple", False
                 )
             ),
         )
@@ -1767,7 +1767,7 @@ class StoreApi(BaseApi):
             "{" + "path" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "path", path, "path", "StrictStr", None, "simple", False
+                    "path", path, "path", "string", None, "simple", False
                 )
             ),
         )
@@ -1781,7 +1781,7 @@ class StoreApi(BaseApi):
                             "accountId",
                             options.account_id2,
                             "query",
-                            "StrictStr",
+                            "string",
                             None,
                             "form",
                             True,
@@ -1928,7 +1928,7 @@ class StoreApi(BaseApi):
             "{" + "memoId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "memoId", memo_id, "path", "StrictStr", None, "simple", False
+                    "memoId", memo_id, "path", "string", None, "simple", False
                 )
             ),
         )
@@ -2056,7 +2056,7 @@ class StoreApi(BaseApi):
                             "address4",
                             options.address4,
                             "query",
-                            "Ipv4Address",
+                            "string",
                             None,
                             "form",
                             True,
@@ -2074,7 +2074,7 @@ class StoreApi(BaseApi):
                             "delay",
                             options.delay,
                             "query",
-                            "ProtobufDuration",
+                            "string",
                             None,
                             "form",
                             True,
@@ -2092,7 +2092,7 @@ class StoreApi(BaseApi):
                             "amount",
                             options.amount,
                             "query",
-                            "JsonNumber",
+                            "number",
                             None,
                             "form",
                             True,
@@ -2110,7 +2110,7 @@ class StoreApi(BaseApi):
                             "wait",
                             options.wait,
                             "query",
-                            "StrictBool",
+                            "boolean",
                             None,
                             "form",
                             True,
@@ -2128,7 +2128,7 @@ class StoreApi(BaseApi):
                             "toString",
                             options.to_string,
                             "query",
-                            "StrictBool",
+                            "boolean",
                             None,
                             "form",
                             True,
@@ -2144,7 +2144,7 @@ class StoreApi(BaseApi):
                     "X-Address6",
                     options.x_address6,
                     "header",
-                    "Ipv6Address",
+                    "string",
                     None,
                     "simple",
                     False,
@@ -2221,7 +2221,7 @@ class StoreApi(BaseApi):
             "{" + "orderId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "orderId", order_id, "path", "Int64", None, "simple", False
+                    "orderId", order_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -2307,7 +2307,7 @@ class StoreApi(BaseApi):
                     "trackingId",
                     tracking_id,
                     "path",
-                    "uuid.UUID",
+                    "uuid",
                     None,
                     "simple",
                     False,
@@ -2324,7 +2324,7 @@ class StoreApi(BaseApi):
                             "sessionId",
                             options.session_id,
                             "query",
-                            "uuid.UUID",
+                            "uuid",
                             None,
                             "form",
                             True,
@@ -2342,7 +2342,7 @@ class StoreApi(BaseApi):
                             "since",
                             options.since,
                             "query",
-                            "AwareDatetime",
+                            "string",
                             None,
                             "form",
                             True,
@@ -2415,7 +2415,7 @@ class StoreApi(BaseApi):
                             "asOf",
                             options.as_of,
                             "query",
-                            "AwareDatetime",
+                            "string",
                             None,
                             "form",
                             True,
@@ -2720,7 +2720,7 @@ class StoreApi(BaseApi):
             "{" + "quote" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "quote", quote, "path", "StrictStr", None, "simple", False
+                    "quote", quote, "path", "string", None, "simple", False
                 )
             ),
         )
@@ -2794,7 +2794,7 @@ class StoreApi(BaseApi):
             "{" + "memoId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "memoId", memo_id, "path", "StrictStr", None, "simple", False
+                    "memoId", memo_id, "path", "string", None, "simple", False
                 )
             ),
         )
@@ -2923,7 +2923,7 @@ class StoreApi(BaseApi):
                             "passphrase",
                             options.passphrase,
                             "query",
-                            "SecretString",
+                            "string",
                             None,
                             "form",
                             True,
@@ -2939,7 +2939,7 @@ class StoreApi(BaseApi):
                     "X-Account-Pin",
                     options.x_account_pin,
                     "header",
-                    "SecretString",
+                    "string",
                     None,
                     "simple",
                     False,
@@ -3005,7 +3005,7 @@ class StoreApi(BaseApi):
             "{" + "memoId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "memoId", memo_id, "path", "StrictStr", None, "simple", False
+                    "memoId", memo_id, "path", "string", None, "simple", False
                 )
             ),
         )
@@ -3100,7 +3100,7 @@ class StoreApi(BaseApi):
             "{" + "memoId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "memoId", memo_id, "path", "StrictStr", None, "simple", False
+                    "memoId", memo_id, "path", "string", None, "simple", False
                 )
             ),
         )
@@ -3374,7 +3374,7 @@ class StoreApi(BaseApi):
                             "labels",
                             options.labels,
                             "query",
-                            "Set[StrictStr]",
+                            "array",
                             "multi",
                             "form",
                             True,
@@ -3392,7 +3392,7 @@ class StoreApi(BaseApi):
                             "at",
                             options.at,
                             "query",
-                            "datetime.time",
+                            "time",
                             None,
                             "form",
                             True,
@@ -3542,7 +3542,7 @@ class StoreApi(BaseApi):
                     "X-Ticket-Channel",
                     options.x_ticket_channel,
                     "header",
-                    "StrictStr",
+                    "string",
                     None,
                     "simple",
                     False,
@@ -3668,7 +3668,7 @@ class StoreApi(BaseApi):
                     "ticketCode",
                     ticket_code,
                     "path",
-                    "StrictStr",
+                    "string",
                     None,
                     "simple",
                     False,
@@ -3737,7 +3737,7 @@ class StoreApi(BaseApi):
             "{" + "memoId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "memoId", memo_id, "path", "StrictStr", None, "simple", False
+                    "memoId", memo_id, "path", "string", None, "simple", False
                 )
             ),
         )
@@ -3845,7 +3845,7 @@ class StoreApi(BaseApi):
                             "status",
                             options.status,
                             "query",
-                            "StrictStr",
+                            "string",
                             None,
                             "form",
                             True,

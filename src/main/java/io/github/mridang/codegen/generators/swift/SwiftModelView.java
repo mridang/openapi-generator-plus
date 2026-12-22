@@ -355,10 +355,10 @@ public final class SwiftModelView {
         final boolean defaulted = OptionalBlock.isSet(fallback);
         final List<Map<String, Object>> cases = new ArrayList<>();
         for (final var mapping : d.allMapping()) {
-            cases.add(Map.of("value", mapping.value(), "typeName", mapping.typeName()));
+            cases.add(Map.of("valueLiteral", mapping.valueLiteral(), "typeName", mapping.typeName()));
         }
         return List.of(Map.of(
-                "discriminatorName", Objects.toString(d.discriminator(), ""),
+                "discriminatorLiteral", d.discriminatorLiteral(),
                 "discriminatorMapping", cases,
                 "defaults", OptionalBlock.of(defaulted ? fallback : null),
                 "discriminatorOptional", defaulted ? "?" : "",

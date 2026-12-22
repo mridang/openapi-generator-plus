@@ -420,7 +420,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'orderId',
             $orderId,
             'path',
-            'int',
+            'integer',
             null,
             'simple',
             false,
@@ -1806,7 +1806,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 'delay',
                 $options->delay,
                 'query',
-                '\DateInterval',
+                'string',
                 null,
                 'form',
                 true,
@@ -1818,7 +1818,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 'amount',
                 $options->amount,
                 'query',
-                \Brick\Math\BigDecimal::class,
+                'number',
                 null,
                 'form',
                 true,
@@ -1829,7 +1829,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 'wait',
                 $options->wait,
                 'query',
-                'bool',
+                'boolean',
                 null,
                 'form',
                 true,
@@ -1840,7 +1840,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 'toString',
                 $options->toString,
                 'query',
-                'bool',
+                'boolean',
                 null,
                 'form',
                 true,
@@ -1940,7 +1940,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'orderId',
             $orderId,
             'path',
-            'int',
+            'integer',
             null,
             'simple',
             false,
@@ -2039,7 +2039,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'trackingId',
             $trackingId,
             'path',
-            \Symfony\Component\Uid\Uuid::class,
+            'uuid',
             null,
             'simple',
             false,
@@ -2065,12 +2065,12 @@ class StoreApi extends BaseApi implements StoreApiInterface
          * object), so it is emitted unconditionally. An empty string is a
          * legitimate value and is sent as-is. */
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        $queryParams = ValueSerializer::putQueryParam($queryParams, 'sessionId', ValueSerializer::serializeStyled('sessionId', $options->sessionId, 'query', \Symfony\Component\Uid\Uuid::class, null, 'form', true));
+        $queryParams = ValueSerializer::putQueryParam($queryParams, 'sessionId', ValueSerializer::serializeStyled('sessionId', $options->sessionId, 'query', 'uuid', null, 'form', true));
         /* Required query param: always present (non-nullable on the Options
          * object), so it is emitted unconditionally. An empty string is a
          * legitimate value and is sent as-is. */
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        $queryParams = ValueSerializer::putQueryParam($queryParams, 'since', ValueSerializer::serializeStyled('since', $options->since, 'query', '\DateTime', null, 'form', true));
+        $queryParams = ValueSerializer::putQueryParam($queryParams, 'since', ValueSerializer::serializeStyled('since', $options->since, 'query', 'string', null, 'form', true));
         $headerParams = [];
         $requestBody = null;
 
@@ -2155,7 +2155,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 'asOf',
                 $options->asOf,
                 'query',
-                '\DateTime',
+                'string',
                 null,
                 'form',
                 true,
@@ -2835,7 +2835,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
          * object), so it is emitted unconditionally. An empty string is a
          * legitimate value and is sent as-is. */
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        $queryParams = ValueSerializer::putQueryParam($queryParams, 'passphrase', ValueSerializer::serializeStyled('passphrase', $options->passphrase, 'query', 'SecretString', null, 'form', true));
+        $queryParams = ValueSerializer::putQueryParam($queryParams, 'passphrase', ValueSerializer::serializeStyled('passphrase', $options->passphrase, 'query', 'string', null, 'form', true));
         $headerParams = [];
         if ($options->xAccountPin instanceof \PetstoreClient\SecretString) {
             /** @var string $headerValue */
@@ -2843,7 +2843,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 'X-Account-Pin',
                 $options->xAccountPin,
                 'header',
-                'SecretString',
+                'string',
                 null,
                 'simple',
                 false,
@@ -3392,7 +3392,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 'labels',
                 $options->labels,
                 'query',
-                \Ds\Set::class,
+                'array',
                 'multi',
                 'form',
                 true,
@@ -3404,7 +3404,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 'at',
                 $options->at,
                 'query',
-                '\DateTimeImmutable',
+                'time',
                 null,
                 'form',
                 true,

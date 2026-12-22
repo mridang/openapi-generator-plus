@@ -11,7 +11,7 @@ final class NodeSchemeArguments {
             .keyLiteral(name -> name)
             .scopes(BetterNodeCodegen::formatNodeScopes)
             .credential((field, names) -> BetterNodeCodegen.oauthArg(names, field))
-            .env((field, names) -> BetterNodeCodegen.quoteSingle(BetterNodeCodegen.envName(names, field)))
+            .env((field, names) -> NodeModelDescriptor.DESCRIPTOR.stringLiteral(BetterNodeCodegen.envName(names, field)))
             .kind(SchemeKind.BASIC, "host",
                     "resolveCredential(username, {env:username}, 'Basic auth username')",
                     "resolveCredential(password, {env:password}, 'Basic auth password')")

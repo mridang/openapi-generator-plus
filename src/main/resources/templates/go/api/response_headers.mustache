@@ -28,7 +28,7 @@ type {{className}} struct {
 }
 
 {{#goHeaders.all}}
-// {{varName}} returns the {{wireName}} response header, or nil when the response did not carry it.
+// {{varName}} returns the {{{headerNameDoc}}} response header, or nil when the response did not carry it.
 {{#descriptions}}
 //
 // {{{.}}}
@@ -53,7 +53,7 @@ func (h *{{className}}) {{varName}}() {{fieldType}} {
 func New{{className}}From(headers pkgerrors.ResponseHeaders) (*{{className}}, error) {
 	result := &{{className}}{}
 {{#goHeaders.all}}
-	if lines := headers.Values("{{lowerName}}"); lines != nil {
+	if lines := headers.Values("{{{lowerLiteral}}}"); lines != nil {
 {{#decided.when.isArray}}
 		var parts []string
 		for _, line := range lines {
@@ -81,7 +81,7 @@ func New{{className}}From(headers pkgerrors.ResponseHeaders) (*{{className}}, er
 		result.{{fieldName}} = values
 {{/decided.when.isArray}}
 {{#decided.unless.isArray}}
-		raw := headers.Get("{{lowerName}}")
+		raw := headers.Get("{{{lowerLiteral}}}")
 {{#when.textScalars}}
 		value := raw
 		result.{{fieldName}} = &value
@@ -100,7 +100,7 @@ func New{{className}}From(headers pkgerrors.ResponseHeaders) (*{{className}}, er
 }
 {{#goHeaders.parsed}}
 
-// parse{{className}}{{varName}} reads one {{kind}} value of the {{wireName}} header.
+// parse{{className}}{{varName}} reads one {{kind}} value of the {{{headerNameDoc}}} header.
 func parse{{className}}{{varName}}(raw string) ({{itemType}}, error) {
 {{#decided.when.isBoolean}}
 	switch raw {
@@ -109,33 +109,33 @@ func parse{{className}}{{varName}}(raw string) ({{itemType}}, error) {
 	case "false":
 		return false, nil
 	}
-	return false, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{wireName}}", "{{kind}}", raw), nil)
+	return false, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{{wireLiteral}}}", "{{kind}}", raw), nil)
 {{/decided.when.isBoolean}}
 {{#decided.when.isInteger}}
 	value, err := strconv.ParseInt(raw, 10, 32)
 	if err != nil {
-		return 0, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{wireName}}", "{{kind}}", raw), nil)
+		return 0, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{{wireLiteral}}}", "{{kind}}", raw), nil)
 	}
 	return int32(value), nil
 {{/decided.when.isInteger}}
 {{#decided.when.isLong}}
 	value, err := strconv.ParseInt(raw, 10, 64)
 	if err != nil {
-		return 0, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{wireName}}", "{{kind}}", raw), nil)
+		return 0, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{{wireLiteral}}}", "{{kind}}", raw), nil)
 	}
 	return value, nil
 {{/decided.when.isLong}}
 {{#decided.when.isNumber}}
 	value, err := strconv.ParseFloat(raw, {{parser}})
 	if err != nil || strings.ContainsAny(raw, "xXnNiI_") {
-		return 0, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{wireName}}", "{{kind}}", raw), nil)
+		return 0, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{{wireLiteral}}}", "{{kind}}", raw), nil)
 	}
 	return {{itemType}}(value), nil
 {{/decided.when.isNumber}}
 {{#decided.when.isDateTime}}
 	var value models.DateTime
 	if err := value.UnmarshalText([]byte(raw)); err != nil {
-		return value, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{wireName}}", "{{kind}}", raw), nil)
+		return value, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{{wireLiteral}}}", "{{kind}}", raw), nil)
 	}
 	return value, nil
 {{/decided.when.isDateTime}}

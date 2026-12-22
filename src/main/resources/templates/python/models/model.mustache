@@ -134,11 +134,11 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
 
     discriminator_value_class_map: ClassVar[Dict[str, str]] = {
 {{#vendorExtensions.py.discriminatorValues}}
-        '{{{value}}}': '{{{typeName}}}',
+        '{{{valueLiteral}}}': '{{{typeName}}}',
 {{/vendorExtensions.py.discriminatorValues}}
     }
 
-    _discriminator_property_name: ClassVar[str] = '{{vendorExtensions.py.discriminatorName}}'
+    _discriminator_property_name: ClassVar[str] = '{{{vendorExtensions.decided.discriminatorLiteral}}}'
 
     @classmethod
     def get_discriminator_value(cls, obj: Dict[str, Any]) -> str:
@@ -636,10 +636,10 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
         return hash_model(self)
 
 {{#vendorExtensions.py.when.discriminatedBases}}
-    __discriminator_property_name: ClassVar[str] = '{{vendorExtensions.py.discriminatorName}}'
+    __discriminator_property_name: ClassVar[str] = '{{{vendorExtensions.decided.discriminatorLiteral}}}'
 
     __discriminator_value_class_map: ClassVar[Dict[str, str]] = {
-        {{#vendorExtensions.py.discriminatorMapping}}'{{{value}}}': '{{{typeName}}}',{{/vendorExtensions.py.discriminatorMapping}}
+        {{#vendorExtensions.py.discriminatorMapping}}'{{{valueLiteral}}}': '{{{typeName}}}',{{/vendorExtensions.py.discriminatorMapping}}
     }
 
     @classmethod

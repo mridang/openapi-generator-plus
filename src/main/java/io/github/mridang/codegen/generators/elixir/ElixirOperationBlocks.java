@@ -63,10 +63,6 @@ public final class ElixirOperationBlocks {
         return OptionalBlock.when(isSet(flag));
     }
 
-    static String escaped(@Nullable Object value) {
-        return value == null ? "" : com.samskivert.mustache.Escapers.HTML.escape(value.toString());
-    }
-
     private static String text(@Nullable Object value) {
         return value == null ? "" : value.toString();
     }
@@ -179,7 +175,7 @@ public final class ElixirOperationBlocks {
             final Map<String, Object> row = new HashMap<>();
             row.put("status", text(response.get("status")));
             row.put("className", text(response.get(schema ? "schemaClassName" : "statusClassName")));
-            row.put("schemaNote", schema ? ", whose `typed_error_body/1` is a `" + escaped(moduleName) + ".Models."
+            row.put("schemaNote", schema ? ", whose `typed_error_body/1` is a `" + text(moduleName) + ".Models."
                     + text(response.get("schemaName")) + "`" : "");
             rows.add(row);
         }
@@ -331,13 +327,13 @@ public final class ElixirOperationBlocks {
     /** The {content_type, headers} tuple of one described part encoding, with its literals escaped. */
     private static String encodingExpression(Map<String, Object> described) {
         final Object contentType = described.get("contentType");
-        final String type = contentType == null ? "nil" : "\"" + escapeElixirLiteral(contentType.toString()) + "\"";
+        final String type = contentType == null ? "nil" : "\"" + ElixirModelDescriptor.DESCRIPTOR.stringBody(contentType.toString()) + "\"";
         final List<String> pairs = new ArrayList<>();
         if (described.get("headers") instanceof List) {
             for (Object row : (List<?>) described.get("headers")) {
                 final Map<?, ?> header = (Map<?, ?>) row;
-                pairs.add("{\"" + escapeElixirLiteral(String.valueOf(header.get("name"))) + "\", \""
-                        + escapeElixirLiteral(String.valueOf(header.get("value"))) + "\"}");
+                pairs.add("{\"" + ElixirModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("name"))) + "\", \""
+                        + ElixirModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("value"))) + "\"}");
             }
         }
         final Object nested = described.get(PositionalParts.NESTED);
@@ -360,7 +356,7 @@ public final class ElixirOperationBlocks {
         final List<String> named = new ArrayList<>();
         if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
             for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
-                named.add("\"" + escapeElixirLiteral(String.valueOf(entry.getKey())) + "\" => "
+                named.add("\"" + ElixirModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(entry.getKey())) + "\" => "
                         + encodingExpression(asStringMap(entry.getValue())));
             }
         }
@@ -378,11 +374,6 @@ public final class ElixirOperationBlocks {
     @SuppressWarnings("unchecked")
     private static Map<String, Object> asStringMap(@Nullable final Object value) {
         return value instanceof Map ? (Map<String, Object>) value : Map.of();
-    }
-
-    /** Escapes a value for a double-quoted Elixir string literal. */
-    private static String escapeElixirLiteral(String value) {
-        return value.replace("\\", "\\\\").replace("\"", "\\\"").replace("#{", "\\#{");
     }
 
 
@@ -449,21 +440,10 @@ public final class ElixirOperationBlocks {
         final List<Map<String, String>> rows = new ArrayList<>();
         for (final Object entry : declared instanceof List ? (List<?>) declared : List.of()) {
             final Map<?, ?> response = (Map<?, ?>) entry;
-            rows.add(Map.of("code", escaped(response.get("statusCode")), "type", text(response.get("returnType"))));
+            rows.add(Map.of("code", text(response.get("statusCode")), "type", text(response.get("returnType"))));
         }
         return List.of(Map.of("type", text(op.returnType), "responses", rows));
     }
-
-    public String operationLiteral() {
-        final Object asWritten = view.opIdAsWritten();
-        return BetterElixirCodegen.toStringLiteralBody(
-                asWritten != null && isSet(asWritten) ? asWritten.toString() : op.operationId);
-    }
-
-    public String pathLiteral() {
-        return BetterElixirCodegen.toStringLiteralBody(op.path);
-    }
-
 
     public List<Map<String, Object>> errorModules() {
         if (!isSet(view.opHasErrorSchemaResponses())) {
@@ -489,14 +469,14 @@ public final class ElixirOperationBlocks {
     /** The property that says another page follows, when the operation pages by one. */
     @javax.annotation.Nullable
     public String hasMoreProperties() {
-        return isSet(view.pagingHasHasMore()) ? escaped(pagination.get("hasMorePropertyName")) : null;
+        return isSet(view.pagingHasHasMore()) ? text(pagination.get("hasMorePropertyName")) : null;
     }
 
 
 
     @javax.annotation.Nullable
     public String itemsProperties() {
-        return isSet(view.pagingItemsFromBody()) ? null : escaped(pagination.get("itemsPropertyName"));
+        return isSet(view.pagingItemsFromBody()) ? null : text(pagination.get("itemsPropertyName"));
     }
 
     /** How a pages function reads its Options struct, when the operation takes one. */
@@ -517,7 +497,7 @@ public final class ElixirOperationBlocks {
     /** The clause that ends an offset or page list at the flag, none when the operation has no such flag. */
     public String hasMoreClause() {
         final String property = hasMoreProperties();
-        return property == null ? "" : "or when its `" + property + "` is false";
+        return io.github.mridang.codegen.generators.operation.DecidedPagination.hasMoreNote(property != null, property, "or when its `%s` is false");
     }
 
     /** The function that tells whether another page follows: nil when the operation has no such property. */
@@ -544,7 +524,7 @@ public final class ElixirOperationBlocks {
             return "nil";
         }
         final List<String> items = typedItems();
-        return items.isEmpty() ? "" : "fn " + variable + " -> " + escaped(moduleName) + ".ObjectSerializer.deserialize("
+        return items.isEmpty() ? "" : "fn " + variable + " -> " + text(moduleName) + ".ObjectSerializer.deserialize("
                 + variable + ", \"" + items.getFirst() + "\") end";
     }
 
@@ -574,7 +554,7 @@ public final class ElixirOperationBlocks {
     /** The single_use_body option of a stream request: false when no body is sent, else the test of the body. */
     public String singleUseBody() {
         final CodegenParameter body = bodyParameter();
-        return body == null ? "false" : escaped(moduleName) + ".BodySource.single_use?(" + body.paramName + ")";
+        return body == null ? "false" : text(moduleName) + ".BodySource.single_use?(" + body.paramName + ")";
     }
 
     /** The keyword keys a stream operation validates, in the order its signature lists them. */
@@ -685,7 +665,7 @@ public final class ElixirOperationBlocks {
     public String streamResultDoc() {
         final StringBuilder doc = new StringBuilder();
         if (isSet(view.opStreamsSse())) {
-            doc.append("a server-sent events feed: the result is an `Enumerable` of `").append(escaped(moduleName))
+            doc.append("a server-sent events feed: the result is an `Enumerable` of `").append(text(moduleName))
                     .append(".ServerSentEvent` structs");
         }
         if (isSet(view.opStreamsJsonLines())) {

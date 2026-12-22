@@ -293,8 +293,15 @@ class KotlinApiViewsTest {
 
     @Test
     void thePathAndTheOperationIdAreLiterals() {
-        assertEquals("s:/things", view(Map.of()).get("pathLiteral"));
-        assertEquals("s:find", view(Map.of()).get("operationIdLiteral"));
+        final CodegenOperation op = new CodegenOperation();
+        op.path = "/things";
+        op.operationId = "find";
+        final DecidedOperationView decided = new DecidedOperationView(op, name -> null)
+                .withLiteralSpelling(KotlinModelDescriptor.DESCRIPTOR::stringBody);
+        assertEquals("/things", decided.opUrlTemplate());
+        assertEquals("find", decided.opIdLiteral());
+        op.path = "/users/$count\t'";
+        assertEquals("/users/\\$count\\t'", decided.opUrlTemplate());
     }
 
     @Test
@@ -427,11 +434,12 @@ class KotlinApiViewsTest {
     }
 
     @Test
-    void aLabelWithAQuotedDefaultIsEscapedLikeATemplateVariable() {
-        assertEquals(" (optional, default to &quot;available&quot;)",
+    void aLabelIsKDocTextWithoutEntities() {
+        assertEquals(" (optional, default to \"available\")",
                 KotlinApiViews.labelText(" (optional, default to \"available\")"));
-        assertEquals(" (optional, default to &quot;a&quot;) (deprecated)",
+        assertEquals(" (optional, default to \"a\") (deprecated)",
                 KotlinApiViews.paramDocTail(" (optional, default to \"a\")", true));
+        assertEquals(" (default to a&b<c* /)", KotlinApiViews.labelText(" (default to a&b<c*/)"));
         assertEquals("", KotlinApiViews.labelText(null));
     }
 

@@ -711,7 +711,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         'orderId',
         orderId,
         'path',
-        'int',
+        'integer',
         '',
         'simple',
         false,
@@ -1466,7 +1466,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         'accountId',
         accountId,
         'path',
-        'String',
+        'string',
         '',
         'simple',
         false,
@@ -1487,7 +1487,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         'path',
         pathParam,
         'path',
-        'String',
+        'string',
         '',
         'simple',
         false,
@@ -1501,7 +1501,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
           'accountId',
           options.accountId2,
           'query',
-          'String',
+          'string',
           '',
           'form',
           true,
@@ -1672,7 +1672,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         'memoId',
         memoId,
         'path',
-        'String',
+        'string',
         '',
         'simple',
         false,
@@ -1808,7 +1808,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
           'address4',
           options.address4,
           'query',
-          'String',
+          'string',
           '',
           'form',
           true,
@@ -1822,7 +1822,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
           'delay',
           options.delay,
           'query',
-          'Duration',
+          'string',
           '',
           'form',
           true,
@@ -1836,7 +1836,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
           'amount',
           options.amount,
           'query',
-          'Decimal',
+          'number',
           '',
           'form',
           true,
@@ -1850,7 +1850,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
           'wait',
           options.wait,
           'query',
-          'bool',
+          'boolean',
           '',
           'form',
           true,
@@ -1864,7 +1864,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
           'toString',
           options.toString_,
           'query',
-          'bool',
+          'boolean',
           '',
           'form',
           true,
@@ -1876,7 +1876,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     final headerParams = <String, String>{};
     if (options != null && options.xAddress6 != null) {
       headerParams['X-Address6'] =
-          '${serializeStyled('X-Address6', options.xAddress6, 'header', 'String', '', 'simple', false)}';
+          '${serializeStyled('X-Address6', options.xAddress6, 'header', 'string', '', 'simple', false)}';
     }
 
     final Object? requestBody = null;
@@ -1953,7 +1953,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         'orderId',
         orderId,
         'path',
-        'int',
+        'integer',
         '',
         'simple',
         false,
@@ -2040,7 +2040,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         'trackingId',
         trackingId,
         'path',
-        'UuidValue',
+        'uuid',
         '',
         'simple',
         false,
@@ -2054,7 +2054,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         'sessionId',
         options.sessionId,
         'query',
-        'UuidValue',
+        'uuid',
         '',
         'form',
         true,
@@ -2067,7 +2067,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         'since',
         options.since,
         'query',
-        'DateTime',
+        'string',
         '',
         'form',
         true,
@@ -2138,7 +2138,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
           'asOf',
           options.asOf,
           'query',
-          'DateTime',
+          'string',
           '',
           'form',
           true,
@@ -2485,7 +2485,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         'quote',
         quote,
         'path',
-        'String',
+        'string',
         '',
         'simple',
         false,
@@ -2577,7 +2577,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         'memoId',
         memoId,
         'path',
-        'String',
+        'string',
         '',
         'simple',
         false,
@@ -2712,7 +2712,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         'passphrase',
         options.passphrase,
         'query',
-        'SecretString',
+        'string',
         '',
         'form',
         true,
@@ -2723,7 +2723,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     final headerParams = <String, String>{};
     if (options.xAccountPin != null) {
       headerParams['X-Account-Pin'] =
-          '${serializeStyled('X-Account-Pin', options.xAccountPin, 'header', 'SecretString', '', 'simple', false)}';
+          '${serializeStyled('X-Account-Pin', options.xAccountPin, 'header', 'string', '', 'simple', false)}';
     }
 
     final Object? requestBody = null;
@@ -2792,7 +2792,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         'memoId',
         memoId,
         'path',
-        'String',
+        'string',
         '',
         'simple',
         false,
@@ -2902,7 +2902,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         'memoId',
         memoId,
         'path',
-        'String',
+        'string',
         '',
         'simple',
         false,
@@ -3206,7 +3206,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
           'labels',
           options.labels,
           'query',
-          'List<String>',
+          'array',
           'multi',
           'form',
           true,
@@ -3216,7 +3216,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     }
     if (options != null && options.at != null) {
       queryParams['at'] = maybeAllowReserved(
-        serializeStyled('at', options.at, 'query', 'String', '', 'form', true),
+        serializeStyled('at', options.at, 'query', 'time', '', 'form', true),
         false,
       );
     }
@@ -3347,7 +3347,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     final headerParams = <String, String>{};
     if (options != null && options.xTicketChannel != null) {
       headerParams['X-Ticket-Channel'] =
-          '${serializeStyled('X-Ticket-Channel', options.xTicketChannel, 'header', 'String', '', 'simple', false)}';
+          '${serializeStyled('X-Ticket-Channel', options.xTicketChannel, 'header', 'string', '', 'simple', false)}';
     }
 
     final Object requestBody = submitTicket;
@@ -3475,7 +3475,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         'ticketCode',
         ticketCode,
         'path',
-        'String',
+        'string',
         '',
         'simple',
         false,
@@ -3553,7 +3553,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         'memoId',
         memoId,
         'path',
-        'String',
+        'string',
         '',
         'simple',
         false,
@@ -3680,7 +3680,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
           'status',
           options.status,
           'query',
-          'String',
+          'string',
           '',
           'form',
           true,

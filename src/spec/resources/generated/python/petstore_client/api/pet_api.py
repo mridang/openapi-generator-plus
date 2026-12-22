@@ -1338,7 +1338,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -1408,7 +1408,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -1497,7 +1497,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -1586,7 +1586,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -1647,7 +1647,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -1731,7 +1731,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -1820,7 +1820,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -1979,7 +1979,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -1998,7 +1998,7 @@ class PetApi(BaseApi):
                     "api_key",
                     options.api_key,
                     "cookie",
-                    "StrictStr",
+                    "string",
                     None,
                     "form",
                     True,
@@ -2099,7 +2099,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -2107,7 +2107,13 @@ class PetApi(BaseApi):
             "{" + "documentId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "documentId", document_id, "path", "Int64", None, "simple", False
+                    "documentId",
+                    document_id,
+                    "path",
+                    "integer",
+                    None,
+                    "simple",
+                    False,
                 )
             ),
         )
@@ -2259,7 +2265,7 @@ class PetApi(BaseApi):
                             "status",
                             options.status,
                             "query",
-                            "StrictStr",
+                            "string",
                             None,
                             "form",
                             True,
@@ -2299,7 +2305,7 @@ class PetApi(BaseApi):
                             "2ndPage",
                             options.n2nd_page,
                             "query",
-                            "Int32",
+                            "integer",
                             None,
                             "form",
                             True,
@@ -2391,7 +2397,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -2471,7 +2477,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -2552,7 +2558,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -2628,7 +2634,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -2722,7 +2728,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -2813,7 +2819,7 @@ class PetApi(BaseApi):
             "{" + "name" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "name", name, "path", "StrictStr", None, "simple", False
+                    "name", name, "path", "string", None, "simple", False
                 )
             ),
         )
@@ -2827,7 +2833,7 @@ class PetApi(BaseApi):
                             "category",
                             options.category,
                             "query",
-                            "StrictStr",
+                            "string",
                             None,
                             "form",
                             True,
@@ -2843,7 +2849,7 @@ class PetApi(BaseApi):
                     "X-Correlation-Id",
                     options.x_correlation_id,
                     "header",
-                    "StrictStr",
+                    "string",
                     None,
                     "simple",
                     False,
@@ -2924,7 +2930,7 @@ class PetApi(BaseApi):
                             "note",
                             options.note,
                             "query",
-                            "StrictStr",
+                            "string",
                             None,
                             "form",
                             True,
@@ -2941,7 +2947,13 @@ class PetApi(BaseApi):
                     "rank",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "rank", options.rank, "query", "Int64", None, "form", True
+                            "rank",
+                            options.rank,
+                            "query",
+                            "integer",
+                            None,
+                            "form",
+                            True,
                         ),
                         False,
                     ),
@@ -3019,7 +3031,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -3106,7 +3118,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -3114,7 +3126,7 @@ class PetApi(BaseApi):
             "{" + "photoId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "photoId", photo_id, "path", "Int64", None, "simple", False
+                    "photoId", photo_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -3200,7 +3212,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -3208,7 +3220,7 @@ class PetApi(BaseApi):
             "{" + "photoId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "photoId", photo_id, "path", "Int64", None, "simple", False
+                    "photoId", photo_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -3294,7 +3306,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -3302,7 +3314,7 @@ class PetApi(BaseApi):
             "{" + "photoId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "photoId", photo_id, "path", "Int64", None, "simple", False
+                    "photoId", photo_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -3396,7 +3408,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -3418,7 +3430,7 @@ class PetApi(BaseApi):
                             "days",
                             options.days,
                             "query",
-                            "List[date]",
+                            "date[]",
                             "multi",
                             "form",
                             True,
@@ -3441,7 +3453,7 @@ class PetApi(BaseApi):
                     "session",
                     options.session,
                     "cookie",
-                    "StrictStr",
+                    "string",
                     None,
                     "form",
                     True,
@@ -3532,7 +3544,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "matrix", False
+                    "petId", pet_id, "path", "integer", None, "matrix", False
                 )
             ),
         )
@@ -3540,7 +3552,7 @@ class PetApi(BaseApi):
             "{" + "tagName" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "tagName", tag_name, "path", "StrictStr", None, "label", False
+                    "tagName", tag_name, "path", "string", None, "label", False
                 )
             ),
         )
@@ -3554,7 +3566,7 @@ class PetApi(BaseApi):
                             "colors",
                             options.colors,
                             "query",
-                            "List[StrictStr]",
+                            "array",
                             "pipes",
                             "pipeDelimited",
                             False,
@@ -3572,7 +3584,7 @@ class PetApi(BaseApi):
                             "sizes",
                             options.sizes,
                             "query",
-                            "List[StrictStr]",
+                            "array",
                             "ssv",
                             "spaceDelimited",
                             False,
@@ -3590,7 +3602,7 @@ class PetApi(BaseApi):
                             "filter",
                             options.filter,
                             "query",
-                            "StrictStr",
+                            "string",
                             None,
                             "form",
                             True,
@@ -3608,7 +3620,7 @@ class PetApi(BaseApi):
                             "revision",
                             options.revision,
                             "query",
-                            "StrictStr",
+                            "string",
                             None,
                             "form",
                             True,
@@ -3626,7 +3638,7 @@ class PetApi(BaseApi):
                             "criteria",
                             options.criteria,
                             "query",
-                            "PetCriteria",
+                            "object",
                             None,
                             "form",
                             True,
@@ -3644,7 +3656,7 @@ class PetApi(BaseApi):
                             "criteriaCsv",
                             options.criteria_csv,
                             "query",
-                            "PetCriteria",
+                            "object",
                             None,
                             "form",
                             False,
@@ -3668,7 +3680,7 @@ class PetApi(BaseApi):
                             "fingerprint",
                             options.fingerprint,
                             "query",
-                            "bytes",
+                            "string",
                             None,
                             "form",
                             True,
@@ -3684,7 +3696,7 @@ class PetApi(BaseApi):
                     "X-Criteria",
                     options.x_criteria,
                     "header",
-                    "PetCriteria",
+                    "object",
                     None,
                     "simple",
                     False,
@@ -3696,7 +3708,7 @@ class PetApi(BaseApi):
                     "X-Fingerprint",
                     options.x_fingerprint,
                     "header",
-                    "bytes",
+                    "string",
                     None,
                     "simple",
                     False,
@@ -3772,7 +3784,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -3845,7 +3857,7 @@ class PetApi(BaseApi):
                             "cursor",
                             options.cursor,
                             "query",
-                            "StrictStr",
+                            "string",
                             None,
                             "form",
                             True,
@@ -3933,7 +3945,13 @@ class PetApi(BaseApi):
                     "limit",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "limit", options.limit, "query", "Int32", None, "form", True
+                            "limit",
+                            options.limit,
+                            "query",
+                            "integer",
+                            None,
+                            "form",
+                            True,
                         ),
                         False,
                     ),
@@ -3948,7 +3966,7 @@ class PetApi(BaseApi):
                             "cursor",
                             options.cursor,
                             "query",
-                            "StrictStr",
+                            "string",
                             None,
                             "form",
                             True,
@@ -4051,7 +4069,7 @@ class PetApi(BaseApi):
                             "since",
                             options.since,
                             "query",
-                            "StrictStr",
+                            "string",
                             None,
                             "form",
                             True,
@@ -4161,7 +4179,13 @@ class PetApi(BaseApi):
                     "limit",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "limit", options.limit, "query", "Int32", None, "form", True
+                            "limit",
+                            options.limit,
+                            "query",
+                            "integer",
+                            None,
+                            "form",
+                            True,
                         ),
                         False,
                     ),
@@ -4267,7 +4291,7 @@ class PetApi(BaseApi):
                             "cursor",
                             options.cursor,
                             "query",
-                            "StrictStr",
+                            "string",
                             None,
                             "form",
                             True,
@@ -4347,7 +4371,13 @@ class PetApi(BaseApi):
                     "limit",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "limit", options.limit, "query", "Int32", None, "form", True
+                            "limit",
+                            options.limit,
+                            "query",
+                            "integer",
+                            None,
+                            "form",
+                            True,
                         ),
                         False,
                     ),
@@ -4451,7 +4481,7 @@ class PetApi(BaseApi):
                     "pos",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "pos", options.pos, "query", "StrictStr", None, "form", True
+                            "pos", options.pos, "query", "string", None, "form", True
                         ),
                         False,
                     ),
@@ -4551,7 +4581,7 @@ class PetApi(BaseApi):
                             "offset",
                             options.offset,
                             "query",
-                            "Int32",
+                            "integer",
                             None,
                             "form",
                             True,
@@ -4566,7 +4596,13 @@ class PetApi(BaseApi):
                     "limit",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "limit", options.limit, "query", "Int32", None, "form", True
+                            "limit",
+                            options.limit,
+                            "query",
+                            "integer",
+                            None,
+                            "form",
+                            True,
                         ),
                         False,
                     ),
@@ -4664,7 +4700,13 @@ class PetApi(BaseApi):
                     "page",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "page", options.page, "query", "Int32", None, "form", True
+                            "page",
+                            options.page,
+                            "query",
+                            "integer",
+                            None,
+                            "form",
+                            True,
                         ),
                         False,
                     ),
@@ -4679,7 +4721,7 @@ class PetApi(BaseApi):
                             "per_page",
                             options.per_page,
                             "query",
-                            "Int32",
+                            "integer",
                             None,
                             "form",
                             True,
@@ -4783,7 +4825,7 @@ class PetApi(BaseApi):
                             "starting_after",
                             options.starting_after,
                             "query",
-                            "StrictStr",
+                            "string",
                             None,
                             "form",
                             True,
@@ -4798,7 +4840,13 @@ class PetApi(BaseApi):
                     "limit",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "limit", options.limit, "query", "Int32", None, "form", True
+                            "limit",
+                            options.limit,
+                            "query",
+                            "integer",
+                            None,
+                            "form",
+                            True,
                         ),
                         False,
                     ),
@@ -5016,7 +5064,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -5095,7 +5143,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -5170,7 +5218,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -5184,7 +5232,7 @@ class PetApi(BaseApi):
                             "callbackUri",
                             options.callback_uri,
                             "query",
-                            "UrlStr",
+                            "string",
                             None,
                             "form",
                             True,
@@ -5202,7 +5250,7 @@ class PetApi(BaseApi):
                             "filter",
                             options.filter,
                             "query",
-                            "object",
+                            "any",
                             None,
                             "form",
                             True,
@@ -5281,7 +5329,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -5295,7 +5343,7 @@ class PetApi(BaseApi):
                             "snoozeMinutes",
                             options.snooze_minutes,
                             "query",
-                            "Int64",
+                            "integer",
                             None,
                             "form",
                             True,
@@ -5313,7 +5361,7 @@ class PetApi(BaseApi):
                             "channel",
                             options.channel,
                             "query",
-                            "StrictStr",
+                            "string",
                             None,
                             "form",
                             True,
@@ -5391,7 +5439,7 @@ class PetApi(BaseApi):
                             "owner",
                             options.owner,
                             "query",
-                            "StrictStr",
+                            "string",
                             None,
                             "form",
                             True,
@@ -5409,7 +5457,7 @@ class PetApi(BaseApi):
                             "tags",
                             options.tags,
                             "query",
-                            "List[StrictStr]",
+                            "array",
                             "multi",
                             "form",
                             True,
@@ -5427,7 +5475,7 @@ class PetApi(BaseApi):
                             "ids",
                             options.ids,
                             "query",
-                            "List[Int64]",
+                            "array",
                             "multi",
                             "form",
                             True,
@@ -5445,7 +5493,7 @@ class PetApi(BaseApi):
                             "owners",
                             options.owners,
                             "query",
-                            "List[Tag]",
+                            "array",
                             "multi",
                             "form",
                             True,
@@ -5463,7 +5511,7 @@ class PetApi(BaseApi):
                             "cursor",
                             options.cursor,
                             "query",
-                            "StrictStr",
+                            "string",
                             None,
                             "form",
                             True,
@@ -5572,7 +5620,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -5647,7 +5695,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -5723,7 +5771,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -5799,7 +5847,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -5881,7 +5929,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -5918,7 +5966,7 @@ class PetApi(BaseApi):
                             "aliases",
                             options.aliases,
                             "query",
-                            "List[StrictStr]",
+                            "array",
                             None,
                             "pipeDelimited",
                             False,
@@ -6013,7 +6061,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -6095,7 +6143,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -6179,7 +6227,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -6280,7 +6328,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -6373,7 +6421,7 @@ class PetApi(BaseApi):
             "{" + "petId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "petId", pet_id, "path", "Int64", None, "simple", False
+                    "petId", pet_id, "path", "integer", None, "simple", False
                 )
             ),
         )

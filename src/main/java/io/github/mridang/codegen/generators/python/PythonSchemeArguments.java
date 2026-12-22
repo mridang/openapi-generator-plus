@@ -7,8 +7,8 @@ import io.github.mridang.codegen.generators.auth.SchemeKind;
 final class PythonSchemeArguments {
 
     static final SchemeArguments SUPER = SchemeArguments.builder()
-            .literal(url -> "\"" + BetterPythonCodegen.pythonStringBody(String.valueOf(url)) + "\"")
-            .keyLiteral(name -> "\"" + BetterPythonCodegen.pythonStringBody(name) + "\"")
+            .literal(url -> "\"" + PythonModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(url), '"') + "\"")
+            .keyLiteral(name -> "\"" + PythonModelDescriptor.DESCRIPTOR.stringBody(name, '"') + "\"")
             .scopes(BetterPythonCodegen::formatPythonScopes)
             .kind(SchemeKind.BASIC, "host", "username", "password")
             .kind(SchemeKind.DIGEST, "host", "username", "password")

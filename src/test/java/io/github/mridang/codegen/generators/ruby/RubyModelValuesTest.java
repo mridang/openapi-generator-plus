@@ -362,4 +362,11 @@ class RubyModelValuesTest {
         assertEquals("Types::Any.optional.meta(omittable: true).default(" + empty.get("name") + "_default.freeze)",
                 empty.get("attributeTail"));
     }
+
+    @Test
+    void aSymbolIsQuotedWhenItsNameIsNotOneWord() {
+        assertEquals(":kind", RubyModelValues.symbol("kind"));
+        assertEquals(":'pet-type'", RubyModelValues.symbol("pet-type"));
+        assertEquals(":'@o\\'k'", RubyModelValues.symbol("@o'k"));
+    }
 }

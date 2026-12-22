@@ -57,9 +57,14 @@ public final class SwiftResponseHeader {
         return OptionalBlock.of(header.hasExample() ? line.apply(header.example()) : null);
     }
 
-    /** The name of the header as the document writes it. */
-    public String wireName() {
-        return header.wireName();
+    /** The name of the header as the inside of a string literal. */
+    public String wireLiteral() {
+        return header.wireLiteral();
+    }
+
+    /** The name of the header as documentation. */
+    public String headerNameDoc() {
+        return header.headerNameDoc();
     }
 
     /** The name of the property that holds the header. */

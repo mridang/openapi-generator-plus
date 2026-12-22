@@ -373,7 +373,8 @@ public final class DartModelView {
         final DecidedModel view = decided();
         final Map<String, Object> out = new HashMap<>();
         final String fallback = view.discriminatorDefault();
-        out.put("discriminatorProperty", text(view.discriminator()));
+        out.put("discriminatorLiteral", view.discriminatorLiteral());
+        out.put("discriminatorLiteralDouble", view.discriminatorLiteralDouble());
         out.put("requiredDiscriminators", OptionalBlock.when(!has(fallback)));
         out.put("fallbacks", has(fallback) ? List.of(text(fallback)) : List.of());
         out.put("composed", view.composed());
@@ -386,7 +387,7 @@ public final class DartModelView {
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (final DecidedModel.Mapping mapping : view.allMapping()) {
             rows.add(Map.of(
-                    "value", text(mapping.value()),
+                    "valueLiteral", mapping.valueLiteral(),
                     "decoded", mapping.plain() ? "json" : text(mapping.typeName()) + ".fromJson(json)"));
         }
         return rows;

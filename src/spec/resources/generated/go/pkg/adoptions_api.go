@@ -258,7 +258,7 @@ func (a *AdoptionsApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options
 	}
 	if options != nil && options.BornAfter != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("bornAfter", options.BornAfter, "query", "civil.Date", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("bornAfter", options.BornAfter, "query", "date", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -267,7 +267,7 @@ func (a *AdoptionsApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options
 	}
 	if options != nil && options.N2ndPage != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("2ndPage", options.N2ndPage, "query", "int32", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("2ndPage", options.N2ndPage, "query", "integer", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -278,7 +278,7 @@ func (a *AdoptionsApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options
 	headerParams := make(map[string]string)
 	if options != nil && options.ReportDate != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("Report-Date", options.ReportDate, "header", "civil.Date", "", "simple", false)
+			styledValue, styledErr := serializeStyledChecked("Report-Date", options.ReportDate, "header", "date", "", "simple", false)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -423,7 +423,7 @@ func (a *AdoptionsApi) GetAdoptionWithHTTPInfo(ctx context.Context, adoptionId u
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("adoptionId", adoptionId, "path", "uuid.UUID", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("adoptionId", adoptionId, "path", "uuid", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -433,7 +433,7 @@ func (a *AdoptionsApi) GetAdoptionWithHTTPInfo(ctx context.Context, adoptionId u
 	queryParams := make(map[string]any)
 	if options != nil && options.MaxFee != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("maxFee", options.MaxFee, "query", "float64", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("maxFee", options.MaxFee, "query", "number", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -442,7 +442,7 @@ func (a *AdoptionsApi) GetAdoptionWithHTTPInfo(ctx context.Context, adoptionId u
 	}
 	if options != nil && options.MinFee != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("minFee", options.MinFee, "query", "float64", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("minFee", options.MinFee, "query", "number", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -583,7 +583,7 @@ func (a *AdoptionsApi) UploadAdoptionContractWithHTTPInfo(ctx context.Context, a
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("adoptionId", adoptionId, "path", "uuid.UUID", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("adoptionId", adoptionId, "path", "uuid", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}

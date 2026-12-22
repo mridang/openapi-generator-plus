@@ -50,7 +50,7 @@ module Petstore::Client
         unless options.nil? || options.content_types.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
-              'contentTypes', options.content_types, 'Array<String>', :csv, 'form', false,
+              'contentTypes', options.content_types, 'array', :csv, 'form', false,
               false
             )
           )

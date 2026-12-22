@@ -26,12 +26,12 @@ class TestClient:
     @pytest.mark.bhv("authbearer028")
     def test_a_bearer_token_containing_crlf_is_rejected_at_construction(self) -> None:
         with pytest.raises(ValueError):
-            BearerAuthenticator('{{{basePath}}}', 'tok\r\nInjected: yes')
+            BearerAuthenticator('{{{basePathLiteral}}}', 'tok\r\nInjected: yes')
 
     @pytest.mark.bhv("lifecycle006")
     def test_the_bearer_authenticator_rejects_cr_lf_and_non_ascii_characters_per_rfc_7230(self) -> None:
         with pytest.raises(ValueError):
-            BearerAuthenticator('{{{basePath}}}', 'ñoño')
+            BearerAuthenticator('{{{basePathLiteral}}}', 'ñoño')
 
     @pytest.mark.bhv("lifecycle005")
     def test_bearer_rejects_empty_token(self) -> None:
@@ -39,9 +39,9 @@ class TestClient:
         # emit a bare "Authorization: Bearer " header and send the request
         # unauthenticated, so construction must reject it.
         with pytest.raises(ValueError):
-            BearerAuthenticator('{{{basePath}}}', '')
+            BearerAuthenticator('{{{basePathLiteral}}}', '')
         with pytest.raises(ValueError):
-            BearerAuthenticator('{{{basePath}}}', '   ')
+            BearerAuthenticator('{{{basePathLiteral}}}', '   ')
 
     @pytest.mark.bhv("lifecycle002")
     def test_api_key_header_rejects_crlf_and_non_ascii(self) -> None:
@@ -49,23 +49,23 @@ class TestClient:
         # printable ASCII + TAB to prevent header injection (\r\n) and
         # silent UTF-8 mangling that varies per HTTP lib.
         with pytest.raises(ValueError):
-            ApiKeyAuthenticator('{{{basePath}}}', 'X-Api-Key', 'abc\r\nInjected: yes', ApiKeyLocation.HEADER)
+            ApiKeyAuthenticator('{{{basePathLiteral}}}', 'X-Api-Key', 'abc\r\nInjected: yes', ApiKeyLocation.HEADER)
 
     @pytest.mark.bhv("lifecycle004")
     def test_the_api_key_authenticator_in_header_mode_rejects_cr_lf_and_non_ascii_characters(self) -> None:
         with pytest.raises(ValueError):
-            ApiKeyAuthenticator('{{{basePath}}}', 'X-Api-Key', 'kéy', ApiKeyLocation.HEADER)
+            ApiKeyAuthenticator('{{{basePathLiteral}}}', 'X-Api-Key', 'kéy', ApiKeyLocation.HEADER)
 
     @pytest.mark.bhv("lifecycle003")
     def test_api_key_query_accepts_non_ascii(self) -> None:
         # Non-header locations accept arbitrary chars.
-        auth = ApiKeyAuthenticator('{{{basePath}}}', 'api_key', 'kéy', ApiKeyLocation.QUERY)
+        auth = ApiKeyAuthenticator('{{{basePathLiteral}}}', 'api_key', 'kéy', ApiKeyLocation.QUERY)
         assert auth.get_query_params() == {'api_key': 'kéy'}
 
 
     @pytest.mark.bhv("lifecycle012")
     def test_construct_with_authenticator_only(self) -> None:
-        authenticator = BearerAuthenticator('{{{basePath}}}', 'test-token')
+        authenticator = BearerAuthenticator('{{{basePathLiteral}}}', 'test-token')
 
         client = {{clientClassName}}(authenticator)
 
@@ -73,7 +73,7 @@ class TestClient:
 
     @pytest.mark.bhv("lifecycle010")
     def test_construct_with_authenticator_and_nil_transport_options(self) -> None:
-        authenticator = BearerAuthenticator('{{{basePath}}}', 'test-token')
+        authenticator = BearerAuthenticator('{{{basePathLiteral}}}', 'test-token')
 
         client = {{clientClassName}}(authenticator, None)
 
@@ -81,7 +81,7 @@ class TestClient:
 
     @pytest.mark.bhv("lifecycle011")
     def test_construct_with_authenticator_and_transport_options(self) -> None:
-        authenticator = BearerAuthenticator('{{{basePath}}}', 'test-token')
+        authenticator = BearerAuthenticator('{{{basePathLiteral}}}', 'test-token')
         transport = TransportOptions.builder().build()
 
         client = {{clientClassName}}(authenticator, transport)
@@ -90,7 +90,7 @@ class TestClient:
 
     @pytest.mark.bhv("lifecycle001")
     def test_api_groups_are_accessible(self) -> None:
-        authenticator = BearerAuthenticator('{{{basePath}}}', 'test-token')
+        authenticator = BearerAuthenticator('{{{basePathLiteral}}}', 'test-token')
 
         client = {{clientClassName}}(authenticator)
 
@@ -390,14 +390,14 @@ class _SlowPool:
 
 def _owning(pool: Any) -> {{clientClassName}}:
     """A client that owns ``pool`` as the transport it built itself."""
-    client = {{clientClassName}}(BearerAuthenticator('{{{basePath}}}', 'test-token'))
+    client = {{clientClassName}}(BearerAuthenticator('{{{basePathLiteral}}}', 'test-token'))
     client._api_client._pool_manager = pool
     client._api_client._owns_pool = True
     return client
 
 
 async def _send(client: {{clientClassName}}) -> Any:
-    return await asyncio.to_thread(client._api_client.send_request, 'GET', '{{{basePath}}}/x', {}, None)
+    return await asyncio.to_thread(client._api_client.send_request, 'GET', '{{{basePathLiteral}}}/x', {}, None)
 
 
 class TestClientClose:
@@ -475,7 +475,7 @@ class TestClientClose:
     @pytest.mark.bhv("lifecycle009")
     async def test_closing_a_client_never_closes_a_transport_the_caller_supplied(self) -> None:
         pool = _SlowPool()
-        client = {{clientClassName}}(BearerAuthenticator('{{{basePath}}}', 'test-token'), pool_manager=pool)
+        client = {{clientClassName}}(BearerAuthenticator('{{{basePathLiteral}}}', 'test-token'), pool_manager=pool)
         request = asyncio.ensure_future(_send(client))
         try:
             assert await asyncio.to_thread(pool.started.wait, 5)
@@ -522,17 +522,17 @@ class TestClientPoolManager:
 
     @pytest.mark.bhv("lifecycle008")
     def test_closed_client_rejects_further_requests(self) -> None:
-        client = {{clientClassName}}(BearerAuthenticator('{{{basePath}}}', 'test-token'))
+        client = {{clientClassName}}(BearerAuthenticator('{{{basePathLiteral}}}', 'test-token'))
 
         client.close()
 
         with pytest.raises(RuntimeError, match='closed'):
-            client._api_client.send_request('GET', '{{{basePath}}}/x', {}, None)
+            client._api_client.send_request('GET', '{{{basePathLiteral}}}/x', {}, None)
 
     @pytest.mark.bhv("lifecycle007")
     def test_close_on_a_client_with_a_supplied_transport_leaves_that_transport_usable(self) -> None:
         pool = _OwnedPool()
-        client = {{clientClassName}}(BearerAuthenticator('{{{basePath}}}', 'test-token'), pool_manager=pool)
+        client = {{clientClassName}}(BearerAuthenticator('{{{basePathLiteral}}}', 'test-token'), pool_manager=pool)
 
         client.close()
 
@@ -548,17 +548,17 @@ class TestClientPoolManager:
                 return super().request(*args, **kwargs)
 
         pool = _CountingPool()
-        client = {{clientClassName}}(BearerAuthenticator('{{{basePath}}}', 'test-token'), pool_manager=pool)
+        client = {{clientClassName}}(BearerAuthenticator('{{{basePathLiteral}}}', 'test-token'), pool_manager=pool)
         client.close()
 
         with pytest.raises(RuntimeError, match='closed'):
-            client._api_client.send_request('GET', '{{{basePath}}}/x', {}, None)
+            client._api_client.send_request('GET', '{{{basePathLiteral}}}/x', {}, None)
         assert pool.requests == 0
 
     @pytest.mark.bhv("lifecycle045")
     def test_closing_the_sdk_client_does_not_close_an_http_client_or_session_the_caller_supplied(self) -> None:
         pool = _OwnedPool()
-        client = {{clientClassName}}(BearerAuthenticator('{{{basePath}}}', 'test-token'), pool_manager=pool)
+        client = {{clientClassName}}(BearerAuthenticator('{{{basePathLiteral}}}', 'test-token'), pool_manager=pool)
 
         client.close()
 
@@ -568,7 +568,7 @@ class TestClientPoolManager:
     def test_a_client_built_with_a_caller_supplied_http_transport_sends_its_requests_through_it(self) -> None:
         pool = _OwnedPool()
 
-        with {{clientClassName}}.with_token('{{{basePath}}}', 'test-token', pool_manager=pool):
+        with {{clientClassName}}.with_token('{{{basePathLiteral}}}', 'test-token', pool_manager=pool):
             pass
 
         assert pool.cleared is False
@@ -613,7 +613,7 @@ def _public_names(owner: Any) -> set[str]:
 class TestMocking:
     @pytest.mark.bhv("mocking001")
     def test_every_api_group_has_an_interface_listing_its_operations_and_the_with_http_info_variants(self) -> None:
-        client = {{clientClassName}}(BearerAuthenticator('{{{basePath}}}', 'test-token'))
+        client = {{clientClassName}}(BearerAuthenticator('{{{basePathLiteral}}}', 'test-token'))
 
 {{#pySdk.groups}}
         {{clientPropertyName}}_group: {{classname}}Protocol = client.{{clientPropertyName}}
@@ -639,7 +639,7 @@ class TestMocking:
 
     @pytest.mark.bhv("mocking007")
     def test_the_top_level_client_interface_exposes_every_group_as_its_group_interface_plus_close(self) -> None:
-        client = {{clientClassName}}(BearerAuthenticator('{{{basePath}}}', 'test-token'))
+        client = {{clientClassName}}(BearerAuthenticator('{{{basePathLiteral}}}', 'test-token'))
         via_protocol: {{clientClassName}}Protocol = client
 
 {{#pySdk.groups}}
@@ -648,7 +648,7 @@ class TestMocking:
         via_protocol.close()
 
         with pytest.raises(RuntimeError, match='closed'):
-            client._api_client.send_request('GET', '{{{basePath}}}/x', {}, None)
+            client._api_client.send_request('GET', '{{{basePathLiteral}}}/x', {}, None)
 
     @pytest.mark.bhv("mocking008")
     def test_a_fake_client_built_from_fake_groups_never_opens_a_connection_and_closing_it_does_not_fail(self) -> None:
@@ -701,7 +701,7 @@ class TestClientCloseCancelsStreams:
             connection.hold()
 
         server = raw_server(script)
-        client = {{clientClassName}}(BearerAuthenticator('{{{basePath}}}', 'test-token'))
+        client = {{clientClassName}}(BearerAuthenticator('{{{basePathLiteral}}}', 'test-token'))
         url = server.url('/items/events')
         response = await asyncio.to_thread(client._api_client.send_streaming, 'GET', url, {}, None)
         stream = ByteStream(response.status_code, response.headers, response.body)

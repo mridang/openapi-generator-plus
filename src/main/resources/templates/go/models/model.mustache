@@ -157,7 +157,7 @@ func (v {{classname}}) MarshalJSON() ([]byte, error) {
 // Deprecated: This schema is deprecated.
 {{/vendorExtensions.go.when.deprecations}}
 {{#vendorExtensions.go.externalDocs}}
-// See {{url}} {{{line}}}
+// See {{{url}}} {{{line}}}
 {{/vendorExtensions.go.externalDocs}}
 {{#vars}}
 {{#vendorExtensions.go.inlineEnums}}
@@ -542,13 +542,13 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 {{#vendorExtensions.decided.when.discriminatedByMapping}}
 	/* Read the discriminator from the top level of the object, matching its
 	 * key exactly, then decode the whole value as the variant it names. */
-	discriminator, err := readDiscriminator(data, "{{classname}}", "{{{vendorExtensions.go.discriminatorProperty}}}")
+	discriminator, err := readDiscriminator(data, "{{classname}}", "{{{vendorExtensions.decided.discriminatorLiteral}}}")
 	if err != nil {
 		return err
 	}
 	switch discriminator {
 {{#allMapping}}
-	case "{{{value}}}":
+	case "{{{valueLiteral}}}":
 		var v {{{variantType}}}
 		if err := unmarshalValue(data, &v); err != nil {
 			return err
@@ -568,7 +568,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 {{/vendorExtensions.go.defaultVariants}}
 {{#vendorExtensions.go.when.strictDiscriminators}}
 	if discriminator == "" {
-		return fmt.Errorf("missing discriminator property %q for {{classname}}", "{{{vendorExtensions.go.discriminatorProperty}}}")
+		return fmt.Errorf("missing discriminator property %q for {{classname}}", "{{{vendorExtensions.decided.discriminatorLiteral}}}")
 	}
 	// Gap AU — unknown discriminator value. Other 11 SDKs throw; Go
 	// previously returned nil silently, leaving the union uninitialized
@@ -676,13 +676,13 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 {{#vendorExtensions.decided.when.discriminatedByMapping}}
 	/* Read the discriminator from the top level of the object, matching its
 	 * key exactly, then decode the whole value as the variant it names. */
-	discriminator, err := readDiscriminator(data, "{{classname}}", "{{{vendorExtensions.go.discriminatorProperty}}}")
+	discriminator, err := readDiscriminator(data, "{{classname}}", "{{{vendorExtensions.decided.discriminatorLiteral}}}")
 	if err != nil {
 		return err
 	}
 	switch discriminator {
 {{#allMapping}}
-	case "{{{value}}}":
+	case "{{{valueLiteral}}}":
 		var v {{{variantType}}}
 		if err := unmarshalValue(data, &v); err != nil {
 			return err
@@ -702,7 +702,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 {{/vendorExtensions.go.defaultVariants}}
 {{#vendorExtensions.go.when.strictDiscriminators}}
 	if discriminator == "" {
-		return fmt.Errorf("missing discriminator property %q for {{classname}}", "{{{vendorExtensions.go.discriminatorProperty}}}")
+		return fmt.Errorf("missing discriminator property %q for {{classname}}", "{{{vendorExtensions.decided.discriminatorLiteral}}}")
 	}
 	// Gap AU — unknown discriminator value. Other 11 SDKs throw; Go
 	// previously returned nil silently, leaving the union uninitialized

@@ -341,7 +341,7 @@ defmodule PetstoreClient.Api.HealthApi do
           "probe",
           probe,
           :path,
-          "ProbeHealthProbeParameter",
+          "object",
           nil,
           "simple",
           false

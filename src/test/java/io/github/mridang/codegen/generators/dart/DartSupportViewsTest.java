@@ -98,7 +98,7 @@ class DartSupportViewsTest {
   void apiKeyHeaderLinesAreEscapedAndSkipNamelessRows() {
     assertThat(DartSupportViews.apiKeyHeaderLines(
         List.of(Map.of("nameLower", "x-api'key"), Map.of("nameLower", ""))))
-        .containsExactly(BetterDartCodegen.escapeDartString("x-api'key"));
+        .containsExactly("x-api\\'key");
     assertThat(DartSupportViews.apiKeyHeaderLines(null)).isEmpty();
   }
 

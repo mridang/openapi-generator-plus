@@ -51,14 +51,14 @@ export type {{classname}}{{vendorExtensions.decided.aliasSuffix}} = {{#vendorExt
 export class {{classname}} {
   static readonly ONE_OF_SCHEMAS: string[] = [{{#vendorExtensions.nodeView.variantNameItems}}'{{{item}}}'{{separator}}{{/vendorExtensions.nodeView.variantNameItems}}];
 {{#vendorExtensions.nodeView.wrapperDiscriminators}}
-  static readonly DISCRIMINATOR_PROPERTY = '{{vendorExtensions.decided.discriminator}}';
+  static readonly DISCRIMINATOR_PROPERTY = '{{{vendorExtensions.decided.discriminatorLiteral}}}';
 {{#defaults}}
   /** The variant a missing or unlisted discriminator value decodes as (defaultMapping, D187). */
   static readonly DISCRIMINATOR_DEFAULT = '{{.}}';
 {{/defaults}}
   static readonly DISCRIMINATOR_MAPPING: Record<string, string> = {
 {{#mapping}}
-    '{{value}}': '{{typeName}}'{{separator}}
+    '{{{valueLiteral}}}': '{{typeName}}'{{separator}}
 {{/mapping}}
   };
 {{/vendorExtensions.nodeView.wrapperDiscriminators}}
@@ -405,14 +405,14 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
    * names. `ObjectSerializer.deserialize` reads the property and decodes into
    * the mapped subtype, so decoding this type returns the subtype.
    */
-  static readonly DISCRIMINATOR_PROPERTY = '{{vendorExtensions.decided.discriminator}}';
+  static readonly DISCRIMINATOR_PROPERTY = '{{{vendorExtensions.decided.discriminatorLiteral}}}';
 {{#defaults}}
   /** The subtype a missing or unlisted discriminator value decodes as (defaultMapping, D187). */
   static readonly DISCRIMINATOR_DEFAULT = '{{.}}';
 {{/defaults}}
   static readonly DISCRIMINATOR_MAPPING: Record<string, string> = {
 {{#mapping}}
-    '{{value}}': '{{typeName}}'{{separator}}
+    '{{{valueLiteral}}}': '{{typeName}}'{{separator}}
 {{/mapping}}
   };
 {{/vendorExtensions.nodeView.baseDiscriminators}}

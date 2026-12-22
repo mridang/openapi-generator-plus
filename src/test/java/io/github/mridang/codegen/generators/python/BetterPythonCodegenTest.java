@@ -52,12 +52,12 @@ class BetterPythonCodegenTest {
 
     @Test
     void quoteAndBackslashInAnApiKeyNameAreEscaped() {
-        assertEquals("X-Api\\\"Key\\\\", BetterPythonCodegen.pythonStringBody("X-Api\"Key\\"));
+        assertEquals("X-Api\\\"Key\\\\", PythonModelDescriptor.DESCRIPTOR.stringBody("X-Api\"Key\\", '\"'));
     }
 
     @Test
     void singleQuoteDollarAndInterpolationOpenersStayLiteral() {
-        assertEquals("X-Api'Key$x#{y}", BetterPythonCodegen.pythonStringBody("X-Api'Key$x#{y}"));
+        assertEquals("X-Api'Key$x#{y}", PythonModelDescriptor.DESCRIPTOR.stringBody("X-Api'Key$x#{y}", '\"'));
     }
 
     @Test
@@ -69,13 +69,13 @@ class BetterPythonCodegenTest {
 
     @Test
     void controlCharactersUseEscapeSequences() {
-        assertEquals("a\\nb\\rc\\td", BetterPythonCodegen.pythonStringBody("a\nb\rc\td"));
-        assertEquals("a\\x01b\\x1f", BetterPythonCodegen.pythonStringBody("a" + (char) 1 + "b" + (char) 31));
+        assertEquals("a\\nb\\rc\\td", PythonModelDescriptor.DESCRIPTOR.stringBody("a\nb\rc\td", '\"'));
+        assertEquals("a\\u0001b\\u001F", PythonModelDescriptor.DESCRIPTOR.stringBody("a" + (char) 1 + "b" + (char) 31, '\"'));
     }
 
     @Test
     void anOrdinaryNameIsUnchanged() {
-        assertEquals("X-API-Key", BetterPythonCodegen.pythonStringBody("X-API-Key"));
+        assertEquals("X-API-Key", PythonModelDescriptor.DESCRIPTOR.stringBody("X-API-Key", '\"'));
     }
 
     @Test
