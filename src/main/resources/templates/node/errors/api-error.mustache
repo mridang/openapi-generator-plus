@@ -4,7 +4,7 @@ import type { ResponseHeaders } from '../response-headers{{importFileExtension}}
 import type { ClassConstructor } from 'class-transformer';
 import { ObjectSerializer } from '../object-serializer{{importFileExtension}}';
 import { SerializationException } from './serialization-exception{{importFileExtension}}';
-import { {{errorPrefix}}Exception } from './{{errorPrefixKebab}}-exception{{importFileExtension}}';
+import { {{rootErrorClassName}} } from './{{errorPrefixKebab}}-exception{{importFileExtension}}';
 import { utf8ByteLength } from '../bytes{{importFileExtension}}';
 import type { Clock } from '../clock{{importFileExtension}}';
 
@@ -64,10 +64,10 @@ const byStatusClass = new Map<number, StatusErrorFactory>();
 
 /**
  * Base error class for all API (transport-level) errors. Extends the branded
- * {@link {{errorPrefix}}Exception} root so every error this SDK throws shares a common
- * `instanceof {{errorPrefix}}Exception` ancestor.
+ * {@link {{rootErrorClassName}}} root so every error this SDK throws shares a common
+ * `instanceof {{rootErrorClassName}}` ancestor.
  */
-export class ApiException<T = unknown> extends {{errorPrefix}}Exception {
+export class ApiException<T = unknown> extends {{rootErrorClassName}} {
   /** HTTP status code. */
   public readonly statusCode: number;
 

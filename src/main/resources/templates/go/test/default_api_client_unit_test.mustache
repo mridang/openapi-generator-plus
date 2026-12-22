@@ -1492,9 +1492,9 @@ func TestDefaultApiClientUnit_CallingSendAfterCloseThrowsTheInvalidStateError(t 
 	if !errors.Is(err, ErrClientClosed) {
 		t.Fatalf("expected ErrClientClosed, got %T: %v", err, err)
 	}
-	var root pkgerrors.{{errorPrefix}}Exception
+	var root pkgerrors.{{rootErrorClassName}}
 	if errors.As(err, &root) {
-		t.Errorf("use after close must not be a {{errorPrefix}}Exception, got %T", err)
+		t.Errorf("use after close must not be a {{rootErrorClassName}}, got %T", err)
 	}
 	if want := "API client has been closed and can no longer send requests"; err.Error() != want {
 		t.Errorf("expected the canonical message %q, got %q", want, err.Error())
@@ -1511,9 +1511,9 @@ func TestDefaultApiClientUnit_MalformedRequestURLRaisesArgumentError(t *testing.
 	if !errors.Is(err, ErrInvalidRequest) {
 		t.Fatalf("expected ErrInvalidRequest, got %T: %v", err, err)
 	}
-	var root pkgerrors.{{errorPrefix}}Exception
+	var root pkgerrors.{{rootErrorClassName}}
 	if errors.As(err, &root) {
-		t.Errorf("a malformed URL must not be a {{errorPrefix}}Exception, got %T", err)
+		t.Errorf("a malformed URL must not be a {{rootErrorClassName}}, got %T", err)
 	}
 }
 
@@ -1909,9 +1909,9 @@ func TestDefaultApiClientUnit_NonExistentCaCertPathThrowsArgumentErrorAtConstruc
 	if !errors.Is(err, ErrInvalidCACertificate) {
 		t.Fatalf("expected ErrInvalidCACertificate, got %v", err)
 	}
-	var root pkgerrors.{{errorPrefix}}Exception
+	var root pkgerrors.{{rootErrorClassName}}
 	if errors.As(err, &root) {
-		t.Errorf("a missing CA file must not be a {{errorPrefix}}Exception, got %v", err)
+		t.Errorf("a missing CA file must not be a {{rootErrorClassName}}, got %v", err)
 	}
 	if transport != nil {
 		t.Error("expected nil TransportOptions")
@@ -1945,9 +1945,9 @@ func TestDefaultApiClientUnit_ConnectionRefusedRaisesNetworkError(t *testing.T) 
 	if !errors.As(err, &urlErr) {
 		t.Errorf("expected the *url.Error to be reachable through Unwrap, got %v", err)
 	}
-	var root pkgerrors.{{errorPrefix}}Exception
+	var root pkgerrors.{{rootErrorClassName}}
 	if !errors.As(err, &root) {
-		t.Error("expected *NetworkException to satisfy {{errorPrefix}}Exception")
+		t.Error("expected *NetworkException to satisfy {{rootErrorClassName}}")
 	}
 }
 

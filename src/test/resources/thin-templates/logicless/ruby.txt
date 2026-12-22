@@ -455,3 +455,4 @@ loop vendorExtensions.rubyOp.orderedTable
 loop vendorExtensions.decided.queryStrings
 loop forms
 loop reserved
+loop httpInfoCalls

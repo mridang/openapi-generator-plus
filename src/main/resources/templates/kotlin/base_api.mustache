@@ -604,7 +604,7 @@ abstract class BaseApi {
                     val freshAuthHeaders =
                         try {
                             effectiveAuth.getAuthHeaders()
-                        } catch (_: {{invokerPackage}}.errors.{{errorPrefix}}Exception) {
+                        } catch (_: {{invokerPackage}}.errors.{{rootErrorClassName}}) {
                             null
                         }
                     if (freshAuthHeaders != null) {

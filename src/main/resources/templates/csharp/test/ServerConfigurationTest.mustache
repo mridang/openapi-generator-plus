@@ -102,7 +102,7 @@ public class ServerConfigurationTest
         Assert.Contains("Invalid value 'invalid'", ex.Message, StringComparison.Ordinal);
         Assert.Contains("env", ex.Message, StringComparison.Ordinal);
         // A server variable outside its enum is a caller mistake, not an SDK error.
-        Assert.False(typeof({{errorPrefix}}Exception).IsInstanceOfType(ex));
+        Assert.False(typeof({{rootErrorClassName}}).IsInstanceOfType(ex));
     }
 
     [Fact(DisplayName = "a server keeps the name it was built with and a server built without a name has none")]

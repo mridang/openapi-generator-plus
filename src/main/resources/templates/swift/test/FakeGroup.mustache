@@ -39,10 +39,10 @@ private final class Fake{{classname}}: {{classname}}Protocol, @unchecked Sendabl
     }
 
 {{>api/deprecation}}
-    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {
+    public func {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {
         let parts: [String] = [
 {{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedPath}}}{{/vendorExtensions.swiftView.signature}}        ]
-        var call = "{{operationId}}WithHTTPInfo(" + parts.joined(separator: ",") + ")"
+        var call = "{{vendorExtensions.op.httpInfoName}}(" + parts.joined(separator: ",") + ")"
 {{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedOptions}}}{{/vendorExtensions.swiftView.signature}}        record(call)
         throw NotFoundException(message: "missing")
     }

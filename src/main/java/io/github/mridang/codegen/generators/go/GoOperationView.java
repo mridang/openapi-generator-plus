@@ -168,7 +168,7 @@ public final class GoOperationView {
 
     /** The two method names of a plain operation in the list the client test checks, or nothing when it only streams. */
     public String plainMethodNames() {
-        return plainMethodsFlag() ? "\"" + op.operationId + "\", \"" + op.operationId + "WithHTTPInfo\", " : "";
+        return plainMethodsFlag() ? "\"" + op.operationId + "\", \"" + decisions().get("httpInfoName") + "\", " : "";
     }
 
     /** The blank the skills print for a discarded value: the value's place, or nothing when there is none. */

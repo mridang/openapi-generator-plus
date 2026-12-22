@@ -303,7 +303,7 @@ impl {{classname}} {
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
     ) -> Result<{{{vendorExtensions.rust.resultPayload}}}, crate::Error> {
-        let result = self.{{operationId}}_with_http_info({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        let result = self.{{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
             request_content_type,
@@ -336,7 +336,7 @@ impl {{classname}} {
 {{#vendorExtensions.rust.when.deprecations}}
     #[deprecated]
 {{/vendorExtensions.rust.when.deprecations}}
-    pub async fn {{operationId}}_with_http_info(
+    pub async fn {{vendorExtensions.op.httpInfoName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
@@ -1109,7 +1109,7 @@ impl {{classname}} {
     ///
     /// No request is sent until you first poll the items or the pages, and each
     /// next page is requested only when you ask for more. Every page is an
-    /// ordinary call of [`{{operationId}}_with_http_info`](Self::{{operationId}}_with_http_info),
+    /// ordinary call of [`{{vendorExtensions.op.httpInfoName}}`](Self::{{vendorExtensions.op.httpInfoName}}),
     /// with the same options on each page.
 {{#vendorExtensions.rust.when.pagingToken}}
     /// The `{{vendorExtensions.op.pagination.requestParamName}}` of the options is where the list starts, and
@@ -1169,7 +1169,7 @@ impl {{classname}} {
                 }
 {{/vendorExtensions.rust.requiredOptionsSlots}}
                 Box::pin(async move {
-                    api.{{operationId}}_with_http_info({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardPage}}}{{/vendorExtensions.decided.opSignatureArgs}}
+                    api.{{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardPage}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
                         request_content_type.as_deref(),
@@ -1273,7 +1273,7 @@ pub trait {{classname}}Trait {
 {{#vendorExtensions.rust.when.deprecations}}
     #[deprecated]
 {{/vendorExtensions.rust.when.deprecations}}
-    fn {{operationId}}_with_http_info(
+    fn {{vendorExtensions.op.httpInfoName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
@@ -1343,14 +1343,14 @@ impl {{classname}}Trait for {{classname}} {
 {{#vendorExtensions.rust.when.deprecations}}
     #[allow(deprecated)]
 {{/vendorExtensions.rust.when.deprecations}}
-    fn {{operationId}}_with_http_info(
+    fn {{vendorExtensions.op.httpInfoName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
     ) -> impl Future<Output = Result<ApiResult<{{{vendorExtensions.rust.resultPayload}}}>, crate::Error>> {
-        {{classname}}::{{operationId}}_with_http_info(
+        {{classname}}::{{vendorExtensions.op.httpInfoName}}(
             self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}

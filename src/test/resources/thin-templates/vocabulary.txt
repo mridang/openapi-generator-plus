@@ -2568,6 +2568,8 @@ collection coreModules
 collection modelCrates
 collection hasRustVersion
 collection hasBase64
+collection httpInfoCalled
+collection httpInfoCalls
 collection toJsonOverrides
 collection vendorExtensions.cs.dispatches
 collection vendorExtensions.cs.trials

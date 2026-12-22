@@ -171,6 +171,11 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      * in the src/ directory.
      */
     @Override
+    protected String httpInfoSuffix() {
+        return "_with_http_info";
+    }
+
+    @Override
     public void processOpts() {
         super.processOpts();
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);

@@ -7,7 +7,7 @@ import {{invokerPackage}}.ApiHttpResponse
 import {{invokerPackage}}.ResponseHeaders
 import {{invokerPackage}}.auth.CredentialEnvironment
 import {{invokerPackage}}.errors.ApiException
-import {{invokerPackage}}.errors.{{errorPrefix}}Exception
+import {{invokerPackage}}.errors.{{rootErrorClassName}}
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
@@ -216,7 +216,7 @@ class OpenIdConnectAuthenticatorTest {
             runBlocking { auth.buildAuthorizationUrl() }
         }
         assertEquals(500, ex.statusCode)
-        assertInstanceOf({{errorPrefix}}Exception::class.java, ex)
+        assertInstanceOf({{rootErrorClassName}}::class.java, ex)
     }
 
     @Test
@@ -272,7 +272,7 @@ class OpenIdConnectAuthenticatorTest {
         val ex = assertThrowsExactly({{invokerPackage}}.errors.SerializationException::class.java) {
             runBlocking { auth.buildAuthorizationUrl() }
         }
-        assertInstanceOf({{errorPrefix}}Exception::class.java, ex)
+        assertInstanceOf({{rootErrorClassName}}::class.java, ex)
     }
 
     @Test

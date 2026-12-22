@@ -1311,9 +1311,9 @@ func TestValueSerializer_EmptyStringPathParamThrows(t *testing.T) {
 		if !errors.Is(err, ErrMissingRequiredParameter) {
 			t.Errorf("expected ErrMissingRequiredParameter for %#v, got %v", value, err)
 		}
-		var root pkgerrors.{{errorPrefix}}Exception
+		var root pkgerrors.{{rootErrorClassName}}
 		if errors.As(err, &root) {
-			t.Errorf("a caller mistake must not be a {{errorPrefix}}Exception, got %T", err)
+			t.Errorf("a caller mistake must not be a {{rootErrorClassName}}, got %T", err)
 		}
 	}
 	if err := requirePathParam("id", "5"); err != nil {

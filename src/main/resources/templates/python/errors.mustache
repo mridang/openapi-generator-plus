@@ -63,18 +63,18 @@ def _rendered_body(body: str) -> str:
     return f'{text}... ({excess} more bytes)' if excess > 0 else text
 
 
-class {{errorPrefix}}Exception(Exception):
+class {{rootErrorClassName}}(Exception):
     """The branded root exception for every error raised by this SDK.
 
     All SDK exceptions -- transport/HTTP errors (:class:`ApiException` and
     its typed subclasses), serde failures (:class:`SerializationException`)
     and OAuth2 token failures (:class:`OAuth2ServerException`,
     :class:`OAuth2TokenException`) -- inherit from this single root, so callers can catch everything with
-    one ``except {{errorPrefix}}Exception``.
+    one ``except {{rootErrorClassName}}``.
     """
 
 
-class ApiException({{errorPrefix}}Exception):
+class ApiException({{rootErrorClassName}}):
     """Exception thrown when an API call fails."""
 
     def __init__(
@@ -417,7 +417,7 @@ from {{packageName}}.errors.{{classFilename}} import {{className}}
 {{/errorSchemas}}
 
 __all__ = [
-    '{{errorPrefix}}Exception',
+    '{{rootErrorClassName}}',
     'ApiException',
     'ClientException',
     'ServerException',

@@ -410,3 +410,4 @@ loop queryStringValue
 loop vendorExtensions.decided.queryStrings
 loop forms
 loop reserved
+loop httpInfoCalled

@@ -38,11 +38,11 @@ func TestSkills_TheSkillsGuideNamesTheRootErrorAndTheErrorTypesThatAreSiblingsOf
 	t.Parallel()
 	skills := readSourceFile(t, "../SKILLS.md")
 	for _, want := range []string{
-		"`{{errorPrefix}}Exception` (root interface)",
+		"`{{rootErrorClassName}}` (root interface)",
 		"  - `SerializationException`",
 		"  - `OAuth2ServerException`",
 		"  - `OAuth2TokenException`",
-		"var root {{packageName}}.{{errorPrefix}}Exception",
+		"var root {{packageName}}.{{rootErrorClassName}}",
 		"} else if errors.As(err, &root) {",
 	} {
 		if !strings.Contains(skills, want) {

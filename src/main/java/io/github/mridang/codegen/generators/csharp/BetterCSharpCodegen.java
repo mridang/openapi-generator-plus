@@ -346,6 +346,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
     @Override
+    protected String httpInfoSuffix() {
+        return "WithHttpInfoAsync";
+    }
+
+    @Override
     public void processOpts() {
         super.processOpts();
 
@@ -1616,9 +1621,29 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     : "ApiResult<" + call().callReturnOrObject() + ">";
         }
 
-        /** The name suffix of a plain method, which says whether it streams or returns the result. */
-        public String plainMethodSuffix() {
-            return call().callStreamOnly() ? "StreamAsync" : "WithHttpInfoAsync";
+        /** The name of the plain method of the operation: the stream method, or the method that returns the result. */
+        public String plainMethodName() {
+            return call().callStreamOnly() ? streamAsyncName() : httpInfoName();
+        }
+
+        /** The name of the method that returns the result with its status code, headers and body. */
+        public String httpInfoName() {
+            return Objects.toString(decorators().get("httpInfoName"), "");
+        }
+
+        /** The name of the method that returns the body: the operation id and the Async suffix. */
+        public String asyncName() {
+            return op.operationId + "Async";
+        }
+
+        /** The name of the method that streams the operation. C# names are never snake case, so no underscore rule applies. */
+        public String streamAsyncName() {
+            return op.operationId + "StreamAsync";
+        }
+
+        /** The name of the method that pages through the operation, with the Async suffix. */
+        public String pagesAsyncName() {
+            return op.operationId + "PagesAsync";
         }
 
         /** The stream options parameter of a plain method that streams, with its separator. */
