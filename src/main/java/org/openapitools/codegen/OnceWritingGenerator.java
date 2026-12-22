@@ -4,6 +4,7 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.files.GenerationPool;
 import io.github.mridang.codegen.generators.files.GenerationThreads;
 import io.github.mridang.codegen.generators.files.PendingFiles;
+import io.swagger.v3.oas.models.Paths;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -82,6 +83,21 @@ public class OnceWritingGenerator extends DefaultGenerator {
         cleaning.startEach = false;
         cleaning.inBackground = false;
         cleaning.config.finishPendingFiles();
+    }
+
+    /** Builds the operations on the pool first when the language can, then walks the paths as upstream does. */
+    @Override
+    public Map<String, List<CodegenOperation>> processPaths(Paths paths) {
+        if (paths == null || cleaning == null || !cleaning.config.readyForParallelOperations()) {
+            return super.processPaths(paths);
+        }
+        final CodegenConfig own = config;
+        config = new PreparedOperations(own, paths).asConfig();
+        try {
+            return super.processPaths(paths);
+        } finally {
+            config = own;
+        }
     }
 
     /** Renders a template, cleans the text, and leaves the writing to the upstream processor. */

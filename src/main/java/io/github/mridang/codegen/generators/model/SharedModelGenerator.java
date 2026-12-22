@@ -98,13 +98,14 @@ public final class SharedModelGenerator {
         }
 
         /**
-         * Resolves a schema in operation position against the aliases and models of this generation.
+         * Resolves a schema in operation position against the aliases and models of this generation. The resolver
+         * keeps its place in fields, so one schema is resolved at a time.
          *
          * @param schema the schema
          * @param diagnostics receives what was lost resolving it
          * @return the structural type
          */
-        public TypeNode resolveOperationType(Schema<?> schema, List<String> diagnostics) {
+        public synchronized TypeNode resolveOperationType(Schema<?> schema, List<String> diagnostics) {
             return resolver.resolveOperationType(schema, diagnostics);
         }
 
