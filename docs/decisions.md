@@ -1303,6 +1303,16 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Consequences.** An operation of a 3.1 document whose JSON body or success response had no schema now has a body argument or a return value of the any type. Tests: `BinaryContentRuleTest` and `SpecPreChecksTest`.
 
+## D320: One reading of integers, uuids and string decimals, and one order for keys and sets
+
+**Context.** An audit ([#658](https://github.com/mridang/openapi-generator-plus/issues/658) to [#663](https://github.com/mridang/openapi-generator-plus/issues/663), [#666](https://github.com/mridang/openapi-generator-plus/issues/666) to [#668](https://github.com/mridang/openapi-generator-plus/issues/668)) found payloads that some SDKs decoded and others refused, because the text went to the language's own parser and each parser reads a different set. It also found that a map in a model was written in insertion order by some SDKs and in key order by others, and that the READMEs said a `uniqueItems` array is not sorted while every SDK sorts it.
+
+**Options.** (a) Let each language keep its parser's grammar and document it. (b) Test the text against one grammar before the native parser reads it.
+
+**Decision.** Option (b), with the strict form most SDKs had. An integer is written in plain digits, so `1.0` and `1e2` are refused, and it is held to the range of its format, or to 64 bits without one. A uuid is 8-4-4-4-12 hexadecimal digits in either case. A `type: string` decimal is an optional minus sign, digits and an optional fraction; leading zeros are read. A number token that is not JSON, such as `+1.5` or `007`, is a malformed payload. A `format: float` literal beyond the 32-bit range is refused where the language has a 32-bit float. In a request, map keys and additional properties are written in ascending code point order, set members that are strings in code point order and set members that are numbers in numeric order.
+
+**Consequences.** A server that sends one of the refused forms now fails with the serialization error in every SDK, where some SDKs read it before. In Python an integer model field, parameter and result is annotated `Int32` or `Int64` in place of `StrictInt`; both are a strict `int`. The rows D54, D67, D86, D96 and section S6 of the shared generator rules hold the exact text of each rule.
+
 ## Decision numbers in use
 
-D293, D309 and D313 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D313 to D319 and D321 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

@@ -9,7 +9,10 @@
 
 import { DossierSigner } from "./dossier-signer.js";
 import { Expose, Transform, Type } from "class-transformer";
-import { reattachAdditionalProperties } from "../object-serializer.js";
+import {
+  decodeIntegerField,
+  reattachAdditionalProperties,
+} from "../object-serializer.js";
 
 export class DossierLetter {
   /**
@@ -54,6 +57,10 @@ export class DossierLetter {
   static readonly __requiredNullableFields: ReadonlySet<string> = new Set([]);
 
   @Expose({ name: "sheets" })
+  /* JSON.parse turns 1.0 and 1e2 into whole numbers: decode reads the source text, so only plain digits are an integer. */
+  @Transform(({ obj }) => decodeIntegerField(obj, "sheets"), {
+    toClassOnly: true,
+  })
   readonly sheets!: number;
   @Expose({ name: "signer" })
   @Type(() => DossierSigner)

@@ -402,7 +402,7 @@ String serialize(Object? object) {
   try {
     String? marker;
     final text = jsonEncode(
-      _withSortedMapKeys(object),
+      wireValue(object),
       toEncodable: (Object? value) {
         if (value is Decimal) {
           marker ??= _decimalMarker();
@@ -429,23 +429,35 @@ String _decimalMarker() {
   return 'decimal-${digits.join()}:';
 }
 
-/// Returns [value] with every plain map rebuilt in ascending key order, so a map
-/// serialises the same way whatever order it was built in. Models are left as
-/// they are: their `toJson()` keeps the declared property order.
-Object? _withSortedMapKeys(Object? value) {
+/// The entries of [map] in ascending key order, compared by code point.
+List<MapEntry<K, V>> entriesInKeyOrder<K, V>(Map<K, V> map) =>
+    map.entries.toList()
+      ..sort((a, b) => _compareCodePoints('${a.key}', '${b.key}'));
+
+/// Projects a free-form value: every plain map in it is rebuilt in ascending key
+/// order, so a map serialises the same way whatever order it was built in. Models
+/// are left as they are: their `toJson()` keeps the declared property order.
+Object? wireValue(Object? value) {
   if (value is Uint8List) return base64Encode(value);
   if (value is Map<Object?, Object?>) {
-    final entries = value.entries.toList()
-      ..sort((a, b) => '${a.key}'.compareTo('${b.key}'));
     return <Object?, Object?>{
-      for (final e in entries) e.key: _withSortedMapKeys(e.value),
+      for (final e in entriesInKeyOrder(value)) e.key: wireValue(e.value),
     };
   }
   if (value is Iterable<Object?>) {
-    return [for (final item in value) _withSortedMapKeys(item)];
+    return [for (final item in value) wireValue(item)];
   }
   return value;
 }
+
+/// Projects a model's map field to its JSON object, in ascending key order.
+Map<String, Object?> wireMap(Map<String, Object?> source) => {
+  for (final e in entriesInKeyOrder(source)) e.key: wireValue(e.value),
+};
+
+/// The nullable counterpart of [wireMap] for an optional map field.
+Map<String, Object?>? wireMapOrNull(Map<String, Object?>? source) =>
+    source == null ? null : wireMap(source);
 
 /// Converts the Dart values `jsonEncode` cannot write on its own: a [DateTime]
 /// takes the canonical date-time wire form, binary data is base64, and a model
@@ -669,15 +681,16 @@ int _compareCodePoints(String a, String b) {
 }
 
 /// Projects a container value to its JSON form at any depth: each list keeps its
-/// order (a set is sorted, as [wireList] does), each map keeps its keys, and each
-/// model is written through its own `toJson()`. A scalar passes through unchanged.
+/// order (a set is sorted, as [wireList] does), each map is written in
+/// ascending key order, and each model is written through its own `toJson()`. A scalar passes through unchanged.
 Object? wireJson(Object? value) {
   if (value == null || value is String || value is num || value is bool) {
     return value;
   }
   if (value is Map) {
     return {
-      for (final entry in value.entries) entry.key: wireJson(entry.value),
+      for (final entry in entriesInKeyOrder(value))
+        entry.key: wireJson(entry.value),
     };
   }
   if (value is Iterable) {

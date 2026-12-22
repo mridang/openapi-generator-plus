@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List, Mapping, Optional, Protocol
-from pydantic import AwareDatetime, StrictInt, StrictStr
+from pydantic import AwareDatetime, StrictStr
 
 from petstore_client.models.account import Account
 from petstore_client.models.allowance import Allowance
@@ -32,6 +32,8 @@ from petstore_client.models.swatch import Swatch
 from petstore_client.models.ticket_settings import TicketSettings
 from petstore_client.models.tree_node import TreeNode
 from petstore_client.models.workspace import Workspace
+from petstore_client._types import Int32
+from petstore_client._types import Int64
 from petstore_client._types import JsonNumber
 from petstore_client.json_lines_stream import JsonLinesStream
 from petstore_client.sse_stream import SseStream
@@ -180,7 +182,7 @@ class StoreApiProtocol(Protocol):
 
     async def delete_order(
         self,
-        order_id: StrictInt,
+        order_id: Int64,
         options: Optional[DeleteOrderOptions] = None,
     ) -> None:
         """The ``delete_order`` operation."""
@@ -188,7 +190,7 @@ class StoreApiProtocol(Protocol):
 
     async def delete_order_with_http_info(
         self,
-        order_id: StrictInt,
+        order_id: Int64,
         options: Optional[DeleteOrderOptions] = None,
     ) -> "ApiResult[None]":
         """The ``delete_order`` operation with its status code, headers and body."""
@@ -323,14 +325,14 @@ class StoreApiProtocol(Protocol):
     async def get_inventory(
         self,
         options: Optional[GetInventoryOptions] = None,
-    ) -> Dict[str, StrictInt]:
+    ) -> Dict[str, Int32]:
         """The ``get_inventory`` operation."""
         ...
 
     async def get_inventory_with_http_info(
         self,
         options: Optional[GetInventoryOptions] = None,
-    ) -> "ApiResult[Dict[str, StrictInt]]":
+    ) -> "ApiResult[Dict[str, Int32]]":
         """The ``get_inventory`` operation with its status code, headers and body."""
         ...
 
@@ -355,14 +357,14 @@ class StoreApiProtocol(Protocol):
     async def get_matrix(
         self,
         options: Optional[GetMatrixOptions] = None,
-    ) -> List[List[StrictInt]]:
+    ) -> List[List[Int32]]:
         """The ``get_matrix`` operation."""
         ...
 
     async def get_matrix_with_http_info(
         self,
         options: Optional[GetMatrixOptions] = None,
-    ) -> "ApiResult[List[List[StrictInt]]]":
+    ) -> "ApiResult[List[List[Int32]]]":
         """The ``get_matrix`` operation with its status code, headers and body."""
         ...
 
@@ -414,7 +416,7 @@ class StoreApiProtocol(Protocol):
 
     async def get_order_by_id(
         self,
-        order_id: StrictInt,
+        order_id: Int64,
         options: Optional[GetOrderByIdOptions] = None,
     ) -> Order:
         """The ``get_order_by_id`` operation."""
@@ -422,7 +424,7 @@ class StoreApiProtocol(Protocol):
 
     async def get_order_by_id_with_http_info(
         self,
-        order_id: StrictInt,
+        order_id: Int64,
         options: Optional[GetOrderByIdOptions] = None,
     ) -> "ApiResult[Order]":
         """The ``get_order_by_id`` operation with its status code, headers and body."""
@@ -1031,7 +1033,7 @@ class StoreApi(BaseApi):
 
     async def delete_order(
         self,
-        order_id: StrictInt,
+        order_id: Int64,
         options: Optional[DeleteOrderOptions] = None,
     ) -> None:
         """Delete purchase order by ID
@@ -1050,7 +1052,7 @@ class StoreApi(BaseApi):
 
     async def delete_order_with_http_info(
         self,
-        order_id: StrictInt,
+        order_id: Int64,
         options: Optional[DeleteOrderOptions] = None,
     ) -> "ApiResult[None]":
         """Delete purchase order by ID (with HTTP info)
@@ -1643,10 +1645,10 @@ class StoreApi(BaseApi):
     async def get_inventory(
         self,
         options: Optional[GetInventoryOptions] = None,
-    ) -> Dict[str, StrictInt]:
+    ) -> Dict[str, Int32]:
         """Returns pet inventories by status
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-        :return: Dict[str, StrictInt]
+        :return: Dict[str, Int32]
         :raises ApiException: if fails to make API call
         """
         result = await self.get_inventory_with_http_info(
@@ -1669,7 +1671,7 @@ class StoreApi(BaseApi):
     async def get_inventory_with_http_info(
         self,
         options: Optional[GetInventoryOptions] = None,
-    ) -> "ApiResult[Dict[str, StrictInt]]":
+    ) -> "ApiResult[Dict[str, Int32]]":
         """Returns pet inventories by status (with HTTP info)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: ApiResult containing the response data, status code, raw body, and headers
@@ -1687,7 +1689,7 @@ class StoreApi(BaseApi):
             body,
             ["application/json"],
             "application/json",
-            "Dict[str, StrictInt]",
+            "Dict[str, Int32]",
             NO_AUTH,
             operation_name="get_inventory",
             operation_id="getInventory",
@@ -1809,10 +1811,10 @@ class StoreApi(BaseApi):
     async def get_matrix(
         self,
         options: Optional[GetMatrixOptions] = None,
-    ) -> List[List[StrictInt]]:
+    ) -> List[List[Int32]]:
         """Returns a matrix as an array of integer arrays.
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-        :return: List[List[StrictInt]]
+        :return: List[List[Int32]]
         :raises ApiException: if fails to make API call
         """
         result = await self.get_matrix_with_http_info(
@@ -1835,7 +1837,7 @@ class StoreApi(BaseApi):
     async def get_matrix_with_http_info(
         self,
         options: Optional[GetMatrixOptions] = None,
-    ) -> "ApiResult[List[List[StrictInt]]]":
+    ) -> "ApiResult[List[List[Int32]]]":
         """Returns a matrix as an array of integer arrays. (with HTTP info)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: ApiResult containing the response data, status code, raw body, and headers
@@ -1853,7 +1855,7 @@ class StoreApi(BaseApi):
             body,
             ["application/json"],
             "application/json",
-            "List[List[StrictInt]]",
+            "List[List[Int32]]",
             NO_AUTH,
             operation_name="get_matrix",
             operation_id="getMatrix",
@@ -2161,7 +2163,7 @@ class StoreApi(BaseApi):
 
     async def get_order_by_id(
         self,
-        order_id: StrictInt,
+        order_id: Int64,
         options: Optional[GetOrderByIdOptions] = None,
     ) -> Order:
         """Find purchase order by ID
@@ -2192,7 +2194,7 @@ class StoreApi(BaseApi):
 
     async def get_order_by_id_with_http_info(
         self,
-        order_id: StrictInt,
+        order_id: Int64,
         options: Optional[GetOrderByIdOptions] = None,
     ) -> "ApiResult[Order]":
         """Find purchase order by ID (with HTTP info)

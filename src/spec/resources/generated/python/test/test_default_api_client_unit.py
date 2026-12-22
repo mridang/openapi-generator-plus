@@ -4331,6 +4331,7 @@ class TestByteStreamTransport:
         started = time.monotonic()
         with pytest.raises(NetworkTimeoutException) as raised:
             await stream.read()
+        assert raised.value.message == "The response body was silent for 300 ms"
         assert raised.value.status_code == 0
         assert time.monotonic() - started < 5, (
             "the stall ended by the idle timeout and not by the server"

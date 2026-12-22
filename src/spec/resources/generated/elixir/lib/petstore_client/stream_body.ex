@@ -593,8 +593,7 @@ defmodule PetstoreClient.StreamBody do
 
   defp idle_error(state) do
     PetstoreClient.Errors.NetworkTimeoutException.exception(
-      message:
-        "The response body stayed silent for longer than the idle timeout of #{state.idle}ms",
+      message: "The response body was silent for #{state.idle} ms",
       status_code: 0
     )
   end

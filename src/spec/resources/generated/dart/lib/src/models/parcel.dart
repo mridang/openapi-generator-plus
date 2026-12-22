@@ -54,7 +54,7 @@ class Parcel {
   Object? toJson() {
     final v = _value;
     if (v == null) return null;
-    if (v is Map) return v;
+    if (v is Map) return wireValue(v);
     if (!(v is Letter || v is Packet || false)) {
       throw SerializationException(
         'Cannot serialize Parcel: ${v.runtimeType} is not a variant of Parcel',

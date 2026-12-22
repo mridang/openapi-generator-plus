@@ -97,11 +97,11 @@ Test: `test/object-serializer.test.mustache`.
 
 Query side (D98): the Options field was already `T | null`; the guard no longer refuses `null` for a required nullable query parameter and the emission sends `''`. An omitted key and `undefined` are indistinguishable from `null` at run time (`== null`), so both send the key with an empty value.
 
-### `uniqueItems` order is left unspecified (S6, 2026-11-16)
-Rule: a `Set` is sent in its insertion order; the README says so. Do not sort. This supersedes the sorted-wire proposal D69.
-Why: the owner decided that sets are sent in each language's natural collection order.
-Where: `object_serializer.mustache` (serialize replacer), `readme.mustache`.
-Test: `test/object-serializer.test.mustache`.
+### uniqueItems arrays are written sorted (S6)
+Rule: a set of strings is written in code point order and a set of numbers in numeric order, whatever order the members were added in; the README says so and promises nothing for other members.
+Why: equal sets must give equal bytes in all twelve; the rule and its history are in S6 of the shared file.
+Where: `setElements` in `object_serializer.mustache`, `readme.mustache`.
+Test: catalogue ids `misc111` and `serializationobject015`.
 
 ### Parameter order is fixed (S8, 2026-11-16)
 Rule: required parameters, then server, then the Options object, then the per-call `{ signal }`, whether or not the operation has security. Adding security never moves an argument. Owner confirmation is still pending.

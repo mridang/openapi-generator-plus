@@ -28,6 +28,17 @@ class ShapeTest {
     }
 
     @Test
+    void anIntegerOfAnyWidthIsFoundAtAnyDepthOfAContainer() {
+        Shape narrow = scalar(TypeNode.ScalarKind.INT32, TypeNode.Wire.JSON_NUMBER);
+        Shape plain = Shape.scalar(TypeNode.Scalar.of(TypeNode.ScalarKind.INT64,
+                TypeNode.Origin.UNFORMATTED_INTEGER, TypeNode.Wire.JSON_NUMBER), "x", false);
+
+        assertTrue(narrow.holdsInteger());
+        assertTrue(Shape.list(Shape.list(plain, false, "x", false), false, "x", false).holdsInteger());
+        assertFalse(scalar(TypeNode.ScalarKind.FLOAT64, TypeNode.Wire.JSON_NUMBER).holdsInteger());
+    }
+
+    @Test
     void aDecimalIsToldByTheJsonTypeItTravelsAs() {
         assertTrue(scalar(TypeNode.ScalarKind.DECIMAL, TypeNode.Wire.JSON_NUMBER).decimalNumber());
         assertTrue(scalar(TypeNode.ScalarKind.DECIMAL, TypeNode.Wire.JSON_STRING).decimalString());

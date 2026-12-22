@@ -5316,6 +5316,9 @@ func TestDefaultApiClientUnit_TheIdleTimeoutRaisesANetworkTimeoutErrorWhenTheSer
 	if !errors.As(err, &timedOut) {
 		t.Fatalf("expected *NetworkTimeoutException, got %T: %v", err, err)
 	}
+	if want := "the response body was silent for 300 ms"; !strings.Contains(timedOut.Error(), want) {
+		t.Errorf("expected the message %q, got %q", want, timedOut.Error())
+	}
 	if timedOut.StatusCode() != 0 {
 		t.Errorf("expected status 0, got %d", timedOut.StatusCode())
 	}

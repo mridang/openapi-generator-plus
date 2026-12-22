@@ -28,7 +28,7 @@ Types are the typespecs that appear in the generated modules.
 | `string` / `decimal` | `Decimal.t()` | The same `Decimal`, read only from a JSON string (a bare JSON number fails with `SerializationException`) and written back as a JSON string that keeps its decimal places (`"12.50"`). |
 | `boolean` | `boolean()` | |
 | `array` | `[T]` | |
-| `array` with `uniqueItems` | `MapSet.t(T)` | Sent in the `MapSet`'s own order. |
+| `array` with `uniqueItems` | `MapSet.t(T)` | Strings are written in code point order and numbers in numeric order. |
 | `object` with `additionalProperties` | `map()` | String keys.. `T` is the declared value type; a free-form bucket keeps the any-type |
 | free-form `object`, any type | `map()` for objects, `any()` for any type | |
 | nullable | `T \| nil` | |

@@ -2034,6 +2034,21 @@ func TestObjectSerializer_MalformedUUIDStringRaisesSerializationExceptionOnDecod
 	if !errors.As(err, &serErr) {
 		t.Errorf("expected *SerializationException, got %T: %v", err, err)
 	}
+	for _, payload := range []string{
+		`{3f2504e0-4f89-11d3-9a0c-0305e82c3301}`,
+		`3f2504e04f8911d39a0c0305e82c3301`,
+		`urn:uuid:3f2504e0-4f89-11d3-9a0c-0305e82c3301`,
+		``,
+		` 3f2504e0-4f89-11d3-9a0c-0305e82c3301 `,
+		`3f2504e0-4f89-11d3-9a0c-0305e82c3301\n`,
+	} {
+		var out models.Order
+		err := deserialize([]byte(`{"trackingId":"`+payload+`"}`), &out)
+		var serErr *SerializationException
+		if !errors.As(err, &serErr) {
+			t.Errorf("expected *SerializationException for %s, got %T: %v", payload, err, err)
+		}
+	}
 }
 
 // A value of the referenced enum type outside its wire values is rejected
@@ -4469,6 +4484,21 @@ func TestObjectSerializer_KeysOfMapsAndAdditionalPropertiesAreWrittenInAscending
 	if got := string(out); got != `{"a":2,"b":1,"c":3}` {
 		t.Errorf("expected ascending keys, got %s", got)
 	}
+	out, err = serialize(models.Metadata{AdditionalProperties: map[string]string{"y": "1", "x": "2"}})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got := string(out); got != `{"x":"2","y":"1"}` {
+		t.Errorf("expected ascending additional properties, got %s", got)
+	}
+	limits := map[string]int32{"b": 2, "a": 1}
+	out, err = serialize(models.Allowance{Limits: &limits})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got := string(out); !strings.Contains(got, `"limits":{"a":1,"b":2}`) {
+		t.Errorf("expected ascending map keys in a model, got %s", got)
+	}
 }
 
 // bhv: serialization022
@@ -4546,6 +4576,64 @@ func TestObjectSerializer_AnIntegerFieldRefusesAnyNumberWrittenWithAFractionOrAn
 		var n int
 		if err := deserialize([]byte(payload), &n); err == nil {
 			t.Errorf("expected %s to be refused for an integer field", payload)
+		}
+	}
+	for _, payload := range []string{`{"entryId":1.0}`, `{"entryId":1e2}`} {
+		var out models.Ledger
+		err := deserialize([]byte(payload), &out)
+		var serErr *SerializationException
+		if !errors.As(err, &serErr) {
+			t.Errorf("expected *SerializationException for %s, got %T: %v", payload, err, err)
+		}
+	}
+}
+
+// An int64 field and each element of an int64 array refuse a value beyond 64 bits.
+// bhv: serialization870
+func TestObjectSerializer_AnIntegerOutsideThe64BitRangeIsRefusedInAFieldAndInAnArray(t *testing.T) {
+	t.Parallel()
+	for _, payload := range []string{`{"id":9223372036854775808}`} {
+		var out models.Order
+		err := deserialize([]byte(payload), &out)
+		var serErr *SerializationException
+		if !errors.As(err, &serErr) {
+			t.Errorf("expected *SerializationException for %s, got %T: %v", payload, err, err)
+		}
+	}
+	for _, payload := range []string{`{"entryId":9223372036854775808}`, `{"entryId":1,"entryIds":[9223372036854775808]}`} {
+		var out models.Ledger
+		err := deserialize([]byte(payload), &out)
+		var serErr *SerializationException
+		if !errors.As(err, &serErr) {
+			t.Errorf("expected *SerializationException for %s, got %T: %v", payload, err, err)
+		}
+	}
+}
+
+// A number written in a form JSON does not have is a malformed payload.
+// bhv: serialization871
+func TestObjectSerializer_ANumberTokenThatIsNotJSONSuchAsALeadingPlusOrABarePointIsRefused(t *testing.T) {
+	t.Parallel()
+	for _, payload := range []string{`+1.5`, `.5`, `5.`, `007`} {
+		var out models.Defaults
+		err := deserialize([]byte(`{"ratio":`+payload+`}`), &out)
+		var serErr *SerializationException
+		if !errors.As(err, &serErr) {
+			t.Errorf("expected *SerializationException for %s, got %T: %v", payload, err, err)
+		}
+	}
+}
+
+// A float32 field refuses a literal that would overflow to infinity.
+// bhv: serialization872
+func TestObjectSerializer_AFloatLiteralBeyondThe32BitRangeIsRefused(t *testing.T) {
+	t.Parallel()
+	for _, payload := range []string{`{"scale":1e40}`} {
+		var out models.Defaults
+		err := deserialize([]byte(payload), &out)
+		var serErr *SerializationException
+		if !errors.As(err, &serErr) {
+			t.Errorf("expected *SerializationException for %s, got %T: %v", payload, err, err)
 		}
 	}
 }
@@ -5465,6 +5553,11 @@ func TestObjectSerializer_ADecimalStringFieldDecodesAQuotedNumberAndRejectsABare
 	if !errors.As(err, &serErr) {
 		t.Errorf("expected a *SerializationException for a bare number, got %T: %v", err, err)
 	}
+	for _, text := range []string{`1e2`, `+1.5`, `.5`, `5.`, ` 1.5`, `1_000`, `1.5\n`} {
+		if _, err := decodeNativeValues(t, `{"ledger":"`+text+`"}`); !errors.As(err, &serErr) {
+			t.Errorf("expected a *SerializationException for %q, got %T: %v", text, err, err)
+		}
+	}
 }
 
 // bhv: serializationobject412
@@ -5811,6 +5904,10 @@ func TestObjectSerializer_AnInt32FieldAcceptsExactlyItsRangeAndRefusesOverflowAn
 		var serErr *SerializationException
 		if !errors.As(err, &serErr) {
 			t.Errorf("expected *SerializationException for %s, got %T: %v", wire, err, err)
+		}
+		var counters models.Counters
+		if err := deserialize([]byte(`{"x":`+wire+`}`), &counters); !errors.As(err, &serErr) {
+			t.Errorf("expected *SerializationException for the extra %s, got %T: %v", wire, err, err)
 		}
 	}
 }

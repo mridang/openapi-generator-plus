@@ -37,7 +37,7 @@ class LooseListing {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (members != null) {
-      json['members'] = wireListOrNull(members, members);
+      json['members'] = wireListOrNull(members, members?.map(wireValue));
     }
     return json;
   }

@@ -12,7 +12,7 @@ The policy behind the floor is the oldest Python release that still receives sec
 
 | OpenAPI | Python type | Notes |
 |---|---|---|
-| `integer`, `int32`, `int64` | `StrictInt` | Python integers have arbitrary precision, so 64-bit values are exact. Strict mode rejects strings and floats. |
+| `integer`, `int32`, `int64` | `Int32` for `int32`, `Int64` for the others | A strict `int` with the bounds of its width, from `_types`. A string, a float, a boolean and a value outside the range are refused on decode. |
 | `number` with `format: float` or `double` | `LaxFloat` | A strict float that also accepts an integral JSON number such as `5`. NaN and infinity are rejected. |
 | `number` with no format, `format: decimal` | `JsonNumber` (`decimal.Decimal`) | The digits are kept exactly on decode. On encode the value is written as a bare JSON number, never a quoted string. A quoted number is rejected on decode. Every digit is kept on the way in and on the way out, in a model, a list and a body built from maps and lists (D204). |
 | `boolean` | `StrictBool` | |
@@ -21,7 +21,7 @@ The policy behind the floor is the oldest Python release that still receives sec
 | `string` with `format: date-time` | `OffsetDateTime` (a timezone-aware `datetime`) | A datetime without a timezone is rejected. It is written with exactly three fractional digits and a numeric offset such as `+00:00`, never `Z`. |
 | `string` with `format: time` | `TimeOfDay` (`datetime.time`) | Written as `HH:MM:SS`, with milliseconds only when they are not zero. |
 | `string` with `format: duration` | `ProtobufDuration` (`datetime.timedelta`) | The wire form is the protobuf-JSON form such as `3600s`, not ISO 8601. |
-| `string` with `format: uuid` | `uuid.UUID` | A declared default is built as `uuid.UUID('...')`. |
+| `string` with `format: uuid` | `uuid.UUID` | Only the 8-4-4-4-12 form is read. A declared default is built as `uuid.UUID('...')`. |
 | `string` with `format: uri` | `UrlStr` (a `str`) | Validated as an absolute RFC 3986 URI and returned unchanged, so the text round-trips byte for byte. `uri-reference` and `uri-template` stay plain strings. |
 | `string` with `format: email`, `hostname` | `StrictStr` | No format validation. |
 | `string` with `format: byte` | `Base64Bytes` (`bytes`) | Raw bytes in memory, base64 on the wire. Decoding is strict. |

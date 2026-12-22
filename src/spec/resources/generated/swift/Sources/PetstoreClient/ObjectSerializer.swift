@@ -934,7 +934,7 @@ internal enum ObjectSerializer {
   /// one are dropped. Throws ``SerializationException`` for any other text.
   static func decodeTime(_ text: String) throws -> DateComponents {
     guard
-      text.range(of: "^[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?\\z", options: .regularExpression)
+      text.range(of: "\\A[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?\\z", options: .regularExpression)
         != nil
     else {
       throw SerializationException(message: "Invalid time: \(text)")
@@ -1113,7 +1113,7 @@ extension ObjectSerializer {
   /// Reads a decimal written as a JSON string. Text that is not a plain
   /// decimal number is refused, never read as zero or rounded.
   static func decodeDecimalString(_ text: String) throws -> ExactDecimal {
-    guard text.range(of: "^-?[0-9]+(\\.[0-9]+)?\\z", options: .regularExpression) != nil,
+    guard text.range(of: "\\A-?[0-9]+(\\.[0-9]+)?\\z", options: .regularExpression) != nil,
       let value = ExactDecimal(string: text)
     else {
       throw DecodingError.dataCorrupted(

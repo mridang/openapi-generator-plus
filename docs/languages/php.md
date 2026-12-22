@@ -21,7 +21,7 @@ The floor is written once, in `composer.json`, and PHPStan is configured with `p
 | `string`, `format: date-time` | `\DateTime` | mutable; parsed as RFC 3339 |
 | `string`, `format: time` | `\DateTimeImmutable` | PHP has no time-of-day type, so the value carries a date part |
 | `string`, `format: duration` | `\DateInterval` | the SDK returns a `PreciseDuration` subclass that keeps nanoseconds, which a plain `\DateInterval` truncates to microseconds; the wire form is a protobuf-JSON duration string such as `3600s` |
-| `string`, `format: uuid` | `\Symfony\Component\Uid\Uuid` | from `symfony/uid` |
+| `string`, `format: uuid` | `\Symfony\Component\Uid\Uuid` | from `symfony/uid`; only the 8-4-4-4-12 form is read |
 | `string`, `format: byte` | `string` | the raw bytes after base64 decoding |
 | `string`, `format: binary` | `BodySource` for a raw request body; `ByteStream` (a PSR-7 `StreamInterface`) for a response | the response body is read as you consume it and the request body is sent as it is read, see Streaming |
 | `string`, `format: uri` | `string` | the native URI type needs PHP 8.5; decoding refuses a value that is not an absolute URI |
@@ -34,7 +34,7 @@ The floor is written once, in `composer.json`, and PHPStan is configured with `p
 | `number`, no format, `float` or `double` | `float` | a binary float, so money values lose exact decimal representation |
 | `boolean` | `bool` | |
 | `array` | `\Ds\Vector` | from `php-ds`, with element types in PHPDoc |
-| `array` with `uniqueItems` | `\Ds\Set` | sent in insertion order, not sorted |
+| `array` with `uniqueItems` | `\Ds\Set` | Strings are written in code point order and numbers in numeric order. |
 | `object` with `additionalProperties` | `\Ds\Map` | `T` is the declared value type; a free-form bucket keeps the any-type |
 | free-form `object` | `mixed` | |
 | nullable property | `?T` | an absent key and an explicit `null` read the same; a required and nullable property keeps its key and is written as `null` |

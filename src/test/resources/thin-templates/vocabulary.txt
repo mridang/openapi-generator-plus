@@ -2047,7 +2047,8 @@ collection decimalNumberBlocks
 collection decimalStringBlocks
 collection docComments
 collection durationBlocks
-collection int64Decoders
+collection integerBlocks
+collection integerDecoders
 collection libraries
 collection mapping
 collection modelLines
@@ -2249,6 +2250,7 @@ collection splitLists
 collection rubyModels
 collection byteBlocks
 collection uuidBlocks
+collection int32Blocks
 collection types
 collection decidedFields
 collection readOnlyBlocks

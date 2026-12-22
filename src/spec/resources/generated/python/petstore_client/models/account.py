@@ -11,9 +11,9 @@ from __future__ import annotations
 
 from typing import Optional
 
-from pydantic import ConfigDict, Field, StrictInt, StrictStr
+from pydantic import ConfigDict, Field, StrictStr
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, Int64, hash_model
 from petstore_client.secret_string import SecretString
 
 
@@ -25,7 +25,7 @@ class Account(ApiModel):
         `Account <docs> & "notes" it's here <https://example.com/docs/account>`_
     """
 
-    id: Optional[StrictInt] = Field(
+    id: Optional[Int64] = Field(
         default=None, alias="id", json_schema_extra={"readOnly": True}
     )
     username: StrictStr = Field(alias="username")
@@ -33,7 +33,7 @@ class Account(ApiModel):
         default=None, alias="password", json_schema_extra={"writeOnly": True}
     )
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.

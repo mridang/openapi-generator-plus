@@ -3652,6 +3652,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
     error = assert_raise {{moduleName}}.Errors.NetworkTimeoutException, fn -> Enum.to_list(response.body) end
 
+    assert error.message == "The response body was silent for 300 ms"
     assert error.status_code == 0
     assert System.monotonic_time(:millisecond) - started < 5_000, "the stall ended by the idle timeout and not by the server"
     assert RawServer.hits(server) == 1, "a stalled body is not retried"

@@ -105,11 +105,11 @@ Where: `models/model.mustache`, `readme.mustache`.
 Test: none by design; do not add enforcement.
 Opt-in (D189): `Configuration.builder().validateConstraints(true)` runs the package-private `api/ConstraintValidator.java` (`constraint_validator.mustache`, fed by `constraintModels`) from `BaseApi.invokeCall` before the hook and the send; it throws `IllegalArgumentException`. Tests: `BaseApiTest.ConstraintValidation` (`models706`-`models709`).
 
-### `uniqueItems` order is left unspecified (S6, 2026-11-16)
-Rule: a `Set` is sent in the collection's natural order (`LinkedHashSet`, insertion order); do not sort. This supersedes D69, which proposed sorting.
-Why: the order carries no meaning and sorting is work with no contract behind it. The READMEs say so.
-Where: `object_serializer.mustache` (no sorting module), `readme.mustache`. Landed in batch 6.
-Test: `ObjectSerializerTest` (`uniqueScalarArrayKeepsInsertionOrder`).
+### uniqueItems arrays are written sorted (S6)
+Rule: a set of strings is written in code point order and a set of numbers in numeric order, whatever order the members were added in; the README says so and promises nothing for other members.
+Why: equal sets must give equal bytes in all twelve; the rule and its history are in S6 of the shared file.
+Where: `uniqueItemsModule` in `object_serializer.mustache`, `readme.mustache`.
+Test: catalogue ids `misc111` and `serializationobject015`.
 
 ### Dependencies: pure JVM libraries only (S10, 2026-11-16)
 Rule: a small pure library or a version bump is acceptable when it standardises behaviour; a dependency that needs a native binary is not.
@@ -340,7 +340,7 @@ These java gaps are known:
 - `refreshUrl` keeps its position in the public OAuth2 constructors; moving it breaks positional callers.
 - A raw `format: binary` request body is a `BodySource`, not `InputStream` or `byte[]`; a multipart file part is a `BodySource` too; a binary response is `ByteStream` (see "Streaming: binary responses" and "Streaming: uploads").
 - Models named like a `java.lang` type or an imported type are prefixed `Model`; other collisions with SDK type names are unguarded (D45, open).
-- Object-valued query and header parameters are unsupported (D47, parked); `Set` order is unspecified (S6).
+- Object-valued query and header parameters are unsupported (D47, parked).
 - `BigDecimal` is written with `toString`, so a value such as `1E+3` may appear in exponent notation; `WRITE_BIGDECIMAL_AS_PLAIN` is not enabled (D83 proposed it).
 - The `FormattingSpec` and static-analysis specs do not gate tests as strictly as sources: SpotBugs does not run over generated tests (about 140 findings), javadoc with `failOnWarnings` and the OpenRewrite recipe are in the pom but run by no spec.
 - OAuth2 authenticator repr field sets and the per-model oneOf/anyOf no-match wording differ from other languages; not harmonised.

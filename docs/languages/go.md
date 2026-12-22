@@ -30,7 +30,7 @@ The module also builds for `GOOS=js GOARCH=wasm` (the browser, where Go runs `ne
 | `number` / `decimal`, `string` / `decimal` | `decimal.Decimal` (`github.com/shopspring/decimal`) | Exact (D135). The digits are read from the JSON text, never through a `float64`. A `number` decimal is written as a bare JSON number in plain notation with every digit and trailing zero it holds; a `string` decimal is read only from a JSON string and written back as one. A bare `number` with no format stays a lossy `float64`. Every digit is kept on the way in and on the way out, in a model, a list and a body built from maps and lists (D204). The decimal library is always a dependency, whether or not the specification uses `format: decimal` (D204). |
 | `boolean` | `bool` | |
 | `array` | `[]T` | |
-| `array` with `uniqueItems` | `models.Set[T]` | Slice-backed, so `T` may be any type, including a slice or a model that holds one. Repeated values are dropped on decode. Scalar members are written sorted so the bytes are stable. |
+| `array` with `uniqueItems` | `models.Set[T]` | Slice-backed, so `T` may be any type, including a slice or a model that holds one. Repeated values are dropped on decode. Strings are written in code point order and numbers in numeric order. |
 | `object` with `additionalProperties` | `map[string]T` | `T` is the declared value type; a free-form bucket keeps the any-type |
 | free-form `object`, any type | `any` | |
 | nullable | `*T` | A required nullable property keeps its key in the output. An optional nullable property with a schema default is `models.Nullable[T]` (D289): unset it writes the default, null writes `null`, and a value writes the value. |

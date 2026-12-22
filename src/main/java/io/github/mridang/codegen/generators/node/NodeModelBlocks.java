@@ -466,7 +466,8 @@ final class NodeModelBlocks {
                 ? List.of(Map.of("decimalItemArguments", decimalArguments(item.nullable()))) : List.of());
         row.put("decimalStringBlocks", when(shape != null && shape.decimalString()));
         row.put("int64Blocks", when(shape != null && shape.int64()));
-        row.put("int64Decoders", OptionalBlock.of(shape != null && shape.holdsInt64() && !shape.int64()
+        row.put("integerBlocks", when(shape != null && (shape.int32() || shape.unformattedInteger())));
+        row.put("integerDecoders", OptionalBlock.of(shape != null && shape.holdsInteger() && (shape.list() || shape.map())
                 ? text(shape.coded().get("decode")) : null));
         row.put("timeBlocks", when(shape != null && shape.time()));
         row.put("durationBlocks", when(shape != null && shape.duration()));

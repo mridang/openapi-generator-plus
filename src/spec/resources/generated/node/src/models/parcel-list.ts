@@ -9,7 +9,10 @@
 
 import { ParcelListParcelsItem } from "./parcel-list-parcels-item.js";
 import { Expose, Transform, Type } from "class-transformer";
-import { reattachAdditionalProperties } from "../object-serializer.js";
+import {
+  decodeIntegerField,
+  reattachAdditionalProperties,
+} from "../object-serializer.js";
 
 export class ParcelList {
   /**
@@ -54,6 +57,10 @@ export class ParcelList {
   static readonly __requiredNullableFields: ReadonlySet<string> = new Set([]);
 
   @Expose({ name: "page_size" })
+  /* JSON.parse turns 1.0 and 1e2 into whole numbers: decode reads the source text, so only plain digits are an integer. */
+  @Transform(({ obj }) => decodeIntegerField(obj, "page_size"), {
+    toClassOnly: true,
+  })
   readonly page_size?: number;
   @Expose({ name: "parcels" })
   @Type(() => ParcelListParcelsItem)

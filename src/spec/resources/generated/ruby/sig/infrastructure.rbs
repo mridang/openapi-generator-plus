@@ -940,6 +940,8 @@ module Petstore::Client
     PROTOBUF_DURATION_REGEX: Regexp
     PROTOBUF_DURATION_MAX_SECONDS: Integer
     UUID_REGEX: Regexp
+    PLAIN_DECIMAL_REGEX: Regexp
+    INT64_RANGE: Range[Integer]
     def self.stringify: (untyped) -> String
     def self.encode_base64_param: (String?) -> String?
     def self.serialize: (untyped) -> String
@@ -972,6 +974,7 @@ module Petstore::Client
     def self.apply_format_on_deserialize: (untyped, String?) -> untyped
     def self.apply_format_on_serialize: (untyped, String?) -> untyped
     def self.validate_uuid: (untyped) -> String
+    def self.validate_int32: (Integer?) -> Integer?
     URI_REGEX: Regexp
     def self.validate_uri: (untyped) -> String
     def self.encode_byte: (untyped) -> String

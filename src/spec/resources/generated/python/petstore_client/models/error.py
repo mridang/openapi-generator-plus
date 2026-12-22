@@ -11,9 +11,9 @@ from __future__ import annotations
 
 from typing import Optional
 
-from pydantic import ConfigDict, Field, StrictInt, StrictStr
+from pydantic import ConfigDict, Field, StrictStr
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, Int32, hash_model
 
 
 class Error(ApiModel):
@@ -21,12 +21,10 @@ class Error(ApiModel):
     Error
     """
 
-    code: Optional[StrictInt] = Field(
-        default=None, alias="code", ge=-2147483648, le=2147483647
-    )
+    code: Optional[Int32] = Field(default=None, alias="code")
     message: Optional[StrictStr] = Field(default=None, alias="message")
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.

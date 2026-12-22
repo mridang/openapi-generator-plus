@@ -62,7 +62,9 @@ class BinaryVault {
       );
     }
     if (labels != null) {
-      json['labels'] = labels?.map((k, v) => MapEntry(k, base64Encode(v)));
+      json['labels'] = wireMapOrNull(
+        labels?.map((k, v) => MapEntry(k, base64Encode(v))),
+      );
     }
     return json;
   }

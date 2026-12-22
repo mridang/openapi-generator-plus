@@ -45,7 +45,7 @@ This generator (`dart-plus`, class `BetterDartCodegen`) emits a pure Dart packag
 | Transport split | `default_api_client.dart` selects `_io` or `_web` through a conditional import | `dart:io` does not exist in the browser or under dart2wasm; `DartWasmSpec` pins this |
 | Content-Encoding | Advertises only `gzip, deflate`; the web transport does not decompress | Dart has no stdlib brotli or zstd, and in the browser fetch owns Content-Encoding |
 | Servers | Module-level constants (`SERVER_0`...) and `allServers` | Dart has no namespace class for constants |
-| uniqueItems | `Set<T>` in models | Native set type; order is unspecified (S6) |
+| uniqueItems | `Set<T>` in models | Native set type; strings and numbers are written sorted (S6) |
 | Binary, UUID, duration | `BodySource` for a raw binary request body, `BodySource` for a multipart file part (streamed, see the multipart rule below), `Uint8List` for a `format: byte` value, `ByteStream` for a binary success response, an SDK-owned `UuidValue`, an SDK-owned `Iso8601Duration` | `package:uuid` and an ISO-8601 duration codec are not in the stdlib, and `UuidValue` and `Iso8601Duration` are allowed as extra types |
 | `format: number` | Native `double` | Settled and documented; see the decision below |
 | `format: decimal` | `Decimal` from `package:decimal`, number- and string-shaped | Exact, read from the number's source text (#157); see the decision below |
@@ -135,11 +135,11 @@ Query side (D98): the Options field is `required T? name`; the emission block fo
 ### Nullable list and map items are encoded null-safely
 Rule: a list, set or map whose items are nullable encodes each non-null item and keeps a null item as `null` (`e?.toJson()`, `e == null ? null : …`), so a `List<X?>` never calls `toJson` on a null receiver (Discord's `available_tags`, found by the benchmark). Test: `BetterDartCodegenTest.aListOfNullableModelsIsEncodedThroughANullSafeCallOnEachItem`.
 
-### uniqueItems order is unspecified (S6, D69)
-Rule: sets are sent in the `Set`'s natural order; the README documents it. D69 asked for sorted scalars; S6 supersedes D69, so `wireList` in `object_serializer.mustache` no longer sorts (landed) and models must not sort. Test: `object_serializer_test.mustache` locks insertion order.
-Why: the owner chose "unspecified, do not sort" over byte-identical order.
-Where: `models/model.mustache`, `object_serializer.mustache`, `readme.mustache`.
-Test: `object_serializer_test.mustache`.
+### uniqueItems arrays are written sorted (S6)
+Rule: a set of strings is written in code point order and a set of numbers in numeric order, whatever order the members were added in; the README says so and promises nothing for other members.
+Why: equal sets must give equal bytes in all twelve; the rule and its history are in S6 of the shared file.
+Where: `wireList` in `object_serializer.mustache`, `readme.mustache`.
+Test: catalogue ids `misc111` and `serializationobject015`.
 
 ### Dependencies (S10)
 Rule: a small pure-Dart package or a version bump is fine when it standardises behaviour cleanly; never a dependency that needs a native binary. Runtime dependencies today are `collection`, `decimal`, `http`, `http_parser`, `mime`.
@@ -494,7 +494,7 @@ Out of scope, per the closed backlog issues #53, #70, #78, #88 and #90 (S11): ca
 - OAuth2 expiry: one margin, `min(60 s, expires_in / 2)`, applied once when the expiry is stored and not again on read; a response with no `expires_in` clears the expiry (no expiry means cached until invalidated). The audit's proposal was taken as the default.
 - Timeout (D77): the message is `Invalid timeout: must be a positive number of milliseconds (got N)`, on the builder and per call. Zero and negatives are refused.
 - `ApiHttpResponse` copies its headers into an unmodifiable map, so its constructor is no longer `const`.
-- uniqueItems: no sort anywhere; README states the Set's own order.
+- uniqueItems: strings and numbers are written sorted; the README says so (S6).
 - SKILLS "Models" sample builds the first model with its required primitive properties and reads one back.
 - Test parity: the D17, D29, D07, D20, D09 and D15 messages are pinned in the mirror test templates.
 - Already conforming: F278 (`escapeDartString` covers `'`, `$` and `\`, with a Java unit test) and F290 (`authHeaders()` throws `StateError` on every token-based flow).

@@ -177,11 +177,11 @@ Why: `json.dumps` produced different bytes (key names, date-times, spacing).
 Where: `api/api.mustache` (the content branch, no inline `import json`).
 Test: `test_value_serializer.mustache`, petstore content-parameter operation.
 
-### uniqueItems order (S6, 2026-11-16)
-Rule: left unspecified; a set is sent in the language's natural collection order and nobody sorts it. The README says so.
-Why: Python `set` has no declared order; this supersedes D69.
-Where: `object_serializer.mustache` `_sanitize_for_serialization` still sorts comparable set members; that is the pre-decision behaviour and conflicts with S6 (see Known limitations).
-Test: none that pins an order.
+### uniqueItems arrays are written sorted (S6)
+Rule: a set of strings is written in code point order and a set of numbers in numeric order, whatever order the members were added in; the README says so and promises nothing for other members.
+Why: equal sets must give equal bytes in all twelve; the rule and its history are in S6 of the shared file.
+Where: `_sanitize_for_serialization` (a bare set) and `_in_wire_order` (a set in a model) in `object_serializer.mustache`, `readme.mustache`.
+Test: catalogue ids `misc111` and `serializationobject015`.
 
 ### Out of scope (S11, S12, 2026-11-16)
 Rule: callbacks and webhooks, XML bodies and nodeType, Link Objects and mutual TLS are not generated and the README says so; OpenAPI 3.1 and 3.2 are tracked by epics #96 and #49.
@@ -220,7 +220,7 @@ Where: `BetterPythonCodegen.java` (`toDefaultValue`, `EnumPropertyDefaults`), `m
 Test: golden models with defaults.
 
 ### Integers (D54)
-Rule: `Int32` and `Int64` aliases (`Annotated[StrictInt, Field(ge=..., le=...)]`) in `_types`, used by models and by the container leaf checks; fractional, quoted and out-of-range values raise `SerializationException`.
+Rule: `Int32` and `Int64` aliases (`Annotated[int, Strict(), Field(ge=..., le=...)]`) in `_types`, used by models and by the container leaf checks; fractional, quoted and out-of-range values raise `SerializationException`.
 Why: containers and models must share one range check.
 Where: `BetterPythonCodegen.java` (`typeMapping`), `_types.mustache`, `object_serializer.mustache`.
 Test: `test_object_serializer.mustache`.
@@ -310,7 +310,6 @@ Not decided or not done, each with its reason.
 
 - The session decision S9 names httpx as the Python client object; the SDK uses urllib3 and the dependencies and the injection argument all say `pool_manager`. Decide whether the SDK keeps urllib3 (current code) or moves to httpx before editing; until then `Client` does not forward a transport (open) and only `DefaultApiClient` accepts one.
 - Cancellation (S7): a call running in `asyncio.to_thread` cannot be interrupted mid-socket-read; the socket is shut down from the cancelling task (`test_default_api_client.mustache`, `TestCancellation`).
-- uniqueItems order (S6): `_sanitize_for_serialization` sorts comparable sets, which conflicts with "do not sort"; the code, the README and the D69 line need to agree.
 - `format: password` is `SecretString`; F450 and F046 need a petstore `secret` property to test that the real value reaches the wire.
 - `format: ipv4`, `ipv6` and `email` use validating pydantic types; whether to drop them is an owner decision, not made.
 - Constructors accept the attribute name but mypy flags `Metadata(created_at=...)` because pydantic types `__init__` by alias; fixing it needs the pydantic mypy plugin or hand-written signatures for every model (F462 deferred).

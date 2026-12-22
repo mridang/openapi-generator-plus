@@ -209,9 +209,10 @@ defmodule {{moduleName}}.ObjectSerializer do
   # A model's JSON object is written with its keys in schema declaration order
   # (the model's `json_key_order/0`), then any captured additional properties,
   # so the same value always serializes to the same bytes as in the other SDKs.
-  # A plain map would be written in Erlang term order instead (alphabetical up
-  # to 32 keys, hash order above). The sanitized tree is walked alongside the
-  # original value so nested models, lists and oneOf wrappers are ordered too.
+  # The additional properties and every map are written in ascending key order:
+  # Erlang keeps a map in key order up to 32 keys only, and in hash order above.
+  # The sanitized tree is walked alongside the original value so nested models,
+  # lists, sets and oneOf wrappers are ordered too.
   defp in_declaration_order(sanitized, %{__struct__: module} = struct) when is_map(sanitized) do
     cond do
       function_exported?(module, :json_key_order, 0) ->
@@ -223,28 +224,57 @@ defmodule {{moduleName}}.ObjectSerializer do
             {key, in_declaration_order(Map.fetch!(sanitized, key), Map.get(struct, Map.get(attrs, key)))}
           end
 
-        extras = for {key, value} <- sanitized, key not in order, do: {key, value}
-        Jason.OrderedObject.new(declared ++ extras)
+        extras = sanitized |> Map.drop(order) |> in_key_order(Map.get(struct, :additional_properties))
+        Jason.OrderedObject.new(declared ++ extras.values)
 
       Map.has_key?(struct, :actual_instance) ->
         in_declaration_order(sanitized, struct.actual_instance)
 
-      true ->
+      is_struct(sanitized) ->
         sanitized
+
+      true ->
+        in_key_order(sanitized, nil)
     end
   end
+
+  defp in_declaration_order(sanitized, %MapSet{} = original) when is_list(sanitized),
+    do: in_declaration_order(sanitized, sorted_members(original))
 
   defp in_declaration_order(sanitized, original)
        when is_list(sanitized) and is_list(original) and length(sanitized) == length(original) do
     Enum.zip_with(sanitized, original, &in_declaration_order/2)
   end
 
-  defp in_declaration_order(sanitized, original)
-       when is_map(sanitized) and is_map(original) and not is_struct(original) do
-    Map.new(sanitized, fn {key, value} -> {key, in_declaration_order(value, Map.get(original, key))} end)
-  end
+  defp in_declaration_order(sanitized, _original) when is_list(sanitized),
+    do: Enum.map(sanitized, &in_declaration_order(&1, nil))
+
+  defp in_declaration_order(sanitized, original) when is_map(sanitized) and not is_struct(sanitized),
+    do: in_key_order(sanitized, original)
 
   defp in_declaration_order(sanitized, _original), do: sanitized
+
+  # A map as an object whose keys are in ascending code point order: a binary is
+  # compared byte by byte, which is code point order in UTF-8.
+  defp in_key_order(sanitized, original) do
+    originals = if is_map(original) and not is_struct(original), do: original, else: %{}
+
+    sanitized
+    |> Enum.sort_by(fn {key, _value} -> to_string(key) end)
+    |> Enum.map(fn {key, value} -> {key, in_declaration_order(value, Map.get(originals, key))} end)
+    |> Jason.OrderedObject.new()
+  end
+
+  # The members of a set in a defined order: code point order for strings and
+  # numeric order for numbers. A MapSet of more than 32 members iterates in hash
+  # order, so equal sets would not always give the same bytes.
+  defp sorted_members(%MapSet{} = set) do
+    members = MapSet.to_list(set)
+
+    if members != [] and Enum.all?(members, &is_struct(&1, Decimal)),
+      do: Enum.sort(members, Decimal),
+      else: Enum.sort(members)
+  end
 
   @doc """
   Deserialize a JSON string to an object of the specified type.
@@ -593,7 +623,7 @@ defmodule {{moduleName}}.ObjectSerializer do
   # JSON array. Convert it to a plain list first so the elements flow through
   # the list clause and emit a proper JSON array — symmetric with deserialize.
   def sanitize_for_serialization(%MapSet{} = set) do
-    set |> MapSet.to_list() |> sanitize_for_serialization()
+    set |> sorted_members() |> sanitize_for_serialization()
   end
 
   def sanitize_for_serialization(%{__struct__: _module, actual_instance: inner}) do
@@ -864,8 +894,15 @@ defmodule {{moduleName}}.ObjectSerializer do
   def convert_to_type(data, type) when type in ["String", "String.t()"],
     do: raise({{moduleName}}.Errors.SerializationException, message: "Expected String, got #{shown(data)}")
 
+  # An Erlang integer has no width, so the int64 bounds are checked here; an
+  # integer with no format is 64 bits wide too (D113).
+  def convert_to_type(data, type)
+      when type in ["Integer", "integer()"] and is_integer(data) and
+             data >= -9_223_372_036_854_775_808 and data <= 9_223_372_036_854_775_807,
+      do: data
+
   def convert_to_type(data, type) when type in ["Integer", "integer()"] and is_integer(data),
-    do: data
+    do: raise({{moduleName}}.Errors.SerializationException, message: "Value #{data} is outside the int64 range")
 
   def convert_to_type(data, type) when type in ["Integer", "integer()"],
     do: raise({{moduleName}}.Errors.SerializationException, message: "Expected Integer, got #{shown(data)}")
@@ -905,7 +942,8 @@ defmodule {{moduleName}}.ObjectSerializer do
 
   # format: decimal on a `type: string` - the same `Decimal`, read only from a
   # JSON string holding a plain decimal number. A bare JSON number is refused.
-  @decimal_string_regex ~r/\A-?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?\z/
+  # The grammar is the same in every SDK: no exponent, plus sign or bare point.
+  @decimal_string_regex ~r/\A-?[0-9]+(?:\.[0-9]+)?\z/
 
   def convert_to_type(data, "DecimalString") when is_binary(data) do
     with true <- Regex.match?(@decimal_string_regex, data),

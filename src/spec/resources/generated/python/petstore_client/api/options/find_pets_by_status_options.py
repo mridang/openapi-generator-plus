@@ -11,7 +11,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
-from pydantic import StrictInt, StrictStr
+from petstore_client._types import Int32
+from pydantic import StrictStr
 from typing import Dict, Mapping, Optional
 from petstore_client.transport_options import _validated_call_headers
 
@@ -49,7 +50,7 @@ class FindPetsByStatusOptions:
     status: Optional[StrictStr] = None
     filter: Optional[Dict[str, StrictStr]] = None
     born_after: Optional[date] = None
-    n2nd_page: Optional[StrictInt] = None
+    n2nd_page: Optional[Int32] = None
     report_date: Optional[date] = None
     timeout: Optional[int] = None
     headers: Optional[Mapping[str, str]] = None

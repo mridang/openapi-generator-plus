@@ -54,7 +54,7 @@ class LabelFilter {
   Object? toJson() {
     final v = _value;
     if (v == null) return null;
-    if (v is Map) return v;
+    if (v is Map) return wireValue(v);
     if (!(v is LabelMatch || v is LabelNot || false)) {
       throw SerializationException(
         'Cannot serialize LabelFilter: ${v.runtimeType} is not a variant of LabelFilter',

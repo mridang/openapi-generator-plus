@@ -25,7 +25,7 @@ class PetMatchPage(ApiModel):
     owners: Optional[List[StrictStr]] = Field(default=None, alias="owners")
     next_cursor: Optional[StrictStr] = Field(default=None, alias="next_cursor")
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.
