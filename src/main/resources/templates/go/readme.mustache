@@ -360,7 +360,7 @@ import (
 	"{{packageName}}/pkg"
 )
 
-func newClient() (*{{packageName}}.Client, error) {
+func newClient() (*{{packageName}}.{{clientClassName}}, error) {
 	return {{packageName}}.New{{clientClassName}}WithTokenProvider("https://api.example.com", func(ctx context.Context) (string, error) {
 		return os.Getenv("API_TOKEN"), nil
 	}, nil)

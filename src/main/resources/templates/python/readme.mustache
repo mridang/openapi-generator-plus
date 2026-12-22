@@ -164,7 +164,7 @@ The generator finds a paged operation by its names and shape. The operation must
 ### Custom HTTP client
 
 Pass a `urllib3.PoolManager` you built to the client
-(`Client(authenticator, pool_manager=pool)`; `with_token` and
+(`{{clientClassName}}(authenticator, pool_manager=pool)`; `with_token` and
 `with_authenticator` take it too). The SDK defaults (timeout, redirect policy,
 user agent, request id, default headers) are applied on top of it, and the SDK
 never closes it: you own its lifecycle. Combining it with a proxy, a CA bundle
@@ -276,7 +276,7 @@ request timeout on `TransportOptions`; a call that exceeds it fails with
 
 ### Closing the client
 
-`Client.close()` (also `with Client(...)`) is graceful and safe to call again.
+`{{clientClassName}}.close()` (also `with {{clientClassName}}(...)`) is graceful and safe to call again.
 It marks the client closed at once; calls already in flight, retries included,
 run to their end, and the transport the SDK created is released when the last
 of them completes. A call started afterwards raises `RuntimeError`

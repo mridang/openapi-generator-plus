@@ -39,7 +39,7 @@ import (
 	"{{packageName}}/pkg/auth"
 )
 
-func newClient() (*{{packageName}}.Client, error) {
+func newClient() (*{{packageName}}.{{clientClassName}}, error) {
 	authenticator, err := auth.NewBearerAuthenticator("https://api.example.com", "your-token")
 	if err != nil {
 		return nil, err
@@ -57,7 +57,7 @@ import (
 	"{{packageName}}/pkg/auth"
 )
 
-func newClient() (*{{packageName}}.Client, error) {
+func newClient() (*{{packageName}}.{{clientClassName}}, error) {
 	authenticator, err := auth.NewBasicAuthenticator("https://api.example.com", "username", "password")
 	if err != nil {
 		return nil, err
@@ -76,7 +76,7 @@ import (
 	"{{packageName}}/pkg/auth"
 )
 
-func newClient() (*{{packageName}}.Client, error) {
+func newClient() (*{{packageName}}.{{clientClassName}}, error) {
 	authenticator, err := auth.NewApiKeyAuthenticator("https://api.example.com", "key-name", "key-value", auth.ApiKeyLocationHeader)
 	if err != nil {
 		return nil, err
@@ -95,7 +95,7 @@ import (
 	"{{packageName}}/pkg/auth/oauth"
 )
 
-func newClient() *{{packageName}}.Client {
+func newClient() *{{packageName}}.{{clientClassName}} {
 	authenticator := oauth.NewOAuth2ClientCredentialsAuthenticator(
 		"https://api.example.com", "client-id", "client-secret", "https://auth.example.com/token", nil)
 	return {{packageName}}.New{{clientClassName}}(authenticator, nil)
@@ -112,7 +112,7 @@ import (
 	"{{packageName}}/pkg/auth/oauth"
 )
 
-func newClient() *{{packageName}}.Client {
+func newClient() *{{packageName}}.{{clientClassName}} {
 	authenticator := oauth.NewOAuth2AuthorizationCodeAuthenticator(
 		"https://api.example.com", "client-id", "client-secret",
 		"https://auth.example.com/authorize", "https://auth.example.com/token",
@@ -131,7 +131,7 @@ import (
 	"{{packageName}}/pkg/auth/oauth"
 )
 
-func newClient() *{{packageName}}.Client {
+func newClient() *{{packageName}}.{{clientClassName}} {
 	authenticator := oauth.NewOAuth2PasswordAuthenticator(
 		"https://api.example.com", "client-id", "client-secret",
 		"https://auth.example.com/token", "username", "password", nil, "")
@@ -151,7 +151,7 @@ import (
 	"{{packageName}}/pkg/auth/oauth"
 )
 
-func newClient() (*{{packageName}}.Client, error) {
+func newClient() (*{{packageName}}.{{clientClassName}}, error) {
 	authenticator := oauth.NewOAuth2ImplicitAuthenticator(
 		"https://api.example.com", "client-id", "https://auth.example.com/authorize", nil)
 	if err := authenticator.SetAccessToken("your-access-token"); err != nil {
@@ -171,7 +171,7 @@ import (
 	"{{packageName}}/pkg/auth/oauth"
 )
 
-func newClient() *{{packageName}}.Client {
+func newClient() *{{packageName}}.{{clientClassName}} {
 	authenticator := oauth.NewOpenIdConnectAuthenticator(
 		"https://api.example.com", "https://auth.example.com/.well-known/openid-configuration",
 		"client-id", "client-secret", "https://app.example.com/callback", nil)
@@ -226,7 +226,7 @@ If the OpenAPI spec defines multiple servers, the generated package exposes each
 ```go file
 import "{{packageName}}/pkg"
 
-func newClient() (*{{packageName}}.Client, error) {
+func newClient() (*{{packageName}}.{{clientClassName}}, error) {
 	url, err := {{packageName}}.Server0.URL(nil)
 	if err != nil {
 		return nil, err
@@ -254,7 +254,7 @@ func (fakeAuth) AuthHeaders() map[string]string {
 func (fakeAuth) QueryParams() map[string]string  { return nil }
 func (fakeAuth) CookieParams() map[string]string { return nil }
 
-func newClient() *{{packageName}}.Client {
+func newClient() *{{packageName}}.{{clientClassName}} {
 	return {{packageName}}.New{{clientClassName}}(fakeAuth{}, nil)
 }
 ```
@@ -310,10 +310,10 @@ import (
 {{/firstOperations}}
 )
 
-func {{#firstOperations}}{{vendorExtensions.decided.opLocalName}}OrReport(ctx context.Context, client *{{packageName}}.Client{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{{typeText}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}){{/firstOperations}} {
+func {{#firstOperations}}{{vendorExtensions.decided.opLocalName}}OrReport(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{{typeText}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}){{/firstOperations}} {
 	{{#firstOperations}}{{{vendorExtensions.go.resultDiscard}}}{{/firstOperations}}err := client.{{baseName}}.{{#firstOperations}}{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}}){{/firstOperations}}
 	var notFound *{{packageName}}.NotFoundException
-	var clientErr *{{packageName}}.ClientException
+	var clientErr *{{packageName}}.{{clientClassName}}Exception
 	var serverErr *{{packageName}}.ServerException
 	var apiErr *{{packageName}}.ApiException
 	var root {{packageName}}.{{rootErrorClassName}}
@@ -339,7 +339,7 @@ func {{#firstOperations}}{{vendorExtensions.decided.opLocalName}}OrReport(ctx co
 ```go file
 import "{{packageName}}/pkg"
 
-func newClient(authenticator {{packageName}}.Authenticator) (*{{packageName}}.Client, error) {
+func newClient(authenticator {{packageName}}.Authenticator) (*{{packageName}}.{{clientClassName}}, error) {
 	timeout := 5000
 	transport, err := {{packageName}}.NewTransportOptionsBuilder().
 		Proxy("http://proxy:3128").
@@ -579,7 +579,7 @@ import (
 {{/firstOperations}}
 )
 
-func {{#firstOperations}}{{vendorExtensions.decided.opLocalName}}WithCancel(client *{{packageName}}.Client{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{{typeText}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}){{/firstOperations}} {
+func {{#firstOperations}}{{vendorExtensions.decided.opLocalName}}WithCancel(client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{{typeText}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}){{/firstOperations}} {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go func() {

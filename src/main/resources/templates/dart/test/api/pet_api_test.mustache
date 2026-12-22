@@ -2871,7 +2871,7 @@ void main() {
 
     test('a credential keyed to a scheme the API does not declare is refused when the client is built', tags: ['misc075'], () {
       expect(
-        () => Function.apply(Client.new, [], {#undeclaredScheme: BearerAuthenticator(host: 'h', token: 't')}),
+        () => Function.apply({{clientClassName}}.new, [], {#undeclaredScheme: BearerAuthenticator(host: 'h', token: 't')}),
         throwsA(isA<NoSuchMethodError>()),
       );
     });

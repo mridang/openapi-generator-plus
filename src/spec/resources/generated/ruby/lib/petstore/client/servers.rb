@@ -69,7 +69,7 @@ A line that closes */ early, and one that holds """ triple quotes.',
         'tenant' => ServerVariable.new(
           default_value: 'o\'neil',
           description: 'Tenant\'s "id"',
-          enum_values: ['o\'neil', 'a&b']
+          enum_values: %w[o'neil a&b]
         )
       },
       name: nil

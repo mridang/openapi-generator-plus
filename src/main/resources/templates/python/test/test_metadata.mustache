@@ -322,7 +322,7 @@ class TestReadmeAndSkillsText:
         end = readme.index('\n### ', start + 5)
         section = readme[start:end]
         assert 'ApiProtocol' in section
-        assert 'ClientProtocol' in section
+        assert '{{clientClassName}}Protocol' in section
         assert 'class Fake' in section
 
     @pytest.mark.bhv("langpython091")

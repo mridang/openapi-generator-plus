@@ -253,7 +253,7 @@ public sealed class ClientTest : IDisposable
            body is not what this test checks. */
         using var handler = new SchemeRecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).MaxRetries(0).Build();
-        using var client = new Client(
+        using var client = new {{clientClassName}}(
             "http://localhost",
             petStoreBearer: new PetStoreBearerAuthenticator("http://localhost", "bearer-token"),
             apiKeyHeader: new ApiKeyHeaderAuthenticator("http://localhost", "key-token"),

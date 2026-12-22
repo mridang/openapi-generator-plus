@@ -234,6 +234,35 @@ class AbstractBetterCodegenOutputTest {
     assertEquals(15, manifests.size(), manifests.toString());
   }
 
+  /**
+   * The client type takes its name from the {@code clientClassName} option, so an example or a sentence of a
+   * document that names it by the default names a type that does not exist (#606). The clients of other libraries
+   * ({@code http.Client}, {@code reqwest::Client}) keep their names.
+   */
+  @Test
+  void everyDocumentNamesTheClientTypeByItsOption() throws IOException {
+    Path spec = Path.of("src/test/resources/special-text/openapi.yaml").toAbsolutePath();
+    Pattern byDefault = Pattern.compile("(?<!http\\.)(?<!::)(?<![A-Za-z\\\\])Client"
+        + "(?:Behaviour|Protocol|Interface)?(?:\\.\\w|::\\w|\\(|[,)]? \\{|, error)");
+    List<String> found = new ArrayList<>();
+    for (Language language : ModelOutputRules.LANGUAGES) {
+      Path out = dir.resolve("client-name-" + language.name);
+      Map<String, Object> props = new HashMap<>(BenchmarkRunner.properties(language.name, "Special Text"));
+      props.put("clientClassName", "Harbour");
+      props.put("skipFormatter", "true");
+      ClientGenerator.generateClient(language.name + "-plus", props, out, spec.toString());
+      for (String document : List.of("README.md", "SKILLS.md")) {
+        for (String line : Splitter.on('\n').split(Files.readString(out.resolve(document)))) {
+          Matcher named = byDefault.matcher(line);
+          while (named.find()) {
+            found.add(language.name + "/" + document + ": " + named.group());
+          }
+        }
+      }
+    }
+    assertEquals(List.of(), found);
+  }
+
   /** The literal of {@code text} as a person writes it in the language, without the generator's own escaping. */
   private static String literal(String language, String text) {
     String quote = quote(language);

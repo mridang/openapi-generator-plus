@@ -336,7 +336,7 @@ void main() {
         token: 'tok',
       );
 
-      Client(authenticator: credential);
+      {{clientClassName}}(authenticator: credential);
 
       expect(credential.injected, isNotNull);
     });
@@ -377,7 +377,7 @@ void main() {
           headers: {'content-type': 'application/json'},
         );
       });
-      final client = Client.withToken(
+      final client = {{clientClassName}}.withToken(
         host: 'https://api.example.com',
         accessToken: 'tok',
         transportOptions: TransportOptionsBuilder().httpClient(custom).build(),
@@ -391,7 +391,7 @@ void main() {
 
     test('after close a new request fails with a closed client error and never reaches the network', tags: ['lifecycle043'], () async {
       final requests = <Uri>[];
-      final client = Client.withToken(
+      final client = {{clientClassName}}.withToken(
         host: 'https://api.example.com',
         accessToken: 'tok',
         transportOptions: TransportOptionsBuilder().httpClient(MockClient((request) async {
@@ -421,7 +421,7 @@ void main() {
       });
 
       try {
-        final client = Client.withToken(
+        final client = {{clientClassName}}.withToken(
           host: 'http://localhost:${server.port}',
           accessToken: 'tok',
         );
@@ -482,7 +482,7 @@ void main() {
       });
 
       try {
-        final client = Client.withToken(
+        final client = {{clientClassName}}.withToken(
           host: 'http://localhost:${server.port}',
           accessToken: 'tok',
         );
@@ -500,7 +500,7 @@ void main() {
       final supplied = _CloseTrackingClient(
         MockClient((_) async => http.Response('ok', 200)),
       );
-      final client = Client.withToken(
+      final client = {{clientClassName}}.withToken(
         host: 'https://api.example.com',
         accessToken: 'tok',
         transportOptions: TransportOptionsBuilder().httpClient(supplied).build(),
@@ -514,7 +514,7 @@ void main() {
     });
 
     test('closing a client a second time raises no error and releases nothing further', tags: ['lifecycle036'], () {
-      final client = Client.withToken(
+      final client = {{clientClassName}}.withToken(
         host: 'https://api.example.com',
         accessToken: 'tok',
       );
@@ -524,7 +524,7 @@ void main() {
     });
 
     test('leaving the languages scoped disposal construct closes the client and its transport', tags: ['lifecycle040'], () async {
-      final client = Client.withToken(
+      final client = {{clientClassName}}.withToken(
         host: 'https://api.example.com',
         accessToken: 'tok',
       );
@@ -546,7 +546,7 @@ void main() {
       });
 
       try {
-        final client = Client.withToken(
+        final client = {{clientClassName}}.withToken(
           host: 'http://localhost:${server.port}',
           accessToken: 'tok',
         );
@@ -563,7 +563,7 @@ void main() {
 
     test('a caller transport with no close operation is valid and closing repeatedly succeeds', tags: ['lifecycle038'], () {
       final custom = MockClient((_) async => http.Response('', 200));
-      final client = Client.withToken(
+      final client = {{clientClassName}}.withToken(
         host: 'https://api.example.com',
         accessToken: 'tok',
         transportOptions: TransportOptionsBuilder().httpClient(custom).build(),
@@ -575,12 +575,12 @@ void main() {
 
     test('a client with no host or an empty token is refused at construction', tags: ['lifecycle039'], () {
       expect(
-        () => Client.withToken(host: 'https://api.example.com', accessToken: ''),
+        () => {{clientClassName}}.withToken(host: 'https://api.example.com', accessToken: ''),
         throwsArgumentError,
       );
       expect(
-        Client.withToken(host: 'https://api.example.com', accessToken: 'tok'),
-        isA<Client>(),
+        {{clientClassName}}.withToken(host: 'https://api.example.com', accessToken: 'tok'),
+        isA<{{clientClassName}}>(),
       );
     });
   });
