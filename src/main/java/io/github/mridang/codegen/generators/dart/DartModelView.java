@@ -89,9 +89,9 @@ public final class DartModelView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(decided());
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided());
+    /** The class declaration of the model, as a list of one item for a model that is a class and none for a tuple. */
+    public List<Boolean> classBody() {
+        return OptionalBlock.when(!decided().positional());
     }
 
     /** The tuple the model declares. */

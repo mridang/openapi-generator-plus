@@ -55,6 +55,22 @@ public final class DartOperationView {
                 OptionalBlock.isSet(decided().pagingHasHasMore()), property, " or when its `%s` is false");
     }
 
+    /** The name of the property that says whether a further page follows, as a list of one item when the page has that flag. */
+    public List<String> pagingHasMoreName() {
+        final Object pagination = deco().get("pagination");
+        return OptionalBlock.isSet(decided().pagingHasHasMore())
+                ? List.of(Objects.toString(pagination instanceof Map ? ((Map<?, ?>) pagination).get("hasMorePropertyName") : null, ""))
+                : List.of();
+    }
+
+    /** The expression that reads the items of one page: the page itself when it is the list, else its items property. */
+    public String pageItems() {
+        final Object pagination = deco().get("pagination");
+        return OptionalBlock.isSet(decided().pagingItemsFromBody())
+                ? "page"
+                : "page." + Objects.toString(pagination instanceof Map ? ((Map<?, ?>) pagination).get("itemsPropertyName") : null, "");
+    }
+
     private Map<?, ?> deco() {
         final Object deco = op.vendorExtensions.get("op");
         return deco instanceof Map ? (Map<?, ?>) deco : Map.of();
@@ -72,9 +88,9 @@ public final class DartOperationView {
 
 
 
-    /** Printed when the operation is deprecated. */
-    public boolean deprecatedFlag() {
-        return op.isDeprecated;
+    /** The deprecation annotation, as a line of its own, when the operation is deprecated. */
+    public List<String> deprecationLines() {
+        return OptionalBlock.of(op.isDeprecated ? "@Deprecated('This operation is deprecated.')" : null);
     }
 
 
@@ -91,14 +107,22 @@ public final class DartOperationView {
         return Objects.toString(op.returnType, "");
     }
 
+    /** The declared return type as a line of its own, empty when the operation streams bytes. */
+    public List<String> returnTypeLines() {
+        return OptionalBlock.isSet(decided().opStreamsBinary()) ? List.of() : List.of(returnTypeName());
+    }
+
     /** Printed when the operation returns a value. */
     public boolean returning() {
         return OptionalBlock.isSet(op.returnType);
     }
 
-    /** Printed when the operation returns nothing. */
-    public boolean returningNothingFlag() {
-        return !OptionalBlock.isSet(op.returnType);
+    /** The statement that awaits the full result of an operation that returns nothing, empty when it returns a value. */
+    public List<String> discardedCallLines() {
+        return OptionalBlock.isSet(op.returnType)
+                ? List.of()
+                : List.of("await " + Objects.toString(deco().get("httpInfoName"), "") + "(" + argumentNames()
+                        + contentTypeArgument() + ");");
     }
 
     private List<Map<?, ?>> arguments() {
@@ -351,14 +375,29 @@ public final class DartOperationView {
         return body instanceof DecidedParameter decidedParameter && OptionalBlock.isSet(decidedParameter.paramBinary());
     }
 
+    /** The raw flag of a request body sent as bytes, as a line of its own, empty otherwise. */
+    public List<String> rawBodyLines() {
+        return rawBody() ? List.of("rawBody: true,") : List.of();
+    }
+
+    /** The record separator flag of a stream, as a line of its own, empty when the stream is not record separated. */
+    public List<String> recordSeparatedLines() {
+        return OptionalBlock.isSet(decided().opStreamRecordSeparated()) ? List.of("recordSeparated: true,") : List.of();
+    }
+
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
         return io.github.mridang.codegen.generators.DecidedFlags.when(decided(), this);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided(), this);
+    /** Printed when the operation is not stream only, so it has a method that completes with the full result. */
+    public boolean bufferedCall() {
+        return !OptionalBlock.isSet(decided().opStreamOnly());
+    }
+
+    /** Printed when the request content type is checked against the declared types, which a media range is not. */
+    public boolean declaredTypeCheck() {
+        return !OptionalBlock.isSet(decided().opHasMediaRangeConsumes());
     }
 
     /** What the call passes as its authenticator. */
@@ -386,9 +425,34 @@ public final class DartOperationView {
         return OptionalBlock.isSet(decided().opHasMultipleConsumes()) ? ", [String? requestContentType]" : "";
     }
 
+    /** The Dart expression of the content type the call sends: the caller's choice when the operation declares several, else the first type. */
+    public String contentTypeExpression() {
+        final String effective = Objects.toString(deco().get("effectiveConsumes"), "");
+        return OptionalBlock.isSet(decided().opHasMultipleConsumes())
+                ? "requestContentType ?? '" + effective + "'"
+                : "'" + effective + "'";
+    }
+
     /** The content type argument a method passes on to the full-result method, empty when the operation declares one type. */
     public String contentTypeArgument() {
         return OptionalBlock.isSet(decided().opHasMultipleConsumes()) ? ", requestContentType" : "";
+    }
+
+    /** The doc line of the options argument, empty when the signature has none. */
+    public List<String> optionsDocLines() {
+        return optionsArgument() ? List.of("`options` " + optionsDoc()) : List.of();
+    }
+
+    /** The expression that holds the options of a page fetch, empty when the signature has no options argument. */
+    public List<String> pageOptionsExpressions() {
+        if (!optionsArgument()) {
+            return List.of();
+        }
+        final StringBuilder expression = new StringBuilder("options");
+        for (final String type : defaultedOptionsTypes()) {
+            expression.append(" ?? const ").append(type).append("()");
+        }
+        return List.of(expression.toString());
     }
 
     /** The doc text of the options argument: what it carries depends on whether the operation takes query, header and cookie options. */
@@ -427,6 +491,16 @@ public final class DartOperationView {
     /** Printed when the stream items are not models. */
     public boolean rawItemDecoder() {
         return OptionalBlock.isSet(decided().opStreamTyped()) && !OptionalBlock.isSet(deco().get("streamItemIsModel"));
+    }
+
+    /** The model a stream decodes through its factory, as a list of one item, empty otherwise. */
+    public List<String> factoryItemTypes() {
+        return factoryItemDecoder() ? List.of(Objects.toString(deco().get("streamItem"), "")) : List.of();
+    }
+
+    /** The item type of a stream that is not of models, as a list of one item, empty otherwise. */
+    public List<String> rawItemTypes() {
+        return rawItemDecoder() ? List.of(Objects.toString(deco().get("streamItem"), "")) : List.of();
     }
 
     /** The event that ends a server-sent event stream, when one is configured. */
@@ -598,6 +672,26 @@ public final class DartOperationView {
     /** Printed when the operation sends no body. */
     public boolean noBodyFlag() {
         return !op.getHasFormParams() && op.bodyParam == null;
+    }
+
+    /** The null request body, as a list of one item, when the operation sends no body. */
+    public List<String> noBodyLines() {
+        return noBodyFlag() ? List.of("null") : List.of();
+    }
+
+    /** The form body as the request body, as a list of one item, when the operation declares one content type. */
+    public List<String> formRequestBodyLines() {
+        return OptionalBlock.isSet(decided().opHasMultipleConsumes()) ? List.of() : List.of("formBody");
+    }
+
+    /** A blank doc line before the operation examples, as a list of one item when the operation has examples. */
+    public List<Boolean> operationExampleGap() {
+        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasOperationExamples()));
+    }
+
+    /** A blank doc line before the extensions, as a list of one item when the operation exposes extensions. */
+    public List<Boolean> exposedExtensionGap() {
+        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasExposedExtensions()));
     }
 
 

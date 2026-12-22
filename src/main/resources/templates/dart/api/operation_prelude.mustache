@@ -212,9 +212,9 @@
             : options.{{.}};
 {{/vendorExtensions.dartOp.binaryFormFields}}
 {{/vendorExtensions.decided.when.opHasMultipleConsumes}}
-{{#vendorExtensions.decided.unless.opHasMultipleConsumes}}
-    final Object? requestBody = formBody;
-{{/vendorExtensions.decided.unless.opHasMultipleConsumes}}
+{{#vendorExtensions.dartOp.formRequestBodyLines}}
+    final Object? requestBody = {{{.}}};
+{{/vendorExtensions.dartOp.formRequestBodyLines}}
 {{/vendorExtensions.dartOp.when.formFlag}}
 {{#vendorExtensions.dartOp.bodyNames}}
     final Object? requestBody = {{.}};
@@ -223,18 +223,18 @@
     final {{argName}}Ordered = orderedParts({{argName}}, <PartEncoding>[{{{prefixText}}}], {{{itemText}}});
     final Object? requestBody = {{argName}}Ordered;
 {{/vendorExtensions.dartOp.orderedTable}}
-{{#vendorExtensions.dartOp.when.noBodyFlag}}
-    final Object? requestBody = null;
-{{/vendorExtensions.dartOp.when.noBodyFlag}}
+{{#vendorExtensions.dartOp.noBodyLines}}
+    final Object? requestBody = {{{.}}};
+{{/vendorExtensions.dartOp.noBodyLines}}
 {{#vendorExtensions.decided.when.opHasMultipleConsumes}}
     /* Reject an unrecognised requestContentType client-side so a typo never
      * rides the wire as an undeclared Content-Type (matching java/elixir and
      * the other SDKs); null defaults to the first declared type below. */
     const declaredConsumes = [{{#vendorExtensions.dartOp.declaredTypes}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.dartOp.declaredTypes}}];
-{{#vendorExtensions.dartOp.unless.opHasMediaRangeConsumes}}
+{{#vendorExtensions.dartOp.when.declaredTypeCheck}}
     if (requestContentType != null &&
         !declaredConsumes.contains(requestContentType)) {
-{{/vendorExtensions.dartOp.unless.opHasMediaRangeConsumes}}
+{{/vendorExtensions.dartOp.when.declaredTypeCheck}}
 {{#vendorExtensions.dartOp.when.opHasMediaRangeConsumes}}
     /* D216: a concrete type inside a declared media range is accepted; a
      * range itself is never sent as a Content-Type. */
