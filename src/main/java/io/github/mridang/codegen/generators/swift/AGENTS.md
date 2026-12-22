@@ -235,7 +235,7 @@ Where: `object_serializer.mustache` (comments at the top), `value_serializer.mus
 Test: `ObjectSerializerTests` template.
 
 ### Date-time leniency (D57, open)
-Rule: `date-time` decoding accepts RFC 3339 with an offset and also a bare `yyyy-MM-dd`; this is kept, listed as an exception, and not forced by Foundation.
+Rule: `date-time` decoding accepts only RFC 3339 with an offset (D57); the bare `yyyy-MM-dd` fallback is gone (#613), and `Date` is no longer read from a date-only text anywhere.
 Why: removing the `parseDate` fallback is possible but has not been decided, so swift is the one lenient language.
 Where: `object_serializer.mustache` (`parseDate`).
 Test: `ObjectSerializerTests` template.

@@ -469,6 +469,7 @@ loop vendorExtensions.nodeView.closedOverBlocks
 loop vendorExtensions.nodeView.compositeBlocks
 loop vendorExtensions.nodeView.dateBlocks
 loop vendorExtensions.nodeView.dateItemBlocks
+loop vendorExtensions.nodeView.dateTimeItemBlocks
 loop vendorExtensions.nodeView.dateTimeBlocks
 loop vendorExtensions.nodeView.decimalNumberBlocks
 loop vendorExtensions.nodeView.decimalNumberNames

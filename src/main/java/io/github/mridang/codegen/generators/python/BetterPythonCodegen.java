@@ -1315,8 +1315,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         if (OptionalBlock.isSet(description)) {
             row.put(
                     "pyDescription",
-                    tagLineText(DocText.Unescape.DOUBLE_QUOTED.apply(String.valueOf(description)))
-                            .replace("\\", "\\\\"));
+                    docText().line(tagLineText(DocText.Unescape.DOUBLE_QUOTED.apply(String.valueOf(description)))));
         }
         final boolean nullable = Boolean.TRUE.equals(row.get("requiredNullable"));
         row.put("pyNullableTypes", OptionalBlock.when(nullable));

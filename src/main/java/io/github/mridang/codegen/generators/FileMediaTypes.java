@@ -2,7 +2,6 @@ package io.github.mridang.codegen.generators;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * The one table that maps a file extension to the media type of a multipart file part (D321). Every SDK writes the
@@ -23,52 +22,52 @@ final class FileMediaTypes {
     public record Row(String extension, String upperExtension, String mediaType) {}
 
     private static final List<Row> ROWS = rows(
-            "png image/png",
-            "jpg image/jpeg",
-            "jpeg image/jpeg",
-            "gif image/gif",
-            "webp image/webp",
-            "avif image/avif",
-            "heic image/heic",
-            "bmp image/bmp",
-            "svg image/svg+xml",
-            "tif image/tiff",
-            "tiff image/tiff",
-            "ico image/x-icon",
-            "pdf application/pdf",
-            "json application/json",
-            "xml application/xml",
-            "yaml application/yaml",
-            "yml application/yaml",
-            "zip application/zip",
-            "gz application/gzip",
-            "gzip application/gzip",
-            "tar application/x-tar",
-            "7z application/x-7z-compressed",
-            "rtf application/rtf",
-            "txt text/plain",
-            "md text/markdown",
-            "csv text/csv",
-            "html text/html",
-            "htm text/html",
-            "css text/css",
-            "js text/javascript",
-            "mp3 audio/mpeg",
-            "m4a audio/mp4",
-            "aac audio/aac",
-            "flac audio/flac",
-            "wav audio/wav",
-            "ogg audio/ogg",
-            "mp4 video/mp4",
-            "webm video/webm",
-            "mov video/quicktime",
-            "avi video/x-msvideo",
-            "doc application/msword",
-            "docx application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            "xls application/vnd.ms-excel",
-            "xlsx application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            "ppt application/vnd.ms-powerpoint",
-            "pptx application/vnd.openxmlformats-officedocument.presentationml.presentation");
+            "png PNG image/png",
+            "jpg JPG image/jpeg",
+            "jpeg JPEG image/jpeg",
+            "gif GIF image/gif",
+            "webp WEBP image/webp",
+            "avif AVIF image/avif",
+            "heic HEIC image/heic",
+            "bmp BMP image/bmp",
+            "svg SVG image/svg+xml",
+            "tif TIF image/tiff",
+            "tiff TIFF image/tiff",
+            "ico ICO image/x-icon",
+            "pdf PDF application/pdf",
+            "json JSON application/json",
+            "xml XML application/xml",
+            "yaml YAML application/yaml",
+            "yml YML application/yaml",
+            "zip ZIP application/zip",
+            "gz GZ application/gzip",
+            "gzip GZIP application/gzip",
+            "tar TAR application/x-tar",
+            "7z 7Z application/x-7z-compressed",
+            "rtf RTF application/rtf",
+            "txt TXT text/plain",
+            "md MD text/markdown",
+            "csv CSV text/csv",
+            "html HTML text/html",
+            "htm HTM text/html",
+            "css CSS text/css",
+            "js JS text/javascript",
+            "mp3 MP3 audio/mpeg",
+            "m4a M4A audio/mp4",
+            "aac AAC audio/aac",
+            "flac FLAC audio/flac",
+            "wav WAV audio/wav",
+            "ogg OGG audio/ogg",
+            "mp4 MP4 video/mp4",
+            "webm WEBM video/webm",
+            "mov MOV video/quicktime",
+            "avi AVI video/x-msvideo",
+            "doc DOC application/msword",
+            "docx DOCX application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "xls XLS application/vnd.ms-excel",
+            "xlsx XLSX application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "ppt PPT application/vnd.ms-powerpoint",
+            "pptx PPTX application/vnd.openxmlformats-officedocument.presentationml.presentation");
 
     private FileMediaTypes() {}
 
@@ -77,12 +76,12 @@ final class FileMediaTypes {
         return ROWS;
     }
 
-    private static List<Row> rows(String... pairs) {
+    private static List<Row> rows(String... lines) {
         final List<Row> rows = new ArrayList<>();
-        for (final String pair : pairs) {
-            final int space = pair.indexOf(' ');
-            final String extension = pair.substring(0, space);
-            rows.add(new Row(extension, extension.toUpperCase(Locale.ROOT), pair.substring(space + 1)));
+        for (final String line : lines) {
+            final int first = line.indexOf(' ');
+            final int second = line.indexOf(' ', first + 1);
+            rows.add(new Row(line.substring(0, first), line.substring(first + 1, second), line.substring(second + 1)));
         }
         return List.copyOf(rows);
     }

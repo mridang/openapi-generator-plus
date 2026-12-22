@@ -1,6 +1,6 @@
 # Python SDK generator
 
-This generator emits a Python client package: pydantic v2 models, an `async` operation API per tag, a synchronous `DefaultApiClient` on a urllib3 `PoolManager` that the async layer calls through `asyncio.to_thread`, frozen-dataclass `Configuration` and `TransportOptions`, and the shared authenticator, error and serializer set. The generated tests run on pytest with `pytest-asyncio`; the quality gates are `ruff check`, `ruff format --check` and `mypy` (non-strict, default rule set) over sources and tests. The generated `pyproject.toml` declares `requires-python = ">=3.10"` (the oldest non-end-of-life CPython, F1087; `[tool.mypy] python_version = "3.10"` checks it) and the specs pin the test image to `python:3.14-alpine`; runtime dependencies are `urllib3`, `python_dateutil` and `pydantic`, with `brotli` and `zstandard` as an optional `[compression]` extra.
+This generator emits a Python client package: pydantic v2 models, an `async` operation API per tag, a synchronous `DefaultApiClient` on a urllib3 `PoolManager` that the async layer calls through `asyncio.to_thread`, frozen-dataclass `Configuration` and `TransportOptions`, and the shared authenticator, error and serializer set. The generated tests run on pytest with `pytest-asyncio`; the quality gates are `ruff check`, `ruff format --check` and `mypy` (non-strict, default rule set) over sources and tests. The generated `pyproject.toml` declares `requires-python = ">=3.10"` (the oldest non-end-of-life CPython, F1087; `[tool.mypy] python_version = "3.10"` checks it) and the specs pin the test image to `python:3.14-alpine`; runtime dependencies are `urllib3` and `pydantic`, with `brotli` and `zstandard` as an optional `[compression]` extra.
 
 ## Read first
 
@@ -226,8 +226,8 @@ Where: `BetterPythonCodegen.java` (`typeMapping`), `_types.mustache`, `object_se
 Test: `test_object_serializer.mustache`.
 
 ### Scalar formats (D57, D62, D81, D51, D58, F-base64)
-Rule: `date-time` decodes only RFC 3339 with an offset (regex gate then `isoparse`; the alias is strict, so epoch numbers and space separators fail); `uri` is `UrlStr`, an `AfterValidator` on `str` that returns the original text; `time` is `HH:mm:ss`, plus `.SSS` only when the millisecond part is non-zero (truncated, not rounded); `format: byte` parameters are base64-encoded in `stringify`; malformed base64 on decode raises (`b64decode(validate=True)`).
-Why: pydantic's `HttpUrl` normalises and re-encodes `https://example.com` with a trailing slash; dateutil's `parse()` is lenient.
+Rule: `date-time` decodes only RFC 3339 with an offset (`_types.parse_date_time`: a regex gate, then `datetime.fromisoformat` on the normalised text; a `format: date` goes through `parse_date`, a `format: time` through `parse_time`; the alias is strict, so epoch numbers and space separators fail); `uri` is `UrlStr`, an `AfterValidator` on `str` that returns the original text; `time` is `HH:mm:ss`, plus `.SSS` only when the millisecond part is non-zero (truncated, not rounded); `format: byte` parameters are base64-encoded in `stringify`; malformed base64 on decode raises (`b64decode(validate=True)`).
+Why: pydantic's `HttpUrl` normalises and re-encodes `https://example.com` with a trailing slash; `dateutil`, which fills missing fields from today, is no longer a dependency (#616).
 Where: `_types.mustache`, `object_serializer.mustache`, `BetterPythonCodegen.java` (`typeMapping`, `postProcessModelProperty`).
 Test: `test_object_serializer.mustache`.
 

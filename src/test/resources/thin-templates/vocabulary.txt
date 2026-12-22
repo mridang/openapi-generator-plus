@@ -2090,6 +2090,7 @@ collection vendorExtensions.nodeView.closedOverBlocks
 collection vendorExtensions.nodeView.compositeBlocks
 collection vendorExtensions.nodeView.dateBlocks
 collection vendorExtensions.nodeView.dateItemBlocks
+collection vendorExtensions.nodeView.dateTimeItemBlocks
 collection vendorExtensions.nodeView.dateTimeBlocks
 collection vendorExtensions.nodeView.decimalNumberBlocks
 collection vendorExtensions.nodeView.decimalNumberNames

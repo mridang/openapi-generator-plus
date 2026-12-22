@@ -17,7 +17,7 @@ from petstore_client.transport_options import _validated_call_headers
 
 @dataclass(frozen=True)
 class ListPetNextUrlOptions:
-    """Options for the list_pet_next_url operation.
+    r"""Options for the list_pet_next_url operation.
 
     Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a

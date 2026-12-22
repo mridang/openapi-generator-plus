@@ -17,7 +17,7 @@ from petstore_client.transport_options import _validated_call_headers
 
 @dataclass(frozen=True)
 class AddPetLabelFormOptions:
-    """Options for the add_pet_label_form operation.
+    r"""Options for the add_pet_label_form operation.
 
     Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a

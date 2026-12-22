@@ -19,7 +19,7 @@ from petstore_client.transport_options import _validated_call_headers
 
 @dataclass(frozen=True)
 class SearchStoreOptions:
-    """Options for the search_store operation.
+    r"""Options for the search_store operation.
 
     Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a
@@ -34,7 +34,7 @@ class SearchStoreOptions:
     may hold only URL query characters and complete percent-encodings.
 
     Attributes:
-        q: JSON-encoded query parameter (OAS \\`content\\`, not \\`schema\\`)
+        q: JSON-encoded query parameter (OAS \`content\`, not \`schema\`)
     """
 
     q: Optional[PhotoMetadata] = None

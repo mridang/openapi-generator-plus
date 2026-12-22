@@ -3895,6 +3895,7 @@ StrictTag::int get hashCode
 String buildFilenameDirective(String filename)
 String escapeMultipartFieldName(String name)
 String formatProtobufDuration(Duration duration)
+String mediaTypeForFilename(String filename)
 String rfc5987EncodeValue(String s)
 String validatePartialTime(String input)
 SubmitAllowanceOptions::SubmitAllowanceOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})

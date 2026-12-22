@@ -45,7 +45,7 @@ class TestDateTimeOffsetPreservation:
 
     @pytest.mark.bhv("serializationobject199")
     def test_subseconds_are_preserved_in_a_serialized_datetime(self) -> None:
-        # The decoder (dateutil.parser.parse) accepts a fractional second, so
+        # The decoder accepts a fractional second, so
         # the encoder must emit it too — truncating to whole seconds would make
         # the wire round-trip lossy. We keep at least millisecond precision.
         dt = datetime.datetime.fromisoformat('2024-01-01T12:30:45.123000+00:00')
@@ -127,7 +127,7 @@ class TestContainerDatetimeAwareDecodeRule:
     """M11 — the top-level / container ``datetime`` decode path enforces the
     SAME tz-awareness rule that model fields apply via pydantic AwareDatetime.
 
-    dateutil.parser.parse would otherwise return a NAIVE datetime for an
+    A lenient parser would otherwise return a NAIVE datetime for an
     offset-less string, letting a container-typed value (List[datetime] /
     Dict[str, datetime]) slip through naive while the identical value on a
     model field is rejected. Both paths must decode by one consistent rule.
