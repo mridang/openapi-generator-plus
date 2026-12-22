@@ -140,7 +140,7 @@ test('throws when no api client injected', function (): void {
         });
 })->group('authoauthtwotokenmgr030');
 
-test('expires in short lived token does not storm', function (): void {
+test('a token with a very short expires_in is not refetched on every call', function (): void {
     // Gap CM: short-lived token (expires_in < buffer) must produce exactly
     // ONE network call from a single getAccessToken invocation.
     $client = new MockTokenApiClient();
@@ -432,7 +432,7 @@ test('throws when token request fails', function (): void {
         });
 })->group('authoauthtwotokenmgr031');
 
-test('a 2xx token response that is not JSON raises OAuth2 Token Error', function (): void {
+test('a 2xx token response that is not JSON raises the OAuth2 token error', function (): void {
     // A 2xx answer whose body is not JSON is unusable: OAuth2TokenException.
     $client = new MockTokenApiClient();
     /* phpcs:ignore Generic.Files.LineLength.TooLong */

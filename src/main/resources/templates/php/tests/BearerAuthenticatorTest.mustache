@@ -273,7 +273,7 @@ test('token that merely begins with the word bearer is kept whole', function ():
     expect($auth->getAuthHeaders())->toBe(['Authorization' => 'Bearer bearerxyz']);
 })->group('authbearer015');
 
-test('redacts the token in to String', function (): void {
+test('the string form of a bearer authenticator masks the token', function (): void {
     /* PHP has no __toString here, so the string forms are the JSON encoding
      * and the debug dump; neither may carry the live credential. */
     $auth = new BearerAuthenticator('https://api.example.com', 'secret-xyz');

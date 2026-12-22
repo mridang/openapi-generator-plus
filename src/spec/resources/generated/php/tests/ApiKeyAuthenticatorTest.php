@@ -20,13 +20,13 @@ use PetstoreClient\Auth\ApiKeyAuthenticator;
 use PetstoreClient\Auth\ApiKeyLocation;
 use PetstoreClient\Auth\ApiKeyHeaderAuthenticator;
 
-test('valid header key passes', function (): void {
+test('a valid header API key is added to the request headers', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'X-API-Key', 'abc123', ApiKeyLocation::HEADER);
     $headers = $auth->getAuthHeaders();
     expect($headers['X-API-Key'])->toBe('abc123');
 })->group('authapikey014');
 
-test('valid query key passes', function (): void {
+test('a valid query API key is added to the query parameters', function (): void {
     // Non-header locations accept arbitrary chars.
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'api_key', 'abc123', ApiKeyLocation::QUERY);
     expect($auth->getQueryParams())->toBe(['api_key' => 'abc123']);
@@ -101,7 +101,7 @@ test('HEADER location rejects a non ASCII key', function (): void {
         ->toThrow(\InvalidArgumentException::class);
 })->group('authapikey008');
 
-test('valid cookie key passes', function (): void {
+test('a valid cookie API key is added to the request cookies', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'session', 'abc123', ApiKeyLocation::COOKIE);
 
     expect($auth->getCookieParams())->toBe(['session' => 'abc123']);
@@ -356,13 +356,13 @@ test('supplying both an API key and an API key provider is refused', function ()
     ))->toThrow(\InvalidArgumentException::class, 'not both');
 })->group('misc060');
 
-test('redacts the API key in to String', function (): void {
+test('the string form of an API key authenticator masks the key', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'X-Api-Key', 'key-secret-xyz', ApiKeyLocation::HEADER);
     expect(json_encode($auth))->not->toContain('key-secret-xyz');
     expect(print_r($auth, true))->not->toContain('key-secret-xyz');
 })->group('authapikey010');
 
-test('valid query key is exposed in query params', function (): void {
+test('a valid query API key is exposed in the query parameters and not in the headers', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'api_key', 'abc123', ApiKeyLocation::QUERY);
     expect($auth->getQueryParams())->toBe(['api_key' => 'abc123']);
 })->group('authapikey015');

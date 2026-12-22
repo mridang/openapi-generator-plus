@@ -94,7 +94,7 @@ test('data methods declare the languages native return type rather than a generi
     ['deletePet', 'void'],
 ]);
 
-test('test no operation options offers a per call authenticator', function (): void {
+test('no operation options class offers a per-call authenticator', function (): void {
     $rows = [
         ['addPet', '$options Options carrying the per-call timeout, headers and retry count'],
         ['addPetWithHttpInfo', '$options Options carrying the per-call timeout, headers and retry count'],
@@ -157,7 +157,7 @@ test('the with http info variant returns a result with status data headers and r
     expect($result->rawBody)->toBe('{"name":"Dog","photoUrls":[]}');
 })->group('operations018');
 
-test('the raw body is a non nil string even for an empty body', function (): void {
+test('the raw body is a non-null string even for an empty body', function (): void {
     $api = newPetApiForMock(204, 'application/json', '');
 
     $result = $api->deletePetWithHttpInfo(1, new DeletePetOptions());
@@ -291,7 +291,7 @@ test('getting a pet avatar thumbnail returns the thumbnail bytes', function (): 
     expect($result)->not->toBeNull();
 })->group('operations046');
 
-test('get Pet Avatar Thumbnail decodes a JSON string literal as base64 bytes', function (): void {
+test('get pet avatar thumbnail decodes a JSON string literal as base64 bytes', function (): void {
     /* A top-level `format: byte` value returned as application/json arrives as
      * a JSON string literal (quotes included). It must be JSON-parsed and then
      * base64-decoded to the raw bytes: neither the still-encoded base64 text nor
@@ -1553,7 +1553,7 @@ function newSchemeCapturingPetApi(array $schemes): array
     return [new PetApi($client, $config, null, $schemes), $captured];
 }
 
-test('test add pet uses the credential of the scheme the spec requires', function (): void {
+test('add pet uses the credential of the scheme the spec requires', function (): void {
     /* addPet accepts the apiKeyHeader scheme or the petStoreBearer scheme; only the
      * bearer credential is configured here, so it is the one that reaches the wire. */
     $captured = new \stdClass();
@@ -1666,7 +1666,7 @@ test('a per call timeout of zero or less or a negative retry count is refused be
         ->toThrow(\InvalidArgumentException::class, 'Invalid maxRetries: must not be negative (got -1)');
 })->group('options056');
 
-test('test add pet uses configured credentials when no scheme credential is held', function (): void {
+test('add pet uses configured credentials when no scheme credential is held', function (): void {
     // With no Options (or an Options carrying a null auth) the operation must
     // fall back to the client's configured credentials — here the default
     // Authorization header set on the Configuration.
@@ -1679,7 +1679,7 @@ test('test add pet uses configured credentials when no scheme credential is held
     expect($captured->headers['Authorization'] ?? null)->toBe('Bearer default-token');
 })->group('operations078');
 
-test('test add pet using configured credentials', function (): void {
+test('add pet sends the configured credentials', function (): void {
     // With no Options the operation falls back to the client's configured credentials.
     [$api, $captured] = newHeaderCapturingPetApi();
 

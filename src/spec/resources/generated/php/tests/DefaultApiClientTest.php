@@ -446,7 +446,7 @@ test('caller headers override transport defaults', function (): void {
 
 // -- Redirect handling --
 
-test('follows redirects when enabled', function (): void {
+test('a redirect response is followed when redirects are enabled', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
 
     $transport = TransportOptions::builder()
@@ -459,7 +459,7 @@ test('follows redirects when enabled', function (): void {
     expect($response->statusCode)->toBe(200);
 })->group('redirects004');
 
-test('returns redirect when disabled', function (): void {
+test('a redirect response is returned to the caller when following redirects is disabled', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
 
     $transport = TransportOptions::builder()
@@ -472,7 +472,7 @@ test('returns redirect when disabled', function (): void {
     expect($response->statusCode)->toBe(302);
 })->group('redirects008');
 
-test('a redirect that turns the follow up into a GET drops the body and its length', function (): void {
+test('a redirect that turns the follow-up into a GET drops the body and its length', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
     $transport = TransportOptions::builder()->followRedirects(true)->maxRedirects(5)->build();
     /* phpcs:ignore Generic.Files.LineLength.TooLong */

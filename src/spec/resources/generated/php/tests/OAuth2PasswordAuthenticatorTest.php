@@ -71,7 +71,7 @@ test('sends username and password', function (): void {
     expect($request['body'] ?? '')->toContain('password=testpass');
 })->group('authoauthtwopassword016');
 
-test('sends client id and secret', function (): void {
+test('the token request sends the client id and secret', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token',
@@ -153,7 +153,7 @@ test('uses refresh token on subsequent calls', function (): void {
     expect($request['body'] ?? '')->toContain('refresh_token=refresh-1');
 })->group('authoauthtwopassword019');
 
-test('get host returns configured host', function (): void {
+test('the authenticator host is the configured host', function (): void {
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
         'my-client-id',
@@ -206,7 +206,7 @@ test('basic auth url encodes client id and secret', function (): void {
  * leaks through print_r()'s use of __debugInfo(): both literal secrets are
  * absent and the masked '***' placeholder is present.
  */
-test('redacts secret', function (): void {
+test('the string form of a password authenticator masks the client secret and the password', function (): void {
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
         'my-client-id',

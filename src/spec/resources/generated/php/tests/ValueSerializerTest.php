@@ -12,7 +12,7 @@ namespace {
 
 // -- path location --
 
-    test('a date time inside a JSON query parameter keeps its wire date time form', function (): void {
+    test('a date-time inside a JSON query parameter keeps its wire date-time form', function (): void {
         $json = '{"recordedAt":"2024-01-02T03:04:05+00:00"}';
         $encoded = ValueSerializer::serialize($json, 'query', 'string');
         assert(is_string($encoded));
@@ -120,7 +120,7 @@ namespace {
 
 // -- query location --
 
-    test('null returns nil', function (): void {
+    test('a null parameter value serializes to null', function (): void {
         expect(ValueSerializer::serialize(null, 'query', 'string'))->toBeNull();
     })->group('serializationparam067');
 
@@ -455,7 +455,7 @@ namespace {
         expect(array_keys($result))->toBe(['filter[a]', 'filter[b]']);
     })->group('misc120');
 
-    test('null returns empty map', function (): void {
+    test('a null deep object parameter serializes to no pairs', function (): void {
         $result = ValueSerializer::serializeDeepObject('filter', null);
         expect($result)->toBe([]);
     })->group('serializationparam061');
@@ -495,19 +495,19 @@ namespace {
         expect(ValueSerializer::serialize('abc123', 'path', 'string'))->toBe('abc123');
     })->group('serializationparam016');
 
-    test('a space is encoded as 20', function (): void {
+    test('a space in a path value is encoded as %20', function (): void {
         expect(ValueSerializer::serialize('a b', 'path', 'string'))->toBe('a%20b');
     })->group('serializationparam092');
 
-    test('slash encoded', function (): void {
+    test('a slash in a path value is percent-encoded', function (): void {
         expect(ValueSerializer::serialize('a/b', 'path', 'string'))->toBe('a%2Fb');
     })->group('serializationparam091');
 
-    test('question mark encoded', function (): void {
+    test('a question mark in a path value is percent-encoded', function (): void {
         expect(ValueSerializer::serialize('a?b', 'path', 'string'))->toBe('a%3Fb');
     })->group('serializationparam079');
 
-    test('hash encoded', function (): void {
+    test('a hash sign in a path value is percent-encoded', function (): void {
         expect(ValueSerializer::serialize('a#b', 'path', 'string'))->toBe('a%23b');
     })->group('serializationparam043');
 
@@ -527,7 +527,7 @@ namespace {
         expect(ValueSerializer::serialize('日本', 'path', 'string'))->toBe('%E6%97%A5%E6%9C%AC');
     })->group('serializationparam103');
 
-    test('empty string preserved', function (): void {
+    test('an empty string value is written as an empty string', function (): void {
         expect(ValueSerializer::serialize('', 'path', 'string'))->toBe('');
     })->group('serializationparam034');
 
@@ -535,7 +535,7 @@ namespace {
         expect(ValueSerializer::serialize(null, 'path', 'string'))->toBe('');
     })->group('serializationparam070');
 
-    test('simple style encodes value', function (): void {
+    test('a simple-style path value is percent-encoded', function (): void {
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         expect(ValueSerializer::serializeStyled('color', 'a b', 'path', 'string', null, 'simple', false))->toBe('a%20b');
     })->group('serializationparam089');
@@ -581,12 +581,12 @@ namespace {
         expect(ValueSerializer::serializeStyled('id', 'a@b', 'path', 'string', null, 'simple', false))->toBe('a@b');
     })->group('serialization005');
 
-    test('matrix style encodes value', function (): void {
+    test('a matrix-style path value is written with its prefix and percent-encoded', function (): void {
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         expect(ValueSerializer::serializeStyled('color', 'a b', 'path', 'string', null, 'matrix', false))->toBe(';color=a%20b');
     })->group('serializationparam059');
 
-    test('label style encodes value', function (): void {
+    test('a label-style path value is written with its prefix and percent-encoded', function (): void {
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         expect(ValueSerializer::serializeStyled('color', 'a b', 'path', 'string', null, 'label', false))->toBe('.a%20b');
     })->group('serializationparam053');
@@ -724,16 +724,16 @@ namespace {
         ->toBe("a:b/c?d%5Be%5Df@g!h\$i&j'k(l)m*n+o,p;q=r~s%23t%20u");
     })->group('serializationparam068');
 
-    test('allow reserved still percent encodes non ascii', function (): void {
+    test('an allowReserved value still percent-encodes non-ASCII characters', function (): void {
         // Non-ASCII is neither reserved nor unreserved, so it is still encoded.
         expect(ValueSerializer::encodeQueryAllowingReserved('日本'))->toBe('%E6%97%A5%E6%9C%AC');
     })->group('serializationparam003');
 
-    test('maybe Allow Reserved wraps only when allow Reserved is true', function (): void {
+    test('a value is marked allow-reserved only when the parameter allows reserved characters', function (): void {
         expect(ValueSerializer::encodeQueryAllowingReserved(''))->toBe('');
     })->group('serializationparam060');
 
-    test('serialize Value expands a Set like a List', function (): void {
+    test('a set parameter is expanded like a list', function (): void {
         expect(ValueSerializer::serialize(new \Ds\Set(['red', 'blue']), 'query', 'array', 'csv'))->toBe('red,blue');
     })->group('serializationparam083');
 

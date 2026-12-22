@@ -103,7 +103,7 @@ test('throws when access token set to empty', function (): void {
         ->toThrow(\LogicException::class, 'Must set the access token before making API requests');
 })->group('authoauthtwoimplicit013');
 
-test('get host returns configured host', function (): void {
+test('the authenticator host is the configured host', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
 
     expect($authenticator->getHost())->toBe('https://api.example.com');
@@ -114,7 +114,7 @@ test('get host returns configured host', function (): void {
  * __debugInfo(): once set, the literal token is absent and the masked
  * '***' placeholder is present.
  */
-test('redacts secret', function (): void {
+test('the string form of an implicit authenticator masks the access token', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
     $authenticator->setAccessToken('my-access-token');
 
@@ -213,7 +213,8 @@ test('an empty implicit scheme environment variable counts as unset and fails na
     expect($wrappers)->toBeGreaterThan(0);
 })->group('authscheme016');
 
-test('the implicit flow builds an exact authorize URL with response type token and 20 scopes', function (): void {
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('the implicit flow builds an exact authorize URL with response type token and scopes separated by %20', function (): void {
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $authenticator = new OAuth2ImplicitAuthenticator('https://api.example.com', 'my-client-id', 'https://auth.example.com/authorize', ['read', 'write']);
 

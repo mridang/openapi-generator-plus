@@ -158,7 +158,7 @@ test('lets a caller header replace a default of another case', function (): void
     expect($stub->requests[0]->getHeaderLine('Accept'))->toBe('application/json');
 })->group('transport047');
 
-test('defaults to UTF 8 when no charset is declared', function (): void {
+test('a response body with no declared charset is decoded as UTF-8', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(200, "\xE9", ['Content-Type' => 'text/plain; charset=ISO-8859-1'])
     );
@@ -213,7 +213,7 @@ test('a 307 is returned verbatim when redirects are turned off for the call', fu
     expect($response->statusCode)->toBe(302);
 })->group('redirects021');
 
-test('psr18 follows redirect when not suppressed', function (): void {
+test('a redirect is followed when the call does not suppress redirects', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(302, '', ['Location' => 'https://auth.example.com/final']),
         psr18Response(200, 'ok')
@@ -365,7 +365,7 @@ test('a redirect chain past the timeout budget fails with a timeout error shared
     expect($slow->sent)->toBe(2);
 })->group('redirects054');
 
-test('psr18 timeout budget starts afresh for every call', function (): void {
+test('the timeout budget starts afresh for every call', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, '{}'), psr18Response(200, '{}'));
     $client = newPsr18Client($stub, TransportOptions::builder()->timeout(400)->build());
 
@@ -563,7 +563,7 @@ test('close never closes a caller supplied http client', function (): void {
     }
 })->group('lifecycle020');
 
-test('a non ASCII multipart field name is preserved as UTF 8 in the part header', function (): void {
+test('a non-ASCII multipart field name is preserved as UTF-8 in the part header', function (): void {
     $fieldName = 'caféMénù';
     $stub = new StubPsr18Client(psr18Response(200, '{}'));
     $client = newPsr18Client($stub);
@@ -752,7 +752,7 @@ test('for redirects 301 302 303 307 and 308 the follow up method and body match 
 ]);
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
-test('a 301 or 302 turns a POST follow up into a GET with no body other methods keep theirs', function (string $method, string $expected): void {
+test('a 301 or 302 turns a POST follow-up into a GET with no body, and other methods keep theirs', function (string $method, string $expected): void {
     $stub = new StubPsr18Client(
         psr18Response(302, '', ['Location' => 'https://api.example.com/moved']),
         psr18Response(200, 'ok')
@@ -772,7 +772,7 @@ test('a 301 or 302 turns a POST follow up into a GET with no body other methods 
 ]);
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
-test('a 303 turns a follow up request into a GET except that a HEAD request stays HEAD', function (string $method, string $expected): void {
+test('a 303 turns a follow-up request into a GET except that a HEAD request stays HEAD', function (string $method, string $expected): void {
     $stub = new StubPsr18Client(
         psr18Response(303, '', ['Location' => 'https://api.example.com/moved']),
         psr18Response(200, 'ok')
@@ -811,7 +811,7 @@ test('a redirect to a different origin removes Authorization Cookie and secret h
     expect($stub->requests[1]->hasHeader('X-Trace'))->toBeTrue();
 })->group('redirects052');
 
-test('authorization is kept on same origin redirects and removed when the scheme changes', function (): void {
+test('Authorization is kept on same-origin redirects and removed when the scheme changes', function (): void {
     $same = new StubPsr18Client(
         psr18Response(302, '', ['Location' => 'https://api.example.com/next']),
         psr18Response(200, 'ok')

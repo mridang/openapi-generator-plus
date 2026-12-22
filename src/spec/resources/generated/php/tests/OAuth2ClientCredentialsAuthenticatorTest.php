@@ -46,7 +46,7 @@ test('sends client credentials grant type', function (): void {
     expect($request['body'] ?? '')->toContain('grant_type=client_credentials');
 })->group('authoauthtwoclientcred010');
 
-test('sends client id and secret', function (): void {
+test('the token request sends the client id and secret', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
@@ -91,7 +91,7 @@ test('sends scopes', function (): void {
     expect($request['body'] ?? '')->toContain('scope=read+write');
 })->group('authoauthtwoclientcred013');
 
-test('get host returns configured host', function (): void {
+test('the authenticator host is the configured host', function (): void {
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
         'my-client-id',
@@ -255,7 +255,7 @@ test('token fetch error is surfaced not swallowed', function (): void {
  * __debugInfo(): the literal secret is absent and the masked '***'
  * placeholder is present.
  */
-test('redacts secret', function (): void {
+test('the string form of a client credentials authenticator masks the client secret', function (): void {
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
         'my-client-id',

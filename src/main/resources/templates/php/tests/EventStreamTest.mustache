@@ -360,7 +360,7 @@ test('an SSE reconnect waits the server retry value else a delay that doubles up
     expect(SseStream::reconnectWaitMillis(1, 1000, null, 5000, 0.0))->toBe(5000);
 })->group('sse008');
 
-test('an SSE GET stream stops after five failed reconnects by default and raises the last failure', function (): void {
+test('an SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure', function (): void {
     $ids = [];
     $stream = openEvents(scriptedOpener([''], $ids));
 
@@ -387,7 +387,7 @@ test('an SSE reconnect counter resets after an event is received', function (): 
     expect($seen)->toBe(['a', 'b', 'c']);
 })->group('sse010');
 
-test('an SSE stream does not reconnect after a 204 a 4xx or a non event stream response', function (): void {
+test('an SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream', function (): void {
     $none = [];
     expect(eventData(openEvents(scriptedOpener([noContentStream()], $none))))->toBe([]);
     expect($none)->toHaveCount(1);

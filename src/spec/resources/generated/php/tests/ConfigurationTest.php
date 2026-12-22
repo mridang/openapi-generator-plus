@@ -109,7 +109,7 @@ test('builder accumulates headers', function (): void {
     expect($config->defaultHeaders['X-Third'])->toBe('three');
 })->group('config002');
 
-test('builder sets all fields', function (): void {
+test('the builder carries every field it was given onto the built object', function (): void {
     $config = Configuration::builder()
         ->baseUrl('https://api.example.com')
         ->defaultHeader('Authorization', 'Bearer token')
@@ -185,7 +185,7 @@ test('invalid server variable enum value throws', function (): void {
         ->toThrow(InvalidArgumentException::class);
 })->group('config016');
 
-test('builder produces independent instances', function (): void {
+test('two objects built from one builder are separate instances', function (): void {
     $builder = Configuration::builder()->baseUrl('https://example.com');
     $first = $builder->build();
     $second = $builder->build();
@@ -194,7 +194,7 @@ test('builder produces independent instances', function (): void {
     expect($first->baseUrl)->toBe($second->baseUrl);
 })->group('config006');
 
-test('base Url overrides server', function (): void {
+test('a base URL set on the builder takes precedence over a chosen server', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://api.example.com',
     );
@@ -245,7 +245,7 @@ test('mutating the returned default headers does not change the configuration', 
     expect($config->defaultHeaders)->toBe(['X-Key' => 'value']);
 })->group('config022');
 
-test('configuration is immutable', function (): void {
+test('a built configuration cannot be modified', function (): void {
     $config = Configuration::builder()
         ->defaultHeader('X-Key', 'value')
         ->build();
@@ -259,7 +259,7 @@ test('configuration is immutable', function (): void {
         ->setValue($config, ['X-Other' => 'value']))->toThrow(\Error::class);
 })->group('config017');
 
-test('README names the builder setter that rejects a SOCKS proxy', function (): void {
+test('the README names the builder setter that rejects a SOCKS proxy', function (): void {
     $readme = (string) file_get_contents(__DIR__ . '/../README.md');
     $section = strpos($readme, '### SOCKS proxies');
 
@@ -303,7 +303,7 @@ test('inspect masks sensitive default headers', function (): void {
     expect($config->defaultHeaders['Authorization'])->toBe('Bearer s3cr3t');
 })->group('config015');
 
-test('builder is fluent', function (): void {
+test('every builder setter returns the same builder so calls chain', function (): void {
     $builder = Configuration::builder();
 
     expect($builder->baseUrl('https://example.com'))->toBe($builder);

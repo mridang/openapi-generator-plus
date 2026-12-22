@@ -487,7 +487,7 @@ test('search Store sends the content header X Filter as the Object Serializer JS
     expect($captured->headers['X-Filter'] ?? null)->toBe('{"k":"a/b<"}');
 })->group('operations121');
 
-test('test get by swatch sends the enum wire value in path query and header', function (): void {
+test('get by swatch sends the enum wire value in the path, query and header', function (): void {
     [$api, $captured] = newCapturingStoreApi();
 
     $api->getBySwatch(
@@ -747,7 +747,8 @@ test('a success response is decoded by the decoder for the status code actually 
     expect($union->asReservationReceipt()?->receiptCode)->toBe('C1');
 })->group('misc114');
 
-test('a UUID not in canonical form is refused with a type error when built or as a parameter', function (): void {
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a UUID not in canonical form is refused with a type error when built or passed as a parameter', function (): void {
     $api = newStoreApiForMock(200, 'application/json', '{}');
 
     $options = new GetOrderByTrackingIdOptions(
@@ -853,7 +854,7 @@ test('a 5XX response header is read into its declared type leaving an absent one
     expect(GetMemoServerResponseHeaders::from(new ResponseHeaders([]))->xTraceId)->toBeNull();
 })->group('headers803');
 
-test('a PATCH HEAD OPTIONS or TRACE operation is sent with its own HTTP method', function (): void {
+test('a PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method', function (): void {
     [$api, $recorded] = newMethodRecordingStoreApi();
 
     $api->patchMemo('m1', new \PetstoreClient\Models\Memo('m1'));

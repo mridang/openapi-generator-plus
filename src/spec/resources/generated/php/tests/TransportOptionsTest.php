@@ -51,12 +51,12 @@ test('a cancellation handle given to the builder is stored on the built configur
     expect($options->__debugInfo())->not->toHaveKey('cancellationToken');
 })->group('misc135');
 
-test('verify Ssl defaults to true', function (): void {
+test('the verifySsl option defaults to true', function (): void {
     $opts = TransportOptions::builder()->build();
     expect($opts->verifySsl)->toBeTrue();
 })->group('options043');
 
-test('ca Cert Path defaults to null', function (): void {
+test('the caCertPath option defaults to null', function (): void {
     $opts = TransportOptions::builder()->build();
     expect($opts->caCertPath)->toBeNull();
 })->group('options018');
@@ -77,12 +77,12 @@ test('timeout can be explicitly disabled', function (): void {
     expect($opts->timeout)->toBeNull();
 })->group('options037');
 
-test('follow Redirects defaults to true', function (): void {
+test('the followRedirects option defaults to true', function (): void {
     $opts = TransportOptions::builder()->build();
     expect($opts->followRedirects)->toBeTrue();
 })->group('options020');
 
-test('max Redirects defaults to null', function (): void {
+test('the maxRedirects option defaults to null', function (): void {
     $opts = TransportOptions::builder()->build();
     expect($opts->maxRedirects)->toBeNull();
 })->group('options025');
@@ -112,7 +112,7 @@ test('inject Request Id defaults to false', function (): void {
     expect($opts->injectRequestId)->toBeFalse();
 })->group('options022');
 
-test('builder sets all fields', function (): void {
+test('the builder carries every field it was given onto the built object', function (): void {
     $opts = TransportOptions::builder()
         ->verifySsl(false)
         ->caCertPath('/path/to/ca.pem')
@@ -136,7 +136,7 @@ test('builder sets all fields', function (): void {
     expect($opts->injectRequestId)->toBeTrue();
 })->group('config010');
 
-test('follow Redirects defaults to true with null max Redirects', function (): void {
+test('the followRedirects option defaults to true with a null maxRedirects', function (): void {
     $opts = TransportOptions::builder()
         ->followRedirects(true)
         ->build();
@@ -241,7 +241,7 @@ test('modifying source map does not affect built options', function (): void {
     expect($opts->defaultHeaders)->not->toHaveKey('X-Added');
 })->group('options029');
 
-test('builder produces independent instances', function (): void {
+test('two objects built from one builder are separate instances', function (): void {
     $builder = TransportOptions::builder()->verifySsl(false);
     $first = $builder->build();
     $second = $builder->build();

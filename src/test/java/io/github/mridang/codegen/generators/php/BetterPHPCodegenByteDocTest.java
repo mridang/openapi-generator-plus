@@ -34,7 +34,7 @@ class BetterPHPCodegenByteDocTest {
             """;
 
     @Test
-    void undescribedByteProperties(@TempDir Path tmp) throws IOException {
+    void anUndescribedBytePropertyDocumentsItsRawBytes(@TempDir Path tmp) throws IOException {
         final Path spec = tmp.resolve("openapi.yaml");
         Files.writeString(spec, SPEC);
         final Path out = tmp.resolve("out");
