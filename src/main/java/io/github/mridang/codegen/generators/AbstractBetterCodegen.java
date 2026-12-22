@@ -85,6 +85,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.EnumSet;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.apache.commons.text.StringEscapeUtils;
@@ -127,6 +128,7 @@ import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.files.DecidedClient;
 import io.github.mridang.codegen.generators.files.DecidedViews;
+import io.github.mridang.codegen.generators.files.BlankLines;
 import io.github.mridang.codegen.generators.files.ParallelModelEngine;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
@@ -1822,8 +1824,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             schemePascalStems.put(stem, spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
             final String filename = toAuthFilename(stem);
             final String filePath = Path.of(outputFolder, dir, filename).toString();
-            writeFile(filePath, code);
-            postProcessFile(Path.of(filePath).toFile(), "source");
+            writeCleanFile(filePath, code);
             // This per-scheme authenticator is written through the codegen's own writeFile
             // and so never enters upstream's manifest list. Record it for postProcess() to add
             // to FILES, otherwise a manifest-driven prune deletes it as an orphan.
@@ -1876,8 +1877,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String companionPath = lastDot >= 0
                 ? writtenPath.substring(0, lastDot) + ts.getSignatureFileExtension()
                 : writtenPath + ts.getSignatureFileExtension();
-        writeFile(companionPath, renderOptionsTemplate(template, ctx));
-        postProcessFile(Path.of(companionPath).toFile(), "source");
+        writeCleanFile(companionPath, renderOptionsTemplate(template, ctx));
     }
 
     /**
@@ -6012,8 +6012,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             final Map<String, Object> context = new HashMap<>(schema);
             decorateErrorSchemaContext(context);
-            writeFile(path, renderOptionsTemplate(template, context));
-            postProcessFile(Path.of(path).toFile(), "source");
+            writeCleanFile(path, renderOptionsTemplate(template, context));
         }
     }
 
@@ -6063,8 +6062,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 context.put("className", headers.className());
                 context.put("operationId", op.operationId);
                 responseHeadersFiles(op, headers, context).forEach((template, path) -> {
-                    writeFile(path, renderOptionsTemplate(template, context));
-                    postProcessFile(Path.of(path).toFile(), "source");
+                    writeCleanFile(path, renderOptionsTemplate(template, context));
                 });
                 responseHeadersWritten(headers.className());
             }
@@ -7195,7 +7193,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Describes a regex-based post-processing fixup applied to
      * generated files that match a given extension.
      */
-    public static final class FileContentFixup {
+    public static class FileContentFixup {
         private final String extension;
         private final Pattern pattern;
         private final String replacement;
@@ -7209,6 +7207,29 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             this.extension = extension;
             this.pattern = pattern;
             this.replacement = replacement;
+        }
+
+        /**
+         * A fixup that replaces a fixed text, which needs no regular expression.
+         *
+         * @param extension the file extension to match
+         * @param text the text to find
+         * @param replacement the text to put in its place
+         * @return the fixup
+         */
+        public static FileContentFixup literal(String extension, String text, String replacement) {
+            return new FileContentFixup(
+                    extension, Pattern.compile(text, Pattern.LITERAL), Matcher.quoteReplacement(replacement)) {
+                @Override
+                String apply(String content) {
+                    return content.replace(text, replacement);
+                }
+            };
+        }
+
+        /** Applies the fixup to the text of a file. */
+        String apply(String content) {
+            return pattern.matcher(content).replaceAll(replacement);
         }
 
         /** Returns the file extension this fixup applies to. */
@@ -8438,8 +8459,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 continue;
             }
             final String filePath = getOptionsFilePath(op.operationId, className);
-            writeFile(filePath, content);
-            postProcessFile(Path.of(filePath).toFile(), "source");
+            writeCleanFile(filePath, content);
 
             final Map<String, String> meta = new HashMap<>();
             meta.put("optionsClassName", className);
@@ -9956,50 +9976,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return;
         }
 
-        // Pass 1: Blank-line collapse + trailing-blank trim (always applied)
-        try {
-            final List<String> lines =
-                    Files.readAllLines(file.toPath(), StandardCharsets.UTF_8);
-            final List<String> result = new ArrayList<>(lines.size());
-            boolean prevBlank = false;
-            boolean changed = false;
-            for (final String line : lines) {
-                final boolean blank = line.isBlank();
-                if (blank && prevBlank) {
-                    changed = true;
-                    continue;
-                }
-                result.add(line);
-                prevBlank = blank;
-            }
-            while (!result.isEmpty() && result.get(result.size() - 1).isBlank()) {
-                result.remove(result.size() - 1);
-                changed = true;
-            }
-            if (changed) {
-                Files.write(file.toPath(), result, StandardCharsets.UTF_8);
-            }
-        } catch (IOException e) {
-            LOGGER.warn("Failed to collapse blank lines in {}", file, e);
-        }
-
-        // Pass 2: FileContentFixup regex replacements (Gap 17)
-        final String name = file.getName();
-        for (final FileContentFixup fixup : getFileContentFixups()) {
-            if (!name.endsWith(fixup.extension())) {
-                continue;
-            }
-            try {
-                final String content =
-                        Files.readString(file.toPath(), StandardCharsets.UTF_8);
-                final String fixed =
-                        fixup.pattern().matcher(content).replaceAll(fixup.replacement());
-                if (!fixed.equals(content)) {
-                    Files.write(file.toPath(), fixed.getBytes(StandardCharsets.UTF_8));
-                }
-            } catch (IOException e) {
-                LOGGER.warn("Failed to apply content fixup to {}: {}", file, e.getMessage());
-            }
+        if (!cleanFiles.remove(file.getPath())) {
+            cleanInPlace(file);
         }
 
         // Gap 27: Move type-signature files to their target directory
@@ -10008,6 +9986,58 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (file.getName().endsWith(ts.getSignatureFileExtension())) {
                 moveToSignatureDir(file, ts);
             }
+        }
+    }
+
+    /** The paths written with a clean text whose {@link #postProcessFile} is still to come. */
+    private final Set<String> cleanFiles = new HashSet<>();
+
+    /**
+     * Records that a file was written with a text that {@link #cleanText} gave, so {@link #postProcessFile}
+     * does not read it back.
+     *
+     * @param file the file, which is handed to {@link #postProcessFile} next
+     */
+    public final void wroteClean(final File file) {
+        cleanFiles.add(file.getPath());
+    }
+
+    /**
+     * Cleans the text of a file before it is written: runs of blank lines collapse, trailing blank lines go,
+     * and the {@link FileContentFixup}s of the file's extension apply.
+     *
+     * @param fileName the name of the file
+     * @param text the rendered text
+     * @return the text to write
+     */
+    public final String cleanText(final String fileName, final String text) {
+        String clean = BlankLines.collapse(text);
+        for (final FileContentFixup fixup : getFileContentFixups()) {
+            if (fileName.endsWith(fixup.extension())) {
+                clean = fixup.apply(clean);
+            }
+        }
+        return clean;
+    }
+
+    /** Writes a rendered text to a file of its own, once, and finishes the file as upstream does its own. */
+    protected final void writeCleanFile(final String filePath, final String content) {
+        final File file = Path.of(filePath).toFile();
+        writeFile(filePath, cleanText(file.getName(), content));
+        wroteClean(file);
+        postProcessFile(file, "source");
+    }
+
+    /** Cleans a file that something else wrote, such as one copied from the templates as it is. */
+    private void cleanInPlace(final File file) {
+        try {
+            final String content = Files.readString(file.toPath(), StandardCharsets.UTF_8);
+            final String clean = cleanText(file.getName(), content);
+            if (!clean.equals(content)) {
+                Files.writeString(file.toPath(), clean, StandardCharsets.UTF_8);
+            }
+        } catch (IOException e) {
+            LOGGER.warn("Failed to clean {}", file, e);
         }
     }
 

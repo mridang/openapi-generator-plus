@@ -583,10 +583,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
 
     @Override
     protected List<FileContentFixup> getFileContentFixups() {
-        return List.of(new FileContentFixup(
-                ".go",
-                Pattern.compile(", \\)"),
-                ")"));
+        return List.of(FileContentFixup.literal(".go", ", )", ")"));
     }
 
     /**

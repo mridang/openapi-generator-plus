@@ -26,6 +26,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.ClientOptInput;
 import org.openapitools.codegen.DefaultGenerator;
+import org.openapitools.codegen.OnceWritingGenerator;
 import org.openapitools.codegen.auth.AuthParser;
 import org.openapitools.codegen.config.CodegenConfigurator;
 import org.slf4j.Logger;
@@ -387,7 +388,7 @@ public final class GenerationRun {
             if (master != null) {
                 startFromCopy(input, shared.spec, master);
             }
-            final DefaultGenerator generator = new DefaultGenerator(options.dryRun);
+            final DefaultGenerator generator = new OnceWritingGenerator(options.dryRun);
             generator.setGenerateMetadata(options.generateMetadata);
             final List<File> written = generator.opts(input).generate();
             return LanguageOutcome.success(job.name, seconds(start), written.size());

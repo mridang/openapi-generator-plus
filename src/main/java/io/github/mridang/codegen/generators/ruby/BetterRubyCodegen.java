@@ -1256,8 +1256,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         final String companionPath =
                 (lastDot >= 0 ? writtenPath.substring(0, lastDot) : writtenPath)
                         + getSignatureFileExtension();
-        writeFile(companionPath, renderOptionsTemplate(getAuthenticatorSignatureTemplate(), ctx));
-        postProcessFile(Path.of(companionPath).toFile(), "source");
+        writeCleanFile(companionPath, renderOptionsTemplate(getAuthenticatorSignatureTemplate(), ctx));
     }
 
     static String formatRubyScopes(@Nullable Map<String, String> scopes) {
@@ -1551,8 +1550,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                                 "options",
                                 rbsFileName + ".rbs")
                         .toString();
-        writeFile(rbsPath, content);
-        postProcessFile(Path.of(rbsPath).toFile(), "source");
+        writeCleanFile(rbsPath, content);
     }
 
     /**
