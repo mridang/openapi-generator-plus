@@ -55,8 +55,9 @@ final class EventStream
      * SerializationException naming its 1-based number and ends the generator, and so does a line
      * longer than the limit. Leaving the generator closes the source. With $recordSeparated the body
      * is a JSON text sequence (RFC 7464) and the same generator reads its records instead; a response
-     * Content-Type that names JSON Lines or a JSON text sequence decides over it. Otherwise, when the response Content-Type is multipart/mixed (a sequential multipart body, one item per
-     * part), the same generator reads its parts instead.
+     * Content-Type that names JSON Lines or a JSON text sequence decides over it. Otherwise, when the
+     * response Content-Type is multipart/mixed (a sequential multipart body, one item per part), the
+     * same generator reads its parts instead.
      *
      * @param \Closure(string): mixed|null $decoder decodes one line, or null to hand it over as it is
      *

@@ -398,6 +398,30 @@ public class EventStreamTest
         Assert.Contains("no boundary", failure.Message, StringComparison.Ordinal);
     }
 
+    [Fact(DisplayName = "a JSON stream is read in the framing of its response content type")]
+    [Trait("bhv", "streaming045")]
+    public async global::System.Threading.Tasks.Task AJSONStreamIsReadInTheFramingOfItsResponseContentType()
+    {
+        using JsonLinesStream<string> stream = new(
+            Bytes("1\n2\n", "application/jsonl"),
+            line => line,
+            1024,
+            "GET",
+            "/items",
+            true
+        );
+        List<string> lines = [];
+        await foreach (string line in stream)
+        {
+            lines.Add(line);
+        }
+        Assert.Equal(["1", "2"], lines);
+        Assert.Equal(
+            ["1", "2"],
+            await PartsAsync("\u001e1\n\u001e2\n", "application/json-seq; charset=utf-8")
+        );
+    }
+
     [Fact(
         DisplayName = "a line or event longer than the limit raises a serialization error and ends the stream"
     )]

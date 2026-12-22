@@ -70,7 +70,8 @@ public final class JsonLinesStream<T: Sendable>: AsyncSequence, @unchecked Senda
   ///   - maxLineBytes: The longest a line may be, in bytes.
   ///   - method: The method of the request, named in errors.
   ///   - path: The path of the request, named in errors.
-  ///   - recordSeparated: True for a JSON text sequence (RFC 7464), false for JSON Lines.
+  ///   - recordSeparated: True for a JSON text sequence (RFC 7464), false for JSON Lines, when the
+  ///     response content type names neither.
   init(
     source: ByteStream, decode: @escaping @Sendable (String) throws -> T, maxLineBytes: Int,
     method: String, path: String, recordSeparated: Bool = false
@@ -80,8 +81,24 @@ public final class JsonLinesStream<T: Sendable>: AsyncSequence, @unchecked Senda
     self.decode = decode
     self.method = method
     self.path = path
-    self.recordSeparated = recordSeparated
+    self.recordSeparated = Self.framesRecords(
+      contentType: source.headers.value(forName: "content-type") ?? "", declared: recordSeparated)
     self.maxLineBytes = maxLineBytes
+  }
+
+  /// Whether a body is framed in records: what its content type says, or what the
+  /// operation declares when the media type names no framing.
+  private static func framesRecords(contentType: String, declared: Bool) -> Bool {
+    let mediaType = String(contentType.prefix { $0 != ";" })
+      .trimmingCharacters(in: .whitespaces).lowercased()
+    switch mediaType.split(whereSeparator: { $0 == "/" || $0 == "+" }).last {
+    case "json-seq":
+      return true
+    case "x-ndjson", "jsonl", "jsonlines":
+      return false
+    default:
+      return declared && mediaType != "multipart/mixed"
+    }
   }
 
   /// The HTTP status code of the response.

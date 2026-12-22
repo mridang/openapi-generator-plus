@@ -28,6 +28,16 @@ public class TicketProof {
               new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {},
               new com.fasterxml.jackson.core.type.TypeReference<TicketKeyProof>() {});
 
+  /* The variant each value of the discriminator selects, and the one a missing or unlisted value selects. */
+  private static final java.util.Map<String, com.fasterxml.jackson.core.type.TypeReference<?>>
+      ONE_OF_MAPPING =
+          java.util.Map.ofEntries(
+              java.util.Map.entry(
+                  "key", new com.fasterxml.jackson.core.type.TypeReference<TicketKeyProof>() {}));
+
+  @Nullable
+  private static final com.fasterxml.jackson.core.type.TypeReference<?> ONE_OF_DEFAULT = null;
+
   private Object actualInstance;
 
   /**
@@ -116,24 +126,21 @@ public class TicketProof {
         com.fasterxml.jackson.databind.DeserializationContext ctxt)
         throws java.io.IOException {
       com.fasterxml.jackson.databind.JsonNode node = ctxt.readTree(p);
-      for (com.fasterxml.jackson.core.type.TypeReference<?> schema : ONE_OF_SCHEMAS) {
-        try {
-          com.fasterxml.jackson.databind.JavaType type =
-              ctxt.getTypeFactory().constructType(schema);
-          Object value = ctxt.readTreeAsValue(node, type);
-          return new TicketProof(value);
-        } catch (Exception ignored) {
-          /* This union variant did not match; try the next. A total
-          no-match throws after the loop. */
-        }
+      /* The document tells the variants apart by this property, so its value decides and not the shape. */
+      com.fasterxml.jackson.databind.JsonNode tag = node.get("method");
+      String found = tag == null || tag.isNull() ? null : tag.asText();
+      com.fasterxml.jackson.core.type.TypeReference<?> selected =
+          found == null ? ONE_OF_DEFAULT : ONE_OF_MAPPING.getOrDefault(found, ONE_OF_DEFAULT);
+      if (selected == null) {
+        throw com.fasterxml.jackson.databind.exc.MismatchedInputException.from(
+            p,
+            TicketProof.class,
+            found == null
+                ? "Missing discriminator property 'method'"
+                : "Unknown discriminator value for TicketProof: '" + found + "'");
       }
-      /* No schema in the union matched — throw rather than silently store
-       * the raw JSON tree as the actualInstance. This aligns the oneOf
-       * (no-discriminator) path with the seven SDKs that already throw on
-       * no-match (Python, Swift, Dart, Go, Rust, ...) and with this SDK's
-       * own anyOf path, so data-shape bugs surface loudly. */
-      throw com.fasterxml.jackson.databind.exc.MismatchedInputException.from(
-          p, TicketProof.class, "JSON did not match any schema in the TicketProof union: " + node);
+      Object variant = ctxt.readTreeAsValue(node, ctxt.getTypeFactory().constructType(selected));
+      return new TicketProof(variant);
     }
   }
 }

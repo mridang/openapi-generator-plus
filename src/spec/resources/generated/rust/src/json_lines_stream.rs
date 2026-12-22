@@ -121,10 +121,21 @@ impl<T> JsonLinesStream<T> {
     }
 
     /// Reads the body as a JSON text sequence (RFC 7464) when `record_separated` is
-    /// true, instead of as JSON Lines.
+    /// true, instead of as JSON Lines. A response `Content-Type` that names one of the
+    /// two decides over it.
     pub(crate) fn with_record_separator(mut self, record_separated: bool) -> Self {
         self.record_separated = record_separated;
         self
+    }
+
+    /// Whether a body is framed in records: what its media type says, or what the
+    /// operation declares when the media type names no framing.
+    fn frames_records(media_type: &str, declared: bool) -> bool {
+        match media_type.rsplit(['/', '+']).next().unwrap_or("") {
+            "json-seq" => true,
+            "x-ndjson" | "jsonl" | "jsonlines" => false,
+            _ => declared && media_type != "multipart/mixed",
+        }
     }
 
     /// Returns the HTTP status code of the response.
@@ -163,21 +174,19 @@ impl<T> JsonLinesStream<T> {
         }
     }
 
-    /// Picks part mode for a `multipart/mixed` response that is not read in record
-    /// mode, and takes its boundary from the `Content-Type`, quoted or bare.
+    /// Takes the framing of the body from the `Content-Type` of the response: part mode
+    /// for `multipart/mixed`, whose boundary is quoted or bare, or records or lines.
     fn choose_mode(&mut self) {
         self.mode_chosen = true;
-        if self.record_separated {
-            return;
-        }
         let content_type = self
             .source
             .headers()
             .get("content-type")
             .unwrap_or_default();
         let mut segments = content_type.split(';');
-        let media_type = segments.next().unwrap_or("").trim();
-        if !media_type.eq_ignore_ascii_case("multipart/mixed") {
+        let media_type = segments.next().unwrap_or("").trim().to_ascii_lowercase();
+        self.record_separated = Self::frames_records(&media_type, self.record_separated);
+        if media_type != "multipart/mixed" {
             return;
         }
         self.multipart = true;
@@ -730,5 +739,18 @@ mod tests {
             .expect("a serialization error");
         assert!(failure.to_string().contains("no boundary"), "{}", failure);
         assert!(stream.next().await.is_none(), "the stream ended");
+    }
+
+    #[tokio::test]
+    /* bhv: streaming045 */
+    async fn a_json_stream_is_read_in_the_framing_of_its_response_content_type() {
+        let lines = text_lines(multipart_bytes("application/jsonl", "1\n2\n"), 1024)
+            .with_record_separator(true);
+        assert_eq!(vec!["1", "2"], collect(lines).await);
+        let records = text_lines(
+            multipart_bytes("application/json-seq; charset=utf-8", "\u{1e}1\n\u{1e}2\n"),
+            1024,
+        );
+        assert_eq!(vec!["1", "2"], collect(records).await);
     }
 }

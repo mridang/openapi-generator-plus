@@ -96,9 +96,26 @@ defmodule PetstoreClient.JsonLinesStream do
       source: source,
       decoder: decoder,
       max_bytes: max_bytes,
-      record_separated: record_separated,
+      record_separated:
+        frames_records?(
+          PetstoreClient.ResponseHeaders.get(source.headers, "content-type"),
+          record_separated
+        ),
       counters: :atomics.new(1, signed: false)
     }
+  end
+
+  # Whether a body is framed in records: what its content type says, or what the operation
+  # declares when the media type names no framing.
+  defp frames_records?(content_type, declared) do
+    media_type =
+      (content_type || "") |> String.split(";") |> hd() |> String.trim() |> String.downcase()
+
+    case media_type |> String.split(["/", "+"]) |> List.last() do
+      "json-seq" -> true
+      kind when kind in ["x-ndjson", "jsonl", "jsonlines"] -> false
+      _other -> declared and media_type != "multipart/mixed"
+    end
   end
 
   @doc "Closes the stream and aborts the connection. Idempotent."
@@ -113,10 +130,7 @@ defmodule PetstoreClient.JsonLinesStream do
 
   defp start(stream) do
     boundary =
-      if stream.record_separated,
-        do: nil,
-        else:
-          multipart_boundary(PetstoreClient.ResponseHeaders.get(stream.headers, "content-type"))
+      multipart_boundary(PetstoreClient.ResponseHeaders.get(stream.headers, "content-type"))
 
     %{
       cont:

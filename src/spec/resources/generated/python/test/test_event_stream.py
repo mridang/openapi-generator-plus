@@ -287,6 +287,23 @@ class TestJsonLines:
             await _parts("--XYZ\n\na\n", content_type="multipart/mixed")
         assert "no boundary" in failure.value.message
 
+    @pytest.mark.bhv("streaming045")
+    async def test_a_json_stream_is_read_in_the_framing_of_its_response_content_type(
+        self,
+    ) -> None:
+        async with JsonLinesStream(
+            _bytes("1\n2\n", content_type="application/jsonl"),
+            lambda line: line,
+            1024,
+            "GET",
+            "/items",
+            True,
+        ) as stream:
+            assert [line async for line in stream] == ["1", "2"]
+        assert await _parts(
+            "\x1e1\n\x1e2\n", content_type="application/json-seq; charset=utf-8"
+        ) == ["1", "2"]
+
     @pytest.mark.bhv("streaming005")
     async def test_a_line_or_event_longer_than_the_limit_raises_a_serialization_error_and_ends_the_stream(
         self,

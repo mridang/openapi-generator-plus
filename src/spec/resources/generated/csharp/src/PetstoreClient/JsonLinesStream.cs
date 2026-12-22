@@ -83,18 +83,24 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
         _decoder = decoder;
         _method = method;
         _path = path;
-        _recordSeparated = recordSeparated;
         _maxLineBytes = maxLineBytes;
         string[] parameters = (
             ResponseHeaders.FirstOf(source.Headers.GetValues("content-type")) ?? ""
         ).Split(';');
-        _multipart =
-            !recordSeparated
-            && string.Equals(
-                parameters[0].Trim(),
-                "multipart/mixed",
-                StringComparison.OrdinalIgnoreCase
-            );
+        string mediaType = parameters[0].Trim();
+        _multipart = string.Equals(
+            mediaType,
+            "multipart/mixed",
+            StringComparison.OrdinalIgnoreCase
+        );
+        /* The media type of the response names the framing; the declared one is for a type that names none. */
+        _recordSeparated = mediaType[(mediaType.LastIndexOfAny(['/', '+']) + 1)..]
+            .ToUpperInvariant() switch
+        {
+            "JSON-SEQ" => true,
+            "X-NDJSON" or "JSONL" or "JSONLINES" => false,
+            _ => recordSeparated && !_multipart,
+        };
         string found = "";
         foreach (string raw in parameters.Skip(1))
         {

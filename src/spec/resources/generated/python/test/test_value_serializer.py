@@ -608,6 +608,9 @@ class TestDeepObjectSerialization:
 
         with pytest.raises(SerializationException):
             ValueSerializer.serialize_deep_object("filter", {"a": {"b": 1}})
+        for items in (["x", "y"], ("x", "y")):
+            with pytest.raises(SerializationException):
+                ValueSerializer.serialize_deep_object("filter", {"a": items})
 
     @pytest.mark.bhv("misc120")
     def test_an_object_parameter_becomes_name_and_value_pairs_keyed_by_wire_name_sorted(
@@ -1167,6 +1170,17 @@ class TestObjectValuedParameters:
             ValueSerializer.serialize_styled(
                 "criteria", {"a": {"b": 1}}, "query", "object", None, "form", True
             )
+        for explode in (True, False):
+            with pytest.raises(SerializationException):
+                ValueSerializer.serialize_styled(
+                    "criteria",
+                    {"a": ["x", "y"]},
+                    "query",
+                    "object",
+                    None,
+                    "form",
+                    explode,
+                )
 
     @pytest.mark.bhv("serializationparam109")
     def test_an_unknown_parameter_style_falls_back_to_plain_value_serialization(
@@ -1185,6 +1199,37 @@ class TestObjectValuedParameters:
             ValueSerializer.serialize(datetime.date(2025, 1, 1), "path", "string")
             == "2025-01-01"
         )
+
+    @pytest.mark.bhv("serializationparam504")
+    def test_a_querystring_parameter_repeats_a_key_per_item_applies_the_encodings_and_refuses_a_nested_object(
+        self,
+    ) -> None:
+        from petstore_client.errors import SerializationException
+
+        fields = {
+            "term": "a b",
+            "tags": ["x", "y"],
+            "states": ["on", "off"],
+            "path": "a/b",
+            "extra": [1, 2],
+            "unset": None,
+            "none": [],
+        }
+        result = ValueSerializer.serialize_query_string(
+            "q", fields, {"states": "|", "extra": "json"}, ["path"]
+        )
+        reserved = result.pop("path")
+        assert isinstance(reserved, AllowReservedValue)
+        assert result == {
+            "term": "a b",
+            "tags": ["x", "y"],
+            "states": "on|off",
+            "extra": "[1,2]",
+        }
+        with pytest.raises(SerializationException):
+            ValueSerializer.serialize_query_string(
+                "q", {"inner": {"deeper": 1}}, {}, []
+            )
 
     @pytest.mark.bhv("serializationparam111")
     def test_a_deep_object_parameter_writes_each_property_as_name_key(self) -> None:

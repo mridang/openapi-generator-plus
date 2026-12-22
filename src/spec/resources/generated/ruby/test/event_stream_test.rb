@@ -185,6 +185,15 @@ describe 'Petstore::Client::EventStream' do
     _(failure.message).must_include 'no boundary'
   end
 
+  # bhv: streaming045
+  it 'a JSON stream is read in the framing of its response content type' do
+    stream = Petstore::Client::JsonLinesStream.new(source: bytes("1\n2\n", headers: { 'content-type' => 'application/jsonl' }),
+                                                   decoder: nil, max_line_bytes: 1024, method: 'GET', path: '/items',
+                                                   record_separated: true)
+    _(stream.to_a).must_equal %w[1 2]
+    _(parts("\u001e1\n\u001e2\n", content_type: 'application/json-seq; charset=utf-8')).must_equal %w[1 2]
+  end
+
   # bhv: streaming005
   it 'a line or event longer than the limit raises a serialization error and ends the stream' do
     line_stream = Petstore::Client::JsonLinesStream.new(source: bytes("ok\n#{'x' * 50}\nlater\n"), decoder: nil,

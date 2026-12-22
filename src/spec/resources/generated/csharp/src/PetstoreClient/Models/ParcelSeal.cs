@@ -99,28 +99,22 @@ public class ParcelSeal(object value) : IEquatable<ParcelSeal>, global::Petstore
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
-            /* Variants are tried in schema declaration order (composedSchemas
-             * keeps it; the bare oneOf set is alphabetical); first match wins. */
-            try
+            /* The document tells the variants apart by this property, so its value decides and not the shape. */
+            string? found =
+                doc.RootElement.ValueKind == JsonValueKind.Object
+                && doc.RootElement.TryGetProperty("kind", out JsonElement tag)
+                && tag.ValueKind == JsonValueKind.String
+                    ? tag.GetString()
+                    : null;
+            object? variant = found switch
             {
-                return new ParcelSeal(JsonSerializer.Deserialize<ParcelSealKeyed>(raw, options)!);
-            }
-            catch (JsonException) { }
-            try
-            {
-                return new ParcelSeal(
-                    JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options)!
-                );
-            }
-            catch (JsonException) { }
-            /* No schema in the union matched — throw rather than silently
-             * store a raw value (or, like Dart, an empty object). The 7-SDK
-             * majority (Python/Swift/Dart/Go/Rust plus Java/Kotlin/Node here)
-             * surfaces oneOf no-match as a deserialize error so data-shape
-             * bugs fail loudly instead of producing type-confused data. */
-            throw new JsonException(
-                $"JSON did not match any schema in the ParcelSeal union: {raw}"
-            );
+                "keyed" => JsonSerializer.Deserialize<ParcelSealKeyed>(raw, options),
+                null => throw new JsonException("Missing discriminator property 'kind'"),
+                _ => throw new JsonException(
+                    $"Unknown discriminator value for ParcelSeal: '{found}'"
+                ),
+            };
+            return new ParcelSeal(variant!);
         }
 
         public override void Write(

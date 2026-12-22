@@ -284,6 +284,12 @@ test('a multipart/mixed response with no boundary is a serialization error', fun
     }
 })->group('streaming044');
 
+test('a JSON stream is read in the framing of its response content type', function (): void {
+    $lines = EventStream::jsonLines(eventBytesOf('application/jsonl', "1\n2\n"), null, 1024, 'GET', '/items', true);
+    expect(iterator_to_array($lines, false))->toBe(['1', '2']);
+    expect(partItems("\x1e1\n\x1e2\n", 'application/json-seq; charset=utf-8'))->toBe(['1', '2']);
+})->group('streaming045');
+
 test('a line or event longer than the limit raises a serialization error and ends the stream', function (): void {
     $lines = EventStream::jsonLines(eventBytes("ok\n" . str_repeat('x', 50) . "\nlater\n"), null, 10, 'GET', '/items');
     expect($lines->current())->toBe('ok');

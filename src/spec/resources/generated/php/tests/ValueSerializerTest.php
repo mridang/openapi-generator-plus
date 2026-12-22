@@ -452,6 +452,14 @@ namespace {
         expect($result)->toBe([]);
     })->group('serializationparam061');
 
+    test('a querystring parameter repeats a key per item applies the encodings and refuses a nested object', function (): void {
+        $fields = ['term' => 'a b', 'tags' => ['x', 'y'], 'states' => ['on', 'off'], 'extra' => [1, 2], 'unset' => null, 'none' => []];
+        expect(ValueSerializer::serializeQueryString('q', $fields, ['states' => '|', 'extra' => 'json']))
+            ->toBe(['term' => 'a b', 'tags' => ['x', 'y'], 'states' => 'on|off', 'extra' => '[1,2]']);
+        expect(fn (): array => ValueSerializer::serializeQueryString('q', ['inner' => ['deeper' => 1]], []))
+            ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+    })->group('serializationparam504');
+
     test('a deep Object parameter writes each property as name key', function (): void {
         $result = ValueSerializer::serializeDeepObject('filter', ['status' => 'active', 'type' => 'dog']);
         expect($result)->toBe(['filter[status]' => 'active', 'filter[type]' => 'dog']);
