@@ -277,6 +277,12 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
       );
     }
 
+    /* The document names the endpoints that later receive the client secret, so
+     * it is only fetched over https or from a loopback host. */
+    if (!_isSecureOrLoopback(_openIdConnectUrl)) {
+      throw ArgumentError('OIDC discovery URL must use https');
+    }
+
     final response = await client.sendRequest(
       'GET',
       _openIdConnectUrl,
@@ -330,43 +336,43 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
       );
     }
 
-    /* OpenID Connect Discovery 1.0 section 4.3: the issuer must equal the URL
-     * the document was fetched from (minus the well-known suffix), the
-     * defence against a document served for another issuer. A document
-     * without an issuer, or a discovery URL of another shape, is not
-     * checked. */
+    /* OpenID Connect Discovery 1.0 section 4.3: the document must name an
+     * issuer, equal to the URL the document was fetched from (minus the
+     * well-known suffix), the defence against a document served for another
+     * issuer. A discovery URL of another shape has no issuer to compare. */
     const wellKnown = '/.well-known/openid-configuration';
     final issuer = decoded['issuer'];
-    if (issuer is String && _openIdConnectUrl.endsWith(wellKnown)) {
-      final expected = _openIdConnectUrl.substring(
-        0,
-        _openIdConnectUrl.length - wellKnown.length,
+    final expected = _openIdConnectUrl.endsWith(wellKnown)
+        ? _openIdConnectUrl.substring(
+            0,
+            _openIdConnectUrl.length - wellKnown.length,
+          )
+        : null;
+    if (issuer is! String ||
+        (expected != null &&
+            _stripTrailingSlash(issuer) != _stripTrailingSlash(expected))) {
+      throw SerializationException(
+        'OIDC discovery document issuer does not match the discovery URL',
       );
-      if (_stripTrailingSlash(issuer) != _stripTrailingSlash(expected)) {
-        throw SerializationException(
-          'OIDC discovery document issuer does not match the discovery URL',
-        );
-      }
     }
     /* The authorization code and the client secret travel to these
      * endpoints: refuse clear text unless the host is a loopback address
      * (RFC 8252 section 8.3). */
     if (!_isSecureOrLoopback(authorizationEndpoint)) {
       throw SerializationException(
-        'OIDC discovery document field must be an https URL: '
-        'authorization_endpoint',
+        "OIDC discovery document 'authorization_endpoint' must be an https URL",
       );
     }
     if (!_isSecureOrLoopback(tokenEndpoint)) {
       throw SerializationException(
-        'OIDC discovery document field must be an https URL: token_endpoint',
+        "OIDC discovery document 'token_endpoint' must be an https URL",
       );
     }
 
     final expiry = _clock.now().add(
       Duration(seconds: _parseMaxAge(response.headers)),
     );
-    _discoveredIssuer = issuer is String ? issuer : null;
+    _discoveredIssuer = issuer;
 
     /* A re-fetched document that names the same endpoints keeps the existing
      * delegate: replacing it would drop the exchanged tokens it holds and the
@@ -403,7 +409,9 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
   static String _stripTrailingSlash(String url) =>
       url.endsWith('/') ? url.substring(0, url.length - 1) : url;
 
-  /// An https URL, or an http URL whose host is a loopback address.
+  /// An https URL, or an http URL whose host is a loopback address:
+  /// `localhost`, an address of 127.0.0.0/8 or `::1`. A public name such as
+  /// `127.example.com` is not one.
   static bool _isSecureOrLoopback(String url) {
     final Uri uri;
     try {
@@ -417,7 +425,15 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
     }
     final host = uri.host.toLowerCase();
     return scheme == 'http' &&
-        (host == 'localhost' || host == '127.0.0.1' || host == '::1');
+        (host == 'localhost' || host == '::1' || _isIPv4Loopback(host));
+  }
+
+  static bool _isIPv4Loopback(String host) {
+    try {
+      return Uri.parseIPv4Address(host).first == 127;
+    } on FormatException {
+      return false;
+    }
   }
 
   /// Parse `Cache-Control: max-age=<seconds>` from response headers.

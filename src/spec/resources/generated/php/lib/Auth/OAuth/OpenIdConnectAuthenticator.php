@@ -171,6 +171,12 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
             );
         }
 
+        /* The document names the endpoints that later receive the client secret,
+         * so it is only fetched over https or from a loopback host. */
+        if (!$this->isSecureOrLoopback($this->openIdConnectUrl)) {
+            throw new \InvalidArgumentException('OIDC discovery URL must use https');
+        }
+
         /* Discovery is an HTTP call like any other: a transport failure
          * propagates unchanged as NetworkException / NetworkTimeoutException. */
         $response = $apiClient->sendRequest(
@@ -210,26 +216,27 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
             throw new SerializationException("OIDC discovery document is missing 'token_endpoint'");
         }
 
-        /* OpenID Connect Discovery 1.0 section 4.3: the issuer must equal the
-         * URL the document was fetched from (minus the well-known suffix),
-         * which is the defence against a document served for another issuer.
-         * A document that carries no issuer is not rejected here. */
+        /* OpenID Connect Discovery 1.0 section 4.3: the document must name an
+         * issuer, equal to the URL the document was fetched from (minus the
+         * well-known suffix), which is the defence against a document served
+         * for another issuer. A discovery URL of another shape has no issuer
+         * to compare. */
         $wellKnown = '/.well-known/openid-configuration';
         $issuer = $discovery['issuer'] ?? null;
-        if (is_string($issuer) && str_ends_with($this->openIdConnectUrl, $wellKnown)) {
-            $expectedIssuer = rtrim(substr($this->openIdConnectUrl, 0, -strlen($wellKnown)), '/');
-            if (rtrim($issuer, '/') !== $expectedIssuer) {
-                throw new SerializationException(
-                    "OIDC discovery issuer '" . $issuer . "' does not match '" . $expectedIssuer . "'"
-                );
-            }
+        $expectedIssuer = str_ends_with($this->openIdConnectUrl, $wellKnown)
+            ? rtrim(substr($this->openIdConnectUrl, 0, -strlen($wellKnown)), '/')
+            : null;
+        if (!is_string($issuer) || ($expectedIssuer !== null && rtrim($issuer, '/') !== $expectedIssuer)) {
+            throw new SerializationException('OIDC discovery document issuer does not match the discovery URL');
         }
         /* The authorization code and the client secret travel to these
          * endpoints: refuse clear text unless the host is a loopback address
          * (RFC 8252 section 8.3). */
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         foreach (['authorization_endpoint' => $authorizationEndpoint, 'token_endpoint' => $tokenEndpoint] as $name => $endpoint) {
-            $this->assertSecureEndpoint($name, $endpoint);
+            if (!$this->isSecureOrLoopback($endpoint)) {
+                throw new SerializationException("OIDC discovery document '" . $name . "' must be an https URL");
+            }
         }
 
         /* The session (tokens and the exchanged flag) lives in the token manager,
@@ -264,7 +271,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
             $this->delegate->adoptPkceVerifier($previous);
         }
         $this->discoveredEndpoints = $endpoints;
-        $this->discoveredIssuer = is_string($issuer) ? $issuer : null;
+        $this->discoveredIssuer = $issuer;
         $this->delegate->setApiClient($apiClient);
         $this->discoveryExpiry = $this->clock()->now()->getTimestamp() + $this->parseMaxAge($response->headers);
 
@@ -272,25 +279,18 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
     }
 
     /**
-     * Rejects a discovered endpoint that is not https, unless it is a loopback host.
-     *
-     * @throws SerializationException when the endpoint would send credentials in clear text
+     * Whether a URL is https, or http on a loopback host: `localhost`, an address
+     * of 127.0.0.0/8 or `::1`. A public name such as `127.example.com` is not one.
      */
-    private function assertSecureEndpoint(string $name, string $endpoint): void
+    private function isSecureOrLoopback(string $url): bool
     {
-        $parts = parse_url($endpoint);
+        $parts = parse_url($url);
         $scheme = strtolower((string) ($parts['scheme'] ?? ''));
         $host = strtolower(trim((string) ($parts['host'] ?? ''), '[]'));
-        if ($scheme === 'https') {
-            return;
-        }
-        $loopback = $host === 'localhost' || $host === '::1' || str_starts_with($host, '127.');
-        if ($scheme === 'http' && $loopback) {
-            return;
-        }
-        throw new SerializationException(
-            "OIDC discovery document '" . $name . "' must be an https URL (got '" . $endpoint . "')"
-        );
+        $loopback = $host === 'localhost' || $host === '::1'
+            || (str_starts_with($host, '127.') && filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false);
+
+        return $scheme === 'https' || ($scheme === 'http' && $loopback);
     }
 
     /**

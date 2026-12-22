@@ -11,9 +11,50 @@ import { utf8ByteLength } from "./bytes.js";
 
 import { AbstractApiClient } from "./abstract-api-client.js";
 import { ApiException } from "./errors/api-exception.js";
+import type { StreamOptions } from "./stream-options.js";
+import { assertValidIdleTimeout } from "./transport-options.js";
 
 /** The longest an SSE reconnect wait grows to, in milliseconds. */
 const MAX_RECONNECT_DELAY_MILLIS = 30_000;
+
+/**
+ * Reject a stream setting that is out of range, before any request is built.
+ *
+ * @param options the stream settings of the call, if any
+ * @throws TypeError if `maxReconnects` is not an integer of at least -1, `reconnectDelay` or
+ *   `idleTimeout` is negative or not a number, or `maxEventBytes` is not a positive integer
+ */
+export function assertValidStreamOptions(
+  options: StreamOptions | undefined,
+): void {
+  const { idleTimeout, maxReconnects, reconnectDelay, maxEventBytes } =
+    options ?? {};
+  assertValidIdleTimeout(idleTimeout ?? null);
+  if (
+    maxReconnects !== undefined &&
+    !(Number.isInteger(maxReconnects) && maxReconnects >= -1)
+  ) {
+    throw new TypeError(
+      `Invalid maxReconnects: must be -1 or more (got ${maxReconnects})`,
+    );
+  }
+  if (
+    reconnectDelay !== undefined &&
+    !(Number.isFinite(reconnectDelay) && reconnectDelay >= 0)
+  ) {
+    throw new TypeError(
+      `Invalid reconnectDelay: must not be negative (got ${reconnectDelay})`,
+    );
+  }
+  if (
+    maxEventBytes !== undefined &&
+    !(Number.isInteger(maxEventBytes) && maxEventBytes > 0)
+  ) {
+    throw new TypeError(
+      `Invalid maxEventBytes: must be positive (got ${maxEventBytes})`,
+    );
+  }
+}
 
 /** A line or event that is longer than the configured limit. */
 export class TooLongError extends Error {

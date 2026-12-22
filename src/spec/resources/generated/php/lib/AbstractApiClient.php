@@ -1051,7 +1051,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             $delay = $response === null
                 ? null
                 /* phpcs:ignore Generic.Files.LineLength.TooLong */
-                : $this->retryAfterSeconds($response->headers->getFirstHeader('retry-after'), $this->clock->now()->getTimestamp());
+                : self::retryAfterSeconds($response->headers->getFirstHeader('retry-after'), $this->clock->now()->getTimestamp());
             $delay ??= $this->backoffSeconds($attempt, $this->jitter());
             if ($budgetEnd !== null && $this->monotonic() + $delay >= $budgetEnd) {
                 break;
@@ -1144,27 +1144,58 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         return $base * (1.0 - 0.25 * $jitter);
     }
 
+    /** The month and the time of day as the three forms of an HTTP date write them. */
+    private const string HTTP_MONTH = '(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)';
+    private const string HTTP_TIME = '([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])';
+
     /**
-     * Seconds a `Retry-After` value asks for (delay-seconds or an HTTP date),
-     * capped at 60, or null when it is absent or not understood.
+     * Seconds a `Retry-After` value asks for (digits with an optional fraction, or an HTTP date in one of
+     * its three forms), capped at 60, or null when it is absent or not understood.
+     *
+     * @internal Not part of the public API; shared with the event stream reconnects.
      */
-    private function retryAfterSeconds(?string $value, int $now): ?float
+    public static function retryAfterSeconds(?string $value, int $now): ?float
     {
-        if ($value === null) {
-            return null;
-        }
-        $value = trim($value);
-        if ($value === '') {
-            return null;
-        }
-        if (preg_match('/\A\d+(\.\d+)?\z/', $value) === 1) {
+        $value = trim($value ?? '');
+        if (preg_match('/\A[0-9]+(\.[0-9]+)?\z/', $value) === 1) {
             return min(60.0, (float) $value);
         }
-        $at = strtotime($value);
-        if ($at === false) {
+        $at = self::httpDate($value, $now);
+        if ($at === null) {
             return null;
         }
         return min(60.0, max(0.0, (float) ($at - $now)));
+    }
+
+    /**
+     * The Unix time of an HTTP date (RFC 9110 section 5.6.7): an IMF-fixdate, an RFC 850 date or an asctime
+     * date. The two-digit year of an RFC 850 date is the latest one that is at most 50 years ahead of now.
+     */
+    private static function httpDate(string $value, int $now): ?int
+    {
+        $imfFixdate = '/\A(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), ([0-9]{2}) '
+            . self::HTTP_MONTH . ' ([0-9]{4}) ' . self::HTTP_TIME . ' GMT\z/';
+        $rfc850Date = '/\A(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), ([0-9]{2})-'
+            . self::HTTP_MONTH . '-([0-9]{2}) ' . self::HTTP_TIME . ' GMT\z/';
+        $asctimeDate = '/\A(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) '
+            . self::HTTP_MONTH . ' ([ 0-9][0-9]) ' . self::HTTP_TIME . ' ([0-9]{4})\z/';
+        if (preg_match($imfFixdate, $value, $parts) === 1) {
+            [, $day, $month, $year, $hour, $minute, $second] = $parts;
+        } elseif (preg_match($rfc850Date, $value, $parts) === 1) {
+            [, $day, $month, $year, $hour, $minute, $second] = $parts;
+            $limit = (int) gmdate('Y', $now) + 50;
+            $year = $limit - ($limit - (int) $year) % 100;
+        } elseif (preg_match($asctimeDate, $value, $parts) === 1) {
+            [, $month, $day, $hour, $minute, $second, $year] = $parts;
+        } else {
+            return null;
+        }
+        $monthNumber = intdiv((int) strpos('JanFebMarAprMayJunJulAugSepOctNovDec', $month), 3) + 1;
+        if (!checkdate($monthNumber, (int) $day, (int) $year)) {
+            return null;
+        }
+        $at = gmmktime((int) $hour, (int) $minute, (int) $second, $monthNumber, (int) $day, (int) $year);
+        return $at === false ? null : $at;
     }
 
     /**

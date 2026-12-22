@@ -66,9 +66,13 @@ func (c *fakeOIDCClient) SendRequestWithOptions(method, url string, headers map[
 }
 
 func createOpenIdConnectAuthenticator() *oauth.OpenIdConnectAuthenticator {
+	return openIdConnectAuthenticatorAt("https://auth.example.com/.well-known/openid-configuration")
+}
+
+func openIdConnectAuthenticatorAt(discoveryURL string) *oauth.OpenIdConnectAuthenticator {
 	return oauth.NewOpenIdConnectAuthenticator(
 		"https://api.example.com",
-		"https://auth.example.com/.well-known/openid-configuration",
+		discoveryURL,
 		"my-client-id",
 		"my-client-secret",
 		"https://app.example.com/callback",
@@ -118,7 +122,7 @@ func TestOpenIdConnectAuthenticator_DiscoveryAcceptsAMatchingIssuerWithATrailing
 func TestOpenIdConnectAuthenticator_OmitsAnEmptyStateFromTheAuthorizationUrl(t *testing.T) {
 	t.Parallel()
 	client := &fakeOIDCClient{responses: []fakeOIDCResponse{
-		{body: `{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`, statusCode: 200},
+		{body: `{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`, statusCode: 200},
 	}}
 	authObj := createOpenIdConnectAuthenticator()
 	authObj.SetApiClient(client)
@@ -137,7 +141,7 @@ func TestOpenIdConnectAuthenticator_BuildsAuthorizationUrlFromDiscovery(t *testi
 	t.Parallel()
 	client := &fakeOIDCClient{
 		responses: []fakeOIDCResponse{
-			{body: `{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`, statusCode: 200},
+			{body: `{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`, statusCode: 200},
 		},
 	}
 
@@ -180,7 +184,7 @@ func TestOpenIdConnectAuthenticator_TheAuthorizationUrlAlwaysRequestsTheOpenidSc
 	for _, tc := range cases {
 		client := &fakeOIDCClient{
 			responses: []fakeOIDCResponse{
-				{body: `{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`, statusCode: 200},
+				{body: `{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`, statusCode: 200},
 			},
 		}
 		authObj := oauth.NewOpenIdConnectAuthenticator(
@@ -207,7 +211,7 @@ func TestOpenIdConnectAuthenticator_FetchesDiscoveryDocument(t *testing.T) {
 	t.Parallel()
 	client := &fakeOIDCClient{
 		responses: []fakeOIDCResponse{
-			{body: `{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`, statusCode: 200},
+			{body: `{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`, statusCode: 200},
 		},
 	}
 
@@ -233,7 +237,7 @@ func TestOpenIdConnectAuthenticator_ObtainsTokenAfterCodeExchange(t *testing.T) 
 	client := &fakeOIDCClient{
 		responses: []fakeOIDCResponse{
 			// Discovery document
-			{body: `{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`, statusCode: 200},
+			{body: `{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`, statusCode: 200},
 			// Token response
 			{body: `{"access_token":"oidc-tok","expires_in":3600}`, statusCode: 200},
 		},
@@ -261,7 +265,7 @@ func TestOpenIdConnectAuthenticator_GetAuthHeadersReturnsBearerAfterExchange(t *
 	client := &fakeOIDCClient{
 		responses: []fakeOIDCResponse{
 			// Discovery document
-			{body: `{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`, statusCode: 200},
+			{body: `{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`, statusCode: 200},
 			// Token response for ExchangeCode
 			{body: `{"access_token":"oidc-tok","expires_in":3600}`, statusCode: 200},
 			// Token response for AuthHeaders refresh
@@ -378,7 +382,7 @@ func TestOpenIdConnectAuthenticator_ThrowsWhenDiscoveryMissingTokenEndpoint(t *t
 	t.Parallel()
 	client := &fakeOIDCClient{
 		responses: []fakeOIDCResponse{
-			{body: `{"authorization_endpoint":"https://auth.example.com/authorize"}`, statusCode: 200},
+			{body: `{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize"}`, statusCode: 200},
 		},
 	}
 	authObj := createOpenIdConnectAuthenticator()
@@ -398,8 +402,8 @@ func TestOpenIdConnectAuthenticator_ThrowsWhenDiscoveryMissingTokenEndpoint(t *t
 }
 
 // OIDC Discovery 1.0 section 4.3: a document whose issuer is not the URL it was
-// fetched from is refused; one without an issuer, or with a matching one
-// (trailing slash aside), is accepted.
+// fetched from is refused, as is one without an issuer; one with a matching
+// issuer (trailing slash aside) is accepted.
 // bhv: authoidc024
 func TestOpenIdConnectAuthenticator_ThrowsWhenDiscoveryIssuerDoesNotMatchTheDiscoveryUrl(t *testing.T) {
 	t.Parallel()
@@ -409,7 +413,7 @@ func TestOpenIdConnectAuthenticator_ThrowsWhenDiscoveryIssuerDoesNotMatchTheDisc
 	}{
 		{`"issuer":"https://auth.example.com",`, true},
 		{`"issuer":"https://auth.example.com/",`, true},
-		{``, true},
+		{``, false},
 		{`"issuer":"https://evil.example.com",`, false},
 	}
 	for _, tc := range cases {
@@ -436,6 +440,122 @@ func TestOpenIdConnectAuthenticator_ThrowsWhenDiscoveryIssuerDoesNotMatchTheDisc
 	}
 }
 
+// The issuer is a required member of the discovery document.
+// bhv: authoidc050
+func TestOpenIdConnectAuthenticator_ADiscoveryDocumentWithoutAnIssuerIsRejected(t *testing.T) {
+	t.Parallel()
+	for _, issuer := range []string{``, `"issuer":null,`, `"issuer":7,`} {
+		client := &fakeOIDCClient{responses: []fakeOIDCResponse{
+			{body: `{` + issuer + `"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`, statusCode: 200},
+		}}
+		authObj := createOpenIdConnectAuthenticator()
+		authObj.SetApiClient(client)
+
+		_, err := authObj.BuildAuthorizationURL("")
+		var refused *apierrors.SerializationException
+		if !errors.As(err, &refused) || !strings.Contains(err.Error(), "oidc discovery document issuer does not match the discovery URL") {
+			t.Errorf("%q: expected the document to be refused, got %v", issuer, err)
+		}
+	}
+}
+
+// The document names the endpoints that receive the client secret, so it is only
+// fetched over https or from a loopback host.
+// bhv: authoidc051
+func TestOpenIdConnectAuthenticator_AClearTextDiscoveryUrlOnAHostThatIsNotLoopbackIsRefusedBeforeAnyRequestIsSent(t *testing.T) {
+	t.Parallel()
+	for _, host := range []string{"auth.example.com", "idp.localhost", "127.example.com", "127.0.0.1.example.com", "192.168.1.10"} {
+		client := &fakeOIDCClient{}
+		authObj := openIdConnectAuthenticatorAt("http://" + host + "/.well-known/openid-configuration")
+		authObj.SetApiClient(client)
+
+		_, err := authObj.BuildAuthorizationURL("")
+		if !errors.Is(err, oauth.ErrInsecureDiscoveryURL) || err.Error() != "oidc discovery URL must use https" {
+			t.Errorf("%q: expected ErrInsecureDiscoveryURL, got %v", host, err)
+		}
+		if sent := atomic.LoadInt32(&client.getCount); sent != 0 {
+			t.Errorf("%q: expected no request, got %d", host, sent)
+		}
+	}
+
+	loopback := openIdConnectAuthenticatorAt("http://127.0.0.2:8080/.well-known/openid-configuration")
+	loopback.SetApiClient(&fakeOIDCClient{responses: []fakeOIDCResponse{
+		{body: `{"issuer":"http://127.0.0.2:8080","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`, statusCode: 200},
+	}})
+	if _, err := loopback.BuildAuthorizationURL(""); err != nil {
+		t.Errorf("expected a loopback discovery URL to be accepted, got %v", err)
+	}
+}
+
+// The loopback hosts are localhost, the addresses of 127.0.0.0/8 and ::1.
+// bhv: authoidc052
+func TestOpenIdConnectAuthenticator_AClearTextEndpointIsAcceptedOnALoopbackHostOnly(t *testing.T) {
+	t.Parallel()
+	cases := map[string]bool{
+		"localhost": true,
+		"127.0.0.1": true,
+		"127.0.0.2": true,
+		"[::1]": true,
+		"idp.localhost": false,
+		"127.example.com": false,
+		"127.0.0.1.example.com": false,
+		"192.168.1.10": false,
+	}
+	for host, accepted := range cases {
+		client := &fakeOIDCClient{responses: []fakeOIDCResponse{
+			{body: `{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"http://` + host + `/token"}`, statusCode: 200},
+		}}
+		authObj := createOpenIdConnectAuthenticator()
+		authObj.SetApiClient(client)
+
+		_, err := authObj.BuildAuthorizationURL("")
+		if accepted {
+			if err != nil {
+				t.Errorf("%q: expected the host to be accepted, got %v", host, err)
+			}
+			continue
+		}
+		var refused *apierrors.SerializationException
+		if !errors.As(err, &refused) || !strings.Contains(err.Error(), "oidc discovery document 'token_endpoint' must be an https URL") {
+			t.Errorf("%q: expected the host to be refused, got %v", host, err)
+		}
+	}
+}
+
+// clockedDiscoveryClient hands the authenticator a clock the test moves.
+type clockedDiscoveryClient struct {
+	*recordingTokenClient
+	clock *injectedClock
+}
+
+func (c *clockedDiscoveryClient) Clock() {{packageName}}.Clock { return c.clock }
+
+// A max-age past the range of an integer is beyond the ceiling, not a missing one.
+// bhv: authoidc053
+func TestOpenIdConnectAuthenticator_AMaxAgeTooLongForAnIntegerIsReadAsTheOneYearCeiling(t *testing.T) {
+	t.Parallel()
+	recorded := &recordingTokenClient{responses: []fakeResponse{
+		oidcDiscoveryResponse("max-age=99999999999999999999"),
+		oidcDiscoveryResponse("max-age=99999999999999999999"),
+	}}
+	client := &clockedDiscoveryClient{recordingTokenClient: recorded, clock: &injectedClock{now: time.Unix(1_700_000_000, 0)}}
+	authObj := createOpenIdConnectAuthenticator()
+	authObj.SetApiClient(client)
+
+	for _, step := range []struct {
+		wait     time.Duration
+		requests int
+	}{{0, 1}, {31_535_999 * time.Second, 1}, {time.Second, 2}} {
+		client.clock.now = client.clock.now.Add(step.wait)
+		if _, err := authObj.BuildAuthorizationURL(""); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got := recorded.requestCount(); got != step.requests {
+			t.Errorf("after another %v: expected %d discovery requests, got %d", step.wait, step.requests, got)
+		}
+	}
+}
+
 // The code and the client secret travel to the discovered endpoints: clear text
 // is refused unless the host is loopback.
 // bhv: authoidc005
@@ -454,7 +574,7 @@ func TestOpenIdConnectAuthenticator_DiscoveryRejectsAClearTextEndpointUnlessItIs
 	}
 	for _, tc := range cases {
 		client := &fakeOIDCClient{responses: []fakeOIDCResponse{
-			{body: `{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"` + tc.endpoint + `"}`, statusCode: 200},
+			{body: `{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"` + tc.endpoint + `"}`, statusCode: 200},
 		}}
 		authObj := createOpenIdConnectAuthenticator()
 		authObj.SetApiClient(client)
@@ -470,7 +590,7 @@ func TestOpenIdConnectAuthenticator_DiscoveryRejectsAClearTextEndpointUnlessItIs
 			t.Errorf("%q: expected *SerializationException, got %T: %v", tc.endpoint, err, err)
 			continue
 		}
-		if !strings.Contains(err.Error(), "oidc discovery token_endpoint must use https") {
+		if !strings.Contains(err.Error(), "oidc discovery document 'token_endpoint' must be an https URL") {
 			t.Errorf("%q: unexpected message %v", tc.endpoint, err)
 		}
 	}
@@ -529,7 +649,7 @@ func TestOpenIdConnectAuthenticator_ACachedDiscoveryDocumentIsFetchedAgainOnceIt
 func TestOpenIdConnectAuthenticator_AfterTheCachedDiscoveryDocumentExpiresLaterCallsUseTheNewlyFetchedEndpoints(t *testing.T) {
 	t.Parallel()
 	moved := fakeResponse{
-		body:       `{"authorization_endpoint":"https://moved.example.com/authorize","token_endpoint":"https://moved.example.com/token"}`,
+		body:       `{"issuer":"https://auth.example.com","authorization_endpoint":"https://moved.example.com/authorize","token_endpoint":"https://moved.example.com/token"}`,
 		statusCode: 200,
 		headers:    map[string][]string{"cache-control": {"max-age=1"}},
 	}
@@ -565,7 +685,7 @@ func TestOpenIdConnectAuthenticator_AfterTheCachedDiscoveryDocumentExpiresLaterC
 func TestOpenIdConnectAuthenticator_ADiscoveredEndpointThatIsNotHttpsIsRejected(t *testing.T) {
 	t.Parallel()
 	client := &fakeOIDCClient{responses: []fakeOIDCResponse{
-		{body: `{"authorization_endpoint":"http://idp.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`, statusCode: 200},
+		{body: `{"issuer":"https://auth.example.com","authorization_endpoint":"http://idp.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`, statusCode: 200},
 	}}
 	authObj := createOpenIdConnectAuthenticator()
 	authObj.SetApiClient(client)
@@ -575,7 +695,7 @@ func TestOpenIdConnectAuthenticator_ADiscoveredEndpointThatIsNotHttpsIsRejected(
 	if !errors.As(err, &serErr) {
 		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
 	}
-	if !strings.Contains(err.Error(), "oidc discovery authorization_endpoint must use https") {
+	if !strings.Contains(err.Error(), "oidc discovery document 'authorization_endpoint' must be an https URL") {
 		t.Errorf("unexpected message %v", err)
 	}
 }
@@ -673,7 +793,7 @@ func TestOpenIdConnectAuthenticator_FetchesDiscoveryDocumentOnlyOnce(t *testing.
 	t.Parallel()
 	client := &fakeOIDCClient{
 		responses: []fakeOIDCResponse{
-			{body: `{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`, statusCode: 200},
+			{body: `{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`, statusCode: 200},
 		},
 	}
 
@@ -713,7 +833,7 @@ func (c *gatedOIDCClient) SendRequestWithOptions(method, url string, headers map
 	<-c.gate
 	return &auth.ApiHttpResponse{
 		StatusCode: 200,
-		Body:       `{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`,
+		Body:       `{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`,
 	}, nil
 }
 
@@ -757,7 +877,7 @@ func TestOpenIdConnectAuthenticator_ConcurrentCallersOnAColdAuthenticatorShareOn
 // Cache-Control value (none when empty).
 func oidcDiscoveryResponse(cacheControl string) fakeResponse {
 	response := fakeResponse{
-		body:       `{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`,
+		body:       `{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`,
 		statusCode: 200,
 	}
 	if cacheControl != "" {
