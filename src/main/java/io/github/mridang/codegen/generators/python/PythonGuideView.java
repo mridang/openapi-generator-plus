@@ -169,7 +169,7 @@ public final class PythonGuideView {
         if (!(apis instanceof List) || ((List<?>) apis).isEmpty()) {
             return List.of();
         }
-        final Object operations = ((Map<?, ?>) ((List<?>) apis).get(0)).get("operations");
+        final Object operations = ((Map<?, ?>) ((List<?>) apis).getFirst()).get("operations");
         if (!(operations instanceof Map)) {
             return List.of();
         }
@@ -177,7 +177,7 @@ public final class PythonGuideView {
         if (!(declared instanceof List) || ((List<?>) declared).isEmpty()) {
             return List.of();
         }
-        final CodegenOperation operation = (CodegenOperation) ((List<?>) declared).get(0);
+        final CodegenOperation operation = (CodegenOperation) ((List<?>) declared).getFirst();
         final Map<String, Object> row = new HashMap<>();
         ((Map<?, ?>) operations).forEach((key, value) -> row.put(String.valueOf(key), value));
         row.put("pyOperation", List.of(operation));
@@ -205,7 +205,7 @@ public final class PythonGuideView {
         if (models.isEmpty()) {
             return List.of();
         }
-        final CodegenModel model = (CodegenModel) ((Map<?, ?>) models.get(0)).get("model");
+        final CodegenModel model = (CodegenModel) ((Map<?, ?>) models.getFirst()).get("model");
         if (model == null) {
             return List.of();
         }
@@ -220,7 +220,7 @@ public final class PythonGuideView {
         }
         row.put("pyImports", imported);
         row.put("pyArguments", arguments(model.requiredVars, true));
-        row.put("pyFirstArguments", OptionalBlock.of(model.requiredVars.isEmpty() ? null : model.requiredVars.get(0).name));
+        row.put("pyFirstArguments", OptionalBlock.of(model.requiredVars.isEmpty() ? null : model.requiredVars.getFirst().name));
         return List.of(row);
     }
 

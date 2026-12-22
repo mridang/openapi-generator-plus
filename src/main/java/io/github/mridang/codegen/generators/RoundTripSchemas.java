@@ -130,7 +130,7 @@ public final class RoundTripSchemas {
             entries.add(entry);
         }
         if (!entries.isEmpty()) {
-            entries.get(entries.size() - 1).put("isLast", true);
+            entries.getLast().put("isLast", true);
         }
         final Map<String, Object> result = new LinkedHashMap<>();
         result.put("roundTripModels", entries);
@@ -286,7 +286,7 @@ public final class RoundTripSchemas {
         if (schema.getAllOf() == null || schema.getAllOf().size() != 1 || hasProperties(schema)) {
             return false;
         }
-        final Schema<?> member = resolveRef(schema.getAllOf().get(0));
+        final Schema<?> member = resolveRef(schema.getAllOf().getFirst());
         return !hasProperties(member)
                 && ((member.getOneOf() != null && !member.getOneOf().isEmpty())
                         || (member.getAnyOf() != null && !member.getAnyOf().isEmpty()));
@@ -558,7 +558,7 @@ public final class RoundTripSchemas {
             return describe(restated, depth + 1);
         } else if (schema.getAllOf() != null && schema.getAllOf().size() == 1
                 && !hasProperties(schema)) {
-            return describe(schema.getAllOf().get(0), depth + 1);
+            return describe(schema.getAllOf().getFirst(), depth + 1);
         } else if ("string".equals(type)) {
             node = describeString(schema);
         } else if ("integer".equals(type)) {

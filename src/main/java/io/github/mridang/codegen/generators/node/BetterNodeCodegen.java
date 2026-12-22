@@ -1039,7 +1039,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 final List<Object> named = new ArrayList<>(
                         (Set<?>) Objects.requireNonNull(member.get("models")));
                 if (Boolean.TRUE.equals(member.get("isModel"))) {
-                    named.add(0, member.get("returnType"));
+                    named.addFirst(member.get("returnType"));
                 }
                 for (final Object model : named) {
                     final String type = String.valueOf(model);

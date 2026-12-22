@@ -94,7 +94,7 @@ final class RubyDocValues {
         }
         data.put("rubySchemeDescriptions", rows);
         final List<?> schemes = list(read.apply("clientSchemes"));
-        data.put("rubyFirstSchemes", schemes.isEmpty() ? List.of() : List.of(schemes.get(0)));
+        data.put("rubyFirstSchemes", schemes.isEmpty() ? List.of() : List.of(schemes.getFirst()));
     }
 
     private static Object member(@Nullable final Object holder, final String key) {
@@ -133,13 +133,13 @@ final class RubyDocValues {
             serverTypes.addAll(serverTypeNames(list(definitions)));
             final List<?> first = list(group.get("operation"));
             if (i == 0 && !first.isEmpty()) {
-                firstOperations = List.of(firstOperation((CodegenOperation) first.get(0),
+                firstOperations = List.of(firstOperation((CodegenOperation) first.getFirst(),
                         text(group.get("clientPropertyName"))));
             }
         }
         data.put("rubyScopeRows", scopes);
         data.put("rubyGroups", groups);
-        data.put("rubyFirstGroups", !groups.isEmpty() && !apis.isEmpty() ? List.of(groups.get(0)) : List.of());
+        data.put("rubyFirstGroups", !groups.isEmpty() && !apis.isEmpty() ? List.of(groups.getFirst()) : List.of());
         data.put("rubyInlineServerTypes", serverTypes);
         data.put("rubyFirstOperations", firstOperations);
     }
@@ -259,10 +259,10 @@ final class RubyDocValues {
         List<String> names = List.of();
         final List<?> models = list(read.apply("models"));
         if (!models.isEmpty()) {
-            final Object model = member(models.get(0), "model");
+            final Object model = member(models.getFirst(), "model");
             if (model instanceof CodegenModel first) {
                 if (!first.isEnum && !first.vars.isEmpty()) {
-                    names = List.of(text(first.vars.get(0).name));
+                    names = List.of(text(first.vars.getFirst().name));
                 }
             }
         }

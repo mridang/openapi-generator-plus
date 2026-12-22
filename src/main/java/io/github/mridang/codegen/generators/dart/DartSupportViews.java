@@ -56,7 +56,7 @@ public final class DartSupportViews {
                 ? List.of(Map.of("headers", list(client.clientApiKeyHeaderNames())))
                 : List.of());
         final List<?> errors = OptionalBlock.isSet(client.clientHasErrorSchemas()) ? list(client.clientErrorSchemas()) : List.of();
-        data.put("dartFirstErrorSchemas", errors.isEmpty() ? List.of() : List.of(errors.get(0)));
+        data.put("dartFirstErrorSchemas", errors.isEmpty() ? List.of() : List.of(errors.getFirst()));
         data.put("dartFirstApiGroups", firstApiGroups(data.get("apiInfo")));
         pubspec(data, doubleQuoted);
         data.put("dartServers", servers(client.clientServerConfigs(), docs));
@@ -101,9 +101,9 @@ public final class DartSupportViews {
                 : List.of());
         data.put("dartFirstCalls", firstCall(list(data.get("dartApis"))));
         final List<?> models = list(data.get("models"));
-        data.put("dartFirstModels", models.isEmpty() || map(models.get(0)).get("model") == null
+        data.put("dartFirstModels", models.isEmpty() || map(models.getFirst()).get("model") == null
                 ? List.of()
-                : List.of(DartOperationView.field(Objects.requireNonNull(map(models.get(0)).get("model")), "classname")));
+                : List.of(DartOperationView.field(Objects.requireNonNull(map(models.getFirst()).get("model")), "classname")));
     }
 
     private static List<Map<String, String>> schemeDescriptions(
@@ -184,7 +184,7 @@ public final class DartSupportViews {
         if (apis.isEmpty()) {
             return List.of();
         }
-        final Map<?, ?> api = map(apis.get(0));
+        final Map<?, ?> api = map(apis.getFirst());
         final Object operations = api.get("operations");
         if (operations == null) {
             return List.of();
@@ -193,7 +193,7 @@ public final class DartSupportViews {
         if (declared.isEmpty()) {
             return List.of();
         }
-        final CodegenOperation op = (CodegenOperation) declared.get(0);
+        final CodegenOperation op = (CodegenOperation) declared.getFirst();
         final DecidedOperationView decided = (DecidedOperationView) Objects.requireNonNull(
                 op.vendorExtensions.get("decided"));
         final Map<String, Object> call = argumentLists(list(decided.opSignatureArgs()));
@@ -242,13 +242,13 @@ public final class DartSupportViews {
             groups.add(row);
         }
         data.put("dartApiGroups", groups);
-        data.put("dartFirstClientGroups", groups.isEmpty() ? List.of() : List.of(groups.get(0)));
+        data.put("dartFirstClientGroups", groups.isEmpty() ? List.of() : List.of(groups.getFirst()));
         final List<?> schemes = list(client.clientClientSchemes());
         data.put("dartSchemes", schemes);
         final String listed = schemeNames(schemes);
         data.put("dartSchemeNotesParen", listed.isEmpty() ? "" : " (" + listed + ")");
         data.put("dartSchemeNotesColon", listed.isEmpty() ? "" : ": " + listed);
-        data.put("dartFirstSchemes", schemes.isEmpty() ? List.of() : List.of(schemes.get(0)));
+        data.put("dartFirstSchemes", schemes.isEmpty() ? List.of() : List.of(schemes.getFirst()));
         data.put("dartTokenPrefix", text(data.get("packageName")).toUpperCase(Locale.ROOT));
     }
 
@@ -391,7 +391,7 @@ public final class DartSupportViews {
         if (apis.isEmpty()) {
             return List.of();
         }
-        final Object operations = map(apis.get(0)).get("operations");
+        final Object operations = map(apis.getFirst()).get("operations");
         return operations == null ? List.of() : List.of(operations);
     }
 

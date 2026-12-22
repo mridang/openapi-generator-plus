@@ -326,7 +326,7 @@ public final class PositionalParts {
             value = schema.get("const");
         }
         if (value == null && schema.get("enum") instanceof List && ((List<?>) schema.get("enum")).size() == 1) {
-            value = ((List<?>) schema.get("enum")).get(0);
+            value = ((List<?>) schema.get("enum")).getFirst();
         }
         if (value == null || value instanceof Map || value instanceof List) {
             return null;

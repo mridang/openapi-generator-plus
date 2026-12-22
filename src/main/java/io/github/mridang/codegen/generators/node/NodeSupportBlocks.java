@@ -82,7 +82,7 @@ final class NodeSupportBlocks {
         data.put("noExampleBlocks", OptionalBlock.when(!hasExample));
 
         final List<?> errors = on(data.get("hasErrorSchemas")) ? list(data.get("errorSchemas")) : List.of();
-        data.put("firstErrorSchemas", errors.isEmpty() ? List.of() : List.of(errors.get(0)));
+        data.put("firstErrorSchemas", errors.isEmpty() ? List.of() : List.of(errors.getFirst()));
         data.put("apiKeyHeaderBlocks", when(data.get("hasApiKeyHeaderNames")));
         data.put("apiKeyHeaderItems", NodeOperationBlocks.separated(list(data.get("apiKeyHeaderNames")), ", "));
         data.put("deviceFlowBlocks", when(data.get("hasOAuth2DeviceAuthorization")));
@@ -123,12 +123,12 @@ final class NodeSupportBlocks {
             }
             group2.put("nodeListedMethods", listed);
             group2.put("nodeClassMethods", members);
-            if (first.isEmpty() && entry == apis.get(0)) {
+            if (first.isEmpty() && entry == apis.getFirst()) {
                 final List<?> ops = list(group2.get("operation"));
                 first.add(Map.of("clientPropertyName", text(group2.get("clientPropertyName")),
                         "classname", text(group2.get("classname")),
                         "classFilename", text(group2.get("classFilename")),
-                        "nickname", ops.isEmpty() ? "" : text(((CodegenOperation) ops.get(0)).nickname)));
+                        "nickname", ops.isEmpty() ? "" : text(((CodegenOperation) ops.getFirst()).nickname)));
             }
         }
         data.put("firstApis", first);
@@ -137,7 +137,7 @@ final class NodeSupportBlocks {
     /** Puts the lists of the client class. */
     void client(Map<String, Object> data) {
         final List<?> schemes = list(data.get("clientSchemes"));
-        data.put("firstClientSchemes", schemes.isEmpty() ? List.of() : List.of(schemes.get(0)));
+        data.put("firstClientSchemes", schemes.isEmpty() ? List.of() : List.of(schemes.getFirst()));
         data.put("firstSchemeArgument", firstSchemeArgument(schemes, on(data.get("hasClientSchemes"))));
     }
 
@@ -152,7 +152,7 @@ final class NodeSupportBlocks {
     static String firstSchemeArgument(List<?> schemes, boolean hasClientSchemes) {
         final StringBuilder argument = new StringBuilder();
         if (!schemes.isEmpty()) {
-            argument.append(text(((Map<?, ?>) schemes.get(0)).get("paramName"))).append(": schemeAuthenticator");
+            argument.append(text(((Map<?, ?>) schemes.getFirst()).get("paramName"))).append(": schemeAuthenticator");
         }
         if (!hasClientSchemes) {
             argument.append("authenticator");

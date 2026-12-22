@@ -295,7 +295,7 @@ public final class PaginationDetector {
         final List<CodegenProperty> idResponse = namedProperties(props, PAGINATION_ID_RESPONSE);
         final List<CodegenProperty> hasMore = booleanNamed(props, PAGINATION_HAS_MORE);
         final List<CodegenProperty> nextUrl = nextUrlProperties(props);
-        final String hasMoreName = hasMore.isEmpty() ? null : hasMore.get(0).baseName;
+        final String hasMoreName = hasMore.isEmpty() ? null : hasMore.getFirst().baseName;
         final boolean link = success != null && declaresLink(success);
         final boolean noCursorRequest = tokenRequest.isEmpty() && idRequest.isEmpty()
                 && offsetRequest.isEmpty() && pageRequest.isEmpty();
@@ -306,28 +306,28 @@ public final class PaginationDetector {
         if (!tokenRequest.isEmpty() && !tokenResponse.isEmpty()) {
             requireOne(tokenRequest, "it has more than one cursor query parameter candidate");
             requireOne(tokenResponse, "its response has more than one next-cursor property candidate");
-            matches.add(new PaginationPlan("token", tokenRequest.get(0).baseName,
-                    tokenResponse.get(0).baseName, null, null, "inference"));
+            matches.add(new PaginationPlan("token", tokenRequest.getFirst().baseName,
+                    tokenResponse.getFirst().baseName, null, null, "inference"));
         }
         if (!idRequest.isEmpty() && !idResponse.isEmpty() && !hasMore.isEmpty()) {
             requireOne(idRequest, "it has more than one id cursor query parameter candidate");
             requireOne(idResponse, "its response has more than one last-id property candidate");
-            matches.add(new PaginationPlan("id", idRequest.get(0).baseName, idResponse.get(0).baseName,
+            matches.add(new PaginationPlan("id", idRequest.getFirst().baseName, idResponse.getFirst().baseName,
                     null, hasMoreName, "inference"));
         }
         if (!offsetRequest.isEmpty() && limitParam) {
             requireOne(offsetRequest, "it has more than one offset query parameter candidate");
-            matches.add(new PaginationPlan("offset", offsetRequest.get(0).baseName, null, null, hasMoreName,
+            matches.add(new PaginationPlan("offset", offsetRequest.getFirst().baseName, null, null, hasMoreName,
                     "inference"));
         }
         if (!pageRequest.isEmpty() && pageSizeParam) {
             requireOne(pageRequest, "it has more than one page query parameter candidate");
-            matches.add(new PaginationPlan("page", pageRequest.get(0).baseName, null, null, hasMoreName,
+            matches.add(new PaginationPlan("page", pageRequest.getFirst().baseName, null, null, hasMoreName,
                     "inference"));
         }
         if (noCursorRequest && !nextUrl.isEmpty()) {
             requireOne(nextUrl, "its response has more than one next-URL property candidate");
-            matches.add(new PaginationPlan("body", null, nextUrl.get(0).baseName, null, null, "inference"));
+            matches.add(new PaginationPlan("body", null, nextUrl.getFirst().baseName, null, null, "inference"));
         }
         if (matches.isEmpty()) {
             if (!tokenRequest.isEmpty() || !tokenResponse.isEmpty()) {
@@ -344,7 +344,7 @@ public final class PaginationDetector {
             }
             throw new NotPaged("it matches more than one style (" + String.join(", ", names) + ")");
         }
-        return matches.get(0);
+        return matches.getFirst();
     }
 
     /** The query parameters whose names are in the set, compared without case, {@code _} and {@code -}. */
@@ -475,7 +475,7 @@ public final class PaginationDetector {
                     throw new NotPaged("its response has no array property " + plan.itemsProperty());
                 }
             } else if (arrays.size() == 1) {
-                items = arrays.get(0);
+                items = arrays.getFirst();
             } else {
                 throw new NotPaged(arrays.isEmpty()
                         ? "its response has no array property"

@@ -536,7 +536,7 @@ public final class ElixirOperationBlocks {
         }
         final List<String> items = typedItems();
         return items.isEmpty() ? "" : "fn " + variable + " -> " + escaped(moduleName) + ".ObjectSerializer.deserialize("
-                + variable + ", \"" + items.get(0) + "\") end";
+                + variable + ", \"" + items.getFirst() + "\") end";
     }
 
     /** The data that ends an event stream, quoted; nil when the stream has no terminator. */
@@ -545,7 +545,7 @@ public final class ElixirOperationBlocks {
             return "nil";
         }
         final List<String> ends = terminators();
-        return ends.isEmpty() ? "" : "\"" + ends.get(0) + "\"";
+        return ends.isEmpty() ? "" : "\"" + ends.getFirst() + "\"";
     }
 
 
@@ -656,11 +656,11 @@ public final class ElixirOperationBlocks {
             return "";
         }
         final java.util.StringJoiner responses = new java.util.StringJoiner(", ", "[", "]");
-        for (final Object entry : (List<?>) java.util.Objects.requireNonNull(multiple.get(0).get("responses"))) {
+        for (final Object entry : (List<?>) java.util.Objects.requireNonNull(multiple.getFirst().get("responses"))) {
             final Map<?, ?> row = (Map<?, ?>) entry;
             responses.add("{\"" + row.get("code") + "\", \"" + row.get("type") + "\"}");
         }
-        return "{\"" + multiple.get(0).get("type") + "\", " + responses + "}";
+        return "{\"" + multiple.getFirst().get("type") + "\", " + responses + "}";
     }
 
     /** The error map of the operation: the empty map, or one entry per status that has an error schema. */
@@ -670,7 +670,7 @@ public final class ElixirOperationBlocks {
             return "%{}";
         }
         final StringBuilder map = new StringBuilder("%{\n");
-        for (final Object entry : (List<?>) java.util.Objects.requireNonNull(modules.get(0).get("exRows"))) {
+        for (final Object entry : (List<?>) java.util.Objects.requireNonNull(modules.getFirst().get("exRows"))) {
             final Map<?, ?> row = (Map<?, ?>) entry;
             map.append("        \"").append(row.get("status")).append("\" => ").append(escaped(moduleName))
                     .append(".Errors.").append(row.get("schemaClassName")).append(row.get("sep")).append('\n');

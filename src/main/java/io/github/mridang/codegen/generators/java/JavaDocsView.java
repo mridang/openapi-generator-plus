@@ -241,11 +241,11 @@ public final class JavaDocsView {
     /** The first operation of the first group, which the SKILLS file calls in its examples. */
     public List<Map<String, Object>> firstCalls() {
         final List<Map<?, ?>> groups = groups();
-        if (groups.isEmpty() || operationsOf(groups.get(0)).isEmpty()) {
+        if (groups.isEmpty() || operationsOf(groups.getFirst()).isEmpty()) {
             return List.of();
         }
-        final Map<?, ?> group = groups.get(0);
-        return List.of(snippet((CodegenOperation) operationsOf(group).get(0), group.get("clientPropertyName")));
+        final Map<?, ?> group = groups.getFirst();
+        return List.of(snippet((CodegenOperation) operationsOf(group).getFirst(), group.get("clientPropertyName")));
     }
 
     /** The first model and its first property, when the model is a class that has one. */
@@ -254,11 +254,11 @@ public final class JavaDocsView {
         if (models.isEmpty()) {
             return List.of();
         }
-        final CodegenModel model = ((ModelMap) models.get(0)).getModel();
+        final CodegenModel model = ((ModelMap) models.getFirst()).getModel();
         if (model.isEnum || model.vars.isEmpty()) {
             return List.of();
         }
-        final CodegenProperty property = model.vars.get(0);
+        final CodegenProperty property = model.vars.getFirst();
         final Map<String, Object> out = new HashMap<>();
         out.put("classname", model.classname);
         out.put("name", property.name);

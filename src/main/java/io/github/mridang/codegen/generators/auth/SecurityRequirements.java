@@ -157,7 +157,7 @@ public final class SecurityRequirements {
             return List.of();
         }
         final List<Map<String, Object>> schemes = new ArrayList<>(byScheme.values());
-        schemes.get(schemes.size() - 1).put("separator", "");
+        schemes.getLast().put("separator", "");
         return List.of(Map.of("schemes", schemes));
     }
 

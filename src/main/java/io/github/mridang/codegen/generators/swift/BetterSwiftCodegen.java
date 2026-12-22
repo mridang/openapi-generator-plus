@@ -279,7 +279,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         data.put("swiftAppleRuntimeAliases", appleRuntimeAliases(generated == null
                 ? List.of()
                 : generated.models().values().stream().map(DecidedModel::typeName)
-                        .collect(Collectors.toList())));
+                        .toList()));
         data.put("swiftClient", new SwiftClientView(
                 data, text -> modelDescriptor().stringLiteral(text), text -> docText().line(text),
                 text -> docText().singleLine(text)));
@@ -308,7 +308,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 .distinct()
                 .sorted()
                 .map(name -> Map.of("name", name))
-                .collect(Collectors.toList());
+                .toList();
     }
 
     /**

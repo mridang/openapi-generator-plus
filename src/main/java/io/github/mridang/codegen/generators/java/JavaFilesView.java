@@ -183,13 +183,13 @@ public final class JavaFilesView {
     /** The first API group, when there is one. */
     public List<Map<?, ?>> firstGroups() {
         final List<Map<?, ?>> groups = groupRows();
-        return groups.isEmpty() ? List.of() : List.of(groups.get(0));
+        return groups.isEmpty() ? List.of() : List.of(groups.getFirst());
     }
 
     /** The first schema error type, when the document declares one. */
     public List<?> firstErrorSchemas() {
         final List<?> schemas = rows("errorSchemas");
-        return schemas.isEmpty() ? List.of() : List.of(schemas.get(0));
+        return schemas.isEmpty() ? List.of() : List.of(schemas.getFirst());
     }
 
     /** One item when a security scheme reads a credential from the environment, holding the rows. */

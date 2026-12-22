@@ -203,10 +203,10 @@ public final class RustClientView {
 
     public List<Object> firstModels() {
         final List<Object> models = RustTexts.items(data.get("models"));
-        if (models.isEmpty() || !(models.get(0) instanceof Map)) {
+        if (models.isEmpty() || !(models.getFirst() instanceof Map)) {
             return List.of();
         }
-        return sectionOf(((Map<?, ?>) models.get(0)).get("model"));
+        return sectionOf(((Map<?, ?>) models.getFirst()).get("model"));
     }
 
     /** The first per-scheme credential, which a generated test sets. */

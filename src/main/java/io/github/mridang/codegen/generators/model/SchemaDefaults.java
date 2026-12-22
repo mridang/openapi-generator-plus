@@ -783,8 +783,8 @@ public final class SchemaDefaults {
     private static String referencedName(final Schema schema) {
         String ref = schema.get$ref();
         if (ref == null && schema.getAllOf() != null && schema.getAllOf().size() == 1
-                && schema.getAllOf().get(0) instanceof Schema) {
-            ref = ((Schema) schema.getAllOf().get(0)).get$ref();
+                && schema.getAllOf().getFirst() instanceof Schema) {
+            ref = ((Schema) schema.getAllOf().getFirst()).get$ref();
         }
         return ref == null ? null : ModelUtils.getSimpleRef(ref);
     }

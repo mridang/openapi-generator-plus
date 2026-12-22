@@ -466,7 +466,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         if (!(clientSchemes instanceof List) || ((List<?>) clientSchemes).isEmpty()) {
             return Map.of();
         }
-        final Map<?, ?> first = (Map<?, ?>) ((List<?>) clientSchemes).get(0);
+        final Map<?, ?> first = (Map<?, ?>) ((List<?>) clientSchemes).getFirst();
         return Map.of("elixirFirstSchemeName", String.valueOf(first.get("snakeName")),
                 "elixirFirstSchemeId", String.valueOf(first.get("schemeId")));
     }
@@ -1196,7 +1196,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             entry.put("module", ctx.get("package") + "." + className);
             entry.put("schemeName", spec.schemeName());
             entry.put("credentials", credentials);
-            entry.put("firstEnvName", credentials.get(0).get("envName"));
+            entry.put("firstEnvName", credentials.getFirst().get("envName"));
             entry.put("isBearer", spec.kind() == SchemeKind.BEARER);
             entry.put("isBasic", spec.kind() == SchemeKind.BASIC);
             entry.put("isApiKey", spec.kind() == SchemeKind.API_KEY);

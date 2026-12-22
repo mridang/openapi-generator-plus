@@ -370,7 +370,7 @@ public final class PythonOperationView {
             return "";
         }
         final StringBuilder out = new StringBuilder(", scopes={ ");
-        for (final Object scheme : entries(((Map<?, ?>) ((List<?>) calls).get(0)).get("schemes"))) {
+        for (final Object scheme : entries(((Map<?, ?>) ((List<?>) calls).getFirst()).get("schemes"))) {
             final Map<?, ?> row = (Map<?, ?>) scheme;
             out.append('"').append(row.get("schemeLiteral")).append("\": (");
             for (final Object scope : entries(row.get("scopes"))) {

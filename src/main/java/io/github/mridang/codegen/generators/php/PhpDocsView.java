@@ -141,10 +141,10 @@ final class PhpDocsView {
         if (!(apis instanceof List) || ((List<?>) apis).isEmpty()) {
             return null;
         }
-        final Object group = ((Map<?, ?>) ((List<?>) apis).get(0)).get("operations");
+        final Object group = ((Map<?, ?>) ((List<?>) apis).getFirst()).get("operations");
         final Object operations = group instanceof Map ? ((Map<?, ?>) group).get("operation") : null;
         return operations instanceof List && !((List<?>) operations).isEmpty()
-                ? (CodegenOperation) ((List<?>) operations).get(0)
+                ? (CodegenOperation) ((List<?>) operations).getFirst()
                 : null;
     }
 
@@ -155,7 +155,7 @@ final class PhpDocsView {
         if (!(models instanceof List) || ((List<?>) models).isEmpty()) {
             return null;
         }
-        final Object row = ((List<?>) models).get(0);
+        final Object row = ((List<?>) models).getFirst();
         final Object model = row instanceof ModelMap modelMap ? modelMap.getModel() : ((Map<?, ?>) row).get("model");
         if (!(model instanceof CodegenModel codegenModel)) {
             return null;
@@ -167,7 +167,7 @@ final class PhpDocsView {
         if (decided.enumeration() || decided.fields().isEmpty()) {
             return null;
         }
-        final DecidedModel.Field field = decided.fields().get(0);
+        final DecidedModel.Field field = decided.fields().getFirst();
         return Map.of("classname", codegenModel.classname,
                 "pascalName", Objects.toString(field.pascalName(), ""),
                 "name", field.name());

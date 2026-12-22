@@ -63,10 +63,10 @@ final class CSharpSupportingText {
         out.put("csApiKeyBlocks", when("hasApiKeyHeaderNames"));
         out.put("csDeviceFlows", when("hasOAuth2DeviceAuthorization"));
         final List<Object> groups = apiGroups();
-        out.put("csFirstApiGroups", groups.isEmpty() ? List.of() : List.of(groups.get(0)));
+        out.put("csFirstApiGroups", groups.isEmpty() ? List.of() : List.of(groups.getFirst()));
         final List<?> errors = rows(lookup.apply("errorSchemas"));
         out.put("csFirstErrorSchemas", OptionalBlock.isSet(lookup.apply("hasErrorSchemas")) && !errors.isEmpty()
-                ? List.of(errors.get(0)) : List.of());
+                ? List.of(errors.getFirst()) : List.of());
         completeSchemeTests();
         putDocs(out);
     }
@@ -106,10 +106,10 @@ final class CSharpSupportingText {
             }
         }
         if (!groups.isEmpty()) {
-            final Map<?, ?> first = (Map<?, ?>) groups.get(0);
+            final Map<?, ?> first = (Map<?, ?>) groups.getFirst();
             final List<?> operations = rows(first.get("operation"));
             if (!operations.isEmpty()) {
-                final CodegenOperation op = (CodegenOperation) operations.get(0);
+                final CodegenOperation op = (CodegenOperation) operations.getFirst();
                 firstCalls.add(callRow(op, first.get("clientPropertyName"), bodyIsModel(op)));
             }
         }
@@ -183,11 +183,11 @@ final class CSharpSupportingText {
 
     private List<Map<String, Object>> firstModels() {
         final List<CodegenModel> models = models();
-        if (models.isEmpty() || models.get(0).isEnum || models.get(0).vars.isEmpty()) {
+        if (models.isEmpty() || models.getFirst().isEnum || models.getFirst().vars.isEmpty()) {
             return List.of();
         }
-        final CodegenModel model = models.get(0);
-        return List.of(Map.of("classname", model.classname, "name", model.vars.get(0).name));
+        final CodegenModel model = models.getFirst();
+        return List.of(Map.of("classname", model.classname, "name", model.vars.getFirst().name));
     }
 
     private static final Map<String, String> SCHEME_TEST_FLAGS = Map.ofEntries(
@@ -313,13 +313,13 @@ final class CSharpSupportingText {
     /** The description argument of a server or variable: its literal in quotes, or null when it has none. */
     private String descriptionArgument(@Nullable Object description) {
         final List<String> literals = literals(description);
-        return literals.isEmpty() ? "null" : "\"" + literals.get(0) + "\"";
+        return literals.isEmpty() ? "null" : "\"" + literals.getFirst() + "\"";
     }
 
     /** The name argument of a server after the separator, or nothing when the server has no name. */
     private String nameText(@Nullable Object name, String separator) {
         final List<String> literals = literals(name);
-        return literals.isEmpty() ? "" : separator + "\"" + literals.get(0) + "\"";
+        return literals.isEmpty() ? "" : separator + "\"" + literals.getFirst() + "\"";
     }
 
     private void putServers(Map<String, Object> out) {

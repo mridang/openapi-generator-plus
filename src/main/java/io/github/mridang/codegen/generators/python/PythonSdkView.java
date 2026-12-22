@@ -107,7 +107,7 @@ public final class PythonSdkView {
     /** The first declared error schema, as no item or one. */
     public List<?> firstErrorSchemas() {
         final List<?> schemas = list("errorSchemas");
-        return has("hasErrorSchemas") && !schemas.isEmpty() ? List.of(schemas.get(0)) : List.of();
+        return has("hasErrorSchemas") && !schemas.isEmpty() ? List.of(schemas.getFirst()) : List.of();
     }
 
     private String text(String key) {
@@ -420,6 +420,6 @@ public final class PythonSdkView {
     }
 
     private static <T> List<T> first(List<T> items) {
-        return items.isEmpty() ? List.of() : List.of(items.get(0));
+        return items.isEmpty() ? List.of() : List.of(items.getFirst());
     }
 }

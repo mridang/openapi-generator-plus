@@ -146,7 +146,7 @@ final class NodeDocumentBlocks {
         final List<?> models = list(data.get("models"));
         final List<Map<String, Object>> first = new ArrayList<>();
         if (!models.isEmpty()) {
-            final Object model = ((Map<?, ?>) models.get(0)).get("model");
+            final Object model = ((Map<?, ?>) models.getFirst()).get("model");
             if (model instanceof CodegenModel codegenModel) {
                 first.add(Map.of("classname", text(codegenModel.classname)));
             }
@@ -188,8 +188,8 @@ final class NodeDocumentBlocks {
                 final boolean scoped = on(decided.get("hasScopeSummary"));
                 op.vendorExtensions.put("nodeScopeCell", scopeCell(scoped, text(decided.get("scopeSummary"))));
             }
-            if (entry == apis.get(0) && !declared.isEmpty()) {
-                first.add(firstCall((CodegenOperation) declared.get(0), text(group.get("clientPropertyName"))));
+            if (entry == apis.getFirst() && !declared.isEmpty()) {
+                first.add(firstCall((CodegenOperation) declared.getFirst(), text(group.get("clientPropertyName"))));
             }
         }
         data.put("firstCalls", first);

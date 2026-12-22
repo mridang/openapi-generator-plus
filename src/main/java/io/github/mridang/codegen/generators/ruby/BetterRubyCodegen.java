@@ -1146,7 +1146,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 Boolean.TRUE.equals(entry.get("deviceTest"))));
         entry.put("metadataUrlTests", io.github.mridang.codegen.generators.OptionalBlock.when(
                 Boolean.TRUE.equals(entry.get("metadataUrlTest"))));
-        entry.put("firstEnvName", credentials.isEmpty() ? "" : credentials.get(0).get("envName"));
+        entry.put("firstEnvName", credentials.isEmpty() ? "" : credentials.getFirst().get("envName"));
         if (spec.isPrimary()) {
             schemeEnvironmentEntries.add(entry);
         }

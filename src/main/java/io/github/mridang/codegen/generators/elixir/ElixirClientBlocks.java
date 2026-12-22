@@ -221,7 +221,7 @@ public final class ElixirClientBlocks {
         for (final Map<String, Object> group : firstGroups()) {
             final List<?> operations = list(group.get("operation"));
             if (!operations.isEmpty()) {
-                return List.of(call((CodegenOperation) operations.get(0), group));
+                return List.of(call((CodegenOperation) operations.getFirst(), group));
             }
         }
         return Collections.emptyList();
@@ -253,14 +253,14 @@ public final class ElixirClientBlocks {
         if (models.isEmpty()) {
             return Collections.emptyList();
         }
-        final Object model = map(models.get(0)).get("model");
+        final Object model = map(models.getFirst()).get("model");
         if (!(model instanceof CodegenModel first) || isSet(first.vendorExtensions.get("isTuple"))) {
             return Collections.emptyList();
         }
         final Map<String, Object> row = new HashMap<>();
         row.put("classname", first.classname);
         row.put("exFirstVars", first.vars.isEmpty()
-                ? Collections.emptyList() : List.of(Map.of("name", first.vars.get(0).name)));
+                ? Collections.emptyList() : List.of(Map.of("name", first.vars.getFirst().name)));
         return List.of(row);
     }
 

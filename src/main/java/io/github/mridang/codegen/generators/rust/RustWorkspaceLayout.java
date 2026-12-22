@@ -20,7 +20,6 @@ import java.util.TreeSet;
 import java.util.function.BiFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 
@@ -153,12 +152,12 @@ final class RustWorkspaceLayout {
                     Files.move(models.resolve(stem + ".rs"), dir.resolve("src").resolve(stem + ".rs"));
                 }
                 final Map<String, Object> ctx = context(name, shared);
-                ctx.put("modules", chunks.get(i).stream().map(s -> row("name", s)).collect(Collectors.toList()));
+                ctx.put("modules", chunks.get(i).stream().map(s -> row("name", s)).toList());
                 ctx.put("coreModules", names(usedBy(chunks.get(i), text)));
                 ctx.put("hasBase64", base64Used(chunks.get(i), text));
                 ctx.put("earlierCrates", needs.get(i).stream()
                         .map(j -> row("name", crateName + "_models_" + (j + 1), "dir", "models_" + (j + 1)))
-                        .collect(Collectors.toList()));
+                        .toList());
                 Files.writeString(dir.resolve("Cargo.toml"), render.apply("workspace/chunk_cargo_toml.mustache", ctx));
                 Files.writeString(dir.resolve("src").resolve("lib.rs"), render.apply("workspace/chunk_lib.mustache", ctx));
                 crates.add(row("name", name, "dir", "models_" + (i + 1)));
@@ -217,7 +216,7 @@ final class RustWorkspaceLayout {
         }
 
         private static List<Map<String, Object>> names(Set<String> values) {
-            return values.stream().map(v -> row("name", v)).collect(Collectors.toList());
+            return values.stream().map(v -> row("name", v)).toList();
         }
 
         private void readManifest() throws IOException {
@@ -342,7 +341,7 @@ final class RustWorkspaceLayout {
                     .map(i -> i.trim().split("\\{", -1)[0].replaceAll("[^a-z_0-9:]", ""))
                     .map(i -> i.endsWith("::") ? i.substring(0, i.length() - 2) : i)
                     .filter(i -> !i.isEmpty())
-                    .collect(Collectors.toList());
+                    .toList();
         }
 
         /** The file of a module path, longest existing prefix first, relative to {@code src}; the models are not core. */
@@ -414,7 +413,7 @@ final class RustWorkspaceLayout {
             Files.writeString(core.resolve("Cargo.toml"), render.apply("workspace/core_cargo_toml.mustache", ctx));
             Files.writeString(core.resolve("src").resolve("lib.rs"), render.apply("workspace/core_lib.mustache", ctx));
             try (Stream<Path> walk = Files.walk(core.resolve("src"))) {
-                for (final Path file : walk.filter(f -> f.toString().endsWith(".rs")).collect(Collectors.toList())) {
+                for (final Path file : walk.filter(f -> f.toString().endsWith(".rs")).toList()) {
                     Files.writeString(
                             file,
                             Files.readString(file, StandardCharsets.UTF_8).replace("pub(crate)", "pub"),

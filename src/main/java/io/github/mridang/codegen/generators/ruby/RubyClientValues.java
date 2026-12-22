@@ -40,7 +40,7 @@ final class RubyClientValues {
         }
         data.put("rubyApiKeyHeaderWords", OptionalBlock.of(words.isEmpty() ? null : Map.of("words", words)));
         final List<?> errors = list(read.apply("errorSchemas"));
-        data.put("rubyFirstErrorSchemas", errors.isEmpty() ? List.of() : List.of(errors.get(0)));
+        data.put("rubyFirstErrorSchemas", errors.isEmpty() ? List.of() : List.of(errors.getFirst()));
         putExample(data, read);
     }
 

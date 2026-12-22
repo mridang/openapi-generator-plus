@@ -549,7 +549,7 @@ public final class SpecWarnings {
         }
         if (strict && !warnings.isEmpty()) {
             throw new IllegalStateException("The specification has " + warnings.size()
-                + " warning(s) and " + STRICT_PROPERTY + " is set: " + warnings.get(0));
+                + " warning(s) and " + STRICT_PROPERTY + " is set: " + warnings.getFirst());
         }
     }
 

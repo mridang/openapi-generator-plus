@@ -161,7 +161,7 @@ public final class SecuritySchemeSpecs {
     @Nullable
     private SchemeAuthSpec buildOAuthSpec(String schemeName, SecurityScheme scheme) {
         final List<SchemeAuthSpec> all = buildOAuthSpecs(schemeName, scheme);
-        return all.isEmpty() ? null : all.get(0);
+        return all.isEmpty() ? null : all.getFirst();
     }
 
     private List<SchemeAuthSpec> buildOAuthSpecs(final String schemeName, final SecurityScheme scheme) {

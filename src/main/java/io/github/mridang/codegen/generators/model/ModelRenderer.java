@@ -15,7 +15,6 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 
 /**
@@ -450,7 +449,7 @@ public final class ModelRenderer {
     /** The mappings of a base that select a model composing it, so decoding one yields a subtype. */
     private List<DecidedModel.Mapping> composed(ModelId base, List<DecidedModel.Mapping> mapping) {
         Set<String> children = childrenByParent().getOrDefault(base, java.util.Collections.emptySet());
-        return mapping.stream().filter(e -> children.contains(e.typeName())).collect(Collectors.toList());
+        return mapping.stream().filter(e -> children.contains(e.typeName())).toList();
     }
 
     /** The type names of the models that compose each model, read once from the graph instead of once per base. */
@@ -1286,7 +1285,7 @@ public final class ModelRenderer {
         List<ModelId> queue = new ArrayList<>();
         queue.add(from);
         while (!queue.isEmpty()) {
-            ModelId at = queue.remove(queue.size() - 1);
+            ModelId at = queue.removeLast();
             if (at.equals(target)) {
                 return true;
             }

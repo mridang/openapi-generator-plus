@@ -322,7 +322,7 @@ public final class RustOperationView {
      */
     public String orderedMultipart() {
         final List<String> built = orderedBody();
-        return built.isEmpty() ? "None" : "Some(" + built.get(0) + ")";
+        return built.isEmpty() ? "None" : "Some(" + built.getFirst() + ")";
     }
 
     /**

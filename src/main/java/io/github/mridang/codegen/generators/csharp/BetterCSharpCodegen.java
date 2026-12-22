@@ -1148,14 +1148,14 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The base the record derives from, with the separator before it, or nothing. */
         public String parentText() {
-            return parents().isEmpty() ? "" : " : " + parents().get(0);
+            return parents().isEmpty() ? "" : " : " + parents().getFirst();
         }
 
         /** The decode hook the record implements, with the separator before it, or nothing. */
         public String decodeHookText() {
             return decodeHooks().isEmpty()
                     ? ""
-                    : decodeHooks().get(0) + "global::System.Text.Json.Serialization.IJsonOnDeserialized";
+                    : decodeHooks().getFirst() + "global::System.Text.Json.Serialization.IJsonOnDeserialized";
         }
 
         /** The label of the AdditionalProperties entry in ToString, after a comma when fields come first. */

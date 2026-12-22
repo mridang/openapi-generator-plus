@@ -1178,7 +1178,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         }
 
         final Set<String> extraImports = libraryImportsOf(
-                optionsParams.stream().map(p -> p.dataType).collect(Collectors.toList()));
+                optionsParams.stream().map(p -> p.dataType).toList());
 
         context.put("package", apiPackage() + ".options");
         context.put("modelPackage", modelPackage());

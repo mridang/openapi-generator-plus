@@ -339,7 +339,7 @@ public final class ModelInvariants {
         List<ModelId> stack = new ArrayList<>();
         stack.add(from);
         while (!stack.isEmpty()) {
-            ModelId cur = stack.remove(stack.size() - 1);
+            ModelId cur = stack.removeLast();
             if (cur.equals(to)) {
                 return true;
             }

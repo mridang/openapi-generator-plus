@@ -900,11 +900,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final Map.Entry<String, List<Map<String, Object>>> scheme : bySchemeId.entrySet()) {
             final String className = wrapperClassName(scheme.getKey(),
-                    String.valueOf(scheme.getValue().get(0).get("baseClass")));
+                    String.valueOf(scheme.getValue().getFirst().get("baseClass")));
             final Map<String, Object> entry = new HashMap<>();
             entry.put("className", className);
             entry.put("environment", environmentLiteral(scheme.getValue(), null));
-            entry.put("firstVariable", String.valueOf(scheme.getValue().get(0).get("envName")));
+            entry.put("firstVariable", String.valueOf(scheme.getValue().getFirst().get("envName")));
             final Map<String, Object> catalogue = authSchemeTest(className, scheme.getValue());
             entry.put("hasAuthSchemeTest", catalogue != null);
             if (catalogue != null) {
@@ -957,7 +957,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @Nullable
     static Map<String, Object> authSchemeTest(
             final String className, final List<Map<String, Object>> fields) {
-        final String baseClass = String.valueOf(fields.get(0).get("baseClass"));
+        final String baseClass = String.valueOf(fields.getFirst().get("baseClass"));
         final String id;
         final String emptyField;
         final String description;

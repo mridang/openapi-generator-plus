@@ -35,7 +35,7 @@ public class HoistDefsRule implements CustomNormalizationRule {
         final Map<String, String> moved = new LinkedHashMap<>();
         final List<String> pending = new ArrayList<>(components.keySet());
         while (!pending.isEmpty()) {
-            final String owner = pending.remove(0);
+            final String owner = pending.removeFirst();
             final Schema<?> schema = components.get(owner);
             if (schema == null) {
                 continue;

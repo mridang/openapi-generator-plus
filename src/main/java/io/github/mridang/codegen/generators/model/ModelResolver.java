@@ -135,7 +135,7 @@ public final class ModelResolver {
             operationPosition = false;
             diagnostics.addAll(this.diagnostics.subList(before, this.diagnostics.size()));
             while (this.diagnostics.size() > before) {
-                this.diagnostics.remove(this.diagnostics.size() - 1);
+                this.diagnostics.removeLast();
             }
         }
     }
@@ -852,7 +852,7 @@ public final class ModelResolver {
             }
         }
         List<Schema> all = s.getAllOf();
-        return all != null && all.size() == 1 && allowsNull(all.get(0), depth + 1);
+        return all != null && all.size() == 1 && allowsNull(all.getFirst(), depth + 1);
     }
 
     @Nullable
@@ -907,7 +907,7 @@ public final class ModelResolver {
         if (hasNullAlternative(s) && (s.getProperties() == null || s.getProperties().isEmpty())) {
             List<Schema> rest = nonNullAlternatives(nonEmpty(s.getOneOf()) ? s.getOneOf() : s.getAnyOf());
             if (rest.size() == 1 && s.getEnum() == null) {
-                return resolveType(holder, location, rest.get(0), depth + 1);
+                return resolveType(holder, location, rest.getFirst(), depth + 1);
             }
             if (rest.isEmpty()) {
                 return TypeNode.Scalar.of(TypeNode.ScalarKind.NULL, TypeNode.Wire.JSON_NUMBER);
@@ -960,11 +960,11 @@ public final class ModelResolver {
      */
     @Nullable
     private Schema<?> singleReference(Schema<?> s) {
-        if (s.getAllOf() != null && s.getAllOf().size() == 1 && ((Schema<?>) s.getAllOf().get(0)).get$ref() != null
+        if (s.getAllOf() != null && s.getAllOf().size() == 1 && ((Schema<?>) s.getAllOf().getFirst()).get$ref() != null
                 && !nonEmpty(s.getOneOf()) && !nonEmpty(s.getAnyOf())
                 && (s.getProperties() == null || s.getProperties().isEmpty())
                 && s.getAdditionalProperties() == null && s.getDiscriminator() == null) {
-            Schema<?> reference = (Schema<?>) s.getAllOf().get(0);
+            Schema<?> reference = (Schema<?>) s.getAllOf().getFirst();
             // An enum that narrows the enum it wraps (a discriminator pinned to one of the values) is
             // that enum: the narrowing would only declare a second type with fewer members.
             if (s.getEnum() == null || isEnumReference(reference)) {
@@ -1164,8 +1164,8 @@ public final class ModelResolver {
         if (ps.getConst() != null) {
             return ps.getConst();
         }
-        if (ps.get$ref() == null && ps.getEnum() != null && ps.getEnum().size() == 1 && ps.getEnum().get(0) != null) {
-            return ps.getEnum().get(0);
+        if (ps.get$ref() == null && ps.getEnum() != null && ps.getEnum().size() == 1 && ps.getEnum().getFirst() != null) {
+            return ps.getEnum().getFirst();
         }
         return null;
     }
@@ -1213,7 +1213,7 @@ public final class ModelResolver {
                 || (s.getProperties() != null && !s.getProperties().isEmpty())) {
             return null;
         }
-        Schema<?> only = branches.get(0);
+        Schema<?> only = branches.getFirst();
         return only.get$ref() != null ? only : singleOneOfReference(only);
     }
 

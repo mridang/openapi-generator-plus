@@ -67,7 +67,7 @@ final class PhpSupportView {
         final Object errors = data.get("errorSchemas");
         out.put("firstErrorSchemas", OptionalBlock.of(OptionalBlock.isSet(data.get("hasErrorSchemas"))
                 && errors instanceof List && !((List<?>) errors).isEmpty()
-                ? ((List<?>) errors).get(0)
+                ? ((List<?>) errors).getFirst()
                 : null));
         out.put("examples", OptionalBlock.when(OptionalBlock.isSet(data.get("generateExamples"))));
         out.put("exampleCalls", OptionalBlock.of(exampleCall()));
@@ -98,7 +98,7 @@ final class PhpSupportView {
     }
 
     private static List<?> first(@Nullable final Object rows) {
-        return rows instanceof List && !((List<?>) rows).isEmpty() ? List.of(((List<?>) rows).get(0)) : List.of();
+        return rows instanceof List && !((List<?>) rows).isEmpty() ? List.of(((List<?>) rows).getFirst()) : List.of();
     }
 
     /** The operations of the first API group, which the client tests call through. */
@@ -108,7 +108,7 @@ final class PhpSupportView {
         if (group.isEmpty()) {
             return List.of();
         }
-        final Object operations = ((Map<?, ?>) group.get(0)).get("operations");
+        final Object operations = ((Map<?, ?>) group.getFirst()).get("operations");
         return operations == null ? List.of() : List.of(operations);
     }
 

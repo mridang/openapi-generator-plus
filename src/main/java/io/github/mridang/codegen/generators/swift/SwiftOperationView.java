@@ -74,7 +74,7 @@ public final class SwiftOperationView {
     /** The return clause of a signature: the return type after an arrow, or nothing when there is none. */
     public String returnClause() {
         final List<String> types = returns();
-        return types.isEmpty() ? "" : " -> " + types.get(0);
+        return types.isEmpty() ? "" : " -> " + types.getFirst();
     }
 
     /** The arguments of the full signature, each with the separator that follows it. */
@@ -206,7 +206,7 @@ public final class SwiftOperationView {
     public String contentTypeArgument() {
         final String chosen = OptionalBlock.isSet(decorators.get("hasMultipleConsumes")) ? "effectiveRequestContentType" : "";
         final List<String> fixed = fixedContentTypes();
-        return chosen + (fixed.isEmpty() ? "" : "\"" + fixed.get(0) + "\"");
+        return chosen + (fixed.isEmpty() ? "" : "\"" + fixed.getFirst() + "\"");
     }
 
     /** The request content type parameter of a signature, when the caller chooses the type; nothing otherwise. */
@@ -480,7 +480,7 @@ public final class SwiftOperationView {
 
     /** The closure that reads the items of a linked page: the page itself, or the property that holds them. */
     public String pageItemsClosure() {
-        return bodyItems() ? "{ $0 }" : "{ $0." + propertyItems().get(0) + " }";
+        return bodyItems() ? "{ $0 }" : "{ $0." + propertyItems().getFirst() + " }";
     }
 
     /** The raw body argument, with its line, when the body is sent as raw bytes; nothing otherwise. */

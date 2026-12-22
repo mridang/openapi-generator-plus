@@ -131,7 +131,7 @@ public final class JavaOperationView {
         final List<Map<String, Object>> ordered = positionalBody();
         return ordered.isEmpty()
                 ? ""
-                : Objects.toString(ordered.get(0).get("argName"), "") + "Ordered";
+                : Objects.toString(ordered.getFirst().get("argName"), "") + "Ordered";
     }
 
     /** The argument that passes the request body: the form, the ordered parts, the body parameter, or null. */
@@ -139,7 +139,7 @@ public final class JavaOperationView {
         final String positional = orderedName();
         final String direct = directBody().isEmpty()
                 ? ""
-                : Objects.toString(directBody().get(0).paramName, "");
+                : Objects.toString(directBody().getFirst().paramName, "");
         return (operation.getHasFormParams() ? "formBody" : "")
                 + positional
                 + direct
@@ -320,7 +320,7 @@ public final class JavaOperationView {
 
     /** The first server of the operation, when it declares servers of its own. */
     public List<CodegenServer> firstServers() {
-        return some(operation.servers) ? OptionalBlock.of(operation.servers.get(0)) : List.of();
+        return some(operation.servers) ? OptionalBlock.of(operation.servers.getFirst()) : List.of();
     }
 
     private boolean hasDeclaredOptions() {

@@ -1025,7 +1025,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
         // Kotlin's collection types are imported by default, so only the other library types are written.
         final Set<String> extraImports = libraryImportsOf(
-                        optionsParams.stream().map(p -> p.dataType).collect(Collectors.toList()))
+                        optionsParams.stream().map(p -> p.dataType).toList())
                 .stream()
                 .filter(path -> !path.startsWith("kotlin.collections."))
                 .collect(Collectors.toCollection(LinkedHashSet::new));
