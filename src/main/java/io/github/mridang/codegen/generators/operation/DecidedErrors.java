@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.operation;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.CodeNames;
+import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -97,13 +98,16 @@ public final class DecidedErrors {
 
     /**
      * Records the rows of an operation and rebuilds the schema list only when it changes: when a
-     * schema or a status is new, or when an operation is added a second time and replaces its rows.
-     * An operation whose error schemas are all known leaves the list as it is.
+     * schema or a status is new, or when an operation is added a second time with other error schemas.
+     * An operation whose error schemas are all known, or that is added again as it was, leaves the list
+     * as it is.
      */
     private void refreshSchemas(String key, List<Map<String, Object>> rows) {
-        final boolean replaced = rowsByOperation.put(key, rows) != null;
+        final List<Map<String, Object>> previous = rowsByOperation.put(key, rows);
         final boolean changed;
-        if (replaced) {
+        if (previous != null && declaredSchemas(previous).equals(declaredSchemas(rows))) {
+            changed = false;
+        } else if (previous != null) {
             statuses.clear();
             statuses.putAll(ErrorResponses.statusesOf(new ArrayList<>(rowsByOperation.values())));
             changed = true;
@@ -114,6 +118,17 @@ public final class DecidedErrors {
             schemas = ErrorResponses.schemasOf(statuses, statusNamer, schemaNamer);
             schemas.forEach(this::addFileNames);
         }
+    }
+
+    /** The schema and the status of each row that declares a schema, which is all the schema list is built from. */
+    private static List<Map.Entry<Object, Object>> declaredSchemas(List<Map<String, Object>> rows) {
+        final List<Map.Entry<Object, Object>> declared = new ArrayList<>();
+        for (final Map<String, Object> row : rows) {
+            if (Boolean.TRUE.equals(row.get("hasSchema"))) {
+                declared.add(new AbstractMap.SimpleImmutableEntry<>(row.get("schemaName"), row.get("status")));
+            }
+        }
+        return declared;
     }
 
     @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "the list is handed to the template engine")

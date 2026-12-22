@@ -144,4 +144,16 @@ class DecidedErrorsTest {
         assertEquals(List.of("Gone", "Clash"), column(errors.schemas(), "schemaName"));
         assertEquals(List.of(true, false), column(errors.schemas(), "isFirst"));
     }
+
+    @Test
+    void anOperationAddedAgainAsItWasLeavesTheSchemaListAsItIs() {
+        add("/a", response("404", "Missing"));
+        add("/b", response("409", "Clash"));
+        List<Map<String, Object>> before = errors.schemas();
+        add("/a", response("404", "Missing"));
+        assertTrue(before == errors.schemas());
+        add("/a", response("410", "Missing"));
+        assertEquals(List.of("Missing", "Clash"), column(errors.schemas(), "schemaName"));
+        assertEquals(List.of(false, false), column(errors.schemas(), "hasMultipleStatuses"));
+    }
 }
