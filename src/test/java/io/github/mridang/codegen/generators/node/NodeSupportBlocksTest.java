@@ -146,7 +146,7 @@ class NodeSupportBlocksTest {
         final CodegenOperation paged = new CodegenOperation();
         paged.nickname = "list";
         paged.vendorExtensions.put("op", Map.of("hasPagesMethod", true, "pagesMethodName", "listPages",
-                "httpInfoName", "listWithHttpInfo", "pagination", Map.of("isUrlPaged", true)));
+                "pageFetchName", "listPage", "httpInfoName", "listWithHttpInfo", "pagination", Map.of("isUrlPaged", true)));
         final CodegenOperation stream = new CodegenOperation();
         stream.vendorExtensions.put("op", Map.of("streamOnly", true, "streamMethodName", "watch"));
         final Map<String, Object> group = new HashMap<>(Map.of("operation", List.of(paged, stream),

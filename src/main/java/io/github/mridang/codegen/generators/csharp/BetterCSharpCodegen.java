@@ -341,6 +341,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
     @Override
+    protected String pageFetchPattern() {
+        return "%sPageAsync";
+    }
+
+    @Override
     public void processOpts() {
         super.processOpts();
 
@@ -351,8 +356,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 versionFromOptionOrSpec(
                         CodegenConstants.PACKAGE_VERSION, "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageVersion", packageVersion);
-        additionalProperties.put(
-                "userAgentDefault", packageName + "/" + packageVersion + " (csharp)");
+        putUserAgentDefault(packageName, packageVersion);
 
         modelPackage = "Models";
         apiPackage = "Api";
@@ -1247,11 +1251,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         public java.util.Map<String, List<Boolean>> when() {
             return io.github.mridang.codegen.generators.DecidedFlags.when(this, decided());
         }
-
-        /** The flags of the shared views this view reads, by name, printed when they are not set. */
-        public java.util.Map<String, List<Boolean>> unless() {
-            return io.github.mridang.codegen.generators.DecidedFlags.unless(this, decided());
-        }
     }
 
     private static List<CSharpXmlText> docTexts(@Nullable String text) {
@@ -1347,11 +1346,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The flags of the shared views this view reads, by name, printed when they are set. */
         public java.util.Map<String, List<Boolean>> when() {
             return io.github.mridang.codegen.generators.DecidedFlags.when(this, decided());
-        }
-
-        /** The flags of the shared views this view reads, by name, printed when they are not set. */
-        public java.util.Map<String, List<Boolean>> unless() {
-            return io.github.mridang.codegen.generators.DecidedFlags.unless(this, decided());
         }
 
         public List<CSharpXmlText> descriptionTexts() {
@@ -2139,11 +2133,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return io.github.mridang.codegen.generators.DecidedFlags.when(call(), this);
         }
 
-        /** The flags of the shared views this view reads, by name, printed when they are not set. */
-        public java.util.Map<String, List<Boolean>> unless() {
-            return io.github.mridang.codegen.generators.DecidedFlags.unless(call(), this);
-        }
-
         /** The opening tag of the remarks about the responses, as one line, when there is any. */
         public List<String> responseRemarksOpenLines() {
             return OptionalBlock.of(hasResponseRemarks() ? "/// <remarks>" : null);
@@ -2467,11 +2456,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The flags of this view and the shared views it reads, by name, printed when they are set. */
         public java.util.Map<String, List<Boolean>> when() {
             return io.github.mridang.codegen.generators.DecidedFlags.when(this);
-        }
-
-        /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
-        public java.util.Map<String, List<Boolean>> unless() {
-            return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
         }
 
         private boolean nullableQuery() {

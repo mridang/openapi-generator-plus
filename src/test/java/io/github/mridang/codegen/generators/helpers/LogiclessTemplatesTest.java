@@ -58,6 +58,26 @@ class LogiclessTemplatesTest {
   }
 
   @Test
+  void aNegatedFlagOfAViewFails() {
+    assertEquals(List.of(), check("{{#view.when.paged}}x{{/view.when.paged}}"));
+    assertEquals(
+        List.of("x/a.mustache: section {{#decided.clientUnless.hasServers}} is not a listed loop over a prepared list"),
+        check("{{#decided.clientUnless.hasServers}}x{{/decided.clientUnless.hasServers}}"));
+  }
+
+  @Test
+  void aListedLoopThatNoTemplateOpensIsReported(@TempDir Path dir) throws IOException {
+    final Path lists = Files.createDirectory(dir.resolve("lists"));
+    final Path templates = dir.resolve("templates");
+    Files.createDirectories(templates.resolve("x"));
+    Files.writeString(lists.resolve("x.txt"), "template x/done.mustache\nloop rows\nloop gone\n");
+    Files.writeString(templates.resolve("x/done.mustache"), "{{#rows}}{{{.}}}{{/rows}}");
+    assertEquals(
+        List.of("x.txt: `loop gone` is listed and no template opens it"),
+        LogiclessTemplates.problems(lists, templates));
+  }
+
+  @Test
   void changedDelimitersFail() {
     assertEquals(
         List.of("x/a.mustache: the delimiters are changed, so the template cannot be checked"),

@@ -90,7 +90,7 @@ class RustModelViewTest {
         assertEquals(true, view.exclusiveUnionShape());
         assertEquals(true, view.plainUnion());
         assertEquals(false, view.mappedUnion());
-        assertEquals(YES, view.unless().getOrDefault("discriminatorDefault", List.of()));
+        assertEquals(NO, view.when().getOrDefault("discriminatorDefault", List.of()));
         assertEquals(List.of(), view.defaultVariants());
         assertEquals(2, view.decodedVariants().size());
         assertEquals(YES, view.decodedVariants().get(1).get("plain"));
@@ -198,9 +198,9 @@ class RustModelViewTest {
     void aPasswordIsMaskedInDebug() {
         final RustModelView view = view(struct(primitive("string", "password")));
         assertEquals(YES, view.when().getOrDefault("hasSecrets", List.of()));
-        assertEquals(NO, view.unless().getOrDefault("hasSecrets", List.of()));
+        assertEquals(YES, view.when().getOrDefault("hasSecrets", List.of()));
         assertEquals("&\"***\"", view.debugFields().get(0).get("value"));
-        assertEquals(YES, view(struct(string(null))).unless().getOrDefault("hasSecrets", List.of()));
+        assertEquals(NO, view(struct(string(null))).when().getOrDefault("hasSecrets", List.of()));
         final Map<String, Object> shown = view(struct(string(null))).debugFields().get(0);
         assertEquals("&self." + shown.get("label"), shown.get("value"));
     }

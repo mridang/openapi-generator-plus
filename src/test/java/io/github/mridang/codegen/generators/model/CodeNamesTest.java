@@ -252,6 +252,15 @@ class CodeNamesTest {
     }
 
     @Test
+    void aPageFetchMethodFillsThePatternOfItsLanguage() {
+        assertAll(
+                () -> assertEquals("fetchListItemsPage", CodeNames.pageFetchName("ListItems", "fetch%sPage")),
+                () -> assertEquals("_list_items_page", CodeNames.pageFetchName("list_items", "_%s_page")),
+                () -> assertEquals("", CodeNames.pageFetchName(null, "%sPage")),
+                () -> assertEquals("", CodeNames.pageFetchName("", "%sPage")));
+    }
+
+    @Test
     void anHttpInfoMethodTakesTheSuffixOfItsLanguage() {
         assertAll(
                 () -> assertEquals("getPetWithHttpInfo", CodeNames.httpInfoName("getPet", "WithHttpInfo")),

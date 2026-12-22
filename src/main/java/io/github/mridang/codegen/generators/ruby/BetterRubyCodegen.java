@@ -418,6 +418,11 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     @Override
+    protected String pageFetchPattern() {
+        return "%s_page";
+    }
+
+    @Override
     public void processOpts() {
         super.processOpts();
 
@@ -429,7 +434,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         final String gemVersion =
                 versionFromOptionOrSpec("gemVersion", DEFAULT_GEM_VERSION, io.github.mridang.codegen.generators.files.PackageVersions::isGemVersion);
         additionalProperties.put("gemVersion", gemVersion);
-        additionalProperties.put("userAgentDefault", gemName + "/" + gemVersion + " (ruby)");
+        putUserAgentDefault(gemName, gemVersion);
         putManifestMetadata();
         // One row per generated scheme authenticator: its constant and the
         // environment variable each of its credentials falls back to. The
@@ -964,11 +969,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     protected String docLeafType(@Nullable String dataType, Map<String, Object> vendorExtensions) {
         return io.github.mridang.codegen.generators.model.RbsSpelling.of(dataType);
-    }
-
-    @Override
-    protected boolean shouldEscapeQuotationMark() {
-        return false;
     }
 
     /**

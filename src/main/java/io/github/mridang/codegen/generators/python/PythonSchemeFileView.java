@@ -36,11 +36,6 @@ public final class PythonSchemeFileView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(context);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(context);
-    }
-
 
 
     /** The import of the parent of an error schema when the parent is not the SDK's own base, as one line or none. */

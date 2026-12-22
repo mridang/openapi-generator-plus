@@ -707,6 +707,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
     @Override
+    protected String pageFetchPattern() {
+        return "_%s_page";
+    }
+
+    @Override
     public void processOpts() {
         super.processOpts();
 
@@ -718,8 +723,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
          * pyproject name), not the import package, so the UA names what users
          * install. */
         final String distributionName = getPropertyOrDefault("projectName", packageName);
-        additionalProperties.put(
-                "userAgentDefault", distributionName + "/" + packageVersion + " (python)");
+        putUserAgentDefault(distributionName, packageVersion);
 
         /* The environment-variable prefix of the credentials the client reads
          * once at construction ({PREFIX}_TOKEN, {PREFIX}_BASE_URL). The shared
@@ -880,11 +884,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     public String sanitizeTag(String tag) {
         return sanitizeName(tag);
-    }
-
-    @Override
-    protected boolean shouldEscapeQuotationMark() {
-        return false;
     }
 
     /**

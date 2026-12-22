@@ -11,8 +11,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -32,8 +36,8 @@ public class TemplatesStayThinTest {
 
   @Test
   void noTemplateGetsThickerThanItsBaseline() throws IOException {
-    final Map<String, Map<String, Integer>> current =
-        ThinTemplateScanner.fromVocabulary(VOCABULARY).scanTree(TEMPLATES_DIR);
+    final ThinTemplateScanner scanner = ThinTemplateScanner.fromVocabulary(VOCABULARY);
+    final Map<String, Map<String, Integer>> current = scanner.scanTree(TEMPLATES_DIR);
     final boolean update = Boolean.getBoolean("thin.update");
     if (update && !Files.exists(BASELINE)) {
       Files.write(BASELINE, ThinBaseline.format(current), StandardCharsets.UTF_8);
@@ -42,6 +46,7 @@ public class TemplatesStayThinTest {
         ThinBaseline.parse(Files.readAllLines(BASELINE, StandardCharsets.UTF_8));
 
     printSummary(baseline, current);
+    printOptionalBlocks(scanner);
 
     final List<ThinBaseline.Finding> worse = ThinBaseline.worse(baseline, current);
     assertTrue(worse.isEmpty(), explain(worse));
@@ -49,6 +54,20 @@ public class TemplatesStayThinTest {
     if (update) {
       Files.write(BASELINE, ThinBaseline.format(ThinBaseline.lowered(baseline, current)), StandardCharsets.UTF_8);
     }
+  }
+
+  @Test
+  void everyVocabularyLineNamesASectionOfATemplate() throws IOException {
+    final Set<String> opened = new HashSet<>();
+    for (final String text : templateTexts().values()) {
+      opened.addAll(ThinTemplateScanner.openedNames(text));
+    }
+    final List<String> stale =
+        ThinTemplateScanner.staleLines(Files.readAllLines(VOCABULARY, StandardCharsets.UTF_8), opened);
+    assertTrue(
+        stale.isEmpty(),
+        "The vocabulary lists a name a template could branch on unseen. Remove the line:\n  "
+            + String.join("\n  ", stale));
   }
 
   @Test
@@ -85,6 +104,25 @@ public class TemplatesStayThinTest {
         "A generator class writes a line break or an indentation. Hand the template a word or a list and"
             + " write the lines there (see \"Logicless templates\" in generators/AGENTS.md):\n  "
             + String.join("\n  ", problems));
+  }
+
+  private static Map<String, String> templateTexts() throws IOException {
+    final Map<String, String> texts = new TreeMap<>();
+    try (Stream<Path> files = Files.walk(TEMPLATES_DIR)) {
+      for (final Path file : files.filter(p -> p.toString().endsWith(".mustache")).toList()) {
+        texts.put(
+            TEMPLATES_DIR.relativize(file).toString().replace('\\', '/'),
+            Files.readString(file, StandardCharsets.UTF_8));
+      }
+    }
+    return texts;
+  }
+
+  private static void printOptionalBlocks(ThinTemplateScanner scanner) throws IOException {
+    final Map<String, Long> blocks = new TreeMap<>();
+    templateTexts()
+        .forEach((path, text) -> blocks.merge(path.substring(0, path.indexOf('/')), scanner.optionalBlocks(text), Long::sum));
+    System.out.println("Optional blocks behind a flag (D321): " + blocks);
   }
 
   private static void printSummary(

@@ -41,7 +41,7 @@ class CSharpResponseHeaderTest {
         final CSharpResponseHeader header = header(typed("string"));
         assertEquals(List.of(true), header.when().getOrDefault("valueReads", java.util.List.of()));
         assertEquals(List.of(true), header.decided().when().getOrDefault("isString", java.util.List.of()));
-        assertEquals(List.of(), header.decided().unless().getOrDefault("isString", java.util.List.of()));
+        assertEquals(List.of(true), header.decided().when().getOrDefault("isString", java.util.List.of()));
         assertEquals("header0", header.valueRead());
         assertEquals(List.of(), header.itemReads());
     }
@@ -99,12 +99,12 @@ class CSharpResponseHeaderTest {
 
     @Test
     void aMissingDescriptionHasADefaultSummary() {
-        assertEquals(List.of(true), header(typed("string")).decided().unless().getOrDefault("hasDescription", java.util.List.of()));
+        assertEquals(List.of(), header(typed("string")).decided().when().getOrDefault("hasDescription", java.util.List.of()));
         assertEquals(List.of("/// <summary>The X-Thing response header, or null when the response does not carry it.</summary>"),
                 header(typed("string")).undescribedLines());
         assertEquals(List.of(), header("X-Thing", typed("string"), "How many").undescribedLines());
         final CSharpResponseHeader described = header("X-Thing", typed("string"), "How many");
-        assertEquals(List.of(), described.decided().unless().getOrDefault("hasDescription", java.util.List.of()));
+        assertEquals(List.of(true), described.decided().when().getOrDefault("hasDescription", java.util.List.of()));
         assertEquals("How many", described.descriptions().get(0).first());
     }
 }

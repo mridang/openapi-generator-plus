@@ -84,7 +84,7 @@
 {{#vendorExtensions.rubyOp.linkBlocks}}
         ::{{moduleName}}::Paginator.of_link(
           base_url: config.base_url,
-          fetch: ->(page_url) { {{operationId}}_page({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.pageArgument}}}{{/vendorExtensions.rubyOp.arguments}}{{{vendorExtensions.rubyOp.pagedContentArg}}}, page_url: page_url) },
+          fetch: ->(page_url) { {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.pageArgument}}}{{/vendorExtensions.rubyOp.arguments}}{{{vendorExtensions.rubyOp.pagedContentArg}}}, page_url: page_url) },
 {{#vendorExtensions.rubyOp.bodyItemBlocks}}
           items: ->(page) { page },
 {{/vendorExtensions.rubyOp.bodyItemBlocks}}
@@ -97,7 +97,7 @@
 {{#vendorExtensions.rubyOp.nextUrlBlocks}}
         ::{{moduleName}}::Paginator.of_next_url(
           base_url: config.base_url,
-          fetch: ->(page_url) { {{operationId}}_page({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.pageArgument}}}{{/vendorExtensions.rubyOp.arguments}}{{{vendorExtensions.rubyOp.pagedContentArg}}}, page_url: page_url) },
+          fetch: ->(page_url) { {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.pageArgument}}}{{/vendorExtensions.rubyOp.arguments}}{{{vendorExtensions.rubyOp.pagedContentArg}}}, page_url: page_url) },
 {{#vendorExtensions.rubyOp.bodyItemBlocks}}
           items: ->(page) { page },
 {{/vendorExtensions.rubyOp.bodyItemBlocks}}

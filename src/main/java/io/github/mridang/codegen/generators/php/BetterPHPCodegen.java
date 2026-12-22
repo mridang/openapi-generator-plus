@@ -752,8 +752,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                         ? packageNameProp.toString()
                         : defaultComposerName(invokerPackage);
         final String composerPackage = composerName.substring(composerName.indexOf('/') + 1);
-        additionalProperties.put(
-                "userAgentDefault", composerPackage + "/" + packageVersion + " (php)");
+        putUserAgentDefault(composerPackage, packageVersion);
         additionalProperties.put("composerPackageName", composerName);
 
         additionalProperties.put("credentialSchemeEnvVars", new ArrayList<Map<String, Object>>());
@@ -1008,11 +1007,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     protected String getSourceFolder() {
         return "src";
-    }
-
-    @Override
-    protected boolean shouldEscapeQuotationMark() {
-        return false;
     }
 
 

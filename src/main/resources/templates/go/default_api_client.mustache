@@ -1120,10 +1120,10 @@ func newPolicyClient(opts *TransportOptions, transport http.RoundTripper) *http.
 		// CheckRedirect runs before the next request is dispatched; we strip
 		// the sensitive headers from req when the redirect target's origin
 		// (scheme + host + port) differs from the original request's origin.
-		// Default to 20 hops when caller does not configure an explicit
+		// Default to {{transportDefaults.maxRedirects}} hops when caller does not configure an explicit
 		// cap — unified across all 12 SDKs to avoid surprising behavior
 		// differences between languages.
-		maxRedirects := 20
+		maxRedirects := {{transportDefaults.maxRedirects}}
 		if opts.MaxRedirects() != nil {
 			maxRedirects = *opts.MaxRedirects()
 		}

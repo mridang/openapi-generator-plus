@@ -49,11 +49,6 @@ public final class RustModelView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(model(), this);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(model(), this);
-    }
-
     /** The fields of a tuple as the items of its type. */
     public List<Map<String, Object>> tupleItems() {
         final List<Map<String, Object>> items = new ArrayList<>();

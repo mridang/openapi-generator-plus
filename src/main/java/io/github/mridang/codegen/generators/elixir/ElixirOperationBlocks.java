@@ -141,10 +141,15 @@ public final class ElixirOperationBlocks {
         return OptionalBlock.of(formBodies() ? "[]" : noBodies() ? "nil" : null);
     }
 
+    /** The name of the private function that opens the response of a streamed call. */
+    public String streamOpenName() {
+        return op.operationId + "_open";
+    }
+
     /** The head of the private function that opens a stream, none for a call that is not a stream. */
     public List<String> streamOpenHeads() {
         return OptionalBlock.of(isSet(view.opStreamOnly())
-                ? "defp " + op.operationId + "_open(%__MODULE__{} = api" + elixirText("argNames") + ", opts) do" : null);
+                ? "defp " + streamOpenName() + "(%__MODULE__{} = api" + elixirText("argNames") + ", opts) do" : null);
     }
 
     /** The clause that returns the decoded result of a call that declares no result, none when it declares one. */

@@ -260,10 +260,10 @@ class {{classname}} : BaseApi, {{apiInterfaceName}} {
 {{/vendorExtensions.kt.deprecated}}
 {{#vendorExtensions.kt.urlPaged}}
     override suspend fun {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}): ApiResult<{{{vendorExtensions.decided.callReturnOrUnit}}}> =
-        {{operationId}}Page({{#vendorExtensions.kt.signature}}{{argument.paramName}}, {{/vendorExtensions.kt.signature}}null{{{vendorExtensions.kt.contentTypeCallArgument}}})
+        {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.kt.signature}}{{argument.paramName}}, {{/vendorExtensions.kt.signature}}null{{{vendorExtensions.kt.contentTypeCallArgument}}})
 
     /* One page of the list: the first when pageUrl is null, else the URL the Link header named. */
-    private suspend fun {{operationId}}Page({{#vendorExtensions.kt.signature}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}, {{/vendorExtensions.kt.signature}}pageUrl: String?{{{vendorExtensions.kt.contentTypeParameter}}}): ApiResult<{{{vendorExtensions.decided.callReturnOrUnit}}}> {
+    private suspend fun {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.kt.signature}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}, {{/vendorExtensions.kt.signature}}pageUrl: String?{{{vendorExtensions.kt.contentTypeParameter}}}): ApiResult<{{{vendorExtensions.decided.callReturnOrUnit}}}> {
 {{/vendorExtensions.kt.urlPaged}}
 {{#vendorExtensions.kt.cursorPaged}}
     override suspend fun {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}): ApiResult<{{{vendorExtensions.decided.callReturnOrUnit}}}> {

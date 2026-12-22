@@ -2200,7 +2200,7 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
            unified 20-hop default across all 12 SDKs. URLSession otherwise
            follows up to its built-in cap of 16, but the explicit cap
            makes the limit observable and consistent across languages. */
-        let limit = maxRedirects ?? 20
+        let limit = maxRedirects ?? {{transportDefaults.maxRedirects}}
         let taskKey = task.taskIdentifier
         let count = redirectCounts.increment(for: taskKey)
         if count > limit {

@@ -508,8 +508,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         additionalProperties.put(
                 "swiftHeader", new SwiftFileHeader(
                         additionalProperties, text -> docText().comment(text), text -> docText().comment(text, "// ")));
-        additionalProperties.put(
-                "userAgentDefault", packageName + "/" + packageVersion + " (swift)");
+        putUserAgentDefault(packageName, packageVersion);
 
         final String srcDir = Path.of("Sources", packageName).toString();
 

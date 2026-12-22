@@ -112,21 +112,21 @@
 {{#vendorExtensions.javaOp.when.linkPagingOfBody}}
         return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofLink(
                 config.getBaseUrl(),
-                pageUrl -> {{operationId}}Page({{#vendorExtensions.javaOp.signature}}{{{decidedSlot.slotText.pageOptions}}}, {{/vendorExtensions.javaOp.signature}}pageUrl),
+                pageUrl -> {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.javaOp.signature}}{{{decidedSlot.slotText.pageOptions}}}, {{/vendorExtensions.javaOp.signature}}pageUrl),
                 page -> page,
                 "{{{vendorExtensions.decided.opUrlTemplate}}}");
 {{/vendorExtensions.javaOp.when.linkPagingOfBody}}
 {{#vendorExtensions.javaOp.when.linkPagingOfProperty}}
         return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofLink(
                 config.getBaseUrl(),
-                pageUrl -> {{operationId}}Page({{#vendorExtensions.javaOp.signature}}{{{decidedSlot.slotText.pageOptions}}}, {{/vendorExtensions.javaOp.signature}}pageUrl),
+                pageUrl -> {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.javaOp.signature}}{{{decidedSlot.slotText.pageOptions}}}, {{/vendorExtensions.javaOp.signature}}pageUrl),
                 page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}},
                 "{{{vendorExtensions.decided.opUrlTemplate}}}");
 {{/vendorExtensions.javaOp.when.linkPagingOfProperty}}
 {{#vendorExtensions.javaOp.when.bodyPagingByUri}}
         return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofNextUrl(
                 config.getBaseUrl(),
-                pageUrl -> {{operationId}}Page({{#vendorExtensions.javaOp.signature}}{{{decidedSlot.slotText.pageOptions}}}, {{/vendorExtensions.javaOp.signature}}pageUrl),
+                pageUrl -> {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.javaOp.signature}}{{{decidedSlot.slotText.pageOptions}}}, {{/vendorExtensions.javaOp.signature}}pageUrl),
                 page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}},
                 page -> {{{vendorExtensions.javaOp.nextUrlValue}}},
                 "{{{vendorExtensions.decided.opUrlTemplate}}}");
@@ -134,7 +134,7 @@
 {{#vendorExtensions.javaOp.when.bodyPagingByText}}
         return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofNextUrl(
                 config.getBaseUrl(),
-                pageUrl -> {{operationId}}Page({{#vendorExtensions.javaOp.signature}}{{{decidedSlot.slotText.pageOptions}}}, {{/vendorExtensions.javaOp.signature}}pageUrl),
+                pageUrl -> {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.javaOp.signature}}{{{decidedSlot.slotText.pageOptions}}}, {{/vendorExtensions.javaOp.signature}}pageUrl),
                 page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}},
                 page -> page.{{vendorExtensions.op.pagination.nextUrlPropertyName}},
                 "{{{vendorExtensions.decided.opUrlTemplate}}}");

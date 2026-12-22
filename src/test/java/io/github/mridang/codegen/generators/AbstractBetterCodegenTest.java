@@ -4205,6 +4205,31 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("a declared media type is escaped for the string literal of every language")
+  void aMediaTypeIsEscapedForTheLiteralItIsPrintedIn() {
+    final Set<String> interpolating = Set.of("kotlin", "dart");
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      final char quote = codegen.getQuoteChar();
+      assertEquals("application/json", codegen.escapeQuotationMark("application/json"), language);
+      assertEquals("a/b; c=\\" + quote + "d\\\\e\\" + quote,
+          codegen.escapeQuotationMark("a/b; c=" + quote + "d\\e" + quote), language);
+      assertEquals(interpolating.contains(language) ? "a/b.\\$ref" : "a/b.$ref",
+          codegen.escapeQuotationMark("a/b.$ref"), language);
+    }
+  }
+
+  @Test
+  @DisplayName("the default User-Agent has one shape in every language")
+  void theDefaultUserAgentNamesThePackageTheVersionAndTheLanguage() {
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      codegen.putUserAgentDefault("ledger", "1.2.3");
+      assertEquals("ledger/1.2.3 (" + language + ")", codegen.additionalProperties().get("userAgentDefault"));
+    }
+  }
+
+  @Test
   @DisplayName("a manifest value is escaped as a JSON string, whatever the language")
   void jsonEscapingKeepsAManifestValueValid() {
     assertEquals("a\\\"b\\\\c\\nd", AbstractBetterCodegen.jsonStringBody("a\"b\\c\nd"));

@@ -626,11 +626,6 @@ public class DecidedClient {
     return new FlagBlocks(data, false);
   }
 
-  /** As {@link #clientWhen()}, printed when the flag is not set. */
-  public Map<String, List<Boolean>> clientUnless() {
-    return new FlagBlocks(data, true);
-  }
-
   /** The blocks of the flags of the data, each read when a template asks for it. */
   private static final class FlagBlocks extends java.util.AbstractMap<String, List<Boolean>> {
 

@@ -51,7 +51,7 @@ public sealed class TransportOptions
     /// End-to-end request timeout in milliseconds.
     /// Covers the entire request lifecycle: connection, TLS handshake,
     /// sending the request body, and reading the response.
-    /// Defaults to <c>60000</c> ms (60 seconds). Pass <c>null</c> to disable
+    /// Defaults to <c>{{transportDefaults.timeoutMillis}}</c> ms ({{transportDefaults.timeoutSeconds}} seconds). Pass <c>null</c> to disable
     /// the timeout (wait indefinitely).
     /// </summary>
     public int? Timeout { get; }
@@ -133,7 +133,7 @@ public sealed class TransportOptions
 
     /// <summary>
     /// Maximum number of automatic retries of a failed request. Defaults to
-    /// <c>2</c>; <c>0</c> disables retries. A retry is made on a network error
+    /// <c>{{transportDefaults.maxRetries}}</c>; <c>0</c> disables retries. A retry is made on a network error
     /// that happened before a response arrived and on the statuses 408, 409,
     /// 429 and 500-599 (not 501), after an exponential backoff (0.5 s doubling
     /// to 8 s with 25% jitter) or the <c>Retry-After</c> the server sent (capped
@@ -149,7 +149,7 @@ public sealed class TransportOptions
     /// <see cref="Timeout"/> stops at the response headers, and this value bounds
     /// the gap between two reads of the body. A stalled body raises
     /// <see cref="Errors.NetworkTimeoutException"/>. A buffered call is
-    /// unaffected. Defaults to <c>60000</c> ms (60 seconds); <c>null</c> means
+    /// unaffected. Defaults to <c>{{transportDefaults.timeoutMillis}}</c> ms ({{transportDefaults.timeoutSeconds}} seconds); <c>null</c> means
     /// the gap is not bounded.
     /// </summary>
     public int? IdleTimeout { get; }
@@ -293,9 +293,9 @@ public sealed class TransportOptions
 ///   <item><description><c>VerifySsl</c> -- <c>true</c></description></item>
 ///   <item><description><c>FollowRedirects</c> -- <c>true</c></description></item>
 ///   <item><description><c>InjectRequestId</c> -- <c>false</c></description></item>
-///   <item><description><c>MaxRetries</c> -- <c>2</c></description></item>
-///   <item><description><c>Timeout</c> -- <c>60000</c> (60 seconds)</description></item>
-///   <item><description><c>IdleTimeout</c> -- <c>60000</c> (60 seconds)</description></item>
+///   <item><description><c>MaxRetries</c> -- <c>{{transportDefaults.maxRetries}}</c></description></item>
+///   <item><description><c>Timeout</c> -- <c>{{transportDefaults.timeoutMillis}}</c> ({{transportDefaults.timeoutSeconds}} seconds)</description></item>
+///   <item><description><c>IdleTimeout</c> -- <c>{{transportDefaults.timeoutMillis}}</c> ({{transportDefaults.timeoutSeconds}} seconds)</description></item>
 ///   <item><description><c>MaxResponseBytes</c> -- <c>null</c> (no limit)</description></item>
 ///   <item><description><c>ContentDecoders</c> -- empty</description></item>
 ///   <item><description><c>UserAgent</c> -- a package-specific default string</description></item>
@@ -307,14 +307,14 @@ public sealed class TransportOptionsBuilder
     private bool _verifySsl = true;
     private string? _caCertPath;
     private string? _proxy;
-    private int? _timeout = 60000;
+    private int? _timeout = {{transportDefaults.timeoutMillis}};
     private bool _followRedirects = true;
     private int? _maxRedirects;
     private string? _userAgent = "{{userAgentDefault}}";
     private readonly Dictionary<string, string> _defaultHeaders = [];
     private bool _injectRequestId;
-    private int _maxRetries = 2;
-    private int? _idleTimeout = 60000;
+    private int _maxRetries = {{transportDefaults.maxRetries}};
+    private int? _idleTimeout = {{transportDefaults.timeoutMillis}};
     private long? _maxResponseBytes;
     private readonly OrderedDictionary<string, Func<byte[], byte[]>> _contentDecoders = [];
     private CancellationToken _cancellationToken;
@@ -373,7 +373,7 @@ public sealed class TransportOptionsBuilder
     /// </summary>
     /// <param name="idleTimeout">
     /// The gap in milliseconds (positive), or <c>0</c> or <c>null</c> to disable it;
-    /// the default is <c>60000</c>.
+    /// the default is <c>{{transportDefaults.timeoutMillis}}</c>.
     /// </param>
     /// <returns>This builder.</returns>
     /// <exception cref="ArgumentException">When <paramref name="idleTimeout"/> is negative.</exception>
@@ -457,7 +457,7 @@ public sealed class TransportOptionsBuilder
     }
 
     /// <summary>Set the maximum number of automatic retries.</summary>
-    /// <param name="maxRetries">Retries after the first attempt; <c>0</c> disables retrying (default <c>2</c>).</param>
+    /// <param name="maxRetries">Retries after the first attempt; <c>0</c> disables retrying (default <c>{{transportDefaults.maxRetries}}</c>).</param>
     /// <returns>This builder.</returns>
     /// <exception cref="ArgumentException">When <paramref name="maxRetries"/> is negative.</exception>
     public TransportOptionsBuilder MaxRetries(int maxRetries)

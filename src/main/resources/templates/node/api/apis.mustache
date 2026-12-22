@@ -275,11 +275,11 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    */
 {{#vendorExtensions.nodeView.urlPagedBlocks}}
   async {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>> {
-    return await this.{{nickname}}Page({{{vendorExtensions.nodeText.args}}});
+    return await this.{{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.nodeText.args}}});
   }
 
   /* One page of the list: the first when pageUrl is not given, else the URL the Link header or the body named. */
-  private async {{nickname}}Page({{{vendorExtensions.nodeText.signatureLead}}}pageUrl?: string): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>> {
+  private async {{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.nodeText.signatureLead}}}pageUrl?: string): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>> {
 {{/vendorExtensions.nodeView.urlPagedBlocks}}
 {{#vendorExtensions.nodeView.singleRequestBlocks}}
   async {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>> {
@@ -425,7 +425,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
 {{#vendorExtensions.nodeView.linkBlocks}}
     return Paginator.ofLink<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
       this.config.baseUrl,
-      (pageUrl) => this.{{nickname}}Page({{{vendorExtensions.nodeText.argsLead}}}pageUrl),
+      (pageUrl) => this.{{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.nodeText.argsLead}}}pageUrl),
       {{{vendorExtensions.nodeView.itemsArgument}}}
       '{{{vendorExtensions.decided.opUrlTemplate}}}'
     );
@@ -433,7 +433,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
 {{#vendorExtensions.nodeView.nextUrlBlocks}}
     return Paginator.ofNextUrl<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
       this.config.baseUrl,
-      (pageUrl) => this.{{nickname}}Page({{{vendorExtensions.nodeText.argsLead}}}pageUrl),
+      (pageUrl) => this.{{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.nodeText.argsLead}}}pageUrl),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
       (page) => page.{{vendorExtensions.op.pagination.nextUrlPropertyName}},
       '{{{vendorExtensions.decided.opUrlTemplate}}}'

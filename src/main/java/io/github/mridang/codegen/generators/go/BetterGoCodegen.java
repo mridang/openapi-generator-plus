@@ -224,12 +224,17 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
     @Override
+    protected String pageFetchPattern() {
+        return "fetch%sPage";
+    }
+
+    @Override
     public void processOpts() {
         super.processOpts();
         packageName = getPropertyOrDefault("packageName", packageName);
         packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageName", packageName);
-        additionalProperties.put("userAgentDefault", packageName + "/" + packageVersion + " (go)");
+        putUserAgentDefault(packageName, packageVersion);
 
         additionalProperties.put("schemeAuthTests", schemeAuthTests);
         additionalProperties.put(

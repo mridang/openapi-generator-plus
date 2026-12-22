@@ -1699,7 +1699,7 @@ class BetterCSharpCodegenTest {
       final BetterCSharpCodegen.PropertyText text =
           property(string(null), true, new org.openapitools.codegen.CodegenProperty());
       assertEquals("Holder", text.className());
-      assertEquals(yes, text.unless().getOrDefault("inherited", List.of()));
+      assertEquals(no, text.when().getOrDefault("inherited", List.of()));
       assertEquals(true, text.decodeGuards());
       assertEquals(true, text.jsonRequireds());
       assertEquals(yes, text.when().getOrDefault("required", List.of()));
@@ -1752,7 +1752,7 @@ class BetterCSharpCodegenTest {
       final BetterCSharpCodegen.PropertyText secret =
           property(string("password"), true, new org.openapitools.codegen.CodegenProperty());
       assertEquals(yes, secret.when().getOrDefault("redacted", List.of()));
-      assertEquals(no, secret.unless().getOrDefault("redacted", List.of()));
+      assertEquals(yes, secret.when().getOrDefault("redacted", List.of()));
     }
 
     @Test

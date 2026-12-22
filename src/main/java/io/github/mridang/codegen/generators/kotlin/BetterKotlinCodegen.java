@@ -640,8 +640,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final String artifactVersion =
                 versionFromOptionOrSpec("artifactVersion", "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isMavenVersion);
         additionalProperties.put("artifactVersion", artifactVersion);
-        additionalProperties.put(
-                "userAgentDefault", artifactId + "/" + artifactVersion + " (kotlin)");
+        putUserAgentDefault(artifactId, artifactVersion);
 
         resolvePackageLinks();
         final String invokerFolder =

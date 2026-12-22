@@ -69,7 +69,7 @@
             baseURL: config.baseURL,
             requestPath: "{{{vendorExtensions.decided.opUrlTemplate}}}",
             fetch: { pageURL in
-                try await self.{{operationId}}Page({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}, {{/vendorExtensions.swiftView.signature}}pageURL: pageURL)
+                try await self.{{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}, {{/vendorExtensions.swiftView.signature}}pageURL: pageURL)
             },
             items: {{{vendorExtensions.swiftView.pageItemsClosure}}})
 {{/vendorExtensions.swiftView.when.linkPaging}}
@@ -78,7 +78,7 @@
             baseURL: config.baseURL,
             requestPath: "{{{vendorExtensions.decided.opUrlTemplate}}}",
             fetch: { pageURL in
-                try await self.{{operationId}}Page({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}, {{/vendorExtensions.swiftView.signature}}pageURL: pageURL)
+                try await self.{{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}, {{/vendorExtensions.swiftView.signature}}pageURL: pageURL)
             },
             items: { $0.{{vendorExtensions.op.pagination.itemsPropertyName}} },
             next: { $0.{{vendorExtensions.op.pagination.nextUrlPropertyName}} })

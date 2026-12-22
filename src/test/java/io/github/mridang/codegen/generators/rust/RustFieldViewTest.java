@@ -87,7 +87,7 @@ class RustFieldViewTest {
         assertEquals(YES, view.when().getOrDefault("optionalFlag", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("optionalEmpty", java.util.List.of()));
         assertEquals(true, view.withoutDefault());
-        assertEquals(YES, view.unless().getOrDefault("writesNull", List.of()));
+        assertEquals(NO, view.when().getOrDefault("writesNull", List.of()));
         assertEquals(NO, view.when().getOrDefault("namedDefault", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("optionalSeeded", java.util.List.of()));
     }

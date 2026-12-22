@@ -149,9 +149,9 @@
   @impl true
   def {{vendorExtensions.op.httpInfoName}}(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
 {{#vendorExtensions.ex.when.pagingUrlPaged}}
-    {{operationId}}_page(api{{{vendorExtensions.elixirText.argNames}}}, opts, nil)
+    {{vendorExtensions.op.pageFetchName}}(api{{{vendorExtensions.elixirText.argNames}}}, opts, nil)
   end
 
   # One page of the list: the first when `page_url` is nil, else the URL the Link header or the body named.
-  defp {{operationId}}_page(%__MODULE__{} = api{{{vendorExtensions.elixirText.argNames}}}, opts, page_url) do
+  defp {{vendorExtensions.op.pageFetchName}}(%__MODULE__{} = api{{{vendorExtensions.elixirText.argNames}}}, opts, page_url) do
 {{/vendorExtensions.ex.when.pagingUrlPaged}}

@@ -73,11 +73,11 @@
   @override
   Future<ApiResult<{{{vendorExtensions.dartOp.resultType}}}>> {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.dartOp.parameters}}}{{{vendorExtensions.dartOp.contentTypeParameter}}}) async {
 {{#vendorExtensions.dartOp.when.pagingUrlPaged}}
-    return _{{operationId}}Page({{#vendorExtensions.dartOp.leadingArgumentNames}}{{{.}}}, {{/vendorExtensions.dartOp.leadingArgumentNames}}null);
+    return {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.dartOp.leadingArgumentNames}}{{{.}}}, {{/vendorExtensions.dartOp.leadingArgumentNames}}null);
   }
 
   /* One page of the list: the first when pageUrl is null, else the URL the Link header or the body named. */
-  Future<ApiResult<{{{vendorExtensions.dartOp.resultType}}}>> _{{operationId}}Page({{#vendorExtensions.dartOp.leadingParameters}}{{{.}}}, {{/vendorExtensions.dartOp.leadingParameters}}String? pageUrl) async {
+  Future<ApiResult<{{{vendorExtensions.dartOp.resultType}}}>> {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.dartOp.leadingParameters}}{{{.}}}, {{/vendorExtensions.dartOp.leadingParameters}}String? pageUrl) async {
 {{/vendorExtensions.dartOp.when.pagingUrlPaged}}
 {{>api/operation_prelude}}
 {{#vendorExtensions.dartOp.when.pagingUrlPaged}}

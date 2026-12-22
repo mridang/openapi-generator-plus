@@ -115,7 +115,7 @@ final class NodeSupportBlocks {
                 members.addAll(names);
                 final Object paging = decided.get("pagination");
                 if (paging instanceof Map && on(((Map<?, ?>) paging).get("isUrlPaged"))) {
-                    members.add(op.nickname + "Page");
+                    members.add(text(decided.get("pageFetchName")));
                 }
             }
             group2.put("nodeListedMethods", listed);

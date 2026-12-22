@@ -123,7 +123,7 @@
 {{#vendorExtensions.kt.link}}
         return Paginator.ofLink<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
             baseUrl = config.baseUrl,
-            fetch = { pageUrl -> {{operationId}}Page({{#vendorExtensions.kt.signature}}{{argument.paramName}}, {{/vendorExtensions.kt.signature}}pageUrl{{{vendorExtensions.kt.contentTypeCallArgument}}}) },
+            fetch = { pageUrl -> {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.kt.signature}}{{argument.paramName}}, {{/vendorExtensions.kt.signature}}pageUrl{{{vendorExtensions.kt.contentTypeCallArgument}}}) },
 {{#vendorExtensions.kt.itemsFromBody}}
             items = { page -> page },
 {{/vendorExtensions.kt.itemsFromBody}}
@@ -136,7 +136,7 @@
 {{#vendorExtensions.kt.nextUrl}}
         return Paginator.ofNextUrl<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
             baseUrl = config.baseUrl,
-            fetch = { pageUrl -> {{operationId}}Page({{#vendorExtensions.kt.signature}}{{argument.paramName}}, {{/vendorExtensions.kt.signature}}pageUrl{{{vendorExtensions.kt.contentTypeCallArgument}}}) },
+            fetch = { pageUrl -> {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.kt.signature}}{{argument.paramName}}, {{/vendorExtensions.kt.signature}}pageUrl{{{vendorExtensions.kt.contentTypeCallArgument}}}) },
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
             next = { page -> page.{{vendorExtensions.op.pagination.nextUrlPropertyName}}{{{vendorExtensions.kt.nextUrlSuffix}}} },
             requestPath = "{{{vendorExtensions.decided.opUrlTemplate}}}",

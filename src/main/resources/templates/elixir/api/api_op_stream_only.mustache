@@ -71,7 +71,7 @@
 
 {{#vendorExtensions.ex.when.opStreamsSse}}
     {{moduleName}}.SseStream.open(
-      fn request_opts -> {{operationId}}_open(api{{{vendorExtensions.elixirText.argNames}}}, request_opts) end,
+      fn request_opts -> {{vendorExtensions.ex.streamOpenName}}(api{{{vendorExtensions.elixirText.argNames}}}, request_opts) end,
       opts,
       decoder: {{{vendorExtensions.ex.typedDataDecoder}}},
       terminator: {{{vendorExtensions.ex.terminator}}},

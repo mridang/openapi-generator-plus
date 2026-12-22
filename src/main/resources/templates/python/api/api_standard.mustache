@@ -118,7 +118,7 @@
 {{/vendorExtensions.py.when.deprecations}}
         """
 {{#vendorExtensions.py.when.urlPagedFlag}}
-        return await self._{{operationId}}_page(
+        return await self.{{vendorExtensions.op.pageFetchName}}(
 {{#vendorExtensions.decided.callSignatureNoServer}}
             {{{decidedSlot.slotText.forward}}},
 {{/vendorExtensions.decided.callSignatureNoServer}}
@@ -127,7 +127,7 @@
 {{/vendorExtensions.py.requestContentTypeArgument}}
         )
 
-    async def _{{operationId}}_page(
+    async def {{vendorExtensions.op.pageFetchName}}(
         self,
 {{>api/operation_args}}        page_url: Optional[str] = None,
     ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':

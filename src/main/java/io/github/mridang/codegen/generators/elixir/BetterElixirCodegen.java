@@ -801,6 +801,11 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     }
 
     @Override
+    protected String pageFetchPattern() {
+        return "%s_page";
+    }
+
+    @Override
     public void processOpts() {
         super.processOpts();
 
@@ -809,8 +814,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageName", packageName);
         additionalProperties.put("moduleName", moduleName);
-        additionalProperties.put(
-                "userAgentDefault", packageName + "/" + packageVersion + " (elixir)");
+        putUserAgentDefault(packageName, packageVersion);
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
         additionalProperties.put(
                 "elixirView", new ElixirTemplateView(additionalProperties, text -> docText().comment(text)));

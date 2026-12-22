@@ -180,13 +180,13 @@ module {{moduleName}}
 {{/vendorExtensions.rubyOp.deprecations}}
 {{#vendorExtensions.rubyOp.urlPagedBlocks}}
       def {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.rubyOp.urlPagedDeclParams}}})
-        {{operationId}}_page({{{vendorExtensions.rubyOp.pageCallArgs}}})
+        {{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.rubyOp.pageCallArgs}}})
       end
 
       # One page of the list: the first when +page_url+ is nil, else the URL the Link header or the body named.
       #
       # @api private
-      def {{operationId}}_page({{{vendorExtensions.rubyOp.pageDeclParams}}})
+      def {{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.rubyOp.pageDeclParams}}})
 {{/vendorExtensions.rubyOp.urlPagedBlocks}}
 {{#vendorExtensions.rubyOp.directBlocks}}
       def {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.rubyOp.callDeclParams}}})
@@ -211,7 +211,7 @@ module {{moduleName}}
         )
       end
 {{#vendorExtensions.rubyOp.urlPagedBlocks}}
-      private :{{operationId}}_page
+      private :{{vendorExtensions.op.pageFetchName}}
 {{/vendorExtensions.rubyOp.urlPagedBlocks}}
 {{#vendorExtensions.rubyOp.pagedBlocks}}
 {{>api/operation_pages}}

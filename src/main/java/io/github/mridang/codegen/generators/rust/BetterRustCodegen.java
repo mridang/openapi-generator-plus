@@ -194,7 +194,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         packageName = getPropertyOrDefault("packageName", packageName);
         packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageName", packageName);
-        additionalProperties.put("userAgentDefault", packageName + "/" + packageVersion + " (rust)");
+        putUserAgentDefault(packageName, packageVersion);
 
         final String clientClassName =
                 Objects.requireNonNull((String) additionalProperties.get("clientClassName"));

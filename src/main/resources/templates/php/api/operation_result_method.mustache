@@ -30,7 +30,7 @@
     public function {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult
     {
 {{#vendorExtensions.phpView.urlPaged}}
-        return $this->{{operationId}}Page({{{vendorExtensions.phpView.leadingArguments}}}null);
+        return $this->{{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.phpView.leadingArguments}}}null);
     }
 
     /**
@@ -43,7 +43,7 @@
      * @param string|null $pageUrl
      * @return ApiResult<{{{vendorExtensions.phpDocReturnType}}}>
      */
-    private function {{operationId}}Page({{{vendorExtensions.phpView.leadingPageParameters}}}?string $pageUrl): ApiResult
+    private function {{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.phpView.leadingPageParameters}}}?string $pageUrl): ApiResult
     {
 {{/vendorExtensions.phpView.urlPaged}}
 {{>api/operation_prelude}}{{#vendorExtensions.phpView.urlPaged}}        if ($pageUrl !== null) {

@@ -17,9 +17,9 @@ class RustSchemaErrorViewTest {
 
     @Test
     void aParentOtherThanTheApiExceptionIsImported() {
-        assertEquals(YES, view.unless().getOrDefault("parentIsApi", List.of()));
+        assertEquals(NO, view.when().getOrDefault("parentIsApi", List.of()));
         schema.put("parentIsApi", true);
-        assertEquals(NO, view.unless().getOrDefault("parentIsApi", List.of()));
+        assertEquals(YES, view.when().getOrDefault("parentIsApi", List.of()));
         assertEquals(YES, view.when().getOrDefault("parentIsApi", List.of()));
     }
 

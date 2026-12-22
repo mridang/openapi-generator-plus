@@ -48,7 +48,7 @@ final class TransportOptions
      * @param int|null              $timeout        End-to-end request timeout in milliseconds. Covers the
      *                                               entire request lifecycle: connection, TLS handshake,
      *                                               sending the request body, and reading the response.
-     *                                               Defaults to 60000 ms (60 seconds). `null` disables the
+     *                                               Defaults to {{transportDefaults.timeoutMillis}} ms ({{transportDefaults.timeoutSeconds}} seconds). `null` disables the
      *                                               timeout (waits indefinitely)
      * @param bool                  $followRedirects Whether the client follows HTTP 3xx redirects automatically
      * @param int|null              $maxRedirects   Maximum number of consecutive redirects to follow. Only
@@ -62,7 +62,7 @@ final class TransportOptions
      *                                               headers, and authentication headers all take precedence
      * @param bool                  $injectRequestId Whether to auto-inject an X-Request-ID header
      * @param int                   $maxRetries     Maximum number of automatic retries of a failed request
-     *                                               (so up to `maxRetries + 1` attempts). Defaults to 2;
+     *                                               (so up to `maxRetries + 1` attempts). Defaults to {{transportDefaults.maxRetries}};
      *                                               0 disables retries. A request is retried after a
      *                                               network error that happened before a response, and
      *                                               after a 408, 409, 429 or 5xx (except 501) response,
@@ -72,7 +72,7 @@ final class TransportOptions
      *                                               may stay silent, in milliseconds. The `timeout` stops at
      *                                               the response headers and this bounds the gap between two
      *                                               reads of the body; a stalled body raises
-     *                                               `NetworkTimeoutException`. Defaults to 60000 ms (60
+     *                                               `NetworkTimeoutException`. Defaults to {{transportDefaults.timeoutMillis}} ms ({{transportDefaults.timeoutSeconds}}
      *                                               seconds); 0 or `null` disables it (stored as `null`). A
      *                                               buffered call is unaffected
      * @param int|null              $maxResponseBytes The most bytes the client reads for a buffered
@@ -95,14 +95,14 @@ final class TransportOptions
         public readonly bool $verifySsl = true,
         public readonly ?string $caCertPath = null,
         public readonly ?string $proxy = null,
-        public readonly ?int $timeout = 60000,
+        public readonly ?int $timeout = {{transportDefaults.timeoutMillis}},
         public readonly bool $followRedirects = true,
         public readonly ?int $maxRedirects = null,
         public readonly ?string $userAgent = '{{userAgentDefault}}',
         public readonly array $defaultHeaders = [],
         public readonly bool $injectRequestId = false,
-        public readonly int $maxRetries = 2,
-        ?int $idleTimeout = 60000,
+        public readonly int $maxRetries = {{transportDefaults.maxRetries}},
+        ?int $idleTimeout = {{transportDefaults.timeoutMillis}},
         public readonly ?int $maxResponseBytes = null,
         array $contentDecoders = [],
         public readonly ?CancellationToken $cancellationToken = null,

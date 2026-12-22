@@ -28,12 +28,12 @@ func (a *{{operations.classname}}) {{operationId}}(ctx context.Context, {{#vendo
 {{/vendorExtensions.go.when.deprecations}}
 {{#vendorExtensions.go.when.urlPagedFlag}}
 func (a *{{operations.classname}}) {{vendorExtensions.op.httpInfoName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{{vendorExtensions.go.resultType}}}], error) {
-	return a.fetch{{operationId}}Page(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}nil, callOptions...)
+	return a.{{vendorExtensions.op.pageFetchName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}nil, callOptions...)
 }
 
-/* fetch{{operationId}}Page sends one page of the list: the first when pageURL is nil,
+/* {{vendorExtensions.op.pageFetchName}} sends one page of the list: the first when pageURL is nil,
  * else the URL the Link header of the page before it named. */
-func (a *{{operations.classname}}) fetch{{operationId}}Page(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL *string, callOptions ...RequestOption) (_ *ApiResult[{{{vendorExtensions.go.resultType}}}], callErr error) {
+func (a *{{operations.classname}}) {{vendorExtensions.op.pageFetchName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL *string, callOptions ...RequestOption) (_ *ApiResult[{{{vendorExtensions.go.resultType}}}], callErr error) {
 {{/vendorExtensions.go.when.urlPagedFlag}}
 {{#vendorExtensions.go.directlySentLines}}
 func (a *{{operations.classname}}) {{vendorExtensions.op.httpInfoName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (_ *ApiResult[{{{vendorExtensions.go.resultType}}}], callErr error) {

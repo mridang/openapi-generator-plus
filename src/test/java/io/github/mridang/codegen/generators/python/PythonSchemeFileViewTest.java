@@ -54,9 +54,9 @@ class PythonSchemeFileViewTest {
 
     @Test
     void theParentOfAnApiErrorIsNotImported() {
-        assertEquals(YES, view.unless().getOrDefault("parentIsApi", List.of()));
+        assertEquals(NO, view.when().getOrDefault("parentIsApi", List.of()));
         context.put("parentIsApi", true);
-        assertEquals(NO, view.unless().getOrDefault("parentIsApi", List.of()));
+        assertEquals(YES, view.when().getOrDefault("parentIsApi", List.of()));
     }
 
     @Test

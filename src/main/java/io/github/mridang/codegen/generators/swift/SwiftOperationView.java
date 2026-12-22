@@ -144,11 +144,6 @@ public final class SwiftOperationView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(operation, this, (java.util.function.Function<String, Object>) key -> decorators.get(key));
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(operation, this, (java.util.function.Function<String, Object>) key -> decorators.get(key));
-    }
-
     private boolean hasServers() {
         return operation.servers != null && !operation.servers.isEmpty();
     }

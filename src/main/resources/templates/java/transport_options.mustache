@@ -220,7 +220,7 @@ public final class TransportOptions {
      *
      * <p>Covers the entire request lifecycle: connection, TLS handshake,
      * sending the request body, and reading the response. Defaults to
-     * 60000 ms (60 seconds) when the builder does not set a value.
+     * {{transportDefaults.timeoutMillis}} ms ({{transportDefaults.timeoutSeconds}} seconds) when the builder does not set a value.
      *
      * @return timeout in milliseconds, or {@code null} for no timeout
      */
@@ -316,7 +316,7 @@ public final class TransportOptions {
      * the single end-to-end {@link #getTimeout() timeout}, and a request with a
      * stream or multipart body is never retried.
      *
-     * @return the retry count; {@code 0} disables retries (default {@code 2})
+     * @return the retry count; {@code 0} disables retries (default {@code {{transportDefaults.maxRetries}}})
      */
     public int getMaxRetries() {
         return maxRetries;
@@ -331,7 +331,7 @@ public final class TransportOptions {
      * {@link {{invokerPackage}}.errors.NetworkTimeoutException}. A buffered call is unaffected.
      *
      * @return the idle timeout in milliseconds, or {@code null} when it is disabled
-     *         (default {@code 60000})
+     *         (default {@code {{transportDefaults.timeoutMillis}}})
      */
     @Nullable
     public Integer getIdleTimeout() {
@@ -412,11 +412,11 @@ public final class TransportOptions {
      *   <li>{@code verifySsl} — {@code true}</li>
      *   <li>{@code followRedirects} — {@code true}</li>
      *   <li>{@code injectRequestId} — {@code false}</li>
-     *   <li>{@code timeout} — {@code 60000} (60 seconds)</li>
-     *   <li>{@code maxRetries} — {@code 2}</li>
+     *   <li>{@code timeout} — {@code {{transportDefaults.timeoutMillis}}} ({{transportDefaults.timeoutSeconds}} seconds)</li>
+     *   <li>{@code maxRetries} — {@code {{transportDefaults.maxRetries}}}</li>
      *   <li>{@code jitter} — {@code true}</li>
      *   <li>{@code clock} — {@link SystemClock}</li>
-     *   <li>{@code idleTimeout} — {@code 60000} (60 seconds)</li>
+     *   <li>{@code idleTimeout} — {@code {{transportDefaults.timeoutMillis}}} ({{transportDefaults.timeoutSeconds}} seconds)</li>
      *   <li>{@code maxResponseBytes} — {@code null} (no limit)</li>
      *   <li>{@code userAgent} — a package-specific default string</li>
      *   <li>All other fields — {@code null} or empty</li>
@@ -427,15 +427,15 @@ public final class TransportOptions {
         private boolean                verifySsl       = true;
         @Nullable private String       caCertPath      = null;
         @Nullable private String       proxy           = null;
-        @Nullable private Integer      timeout         = 60000;
+        @Nullable private Integer      timeout         = {{transportDefaults.timeoutMillis}};
         private boolean                followRedirects = true;
         @Nullable private Integer      maxRedirects    = null;
         @Nullable private String       userAgent       = "{{userAgentDefault}}";
         private final Map<String, String> defaultHeaders  = new HashMap<>();
         private boolean                injectRequestId = false;
         @Nullable private java.net.http.HttpClient httpClient = null;
-        private int                    maxRetries      = 2;
-        @Nullable private Integer      idleTimeout     = 60000;
+        private int                    maxRetries      = {{transportDefaults.maxRetries}};
+        @Nullable private Integer      idleTimeout     = {{transportDefaults.timeoutMillis}};
         @Nullable private Long         maxResponseBytes = null;
         private final Map<String, ContentDecoder> contentDecoders = new LinkedHashMap<>();
         @Nullable private CancellationToken cancellationToken = null;
@@ -640,7 +640,7 @@ public final class TransportOptions {
          * Set the longest a streamed response body may stay silent, in milliseconds.
          *
          * @param idleTimeout the gap in milliseconds (positive), or {@code 0} or {@code null} to
-         *                    disable it; the default is {@code 60000}
+         *                    disable it; the default is {@code {{transportDefaults.timeoutMillis}}}
          * @return this builder
          */
         public Builder idleTimeout(@Nullable Integer idleTimeout) {

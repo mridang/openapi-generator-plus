@@ -1,6 +1,6 @@
 
         async def fetch(page_url: Optional[str]) -> 'ApiResult[{{{returnType}}}]':
-            return await self._{{operationId}}_page(
+            return await self.{{vendorExtensions.op.pageFetchName}}(
 {{#vendorExtensions.decided.callSignatureNoServerNoOptions}}
                 {{{decidedSlot.slotText.forward}}},
 {{/vendorExtensions.decided.callSignatureNoServerNoOptions}}

@@ -783,8 +783,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         }
         // The User-Agent product token is the published Maven artifactId, the
         // name a user types into their build file, not the Java package.
-        additionalProperties.put(
-                "userAgentDefault", artifactId + "/" + artifactVersion + " (java)");
+        putUserAgentDefault(artifactId, artifactVersion);
 
         final String invokerFolder =
                 Path.of(sourceFolder, invokerPackage.replace(".", "/")).toString();

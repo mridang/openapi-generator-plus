@@ -110,11 +110,11 @@ class RustClientViewTest {
     @Test
     void theLicenseIsAnIdOrAFile() {
         assertEquals(List.of(), view.spdxLicenses());
-        assertEquals(YES, view.unless().getOrDefault("licenseIsSpdx", List.of()));
+        assertEquals(NO, view.when().getOrDefault("licenseIsSpdx", List.of()));
         data.put("licenseIsSpdx", true);
         data.put("licenseId", "MIT");
         assertEquals(List.of("MIT"), view.spdxLicenses());
-        assertEquals(NO, view.unless().getOrDefault("licenseIsSpdx", List.of()));
+        assertEquals(YES, view.when().getOrDefault("licenseIsSpdx", List.of()));
     }
 
     @Test

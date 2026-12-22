@@ -85,11 +85,6 @@ public final class CSharpResponseHeader {
         return io.github.mridang.codegen.generators.DecidedFlags.when(this);
     }
 
-    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
-    }
-
     /** The read of one value. */
     public boolean valueReads() {
         return !header.isSetCookie() && !header.isArray();

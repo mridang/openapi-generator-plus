@@ -61,11 +61,6 @@ public final class RustOperationView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(decided(), op, this);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided(), op, this);
-    }
-
 
     public boolean summaries() {
         return is(op.summary);

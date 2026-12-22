@@ -64,7 +64,8 @@ class OperationDecoratorTest {
             "hasStreamRequestBody",
             "streamMethodName",
             "hasPagesMethod",
-            "pagesMethodName");
+            "pagesMethodName",
+            "pageFetchName");
 
     /**
      * Catalog of parameter-level decorator keys this test guards.
@@ -281,6 +282,7 @@ class OperationDecoratorTest {
         final CodegenOperation op = populated(tokenOperation());
         assertEquals(true, decorator(op).get("hasPagesMethod"));
         assertEquals("listItemsPages", decorator(op).get("pagesMethodName"));
+        assertEquals("listItemsPage", decorator(op).get("pageFetchName"));
         final Map<String, Object> p = pagination(op);
         assertEquals("token", p.get("style"));
         assertEquals("inference", p.get("source"));

@@ -111,6 +111,7 @@ class ElixirOperationBlocksTest {
     void aStreamOpensWithItsPrivateFunctionHead() {
         op.operationId = "list_pets";
         op.vendorExtensions.put("elixirText", Map.of("argNames", ", id"));
+        assertThat(blocks().streamOpenName()).isEqualTo("list_pets_open");
         assertThat(blocks().streamOpenHeads()).isEmpty();
         decided.put("streamOnly", true);
         assertThat(blocks().streamOpenHeads())

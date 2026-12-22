@@ -404,11 +404,6 @@ public final class PythonOperationView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(operation, this);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(operation, this);
-    }
-
 
 
     public List<Map<String, Object>> produces() {
