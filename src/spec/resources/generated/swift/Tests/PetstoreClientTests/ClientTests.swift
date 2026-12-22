@@ -3831,12 +3831,12 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func getLedgerEntry(accountId: String, path: String, options: GetLedgerEntryOptions?)
+  public func getLedgerEntry(accountId: String, pathParam: String, options: GetLedgerEntryOptions?)
     async throws -> ApiResponse
   {
     let parts: [String] = [
       String(describing: accountId),
-      String(describing: path),
+      String(describing: pathParam),
     ]
     var call = "getLedgerEntry(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
@@ -3845,11 +3845,11 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
   }
 
   public func getLedgerEntryWithHTTPInfo(
-    accountId: String, path: String, options: GetLedgerEntryOptions?
+    accountId: String, pathParam: String, options: GetLedgerEntryOptions?
   ) async throws -> ApiResult<ApiResponse> {
     let parts: [String] = [
       String(describing: accountId),
-      String(describing: path),
+      String(describing: pathParam),
     ]
     var call = "getLedgerEntryWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"

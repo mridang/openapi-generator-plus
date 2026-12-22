@@ -95,25 +95,95 @@ public final class CodeNames {
     }
 
     /**
+     * The words that an argument or a local of a generated operation is named in one language or
+     * more, in lower case with nothing but letters and digits (D347, #857). It is the union of the
+     * {@code injectedArguments} of the twelve descriptors, so a positional parameter of such a name
+     * takes the suffix in every SDK and has one public name in all twelve.
+     */
+    private static final Set<String> INJECTED_WORDS = Set.of(
+            "a", "ctx", "options", "server", "calloptions", "path", "queryparams", "headerparams", "formbody",
+            "requestbody", "response", "data", "dataptr", "result", "err", "auth", "cookieparts", "settings",
+            "opts", "fmt", "strings", "io", "context", "uuid", "declaredconsumes", "requestcontenttypevalue",
+            "api", "declaredcontenttypes", "servermodule", "serverurl", "call", "timeout", "headers",
+            "maxretries", "self", "requestcontenttype", "rawquery", "operationcookievaluere", "header",
+            "statuscode", "rawbody", "params", "items", "multipart", "objectpairs", "formpairs", "calltimeout",
+            "callmaxretries", "callheaders", "callrawquery", "url", "effectiverequestcontenttype",
+            "cancellationtoken", "requestoptions", "deepobj", "chosen", "chosenconcrete", "resolved",
+            "candidates", "indeclaredrange", "decode", "lasterror", "schemeauthenticators", "cookiename",
+            "cookievalue", "cookiepairs", "entry", "task", "stream", "streamoptions", "chosenessence",
+            "chosenslash", "config", "info", "resolvedcontenttype");
+
+    /**
      * The name of an operation parameter. A name equal to an argument the generated operation adds
      * itself takes the descriptor's suffix, so a signature never declares one name twice.
      *
      * @param variableName how the run names a variable, for a language whose parameters are named so
      */
     public String parameterName(String name, UnaryOperator<String> variableName) {
-        NamingConvention casing = descriptor.parameterCasing();
-        String result;
-        if (casing != null) {
-            String cased = casing.apply(digitLeadingFallback(sanitizer.apply(name)));
-            result = reserved(cased) ? NamePipeline.escapeReserved(cased, descriptor) : cased;
-        } else {
-            result = variableName.apply(name);
-        }
+        String result = casedParameterName(name, variableName);
         if (descriptor.injectedArguments().contains(result)) {
             result = result + descriptor.injectedArgumentSuffix();
         }
-        return descriptor.escapesReservedParameters() && reserved(result)
-                ? NamePipeline.escapeReserved(result, descriptor) : result;
+        return escapedParameterName(result);
+    }
+
+    private String casedParameterName(String name, UnaryOperator<String> variableName) {
+        NamingConvention casing = descriptor.parameterCasing();
+        if (casing == null) {
+            return variableName.apply(name);
+        }
+        String cased = casing.apply(digitLeadingFallback(sanitizer.apply(name)));
+        return reserved(cased) ? NamePipeline.escapeReserved(cased, descriptor) : cased;
+    }
+
+    private String escapedParameterName(String name) {
+        return descriptor.escapesReservedParameters() && reserved(name)
+                ? NamePipeline.escapeReserved(name, descriptor) : name;
+    }
+
+    /**
+     * The name of a parameter that is an argument of the generated method (a path parameter or the
+     * request body). A name that is an argument or a local of the operation in any of the twelve
+     * languages takes the suffix here, so the public name is the same in all twelve (D347).
+     *
+     * @param parameterName the name {@link #parameterName} gave, which already has the suffix when
+     *     the language's own list holds it
+     */
+    public String positionalName(String parameterName) {
+        return INJECTED_WORDS.contains(word(parameterName))
+                ? parameterName + descriptor.injectedArgumentSuffix() : parameterName;
+    }
+
+    /**
+     * The members every Options object has of its own in one language or more, in the spelling of
+     * {@link #INJECTED_WORDS}. A parameter of such a name takes the suffix in all twelve (D347).
+     */
+    private static final Set<String> OPTIONS_MEMBER_WORDS =
+            Set.of("timeout", "headers", "maxretries", "rawquery", "cancellationtoken");
+
+    private static String word(String name) {
+        return Regexes.replaceAll(name.toLowerCase(Locale.ROOT), "[^a-z0-9]", "");
+    }
+
+    /**
+     * The name of a parameter that is a member of the Options object (a query, header, cookie or
+     * form parameter). A member is no variable of the operation, so the suffix
+     * {@link #parameterName} added for an injected argument is taken off again (D347). Only a name
+     * the Options object has of its own keeps the suffix, and takes it in every language.
+     *
+     * @param wireName the name the document gives the parameter
+     * @param parameterName the name {@link #parameterName} gave
+     * @param variableName how the run names a variable, for a language whose parameters are named so
+     */
+    public String optionsMemberName(String wireName, String parameterName, UnaryOperator<String> variableName) {
+        String cased = casedParameterName(wireName, variableName);
+        String plain = escapedParameterName(cased);
+        String suffixed = escapedParameterName(cased + descriptor.injectedArgumentSuffix());
+        if (OPTIONS_MEMBER_WORDS.contains(word(cased))) {
+            return parameterName.equals(plain) ? suffixed : parameterName;
+        }
+        return parameterName.equals(suffixed) && descriptor.injectedArguments().contains(cased)
+                ? plain : parameterName;
     }
 
     /**

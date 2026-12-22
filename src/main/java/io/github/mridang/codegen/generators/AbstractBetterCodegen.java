@@ -6764,7 +6764,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public CodegenParameter fromParameter(Parameter parameter, Set<String> imports) {
         final CodegenParameter cp = super.fromParameter(parameter, imports);
         if (cp.isPathParam) {
-            cp.paramName = codeNames().argumentName(cp.paramName);
+            cp.paramName = codeNames().argumentName(codeNames().positionalName(cp.paramName));
+        } else if (cp.baseName != null && cp.paramName != null) {
+            // D347: a member of the Options object is no variable, so it keeps its own name.
+            cp.paramName = codeNames().optionsMemberName(cp.baseName, cp.paramName, this::toVarName);
         }
         final Parameter resolved = parameter == null
                 ? null
@@ -6811,7 +6814,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (cp == null) {
             return null;
         }
-        cp.paramName = codeNames().argumentName(cp.paramName);
+        cp.paramName = codeNames().argumentName(codeNames().positionalName(cp.paramName));
         PositionalParts.stampBody(cp, body, openAPI);
         return cp;
     }
@@ -6853,6 +6856,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     public CodegenParameter fromFormProperty(String name, Schema propertySchema, Set<String> imports) {
         final CodegenParameter cp = super.fromFormProperty(name, propertySchema, imports);
+        if (name != null && cp.paramName != null) {
+            // D347: a form field is a member of the Options object, so it keeps its own name.
+            cp.paramName = codeNames().optionsMemberName(name, cp.paramName, this::toVarName);
+        }
         noteDecidedModels(cp, propertySchema);
         return cp;
     }

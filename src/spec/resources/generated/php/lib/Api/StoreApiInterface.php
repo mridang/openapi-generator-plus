@@ -346,7 +346,7 @@ interface StoreApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    public function getLedgerEntry(string $accountId, string $path, ?GetLedgerEntryOptions $options = null): \PetstoreClient\Models\ApiResponse;
+    public function getLedgerEntry(string $accountId, string $pathParam, ?GetLedgerEntryOptions $options = null): \PetstoreClient\Models\ApiResponse;
 
     /**
      * @param GetLedgerEntryOptions|null $options Options for query, header, form, and cookie parameters
@@ -355,7 +355,7 @@ interface StoreApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    public function getLedgerEntryWithHttpInfo(string $accountId, string $path, ?GetLedgerEntryOptions $options = null): ApiResult;
+    public function getLedgerEntryWithHttpInfo(string $accountId, string $pathParam, ?GetLedgerEntryOptions $options = null): ApiResult;
 
     /**
      * Returns a matrix as an array of integer arrays.

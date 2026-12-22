@@ -955,13 +955,13 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - accountId: The accountId path parameter.
-  ///   - path: The path path parameter.
+  ///   - pathParam: The path path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
-  public func getLedgerEntry(accountId: String, path: String, options: GetLedgerEntryOptions? = nil)
-    async throws -> ApiResponse
-  {
+  public func getLedgerEntry(
+    accountId: String, pathParam: String, options: GetLedgerEntryOptions? = nil
+  ) async throws -> ApiResponse {
     let result = try await getLedgerEntryWithHTTPInfo(
-      accountId: accountId, path: path, options: options)
+      accountId: accountId, pathParam: pathParam, options: options)
     guard let data = result.data else {
       throw ApiException(
         statusCode: result.statusCode,
@@ -975,11 +975,11 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
 
   /// Performs the getLedgerEntry operation and returns the full API result.
   public func getLedgerEntryWithHTTPInfo(
-    accountId: String, path: String, options: GetLedgerEntryOptions? = nil
+    accountId: String, pathParam: String, options: GetLedgerEntryOptions? = nil
   ) async throws -> ApiResult<ApiResponse> {
     try ValueSerializer.requirePathParam(
       "accountId", accountId, operation: "StoreApi.getLedgerEntry")
-    try ValueSerializer.requirePathParam("path", path, operation: "StoreApi.getLedgerEntry")
+    try ValueSerializer.requirePathParam("path", pathParam, operation: "StoreApi.getLedgerEntry")
 
     var path = "/store/ledgers/{accountId}/{path}"
     path = path.replacingOccurrences(
@@ -994,7 +994,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "path",
         ValueSerializer.serializeStyled(
-          "path", value: path, location: "path", schemaType: "string", collectionFormat: "",
+          "path", value: pathParam, location: "path", schemaType: "string", collectionFormat: "",
           style: "simple", explode: false)))
 
     var queryParams: OrderedParams<Any?> = [:]

@@ -8,9 +8,11 @@ import io.github.mridang.codegen.generators.elixir.ElixirModelDescriptor;
 import io.github.mridang.codegen.generators.go.GoModelDescriptor;
 import io.github.mridang.codegen.generators.kotlin.KotlinModelDescriptor;
 import io.github.mridang.codegen.generators.node.NodeModelDescriptor;
+import io.github.mridang.codegen.generators.php.PhpModelDescriptor;
 import io.github.mridang.codegen.generators.python.PythonModelDescriptor;
 import io.github.mridang.codegen.generators.ruby.RubyModelDescriptor;
 import io.github.mridang.codegen.generators.rust.RustModelDescriptor;
+import io.github.mridang.codegen.generators.swift.SwiftModelDescriptor;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.Test;
@@ -91,6 +93,38 @@ class CodeNamesTest {
     void aParameterNamedLikeAnInjectedArgumentTakesTheSuffix() {
         CodeNames ruby = names(RubyModelDescriptor.DESCRIPTOR);
         assertEquals("options_param", ruby.parameterName("options", ruby::variableName));
+    }
+
+    @Test
+    void aPositionalParameterNamedLikeALocalOfAnyLanguageTakesTheSuffixInAll() {
+        CodeNames php = names(PhpModelDescriptor.DESCRIPTOR);
+        CodeNames python = names(PythonModelDescriptor.DESCRIPTOR);
+        CodeNames swift = names(SwiftModelDescriptor.DESCRIPTOR);
+        CodeNames ruby = names(RubyModelDescriptor.DESCRIPTOR);
+        assertAll(
+                () -> assertEquals("path", php.parameterName("path", php::variableName)),
+                () -> assertEquals("pathParam", php.positionalName("path")),
+                () -> assertEquals("path_param", python.positionalName("path")),
+                () -> assertEquals("pathParam", swift.positionalName("path")),
+                () -> assertEquals("query_params_param", python.positionalName("query_params")),
+                () -> assertEquals("path_param", ruby.positionalName(ruby.parameterName("path", ruby::variableName))),
+                () -> assertEquals("petId", php.positionalName("petId")));
+    }
+
+    @Test
+    void aMemberOfTheOptionsObjectNeverTakesTheSuffix() {
+        CodeNames kotlin = names(KotlinModelDescriptor.DESCRIPTOR);
+        CodeNames ruby = names(RubyModelDescriptor.DESCRIPTOR);
+        assertAll(
+                () -> assertEquals("urlParam", kotlin.parameterName("url", kotlin::variableName)),
+                () -> assertEquals("url", kotlin.optionsMemberName("url", "urlParam", kotlin::variableName)),
+                () -> assertEquals("path", ruby.optionsMemberName("path", "path_param", ruby::variableName)),
+                () -> assertEquals("limit", ruby.optionsMemberName("limit", "limit", ruby::variableName)),
+                () -> assertEquals("timeout_param", ruby.optionsMemberName("timeout", "timeout_param", ruby::variableName)),
+                () -> assertEquals(
+                        "timeoutParam",
+                        names(GoModelDescriptor.DESCRIPTOR).optionsMemberName("timeout", "timeout", String::valueOf)),
+                () -> assertEquals("url2", kotlin.optionsMemberName("url", "url2", kotlin::variableName)));
     }
 
     @Test
