@@ -150,6 +150,9 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
      */
     public static final String PARAMETER_IN = "x-oas32-in";
 
+    /** The carrier of the Encoding Objects of a querystring parameter's content, by property name (D165). */
+    public static final String QUERY_ENCODING = "x-oas32-queryEncoding";
+
     /**
      * The carrier of a cookie parameter's 3.2 {@code style: cookie}, which the parser's style enum
      * cannot hold (D163).
@@ -673,7 +676,8 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
      * {@code content} is {@code application/x-www-form-urlencoded} is the query string written as
      * the form pairs of its value, which is exactly an exploded form-style query parameter of the
      * same schema, so it becomes one: {@code in: query}, {@code style: form},
-     * {@code explode: true}, the content's schema as its {@code schema}. A querystring parameter
+     * {@code explode: true}, the content's schema as its {@code schema} and its Encoding Objects in
+     * {@link #QUERY_ENCODING}. A querystring parameter
      * with any other media type is left out and reported, together with every reference to it.
      * An operation whose querystring parameter sits beside a query parameter, or beside a second
      * querystring parameter, is reported, since the specification forbids both; its parameters
@@ -791,6 +795,9 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         parameter.set("schema", schema == null ? parameter.objectNode().put("type", "object")
                 : schema.deepCopy());
         parameter.put(PARAMETER_IN, "querystring");
+        if (form.path("encoding").isObject()) {
+            parameter.set(QUERY_ENCODING, form.get("encoding").deepCopy());
+        }
         return true;
     }
 

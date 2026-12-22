@@ -408,6 +408,14 @@ defmodule {{moduleName}}.Api.{{classname}} do
         query_params
       end
 {{/vendorExtensions.decided.when.queryDeepObject}}
+{{#vendorExtensions.decided.queryStrings}}
+    query_params =
+      if not is_nil(options) and not is_nil(options.{{paramName}}) do
+        query_params ++ {{moduleName}}.ValueSerializer.serialize_query_string("{{{vendorExtensions.wireLiteral}}}", options.{{paramName}}, %{ {{#forms}}"{{{name}}}" => "{{{form}}}"{{{separator}}}{{/forms}} }, [{{#reserved}}"{{{name}}}"{{{separator}}}{{/reserved}}])
+      else
+        query_params
+      end
+{{/vendorExtensions.decided.queryStrings}}
 {{#vendorExtensions.decided.when.queryContent}}
     query_params =
       if not is_nil(options) and options.{{paramName}} do

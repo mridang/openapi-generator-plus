@@ -794,6 +794,28 @@ class TestObjectValuedParameters:
     def test_a_date_value_is_written_as_yyyy_mm_dd(self) -> None:
         assert ValueSerializer.serialize(datetime.date(2025, 1, 1), 'path', 'string') == '2025-01-01'
 
+    @pytest.mark.bhv("serializationparam504")
+    def test_a_querystring_parameter_repeats_a_key_per_item_applies_the_encodings_and_refuses_a_nested_object(
+        self,
+    ) -> None:
+        from {{packageName}}.errors import SerializationException
+
+        fields = {
+            'term': 'a b',
+            'tags': ['x', 'y'],
+            'states': ['on', 'off'],
+            'path': 'a/b',
+            'extra': [1, 2],
+            'unset': None,
+            'none': [],
+        }
+        result = ValueSerializer.serialize_query_string('q', fields, {'states': '|', 'extra': 'json'}, ['path'])
+        reserved = result.pop('path')
+        assert isinstance(reserved, AllowReservedValue)
+        assert result == {'term': 'a b', 'tags': ['x', 'y'], 'states': 'on|off', 'extra': '[1,2]'}
+        with pytest.raises(SerializationException):
+            ValueSerializer.serialize_query_string('q', {'inner': {'deeper': 1}}, {}, [])
+
     @pytest.mark.bhv("serializationparam111")
     def test_a_deep_object_parameter_writes_each_property_as_name_key(self) -> None:
         assert ValueSerializer.serialize_deep_object('filter', {'status': 'active', 'type': 'dog'}) == {

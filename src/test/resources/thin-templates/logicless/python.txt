@@ -291,3 +291,6 @@ loop sensitiveHeaderWords
 template python/secret_string.mustache
 template python/test/test_secret_string.mustache
 loop vendorExtensions.py.orderedTable
+loop vendorExtensions.decided.queryStrings
+loop forms
+loop reserved

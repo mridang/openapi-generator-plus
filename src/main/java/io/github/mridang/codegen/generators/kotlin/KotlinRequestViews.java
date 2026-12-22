@@ -157,12 +157,13 @@ final class KotlinRequestViews {
         if (kind.equals("emptyForNull") || kind.equals("styledAllowEmpty")) {
             row.put("guards", List.of());
         }
-        for (final String name : List.of("deepObject", "content", "emptyForNull", "styledAllowEmpty", "styled")) {
+        for (final String name : List.of("queryString", "deepObject", "content", "emptyForNull", "styledAllowEmpty", "styled")) {
             row.put(name, OptionalBlock.when(name.equals(kind)));
         }
         final boolean joined = OptionalBlock.isSet(decided.paramCollectionFormat());
         row.put("collectionArgument", collectionArgument(joined, String.valueOf(param.collectionFormat)));
         row.put("reserved", String.valueOf(decided.allowReserved()));
+        row.put("queryStrings", decided.queryStrings());
         return row;
     }
 
@@ -230,6 +231,8 @@ final class KotlinRequestViews {
 
     static String queryKind(DecidedParameter.Query query) {
         switch (query) {
+            case QUERY_STRING:
+                return "queryString";
             case DEEP_OBJECT:
                 return "deepObject";
             case CONTENT:

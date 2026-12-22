@@ -90,6 +90,14 @@
             $queryParams = array_merge($queryParams, ValueSerializer::serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', $options->{{paramName}}));
         }
 {{/vendorExtensions.phpView.deepGuarded}}
+{{#vendorExtensions.decided.queryStrings}}
+{{#reserved}}
+        $allowReservedKeys['{{{name}}}'] = true;
+{{/reserved}}
+        if ({{{vendorExtensions.phpOptionsGuard}}}$options->{{paramName}} !== null) {
+            $queryParams = array_merge($queryParams, ValueSerializer::serializeQueryString('{{{vendorExtensions.wireLiteral}}}', $options->{{paramName}}, [{{#forms}}'{{{name}}}' => '{{{form}}}'{{{separator}}}{{/forms}}]));
+        }
+{{/vendorExtensions.decided.queryStrings}}
 {{#vendorExtensions.phpView.requiredNullable}}
         /* Required nullable query param: a null value is sent as the key with an
          * empty value, so the required key is always on the wire. */

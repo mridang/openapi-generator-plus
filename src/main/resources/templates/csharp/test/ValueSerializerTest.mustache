@@ -302,6 +302,35 @@ public class ValueSerializerTest
         Assert.Equal("2024-01-15", ValueSerializer.Serialize(new DateOnly(2024, 1, 15), "query", "string"));
     }
 
+    [Fact(DisplayName = "a querystring parameter repeats a key per item applies the encodings and refuses a nested object")]
+    [Trait("bhv", "serializationparam504")]
+    public void AQuerystringParameterRepeatsAKeyPerItemAppliesTheEncodingsAndRefusesANestedObject()
+    {
+        Dictionary<string, object?> fields = new()
+        {
+            { "term", "a b" },
+            { "tags", new List<string> { "x", "y" } },
+            { "states", new List<string> { "on", "off" } },
+            { "path", "a/b" },
+            { "extra", new List<int> { 1, 2 } },
+            { "unset", null },
+            { "none", new List<string>() },
+        };
+
+        Dictionary<string, object> result = ValueSerializer.SerializeQueryString(
+            "q", fields, new Dictionary<string, string> { { "states", "|" }, { "extra", "json" } }, ["path"]);
+
+        Assert.Equal(["term", "tags", "states", "path", "extra"], result.Keys);
+        Assert.Equal("a b", result["term"]);
+        Assert.Equal(new List<string> { "x", "y" }, result["tags"]);
+        Assert.Equal("on|off", result["states"]);
+        Assert.Equal("[1,2]", result["extra"]);
+        Assert.Equal(ValueSerializer.MaybeAllowReserved("a/b", true), result["path"]);
+        Dictionary<string, object?> nested = new() { { "inner", new Dictionary<string, object?> { { "deeper", 1 } } } };
+        _ = Assert.Throws<global::{{packageName}}.Errors.SerializationException>(
+            () => ValueSerializer.SerializeQueryString("q", nested, new Dictionary<string, string>(), []));
+    }
+
     [Fact(DisplayName = "a deep object parameter writes each property as name key")]
     [Trait("bhv", "serializationparam111")]
     public void ADeepObjectParameterWritesEachPropertyAsNameKey()

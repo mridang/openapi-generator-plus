@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.MissingNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.swagger.v3.core.util.Yaml;
 import java.io.IOException;
 import java.net.URLDecoder;
@@ -23,7 +22,6 @@ import javax.annotation.Nullable;
  * loader converts it with the document's own. A schema is left to the stock reader, which inlines it as in a 3.1
  * document (D151). The references of a copied object are written as absolute locations, so they keep their target.
  */
-@SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "The keywords of a document are ASCII")
 final class ExternalObjects {
 
     /** Reads the text of the document at a location. */

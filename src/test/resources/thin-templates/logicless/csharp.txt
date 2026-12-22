@@ -340,3 +340,6 @@ loop vendorExtensions.cs.dispatches
 loop entries
 loop vendorExtensions.cs.trials
 loop refusals
+loop vendorExtensions.decided.queryStrings
+loop forms
+loop reserved

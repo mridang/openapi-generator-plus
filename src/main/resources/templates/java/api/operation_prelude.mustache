@@ -113,6 +113,13 @@
             queryParams.putAll(ValueSerializer.serializeDeepObject("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}()));
         }
 {{/deepObjectQuery}}
+{{#queryStringValue}}
+{{#vendorExtensions.decided.queryStrings}}
+        if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
+            queryParams.putAll(ValueSerializer.serializeQueryString("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), java.util.Map.ofEntries({{#forms}}java.util.Map.entry("{{{name}}}", "{{{form}}}"){{{separator}}}{{/forms}}), java.util.Set.of({{#reserved}}"{{{name}}}"{{{separator}}}{{/reserved}})));
+        }
+{{/vendorExtensions.decided.queryStrings}}
+{{/queryStringValue}}
 {{#contentQuery}}
         if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
             queryParams.put("{{{vendorExtensions.wireLiteral}}}", objectSerializer.serialize(options.{{vendorExtensions.decided.getterName}}()));

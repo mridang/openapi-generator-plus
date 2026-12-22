@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators;
 import io.github.mridang.codegen.generators.model.DecidedProperty;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
+import io.github.mridang.codegen.generators.operation.QueryStringEncoding;
 import io.github.mridang.codegen.generators.auth.SecurityRequirements;
 import io.github.mridang.codegen.generators.auth.SecuritySchemeSpecs;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
@@ -6657,6 +6658,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             noteDecidedModels(cp, declared);
         }
+        QueryStringEncoding.decide(cp, resolved, openAPI, this::stringLiteralBody);
         if (resolved != null && Boolean.TRUE.equals(resolved.getAllowReserved())) {
             cp.vendorExtensions.put("allowReserved", true);
         }

@@ -69,6 +69,11 @@
       Object.assign(queryParams, deepObj);
     }
 {{/vendorExtensions.nodeView.deepObjectBlocks}}
+{{#vendorExtensions.decided.queryStrings}}
+    if (options?.{{paramName}} != null) {
+      Object.assign(queryParams, ValueSerializer.serializeQueryString('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}} as object, { {{#forms}}'{{{name}}}': '{{{form}}}'{{{separator}}}{{/forms}} }, [{{#reserved}}'{{{name}}}'{{{separator}}}{{/reserved}}]));
+    }
+{{/vendorExtensions.decided.queryStrings}}
 {{#vendorExtensions.nodeView.contentBlocks}}
     if (options?.{{paramName}} != null) {
       queryParams['{{{vendorExtensions.wireLiteral}}}'] = ObjectSerializer.serialize(options.{{paramName}});

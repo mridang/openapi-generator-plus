@@ -617,6 +617,9 @@ class OpenApi32ParserExtensionTest {
                                     "the request body example is not documented"),
                             () -> assertTrue(all.contains("https://example.com/ledgers/archived.json"),
                                     "the external example is not documented"),
+                            () -> assertTrue(java.util.regex.Pattern.compile("states['\"][^\\n]{1,6}['\"][|]['\"]")
+                                            .matcher(all).find(),
+                                    "the encoding of a querystring property is not applied"),
                             () -> assertTrue(all.contains("application/x-ledger-cover")
                                             && all.contains("application/x-ledger-page"),
                                     "the encodings of an ordered multipart body are not sent"),

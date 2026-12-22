@@ -131,6 +131,9 @@ public final class JavaRequestView {
             final DecidedParameter d = decided(p);
             final String format = d.paramCollectionFormat();
             final String suffix = format == null || format.isEmpty() ? "" : "Formatted";
+            if (d.queryString()) {
+                return "queryStringValue";
+            }
             if (d.queryDeepObject()) {
                 return "deepObjectQuery";
             }

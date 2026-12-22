@@ -1729,7 +1729,7 @@ public final class ShapeMatrixGenerator {
   /**
    * The constructs of the 3.2 audit: an ordered multipart body as an array and as a tuple (#543,
    * #544), an itemSchema of a vendor JSON Lines type and of a type no SDK streams (#546), a
-   * querystring parameter behind a media type reference (#548), a mapping through $self (#551), a
+   * querystring parameter behind a media type reference (#548) and with Encoding Objects (#549), a mapping through $self (#551), a
    * defaultMapping on an inline union (#552), a path that references another path (#556), an
    * example beside a parameter's content (#559) and two sequential types in one response (#560).
    */
@@ -1751,6 +1751,13 @@ public final class ShapeMatrixGenerator {
     em.paths.put("/audit/form", get("auditForm",
         obj("name", "form", "in", "querystring", "content",
             obj("application/x-www-form-urlencoded", obj("$ref", "#/components/mediaTypes/MatrixForm"))), null, null));
+    em.schemas.put("AuditFilter", obj("type", "object", "properties", obj(
+        "tags", obj("type", "array", "items", obj("type", "string")),
+        "states", obj("type", "array", "items", obj("type", "string")))));
+    em.paths.put("/audit/filter", get("auditFilter",
+        obj("name", "filter", "in", "querystring", "content",
+            obj("application/x-www-form-urlencoded", obj("schema", ref("AuditFilter"),
+                "encoding", obj("states", obj("style", "pipeDelimited", "explode", false))))), null, null));
     em.paths.put("/audit/example", get("auditExample",
         obj("name", "at", "in", "query", "content", json(ref("AnchorModel")),
             "examples", obj("north", obj("dataValue", obj("id", "x")))), null, null));

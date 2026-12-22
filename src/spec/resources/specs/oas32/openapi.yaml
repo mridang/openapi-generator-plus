@@ -17,7 +17,8 @@ openapi: 3.2.0
 #   - a JSON Lines response declares its item through itemSchema (D120)
 #   - a path item declares a QUERY operation with a request body (#60)
 #   - a path item declares a custom LINK method in additionalOperations (#61)
-#   - a querystring parameter carries the whole query as form pairs (#63)
+#   - a querystring parameter carries the whole query as form pairs, with an
+#     array property and Encoding Objects (#63, #549)
 #   - an array and a tuple multipart body are sent as ordered parts (#543, #544)
 #   - a cookie parameter uses style: cookie (#65)
 #   - a path parameter allows reserved characters (#66)
@@ -205,6 +206,12 @@ paths:
             application/x-www-form-urlencoded:
               schema:
                 $ref: '#/components/schemas/LedgerFilter'
+              encoding:
+                states:
+                  style: pipeDelimited
+                  explode: false
+                folder:
+                  allowReserved: true
       responses:
         '204':
           description: Filtered
@@ -242,6 +249,16 @@ components:
         minimum:
           type: integer
           format: int64
+        tags:
+          type: array
+          items:
+            type: string
+        states:
+          type: array
+          items:
+            type: string
+        folder:
+          type: string
   parameters:
     LedgerCode:
       name: code

@@ -90,6 +90,18 @@
     }
 {{/vendorExtensions.dartGuarded}}
 {{/vendorExtensions.dartQuery.deepObject}}
+{{#vendorExtensions.decided.queryStrings}}
+{{#vendorExtensions.dartUnguarded}}
+    queryParams.addAll(serializeQueryString('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, const <String, String>{ {{#forms}}'{{{name}}}': '{{{form}}}'{{{separator}}}{{/forms}} }, const <String>{ {{#reserved}}'{{{name}}}'{{{separator}}}{{/reserved}} }));
+
+{{/vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartGuarded}}
+    if ({{{vendorExtensions.dartOptionsGuard}}}options.{{paramName}} != null) {
+      queryParams.addAll(serializeQueryString('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, const <String, String>{ {{#forms}}'{{{name}}}': '{{{form}}}'{{{separator}}}{{/forms}} }, const <String>{ {{#reserved}}'{{{name}}}'{{{separator}}}{{/reserved}} }));
+    }
+
+{{/vendorExtensions.dartGuarded}}
+{{/vendorExtensions.decided.queryStrings}}
 {{#vendorExtensions.dartQuery.plain}}
 {{#vendorExtensions.dartUnguarded}}
 {{#vendorExtensions.dartQueryLeads}}

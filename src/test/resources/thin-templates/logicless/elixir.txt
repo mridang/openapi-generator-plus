@@ -291,3 +291,6 @@ loop sensitiveHeaderWords
 template elixir/secret_string.mustache
 template elixir/test/secret_string_test.mustache
 loop vendorExtensions.ex.orderedBodies
+loop vendorExtensions.decided.queryStrings
+loop forms
+loop reserved
