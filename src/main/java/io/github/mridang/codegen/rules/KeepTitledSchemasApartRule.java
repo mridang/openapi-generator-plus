@@ -67,7 +67,7 @@ public final class KeepTitledSchemasApartRule {
             }
 
             @Override
-            protected void visitReference(Schema<?> schema) {
+            protected void visitReference(Schema<?> schema, Logger log) {
                 unmark(schema);
             }
         }.apply(openAPI, Collections.emptyMap(), logger);
