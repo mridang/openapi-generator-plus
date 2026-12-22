@@ -1653,12 +1653,12 @@ internal object RetryPolicy {
     private const val MAX_RETRY_AFTER_MILLIS = 60_000L
     private const val JITTER_SHARE = 0.25
     private val SECONDS = Regex("[0-9]+(\\.[0-9]+)?")
-    private const val MONTH = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)"
-    private const val TIME = "((?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9])"
-    private val IMF_FIXDATE = Regex("(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), ([0-9]{2}) $MONTH ([0-9]{4}) $TIME GMT")
+    private const val MONTH = "(?<month>Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)"
+    private const val TIME = "(?<hour>[01][0-9]|2[0-3]):(?<minute>[0-5][0-9]):(?<second>[0-5][0-9])"
+    private val IMF_FIXDATE = Regex("(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), (?<day>[0-9]{2}) $MONTH (?<year>[0-9]{4}) $TIME GMT")
     private val RFC_850_DATE =
-        Regex("(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), ([0-9]{2})-$MONTH-([0-9]{2}) $TIME GMT")
-    private val ASCTIME_DATE = Regex("(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) $MONTH ([ 0-9][0-9]) $TIME ([0-9]{4})")
+        Regex("(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (?<day>[0-9]{2})-$MONTH-(?<year>[0-9]{2}) $TIME GMT")
+    private val ASCTIME_DATE = Regex("(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) $MONTH (?<day>[ 0-9][0-9]) $TIME (?<year>[0-9]{4})")
 
     /** True for GET, HEAD, OPTIONS, TRACE, PUT, DELETE and QUERY: safe to send again after a dropped connection. */
     fun isIdempotentMethod(method: String): Boolean =
@@ -1715,34 +1715,36 @@ internal object RetryPolicy {
         now: Instant,
     ): java.time.Instant? {
         IMF_FIXDATE.matchEntire(text)?.let {
-            val parts = it.groupValues
-            return instantOf(year = parts[3].toInt(), month = parts[2], day = parts[1], time = parts[4])
+            return instantOf(it.part("year").toInt(), it)
         }
         RFC_850_DATE.matchEntire(text)?.let {
-            val parts = it.groupValues
             val nowUtc = java.time.Instant.ofEpochMilli(now.toEpochMilliseconds()).atZone(java.time.ZoneOffset.UTC)
             val limit = nowUtc.year + 50
-            val year = limit - (limit - parts[3].toInt()) % 100
-            return instantOf(year = year, month = parts[2], day = parts[1], time = parts[4])
+            return instantOf(limit - (limit - it.part("year").toInt()) % 100, it)
         }
         ASCTIME_DATE.matchEntire(text)?.let {
-            val parts = it.groupValues
-            return instantOf(year = parts[4].toInt(), month = parts[1], day = parts[2], time = parts[3])
+            return instantOf(it.part("year").toInt(), it)
         }
         return null
     }
 
+    /** The text of the named group [name] of an HTTP date. */
+    private fun MatchResult.part(name: String): String = groups[name]?.value.orEmpty()
+
     private fun instantOf(
         year: Int,
-        month: String,
-        day: String,
-        time: String,
+        date: MatchResult,
     ): java.time.Instant? =
         try {
-            java.time.LocalDate
-                .of(year, "JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(month) / 3 + 1, day.trim().toInt())
-                .atTime(java.time.LocalTime.parse(time))
-                .toInstant(java.time.ZoneOffset.UTC)
+            java.time.LocalDateTime
+                .of(
+                    year,
+                    "JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(date.part("month")) / 3 + 1,
+                    date.part("day").trim().toInt(),
+                    date.part("hour").toInt(),
+                    date.part("minute").toInt(),
+                    date.part("second").toInt(),
+                ).toInstant(java.time.ZoneOffset.UTC)
         } catch (_: java.time.DateTimeException) {
             null
         }
