@@ -3075,6 +3075,33 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Sanitises a name as upstream does. Upstream runs thirteen patterns over every name; one that holds only
+     * letters of ASCII, digits and underscores passes them all unchanged, and most names of a document do.
+     *
+     * @param name the name
+     * @param removeCharRegEx the pattern of the characters that are removed
+     * @param exceptionList the patterns that are left alone
+     * @return the sanitised name
+     */
+    @Override
+    @SuppressWarnings("NonApiType")
+    public String sanitizeName(
+            final String name, final String removeCharRegEx, final ArrayList<String> exceptionList) {
+        return name != null && "\\W".equals(removeCharRegEx) && isWord(name)
+                ? name : super.sanitizeName(name, removeCharRegEx, exceptionList);
+    }
+
+    private static boolean isWord(final String name) {
+        for (int i = 0; i < name.length(); i++) {
+            final char c = name.charAt(i);
+            if ((c < 'a' || c > 'z') && (c < 'A' || c > 'Z') && (c < '0' || c > '9') && c != '_') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * Records whether the source schema for this model declares
      * {@code unevaluatedProperties: false} (OAS 3.1 / JSON Schema
      * 2020-12 strict-mode). The flag is consumed by

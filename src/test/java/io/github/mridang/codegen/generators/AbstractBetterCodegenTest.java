@@ -512,6 +512,20 @@ class AbstractBetterCodegenTest {
         }
     }
 
+    /** Our names skip the patterns of upstream when they would pass unchanged, so the answers are held against upstream. */
+    @Test
+    void aNameIsSanitisedAsUpstreamDoes() {
+        final org.openapitools.codegen.DefaultCodegen upstream = new org.openapitools.codegen.DefaultCodegen();
+        final AbstractBetterCodegen ours = codegen("go");
+        for (final String name : java.util.Arrays.asList(null, "", "$", "$ref", "plain", "Plain_9", "9lives", "_", "a-b", "a.b", "a b",
+                "a[]", "a[b][c]", "f(x)", "x|y", "/a/b", "a\\b", "ns:key", "naïve", "имя", "a\nb", "a\"b", "ａ", "٣")) {
+            assertEquals(upstream.sanitizeName(name), ours.sanitizeName(name), name);
+            assertEquals(upstream.sanitizeName(name, "[^a-z]"), ours.sanitizeName(name, "[^a-z]"), name);
+            assertEquals(upstream.sanitizeName(name, "\\W", new ArrayList<>(List.of("\\."))),
+                    ours.sanitizeName(name, "\\W", new ArrayList<>(List.of("\\."))), name);
+        }
+    }
+
     /** Each model has fields that clash once they are cased, so a thread that sees another's names numbers its own wrong. */
     @Test
     @SuppressWarnings("rawtypes")
