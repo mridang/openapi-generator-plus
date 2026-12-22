@@ -1588,10 +1588,16 @@ class BetterPHPCodegenTest {
         }
     }
 
-  @Test
-  void theManifestDescriptionIsEscapedOnceForItsFormat() {
-    assertEquals(
-        "a \\\"b\\\" c's */ d ]]> $e #{f} \\\\g",
-        new BetterPHPCodegen().manifestDescriptionText("a \"b\" c's */ d ]]> $e #{f} \\g"));
-  }
+    @Test
+    void theManifestDescriptionIsEscapedOnceForItsFormat() {
+        assertEquals(
+                "a \\\"b\\\" c's */ d ]]> $e #{f} \\\\g",
+                new BetterPHPCodegen().manifestDescriptionText("a \"b\" c's */ d ]]> $e #{f} \\g"));
+    }
+
+    @Test
+    void anEnumCaseNameKeepsWordsAndDropsOuterUnderscores() {
+        assertEquals("a_b_c", BetterPHPCodegen.toPhpEnumCaseName("a-b__c"));
+        assertEquals("a_b", BetterPHPCodegen.toPhpEnumCaseName("(a b)"));
+    }
 }

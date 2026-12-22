@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenProperty;
@@ -22,6 +23,9 @@ import org.openapitools.codegen.CodegenProperty;
  * is several such lists of which one is filled, and a separator sits on its row.
  */
 final class RubyModelValues {
+
+    /** A name Ruby reads as one word. */
+    private static final Pattern BARE_SYMBOL = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
 
     private final DocText doc;
 
@@ -179,7 +183,7 @@ final class RubyModelValues {
 
     /** The symbol that spells {@code name}: bare when Ruby reads the name as one word, quoted otherwise. */
     static String symbol(final String name) {
-        return name.matches("[A-Za-z_][A-Za-z0-9_]*") ? ":" + name
+        return BARE_SYMBOL.matcher(name).matches() ? ":" + name
                 : ":" + RubyModelDescriptor.DESCRIPTOR.stringLiteral(name);
     }
 

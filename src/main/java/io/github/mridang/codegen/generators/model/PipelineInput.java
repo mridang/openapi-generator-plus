@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.model;
 
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -17,9 +18,12 @@ import java.util.function.UnaryOperator;
  */
 public final class PipelineInput {
 
+    /** A character the core cannot use in a name. */
+    private static final Pattern NOT_A_WORD_CHARACTER = Pattern.compile("[^A-Za-z0-9_]");
+
     /** Replaces each character the core cannot use with an underscore, and keeps no symbols. */
     public static final PipelineInput DEFAULT =
-            new PipelineInput(s -> s.replaceAll("[^A-Za-z0-9_]", "_"), Map.of(), Set.of(), Map.of());
+            new PipelineInput(s -> NOT_A_WORD_CHARACTER.matcher(s).replaceAll("_"), Map.of(), Set.of(), Map.of());
 
     private final UnaryOperator<String> sanitizer;
     private final Map<String, String> symbolNames;

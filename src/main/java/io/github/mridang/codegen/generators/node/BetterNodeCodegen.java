@@ -62,6 +62,24 @@ import org.openapitools.codegen.model.OperationsMap;
 @SuppressWarnings("unused")
 public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFileEmitter {
 
+    /** A run of characters between two names. */
+    private static final Pattern NOT_WORD_CHARACTERS = Pattern.compile("\\W+");
+
+    /** The name of a class. */
+    private static final Pattern CLASS_NAME = Pattern.compile("[A-Z]\\w*");
+
+    /** One name in the text of a type. */
+    private static final Pattern WORD = Pattern.compile("\\w+");
+
+    /** The type of bytes. */
+    private static final Pattern BYTES_TYPE = Pattern.compile("\\bUint8Array\\b");
+
+    /** The string type a type starts with. */
+    private static final Pattern LEADING_STRING = Pattern.compile("^string");
+
+    /** A whole number. */
+    private static final Pattern WHOLE_NUMBER = Pattern.compile("-?\\d+");
+
     @Override
     protected String errorSchemaTemplate() {
         return "errors/schema-error.mustache";
@@ -612,7 +630,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     static Set<String> brandsNamedBy(final CodegenParameter p) {
         final Set<String> named = new java.util.TreeSet<>();
         if (p.dataType != null) {
-            for (final String word : Splitter.on(Pattern.compile("\\W+")).split(p.dataType)) {
+            for (final String word : Splitter.on(NOT_WORD_CHARACTERS).split(p.dataType)) {
                 if (BRAND_TYPES.contains(word)) {
                     named.add(word);
                 }
@@ -805,7 +823,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             op.returnBaseType = "ByteStream";
         } else if (stream.events()) {
             final String item = String.valueOf(d.get("streamItem"));
-            d.put("streamIsModel", item.matches("[A-Z]\\w*") && !STREAM_ITEM_NON_MODELS.contains(item));
+            d.put("streamIsModel", CLASS_NAME.matcher(item).matches() && !STREAM_ITEM_NON_MODELS.contains(item));
             op.returnBaseType = stream.sse() ? "SseStream" : "JsonLinesStream";
             op.returnType = op.returnBaseType + "<" + item + ">";
         }
@@ -1067,7 +1085,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (ops == null) {
             return named;
         }
-        final java.util.regex.Pattern word = java.util.regex.Pattern.compile("\\w+");
         for (final CodegenOperation op : ops) {
             final List<String> types = new ArrayList<>();
             if (op.returnType != null) {
@@ -1085,7 +1102,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 }
             }
             for (final String type : types) {
-                final java.util.regex.Matcher m = word.matcher(type);
+                final java.util.regex.Matcher m = WORD.matcher(type);
                 while (m.find()) {
                     named.add(m.group());
                 }
@@ -1794,7 +1811,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                         || p.isBinary
                         || (p.items != null && (p.items.isFile || p.items.isBinary));
         if (upload && p.dataType != null) {
-            return p.dataType.replaceAll("\\bUint8Array\\b", "BodySource");
+            return BYTES_TYPE.matcher(p.dataType).replaceAll("BodySource");
         }
         return dateInputType(p, p.dataType);
     }
@@ -1806,7 +1823,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      */
     static String dateInputType(CodegenParameter p, String type) {
         if (p.isDate) {
-            return type.replaceFirst("^string$", "string | Date");
+            return "string".equals(type) ? "string | Date" : type;
         }
         if (p.isArray && p.items != null && p.items.isDate) {
             return type.replace("<string>", "<string | Date>");
@@ -1954,7 +1971,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             if ((spec.kind() == SchemeKind.BASIC || spec.kind() == SchemeKind.BEARER || spec.kind() == SchemeKind.API_KEY)
                     && ("password".equals(name) || "token".equals(name) || "apiKey".equals(name))) {
                 // The credential may also be given as the secret type (D288).
-                param.put("type", param.get("type").replaceFirst("^string", "string | " + SensitiveValues.TYPE_NAME));
+                param.put("type", LEADING_STRING.matcher(param.get("type"))
+                        .replaceFirst("string | " + SensitiveValues.TYPE_NAME));
                 secretParameter = true;
             }
             constructorParams.add(param);
@@ -2274,7 +2292,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         if ("bigint".equals(property.dataType) && !property.isContainer) {
             property.vendorExtensions.put("isBigint", true);
-            if (property.defaultValue != null && property.defaultValue.matches("-?\\d+")) {
+            if (property.defaultValue != null && WHOLE_NUMBER.matcher(property.defaultValue).matches()) {
                 property.defaultValue = property.defaultValue + "n";
             }
         }
