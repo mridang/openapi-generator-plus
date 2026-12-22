@@ -29,6 +29,7 @@ use {{modelPackage}}\StockItem;
 use {{modelPackage}}\Swatch;
 use {{modelPackage}}\Tag;
 use {{modelPackage}}\TreeNode;
+use {{invokerPackage}}\ValueSerializer;
 
 test('a geo point tuple round-trips through a JSON array with its elements in order', function (): void {
     $point = new GeoPoint(1.5, -2.25, 'north');
@@ -3947,6 +3948,12 @@ test('every model round-trips random schema-valid values through JSON', function
 
 
 
+
+test('a deep object parameter built from a model keeps its declaration order', function (): void {
+    $order = new Order(id: 1, complete: true);
+    expect(array_keys(ValueSerializer::serializeDeepObject('order', $order)))
+        ->toBe(['order[id]', 'order[status]', 'order[complete]']);
+})->group('serializationparam505');
 
 test('a union value in a list and a union default serialise to the branch wire value', function (): void {
     $json = str_replace(' ', '', ObjectSerializer::serialize(new Defaults()));

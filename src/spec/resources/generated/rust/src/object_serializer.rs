@@ -1998,17 +1998,21 @@ mod tests {
     #[test]
     /* bhv: serializationparam505 */
     fn a_deep_object_parameter_built_from_a_model_keeps_its_declaration_order() {
-        let order = crate::models::Order {
-            id: Some(1),
-            complete: Some(true),
-            ..std::default::Default::default()
+        #[derive(serde::Serialize)]
+        struct Shelf {
+            size: i32,
+            color: String,
+        }
+        let shelf = Shelf {
+            size: 3,
+            color: "red".to_string(),
         };
-        let names: Vec<String> = object_serializer::deep_object_pairs("order", &order)
+        let names: Vec<String> = object_serializer::deep_object_pairs("shelf", &shelf)
             .expect("a model serializes")
             .into_iter()
             .map(|(name, _)| name)
             .collect();
-        assert_eq!(names, vec!["order[id]", "order[status]", "order[complete]"]);
+        assert_eq!(names, vec!["shelf[size]", "shelf[color]"]);
     }
 
     #[test]

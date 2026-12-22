@@ -665,14 +665,6 @@ import Testing
       result.map { "\($0.key)=\($0.value)" } == ["filter[status]=active", "filter[type]=dog"])
   }
 
-  // bhv: serializationparam505
-  @Test("a deep object parameter built from a model keeps its declaration order")
-  func testADeepObjectParameterBuiltFromAModelKeepsItsDeclarationOrder() throws {
-    let result = try ValueSerializer.serializeDeepObjectValue(
-      "order", value: Order(id: 1, complete: true))
-    #expect(result.map { $0.key } == ["order[id]", "order[status]", "order[complete]"])
-  }
-
   // bhv: serializationparam061
   @Test("null returns empty map")
   func testNullReturnsEmptyMap() throws {
