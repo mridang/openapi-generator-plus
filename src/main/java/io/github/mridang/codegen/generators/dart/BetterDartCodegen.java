@@ -716,26 +716,26 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             @Nullable final TypeNode node,
             @Nullable final SharedModelGenerator.Result generated,
             final String type) {
-        if (node instanceof TypeNode.ListOf && generated != null) {
-            return "deserializeArrayFromJson(body, " + elementDecoder(((TypeNode.ListOf) node).item(), generated)
+        if (node instanceof TypeNode.ListOf listOf && generated != null) {
+            return "deserializeArrayFromJson(body, " + elementDecoder(listOf.item(), generated)
                     + ") as " + type;
         }
-        if (node instanceof TypeNode.MapOf && generated != null) {
-            return "deserializeMapFromJson(body, " + elementDecoder(((TypeNode.MapOf) node).value(), generated)
+        if (node instanceof TypeNode.MapOf mapOf && generated != null) {
+            return "deserializeMapFromJson(body, " + elementDecoder(mapOf.value(), generated)
                     + ") as " + type;
         }
         return "deserializeRaw(body) as " + type;
     }
 
     private static String elementDecoder(final TypeNode node, final SharedModelGenerator.Result generated) {
-        if (node instanceof TypeNode.ListOf) {
-            return "(Object? e) => deserializeArray(e, " + elementDecoder(((TypeNode.ListOf) node).item(), generated) + ")";
+        if (node instanceof TypeNode.ListOf listOf) {
+            return "(Object? e) => deserializeArray(e, " + elementDecoder(listOf.item(), generated) + ")";
         }
-        if (node instanceof TypeNode.MapOf) {
-            return "(Object? e) => deserializeMap(e, " + elementDecoder(((TypeNode.MapOf) node).value(), generated) + ")";
+        if (node instanceof TypeNode.MapOf mapOf) {
+            return "(Object? e) => deserializeMap(e, " + elementDecoder(mapOf.value(), generated) + ")";
         }
-        if (node instanceof TypeNode.Ref) {
-            final DecidedModel model = generated.models().get(((TypeNode.Ref) node).target());
+        if (node instanceof TypeNode.Ref ref) {
+            final DecidedModel model = generated.models().get(ref.target());
             if (model != null) {
                 final String name = model.typeName();
                 if (model.positional()) {
@@ -750,8 +750,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
         final String text = generated.printOperationType(node, false).text();
-        if (node instanceof TypeNode.Scalar) {
-            switch (((TypeNode.Scalar) node).kind()) {
+        if (node instanceof TypeNode.Scalar scalar) {
+            switch (scalar.kind()) {
                 case INT32:
                     return "(Object? e) => readInt32(e)";
                 case INT64:

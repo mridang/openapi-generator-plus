@@ -293,8 +293,8 @@ public final class PositionalParts {
         }
         String contentType = null;
         final Object declared = encoding.get("contentType");
-        if (declared instanceof String) {
-            final String type = ((String) declared).trim();
+        if (declared instanceof String string) {
+            final String type = string.trim();
             if (!type.isEmpty() && !type.contains(",") && !type.contains("*")
                     && FormFieldEncoding.isHeaderValue(type)) {
                 contentType = type;

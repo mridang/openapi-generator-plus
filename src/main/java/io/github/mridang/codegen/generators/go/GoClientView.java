@@ -145,8 +145,8 @@ public final class GoClientView {
      * {@code Ptr()}, so a check reads the value and never the null state (D289). Other fields read as they are.
      */
     private static String access(@Nullable Object decided) {
-        if (decided instanceof DecidedModel.Field) {
-            return Objects.toString(((DecidedModel.Field) decided).fieldText().get("access"), "");
+        if (decided instanceof DecidedModel.Field field) {
+            return Objects.toString(field.fieldText().get("access"), "");
         }
         return "";
     }

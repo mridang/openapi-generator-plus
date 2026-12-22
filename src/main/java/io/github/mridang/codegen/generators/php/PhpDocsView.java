@@ -80,8 +80,8 @@ final class PhpDocsView {
     private void sample(final Map<String, Object> out, final String kind, final boolean wanted,
             final String operationKey, final String groupKey) {
         final Object operation = data.get(operationKey);
-        final CodegenOperation found = wanted && operation instanceof CodegenOperation
-                ? (CodegenOperation) operation
+        final CodegenOperation found = wanted && operation instanceof CodegenOperation codegenOperation
+                ? codegenOperation
                 : null;
         final Object group = data.get(groupKey);
         final Object property = group instanceof Map ? ((Map<?, ?>) group).get("clientPropertyName") : null;
@@ -94,10 +94,10 @@ final class PhpDocsView {
     static List<Map<String, Object>> signature(@Nullable final CodegenOperation operation) {
         final List<Map<String, Object>> out = new ArrayList<>();
         final Object call = operation == null ? null : operation.vendorExtensions.get("decided");
-        if (!(call instanceof DecidedOperationView)) {
+        if (!(call instanceof DecidedOperationView decidedOperationView)) {
             return out;
         }
-        for (final DecidedOperationView.Argument argument : ((DecidedOperationView) call).callSignatureNoServer()) {
+        for (final DecidedOperationView.Argument argument : decidedOperationView.callSignatureNoServer()) {
             final Map<String, Object> row = new HashMap<>();
             row.put("separator", out.isEmpty() ? "" : ", ");
             row.put("paramName", argument.get("paramName"));
@@ -156,20 +156,19 @@ final class PhpDocsView {
             return null;
         }
         final Object row = ((List<?>) models).get(0);
-        final Object model = row instanceof ModelMap ? ((ModelMap) row).getModel() : ((Map<?, ?>) row).get("model");
-        if (!(model instanceof CodegenModel)) {
+        final Object model = row instanceof ModelMap modelMap ? modelMap.getModel() : ((Map<?, ?>) row).get("model");
+        if (!(model instanceof CodegenModel codegenModel)) {
             return null;
         }
-        final Object view = ((CodegenModel) model).vendorExtensions.get("decided");
-        if (!(view instanceof DecidedModel)) {
+        final Object view = codegenModel.vendorExtensions.get("decided");
+        if (!(view instanceof DecidedModel decided)) {
             return null;
         }
-        final DecidedModel decided = (DecidedModel) view;
         if (decided.enumeration() || decided.fields().isEmpty()) {
             return null;
         }
         final DecidedModel.Field field = decided.fields().get(0);
-        return Map.of("classname", ((CodegenModel) model).classname,
+        return Map.of("classname", codegenModel.classname,
                 "pascalName", Objects.toString(field.pascalName(), ""),
                 "name", field.name());
     }

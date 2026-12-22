@@ -196,10 +196,9 @@ public abstract class TypeNode {
 
         @Override
         public boolean equals(Object o) {
-            if (!(o instanceof Scalar)) {
+            if (!(o instanceof Scalar s)) {
                 return false;
             }
-            Scalar s = (Scalar) o;
             return s.kind == kind && s.origin == origin && s.wire == wire && Objects.equals(s.format, format);
         }
 
@@ -246,10 +245,9 @@ public abstract class TypeNode {
 
         @Override
         public boolean equals(Object o) {
-            if (!(o instanceof ListOf)) {
+            if (!(o instanceof ListOf l)) {
                 return false;
             }
-            ListOf l = (ListOf) o;
             return l.unique == unique && l.nullableItem == nullableItem && l.item.equals(item);
         }
 
@@ -302,8 +300,8 @@ public abstract class TypeNode {
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof MapOf && ((MapOf) o).value.equals(value) && ((MapOf) o).freeForm == freeForm
-                    && ((MapOf) o).nullableValue == nullableValue;
+            return o instanceof MapOf mapOf && mapOf.value.equals(value) && mapOf.freeForm == freeForm
+                    && mapOf.nullableValue == nullableValue;
         }
 
         @Override
@@ -334,7 +332,7 @@ public abstract class TypeNode {
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof Tuple && ((Tuple) o).items.equals(items);
+            return o instanceof Tuple tuple && tuple.items.equals(items);
         }
 
         @Override
@@ -362,7 +360,7 @@ public abstract class TypeNode {
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof Ref && ((Ref) o).target.equals(target);
+            return o instanceof Ref ref && ref.target.equals(target);
         }
 
         @Override

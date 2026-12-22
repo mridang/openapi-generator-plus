@@ -452,8 +452,8 @@ public final class GoOperationView {
     public List<Map<String, Object>> argumentDocs() {
         final List<CodegenParameter> parameters = new ArrayList<>(op.pathParams);
         final Object body = decided().opBodyParameter();
-        if (body instanceof CodegenParameter) {
-            parameters.add((CodegenParameter) body);
+        if (body instanceof CodegenParameter codegenParameter) {
+            parameters.add(codegenParameter);
         }
         return parameterDocs(parameters);
     }

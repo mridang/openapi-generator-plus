@@ -131,11 +131,11 @@ public final class LineLengthGuard {
                     throw new IllegalStateException("Interrupted while marking long lines in " + root, e);
                 } catch (ExecutionException e) {
                     final Throwable cause = e.getCause();
-                    if (cause instanceof IllegalStateException) {
-                        throw (IllegalStateException) cause;
+                    if (cause instanceof IllegalStateException illegalStateException) {
+                        throw illegalStateException;
                     }
-                    if (cause instanceof UncheckedIOException) {
-                        throw (UncheckedIOException) cause;
+                    if (cause instanceof UncheckedIOException uncheckedIOException) {
+                        throw uncheckedIOException;
                     }
                     throw new IllegalStateException("Cannot mark long lines in " + root, cause);
                 }
@@ -150,11 +150,11 @@ public final class LineLengthGuard {
         try {
             markLongLinesOf(root.relativize(file).toString().replace('\\', '/'), file, limit, marker);
         } catch (RuntimeException e) {
-            if (e instanceof IllegalStateException) {
-                throw (IllegalStateException) e;
+            if (e instanceof IllegalStateException illegalStateException) {
+                throw illegalStateException;
             }
-            if (e instanceof UncheckedIOException) {
-                throw (UncheckedIOException) e;
+            if (e instanceof UncheckedIOException uncheckedIOException) {
+                throw uncheckedIOException;
             }
             throw new IllegalStateException("Cannot mark long lines in " + root, e);
         }

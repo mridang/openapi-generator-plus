@@ -385,8 +385,8 @@ final class RubyOperationValues {
     /** One argument as a method signature declares it, from its decided slot. */
     private static String parameterText(final DecidedOperationView.Argument argument) {
         final Object slot = argument.get("decidedSlot");
-        return slot instanceof DecidedArgumentSlot
-                ? Objects.toString(((DecidedArgumentSlot) slot).slotText().get("parameter"), "") : "";
+        return slot instanceof DecidedArgumentSlot decidedArgumentSlot
+                ? Objects.toString(decidedArgumentSlot.slotText().get("parameter"), "") : "";
     }
 
     /**

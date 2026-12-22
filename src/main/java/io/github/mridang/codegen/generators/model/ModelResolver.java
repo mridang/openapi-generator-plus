@@ -895,8 +895,8 @@ public final class ModelResolver {
                     ? TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER)
                     : resolveType(holder, location + "Item", s.getItems(), depth + 1);
             boolean unique = Boolean.TRUE.equals(s.getUniqueItems());
-            if (unique && descriptor != null && descriptor.uniqueDecimalsAreList() && item instanceof TypeNode.Scalar
-                    && ((TypeNode.Scalar) item).kind() == TypeNode.ScalarKind.DECIMAL) {
+            if (unique && descriptor != null && descriptor.uniqueDecimalsAreList() && item instanceof TypeNode.Scalar scalar
+                    && scalar.kind() == TypeNode.ScalarKind.DECIMAL) {
                 unique = false;
             }
             return new TypeNode.ListOf(item, unique, s.getItems() != null && nullableSchema(s.getItems()));

@@ -72,8 +72,7 @@ final class NodeSupportBlocks {
         final Object example = data.get("exampleOperation");
         final Object group = data.get("exampleOperationGroup");
         final List<Map<String, Object>> examples = new ArrayList<>();
-        if (hasExample && example instanceof CodegenOperation) {
-            final CodegenOperation op = (CodegenOperation) example;
+        if (hasExample && example instanceof CodegenOperation op) {
             examples.add(Map.of("nickname", text(op.nickname),
                     "clientPropertyName", group instanceof Map ? text(((Map<?, ?>) group).get("clientPropertyName")) : "",
                     "returnsBlocks", OptionalBlock.when(op.returnType != null),

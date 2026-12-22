@@ -825,9 +825,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         for (final ModelMap modelMap : allModels) {
             final CodegenModel candidate = modelMap.getModel();
             final Object view = candidate == null ? null : candidate.vendorExtensions.get("decided");
-            if (view instanceof io.github.mridang.codegen.generators.model.DecidedModel
-                    && ((io.github.mridang.codegen.generators.model.DecidedModel) view).exclusiveUnion()
-                    && !((io.github.mridang.codegen.generators.model.DecidedModel) view).aliasUnion()) {
+            if (view instanceof io.github.mridang.codegen.generators.model.DecidedModel decidedModel
+                    && decidedModel.exclusiveUnion()
+                    && !decidedModel.aliasUnion()) {
                 wrapperNames.add(modelMap.getModel().classname);
             }
         }
@@ -888,37 +888,35 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             final SharedModelGenerator.Result generated,
             final String type,
             final String source) {
-        if (node instanceof TypeNode.ListOf) {
-            final TypeNode.ListOf list = (TypeNode.ListOf) node;
+        if (node instanceof TypeNode.ListOf list) {
             final String array = "ObjectSerializer.deserializeArray(" + source + ", "
                     + elementDecoder(list.item(), generated) + ")";
             return type.startsWith("Set<") ? "new Set(" + array + ")" : array;
         }
-        if (node instanceof TypeNode.MapOf && !((TypeNode.MapOf) node).freeForm()) {
+        if (node instanceof TypeNode.MapOf mapOf && !mapOf.freeForm()) {
             return "ObjectSerializer.deserializeMap(" + source + ", "
-                    + elementDecoder(((TypeNode.MapOf) node).value(), generated) + ")";
+                    + elementDecoder(mapOf.value(), generated) + ")";
         }
         return source + " as " + type;
     }
 
     private static String elementDecoder(final TypeNode node, final SharedModelGenerator.Result generated) {
-        if (node instanceof TypeNode.ListOf) {
+        if (node instanceof TypeNode.ListOf listOf) {
             return "(x: unknown) => ObjectSerializer.deserializeArray(x, "
-                    + elementDecoder(((TypeNode.ListOf) node).item(), generated) + ")";
+                    + elementDecoder(listOf.item(), generated) + ")";
         }
-        if (node instanceof TypeNode.MapOf) {
+        if (node instanceof TypeNode.MapOf mapOf) {
             return "(x: unknown) => ObjectSerializer.deserializeMap(x, "
-                    + elementDecoder(((TypeNode.MapOf) node).value(), generated) + ")";
+                    + elementDecoder(mapOf.value(), generated) + ")";
         }
         final String text = generated.printOperationType(node, false).text();
-        if (node instanceof TypeNode.Ref) {
-            final DecidedModel model = generated.models().get(((TypeNode.Ref) node).target());
+        if (node instanceof TypeNode.Ref ref) {
+            final DecidedModel model = generated.models().get(ref.target());
             return model != null && model.object() && !model.positional()
                     ? text
                     : "(x: unknown) => ObjectSerializer.deserialize(x, " + text + ")";
         }
-        if (node instanceof TypeNode.Scalar) {
-            final TypeNode.Scalar scalar = (TypeNode.Scalar) node;
+        if (node instanceof TypeNode.Scalar scalar) {
             switch (scalar.kind()) {
                 case STRING:
                     return "(x: unknown) => ObjectSerializer.deserializeLeaf<string>(x, 'string')";
@@ -2447,11 +2445,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (final CodegenProperty prop : model.vars) {
             final Object view = prop.vendorExtensions.get("decided");
-            if (!(view instanceof io.github.mridang.codegen.generators.model.DecidedModel.Field)) {
+            if (!(view instanceof io.github.mridang.codegen.generators.model.DecidedModel.Field field)) {
                 continue;
             }
             final io.github.mridang.codegen.generators.model.Shape shape =
-                    ((io.github.mridang.codegen.generators.model.DecidedModel.Field) view).shape();
+                    field.shape();
             if (shape == null) {
                 continue;
             }
@@ -2472,8 +2470,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     /** Puts the type of the undeclared properties of a model on it. */
     private static void putAdditionalValueType(CodegenModel model) {
         final Object view = model.vendorExtensions.get("decided");
-        if (view instanceof DecidedModel) {
-            final DecidedModel decidedModel = (DecidedModel) view;
+        if (view instanceof DecidedModel decidedModel) {
             model.vendorExtensions.put("nodeAdditionalValueType",
                     decidedModel.typedAdditionalProperties() ? decidedModel.additionalPropertiesType() : "unknown");
         }

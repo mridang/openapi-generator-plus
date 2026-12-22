@@ -230,11 +230,10 @@ public final class DartOperationView {
     public List<Map<String, String>> namedExampleDocs() {
         final List<Map<String, String>> out = new ArrayList<>();
         for (final CodegenParameter p : op.allParams) {
-            final Object decidedParameter = p.vendorExtensions.get("decided");
-            if (!(decidedParameter instanceof DecidedParameter)) {
+            if (!(p.vendorExtensions.get("decided") instanceof DecidedParameter decidedParameter)) {
                 continue;
             }
-            final Object examples = ((DecidedParameter) decidedParameter).namedExamples();
+            final Object examples = decidedParameter.namedExamples();
             if (examples instanceof List) {
                 for (final Object example : (List<?>) examples) {
                     out.add(Map.of(
@@ -347,7 +346,7 @@ public final class DartOperationView {
     /** Printed when the request body is sent as raw bytes. */
     public boolean rawBody() {
         final Object body = op.bodyParam == null ? null : op.bodyParam.vendorExtensions.get("decided");
-        return body instanceof DecidedParameter && OptionalBlock.isSet(((DecidedParameter) body).paramBinary());
+        return body instanceof DecidedParameter decidedParameter && OptionalBlock.isSet(decidedParameter.paramBinary());
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
@@ -536,7 +535,7 @@ public final class DartOperationView {
         final List<String> out = new ArrayList<>();
         for (final CodegenParameter p : op.formParams) {
             final Object parameter = p.vendorExtensions.get("decided");
-            if (parameter instanceof DecidedParameter && OptionalBlock.isSet(((DecidedParameter) parameter).paramBinary())) {
+            if (parameter instanceof DecidedParameter decidedParameter && OptionalBlock.isSet(decidedParameter.paramBinary())) {
                 out.add(p.paramName);
             }
         }

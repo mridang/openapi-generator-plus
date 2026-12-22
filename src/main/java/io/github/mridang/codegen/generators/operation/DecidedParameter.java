@@ -218,7 +218,7 @@ public final class DecidedParameter {
     @Nullable
     public DecidedParameter partTypeOption() {
         Object option = partEncoded() ? parameter.vendorExtensions.get("partTypeOption") : null;
-        return option instanceof CodegenParameter ? decidedOf((CodegenParameter) option) : null;
+        return option instanceof CodegenParameter codegenParameter ? decidedOf(codegenParameter) : null;
     }
 
     /** One part header the caller supplies (D298): the header name and the Options argument that carries its value. */

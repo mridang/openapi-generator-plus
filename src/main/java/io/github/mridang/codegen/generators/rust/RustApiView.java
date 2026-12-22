@@ -112,9 +112,9 @@ public final class RustApiView {
         }
         final Object url;
         final Object description;
-        if (docs instanceof io.swagger.v3.oas.models.ExternalDocumentation) {
-            url = ((io.swagger.v3.oas.models.ExternalDocumentation) docs).getUrl();
-            description = ((io.swagger.v3.oas.models.ExternalDocumentation) docs).getDescription();
+        if (docs instanceof io.swagger.v3.oas.models.ExternalDocumentation externalDocumentation) {
+            url = externalDocumentation.getUrl();
+            description = externalDocumentation.getDescription();
         } else {
             final Map<String, Object> row = RustTexts.copy(docs);
             url = row.get("url");

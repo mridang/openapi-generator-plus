@@ -692,9 +692,9 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
                 final Object view = model == null ? null : model.vendorExtensions.get("decided");
-                if (view instanceof DecidedModel) {
+                if (view instanceof DecidedModel decidedModel) {
                     decidedModels.add(model);
-                    names.add(((DecidedModel) view).typeName());
+                    names.add(decidedModel.typeName());
                 }
             }
         }

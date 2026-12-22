@@ -309,15 +309,15 @@ public final class JavaFilesView {
             final CodegenModel model = ((ModelMap) item).getModel();
             final Object decided = model.vendorExtensions.get("decided");
             final Object shape = model.vendorExtensions.get("javaModel");
-            final boolean base = decided instanceof DecidedModel && ((DecidedModel) decided).discriminatedBase();
-            final boolean tuple = shape instanceof JavaModelView && ((JavaModelView) shape).tupleFlag();
+            final boolean base = decided instanceof DecidedModel decidedModel && decidedModel.discriminatedBase();
+            final boolean tuple = shape instanceof JavaModelView javaModelView && javaModelView.tupleFlag();
             /* A oneOf that extends its variants declares no deserializer, as model.mustache does. */
-            final boolean union = shape instanceof JavaModelView && decided instanceof DecidedModel
-                    && ((((JavaModelView) shape).exclusiveUnionFlag()
-                                    && !((DecidedModel) decided).variantsExtendIt())
-                            || ((JavaModelView) shape).inclusiveUnionFlag());
-            final boolean builder = shape instanceof JavaModelView
-                    && ((JavaModelView) shape).objectFlag() && !base;
+            final boolean union = shape instanceof JavaModelView javaModelView && decided instanceof DecidedModel decidedModel
+                    && ((javaModelView.exclusiveUnionFlag()
+                                    && !decidedModel.variantsExtendIt())
+                            || javaModelView.inclusiveUnionFlag());
+            final boolean builder = shape instanceof JavaModelView javaModelView
+                    && javaModelView.objectFlag() && !base;
             final List<Map<String, Object>> nested = new ArrayList<>();
             if (builder) {
                 nested.add(nestedClass("$Builder", REFLECTED_MEMBERS));
@@ -328,8 +328,8 @@ public final class JavaFilesView {
             if (tuple || union) {
                 nested.add(nestedClass("$" + model.vendorExtensions.get("deserializerName"), REFLECTED_MEMBERS));
             }
-            for (final String name : decided instanceof DecidedModel
-                    ? ((DecidedModel) decided).declaredEnumNames() : List.<String>of()) {
+            for (final String name : decided instanceof DecidedModel decidedModel
+                    ? decidedModel.declaredEnumNames() : List.<String>of()) {
                 nested.add(nestedClass("$" + name, REFLECTED_ENUM_MEMBERS));
             }
             final Map<String, Object> row = new HashMap<>();

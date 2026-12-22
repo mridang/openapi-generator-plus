@@ -318,7 +318,7 @@ final class NodeOperationBlocks {
         final List<CodegenParameter> binary = new ArrayList<>();
         for (final CodegenParameter p : op.formParams) {
             final Object parameter = p.vendorExtensions.get("decided");
-            if (parameter instanceof DecidedParameter && ((DecidedParameter) parameter).paramBinary()) {
+            if (parameter instanceof DecidedParameter decidedParameter && decidedParameter.paramBinary()) {
                 binary.add(p);
             }
         }
@@ -373,7 +373,7 @@ final class NodeOperationBlocks {
     /** Puts the lists of one parameter on it. */
     static void parameter(CodegenParameter parameter) {
         final Object found = parameter.vendorExtensions.get("decided");
-        final DecidedParameter decided = found instanceof DecidedParameter ? (DecidedParameter) found : null;
+        final DecidedParameter decided = found instanceof DecidedParameter decidedParameter ? decidedParameter : null;
         final Map<String, Object> view = new HashMap<>();
         final boolean guardsText = decided != null && on(decided.emptyTextGuard());
         final boolean nullable = decided != null && parameter.isQueryParam && decided.queryRequiredNullable();

@@ -54,9 +54,9 @@ final class RubyClientValues {
             final Map<String, Object> call = new HashMap<>();
             call.put("exampleGroup", group instanceof Map ? ((Map<?, ?>) group).get("clientPropertyName") : "");
             final Object returnType;
-            if (operation instanceof CodegenOperation) {
-                call.put("exampleMethod", ((CodegenOperation) operation).operationId);
-                returnType = ((CodegenOperation) operation).returnType;
+            if (operation instanceof CodegenOperation codegenOperation) {
+                call.put("exampleMethod", codegenOperation.operationId);
+                returnType = codegenOperation.returnType;
             } else {
                 call.put("exampleMethod", ((Map<?, ?>) operation).get("operationId"));
                 returnType = ((Map<?, ?>) operation).get("returnType");

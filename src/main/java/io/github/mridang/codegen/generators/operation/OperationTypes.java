@@ -138,14 +138,14 @@ public final class OperationTypes {
     }
 
     private static boolean carriesBinary(TypeNode node) {
-        if (node instanceof TypeNode.Scalar) {
-            return ((TypeNode.Scalar) node).kind() == TypeNode.ScalarKind.BINARY;
+        if (node instanceof TypeNode.Scalar scalar) {
+            return scalar.kind() == TypeNode.ScalarKind.BINARY;
         }
-        if (node instanceof TypeNode.ListOf) {
-            return carriesBinary(((TypeNode.ListOf) node).item());
+        if (node instanceof TypeNode.ListOf listOf) {
+            return carriesBinary(listOf.item());
         }
-        if (node instanceof TypeNode.MapOf) {
-            return carriesBinary(((TypeNode.MapOf) node).value());
+        if (node instanceof TypeNode.MapOf mapOf) {
+            return carriesBinary(mapOf.value());
         }
         return false;
     }
@@ -176,17 +176,17 @@ public final class OperationTypes {
 
     /** Whether every model a type names is a model of the graph, through containers and tuples. */
     private boolean declared(TypeNode t) {
-        if (t instanceof TypeNode.Ref) {
-            return models.declares(((TypeNode.Ref) t).target());
+        if (t instanceof TypeNode.Ref ref) {
+            return models.declares(ref.target());
         }
-        if (t instanceof TypeNode.ListOf) {
-            return declared(((TypeNode.ListOf) t).item());
+        if (t instanceof TypeNode.ListOf listOf) {
+            return declared(listOf.item());
         }
-        if (t instanceof TypeNode.MapOf) {
-            return declared(((TypeNode.MapOf) t).value());
+        if (t instanceof TypeNode.MapOf mapOf) {
+            return declared(mapOf.value());
         }
-        if (t instanceof TypeNode.Tuple) {
-            for (TypeNode item : ((TypeNode.Tuple) t).items()) {
+        if (t instanceof TypeNode.Tuple tuple) {
+            for (TypeNode item : tuple.items()) {
                 if (!declared(item)) {
                     return false;
                 }

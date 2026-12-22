@@ -137,10 +137,9 @@ public final class Literal {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Literal)) {
+        if (!(o instanceof Literal other)) {
             return false;
         }
-        Literal other = (Literal) o;
         return other.kind == kind && other.value.equals(value);
     }
 

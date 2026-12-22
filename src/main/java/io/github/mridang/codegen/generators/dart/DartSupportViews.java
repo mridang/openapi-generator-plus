@@ -150,10 +150,9 @@ public final class DartSupportViews {
 
     static List<Map<String, Object>> streamCall(
             @Nullable Object offered, @Nullable Object operation, @Nullable Object group) {
-        if (!OptionalBlock.isSet(offered) || !(operation instanceof CodegenOperation)) {
+        if (!OptionalBlock.isSet(offered) || !(operation instanceof CodegenOperation op)) {
             return List.of();
         }
-        final CodegenOperation op = (CodegenOperation) operation;
         final DecidedOperationView decided = (DecidedOperationView) Objects.requireNonNull(
                 op.vendorExtensions.get("decided"));
         final Object deco = op.vendorExtensions.get("op");

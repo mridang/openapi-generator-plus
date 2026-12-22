@@ -51,8 +51,8 @@ public class AdvancedOpenAPINormalizer extends StableOpenAPINormalizer {
 
         org.slf4j.Logger slf4jLogger = LoggerFactory.getLogger(AdvancedOpenAPINormalizer.class);
 
-        if (slf4jLogger instanceof Logger) {
-            this.customLogger = (Logger) slf4jLogger;
+        if (slf4jLogger instanceof Logger logger) {
+            this.customLogger = logger;
             Logger parentLogger = (Logger) LoggerFactory.getLogger("org.openapitools");
             Iterator<Appender<ILoggingEvent>> appenderIterator = parentLogger.iteratorForAppenders();
             while (appenderIterator.hasNext()) {

@@ -32,7 +32,7 @@ public final class RustClientView {
     @Nullable
     private Object decided(Function<DecidedClient, Object> read) {
         final Object decided = data.get("decided");
-        return decided instanceof DecidedClient ? read.apply((DecidedClient) decided) : null;
+        return decided instanceof DecidedClient decidedClient ? read.apply(decidedClient) : null;
     }
 
 
@@ -123,8 +123,8 @@ public final class RustClientView {
         if (constraintViews == null) {
             final List<RustConstraintView> models = new ArrayList<>();
             for (final Object model : RustTexts.items(decided(DecidedClient::clientConstraintModels))) {
-                if (model instanceof CodegenModel) {
-                    models.add(new RustConstraintView((CodegenModel) model, constraintTables));
+                if (model instanceof CodegenModel codegenModel) {
+                    models.add(new RustConstraintView(codegenModel, constraintTables));
                 }
             }
             /* Reading the properties fills the tables: each distinct list of checks is written once and

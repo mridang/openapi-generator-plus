@@ -158,9 +158,8 @@ public final class ConstraintChecks {
      * is read into the language's decimal type, so its bounds are decimals too).
      */
     private static void decidedFacts(Map<String, Object> view, CodegenProperty prop) {
-        final Object decided = prop.vendorExtensions.get("decided");
         final DecidedModel.Field field =
-                decided instanceof DecidedModel.Field ? (DecidedModel.Field) decided : null;
+                prop.vendorExtensions.get("decided") instanceof DecidedModel.Field decided ? decided : null;
         view.put("admitsNull", field != null && field.admitsNull());
         view.put("strict", field != null && field.strict());
         final Shape shape = field != null ? field.shape() : null;
@@ -265,7 +264,7 @@ public final class ConstraintChecks {
         // A schema that wraps a single union in an allOf has no oneOf or anyOf of its own, but the decided
         // model is a union all the same and the generated type has no properties to validate.
         final Object decided = model.vendorExtensions.get("decided");
-        if (decided instanceof DecidedModel && ((DecidedModel) decided).kind() != DecidedModel.Kind.OBJECT) {
+        if (decided instanceof DecidedModel decidedModel && decidedModel.kind() != DecidedModel.Kind.OBJECT) {
             return false;
         }
         return !model.isEnum
@@ -282,8 +281,8 @@ public final class ConstraintChecks {
         // The decided type says what the generated property is: a property that holds a union or any value
         // names a model in the raw schema, but the generated type has no validator to call.
         final Object decided = prop.vendorExtensions.get("decided");
-        if (decided instanceof DecidedModel.Field) {
-            final Shape shape = ((DecidedModel.Field) decided).shape();
+        if (decided instanceof DecidedModel.Field field) {
+            final Shape shape = field.shape();
             if (shape != null && !shape.object()) {
                 return null;
             }
@@ -296,8 +295,8 @@ public final class ConstraintChecks {
         // A child that restates the array its parent declares as a union holds the parent's type, which is
         // no list: only the decided type says what the generated property is.
         final Object decided = prop.vendorExtensions.get("decided");
-        if (decided instanceof DecidedModel.Field) {
-            final Shape shape = ((DecidedModel.Field) decided).shape();
+        if (decided instanceof DecidedModel.Field field) {
+            final Shape shape = field.shape();
             if (shape != null && (!shape.list() || shape.item() == null || !shape.item().object())) {
                 return null;
             }

@@ -1633,9 +1633,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         final CodegenModel model = modelMap.getModel();
         modelMap.put("goModels", List.of(model));
         final Object decided = model.vendorExtensions.get("decided");
-        if (decided instanceof DecidedModel) {
+        if (decided instanceof DecidedModel decidedModel) {
             model.vendorExtensions.put("goDecided", List.of(decided));
-            model.vendorExtensions.put("go", new GoModelView(model, (DecidedModel) decided, docText()));
+            model.vendorExtensions.put("go", new GoModelView(model, decidedModel, docText()));
         }
         for (final CodegenProperty property : model.vars) {
             property.vendorExtensions.put("go", new GoModelView.Property(property, docText()));
@@ -1734,8 +1734,8 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     /** Names the local variable that holds each variant of the union a model is, if it is one. */
     private void nameVariantVariables(final ModelMap model) {
         final Object view = model.getModel().vendorExtensions.get("decided");
-        if (view instanceof DecidedModel) {
-            for (final DecidedModel.Variant variant : ((DecidedModel) view).variants()) {
+        if (view instanceof DecidedModel decidedModel) {
+            for (final DecidedModel.Variant variant : decidedModel.variants()) {
                 variant.localName(goVarName(variant.name()));
             }
         }

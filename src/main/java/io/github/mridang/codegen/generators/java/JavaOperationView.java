@@ -205,8 +205,8 @@ public final class JavaOperationView {
         final StringBuilder out = new StringBuilder();
         for (final Led argument : signature()) {
             final Object slot = argument.get("decidedSlot");
-            final String nullable = slot instanceof DecidedArgumentSlot
-                    ? Objects.toString(((DecidedArgumentSlot) slot).slotText().get("nullableMark"), "")
+            final String nullable = slot instanceof DecidedArgumentSlot decidedArgumentSlot
+                    ? Objects.toString(decidedArgumentSlot.slotText().get("nullableMark"), "")
                     : "";
             out.append(nullable)
                     .append(Objects.toString(argument.get("dataType"), ""))

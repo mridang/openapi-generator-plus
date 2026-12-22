@@ -152,10 +152,9 @@ final class CSharpSupportingText {
         final Object found = lookup.apply(kind + "Operation");
         final Object group = lookup.apply(kind + "Group");
         final String flag = "has" + Character.toUpperCase(kind.charAt(0)) + kind.substring(1) + "Operation";
-        if (!OptionalBlock.isSet(lookup.apply(flag)) || !(found instanceof CodegenOperation) || !(group instanceof Map)) {
+        if (!OptionalBlock.isSet(lookup.apply(flag)) || !(found instanceof CodegenOperation op) || !(group instanceof Map)) {
             return List.of();
         }
-        final CodegenOperation op = (CodegenOperation) found;
         return List.of(callRow(op, ((Map<?, ?>) group).get("clientPropertyName"), models.test(op)));
     }
 
@@ -177,8 +176,8 @@ final class CSharpSupportingText {
         row.put("modelUsings", OptionalBlock.when(usesModels));
         row.put("optionsUsings", options);
         row.put("arguments", String.join(", ", arguments));
-        row.put("exampleArguments", text instanceof BetterCSharpCodegen.OperationText
-                ? ((BetterCSharpCodegen.OperationText) text).exampleArguments() : List.of());
+        row.put("exampleArguments", text instanceof BetterCSharpCodegen.OperationText operationText
+                ? operationText.exampleArguments() : List.of());
         return row;
     }
 
@@ -234,9 +233,8 @@ final class CSharpSupportingText {
         final Object group = lookup.apply("exampleOperationGroup");
         final List<Map<String, Object>> returning = new ArrayList<>();
         final List<Map<String, Object>> plain = new ArrayList<>();
-        if (OptionalBlock.isSet(lookup.apply("hasExampleOperation")) && example instanceof CodegenOperation
+        if (OptionalBlock.isSet(lookup.apply("hasExampleOperation")) && example instanceof CodegenOperation op
                 && group instanceof Map) {
-            final CodegenOperation op = (CodegenOperation) example;
             final Map<String, Object> call = Map.of(
                     "group", String.valueOf(((Map<?, ?>) group).get("clientPropertyName")),
                     "operationId", String.valueOf(op.operationId));

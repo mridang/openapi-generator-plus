@@ -624,8 +624,7 @@ public final class RoundTripSchemas {
     }
 
     private static Object enumValue(final Object value) {
-        if (value instanceof BigDecimal) {
-            final BigDecimal number = (BigDecimal) value;
+        if (value instanceof BigDecimal number) {
             return number.stripTrailingZeros().scale() <= 0 ? (Object) number.longValueExact() : number;
         }
         return value;
@@ -697,8 +696,7 @@ public final class RoundTripSchemas {
         candidates.add(schema.getExample());
         candidates.addAll(PATTERN_CANDIDATES);
         for (final Object candidate : candidates) {
-            if (candidate instanceof String) {
-                final String text = (String) candidate;
+            if (candidate instanceof String text) {
                 final boolean fits = text.length() >= minLength
                         && (maxLength == null || text.length() <= maxLength);
                 if (fits && pattern.matcher(text).find() && !choices.contains(text)) {

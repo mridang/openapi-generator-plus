@@ -465,8 +465,8 @@ public class DecidedClient {
     final Object description =
         docs instanceof Map
             ? ((Map<?, ?>) docs).get("description")
-            : docs instanceof ExternalDocumentation
-                ? ((ExternalDocumentation) docs).getDescription()
+            : docs instanceof ExternalDocumentation externalDocumentation
+                ? externalDocumentation.getDescription()
                 : null;
     return tagLine(Objects.toString(description, ""));
   }
@@ -577,8 +577,8 @@ public class DecidedClient {
       }
       final Object model = row.get("model");
       final Object view =
-          model instanceof CodegenModel ? ((CodegenModel) model).vendorExtensions.get("decided") : null;
-      final Integer arity = view instanceof DecidedModel ? ((DecidedModel) view).genericArity() : null;
+          model instanceof CodegenModel codegenModel ? codegenModel.vendorExtensions.get("decided") : null;
+      final Integer arity = view instanceof DecidedModel decidedModel ? decidedModel.genericArity() : null;
       return arity != null;
     }
   }

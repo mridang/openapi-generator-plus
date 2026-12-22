@@ -582,10 +582,10 @@ public final class SwiftOperationView {
         final List<Map<String, Object>> examples = new ArrayList<>();
         for (final CodegenParameter p : operation.allParams) {
             final Object decided = p.vendorExtensions.get("decided");
-            if (!(decided instanceof DecidedParameter)) {
+            if (!(decided instanceof DecidedParameter decidedParameter)) {
                 continue;
             }
-            for (final Object row : listOf(((DecidedParameter) decided).namedExamples())) {
+            for (final Object row : listOf(decidedParameter.namedExamples())) {
                 final Map<?, ?> example = (Map<?, ?>) row;
                 examples.add(Map.of(
                         "paramName", p.paramName,

@@ -152,10 +152,9 @@ public final class EnumModel extends Model {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof EnumModel)) {
+        if (!(o instanceof EnumModel m)) {
             return false;
         }
-        EnumModel m = (EnumModel) o;
         return m.id().equals(id()) && m.doc().equals(doc()) && m.members.equals(members)
                 && Objects.equals(m.defaultValue, defaultValue) && m.rawKind == rawKind
                 && m.numeric == numeric;

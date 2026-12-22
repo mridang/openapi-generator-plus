@@ -149,7 +149,7 @@ public final class PaginationDetector {
         Object override = overrides.containsKey(id)
                 ? overrides.get(id)
                 : op.operationIdOriginal == null ? null : overrides.get(op.operationIdOriginal);
-        if (override instanceof String && ((String) override).equalsIgnoreCase("none")) {
+        if (override instanceof String string && string.equalsIgnoreCase("none")) {
             return null;
         }
         try {

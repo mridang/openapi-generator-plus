@@ -206,7 +206,7 @@ final class KotlinModelViews {
     @Nullable
     private static DecidedModel.Field field(CodegenProperty property) {
         final Object decided = property.vendorExtensions.get("decided");
-        return decided instanceof DecidedModel.Field ? (DecidedModel.Field) decided : null;
+        return decided instanceof DecidedModel.Field field ? field : null;
     }
 
     private List<Map<String, Object>> properties(CodegenModel model) {

@@ -278,7 +278,7 @@ final class KotlinClientViews {
         for (final Object item : operations) {
             final CodegenOperation op = (CodegenOperation) item;
             final Object call = op.vendorExtensions.get("decided");
-            final boolean streamOnly = call instanceof DecidedOperationView && ((DecidedOperationView) call).callStreamOnly();
+            final boolean streamOnly = call instanceof DecidedOperationView decidedOperationView && decidedOperationView.callStreamOnly();
             final Map<String, Object> row = new LinkedHashMap<>();
             row.put("operation", op);
             row.put("streamOnly", OptionalBlock.when(streamOnly));
@@ -295,8 +295,8 @@ final class KotlinClientViews {
         final Map<String, Object> row = new LinkedHashMap<>();
         row.put("operation", op);
         final Object call = op.vendorExtensions.get("decided");
-        final boolean scopes = call instanceof DecidedOperationView
-                && OptionalBlock.isSet(((DecidedOperationView) call).callScopeSummary());
+        final boolean scopes = call instanceof DecidedOperationView decidedOperationView
+                && OptionalBlock.isSet(decidedOperationView.callScopeSummary());
         row.put("scope", scopes ? decorator(op, "scopeSummary") : "none");
         return row;
     }
@@ -326,8 +326,8 @@ final class KotlinClientViews {
     private static List<Map<String, Object>> example(
             Map<String, Object> data, boolean shown, String operation, String group) {
         final Object op = data.get(operation);
-        return shown && op instanceof CodegenOperation
-                ? List.of(call((CodegenOperation) op, data.get(group))) : List.of();
+        return shown && op instanceof CodegenOperation codegenOperation
+                ? List.of(call(codegenOperation, data.get(group))) : List.of();
     }
 
     static Map<String, Object> call(CodegenOperation op, @Nullable Object group) {
@@ -341,8 +341,8 @@ final class KotlinClientViews {
         final Object call = op.vendorExtensions.get("decided");
         final List<Map<String, Object>> arguments = new ArrayList<>();
         final List<Object> options = new ArrayList<>();
-        if (call instanceof DecidedOperationView) {
-            for (final DecidedOperationView.Argument argument : ((DecidedOperationView) call).callSignatureNoServer()) {
+        if (call instanceof DecidedOperationView decidedOperationView) {
+            for (final DecidedOperationView.Argument argument : decidedOperationView.callSignatureNoServer()) {
                 final Map<String, Object> row = new LinkedHashMap<>();
                 row.put("argument", argument);
                 row.put("separator", arguments.isEmpty() ? "" : ", ");

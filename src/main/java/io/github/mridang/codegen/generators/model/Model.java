@@ -118,10 +118,9 @@ public abstract class Model {
 
         @Override
         public boolean equals(Object o) {
-            if (!(o instanceof Field)) {
+            if (!(o instanceof Field f)) {
                 return false;
             }
-            Field f = (Field) o;
             return f.wireName.equals(wireName) && f.type.equals(type) && f.presence == presence
                     && Objects.equals(f.defaultValue, defaultValue) && f.readOnly == readOnly
                     && f.writeOnly == writeOnly && f.deprecated == deprecated && f.doc.equals(doc)
@@ -178,7 +177,7 @@ public abstract class Model {
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof Member && ((Member) o).wireValue.equals(wireValue);
+            return o instanceof Member member && member.wireValue.equals(wireValue);
         }
 
         @Override
@@ -216,10 +215,9 @@ public abstract class Model {
 
         @Override
         public boolean equals(Object o) {
-            if (!(o instanceof Variant)) {
+            if (!(o instanceof Variant v)) {
                 return false;
             }
-            Variant v = (Variant) o;
             return v.wireName.equals(wireName) && Objects.equals(v.discriminatorValue, discriminatorValue)
                     && v.type.equals(type);
         }

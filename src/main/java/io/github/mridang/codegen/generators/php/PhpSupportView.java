@@ -126,15 +126,15 @@ final class PhpSupportView {
     @Nullable
     private Map<String, Object> exampleCall() {
         final Object operation = data.get("exampleOperation");
-        if (!OptionalBlock.isSet(data.get("hasExampleOperation")) || !(operation instanceof CodegenOperation)) {
+        if (!OptionalBlock.isSet(data.get("hasExampleOperation")) || !(operation instanceof CodegenOperation codegenOperation)) {
             return null;
         }
         final Object group = data.get("exampleOperationGroup");
         final Object property = group instanceof Map ? ((Map<?, ?>) group).get("clientPropertyName") : null;
-        final boolean returns = ((CodegenOperation) operation).returnType != null;
+        final boolean returns = codegenOperation.returnType != null;
         final Map<String, Object> call = new HashMap<>();
         call.put("group", Objects.toString(property, ""));
-        call.put("operationId", ((CodegenOperation) operation).operationId);
+        call.put("operationId", codegenOperation.operationId);
         call.put("results", OptionalBlock.when(returns));
         call.put("voids", OptionalBlock.when(!returns));
         return call;
@@ -146,12 +146,12 @@ final class PhpSupportView {
         if (rows instanceof List) {
             for (final Object row : (List<?>) rows) {
                 final Map<?, ?> map = (Map<?, ?>) row;
-                final Object model = map instanceof ModelMap ? ((ModelMap) map).getModel() : map.get("model");
-                final boolean tuple = model instanceof org.openapitools.codegen.CodegenModel
-                        && OptionalBlock.isSet(((org.openapitools.codegen.CodegenModel) model).vendorExtensions.get("isTuple"));
+                final Object model = map instanceof ModelMap modelMap ? modelMap.getModel() : map.get("model");
+                final boolean tuple = model instanceof org.openapitools.codegen.CodegenModel codegenModel
+                        && OptionalBlock.isSet(codegenModel.vendorExtensions.get("isTuple"));
                 if (!tuple) {
-                    out.add(model instanceof org.openapitools.codegen.CodegenModel && map.get("classname") == null
-                            ? ((org.openapitools.codegen.CodegenModel) model).classname
+                    out.add(model instanceof org.openapitools.codegen.CodegenModel codegenModel && map.get("classname") == null
+                            ? codegenModel.classname
                             : String.valueOf(map.get("classname")));
                 }
             }

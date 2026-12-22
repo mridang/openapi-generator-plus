@@ -23,26 +23,24 @@ final class TypePrinter {
 
     /** The printed type, without any presence cell. */
     String text(TypeNode t) {
-        if (t instanceof TypeNode.Scalar) {
-            TypeNode.Scalar s = (TypeNode.Scalar) t;
+        if (t instanceof TypeNode.Scalar s) {
             String unformatted = descriptor.unformattedInteger();
             return s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null
                     ? unformatted : descriptor.scalarText(s.kind());
         }
-        if (t instanceof TypeNode.ListOf) {
-            TypeNode.ListOf l = (TypeNode.ListOf) t;
+        if (t instanceof TypeNode.ListOf l) {
             String set = descriptor.setPattern();
             return (l.unique() && set != null ? set : descriptor.listPattern()).replace(HOLE, text(l.item()));
         }
-        if (t instanceof TypeNode.MapOf) {
-            TypeNode value = ((TypeNode.MapOf) t).value();
-            if (((TypeNode.MapOf) t).freeForm() && descriptor.declaredFreeFormObject() != null) {
+        if (t instanceof TypeNode.MapOf mapOf) {
+            TypeNode value = mapOf.value();
+            if (mapOf.freeForm() && descriptor.declaredFreeFormObject() != null) {
                 return descriptor.declaredFreeFormObject();
             }
             return descriptor.mapPattern().replace(HOLE, text(value));
         }
-        if (t instanceof TypeNode.Tuple) {
-            List<TypeNode> items = ((TypeNode.Tuple) t).items();
+        if (t instanceof TypeNode.Tuple tuple) {
+            List<TypeNode> items = tuple.items();
             String pattern = items.size() == 1 && descriptor.singleTuplePattern() != null
                     ? descriptor.singleTuplePattern() : descriptor.tuplePattern();
             if (pattern == null) {

@@ -29,7 +29,7 @@ public final class PythonModelView {
 
     private boolean decided(Predicate<DecidedModel> question) {
         final Object view = model.vendorExtensions.get("decided");
-        return view instanceof DecidedModel && question.test((DecidedModel) view);
+        return view instanceof DecidedModel decidedModel && question.test(decidedModel);
     }
 
     private boolean when(Predicate<DecidedModel> question) {
@@ -48,7 +48,7 @@ public final class PythonModelView {
     /** The decided model, as the context its file is written in; none when the model was not decided. */
     public List<DecidedModel> decidedModels() {
         final Object view = model.vendorExtensions.get("decided");
-        return view instanceof DecidedModel ? List.of((DecidedModel) view) : List.of();
+        return view instanceof DecidedModel decidedModel ? List.of(decidedModel) : List.of();
     }
 
     public boolean enumFiles() {
@@ -82,7 +82,7 @@ public final class PythonModelView {
     /** The class the model extends, as no item when it extends the SDK's own base. */
     public List<String> parents() {
         final Object view = model.vendorExtensions.get("decided");
-        final String parent = view instanceof DecidedModel ? ((DecidedModel) view).parent() : null;
+        final String parent = view instanceof DecidedModel decidedModel ? decidedModel.parent() : null;
         return OptionalBlock.of(parent == null || parent.isEmpty() ? null : parent);
     }
 
@@ -103,7 +103,7 @@ public final class PythonModelView {
     /** The wire name of the property that tells the variants of the model apart. */
     public String discriminatorName() {
         final Object view = model.vendorExtensions.get("decided");
-        final String name = view instanceof DecidedModel ? ((DecidedModel) view).discriminator() : null;
+        final String name = view instanceof DecidedModel decidedModel ? decidedModel.discriminator() : null;
         return name == null ? "" : name;
     }
 
@@ -123,7 +123,7 @@ public final class PythonModelView {
     /** The members of an enum, each with its documentation line as no item or one. */
     public List<Map<String, Object>> members() {
         final Object view = model.vendorExtensions.get("decided");
-        return view instanceof DecidedModel ? membersOf((DecidedModel) view, memberDoc) : List.of();
+        return view instanceof DecidedModel decidedModel ? membersOf(decidedModel, memberDoc) : List.of();
     }
 
     static List<Map<String, Object>> membersOf(DecidedModel enumeration, UnaryOperator<String> memberDoc) {
@@ -176,13 +176,13 @@ public final class PythonModelView {
     /** The values of the discriminator, each with the variant it names. */
     public List<DecidedModel.Mapping> discriminatorMapping() {
         final Object view = model.vendorExtensions.get("decided");
-        return view instanceof DecidedModel ? ((DecidedModel) view).discriminatorMapping() : List.of();
+        return view instanceof DecidedModel decidedModel ? decidedModel.discriminatorMapping() : List.of();
     }
 
     /** Every mapped value, including those that select a variant which is no model. */
     public List<DecidedModel.Mapping> discriminatorValues() {
         final Object view = model.vendorExtensions.get("decided");
-        return view instanceof DecidedModel ? ((DecidedModel) view).allMapping() : List.of();
+        return view instanceof DecidedModel decidedModel ? decidedModel.allMapping() : List.of();
     }
 
     public boolean mappedUnions() {
@@ -196,7 +196,7 @@ public final class PythonModelView {
     /** The default variant of the discriminator, as no item or one. */
     public List<String> discriminatorDefaults() {
         final Object view = model.vendorExtensions.get("decided");
-        final String value = view instanceof DecidedModel ? ((DecidedModel) view).discriminatorDefault() : null;
+        final String value = view instanceof DecidedModel decidedModel ? decidedModel.discriminatorDefault() : null;
         return OptionalBlock.of(value == null || value.isEmpty() ? null : value);
     }
 
@@ -224,8 +224,8 @@ public final class PythonModelView {
     public List<String> additionalTypes() {
         final Object view = model.vendorExtensions.get("decided");
         return OptionalBlock.of(
-                view instanceof DecidedModel && ((DecidedModel) view).typedAdditionalProperties()
-                        ? String.valueOf(((DecidedModel) view).additionalPropertiesType())
+                view instanceof DecidedModel decidedModel && decidedModel.typedAdditionalProperties()
+                        ? String.valueOf(decidedModel.additionalPropertiesType())
                         : null);
     }
 

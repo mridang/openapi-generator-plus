@@ -94,7 +94,7 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
    */
   @Nullable
   static Object resolve(Object[] views, @Nullable Object key) {
-    if (!(key instanceof String)) {
+    if (!(key instanceof String string)) {
       throw new IllegalArgumentException("a flag is named by a text, not " + key);
     }
     Object found = null;
@@ -105,7 +105,7 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
         keyed = true;
         continue;
       }
-      final Method flag = flagOf(view, (String) key);
+      final Method flag = flagOf(view, string);
       if (flag == null) {
         continue;
       }
@@ -125,7 +125,7 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
         if (view instanceof Function) {
           @SuppressWarnings("unchecked")
           final Function<String, Object> lookup = (Function<String, Object>) view;
-          found = lookup.apply((String) key);
+          found = lookup.apply(string);
           break;
         }
       }

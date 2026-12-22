@@ -42,7 +42,7 @@ public final class ModelId implements Comparable<ModelId> {
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof ModelId && ((ModelId) o).key.equals(key);
+        return o instanceof ModelId modelId && modelId.key.equals(key);
     }
 
     @Override

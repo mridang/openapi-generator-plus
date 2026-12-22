@@ -147,8 +147,8 @@ final class NodeDocumentBlocks {
         final List<Map<String, Object>> first = new ArrayList<>();
         if (!models.isEmpty()) {
             final Object model = ((Map<?, ?>) models.get(0)).get("model");
-            if (model instanceof CodegenModel) {
-                first.add(Map.of("classname", text(((CodegenModel) model).classname)));
+            if (model instanceof CodegenModel codegenModel) {
+                first.add(Map.of("classname", text(codegenModel.classname)));
             }
         }
         data.put("firstModels", first);
@@ -157,10 +157,9 @@ final class NodeDocumentBlocks {
     private List<Map<String, Object>> example(Map<String, Object> data, String flag, String operationKey,
             String groupKey, @Nullable String methodKey) {
         final Object found = data.get(operationKey);
-        if (!on(data.get(flag)) || !(found instanceof CodegenOperation)) {
+        if (!on(data.get(flag)) || !(found instanceof CodegenOperation op)) {
             return List.of();
         }
-        final CodegenOperation op = (CodegenOperation) found;
         final Object group = data.get(groupKey);
         final Map<?, ?> decided = decorators(op);
         final int fields = list(decided.get("requestWrapperFields")).size();

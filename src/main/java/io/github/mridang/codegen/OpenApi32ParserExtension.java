@@ -266,8 +266,8 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         final JsonNode mediaTypes =
                 components == null ? null : components.get("mediaTypes");
         inlineMediaTypes(root, mediaTypes);
-        if (components instanceof ObjectNode) {
-            ((ObjectNode) components).remove("mediaTypes");
+        if (components instanceof ObjectNode objectNode) {
+            objectNode.remove("mediaTypes");
         }
         rewriteMediaTypes(root, false, "#", warnings);
         if (!warnings.isEmpty()) {
@@ -277,10 +277,10 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         final JsonNode tags = root.get("tags");
         if (tags instanceof ArrayNode) {
             for (final JsonNode tag : tags) {
-                if (tag instanceof ObjectNode) {
-                    carry((ObjectNode) tag, "summary", TAG_SUMMARY);
-                    carry((ObjectNode) tag, "parent", TAG_PARENT);
-                    carry((ObjectNode) tag, "kind", TAG_KIND);
+                if (tag instanceof ObjectNode objectNode) {
+                    carry(objectNode, "summary", TAG_SUMMARY);
+                    carry(objectNode, "parent", TAG_PARENT);
+                    carry(objectNode, "kind", TAG_KIND);
                 }
             }
         }
@@ -313,7 +313,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
             return null;
         }
         final Object method = operation.getExtensions().get(OPERATION_METHOD);
-        return method instanceof String ? (String) method : null;
+        return method instanceof String string ? string : null;
     }
 
     /**
@@ -351,9 +351,9 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
             // that reference has its operations copied above. Keeping relocated copies here would
             // repeat each operationId and key them by a name the reader rejects, so they are dropped.
             for (final JsonNode item : pathItems) {
-                if (item instanceof ObjectNode) {
-                    ((ObjectNode) item).remove("query");
-                    ((ObjectNode) item).remove("additionalOperations");
+                if (item instanceof ObjectNode objectNode) {
+                    objectNode.remove("query");
+                    objectNode.remove("additionalOperations");
                 }
             }
         }
@@ -409,7 +409,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         }
         final JsonNode target = pathItems.get(
                 ref.asText().substring(prefix.length()).replace("~1", "/").replace("~0", "~"));
-        return target instanceof ObjectNode ? (ObjectNode) target : null;
+        return target instanceof ObjectNode objectNode ? objectNode : null;
     }
 
     private static String refPointer(final ObjectNode item) {
@@ -424,8 +424,8 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
             final ObjectNode item, final String pointer, final ArrayNode warnings) {
         final Map<String, ObjectNode> extras = new java.util.LinkedHashMap<>();
         final JsonNode query = item.get("query");
-        if (query instanceof ObjectNode) {
-            extras.put("QUERY", ((ObjectNode) query).deepCopy());
+        if (query instanceof ObjectNode objectNode) {
+            extras.put("QUERY", objectNode.deepCopy());
         }
         final JsonNode additional = item.get("additionalOperations");
         if (additional instanceof ObjectNode) {
@@ -488,13 +488,12 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
             }
             return;
         }
-        if (!(node instanceof ObjectNode)) {
+        if (!(node instanceof ObjectNode object)) {
             return;
         }
-        final ObjectNode object = (ObjectNode) node;
         final JsonNode prefix = object.get("prefixItems");
-        if (prefix instanceof ArrayNode && !prefix.isEmpty()) {
-            tupleToObject(object, (ArrayNode) prefix);
+        if (prefix instanceof ArrayNode arrayNode && !prefix.isEmpty()) {
+            tupleToObject(object, arrayNode);
         }
         for (final Map.Entry<String, JsonNode> field : object.properties()) {
             if (!VALUE_KEYWORDS.contains(field.getKey())) {
@@ -525,8 +524,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         final JsonNode type = schema.get("type");
         if (type == null || (type instanceof TextNode && "array".equals(type.asText()))) {
             schema.put("type", "object");
-        } else if (type instanceof ArrayNode) {
-            final ArrayNode types = (ArrayNode) type;
+        } else if (type instanceof ArrayNode types) {
             for (int i = 0; i < types.size(); i++) {
                 if ("array".equals(types.get(i).asText())) {
                     types.set(i, TextNode.valueOf("object"));
@@ -557,7 +555,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         final JsonNode components = root.get("components");
         final JsonNode parameters = components == null ? null : components.get("parameters");
         final Set<String> unsupported = new java.util.HashSet<>();
-        if (parameters instanceof ObjectNode) {
+        if (parameters instanceof ObjectNode objectNode) {
             final Iterator<Map.Entry<String, JsonNode>> named = parameters.properties().iterator();
             while (named.hasNext()) {
                 final Map.Entry<String, JsonNode> entry = named.next();
@@ -568,7 +566,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
                 }
             }
             for (final String ref : unsupported) {
-                ((ObjectNode) parameters).remove(
+                objectNode.remove(
                         ref.substring("#/components/parameters/".length())
                                 .replace("~1", "/").replace("~0", "~"));
             }
@@ -615,17 +613,16 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
     /** Rewrites the querystring parameters of one list and drops the ones that are left out. */
     private static void rewriteParameterList(@Nullable final JsonNode list, final String pointer,
             final Set<String> unsupported, final ArrayNode warnings) {
-        if (!(list instanceof ArrayNode)) {
+        if (!(list instanceof ArrayNode array)) {
             return;
         }
-        final ArrayNode array = (ArrayNode) list;
         for (int i = array.size() - 1; i >= 0; i--) {
             final JsonNode parameter = array.get(i);
             final JsonNode ref = parameter.get("$ref");
             if (ref != null && ref.isTextual() && unsupported.contains(ref.asText())) {
                 array.remove(i);
-            } else if (parameter instanceof ObjectNode
-                    && !rewriteQueryString((ObjectNode) parameter, pointer + "/" + i, warnings)) {
+            } else if (parameter instanceof ObjectNode objectNode
+                    && !rewriteQueryString(objectNode, pointer + "/" + i, warnings)) {
                 array.remove(i);
             }
         }
@@ -717,8 +714,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
      * fetches the document's own references.
      */
     private static void resolveReferences(final JsonNode node, final URI base) {
-        if (node instanceof ObjectNode) {
-            final ObjectNode object = (ObjectNode) node;
+        if (node instanceof ObjectNode object) {
             final JsonNode ref = object.get("$ref");
             if (ref != null && ref.isTextual() && !ref.asText().startsWith("#")) {
                 final String resolved = resolveReference(ref.asText(), base);
@@ -758,18 +754,17 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
 
     /** Replaces every reference to a reusable Media Type Object with a copy of it. */
     private static void inlineMediaTypes(final JsonNode node, @Nullable final JsonNode mediaTypes) {
-        if (node instanceof ObjectNode) {
+        if (node instanceof ObjectNode objectNode) {
             final Iterator<Map.Entry<String, JsonNode>> fields = node.properties().iterator();
             final List<Map.Entry<String, JsonNode>> entries = new ArrayList<>();
             fields.forEachRemaining(entries::add);
             for (final Map.Entry<String, JsonNode> entry : entries) {
                 final JsonNode target = mediaTypeTarget(entry.getValue(), mediaTypes, 0);
                 if (target != null) {
-                    ((ObjectNode) node).set(entry.getKey(), target.deepCopy());
+                    objectNode.set(entry.getKey(), target.deepCopy());
                 }
             }
-        } else if (node instanceof ArrayNode) {
-            final ArrayNode array = (ArrayNode) node;
+        } else if (node instanceof ArrayNode array) {
             for (int i = 0; i < array.size(); i++) {
                 final JsonNode target = mediaTypeTarget(array.get(i), mediaTypes, 0);
                 if (target != null) {
@@ -809,8 +804,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
     private static void rewriteMediaTypes(
             final JsonNode node, final boolean nameKeyed, final String pointer,
             final ArrayNode warnings) {
-        if (node instanceof ObjectNode) {
-            final ObjectNode object = (ObjectNode) node;
+        if (node instanceof ObjectNode object) {
             if (!nameKeyed) {
                 final JsonNode content = object.get("content");
                 if (content instanceof ObjectNode) {
@@ -824,8 +818,8 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
                     }
                 }
                 final JsonNode examples = object.get("examples");
-                if (examples instanceof ObjectNode && !object.has("content")) {
-                    rewriteExamples((ObjectNode) examples, false);
+                if (examples instanceof ObjectNode objectNode && !object.has("content")) {
+                    rewriteExamples(objectNode, false);
                 }
             }
             final Iterator<Map.Entry<String, JsonNode>> fields = object.properties().iterator();
@@ -863,8 +857,8 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         rewritePositionalEncoding(mediaType, object, pointer, warnings);
         rewriteNestedEncoding(mediaType, object, pointer, warnings);
         final JsonNode examples = object.get("examples");
-        if (examples instanceof ObjectNode) {
-            rewriteExamples((ObjectNode) examples, isJson(mediaType));
+        if (examples instanceof ObjectNode objectNode) {
+            rewriteExamples(objectNode, isJson(mediaType));
         }
     }
 
@@ -915,8 +909,8 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
             parts.add(item);
         }
         for (final JsonNode part : parts) {
-            if (part instanceof ObjectNode && hasNestedKeywords((ObjectNode) part)) {
-                rewriteOnePart((ObjectNode) part, pointer, warnings);
+            if (part instanceof ObjectNode objectNode && hasNestedKeywords(objectNode)) {
+                rewriteOnePart(objectNode, pointer, warnings);
             }
         }
     }
@@ -964,7 +958,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         if (item != null) {
             inner.add(item);
         }
-        return inner.stream().anyMatch(child -> child instanceof ObjectNode && hasNestedKeywords((ObjectNode) child));
+        return inner.stream().anyMatch(child -> child instanceof ObjectNode objectNode && hasNestedKeywords(objectNode));
     }
 
     private static boolean isMultipart(final String mediaType) {
@@ -988,8 +982,8 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         final Iterator<Map.Entry<String, JsonNode>> entries = examples.properties().iterator();
         while (entries.hasNext()) {
             final JsonNode example = entries.next().getValue();
-            if (example instanceof ObjectNode) {
-                rewriteExample((ObjectNode) example, json);
+            if (example instanceof ObjectNode objectNode) {
+                rewriteExample(objectNode, json);
             }
         }
     }
@@ -1047,8 +1041,8 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
     private static void carryNames(@Nullable final JsonNode servers) {
         if (servers instanceof ArrayNode) {
             for (final JsonNode server : servers) {
-                if (server instanceof ObjectNode) {
-                    carry((ObjectNode) server, "name", SERVER_NAME);
+                if (server instanceof ObjectNode objectNode) {
+                    carry(objectNode, "name", SERVER_NAME);
                 }
             }
         }
@@ -1076,8 +1070,8 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
     private static void dropSummaries(@Nullable final JsonNode responses) {
         if (responses instanceof ObjectNode) {
             for (final JsonNode response : responses) {
-                if (response instanceof ObjectNode && !response.has("$ref")) {
-                    ((ObjectNode) response).remove("summary");
+                if (response instanceof ObjectNode objectNode && !response.has("$ref")) {
+                    objectNode.remove("summary");
                 }
             }
         }

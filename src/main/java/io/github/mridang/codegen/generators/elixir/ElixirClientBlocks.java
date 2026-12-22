@@ -184,14 +184,13 @@ public final class ElixirClientBlocks {
         row.put("optionsClassName", Objects.toString(decorators.get("optionsClassName"), ""));
         final Object decided = op.vendorExtensions.get("decided");
         final List<Map<String, Object>> arguments = new ArrayList<>();
-        if (decided instanceof DecidedOperationView) {
-            final DecidedOperationView view = (DecidedOperationView) decided;
+        if (decided instanceof DecidedOperationView view) {
             final boolean optionsRequired = isSet(view.opOptionsParamRequired());
             for (final Object item : list(view.opSignatureArgsNoServer())) {
                 final Map<String, Object> argument = map(item);
                 final Object slot = argument.get("decidedSlot");
                 final DecidedArgumentSlot kind =
-                        slot instanceof DecidedArgumentSlot ? (DecidedArgumentSlot) slot : null;
+                        slot instanceof DecidedArgumentSlot decidedArgumentSlot ? decidedArgumentSlot : null;
                 final String name = Objects.toString(argument.get("paramName"), "");
                 final StringBuilder text = new StringBuilder();
                 if (kind != null && kind.slotPath()) {
@@ -215,8 +214,8 @@ public final class ElixirClientBlocks {
 
     private List<Map<String, Object>> callOf(String operationKey, String groupKey) {
         final Object operation = data.get(operationKey);
-        return operation instanceof CodegenOperation
-                ? List.of(call((CodegenOperation) operation, map(data.get(groupKey))))
+        return operation instanceof CodegenOperation codegenOperation
+                ? List.of(call(codegenOperation, map(data.get(groupKey))))
                 : Collections.emptyList();
     }
 
@@ -264,10 +263,9 @@ public final class ElixirClientBlocks {
             return Collections.emptyList();
         }
         final Object model = map(models.get(0)).get("model");
-        if (!(model instanceof CodegenModel) || isSet(((CodegenModel) model).vendorExtensions.get("isTuple"))) {
+        if (!(model instanceof CodegenModel first) || isSet(first.vendorExtensions.get("isTuple"))) {
             return Collections.emptyList();
         }
-        final CodegenModel first = (CodegenModel) model;
         final Map<String, Object> row = new HashMap<>();
         row.put("classname", first.classname);
         row.put("exFirstVars", first.vars.isEmpty()

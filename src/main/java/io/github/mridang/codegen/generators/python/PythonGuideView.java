@@ -184,8 +184,8 @@ public final class PythonGuideView {
         row.put("pyPathParams", OptionalBlock.when(operation.getHasPathParams()));
         final List<DecidedOperationView.Argument> options = new ArrayList<>();
         final Object call = operation.vendorExtensions.get("decided");
-        if (call instanceof DecidedOperationView) {
-            for (final DecidedOperationView.Argument argument : ((DecidedOperationView) call).callSignature()) {
+        if (call instanceof DecidedOperationView decidedOperationView) {
+            for (final DecidedOperationView.Argument argument : decidedOperationView.callSignature()) {
                 if (argument.argOptions()) {
                     options.add(argument);
                 }

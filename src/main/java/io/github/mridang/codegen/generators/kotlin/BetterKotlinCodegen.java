@@ -1195,13 +1195,13 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final Object decided = modelMap.getModel().vendorExtensions.get("decided");
-                if (decided instanceof DecidedModel) {
-                    modelsMap.setImports(planModelImports((DecidedModel) decided).libraries().stream()
+                if (decided instanceof DecidedModel decidedModel) {
+                    modelsMap.setImports(planModelImports(decidedModel).libraries().stream()
                             .filter(path -> !path.startsWith("kotlin.collections."))
                             .map(path -> Map.of("import", path.replace("{base}", runtimePackage())))
                             .collect(Collectors.toList()));
                     modelsMap.put("kotlinModels", List.of(new KotlinModelViews(docText()::comment, docText()::line)
-                            .model(modelMap.getModel(), (DecidedModel) decided)));
+                            .model(modelMap.getModel(), decidedModel)));
                 }
             }
         }
@@ -1244,9 +1244,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
      */
     static void spellRequest(CodegenOperation op, String classname) {
         final Object view = op.vendorExtensions.get("decided");
-        final boolean passed = view instanceof DecidedOperationView
-                && OptionalBlock.isSet(((DecidedOperationView) view).callHasOptions())
-                && OptionalBlock.isSet(((DecidedOperationView) view).callOptionsRequired());
+        final boolean passed = view instanceof DecidedOperationView decidedOperationView
+                && OptionalBlock.isSet(decidedOperationView.callHasOptions())
+                && OptionalBlock.isSet(decidedOperationView.callOptionsRequired());
         op.vendorExtensions.put("kotlinOptionsAccess", passed ? "." : "?.");
         op.vendorExtensions.put("ktRequest", KotlinRequestViews.of(op, classname));
     }
@@ -1258,10 +1258,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
      */
     void viewCall(CodegenOperation op) {
         final Object found = op.vendorExtensions.get("decided");
-        if (!(found instanceof DecidedOperationView)) {
+        if (!(found instanceof DecidedOperationView call)) {
             return;
         }
-        final DecidedOperationView call = (DecidedOperationView) found;
         final Object decorators = op.vendorExtensions.get("op");
         final Map<?, ?> view = decorators instanceof Map ? (Map<?, ?>) decorators : Map.of();
         op.vendorExtensions.put("kotlinBodyArgument", bodyArgument(op));

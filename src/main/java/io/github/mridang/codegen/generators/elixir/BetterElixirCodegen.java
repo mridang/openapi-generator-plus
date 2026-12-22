@@ -128,8 +128,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
     private static boolean optionsRequired(CodegenOperation op) {
         final Object view = op.vendorExtensions.get("decided");
-        return view instanceof DecidedOperationView
-                && Boolean.TRUE.equals(((DecidedOperationView) view).opOptionsParamRequired());
+        return view instanceof DecidedOperationView decidedOperationView
+                && Boolean.TRUE.equals(decidedOperationView.opOptionsParamRequired());
     }
 
     private ElixirOperationBlocks operationBlocks(CodegenOperation op, DecidedOperation decided) {
@@ -304,10 +304,9 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
      */
     static Map<String, String> parameterText(CodegenParameter param, String moduleName) {
         final Object view = param.vendorExtensions.get("decided");
-        if (!(view instanceof DecidedParameter)) {
+        if (!(view instanceof DecidedParameter decided)) {
             return Map.of();
         }
-        final DecidedParameter decided = (DecidedParameter) view;
         final Object wire = param.vendorExtensions.get("wireLiteral");
         final String values = moduleName + ".ValueSerializer";
         final String option = "options." + param.paramName;

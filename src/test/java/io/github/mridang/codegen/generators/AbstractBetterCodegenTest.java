@@ -2025,7 +2025,7 @@ class AbstractBetterCodegenTest {
       nullableValues.setAdditionalProperties(new StringSchema().nullable(true));
       final CodegenModel nullableModel = codegen.fromModel("Nullable", nullableValues);
       final Object nullableNode = nullableModel.vendorExtensions.get("additionalPropertiesValue");
-      assertTrue(nullableNode instanceof CodegenProperty && ((CodegenProperty) nullableNode).isNullable,
+      assertTrue(nullableNode instanceof CodegenProperty codegenProperty && codegenProperty.isNullable,
           language);
       for (final String name : List.of("Untyped", "Empty")) {
         final CodegenModel free = codegen.fromModel(name, name.equals("Empty") ? empty : untyped);

@@ -273,7 +273,7 @@ public final class ElixirOperationBlocks {
         if (!isSet(body)) {
             return null;
         }
-        return body instanceof CodegenParameter ? (CodegenParameter) body : op.bodyParam;
+        return body instanceof CodegenParameter codegenParameter ? codegenParameter : op.bodyParam;
     }
 
     public boolean formBodies() {
@@ -399,7 +399,7 @@ public final class ElixirOperationBlocks {
         final List<CodegenParameter> files = new ArrayList<>();
         for (final CodegenParameter param : op.formParams) {
             final Object decided = param.vendorExtensions.get("decided");
-            if (decided instanceof DecidedParameter && ((DecidedParameter) decided).paramFile() && !param.isArray) {
+            if (decided instanceof DecidedParameter decidedParameter && decidedParameter.paramFile() && !param.isArray) {
                 files.add(param);
             }
         }
@@ -777,8 +777,8 @@ public final class ElixirOperationBlocks {
         /** One item unless nil is a value the parameter may hold. */
         public List<Boolean> exValueChecks() {
             final Object view = param.vendorExtensions.get("decided");
-            final boolean nullable = param.isQueryParam && view instanceof DecidedParameter
-                    && ((DecidedParameter) view).queryRequiredNullable();
+            final boolean nullable = param.isQueryParam && view instanceof DecidedParameter decidedParameter
+                    && decidedParameter.queryRequiredNullable();
             return OptionalBlock.when(!nullable);
         }
     }

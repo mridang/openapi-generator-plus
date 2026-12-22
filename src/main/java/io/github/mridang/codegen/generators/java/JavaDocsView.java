@@ -206,12 +206,12 @@ public final class JavaDocsView {
 
     private List<Map<String, Object>> example(String flag, String operationKey, String groupKey) {
         final Object found = value(operationKey);
-        if (!OptionalBlock.isSet(value(flag)) || !(found instanceof CodegenOperation)) {
+        if (!OptionalBlock.isSet(value(flag)) || !(found instanceof CodegenOperation codegenOperation)) {
             return List.of();
         }
         final Object group = value(groupKey);
         final Object property = group instanceof Map ? ((Map<?, ?>) group).get("clientPropertyName") : null;
-        return List.of(snippet((CodegenOperation) found, property));
+        return List.of(snippet(codegenOperation, property));
     }
 
 
