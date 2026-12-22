@@ -1669,6 +1669,8 @@ module Petstore::Client
       # <tt>{"memoId":"m1","text":"Restock</tt> on <tt>Friday"}</tt>
       # Request body example: A memo kept as a file
       # https://example.com/memos/m1.json
+      # Request body example: A memo that names C:\users\Nina and */*
+      # C:\users\Nina\*/*
       # Response 200 example: A short memo
       # <tt>{"memoId":"m1","text":"Restock</tt> on <tt>Friday"}</tt>
       # @return [Memo]

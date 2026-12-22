@@ -65,13 +65,13 @@ pub trait {{serverTypeName}} {
 
 /// Valid values for the {{name}} server variable in {{serverTypeName}}.
 #[derive(Debug, Clone)]
-pub enum {{serverTypeName}}{{enumTypeName}} {
+pub enum {{serverEnumTypeName}} {
 {{#enumValues}}
     {{name}},
 {{/enumValues}}
 }
 
-impl {{serverTypeName}}{{enumTypeName}} {
+impl {{serverEnumTypeName}} {
     pub fn as_str(&self) -> &str {
         match self {
 {{#enumValues}}
@@ -86,13 +86,13 @@ impl {{serverTypeName}}{{enumTypeName}} {
 
 /// {{{docLine}}}
 #[derive(Debug, Clone)]
-pub struct {{serverTypeName}}{{variantName}} {
+pub struct {{serverVariantTypeName}} {
 {{#serverVariables}}
     pub {{snakeName}}: {{{variableType}}},
 {{/serverVariables}}
 }
 
-impl {{serverTypeName}} for {{serverTypeName}}{{variantName}} {
+impl {{serverTypeName}} for {{serverVariantTypeName}} {
     fn get_url(&self) -> String {
 {{#serverVariables}}{{#opening}}
         crate::server_configuration::expand_placeholders(
@@ -187,16 +187,18 @@ impl {{classname}} {
     /// returns once the response headers have arrived, and a status that is not a
     /// success raises the usual typed error. There is no buffered form of this
     /// operation.
-{{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
-{{/vendorExtensions.rust.when.deprecations}}
 {{#vendorExtensions.rust.externalDocs}}
     /// See <{{{url}}}> {{{descriptionLine}}}
 {{/vendorExtensions.rust.externalDocs}}
 {{#vendorExtensions.rust.parameterDocs}}
     /// * `{{paramName}}`: {{{descriptionDoc}}}
 {{/vendorExtensions.rust.parameterDocs}}
-{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.optionsDoc}}}{{/vendorExtensions.decided.opSignatureArgs}}    /// * `stream_options`: the stream settings, or `None` for the defaults.
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.optionsDoc}}
+    {{{.}}}
+{{/decidedSlot.slotLines.optionsDoc}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+    /// * `stream_options`: the stream settings, or `None` for the defaults.
 {{#vendorExtensions.rust.when.opHasOperationExamples}}
     ///
 {{/vendorExtensions.rust.when.opHasOperationExamples}}
@@ -215,15 +217,48 @@ impl {{classname}} {
 {{#vendorExtensions.decided.opExposedExtensions}}
     /// Extension {{{name}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
+{{#vendorExtensions.rust.when.deprecations}}
+    #[deprecated(note = "This operation is deprecated.")]
+{{/vendorExtensions.rust.when.deprecations}}
     pub async fn {{vendorExtensions.op.streamMethodName}}(
-        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareServer}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
         stream_options: Option<&StreamOptions>,
     ) -> Result<{{{returnType}}}, crate::Error> {
-        self.{{vendorExtensions.op.helperName}}_invoke({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        self.{{vendorExtensions.op.helperName}}_invoke(
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forward}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forward}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardServer}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardOptions}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
             {{{vendorExtensions.rust.contentTypeArgument}}}
             stream_options,
@@ -246,9 +281,6 @@ impl {{classname}} {
 {{#vendorExtensions.rust.responseSummaries}}
     /// {{{.}}}
 {{/vendorExtensions.rust.responseSummaries}}
-{{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
-{{/vendorExtensions.rust.when.deprecations}}
 {{#vendorExtensions.rust.externalDocs}}
     /// See <{{{url}}}> {{{descriptionLine}}}
 {{/vendorExtensions.rust.externalDocs}}
@@ -296,14 +328,47 @@ impl {{classname}} {
 {{#vendorExtensions.decided.opExposedExtensions}}
     /// Extension {{{name}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
+{{#vendorExtensions.rust.when.deprecations}}
+    #[deprecated(note = "This operation is deprecated.")]
+{{/vendorExtensions.rust.when.deprecations}}
     pub async fn {{operationId}}(
-        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareServer}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
     ) -> Result<{{{vendorExtensions.rust.resultPayload}}}, crate::Error> {
-        let result = self.{{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        let result = self.{{vendorExtensions.op.httpInfoName}}(
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forward}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forward}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardServer}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardOptions}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
             request_content_type,
@@ -334,10 +399,25 @@ impl {{classname}} {
 
     /// Performs the {{operationId}} operation and returns the full API result.
 {{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
 {{/vendorExtensions.rust.when.deprecations}}
     pub async fn {{vendorExtensions.op.httpInfoName}}(
-        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareServer}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
@@ -347,7 +427,22 @@ impl {{classname}} {
          * otherwise sends the default. The default request content-type,
          * {{{vendorExtensions.op.effectiveConsumesComment}}}, is the default
          * {{{vendorExtensions.rust.defaultContentTypeClause}}}
-        self.{{vendorExtensions.op.helperName}}_invoke({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        self.{{vendorExtensions.op.helperName}}_invoke(
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forward}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forward}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardServer}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardOptions}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
             {{{vendorExtensions.rust.contentTypeArgument}}}
 {{#vendorExtensions.rust.when.urlPagedFlag}}
@@ -365,7 +460,22 @@ impl {{classname}} {
     /// first declared content-type (or `application/octet-stream` for a
     /// media range) is sent.
     async fn {{vendorExtensions.op.helperName}}_invoke(
-        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareServer}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
         request_content_type: Option<&str>,
 {{#vendorExtensions.rust.when.urlPagedFlag}}
@@ -414,7 +524,7 @@ impl {{classname}} {
         }
 {{/vendorExtensions.rust.when.multipleConsumes}}
         let request_content_type = request_content_type.unwrap_or("{{{vendorExtensions.op.effectiveConsumes}}}");
-{{#vendorExtensions.rust.when.opAuthMethods}}
+{{#vendorExtensions.rust.when.callNamesSchemes}}
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
@@ -426,16 +536,11 @@ impl {{classname}} {
         let credential = self.base.authenticator_for_scoped_alternatives(&[{{#vendorExtensions.rust.securityAlternatives}}&[{{#schemes}}"{{schemeId}}"{{{separator}}}{{/schemes}}]{{{separator}}}{{/vendorExtensions.rust.securityAlternatives}}], &[{{#schemes}}("{{{schemeLiteral}}}", &[{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]){{{separator}}}{{/schemes}}]);
 {{/vendorExtensions.op.scopedCalls}}
         let auth: Option<&dyn Authenticator> = credential.as_deref();
-{{/vendorExtensions.rust.when.opAuthMethods}}
+{{/vendorExtensions.rust.when.callNamesSchemes}}
 {{#pathParams}}
 {{#vendorExtensions.rust.when.requiredString}}
         if {{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}"))));
-        }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if {{paramName}} == "." || {{paramName}} == ".." {
-            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Path parameter '{}' must not be '.' or '..'", "{{{vendorExtensions.wireLiteral}}}"))));
         }
 {{/vendorExtensions.rust.when.requiredString}}
 {{/pathParams}}
@@ -473,6 +578,7 @@ impl {{classname}} {
             "{{style}}",
             {{isExplode}},
         ) {
+            value_serializer::reject_dot_segment("{{{vendorExtensions.wireLiteral}}}", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -511,21 +617,25 @@ impl {{classname}} {
             if let Some(ref val) = opts.{{paramName}} {
 {{/vendorExtensions.rust.when.optionalFlag}}
 {{#vendorExtensions.rust.when.arrayFlag}}
-{{{vendorExtensions.decided.paramText.valueIndent}}}        let items: Vec<String> = {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(object_serializer::stringify).collect();
+        let items: Vec<String> = {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(object_serializer::stringify).collect();
 {{/vendorExtensions.rust.when.arrayFlag}}
-{{{vendorExtensions.decided.paramText.valueIndent}}}        if let Some(serialized) = value_serializer::serialize_styled(
-{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.wireLiteral}}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            {{#vendorExtensions.rust.when.arrayFlag}}None,
-{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
-{{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/vendorExtensions.rust.when.singleFlag}}
-{{{vendorExtensions.decided.paramText.valueIndent}}}            "query",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.decided.schemaTag}}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.rust.collectionFormat}}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{style}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            {{isExplode}},
-{{{vendorExtensions.decided.paramText.valueIndent}}}        ) {
-{{{vendorExtensions.decided.paramText.valueIndent}}}            value_serializer::push_serialized_query(&mut query_params, "{{{vendorExtensions.wireLiteral}}}", serialized, {{vendorExtensions.decided.allowReserved}});
-{{{vendorExtensions.decided.paramText.valueIndent}}}        }{{{vendorExtensions.decided.paramText.valueClose}}}
+        if let Some(serialized) = value_serializer::serialize_styled(
+            "{{{vendorExtensions.wireLiteral}}}",
+            {{#vendorExtensions.rust.when.arrayFlag}}None,
+            Some(&items),{{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
+            None,{{/vendorExtensions.rust.when.singleFlag}}
+            "query",
+            "{{{vendorExtensions.decided.schemaTag}}}",
+            "{{{vendorExtensions.rust.collectionFormat}}}",
+            "{{style}}",
+            {{isExplode}},
+        ) {
+            value_serializer::push_serialized_query(&mut query_params, "{{{vendorExtensions.wireLiteral}}}", serialized, {{vendorExtensions.decided.allowReserved}});
+        }
+{{#vendorExtensions.decided.paramLines.optionalGuard}}
+            }
+        }
+{{/vendorExtensions.decided.paramLines.optionalGuard}}
 {{/vendorExtensions.decided.when.queryStyledAllowEmpty}}
 {{#vendorExtensions.rust.when.requiredDeepObject}}
         /* Required deepObject query parameter: a missing Options is rejected. */
@@ -636,36 +746,48 @@ impl {{classname}} {
             if let Some(ref val) = opts.{{paramName}} {
 {{/vendorExtensions.rust.when.optionalFlag}}
 {{#vendorExtensions.rust.when.arrayFlag}}
-{{{vendorExtensions.decided.paramText.valueIndent}}}        let items: Vec<String> = {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(object_serializer::stringify).collect();
-{{{vendorExtensions.decided.paramText.valueIndent}}}        value_serializer::push_styled_query(
-{{{vendorExtensions.decided.paramText.valueIndent}}}            &mut query_params,
-{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.wireLiteral}}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            None,
-{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),
-{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.rust.collectionFormat}}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{style}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            {{isExplode}},
-{{{vendorExtensions.decided.paramText.valueIndent}}}            {{vendorExtensions.decided.allowReserved}},
-{{{vendorExtensions.decided.paramText.valueIndent}}}        );{{{vendorExtensions.decided.paramText.valueClose}}}
+        let items: Vec<String> = {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(object_serializer::stringify).collect();
+        value_serializer::push_styled_query(
+            &mut query_params,
+            "{{{vendorExtensions.wireLiteral}}}",
+            None,
+            Some(&items),
+            "{{{vendorExtensions.rust.collectionFormat}}}",
+            "{{style}}",
+            {{isExplode}},
+            {{vendorExtensions.decided.allowReserved}},
+        );
+{{#vendorExtensions.decided.paramLines.optionalGuard}}
+            }
+        }
+{{/vendorExtensions.decided.paramLines.optionalGuard}}
 {{/vendorExtensions.rust.when.arrayFlag}}
 {{#vendorExtensions.rust.when.singleFlag}}
-{{{vendorExtensions.decided.paramText.objectPairsNote}}}{{{vendorExtensions.decided.paramText.valueIndent}}}        let object_pairs = object_serializer::object_query_pairs({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?;
-{{{vendorExtensions.decided.paramText.valueIndent}}}        if let Some(pairs) = object_pairs {
-{{{vendorExtensions.decided.paramText.valueIndent}}}            for (k, v) in pairs {
-{{{vendorExtensions.decided.paramText.valueIndent}}}                query_params.push((k, v, {{vendorExtensions.decided.allowReserved}}));
-{{{vendorExtensions.decided.paramText.valueIndent}}}            }
-{{{vendorExtensions.decided.paramText.valueIndent}}}        } else {
-{{{vendorExtensions.decided.paramText.valueIndent}}}            value_serializer::push_styled_query(
-{{{vendorExtensions.decided.paramText.valueIndent}}}                &mut query_params,
-{{{vendorExtensions.decided.paramText.valueIndent}}}                "{{{vendorExtensions.wireLiteral}}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}                Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
-{{{vendorExtensions.decided.paramText.valueIndent}}}                None,
-{{{vendorExtensions.decided.paramText.valueIndent}}}                "{{{vendorExtensions.rust.collectionFormat}}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}                "{{style}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}                {{isExplode}},
-{{{vendorExtensions.decided.paramText.valueIndent}}}                {{vendorExtensions.decided.allowReserved}},
-{{{vendorExtensions.decided.paramText.valueIndent}}}            );
-{{{vendorExtensions.decided.paramText.valueIndent}}}        }{{{vendorExtensions.decided.paramText.valueClose}}}
+{{#vendorExtensions.decided.paramLines.objectPairsNote}}
+        /* An object-valued parameter in form style with explode=true becomes one
+         * `name=value` pair per property, in declaration order (D47). */
+{{/vendorExtensions.decided.paramLines.objectPairsNote}}
+        let object_pairs = object_serializer::object_query_pairs({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?;
+        if let Some(pairs) = object_pairs {
+            for (k, v) in pairs {
+                query_params.push((k, v, {{vendorExtensions.decided.allowReserved}}));
+            }
+        } else {
+            value_serializer::push_styled_query(
+                &mut query_params,
+                "{{{vendorExtensions.wireLiteral}}}",
+                Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
+                None,
+                "{{{vendorExtensions.rust.collectionFormat}}}",
+                "{{style}}",
+                {{isExplode}},
+                {{vendorExtensions.decided.allowReserved}},
+            );
+        }
+{{#vendorExtensions.decided.paramLines.optionalGuard}}
+            }
+        }
+{{/vendorExtensions.decided.paramLines.optionalGuard}}
 {{/vendorExtensions.rust.when.singleFlag}}
 {{/vendorExtensions.decided.when.queryStyled}}
 {{/queryParams}}
@@ -689,25 +811,33 @@ impl {{classname}} {
             if let Some(ref val) = opts.{{paramName}} {
 {{/vendorExtensions.rust.when.optionalFlag}}
 {{#vendorExtensions.decided.when.queryContent}}
-{{{vendorExtensions.decided.paramText.valueIndent}}}        header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?);{{{vendorExtensions.decided.paramText.valueClose}}}
+        header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?);
+{{#vendorExtensions.decided.paramLines.optionalGuard}}
+            }
+        }
+{{/vendorExtensions.decided.paramLines.optionalGuard}}
 {{/vendorExtensions.decided.when.queryContent}}
 {{#vendorExtensions.decided.unless.queryContent}}
 {{#vendorExtensions.rust.when.arrayFlag}}
-{{{vendorExtensions.decided.paramText.valueIndent}}}        let items: Vec<String> = {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(object_serializer::stringify).collect();
+        let items: Vec<String> = {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(object_serializer::stringify).collect();
 {{/vendorExtensions.rust.when.arrayFlag}}
-{{{vendorExtensions.decided.paramText.valueIndent}}}        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
-{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.wireLiteral}}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            {{#vendorExtensions.rust.when.arrayFlag}}None,
-{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
-{{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/vendorExtensions.rust.when.singleFlag}}
-{{{vendorExtensions.decided.paramText.valueIndent}}}            "header",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.decided.schemaTag}}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            "",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{style}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            {{isExplode}},
-{{{vendorExtensions.decided.paramText.valueIndent}}}        ) {
-{{{vendorExtensions.decided.paramText.valueIndent}}}            header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), v);
-{{{vendorExtensions.decided.paramText.valueIndent}}}        }{{{vendorExtensions.decided.paramText.valueClose}}}
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "{{{vendorExtensions.wireLiteral}}}",
+            {{#vendorExtensions.rust.when.arrayFlag}}None,
+            Some(&items),{{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
+            None,{{/vendorExtensions.rust.when.singleFlag}}
+            "header",
+            "{{{vendorExtensions.decided.schemaTag}}}",
+            "",
+            "{{style}}",
+            {{isExplode}},
+        ) {
+            header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), v);
+        }
+{{#vendorExtensions.decided.paramLines.optionalGuard}}
+            }
+        }
+{{/vendorExtensions.decided.paramLines.optionalGuard}}
 {{/vendorExtensions.decided.unless.queryContent}}
 {{/headerParams}}
 {{#vendorExtensions.rust.when.getHasCookieParams}}
@@ -761,7 +891,7 @@ impl {{classname}} {
             });
             if !cookie_value_valid {
                 return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!(
-                    "Cookie value for '{}' contains characters forbidden by RFC 6265",
+                    "Cookie value for '{}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
                     "{{{vendorExtensions.wireLiteral}}}"
                 ))));
             }
@@ -807,7 +937,7 @@ impl {{classname}} {
                     });
                     if !cookie_value_valid {
                         return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!(
-                            "Cookie value for '{}' contains characters forbidden by RFC 6265",
+                            "Cookie value for '{}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
                             "{{{vendorExtensions.wireLiteral}}}"
                         ))));
                     }
@@ -851,7 +981,13 @@ impl {{classname}} {
         if let Some(opts) = options {
 {{/vendorExtensions.rust.unless.opRequiredMultipartBody}}
 {{#formParams}}
-{{{vendorExtensions.decided.paramText.partOpen}}}multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{{vendorExtensions.rust.partEncoderOpener}}}{{{vendorExtensions.rust.partValueExpression}}}{{{vendorExtensions.rust.partTail}}}));{{{vendorExtensions.decided.paramText.partClose}}}
+{{#vendorExtensions.decided.paramLines.optionalGuard}}
+            if let Some(ref val) = {{{.}}} {
+{{/vendorExtensions.decided.paramLines.optionalGuard}}
+            multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{{vendorExtensions.rust.partEncoderOpener}}}{{{vendorExtensions.rust.partValueExpression}}}{{{vendorExtensions.rust.partTail}}}));
+{{#vendorExtensions.decided.paramLines.optionalGuard}}
+            }
+{{/vendorExtensions.decided.paramLines.optionalGuard}}
 {{/formParams}}
 {{#vendorExtensions.rust.unless.opRequiredMultipartBody}}
         }
@@ -999,7 +1135,7 @@ impl {{classname}} {
 {{/vendorExtensions.rust.when.urlPagedFlag}}
         let ordered_multipart = {{{vendorExtensions.rust.orderedMultipart}}};
         let {{{vendorExtensions.rust.paramsBinding}}} = InvokeApiParams {
-            operation: "{{classname}}.{{operationId}}",
+            operation: "{{vendorExtensions.op.callName}}",
             method: "{{httpMethod}}",
             path: &path,
             operation_id: "{{{vendorExtensions.decided.opIdLiteral}}}",
@@ -1024,12 +1160,12 @@ impl {{classname}} {
 {{#vendorExtensions.rust.unless.opHasErrorSchemaResponses}}
             error_schemas: &[],
 {{/vendorExtensions.rust.unless.opHasErrorSchemaResponses}}
-{{#vendorExtensions.rust.when.opAuthMethods}}
+{{#vendorExtensions.rust.when.callNamesSchemes}}
             /* Secured operation: pass the resolved per-call authenticator (or
              * None for no override, which lets BaseApi fall back to the
              * client-level authenticator). */
             auth,
-{{/vendorExtensions.rust.when.opAuthMethods}}
+{{/vendorExtensions.rust.when.callNamesSchemes}}
 {{#vendorExtensions.rust.when.securityNone}}
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). Pass the no-auth
@@ -1039,8 +1175,9 @@ impl {{classname}} {
             auth: Some(crate::api::base_api::no_auth_sentinel()),
 {{/vendorExtensions.rust.when.securityNone}}
 {{#vendorExtensions.rust.when.securityInherited}}
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
+            /* This operation names no scheme the client can hold a credential
+             * for; pass None so BaseApi falls back to the client-level
+             * authenticator. */
             auth: None,
 {{/vendorExtensions.rust.when.securityInherited}}
         };
@@ -1070,12 +1207,12 @@ impl {{classname}} {
         self.base
             .invoke_api_for_sse::<{{{vendorExtensions.op.streamItem}}}>(
                 params,
-{{#vendorExtensions.rust.when.opAuthMethods}}
+{{#vendorExtensions.rust.when.callNamesSchemes}}
                 credential.clone(),
-{{/vendorExtensions.rust.when.opAuthMethods}}
-{{#vendorExtensions.rust.unless.opAuthMethods}}
+{{/vendorExtensions.rust.when.callNamesSchemes}}
+{{#vendorExtensions.rust.unless.callNamesSchemes}}
                 None,
-{{/vendorExtensions.rust.unless.opAuthMethods}}
+{{/vendorExtensions.rust.unless.callNamesSchemes}}
                 stream_options,
                 {{{rustApi.terminatorArgument}}},
                 {{{vendorExtensions.rust.untypedStreamFlag}}},
@@ -1136,16 +1273,31 @@ impl {{classname}} {
     /// The page after each one is the URL that its body names, followed only within the origin of the client.
 {{/vendorExtensions.rust.when.pagingBody}}
 {{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
 {{/vendorExtensions.rust.when.deprecations}}
     pub fn {{vendorExtensions.op.pagesMethodName}}(
-        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
     ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{{vendorExtensions.rust.paginatorPageKey}}}, {{{returnType}}}> {
-        let api = self.clone();{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.baseOptionsLine}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        let api = self.clone();
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.baseOptionsLine}}
+        {{{.}}}
+{{/decidedSlot.slotLines.baseOptionsLine}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.rust.when.multipleConsumes}}
         let request_content_type: Option<String> = request_content_type.map(str::to_string);
 {{/vendorExtensions.rust.when.multipleConsumes}}
@@ -1153,7 +1305,12 @@ impl {{classname}} {
         Paginator::of_cursor(
             base_options.as_ref().and_then(|options| options.{{vendorExtensions.op.pagination.requestParamName}}{{{vendorExtensions.rust.cursorCloneSuffix}}}),
             move |cursor: Option<{{{vendorExtensions.op.pagination.cursorType}}}>| -> PageFuture<{{{returnType}}}> {
-                let api = api.clone();{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.cloneLine}}}{{/vendorExtensions.decided.opSignatureArgs}}
+                let api = api.clone();
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.cloneLine}}
+                {{{.}}}
+{{/decidedSlot.slotLines.cloneLine}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.rust.when.multipleConsumes}}
                 let request_content_type = request_content_type.clone();
 {{/vendorExtensions.rust.when.multipleConsumes}}
@@ -1169,7 +1326,12 @@ impl {{classname}} {
                 }
 {{/vendorExtensions.rust.requiredOptionsSlots}}
                 Box::pin(async move {
-                    api.{{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardPage}}}{{/vendorExtensions.decided.opSignatureArgs}}
+                    api.{{vendorExtensions.op.httpInfoName}}(
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardPage}}
+                        {{{.}}}
+{{/decidedSlot.slotLines.forwardPage}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
                         request_content_type.as_deref(),
@@ -1204,12 +1366,27 @@ impl {{classname}} {
         Paginator::{{{vendorExtensions.rust.paginatorConstructor}}}(
             self.base.base_url().to_string(),
             move |page_url: Option<String>| -> PageFuture<{{{returnType}}}> {
-                let api = api.clone();{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.cloneLine}}}{{/vendorExtensions.decided.opSignatureArgs}}
+                let api = api.clone();
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.cloneLine}}
+                {{{.}}}
+{{/decidedSlot.slotLines.cloneLine}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.rust.when.multipleConsumes}}
                 let request_content_type = request_content_type.clone();
 {{/vendorExtensions.rust.when.multipleConsumes}}
-{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageOptionsLine}}}{{/vendorExtensions.decided.opSignatureArgs}}                Box::pin(async move {
-                    api.{{vendorExtensions.op.helperName}}_invoke({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardPage}}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.pageOptionsLine}}
+                {{{.}}}
+{{/decidedSlot.slotLines.pageOptionsLine}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+                Box::pin(async move {
+                    api.{{vendorExtensions.op.helperName}}_invoke(
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardPage}}
+                        {{{.}}}
+{{/decidedSlot.slotLines.forwardPage}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
                         request_content_type.as_deref(),
@@ -1241,17 +1418,32 @@ impl {{classname}} {
 }
 
 /// The contract of [`{{classname}}`]: every operation of the {{baseName}} API group and its
-/// `_with_http_info` variant. Depend on it (`fn f<A: {{classname}}Trait>(api: &A)`) to substitute a
+/// `_with_http_info` variant. Depend on it (`fn f<A: {{apiInterfaceName}}>(api: &A)`) to substitute a
 /// hand-written fake in your own tests. The futures are not required to be `Send`, because the
 /// per-operation server traits are not.
-pub trait {{classname}}Trait {
+pub trait {{apiInterfaceName}} {
 {{#operation}}
 {{#vendorExtensions.rust.when.opStreamOnly}}
 {{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.streamMethodName}}(
-        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareServer}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
@@ -1261,20 +1453,50 @@ pub trait {{classname}}Trait {
 {{/vendorExtensions.rust.when.opStreamOnly}}
 {{#vendorExtensions.rust.unless.opStreamOnly}}
 {{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{operationId}}(
-        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareServer}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
     ) -> impl Future<Output = Result<{{{vendorExtensions.rust.resultPayload}}}, crate::Error>>;
 {{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.httpInfoName}}(
-        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareServer}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
@@ -1282,10 +1504,20 @@ pub trait {{classname}}Trait {
     ) -> impl Future<Output = Result<ApiResult<{{{vendorExtensions.rust.resultPayload}}}>, crate::Error>>;
 {{#vendorExtensions.rust.when.opHasPagesMethod}}
 {{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.pagesMethodName}}(
-        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
@@ -1296,14 +1528,29 @@ pub trait {{classname}}Trait {
 {{/operation}}
 }
 
-impl {{classname}}Trait for {{classname}} {
+impl {{apiInterfaceName}} for {{classname}} {
 {{#operation}}
 {{#vendorExtensions.rust.when.opStreamOnly}}
 {{#vendorExtensions.rust.when.deprecations}}
     #[allow(deprecated)]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.streamMethodName}}(
-        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareServer}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
@@ -1311,7 +1558,22 @@ impl {{classname}}Trait for {{classname}} {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<{{{returnType}}}, crate::Error>> {
         {{classname}}::{{vendorExtensions.op.streamMethodName}}(
-            self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+            self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forward}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forward}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardServer}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardOptions}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
             request_content_type,
@@ -1325,14 +1587,44 @@ impl {{classname}}Trait for {{classname}} {
     #[allow(deprecated)]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{operationId}}(
-        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareServer}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
     ) -> impl Future<Output = Result<{{{vendorExtensions.rust.resultPayload}}}, crate::Error>> {
         {{classname}}::{{operationId}}(
-            self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+            self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forward}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forward}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardServer}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardOptions}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
             request_content_type,
@@ -1344,14 +1636,44 @@ impl {{classname}}Trait for {{classname}} {
     #[allow(deprecated)]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.httpInfoName}}(
-        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareServer}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
     ) -> impl Future<Output = Result<ApiResult<{{{vendorExtensions.rust.resultPayload}}}>, crate::Error>> {
         {{classname}}::{{vendorExtensions.op.httpInfoName}}(
-            self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+            self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forward}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forward}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardServer}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardOptions}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
             request_content_type,
@@ -1364,14 +1686,34 @@ impl {{classname}}Trait for {{classname}} {
     #[allow(deprecated)]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.pagesMethodName}}(
-        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
     ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{{vendorExtensions.rust.paginatorPageKey}}}, {{{returnType}}}> {
         {{classname}}::{{vendorExtensions.op.pagesMethodName}}(
-            self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+            self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forward}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forward}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardOptions}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
             request_content_type,

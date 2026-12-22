@@ -210,13 +210,13 @@ class RustOperationViewTest {
 
     @Test
     void theAuthenticationLines() {
-        assertEquals(YES, view.unless().getOrDefault("opAuthMethods", List.of()));
+        assertEquals(YES, view.unless().getOrDefault("callNamesSchemes", List.of()));
         assertEquals(YES, view.when().getOrDefault("securityInherited", java.util.List.of()));
         decisions.put("securityNone", true);
         assertEquals(YES, view.when().getOrDefault("securityNone", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("securityInherited", java.util.List.of()));
-        op.hasAuthMethods = true;
-        assertEquals(YES, view.when().getOrDefault("opAuthMethods", List.of()));
+        decisions.put("hasSecuritySchemes", true);
+        assertEquals(YES, view.when().getOrDefault("callNamesSchemes", List.of()));
         assertEquals(NO, view.when().getOrDefault("securityNone", java.util.List.of()));
     }
 

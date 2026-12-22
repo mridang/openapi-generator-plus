@@ -366,6 +366,7 @@ loop vendorExtensions.go.streamMethods
 loop vendorExtensions.go.fixedContentTypes
 loop vendorExtensions.op.scopedCalls
 loop scopes
+loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 loop vendorExtensions.go.secretFields
@@ -374,6 +375,11 @@ template go/secret_string.mustache
 template go/test/secret_string_test.mustache
 loop vendorExtensions.go.orderedTable
 loop vendorExtensions.go.checkedParts
+loop decidedSlot.slotLines.pageBase
+loop decidedSlot.slotLines.pageDoc
+loop fieldLines.maskNullable
+loop fieldLines.maskPointer
+loop fieldLines.maskValue
 loop vendorExtensions.decided.queryStrings
 loop forms
 loop reserved

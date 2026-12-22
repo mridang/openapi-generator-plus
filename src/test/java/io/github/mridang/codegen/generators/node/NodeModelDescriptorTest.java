@@ -312,7 +312,7 @@ class NodeModelDescriptorTest {
     void aDateTimeFieldNeedsTheTypeAndTransformDecorators() {
         List<String> uses = usesOf(Map.of("Pet",
                 ModelFixtures.object(Map.of("born", ModelFixtures.string("date-time")))), "Pet");
-        assertEquals(List.of("Expose", "Type Transform"), uses);
+        assertEquals(List.of("Expose", "Type Transform isDateTime"), uses);
     }
 
     @Test

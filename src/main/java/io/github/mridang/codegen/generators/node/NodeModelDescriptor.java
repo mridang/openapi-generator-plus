@@ -80,7 +80,7 @@ public final class NodeModelDescriptor {
             uses.add("Transform decodeWithSource ObjectSerializer");
         }
         if (s.time()) {
-            uses.add("Transform");
+            uses.add("Transform parsePlainTime");
         }
         if (s.duration()) {
             uses.add("Transform durationFromProtoJson durationToProtoJson isTemporalValue");
@@ -92,7 +92,7 @@ public final class NodeModelDescriptor {
             uses.add("Transform");
         }
         if (s.dateTime()) {
-            uses.add("Type Transform");
+            uses.add("Type Transform isDateTime");
         }
         if (s.union()) {
             uses.add("Transform ObjectSerializer");
@@ -106,7 +106,7 @@ public final class NodeModelDescriptor {
                 uses.add("Transform decodeBase64 encodeBase64");
             }
             if (item.dateTime()) {
-                uses.add("Type");
+                uses.add("Type Transform isDateTime");
             }
             if (item.union()) {
                 uses.add("Transform ObjectSerializer");
@@ -126,6 +126,9 @@ public final class NodeModelDescriptor {
     }
 
     private static void checks(final Shape s, final java.util.List<String> uses) {
+        if (s.arity() > 0 || (s.list() && s.item() != null && s.item().arity() > 0)) {
+            uses.add("checkTuple");
+        }
         if (s.decimalNumber() || s.decimalString()) {
             uses.add("Decimal");
         }
@@ -359,12 +362,15 @@ public final class NodeModelDescriptor {
             .importFor("decodePlainNumberArray", "../object-serializer.js#decodePlainNumberArray")
             .importFor("decodeStringDecimal", "../object-serializer.js#decodeStringDecimal")
             .importFor("decodeWithSource", "../object-serializer.js#decodeWithSource")
+            .importFor("isDateTime", "../object-serializer.js#isDateTime")
+            .importFor("parsePlainTime", "../object-serializer.js#parsePlainTime")
             .importFor("durationFromProtoJson", "../object-serializer.js#durationFromProtoJson")
             .importFor("durationToProtoJson", "../object-serializer.js#durationToProtoJson")
             .importFor("encodeBase64", "../object-serializer.js#encodeBase64")
             .importFor("isIpv4Address", "../object-serializer.js#isIpv4Address")
             .importFor("isIpv6Address", "../object-serializer.js#isIpv6Address")
             .importFor("isTemporalValue", "../object-serializer.js#isTemporalValue")
+            .importFor("checkTuple", "../object-serializer.js#checkTuple")
             .importFor("plainDate", "../object-serializer.js#plainDate")
             .importFor("reattachAdditionalProperties", "../object-serializer.js#reattachAdditionalProperties")
             .generatedImportLine("import { {name} } from './{file}.js';")
@@ -401,6 +407,6 @@ public final class NodeModelDescriptor {
                 .rule("decode", "asIs", "(x: unknown) => x as %{type}")
                 .rule("decode", "object", "%{ref}")
                 .rule("decode", "union", "%{ref}")
-                .rule("decode", "", "\n");
+                .rule("decode", "", "");
     }
 }

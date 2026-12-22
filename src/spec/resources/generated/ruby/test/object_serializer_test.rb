@@ -258,8 +258,18 @@ describe Petstore::Client::ObjectSerializer do
 
     # bhv: serializationobject011
     it 'a date time that is not RFC 3339 is rejected' do
-      ['2024-01-01T10:00:00', '01/02/2024 10:00', 'tomorrow', '10:00', '1700000000', '2024-01-01'].each_case do |text|
-        _ { Petstore::Client::ObjectSerializer.deserialize(JSON.generate(text), 'Time') }
+      [
+        '2024-01-01T10:00:00', '2024-01-02', '01/02/2024 10:00', 'tomorrow',
+        '10:00', '1700000000', '2024-02-30T03:04:05Z', '2024-01-02T24:00:00Z',
+        '2016-12-31T23:59:60Z', '2024-01-02T03:04Z', '2024-01-02T03:04:05+0100', '2024-01-02T03:04:05+01',
+        '2024-01-02T03:04:05+25:00', '2024-01-02 03:04:05Z', '2024-01-02T03:04:05,123Z', '-2024-01-02T03:04:05Z',
+        ' 2024-01-02T03:04:05Z', '2024-01-02T03:04:05Z\n'
+      ].each_case do |text|
+        single = "{\"shipDate\":\"#{text}\"}"
+        _ { Petstore::Client::ObjectSerializer.deserialize(single, 'Order') }
+          .must_raise(Petstore::Client::Errors::SerializationException)
+        list = "{\"stamps\":[\"#{text}\"]}"
+        _ { Petstore::Client::ObjectSerializer.deserialize(list, 'Defaults') }
           .must_raise(Petstore::Client::Errors::SerializationException)
       end
     end
@@ -2096,6 +2106,15 @@ describe Petstore::Client::ObjectSerializer do
   # carried as a plain array and returns unchanged.
   describe 'prefixItems tuple property' do
     # bhv: serializationobject012
+    it 'a tuple property with a missing or an extra or a mistyped item is refused' do
+      ['[1.5,2.5]', '[1.5,2.5,"x",true]', '["a",2.5,"x"]'].each do |location|
+        json = %({"name":"x","photoUrls":[],"location":#{location}})
+        _(proc { Petstore::Client::ObjectSerializer.deserialize(json, 'Pet') })
+          .must_raise(Petstore::Client::Errors::SerializationException)
+      end
+    end
+
+    # bhv: serializationobject012
     it 'a tuple of prefix items keeps its mixed items in order' do
       json = '{"name":"Rex","photoUrls":["u"],"location":[1.5,2.5,"depot"]}'
       pet = Petstore::Client::ObjectSerializer.deserialize(json, 'Pet')
@@ -3256,12 +3275,70 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
     _(Petstore::Client::ObjectSerializer.serialize(1.0)).must_equal('1.0')
   end
 
+  # bhv: serializationobject401
+  it 'a date value that is not an exact YYYY MM DD calendar day is rejected' do
+    [
+      '2024-02-30', '2024-1-5', '2024-01-15T10:00:00Z', '20240115',
+      'monday', '15', '-2024-01-15', '2024-01-15\n'
+    ].each_case do |text|
+      single = "{\"since\":\"#{text}\"}"
+      _ { Petstore::Client::ObjectSerializer.deserialize(single, 'NativeValues') }.must_raise(Petstore::Client::Errors::SerializationException)
+      list = "{\"dates\":[\"#{text}\"]}"
+      _ { Petstore::Client::ObjectSerializer.deserialize(list, 'Defaults') }.must_raise(Petstore::Client::Errors::SerializationException)
+    end
+  end
+
+  # bhv: serialization132
+  it 'a time value that is not an exact HH MM SS time of day is rejected' do
+    [
+      '10:30', 'noon', '24:00:00', '10:30:60',
+      '10:30:00Z', '2024-01-15T10:30:00Z', '10:30:00,5', '10:30:00\n'
+    ].each_case do |text|
+      json = "{\"cutoff\":\"#{text}\"}"
+      _ { Petstore::Client::ObjectSerializer.deserialize(json, 'EdgeCases') }.must_raise(Petstore::Client::Errors::SerializationException)
+    end
+  end
+
+  # bhv: serialization133
+  it 'a trailing line feed is not accepted after a byte uuid duration or uri value' do
+    {
+      '{"thumbnail":"AQID\n"}' => 'PetPassport',
+      '{"trackingId":"0d0c4d0e-3b1c-4a7e-9d5a-2f6f0c9b1a11\n"}' => 'Order',
+      '{"wait":"3s\n"}' => 'NativeValues',
+      '{"homepage":"https://example.com/a\n"}' => 'NativeValues'
+    }.each do |json, model|
+      _ { Petstore::Client::ObjectSerializer.deserialize(json, model) }.must_raise(Petstore::Client::Errors::SerializationException)
+    end
+  end
+
+  # bhv: serialization134
+  it 'a duration with a tenth fraction digit or with a fraction at the protobuf bound is rejected' do
+    [
+      '1.2345678901s', '315576000000.000000001s', '-315576000000.000000001s'
+    ].each_case do |text|
+      json = "{\"wait\":\"#{text}\"}"
+      _ { Petstore::Client::ObjectSerializer.deserialize(json, 'NativeValues') }.must_raise(Petstore::Client::Errors::SerializationException)
+    end
+  end
+
   # bhv: serialization039
   it 'a date time is read from any RFC 3339 spelling to the same instant whatever its offset' do
     zulu = Petstore::Client::ObjectSerializer.deserialize('"2024-01-02T03:04:05.123456Z"', 'Time')
     offset = Petstore::Client::ObjectSerializer.deserialize('"2024-01-02T04:04:05.123456+01:00"', 'Time')
 
     _(offset).must_equal(zulu)
+
+    whole = Time.utc(2024, 1, 2, 3, 4, 5)
+    [
+      '2024-01-02T03:04:05Z', '2024-01-02t03:04:05z', '2024-01-02T03:04:05-00:00', '2024-01-02T04:04:05+01:00'
+    ].each_case do |text|
+      _(Petstore::Client::ObjectSerializer.deserialize(JSON.generate(text), 'Time')).must_equal(whole)
+    end
+    [
+      '2024-01-02T03:04:05.5Z', '2024-01-02T03:04:05.500000000Z', '2024-01-02T03:04:05.5000000001Z'
+    ].each_case do |text|
+      _(Petstore::Client::ObjectSerializer.deserialize(JSON.generate(text), 'Time').round(3)).must_equal(whole + Rational(1, 2))
+    end
   end
 
   # bhv: serialization043

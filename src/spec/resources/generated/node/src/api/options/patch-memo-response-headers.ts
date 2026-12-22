@@ -1,5 +1,6 @@
 import { SerializationException } from "../../errors/serialization-exception.js";
 
+import { isDateTime } from "../../object-serializer.js";
 import type { ResponseHeaders } from "../../response-headers.js";
 
 /**
@@ -11,7 +12,10 @@ export class PatchMemoResponseHeaders {
    * # A line that starts with a hash mark, which a comment reads as a marker.
    * A line that closes *\/ early, and one that holds """ triple quotes. */
   readonly xRevision: number | undefined;
-  /** The labels of the memo */
+  /**
+   * The labels of the memo
+   * Example: ["C:\\users\\Nina","*\/*"]
+   */
   readonly xLabels: Array<string> | undefined;
   /**
    * Whether the memo is archived
@@ -104,14 +108,8 @@ function parseDateTimeHeader(
   kind: string,
   value: string,
 ): Date {
-  const date = new Date(value);
-  if (
-    !/^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/.test(
-      value,
-    ) ||
-    Number.isNaN(date.getTime())
-  ) {
+  if (!isDateTime(value)) {
     throw invalidHeader(wireName, kind, value);
   }
-  return date;
+  return new Date(value);
 }

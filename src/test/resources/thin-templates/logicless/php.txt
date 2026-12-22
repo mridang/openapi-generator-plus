@@ -537,6 +537,7 @@ loop voids
 loop wires
 loop writeOnlys
 loop writtenNullTables
+loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template php/secret_string.mustache
@@ -545,6 +546,7 @@ template php/tests/SecretStringTest.mustache
 template php/ordered_parts.mustache
 loop vendorExtensions.phpView.orderedTable
 loop valuesBlock
+loop composerExtras
 loop vendorExtensions.decided.queryStrings
 loop forms
 loop reserved

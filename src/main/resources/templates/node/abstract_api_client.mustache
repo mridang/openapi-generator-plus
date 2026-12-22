@@ -2146,44 +2146,15 @@ export abstract class AbstractApiClient implements ApiClient {
   }
 
   /**
-   * Map common file extensions to their canonical MIME types for use
-   * as the per-part `Content-Type` in multipart uploads.
-   * Falls back to `application/octet-stream` when the extension
-   * is unknown.
+   * The media type of a multipart file part, by the extension of its name.
+   * Every SDK carries the same table and asks neither the platform nor a
+   * package, so a name has one type on every host.
    */
-  private static readonly EXTENSION_MIME_TYPES: Record<string, string> = {
-    'png': 'image/png',
-    'jpg': 'image/jpeg',
-    'jpeg': 'image/jpeg',
-    'gif': 'image/gif',
-    'webp': 'image/webp',
-    'bmp': 'image/bmp',
-    'svg': 'image/svg+xml',
-    'tif': 'image/tiff',
-    'tiff': 'image/tiff',
-    'ico': 'image/x-icon',
-    'pdf': 'application/pdf',
-    'json': 'application/json',
-    'xml': 'application/xml',
-    'zip': 'application/zip',
-    'gz': 'application/gzip',
-    'tar': 'application/x-tar',
-    'txt': 'text/plain',
-    'csv': 'text/csv',
-    'html': 'text/html',
-    'htm': 'text/html',
-    'css': 'text/css',
-    'js': 'application/javascript',
-    'mp3': 'audio/mpeg',
-    'wav': 'audio/wav',
-    'mp4': 'video/mp4',
-    'webm': 'video/webm',
-    'mov': 'video/quicktime',
-    'doc': 'application/msword',
-    'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    'xls': 'application/vnd.ms-excel',
-    'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-  };
+  private static readonly EXTENSION_MIME_TYPES: ReadonlyMap<string, string> = new Map([
+{{#fileMediaTypes}}
+    ['{{extension}}', '{{{mediaType}}}'],
+{{/fileMediaTypes}}
+  ]);
 
   /**
    * Look up the MIME type for the given filename based on its extension.
@@ -2197,7 +2168,7 @@ export abstract class AbstractApiClient implements ApiClient {
       return 'application/octet-stream';
     }
     const ext = filename.substring(dot + 1).toLowerCase();
-    return AbstractApiClient.EXTENSION_MIME_TYPES[ext] ?? 'application/octet-stream';
+    return AbstractApiClient.EXTENSION_MIME_TYPES.get(ext) ?? 'application/octet-stream';
   }
 
   /**

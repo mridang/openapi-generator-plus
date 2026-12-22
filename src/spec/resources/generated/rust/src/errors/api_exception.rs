@@ -57,7 +57,7 @@ fn parse_error_body(body: Option<&str>) -> Option<serde_json::Value> {
 /// serializer, surfacing the SDK's `SerializationException` (never
 /// `serde_json::Error`) on failure. Returns `Ok(None)` when there is no body to
 /// parse.
-fn deserialize_error_body<T: serde::de::DeserializeOwned>(
+fn deserialize_error_body<T: serde::de::DeserializeOwned + 'static>(
     body: Option<&str>,
 ) -> Result<Option<T>, SerializationException> {
     match body {
@@ -448,7 +448,7 @@ impl ApiException {
     /// not carry a response body (e.g. transport-level failures, or the server
     /// emitted no payload), and `Err` when the body is present but cannot be
     /// parsed into `T`.
-    pub fn typed_error_body<T: serde::de::DeserializeOwned>(
+    pub fn typed_error_body<T: serde::de::DeserializeOwned + 'static>(
         &self,
     ) -> Result<Option<T>, SerializationException> {
         deserialize_error_body(self.response_body.as_deref())
@@ -717,7 +717,7 @@ impl ApiErrorFields {
     }
 
     /// Convenience: deserialize the response body into `T`.
-    pub fn typed_error_body<T: serde::de::DeserializeOwned>(
+    pub fn typed_error_body<T: serde::de::DeserializeOwned + 'static>(
         &self,
     ) -> Result<Option<T>, SerializationException> {
         deserialize_error_body(self.response_body.as_deref())

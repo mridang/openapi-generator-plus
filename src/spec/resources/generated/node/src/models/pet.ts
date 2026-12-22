@@ -13,6 +13,7 @@ import { Tag } from "./tag.js";
 import { Expose, Transform, Type } from "class-transformer";
 import { Decimal, Email, URI } from "../brand.js";
 import {
+  checkTuple,
   decodeInt64Field,
   decodePlainNumber,
   reattachAdditionalProperties,
@@ -354,6 +355,9 @@ export class Pet {
           );
         }
       }
+    }
+    if (this.location != null) {
+      checkTuple(this.location, GeoPoint, "location");
     }
     if (this.status != null) {
       const statusValues = Object.values(PetStatusEnum);

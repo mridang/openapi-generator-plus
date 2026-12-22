@@ -18,7 +18,7 @@ from petstore_client.transport_options import _validated_call_headers
 
 @dataclass(frozen=True)
 class GetOrderByTrackingIdOptions:
-    """Options for the get_order_by_tracking_id operation.
+    r"""Options for the get_order_by_tracking_id operation.
 
     Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a

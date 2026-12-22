@@ -22,7 +22,30 @@ import java.util.TreeMap;
  */
 public final class EnvVarNames {
 
+    /**
+     * The template key of each variable that an authenticator built without a scheme reads, with
+     * the credential field it holds.
+     */
+    static final Map<String, String> CREDENTIAL_KEYS = Map.of(
+            "envApiKeyVariable", "API_KEY",
+            "envUsernameVariable", "USERNAME",
+            "envPasswordVariable", "PASSWORD",
+            "envClientIdVariable", "CLIENT_ID",
+            "envClientSecretVariable", "CLIENT_SECRET",
+            "envRedirectUriVariable", "REDIRECT_URI");
+
     private EnvVarNames() {}
+
+    /**
+     * The variable of one credential field that belongs to no scheme: {@code {prefix}_{field}}.
+     *
+     * @param prefix the prefix from {@link #prefix(String)}
+     * @param field the credential field in upper snake case
+     * @return the variable name
+     */
+    static String variable(String prefix, String field) {
+        return prefix + "_" + field;
+    }
 
     /**
      * Folds text to upper snake case made only of {@code A-Z}, {@code 0-9} and {@code _}: a

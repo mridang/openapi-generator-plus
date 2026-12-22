@@ -6,7 +6,7 @@ use std::future::Future;
 
 use raw_server::RawServer;
 use {{packageName}}::{{clientClassName}};
-use {{packageName}}::{{clientClassName}}Trait;
+use {{packageName}}::{{clientInterfaceName}};
 use {{packageName}}::ApiResult;
 {{#decided.clientWhen.hasBodySourceOperation}}
 use {{packageName}}::BodySource;
@@ -530,9 +530,9 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     let client = {{clientClassName}}::new(Box::new(authenticator), None);
 
 {{#rustClient.groups}}
-    fn is_{{clientPropertyName}}_group<T: {{classname}}Trait>(_: &T) {}
+    fn is_{{clientPropertyName}}_group<T: {{apiInterfaceName}}>(_: &T) {}
     is_{{clientPropertyName}}_group(&client.{{clientPropertyName}});
-    let ({{clientPropertyName}}_listed, _) = read_group("src/api/{{classFilename}}.rs", "{{classname}}Trait");
+    let ({{clientPropertyName}}_listed, _) = read_group("src/api/{{classFilename}}.rs", "{{apiInterfaceName}}");
 {{#operation}}
 {{#vendorExtensions.rust.when.opStreamOnly}}
     assert!({{clientPropertyName}}_listed.contains(&"{{vendorExtensions.op.streamMethodName}}".to_string()));
@@ -556,16 +556,16 @@ fn the_readme_has_a_testing_your_code_section_that_names_the_interfaces_and_show
         None => rest,
     };
 {{#rustClient.firstGroups}}
-    assert!(section.contains("{{classname}}Trait"), "the section names the group interface");
+    assert!(section.contains("{{apiInterfaceName}}"), "the section names the group interface");
 {{/rustClient.firstGroups}}
-    assert!(section.contains("{{clientClassName}}Trait"), "the section names the client interface");
+    assert!(section.contains("{{clientInterfaceName}}"), "the section names the client interface");
 }
 
 #[test]
 /* bhv: mocking002 */
 fn the_group_interface_lists_exactly_the_public_operations_of_the_group_class() {
 {{#rustClient.groups}}
-    let (listed, declared) = read_group("src/api/{{classFilename}}.rs", "{{classname}}Trait");
+    let (listed, declared) = read_group("src/api/{{classFilename}}.rs", "{{apiInterfaceName}}");
     let mut listed = listed;
     let mut declared = declared;
     listed.sort();
@@ -574,7 +574,7 @@ fn the_group_interface_lists_exactly_the_public_operations_of_the_group_class() 
 {{/rustClient.groups}}
 }
 
-fn exposes_every_group_and_closes<C: {{clientClassName}}Trait>(client: &C) -> bool {
+fn exposes_every_group_and_closes<C: {{clientInterfaceName}}>(client: &C) -> bool {
 {{#rustClient.groups}}
     let _ = client.{{clientPropertyName}}();
 {{/rustClient.groups}}
@@ -598,7 +598,7 @@ struct FakeClient {
 {{/rustClient.groups}}
 }
 
-impl {{clientClassName}}Trait for FakeClient {
+impl {{clientInterfaceName}} for FakeClient {
 {{#rustClient.groups}}
     type {{clientAccessorSuffix}} = Fake{{classname}};
 {{/rustClient.groups}}

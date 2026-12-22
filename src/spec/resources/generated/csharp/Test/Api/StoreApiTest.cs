@@ -495,6 +495,16 @@ public class StoreApiTest
         await api.SearchStoreAsync(new SearchStoreOptions { Labels = [] });
 
         Assert.Equal("", client.Url!.Query);
+
+        var pets = new PetApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
+        _ = await Record.ExceptionAsync(() =>
+            pets.ListPetsAfterAsync(new ListPetsAfterOptions { StartingAfter = null })
+        );
+        Assert.Equal("", client.Url!.Query);
+        _ = await Record.ExceptionAsync(() =>
+            pets.ListPetsAfterAsync(new ListPetsAfterOptions { StartingAfter = "" })
+        );
+        Assert.Equal("?starting_after=", client.Url!.Query);
     }
 
     private sealed class RequestCapturingApiClient : IApiClient

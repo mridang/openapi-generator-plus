@@ -63,7 +63,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         "www-authenticate",
         "x-api-key",
         "x-internal-key",
-        "x-legacy-key",
+        "x-legacy'n&key",
     };
 
     /* A header is dropped on a cross-origin hop when it is in the fixed set or
@@ -2655,44 +2655,63 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <summary>
-    /// Maps a filename to a MIME type using a small extension lookup table.
-    /// Falls back to <c>application/octet-stream</c> for unknown or absent
-    /// extensions.
+    /// The media type of a multipart file part, from the extension of its name. Every
+    /// SDK carries the same table and asks neither the platform nor a library, so a
+    /// name has one type on every host.
     /// </summary>
     /// <param name="filename">The filename (or field name treated as filename).</param>
-    /// <returns>The inferred MIME type, never null.</returns>
-    private static string GetMimeType(string filename)
+    /// <returns><c>application/octet-stream</c> for a missing or unknown extension.</returns>
+    internal static string GetMimeType(string filename)
     {
-        if (string.IsNullOrEmpty(filename))
+        int dot = filename.LastIndexOf('.');
+        return (dot < 0 ? string.Empty : filename[(dot + 1)..].ToUpperInvariant()) switch
         {
-            return "application/octet-stream";
-        }
-        string ext = System.IO.Path.GetExtension(filename);
-        return (ext ?? string.Empty).ToUpperInvariant() switch
-        {
-            ".PNG" => "image/png",
-            ".JPG" or ".JPEG" => "image/jpeg",
-            ".GIF" => "image/gif",
-            ".WEBP" => "image/webp",
-            ".BMP" => "image/bmp",
-            ".SVG" => "image/svg+xml",
-            ".TIFF" or ".TIF" => "image/tiff",
-            ".PDF" => "application/pdf",
-            ".ZIP" => "application/zip",
-            ".GZ" => "application/gzip",
-            ".TAR" => "application/x-tar",
-            ".JSON" => "application/json",
-            ".XML" => "application/xml",
-            ".HTML" or ".HTM" => "text/html",
-            ".CSS" => "text/css",
-            ".JS" => "application/javascript",
-            ".TXT" => "text/plain",
-            ".CSV" => "text/csv",
-            ".MP3" => "audio/mpeg",
-            ".MP4" => "video/mp4",
-            ".WEBM" => "video/webm",
-            ".WAV" => "audio/wav",
-            ".OGG" => "audio/ogg",
+            "PNG" => "image/png",
+            "JPG" => "image/jpeg",
+            "JPEG" => "image/jpeg",
+            "GIF" => "image/gif",
+            "WEBP" => "image/webp",
+            "AVIF" => "image/avif",
+            "HEIC" => "image/heic",
+            "BMP" => "image/bmp",
+            "SVG" => "image/svg+xml",
+            "TIF" => "image/tiff",
+            "TIFF" => "image/tiff",
+            "ICO" => "image/x-icon",
+            "PDF" => "application/pdf",
+            "JSON" => "application/json",
+            "XML" => "application/xml",
+            "YAML" => "application/yaml",
+            "YML" => "application/yaml",
+            "ZIP" => "application/zip",
+            "GZ" => "application/gzip",
+            "GZIP" => "application/gzip",
+            "TAR" => "application/x-tar",
+            "7Z" => "application/x-7z-compressed",
+            "RTF" => "application/rtf",
+            "TXT" => "text/plain",
+            "MD" => "text/markdown",
+            "CSV" => "text/csv",
+            "HTML" => "text/html",
+            "HTM" => "text/html",
+            "CSS" => "text/css",
+            "JS" => "text/javascript",
+            "MP3" => "audio/mpeg",
+            "M4A" => "audio/mp4",
+            "AAC" => "audio/aac",
+            "FLAC" => "audio/flac",
+            "WAV" => "audio/wav",
+            "OGG" => "audio/ogg",
+            "MP4" => "video/mp4",
+            "WEBM" => "video/webm",
+            "MOV" => "video/quicktime",
+            "AVI" => "video/x-msvideo",
+            "DOC" => "application/msword",
+            "DOCX" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "XLS" => "application/vnd.ms-excel",
+            "XLSX" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "PPT" => "application/vnd.ms-powerpoint",
+            "PPTX" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
             _ => "application/octet-stream",
         };
     }

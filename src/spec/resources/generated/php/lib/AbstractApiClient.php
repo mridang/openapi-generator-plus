@@ -5,7 +5,7 @@
  * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
- * A line that closes *_/ early, and one that holds """ triple quotes.
+ * A line that closes *_/ early, and one that holds ""' triple quotes.
  *
  * The version of the OpenAPI document: 2.4.1
  *
@@ -67,7 +67,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         'www-authenticate',
         'x-api-key',
         'x-internal-key',
-        'x-legacy-key',
+        'x-legacy\'n&key',
     ];
 
     /**
@@ -1224,83 +1224,64 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     }
 
     /**
-     * Guess the MIME type for a multipart file part based on its filename
-     * extension, falling back to filesystem detection and finally to
-     * application/octet-stream.
+     * The media type of a multipart file part, from the extension of its name.
      *
-     * Uses Symfony Mime's {@see \Symfony\Component\Mime\MimeTypes} when
-     * available, then a small hardcoded extension map, then PHP's built-in
-     * {@see mime_content_type()} on the actual file path.
+     * Every SDK carries the same table and asks neither the platform nor a library, so a name has
+     * one type on every host. A missing or unknown extension is application/octet-stream.
      *
-     * @param string|null $path     optional absolute path to the file on disk
-     * @param string|null $filename original filename (used for extension lookup)
-     * @return string the detected MIME type
+     * @param string $filename the name the part is sent under
      */
-    protected function guessMimeType(?string $path, ?string $filename): string
+    protected static function mimeTypeForFilename(string $filename): string
     {
-        $extensionMap = [
+        return match (strtolower(pathinfo($filename, PATHINFO_EXTENSION))) {
             'png' => 'image/png',
             'jpg' => 'image/jpeg',
             'jpeg' => 'image/jpeg',
             'gif' => 'image/gif',
             'webp' => 'image/webp',
-            'svg' => 'image/svg+xml',
+            'avif' => 'image/avif',
+            'heic' => 'image/heic',
             'bmp' => 'image/bmp',
+            'svg' => 'image/svg+xml',
+            'tif' => 'image/tiff',
+            'tiff' => 'image/tiff',
+            'ico' => 'image/x-icon',
             'pdf' => 'application/pdf',
             'json' => 'application/json',
             'xml' => 'application/xml',
+            'yaml' => 'application/yaml',
+            'yml' => 'application/yaml',
             'zip' => 'application/zip',
             'gz' => 'application/gzip',
+            'gzip' => 'application/gzip',
             'tar' => 'application/x-tar',
+            '7z' => 'application/x-7z-compressed',
+            'rtf' => 'application/rtf',
             'txt' => 'text/plain',
+            'md' => 'text/markdown',
             'csv' => 'text/csv',
             'html' => 'text/html',
             'htm' => 'text/html',
             'css' => 'text/css',
-            'js' => 'application/javascript',
+            'js' => 'text/javascript',
             'mp3' => 'audio/mpeg',
-            'mp4' => 'video/mp4',
+            'm4a' => 'audio/mp4',
+            'aac' => 'audio/aac',
+            'flac' => 'audio/flac',
             'wav' => 'audio/wav',
             'ogg' => 'audio/ogg',
+            'mp4' => 'video/mp4',
             'webm' => 'video/webm',
-        ];
-
-        $extension = null;
-        if ($filename !== null && $filename !== '') {
-            $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
-        }
-        if (($extension === null || $extension === '') && $path !== null && $path !== '') {
-            $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
-        }
-
-        if (
-            class_exists(\Symfony\Component\Mime\MimeTypes::class)
-            && $extension !== null
-            && $extension !== ''
-        ) {
-            $guessed = \Symfony\Component\Mime\MimeTypes::getDefault()->getMimeTypes($extension);
-            if ($guessed !== []) {
-                return $guessed[0];
-            }
-        }
-
-        if ($extension !== null && isset($extensionMap[$extension])) {
-            return $extensionMap[$extension];
-        }
-
-        if (
-            $path !== null
-            && $path !== ''
-            && function_exists('mime_content_type')
-            && is_file($path)
-        ) {
-            $detected = @mime_content_type($path);
-            if (is_string($detected) && $detected !== '') {
-                return $detected;
-            }
-        }
-
-        return 'application/octet-stream';
+            'mov' => 'video/quicktime',
+            'avi' => 'video/x-msvideo',
+            'doc' => 'application/msword',
+            'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'xls' => 'application/vnd.ms-excel',
+            'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'ppt' => 'application/vnd.ms-powerpoint',
+            'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+            default => 'application/octet-stream',
+        };
     }
 
     /**
@@ -1986,7 +1967,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                     if ($name !== null) {
                         self::validateMultipartFilename($filename);
                     }
-                    $partType = $name === null ? 'application/octet-stream' : $this->guessMimeType(null, $filename);
+                    $partType = $name === null ? 'application/octet-stream' : self::mimeTypeForFilename($filename);
                     if ($name !== null) {
                         $disposition .= '; ' . self::buildFilenameDirective($filename);
                     }
@@ -2004,7 +1985,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                     }
                     $partType = $name === null
                         ? 'application/octet-stream'
-                        : $this->guessMimeType($path !== false ? $path : null, $filename);
+                        : self::mimeTypeForFilename($filename);
                     $file = BodySource::ofFile($source);
                     if ($name !== null) {
                         $disposition .= '; ' . self::buildFilenameDirective($filename);
@@ -2017,7 +1998,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                     if ($name !== null) {
                         self::validateMultipartFilename($filename);
                     }
-                    $partType = $name === null ? 'application/octet-stream' : $this->guessMimeType(null, $filename);
+                    $partType = $name === null ? 'application/octet-stream' : self::mimeTypeForFilename($filename);
                     if ($name !== null) {
                         $disposition .= '; ' . self::buildFilenameDirective($filename);
                     }

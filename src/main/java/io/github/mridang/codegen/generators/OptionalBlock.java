@@ -2,7 +2,9 @@ package io.github.mridang.codegen.generators;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import javax.annotation.Nullable;
 
 /**
@@ -34,6 +36,37 @@ public final class OptionalBlock {
      */
     public static List<Boolean> when(boolean printed) {
         return printed ? Collections.singletonList(true) : Collections.emptyList();
+    }
+
+    /**
+     * The written forms as blocks of one line or none: a form that is empty for a value prints no line. A
+     * template loops over {@code slotLines}, {@code paramLines} or {@code fieldLines} where a form is a line of
+     * its own, so the line break and the indentation stay in the template (#563).
+     *
+     * @param forms the text of each form, by form name
+     * @return the line of each form, by form name
+     */
+    public static Map<String, List<String>> lines(Map<String, String> forms) {
+        final Map<String, List<String>> lines = new HashMap<>();
+        forms.forEach((form, text) -> lines.put(form, of(text.isEmpty() ? null : text)));
+        return lines;
+    }
+
+    /**
+     * A form is a piece of one line: a line break or an indentation belongs in the template.
+     *
+     * @param form the name of the form
+     * @param pattern its text
+     * @return the pattern
+     * @throws IllegalArgumentException when the pattern spans lines or starts with an indentation
+     */
+    public static String oneLine(String form, String pattern) {
+        if (pattern.indexOf('\n') >= 0 || pattern.startsWith("  ") || pattern.startsWith("\t")) {
+            throw new IllegalArgumentException(
+                    "The form " + form + " holds a line break or an indentation: write it in the template and loop"
+                            + " over the form's line");
+        }
+        return pattern;
     }
 
     /**

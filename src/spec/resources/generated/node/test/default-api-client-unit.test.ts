@@ -1470,6 +1470,9 @@ describe("DefaultApiClient.buildContentDisposition multipart filename safety", (
     const header = DefaultApiClient.buildContentDisposition("file", "日本.pdf");
     expect(header).toContain("filename*=UTF-8''%E6%97%A5%E6%9C%AC.pdf");
     expect(header).toMatch(/filename="[^"]*\.pdf"/);
+    expect(
+      DefaultApiClient.buildContentDisposition("file", "résumé+a&b.pdf"),
+    ).toContain("filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf");
   });
 
   // bhv: serializationwire041
@@ -1861,7 +1864,7 @@ describe("SENSITIVE_HEADER_NAMES allowlist", () => {
 
   /*
    * node-hardcoded-redirect-strip-list: the stripped set must be derived
-   * from the spec's apiKey-in-header security schemes (X-API-Key, X-Internal-Key, X-Legacy-Key)
+   * from the spec's apiKey-in-header security schemes (X-API-Key, X-Internal-Key, X-Legacy'n&Key)
    * rather than a hardcoded SaaS-provider list. Every apiKey-in-header
    * scheme this spec declares must be present; query/cookie apiKeys are NOT
    * header credentials and must be absent.
@@ -1870,7 +1873,7 @@ describe("SENSITIVE_HEADER_NAMES allowlist", () => {
   it("sensitive header names includes api key header names", () => {
     expect(SENSITIVE_HEADER_NAMES.has("x-api-key")).toBe(true);
     expect(SENSITIVE_HEADER_NAMES.has("x-internal-key")).toBe(true);
-    expect(SENSITIVE_HEADER_NAMES.has("x-legacy-key")).toBe(true);
+    expect(SENSITIVE_HEADER_NAMES.has("x-legacy'n&key")).toBe(true);
   });
 
   // bhv: langnode070
@@ -1882,7 +1885,7 @@ describe("SENSITIVE_HEADER_NAMES allowlist", () => {
     const listed = new RegExp("security schemes \\(([^)]*)\\)").exec(own);
 
     expect(listed?.[1]).toBe(
-      ["X-API-Key", "X-Internal-Key", "X-Legacy-Key"].join(", "),
+      ["X-API-Key", "X-Internal-Key", "X-Legacy'n&Key"].join(", "),
     );
   });
 
@@ -2056,7 +2059,7 @@ describe("cross-origin redirect strips API-key headers", () => {
         Authorization: "Bearer secret",
         "X-API-Key": "k-12345",
         "X-Internal-Key": "k-12345",
-        "X-Legacy-Key": "k-12345",
+        "X-Legacy'n&Key": "k-12345",
         Cookie: "session=xyz",
         "Proxy-Authorization": "Basic abc",
         Accept: "application/json",
@@ -2072,7 +2075,7 @@ describe("cross-origin redirect strips API-key headers", () => {
     // renders this block empty and asserts nothing here.
     expect(lastReceivedHeaders["x-api-key"]).toBeUndefined();
     expect(lastReceivedHeaders["x-internal-key"]).toBeUndefined();
-    expect(lastReceivedHeaders["x-legacy-key"]).toBeUndefined();
+    expect(lastReceivedHeaders["x-legacy'n&key"]).toBeUndefined();
     // Non-sensitive headers should still be forwarded.
     expect(lastReceivedHeaders["accept"]).toBe("application/json");
   });
@@ -6026,6 +6029,15 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
       "application/octet-stream",
     );
     expect(DefaultApiClient.mimeTypeForFilename("data.zzzunknownext")).toBe(
+      "application/octet-stream",
+    );
+    expect(DefaultApiClient.mimeTypeForFilename("table.csv")).toBe("text/csv");
+    expect(DefaultApiClient.mimeTypeForFilename("clip.MP4")).toBe("video/mp4");
+    expect(DefaultApiClient.mimeTypeForFilename("page.html")).toBe("text/html");
+    expect(DefaultApiClient.mimeTypeForFilename("app.js")).toBe(
+      "text/javascript",
+    );
+    expect(DefaultApiClient.mimeTypeForFilename("png")).toBe(
       "application/octet-stream",
     );
   });

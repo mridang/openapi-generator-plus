@@ -885,9 +885,10 @@ internal partial class ObjectSerializer
             "yyyy-MM-dd'T'HH:mm:ss.FFFFFFFK",
         ];
 
-        /* [0-9], not \d: in .NET \d also matches non-ASCII digits. */
+        /* [0-9], not \d: in .NET \d also matches non-ASCII digits, and \z, not $:
+         * $ also matches before a final line feed. */
         [System.Text.RegularExpressions.GeneratedRegex(
-            @"^(?<seconds>[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2})(?<fraction>\.[0-9]+)?(?<offset>[Zz]|[+-][0-9]{2}:[0-9]{2})$"
+            @"\A(?<seconds>[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2})(?<fraction>\.[0-9]+)?(?<offset>[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])\z"
         )]
         private static partial System.Text.RegularExpressions.Regex Rfc3339DateTimePattern();
 
@@ -963,10 +964,15 @@ internal partial class ObjectSerializer
     /// non-zero, the same text as a time parameter. A fraction of any length
     /// is accepted on read; digits below the millisecond are dropped on write.
     /// </summary>
-    private sealed class TimeOnlyJsonConverter
+    private sealed partial class TimeOnlyJsonConverter
         : System.Text.Json.Serialization.JsonConverter<TimeOnly>
     {
         private static readonly string[] ReadFormats = ["HH:mm:ss", "HH:mm:ss.FFFFFFF"];
+
+        [System.Text.RegularExpressions.GeneratedRegex(
+            @"\A[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?\z"
+        )]
+        private static partial System.Text.RegularExpressions.Regex PartialTimePattern();
 
         public override TimeOnly Read(
             ref Utf8JsonReader reader,
@@ -984,7 +990,8 @@ internal partial class ObjectSerializer
             int dot = text.IndexOf('.', StringComparison.Ordinal);
             string normalized = dot >= 0 && text.Length - dot - 1 > 7 ? text[..(dot + 8)] : text;
             if (
-                !TimeOnly.TryParseExact(
+                !PartialTimePattern().IsMatch(text)
+                || !TimeOnly.TryParseExact(
                     normalized,
                     ReadFormats,
                     System.Globalization.CultureInfo.InvariantCulture,
@@ -1303,7 +1310,7 @@ internal sealed partial class ProtobufDurationConverter : JsonConverter<TimeSpan
      * fractional part of 1..9 digits, mandatory 's' suffix. Anything else
      * (ISO-8601 "PT1H", a bare number, a trailing-dot form) is rejected.
      * [0-9], not \d: in .NET \d also matches non-ASCII digits. */
-    [System.Text.RegularExpressions.GeneratedRegex(@"^-?[0-9]+(\.[0-9]{1,9})?s$")]
+    [System.Text.RegularExpressions.GeneratedRegex(@"\A-?[0-9]+(\.[0-9]{1,9})?s\z")]
     private static partial System.Text.RegularExpressions.Regex DurationPattern();
 
     private const long TicksPerSecond = 10_000_000L;
@@ -1426,7 +1433,7 @@ internal sealed partial class ProtobufDurationConverter : JsonConverter<TimeSpan
 internal sealed partial class StrictBase64Converter : JsonConverter<byte[]>
 {
     [System.Text.RegularExpressions.GeneratedRegex(
-        @"^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+        @"\A(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?\z"
     )]
     private static partial System.Text.RegularExpressions.Regex Base64Pattern();
 
@@ -1474,7 +1481,7 @@ internal sealed partial class StrictBase64Converter : JsonConverter<byte[]>
 internal sealed partial class AbsoluteUriConverter : JsonConverter<Uri>
 {
     [System.Text.RegularExpressions.GeneratedRegex(
-        @"^[A-Za-z][A-Za-z0-9+.\-]*:[^\s\x00-\x1F\x7F]*$"
+        @"\A[A-Za-z][A-Za-z0-9+.\-]*:[^\s\x00-\x1F\x7F]*\z"
     )]
     private static partial System.Text.RegularExpressions.Regex AbsoluteUriPattern();
 

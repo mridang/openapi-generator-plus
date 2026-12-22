@@ -17,7 +17,7 @@ from petstore_client.transport_options import _validated_call_headers
 
 @dataclass(frozen=True)
 class ListPetPageNumbersOptions:
-    """Options for the list_pet_page_numbers operation.
+    r"""Options for the list_pet_page_numbers operation.
 
     Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a
@@ -30,6 +30,10 @@ class ListPetPageNumbersOptions:
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
     may hold only URL query characters and complete percent-encodings.
+
+    Attributes:
+        page: The number of the page, from 1
+        per_page: The number of pets on a page
     """
 
     page: Optional[Int32] = None

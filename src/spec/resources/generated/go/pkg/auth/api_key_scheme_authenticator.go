@@ -33,7 +33,7 @@ func NewApiKeySchemeAuthenticator(host string, apiKey string) (*ApiKeySchemeAuth
 	if apiKey, err = ResolveCredential(apiKey, "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY", "apiKey"); err != nil {
 		return nil, err
 	}
-	inner, err := NewApiKeyAuthenticator(host, "X-Legacy-Key", apiKey, ApiKeyLocationHeader)
+	inner, err := NewApiKeyAuthenticator(host, "X-Legacy'n&Key", apiKey, ApiKeyLocationHeader)
 	if err != nil {
 		return nil, err
 	}

@@ -58,6 +58,10 @@ defmodule PetstoreClient.ReadmeTest do
   @tag bhv: "metadata001"
   test "the README carries an API information section with the spec metadata" do
     assert File.read!("README.md") =~ "\n## API information\n"
+
+    for name <- ["`offset`", "`page`", "`has_more`", "`next_url`"] do
+      assert File.read!("README.md") =~ name
+    end
   end
 
   # Every fence of a markdown file whose info string starts with the word elixir, as the

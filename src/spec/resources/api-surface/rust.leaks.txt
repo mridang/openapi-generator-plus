@@ -52,8 +52,8 @@ fn petstore::api::options::SetPetPreferencesOptions::renewal_date(self, chrono::
 fn petstore::api::options::SetPetPreferencesOptions::snooze(self, chrono::TimeDelta) -> Self | format: date, time, date-time and duration map to chrono types
 fn petstore::date_time::DateTime::into_inner(self) -> chrono::DateTime<chrono::FixedOffset> | format: date, time, date-time and duration map to chrono types
 fn petstore::date_time::DateTime::new(chrono::DateTime<chrono::FixedOffset>) -> Self | format: date, time, date-time and duration map to chrono types
-fn petstore::errors::ApiException::typed_error_body<T: serde::DeserializeOwned>(&self) -> Result<Option<T>, petstore::errors::SerializationException> | typed_error_body decodes into any serde-deserialisable type the caller names
-fn petstore::errors::ApiErrorFields::typed_error_body<T: serde::DeserializeOwned>(&self) -> Result<Option<T>, petstore::errors::SerializationException> | typed_error_body decodes into any serde-deserialisable type the caller names
+fn petstore::errors::ApiException::typed_error_body<T: serde::DeserializeOwned + 'static>(&self) -> Result<Option<T>, petstore::errors::SerializationException> | typed_error_body decodes into any serde-deserialisable type the caller names
+fn petstore::errors::ApiErrorFields::typed_error_body<T: serde::DeserializeOwned + 'static>(&self) -> Result<Option<T>, petstore::errors::SerializationException> | typed_error_body decodes into any serde-deserialisable type the caller names
 fn petstore::models::EdgeCases::with_cutoff(self, chrono::NaiveTime) -> Self | format: date, time, date-time and duration map to chrono types
 fn petstore::models::EdgeCases::with_retry_after(self, chrono::TimeDelta) -> Self | format: date, time, date-time and duration map to chrono types
 fn petstore::models::NativeValues::with_amount(self, rust_decimal::Decimal) -> Self | format: decimal maps to rust_decimal::Decimal

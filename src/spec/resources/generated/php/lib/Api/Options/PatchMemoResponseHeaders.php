@@ -5,7 +5,7 @@
  * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
- * A line that closes *_/ early, and one that holds """ triple quotes.
+ * A line that closes *_/ early, and one that holds ""' triple quotes.
  *
  * The version of the OpenAPI document: 2.4.1
  *
@@ -28,8 +28,9 @@ final class PatchMemoResponseHeaders
     /**
      * @param int|null $xRevision The `X-Revision` header: The revision of the memo
  * # A line that starts with a hash mark, which a comment reads as a marker.
- * A line that closes *_/ early, and one that holds """ triple quotes.
+ * A line that closes *_/ early, and one that holds ""' triple quotes.
      * @param list<string>|null $xLabels The `X-Labels` header: The labels of the memo
+     *     Example: ["C:\users\Nina","*_/*"]
      * @param bool|null $xArchived The `X-Archived` header: Whether the memo is archived
      *     Example: false
      * @param \DateTime|null $xExpiresAt The `X-Expires-At` header: When the memo expires
@@ -101,7 +102,7 @@ final class PatchMemoResponseHeaders
      */
     private static function parseInt(string $name, string $kind, string $value): int
     {
-        if (preg_match('/^([+-]?)0*([0-9]+)$/', $value, $match) === 1) {
+        if (preg_match('/\A([+-]?)0*([0-9]+)\z/', $value, $match) === 1) {
             $canonical = ($match[1] === '-' && $match[2] !== '0' ? '-' : '') . $match[2];
             $number = (int) $canonical;
             if ((string) $number === $canonical) {

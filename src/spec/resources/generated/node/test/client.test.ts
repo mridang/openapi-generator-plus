@@ -1269,6 +1269,9 @@ describe("generated documentation", () => {
     expect(configuration).toContain(
       "`TransportOptions.builder().maxRetries(n)`",
     );
+    for (const name of ["`offset`", "`page`", "`has_more`", "`next_url`"]) {
+      expect(skills).toContain(name);
+    }
   });
 
   // bhv: readme001

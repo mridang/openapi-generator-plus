@@ -17,7 +17,6 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
-import org.openapitools.codegen.CodegenSecurity;
 
 /**
  * What the Dart api templates print for one operation. The templates are logicless: every choice is made
@@ -364,7 +363,7 @@ public final class DartOperationView {
 
     /** What the call passes as its authenticator. */
     public String authArgument() {
-        if (op.hasAuthMethods) {
+        if (schemeSecured()) {
             return "auth";
         }
         return OptionalBlock.isSet(decided().opSecurityNone()) ? "noAuth" : "null";
@@ -491,16 +490,12 @@ public final class DartOperationView {
 
     /** Printed when the operation declares security schemes. */
     public boolean schemeSecured() {
-        return op.hasAuthMethods;
+        return OptionalBlock.isSet(decided().opHasSecuritySchemes());
     }
 
-    /** The lookup of the authenticator of an operation that names the schemes it accepts. */
+    /** The lookup of the credential of a secured operation, with the scopes it asks for. */
     public String authenticatorCall() {
-        final List<Map<String, String>> order = new ArrayList<>();
-        for (final CodegenSecurity method : op.authMethods == null ? List.<CodegenSecurity>of() : op.authMethods) {
-            order.add(Map.of("schemeId", method.name));
-        }
-        return AUTHENTICATOR.of(decided(), order);
+        return AUTHENTICATOR.of(decided());
     }
 
     /** Printed when the operation has servers of its own to choose from. */

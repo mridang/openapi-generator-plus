@@ -303,7 +303,7 @@ module {{moduleName}}
 
     # Return +text+ when it holds only RFC 6265 cookie-octets; raise otherwise.
     def self.cookie_octets(name, text)
-      raise ArgumentError, "Cookie value for '#{name}' contains characters forbidden by RFC 6265" unless text.match?(COOKIE_OCTETS)
+      raise ArgumentError, "Cookie value for '#{name}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it" unless text.match?(COOKIE_OCTETS)
 
       text
     end
@@ -347,14 +347,21 @@ module {{moduleName}}
       if location == :path && value.is_a?(String) && value.empty?
         raise ArgumentError, "Path parameter '#{param_name}' must not be empty"
       end
+      written = write_styled(param_name, value, location, schema_type, collection_format, style, explode)
       # RFC 3986 §5.2.4: a '.' or '..' segment is path navigation, so a URL
-      # parser would silently re-route the request. Matrix and label styles
-      # prefix the value and can never produce such a segment.
-      if location == :path && !%w[matrix label].include?(style) && !value.nil?
-        segment = value.is_a?(Array) ? value.map { |v| ObjectSerializer.stringify(v) }.join(',') : ObjectSerializer.stringify(value)
-        raise ArgumentError, "Path parameter '#{param_name}' must not be '.' or '..'" if %w[. ..].include?(segment)
+      # parser would silently re-route the request. The written segment decides:
+      # the simple style can yield both and the label style turns '.' into '..',
+      # while the matrix style never yields one.
+      if location == :path && ['.', '..'].include?(written)
+        raise ArgumentError, "Path parameter '#{param_name}' must not be '.' or '..'"
       end
 
+      written
+    end
+
+    # Writes a value in its style and location, before the check of the written
+    # path segment.
+    def self.write_styled(param_name, value, location, schema_type, collection_format, style, explode)
       return serialize(value, location, schema_type, collection_format: collection_format) if style.nil? || style.empty?
 
       # A nil value serializes to nil for a query parameter (so it is
@@ -601,7 +608,7 @@ module {{moduleName}}
       end
     end
 
-    private_class_method :date_only, :deep_object_items, :serialize_nil, :serialize_array, :serialize_query_array, :encode_item,
+    private_class_method :date_only, :deep_object_items, :serialize_nil, :serialize_array, :serialize_query_array, :write_styled, :encode_item,
                          :object_fields, :serialize_object, :object_field_text, :cookie_octets
   end
 end

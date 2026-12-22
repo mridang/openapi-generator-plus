@@ -1252,6 +1252,7 @@ public class DefaultApiClientUnitTest
         Assert.Contains("filename*=UTF-8''", directive, StringComparison.Ordinal);
         Assert.Contains("%E6%97%A5%E6%9C%AC", directive, StringComparison.Ordinal);
         Assert.StartsWith("filename=\"", directive, StringComparison.Ordinal);
+        Assert.EndsWith("filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf", DefaultApiClient.BuildFilenameDirective("résumé+a&b.pdf"), StringComparison.Ordinal);
     }
 
     [Theory(DisplayName = "a non BMP character in a multipart filename becomes one underscore")]
@@ -1627,7 +1628,6 @@ public class DefaultApiClientUnitTest
         Assert.Equal("Basic dXNlcjpwYXNz", client.ProxyAuthorizationHeader);
     }
 
-    {{#csApiKeyBlocks}}
     [Theory(DisplayName = "strips default headers and credential named headers on a cross origin redirect")]
     [Trait("bhv", "redirects025")]
     [InlineData("Cookie")]
@@ -1864,6 +1864,7 @@ public class DefaultApiClientUnitTest
     // X-Api-Key. When the spec declares no such schemes only the canonical
     // trio is present (see SensitiveHeaderNamesIncludesUniversalCredentialHeaders).
 
+    {{#csApiKeyBlocks}}
     [Fact(DisplayName = "sensitive header names includes api key header names")]
     [Trait("bhv", "transport056")]
     public void SensitiveHeaderNamesIncludesApiKeyHeaderNames()
@@ -4718,7 +4719,7 @@ public class DefaultApiClientUnitTest
     [Trait("bhv", "misc219")]
     public async {{builtin.Task}} AnOperationWithSeveralServersSendsItsRequestToTheServerChosenForIt()
     {
-        var chosen = Servers.Server1.GetUrl();
+        var chosen = new ServerConfiguration("https://eu.example.com", null, new Dictionary<string, ServerVariable>()).GetUrl();
         var handler = new SequenceHandler(_ => Respond(200, null));
         var client = new DefaultApiClient(new HttpClient(handler), TransportOptions.Builder().Build());
 
@@ -4745,6 +4746,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal("{\"label\":\"ok\"}", response.Body);
     }
 
+    {{#csApiKeyBlocks}}
     [Fact(DisplayName = "a credential is sent with the security scheme the operation declares such as an API key header")]
     [Trait("bhv", "misc221")]
     public async {{builtin.Task}} ACredentialIsSentWithTheSecuritySchemeTheOperationDeclaresSuchAsAnAPIKeyHeader()
@@ -4771,6 +4773,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal("secret", sent!.Headers.GetValues(apiKeyHeader).Single());
         Assert.Null(sent.Headers.Authorization);
     }
+    {{/csApiKeyBlocks}}
 
     [Fact(DisplayName = "a success response with a 201 status and an empty body returns no data without an error")]
     [Trait("bhv", "misc222")]
@@ -6207,6 +6210,12 @@ public class DefaultApiClientUnitTest
 
         Assert.NotNull(wireText);
         Assert.Contains("Content-Type: application/octet-stream", wireText, StringComparison.Ordinal);
+        Assert.Equal("text/csv", DefaultApiClient.GetMimeType("table.csv"));
+        Assert.Equal("video/mp4", DefaultApiClient.GetMimeType("clip.MP4"));
+        Assert.Equal("text/html", DefaultApiClient.GetMimeType("page.html"));
+        Assert.Equal("text/javascript", DefaultApiClient.GetMimeType("app.js"));
+        Assert.Equal("application/octet-stream", DefaultApiClient.GetMimeType("png"));
+        Assert.Equal("application/octet-stream", DefaultApiClient.GetMimeType("data.zzzunknownext"));
     }
 
     [Fact(DisplayName = "a model sent as a multipart part uses its wire property names and the SDK date format")]

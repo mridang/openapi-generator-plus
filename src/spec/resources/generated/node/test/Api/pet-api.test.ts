@@ -1089,13 +1089,15 @@ describe("PetApi", () => {
   test("delete pet cookie param with CRLF fails closed", async () => {
     await expect(
       api.deletePet(1n, { apiKey: "abc\r\nInjected: yes" }),
-    ).rejects.toThrow(/RFC 6265/);
+    ).rejects.toThrow(
+      "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
+    );
   });
 
   // bhv: operations028
   test("delete pet cookie param with a character outside cookie octet fails before sending", async () => {
     await expect(api.deletePet(1n, { apiKey: "abc\x00def" })).rejects.toThrow(
-      /RFC 6265/,
+      "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
     );
   });
 
@@ -2938,6 +2940,8 @@ describe("PetApi misc behaviours", () => {
   test("a call whose required argument is nil raises an argument error naming it and nothing is sent", async () => {
     const error = await api.addPet(null as never).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(TypeError);
-    expect((error as Error).message).toContain("'pet'");
+    expect((error as Error).message).toBe(
+      "Missing the required parameter 'pet' when calling PetApi.addPet",
+    );
   });
 });

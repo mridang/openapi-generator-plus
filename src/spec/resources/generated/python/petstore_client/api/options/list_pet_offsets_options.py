@@ -17,7 +17,7 @@ from petstore_client.transport_options import _validated_call_headers
 
 @dataclass(frozen=True)
 class ListPetOffsetsOptions:
-    """Options for the list_pet_offsets operation.
+    r"""Options for the list_pet_offsets operation.
 
     Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a
@@ -30,6 +30,10 @@ class ListPetOffsetsOptions:
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
     may hold only URL query characters and complete percent-encodings.
+
+    Attributes:
+        offset: The offset of the first pet on the page
+        limit: The number of pets on a page
     """
 
     offset: Optional[Int32] = None

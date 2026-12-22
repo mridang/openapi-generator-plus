@@ -494,7 +494,7 @@ describe 'Client' do
   it 'every API group has an interface listing its operations and the with http info variants' do
 {{#rubyGroups}}
     source = File.read(Dir.glob(File.join(signature_dir, '**', '{{classFilename}}.rbs')).fetch(0))
-    listed = interface_methods(source, '_{{classname}}Interface')
+    listed = interface_methods(source, '{{apiInterfaceName}}')
     group = {{moduleName}}::Api::{{classname}}.new(nil, TEST_CONFIGURATION)
 {{#members}}
 {{#streams}}
@@ -521,7 +521,7 @@ describe 'Client' do
   it 'the group interface lists exactly the public operations of the group class' do
 {{#rubyGroups}}
     source = File.read(Dir.glob(File.join(signature_dir, '**', '{{classFilename}}.rbs')).fetch(0))
-    _(interface_methods(source, '_{{classname}}Interface'))
+    _(interface_methods(source, '{{apiInterfaceName}}'))
       .must_equal {{moduleName}}::Api::{{classname}}.public_instance_methods(false).map(&:to_s).sort
 {{/rubyGroups}}
   end
@@ -529,13 +529,13 @@ describe 'Client' do
   # bhv: mocking007
   it 'the top level client interface exposes every group as its group interface plus close' do
     source = File.read(File.join(signature_dir, 'infrastructure.rbs'))
-    listed = interface_methods(source, '_{{clientClassName}}Interface')
+    listed = interface_methods(source, '{{clientInterfaceName}}')
     authenticator = {{moduleName}}::Auth::BearerAuthenticator.new('{{{basePathLiteral}}}', 'test-token')
     client = {{moduleName}}::{{clientClassName}}.new(authenticator)
 
 {{#rubyGroups}}
     _(listed).must_include '{{clientPropertyName}}'
-    _(source).must_include 'def {{clientPropertyName}}: () -> Api::_{{classname}}Interface'
+    _(source).must_include 'def {{clientPropertyName}}: () -> Api::{{apiInterfaceName}}'
     _(client).must_respond_to :{{clientPropertyName}}
 {{/rubyGroups}}
     _(listed).must_include 'close'

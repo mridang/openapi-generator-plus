@@ -735,7 +735,7 @@ public class ApiExceptionTest
         Assert.DoesNotContain("s3cret", rendered, StringComparison.Ordinal);
         Assert.DoesNotContain("Bearer realm", rendered, StringComparison.Ordinal);
         Assert.DoesNotContain("k-123", rendered, StringComparison.Ordinal);
-        Assert.Contains("\"set-cookie\":[\"***\"]", rendered, StringComparison.Ordinal);
+        Assert.Contains("\"set-cookie\":[\"{{secretPlaceholder}}\"]", rendered, StringComparison.Ordinal);
         Assert.Contains("\"x-request-id\":\"abc\"", rendered, StringComparison.Ordinal);
     }
 

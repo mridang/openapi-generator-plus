@@ -8,6 +8,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
@@ -381,10 +382,31 @@ final class KotlinApiViews {
             item.put("requiredDoc", paramDocTail(param.vendorExtensions.get("requiredLabel"), param.isDeprecated));
             item.put("requiredLabelWithDefaultText", labelText(param.vendorExtensions.get("requiredLabelWithDefault")));
             item.put("requiredLabelText", labelText(param.vendorExtensions.get("requiredLabel")));
-            item.put("ktExamples", list(param.vendorExtensions.get("pluralExamples")));
+            item.put("ktExamples", exampleLines(param.vendorExtensions.get("pluralExamples")));
             out.add(item);
         }
         return out;
+    }
+
+    /**
+     * The named examples of a parameter, each as one KDoc line: the summary and the value, where a comment
+     * delimiter of the document neither ends nor opens a comment.
+     *
+     * @param examples the named examples, or null
+     * @return one line per example
+     */
+    static List<String> exampleLines(@Nullable Object examples) {
+        final List<String> lines = new ArrayList<>();
+        for (final Object entry : list(examples)) {
+            final Map<?, ?> example = (Map<?, ?>) entry;
+            lines.add("Example — " + kdoc(example.get("summary")) + ": `" + kdoc(example.get("value")) + "`");
+        }
+        return lines;
+    }
+
+    /** Raw text of the document as KDoc prints it, empty when the document has none. */
+    static String kdoc(@Nullable Object text) {
+        return DocText.Escape.KDOC.apply(Objects.toString(text, ""));
     }
 
     private String docLine(@Nullable String description) {

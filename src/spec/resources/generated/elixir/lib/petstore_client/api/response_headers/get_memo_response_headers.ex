@@ -23,6 +23,11 @@ defmodule PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders do
   # A line that starts with a hash mark, which a comment reads as a marker.
   A line that closes */ early, and one that holds \"\"\" triple quotes.
   * `x_labels` - The `X-Labels` header. The labels of the memo
+
+    Example:
+
+        ["C:\\\\users\\\\Nina","*/*"]
+
   * `x_archived` - The `X-Archived` header. Whether the memo is archived
 
     Example:
@@ -91,8 +96,8 @@ defmodule PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders do
   defp parse_boolean(value, wire_name, kind), do: invalid!(wire_name, kind, value)
 
   defp parse_date_time(value, wire_name, kind) do
-    case DateTime.from_iso8601(value) do
-      {:ok, date_time, _offset} -> date_time
+    case PetstoreClient.ObjectSerializer.parse_date_time(value) do
+      {:ok, date_time} -> date_time
       _ -> invalid!(wire_name, kind, value)
     end
   end

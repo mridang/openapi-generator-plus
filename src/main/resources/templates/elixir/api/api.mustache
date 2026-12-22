@@ -74,7 +74,7 @@ end
 {{/variants}}
 {{/serverTypeDefs}}
 
-defmodule {{moduleName}}.Api.{{classname}}Behaviour do
+defmodule {{moduleName}}.Api.{{apiInterfaceName}} do
   @moduledoc """
   The contract of `{{moduleName}}.Api.{{classname}}`: every operation of the {{baseName}} API group
   with its bang and `_with_http_info` forms, at the full arity (the lower arities come from the
@@ -130,7 +130,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{/elixirTagDocs}}
   """
 
-  @behaviour {{moduleName}}.Api.{{classname}}Behaviour
+  @behaviour {{moduleName}}.Api.{{apiInterfaceName}}
 
   @type t :: %__MODULE__{
           api_client: term(),
@@ -491,7 +491,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
         unless cookie_value =~ ~r/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/ do
           raise ArgumentError,
-                "Cookie value for '{{{vendorExtensions.wireLiteral}}}' contains characters forbidden by RFC 6265"
+                "Cookie value for '{{{vendorExtensions.wireLiteral}}}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
         end
 
         cookie_parts ++ ["{{{vendorExtensions.wireLiteral}}}=#{cookie_value}"]

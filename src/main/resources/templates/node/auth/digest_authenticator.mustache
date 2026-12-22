@@ -5,8 +5,8 @@ import { BaseAuthenticator } from './base-authenticator{{importFileExtension}}';
 import { resolveCredential } from './credentials{{importFileExtension}}';
 
 /** The environment variables read when no user name or password is passed. */
-const USERNAME_VARIABLE = '{{envVarPrefix}}_USERNAME';
-const PASSWORD_VARIABLE = '{{envVarPrefix}}_PASSWORD';
+const USERNAME_VARIABLE = '{{envUsernameVariable}}';
+const PASSWORD_VARIABLE = '{{envPasswordVariable}}';
 
 /** The part of `node:crypto` an answer uses. */
 interface NodeCrypto {
@@ -93,8 +93,8 @@ interface DigestChallenge {
  * a qop.
  *
  * Each of the user name and the password is the explicit argument, or else
- * the environment variable `{{envVarPrefix}}_USERNAME` or
- * `{{envVarPrefix}}_PASSWORD`, read once here (an empty variable counts as unset).
+ * the environment variable `{{envUsernameVariable}}` or
+ * `{{envPasswordVariable}}`, read once here (an empty variable counts as unset).
  * A missing value fails here, when the authenticator is built.
  */
 export class DigestAuthenticator extends BaseAuthenticator implements ChallengeAuthenticator {

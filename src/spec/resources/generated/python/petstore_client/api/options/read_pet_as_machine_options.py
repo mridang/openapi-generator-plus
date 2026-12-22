@@ -16,7 +16,7 @@ from petstore_client.transport_options import _validated_call_headers
 
 @dataclass(frozen=True)
 class ReadPetAsMachineOptions:
-    """Options for the read_pet_as_machine operation.
+    r"""Options for the read_pet_as_machine operation.
 
     Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a

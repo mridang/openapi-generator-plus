@@ -226,9 +226,9 @@ module {{moduleName}}
 
       private
 
-      # The response headers with every credential value replaced by +***+.
+      # The response headers with every credential value replaced by +{{secretPlaceholder}}+.
       # Every value of a credential header is masked, so each Set-Cookie line
-      # shows as +***+. A header sent once is a string; a repeated header is an
+      # shows as +{{secretPlaceholder}}+. A header sent once is a string; a repeated header is an
       # array of every value, so no value is joined.
       #
       # @return [Hash{String => String, Array<String>}]

@@ -1072,11 +1072,8 @@ public class BaseApi: @unchecked Sendable {
 
     var parts: [String] = []
     for (k, v) in queryParams {
-      /* An allowEmptyValue parameter keeps its empty string as `key=`. */
-      let allowsEmpty = v is ValueSerializer.AllowEmptyValue
-      guard let v = (v as? ValueSerializer.AllowEmptyValue)?.value ?? v else { continue }
-      /* Any other empty value is no value: its key is left out, as for an unset one. */
-      if !allowsEmpty, let text = v as? String, text.isEmpty { continue }
+      /* Only an unset value is left out: an explicit empty string is sent as `key=`. */
+      guard let v = v else { continue }
       /* An exploded object-valued parameter is one `field=value` pair per
        * field, under the field's own name rather than the parameter's. */
       if let object = v as? ValueSerializer.ObjectParameter {
@@ -1577,38 +1574,62 @@ public class BaseApi: @unchecked Sendable {
       "Content-Disposition: form-data; name=\"\(name)\"; filename=\"\(asciiSafe)\"; filename*=UTF-8''\(encoded)"
   }
 
-  /// Returns a MIME type for the file based on its extension, or
-  /// `application/octet-stream` if no mapping is known.
+  /// The media type of a multipart file part, from the extension of its name.
+  ///
+  /// Every SDK carries the same table and asks neither the platform nor a
+  /// library, so a name has one type on every host. A missing or unknown
+  /// extension is `application/octet-stream`.
   static func mimeTypeForFilename(_ filename: String) -> String {
     guard let dotIndex = filename.lastIndex(of: ".") else {
       return "application/octet-stream"
     }
-    let ext = String(filename[filename.index(after: dotIndex)...]).lowercased()
-    switch ext {
+    switch filename[filename.index(after: dotIndex)...].lowercased() {
     case "png": return "image/png"
-    case "jpg", "jpeg": return "image/jpeg"
+    case "jpg": return "image/jpeg"
+    case "jpeg": return "image/jpeg"
     case "gif": return "image/gif"
     case "webp": return "image/webp"
-    case "svg": return "image/svg+xml"
+    case "avif": return "image/avif"
+    case "heic": return "image/heic"
     case "bmp": return "image/bmp"
-    case "tiff", "tif": return "image/tiff"
+    case "svg": return "image/svg+xml"
+    case "tif": return "image/tiff"
+    case "tiff": return "image/tiff"
     case "ico": return "image/x-icon"
     case "pdf": return "application/pdf"
     case "json": return "application/json"
     case "xml": return "application/xml"
+    case "yaml": return "application/yaml"
+    case "yml": return "application/yaml"
     case "zip": return "application/zip"
-    case "gz", "gzip": return "application/gzip"
+    case "gz": return "application/gzip"
+    case "gzip": return "application/gzip"
     case "tar": return "application/x-tar"
+    case "7z": return "application/x-7z-compressed"
+    case "rtf": return "application/rtf"
     case "txt": return "text/plain"
+    case "md": return "text/markdown"
     case "csv": return "text/csv"
-    case "html", "htm": return "text/html"
+    case "html": return "text/html"
+    case "htm": return "text/html"
     case "css": return "text/css"
-    case "js": return "application/javascript"
-    case "mp4": return "video/mp4"
+    case "js": return "text/javascript"
     case "mp3": return "audio/mpeg"
+    case "m4a": return "audio/mp4"
+    case "aac": return "audio/aac"
+    case "flac": return "audio/flac"
     case "wav": return "audio/wav"
     case "ogg": return "audio/ogg"
+    case "mp4": return "video/mp4"
     case "webm": return "video/webm"
+    case "mov": return "video/quicktime"
+    case "avi": return "video/x-msvideo"
+    case "doc": return "application/msword"
+    case "docx": return "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    case "xls": return "application/vnd.ms-excel"
+    case "xlsx": return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    case "ppt": return "application/vnd.ms-powerpoint"
+    case "pptx": return "application/vnd.openxmlformats-officedocument.presentationml.presentation"
     default: return "application/octet-stream"
     }
   }

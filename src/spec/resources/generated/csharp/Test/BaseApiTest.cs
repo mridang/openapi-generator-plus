@@ -1555,8 +1555,12 @@ public class BaseApiTest
             ApiKeyLocation.Cookie
         );
 
-        _ = await Assert.ThrowsAsync<ArgumentException>(() =>
+        var ex = await Assert.ThrowsAsync<ArgumentException>(() =>
             api.CallAsync<object>("/items/7", auth: auth)
+        );
+        Assert.Equal(
+            "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
+            ex.Message
         );
     }
 
@@ -6035,5 +6039,26 @@ public class BaseApiTest
         await api.SubmitAllowanceAsync(new Allowance { Tier = new AllowanceTier() });
 
         Assert.Equal(3, client.Sent.Count);
+    }
+
+    private static readonly string[] ExpectedHostileValues = ["o'neil", "a&b"];
+
+    [Fact(DisplayName = "the third global server keeps its hostile text unchanged")]
+    [Trait("bhv", "servers013")]
+    public void TheThirdGlobalServerKeepsItsHostileTextUnchanged()
+    {
+        ServerConfiguration server = Servers.All[2];
+
+        Assert.Equal("https://{tenant}.example.com/api", server.UrlTemplate);
+        Assert.Equal("Bob's \"sandbox\" & co: $5 #{x} a*/b", server.Description);
+        ServerVariable tenant = server.Variables["tenant"];
+        Assert.Equal("o'neil", tenant.DefaultValue);
+        Assert.Equal("Tenant's \"id\"", tenant.Description);
+        Assert.Equal(ExpectedHostileValues, tenant.EnumValues);
+        Assert.Equal("https://o'neil.example.com/api", server.GetUrl());
+        Assert.Equal(
+            "https://a&b.example.com/api",
+            server.GetUrl(new Dictionary<string, string> { ["tenant"] = "a&b" })
+        );
     }
 }

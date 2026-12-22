@@ -55,7 +55,11 @@
 {{/vendorExtensions.javaOp.when.deprecatedFlag}}
     @Override
     public {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
-{{#vendorExtensions.javaOp.signature}}{{{decidedSlot.slotText.pageOptionsDeclaration}}}{{/vendorExtensions.javaOp.signature}}
+{{#vendorExtensions.javaOp.signature}}
+{{#decidedSlot.slotLines.pageOptionsDeclaration}}
+        {{{.}}}
+{{/decidedSlot.slotLines.pageOptionsDeclaration}}
+{{/vendorExtensions.javaOp.signature}}
 {{#vendorExtensions.javaOp.when.tokenPagingFlag}}
         return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>ofCursor(
                 pageOptions.{{vendorExtensions.op.pagination.requestParamName}}(),

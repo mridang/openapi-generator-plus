@@ -117,7 +117,7 @@ class FormatDefaults {
          `null` is a provided value and is kept. */
         createdOn: json.containsKey('createdOn')
             ? (json['createdOn'] != null
-                  ? DateTime.parse(json['createdOn'] as String)
+                  ? parseDate(json['createdOn'] as String)
                   : null)
             : DateTime.parse('2024-01-02'),
         /* A schema `default` fills in only when the key is OMITTED; an explicit

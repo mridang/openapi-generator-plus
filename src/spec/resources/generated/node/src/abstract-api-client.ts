@@ -56,7 +56,7 @@ export const SENSITIVE_HEADER_NAMES: ReadonlySet<string> = new Set<string>([
   "www-authenticate",
   "x-api-key",
   "x-internal-key",
-  "x-legacy-key",
+  "x-legacy'n&key",
 ]);
 
 /** What one read of a response body settles with: a chunk, or the end of the body. */
@@ -2510,44 +2510,68 @@ export abstract class AbstractApiClient implements ApiClient {
   }
 
   /**
-   * Map common file extensions to their canonical MIME types for use
-   * as the per-part `Content-Type` in multipart uploads.
-   * Falls back to `application/octet-stream` when the extension
-   * is unknown.
+   * The media type of a multipart file part, by the extension of its name.
+   * Every SDK carries the same table and asks neither the platform nor a
+   * package, so a name has one type on every host.
    */
-  private static readonly EXTENSION_MIME_TYPES: Record<string, string> = {
-    png: "image/png",
-    jpg: "image/jpeg",
-    jpeg: "image/jpeg",
-    gif: "image/gif",
-    webp: "image/webp",
-    bmp: "image/bmp",
-    svg: "image/svg+xml",
-    tif: "image/tiff",
-    tiff: "image/tiff",
-    ico: "image/x-icon",
-    pdf: "application/pdf",
-    json: "application/json",
-    xml: "application/xml",
-    zip: "application/zip",
-    gz: "application/gzip",
-    tar: "application/x-tar",
-    txt: "text/plain",
-    csv: "text/csv",
-    html: "text/html",
-    htm: "text/html",
-    css: "text/css",
-    js: "application/javascript",
-    mp3: "audio/mpeg",
-    wav: "audio/wav",
-    mp4: "video/mp4",
-    webm: "video/webm",
-    mov: "video/quicktime",
-    doc: "application/msword",
-    docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    xls: "application/vnd.ms-excel",
-    xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  };
+  private static readonly EXTENSION_MIME_TYPES: ReadonlyMap<string, string> =
+    new Map([
+      ["png", "image/png"],
+      ["jpg", "image/jpeg"],
+      ["jpeg", "image/jpeg"],
+      ["gif", "image/gif"],
+      ["webp", "image/webp"],
+      ["avif", "image/avif"],
+      ["heic", "image/heic"],
+      ["bmp", "image/bmp"],
+      ["svg", "image/svg+xml"],
+      ["tif", "image/tiff"],
+      ["tiff", "image/tiff"],
+      ["ico", "image/x-icon"],
+      ["pdf", "application/pdf"],
+      ["json", "application/json"],
+      ["xml", "application/xml"],
+      ["yaml", "application/yaml"],
+      ["yml", "application/yaml"],
+      ["zip", "application/zip"],
+      ["gz", "application/gzip"],
+      ["gzip", "application/gzip"],
+      ["tar", "application/x-tar"],
+      ["7z", "application/x-7z-compressed"],
+      ["rtf", "application/rtf"],
+      ["txt", "text/plain"],
+      ["md", "text/markdown"],
+      ["csv", "text/csv"],
+      ["html", "text/html"],
+      ["htm", "text/html"],
+      ["css", "text/css"],
+      ["js", "text/javascript"],
+      ["mp3", "audio/mpeg"],
+      ["m4a", "audio/mp4"],
+      ["aac", "audio/aac"],
+      ["flac", "audio/flac"],
+      ["wav", "audio/wav"],
+      ["ogg", "audio/ogg"],
+      ["mp4", "video/mp4"],
+      ["webm", "video/webm"],
+      ["mov", "video/quicktime"],
+      ["avi", "video/x-msvideo"],
+      ["doc", "application/msword"],
+      [
+        "docx",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      ],
+      ["xls", "application/vnd.ms-excel"],
+      [
+        "xlsx",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      ],
+      ["ppt", "application/vnd.ms-powerpoint"],
+      [
+        "pptx",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      ],
+    ]);
 
   /**
    * Look up the MIME type for the given filename based on its extension.
@@ -2562,7 +2586,8 @@ export abstract class AbstractApiClient implements ApiClient {
     }
     const ext = filename.substring(dot + 1).toLowerCase();
     return (
-      AbstractApiClient.EXTENSION_MIME_TYPES[ext] ?? "application/octet-stream"
+      AbstractApiClient.EXTENSION_MIME_TYPES.get(ext) ??
+      "application/octet-stream"
     );
   }
 

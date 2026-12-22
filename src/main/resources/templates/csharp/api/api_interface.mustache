@@ -13,7 +13,7 @@ namespace {{packageName}}.{{apiPackage}};
 /// <c>WithHttpInfo</c> variant. Depend on it instead of the class to substitute a hand-written
 /// fake in your own tests.
 /// </summary>
-public interface I{{classname}}
+public interface {{apiInterfaceName}}
 {
 {{#operation}}
 {{#vendorExtensions.cs.when.callStreamOnly}}

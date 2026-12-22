@@ -23,7 +23,6 @@ import java.io.InputStream;
 import java.net.InetSocketAddress;
 import java.net.ProxySelector;
 import java.net.URI;
-import java.net.URLConnection;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -401,7 +400,7 @@ public final class DefaultApiClient implements ApiClient {
     s.add("www-authenticate");
     s.add("x-api-key");
     s.add("x-internal-key");
-    s.add("x-legacy-key");
+    s.add("x-legacy'n&key");
     SENSITIVE_HEADER_NAMES = java.util.Collections.unmodifiableSet(s);
   }
 
@@ -2941,17 +2940,8 @@ public final class DefaultApiClient implements ApiClient {
     if (value instanceof java.io.File file) {
       String fileName = file.getName();
       validateMultipartFilename(fileName);
-      String mimeType;
-      try {
-        mimeType = Files.probeContentType(file.toPath());
-      } catch (IOException e) {
-        mimeType = null;
-      }
-      if (mimeType == null) {
-        mimeType = guessMimeTypeFromName(fileName);
-      }
       disposition = "\"" + safeName + "\"; " + buildFilenameDirective(fileName);
-      contentType = mimeType;
+      contentType = guessMimeTypeFromName(fileName);
       /* A file is read from disk as the body is sent, never held whole in memory, and is
        * opened again for every send. */
       if (!Files.isReadable(file.toPath())) {
@@ -3127,21 +3117,66 @@ public final class DefaultApiClient implements ApiClient {
   }
 
   /**
-   * Best-effort MIME type lookup from a filename's extension.
-   *
-   * <p>Uses {@link URLConnection#guessContentTypeFromName(String)}; falls back to {@code
-   * application/octet-stream} when the JDK does not recognize the extension or when the name has no
-   * usable hint.
+   * The media type of a multipart file part, from the extension of its name. Every SDK carries the
+   * same table and asks neither the platform nor a library, so a name has one type on every host.
    *
    * @param filename the filename (may be {@code null})
-   * @return a non-null MIME type
+   * @return the media type, {@code application/octet-stream} for a missing or unknown extension
    */
   static String guessMimeTypeFromName(@Nullable String filename) {
-    if (filename == null || filename.isEmpty()) {
+    if (filename == null) {
       return "application/octet-stream";
     }
-    String guess = URLConnection.guessContentTypeFromName(filename);
-    return guess != null ? guess : "application/octet-stream";
+    int dot = filename.lastIndexOf('.');
+    return switch (dot < 0 ? "" : filename.substring(dot + 1).toLowerCase(Locale.ROOT)) {
+      case "png" -> "image/png";
+      case "jpg" -> "image/jpeg";
+      case "jpeg" -> "image/jpeg";
+      case "gif" -> "image/gif";
+      case "webp" -> "image/webp";
+      case "avif" -> "image/avif";
+      case "heic" -> "image/heic";
+      case "bmp" -> "image/bmp";
+      case "svg" -> "image/svg+xml";
+      case "tif" -> "image/tiff";
+      case "tiff" -> "image/tiff";
+      case "ico" -> "image/x-icon";
+      case "pdf" -> "application/pdf";
+      case "json" -> "application/json";
+      case "xml" -> "application/xml";
+      case "yaml" -> "application/yaml";
+      case "yml" -> "application/yaml";
+      case "zip" -> "application/zip";
+      case "gz" -> "application/gzip";
+      case "gzip" -> "application/gzip";
+      case "tar" -> "application/x-tar";
+      case "7z" -> "application/x-7z-compressed";
+      case "rtf" -> "application/rtf";
+      case "txt" -> "text/plain";
+      case "md" -> "text/markdown";
+      case "csv" -> "text/csv";
+      case "html" -> "text/html";
+      case "htm" -> "text/html";
+      case "css" -> "text/css";
+      case "js" -> "text/javascript";
+      case "mp3" -> "audio/mpeg";
+      case "m4a" -> "audio/mp4";
+      case "aac" -> "audio/aac";
+      case "flac" -> "audio/flac";
+      case "wav" -> "audio/wav";
+      case "ogg" -> "audio/ogg";
+      case "mp4" -> "video/mp4";
+      case "webm" -> "video/webm";
+      case "mov" -> "video/quicktime";
+      case "avi" -> "video/x-msvideo";
+      case "doc" -> "application/msword";
+      case "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+      case "xls" -> "application/vnd.ms-excel";
+      case "xlsx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+      case "ppt" -> "application/vnd.ms-powerpoint";
+      case "pptx" -> "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+      default -> "application/octet-stream";
+    };
   }
 
   /**

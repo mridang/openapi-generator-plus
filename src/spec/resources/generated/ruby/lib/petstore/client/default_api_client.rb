@@ -104,8 +104,58 @@ module Petstore::Client
     # past the limit is never decoded in full.
     DECODE_INPUT_SLICE = 256
 
+    # The media type of a multipart file part, by the extension of its name.
+    FILE_MEDIA_TYPES = {
+      'png' => 'image/png',
+      'jpg' => 'image/jpeg',
+      'jpeg' => 'image/jpeg',
+      'gif' => 'image/gif',
+      'webp' => 'image/webp',
+      'avif' => 'image/avif',
+      'heic' => 'image/heic',
+      'bmp' => 'image/bmp',
+      'svg' => 'image/svg+xml',
+      'tif' => 'image/tiff',
+      'tiff' => 'image/tiff',
+      'ico' => 'image/x-icon',
+      'pdf' => 'application/pdf',
+      'json' => 'application/json',
+      'xml' => 'application/xml',
+      'yaml' => 'application/yaml',
+      'yml' => 'application/yaml',
+      'zip' => 'application/zip',
+      'gz' => 'application/gzip',
+      'gzip' => 'application/gzip',
+      'tar' => 'application/x-tar',
+      '7z' => 'application/x-7z-compressed',
+      'rtf' => 'application/rtf',
+      'txt' => 'text/plain',
+      'md' => 'text/markdown',
+      'csv' => 'text/csv',
+      'html' => 'text/html',
+      'htm' => 'text/html',
+      'css' => 'text/css',
+      'js' => 'text/javascript',
+      'mp3' => 'audio/mpeg',
+      'm4a' => 'audio/mp4',
+      'aac' => 'audio/aac',
+      'flac' => 'audio/flac',
+      'wav' => 'audio/wav',
+      'ogg' => 'audio/ogg',
+      'mp4' => 'video/mp4',
+      'webm' => 'video/webm',
+      'mov' => 'video/quicktime',
+      'avi' => 'video/x-msvideo',
+      'doc' => 'application/msword',
+      'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'xls' => 'application/vnd.ms-excel',
+      'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'ppt' => 'application/vnd.ms-powerpoint',
+      'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+    }.freeze
+
     private_constant :RETRYABLE_STATUS_CODES, :RETRY_BASE_DELAY_S, :RETRY_MAX_DELAY_S, :RETRY_JITTER, :RETRY_AFTER_CAP_S,
-                     :STREAM_ENCODINGS, :STREAM_READ_TIMEOUT_S, :DECODE_INPUT_SLICE
+                     :STREAM_ENCODINGS, :STREAM_READ_TIMEOUT_S, :DECODE_INPUT_SLICE, :FILE_MEDIA_TYPES
 
     # What a streamed call needs beyond a buffered one: the longest silence in
     # the body, in milliseconds, or nil for none.
@@ -162,7 +212,7 @@ module Petstore::Client
     end
     private_constant :StrictEof
 
-    EXTRA_SENSITIVE_HEADER_NAMES = %w[x-api-key x-internal-key x-legacy-key].freeze
+    EXTRA_SENSITIVE_HEADER_NAMES = %w[x-api-key x-internal-key x-legacy'n&key].freeze
 
     # BaseApi builds the query string itself, with the per-parameter style,
     # explode and allowReserved rules already applied, and hands Faraday the
@@ -1604,29 +1654,19 @@ module Petstore::Client
       end.join
     end
 
-    # Map a filename to a Content-Type by extension.
+    # The media type of a multipart file part, from the extension of its name.
     #
-    # Uses the +mime-types+ gem if available; otherwise falls back to a small
-    # built-in lookup table. Returns +application/octet-stream+ when no
-    # mapping is found.
+    # Every SDK carries the same table and asks neither the platform nor a gem,
+    # so a name has one type on every host. A missing or unknown extension is
+    # +application/octet-stream+.
     #
     # @param filename [String] the filename to inspect
-    # @return [String] the resolved MIME type
+    # @return [String] the media type
     def sniff_part_mime(filename)
-      fname = filename.to_s
-      if defined?(MIME::Types)
-        types = MIME::Types.type_for(fname)
-        return types.first.to_s unless types.empty?
-      end
-      ext = File.extname(fname).downcase
-      case ext
-      when '.png' then 'image/png'
-      when '.jpg', '.jpeg' then 'image/jpeg'
-      when '.gif' then 'image/gif'
-      when '.pdf' then 'application/pdf'
-      when '.json' then 'application/json'
-      else 'application/octet-stream'
-      end
+      _, dot, extension = filename.to_s.rpartition('.')
+      return 'application/octet-stream' if dot.empty?
+
+      FILE_MEDIA_TYPES.fetch(extension.downcase, 'application/octet-stream')
     end
   end
 end

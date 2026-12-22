@@ -508,6 +508,14 @@ impl StoreApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/store/order/{orderId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -522,6 +530,7 @@ impl StoreApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("orderId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -554,9 +563,10 @@ impl StoreApi {
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_empty_result(params).await
@@ -1186,6 +1196,7 @@ impl StoreApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("pathSwatch", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -1686,29 +1697,19 @@ impl StoreApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
         if account_id.is_empty() {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_ledger_entry", "accountId"))));
         }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if account_id == "." || account_id == ".." {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Path parameter '{}' must not be '.' or '..'", "accountId"),
-                ),
-            ));
-        }
         if path_param.is_empty() {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_ledger_entry", "path"))));
-        }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if path_param == "." || path_param == ".." {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Path parameter '{}' must not be '.' or '..'", "path"),
-                ),
-            ));
         }
 
         let mut path = "/store/ledgers/{accountId}/{path}".to_string();
@@ -1726,6 +1727,7 @@ impl StoreApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("accountId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -1746,6 +1748,7 @@ impl StoreApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("path", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -1799,9 +1802,10 @@ impl StoreApi {
             return_type: "ApiResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<ApiResponse>(params).await
@@ -1982,15 +1986,6 @@ impl StoreApi {
                 ),
             ));
         }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if memo_id == "." || memo_id == ".." {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Path parameter '{}' must not be '.' or '..'", "memoId"),
-                ),
-            ));
-        }
 
         let mut path = "/store/memos/{memoId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -2005,6 +2000,7 @@ impl StoreApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("memoId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -2415,6 +2411,14 @@ impl StoreApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<Order>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/store/order/{orderId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -2429,6 +2433,7 @@ impl StoreApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("orderId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -2461,9 +2466,10 @@ impl StoreApi {
             return_type: "Order",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<Order>(params).await
@@ -2540,6 +2546,7 @@ impl StoreApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("trackingId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3182,15 +3189,6 @@ impl StoreApi {
                 ),
             ));
         }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if quote == "." || quote == ".." {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Path parameter '{}' must not be '.' or '..'", "quote"),
-                ),
-            ));
-        }
 
         let mut path = "/store/workspaces/{quote}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -3205,6 +3203,7 @@ impl StoreApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("quote", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3325,15 +3324,6 @@ impl StoreApi {
                 ),
             ));
         }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if memo_id == "." || memo_id == ".." {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Path parameter '{}' must not be '.' or '..'", "memoId"),
-                ),
-            ));
-        }
 
         let mut path = "/store/memos/{memoId}/revisions".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -3348,6 +3338,7 @@ impl StoreApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("memoId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3678,15 +3669,6 @@ impl StoreApi {
                 ),
             ));
         }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if memo_id == "." || memo_id == ".." {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Path parameter '{}' must not be '.' or '..'", "memoId"),
-                ),
-            ));
-        }
 
         let mut path = "/store/memos/{memoId}/revisions".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -3701,6 +3683,7 @@ impl StoreApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("memoId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3762,6 +3745,10 @@ impl StoreApi {
     /// Request body example: A memo kept as a file
     /// ```json
     /// https://example.com/memos/m1.json
+    /// ```
+    /// Request body example: A memo that names C:\users\Nina and */*
+    /// ```json
+    /// C:\users\Nina\*/*
     /// ```
     /// Response 200 example: A short memo
     /// ```json
@@ -3832,15 +3819,6 @@ impl StoreApi {
                 ),
             ));
         }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if memo_id == "." || memo_id == ".." {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Path parameter '{}' must not be '.' or '..'", "memoId"),
-                ),
-            ));
-        }
 
         let mut path = "/store/memos/{memoId}/revisions".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -3855,6 +3833,7 @@ impl StoreApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("memoId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3955,6 +3934,14 @@ impl StoreApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<Order>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/store/order".to_string();
 
@@ -3992,9 +3979,10 @@ impl StoreApi {
             return_type: "Order",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<Order>(params).await
@@ -4398,6 +4386,14 @@ impl StoreApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/store/allowance".to_string();
 
@@ -4427,9 +4423,10 @@ impl StoreApi {
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_empty_result(params).await
@@ -4707,15 +4704,6 @@ impl StoreApi {
         if ticket_code.is_empty() {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.tickets_settings", "ticketCode"))));
         }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if ticket_code == "." || ticket_code == ".." {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Path parameter '{}' must not be '.' or '..'", "ticketCode"),
-                ),
-            ));
-        }
 
         let mut path = "/store/tickets/settings/{ticketCode}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -4732,6 +4720,7 @@ impl StoreApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("ticketCode", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -4833,15 +4822,6 @@ impl StoreApi {
                 ),
             ));
         }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if memo_id == "." || memo_id == ".." {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Path parameter '{}' must not be '.' or '..'", "memoId"),
-                ),
-            ));
-        }
 
         let mut path = "/store/memos/{memoId}/revisions".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -4856,6 +4836,7 @@ impl StoreApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("memoId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode

@@ -680,6 +680,11 @@ import Testing
     #expect(
       bodyStr.contains("%E6%97%A5%E6%9C%AC.pdf"),
       "expected percent-encoded Japanese characters, got: \(bodyStr)")
+    let reserved = try DefaultApiClient.buildMultipartBody(
+      ["résumé+a&b.pdf": Data([0x01])], boundary: "BOUNDARY")
+    let reservedStr = String(data: reserved, encoding: .utf8) ?? ""
+    #expect(
+      reservedStr.contains("filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf"), "got: \(reservedStr)")
   }
 
   // multipart-nonascii-field-name: a multipart part whose field NAME contains
@@ -1083,7 +1088,7 @@ import Testing
       lowered.contains("x-internal-key"),
       "spec apiKey header must be on the strip-list")
     #expect(
-      lowered.contains("x-legacy-key"),
+      lowered.contains("x-legacy'n&key"),
       "spec apiKey header must be on the strip-list")
   }
 

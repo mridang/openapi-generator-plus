@@ -73,7 +73,7 @@ class DefaultApiClient internal constructor(
                 "www-authenticate",
                 "x-api-key",
                 "x-internal-key",
-                "x-legacy-key",
+                "x-legacy'n&key",
             )
 
         /**
@@ -2274,29 +2274,60 @@ internal fun generateRequestId(): String {
 }
 
 /**
- * Best-effort per-part MIME sniffing from a filename's extension. Falls back to
- * `application/octet-stream` for unknown or missing extensions. Used by the
- * multipart builder so that typed-file uploads (PNG, PDF, JSON) carry an
- * accurate per-part Content-Type rather than a blanket octet-stream.
+ * The media type of a multipart file part, from the extension of its name. Every SDK carries the
+ * same table and asks neither the platform nor a library, so a name has one type on every host.
+ * A missing or unknown extension is `application/octet-stream`.
  */
-internal fun contentTypeForFilename(filename: String): ContentType {
-    val dot = filename.lastIndexOf('.')
-    if (dot < 0 || dot == filename.length - 1) return ContentType.Application.OctetStream
-    val mime =
-        when (filename.substring(dot + 1).lowercase()) {
-            "png" -> "image/png"
-            "jpg", "jpeg" -> "image/jpeg"
-            "gif" -> "image/gif"
-            "pdf" -> "application/pdf"
-            "json" -> "application/json"
-            else -> null
-        } ?: return ContentType.Application.OctetStream
-    return try {
-        ContentType.parse(mime)
-    } catch (_: Exception) {
-        ContentType.Application.OctetStream
+internal fun contentTypeForFilename(filename: String): ContentType =
+    when (filename.substringAfterLast('.', "").lowercase()) {
+        "png" -> ContentType.parse("image/png")
+        "jpg" -> ContentType.parse("image/jpeg")
+        "jpeg" -> ContentType.parse("image/jpeg")
+        "gif" -> ContentType.parse("image/gif")
+        "webp" -> ContentType.parse("image/webp")
+        "avif" -> ContentType.parse("image/avif")
+        "heic" -> ContentType.parse("image/heic")
+        "bmp" -> ContentType.parse("image/bmp")
+        "svg" -> ContentType.parse("image/svg+xml")
+        "tif" -> ContentType.parse("image/tiff")
+        "tiff" -> ContentType.parse("image/tiff")
+        "ico" -> ContentType.parse("image/x-icon")
+        "pdf" -> ContentType.parse("application/pdf")
+        "json" -> ContentType.parse("application/json")
+        "xml" -> ContentType.parse("application/xml")
+        "yaml" -> ContentType.parse("application/yaml")
+        "yml" -> ContentType.parse("application/yaml")
+        "zip" -> ContentType.parse("application/zip")
+        "gz" -> ContentType.parse("application/gzip")
+        "gzip" -> ContentType.parse("application/gzip")
+        "tar" -> ContentType.parse("application/x-tar")
+        "7z" -> ContentType.parse("application/x-7z-compressed")
+        "rtf" -> ContentType.parse("application/rtf")
+        "txt" -> ContentType.parse("text/plain")
+        "md" -> ContentType.parse("text/markdown")
+        "csv" -> ContentType.parse("text/csv")
+        "html" -> ContentType.parse("text/html")
+        "htm" -> ContentType.parse("text/html")
+        "css" -> ContentType.parse("text/css")
+        "js" -> ContentType.parse("text/javascript")
+        "mp3" -> ContentType.parse("audio/mpeg")
+        "m4a" -> ContentType.parse("audio/mp4")
+        "aac" -> ContentType.parse("audio/aac")
+        "flac" -> ContentType.parse("audio/flac")
+        "wav" -> ContentType.parse("audio/wav")
+        "ogg" -> ContentType.parse("audio/ogg")
+        "mp4" -> ContentType.parse("video/mp4")
+        "webm" -> ContentType.parse("video/webm")
+        "mov" -> ContentType.parse("video/quicktime")
+        "avi" -> ContentType.parse("video/x-msvideo")
+        "doc" -> ContentType.parse("application/msword")
+        "docx" -> ContentType.parse("application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+        "xls" -> ContentType.parse("application/vnd.ms-excel")
+        "xlsx" -> ContentType.parse("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        "ppt" -> ContentType.parse("application/vnd.ms-powerpoint")
+        "pptx" -> ContentType.parse("application/vnd.openxmlformats-officedocument.presentationml.presentation")
+        else -> ContentType.Application.OctetStream
     }
-}
 
 /**
  * Parses the `charset=` parameter from a Content-Type header (e.g.

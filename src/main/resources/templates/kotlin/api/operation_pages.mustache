@@ -52,7 +52,12 @@
 {{/vendorExtensions.kt.deprecated}}
     override fun {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}): {{{vendorExtensions.op.pagination.paginatorType}}} {
 {{#vendorExtensions.kt.token}}
-{{#vendorExtensions.kt.signature}}{{{argument.decidedSlot.slotText.pageOptions}}}{{/vendorExtensions.kt.signature}}        return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
+{{#vendorExtensions.kt.signature}}
+{{#argument.decidedSlot.slotLines.pageOptions}}
+        {{{.}}}
+{{/argument.decidedSlot.slotLines.pageOptions}}
+{{/vendorExtensions.kt.signature}}
+        return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
             start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
             fetch = { pageCursor ->
                 {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{{argument.decidedSlot.slotText.pageArgument}}}{{#options}}{{vendorExtensions.op.pagination.requestParamName}} = pageCursor){{/options}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeCallArgument}}})
@@ -63,7 +68,12 @@
         )
 {{/vendorExtensions.kt.token}}
 {{#vendorExtensions.kt.id}}
-{{#vendorExtensions.kt.signature}}{{{argument.decidedSlot.slotText.pageOptions}}}{{/vendorExtensions.kt.signature}}        return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
+{{#vendorExtensions.kt.signature}}
+{{#argument.decidedSlot.slotLines.pageOptions}}
+        {{{.}}}
+{{/argument.decidedSlot.slotLines.pageOptions}}
+{{/vendorExtensions.kt.signature}}
+        return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
             start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
             fetch = { pageCursor ->
                 {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{{argument.decidedSlot.slotText.pageArgument}}}{{#options}}{{vendorExtensions.op.pagination.requestParamName}} = pageCursor){{/options}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeCallArgument}}})
@@ -75,7 +85,12 @@
         )
 {{/vendorExtensions.kt.id}}
 {{#vendorExtensions.kt.offset}}
-{{#vendorExtensions.kt.signature}}{{{argument.decidedSlot.slotText.pageOptions}}}{{/vendorExtensions.kt.signature}}        return Paginator.ofOffset<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
+{{#vendorExtensions.kt.signature}}
+{{#argument.decidedSlot.slotLines.pageOptions}}
+        {{{.}}}
+{{/argument.decidedSlot.slotLines.pageOptions}}
+{{/vendorExtensions.kt.signature}}
+        return Paginator.ofOffset<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
             start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
             fetch = { pageOffset ->
                 {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{{argument.decidedSlot.slotText.pageArgument}}}{{#options}}{{vendorExtensions.op.pagination.requestParamName}} = pageOffset){{/options}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeCallArgument}}})
@@ -88,7 +103,12 @@
         )
 {{/vendorExtensions.kt.offset}}
 {{#vendorExtensions.kt.page}}
-{{#vendorExtensions.kt.signature}}{{{argument.decidedSlot.slotText.pageOptions}}}{{/vendorExtensions.kt.signature}}        return Paginator.ofPage<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
+{{#vendorExtensions.kt.signature}}
+{{#argument.decidedSlot.slotLines.pageOptions}}
+        {{{.}}}
+{{/argument.decidedSlot.slotLines.pageOptions}}
+{{/vendorExtensions.kt.signature}}
+        return Paginator.ofPage<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
             start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
             fetch = { pageNumber ->
                 {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{{argument.decidedSlot.slotText.pageArgument}}}{{#options}}{{vendorExtensions.op.pagination.requestParamName}} = pageNumber){{/options}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeCallArgument}}})

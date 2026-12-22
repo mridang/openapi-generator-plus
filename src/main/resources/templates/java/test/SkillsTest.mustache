@@ -60,6 +60,10 @@ class SkillsTest {
         assertTrue(section.contains("### Retries"));
         assertTrue(section.contains("`maxRetries`"));
         assertTrue(section.contains("`Retry-After`"));
+        String skills = skills();
+        for (String name : new String[] {"`offset`", "`page`", "`has_more`", "`next_url`"}) {
+            assertTrue(skills.contains(name), "the skills guide must name " + name);
+        }
     }
 
     @Test

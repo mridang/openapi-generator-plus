@@ -62,6 +62,7 @@ export class Category {
   /** @example Dogs */
   /** @example Small breed - Chihuahua */
   /** @example Large breed - GreatDane */
+  /** @example Any breed, as in *\/* - *\/* */
   @Expose({ name: "name" })
   readonly name?: string;
   /**

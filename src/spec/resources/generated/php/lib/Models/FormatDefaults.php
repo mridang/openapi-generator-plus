@@ -5,7 +5,7 @@
  * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
- * A line that closes *_/ early, and one that holds """ triple quotes.
+ * A line that closes *_/ early, and one that holds ""' triple quotes.
  *
  * The version of the OpenAPI document: 2.4.1
  *
@@ -86,7 +86,7 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
     public function __construct(
         ?\Symfony\Component\Uid\Uuid $identifier = null,
         string $homepage = 'https://example.com/start',
-        \DateTimeImmutable $alarm = new \DateTimeImmutable('08:30:15'),
+        \DateTimeImmutable $alarm = new \DateTimeImmutable('1970-01-01 08:30:15 UTC'),
         \DateInterval $interval = new \DateInterval('PT1H30M'),
         string $token = "\x68\x65\x6c\x6c\x6f",
         string $gateway = '192.0.2.1',

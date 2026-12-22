@@ -13,7 +13,10 @@ import java.time.format.DateTimeParseException
 class PatchMemoResponseHeaders(
     /** The revision of the memo # A line that starts with a hash mark, which a comment reads as a marker. A line that closes * / early, and one that holds """ triple quotes. */
     val xRevision: Int? = null,
-    /** The labels of the memo */
+    /**
+     * The labels of the memo
+     * Example: `\["C:\users\Nina","* / *"\]`
+     */
     val xLabels: List<String>? = null,
     /**
      * Whether the memo is archived
@@ -69,7 +72,8 @@ class PatchMemoResponseHeaders(
             value: String,
         ): OffsetDateTime =
             try {
-                OffsetDateTime.parse(value)
+                com.example.petstore.ObjectSerializer
+                    .parseDateTime(value)
             } catch (e: DateTimeParseException) {
                 throw SerializationException("Response header '$name' is not a valid date-time: '$value'", e)
             }

@@ -11,7 +11,7 @@ import { TransportOptions } from './transport-options{{importFileExtension}}';
 import { systemClock, type Clock } from './clock{{importFileExtension}}';
 {{#apiInfo.apis}}
 import { {{operations.classname}} } from './api/{{operations.classFilename}}{{importFileExtension}}';
-import type { {{operations.classname}}Interface } from './api/{{operations.classFilename}}{{importFileExtension}}';
+import type { {{operations.apiInterfaceName}} } from './api/{{operations.classFilename}}{{importFileExtension}}';
 {{/apiInfo.apis}}
 
 /**
@@ -76,10 +76,10 @@ function isAuthenticator(value: Authenticator | {{clientClassName}}Credentials):
  * own tests; a fake client built from fake groups opens no connection, and closing it does
  * nothing.
  */
-export interface {{clientClassName}}Interface {
+export interface {{clientInterfaceName}} {
 {{#apiInfo.apis}}
   /** API operations for the {{operations.classname}} group. */
-  readonly {{operations.clientPropertyName}}: {{operations.classname}}Interface;
+  readonly {{operations.clientPropertyName}}: {{operations.apiInterfaceName}};
 {{/apiInfo.apis}}
   /** Closes the client; a fake client has nothing to release. */
   close(): Promise<void>;
@@ -122,7 +122,7 @@ export interface {{clientClassName}}Interface {
  * );
  * ```
  */
-export class {{clientClassName}} implements {{clientClassName}}Interface {
+export class {{clientClassName}} implements {{clientInterfaceName}} {
   private readonly ownedClient: DefaultApiClient;
 
 {{#apiInfo.apis}}

@@ -26,7 +26,7 @@ public final class RustModelView {
         this.docText = docText;
     }
 
-    private DecidedModel model() {
+    DecidedModel model() {
         return (DecidedModel) Objects.requireNonNull(model.vendorExtensions.get("decided"));
     }
 
@@ -182,12 +182,15 @@ public final class RustModelView {
     }
 
 
-    /** The fields of a hand-written Debug impl, each shown or masked. */
+    /**
+     * The fields of a hand-written Debug impl, each shown or masked. The label is the name without the raw
+     * identifier mark, as the derived Debug prints it.
+     */
     public List<Map<String, Object>> debugFields() {
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (final DecidedModel.Field field : model().fields()) {
             final Map<String, Object> row = new HashMap<>();
-            row.put("name", field.name());
+            row.put("label", field.fieldBareName());
             row.put("value", field.redacted() ? "&\"***\"" : "&self." + field.name());
             rows.add(row);
         }

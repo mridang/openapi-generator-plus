@@ -1467,65 +1467,15 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   /// and, when the original filename contains non-ASCII codepoints, an additional
   /// RFC 5987 `filename*=UTF-8''<percent-encoded>` parameter for clients that
   /// support extended encoding.
-  /// Builds a `Content-Disposition` header for a file part. Both
-  /// `name` and `filename` MUST already have been validated/escaped
-  /// via ``sanitizeQuotedHeaderValue`` by the caller.
+  /// Builds the `Content-Disposition` header of a file part. An operation and
+  /// a request with form parts passed to the client write the same header.
   static func buildContentDisposition(name: String, filename: String) throws -> String {
-    let safeFilename = try sanitizeQuotedHeaderValue(filename)
-    let isAscii = filename.unicodeScalars.allSatisfy { $0.isASCII }
-    if isAscii {
-      return "Content-Disposition: form-data; name=\"\(name)\"; filename=\"\(safeFilename)\""
-    }
-    var asciiFallback = ""
-    for scalar in filename.unicodeScalars {
-      if scalar.isASCII {
-        asciiFallback.unicodeScalars.append(scalar)
-      } else {
-        asciiFallback.append("_")
-      }
-    }
-    let asciiSafe = try sanitizeQuotedHeaderValue(asciiFallback)
-    var allowed = CharacterSet.alphanumerics
-    allowed.insert(charactersIn: "!#$&+-.^_`|~")
-    let encoded = filename.addingPercentEncoding(withAllowedCharacters: allowed) ?? asciiSafe
-    return
-      "Content-Disposition: form-data; name=\"\(name)\"; filename=\"\(asciiSafe)\"; filename*=UTF-8''\(encoded)"
+    try BaseApi.buildContentDisposition(name: name, filename: filename)
   }
 
-  /// Returns a MIME type for the file based on its extension, or
-  /// `application/octet-stream` if no mapping is known.
+  /// The media type of a file part, from the extension of its name.
   static func mimeTypeForFilename(_ filename: String) -> String {
-    guard let dotIndex = filename.lastIndex(of: ".") else {
-      return "application/octet-stream"
-    }
-    let ext = String(filename[filename.index(after: dotIndex)...]).lowercased()
-    switch ext {
-    case "png": return "image/png"
-    case "jpg", "jpeg": return "image/jpeg"
-    case "gif": return "image/gif"
-    case "webp": return "image/webp"
-    case "svg": return "image/svg+xml"
-    case "bmp": return "image/bmp"
-    case "tiff", "tif": return "image/tiff"
-    case "ico": return "image/x-icon"
-    case "pdf": return "application/pdf"
-    case "json": return "application/json"
-    case "xml": return "application/xml"
-    case "zip": return "application/zip"
-    case "gz", "gzip": return "application/gzip"
-    case "tar": return "application/x-tar"
-    case "txt": return "text/plain"
-    case "csv": return "text/csv"
-    case "html", "htm": return "text/html"
-    case "css": return "text/css"
-    case "js": return "application/javascript"
-    case "mp4": return "video/mp4"
-    case "mp3": return "audio/mpeg"
-    case "wav": return "audio/wav"
-    case "ogg": return "audio/ogg"
-    case "webm": return "video/webm"
-    default: return "application/octet-stream"
-    }
+    BaseApi.mimeTypeForFilename(filename)
   }
 
   /// Decodes a text body using the Content-Type's charset.
@@ -2579,7 +2529,7 @@ extension DefaultApiClient {
 
     "x-api-key",
     "x-internal-key",
-    "x-legacy-key",
+    "x-legacy'n&key",
   ]
 
   /// Whether a header must not leave the origin on a redirect: one named in

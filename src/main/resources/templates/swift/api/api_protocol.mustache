@@ -5,7 +5,7 @@ import Foundation
 /// `WithHTTPInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests. A fake implements the full form of each operation; the forms that leave out
 /// the optional parameters are provided by the extension below.
-public protocol {{operations.classname}}Protocol: Sendable {
+public protocol {{operations.apiInterfaceName}}: Sendable {
 {{#operations.operation}}
 {{#vendorExtensions.swiftView.when.streamOnly}}
 {{>api/deprecation}}
@@ -24,7 +24,7 @@ public protocol {{operations.classname}}Protocol: Sendable {
 {{/operations.operation}}
 }
 
-extension {{operations.classname}}Protocol {
+extension {{operations.apiInterfaceName}} {
 {{#operations.operation}}
 {{#vendorExtensions.swiftView.when.streamOnly}}
 

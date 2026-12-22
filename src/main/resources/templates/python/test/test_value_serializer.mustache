@@ -71,7 +71,9 @@ class TestValueSerializerPath:
 
     @pytest.mark.bhv("misc250")
     def test_array_items_containing_a_comma_keep_the_literal_comma_across_path_styles(self) -> None:
-        assert ValueSerializer.serialize(['a,b', 'c'], 'path', 'array', 'csv') == 'a%2Cb,c'
+        items = ['a,b', 'c']
+        assert ValueSerializer.serialize_styled('ids', items, 'path', 'array', None, 'simple', False) == 'a,b,c'
+        assert ValueSerializer.serialize_styled('ids', items, 'path', 'array', None, 'label', False) == '.a,b,c'
 
     @pytest.mark.bhv("misc232")
     def test_a_string_path_parameter_in_explicit_simple_style_percent_encodes_slashes(self) -> None:
@@ -382,9 +384,13 @@ class TestDeepObjectSerialization:
 
     @pytest.mark.bhv("langpython207")
     def test_each_model_property_is_written_under_its_name_key(self) -> None:
-        from {{packageName}}.models.category import Category
+        from pydantic import BaseModel
 
-        result = ValueSerializer.serialize_deep_object('filter', Category(id=3, name='Dogs'))
+        class Kennel(BaseModel):
+            id: int
+            name: str
+
+        result = ValueSerializer.serialize_deep_object('filter', Kennel(id=3, name='Dogs'))
         assert result['filter[id]'] == '3'
         assert result['filter[name]'] == 'Dogs'
 
@@ -439,6 +445,12 @@ class TestAllowReserved:
     @pytest.mark.bhv("serializationparam072")
     def test_path_styled_simple_keeps_dots_inside_a_value(self) -> None:
         assert ValueSerializer.serialize_styled('name', 'a..b', 'path', 'str', None, 'simple', False) == 'a..b'
+        assert ValueSerializer.serialize_styled('name', '..', 'path', 'str', None, 'label', False) == '...'
+        assert ValueSerializer.serialize_styled('name', '.', 'path', 'str', None, 'matrix', False) == ';name=.'
+        assert ValueSerializer.serialize_styled('name', '..', 'path', 'str', None, 'matrix', False) == ';name=..'
+        with pytest.raises(ValueError) as exc_info:
+            ValueSerializer.serialize_styled('name', '.', 'path', 'str', None, 'label', False)
+        assert str(exc_info.value) == "Path parameter 'name' must not be '.' or '..'"
 
     @pytest.mark.bhv("serializationparam060")
     def test_maybe_allow_reserved_wraps_only_when_allow_reserved_is_true(self) -> None:
@@ -488,7 +500,10 @@ class TestCookiePairs:
     ) -> None:
         with pytest.raises(ValueError) as exc_info:
             ValueSerializer.cookie_pairs('region', value, explode)
-        assert "'region'" in str(exc_info.value)
+        assert str(exc_info.value) == (
+            "Cookie value for 'region' contains characters outside the RFC 6265 cookie-octet set; "
+            'percent-encode the value before passing it'
+        )
 
 
 class TestPathEncodingParity:
@@ -729,15 +744,19 @@ class TestObjectValuedParameters:
 
     @pytest.mark.bhv("serialization016")
     def test_an_object_valued_parameter_in_a_delimited_style_alternates_keys_and_values_joined_by_the_delimiter(self) -> None:
-        space = ValueSerializer.serialize_styled('c', self._FIELDS, 'query', 'Obj', None, 'spaceDelimited', False)
-        pipe = ValueSerializer.serialize_styled('c', self._FIELDS, 'query', 'Obj', None, 'pipeDelimited', False)
-        assert space == 'breed lab min_age 3'
-        assert pipe == 'breed|lab|min_age|3'
+        for explode in (False, True):
+            space = ValueSerializer.serialize_styled('c', self._FIELDS, 'query', 'Obj', None, 'spaceDelimited', explode)
+            pipe = ValueSerializer.serialize_styled('c', self._FIELDS, 'query', 'Obj', None, 'pipeDelimited', explode)
+            assert space == 'breed lab min_age 3'
+            assert pipe == 'breed|lab|min_age|3'
 
     @pytest.mark.bhv("serializationparam082")
     def test_serialize_styled_writes_a_simple_style_object_as_a_header_list(self) -> None:
         result = ValueSerializer.serialize_styled('c', self._FIELDS, 'header', 'Obj', None, 'simple', False)
         assert result == 'breed,lab,min_age,3'
+        for location in ('header', 'path'):
+            exploded = ValueSerializer.serialize_styled('c', self._FIELDS, location, 'Obj', None, 'simple', True)
+            assert exploded == 'breed=lab,min_age=3'
 
     @pytest.mark.bhv("langpython201")
     def test_simple_exploded_assigns_each_property(self) -> None:
@@ -756,15 +775,12 @@ class TestObjectValuedParameters:
         result = ValueSerializer.serialize_styled('c', {'a b': 'x/y'}, 'path', 'Obj', None, 'simple', False)
         assert result == 'a%20b,x%2Fy'
 
-    @pytest.mark.bhv("serialization014")
-    def test_a_query_parameter_whose_value_is_empty_or_unset_produces_no_query_entry_at_all(self) -> None:
-        assert ValueSerializer.serialize_styled('c', {}, 'query', 'Obj', None, 'form', True) is None
-
     @pytest.mark.bhv("langpython202")
     def test_query_entries_expand_an_exploded_object(self) -> None:
         assert ValueSerializer.query_entries('c', {'a': '1'}) == {'a': '1'}
         assert ValueSerializer.query_entries('c', 'v') == {'c': 'v'}
         assert ValueSerializer.query_entries('c', None) == {}
+        assert ValueSerializer.serialize_styled('c', {}, 'query', 'Obj', None, 'form', True) is None
 
     @pytest.mark.bhv("misc107")
     def test_a_scalar_form_query_parameter_is_emitted_under_its_own_name_with_its_string_value(self) -> None:

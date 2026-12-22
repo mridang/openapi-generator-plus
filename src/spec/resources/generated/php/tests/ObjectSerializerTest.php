@@ -22,6 +22,7 @@ use PetstoreClient\Models\Pet;
 use PetstoreClient\Models\PetPassport;
 use PetstoreClient\Models\PhotoMetadataLocation;
 use PetstoreClient\Models\Priority;
+use PetstoreClient\Models\ReadingShape;
 use PetstoreClient\Models\RequiredNullable;
 use PetstoreClient\Models\SetPetAvatarRequest;
 use PetstoreClient\Models\StrictTag;
@@ -48,6 +49,12 @@ test('a geo point tuple refuses a JSON array with more elements than its arity',
     expect(fn (): mixed => ObjectSerializer::deserialize('[1.5,-2.25,"north",7]', GeoPoint::class))
         ->toThrow(SerializationException::class);
 })->group('serializationobject012');
+
+test('a tuple property with a missing or an extra or a mistyped item is refused', function (string $location): void {
+    $json = '{"name":"x","photoUrls":[],"location":' . $location . '}';
+    expect(fn (): mixed => ObjectSerializer::deserialize($json, Pet::class))
+        ->toThrow(SerializationException::class);
+})->with(['[1.5,2.5]', '[1.5,2.5,"x",true]', '["a",2.5,"x"]'])->group('serializationobject012');
 
 test('a tuple declared inline in a property keeps its order and round trips', function (): void {
     /** @var Letter $letter */
@@ -2502,6 +2509,74 @@ test('a date time that is not RFC 3339 is rejected', function (string $json): vo
     'impossible calendar date' => ['"2024-02-30T10:00:00Z"'],
     'date only' => ['"2024-01-01"'],
     'space separator' => ['"2024-01-01 10:00:00Z"'],
+    '2024-01-02' => ['"2024-01-02"'],
+    '2024-02-30T03:04:05Z' => ['"2024-02-30T03:04:05Z"'],
+    '2024-01-02T24:00:00Z' => ['"2024-01-02T24:00:00Z"'],
+    '2016-12-31T23:59:60Z' => ['"2016-12-31T23:59:60Z"'],
+    '2024-01-02T03:04Z' => ['"2024-01-02T03:04Z"'],
+    '2024-01-02T03:04:05+0100' => ['"2024-01-02T03:04:05+0100"'],
+    '2024-01-02T03:04:05+01' => ['"2024-01-02T03:04:05+01"'],
+    '2024-01-02T03:04:05+25:00' => ['"2024-01-02T03:04:05+25:00"'],
+    '2024-01-02 03:04:05Z' => ['"2024-01-02 03:04:05Z"'],
+    '2024-01-02T03:04:05,123Z' => ['"2024-01-02T03:04:05,123Z"'],
+    '-2024-01-02T03:04:05Z' => ['"-2024-01-02T03:04:05Z"'],
+    'leading space' => ['" 2024-01-02T03:04:05Z"'],
+    '2024-01-02T03:04:05Z line feed' => ['"2024-01-02T03:04:05Z\n"'],
+]);
+
+test('a date value that is not an exact YYYY MM DD calendar day is rejected', function (string $text): void {
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect(fn () => ObjectSerializer::deserialize('{"since":"' . $text . '"}', \PetstoreClient\Models\NativeValues::class))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect(fn () => ObjectSerializer::deserialize('{"dates":["' . $text . '"]}', \PetstoreClient\Models\Defaults::class))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+})->group('serializationobject401')->with([
+    '2024-02-30',
+    '2024-1-5',
+    '2024-01-15T10:00:00Z',
+    '20240115',
+    'monday',
+    '15',
+    '-2024-01-15',
+    '2024-01-15\n',
+]);
+
+test('a time value that is not an exact HH MM SS time of day is rejected', function (string $text): void {
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect(fn () => ObjectSerializer::deserialize('{"cutoff":"' . $text . '"}', \PetstoreClient\Models\EdgeCases::class))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+})->group('serialization132')->with([
+    '10:30',
+    'noon',
+    '24:00:00',
+    '10:30:60',
+    '10:30:00Z',
+    '2024-01-15T10:30:00Z',
+    '10:30:00,5',
+    '10:30:00\n',
+]);
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a trailing line feed is not accepted after a byte uuid duration or uri value', function (string $model, string $json): void {
+    expect(fn () => ObjectSerializer::deserialize($json, '\PetstoreClient\Models\\' . $model))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+})->group('serialization133')->with([
+    ['PetPassport', '{"thumbnail":"AQID\n"}'],
+    ['Order', '{"trackingId":"0d0c4d0e-3b1c-4a7e-9d5a-2f6f0c9b1a11\n"}'],
+    ['NativeValues', '{"wait":"3s\n"}'],
+    ['NativeValues', '{"homepage":"https://example.com/a\n"}'],
+]);
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a duration with a tenth fraction digit or with a fraction at the protobuf bound is rejected', function (string $text): void {
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect(fn () => ObjectSerializer::deserialize('{"wait":"' . $text . '"}', \PetstoreClient\Models\NativeValues::class))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+})->group('serialization134')->with([
+    '1.2345678901s',
+    '315576000000.000000001s',
+    '-315576000000.000000001s',
 ]);
 
 test('a read Only property is decoded', function (): void {
@@ -2577,6 +2652,10 @@ test('a date time is read from any RFC 3339 spelling to the same instant whateve
 })->group('serialization039')->with([
     'zulu without fraction' => ['2024-01-01T10:00:00Z', '2024-01-01T10:00:00.000000+00:00'],
     'nanosecond fraction' => ['2024-01-01T10:00:00.123456789+05:30', '2024-01-01T10:00:00.123456+05:30'],
+    'lower case' => ['2024-01-02t03:04:05z', '2024-01-02T03:04:05.000000+00:00'],
+    'negative zero offset' => ['2024-01-02T03:04:05-00:00', '2024-01-02T03:04:05.000000+00:00'],
+    'one digit fraction' => ['2024-01-02T03:04:05.5Z', '2024-01-02T03:04:05.500000+00:00'],
+    'ten digit fraction' => ['2024-01-02T03:04:05.5000000001Z', '2024-01-02T03:04:05.500000+00:00'],
 ]);
 
 test('a date time without an offset is rejected', function (string $zone): void {
@@ -2813,6 +2892,17 @@ test('an empty JSON array decodes to an empty collection distinct from an absent
 
     expect($decoded)->not->toBeNull();
     expect($decoded)->toHaveCount(0);
+    expect(ObjectSerializer::serialize($decoded))->toBe('[]');
+
+    $shape = ObjectSerializer::deserialize('[]', ReadingShape::class);
+    \assert($shape instanceof ReadingShape);
+    expect($shape->getMatchedInstances())->toHaveCount(1);
+    expect(ObjectSerializer::serialize($shape))->toBe('[]');
+
+    $channels = ObjectSerializer::deserialize('[]', \PetstoreClient\Models\WorkspaceChannels::class);
+    \assert($channels instanceof \PetstoreClient\Models\WorkspaceChannels);
+    expect($channels->getActualInstance())->toBeInstanceOf(\Ds\Vector::class);
+    expect(ObjectSerializer::serialize($channels))->toBe('[]');
 })->group('serialization027');
 
 test('a floating point field decodes any finite JSON number to its exact numeric value', function (): void {
@@ -3176,7 +3266,7 @@ test('a member without a description keeps the comment it has today', function (
 
 test('a description with comment terminators or interpolation sigils still compiles', function (): void {
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    expect(enumModelSource('Tier'))->toContain('    /** The largest tier. Ends with *_/ and #{x} and $x. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes. */');
+    expect(enumModelSource('Tier'))->toContain('    /** The largest tier. Ends with *_/ and #{x} and $x. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds ""\' triple quotes. */');
 })->group('enums011');
 
 test('additional properties with numeric names are written as members beside the named fields', function (): void {

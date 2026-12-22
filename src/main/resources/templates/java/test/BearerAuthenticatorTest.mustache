@@ -149,7 +149,7 @@ class BearerAuthenticatorTest {
 
     /**
      * The default {@code toString()} must mask the stored token: the secret
-     * value must be absent and a {@code ***} redaction marker present.
+     * value must be absent and a {@code {{secretPlaceholder}}} redaction marker present.
      */
     @Test
     @Tag("authbearer011")
@@ -158,8 +158,8 @@ class BearerAuthenticatorTest {
         BearerAuthenticator auth = new BearerAuthenticator("https://api.example.com", "xyz");
         String repr = auth.toString();
         assertFalse(repr.contains("token=xyz"));
-        assertTrue(repr.contains("***"));
-        assertEquals("BearerAuthenticator(host=https://api.example.com, token=***)", repr);
+        assertTrue(repr.contains("{{secretPlaceholder}}"));
+        assertEquals("BearerAuthenticator(host=https://api.example.com, token={{secretPlaceholder}})", repr);
     }
 
     private static final String HOST = "https://api.example.com";
@@ -175,7 +175,7 @@ class BearerAuthenticatorTest {
         assertEquals("Bearer rotating-1", auth.getAuthHeaders().get("Authorization"));
         assertEquals("Bearer rotating-2", auth.getAuthHeaders().get("Authorization"));
         assertEquals(HOST, auth.getHost());
-        assertEquals("BearerAuthenticator(host=" + HOST + ", token=***)", auth.toString());
+        assertEquals("BearerAuthenticator(host=" + HOST + ", token={{secretPlaceholder}})", auth.toString());
     }
 
     @Test
@@ -273,7 +273,7 @@ class BearerAuthenticatorTest {
         String repr = new BearerAuthenticator("https://api.example.com", "s3cr3t-value").toString();
         assertTrue(repr.contains("host=https://api.example.com"));
         assertFalse(repr.contains("s3cr3t-value"));
-        assertTrue(repr.contains("token=***"));
+        assertTrue(repr.contains("token={{secretPlaceholder}}"));
     }
 
     @Test

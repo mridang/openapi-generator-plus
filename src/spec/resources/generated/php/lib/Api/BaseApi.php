@@ -5,7 +5,7 @@
  * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
- * A line that closes *_/ early, and one that holds """ triple quotes.
+ * A line that closes *_/ early, and one that holds ""' triple quotes.
  *
  * The version of the OpenAPI document: 2.4.1
  *
@@ -1001,7 +1001,8 @@ class BaseApi
                         }
                         if (preg_match('/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/', $v) !== 1) {
                             throw new \InvalidArgumentException(
-                                "Cookie value for '$k' contains characters forbidden by RFC 6265"
+                                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                                "Cookie value for '$k' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
                             );
                         }
                         $cookieParts[] = $k . '=' . $v;

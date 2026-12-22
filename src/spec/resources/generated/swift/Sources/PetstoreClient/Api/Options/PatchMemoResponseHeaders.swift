@@ -9,6 +9,7 @@ public struct PatchMemoResponseHeaders: Sendable {
   ///     /// A line that closes */ early, and one that holds """ triple quotes.
   public let xRevision: Int?
   /// The labels of the memo
+  /// Example: ["C:\\users\\Nina","*/*"]
   public let xLabels: [String]?
   /// Whether the memo is archived
   /// Example: false

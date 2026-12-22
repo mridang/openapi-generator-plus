@@ -46,4 +46,19 @@ class OptionalBlockTest {
         assertEquals(true, OptionalBlock.isSet(0));
         assertEquals(true, OptionalBlock.isSet(Map.of()));
     }
+
+  /** A form of a language's syntax is a piece of one line; its line break belongs in the template (#563). */
+  @Test
+  void aFormIsOnePieceOfALine() {
+    assertEquals(
+        java.util.Map.of("declare", java.util.List.of("a: A,"), "server", java.util.List.of()),
+        OptionalBlock.lines(java.util.Map.of("declare", "a: A,", "server", "")));
+    assertEquals(" options={}", OptionalBlock.oneLine("format", " options={}"));
+    for (final String layout : java.util.List.of("\n  a,", "a,\n", "    a,", "\ta")) {
+      org.junit.jupiter.api.Assertions.assertThrows(
+          IllegalArgumentException.class, () -> OptionalBlock.oneLine("declare", layout));
+      org.junit.jupiter.api.Assertions.assertThrows(
+          IllegalArgumentException.class, () -> new PresenceSyntax().form("declare", "*", layout));
+    }
+  }
 }

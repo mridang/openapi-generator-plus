@@ -607,9 +607,9 @@ func TestTransportOptions_GarbagePEMCaCertPathThrowsArgumentErrorAtConstruction(
 	if err.Error() != want {
 		t.Errorf("expected message %q, got %q", want, err.Error())
 	}
-	var root apierrors.OpenAPIException
+	var root apierrors.{{rootErrorClassName}}
 	if errors.As(err, &root) {
-		t.Errorf("a garbage CA file must not be a OpenAPIException, got %T", err)
+		t.Errorf("a garbage CA file must not be a {{rootErrorClassName}}, got %T", err)
 	}
 	if opts != nil {
 		t.Error("expected nil TransportOptions")

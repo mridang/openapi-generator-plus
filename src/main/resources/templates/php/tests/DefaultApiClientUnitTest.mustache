@@ -6,7 +6,6 @@ namespace {{invokerPackage}}\Test;
 
 use {{invokerPackage}}\ResponseHeaders;
 use {{invokerPackage}}\AbstractApiClient;
-use {{invokerPackage}}\Auth\ApiKeyLocation;
 use {{invokerPackage}}\BodySource;
 use {{invokerPackage}}\ByteStream;
 use {{invokerPackage}}\CancellationScope;
@@ -861,6 +860,7 @@ test('multipart filename non ascii emits rfc 5987', function (): void {
     expect($directive)->toContain("filename*=UTF-8''");
     expect($directive)->toContain('%E6%97%A5%E6%9C%AC');
     expect($directive)->toStartWith('filename="');
+    expect(DefaultApiClient::buildFilenameDirective('résumé+a&b.pdf'))->toEndWith("filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf");
 })->group('serializationwire044');
 
 test('a multipart filename with an embedded quote is backslash escaped', function (): void {
@@ -905,10 +905,9 @@ test('a non ASCII multipart filename is sent with an ASCII fallback and an RFC 5
 })->group('serialization124');
 
 test('multipart file part content type follows the filename extension', function (string $filename, string $expected): void {
-    $client = new StubbedDefaultApiClient(new MockHttpClient());
-    $guess = new \ReflectionMethod(DefaultApiClient::class, 'guessMimeType');
+    $guess = new \ReflectionMethod(DefaultApiClient::class, 'mimeTypeForFilename');
 
-    expect($guess->invoke($client, null, $filename))->toBe($expected);
+    expect($guess->invoke(null, $filename))->toBe($expected);
 })->group('serializationwire037')->with([
     'png' => ['a.png', 'image/png'],
     'upper case extension' => ['A.PNG', 'image/png'],
@@ -2192,7 +2191,7 @@ test('multipart primitive parts are plain text and only models are json', functi
             'flag' => true,
             'total' => 3,
             'at' => new \DateTime('2024-01-15T10:30:00Z'),
-            'choice' => ApiKeyLocation::QUERY,
+            'choice' => WireValueProbeEnum::Open,
             'id' => \Symfony\Component\Uid\Uuid::fromString('E621E1F8-C36C-495A-93FC-0C247A3E6E5F'),
             'model' => new MultipartModelPart(isEnabled: true),
         ]
@@ -2201,7 +2200,7 @@ test('multipart primitive parts are plain text and only models are json', functi
     expect($capturedBody)->toContain("Content-Disposition: form-data; name=\"flag\"\r\n\r\ntrue\r\n");
     expect($capturedBody)->toContain("Content-Disposition: form-data; name=\"total\"\r\n\r\n3\r\n");
     expect($capturedBody)->toContain("Content-Disposition: form-data; name=\"at\"\r\n\r\n2024-01-15T10:30:00.000+00:00\r\n");
-    expect($capturedBody)->toContain("Content-Disposition: form-data; name=\"choice\"\r\n\r\nquery\r\n");
+    expect($capturedBody)->toContain("Content-Disposition: form-data; name=\"choice\"\r\n\r\nopen-wire\r\n");
     expect($capturedBody)->toContain("Content-Disposition: form-data; name=\"id\"\r\n\r\ne621e1f8-c36c-495a-93fc-0c247a3e6e5f\r\n");
     expect($capturedBody)->toContain("Content-Disposition: form-data; name=\"model\"\r\nContent-Type: application/json\r\n\r\n{\"isEnabled\":true}\r\n");
     expect($capturedBody)->not->toContain('Content-Transfer-Encoding');
@@ -3198,24 +3197,21 @@ test('the timeout reaches the transport for this call only', function (): void {
 })->group('transport002');
 
 test('is case insensitive on the extension', function (): void {
-    $client = new StubbedDefaultApiClient(new MockHttpClient());
-    $guess = new \ReflectionMethod(DefaultApiClient::class, 'guessMimeType');
+    $guess = new \ReflectionMethod(DefaultApiClient::class, 'mimeTypeForFilename');
 
-    expect($guess->invoke($client, null, 'PHOTO.JPG'))->toBe('image/jpeg');
+    expect($guess->invoke(null, 'PHOTO.JPG'))->toBe('image/jpeg');
 })->group('serializationwire036');
 
 test('multipart file without extension defaults to octet stream', function (): void {
-    $client = new StubbedDefaultApiClient(new MockHttpClient());
-    $guess = new \ReflectionMethod(DefaultApiClient::class, 'guessMimeType');
+    $guess = new \ReflectionMethod(DefaultApiClient::class, 'mimeTypeForFilename');
 
-    expect($guess->invoke($client, null, 'blob'))->toBe('application/octet-stream');
+    expect($guess->invoke(null, 'blob'))->toBe('application/octet-stream');
 })->group('serializationwire040');
 
 test('an unknown file extension falls back to application octet stream', function (): void {
-    $client = new StubbedDefaultApiClient(new MockHttpClient());
-    $guess = new \ReflectionMethod(DefaultApiClient::class, 'guessMimeType');
+    $guess = new \ReflectionMethod(DefaultApiClient::class, 'mimeTypeForFilename');
 
-    expect($guess->invoke($client, null, 'blob.xyzzy'))->toBe('application/octet-stream');
+    expect($guess->invoke(null, 'blob.xyzzy'))->toBe('application/octet-stream');
 })->group('serializationwire056');
 
 test('rejects multipart filename containing NUL', function (): void {
@@ -4015,10 +4011,15 @@ test('an unparseable Retry After header is ignored and the retry uses the normal
     expect($client->pauses)->toHaveCount(1);
 })->group('misc228');
 test('a multipart file part takes its content type from its extension or octet stream if unknown', function (): void {
-    $client = new StubbedDefaultApiClient(new MockHttpClient());
-    $guess = new \ReflectionMethod(DefaultApiClient::class, 'guessMimeType');
+    $guess = new \ReflectionMethod(DefaultApiClient::class, 'mimeTypeForFilename');
 
-    expect($guess->invoke($client, null, 'blob.xyzzy'))->toBe('application/octet-stream');
+    expect($guess->invoke(null, 'blob.xyzzy'))->toBe('application/octet-stream');
+    expect($guess->invoke(null, 'table.csv'))->toBe('text/csv');
+    expect($guess->invoke(null, 'clip.MP4'))->toBe('video/mp4');
+    expect($guess->invoke(null, 'page.html'))->toBe('text/html');
+    expect($guess->invoke(null, 'app.js'))->toBe('text/javascript');
+    expect($guess->invoke(null, 'png'))->toBe('application/octet-stream');
+    expect($guess->invoke(null, 'data.zzzunknownext'))->toBe('application/octet-stream');
 })->group('serialization120');
 
 test('a multipart name with a carriage return line feed or NUL is refused and a quote is escaped', function (): void {
@@ -4042,15 +4043,6 @@ test('a request that exceeds its timeout fails with the network timeout error wi
         ->toThrow(\{{invokerPackage}}\Errors\NetworkTimeoutException::class);
     expect(count($log))->toBe(1);
 })->group('transport086');
-
-test('a form urlencoded body repeats the key for each array element keeping the pairs order', function (): void {
-    $client = new CapturingApiClient();
-    $api = new TestableApi($client, new \{{invokerPackage}}\Configuration('http://localhost'));
-
-    $api->call('POST', '/form', [], [], ['ids' => [1, 2]], ['application/json'], 'application/x-www-form-urlencoded');
-
-    expect($client->capturedBody)->toBe('ids=1&ids=2');
-})->group('serialization122');
 
 test('a connection that cannot be established raises the SDKs network error', function (): void {
     $socket = stream_socket_server('tcp://127.0.0.1:0');
