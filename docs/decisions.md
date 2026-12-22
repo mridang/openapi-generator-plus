@@ -18,6 +18,8 @@ An author can name the members of an enum with `x-enum-varnames`, `x-enumNames` 
 
 The JSON Schema spelling of the same thing is read too (#676). A `oneOf` whose members are all `const` values is one enum; the `description` of each member is that member's description, and when the values are not strings (integer codes, for example) the `title` of each member is its name, provided every member has one. A string enum written this way keeps the names derived from its values. A member of the null type (`{type: 'null'}`) makes the enum nullable. An `x-enum-varnames` or `x-enum-descriptions` key on the schema wins over the titles and descriptions.
 
+An enum type has values of one JSON type. An `enum` that mixes them, such as `enum: [1, a, true]`, is not generated as an enum in any SDK: the value is any JSON value (or the union its type array declares), it is written and read as it is, and generation logs a specification warning (#743). A `type: string` schema is the exception: its unquoted `1.0` or `yes` are the texts the author meant, so it stays a string enum.
+
 ## Descriptions show their quotes as written
 
 A description from the spec is shown in the generated doc comments as the spec states it. A triple quote inside a parameter description appears as three plain double quotes in the Kotlin and PHP doc comments. Python is the one exception, because a Python docstring ends at a bare triple quote, so there the quotes are written with a backslash in front of each one. Nothing else in the generated code changes.
@@ -317,7 +319,7 @@ Superseded by D214: the Go SDK decodes with the standard `encoding/json` again.
 
 ## D155: A path item's summary and description document its operations
 
-**Decision.** A Path Item Object's `summary` and `description` are the summary and description of each operation under it that has none of its own; an operation's own text wins. A path item that is a `$ref` (to `components.pathItems` or another path) is inlined first, with the referencing item's own fields winning over the target's, so its text reaches the operations the same way. An operation reached through a reusable path item is generated exactly as the same operation written under `paths`: the early rules that give a streamed response its item schema and a tuple its model read `components.pathItems` too (#714). No template changes: every SDK already prints the operation summary and description in its generated documentation (#58).
+**Decision.** A Path Item Object's `summary` and `description` are the summary and description of each operation under it that has none of its own; an operation's own text wins. A path item that is a `$ref` (to `components.pathItems` or another path) is inlined first, with the referencing item's own fields winning over the target's, so its text reaches the operations the same way. An operation reached through a reusable path item is generated exactly as the same operation written under `paths`: the early rules that give a streamed response its item schema and a tuple its model read `components.pathItems` too (#714). A path item that refers to a path item that is itself a reference is followed to the end of the chain, the nearer item's fields winning at each hop; a chain that comes back to itself is skipped with a warning (#741). No template changes: every SDK already prints the operation summary and description in its generated documentation (#58).
 
 **Consequences.** Text written once on a path is shown on every operation under it. The path item's text is not shown in addition to an operation's own text.
 
@@ -1030,6 +1032,8 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Consequences.** A child of an `allOf` base may list an inherited optional property as required, whether or not the base has a discriminator (#430); the property stays optional in the child, because a subclass cannot narrow the type of an inherited member. The child's own validation therefore does not require that property. The petstore `WeeklyRestriction` case pins it in all twelve SDKs. The discriminator property of a mapped `allOf` base stays optional when the base declares it so, and every child keeps it optional with its mapping value as the default (`Vessel`, `Boat` and `Ship` in the petstore description pin it in all twelve SDKs). PHP used to give a child's defaulted optional property the non-null type, which narrowed the base's `?string`; a redeclared inherited property now takes the type the base gives it, so a PHP child's discriminator property is `?string` like the base's, as it already was in the other eleven.
 
+**A base inside a union (#797).** A discriminated `allOf` base may also be a member of a `oneOf` or `anyOf`, or one of two success bodies of an operation. Every SDK holds a union member as a value, never as a subclass of the union, so the base keeps its children and its own decoder still picks the child from the discriminator. Generation used to stop on this shape.
+
 ## D282: Annotated wrappers and object keywords on scalars are removed before the inline models are named
 
 **Decision.** An `allOf` of one inline schema and members that only annotate it (a description, a title, `deprecated`, an example) is replaced by that inline schema, which takes the annotations. A schema whose one type is a string, a number, an integer or a boolean loses its `properties`, `required` and `additionalProperties`, with a warning. Both rewrites run in `SpecPreChecks`, before the stock normaliser and the inline model resolver. An inline enum is named from the first letter of its property, so `$template` gives `TemplateEnum`. A field called `other` is read through `this` in the equality of Dart and Kotlin models, and C# turns off `CA1712`.
@@ -1073,6 +1077,8 @@ Nothing below is decided. Each item is an open issue, and the list can change.
 **Consequences.** The petstore fixture gains `exportOrderParts` and the 3.2 fixture `streamLedgerParts`. `OnlyAllowJsonRule` now keeps `multipart/mixed`. Request bodies of sequential types stay deferred.
 
 **Several framings in one response (#560).** A response may offer JSON text sequences and JSON Lines for the same items. The stream reads the framing its response `Content-Type` names (`json-seq`, the JSON Lines types, `multipart/mixed`, and their vendor suffixes) and uses the declared one when the type names none. Test: `streaming045`.
+
+**Events beside JSON values (#766).** Server-sent events are a different stream type, so one stream method cannot read both. A response that declares `text/event-stream` and a JSON Lines or JSON text sequence type keeps the framing it declares first; the other media type is removed from that response, is not sent in `Accept`, and generation logs a specification warning.
 
 ## D288: A sensitive value is a SecretString in every SDK, and one predicate decides what is sensitive
 
