@@ -729,4 +729,9 @@ class ValueSerializer:
                 f"Parameter '{param_name}' property '{key}' is an object; "
                 'a nested object cannot be written as a styled parameter'
             )
+        if isinstance(item, (list, tuple, set, frozenset)):
+            raise SerializationException(
+                f"Parameter '{param_name}' property '{key}' is an array; "
+                'an array inside an object cannot be written as a styled parameter'
+            )
 

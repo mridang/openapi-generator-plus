@@ -3212,6 +3212,7 @@ streaming041 | An empty multipart part is skipped
 streaming042 | A multipart part that does not decode names its 1-based part number and ends the stream
 streaming043 | A multipart body whose last part has no closing delimiter is still decoded
 streaming044 | A multipart/mixed response with no boundary is a serialization error
+streaming045 | A JSON stream is read in the framing of its response Content-Type, and in the declared one when the type names none
 streaming002 | A JSON Lines stream yields one decoded item per line and skips blank lines
 streaming003 | A JSON Lines stream accepts CRLF line ends and a last line without a newline
 streaming004 | A JSON Lines line that does not decode raises a serialization error naming the 1-based line and ends the stream after the items before it

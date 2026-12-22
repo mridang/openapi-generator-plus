@@ -370,6 +370,8 @@
     include Enumerable[untyped]
     RECORD_SEPARATOR: String
     MULTIPART_MIXED: Regexp
+    RECORD_MEDIA_TYPE: Regexp
+    LINE_MEDIA_TYPE: Regexp
     BOUNDARY_PARAMETER: Regexp
     def initialize: (source: ByteStream, decoder: (^(String) -> untyped)?, max_line_bytes: Integer, method: String, path: String, ?record_separated: bool) -> void
     def status_code: () -> Integer

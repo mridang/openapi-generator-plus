@@ -394,6 +394,9 @@ class TestDeepObjectSerialization:
 
         with pytest.raises(SerializationException):
             ValueSerializer.serialize_deep_object('filter', {'a': {'b': 1}})
+        for items in (['x', 'y'], ('x', 'y')):
+            with pytest.raises(SerializationException):
+                ValueSerializer.serialize_deep_object('filter', {'a': items})
 
     @pytest.mark.bhv("misc120")
     def test_an_object_parameter_becomes_name_and_value_pairs_keyed_by_wire_name_sorted(self) -> None:
@@ -779,6 +782,9 @@ class TestObjectValuedParameters:
 
         with pytest.raises(SerializationException):
             ValueSerializer.serialize_styled('criteria', {'a': {'b': 1}}, 'query', 'object', None, 'form', True)
+        for explode in (True, False):
+            with pytest.raises(SerializationException):
+                ValueSerializer.serialize_styled('criteria', {'a': ['x', 'y']}, 'query', 'object', None, 'form', explode)
 
     @pytest.mark.bhv("serializationparam109")
     def test_an_unknown_parameter_style_falls_back_to_plain_value_serialization(self) -> None:
