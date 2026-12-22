@@ -61,7 +61,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       with: try ValueSerializer.pathSegment(
         "fallbackId",
         ValueSerializer.serializeStyled(
-          "fallbackId", value: fallbackId, location: "path", schemaType: "String",
+          "fallbackId", value: fallbackId, location: "path", schemaType: "string",
           collectionFormat: "", style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -132,7 +132,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       with: try ValueSerializer.pathSegment(
         "memberId",
         ValueSerializer.serializeStyled(
-          "memberId", value: memberId, location: "path", schemaType: "String", collectionFormat: "",
+          "memberId", value: memberId, location: "path", schemaType: "string", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -204,7 +204,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       with: try ValueSerializer.pathSegment(
         "projectId",
         ValueSerializer.serializeStyled(
-          "projectId", value: projectId, location: "path", schemaType: "String",
+          "projectId", value: projectId, location: "path", schemaType: "string",
           collectionFormat: "", style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -274,7 +274,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       with: try ValueSerializer.pathSegment(
         "rangeId",
         ValueSerializer.serializeStyled(
-          "rangeId", value: rangeId, location: "path", schemaType: "String", collectionFormat: "",
+          "rangeId", value: rangeId, location: "path", schemaType: "string", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -346,7 +346,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       with: try ValueSerializer.pathSegment(
         "upstreamId",
         ValueSerializer.serializeStyled(
-          "upstreamId", value: upstreamId, location: "path", schemaType: "String",
+          "upstreamId", value: upstreamId, location: "path", schemaType: "string",
           collectionFormat: "", style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -418,7 +418,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       with: try ValueSerializer.pathSegment(
         "lockId",
         ValueSerializer.serializeStyled(
-          "lockId", value: lockId, location: "path", schemaType: "String", collectionFormat: "",
+          "lockId", value: lockId, location: "path", schemaType: "string", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]

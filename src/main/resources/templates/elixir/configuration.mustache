@@ -40,7 +40,7 @@ defmodule {{moduleName}}.Configuration do
         }
 
   @enforce_keys [:base_url]
-  defstruct base_url: "{{{basePath}}}",
+  defstruct base_url: "{{{basePathLiteral}}}",
             default_headers: %{},
             call_hook: nil,
             validate_constraints: false
@@ -80,7 +80,7 @@ defmodule {{moduleName}}.Configuration do
   ## Examples
 
       iex> {{moduleName}}.Configuration.new()
-      %{{moduleName}}.Configuration{base_url: "{{{basePath}}}", default_headers: %{}, call_hook: nil, validate_constraints: false}
+      %{{moduleName}}.Configuration{base_url: "{{{basePathLiteral}}}", default_headers: %{}, call_hook: nil, validate_constraints: false}
 
       iex> {{moduleName}}.Configuration.new(base_url: "https://custom.example.com")
       %{{moduleName}}.Configuration{base_url: "https://custom.example.com", default_headers: %{}, call_hook: nil, validate_constraints: false}
@@ -89,7 +89,7 @@ defmodule {{moduleName}}.Configuration do
   @spec new(keyword()) :: t()
   def new(opts \\ []) do
     %__MODULE__{
-      base_url: Keyword.get(opts, :base_url, "{{{basePath}}}"),
+      base_url: Keyword.get(opts, :base_url, "{{{basePathLiteral}}}"),
       default_headers: Keyword.get(opts, :default_headers, %{}),
       call_hook: Keyword.get(opts, :call_hook),
       validate_constraints: Keyword.get(opts, :validate_constraints, false)

@@ -57,8 +57,8 @@ final class ValueSerializer {
    *
    * @param value the value to serialize (may be null)
    * @param location where the parameter appears: "path", "query", or "header"
-   * @param schemaType the OpenAPI schema type (currently unused, reserved for future format-aware
-   *     serialization)
+   * @param schemaType the OpenAPI schema type, or {@code date} for a calendar date and {@code
+   *     date[]} for a list of them, written without a time
    * @param collectionFormat the collection format: "multi", "csv", "ssv", "tsv", or "pipes" (only
    *     relevant for query parameters)
    * @return the serialized value — a {@link String}, a {@link List} of strings (for "multi" query
@@ -85,6 +85,9 @@ final class ValueSerializer {
     LocalDate calendarDate = "date".equals(schemaType) ? calendarDateOf(value) : null;
     if (calendarDate != null) {
       return serialize(calendarDate, location, null, collectionFormat);
+    }
+    if ("date[]".equals(schemaType) && value instanceof Collection<?> dates) {
+      return serialize(calendarDatesOf(dates), location, null, collectionFormat);
     }
 
     if (value instanceof Collection<?> col) {
@@ -171,6 +174,16 @@ final class ValueSerializer {
       return instant.atOffset(ZoneOffset.UTC).toLocalDate();
     }
     return null;
+  }
+
+  /** The items of a list of date-format values, each date-time replaced by its calendar date. */
+  private static List<Object> calendarDatesOf(Collection<?> values) {
+    List<Object> dates = new ArrayList<>(values.size());
+    for (Object value : values) {
+      LocalDate date = calendarDateOf(value);
+      dates.add(date == null ? value : date);
+    }
+    return dates;
   }
 
   /**
@@ -608,7 +621,8 @@ final class ValueSerializer {
    * @param paramName the parameter name
    * @param value the value to serialize (may be null)
    * @param location where the parameter appears: "path", "query", "header", or "cookie"
-   * @param schemaType the OpenAPI schema type
+   * @param schemaType the OpenAPI schema type, or {@code date} for a calendar date and {@code
+   *     date[]} for a list of them, written without a time
    * @param collectionFormat the collection format (may be null)
    * @param style the OAS 3.0 parameter style (may be null or empty)
    * @param explode whether to explode arrays
@@ -668,6 +682,10 @@ final class ValueSerializer {
     if (calendarDate != null) {
       return serializeStyled(
           paramName, calendarDate, location, null, collectionFormat, style, explode);
+    }
+    if ("date[]".equals(schemaType) && value instanceof Collection<?> dates) {
+      return serializeStyled(
+          paramName, calendarDatesOf(dates), location, null, collectionFormat, style, explode);
     }
 
     if (style == null || style.isEmpty()) {

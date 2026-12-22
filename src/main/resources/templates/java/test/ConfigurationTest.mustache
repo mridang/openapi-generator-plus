@@ -25,7 +25,7 @@ class ConfigurationTest {
     void builderProducesCorrectDefaults() {
         Configuration config = Configuration.builder().build();
 
-        assertEquals("{{{basePath}}}", config.getBaseUrl());
+        assertEquals("{{{basePathLiteral}}}", config.getBaseUrl());
         assertTrue(config.getDefaultHeaders().isEmpty());
     }
 
@@ -196,7 +196,7 @@ class ConfigurationTest {
         Configuration config = Configuration.defaultConfiguration();
 
         assertNotNull(config);
-        assertEquals("{{{basePath}}}", config.getBaseUrl());
+        assertEquals("{{{basePathLiteral}}}", config.getBaseUrl());
         assertTrue(config.getDefaultHeaders().isEmpty());
     }
 
@@ -271,8 +271,8 @@ class ConfigurationTest {
     @Tag("config018")
     @DisplayName("a default constructed or built configuration uses the base URL from the spec")
     void defaultConstructedOrBuiltConfigurationUsesTheBaseURLFromTheSpec() {
-        assertEquals("{{{basePath}}}", Configuration.builder().build().getBaseUrl());
-        assertEquals("{{{basePath}}}", Configuration.defaultConfiguration().getBaseUrl());
+        assertEquals("{{{basePathLiteral}}}", Configuration.builder().build().getBaseUrl());
+        assertEquals("{{{basePathLiteral}}}", Configuration.defaultConfiguration().getBaseUrl());
     }
 
     @Test
@@ -400,8 +400,8 @@ class ConfigurationTest {
     @Tag("misc276")
     @DisplayName("the default configuration and builder both use the base URL declared in the specification")
     void theDefaultConfigurationAndBuilderBothUseTheBaseURLDeclaredInTheSpecification() {
-        assertEquals("{{{basePath}}}", Configuration.builder().build().getBaseUrl());
-        assertEquals("{{{basePath}}}", Configuration.defaultConfiguration().getBaseUrl());
+        assertEquals("{{{basePathLiteral}}}", Configuration.builder().build().getBaseUrl());
+        assertEquals("{{{basePathLiteral}}}", Configuration.defaultConfiguration().getBaseUrl());
     }
 
     @Test

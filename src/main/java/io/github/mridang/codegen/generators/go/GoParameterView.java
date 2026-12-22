@@ -187,7 +187,7 @@ public final class GoParameterView {
         final StringBuilder allowed = new StringBuilder();
         for (final String choice : choices) {
             allowed.append(allowed.length() == 0 ? "" : ", ").append('"')
-                    .append(BetterGoCodegen.goStringBody(choice)).append('"');
+                    .append(GoModelDescriptor.DESCRIPTOR.stringBody(choice)).append('"');
         }
         final StringBuilder fixed = new StringBuilder();
         final Object headers = decided.partHeaders();
@@ -195,14 +195,14 @@ public final class GoParameterView {
             for (final Object header : (List<?>) headers) {
                 final Map<?, ?> row = (Map<?, ?>) header;
                 fixed.append(fixed.length() == 0 ? "" : ", ").append("{\"")
-                        .append(BetterGoCodegen.goStringBody(String.valueOf(row.get("name")))).append("\", \"")
-                        .append(BetterGoCodegen.goStringBody(String.valueOf(row.get("value")))).append("\"}");
+                        .append(GoModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(row.get("name")))).append("\", \"")
+                        .append(GoModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(row.get("value")))).append("\"}");
             }
         }
         final StringBuilder supplied = new StringBuilder();
         for (final DecidedParameter.PartHeaderOption header : decided.partHeaderOptions()) {
             supplied.append(", partHeader{name: \"")
-                    .append(BetterGoCodegen.goStringBody(header.name())).append("\", value: options.")
+                    .append(GoModelDescriptor.DESCRIPTOR.stringBody(header.name())).append("\", value: options.")
                     .append(BetterGoCodegen.optionsFieldName(header.option().getterName())).append('}');
         }
         final DecidedParameter typeOption = decided.partTypeOption();

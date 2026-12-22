@@ -50,8 +50,8 @@ public final class RustConstraintView {
             final List<Map<String, Object>> checks = new ArrayList<>();
             for (final Object check : RustTexts.items(row.get("checks"))) {
                 final Map<String, Object> decided = new HashMap<>(RustTexts.copy(check));
-                decided.put("patternInString", RustTexts.inString(RustTexts.text(decided.get("checkPattern"))));
-                decided.put("ruleInString", RustTexts.inString(RustTexts.text(decided.get("message"))));
+                decided.put("patternInString", RustModelDescriptor.DESCRIPTOR.stringBody(RustTexts.text(decided.get("checkPattern"))));
+                decided.put("ruleInString", RustModelDescriptor.DESCRIPTOR.stringBody(RustTexts.text(decided.get("message"))));
                 checks.add(decided);
             }
             row.put("checks", checks);

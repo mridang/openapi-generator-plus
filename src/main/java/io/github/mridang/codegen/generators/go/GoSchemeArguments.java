@@ -10,7 +10,7 @@ final class GoSchemeArguments {
 
     static final SchemeArguments SUPER = SchemeArguments.builder()
             .literal(url -> GoModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(url)))
-            .keyLiteral(name -> "\"" + BetterGoCodegen.goStringBody(name) + "\"")
+            .keyLiteral(name -> "\"" + GoModelDescriptor.DESCRIPTOR.stringBody(name) + "\"")
             .location(in -> NamingConvention.PASCAL_CASE.apply(in != null ? in.toLowerCase(Locale.ROOT) : "header"))
             .scopes(BetterGoCodegen::formatGoScopes)
             .kind(SchemeKind.BASIC, "host", "username", "password")

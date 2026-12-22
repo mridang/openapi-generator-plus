@@ -557,8 +557,11 @@ defmodule {{moduleName}}.ValueSerializerTest do
 
     @tag bhv: "serialization044"
     test "a date time given for a date format parameter is written as its calendar date only" do
-      assert {{moduleName}}.ValueSerializer.serialize(~U[2024-01-02 23:30:00Z], :query, "Date.t()") == "2024-01-02"
-      assert {{moduleName}}.ValueSerializer.serialize(~N[2024-01-02 10:30:00], :query, "Date.t()") == "2024-01-02"
+      assert {{moduleName}}.ValueSerializer.serialize(~U[2024-01-02 23:30:00Z], :query, "date") == "2024-01-02"
+      assert {{moduleName}}.ValueSerializer.serialize(~N[2024-01-02 10:30:00], :query, "date") == "2024-01-02"
+
+      assert {{moduleName}}.ValueSerializer.serialize([~U[2024-01-02 23:30:00Z], ~D[2024-01-03]], :query, "date[]") ==
+               "2024-01-02,2024-01-03"
     end
   end
 

@@ -19,7 +19,11 @@ internal enum ValueSerializer {
   /// A `format: date` parameter is typed String in Swift, so a date-time string can reach it.
   /// The wire form is the calendar date only: the time and offset are dropped, as written.
   /// Any other value (a date, free text, a non-date parameter) is returned unchanged.
+  /// A list of dates (`date[]`) is handled item by item.
   static func calendarDateValue(_ value: Any?, schemaType: String) -> Any? {
+    if schemaType == "date[]", let items = value as? [String] {
+      return items.map { calendarDateValue($0, schemaType: "date") as? String ?? $0 }
+    }
     guard schemaType == "date", let text = value as? String else {
       return value
     }
@@ -45,7 +49,7 @@ internal enum ValueSerializer {
   ///   - value: The value to serialize (may be nil).
   ///   - location: Where the parameter appears: "path", "query", "header", or "cookie".
   ///   - schemaType: The OpenAPI schema type. `date` makes a date-time value
-  ///     write its calendar date only.
+  ///     write its calendar date only, `date[]` each item of a list.
   ///   - collectionFormat: The collection format: "multi", "csv", "ssv", "tsv",
   ///     or "pipes" (only relevant for query parameters).
   /// - Returns: The serialized value: a `String`, a `[String]` (for "multi"

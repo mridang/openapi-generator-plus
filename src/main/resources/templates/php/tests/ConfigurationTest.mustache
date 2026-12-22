@@ -12,14 +12,14 @@ use {{invokerPackage}}\Test\RecordingCallHook;
 test('a default constructed or built configuration uses the base URL from the spec', function (): void {
     $config = new Configuration();
 
-    expect($config->baseUrl)->toBe('{{{basePath}}}');
+    expect($config->baseUrl)->toBe('{{{basePathLiteral}}}');
     expect($config->defaultHeaders)->toBe([]);
 })->group('config018');
 
 test('builder produces correct defaults', function (): void {
     $config = Configuration::builder()->build();
 
-    expect($config->baseUrl)->toBe('{{{basePath}}}');
+    expect($config->baseUrl)->toBe('{{{basePathLiteral}}}');
     expect($config->defaultHeaders)->toBe([]);
 })->group('config005');
 
@@ -211,7 +211,7 @@ test('the default configuration factory returns the spec base URL', function ():
     $config = Configuration::defaultConfiguration();
 
     expect($config)->toBeInstanceOf(Configuration::class);
-    expect($config->baseUrl)->toBe('{{{basePath}}}');
+    expect($config->baseUrl)->toBe('{{{basePathLiteral}}}');
     expect($config->defaultHeaders)->toBe([]);
 })->group('config019');
 
@@ -439,8 +439,8 @@ test('a configuration built through the builder returns the base URL set on the 
 })->group('config026');
 
 test('the default configuration and builder both use the base URL declared in the specification', function (): void {
-    expect((new Configuration())->baseUrl)->toBe('{{{basePath}}}');
-    expect(Configuration::builder()->build()->baseUrl)->toBe('{{{basePath}}}');
+    expect((new Configuration())->baseUrl)->toBe('{{{basePathLiteral}}}');
+    expect(Configuration::builder()->build()->baseUrl)->toBe('{{{basePathLiteral}}}');
 })->group('misc276');
 
 test('each call to the default configuration returns a distinct configuration object', function (): void {

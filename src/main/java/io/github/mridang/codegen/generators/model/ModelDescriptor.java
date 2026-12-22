@@ -2256,7 +2256,8 @@ public final class ModelDescriptor {
      * control pattern with the value escaped as control characters when the value holds one and the
      * language declares a control pattern (a Ruby single-quoted string cannot spell a newline escape).
      */
-    public String stringLiteral(String value) {
+    public String stringLiteral(@Nullable String text) {
+        String value = text == null ? "" : text;
         String pattern = literal(Literal.Kind.STRING);
         if (controlStringPattern != null && hasControlCharacter(value)) {
             return controlStringPattern.replace("{0}", escapeControl(value, quoteOf(controlStringPattern)));
@@ -2277,9 +2278,12 @@ public final class ModelDescriptor {
         return escapeString(text, quote);
     }
 
-    /** The text for the inside of a string literal written with the language's own quote. */
-    public String stringBody(String text) {
-        return stringBody(text, quoteOf(literal(Literal.Kind.STRING)));
+    /**
+     * The text for the inside of a string literal written with the language's own quote, empty for no text.
+     * This is the one escape rule of a language: no view or generator writes its own (#594).
+     */
+    public String stringBody(@Nullable String text) {
+        return text == null ? "" : stringBody(text, quoteOf(literal(Literal.Kind.STRING)));
     }
 
     /**

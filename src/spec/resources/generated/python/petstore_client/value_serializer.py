@@ -116,12 +116,12 @@ class ValueSerializer:
 
     @staticmethod
     def _narrow_to_date(value: Any, schema_type: str) -> Any:
-        """Keep a ``format: date`` parameter a calendar date.
+        """Keep a ``format: date`` parameter, or each item of a list of them, a calendar date.
 
         A ``datetime`` is a ``date`` subclass, so a caller who passes one for a
         ``format: date`` parameter would otherwise send a full date-time.
         """
-        if schema_type != "date":
+        if schema_type not in ("date", "date[]"):
             return value
         if isinstance(value, datetime.datetime):
             return value.date()
@@ -611,9 +611,9 @@ class ValueSerializer:
         explode: bool,
     ) -> Union[str, List[str], Dict[str, str], None]:
         """Write a value in its style and location, before the check of the written path segment."""
-        # A parameter typed uuid.UUID refuses a plain string that is not in canonical
+        # A ``format: uuid`` parameter refuses a plain string that is not in canonical
         # form (8-4-4-4-12 hexadecimal digits) instead of sending it unchecked.
-        if schema_type == "uuid.UUID" and isinstance(value, str):
+        if schema_type == "uuid" and isinstance(value, str):
             if not re.fullmatch(
                 r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
                 value,

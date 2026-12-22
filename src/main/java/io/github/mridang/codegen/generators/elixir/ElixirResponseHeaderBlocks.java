@@ -64,12 +64,18 @@ public final class ElixirResponseHeaderBlocks {
             return header.fieldName();
         }
 
-        public String wireName() {
-            return header.wireName();
+        /** The name of the header as the inside of a string literal. */
+        public String wireLiteral() {
+            return header.wireLiteral();
         }
 
-        public String lowerName() {
-            return header.lowerName();
+        /** The name of the header as documentation. */
+        public String headerNameDoc() {
+            return header.headerNameDoc();
+        }
+
+        public String lowerLiteral() {
+            return header.lowerLiteral();
         }
 
         public String fieldType() {

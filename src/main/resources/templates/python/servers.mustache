@@ -25,7 +25,7 @@ SERVER_{{serverIndex}}: ServerConfiguration = ServerConfiguration(
     url_template={{{pyUrl}}},
     description={{{pyDescriptionOrNone}}},
     {{#pyWithVariables}}variables={
-{{#pyVariables}}        '{{varName}}': ServerVariable(
+{{#pyVariables}}        '{{{varNameLiteral}}}': ServerVariable(
             default_value={{{pyDefault}}},
             description={{{pyDescriptionOrNone}}},
             enum_values=({{#pyEnumValues}}{{{literal}}},{{{separator}}}{{/pyEnumValues}}),

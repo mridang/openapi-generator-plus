@@ -192,7 +192,7 @@ defmodule PetstoreClient.Api.DocumentsApi do
                  "contentTypes",
                  options.content_types,
                  :query,
-                 "[String.t()]",
+                 "array",
                  :csv,
                  "form",
                  false

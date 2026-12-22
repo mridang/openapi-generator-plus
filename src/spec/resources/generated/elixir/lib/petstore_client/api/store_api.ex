@@ -1607,7 +1607,7 @@ defmodule PetstoreClient.Api.StoreApi do
           "orderId",
           order_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -3167,7 +3167,7 @@ defmodule PetstoreClient.Api.StoreApi do
           "accountId",
           account_id,
           :path,
-          "String.t()",
+          "string",
           nil,
           "simple",
           false
@@ -3183,7 +3183,7 @@ defmodule PetstoreClient.Api.StoreApi do
           "path",
           path_param,
           :path,
-          "String.t()",
+          "string",
           nil,
           "simple",
           false
@@ -3203,7 +3203,7 @@ defmodule PetstoreClient.Api.StoreApi do
                  "accountId",
                  options.account_id2,
                  :query,
-                 "String.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -3471,7 +3471,7 @@ defmodule PetstoreClient.Api.StoreApi do
           "memoId",
           memo_id,
           :path,
-          "String.t()",
+          "string",
           nil,
           "simple",
           false
@@ -3742,7 +3742,7 @@ defmodule PetstoreClient.Api.StoreApi do
                  "address4",
                  options.address4,
                  :query,
-                 ":inet.ip4_address()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -3764,7 +3764,7 @@ defmodule PetstoreClient.Api.StoreApi do
                  "delay",
                  options.delay,
                  :query,
-                 "Duration.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -3786,7 +3786,7 @@ defmodule PetstoreClient.Api.StoreApi do
                  "amount",
                  options.amount,
                  :query,
-                 "Decimal.t()",
+                 "number",
                  nil,
                  "form",
                  true
@@ -3808,7 +3808,7 @@ defmodule PetstoreClient.Api.StoreApi do
                  "wait",
                  options.wait,
                  :query,
-                 "boolean()",
+                 "boolean",
                  nil,
                  "form",
                  true
@@ -3830,7 +3830,7 @@ defmodule PetstoreClient.Api.StoreApi do
                  "toString",
                  options.to_string,
                  :query,
-                 "boolean()",
+                 "boolean",
                  nil,
                  "form",
                  true
@@ -3853,7 +3853,7 @@ defmodule PetstoreClient.Api.StoreApi do
             "X-Address6",
             options.x_address6,
             :header,
-            ":inet.ip6_address()",
+            "string",
             nil,
             "simple",
             false
@@ -4003,7 +4003,7 @@ defmodule PetstoreClient.Api.StoreApi do
           "orderId",
           order_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -4170,7 +4170,7 @@ defmodule PetstoreClient.Api.StoreApi do
           "trackingId",
           PetstoreClient.ObjectSerializer.encode_uuid_param(tracking_id),
           :path,
-          "String.t()",
+          "uuid",
           nil,
           "simple",
           false
@@ -4190,7 +4190,7 @@ defmodule PetstoreClient.Api.StoreApi do
                  "sessionId",
                  PetstoreClient.ObjectSerializer.encode_uuid_param(options.session_id),
                  :query,
-                 "String.t()",
+                 "uuid",
                  nil,
                  "form",
                  true
@@ -4212,7 +4212,7 @@ defmodule PetstoreClient.Api.StoreApi do
                  "since",
                  options.since,
                  :query,
-                 "DateTime.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -4346,7 +4346,7 @@ defmodule PetstoreClient.Api.StoreApi do
                  "asOf",
                  options.as_of,
                  :query,
-                 "DateTime.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -4949,7 +4949,7 @@ defmodule PetstoreClient.Api.StoreApi do
           "quote",
           quote_,
           :path,
-          "String.t()",
+          "string",
           nil,
           "simple",
           false
@@ -5106,7 +5106,7 @@ defmodule PetstoreClient.Api.StoreApi do
           "memoId",
           memo_id,
           :path,
-          "String.t()",
+          "string",
           nil,
           "simple",
           false
@@ -5358,7 +5358,7 @@ defmodule PetstoreClient.Api.StoreApi do
                  "passphrase",
                  options.passphrase,
                  :query,
-                 "SecretString.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -5381,7 +5381,7 @@ defmodule PetstoreClient.Api.StoreApi do
             "X-Account-Pin",
             options.x_account_pin,
             :header,
-            "SecretString.t()",
+            "string",
             nil,
             "simple",
             false
@@ -5514,7 +5514,7 @@ defmodule PetstoreClient.Api.StoreApi do
           "memoId",
           memo_id,
           :path,
-          "String.t()",
+          "string",
           nil,
           "simple",
           false
@@ -5683,7 +5683,7 @@ defmodule PetstoreClient.Api.StoreApi do
           "memoId",
           memo_id,
           :path,
-          "String.t()",
+          "string",
           nil,
           "simple",
           false
@@ -6181,7 +6181,7 @@ defmodule PetstoreClient.Api.StoreApi do
                  "labels",
                  options.labels,
                  :query,
-                 "MapSet.t(String.t())",
+                 "array",
                  :multi,
                  "form",
                  true
@@ -6203,7 +6203,7 @@ defmodule PetstoreClient.Api.StoreApi do
                  "at",
                  options.at,
                  :query,
-                 "Time.t()",
+                 "time",
                  nil,
                  "form",
                  true
@@ -6489,7 +6489,7 @@ defmodule PetstoreClient.Api.StoreApi do
             "X-Ticket-Channel",
             options.x_ticket_channel,
             :header,
-            "String.t()",
+            "string",
             nil,
             "simple",
             false
@@ -6740,7 +6740,7 @@ defmodule PetstoreClient.Api.StoreApi do
           "ticketCode",
           ticket_code,
           :path,
-          "String.t()",
+          "string",
           nil,
           "simple",
           false
@@ -6872,7 +6872,7 @@ defmodule PetstoreClient.Api.StoreApi do
           "memoId",
           memo_id,
           :path,
-          "String.t()",
+          "string",
           nil,
           "simple",
           false
@@ -7180,7 +7180,7 @@ defmodule PetstoreClient.Api.StoreApi do
                  "status",
                  options.status,
                  :query,
-                 "String.t()",
+                 "string",
                  nil,
                  "form",
                  true

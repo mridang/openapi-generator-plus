@@ -84,4 +84,11 @@ class DecidedPaginationTest {
         assertNull(paged.itemModel());
         assertEquals("Pet", paged.itemType());
     }
+
+    @Test
+    void theHasMoreNoteNamesTheFlagOnlyWhenThePageHasOne() {
+        assertEquals(" or when its `a&b` is false", DecidedPagination.hasMoreNote(true, "a&b", " or when its `%s` is false"));
+        assertEquals("", DecidedPagination.hasMoreNote(false, "more", " or when its `%s` is false"));
+        assertEquals("the ++ flag", DecidedPagination.hasMoreNote(true, null, "the +%s+ flag"));
+    }
 }

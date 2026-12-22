@@ -182,6 +182,7 @@ final class NodeSupportBlocks {
             final Map<String, Object> row = new HashMap<>();
             row.put("serverIndex", server.get("serverIndex"));
             row.put("serverUrl", server.get("serverUrl"));
+            row.put("serverUrlLiteral", server.get("serverUrlLiteral"));
             row.put("descriptionLines", NodeTemplateBlocks.text(server.get("serverDescription"), doc::line));
             row.put("descriptionValue", literalOrNull(server.get("serverDescription")));
             row.put("nameValue", literalOrNull(server.get("serverName")));
@@ -195,7 +196,7 @@ final class NodeSupportBlocks {
                     list(variable.get("varEnumValues")).forEach(value -> values.add(literal.apply(text(value))));
                 }
                 variables.add(Map.of(
-                        "varName", text(variable.get("varName")),
+                        "varNameLiteral", text(variable.get("varNameLiteral")),
                         "defaultValue", literal.apply(text(variable.get("varDefault"))),
                         "descriptionValue", literalOrNull(variable.get("varDescription")),
                         "enumValues", String.join(", ", values),
@@ -217,9 +218,10 @@ final class NodeSupportBlocks {
 
     /** Puts the lists of the package manifest. */
     void manifest(Map<String, Object> data) {
-        data.put("manifestDescriptions", NodeTemplateBlocks.text(data.get("appDescription"), manifestText));
+        data.put("manifestDescriptions", NodeTemplateBlocks.text(data.get("appDescription"),
+                text -> manifestText.apply(DocText.Unescape.DOUBLE_QUOTED.apply(text))));
         final boolean described = on(data.get("appDescription"));
-        final Object subject = on(data.get("appName")) ? data.get("appName") : data.get("npmName");
+        final Object subject = on(data.get("appName")) ? data.getOrDefault("appNameJson", data.get("appName")) : data.get("npmName");
         data.put("manifestSubjects", OptionalBlock.of(described ? null : text(subject)));
         data.put("manifestLicense", manifestLicense(on(data.get("licenseIsSpdx")), text(data.get("licenseId"))));
         for (final String key : List.of("authorsJson", "homepageUrlJson", "repositoryUrlJson", "issueTrackerUrlJson")) {

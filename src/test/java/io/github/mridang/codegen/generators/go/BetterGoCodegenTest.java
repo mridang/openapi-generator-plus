@@ -59,9 +59,9 @@ class BetterGoCodegenTest {
   character are escaped while a dollar sign and an interpolation opener stay literal. */
   @Test
   void escapesQuoteBackslashAndControlCharactersInAnApiKeyName() {
-    assertThat(BetterGoCodegen.goStringBody("X-Api\"Key\\")).isEqualTo("X-Api\\\"Key\\\\");
-    assertThat(BetterGoCodegen.goStringBody("X-$Key#{x}")).isEqualTo("X-$Key#{x}");
-    assertThat(BetterGoCodegen.goStringBody("a\nb\u0001")).isEqualTo("a\\nb\\x01");
+    assertThat(GoModelDescriptor.DESCRIPTOR.stringBody("X-Api\"Key\\")).isEqualTo("X-Api\\\"Key\\\\");
+    assertThat(GoModelDescriptor.DESCRIPTOR.stringBody("X-$Key#{x}")).isEqualTo("X-$Key#{x}");
+    assertThat(GoModelDescriptor.DESCRIPTOR.stringBody("a\nb\u0001")).isEqualTo("a\\nb\\x01");
   }
 
   /* F308: an integer enum member is PascalCase like every other enum member. */
@@ -361,13 +361,11 @@ class BetterGoCodegenTest {
   }
 
   @Test
-  @DisplayName("an operation is stamped with its escaped path, its id and the name of its method")
+  @DisplayName("an operation is stamped with the name of its method")
   void operationTextsSpellTheNames() {
     final CodegenOperation op = new CodegenOperation();
     op.operationId = "Watch";
-    op.path = "/a\"b";
     Map<String, Object> texts = BetterGoCodegen.operationTexts(op, Map.of());
-    assertEquals("/a\\\"b", texts.get("goUrlTemplateLiteral"));
     assertEquals("Watch", texts.get("goMethodName"));
     assertEquals("WatchStream", BetterGoCodegen.operationTexts(op,
         Map.of("streamOnly", true, "streamMethodName", "WatchStream")).get("goMethodName"));

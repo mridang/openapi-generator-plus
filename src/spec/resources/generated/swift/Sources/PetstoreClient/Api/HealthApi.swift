@@ -114,8 +114,8 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "probe",
         ValueSerializer.serializeStyled(
-          "probe", value: probe, location: "path", schemaType: "ProbeHealthProbeParameter",
-          collectionFormat: "", style: "simple", explode: false)))
+          "probe", value: probe, location: "path", schemaType: "object", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 

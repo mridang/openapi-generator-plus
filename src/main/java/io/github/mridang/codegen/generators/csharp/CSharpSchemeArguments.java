@@ -10,7 +10,7 @@ final class CSharpSchemeArguments {
 
     static final SchemeArguments SUPER = SchemeArguments.builder()
             .literal(url -> "new Uri(" + CSharpModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(url)) + ")")
-            .keyLiteral(name -> "\"" + BetterCSharpCodegen.escapeStringLiteralBody(name) + "\"")
+            .keyLiteral(name -> "\"" + CSharpModelDescriptor.DESCRIPTOR.stringBody(name) + "\"")
             .location(in -> NamingConvention.PASCAL_CASE.apply(in != null ? in.toLowerCase(Locale.ROOT) : "header"))
             .scopes(BetterCSharpCodegen::formatCSharpScopes)
             .credential((field, names) -> BetterCSharpCodegen.credential(names, field))

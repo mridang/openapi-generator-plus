@@ -8,8 +8,8 @@
           },
 {{/vendorExtensions.rubyOp.typedErrorBlocks}}
           operation_id: '{{classname}}.{{operationId}}',
-          spec_operation_id: '{{{vendorExtensions.rubyOp.specOperationId}}}',
-          url_template: '{{{vendorExtensions.rubyOp.urlTemplate}}}',
+          spec_operation_id: '{{{vendorExtensions.decided.opIdLiteral}}}',
+          url_template: '{{{vendorExtensions.decided.opUrlTemplate}}}',
           request_options: options{{#vendorExtensions.rubyOp.streamOnlyBlocks}},
           item_type: {{{vendorExtensions.rubyOp.itemLiteral}}},
 {{#vendorExtensions.rubyOp.sseBlocks}}

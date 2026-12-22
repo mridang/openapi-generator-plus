@@ -79,7 +79,7 @@ public final class SwiftRequestParameter {
 
     /** The type the value serializer is told. */
     public String schemaType() {
-        return parameter.isDate ? "date" : parameter.dataType;
+        return decided().schemaTag();
     }
 
     /** The declared type of the parameter. */
@@ -393,9 +393,9 @@ public final class SwiftRequestParameter {
         }
         final StringBuilder allowed = new StringBuilder();
         for (final String type : decided().partChoices()) {
-            allowed.append(allowed.length() == 0 ? "" : ", ").append('"').append(swiftString(type)).append('"');
+            allowed.append(allowed.length() == 0 ? "" : ", ").append('"').append(SwiftModelDescriptor.DESCRIPTOR.stringBody(type)).append('"');
         }
-        return "try ValueSerializer.partContentType(\"" + swiftString(parameter.baseName) + "\", chosen: options."
+        return "try ValueSerializer.partContentType(\"" + SwiftModelDescriptor.DESCRIPTOR.stringBody(parameter.baseName) + "\", chosen: options."
                 + option.paramName + ", allowed: [" + allowed + "])";
     }
 
@@ -406,7 +406,7 @@ public final class SwiftRequestParameter {
         if (headers instanceof List) {
             for (final Object row : (List<?>) headers) {
                 final Map<?, ?> header = (Map<?, ?>) row;
-                final String value = "\"" + swiftString(String.valueOf(header.get("value"))) + "\"";
+                final String value = "\"" + SwiftModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("value"))) + "\"";
                 fixed.append(fixed.length() == 0 ? "" : ", ").append(tuple(String.valueOf(header.get("name")), value));
             }
         }
@@ -416,15 +416,11 @@ public final class SwiftRequestParameter {
             supplied.append(supplied.length() == 0 ? "" : ", ").append(tuple(
                     String.valueOf(row.get("name")), "options." + option.paramName));
         }
-        return "try ValueSerializer.partHeaders(\"" + swiftString(parameter.baseName) + "\", fixed: [" + fixed
+        return "try ValueSerializer.partHeaders(\"" + SwiftModelDescriptor.DESCRIPTOR.stringBody(parameter.baseName) + "\", fixed: [" + fixed
                 + "], supplied: [" + supplied + "])";
     }
 
     private static String tuple(String name, String value) {
-        return "(name: \"" + swiftString(name) + "\", value: " + value + ")";
-    }
-
-    private static String swiftString(String text) {
-        return text.replace("\\", "\\\\").replace("\"", "\\\"");
+        return "(name: \"" + SwiftModelDescriptor.DESCRIPTOR.stringBody(name) + "\", value: " + value + ")";
     }
 }

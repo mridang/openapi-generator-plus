@@ -48,7 +48,7 @@ final class DartSchemeArguments {
     /** The arguments of the runtime class; an absent refresh URL leaves the runtime's own default. */
     static final SchemeArguments SUPER = SchemeArguments.builder()
             .literal(url -> DartModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(url)))
-            .keyLiteral(name -> "'" + BetterDartCodegen.escapeDartString(name) + "'")
+            .keyLiteral(name -> "'" + DartModelDescriptor.DESCRIPTOR.stringBody(name) + "'")
             .location(in -> NamingConvention.CAMEL_CASE.apply(in != null ? in.toLowerCase(Locale.ROOT) : "header"))
             .scopes(BetterDartCodegen::formatDartScopes)
             .kind(SchemeKind.BASIC, "host: host, username: username, password: password, ",
