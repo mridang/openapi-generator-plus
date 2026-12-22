@@ -158,6 +158,18 @@ func (a *OpenIdConnectAuthenticator) InvalidateAccessToken() {
 	}
 }
 
+// InvalidateRefusedToken drops the cached access token of the current session
+// only when it is still refusedToken. A newer token that another call has
+// fetched meanwhile is kept.
+func (a *OpenIdConnectAuthenticator) InvalidateRefusedToken(refusedToken string) {
+	a.mu.Lock()
+	delegate := a.delegate
+	a.mu.Unlock()
+	if delegate != nil {
+		delegate.InvalidateRefusedToken(refusedToken)
+	}
+}
+
 // BuildAuthorizationURL builds the authorization URL using the discovered
 // authorization endpoint.
 func (a *OpenIdConnectAuthenticator) BuildAuthorizationURL(state string) (string, error) {

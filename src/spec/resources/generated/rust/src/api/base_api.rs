@@ -100,6 +100,19 @@ impl Authenticator for CombinedAuthenticator {
             any
         })
     }
+
+    fn invalidate_refused_token<'a>(
+        &'a self,
+        refused_token: &'a str,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = bool> + Send + 'a>> {
+        Box::pin(async move {
+            let mut any = false;
+            for part in &self.parts {
+                any |= part.invalidate_refused_token(refused_token).await;
+            }
+            any
+        })
+    }
 }
 
 /// Sentinel authenticator that marks an operation as explicitly unauthenticated.
@@ -975,7 +988,13 @@ impl BaseApi {
                             continue;
                         }
                     }
-                    if auth.invalidate_access_token().await {
+                    /* Only the token this request carried is dropped: a newer one
+                     * that another call has obtained meanwhile is sent instead. */
+                    let renewable = match bearer_token(&headers) {
+                        Some(token) => auth.invalidate_refused_token(&token).await,
+                        None => auth.invalidate_access_token().await,
+                    };
+                    if renewable {
                         if let Ok(fresh) = auth.try_auth_headers().await {
                             for (k, v) in fresh {
                                 insert_header(&mut headers, k, v);
@@ -1630,6 +1649,15 @@ async fn refresh_request_headers(
         trace.inject(headers);
     }
     true
+}
+
+/// The Bearer token of a set of request headers, if they carry one.
+fn bearer_token(headers: &HashMap<String, String>) -> Option<String> {
+    headers
+        .iter()
+        .find(|(name, _)| name.eq_ignore_ascii_case("authorization"))
+        .and_then(|(_, value)| value.strip_prefix("Bearer "))
+        .map(str::to_string)
 }
 
 /// The path and query of a request URL, the request target a challenge answer

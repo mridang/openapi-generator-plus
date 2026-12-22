@@ -123,6 +123,13 @@ func (a *OAuth2PasswordAuthenticator) InvalidateAccessToken() {
 	a.tokenManager.InvalidateAccessToken()
 }
 
+// InvalidateRefusedToken drops the cached access token only when it is still
+// refusedToken, the one an API call was answered with 401 for. A newer token
+// that another call has fetched meanwhile is kept.
+func (a *OAuth2PasswordAuthenticator) InvalidateRefusedToken(refusedToken string) {
+	a.tokenManager.InvalidateRefusedToken(refusedToken)
+}
+
 // AuthHeadersOrError returns the Bearer authentication header with a valid
 // access token, or the token-endpoint error. base_api prefers this method, so
 // a failed token request surfaces as the real OAuth error instead of an

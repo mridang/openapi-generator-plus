@@ -213,6 +213,18 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator implements 
     }
 
     /**
+     * Drops the cached access token only when it is still the refused one. The SDK calls this with
+     * the token a request was refused with when the API answers 401; a newer token that another
+     * call obtained is kept.
+     *
+     * @param string $refusedToken the access token the request was refused with
+     */
+    public function invalidateRefusedToken(string $refusedToken): void
+    {
+        $this->tokenManager->invalidateRefusedToken($refusedToken);
+    }
+
+    /**
      * Takes over the PKCE verifier of an authorization URL that the previous delegate built
      * but that has not been exchanged yet, so a rediscovery between the URL and the exchange
      * keeps the verifier that the challenge in the URL was made from.

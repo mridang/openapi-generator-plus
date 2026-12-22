@@ -164,6 +164,42 @@ class BaseApi
     }
 
     /**
+     * The authenticators of a request whose cached access token a 401 can renew: the OAuth2 and
+     * OpenID Connect ones, alone or in a requirement that names several schemes.
+     *
+     * @return list<Authenticator>
+     */
+    private function renewableAuthenticators(?Authenticator $auth): array
+    {
+        if ($auth instanceof CompositeAuthenticator) {
+            return $auth->renewable();
+        }
+
+        return $auth instanceof Authenticator && method_exists($auth, 'invalidateAccessToken') ? [$auth] : [];
+    }
+
+    /**
+     * Drops the access token that a request sent with $headers was refused with. A newer token
+     * that another call obtained is kept. An authenticator without invalidateRefusedToken(), or a
+     * request without a Bearer token, drops whatever token is cached.
+     *
+     * @param list<Authenticator>   $renewable
+     * @param array<string, string> $headers
+     */
+    private function dropRefusedToken(array $renewable, array $headers): void
+    {
+        $authorization = array_change_key_case($headers)['authorization'] ?? '';
+        $token = str_starts_with($authorization, 'Bearer ') ? substr($authorization, strlen('Bearer ')) : '';
+        foreach ($renewable as $auth) {
+            if ($token !== '' && method_exists($auth, 'invalidateRefusedToken')) {
+                $auth->invalidateRefusedToken($token);
+            } elseif (method_exists($auth, 'invalidateAccessToken')) {
+                $auth->invalidateAccessToken();
+            }
+        }
+    }
+
+    /**
      * Invoke an API operation and return the full result including status code,
      * headers, and raw body alongside the deserialized data.
      *
@@ -1087,6 +1123,10 @@ class BaseApi
                     $idleTimeoutMs
                 );
             } else {
+                $sentHeaders = [];
+                $headersForSend = static function () use ($headersForAttempt, &$sentHeaders): array {
+                    return $sentHeaders = $headersForAttempt();
+                };
                 /* A transport that derives from AbstractApiClient also retries a
                  * transient failure (TransportOptions::$maxRetries); any other
                  * ApiClient implementation sends once. */
@@ -1094,25 +1134,25 @@ class BaseApi
                     ? $this->apiClient->sendWithRetries(
                         $method,
                         $url,
-                        $headersForAttempt,
+                        $headersForSend,
                         $serializedBody,
                         $timeout,
                         $maxRetries
                     )
-                    : $this->apiClient->sendRequest($method, $url, $headersForAttempt(), $serializedBody);
+                    : $this->apiClient->sendRequest($method, $url, $headersForSend(), $serializedBody);
                 $statusCode = $response->statusCode;
                 $responseHeaders = $response->headers;
 
                 if ($response->statusCode === 401
                     && $renewableAuth instanceof Authenticator
-                    && method_exists($renewableAuth, 'invalidateAccessToken')
+                    && $this->renewableAuthenticators($renewableAuth) !== []
                     && self::isReplayableBody($serializedBody)
                 ) {
                     /* A revoked or rotated token keeps failing while it is cached.
                      * Drop it, obtain a new one (a refresh grant first) and replay the
                      * request once. A body that cannot be replayed (a stream) is not
                      * retried, and a failed re-authentication leaves the 401 as is. */
-                    $renewableAuth->invalidateAccessToken();
+                    $this->dropRefusedToken($this->renewableAuthenticators($renewableAuth), $sentHeaders);
                     try {
                         $retryAuthHeaders = $renewableAuth->getAuthHeaders(CancellationScope::current());
                     } catch (\{{invokerPackage}}\Errors\{{rootErrorClassName}}) {
@@ -1209,10 +1249,14 @@ class BaseApi
         ?ResponseHeaders &$responseHeaders,
         ?int $idleTimeoutMs = null,
     ): ApiResult {
+        $sentHeaders = [];
+        $headersForSend = static function () use ($headersForAttempt, &$sentHeaders): array {
+            return $sentHeaders = $headersForAttempt();
+        };
         $stream = $this->callStreaming(
             $method,
             $url,
-            $headersForAttempt,
+            $headersForSend,
             $serializedBody,
             $timeout,
             $maxRetries,
@@ -1223,12 +1267,12 @@ class BaseApi
 
         if ($stream->statusCode === 401
             && $effectiveAuth instanceof Authenticator
-            && method_exists($effectiveAuth, 'invalidateAccessToken')
+            && $this->renewableAuthenticators($effectiveAuth) !== []
             && self::isReplayableBody($serializedBody)
         ) {
             /* The same replay as a buffered call: drop the cached token, obtain a new one and send
              * the request once more. The refused response is closed unread. */
-            $effectiveAuth->invalidateAccessToken();
+            $this->dropRefusedToken($this->renewableAuthenticators($effectiveAuth), $sentHeaders);
             try {
                 $retryAuthHeaders = $effectiveAuth->getAuthHeaders(CancellationScope::current());
             } catch (\{{invokerPackage}}\Errors\{{rootErrorClassName}}) {

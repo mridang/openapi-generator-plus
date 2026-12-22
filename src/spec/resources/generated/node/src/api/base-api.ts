@@ -842,6 +842,9 @@ export abstract class BaseApi {
         requestOptions?.signal,
       ].filter((s): s is AbortSignal => s != null);
       const signal = signals.length > 1 ? AbortSignal.any(signals) : signals[0];
+      /* The credential of the last attempt: a retry of the transport asks for
+       * the headers again, so it may carry a newer token than the first one. */
+      let sentHeaders = headers;
       const sendOptions = {
         ...(signal ? { signal } : {}),
         ...(callTimeout !== undefined ? { timeout: callTimeout } : {}),
@@ -851,8 +854,12 @@ export abstract class BaseApi {
           : {}),
         ...(effectiveAuth
           ? {
-              refreshAuthHeaders: async () =>
-                withoutCallHeaders(await effectiveAuth.getAuthHeadersAsync()),
+              refreshAuthHeaders: async (): Promise<Record<string, string>> => {
+                sentHeaders = withoutCallHeaders(
+                  await effectiveAuth.getAuthHeadersAsync(),
+                );
+                return sentHeaders;
+              },
             }
           : {}),
       };
@@ -863,6 +870,7 @@ export abstract class BaseApi {
           headers,
           serializedBody,
           renewableAuth,
+          () => sentHeaders,
           signal,
           sendOptions,
         );
@@ -916,15 +924,14 @@ export abstract class BaseApi {
        * headers. A multipart body is replayed only when every file part is
        * replayable, and a failed re-authentication leaves the 401 as it is. API key, basic and bearer
        * authenticators have no token to drop and never replay. */
-      const renewable = renewableAuth as
-        (Authenticator & { invalidateAccessToken?: () => void }) | null;
+      const renewable = renewableAuth as RenewableAuthenticator | null;
       if (
         response.statusCode === 401 &&
         renewableAuth != null &&
         typeof renewable?.invalidateAccessToken === "function" &&
         BaseApi.isReplayableBody(serializedBody)
       ) {
-        renewable.invalidateAccessToken();
+        BaseApi.dropRefusedToken(renewable, sentHeaders);
         let freshAuthHeaders: Record<string, string> | null;
         try {
           freshAuthHeaders = withoutCallHeaders(
@@ -1120,6 +1127,30 @@ export abstract class BaseApi {
     return AbstractApiClient.isReplayableRequestBody(body);
   }
 
+  /**
+   * Drop the access token that a request sent with these headers was refused
+   * with. A newer token that another call obtained is kept. An authenticator
+   * without `invalidateRefusedToken`, or a request without a Bearer token,
+   * drops whatever token is cached.
+   */
+  private static dropRefusedToken(
+    renewable: RenewableAuthenticator,
+    headers: Record<string, string>,
+  ): void {
+    const [, authorization] =
+      Object.entries(headers).find(
+        ([name]) => name.toLowerCase() === "authorization",
+      ) ?? [];
+    if (
+      authorization?.startsWith("Bearer ") &&
+      renewable.invalidateRefusedToken
+    ) {
+      renewable.invalidateRefusedToken(authorization.slice("Bearer ".length));
+    } else {
+      renewable.invalidateAccessToken?.();
+    }
+  }
+
   /** The most of an error body a stream call reads before it raises the error. */
   private static readonly STREAM_ERROR_BODY_LIMIT = 64 * 1024;
 
@@ -1137,6 +1168,7 @@ export abstract class BaseApi {
     serializedBody:
       string | Uint8Array | Record<string, unknown> | BodySource | null,
     effectiveAuth: Authenticator | null,
+    sentHeaders: () => Record<string, string>,
     signal: AbortSignal | undefined,
     sendOptions: SendStreamingOptions,
   ): Promise<ApiStreamResponse> {
@@ -1155,15 +1187,14 @@ export abstract class BaseApi {
       serializedBody,
       sendOptions,
     );
-    const renewable = effectiveAuth as
-      (Authenticator & { invalidateAccessToken?: () => void }) | null;
+    const renewable = effectiveAuth as RenewableAuthenticator | null;
     if (
       response.statusCode === 401 &&
       effectiveAuth != null &&
       typeof renewable?.invalidateAccessToken === "function" &&
       BaseApi.isReplayableBody(serializedBody)
     ) {
-      renewable.invalidateAccessToken();
+      BaseApi.dropRefusedToken(renewable, sentHeaders());
       let freshAuthHeaders: Record<string, string> | null;
       try {
         freshAuthHeaders = await BaseApi.untilAborted(
@@ -1786,6 +1817,12 @@ export abstract class BaseApi {
   }
 }
 
+/** An authenticator that may hold a cached access token, which a 401 drops. */
+type RenewableAuthenticator = Authenticator & {
+  invalidateAccessToken?: () => void;
+  invalidateRefusedToken?: (refusedToken: string) => void;
+};
+
 /**
  * The credentials of every scheme one security requirement names together: the headers, query
  * parameters and cookies of all of them are sent. One holding a token authenticator also hands
@@ -1796,9 +1833,8 @@ function allOfAuthenticator(parts: readonly Authenticator[]): Authenticator {
     read: (part: Authenticator) => Record<string, string>,
   ): Record<string, string> =>
     Object.assign({}, ...parts.map(read)) as Record<string, string>;
-  const composite: Authenticator & {
+  const composite: RenewableAuthenticator & {
     setApiClient?: (apiClient: ApiClient) => void;
-    invalidateAccessToken?: () => void;
   } = {
     getHost: () => (parts[0] as Authenticator).getHost(),
     getAuthHeaders: () => merge((part) => part.getAuthHeaders()),
@@ -1822,9 +1858,16 @@ function allOfAuthenticator(parts: readonly Authenticator[]): Authenticator {
     };
     composite.invalidateAccessToken = (): void => {
       for (const part of parts) {
-        (
-          part as Authenticator & { invalidateAccessToken?: () => void }
-        ).invalidateAccessToken?.();
+        (part as RenewableAuthenticator).invalidateAccessToken?.();
+      }
+    };
+    composite.invalidateRefusedToken = (refusedToken: string): void => {
+      for (const part of parts as readonly RenewableAuthenticator[]) {
+        if (part.invalidateRefusedToken) {
+          part.invalidateRefusedToken(refusedToken);
+        } else {
+          part.invalidateAccessToken?.();
+        }
       }
     };
   }

@@ -217,6 +217,22 @@ module {{moduleName}}
           end
         end
 
+        # Drop the cached access token only when it is still +refused_token+, the
+        # one a request was refused with. A newer token that another call has
+        # obtained meanwhile is kept.
+        #
+        # @param refused_token [String]
+        # @return [void]
+        def invalidate_refused_token(refused_token)
+          @mutex.synchronize { @scoped.values }.each { |manager| manager.invalidate_refused_token(refused_token) }
+          @mutex.synchronize do
+            if @access_token == refused_token
+              @access_token = nil
+              @token_expiry = nil
+            end
+          end
+        end
+
         private
 
         # @return [Boolean] true when the cached access token is still valid

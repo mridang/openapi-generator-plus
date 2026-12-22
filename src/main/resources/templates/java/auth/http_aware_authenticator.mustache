@@ -49,6 +49,20 @@ public interface HttpAwareAuthenticator extends Authenticator {
     }
 
     /**
+     * Drop the cached access token only when it is still the one a request was
+     * refused with, keeping a newer one that another call has obtained meanwhile.
+     *
+     * <p>{@code BaseApi} calls this with the token of the request that the API
+     * answered with {@code 401}. The default calls {@link #invalidateAccessToken()},
+     * which drops the cached token whatever it is.
+     *
+     * @param refusedToken the access token the request was refused with
+     */
+    default void invalidateRefusedToken(String refusedToken) {
+        invalidateAccessToken();
+    }
+
+    /**
      * This authenticator asking for a token with the OAuth scopes one operation requires.
      *
      * <p>The generated operations call it. A grant that can request a token on its own returns an

@@ -63,7 +63,7 @@ public interface IAuthenticator
 /// <summary>
 /// Implemented by the OAuth2 and OpenID Connect authenticators that hold a
 /// cached access token. When the API answers 401 the generated client calls
-/// <see cref="InvalidateAccessToken"/>, rebuilds the authentication headers
+/// <see cref="InvalidateRefusedToken"/>, rebuilds the authentication headers
 /// and replays the request once. API-key, basic and bearer authenticators do
 /// not implement it and their requests are never replayed.
 /// </summary>
@@ -75,6 +75,18 @@ public interface IInvalidatableAuthenticator : IAuthenticator
     /// (a refresh grant first when a refresh token is held, which is kept).
     /// </summary>
     void InvalidateAccessToken();
+
+    /// <summary>
+    /// Drops the cached access token only when it is still
+    /// <paramref name="refusedToken"/>, the one the refused request carried. A newer
+    /// token that another call has obtained meanwhile is kept. The default drops the
+    /// cached token whatever it is.
+    /// </summary>
+    /// <param name="refusedToken">The access token the request was refused with.</param>
+    void InvalidateRefusedToken(string refusedToken)
+    {
+        InvalidateAccessToken();
+    }
 }
 
 /// <summary>

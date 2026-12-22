@@ -1048,6 +1048,7 @@ module Petstore::Client
     module HttpAwareAuthenticator
       def api_client=: (ApiClient) -> void
       def invalidate_access_token: () -> void
+      def invalidate_refused_token: (String) -> void
     end
 
     class AllOfAuthenticator < Authenticator
@@ -1063,6 +1064,7 @@ module Petstore::Client
       include HttpAwareAuthenticator
       def api_client=: (ApiClient) -> void
       def invalidate_access_token: () -> void
+      def invalidate_refused_token: (String) -> void
     end
 
     module ApiKeyLocation
@@ -1132,6 +1134,7 @@ module Petstore::Client
         def initialize: (String, String, String, String, Array[String], ?client_auth_method: Symbol) -> void
         def api_client=: (ApiClient) -> void
         def invalidate_access_token: () -> void
+        def invalidate_refused_token: (String) -> void
         def with_scopes: (Array[String]) -> self
         private def use_scopes: (Array[String], OAuth2TokenManager) -> void
 
@@ -1145,6 +1148,7 @@ module Petstore::Client
         def initialize: (String, String, String, String, String, String, Array[String], ?refresh_url: String?, ?client_auth_method: Symbol) -> void
         def api_client=: (ApiClient) -> void
         def invalidate_access_token: () -> void
+        def invalidate_refused_token: (String) -> void
         def with_scopes: (Array[String]) -> self
         private def use_scopes: (Array[String], OAuth2TokenManager) -> void
 
@@ -1160,6 +1164,7 @@ module Petstore::Client
         attr_reader pkce_verifier: String?
         def api_client=: (ApiClient) -> void
         def invalidate_access_token: () -> void
+        def invalidate_refused_token: (String) -> void
         def build_authorization_url: (?String?) -> String
         def exchange_code: (String) -> void
         def exchange_code_checking_id_token: (String) ?{ (String?) -> void } -> void
@@ -1190,6 +1195,7 @@ module Petstore::Client
         def initialize: (String, String, String, String, Array[String], ?refresh_url: String?) -> void
         def api_client=: (ApiClient) -> void
         def invalidate_access_token: () -> void
+        def invalidate_refused_token: (String) -> void
         def request_device_authorization: () -> DeviceAuthorization
         def poll_for_token: (DeviceAuthorization) -> void
         private
@@ -1205,6 +1211,7 @@ module Petstore::Client
         def build_authorization_url: (?String?) -> String
         def exchange_code: (String) -> void
         def invalidate_access_token: () -> void
+        def invalidate_refused_token: (String) -> void
         private
         def resolve_delegate: () -> OAuth2AuthorizationCodeAuthenticator
         def discover_delegate: () -> OAuth2AuthorizationCodeAuthenticator
@@ -1230,6 +1237,7 @@ module Petstore::Client
         def lifetime_seconds: (untyped) -> Integer
         def access_token=: (String) -> void
         def invalidate_access_token: () -> void
+        def invalidate_refused_token: (String) -> void
         @scoped: Hash[String, OAuth2TokenManager]
         def for_scopes: (Array[String]) -> OAuth2TokenManager
         def mark_exchanged: () -> void
@@ -1321,6 +1329,7 @@ module Petstore::Client
       def throw_api_error: (ApiHttpResponse, Symbol, String, ?Hash[String, untyped]?) -> void
       def request_path_of: (String) -> String
       def merge_call_headers: (Hash[String, String], untyped) -> void
+      def drop_refused_token: (untyped, Hash[String, String]) -> void
       RAW_QUERY_PATTERN: Regexp
       def validate_raw_query: (untyped) -> void
       def append_raw_query: (String, String?) -> String

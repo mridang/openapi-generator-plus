@@ -163,6 +163,52 @@ func (a *allOfAuthenticator) AuthHeadersOrErrorContext(ctx context.Context) (map
 	return merged, nil
 }
 
+// allOfInvalidatingAuthenticator is an allOfAuthenticator with a member that
+// caches an access token, so a 401 renews that token and the request is
+// replayed, as with the member alone.
+type allOfInvalidatingAuthenticator struct {
+	allOfAuthenticator
+}
+
+// newAllOfAuthenticator combines the members of one security requirement.
+func newAllOfAuthenticator(members []Authenticator) Authenticator {
+	for _, m := range members {
+		if _, ok := m.(auth.AccessTokenInvalidator); ok {
+			return &allOfInvalidatingAuthenticator{allOfAuthenticator{members: members}}
+		}
+	}
+	return &allOfAuthenticator{members: members}
+}
+
+func (a *allOfInvalidatingAuthenticator) InvalidateAccessToken() {
+	for _, m := range a.members {
+		if invalidator, ok := m.(auth.AccessTokenInvalidator); ok {
+			invalidator.InvalidateAccessToken()
+		}
+	}
+}
+
+func (a *allOfInvalidatingAuthenticator) InvalidateRefusedToken(refusedToken string) {
+	for _, m := range a.members {
+		if invalidator, ok := m.(auth.AccessTokenInvalidator); ok {
+			invalidator.InvalidateRefusedToken(refusedToken)
+		}
+	}
+}
+
+// dropRefusedToken drops the access token that a request sent with headers was
+// refused with. A request that carried no Bearer token says nothing about which
+// token was refused, so the cached one is dropped whatever it is.
+func dropRefusedToken(invalidator auth.AccessTokenInvalidator, headers map[string]string) {
+	for name, value := range headers {
+		if token, ok := strings.CutPrefix(value, "Bearer "); ok && strings.EqualFold(name, "Authorization") {
+			invalidator.InvalidateRefusedToken(token)
+			return
+		}
+	}
+	invalidator.InvalidateAccessToken()
+}
+
 // baseApi is the base for all API classes. Provides the invokeApi method that
 // handles URL construction, header selection, body serialization, and request
 // dispatch.
@@ -397,7 +443,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 				}
 			}
 			if len(members) == len(group) {
-				effectiveAuth = &allOfAuthenticator{members: members}
+				effectiveAuth = newAllOfAuthenticator(members)
 				resolved = true
 				break
 			}
@@ -792,7 +838,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			}
 		}
 		if response.StatusCode == http.StatusUnauthorized && canReplay && !replayed {
-			invalidator.InvalidateAccessToken()
+			dropRefusedToken(invalidator, headers)
 			replayed = true
 			lastFailure = failure
 			continue

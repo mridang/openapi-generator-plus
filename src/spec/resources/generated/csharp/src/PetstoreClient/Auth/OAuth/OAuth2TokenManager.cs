@@ -471,6 +471,27 @@ public sealed class OAuth2TokenManager
     }
 
     /// <summary>
+    /// Drops the cached access token only when it is still the refused one. A newer
+    /// token that another call has obtained meanwhile is kept.
+    /// </summary>
+    /// <param name="refusedToken">The access token a request was refused with.</param>
+    public void InvalidateRefusedToken(string refusedToken)
+    {
+        TokenSnapshot? cached = _snapshot;
+        if (cached?.AccessToken == refusedToken)
+        {
+            _ = Interlocked.CompareExchange(ref _snapshot, null, cached);
+        }
+        lock (_stateLock)
+        {
+            foreach (OAuth2TokenManager manager in _scoped.Values)
+            {
+                manager.InvalidateRefusedToken(refusedToken);
+            }
+        }
+    }
+
+    /// <summary>
     /// Manually sets an access token, bypassing the token endpoint.
     /// </summary>
     /// <param name="token">The access token to use.</param>

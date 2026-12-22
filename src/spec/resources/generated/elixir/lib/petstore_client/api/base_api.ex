@@ -1032,7 +1032,7 @@ defmodule PetstoreClient.Api.BaseApi do
       # A 401 to the caller's own Authorization says nothing about the authenticator's credential, so
       # nothing is renewed and nothing is sent again.
       not ctx.replayed and not ctx.own_authorization and unauthorized?(result) and
-          reauthenticate(effective_auth, result) == :ok ->
+          reauthenticate(effective_auth, headers, result) == :ok ->
         # A failed re-authentication keeps the 401 it replaces, as in the other SDKs.
         case build_for_replay(build_request) do
           {:ok, request} ->
@@ -1239,25 +1239,50 @@ defmodule PetstoreClient.Api.BaseApi do
   defp unauthorized?({:ok, %{status_code: 401}}), do: true
   defp unauthorized?(_result), do: false
 
-  # Drops the cached access token of an OAuth2 or OpenID Connect authenticator
-  # so its next call fetches (or refreshes) a new one. Any other authenticator
-  # (API key, basic, bearer, none) has nothing to refresh: `:unsupported`.
-  defp invalidate_access_token(%{__struct__: mod} = auth) do
-    if Code.ensure_loaded?(mod) and function_exported?(mod, :invalidate_access_token, 1) do
-      _ = mod.invalidate_access_token(auth)
-      :ok
-    else
-      :unsupported
+  # Drops the access token that a request sent with `headers` was refused with, so
+  # that the next call of the OAuth2 or OpenID Connect authenticator fetches (or
+  # refreshes) a new one. A newer token that another call obtained is kept. An
+  # authenticator without `invalidate_refused_token/2`, or a request without a
+  # Bearer token, drops whatever token is cached. Any other authenticator (API
+  # key, basic, bearer, none) has nothing to refresh: `:unsupported`.
+  @doc false
+  def drop_refused_token(%{__struct__: mod} = auth, headers) do
+    token = bearer_token(headers)
+
+    cond do
+      not Code.ensure_loaded?(mod) ->
+        :unsupported
+
+      token != nil and function_exported?(mod, :invalidate_refused_token, 2) ->
+        _ = mod.invalidate_refused_token(auth, token)
+        :ok
+
+      function_exported?(mod, :invalidate_access_token, 1) ->
+        _ = mod.invalidate_access_token(auth)
+        :ok
+
+      true ->
+        :unsupported
     end
   end
 
-  defp invalidate_access_token(_auth), do: :unsupported
+  def drop_refused_token(_auth, _headers), do: :unsupported
+
+  defp bearer_token(headers) do
+    Enum.find_value(headers, fn {name, value} ->
+      with "authorization" <- String.downcase(to_string(name)), "Bearer " <> token <- value do
+        token
+      else
+        _ -> nil
+      end
+    end)
+  end
 
   # Readies the replay after a 401: an OAuth2 or OpenID Connect authenticator
   # drops its cached token, and a digest authenticator (D192) takes the Digest
   # challenge of the response. `:unsupported` leaves the 401 as it is.
-  defp reauthenticate(effective_auth, result) do
-    case invalidate_access_token(effective_auth) do
+  defp reauthenticate(effective_auth, headers, result) do
+    case drop_refused_token(effective_auth, headers) do
       :ok -> :ok
       :unsupported -> accept_challenge(effective_auth, result)
     end
@@ -1948,6 +1973,12 @@ defmodule PetstoreClient.Auth.AllOfTokenAuthenticator do
   def invalidate_access_token(%{parts: parts}) do
     Enum.each(parts, &each_part(&1, :invalidate_access_token, []))
     :ok
+  end
+
+  @doc false
+  def invalidate_refused_token(%{parts: parts}, refused_token) do
+    headers = %{"Authorization" => "Bearer " <> refused_token}
+    Enum.each(parts, &PetstoreClient.Api.BaseApi.drop_refused_token(&1, headers))
   end
 
   @doc false
