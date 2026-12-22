@@ -317,7 +317,7 @@ Superseded by D214: the Go SDK decodes with the standard `encoding/json` again.
 
 ## D155: A path item's summary and description document its operations
 
-**Decision.** A Path Item Object's `summary` and `description` are the summary and description of each operation under it that has none of its own; an operation's own text wins. A path item that is a `$ref` (to `components.pathItems` or another path) is inlined first, with the referencing item's own fields winning over the target's, so its text reaches the operations the same way. No template changes: every SDK already prints the operation summary and description in its generated documentation (#58).
+**Decision.** A Path Item Object's `summary` and `description` are the summary and description of each operation under it that has none of its own; an operation's own text wins. A path item that is a `$ref` (to `components.pathItems` or another path) is inlined first, with the referencing item's own fields winning over the target's, so its text reaches the operations the same way. An operation reached through a reusable path item is generated exactly as the same operation written under `paths`: the early rules that give a streamed response its item schema and a tuple its model read `components.pathItems` too (#714). No template changes: every SDK already prints the operation summary and description in its generated documentation (#58).
 
 **Consequences.** Text written once on a path is shown on every operation under it. The path item's text is not shown in addition to an operation's own text.
 

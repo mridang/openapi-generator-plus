@@ -93,6 +93,48 @@ class StreamedMediaTypeRuleTest {
     }
 
     @Test
+    @DisplayName("a streamed response in a reusable path item gets its item schema")
+    void aReusablePathItemIsRead() {
+        final OpenAPI openAPI =
+                new OpenAPIV3Parser()
+                        .readContents(
+                                """
+                                openapi: 3.1.0
+                                info: {title: t, version: '1'}
+                                paths:
+                                  /x: {$ref: '#/components/pathItems/Lines'}
+                                components:
+                                  pathItems:
+                                    Lines:
+                                      get:
+                                        operationId: x
+                                        responses:
+                                          '200':
+                                            description: ok
+                                            content:
+                                              application/jsonl:
+                                                schema:
+                                                  type: array
+                                                  items: {$ref: '#/components/schemas/Order'}
+                                  schemas:
+                                    Order:
+                                      type: object
+                                      properties:
+                                        id: {type: integer}
+                                """,
+                                null,
+                                null)
+                        .getOpenAPI();
+
+        assertTrue(warnings(openAPI).isEmpty());
+        final io.swagger.v3.oas.models.PathItem lines =
+                nn(nn(openAPI.getComponents().getPathItems()).get("Lines"));
+        final MediaType media = nn(nn(nn(lines.getGet().getResponses().get("200")).getContent())
+                .get("application/jsonl"));
+        assertEquals("#/components/schemas/Order", media.getSchema().get$ref());
+    }
+
+    @Test
     @DisplayName("a JSON Lines request body is bytes, whatever schema it declares, and a warning says so")
     void aJsonLinesRequestBodyIsBinary() {
         final OpenAPI openAPI =

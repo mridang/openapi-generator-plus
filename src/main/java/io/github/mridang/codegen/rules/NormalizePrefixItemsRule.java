@@ -137,8 +137,17 @@ public class NormalizePrefixItemsRule implements CustomNormalizationRule {
             }
         }
 
+        // A path that refers to a reusable path item is replaced by a copy of it only after the early
+        // run, so the reusable path items are read too (#714).
+        final List<PathItem> pathItems = new ArrayList<>();
         if (openAPI.getPaths() != null) {
-            for (PathItem pathItem : openAPI.getPaths().values()) {
+            pathItems.addAll(openAPI.getPaths().values());
+        }
+        if (openAPI.getComponents() != null && openAPI.getComponents().getPathItems() != null) {
+            pathItems.addAll(openAPI.getComponents().getPathItems().values());
+        }
+        if (!pathItems.isEmpty()) {
+            for (PathItem pathItem : pathItems) {
                 if (pathItem == null) {
                     continue;
                 }

@@ -105,20 +105,27 @@ public final class StreamedMediaTypeRule implements CustomNormalizationRule {
 
     @Override
     public void apply(OpenAPI openAPI, Map<String, String> ruleConfig, Logger logger) {
+        // A path that refers to a reusable path item is replaced by a copy of it only after this rule
+        // ran, so the reusable path items are read here too (#714).
+        final List<PathItem> items = new ArrayList<>();
         if (openAPI.getPaths() != null) {
-            for (Map.Entry<String, PathItem> path : openAPI.getPaths().entrySet()) {
-                if (path.getValue() == null) {
+            items.addAll(openAPI.getPaths().values());
+        }
+        if (openAPI.getComponents() != null && openAPI.getComponents().getPathItems() != null) {
+            items.addAll(openAPI.getComponents().getPathItems().values());
+        }
+        for (PathItem item : items) {
+            if (item == null) {
+                continue;
+            }
+            for (Operation operation : item.readOperations()) {
+                rewriteRequest(openAPI, operation.getRequestBody(), logger);
+                if (operation.getResponses() == null) {
                     continue;
                 }
-                for (Operation operation : path.getValue().readOperations()) {
-                    rewriteRequest(openAPI, operation.getRequestBody(), logger);
-                    if (operation.getResponses() == null) {
-                        continue;
-                    }
-                    for (Map.Entry<String, ApiResponse> response : operation.getResponses().entrySet()) {
-                        if (response.getValue() != null) {
-                            rewriteContent(openAPI, response.getValue().getContent(), logger);
-                        }
+                for (Map.Entry<String, ApiResponse> response : operation.getResponses().entrySet()) {
+                    if (response.getValue() != null) {
+                        rewriteContent(openAPI, response.getValue().getContent(), logger);
                     }
                 }
             }
