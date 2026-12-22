@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.DossierLetter do
   @moduledoc """
-  Model for DossierLetter.
+  DossierLetter is a model class generated from the OpenAPI schema.
 
   """
 

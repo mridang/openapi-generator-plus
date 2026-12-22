@@ -1,9 +1,4 @@
-{{#descriptions}}
-/// {{{.}}}
-{{/descriptions}}
-{{#undescribed}}
-/// {{classname}} is an enumeration of allowed integer values.
-{{/undescribed}}
+/// {{{docLine}}}
 ///
 /// Integer-backed enums serialize as JSON numbers, which serde's string-only
 /// `rename` cannot express; `serde_repr` derives the numeric representation
@@ -13,12 +8,7 @@
 #[repr(i64)]
 pub enum {{typeName}} {
 {{#members}}
-{{#docs}}
-    /// {{{.}}}
-{{/docs}}
-{{#undocumented}}
-    /// Represents the value {{{literal}}}.
-{{/undocumented}}
+    /// {{{doc}}}
 {{#defaultAttributes}}
     #[default]
 {{/defaultAttributes}}

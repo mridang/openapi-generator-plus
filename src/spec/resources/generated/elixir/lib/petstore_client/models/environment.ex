@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Environment do
   @moduledoc """
-  Model for Environment.
+  Environment is a model class generated from the OpenAPI schema.
 
   """
 

@@ -184,8 +184,8 @@ defmodule {{moduleName}}.Errors.ApiException do
     |> Jason.encode!()
   end
 
-  defp mask(lines) when is_list(lines), do: Enum.map(lines, fn _line -> "***" end)
-  defp mask(_value), do: "***"
+  defp mask(lines) when is_list(lines), do: Enum.map(lines, fn _line -> "{{secretPlaceholder}}" end)
+  defp mask(_value), do: "{{secretPlaceholder}}"
 
   defp response_secret_header?(name) do
     lowered = String.downcase(to_string(name))

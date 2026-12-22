@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.PortExposure do
   @moduledoc """
-  Model for PortExposure.
+  PortExposure is a model class generated from the OpenAPI schema.
 
   """
 

@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.WetFood do
   @moduledoc """
-  Model for WetFood.
+  WetFood is a model class generated from the OpenAPI schema.
 
   """
 

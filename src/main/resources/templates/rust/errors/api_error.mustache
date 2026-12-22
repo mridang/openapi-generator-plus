@@ -572,7 +572,7 @@ fn render_error(
                     let shown: Vec<String> = headers
                         .get_all(name)
                         .into_iter()
-                        .map(|line| if is_secret_response_header(name) { "***".to_string() } else { line })
+                        .map(|line| if is_secret_response_header(name) { "{{secretPlaceholder}}".to_string() } else { line })
                         .collect();
                     let value = if shown.len() == 1 {
                         serde_json::Value::String(shown[0].clone())

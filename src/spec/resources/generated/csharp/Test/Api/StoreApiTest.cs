@@ -952,6 +952,29 @@ public class StoreApiTest
         Assert.Null(client.Timeout);
     }
 
+    [Fact(DisplayName = "a per call timeout is refused with the message of the transport options")]
+    [Trait("bhv", "options070")]
+    public async global::System.Threading.Tasks.Task APerCallTimeoutIsRefusedWithTheMessageOfTheTransportOptions()
+    {
+        foreach (var timeout in new[] { -1, 0 })
+        {
+            var client = new CallOptionsApiClient { Body = "{}" };
+            var api = new StoreApi(
+                client,
+                Configuration.Builder().BaseUrl("http://localhost").Build()
+            );
+
+            var error = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+                api.GetInventoryAsync(new GetInventoryOptions { Timeout = timeout })
+            );
+            Assert.StartsWith(
+                $"Invalid timeout: must be a positive number of milliseconds (got {timeout})",
+                error.Message,
+                StringComparison.Ordinal
+            );
+        }
+    }
+
     private sealed class CallOptionsApiClient : IApiClient
     {
         public int? Timeout { get; private set; }

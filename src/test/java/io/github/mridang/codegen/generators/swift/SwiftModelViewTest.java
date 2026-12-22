@@ -29,11 +29,10 @@ class SwiftModelViewTest {
 
     @Test
     void theDescriptionIsCommentTextOrTheDefaultSentence() {
-        assertEquals(List.of(), view.descriptions());
-        assertEquals(1, view.undescribed().size());
+        model.classname = "Pet";
+        assertEquals("Pet is a model class generated from the OpenAPI schema.", view.docLine());
         model.description = "a pet";
-        assertEquals(List.of("<a pet>"), view.descriptions());
-        assertEquals(0, view.undescribed().size());
+        assertEquals("Pet <a pet>", view.docLine());
     }
 
     @Test

@@ -19,7 +19,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math"
 	"math/rand/v2"
 	"mime/multipart"
 	"net/http"
@@ -27,6 +26,7 @@ import (
 	"net/url"
 	"os"
 	"reflect"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -880,24 +880,66 @@ func isIdempotentMethod(method string) bool {
 	return false
 }
 
-// retryAfterDelay reads a Retry-After header (delay in seconds or an HTTP
-// date) and returns the wait it asks for, capped at retryAfterCap. The second
-// result is false when the header is absent or unusable.
+const (
+	httpMonth = `(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)`
+	httpTime  = `([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])`
+)
+
+var (
+	retryAfterSeconds = regexp.MustCompile(`^[0-9]+(\.[0-9]+)?$`)
+	imfFixdate        = regexp.MustCompile(`^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), ([0-9]{2}) ` + httpMonth + ` ([0-9]{4}) ` + httpTime + ` GMT$`)
+	rfc850Date        = regexp.MustCompile(`^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), ([0-9]{2})-` + httpMonth + `-([0-9]{2}) ` + httpTime + ` GMT$`)
+	asctimeDate       = regexp.MustCompile(`^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) ` + httpMonth + ` ([ 0-9][0-9]) ` + httpTime + ` ([0-9]{4})$`)
+)
+
+// retryAfterDelay reads a Retry-After header (digits with an optional fraction,
+// or an HTTP date in one of its three forms) and returns the wait it asks for,
+// capped at retryAfterCap. The second result is false when the header is absent
+// or anything else.
 func retryAfterDelay(headers ResponseHeaders, now time.Time) (time.Duration, bool) {
 	value := strings.TrimSpace(headers.Get("Retry-After"))
-	if value == "" {
-		return 0, false
-	}
-	if seconds, err := strconv.ParseFloat(value, 64); err == nil {
-		if math.IsNaN(seconds) || math.IsInf(seconds, 0) || seconds < 0 {
-			return 0, false
-		}
+	if retryAfterSeconds.MatchString(value) {
+		/* Digits only fail to parse when they overflow, and then the result is
+		 * infinite, which the cap bounds. */
+		seconds, _ := strconv.ParseFloat(value, 64)
 		return time.Duration(min(seconds, retryAfterCap.Seconds()) * float64(time.Second)), true
 	}
-	if at, err := http.ParseTime(value); err == nil {
+	if at, ok := httpDate(value, now); ok {
 		return min(max(at.Sub(now), 0), retryAfterCap), true
 	}
 	return 0, false
+}
+
+// httpDate reads an HTTP date (RFC 9110 section 5.6.7): an IMF-fixdate, an RFC
+// 850 date or an asctime date. The two-digit year of an RFC 850 date is the
+// latest one that is at most 50 years ahead of now.
+func httpDate(value string, now time.Time) (time.Time, bool) {
+	var year, month, day string
+	var clockParts []string
+	twoDigits := false
+	if date := imfFixdate.FindStringSubmatch(value); date != nil {
+		day, month, year, clockParts = date[1], date[2], date[3], date[4:7]
+	} else if date := rfc850Date.FindStringSubmatch(value); date != nil {
+		day, month, year, clockParts, twoDigits = date[1], date[2], date[3], date[4:7], true
+	} else if date := asctimeDate.FindStringSubmatch(value); date != nil {
+		month, day, clockParts, year = date[1], date[2], date[3:6], date[6]
+	} else {
+		return time.Time{}, false
+	}
+	number := func(digits string) int {
+		/* The patterns admit only digits, so the parse cannot fail. */
+		parsed, _ := strconv.Atoi(strings.TrimSpace(digits))
+		return parsed
+	}
+	fullYear := number(year)
+	if twoDigits {
+		limit := now.UTC().Year() + 50
+		fullYear = limit - (limit-fullYear)%100
+	}
+	monthNumber := strings.Index("JanFebMarAprMayJunJulAugSepOctNovDec", month)/3 + 1
+	at := time.Date(fullYear, time.Month(monthNumber), number(day), number(clockParts[0]), number(clockParts[1]), number(clockParts[2]), 0, time.UTC)
+	/* A day the month does not have rolls over into the next one. */
+	return at, at.Day() == number(day)
 }
 
 // clockProvider is implemented by a client that reads time from a clock and

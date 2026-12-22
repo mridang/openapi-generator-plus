@@ -3411,6 +3411,55 @@ func TestDefaultApiClientUnit_RetryAfterIsCappedAt60Seconds(t *testing.T) {
 	}
 }
 
+// The clock stands at Sun, 06 Nov 1994 08:49:37 GMT.
+// The two-digit year 01 is 2001, seven years ahead, and not 1901.
+// bhv: retries052
+func TestDefaultApiClientUnit_TheRetryAfterHeaderIsReadByOneGrammarAndAnyOtherValueFallsBackToTheBackoff(t *testing.T) {
+	t.Parallel()
+	now := time.Date(1994, time.November, 6, 8, 49, 37, 0, time.UTC)
+	header := func(value string) ResponseHeaders {
+		return NewResponseHeaders(map[string][]string{"Retry-After": {value}})
+	}
+	for value, want := range map[string]time.Duration{
+		"0":                              0,
+		"7":                              7 * time.Second,
+		"1.5":                            1500 * time.Millisecond,
+		"99999999999999999999":           60 * time.Second,
+		"Sun, 06 Nov 1994 08:49:47 GMT":  10 * time.Second,
+		"Sunday, 06-Nov-94 08:49:47 GMT": 10 * time.Second,
+		"Sun Nov  6 08:49:47 1994":       10 * time.Second,
+		"Sun, 06 Nov 1994 08:49:00 GMT":  0,
+		"Sunday, 06-Nov-01 08:49:47 GMT": 60 * time.Second,
+	} {
+		if got, ok := retryAfterDelay(header(value), now); !ok || got != want {
+			t.Errorf("%q: expected a wait of %v, got %v, %t", value, want, got, ok)
+		}
+	}
+	for _, value := range []string{
+		"1e1",
+		"+5",
+		"-1",
+		"1.",
+		".5",
+		"Infinity",
+		"NaN",
+		"0x10",
+		"tomorrow",
+		"1994-11-06T08:49:47Z",
+		"Sun, 06 Nov 1994 08:49:47 +0000",
+		"sun, 06 nov 1994 08:49:47 gmt",
+		"Sun, 06 Nov 1994 24:00:00 GMT",
+		"Thu, 31 Feb 2094 08:49:47 GMT",
+	} {
+		if got, ok := retryAfterDelay(header(value), now); ok {
+			t.Errorf("%q: expected the value to be ignored, got %v", value, got)
+		}
+		if got := retryDelay(0, header(value), now, false); got != 500*time.Millisecond {
+			t.Errorf("%q: expected the first backoff, got %v", value, got)
+		}
+	}
+}
+
 // A Retry-After that cannot be read is ignored, so the wait is the first backoff step.
 // bhv: retries029
 func TestDefaultApiClientUnit_FallsBackToTheBackoffWhenRetryAfterIsNotUnderstood(t *testing.T) {

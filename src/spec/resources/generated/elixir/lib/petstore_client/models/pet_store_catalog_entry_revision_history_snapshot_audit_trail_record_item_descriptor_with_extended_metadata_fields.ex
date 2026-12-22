@@ -11,7 +11,7 @@
 # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
 defmodule PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields do
   @moduledoc """
-  Model for PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.
+  PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields is a model class generated from the OpenAPI schema.
 
   """
 

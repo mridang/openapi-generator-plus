@@ -10,20 +10,10 @@ package {{modelPackage}};
 
 {{/vendorExtensions.javaModel.when.importBlocks}}
 {{#vendorExtensions.javaModel.when.enumerationFlag}}
-{{#vendorExtensions.javaModel.description}}
-/** {{{.}}} */
-{{/vendorExtensions.javaModel.description}}
-{{#vendorExtensions.javaModel.when.undescribed}}
-/** {{classname}}. */
-{{/vendorExtensions.javaModel.when.undescribed}}
+/** {{{vendorExtensions.javaModel.enumDoc}}} */
 public enum {{classname}} {
   {{#vendorExtensions.javaModel.members}}
-  {{#docs}}
-  /** {{{.}}} */
-  {{/docs}}
-  {{#undocumented}}
-  /** The {@code {{{literal}}}} value. */
-  {{/undocumented}}
+  /** {{{doc}}} */
   {{{name}}}({{{literal}}}){{end}}
 {{/vendorExtensions.javaModel.members}}
 
@@ -977,7 +967,7 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
     StringBuilder sb = new StringBuilder();
     sb.append(getClass().getSimpleName()).append("{");
 {{#vendorExtensions.javaModel.properties}}
-    sb.append("{{textLead}}{{name}}=").append({{#arrayText}}java.util.Arrays.toString({{name}}){{/arrayText}}{{#structuralText}}{{invokerPackage}}.ObjectSerializer.structuralToString({{name}}){{/structuralText}}{{#redactedText}}({{name}} == null ? "null" : "***"){{/redactedText}}{{#directText}}{{name}}{{/directText}});
+    sb.append("{{textLead}}{{name}}=").append({{#arrayText}}java.util.Arrays.toString({{name}}){{/arrayText}}{{#structuralText}}{{invokerPackage}}.ObjectSerializer.structuralToString({{name}}){{/structuralText}}{{#redactedText}}({{name}} == null ? "null" : "{{secretPlaceholder}}"){{/redactedText}}{{#directText}}{{name}}{{/directText}});
 {{/vendorExtensions.javaModel.properties}}
 {{#vendorExtensions.javaModel.extras}}
     sb.append("{{vendorExtensions.javaModel.extrasLead}}additionalProperties=").append({{invokerPackage}}.ObjectSerializer.structuralToString(additionalProperties));

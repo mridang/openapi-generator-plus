@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.TreeNode do
   @moduledoc """
-  Model for TreeNode.
+  TreeNode is a model class generated from the OpenAPI schema.
 
   """
 

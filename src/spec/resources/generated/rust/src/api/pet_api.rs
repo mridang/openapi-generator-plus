@@ -3784,7 +3784,7 @@ impl PetApi {
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
                     format!(
                         "Missing the required parameter '{}' when calling PetApi.get_pet_tag",
-                        "tag_name"
+                        "tagName"
                     ),
                 ),
             ));

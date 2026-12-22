@@ -76,7 +76,6 @@ collection securitySchemeDescriptions
 collection securitySchemeEnvVars
 collection accessors
 collection arguments
-collection booleans
 collection calls
 collection closings
 collection codedFields
@@ -86,7 +85,6 @@ collection copies
 collection dartAnyOAuth2
 collection dartApiGroups
 collection dartApiKeyAuth
-collection dartApiKeyHeaderLines
 collection dartApiKeyHeaderTests
 collection dartApis
 collection dartAuthFields
@@ -296,10 +294,8 @@ collection vendorExtensions.dartOp.notesDocs
 collection vendorExtensions.dartOp.operationExampleDocs
 collection vendorExtensions.dartOp.ownItemDecoders
 collection vendorExtensions.dartOp.parameterDocs
-collection vendorExtensions.dartOp.requirementAuth
 collection vendorExtensions.dartOp.responseSummaryDocs
 collection vendorExtensions.dartOp.returnDeserializers
-collection vendorExtensions.dartOp.schemeAuth
 collection vendorExtensions.dartOp.scopeNotes
 collection vendorExtensions.dartOp.successRows
 collection vendorExtensions.dartOp.summaryDocs
@@ -376,6 +372,9 @@ collection csExamples
 collection csDeprecations
 collection csCopies
 collection csHeaders
+collection exValueNotes
+collection standaloneDocLines
+collection itemReads
 collection csParseErrors
 collection vendorExtensions.cs.summaryTexts
 collection vendorExtensions.cs.equalityJoins
@@ -603,7 +602,6 @@ collection ex.serverConfigs
 collection ex.sseStreamCalls
 collection ex.summaries
 collection ex.termsOfService
-collection exAlternatives
 collection exAncestorClassNamesSeparated
 collection exArguments
 collection exBasics
@@ -643,14 +641,12 @@ collection exPrefixes
 collection exReadOnlys
 collection exRequiredNullableFields
 collection exRequiredValueFields
-collection exSchemes
 collection exSecretFields
 collection exStatusesSeparated
 collection exStructFields
 collection exSuperArguments
 collection exTypedAdditionalProperties
 collection exUndefaulted
-collection exUndocumented
 collection exUrls
 collection exValueTypes
 collection exVariableMaps
@@ -673,8 +669,6 @@ collection vendorExtensions.ex.operationExamples
 collection vendorExtensions.ex.pageOptions
 collection vendorExtensions.ex.plainBodies
 collection vendorExtensions.ex.produces
-collection vendorExtensions.ex.requirementAuths
-collection vendorExtensions.ex.schemeAuths
 collection vendorExtensions.ex.singleFileParameters
 collection goHeader.appNameComments
 collection goHeader.descriptionComments
@@ -709,9 +703,6 @@ collection vendorExtensions.go.examples
 collection vendorExtensions.go.externalDocs
 collection vendorExtensions.go.mediaRangePrefixes
 collection vendorExtensions.go.notesComments
-collection vendorExtensions.go.anyOfNotes
-collection vendorExtensions.go.objectNotes
-collection vendorExtensions.go.oneOfNotes
 collection vendorExtensions.go.undeclaredNotes
 collection vendorExtensions.go.rangeSuccesses
 collection vendorExtensions.go.requiredGuards
@@ -774,7 +765,6 @@ collection decided.clientErrorSchemas
 collection decided.clientServerConfigs
 collection familyParents
 collection goClient.apiGroups
-collection goClient.apiKeyHeaders
 collection goClient.constraintModels
 collection goClient.descriptions
 collection goClient.exampleOperations
@@ -1013,7 +1003,6 @@ collection arrayText
 collection structuralText
 collection redactedText
 collection directText
-collection javaFiles.apiKeyHeaders
 collection javaFiles.apiKeyHeaderSets
 collection javaFiles.descriptions
 collection javaFiles.homepages
@@ -1532,8 +1521,6 @@ collection voids
 collection args
 collection attributes
 collection auth
-collection dateTimes
-collection doubles
 collection phpHeaders.booleans
 collection phpHeaders.dateTimes
 collection phpHeaders.doubles
@@ -1646,7 +1633,6 @@ collection vendorExtensions.rust.statusArms
 collection bytesList
 collection bytesScalar
 collection declaringFields
-collection standaloneDescriptions
 collection vendorExtensions.modelImportLines
 collection vendorExtensions.rust.debugFields
 collection vendorExtensions.rust.decided
@@ -1769,7 +1755,6 @@ collection vendorExtensions.py.validatedUnions
 collection vendorExtensions.py.variants
 collection vendorExtensions.py.writesNull
 collection vendorExtensions.typeImports
-collection pySdk.apiKeyHeaderLiterals
 collection pySdk.apiKeyHeaderNames
 collection pySdk.exampleGroups
 collection pySdk.exampleOperations
@@ -2160,7 +2145,7 @@ collection rubyDeviceBlocks
 collection rubyApiKeyHeaders
 collection rubyApiKeyHeaderBlocks
 collection rubyNoApiKeyHeaderBlocks
-collection rubyApiKeyHeaderWords
+collection rubyApiKeyHeaderArrays
 collection rubyFirstErrorSchemas
 collection rubyReturningExamples
 collection rubySilentExamples
@@ -2197,8 +2182,6 @@ collection vendorExtensions.rubyOp.choiceBlocks
 collection vendorExtensions.rubyOp.consumes
 collection vendorExtensions.rubyOp.produces
 collection vendorExtensions.rubyOp.prefixes
-collection vendorExtensions.rubyOp.schemeAuths
-collection vendorExtensions.rubyOp.requirementAuths
 collection vendorExtensions.rubyOp.rawBodies
 collection vendorExtensions.rubyOp.recordSeparators
 collection vendorExtensions.rubyOp.typedErrorBlocks
@@ -2272,8 +2255,6 @@ collection instanceTypes
 collection vendorExtensions.rubyM.defaultedFiles
 collection vendorExtensions.rubyM.parentFiles
 collection vendorExtensions.rubyM.enumerations
-collection vendorExtensions.rubyM.descriptions
-collection vendorExtensions.rubyM.undescribed
 collection vendorExtensions.rubyM.deprecations
 collection vendorExtensions.rubyM.links
 collection vendorExtensions.rubyM.exclusiveUnions
@@ -2380,7 +2361,6 @@ collection rubySseExamples
 collection rubySummaries
 collection rubyTerms
 collection streams
-collection words
 collection vendorExtensions.decided.opErrorResponses
 collection vendorExtensions.swiftView.signature
 collection vendorExtensions.swiftView.requiredSignature
@@ -2468,7 +2448,6 @@ collection tupleSlots
 collection tupleTypes
 collection undefaulted
 collection swiftClient.petGroups
-collection swiftClient.apiKeyHeaders
 collection swiftClient.protocolParts
 collection swiftClient.serverConfigs
 collection swiftClient.firstErrorSchemas

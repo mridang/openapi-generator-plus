@@ -679,7 +679,7 @@ public class ApiException extends {{rootErrorClassName}} {
             for (String name : responseHeaders.names()) {
                 java.util.List<String> values =
                         responseHeaders.allValues(name).stream()
-                                .map(value -> isSensitiveHeader(name) ? "***" : value)
+                                .map(value -> isSensitiveHeader(name) ? "{{secretPlaceholder}}" : value)
                                 .toList();
                 shown.put(name, values.size() == 1 ? values.get(0) : values);
             }

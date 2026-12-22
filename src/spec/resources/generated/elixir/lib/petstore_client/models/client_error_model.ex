@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.ClientErrorModel do
   @moduledoc """
-  Model for ClientErrorModel.
+  ClientErrorModel is a model class generated from the OpenAPI schema.
 
   """
 

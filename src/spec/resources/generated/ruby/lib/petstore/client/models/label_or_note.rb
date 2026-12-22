@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Union type for LabelOrNote.
+    # LabelOrNote is a union type (oneOf).
     module LabelOrNote
       class << self
         # List of class defined in oneOf (OpenAPI v3)

@@ -311,20 +311,13 @@ class RubyOperationValuesTest {
 
     @Test
     void anOperationWithoutSchemesUsesTheDefaultAuthenticator() {
-        assertEquals("nil", decide(operation(), Map.of(), Map.of("moduleName", "Petstore")).get("anonymousAuthArg"));
+        assertEquals("nil", decide(operation(), Map.of(), Map.of("moduleName", "Petstore")).get("authenticatorArgument"));
     }
 
     @Test
     void anAnonymousOperationUsesNoAuthOfItsModule() {
         assertEquals("::Petstore::Api::BaseApi::NO_AUTH", decide(operation(), Map.of("securityNone", true),
-                Map.of("moduleName", "Petstore")).get("anonymousAuthArg"));
-    }
-
-    @Test
-    void anOperationThatNamesSchemesWritesNoAnonymousAuthArgument() {
-        final Map<?, ?> view = decide(operation(), Map.of("hasSecuritySchemes", true,
-                "securitySchemeOrder", List.of(Map.of("schemeId", "a"))), Map.of("moduleName", "Petstore"));
-        assertEquals("", view.get("anonymousAuthArg"));
+                Map.of("moduleName", "Petstore")).get("authenticatorArgument"));
     }
 
     @Test
@@ -362,9 +355,10 @@ class RubyOperationValuesTest {
     void anOperationThatNamesSchemesListsThemInOrder() {
         final Map<?, ?> view = decide(operation(), Map.of("hasSecuritySchemes", true,
                 "securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b'c"))));
-        assertEquals(List.of(Map.of("schemes", List.of(Map.of("id", "a", "separator", ", "),
-                Map.of("id", "b\\'c", "separator", "")))), view.get("schemeAuths"));
-        assertEquals(List.of(), view.get("requirementAuths"));
+        assertEquals("scheme_authenticator('a', 'b\\'c')", view.get("authenticatorArgument"));
+        assertEquals("scheme_authenticator('a', scopes: { 'a' => ['r', 'w'] })", decide(operation(), Map.of(
+                "hasSecuritySchemes", true, "securitySchemeOrder", List.of(Map.of("schemeId", "a")), "scopedCalls",
+                List.of(Map.of("schemes", List.of(Map.of("schemeLiteral", "a", "scopes", List.of(Map.of("literal", "r"), Map.of("literal", "w")))))))).get("authenticatorArgument"));
     }
 
     @Test
@@ -373,12 +367,11 @@ class RubyOperationValuesTest {
                 "securityAlternatives", List.of(
                         Map.of("schemeIds", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))),
                         Map.of("schemeIds", List.of(Map.of("schemeId", "c"))))));
-        assertEquals(List.of(Map.of("alternatives", List.of(
-                Map.of("schemes", List.of(Map.of("id", "a", "separator", ", "), Map.of("id", "b", "separator", "")),
-                        "separator", ", "),
-                Map.of("schemes", List.of(Map.of("id", "c", "separator", "")), "separator", "")))),
-                view.get("requirementAuths"));
-        assertEquals(List.of(), view.get("schemeAuths"));
+        assertEquals("requirement_authenticator(['a', 'b'], ['c'])", view.get("authenticatorArgument"));
+        assertEquals("requirement_authenticator(['a'], scopes: { 'a' => ['r', 'w'] })", decide(operation(), Map.of(
+                "hasSecuritySchemes", true, "hasAllOfGroup", true, "securityAlternatives",
+                List.of(Map.of("schemeIds", List.of(Map.of("schemeId", "a")))), "scopedCalls",
+                List.of(Map.of("schemes", List.of(Map.of("schemeLiteral", "a", "scopes", List.of(Map.of("literal", "r"), Map.of("literal", "w")))))))).get("authenticatorArgument"));
     }
 
     @Test

@@ -352,13 +352,8 @@ defmodule {{moduleName}}.Api.{{classname}} do
     # order that the client holds; nil when it holds none of them, which
     # leaves the call to the client-level authenticator. There is no per-call
     # credential.
+    auth = {{moduleName}}.Api.BaseApi.{{{vendorExtensions.ex.authenticatorCall}}}
 {{/vendorExtensions.ex.when.opHasSecuritySchemes}}
-{{#vendorExtensions.ex.requirementAuths}}
-    auth = {{moduleName}}.Api.BaseApi.requirement_auth(api, [{{#exAlternatives}}[{{#exSchemes}}"{{{schemeId}}}"{{sep}}{{/exSchemes}}]{{sep}}{{/exAlternatives}}]{{#vendorExtensions.op.scopedCalls}}, %{ {{#schemes}}"{{{schemeLiteral}}}" => [{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}} }{{/vendorExtensions.op.scopedCalls}})
-{{/vendorExtensions.ex.requirementAuths}}
-{{#vendorExtensions.ex.schemeAuths}}
-    auth = {{moduleName}}.Api.BaseApi.scheme_auth(api, [{{#exSchemes}}"{{{schemeId}}}"{{sep}}{{/exSchemes}}]{{#vendorExtensions.op.scopedCalls}}, %{ {{#schemes}}"{{{schemeLiteral}}}" => [{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}} }{{/vendorExtensions.op.scopedCalls}})
-{{/vendorExtensions.ex.schemeAuths}}
 {{#vendorExtensions.ex.when.noAuths}}
     # Operation declared `security: []` — no auth applied even if the client
     # has a default authenticator configured (OpenAPI 3.0 spec). Pass the

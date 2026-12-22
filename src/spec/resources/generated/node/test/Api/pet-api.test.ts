@@ -2252,7 +2252,7 @@ describe("PetApi against a recording client", () => {
 
     expect((error as Error).constructor).toBe(TypeError);
     expect((error as Error).message).toBe(
-      "Missing the required parameter 'xCorrelationId' when calling PetApi.getPetByName",
+      "Missing the required parameter 'X-Correlation-Id' when calling PetApi.getPetByName",
     );
     expect(recorded).toHaveLength(0);
   });

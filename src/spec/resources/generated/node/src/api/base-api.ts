@@ -38,12 +38,14 @@ import { systemClock, type Clock } from "../clock.js";
 import { JsonLinesStream } from "../json-lines-stream.js";
 import { Temporal } from "temporal-polyfill";
 import { SseStream } from "../sse-stream.js";
+import { assertValidStreamOptions } from "../event-stream.js";
 import type { StreamOptions } from "../stream-options.js";
 import { Configuration } from "../configuration.js";
 import { ConstraintValidator } from "../constraint-validator.js";
 import { DefaultApiClient } from "#transport";
 import { HeaderSelector } from "../header-selector.js";
 import { ObjectSerializer, isTemporalValue } from "../object-serializer.js";
+import { assertValidTimeout } from "../transport-options.js";
 import {
   AllowReservedValue,
   EncodedPart,
@@ -425,6 +427,7 @@ export abstract class BaseApi {
     urlTemplate = "",
     bodyType?: string,
   ): Promise<JsonLinesStream<T>> {
+    assertValidStreamOptions(streamOptions);
     const result = await this.invokeCall<ByteStream>(
       true,
       method,
@@ -1523,11 +1526,7 @@ export abstract class BaseApi {
     requestOptions: RequestOptions | undefined,
   ): void {
     const timeout = requestOptions?.timeout;
-    if (timeout !== undefined && timeout !== null && !(timeout >= 1)) {
-      throw new TypeError(
-        `Invalid timeout: must be at least one millisecond (got ${timeout})`,
-      );
-    }
+    if (timeout !== undefined) assertValidTimeout(timeout);
     const maxRetries = requestOptions?.maxRetries;
     if (
       maxRetries !== undefined &&

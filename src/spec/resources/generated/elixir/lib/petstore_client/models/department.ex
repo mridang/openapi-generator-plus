@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Department do
   @moduledoc """
-  Model for Department.
+  Department is a model class generated from the OpenAPI schema.
 
   """
 

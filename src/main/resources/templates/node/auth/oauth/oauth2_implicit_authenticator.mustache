@@ -161,7 +161,7 @@ export class OAuth2ImplicitAuthenticator implements HttpAwareAuthenticator {
    * `console.log(auth)` / `util.inspect(auth)` / JSON.stringify never
    * exfiltrate the live access token into application logs. */
   [Symbol.for('nodejs.util.inspect.custom')](): string {
-    const accessToken = this.accessToken === null ? 'null' : '***';
+    const accessToken = this.accessToken === null ? 'null' : '{{secretPlaceholder}}';
     return `OAuth2ImplicitAuthenticator(host=${this.host}, clientId=${this.clientId}, authorizationUrl=${this.authorizationUrl}, scopes=[${this.scopes.join(', ')}], accessToken=${accessToken})`;
   }
 
@@ -171,7 +171,7 @@ export class OAuth2ImplicitAuthenticator implements HttpAwareAuthenticator {
       clientId: this.clientId,
       authorizationUrl: this.authorizationUrl,
       scopes: [...this.scopes],
-      accessToken: this.accessToken === null ? null : '***',
+      accessToken: this.accessToken === null ? null : '{{secretPlaceholder}}',
     };
   }
 }

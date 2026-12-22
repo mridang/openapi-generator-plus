@@ -102,8 +102,22 @@ public final class ResponseHeaderDialect {
         String of(String item, boolean list);
     }
 
+    /** Writes the expression that parses one value. */
+    @FunctionalInterface
+    public interface Reads {
+        /**
+         * Returns the expression that parses one value.
+         *
+         * @param header the header, whose kind is not a string
+         * @param text the expression that holds the text of the value
+         * @return the expression that parses the text
+         */
+        String of(DecidedResponseHeaders.Header header, String text);
+    }
+
     private final SetCookie setCookie;
     private final Values values;
+    private Reads reads = (header, text) -> text;
     private Fields fields = (item, list) -> item;
     @Nullable
     private Fields docTypes;
@@ -129,6 +143,12 @@ public final class ResponseHeaderDialect {
     /** Sets how the type of a field is spelled. */
     public ResponseHeaderDialect fields(Fields spelling) {
         this.fields = spelling;
+        return this;
+    }
+
+    /** Sets how one value is parsed, for a language whose template prints the expression. */
+    public ResponseHeaderDialect reads(Reads expression) {
+        this.reads = expression;
         return this;
     }
 
@@ -169,6 +189,10 @@ public final class ResponseHeaderDialect {
 
     Value value(Kind kind, String declaredType) {
         return values.of(kind, declaredType);
+    }
+
+    String read(DecidedResponseHeaders.Header header, String text) {
+        return reads.of(header, text);
     }
 
     String field(String item, boolean list) {

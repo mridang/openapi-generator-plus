@@ -21,6 +21,10 @@ public class OpenIdConnectAuthenticatorTest
     {
         private readonly Queue<ApiHttpResponse> _responses = new();
 
+        public TimeProvider TimeProvider { get; init; } = TimeProvider.System;
+
+        public int RequestCount { get; private set; }
+
         internal void Enqueue(string body, int statusCode = 200)
         {
             _responses.Enqueue(new ApiHttpResponse(statusCode, body, ResponseHeaders.Empty));
@@ -50,6 +54,7 @@ public class OpenIdConnectAuthenticatorTest
             object? body
         )
         {
+            RequestCount++;
             LastMethod = method;
             LastUrl = url;
             LastBody = body?.ToString();
@@ -72,11 +77,13 @@ public class OpenIdConnectAuthenticatorTest
 
     private static readonly string[] Scopes = new[] { "openid", "profile" };
 
-    private static OpenIdConnectAuthenticator CreateAuthenticator()
+    private static OpenIdConnectAuthenticator CreateAuthenticator(
+        string discoveryUrl = "https://auth.example.com/.well-known/openid-configuration"
+    )
     {
         return new OpenIdConnectAuthenticator(
             "https://api.example.com",
-            new Uri("https://auth.example.com/.well-known/openid-configuration"),
+            new Uri(discoveryUrl),
             "my-client-id",
             "my-client-secret",
             new Uri("https://app.example.com/callback"),
@@ -108,7 +115,7 @@ public class OpenIdConnectAuthenticatorTest
         var client = new FakeApiClient();
         // Discovery document response
         client.Enqueue(
-            "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+            "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                 + "\"token_endpoint\":\"https://auth.example.com/token\"}"
         );
 
@@ -130,7 +137,7 @@ public class OpenIdConnectAuthenticatorTest
     {
         var client = new FakeApiClient();
         client.Enqueue(
-            "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+            "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                 + "\"token_endpoint\":\"https://auth.example.com/token\"}"
         );
 
@@ -148,7 +155,7 @@ public class OpenIdConnectAuthenticatorTest
     {
         var client = new FakeApiClient();
         client.Enqueue(
-            "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+            "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                 + "\"token_endpoint\":\"https://auth.example.com/token\"}"
         );
 
@@ -171,7 +178,7 @@ public class OpenIdConnectAuthenticatorTest
         var client = new FakeApiClient();
         // Discovery document
         client.Enqueue(
-            "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+            "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                 + "\"token_endpoint\":\"https://auth.example.com/token\"}"
         );
         // Token response
@@ -197,7 +204,7 @@ public class OpenIdConnectAuthenticatorTest
         var client = new FakeApiClient();
         // Discovery document
         client.Enqueue(
-            "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+            "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                 + "\"token_endpoint\":\"https://auth.example.com/token\"}"
         );
         // Token response
@@ -252,7 +259,9 @@ public class OpenIdConnectAuthenticatorTest
     public async global::System.Threading.Tasks.Task ThrowsWhenDiscoveryMissingTokenEndpoint()
     {
         var client = new FakeApiClient();
-        client.Enqueue("{\"authorization_endpoint\":\"https://auth.example.com/authorize\"}");
+        client.Enqueue(
+            "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\"}"
+        );
 
         var auth = CreateAuthenticator();
         auth.SetApiClient(client);
@@ -313,7 +322,7 @@ public class OpenIdConnectAuthenticatorTest
     {
         var client = new FakeApiClient();
         client.Enqueue(
-            "{\"authorization_endpoint\":\""
+            "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\""
                 + authorizationEndpoint
                 + "\","
                 + "\"token_endpoint\":\""
@@ -327,7 +336,7 @@ public class OpenIdConnectAuthenticatorTest
         var ex = await Assert.ThrowsAsync<SerializationException>(() =>
             auth.BuildAuthorizationUrlAsync()
         );
-        Assert.Contains("must use https", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("must be an https URL", ex.Message, StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "discovery rejects a clear text endpoint unless it is loopback")]
@@ -336,7 +345,7 @@ public class OpenIdConnectAuthenticatorTest
     {
         var client = new FakeApiClient();
         client.Enqueue(
-            "{\"authorization_endpoint\":\"http://127.0.0.1:8080/authorize\","
+            "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"http://127.0.0.1:8080/authorize\","
                 + "\"token_endpoint\":\"http://localhost:8080/token\"}"
         );
 
@@ -349,6 +358,136 @@ public class OpenIdConnectAuthenticatorTest
             url.ToString(),
             StringComparison.Ordinal
         );
+    }
+
+    [Theory(DisplayName = "a discovery document without an issuer is rejected")]
+    [Trait("bhv", "authoidc050")]
+    [InlineData("")]
+    [InlineData("\"issuer\":null,")]
+    [InlineData("\"issuer\":7,")]
+    public async global::System.Threading.Tasks.Task ADiscoveryDocumentWithoutAnIssuerIsRejected(
+        string issuer
+    )
+    {
+        var client = new FakeApiClient();
+        client.Enqueue(
+            "{"
+                + issuer
+                + "\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+                + "\"token_endpoint\":\"https://auth.example.com/token\"}"
+        );
+        var auth = CreateAuthenticator();
+        auth.SetApiClient(client);
+
+        var ex = await Assert.ThrowsAsync<SerializationException>(() =>
+            auth.BuildAuthorizationUrlAsync()
+        );
+        Assert.Equal("OIDC discovery document issuer does not match the discovery URL", ex.Message);
+    }
+
+    [Fact(
+        DisplayName = "a clear text discovery url on a host that is not loopback is refused before any request is sent"
+    )]
+    [Trait("bhv", "authoidc051")]
+    public async global::System.Threading.Tasks.Task AClearTextDiscoveryUrlOnAHostThatIsNotLoopbackIsRefusedBeforeAnyRequestIsSent()
+    {
+        foreach (
+            string host in new[]
+            {
+                "auth.example.com",
+                "idp.localhost",
+                "127.example.com",
+                "127.0.0.1.example.com",
+                "192.168.1.10",
+            }
+        )
+        {
+            var client = new FakeApiClient();
+            var auth = CreateAuthenticator("http://" + host + "/.well-known/openid-configuration");
+            auth.SetApiClient(client);
+
+            var ex = await Assert.ThrowsAsync<ArgumentException>(() =>
+                auth.BuildAuthorizationUrlAsync()
+            );
+            Assert.Equal("OIDC discovery URL must use https", ex.Message);
+            Assert.Equal(0, client.RequestCount);
+        }
+
+        var loopback = new FakeApiClient();
+        loopback.Enqueue(
+            "{\"issuer\":\"http://127.0.0.2:8080\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+                + "\"token_endpoint\":\"https://auth.example.com/token\"}"
+        );
+        var local = CreateAuthenticator("http://127.0.0.2:8080/.well-known/openid-configuration");
+        local.SetApiClient(loopback);
+        Uri url = await local.BuildAuthorizationUrlAsync();
+        Assert.StartsWith(
+            "https://auth.example.com/authorize?",
+            url.ToString(),
+            StringComparison.Ordinal
+        );
+    }
+
+    [Theory(DisplayName = "a clear text endpoint is accepted on a loopback host only")]
+    [Trait("bhv", "authoidc052")]
+    [InlineData("localhost", true)]
+    [InlineData("127.0.0.1", true)]
+    [InlineData("127.0.0.2", true)]
+    [InlineData("[::1]", true)]
+    [InlineData("idp.localhost", false)]
+    [InlineData("127.example.com", false)]
+    [InlineData("127.0.0.1.example.com", false)]
+    [InlineData("192.168.1.10", false)]
+    public async global::System.Threading.Tasks.Task AClearTextEndpointIsAcceptedOnALoopbackHostOnly(
+        string host,
+        bool accepted
+    )
+    {
+        var client = new FakeApiClient();
+        client.Enqueue(
+            "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+                + "\"token_endpoint\":\"http://"
+                + host
+                + "/token\"}"
+        );
+        var auth = CreateAuthenticator();
+        auth.SetApiClient(client);
+
+        if (accepted)
+        {
+            Uri url = await auth.BuildAuthorizationUrlAsync();
+            Assert.StartsWith(
+                "https://auth.example.com/authorize?",
+                url.ToString(),
+                StringComparison.Ordinal
+            );
+            return;
+        }
+        var ex = await Assert.ThrowsAsync<SerializationException>(() =>
+            auth.BuildAuthorizationUrlAsync()
+        );
+        Assert.Equal("OIDC discovery document 'token_endpoint' must be an https URL", ex.Message);
+    }
+
+    [Fact(DisplayName = "a max age too long for an integer is read as the one year ceiling")]
+    [Trait("bhv", "authoidc053")]
+    public async global::System.Threading.Tasks.Task AMaxAgeTooLongForAnIntegerIsReadAsTheOneYearCeiling()
+    {
+        var time = new FakeTimeProvider();
+        var client = new FakeApiClient { TimeProvider = time };
+        client.EnqueueWithCacheControl(Discovery("authorize"), "max-age=99999999999999999999");
+        client.EnqueueWithCacheControl(Discovery("authorize"), "max-age=99999999999999999999");
+        var auth = CreateAuthenticator();
+        auth.SetApiClient(client);
+
+        await auth.BuildAuthorizationUrlAsync();
+        time.Advance(TimeSpan.FromSeconds(31_535_999));
+        await auth.BuildAuthorizationUrlAsync();
+        Assert.Equal(1, client.RequestCount);
+
+        time.Advance(TimeSpan.FromSeconds(1));
+        await auth.BuildAuthorizationUrlAsync();
+        Assert.Equal(2, client.RequestCount);
     }
 
     [Fact(DisplayName = "malformed discovery document raises serialization exception")]
@@ -468,7 +607,7 @@ public class OpenIdConnectAuthenticatorTest
                 new HttpResponseMessage(System.Net.HttpStatusCode.OK)
                 {
                     Content = new StringContent(
-                        "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+                        "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                             + "\"token_endpoint\":\"https://auth.example.com/token\"}",
                         System.Text.Encoding.UTF8,
                         "application/json"
@@ -578,7 +717,7 @@ public class OpenIdConnectAuthenticatorTest
     {
         var client = new CountingApiClient();
         client.Enqueue(
-            "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+            "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                 + "\"token_endpoint\":\"https://auth.example.com/token\"}"
         );
 
@@ -602,7 +741,7 @@ public class OpenIdConnectAuthenticatorTest
     {
         var client = new CountingApiClient();
         client.Enqueue(
-            "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+            "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                 + "\"token_endpoint\":\"https://auth.example.com/token\"}"
         );
 
@@ -651,27 +790,6 @@ public class OpenIdConnectAuthenticatorTest
         );
     }
 
-    [Fact(
-        DisplayName = "a discovery endpoint served in clear text is rejected unless it is a loopback address"
-    )]
-    [Trait("bhv", "langcsharp048")]
-    public async global::System.Threading.Tasks.Task ADiscoveryEndpointServedInClearTextIsRejectedUnlessItIsALoopbackAddress()
-    {
-        var client = new FakeApiClient();
-        client.Enqueue(
-            "{\"authorization_endpoint\":\"http://192.168.1.10/authorize\","
-                + "\"token_endpoint\":\"https://auth.example.com/token\"}"
-        );
-
-        var auth = CreateAuthenticator();
-        auth.SetApiClient(client);
-
-        var ex = await Assert.ThrowsAsync<SerializationException>(() =>
-            auth.BuildAuthorizationUrlAsync()
-        );
-        Assert.Contains("must use https", ex.Message, StringComparison.Ordinal);
-    }
-
     [Fact(DisplayName = "a max age beyond one year is clamped to one year")]
     [Trait("bhv", "authoidc001")]
     public async global::System.Threading.Tasks.Task AMaxAgeBeyondOneYearIsClampedToOneYear()
@@ -694,7 +812,7 @@ public class OpenIdConnectAuthenticatorTest
     {
         var client = new FakeApiClient();
         client.Enqueue(
-            "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+            "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                 + "\"token_endpoint\":\"https://auth.example.com/token\"}"
         );
         var auth = new OpenIdConnectAuthenticator(
@@ -891,7 +1009,7 @@ public class OpenIdConnectAuthenticatorTest
                 return global::System.Threading.Tasks.Task.FromResult(
                     new ApiHttpResponse(
                         200,
-                        "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+                        "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                             + "\"token_endpoint\":\"https://auth.example.com/token"
                             + Discoveries
                             + "\"}",
@@ -933,7 +1051,7 @@ public class OpenIdConnectAuthenticatorTest
                 return global::System.Threading.Tasks.Task.FromResult(
                     new ApiHttpResponse(
                         200,
-                        "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+                        "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                             + "\"token_endpoint\":\"https://auth.example.com/token\"}",
                         ResponseHeaders.From(
                             new Dictionary<string, string> { { "Cache-Control", "max-age=0" } }
@@ -991,7 +1109,7 @@ public class OpenIdConnectAuthenticatorTest
             return global::System.Threading.Tasks.Task.FromResult(
                 new ApiHttpResponse(
                     200,
-                    "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+                    "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                         + "\"token_endpoint\":\"https://auth.example.com/token\"}",
                     ResponseHeaders.From(
                         new Dictionary<string, string> { { "Cache-Control", "max-age=0" } }
@@ -1016,7 +1134,7 @@ public class OpenIdConnectAuthenticatorTest
             return global::System.Threading.Tasks.Task.FromResult(
                 new ApiHttpResponse(
                     200,
-                    "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+                    "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                         + "\"token_endpoint\":\"https://auth.example.com/token\"}",
                     ResponseHeaders.From(
                         new Dictionary<string, string> { { "Cache-Control", cacheControl } }
@@ -1054,7 +1172,7 @@ public class OpenIdConnectAuthenticatorTest
 
     private static string Discovery(string authorizePath)
     {
-        return "{\"authorization_endpoint\":\"https://auth.example.com/"
+        return "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/"
             + authorizePath
             + "\","
             + "\"token_endpoint\":\"https://auth.example.com/token\"}";
@@ -1156,7 +1274,7 @@ public class OpenIdConnectAuthenticatorTest
                 Discoveries++;
                 return new ApiHttpResponse(
                     200,
-                    "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+                    "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                         + "\"token_endpoint\":\"https://auth.example.com/token\"}",
                     ResponseHeaders.Empty
                 );
@@ -1204,7 +1322,7 @@ public class OpenIdConnectAuthenticatorTest
     {
         var client = new FakeApiClient();
         client.Enqueue(
-            "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+            "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                 + "\"token_endpoint\":\"https://auth.example.com/token\"}"
         );
         var auth = CreateAuthenticator();

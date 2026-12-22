@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.PetFoodType do
   @moduledoc """
-  Enumeration of allowed values for PetFoodType.
+  PetFoodType is an enumeration of allowed values.
 
   Values are exposed as atoms (e.g. `:dry`) and as the canonical
   wire value via `value/1` when wire interop is needed.
@@ -18,10 +18,10 @@ defmodule PetstoreClient.Models.PetFoodType do
 
   @typedoc "One of the allowed enum atoms for PetFoodType."
   @type t :: :dry | :wet
-  @doc "Enum value `dry`"
+  @doc "Represents the value \"dry\"."
   def dry, do: :dry
 
-  @doc "Enum value `wet`"
+  @doc "Represents the value \"wet\"."
   def wet, do: :wet
 
   @doc "All allowed values as atoms."

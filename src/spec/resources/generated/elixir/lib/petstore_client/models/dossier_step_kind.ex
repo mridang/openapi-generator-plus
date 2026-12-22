@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.DossierStepKind do
   @moduledoc """
-  Enumeration of allowed values for DossierStepKind.
+  DossierStepKind is an enumeration of allowed values.
 
   Values are exposed as atoms (e.g. `:review`) and as the canonical
   wire value via `value/1` when wire interop is needed.
@@ -18,10 +18,10 @@ defmodule PetstoreClient.Models.DossierStepKind do
 
   @typedoc "One of the allowed enum atoms for DossierStepKind."
   @type t :: :review | :approve
-  @doc "Enum value `review`"
+  @doc "Represents the value \"review\"."
   def review, do: :review
 
-  @doc "Enum value `approve`"
+  @doc "Represents the value \"approve\"."
   def approve, do: :approve
 
   @doc "All allowed values as atoms."

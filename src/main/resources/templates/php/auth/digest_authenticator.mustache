@@ -266,7 +266,7 @@ class DigestAuthenticator extends BaseAuthenticator
         return [
             'host' => $this->host,
             'username' => $this->username,
-            'password' => '***',
+            'password' => '{{secretPlaceholder}}',
         ];
     }
 }

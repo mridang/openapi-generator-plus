@@ -173,7 +173,6 @@ loop credentialSchemes
 loop dartAnyOAuth2
 loop dartApiGroups
 loop dartApiKeyAuth
-loop dartApiKeyHeaderLines
 loop dartApiKeyHeaderTests
 loop dartApis
 loop dartAuthFields
@@ -308,7 +307,6 @@ loop tupleFields
 loop fillsDefault
 loop formParams
 loop freeForms
-loop groups
 loop guarded
 loop headerParams
 loop headers
@@ -355,7 +353,6 @@ loop returning
 loop samples
 loop schemaBodies
 loop schemes
-loop scopes
 loop serverTypeDefs
 loop serverVariables
 loop cookieLines
@@ -368,7 +365,6 @@ loop triedDecoders
 loop typeChecks
 loop typedExtras
 loop undescribed
-loop undocumented
 loop unkeyed
 loop untypedExtras
 loop urls
@@ -406,10 +402,8 @@ loop vendorExtensions.dartOp.notesDocs
 loop vendorExtensions.dartOp.operationExampleDocs
 loop vendorExtensions.dartOp.ownItemDecoders
 loop vendorExtensions.dartOp.parameterDocs
-loop vendorExtensions.dartOp.requirementAuth
 loop vendorExtensions.dartOp.responseSummaryDocs
 loop vendorExtensions.dartOp.returnDeserializers
-loop vendorExtensions.dartOp.schemeAuth
 loop vendorExtensions.dartOp.scopeNotes
 loop vendorExtensions.dartOp.successRows
 loop vendorExtensions.dartOp.summaryDocs
@@ -426,7 +420,6 @@ loop vendorExtensions.dartStyledCookies
 loop vendorExtensions.dartUnguarded
 loop vendorExtensions.decided.opErrorSchemaResponses
 loop writeOnlyNotes
-loop vendorExtensions.op.scopedCalls
 loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords

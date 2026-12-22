@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.UnexpectedFailure do
   @moduledoc """
-  Model for UnexpectedFailure.
+  UnexpectedFailure is a model class generated from the OpenAPI schema.
 
   """
 

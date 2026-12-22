@@ -541,7 +541,7 @@ class ApiException extends {{rootErrorClassName}} {
   /// The rendered value of the header [name]: every value masked when it is a
   /// credential, one string for a header sent once and a list for a repeated one.
   static Object _renderedHeader(String name, List<String> values) {
-    final lines = [for (final value in values) _isSecretHeader(name) ? '***' : value];
+    final lines = [for (final value in values) _isSecretHeader(name) ? '{{secretPlaceholder}}' : value];
     return lines.length == 1 ? lines.first : lines;
   }
 

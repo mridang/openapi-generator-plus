@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for Order.
+    # Order is a model class generated from the OpenAPI schema.
     class Order < Dry::Struct
       # Allowed values of the status property.
       class StatusEnum

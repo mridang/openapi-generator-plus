@@ -326,11 +326,13 @@ public final class DecidedResponseHeaders extends DecidedClient {
         private java.util.function.UnaryOperator<String> docBlock = java.util.function.UnaryOperator.identity();
         private java.util.function.UnaryOperator<String> literalBody = java.util.function.UnaryOperator.identity();
         private final boolean cookieOfStrings;
+        private final ResponseHeaderDialect dialect;
 
         @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
         Header(int index, CodegenProperty header, String description, String example,
                 ResponseHeaderDialect dialect) {
             CodegenProperty value = header.isArray && header.items != null ? header.items : header;
+            this.dialect = dialect;
             this.index = index;
             this.wireName = header.baseName;
             this.varName = header.name;
@@ -474,6 +476,16 @@ public final class DecidedResponseHeaders extends DecidedClient {
         @Nullable
         public String parser() {
             return parser;
+        }
+
+        /**
+         * The expression that reads one value: the text itself for a string, else the parse of the language.
+         *
+         * @param text the expression that holds the text of the value
+         * @return the expression
+         */
+        public String read(String text) {
+            return isString() ? text : dialect.read(this, text);
         }
 
         /** The type of one value. */

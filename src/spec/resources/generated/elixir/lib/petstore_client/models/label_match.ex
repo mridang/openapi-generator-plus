@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.LabelMatch do
   @moduledoc """
-  Model for LabelMatch.
+  LabelMatch is a model class generated from the OpenAPI schema.
 
   """
 

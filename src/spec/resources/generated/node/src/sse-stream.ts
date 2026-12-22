@@ -16,6 +16,7 @@ import { StreamException } from "./errors/stream-exception.js";
 import {
   SseParser,
   TooLongError,
+  assertValidStreamOptions,
   reconnectWaitMillis,
   retryAfterOf,
 } from "./event-stream.js";
@@ -121,6 +122,7 @@ export class SseStream<T>
     clock: Clock = systemClock,
     jitter: boolean = true,
   ): Promise<SseStream<T>> {
+    assertValidStreamOptions(options);
     const lastEventId = options?.lastEventId ?? "";
     const first = await SseStream.connectTo(opener, lastEventId, method, path);
     return new SseStream<T>(

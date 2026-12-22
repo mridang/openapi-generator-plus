@@ -3836,7 +3836,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
     @tag bhv: "enums010"
     test "a member without a description keeps the comment it has today" do
-      assert member_doc(PetstoreClient.Models.Rank, :medium) == "Enum value `medium`"
+      assert member_doc(PetstoreClient.Models.Rank, :medium) == "Represents the value 2."
     end
 
     @tag bhv: "enums011"

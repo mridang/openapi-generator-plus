@@ -516,7 +516,7 @@ class ApiException extends {{rootErrorClassName}}
                 ) || preg_match('/{{#sensitiveHeaderWords}}{{word}}{{pipe}}{{/sensitiveHeaderWords}}/', $name) === 1;
                 /* Every line of a secret header is masked, Set-Cookie lines included. A header sent
                    once is a string; a repeated header is a list of every value, so none is joined. */
-                $values = array_map(static fn (string $line): string => $secret ? '***' : $line, $lines);
+                $values = array_map(static fn (string $line): string => $secret ? '{{secretPlaceholder}}' : $line, $lines);
                 $shown[$name] = count($values) === 1 ? $values[0] : $values;
             }
             ksort($shown);

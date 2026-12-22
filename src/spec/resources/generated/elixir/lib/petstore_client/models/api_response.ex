@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.ApiResponse do
   @moduledoc """
-  Model for ApiResponse.
+  ApiResponse is a model class generated from the OpenAPI schema.
 
   """
 

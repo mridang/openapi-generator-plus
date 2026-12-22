@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The one table that maps a file extension to the media type of a multipart file part (D321). Every SDK writes the
+ * The one table that maps a file extension to the media type of a multipart file part (D324). Every SDK writes the
  * same rows into its own source, so a file name gets the same {@code Content-Type} in every language and on every host.
  */
 final class FileMediaTypes {

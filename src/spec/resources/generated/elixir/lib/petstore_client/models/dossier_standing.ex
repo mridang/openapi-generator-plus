@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.DossierStanding do
   @moduledoc """
-  Model for DossierStanding.
+  DossierStanding is a model class generated from the OpenAPI schema.
 
   """
 

@@ -244,14 +244,14 @@ defmodule PetstoreClient.TransportOptionsTest do
 
   @tag bhv: "options033"
   test "rejects a non positive timeout with the canonical message" do
-    for bad <- [-1, 0] do
+    for bad <- [-1, 0, -0.5, 0.5, "30"] do
       err =
         assert_raise ArgumentError, fn ->
           PetstoreClient.TransportOptions.new(timeout: bad)
         end
 
       assert err.message ==
-               "Invalid timeout: must be a positive number of milliseconds (got #{bad})"
+               "Invalid timeout: must be a positive number of milliseconds (got #{inspect(bad)})"
     end
 
     assert PetstoreClient.TransportOptions.new(timeout: nil).timeout == nil

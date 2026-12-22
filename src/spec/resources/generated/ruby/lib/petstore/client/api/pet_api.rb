@@ -254,7 +254,7 @@ module Petstore::Client
       def add_pet_label_with_http_info(pet_id, pet_label, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.add_pet_label"
+                "Missing the required parameter 'petId' when calling PetApi.add_pet_label"
         end
 
         if pet_label.nil?
@@ -305,7 +305,7 @@ module Petstore::Client
       def add_pet_label_form_with_http_info(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.add_pet_label_form"
+                "Missing the required parameter 'petId' when calling PetApi.add_pet_label_form"
         end
 
         if options.nil? || options.label.nil?
@@ -371,7 +371,7 @@ module Petstore::Client
       def add_pet_photos_with_http_info(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.add_pet_photos"
+                "Missing the required parameter 'petId' when calling PetApi.add_pet_photos"
         end
 
         if options.nil? || options.files.nil?
@@ -436,7 +436,7 @@ module Petstore::Client
       def add_pet_treatment_with_http_info(pet_id, pet_treatment, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.add_pet_treatment"
+                "Missing the required parameter 'petId' when calling PetApi.add_pet_treatment"
         end
 
         if pet_treatment.nil?
@@ -484,7 +484,7 @@ module Petstore::Client
       def append_pet_note_with_http_info(pet_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.append_pet_note"
+                "Missing the required parameter 'petId' when calling PetApi.append_pet_note"
         end
 
         path = '/pet/{petId}/notes/append'
@@ -539,7 +539,7 @@ module Petstore::Client
       def attach_pet_files_with_http_info(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.attach_pet_files"
+                "Missing the required parameter 'petId' when calling PetApi.attach_pet_files"
         end
 
         if options.nil? || options.file.nil?
@@ -599,7 +599,7 @@ module Petstore::Client
       def attach_pet_image_with_http_info(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.attach_pet_image"
+                "Missing the required parameter 'petId' when calling PetApi.attach_pet_image"
         end
 
         if options.nil? || options.image.nil?
@@ -704,7 +704,7 @@ module Petstore::Client
       def delete_pet_with_http_info(pet_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.delete_pet"
+                "Missing the required parameter 'petId' when calling PetApi.delete_pet"
         end
 
         path = '/pet/{petId}'
@@ -772,12 +772,12 @@ module Petstore::Client
       def download_pet_document_with_http_info(pet_id, document_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.download_pet_document"
+                "Missing the required parameter 'petId' when calling PetApi.download_pet_document"
         end
 
         if document_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'document_id' when calling PetApi.download_pet_document"
+                "Missing the required parameter 'documentId' when calling PetApi.download_pet_document"
         end
 
         path = '/pet/{petId}/documents/{documentId}'
@@ -828,7 +828,7 @@ module Petstore::Client
       def find_pets_born_on_with_http_info(born_on, options = nil)
         if born_on.nil?
           raise ArgumentError,
-                "Missing the required parameter 'born_on' when calling PetApi.find_pets_born_on"
+                "Missing the required parameter 'bornOn' when calling PetApi.find_pets_born_on"
         end
 
         path = '/pet/born-on/{bornOn}'
@@ -954,7 +954,7 @@ module Petstore::Client
       def get_external_pet_info_with_http_info(pet_id, options = nil, server: nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.get_external_pet_info"
+                "Missing the required parameter 'petId' when calling PetApi.get_external_pet_info"
         end
 
         path = '/pet/{petId}/external'
@@ -1009,7 +1009,7 @@ module Petstore::Client
       def get_multi_server_pet_info_with_http_info(pet_id, options = nil, server: nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.get_multi_server_pet_info"
+                "Missing the required parameter 'petId' when calling PetApi.get_multi_server_pet_info"
         end
 
         path = '/pet/{petId}/multi'
@@ -1067,7 +1067,7 @@ module Petstore::Client
       def get_pet_avatar_with_http_info(pet_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_avatar"
+                "Missing the required parameter 'petId' when calling PetApi.get_pet_avatar"
         end
 
         path = '/pet/{petId}/avatar'
@@ -1120,7 +1120,7 @@ module Petstore::Client
       def get_pet_avatar_thumbnail_with_http_info(pet_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_avatar_thumbnail"
+                "Missing the required parameter 'petId' when calling PetApi.get_pet_avatar_thumbnail"
         end
 
         path = '/pet/{petId}/avatar/thumbnail'
@@ -1180,7 +1180,7 @@ module Petstore::Client
       def get_pet_by_id_with_http_info(pet_id, options = nil, server: nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_by_id"
+                "Missing the required parameter 'petId' when calling PetApi.get_pet_by_id"
         end
 
         path = '/pet/{petId}'
@@ -1255,12 +1255,12 @@ module Petstore::Client
 
         if options.nil? || options.x_correlation_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'x_correlation_id' when calling PetApi.get_pet_by_name"
+                "Missing the required parameter 'X-Correlation-Id' when calling PetApi.get_pet_by_name"
         end
 
         if options.x_correlation_id == ''
           raise ArgumentError,
-                "Missing the required parameter 'x_correlation_id' when calling PetApi.get_pet_by_name"
+                "Missing the required parameter 'X-Correlation-Id' when calling PetApi.get_pet_by_name"
         end
 
         path = '/pet/byName/{name}'
@@ -1402,7 +1402,7 @@ module Petstore::Client
       def get_pet_passport_with_http_info(pet_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_passport"
+                "Missing the required parameter 'petId' when calling PetApi.get_pet_passport"
         end
 
         path = '/pet/{petId}/passport'
@@ -1457,12 +1457,12 @@ module Petstore::Client
       def get_pet_photo_with_http_info(pet_id, photo_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_photo"
+                "Missing the required parameter 'petId' when calling PetApi.get_pet_photo"
         end
 
         if photo_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'photo_id' when calling PetApi.get_pet_photo"
+                "Missing the required parameter 'photoId' when calling PetApi.get_pet_photo"
         end
 
         path = '/pet/{petId}/photos/{photoId}'
@@ -1517,12 +1517,12 @@ module Petstore::Client
       def get_pet_photo_jpeg_with_http_info(pet_id, photo_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_photo_jpeg"
+                "Missing the required parameter 'petId' when calling PetApi.get_pet_photo_jpeg"
         end
 
         if photo_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'photo_id' when calling PetApi.get_pet_photo_jpeg"
+                "Missing the required parameter 'photoId' when calling PetApi.get_pet_photo_jpeg"
         end
 
         path = '/pet/{petId}/photos/{photoId}'
@@ -1577,12 +1577,12 @@ module Petstore::Client
       def get_pet_photo_png_with_http_info(pet_id, photo_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_photo_png"
+                "Missing the required parameter 'petId' when calling PetApi.get_pet_photo_png"
         end
 
         if photo_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'photo_id' when calling PetApi.get_pet_photo_png"
+                "Missing the required parameter 'photoId' when calling PetApi.get_pet_photo_png"
         end
 
         path = '/pet/{petId}/photos/{photoId}'
@@ -1640,12 +1640,12 @@ module Petstore::Client
       def get_pet_summary_with_http_info(pet_id, as_of, options)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_summary"
+                "Missing the required parameter 'petId' when calling PetApi.get_pet_summary"
         end
 
         if as_of.nil?
           raise ArgumentError,
-                "Missing the required parameter 'as_of' when calling PetApi.get_pet_summary"
+                "Missing the required parameter 'asOf' when calling PetApi.get_pet_summary"
         end
 
         if options.nil? || options.session.nil?
@@ -1729,17 +1729,17 @@ module Petstore::Client
       def get_pet_tag_with_http_info(pet_id, tag_name, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_tag"
+                "Missing the required parameter 'petId' when calling PetApi.get_pet_tag"
         end
 
         if tag_name.nil?
           raise ArgumentError,
-                "Missing the required parameter 'tag_name' when calling PetApi.get_pet_tag"
+                "Missing the required parameter 'tagName' when calling PetApi.get_pet_tag"
         end
 
         if tag_name == ''
           raise ArgumentError,
-                "Missing the required parameter 'tag_name' when calling PetApi.get_pet_tag"
+                "Missing the required parameter 'tagName' when calling PetApi.get_pet_tag"
         end
 
         path = '/pet/{petId}/tag/{tagName}'
@@ -1850,7 +1850,7 @@ module Petstore::Client
       def get_staging_pet_info_with_http_info(pet_id, options = nil, server: nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.get_staging_pet_info"
+                "Missing the required parameter 'petId' when calling PetApi.get_staging_pet_info"
         end
 
         path = '/pet/{petId}/staging'
@@ -2745,7 +2745,7 @@ module Petstore::Client
       def read_pet_as_machine_with_http_info(pet_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.read_pet_as_machine"
+                "Missing the required parameter 'petId' when calling PetApi.read_pet_as_machine"
         end
 
         path = '/pet/{petId}/machine-read'
@@ -2783,7 +2783,7 @@ module Petstore::Client
       def record_pet_catalog_entry_with_http_info(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.record_pet_catalog_entry"
+                "Missing the required parameter 'petId' when calling PetApi.record_pet_catalog_entry"
         end
 
         if pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields.nil?
@@ -2831,27 +2831,27 @@ module Petstore::Client
       def register_pet_webhook_with_http_info(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.register_pet_webhook"
+                "Missing the required parameter 'petId' when calling PetApi.register_pet_webhook"
         end
 
         if options.nil? || options.callback_uri.nil?
           raise ArgumentError,
-                "Missing the required parameter 'callback_uri' when calling PetApi.register_pet_webhook"
+                "Missing the required parameter 'callbackUri' when calling PetApi.register_pet_webhook"
         end
 
         if options.callback_uri == ''
           raise ArgumentError,
-                "Missing the required parameter 'callback_uri' when calling PetApi.register_pet_webhook"
+                "Missing the required parameter 'callbackUri' when calling PetApi.register_pet_webhook"
         end
 
         if options.nil? || options.url.nil?
           raise ArgumentError,
-                "Missing the required parameter 'url' when calling PetApi.register_pet_webhook"
+                "Missing the required parameter 'Url' when calling PetApi.register_pet_webhook"
         end
 
         if options.url == ''
           raise ArgumentError,
-                "Missing the required parameter 'url' when calling PetApi.register_pet_webhook"
+                "Missing the required parameter 'Url' when calling PetApi.register_pet_webhook"
         end
 
         path = '/pet/{petId}/webhooks'
@@ -2909,7 +2909,7 @@ module Petstore::Client
       def schedule_pet_reminder_with_http_info(pet_id, options, pet_label = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.schedule_pet_reminder"
+                "Missing the required parameter 'petId' when calling PetApi.schedule_pet_reminder"
         end
 
         if options.nil? || options.channel.nil?
@@ -3097,7 +3097,7 @@ module Petstore::Client
       def set_pet_avatar_with_http_info(pet_id, set_pet_avatar_request, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.set_pet_avatar"
+                "Missing the required parameter 'petId' when calling PetApi.set_pet_avatar"
         end
 
         if set_pet_avatar_request.nil?
@@ -3149,7 +3149,7 @@ module Petstore::Client
       def set_pet_avatar_jpeg_with_http_info(pet_id, body, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.set_pet_avatar_jpeg"
+                "Missing the required parameter 'petId' when calling PetApi.set_pet_avatar_jpeg"
         end
 
         if body.nil?
@@ -3202,7 +3202,7 @@ module Petstore::Client
       def set_pet_avatar_png_with_http_info(pet_id, body, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.set_pet_avatar_png"
+                "Missing the required parameter 'petId' when calling PetApi.set_pet_avatar_png"
         end
 
         if body.nil?
@@ -3255,7 +3255,7 @@ module Petstore::Client
       def set_pet_avatar_thumbnail_with_http_info(pet_id, set_pet_avatar_thumbnail_request, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.set_pet_avatar_thumbnail"
+                "Missing the required parameter 'petId' when calling PetApi.set_pet_avatar_thumbnail"
         end
 
         if set_pet_avatar_thumbnail_request.nil?
@@ -3320,7 +3320,7 @@ module Petstore::Client
       def set_pet_preferences_with_http_info(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.set_pet_preferences"
+                "Missing the required parameter 'petId' when calling PetApi.set_pet_preferences"
         end
 
         if options.nil? || options.nickname.nil?
@@ -3409,7 +3409,7 @@ module Petstore::Client
       def update_pet_with_http_info(pet_id, pet, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.update_pet"
+                "Missing the required parameter 'petId' when calling PetApi.update_pet"
         end
 
         if pet.nil?
@@ -3474,7 +3474,7 @@ module Petstore::Client
       def upload_pet_certificate_with_http_info(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.upload_pet_certificate"
+                "Missing the required parameter 'petId' when calling PetApi.upload_pet_certificate"
         end
 
         if options.nil? || options.file.nil?
@@ -3535,7 +3535,7 @@ module Petstore::Client
       def upload_pet_document_with_http_info(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.upload_pet_document"
+                "Missing the required parameter 'petId' when calling PetApi.upload_pet_document"
         end
 
         if options.nil? || options.file.nil?
@@ -3603,7 +3603,7 @@ module Petstore::Client
       def upload_pet_document_octet_with_http_info(pet_id, body, options = nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.upload_pet_document_octet"
+                "Missing the required parameter 'petId' when calling PetApi.upload_pet_document_octet"
         end
 
         if body.nil?
@@ -3671,7 +3671,7 @@ module Petstore::Client
       def upload_pet_scan_with_http_info(pet_id, body, options = nil, request_content_type: nil)
         if pet_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'pet_id' when calling PetApi.upload_pet_scan"
+                "Missing the required parameter 'petId' when calling PetApi.upload_pet_scan"
         end
 
         if body.nil?

@@ -31,7 +31,7 @@ class StreamOptions(
             "Invalid idleTimeout: must not be negative (got $idleTimeout)"
         }
         require(maxReconnects == null || maxReconnects >= -1) {
-            "Invalid maxReconnects: must be -1 (unlimited) or more (got $maxReconnects)"
+            "Invalid maxReconnects: must be -1 or more (got $maxReconnects)"
         }
         require(reconnectDelay == null || reconnectDelay >= 0) {
             "Invalid reconnectDelay: must not be negative (got $reconnectDelay)"
