@@ -39,7 +39,7 @@ public final class ThinBaseline {
   public static List<String> format(Map<String, Map<String, Integer>> counts) {
     final List<String> lines = new ArrayList<>();
     lines.add("# Thin-template baseline: template, violation key, count. It only shrinks.");
-    lines.add("# Lower it with: etc/ci-local.sh mvn -Dtest=TemplatesStayThinTest -Dthin.update=true test");
+    lines.add("# Lower it with: etc/ci-local.sh gradle test --tests TemplatesStayThinTest -Dthin.update=true");
     for (final Map.Entry<String, Map<String, Integer>> t : new TreeMap<>(counts).entrySet()) {
       for (final Map.Entry<String, Integer> k : new TreeMap<>(t.getValue()).entrySet()) {
         lines.add(t.getKey() + "\t" + k.getKey() + "\t" + k.getValue());

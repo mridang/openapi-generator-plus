@@ -1677,7 +1677,7 @@ class AbstractBetterCodegenTest {
   @Test
   @DisplayName("every SDK emits a model file for each schema named like an SDK error type")
   void everySdkEmitsTheRenamedModelFile() throws IOException {
-    final Path work = Path.of("target", "probe-sdk-own-names").toAbsolutePath();
+    final Path work = Path.of("build", "probe-sdk-own-names").toAbsolutePath();
     Files.createDirectories(work);
     final Path spec = work.resolve("openapi.yaml");
         Files.writeString(
@@ -1753,7 +1753,7 @@ class AbstractBetterCodegenTest {
   @Test
   @DisplayName("every SDK names the typed error class of a model Foo FooException, apart from a model FooError")
   void everySdkNamesTheTypedErrorClassWithTheExceptionSuffix() throws IOException {
-    final Path work = Path.of("target", "probe-error-suffix").toAbsolutePath();
+    final Path work = Path.of("build", "probe-error-suffix").toAbsolutePath();
     Files.createDirectories(work);
     final Path spec = work.resolve("openapi.yaml");
         Files.writeString(
@@ -1839,7 +1839,7 @@ class AbstractBetterCodegenTest {
   @Test
   @DisplayName("every SDK generates a bearer authenticator for a spec without security schemes")
   void bearerAuthenticatorIsGeneratedForASpecWithoutSecuritySchemes() throws IOException {
-    final Path work = Path.of("target", "probe-no-security").toAbsolutePath();
+    final Path work = Path.of("build", "probe-no-security").toAbsolutePath();
     Files.createDirectories(work);
     final Path spec = work.resolve("openapi.yaml");
         Files.writeString(
@@ -1881,7 +1881,7 @@ class AbstractBetterCodegenTest {
   @Test
   @DisplayName("every SDK generates the models of a document without paths")
   void everySdkGeneratesTheModelsOfADocumentWithoutPaths() throws IOException {
-    final Path work = Path.of("target", "probe-no-paths").toAbsolutePath();
+    final Path work = Path.of("build", "probe-no-paths").toAbsolutePath();
     Files.createDirectories(work);
     final Path spec = work.resolve("openapi.yaml");
         Files.writeString(
@@ -2009,7 +2009,7 @@ class AbstractBetterCodegenTest {
   @Test
   @DisplayName("with generateTests off no SDK emits a test file, and with it on every SDK does")
   void testTemplatesFollowTheGenerateTestsOption() throws IOException {
-    final Path work = Path.of("target", "generate-tests-option").toAbsolutePath();
+    final Path work = Path.of("build", "generate-tests-option").toAbsolutePath();
     if (Files.exists(work)) {
       try (Stream<Path> old = Files.walk(work)) {
         for (final Path stale : old.sorted(java.util.Comparator.reverseOrder()).collect(Collectors.toList())) {
@@ -2037,7 +2037,7 @@ class AbstractBetterCodegenTest {
   @Test
   @DisplayName("with generateTests off no generated file names a test directory")
   void noGeneratedFileNamesATestDirectoryWhenTestsAreOff() throws IOException {
-    final Path work = Path.of("target", "no-test-dir-refs").toAbsolutePath();
+    final Path work = Path.of("build", "no-test-dir-refs").toAbsolutePath();
     deleteTree(work);
     final java.util.regex.Pattern testDir =
         java.util.regex.Pattern.compile(
@@ -2071,7 +2071,7 @@ class AbstractBetterCodegenTest {
   @Test
   @DisplayName("PHP drops Pest, peststan and the tests/ phpstan rules when no test is emitted")
   void phpTestToolingFollowsTheTestOption() throws IOException {
-    final Path work = Path.of("target", "php-test-tooling").toAbsolutePath();
+    final Path work = Path.of("build", "php-test-tooling").toAbsolutePath();
     deleteTree(work);
     final Path off = work.resolve("off");
     ProbeGenerator.generate("php-plus", Map.of("skipFormatter", "true"), off);
@@ -2138,7 +2138,7 @@ class AbstractBetterCodegenTest {
   @Test
   @DisplayName("every SDK gives a document without servers the same default base URL")
   void everySdkGivesADocumentWithoutServersTheSameDefaultBaseUrl() throws IOException {
-    final Path work = Path.of("target", "probe-no-servers").toAbsolutePath();
+    final Path work = Path.of("build", "probe-no-servers").toAbsolutePath();
     Files.createDirectories(work);
     final Path spec = work.resolve("openapi.yaml");
         Files.writeString(

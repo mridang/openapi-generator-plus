@@ -14,7 +14,7 @@ import java.util.TreeMap;
 import java.util.stream.Stream;
 
 /**
- * Keeps each language's {@link ParitySummary} under {@code target/test-parity/<language>.json}
+ * Keeps each language's {@link ParitySummary} under {@code build/test-parity/<language>.json}
  * after its client spec ran, so the comparison spec can read them without running anything again.
  * A {@code <language>.running} marker exists while a client spec is still running, so the
  * comparison can wait for it.
@@ -27,9 +27,9 @@ public final class ParityStore {
     this.directory = directory;
   }
 
-  /** The store of the current checkout: {@code target/test-parity}. */
+  /** The store of the current checkout: {@code build/test-parity}. */
   public static ParityStore defaultStore() {
-    return new ParityStore(Path.of("target/test-parity").toAbsolutePath());
+    return new ParityStore(Path.of("build/test-parity").toAbsolutePath());
   }
 
   /** The start time of this JVM; summaries older than that belong to an earlier run. */

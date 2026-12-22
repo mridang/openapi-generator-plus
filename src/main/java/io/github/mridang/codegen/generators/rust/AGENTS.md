@@ -411,7 +411,7 @@ The audit's own proposal was used as the default where no owner decision existed
 
 ```
 etc/ci-local.sh check Rust
-mvn verify -Dgroups=rust
+./gradlew verify -Pgroups=rust
 ```
 
 Inside the generated crate: `make lint`, `make test`, `make docs`, `make audit`.
