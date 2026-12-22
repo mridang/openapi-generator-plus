@@ -15,46 +15,46 @@ import org.openapitools.codegen.utils.ModelUtils;
 
 class FormSchemasTest {
 
-    private static final String FORMS = String.join("\n",
-            "openapi: 3.0.3",
-            "info: {title: Forms, version: 1.0.0}",
-            "paths:",
-            "  /upload:",
-            "    parameters:",
-            "      - {name: trace, in: header, schema: {$ref: '#/components/schemas/Trace'}}",
-            "    post:",
-            "      requestBody: {$ref: '#/components/requestBodies/Upload'}",
-            "      responses:",
-            "        '200':",
-            "          description: ok",
-            "          headers:",
-            "            Limit: {schema: {$ref: '#/components/schemas/Limit'}}",
-            "          content: {application/json: {schema: {$ref: '#/components/schemas/Shared'}}}",
-            "      callbacks:",
-            "        done:",
-            "          '{$request.body#/url}':",
-            "            post:",
-            "              requestBody:",
-            "                content:",
-            "                  application/x-www-form-urlencoded: {schema: {$ref: '#/components/schemas/Done'}}",
-            "              responses: {'204': {description: ok}}",
-            "components:",
-            "  requestBodies:",
-            "    Upload:",
-            "      content: {multipart/form-data: {schema: {$ref: '#/components/schemas/UploadForm'}}}",
-            "  schemas:",
-            "    UploadForm:",
-            "      allOf:",
-            "        - {$ref: '#/components/schemas/Shared'}",
-            "        - {$ref: '#/components/schemas/OnlyForm'}",
-            "        - {type: object, properties: {nested: {$ref: '#/components/schemas/Nested'}}}",
-            "    OnlyForm: {type: object, additionalProperties: {$ref: '#/components/schemas/OnlyForm'}}",
-            "    Shared: {type: array, items: {$ref: '#/components/schemas/Nested'}}",
-            "    Nested: {type: object, properties: {again: {$ref: '#/components/schemas/UploadForm'}}}",
-            "    Done: {type: object}",
-            "    Trace: {type: string}",
-            "    Limit: {type: integer}",
-            "");
+    private static final String FORMS = """
+            openapi: 3.0.3
+            info: {title: Forms, version: 1.0.0}
+            paths:
+              /upload:
+                parameters:
+                  - {name: trace, in: header, schema: {$ref: '#/components/schemas/Trace'}}
+                post:
+                  requestBody: {$ref: '#/components/requestBodies/Upload'}
+                  responses:
+                    '200':
+                      description: ok
+                      headers:
+                        Limit: {schema: {$ref: '#/components/schemas/Limit'}}
+                      content: {application/json: {schema: {$ref: '#/components/schemas/Shared'}}}
+                  callbacks:
+                    done:
+                      '{$request.body#/url}':
+                        post:
+                          requestBody:
+                            content:
+                              application/x-www-form-urlencoded: {schema: {$ref: '#/components/schemas/Done'}}
+                          responses: {'204': {description: ok}}
+            components:
+              requestBodies:
+                Upload:
+                  content: {multipart/form-data: {schema: {$ref: '#/components/schemas/UploadForm'}}}
+              schemas:
+                UploadForm:
+                  allOf:
+                    - {$ref: '#/components/schemas/Shared'}
+                    - {$ref: '#/components/schemas/OnlyForm'}
+                    - {type: object, properties: {nested: {$ref: '#/components/schemas/Nested'}}}
+                OnlyForm: {type: object, additionalProperties: {$ref: '#/components/schemas/OnlyForm'}}
+                Shared: {type: array, items: {$ref: '#/components/schemas/Nested'}}
+                Nested: {type: object, properties: {again: {$ref: '#/components/schemas/UploadForm'}}}
+                Done: {type: object}
+                Trace: {type: string}
+                Limit: {type: integer}
+            """;
 
     private static void assertSameAsUpstream(OpenAPI openAPI) {
         assertEquals(ModelUtils.getSchemasUsedOnlyInFormParam(openAPI), FormSchemas.usedOnlyInForms(openAPI));
