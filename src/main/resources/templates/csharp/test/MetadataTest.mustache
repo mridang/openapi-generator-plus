@@ -521,6 +521,19 @@ public class MetadataTest
         Assert.False(first.Equals(NoObject()));
     }
 
+    [Fact(DisplayName = "models that differ only in a secret field are not equal")]
+    [Trait("bhv", "equality003")]
+    public void ModelsThatDifferOnlyInASecretFieldAreNotEqual()
+    {
+        const string account = "{\"username\":\"u\",\"password\":\"a\"}";
+        var first = _serializer.Deserialize<Account>(account);
+
+        Assert.Equal(first, _serializer.Deserialize<Account>(account));
+        Assert.NotEqual(
+            first,
+            _serializer.Deserialize<Account>(account.Replace("\"a\"", "\"b\"", StringComparison.Ordinal)));
+    }
+
     [Fact(DisplayName = "to string dumps the fields and the additional properties map")]
     [Trait("bhv", "models012")]
     public void ToStringDumpsTheFieldsAndTheAdditionalPropertiesMap()

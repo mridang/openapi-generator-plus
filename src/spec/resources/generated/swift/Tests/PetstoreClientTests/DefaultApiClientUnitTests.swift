@@ -3034,6 +3034,20 @@ import Testing
     #expect(ids[0] != nil && ids[0] != ids[1])
   }
 
+  // bhv: retries052
+  @Test("a request id the caller sends stays the same on every retry")
+  func testARequestIdTheCallerSendsStaysTheSameOnEveryRetry() async throws {
+    var ids: [String?] = []
+    let transport = try TransportOptionsBuilder().injectRequestID(true).build()
+    let (client, origin) = try makeClient(transport: transport) { request in
+      ids.append(request.value(forHTTPHeaderField: "X-Request-ID"))
+      return ids.count < 3 ? (Data(), 503, ["Retry-After": "0"]) : (Data("{}".utf8), 200, [:])
+    }
+    _ = try await client.sendRequest(
+      method: "GET", url: origin + "/ids", headers: ["X-Request-ID": "mine"], body: nil)
+    #expect(ids == ["mine", "mine", "mine"])
+  }
+
   // bhv: retries027
   @Test("backoff doubles from half a second to eight seconds with quarter jitter")
   func testBackoffDoublesFromHalfASecondToEightSecondsWithQuarterJitter() {

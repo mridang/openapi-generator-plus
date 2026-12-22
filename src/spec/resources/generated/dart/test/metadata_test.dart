@@ -772,6 +772,22 @@ void main() {
     );
 
     test(
+      'models that differ only in a secret field are not equal',
+      tags: ['equality003'],
+      () {
+        const account = '{"username":"u","password":"a"}';
+        Account decode(String json) =>
+            Account.fromJson(jsonDecode(json) as Map<String, dynamic>);
+
+        expect(decode(account), equals(decode(account)));
+        expect(
+          decode(account),
+          isNot(equals(decode(account.replaceFirst('"a"', '"b"')))),
+        );
+      },
+    );
+
+    test(
       'to String dumps the fields and the additional Properties map',
       tags: ['models012'],
       () {

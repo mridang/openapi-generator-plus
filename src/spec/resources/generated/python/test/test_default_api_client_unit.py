@@ -4741,6 +4741,23 @@ class TestUploadTransport:
             "an async source is read on the loop of the call"
         )
 
+    @pytest.mark.bhv("headers804")
+    async def test_a_request_without_a_body_carries_no_content_length_unless_its_method_is_post_put_or_patch(
+        self, raw_server: Any
+    ) -> None:
+        server = raw_server(_receiving([]))
+        for method in ("GET", "DELETE", "OPTIONS", "POST"):
+            assert (await _upload(server, None, "/items", method)).status_code == 200
+        lengths = [
+            [
+                line
+                for line in head.lower().splitlines()
+                if line.startswith("content-length")
+            ]
+            for head in server.heads
+        ]
+        assert lengths == [[], [], [], ["content-length: 0"]]
+
     @pytest.mark.bhv("streaming024")
     async def test_a_streamed_upload_with_a_known_length_sends_content_length(
         self, raw_server: Any, tmp_path: Any

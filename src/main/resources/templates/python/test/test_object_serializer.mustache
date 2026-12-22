@@ -2321,6 +2321,13 @@ class TestModelValueEquality:
         none_value: Any = None
         assert first != none_value
 
+    @pytest.mark.bhv("equality003")
+    def test_models_that_differ_only_in_a_secret_field_are_not_equal(self) -> None:
+        account = '{"username":"u","password":"a"}'
+        first = ObjectSerializer().deserialize(account, 'Account')
+        assert first == ObjectSerializer().deserialize(account, 'Account')
+        assert first != ObjectSerializer().deserialize(account.replace('"a"', '"b"'), 'Account')
+
 
 class TestTimeFormat:
     @pytest.mark.bhv("serialization092")

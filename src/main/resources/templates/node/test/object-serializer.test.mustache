@@ -3174,6 +3174,14 @@ describe('model value-equality', () => {
     expect(first.equals(undefined)).toBe(false);
   });
 
+  // bhv: equality003
+  test('models that differ only in a secret field are not equal', () => {
+    const account = '{"username":"u","password":"a"}';
+    const decode = (json: string): Account => ObjectSerializer.deserialize(JSON.parse(json), Account) as Account;
+    expect(decode(account).equals(decode(account))).toBe(true);
+    expect(decode(account).equals(decode(account.replace('"a"', '"b"')))).toBe(false);
+  });
+
   // bhv: serializationobject005
   test('a differing byte inside a map VALUE makes them unequal', () => {
     const vault = (seal: number[], shard: number[], label: number[]): BinaryVault =>

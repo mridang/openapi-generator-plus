@@ -229,6 +229,33 @@ class DefaultApiClientUnitTest {
         }
 
         @Test
+        @Tag("retries052")
+        @DisplayName("a request id the caller sends stays the same on every retry")
+        fun aRequestIdTheCallerSendsStaysTheSameOnEveryRetry() {
+            val ids = mutableListOf<String?>()
+            val engine =
+                FakeEngine { request ->
+                    ids.add(request.headers["X-Request-ID"])
+                    respond(
+                        content = "{}",
+                        status = if (ids.size < 3) HttpStatusCode.ServiceUnavailable else HttpStatusCode.OK,
+                        headers = headersOf("Content-Type", "application/json"),
+                    )
+                }
+            val transport =
+                TransportOptions
+                    .builder()
+                    .httpClient(HttpClient(engine) { followRedirects = false })
+                    .injectRequestId(true)
+                    .maxRetries(2)
+                    .clock(FakeClock())
+                    .build()
+            val apiClient = DefaultApiClient(transport)
+            runBlocking { apiClient.sendRequest("GET", "http://localhost/test", mapOf("X-Request-ID" to "mine"), null) }
+            assertEquals(listOf<String?>("mine", "mine", "mine"), ids)
+        }
+
+        @Test
         @Tag("transport007")
         @DisplayName("generates unique request ids")
         fun generatesUniqueRequestIdsForEachCall() {
@@ -6575,6 +6602,20 @@ class DefaultApiClientUnitTest {
                     assertArrayEquals(data, seen[index].bytes, "source $index: every byte arrived in order")
                 }
             }
+    }
+
+    @Test
+    @Tag("headers804")
+    @DisplayName("a request without a body carries no content length unless its method is POST PUT or PATCH")
+    fun aRequestWithoutABodyCarriesNoContentLengthUnlessItsMethodIsPostPutOrPatch() {
+        RawServer.serve { _, socket, _, _ -> rawReply(socket, 200) }.use { server ->
+            val client = DefaultApiClient()
+            for (method in listOf("GET", "DELETE", "OPTIONS", "POST")) {
+                runBlocking { client.sendRequest(method, server.url("/items"), emptyMap(), null) }
+            }
+            val lengths = server.heads.map { head -> head.lowercase().lines().filter { it.startsWith("content-length") } }
+            assertEquals(listOf(emptyList(), emptyList(), emptyList(), listOf("content-length: 0")), lengths)
+        }
     }
 
     @Test

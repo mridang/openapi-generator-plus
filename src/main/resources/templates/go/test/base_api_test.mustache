@@ -3913,6 +3913,38 @@ func TestBaseApi_WhenRequestIdsAreSuppliedEachRetryIsSentWithAnIdentifierThatDif
 	}
 }
 
+// bhv: retries052
+func TestBaseApi_ARequestIdTheCallerSendsStaysTheSameOnEveryRetry(t *testing.T) {
+	t.Parallel()
+	ids := make(chan string, 10)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ids <- r.Header.Get("X-Request-ID")
+		w.Header().Set("Retry-After", "0")
+		w.WriteHeader(http.StatusServiceUnavailable)
+	}))
+	defer server.Close()
+
+	transport, err := {{packageName}}.NewTransportOptionsBuilder().InjectRequestID(true).MaxRetries(2).Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	config := {{packageName}}.NewConfigurationBuilder().BaseURL(server.URL).Build()
+	api := {{packageName}}.NewPetApi({{packageName}}.NewDefaultApiClient(transport), config, nil, {{packageName}}.Credentials{})
+	_, _ = api.GetPetById(context.Background(), int64(1), nil, {{packageName}}.WithHeaders(map[string]string{"X-Request-ID": "mine"}))
+	close(ids)
+
+	attempts := 0
+	for id := range ids {
+		attempts++
+		if id != "mine" {
+			t.Errorf("expected the caller's request id on attempt %d, got %q", attempts, id)
+		}
+	}
+	if attempts != 3 {
+		t.Errorf("expected the first attempt and two retries, got %d attempts", attempts)
+	}
+}
+
 // ── The call hook ──
 
 // The default client retries a 503 response over a real connection and returns the later success.

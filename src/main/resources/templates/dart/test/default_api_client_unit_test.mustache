@@ -5737,6 +5737,27 @@ void main() {
       }
     });
 
+    test('a request without a body carries no content length unless its method is POST PUT or PATCH', tags: ['headers804'], () async {
+      final lengths = <String?>[];
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        lengths.add(request.headers.value('content-length'));
+        request.response
+          ..statusCode = 204
+          ..close();
+      });
+      try {
+        final client = DefaultApiClient();
+        for (final method in ['GET', 'DELETE', 'POST']) {
+          await client.sendRequest(
+              method, 'http://127.0.0.1:${server.port}/items', {}, null);
+        }
+        expect(lengths, equals([null, null, '0']));
+      } finally {
+        await server.close();
+      }
+    });
+
     test('a body shorter than its Content Length raises a network error never a silent short success', tags: ['streaming013'], () async {
       final server = await RawServer.serve((self, socket, hit, head) async {
         await rawHead(socket, 200, ['Content-Length: 10']);

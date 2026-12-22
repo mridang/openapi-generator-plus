@@ -1138,6 +1138,40 @@ class DefaultApiClientUnitTest {
 
 
   @Test
+  @Tag("retries052")
+  @DisplayName("a request id the caller sends stays the same on every retry")
+  void requestIdTheCallerSendsStaysTheSameOnEveryRetry() {
+    RecordingHttpClient transport = new RecordingHttpClient();
+    transport.responder =
+        request ->
+            transport.requests.size() < 2
+                ? RecordingHttpClient.redirect(503, null, request)
+                : RecordingHttpClient.redirect(200, null, request);
+    DefaultApiClient client =
+        new DefaultApiClient(TransportOptions.builder().httpClient(transport).maxRetries(2).injectRequestId(true).build());
+    client.sendRequest("GET", "http://example.test/echo", Map.of("X-Request-ID", "mine"), null);
+    assertEquals(
+        List.of("mine", "mine"),
+        transport.requests.stream()
+            .flatMap(request -> request.headers().allValues("X-Request-ID").stream())
+            .toList());
+  }
+
+  @Test
+  @Tag("headers804")
+  @DisplayName("a request without a body carries no content length unless its method is POST PUT or PATCH")
+  void requestWithoutABodyCarriesNoContentLengthUnlessItsMethodIsPostPutOrPatch() throws Exception {
+    DefaultApiClient client = new DefaultApiClient();
+    for (String method : List.of("GET", "DELETE", "OPTIONS")) {
+      ApiHttpResponse echoed = client.sendRequest(method, baseUrl + "/echo-headers", Map.of(), null);
+      assertEquals(200, echoed.statusCode());
+      assertFalse(echoed.body().contains("content-length"), method + " echoed: " + echoed.body());
+    }
+    ApiHttpResponse posted = client.sendRequest("POST", baseUrl + "/echo-headers", Map.of(), null);
+    assertTrue(posted.body().contains("\"content-length\":\"0\""), "echoed: " + posted.body());
+  }
+
+  @Test
   @Tag("retries015")
   @DisplayName("does not replay a set cookie response header on the next request")
   void doesNotReplayASetCookieResponseHeaderOnTheNextRequest() throws Exception {

@@ -250,6 +250,29 @@ test('when request ids are supplied each retry is sent with an identifier that d
     expect(array_unique($ids))->toHaveCount(3);
 })->group('retries044');
 
+test('a request id the caller sends stays the same on every retry', function (): void {
+    $ids = [];
+    $responses = [new MockResponse('', ['http_code' => 503]), new MockResponse('{}', ['http_code' => 200])];
+    $factory = function (string $method, string $url, array $options) use (&$ids, &$responses): MockResponse {
+        foreach ($options['normalized_headers'] ?? [] as $values) {
+            [$name, $value] = explode(': ', $values[0], 2);
+            if ($name === 'X-Request-ID') {
+                $ids[] = $value;
+            }
+        }
+        $next = array_shift($responses);
+        \assert($next instanceof MockResponse);
+
+        return $next;
+    };
+    $transport = TransportOptions::builder()->injectRequestId(true)->maxRetries(2)->build();
+    $client = new StubbedDefaultApiClient(new MockHttpClient($factory), $transport);
+
+    $client->sendWithRetries('GET', 'http://example.com/retry', fn (): array => ['X-Request-ID' => 'mine'], null);
+
+    expect($ids)->toBe(['mine', 'mine']);
+})->group('retries052');
+
 test('injects custom user agent', function (): void {
     $capturedHeaders = [];
     $mockClient = new MockHttpClient(
@@ -4995,6 +5018,22 @@ test('a streamed upload with a known length sends Content Length', function (): 
     }
     unlink($path);
 })->group('streaming024');
+
+test('a request without a body carries no content length unless its method is POST PUT or PATCH', function (): void {
+    $sent = static function (string $method): string {
+        $server = RawServer::serve(<<<'PHP'
+            reply($socket, 204, 'Content-Length: 0');
+            PHP);
+        (new DefaultApiClient())->sendRequest($method, $server->url('/items'), [], null);
+
+        return sentHead($server);
+    };
+
+    foreach (['GET', 'DELETE', 'OPTIONS'] as $method) {
+        expect($sent($method))->not->toContain('content-length');
+    }
+    expect($sent('POST'))->toContain('content-length: 0');
+})->group('headers804');
 
 /**
  * A PSR-7 stream over bytes that counts how often it is closed.

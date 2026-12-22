@@ -712,7 +712,7 @@ func TestPetApi_UploadPetScanSendsTheChosenTypeInsideTheDeclaredMediaRange(t *te
 	}
 	for _, refused := range []string{"text/plain", "image/*"} {
 		_, err := api.UploadPetScan(context.Background(), int64(1), petstore.BodyFromBytes(payload), petstore.WithRequestContentType(refused))
-		want := fmt.Sprintf("unsupported request content-type %q for UploadPetScan; declared types are [image/*]", refused)
+		want := fmt.Sprintf("unsupported request content-type '%s' for UploadPetScan; declared types are [image/*]", refused)
 		if err == nil || err.Error() != want {
 			t.Errorf("expected %q, got %v", want, err)
 		}

@@ -2756,6 +2756,29 @@ describe("HTTPS -> HTTP body replay guard", () => {
     ).toBe("0");
   });
 
+  // bhv: headers804
+  it("a request without a body carries no content length unless its method is POST PUT or PATCH", async () => {
+    const lengths: Array<string | undefined> = [];
+    const receiver = http.createServer((req, res) => {
+      lengths.push(req.headers["content-length"]);
+      res.writeHead(204);
+      res.end();
+    });
+    await new Promise<void>((resolve) =>
+      receiver.listen(0, "127.0.0.1", resolve),
+    );
+    try {
+      const url = `http://127.0.0.1:${(receiver.address() as net.AddressInfo).port}/items`;
+      const client = new DefaultApiClient();
+      for (const method of ["GET", "DELETE", "OPTIONS", "POST"]) {
+        await client.sendRequest(method, url, {}, null);
+      }
+      expect(lengths).toEqual([undefined, undefined, undefined, "0"]);
+    } finally {
+      await new Promise((resolve) => receiver.close(resolve));
+    }
+  });
+
   // bhv: redirects043
   it("a relative Location is resolved against the URL of the request that received the redirect", async () => {
     const calls: Array<{ url: string; init: RequestInit }> = [];
@@ -4724,6 +4747,28 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     const ids = calls.map((call) => call.headers["X-Request-ID"]);
     expect(ids).toHaveLength(3);
     expect(new Set(ids).size).toBe(3);
+  });
+
+  // bhv: retries052
+  it("a request id the caller sends stays the same on every retry", async () => {
+    calls = [];
+    const client = clientPlaying(
+      [reply(503), reply(503), reply(200)],
+      (builder) => builder.injectRequestId(true).maxRetries(2),
+    );
+
+    await client.sendRequest(
+      "GET",
+      "http://api.example/items",
+      { "X-Request-ID": "mine" },
+      null,
+    );
+
+    expect(calls.map((call) => call.headers["X-Request-ID"])).toEqual([
+      "mine",
+      "mine",
+      "mine",
+    ]);
   });
 
   // bhv: retries018

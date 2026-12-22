@@ -457,7 +457,7 @@
 {{/vendorExtensions.decided.when.opHasMediaRangeConsumes}}
 		if !matched {
 			return nil, fmt.Errorf(
-				"unsupported request content-type %q for {{operationId}}; declared types are %s",
+				"unsupported request content-type '%s' for {{operationId}}; declared types are %s",
 				*settings.contentType, bracketedList(declaredConsumes))
 		}
 	}

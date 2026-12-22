@@ -2039,6 +2039,19 @@ test('models decoded from the same JSON are equal and a nested change makes them
     expect($first->equals(null))->toBeFalse();
 })->group('equality002');
 
+test('models that differ only in a secret field are not equal', function (): void {
+    $account = '{"username":"u","password":"a"}';
+    $decode = static function (string $json): \PetstoreClient\Models\Account {
+        $model = ObjectSerializer::deserialize($json, \PetstoreClient\Models\Account::class);
+        assert($model instanceof \PetstoreClient\Models\Account);
+
+        return $model;
+    };
+
+    expect($decode($account)->equals($decode($account)))->toBeTrue();
+    expect($decode($account)->equals($decode(str_replace('"a"', '"b"', $account))))->toBeFalse();
+})->group('equality003');
+
 test('a differing byte inside a map VALUE makes them unequal', function (): void {
     $base = ObjectSerializer::serialize(
         new BinaryVault(seal: "\x01", shards: new \Ds\Vector(["\x02"]), labels: new \Ds\Map(['a' => "\x03"]))

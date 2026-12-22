@@ -1311,6 +1311,8 @@ public final class DefaultApiClient implements ApiClient {
         final boolean replayable;
         final boolean singleUseBody;
         final int maxRetries;
+        /** Whether the SDK chose the X-Request-ID, so each retry gets a new one; a caller's own id is kept. */
+        final boolean ownRequestId;
         /** Streams the SDK opened for a body source; closed when the call is over. */
         final OpenedStreams openedBody;
 
@@ -1326,6 +1328,7 @@ public final class DefaultApiClient implements ApiClient {
                 boolean replayable,
                 boolean singleUseBody,
                 int maxRetries,
+                boolean ownRequestId,
                 OpenedStreams openedBody) {
             this.method = method;
             this.url = url;
@@ -1338,6 +1341,7 @@ public final class DefaultApiClient implements ApiClient {
             this.replayable = replayable;
             this.singleUseBody = singleUseBody;
             this.maxRetries = maxRetries;
+            this.ownRequestId = ownRequestId;
             this.openedBody = openedBody;
         }
 
@@ -1390,8 +1394,9 @@ public final class DefaultApiClient implements ApiClient {
                 && !hasHeader(mergedHeaders, "User-Agent")) {
             mergedHeaders.put("User-Agent", transportOptions.getUserAgent());
         }
-        if (transportOptions.isInjectRequestId()
-                && !hasHeader(mergedHeaders, "X-Request-ID")) {
+        final boolean ownRequestId =
+                transportOptions.isInjectRequestId() && !hasHeader(mergedHeaders, "X-Request-ID");
+        if (ownRequestId) {
             mergedHeaders.put("X-Request-ID", UUID.randomUUID().toString());
         }
 
@@ -1412,11 +1417,10 @@ public final class DefaultApiClient implements ApiClient {
         } else if (body == null) {
             /* HttpRequest.BodyPublishers.noBody() reports contentLength == 0,
              * which causes java.net.http to emit `Content-Length: 0` on the
-             * wire for body-bearing methods (POST/PUT/PATCH) — matching
-             * Kotlin's explicit `ByteArray(0)` and avoiding the 411 Length
-             * Required responses some WAFs return for an absent
-             * Content-Length on those verbs. Content-Length is a JDK
-             * restricted header so we cannot (and need not) set it
+             * wire. buildRequest keeps that for POST, PUT and PATCH, where
+             * some WAFs answer 411 Length Required to an absent length, and
+             * drops the publisher for every other method. Content-Length is a
+             * JDK restricted header so we cannot (and need not) set it
              * manually via builder.header(). */
             bodyPublisher = NO_BODY;
         } else if (body instanceof Map<?, ?> formMap) {
@@ -1503,8 +1507,8 @@ public final class DefaultApiClient implements ApiClient {
         }
 
         return new PreparedCall(
-                method, url, noRedirect, mergedHeaders, bodyPublisher, builder.build(),
-                timeoutMillis, deadlineNanos, replayable, singleUseBody, maxRetries, openedBody);
+                method, url, noRedirect, mergedHeaders, bodyPublisher, buildRequest(builder, method, bodyPublisher),
+                timeoutMillis, deadlineNanos, replayable, singleUseBody, maxRetries, ownRequestId, openedBody);
     }
 
     /**
@@ -1529,7 +1533,8 @@ public final class DefaultApiClient implements ApiClient {
         final boolean replayable = call.replayable;
         final int maxRetries = call.maxRetries;
         HttpResponse<T> response =
-                sendWithBackoff(call.request, deadlineNanos, replayable, maxRetries, handler, discard);
+                sendWithBackoff(
+                        call.request, deadlineNanos, replayable, maxRetries, call.ownRequestId, handler, discard);
 
         /*
          * Manual redirect handling when maxRedirects is configured. The
@@ -1649,12 +1654,8 @@ public final class DefaultApiClient implements ApiClient {
                             DefaultApiClient::isEntityHeader);
                 }
 
-                HttpRequest.Builder redirectBuilder = HttpRequest.newBuilder(redirectUri);
-                if (nextBody == NO_BODY && "GET".equals(nextMethod)) {
-                    redirectBuilder.GET();
-                } else {
-                    redirectBuilder.method(nextMethod, nextBody);
-                }
+                HttpRequest.Builder redirectBuilder =
+                        HttpRequest.newBuilder(redirectUri).method(nextMethod, nextBody);
                 if (timeoutMillis != null) {
                     long remainingNanos = deadlineNanos - clock().nanoTime();
                     if (remainingNanos <= 0) {
@@ -1666,9 +1667,10 @@ public final class DefaultApiClient implements ApiClient {
                 for (Map.Entry<String, String> entry : redirectHeaders.entrySet()) {
                     redirectBuilder.header(entry.getKey(), entry.getValue());
                 }
-                HttpRequest followUp = redirectBuilder.build();
+                HttpRequest followUp = buildRequest(redirectBuilder, nextMethod, nextBody);
                 discard.accept(response);
-                response = sendWithBackoff(followUp, deadlineNanos, replayable, maxRetries, handler, discard);
+                response = sendWithBackoff(
+                        followUp, deadlineNanos, replayable, maxRetries, call.ownRequestId, handler, discard);
                 currentMethod = nextMethod;
                 currentBody = nextBody;
                 currentHeaders = redirectHeaders;
@@ -1727,6 +1729,7 @@ public final class DefaultApiClient implements ApiClient {
             long deadlineNanos,
             boolean replayable,
             int configuredRetries,
+            boolean ownRequestId,
             HttpResponse.BodyHandler<T> handler,
             java.util.function.Consumer<HttpResponse<T>> discard)
             throws IOException, InterruptedException {
@@ -1749,7 +1752,7 @@ public final class DefaultApiClient implements ApiClient {
                     throw e;
                 }
                 HttpRequest next = waitAndRebuild(
-                        request, backoffMillis(attempt, jitterSample()), deadlineNanos);
+                        request, backoffMillis(attempt, jitterSample()), deadlineNanos, ownRequestId);
                 if (next == null) {
                     throw e;
                 }
@@ -1765,7 +1768,7 @@ public final class DefaultApiClient implements ApiClient {
                     .map(value -> retryAfterMillis(value, clock().instant()))
                     .filter(millis -> millis >= 0L)
                     .orElseGet(() -> backoffMillis(attempt, jitterSample()));
-            HttpRequest next = waitAndRebuild(request, delay, deadlineNanos);
+            HttpRequest next = waitAndRebuild(request, delay, deadlineNanos, ownRequestId);
             if (next == null) {
                 return response;
             }
@@ -1789,13 +1792,14 @@ public final class DefaultApiClient implements ApiClient {
      */
     @Nullable
     private HttpRequest waitAndRebuild(
-            HttpRequest request, long delayMillis, long deadlineNanos)
+            HttpRequest request, long delayMillis, long deadlineNanos, boolean ownRequestId)
             throws InterruptedException {
-        /* Every attempt carries its own request identifier, so a retry never repeats the id of an earlier attempt. */
-        HttpRequest.Builder next =
-                HttpRequest.newBuilder(request, (name, value) -> !"X-Request-ID".equalsIgnoreCase(name));
-        request.headers().firstValue("X-Request-ID").ifPresent(
-                previous -> next.header("X-Request-ID", UUID.randomUUID().toString()));
+        HttpRequest.Builder next = HttpRequest.newBuilder(request, (name, value) -> true);
+        if (ownRequestId) {
+            /* An id the SDK chose identifies one attempt, so a retry never repeats it. An id
+             * the caller sent is the caller's and stays the same on every attempt. */
+            next.setHeader("X-Request-ID", UUID.randomUUID().toString());
+        }
         if (request.timeout().isPresent()) {
             long remainingNanos = deadlineNanos - clock().nanoTime();
             if (remainingNanos <= java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(delayMillis)) {
@@ -1810,7 +1814,72 @@ public final class DefaultApiClient implements ApiClient {
         } else {
             clock().sleep(Duration.ofMillis(delayMillis));
         }
-        return next.build();
+        return request.bodyPublisher().isEmpty() ? new BodylessRequest(next.build()) : next.build();
+    }
+
+    /** Build the request, without a body publisher when the method declares no empty body. */
+    private static HttpRequest buildRequest(
+            HttpRequest.Builder builder, String method, HttpRequest.BodyPublisher body) {
+        HttpRequest request = builder.build();
+        return body == NO_BODY && !declaresEmptyBody(method) ? new BodylessRequest(request) : request;
+    }
+
+    /**
+     * Whether a request without a body declares one of length zero. Only POST, PUT and PATCH do,
+     * because some servers answer 411 Length Required when they get none (RFC 9110 section 8.6).
+     */
+    private static boolean declaresEmptyBody(String method) {
+        return "POST".equalsIgnoreCase(method)
+                || "PUT".equalsIgnoreCase(method)
+                || "PATCH".equalsIgnoreCase(method);
+    }
+
+    /**
+     * A request that has no body publisher. The JDK writes {@code Content-Length: 0} for every
+     * request with an empty publisher, and its builder takes a method such as OPTIONS or TRACE
+     * only together with a publisher, so this request reports that it has none.
+     */
+    private static final class BodylessRequest extends HttpRequest {
+        private final HttpRequest request;
+
+        BodylessRequest(HttpRequest request) {
+            this.request = request;
+        }
+
+        @Override
+        public java.util.Optional<BodyPublisher> bodyPublisher() {
+            return java.util.Optional.empty();
+        }
+
+        @Override
+        public String method() {
+            return request.method();
+        }
+
+        @Override
+        public java.util.Optional<Duration> timeout() {
+            return request.timeout();
+        }
+
+        @Override
+        public boolean expectContinue() {
+            return request.expectContinue();
+        }
+
+        @Override
+        public URI uri() {
+            return request.uri();
+        }
+
+        @Override
+        public java.util.Optional<HttpClient.Version> version() {
+            return request.version();
+        }
+
+        @Override
+        public java.net.http.HttpHeaders headers() {
+            return request.headers();
+        }
     }
 
     /** Whether a status is worth another attempt: 408, 409, 429 and 5xx except 501. */

@@ -262,7 +262,7 @@ func (a *NoticesApi) AttachNoticeImageWithHTTPInfo(ctx context.Context, body *Bo
 		}
 		if !matched {
 			return nil, fmt.Errorf(
-				"unsupported request content-type %q for AttachNoticeImage; declared types are %s",
+				"unsupported request content-type '%s' for AttachNoticeImage; declared types are %s",
 				*settings.contentType, bracketedList(declaredConsumes))
 		}
 	}

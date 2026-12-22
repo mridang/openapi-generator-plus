@@ -7928,7 +7928,7 @@ func (a *PetApi) UploadPetScanWithHTTPInfo(ctx context.Context, petId int64, bod
 		}
 		if !matched {
 			return nil, fmt.Errorf(
-				"unsupported request content-type %q for UploadPetScan; declared types are %s",
+				"unsupported request content-type '%s' for UploadPetScan; declared types are %s",
 				*settings.contentType, bracketedList(declaredConsumes))
 		}
 	}

@@ -157,6 +157,18 @@ class MetadataTest {
     }
 
     @Test
+    @Tag("equality003")
+    @DisplayName("models that differ only in a secret field are not equal")
+    fun modelsThatDifferOnlyInASecretFieldAreNotEqual() {
+        val serializer = ObjectSerializer()
+        val account = "{\"username\":\"u\",\"password\":\"a\"}"
+        val first = serializer.deserialize<Account>(account)!!
+
+        assertEquals(first, serializer.deserialize<Account>(account))
+        assertNotEquals(first, serializer.deserialize<Account>(account.replace("\"a\"", "\"b\"")))
+    }
+
+    @Test
     @Tag("models024")
     @DisplayName("a newly built model leaves its optional properties unset")
     fun testDefaultValues() {

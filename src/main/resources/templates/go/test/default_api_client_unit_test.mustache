@@ -182,6 +182,29 @@ func TestDefaultApiClientUnit_DoesNotOverrideCallerRequestId(t *testing.T) {
 	}
 }
 
+// bhv: headers804
+func TestDefaultApiClientUnit_ARequestWithoutABodyCarriesNoContentLengthUnlessItsMethodIsPostPutOrPatch(t *testing.T) {
+	t.Parallel()
+	lengths := make(chan string, 4)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		lengths <- r.Method + "|" + strings.Join(r.Header.Values("Content-Length"), ",")
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer server.Close()
+
+	client := NewDefaultApiClient(nil)
+	for _, method := range []string{"GET", "DELETE", "OPTIONS", "POST"} {
+		if _, err := client.SendRequest(method, server.URL+"/items", map[string]string{}, nil); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	}
+	for _, want := range []string{"GET|", "DELETE|", "OPTIONS|", "POST|0"} {
+		if got := <-lengths; got != want {
+			t.Errorf("expected %q, got %q", want, got)
+		}
+	}
+}
+
 // bhv: transport010
 func TestDefaultApiClientUnit_SendsTheTransportDefaultHeadersToTheServer(t *testing.T) {
 	t.Parallel()

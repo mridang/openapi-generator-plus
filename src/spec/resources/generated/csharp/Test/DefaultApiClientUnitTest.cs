@@ -7092,6 +7092,54 @@ public class DefaultApiClientUnitTest
         Assert.Equal(3, handler.RequestIds.Distinct().Count());
     }
 
+    [Fact(DisplayName = "a request id the caller sends stays the same on every retry")]
+    [Trait("bhv", "retries052")]
+    public async global::System.Threading.Tasks.Task ARequestIdTheCallerSendsStaysTheSameOnEveryRetry()
+    {
+        var handler = new SequenceHandler(n => n < 2 ? Respond(503) : Respond(200, null));
+        var transport = TransportOptions.Builder().InjectRequestId(true).MaxRetries(2).Build();
+        var client = new DefaultApiClient(new HttpClient(handler), transport);
+
+        _ = await client.SendRequestAsync(
+            "GET",
+            new Uri("http://example.com/retry"),
+            new Dictionary<string, string> { ["X-Request-ID"] = "mine" },
+            null
+        );
+
+        Assert.Equal(["mine", "mine", "mine"], handler.RequestIds);
+    }
+
+    [Fact(
+        DisplayName = "a request without a body carries no content length unless its method is POST PUT or PATCH"
+    )]
+    [Trait("bhv", "headers804")]
+    public async global::System.Threading.Tasks.Task ARequestWithoutABodyCarriesNoContentLengthUnlessItsMethodIsPostPutOrPatch()
+    {
+        using RawServer server = RawServer.Serve(
+            async (_, socket, _, _) => await RawServer.HeadAsync(socket, 200, "Content-Length: 0")
+        );
+        using DefaultApiClient client = StreamClient();
+
+        foreach (string method in new[] { "GET", "DELETE", "OPTIONS", "POST" })
+        {
+            _ = await client.SendRequestAsync(
+                method,
+                new Uri(server.Url("/items")),
+                new Dictionary<string, string>(),
+                null
+            );
+        }
+
+        Assert.Equal(4, server.Heads.Count);
+        Assert.All(
+            server.Heads.Take(3),
+            head =>
+                Assert.DoesNotContain("content-length", head, StringComparison.OrdinalIgnoreCase)
+        );
+        Assert.Contains("content-length: 0", server.Heads[3], StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact(
         DisplayName = "every retry is a fresh request that carries the same authentication headers again"
     )]

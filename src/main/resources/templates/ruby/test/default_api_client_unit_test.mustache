@@ -3569,6 +3569,15 @@ describe 'DefaultApiClientUnit' do
     _(ids.uniq.length).must_equal 2
   end
 
+  # bhv: retries052
+  it 'a request id the caller sends stays the same on every retry' do
+    options = {{moduleName}}::TransportOptions.builder.inject_request_id(true).build
+    _outcome, envs, = run_retry_probe(options: options, headers: { 'X-Request-ID' => 'mine' },
+                                      &ok_after(1, [503, {}, 'busy']))
+
+    _(envs.map { |env| env.request_headers['X-Request-ID'] }).must_equal %w[mine mine]
+  end
+
   # bhv: retries024
   it 'stops after max retries and returns the last response' do
     broken = -> { raise {{moduleName}}::Errors::OAuth2TokenException, 'no token' }
@@ -4538,6 +4547,18 @@ describe 'DefaultApiClientUnit' do
     upload(uploading_client, server, factory)
     _(received.first.first.downcase).must_include 'transfer-encoding: chunked'
     _(received.first.last).must_equal payload
+  ensure
+    server&.close
+  end
+
+  # bhv: headers804
+  it 'a request without a body carries no content length unless its method is POST PUT or PATCH' do
+    server, received = upload_server(204)
+    %i[GET DELETE OPTIONS POST].each do |verb|
+      uploading_client.send_request(verb, server.url('/items'), {}, nil)
+    end
+    lengths = received.map { |head, _body| head.downcase.lines(chomp: true).grep(/\Acontent-length/) }
+    _(lengths).must_equal [[], [], [], ['content-length: 0']]
   ensure
     server&.close
   end

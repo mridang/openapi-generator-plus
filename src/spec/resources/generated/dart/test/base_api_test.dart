@@ -7968,6 +7968,45 @@ void main() {
     );
 
     test(
+      'a request id the caller sends stays the same on every retry',
+      tags: ['retries052'],
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        final ids = <String?>[];
+        server.listen((request) {
+          ids.add(request.headers.value('x-request-id'));
+          request.response
+            ..statusCode = ids.length < 3 ? 503 : 200
+            ..headers.contentType = ContentType.json
+            ..write('{"id":1,"name":"Fido","photoUrls":[]}')
+            ..close();
+        });
+
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final transport = TransportOptionsBuilder()
+              .injectRequestId(true)
+              .build();
+          final api = PetApi(
+            apiClient: DefaultApiClient(transportOptions: transport),
+            config: config,
+          );
+
+          await api.getPetTag(
+            1,
+            'favorite',
+            GetPetTagOptions(headers: {'X-Request-ID': 'mine'}),
+          );
+          expect(ids, equals(['mine', 'mine', 'mine']));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
       'a per call timeout is passed to the transport and never exceeded by the request deadline',
       tags: ['transport070'],
       () async {

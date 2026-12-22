@@ -1264,6 +1264,18 @@ import Testing
     #expect(first != nothing)
   }
 
+  // bhv: equality003
+  @Test("models that differ only in a secret field are not equal")
+  func testModelsThatDifferOnlyInASecretFieldAreNotEqual() throws {
+    let account = "{\"username\":\"u\",\"password\":\"a\"}"
+    func decode(_ json: String) throws -> PetstoreClient.Account? {
+      try ObjectSerializer.deserialize(Data(json.utf8), as: PetstoreClient.Account.self)
+    }
+    let first = try #require(try decode(account))
+    #expect(try decode(account) == first)
+    #expect(try decode(account.replacingOccurrences(of: "\"a\"", with: "\"b\"")) != first)
+  }
+
   // bhv: serializationobject088
   @Test("includes fields explicitly set to default values")
   func testIncludesFieldsExplicitlySetToDefaultValues() throws {

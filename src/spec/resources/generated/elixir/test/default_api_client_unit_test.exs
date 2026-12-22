@@ -603,6 +603,18 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     end
   end
 
+  @tag bhv: "headers804"
+  test "a request without a body carries no content length unless its method is POST PUT or PATCH" do
+    client = PetstoreClient.DefaultApiClient.new(PetstoreClient.TransportOptions.new())
+
+    for {method, length} <- [get: nil, delete: nil, options: nil, post: "0"] do
+      {base_url, _port} = start_header_capture_server()
+      PetstoreClient.DefaultApiClient.send_request(client, method, "#{base_url}/items", %{}, nil)
+      assert_receive {:captured_headers, headers}, 5000
+      assert headers["content-length"] == length
+    end
+  end
+
   @tag bhv: "transport041"
   test "injects custom user agent" do
     {base_url, _port} = start_header_capture_server()

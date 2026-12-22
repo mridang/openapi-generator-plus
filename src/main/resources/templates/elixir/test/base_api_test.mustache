@@ -3146,6 +3146,15 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert length(Enum.uniq(ids)) == 3
   end
 
+  @tag bhv: "retries052"
+  test "a request id the caller sends stays the same on every retry" do
+    state = retry_state([503, 503, 200], inject_request_id: true)
+
+    assert {:ok, _} = get_thing_with(state, headers: %{"X-Request-ID" => "mine"})
+
+    assert Enum.map(attempts(), &Req.Request.get_header(&1, "x-request-id")) == [["mine"], ["mine"], ["mine"]]
+  end
+
   @tag bhv: "retries006"
   test "does not replay a multipart body with a single-use file part" do
     client = ScriptedApiClient.new(token_answer(fn _ -> 401 end))

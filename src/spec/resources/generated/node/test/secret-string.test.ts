@@ -26,9 +26,13 @@ describe("SecretString", () => {
   });
 
   // bhv: secretstring003
-  it("a secret is built from a plain string and read back as that string", () => {
+  it("a secret is built from a plain string and equality compares the values", () => {
     const secret = new SecretString("abc");
     expect(secret.expose()).toBe("abc");
-    expect(new SecretString(secret.expose()).expose()).toBe("abc");
+    expect(secret.equals(new SecretString("abc"))).toBe(true);
+    expect(secret.equals(new SecretString("abd"))).toBe(false);
+    expect(secret.equals(new SecretString("ab"))).toBe(false);
+    expect(secret.equals("abc")).toBe(false);
+    expect(secret.equals(null)).toBe(false);
   });
 });
