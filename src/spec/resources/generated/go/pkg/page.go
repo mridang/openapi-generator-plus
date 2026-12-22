@@ -11,6 +11,8 @@
 
 package petstore
 
+import "fmt"
+
 // NoCursor is the cursor type of a list whose next page is a URL, from a Link header
 // or a body property: such a list has no cursor parameter, so its pages never carry a next cursor.
 type NoCursor struct{}
@@ -33,4 +35,19 @@ type Page[T any, C comparable] struct {
 	 * status code, the headers, the raw body and the decoded body, which Data
 	 * points to as the model the operation returns. */
 	Result *ApiResult[any]
+}
+
+// String shows the number of items, whether there is a next cursor and the status
+// of the request, never the items, the cursor or the result.
+func (p Page[T, C]) String() string {
+	status := 0
+	if p.Result != nil {
+		status = p.Result.StatusCode
+	}
+	return fmt.Sprintf("Page{items=%d, nextCursor=%t, statusCode=%d}", len(p.Items), p.NextCursor != nil, status)
+}
+
+// GoString is String for the %#v verb, which would otherwise show the items.
+func (p Page[T, C]) GoString() string {
+	return p.String()
 }

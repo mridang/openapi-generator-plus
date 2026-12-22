@@ -23,9 +23,9 @@ final class Page<T, C> {
   /// status, the headers, the raw body and the decoded body.
   final ApiResult<Object?> result;
 
-  /// Shows the number of items and the status code, never the items, the
-  /// cursor or the headers.
+  /// Shows the number of items, whether there is a next cursor and the status
+  /// code, never the items, the cursor or the result.
   @override
   String toString() =>
-      'Page(items: ${items.length}, statusCode: ${result.statusCode})';
+      'Page(items: ${items.length}, nextCursor: ${nextCursor != null}, statusCode: ${result.statusCode})';
 }

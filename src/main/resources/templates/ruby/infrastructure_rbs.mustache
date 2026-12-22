@@ -430,6 +430,8 @@
     attr_reader next_cursor: C?
     attr_reader result: ApiResult[untyped]
     def initialize: (items: Array[T], next_cursor: C?, result: ApiResult[untyped]) -> void
+    def inspect: () -> String
+    def to_s: () -> String
   end
 
   module LinkHeader

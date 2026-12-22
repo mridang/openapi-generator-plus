@@ -760,5 +760,15 @@ class PaginatorTest {
             assertTrue(pagesMethodsOf(StoreApi::class.java).isEmpty())
             assertTrue(StoreApi::class.java.methods.any { it.name == "exportOrdersStream" })
         }
+
+        @Test
+        @Tag("pagination034")
+        @DisplayName("a page prints the item count, whether there is a next cursor and the status, never the items or the cursor")
+        fun aPagePrintsTheItemCountWhetherThereIsANextCursorAndTheStatus() {
+            catalogServer(2, 3).use { server ->
+                val page = runBlocking { petApi(server).listPetCatalogPages().pages().first() }
+                assertEquals("Page(items=3, nextCursor=true, statusCode=200)", page.toString())
+            }
+        }
     }
 }

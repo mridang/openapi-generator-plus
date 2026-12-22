@@ -1234,3 +1234,17 @@ async fn an_operation_that_is_streamed_is_never_also_given_a_paged_method() {
         "the streamed operation keeps its stream method"
     );
 }
+
+#[tokio::test]
+/* bhv: pagination034 */
+async fn a_page_prints_the_item_count_whether_there_is_a_next_cursor_and_the_status() {
+    let server = catalog_server(2, 3);
+    let paginator = paged_api(&server, 0).list_pet_catalog_pages(None);
+
+    let page = paginator.pages().next().await.expect("a page").expect("the first page");
+
+    assert_eq!(
+        "Page { items: 3, next_cursor: true, status_code: 200 }",
+        format!("{page:?}")
+    );
+}

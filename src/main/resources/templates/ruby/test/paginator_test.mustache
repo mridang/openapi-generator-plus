@@ -530,4 +530,14 @@ describe {{moduleName}}::Paginator do
     _(store.public_instance_methods(false).grep(/_pages\z/)).must_be_empty
     _(store.public_method_defined?(:export_orders_stream)).must_equal true
   end
+
+  # bhv: pagination034
+  it 'a page prints the item count, whether there is a next cursor and the status, never the items or the cursor' do
+    server = catalog_server(2, 3)
+    page = pet_api_for(server).list_pet_catalog_pages.pages.first
+    _(page.inspect).must_equal "#<#{page.class.name} items=3 next_cursor=true status_code=200>"
+    _(page.to_s).must_equal page.inspect
+  ensure
+    server&.close
+  end
 end

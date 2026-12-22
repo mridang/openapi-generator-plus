@@ -33,5 +33,14 @@ module Petstore::Client
       @result = result
       freeze
     end
+
+    # Shows the number of items, whether there is a next cursor and the status of
+    # the request, never the items, the cursor or the result.
+    #
+    # @return [String]
+    def inspect
+      "#<#{self.class.name} items=#{@items.length} next_cursor=#{!@next_cursor.nil?} status_code=#{@result.status_code}>"
+    end
+    alias to_s inspect
   end
 end

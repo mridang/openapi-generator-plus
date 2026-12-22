@@ -22,6 +22,9 @@ class Page<T, C>(
 ) {
     val items: List<T> = java.util.Collections.unmodifiableList(ArrayList(items))
 
-    /** Shows the number of items and the status of the request, never the items themselves. */
+    /**
+     * Shows the number of items, whether there is a next cursor and the status of the request, never
+     * the items, the cursor or the result.
+     */
     override fun toString(): String = "Page(items=${items.size}, nextCursor=${nextCursor != null}, statusCode=${result.statusCode})"
 }

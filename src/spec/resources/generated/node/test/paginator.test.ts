@@ -11,6 +11,7 @@ import { Configuration } from "../src/configuration.js";
 import { DefaultApiClient } from "../src/default-api-client.js";
 import type { Authenticator } from "../src/auth/authenticator.js";
 import * as http from "node:http";
+import { inspect } from "node:util";
 import { ApiException } from "../src/errors/api-exception.js";
 import { NotFoundException } from "../src/errors/not-found-exception.js";
 import { PetApi } from "../src/api/pet-api.js";
@@ -878,5 +879,19 @@ describe("Paginator", () => {
       ),
     ).toEqual([]);
     expect(typeof store.exportOrdersStream).toBe("function");
+  });
+
+  // bhv: pagination034
+  test("a page prints the item count, whether there is a next cursor and the status, never the items or the cursor", async () => {
+    const server = await catalogServer(2, 3);
+
+    const pages = petApi(server).listPetCatalogPages().pages();
+    const { value: page } = await pages.next();
+
+    expect(String(page)).toBe(
+      "Page{items=3, nextCursor=true, statusCode=200}",
+    );
+    expect(inspect(page)).toBe(String(page));
+    await pages.return(undefined);
   });
 });

@@ -49,4 +49,14 @@ public sealed class Page<T, TCursor>
     /// type for the typed body.
     /// </summary>
     public IApiResult Result { get; }
+
+    /// <summary>
+    /// Shows the number of items, whether there is a next cursor and the status of the request,
+    /// never the items, the cursor or the result.
+    /// </summary>
+    /// <returns>The summary.</returns>
+    public override string ToString()
+    {
+        return $"Page(Items={Items.Count}, NextCursor={(NextCursor is not null ? "true" : "false")}, StatusCode={Result.StatusCode})";
+    }
 }

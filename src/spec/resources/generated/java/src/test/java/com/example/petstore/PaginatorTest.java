@@ -1001,5 +1001,15 @@ public class PaginatorTest {
           java.util.Arrays.stream(StoreApi.class.getMethods())
               .anyMatch(m -> m.getName().equals("exportOrdersStream")));
     }
+
+    @Test
+    @Tag("pagination034")
+    @DisplayName("a page prints the item count, whether there is a next cursor and the status, never the items or the cursor")
+    void aPagePrintsTheItemCountWhetherThereIsANextCursorAndTheStatus() {
+      try (PagedServer server = catalogServer(2, 3)) {
+        Object page = petApi(server).listPetCatalogPages().pages().iterator().next();
+        assertEquals("Page{items=3, nextCursor=true, statusCode=200}", page.toString());
+      }
+    }
   }
 }

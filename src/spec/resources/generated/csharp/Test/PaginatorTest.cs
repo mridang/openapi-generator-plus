@@ -1142,4 +1142,19 @@ public class PaginatorTest
         );
         Assert.Contains(typeof(StoreApi).GetMethods(), m => m.Name == "ExportOrdersStreamAsync");
     }
+
+    [Fact(DisplayName = "a page prints the item count, whether there is a next cursor and the status, never the items or the cursor")]
+    [Trait("bhv", "pagination034")]
+    public async Task APagePrintsTheItemCountWhetherThereIsANextCursorAndTheStatus()
+    {
+        using PagedServer server = CatalogServer(2, 3);
+
+        await using IAsyncEnumerator<Page<Pet, string?>> pages = PetApiFor(server)
+            .ListPetCatalogPagesAsync()
+            .Pages()
+            .GetAsyncEnumerator();
+
+        Assert.True(await pages.MoveNextAsync());
+        Assert.Equal("Page(Items=3, NextCursor=true, StatusCode=200)", pages.Current.ToString());
+    }
 }

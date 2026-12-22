@@ -819,4 +819,15 @@ import Testing
     #expect(!source.contains("Pages("))
     #expect(source.contains("exportOrdersStream("))
   }
+
+  /* A page prints the item count, whether there is a next cursor and the status, never the items or the cursor. */
+  // bhv: pagination034
+  @Test("a page prints the item count, whether there is a next cursor and the status, never the items or the cursor")
+  func testAPagePrintsTheItemCountWhetherThereIsANextCursorAndTheStatus() async throws {
+    let server = try catalogServer(2, 3)
+    defer { server.stop() }
+    var pages = try pagedPetApi(server).listPetCatalogPages().pages().makeAsyncIterator()
+    let page = try #require(try await pages.next())
+    #expect(String(describing: page) == "Page(items: 3, nextCursor: true, statusCode: 200)")
+  }
 }

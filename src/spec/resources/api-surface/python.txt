@@ -4846,7 +4846,7 @@ petstore_client.page.Page.__delattr__(self, name)
 petstore_client.page.Page.__eq__(self, other)
 petstore_client.page.Page.__init__(self, items: list[~T], next_cursor: ~C | None, result: petstore_client.api_result.ApiResult[Any]) -> None
 petstore_client.page.Page.__post_init__(self) -> None
-petstore_client.page.Page.__repr__(self)
+petstore_client.page.Page.__repr__(self) -> str
 petstore_client.page.Page.__setattr__(self, name, value)
 petstore_client.page.Page.items: list[~T]
 petstore_client.page.Page.next_cursor: ~C | None

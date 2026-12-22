@@ -25,10 +25,10 @@ public struct Page<T: Sendable, C: Sendable>: Sendable, CustomStringConvertible,
         self.result = result
     }
 
-    /// Shows the number of items and the status code, never the items, the
-    /// cursor or the headers.
+    /// Shows the number of items, whether there is a next cursor and the status
+    /// code, never the items, the cursor or the result.
     public var description: String {
-        return "Page(items: \(items.count), statusCode: \(result.statusCode))"
+        return "Page(items: \(items.count), nextCursor: \(nextCursor != nil), statusCode: \(result.statusCode))"
     }
 
     public var debugDescription: String {

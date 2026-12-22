@@ -1223,5 +1223,24 @@ void main() {
         }
       },
     );
+
+    test(
+      'a page prints the item count, whether there is a next cursor and the status, never the items or the cursor',
+      tags: ['pagination034'],
+      () async {
+        final server = await _catalogServer(2, 3);
+        try {
+          final page = await _petApi(
+            server,
+          ).listPetCatalogPages(null).pages().first;
+          expect(
+            page.toString(),
+            equals('Page(items: 3, nextCursor: true, statusCode: 200)'),
+          );
+        } finally {
+          await server.close();
+        }
+      },
+    );
   });
 }

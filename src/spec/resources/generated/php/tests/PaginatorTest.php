@@ -708,3 +708,11 @@ test('an operation that is streamed is never also given a paged method', functio
     }
     expect(methodsOf(StoreApi::class))->toContain('exportOrdersStream');
 })->group('pagination032');
+
+test('a page prints the item count, whether there is a next cursor and the status, never the items or the cursor', function (): void {
+    $server = catalogServer(2, 3);
+
+    $page = pagedApi($server)->listPetCatalogPages()->pages()->current();
+
+    expect((string) $page)->toBe('Page{items=3, nextCursor=true, statusCode=200}');
+})->group('pagination034');

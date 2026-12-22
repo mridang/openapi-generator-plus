@@ -771,4 +771,14 @@ defmodule PetstoreClient.PaginatorTest do
     assert paged == []
     assert Keyword.has_key?(functions, :export_orders_stream)
   end
+
+  @tag bhv: "pagination034"
+  test "a page prints the item count, whether there is a next cursor and the status, never the items or the cursor" do
+    server = catalog_server(2, 3)
+    paginator = server |> pet_api() |> PetstoreClient.Api.PetApi.list_pet_catalog_pages()
+
+    [page] = paginator |> PetstoreClient.Paginator.pages() |> Enum.take(1)
+
+    assert inspect(page) == "PetstoreClient.Page<items: 3, next_cursor: true, status_code: 200>"
+  end
 end

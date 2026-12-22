@@ -42,4 +42,18 @@ final class Page
         public readonly ApiResult $result,
     ) {
     }
+
+    /**
+     * Shows the number of items, whether there is a next cursor and the status of the request, never
+     * the items, the cursor or the result.
+     */
+    public function __toString(): string
+    {
+        return sprintf(
+            'Page{items=%d, nextCursor=%s, statusCode=%d}',
+            count($this->items),
+            $this->nextCursor === null ? 'false' : 'true',
+            $this->result->statusCode,
+        );
+    }
 }

@@ -6922,10 +6922,10 @@ impl<'de> serde::Deserialize<'de> for petstore::models::Wrapper
 impl<'de> serde::Deserialize<'de> for petstore::models::WrapperInner
 impl<'de> serde::Deserialize<'de> for petstore::models::WrapperInnerModesEnum
 impl<T, C, B> Clone for petstore::Paginator<T, C, B>
+impl<T, C, B> Debug for petstore::Page<T, C, B>
 impl<T: Clone, C: Clone, B: Clone> Clone for petstore::Page<T, C, B>
 impl<T: Clone> Clone for petstore::ApiResult<T>
 impl<T: Clone> Clone for petstore::ServerSentEvent<T>
-impl<T: Debug, C: Debug, B: Debug> Debug for petstore::Page<T, C, B>
 impl<T: Debug> Debug for petstore::ApiResult<T>
 impl<T: PartialEq> PartialEq for petstore::ServerSentEvent<T>
 impl<T: Send + 'static> futures_core::Stream for petstore::SseStream<T>

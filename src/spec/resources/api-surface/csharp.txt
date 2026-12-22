@@ -4819,6 +4819,7 @@ PetstoreClient.Page<T, TCursor>: public .ctor(System.Collections.Generic.IEnumer
 PetstoreClient.Page<T, TCursor>: public PetstoreClient.IApiResult Result { get; }
 PetstoreClient.Page<T, TCursor>: public System.Collections.Generic.IReadOnlyList<T?> Items { get; }
 PetstoreClient.Page<T, TCursor>: public TCursor? NextCursor { get; }
+PetstoreClient.Page<T, TCursor>: public override string ToString()
 PetstoreClient.Paginator<T, TCursor>: public System.Collections.Generic.IAsyncEnumerable<PetstoreClient.Page<T?, TCursor?>> Pages()
 PetstoreClient.Paginator<T, TCursor>: public System.Collections.Generic.IAsyncEnumerable<T?> Items()
 PetstoreClient.Paginator<T, TCursor>: public System.Collections.Generic.IAsyncEnumerator<T?> GetAsyncEnumerator(System.Threading.CancellationToken cancellationToken = default)

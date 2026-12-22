@@ -135,7 +135,7 @@ impl UrlOf for Option<String> {
 /// `T` is the item type, `C` the type of the cursor request parameter (`()` for
 /// a list that is followed by a `Link` header or a next URL in the body) and `B` the type of the decoded
 /// page body.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct Page<T, C, B> {
     items: Vec<T>,
     next_cursor: Option<C>,
@@ -163,6 +163,18 @@ impl<T, C, B> Page<T, C, B> {
     /// status, the headers, the raw body and the decoded body.
     pub fn result(&self) -> &ApiResult<B> {
         &self.result
+    }
+}
+
+impl<T, C, B> std::fmt::Debug for Page<T, C, B> {
+    /// Shows the number of items, whether there is a next cursor and the
+    /// status of the request, never the items, the cursor or the result.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Page")
+            .field("items", &self.items.len())
+            .field("next_cursor", &self.next_cursor.is_some())
+            .field("status_code", &self.result.status_code())
+            .finish()
     }
 }
 

@@ -1006,3 +1006,19 @@ func TestPaginator_AnOperationThatIsStreamedIsNeverAlsoGivenAPagedMethod(t *test
 		t.Error("expected the streamed operation to keep its stream method")
 	}
 }
+
+// bhv: pagination034
+func TestPaginator_APagePrintsTheItemCountWhetherThereIsANextCursorAndTheStatus(t *testing.T) {
+	t.Parallel()
+	server := catalogServer(t, 2, 3)
+
+	for page, err := range petApiFor(t, server, 0, nil).ListPetCatalogPages(context.Background(), nil).Pages() {
+		if err != nil {
+			t.Fatalf("expected the first page, got %v", err)
+		}
+		if got := fmt.Sprintf("%v", page); got != "Page{items=3, nextCursor=true, statusCode=200}" {
+			t.Errorf("unexpected text of the page: %s", got)
+		}
+		break
+	}
+}

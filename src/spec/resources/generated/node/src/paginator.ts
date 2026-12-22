@@ -280,14 +280,10 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
         const following =
           body == null ? null : (next(body, sent, list.length) ?? null);
         if (following === null || following === "") {
-          yield { items: Object.freeze([...list]), nextCursor: null, result };
+          yield newPage<T, C>(list, null, result);
           return;
         }
-        yield {
-          items: Object.freeze([...list]),
-          nextCursor: following,
-          result,
-        };
+        yield newPage<T, C>(list, following, result);
         /* The page itself is good: it was delivered, and the next read raises. */
         if (following === sent) {
           throw new PaginationException(
@@ -324,7 +320,7 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
         const body = result.data;
         const list = body == null ? [] : (items(body) ?? []);
         const next = nextUrl(result);
-        yield { items: Object.freeze([...list]), nextCursor: null, result };
+        yield newPage<T, never>(list, null, result);
         if (!next) {
           return;
         }
@@ -340,6 +336,26 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
       }
     });
   }
+}
+
+/**
+ * A page whose text form, for a template string or for `util.inspect`, shows the number of items,
+ * whether there is a next cursor and the status, never the items, the cursor or the result. The two
+ * text members are not enumerable, so they are not part of the page's data.
+ */
+function newPage<T, C>(
+  list: readonly T[],
+  nextCursor: C | null,
+  result: ApiResult<unknown>,
+): Page<T, C> {
+  const items = Object.freeze([...list]);
+  const describe = (): string =>
+    `Page{items=${items.length}, nextCursor=${nextCursor !== null}, statusCode=${result.statusCode}}`;
+  const page: Page<T, C> = { items, nextCursor, result };
+  return Object.defineProperties(page, {
+    toString: { value: describe },
+    [Symbol.for("nodejs.util.inspect.custom")]: { value: describe },
+  });
 }
 
 /** The value of a response header by name, whatever the case the transport gave it. */

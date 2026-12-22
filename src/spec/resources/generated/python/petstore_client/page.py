@@ -34,3 +34,11 @@ class Page(Generic[T, C]):
     def __post_init__(self) -> None:
         # Take a copy so the page cannot be changed after it was built.
         object.__setattr__(self, "items", list(self.items))
+
+    def __repr__(self) -> str:
+        """Shows the number of items, whether there is a next cursor and the status of the
+        request, never the items, the cursor or the result."""
+        return (
+            f"Page(items={len(self.items)}, next_cursor={self.next_cursor is not None}, "
+            f"status_code={self.result.status_code})"
+        )

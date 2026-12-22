@@ -2445,6 +2445,8 @@ method (petstore/pkg.GetMultiServerPetInfoServerPrimary).GetUrl() string
 method (petstore/pkg.GetMultiServerPetInfoServerRegional).GetUrl() string
 method (petstore/pkg.GetPetByIdServerCDNBackedReadEndpointForPetDetails).GetUrl() string
 method (petstore/pkg.GetStagingPetInfoServerStagingServer).GetUrl() string
+method (petstore/pkg.Page).GoString() string
+method (petstore/pkg.Page).String() string
 method (petstore/pkg.ServerSentEvent).String() string
 method (petstore/pkg.ServerVariable).DefaultValue() string
 method (petstore/pkg.ServerVariable).Description() string

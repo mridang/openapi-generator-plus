@@ -4404,6 +4404,7 @@ PetstoreClient\Models\WrapperInnerModesEnum::public static function tryFrom(stri
 PetstoreClient\OpenTelemetryCallHook::public function start(PetstoreClient\CallInfo $info, array &$headers): ?PetstoreClient\CallObserver
 PetstoreClient\OpenTelemetryCallHook::public static function create(?OpenTelemetry\API\Trace\TracerProviderInterface $tracerProvider = NULL, ?OpenTelemetry\API\Metrics\MeterProviderInterface $meterProvider = NULL, ?OpenTelemetry\Context\Propagation\TextMapPropagatorInterface $propagator = NULL): PetstoreClient\OpenTelemetryCallHook [doc $tracerProvider: OpenTelemetry\API\Trace\TracerProviderInterface|null; $meterProvider: OpenTelemetry\API\Metrics\MeterProviderInterface|null; $propagator: OpenTelemetry\Context\Propagation\TextMapPropagatorInterface|null]
 PetstoreClient\Page::public function __construct(promoted array $items, promoted mixed $nextCursor, promoted PetstoreClient\ApiResult $result) [doc $items: list<PetstoreClient\T>; $nextCursor: PetstoreClient\C|null; $result: PetstoreClient\ApiResult<mixed>]
+PetstoreClient\Page::public function __toString(): string
 PetstoreClient\Page::public readonly PetstoreClient\ApiResult $result
 PetstoreClient\Page::public readonly array $items
 PetstoreClient\Page::public readonly mixed $nextCursor

@@ -34,4 +34,19 @@ public record Page<T, C>(List<T> items, @Nullable C nextCursor, ApiResult<?> res
   public Page {
     items = Collections.unmodifiableList(new ArrayList<>(items));
   }
+
+  /**
+   * Shows the number of items, whether there is a next cursor and the status of the request,
+   * never the items, the cursor or the result.
+   */
+  @Override
+  public String toString() {
+    return "Page{items="
+        + items.size()
+        + ", nextCursor="
+        + (nextCursor != null)
+        + ", statusCode="
+        + result.statusCode()
+        + "}";
+  }
 }

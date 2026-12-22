@@ -3955,9 +3955,11 @@ Petstore::Client::Models::WrapperInner::ModesEnum::VALUES = ["low", "high"]
 Petstore::Client::Models::WrapperInner::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::WrapperInner::OPENAPI_TYPES = Hash
 Petstore::Client::Models::WrapperInner::REQUIRED_NULLABLE = Hash
+Petstore::Client::Page#inspect() [doc return: String]
 Petstore::Client::Page#items() [doc return: Array]
 Petstore::Client::Page#next_cursor() [doc return: Object, nil]
 Petstore::Client::Page#result() [doc return: ApiResult]
+Petstore::Client::Page#to_s() [doc return: String]
 Petstore::Client::Page.new(items:, next_cursor:, result:) [doc param items: Array; param next_cursor: Object, nil; param result: ApiResult; return: Page]
 Petstore::Client::Paginator#each(&block) [doc return: Paginator, Enumerator; yieldparam item: Object]
 Petstore::Client::Paginator#items() [doc return: Enumerator]

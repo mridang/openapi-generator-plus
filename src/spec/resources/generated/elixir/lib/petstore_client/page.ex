@@ -28,4 +28,12 @@ defmodule PetstoreClient.Page do
           next_cursor: String.t() | integer() | nil,
           result: PetstoreClient.ApiResult.t()
         }
+
+  defimpl Inspect do
+    # Shows the number of items, whether there is a next cursor and the status of the request,
+    # never the items, the cursor or the result.
+    def inspect(%{items: items, next_cursor: cursor, result: result}, _opts) do
+      "PetstoreClient.Page<items: #{length(items)}, next_cursor: #{cursor != nil}, status_code: #{result.status_code}>"
+    end
+  end
 end

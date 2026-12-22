@@ -874,3 +874,12 @@ class TestPagedLists:
     ) -> None:
         assert not [name for name in dir(StoreApi) if name.endswith("_pages")]
         assert hasattr(StoreApi, "export_orders_stream")
+
+    @pytest.mark.bhv("pagination034")
+    async def test_a_page_prints_the_item_count_whether_there_is_a_next_cursor_and_the_status(
+        self, raw_server: Any
+    ) -> None:
+        server = _catalog_server(raw_server, 2, 3)
+        page = await _pet_api(server).list_pet_catalog_pages().pages().__anext__()
+        assert repr(page) == "Page(items=3, next_cursor=True, status_code=200)"
+        assert str(page) == repr(page)
