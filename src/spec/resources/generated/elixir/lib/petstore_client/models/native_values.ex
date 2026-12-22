@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.NativeValues do
   @moduledoc """
-  Model for NativeValues.
+  NativeValues is a model class generated from the OpenAPI schema.
 
   """
 

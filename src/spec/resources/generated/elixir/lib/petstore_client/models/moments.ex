@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Moments do
   @moduledoc """
-  Model for Moments.
+  Moments is a model class generated from the OpenAPI schema.
 
   """
 

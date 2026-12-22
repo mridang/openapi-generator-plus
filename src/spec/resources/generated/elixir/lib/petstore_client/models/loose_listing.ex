@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.LooseListing do
   @moduledoc """
-  Model for LooseListing.
+  LooseListing is a model class generated from the OpenAPI schema.
 
   """
 

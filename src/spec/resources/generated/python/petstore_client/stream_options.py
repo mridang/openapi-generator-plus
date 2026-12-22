@@ -10,6 +10,8 @@
 from dataclasses import dataclass
 from typing import Optional
 
+from petstore_client.transport_options import _assert_valid_idle_timeout
+
 
 @dataclass(frozen=True)
 class StreamOptions:
@@ -47,3 +49,31 @@ class StreamOptions:
 
     A longer one raises :class:`SerializationException` and ends the stream. The default is 1 MiB.
     """
+
+    def __post_init__(self) -> None:
+        """Reject a setting that is out of range, before any request is built.
+
+        Raises:
+            ValueError: If ``idle_timeout`` or ``reconnect_delay`` is negative,
+                ``max_reconnects`` is below -1 or ``max_event_bytes`` is not positive.
+        """
+        _assert_valid_idle_timeout(self.idle_timeout)
+        if _is_below(self.max_reconnects, -1):
+            raise ValueError(
+                f"Invalid maxReconnects: must be -1 or more (got {self.max_reconnects})"
+            )
+        if _is_below(self.reconnect_delay, 0):
+            raise ValueError(
+                f"Invalid reconnectDelay: must not be negative (got {self.reconnect_delay})"
+            )
+        if _is_below(self.max_event_bytes, 1):
+            raise ValueError(
+                f"Invalid maxEventBytes: must be positive (got {self.max_event_bytes})"
+            )
+
+
+def _is_below(value: object, lowest: int) -> bool:
+    """Whether a setting that was given is not a whole number of at least ``lowest``."""
+    if value is None:
+        return False
+    return isinstance(value, bool) or not isinstance(value, int) or value < lowest

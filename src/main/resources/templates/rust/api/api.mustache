@@ -430,7 +430,7 @@ impl {{classname}} {
 {{#pathParams}}
 {{#vendorExtensions.rust.when.requiredString}}
         if {{paramName}}.is_empty() {
-            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{paramName}}"))));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}"))));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
@@ -503,7 +503,7 @@ impl {{classname}} {
         /* Required query parameter (allowEmptyValue): a missing Options is a
          * programming error and is rejected up front. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}")))
         })?;
 {{/vendorExtensions.rust.when.requiredFlag}}
 {{#vendorExtensions.rust.when.optionalFlag}}
@@ -530,7 +530,7 @@ impl {{classname}} {
 {{#vendorExtensions.rust.when.requiredDeepObject}}
         /* Required deepObject query parameter: a missing Options is rejected. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}")))
         })?;
         for (k, v) in object_serializer::deep_object_pairs("{{{vendorExtensions.wireLiteral}}}", &opts.{{paramName}})? {
             query_params.push((k, v, false));
@@ -548,7 +548,7 @@ impl {{classname}} {
 {{#vendorExtensions.rust.when.requiredQueryContent}}
         /* Required content query parameter: a missing Options is rejected. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}")))
         })?;
         query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), value_serializer::serialize_query_content(&opts.{{paramName}})?, false));
 {{/vendorExtensions.rust.when.requiredQueryContent}}
@@ -564,7 +564,7 @@ impl {{classname}} {
          * error and is rejected up front; a None value is sent as the key with
          * an empty value so the required key is always on the wire. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}")))
         })?;
         match opts.{{paramName}} {
             None => query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), String::new(), false)),
@@ -572,7 +572,7 @@ impl {{classname}} {
 {{#vendorExtensions.decided.when.stringTyped}}
                 /* A required string must not be empty, even when nullable. */
                 if val.is_empty() {
-                    return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
+                    return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}"))));
                 }
 {{/vendorExtensions.decided.when.stringTyped}}
 {{#vendorExtensions.rust.when.arrayFlag}}
@@ -609,13 +609,13 @@ impl {{classname}} {
          * missing Options is a programming error and is rejected up front,
          * matching the required-param validation the other SDKs perform. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}")))
         })?;
 {{#vendorExtensions.decided.when.stringTyped}}
         /* A required string must not be empty: an empty string is not a present
          * value for a required parameter, so reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
-            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}"))));
         }
 {{/vendorExtensions.decided.when.stringTyped}}
 {{/vendorExtensions.rust.when.requiredFlag}}
@@ -663,13 +663,13 @@ impl {{classname}} {
 {{#vendorExtensions.rust.when.requiredFlag}}
         /* Required header parameter: a missing Options is a programming error. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}")))
         })?;
 {{/vendorExtensions.rust.when.requiredFlag}}
 {{#vendorExtensions.rust.when.requiredStyledString}}
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
-            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}"))));
         }
 {{/vendorExtensions.rust.when.requiredStyledString}}
 {{#vendorExtensions.rust.when.optionalFlag}}
@@ -704,12 +704,12 @@ impl {{classname}} {
 {{#vendorExtensions.rust.when.requiredFlag}}
         /* Required cookie parameter: a missing Options is a programming error. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}")))
         })?;
 {{#vendorExtensions.decided.when.stringTyped}}
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
-            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}"))));
         }
 {{/vendorExtensions.decided.when.stringTyped}}
 {{#vendorExtensions.decided.when.cookieStyle}}
@@ -884,7 +884,7 @@ impl {{classname}} {
 {{#formParams}}
 {{#vendorExtensions.rust.when.requiredString}}
             if opts.{{paramName}}.is_empty() {
-                return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
+                return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}"))));
             }
 {{/vendorExtensions.rust.when.requiredString}}
 {{#vendorExtensions.rust.when.requiredFlag}}

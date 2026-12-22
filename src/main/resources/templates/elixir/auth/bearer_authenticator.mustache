@@ -20,7 +20,7 @@ defmodule {{moduleName}}.Auth.BearerAuthenticator do
     def inspect(auth, opts), do: Inspect.Any.inspect(%{auth | token: mask(auth.token)}, opts)
 
     defp mask(nil), do: nil
-    defp mask(_secret), do: "***"
+    defp mask(_secret), do: "{{secretPlaceholder}}"
   end
 
   @doc """

@@ -369,7 +369,7 @@ class AdoptionsApi(BaseApi):
         """
         if adoption_id is None or adoption_id == "":
             raise ValueError(
-                "Missing the required parameter 'adoption_id' when calling AdoptionsApi.get_adoption"
+                "Missing the required parameter 'adoptionId' when calling AdoptionsApi.get_adoption"
             )
 
         path = "/adoptions/{adoptionId}"
@@ -484,7 +484,7 @@ class AdoptionsApi(BaseApi):
         """
         if adoption_id is None or adoption_id == "":
             raise ValueError(
-                "Missing the required parameter 'adoption_id' when calling AdoptionsApi.upload_adoption_contract"
+                "Missing the required parameter 'adoptionId' when calling AdoptionsApi.upload_adoption_contract"
             )
 
         if body is None:

@@ -108,7 +108,7 @@ impl std::fmt::Debug for BearerAuthenticator {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("BearerAuthenticator")
             .field("host", &self.host)
-            .field("token", &"***")
+            .field("token", &"{{secretPlaceholder}}")
             .finish()
     }
 }

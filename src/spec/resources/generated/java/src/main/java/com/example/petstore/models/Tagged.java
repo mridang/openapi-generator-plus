@@ -22,9 +22,9 @@ public class Tagged {
 
   /** Allowed values for the {@code modes} property. */
   public enum ModesEnum {
-    /** The {@code "low"} value. */
+    /** Represents the value "low". */
     LOW("low"),
-    /** The {@code "high"} value. */
+    /** Represents the value "high". */
     HIGH("high");
 
     private final String value;

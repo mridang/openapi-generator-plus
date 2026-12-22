@@ -144,8 +144,8 @@ public final class Configuration {
     String lower = name.toLowerCase(java.util.Locale.ROOT);
     return DefaultApiClient.SENSITIVE_HEADER_NAMES.contains(lower)
         || lower.contains("key")
-        || lower.contains("token")
-        || lower.contains("secret");
+        || lower.contains("secret")
+        || lower.contains("token");
   }
 
   /** Builder for creating immutable {@link Configuration} instances. */

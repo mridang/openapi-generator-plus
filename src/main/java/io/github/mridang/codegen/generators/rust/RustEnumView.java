@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.rust;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.ModelSentence;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -58,25 +59,18 @@ public final class RustEnumView {
     }
 
 
-    public List<String> descriptions() {
-        return OptionalBlock.of(
-                OptionalBlock.isSet(model.description) ? docText.comment(RustTexts.text(model.description)) : null);
+    /** What the comment of the enum says: its description, or the sentence of its kind. */
+    public String docLine() {
+        return OptionalBlock.isSet(model.description) ? docText.comment(RustTexts.text(model.description))
+                : ModelSentence.ENUMERATION.about(decided.typeName());
     }
 
-    public boolean undescribed() {
-        return !OptionalBlock.isSet(model.description);
+    /** The comment of an enum no property declares; a declared one is documented by its property. */
+    public List<String> standaloneDocLines() {
+        return OptionalBlock.isSet(decided.declaringField()) ? List.of() : List.of(docLine());
     }
 
-    /** The description of an enum no property declares; a declared one is documented by its property. */
-    public List<String> standaloneDescriptions() {
-        return OptionalBlock.isSet(decided.declaringField()) ? List.of() : descriptions();
-    }
-
-    public boolean standaloneUndescribed() {
-        return !OptionalBlock.isSet(decided.declaringField()) && !OptionalBlock.isSet(model.description);
-    }
-
-    /** The members, each with its doc line or none, and the first marked as the default. */
+    /** The members, each with its doc line, and the first marked as the default. */
     public List<Map<String, Object>> members() {
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (final DecidedModel.Member member : decided.members()) {
@@ -90,8 +84,7 @@ public final class RustEnumView {
         final Map<String, Object> row = new HashMap<>();
         row.put("name", name);
         row.put("literal", literal);
-        row.put("docs", OptionalBlock.of(OptionalBlock.isSet(doc) ? docText.line(RustTexts.text(doc)) : null));
-        row.put("undocumented", OptionalBlock.when(!OptionalBlock.isSet(doc)));
+        row.put("doc", OptionalBlock.isSet(doc) ? docText.line(RustTexts.text(doc)) : docText.line(ModelSentence.aboutValue(literal)));
         row.put("defaultAttributes", OptionalBlock.when(first));
         return row;
     }

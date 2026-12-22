@@ -26,11 +26,12 @@ class JavaModelViewTest {
 
     @Test
     void aDescriptionIsWrittenAsAComment() {
+        model.classname = "Status";
         assertEquals(List.of(), view.description());
-        assertEquals(true, view.undescribed());
+        assertEquals("Status is an enumeration of allowed values.", view.enumDoc());
         model.description = "A pet.";
         assertEquals(List.of("A pet."), view.description());
-        assertEquals(false, view.undescribed());
+        assertEquals("A pet.", view.enumDoc());
     }
 
     @Test
@@ -87,6 +88,19 @@ class JavaModelViewTest {
         assertEquals("true", view.equalityStart());
         model.vars.add(new org.openapitools.codegen.CodegenProperty());
         assertEquals("", view.equalityStart());
+    }
+
+    @Test
+    void theNoteOfAMemberCannotEndItsComment() {
+        final io.github.mridang.codegen.generators.model.DecidedModel decided = java.util.Objects.requireNonNull(
+                io.github.mridang.codegen.generators.model.SharedModelGenerator.generate(
+                        Map.of("Range", io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf("*/*", "a")),
+                        JavaModelDescriptor.DESCRIPTOR).models()
+                        .get(io.github.mridang.codegen.generators.model.ModelId.of("Range")));
+        final List<Map<String, Object>> rows =
+                JavaModelView.memberRows(decided.members(), new DocText(JavaModelDescriptor.DESCRIPTOR));
+        assertEquals("Represents the value \"*{@literal /}*\".", rows.get(0).get("doc"));
+        assertEquals("Represents the value \"a\".", rows.get(1).get("doc"));
     }
 
     @Test

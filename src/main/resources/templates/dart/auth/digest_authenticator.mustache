@@ -180,7 +180,7 @@ class DigestAuthenticator extends BaseAuthenticator {
   /// interpolation, or `toString()`. Non-secret fields stay visible.
   @override
   String toString() =>
-      '$runtimeType(host: $_host, username: $_username, password: ***)';
+      '$runtimeType(host: $_host, username: $_username, password: {{secretPlaceholder}})';
 
   static bool _acceptable(Map<String, String> params) {
     final algorithm = params['algorithm'];

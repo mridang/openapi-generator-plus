@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.DossierLifetime do
   @moduledoc """
-  Model for DossierLifetime.
+  DossierLifetime is a model class generated from the OpenAPI schema.
 
   """
 

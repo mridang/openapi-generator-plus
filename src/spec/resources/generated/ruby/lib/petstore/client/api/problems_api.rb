@@ -50,12 +50,12 @@ module Petstore::Client
       def get_fallback_with_http_info(fallback_id, options = nil)
         if fallback_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'fallback_id' when calling ProblemsApi.get_fallback"
+                "Missing the required parameter 'fallbackId' when calling ProblemsApi.get_fallback"
         end
 
         if fallback_id == ''
           raise ArgumentError,
-                "Missing the required parameter 'fallback_id' when calling ProblemsApi.get_fallback"
+                "Missing the required parameter 'fallbackId' when calling ProblemsApi.get_fallback"
         end
 
         path = '/fallbacks/{fallbackId}'
@@ -111,12 +111,12 @@ module Petstore::Client
       def get_member_with_http_info(member_id, options = nil)
         if member_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'member_id' when calling ProblemsApi.get_member"
+                "Missing the required parameter 'memberId' when calling ProblemsApi.get_member"
         end
 
         if member_id == ''
           raise ArgumentError,
-                "Missing the required parameter 'member_id' when calling ProblemsApi.get_member"
+                "Missing the required parameter 'memberId' when calling ProblemsApi.get_member"
         end
 
         path = '/members/{memberId}'
@@ -172,12 +172,12 @@ module Petstore::Client
       def get_project_with_http_info(project_id, options = nil)
         if project_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'project_id' when calling ProblemsApi.get_project"
+                "Missing the required parameter 'projectId' when calling ProblemsApi.get_project"
         end
 
         if project_id == ''
           raise ArgumentError,
-                "Missing the required parameter 'project_id' when calling ProblemsApi.get_project"
+                "Missing the required parameter 'projectId' when calling ProblemsApi.get_project"
         end
 
         path = '/projects/{projectId}'
@@ -233,12 +233,12 @@ module Petstore::Client
       def get_range_with_http_info(range_id, options = nil)
         if range_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'range_id' when calling ProblemsApi.get_range"
+                "Missing the required parameter 'rangeId' when calling ProblemsApi.get_range"
         end
 
         if range_id == ''
           raise ArgumentError,
-                "Missing the required parameter 'range_id' when calling ProblemsApi.get_range"
+                "Missing the required parameter 'rangeId' when calling ProblemsApi.get_range"
         end
 
         path = '/ranges/{rangeId}'
@@ -294,12 +294,12 @@ module Petstore::Client
       def get_upstream_with_http_info(upstream_id, options = nil)
         if upstream_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'upstream_id' when calling ProblemsApi.get_upstream"
+                "Missing the required parameter 'upstreamId' when calling ProblemsApi.get_upstream"
         end
 
         if upstream_id == ''
           raise ArgumentError,
-                "Missing the required parameter 'upstream_id' when calling ProblemsApi.get_upstream"
+                "Missing the required parameter 'upstreamId' when calling ProblemsApi.get_upstream"
         end
 
         path = '/upstreams/{upstreamId}'
@@ -357,12 +357,12 @@ module Petstore::Client
       def take_lock_with_http_info(lock_id, options = nil)
         if lock_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'lock_id' when calling ProblemsApi.take_lock"
+                "Missing the required parameter 'lockId' when calling ProblemsApi.take_lock"
         end
 
         if lock_id == ''
           raise ArgumentError,
-                "Missing the required parameter 'lock_id' when calling ProblemsApi.take_lock"
+                "Missing the required parameter 'lockId' when calling ProblemsApi.take_lock"
         end
 
         path = '/locks/{lockId}'

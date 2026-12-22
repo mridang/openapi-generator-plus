@@ -1631,7 +1631,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     }
     if (pathParam == null || pathParam.isEmpty()) {
       throw new IllegalArgumentException(
-          "Missing the required parameter 'pathParam' when calling StoreApi.getLedgerEntry");
+          "Missing the required parameter 'path' when calling StoreApi.getLedgerEntry");
     }
     String path =
         "/store/ledgers/{accountId}/{path}"

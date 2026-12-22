@@ -25,14 +25,14 @@ class KotlinRequestViewsTest {
 
     @Test
     void aPathWithoutParametersIsFixed() {
-        final Map<String, Object> out = KotlinRequestViews.of(operation(), "ThingApi");
+        final Map<String, Object> out = KotlinRequestViews.of(operation());
         assertEquals(List.of(Map.of("path", "/things")), out.get("fixedPaths"));
         assertEquals(List.of(), out.get("templatedPaths"));
     }
 
     @Test
     void anOperationWithoutParametersChecksAndWritesNothing() {
-        final Map<String, Object> out = KotlinRequestViews.of(operation(), "ThingApi");
+        final Map<String, Object> out = KotlinRequestViews.of(operation());
         for (final String list : List.of("checks", "paths", "queries", "headers", "cookies", "forms")) {
             assertEquals(List.of(), out.get(list), list);
         }

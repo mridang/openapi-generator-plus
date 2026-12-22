@@ -107,7 +107,7 @@ impl OAuth2ImplicitAuthenticator {
 impl std::fmt::Debug for OAuth2ImplicitAuthenticator {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let token = self.access_token.lock().unwrap();
-        let access_token: Option<&str> = if token.is_empty() { None } else { Some("***") };
+        let access_token: Option<&str> = if token.is_empty() { None } else { Some("{{secretPlaceholder}}") };
         f.debug_struct("OAuth2ImplicitAuthenticator")
             .field("host", &self.host)
             .field("client_id", &self.client_id)

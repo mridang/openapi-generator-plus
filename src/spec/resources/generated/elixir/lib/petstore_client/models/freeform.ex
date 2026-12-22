@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Freeform do
   @moduledoc """
-  Model for Freeform.
+  Freeform is a model class generated from the OpenAPI schema.
 
   """
 

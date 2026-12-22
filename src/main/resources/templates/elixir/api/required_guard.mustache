@@ -7,6 +7,6 @@
 {{/when.exQueryComments}}
     if {{{condition}}} do
       raise ArgumentError,
-            "Missing the required parameter '{{{name}}}' when calling {{{apiModule}}}.{{{operationId}}}"
+            "{{{missingMessage}}}"
     end
 

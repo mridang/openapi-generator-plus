@@ -6,7 +6,7 @@ import { ApiException } from './errors/api-exception{{importFileExtension}}';
 import { NetworkException } from './errors/network-exception{{importFileExtension}}';
 import { SerializationException } from './errors/serialization-exception{{importFileExtension}}';
 import { StreamException } from './errors/stream-exception{{importFileExtension}}';
-import { SseParser, TooLongError, reconnectWaitMillis, retryAfterOf } from './event-stream{{importFileExtension}}';
+import { SseParser, TooLongError, assertValidStreamOptions, reconnectWaitMillis, retryAfterOf } from './event-stream{{importFileExtension}}';
 import type { RawEvent } from './event-stream{{importFileExtension}}';
 import type { ServerSentEvent } from './server-sent-event{{importFileExtension}}';
 import type { StreamOptions } from './stream-options{{importFileExtension}}';
@@ -101,6 +101,7 @@ export class SseStream<T> implements AsyncIterableIterator<ServerSentEvent<T>>, 
     clock: Clock = systemClock,
     jitter: boolean = true
   ): Promise<SseStream<T>> {
+    assertValidStreamOptions(options);
     const lastEventId = options?.lastEventId ?? '';
     const first = await SseStream.connectTo(opener, lastEventId, method, path);
     return new SseStream<T>(opener, decoder, terminator, options, hasBody, singleUseBody, method, path, signal, first, lastEventId, clock, jitter);

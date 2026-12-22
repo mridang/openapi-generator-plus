@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.TracingConfiguration2 do
   @moduledoc """
-  Model for TracingConfiguration2.
+  TracingConfiguration2 is a model class generated from the OpenAPI schema.
 
   """
 

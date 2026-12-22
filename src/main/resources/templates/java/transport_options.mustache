@@ -145,7 +145,7 @@ public final class TransportOptions {
         Map<String, String> headers = new java.util.LinkedHashMap<>();
         for (Map.Entry<String, String> header : defaultHeaders.entrySet()) {
             headers.put(
-                    header.getKey(), isSensitiveHeader(header.getKey()) ? "***" : header.getValue());
+                    header.getKey(), isSensitiveHeader(header.getKey()) ? "{{secretPlaceholder}}" : header.getValue());
         }
         return "TransportOptions{verifySsl=" + verifySsl
                 + ", caCertPath=" + caCertPath
@@ -166,10 +166,8 @@ public final class TransportOptions {
     /** A header whose value is a credential: the SDK strips it across origins, so it is masked. */
     private static boolean isSensitiveHeader(String name) {
         String lower = name.toLowerCase(java.util.Locale.ROOT);
-        return DefaultApiClient.SENSITIVE_HEADER_NAMES.contains(lower)
-                || lower.contains("key")
-                || lower.contains("token")
-                || lower.contains("secret");
+        return DefaultApiClient.SENSITIVE_HEADER_NAMES.contains(lower){{#sensitiveHeaderWords}}
+                || lower.contains("{{word}}"){{/sensitiveHeaderWords}};
     }
 
     /**
@@ -552,7 +550,7 @@ public final class TransportOptions {
          * @return the URL with its userinfo masked
          */
         private static String redactUserInfo(String url) {
-            return url.replaceFirst("^([A-Za-z][A-Za-z0-9+.\\-]*://)[^/?#]*@", "$1***@");
+            return url.replaceFirst("^([A-Za-z][A-Za-z0-9+.\\-]*://)[^/?#]*@", "$1{{secretPlaceholder}}@");
         }
 
         /**

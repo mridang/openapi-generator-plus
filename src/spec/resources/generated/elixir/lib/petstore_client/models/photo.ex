@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Photo do
   @moduledoc """
-  Model for Photo.
+  Photo is a model class generated from the OpenAPI schema.
 
   """
 

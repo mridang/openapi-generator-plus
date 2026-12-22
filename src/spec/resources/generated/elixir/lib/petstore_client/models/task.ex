@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Task do
   @moduledoc """
-  Model for Task.
+  Task is a model class generated from the OpenAPI schema.
 
   """
 

@@ -80,6 +80,29 @@ public final class DecidedParameter {
         return new DecidedParameter(parameter, stringType, getterName, openApi32);
     }
 
+    /**
+     * The name a message gives a parameter: the one the document writes, which is the same in every language.
+     * A request body has no name in the document, so it goes by the name of the method's argument.
+     *
+     * @param parameter the parameter
+     * @return the name
+     */
+    public static String missingName(CodegenParameter parameter) {
+        final String name = parameter.isBodyParam ? parameter.paramName : parameter.baseName;
+        return name == null ? Objects.toString(parameter.paramName, "") : name;
+    }
+
+    /**
+     * The refusal of a call without a required parameter (FD-15).
+     *
+     * @param parameter the parameter
+     * @param call the class and the operation as the language names them
+     * @return the message
+     */
+    public static String missingMessage(CodegenParameter parameter, String call) {
+        return "Missing the required parameter '" + missingName(parameter) + "' when calling " + call;
+    }
+
     private static boolean flag(CodegenParameter parameter, String key) {
         return parameter.vendorExtensions != null && Boolean.TRUE.equals(parameter.vendorExtensions.get(key));
     }

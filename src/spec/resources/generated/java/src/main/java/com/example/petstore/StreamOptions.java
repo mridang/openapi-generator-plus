@@ -34,8 +34,13 @@ public final class StreamOptions {
    *
    * @param idleTimeout the gap in milliseconds
    * @return this
+   * @throws IllegalArgumentException if {@code idleTimeout} is negative
    */
   public StreamOptions idleTimeout(@Nullable Integer idleTimeout) {
+    if (idleTimeout != null && idleTimeout < 0) {
+      throw new IllegalArgumentException(
+          "Invalid idleTimeout: must not be negative (got " + idleTimeout + ")");
+    }
     this.idleTimeout = idleTimeout;
     return this;
   }
@@ -47,8 +52,13 @@ public final class StreamOptions {
    *
    * @param maxReconnects the number of consecutive reconnects
    * @return this
+   * @throws IllegalArgumentException if {@code maxReconnects} is below {@code -1}
    */
   public StreamOptions maxReconnects(@Nullable Integer maxReconnects) {
+    if (maxReconnects != null && maxReconnects < -1) {
+      throw new IllegalArgumentException(
+          "Invalid maxReconnects: must be -1 or more (got " + maxReconnects + ")");
+    }
     this.maxReconnects = maxReconnects;
     return this;
   }
@@ -59,8 +69,13 @@ public final class StreamOptions {
    *
    * @param reconnectDelay the wait in milliseconds
    * @return this
+   * @throws IllegalArgumentException if {@code reconnectDelay} is negative
    */
   public StreamOptions reconnectDelay(@Nullable Integer reconnectDelay) {
+    if (reconnectDelay != null && reconnectDelay < 0) {
+      throw new IllegalArgumentException(
+          "Invalid reconnectDelay: must not be negative (got " + reconnectDelay + ")");
+    }
     this.reconnectDelay = reconnectDelay;
     return this;
   }
@@ -82,8 +97,13 @@ public final class StreamOptions {
    *
    * @param maxEventBytes the limit in bytes
    * @return this
+   * @throws IllegalArgumentException if {@code maxEventBytes} is not positive
    */
   public StreamOptions maxEventBytes(@Nullable Integer maxEventBytes) {
+    if (maxEventBytes != null && maxEventBytes <= 0) {
+      throw new IllegalArgumentException(
+          "Invalid maxEventBytes: must be positive (got " + maxEventBytes + ")");
+    }
     this.maxEventBytes = maxEventBytes;
     return this;
   }

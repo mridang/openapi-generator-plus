@@ -24,7 +24,7 @@ namespace {{packageName}};
 ///   <item><description><see cref="TransportOptions.InjectRequestId"/> -- injected if not already set</description></item>
 /// </list>
 /// </summary>
-public sealed class DefaultApiClient : IApiClient, IDisposable
+public sealed partial class DefaultApiClient : IApiClient, IDisposable
 {
     static DefaultApiClient()
     {
@@ -49,9 +49,9 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             {{#sensitiveHeaderNames}}
             "{{name}}",
             {{/sensitiveHeaderNames}}
-            {{#decided.clientApiKeyHeaderNames}}
-            "{{{nameLiteral}}}",
-            {{/decided.clientApiKeyHeaderNames}}
+            {{#decided.clientApiKeyHeaderLiterals}}
+            "{{{.}}}",
+            {{/decided.clientApiKeyHeaderLiterals}}
         };
 
     /* A header is dropped on a cross-origin hop when it is in the fixed set or
@@ -177,7 +177,8 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         if (transportOptions.Timeout is <= 0)
         {
             throw new ArgumentOutOfRangeException(
-                nameof(transportOptions), "Timeout must be greater than zero");
+                nameof(transportOptions),
+                $"Invalid timeout: must be a positive number of milliseconds (got {transportOptions.Timeout})");
         }
 
         if (transportOptions.HttpClient != null)
@@ -460,39 +461,83 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         return TimeSpan.FromSeconds(backoff * (1 - 0.25 * jitter));
     }
 
+    private const string HttpMonth = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)";
+
+    private const string HttpTime = "([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])";
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\A[0-9]+(\.[0-9]+)?\z")]
+    private static partial System.Text.RegularExpressions.Regex RetryAfterSeconds();
+
+    [System.Text.RegularExpressions.GeneratedRegex(
+        @"\A(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), (?<day>[0-9]{2}) (?<month>" + HttpMonth + ") (?<year>[0-9]{4}) (?<time>" + HttpTime + @") GMT\z")]
+    private static partial System.Text.RegularExpressions.Regex ImfFixdate();
+
+    [System.Text.RegularExpressions.GeneratedRegex(
+        @"\A(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (?<day>[0-9]{2})-(?<month>" + HttpMonth + ")-(?<year>[0-9]{2}) (?<time>" + HttpTime + @") GMT\z")]
+    private static partial System.Text.RegularExpressions.Regex Rfc850Date();
+
+    [System.Text.RegularExpressions.GeneratedRegex(
+        @"\A(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) (?<month>" + HttpMonth + ") (?<day>[ 0-9][0-9]) (?<time>" + HttpTime + @") (?<year>[0-9]{4})\z")]
+    private static partial System.Text.RegularExpressions.Regex AsctimeDate();
+
     /// <summary>
-    /// A <c>Retry-After</c> value (seconds or an HTTP date, capped at 60 s) as a wait, or null
-    /// when it is not usable.
+    /// A <c>Retry-After</c> value (digits with an optional fraction, or an HTTP date in one of
+    /// its three forms, capped at 60 s) as a wait, or null when it is not usable.
     /// </summary>
     internal static TimeSpan? ParseRetryAfter(string header, DateTimeOffset now)
     {
         string value = header.Trim();
-        if (
-            double.TryParse(
-                value,
-                System.Globalization.NumberStyles.Float,
-                System.Globalization.CultureInfo.InvariantCulture,
-                out double seconds
-            )
-            && double.IsFinite(seconds)
-            && seconds >= 0
-        )
+        if (RetryAfterSeconds().IsMatch(value))
         {
+            double seconds = double.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
             return TimeSpan.FromSeconds(Math.Min(seconds, MaxRetryAfterSeconds));
         }
-        if (
-            DateTimeOffset.TryParse(
-                value,
-                System.Globalization.CultureInfo.InvariantCulture,
-                System.Globalization.DateTimeStyles.AssumeUniversal,
-                out DateTimeOffset date
-            )
-        )
+        return HttpDate(value, now) is { } date
+            ? TimeSpan.FromSeconds(Math.Clamp((date - now).TotalSeconds, 0, MaxRetryAfterSeconds))
+            : null;
+    }
+
+    /// <summary>
+    /// Reads an HTTP date (RFC 9110 section 5.6.7): an IMF-fixdate, an RFC 850 date or an
+    /// asctime date. The two-digit year of an RFC 850 date is the latest one that is at most
+    /// 50 years ahead of <paramref name="now"/>.
+    /// </summary>
+    private static DateTimeOffset? HttpDate(string value, DateTimeOffset now)
+    {
+        System.Text.RegularExpressions.Match date = ImfFixdate().Match(value);
+        if (!date.Success)
         {
-            double until = (date - now).TotalSeconds;
-            return TimeSpan.FromSeconds(Math.Clamp(until, 0, MaxRetryAfterSeconds));
+            date = AsctimeDate().Match(value);
         }
-        return null;
+        bool shortYear = !date.Success;
+        if (shortYear)
+        {
+            date = Rfc850Date().Match(value);
+        }
+        if (!date.Success)
+        {
+            return null;
+        }
+        int year = Number(date, "year");
+        if (shortYear)
+        {
+            int limit = now.UtcDateTime.Year + 50;
+            year = limit - (limit - year) % 100;
+        }
+        int month = "JanFebMarAprMayJunJulAugSepOctNovDec".IndexOf(date.Groups["month"].Value, StringComparison.Ordinal) / 3 + 1;
+        int day = Number(date, "day");
+        if (year < 1 || day < 1 || day > DateTime.DaysInMonth(year, month))
+        {
+            return null;
+        }
+        TimeSpan time = TimeSpan.ParseExact(
+            date.Groups["time"].Value, @"hh\:mm\:ss", System.Globalization.CultureInfo.InvariantCulture);
+        return new DateTimeOffset(year, month, day, 0, 0, 0, TimeSpan.Zero) + time;
+    }
+
+    private static int Number(System.Text.RegularExpressions.Match date, string group)
+    {
+        return int.Parse(date.Groups[group].Value.Trim(), System.Globalization.CultureInfo.InvariantCulture);
     }
 
     /// <summary>A random sample in [0, 1) for the backoff jitter, or 0 when jitter is off.</summary>

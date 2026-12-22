@@ -414,21 +414,24 @@ class DartOperationViewTest {
 
   @Test
   void schemesAreRequiredTogetherOrOneByOne() {
-    CodegenSecurity key = new CodegenSecurity();
-    key.name = "key";
-    op.authMethods = List.of(key);
-    assertThat(view.requirementAuth()).isEmpty();
-    assertThat(view.schemeAuth()).containsExactly(
-        Map.of("schemes", List.of(Map.of("name", "key", "separator", ""))));
+    CodegenSecurity first = new CodegenSecurity();
+    first.name = "a";
+    CodegenSecurity second = new CodegenSecurity();
+    second.name = "b'c";
+    op.authMethods = List.of(first, second);
+    assertThat(view.authenticatorCall()).isEqualTo("schemeAuthenticator(const ['a', 'b\\'c'])");
+    keys.put("scopedCalls", List.of(Map.of("schemes", List.of(Map.of("schemeLiteral", "a", "scopes", List.of(Map.of("literal", "r"), Map.of("literal", "w")))))));
+    assertThat(view.authenticatorCall())
+        .isEqualTo("schemeAuthenticator(const ['a', 'b\\'c'], scopes: const { 'a': ['r', 'w'] })");
     keys.put("hasAllOfGroup", true);
-    deco.put("securityGroups", List.of(
-        Map.of("schemes", List.of(Map.of("name", "a"), Map.of("name", "b"))),
-        Map.of("schemes", List.of(Map.of("name", "c")))));
-    assertThat(view.schemeAuth()).isEmpty();
-    assertThat(view.requirementAuth()).containsExactly(Map.of("groups", List.of(
-        Map.of("schemes", List.of(Map.of("name", "a", "separator", ", "), Map.of("name", "b", "separator", "")),
-            "separator", ", "),
-        Map.of("schemes", List.of(Map.of("name", "c", "separator", "")), "separator", ""))));
+    keys.put("securityAlternatives", List.of(
+        Map.of("schemeIds", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))),
+        Map.of("schemeIds", List.of(Map.of("schemeId", "c")))));
+    assertThat(view.authenticatorCall()).isEqualTo(
+        "requirementAuthenticator(const <List<String>>[['a', 'b'], ['c']], scopes: const { 'a': ['r', 'w'] })");
+    keys.remove("scopedCalls");
+    assertThat(view.authenticatorCall())
+        .isEqualTo("requirementAuthenticator(const <List<String>>[['a', 'b'], ['c']])");
   }
 
   @Test

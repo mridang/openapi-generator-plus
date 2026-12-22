@@ -1337,12 +1337,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Map<String, Object> entry = new HashMap<>();
             entry.put("name", name);
             final String lowered = name.toLowerCase(java.util.Locale.ROOT);
-            // Both keys are populated because templates across the 12 langs
-            // settled on different spellings — Kotlin/Java use {{lowerName}},
-            // Python/Dart/Ruby/PHP/Rust/Elixir use {{nameLower}}. Keep both
-            // in sync so any template renders the right header literal.
-            entry.put("lowerName", lowered);
-            entry.put("nameLower", lowered);
             entry.put("nameLiteral", stringLiteralBody(name));
             entry.put("nameLowerLiteral", stringLiteralBody(lowered));
             apiKeyHeaderNamesList.add(entry);
@@ -11218,12 +11212,26 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     nullToEmpty(op.bodyParams), nullToEmpty(op.requiredParams), nullToEmpty(op.optionalParams))) {
                 for (final CodegenParameter param : params) {
                     applyWireLiteralToParameter(param);
+                    applyMissingMessage(param, call(objs, op));
                 }
             }
             if (op.bodyParam != null) {
                 applyWireLiteralToParameter(op.bodyParam);
+                applyMissingMessage(op.bodyParam, call(objs, op));
             }
         }
+    }
+
+    private static String call(final OperationsMap objs, final CodegenOperation op) {
+        return objs.getOperations().get("classname") + "." + op.operationId;
+    }
+
+    /** Publishes what the refusal of a missing required parameter says, for a double-quoted literal. */
+    private void applyMissingMessage(final CodegenParameter param, final String call) {
+        param.vendorExtensions.put("missingName",
+                modelDescriptor().stringBody(DecidedParameter.missingName(param), '"'));
+        param.vendorExtensions.put("missingMessage",
+                modelDescriptor().stringBody(DecidedParameter.missingMessage(param, call), '"'));
     }
 
     /** Computes a parameter's wire names, and those of the items a template opens from it. */

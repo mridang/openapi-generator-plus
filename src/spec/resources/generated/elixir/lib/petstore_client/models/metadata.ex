@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Metadata do
   @moduledoc """
-  Model for Metadata.
+  Metadata is a model class generated from the OpenAPI schema.
 
   """
 

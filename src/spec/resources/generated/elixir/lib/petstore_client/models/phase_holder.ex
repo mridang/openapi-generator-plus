@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.PhaseHolder do
   @moduledoc """
-  Model for PhaseHolder.
+  PhaseHolder is a model class generated from the OpenAPI schema.
 
   """
 

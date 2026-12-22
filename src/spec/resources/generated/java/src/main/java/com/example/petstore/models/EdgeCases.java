@@ -24,11 +24,11 @@ public class EdgeCases {
 
   /** Allowed values for the {@code phase} property. */
   public enum PhaseEnum {
-    /** The {@code "In-Stock"} value. */
+    /** Represents the value "In-Stock". */
     IN_STOCK("In-Stock"),
-    /** The {@code "on-hold"} value. */
+    /** Represents the value "on-hold". */
     ON_HOLD("on-hold"),
-    /** The {@code "OUT_OF_STOCK"} value. */
+    /** Represents the value "OUT_OF_STOCK". */
     OUT_OF_STOCK("OUT_OF_STOCK");
 
     private final String value;

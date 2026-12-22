@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.PetCriteria do
   @moduledoc """
-  Model for PetCriteria.
+  PetCriteria is a model class generated from the OpenAPI schema.
 
   """
 

@@ -25,7 +25,7 @@ public class ConstChildA extends ConstUnion {
 
   /** Allowed values for the {@code object} property. */
   public enum ObjectEnum {
-    /** The {@code "thread_item"} value. */
+    /** Represents the value "thread_item". */
     THREAD_ITEM("thread_item");
 
     private final String value;

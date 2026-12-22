@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.LabelNot do
   @moduledoc """
-  Model for LabelNot.
+  LabelNot is a model class generated from the OpenAPI schema.
 
   """
 

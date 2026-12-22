@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Medication do
   @moduledoc """
-  Model for Medication.
+  Medication is a model class generated from the OpenAPI schema.
 
   """
 

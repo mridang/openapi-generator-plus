@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Defaults do
   @moduledoc """
-  Model for Defaults.
+  Defaults is a model class generated from the OpenAPI schema.
 
   """
 
@@ -20,13 +20,13 @@ defmodule PetstoreClient.Models.Defaults do
     @typedoc "One of the allowed enum atoms for Defaults.mode."
     @type t :: :low | :medium | :high
 
-    @doc "Enum value `low`"
+    @doc "Represents the value \"low\"."
     def low, do: :low
 
-    @doc "Enum value `medium`"
+    @doc "Represents the value \"medium\"."
     def medium, do: :medium
 
-    @doc "Enum value `high`"
+    @doc "Represents the value \"high\"."
     def high, do: :high
 
     @doc "All allowed values as atoms."

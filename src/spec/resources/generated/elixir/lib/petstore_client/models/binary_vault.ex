@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.BinaryVault do
   @moduledoc """
-  Model for BinaryVault.
+  BinaryVault is a model class generated from the OpenAPI schema.
 
   """
 

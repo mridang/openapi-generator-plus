@@ -414,18 +414,6 @@ public final class SwiftClientView {
     }
 
 
-    /** The headers that carry an API key, each name as the inside of a string literal. */
-    public List<Map<String, String>> apiKeyHeaders() {
-        final List<Map<String, String>> headers = new ArrayList<>();
-        for (final Object row : listOf(data.get("apiKeyHeaderNames"))) {
-            final Map<?, ?> header = (Map<?, ?>) row;
-            headers.add(Map.of(
-                    "literal", SwiftModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(header.get("name"), "")),
-                    "lowerLiteral", SwiftModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(header.get("nameLower"), ""))));
-        }
-        return headers;
-    }
-
     /** The declared servers, each with the separator that follows it in a list. */
     public List<SwiftOperationView.Item> serverConfigs() {
         return SwiftOperationView.items(listOf(data.get("serverConfigs")), row -> ((Map<?, ?>) row)::get);

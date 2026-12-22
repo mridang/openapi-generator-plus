@@ -2087,7 +2087,7 @@ void main() {
         () async {
       final apiKeyHeader = <String>[
 {{#headers}}
-        '{{name}}',
+        '{{{nameLiteral}}}',
 {{/headers}}
       ].first;
 

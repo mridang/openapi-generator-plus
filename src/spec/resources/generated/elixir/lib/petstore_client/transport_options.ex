@@ -258,7 +258,7 @@ defmodule PetstoreClient.TransportOptions do
   ## Raises
 
     `ArgumentError` if `:max_retries` is not a non-negative integer, if `:idle_timeout` is negative or not an integer or `nil`, if the proxy URL is not a valid URL with an http or https scheme and a host,
-    if `:timeout` is zero or negative, if `:max_response_bytes` is not a positive integer or `nil`, if a `:content_decoders` name is not an HTTP token or is `identity`, if `:req_options` is not a keyword list, if it carries `redirect: true`
+    if `:timeout` is not a positive integer or `nil`, if `:max_response_bytes` is not a positive integer or `nil`, if a `:content_decoders` name is not an HTTP token or is `identity`, if `:req_options` is not a keyword list, if it carries `redirect: true`
     (the SDK manages redirects itself), or if it carries `:connect_options` or `:finch` while `proxy`, `ca_cert_path` or `verify_ssl: false` is set, or if `:cancellation_token` is not a `CancellationToken` or `nil`.
 
   """
@@ -288,9 +288,9 @@ defmodule PetstoreClient.TransportOptions do
 
     result = if result.idle_timeout == 0, do: %{result | idle_timeout: nil}, else: result
 
-    if is_integer(result.timeout) and result.timeout <= 0 do
+    unless is_nil(result.timeout) or (is_integer(result.timeout) and result.timeout > 0) do
       raise ArgumentError,
-            "Invalid timeout: must be a positive number of milliseconds (got #{result.timeout})"
+            "Invalid timeout: must be a positive number of milliseconds (got #{inspect(result.timeout)})"
     end
 
     unless is_nil(result.max_response_bytes) or
