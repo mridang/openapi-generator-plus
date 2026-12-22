@@ -141,7 +141,7 @@ class NormalizeConstRuleTest extends BaseRuleTest<NormalizeConstRule> {
         assertNull(colour.getOneOf());
         assertEquals("string", colour.getType());
         assertEquals(List.of("red", "green"), colour.getEnum());
-        assertEquals(Boolean.TRUE, colour.getNullable());
+        assertEquals(true, colour.getNullable());
         final Schema<?> nothing = nn(api.getComponents().getSchemas().get("Nothing"));
         assertEquals(1, nn(nothing.getOneOf()).size());
     }
