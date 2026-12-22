@@ -8197,10 +8197,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("unchecked")
     protected void applyCentralOperationImports(
             final OperationsMap objs, final List<ModelMap> allModels, final List<CodegenOperation> ops) {
-        final Set<String> known = new TreeSet<>();
-        for (final ModelMap modelMap : allModels) {
-            known.add(modelMap.getModel().classname);
-        }
+        final Set<String> known = modelClassNames(allModels);
         final SharedOperationGenerator generator = new SharedOperationGenerator(codeNames());
         final List<DecidedOperation> decided = new ArrayList<>();
         for (final CodegenOperation op : ops) {
@@ -8214,6 +8211,38 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         (List<Map<String, String>>) objs.get("imports"), List.<Map<String, String>>of()),
                 decided, known, importMapping(), this::toModelImport);
         objs.put("imports", imports);
+    }
+
+    /** The list {@link #modelClassNames} last read, compared by identity, and the class names it holds. */
+    @Nullable private List<ModelMap> namedModels;
+    private int namedModelsSize = -1;
+    private Set<String> modelClassNames = Set.of();
+
+    /**
+     * The class names of every generated model. Upstream hands over the same list for every tag, so the
+     * names are collected once and collected again only for another list or one that grew.
+     *
+     * @param allModels the models of the document, or null
+     * @return the class names, which the caller only reads
+     */
+    @SuppressWarnings("ReferenceEquality")
+    protected final Set<String> modelClassNames(@Nullable final List<ModelMap> allModels) {
+        if (allModels == null) {
+            return Set.of();
+        }
+        if (allModels != namedModels || allModels.size() != namedModelsSize) {
+            final Set<String> names = new HashSet<>();
+            for (final ModelMap modelMap : allModels) {
+                final CodegenModel model = modelMap.getModel();
+                if (model != null && model.classname != null) {
+                    names.add(model.classname);
+                }
+            }
+            namedModels = allModels;
+            namedModelsSize = allModels.size();
+            modelClassNames = Collections.unmodifiableSet(names);
+        }
+        return modelClassNames;
     }
 
     /**

@@ -5805,4 +5805,26 @@ class AbstractBetterCodegenTest {
                 List.of(Map.of("className", "A", "oauth2MetadataUrlLiteral", "https://x/'a'")),
                 codegen.additionalProperties().get("oauth2MetadataUrlSchemes"));
     }
+
+    @Test
+    @DisplayName("the class names of the models are collected once per list and again when it grew")
+    void theModelClassNamesAreCollectedOncePerList() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        final List<ModelMap> models = new java.util.ArrayList<>(List.of(named("A"), named("B")));
+        final java.util.Set<String> first = codegen.modelClassNames(models);
+        assertEquals(java.util.Set.of("A", "B"), first);
+        assertTrue(first == codegen.modelClassNames(models));
+        models.add(named("C"));
+        assertEquals(java.util.Set.of("A", "B", "C"), codegen.modelClassNames(models));
+        assertEquals(java.util.Set.of("D"), codegen.modelClassNames(List.of(named("D"))));
+        assertEquals(java.util.Set.of(), codegen.modelClassNames(null));
+    }
+
+    private static ModelMap named(String classname) {
+        final CodegenModel model = new CodegenModel();
+        model.classname = classname;
+        final ModelMap map = new ModelMap();
+        map.setModel(model);
+        return map;
+    }
 }
