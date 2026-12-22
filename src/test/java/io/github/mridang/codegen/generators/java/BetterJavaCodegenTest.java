@@ -1085,7 +1085,7 @@ class BetterJavaCodegenTest {
                 final java.util.regex.Matcher line = declared.matcher(Files.readString(file, java.nio.charset.StandardCharsets.UTF_8));
                 if (line.find()) {
                     packages.add(line.group(1));
-                    if (!file.getParent().endsWith(line.group(1).replace('.', '/'))) {
+                    if (!Objects.requireNonNull(file.getParent()).endsWith(line.group(1).replace('.', '/'))) {
                         misplaced.add(out.relativize(file) + ": " + line.group(1));
                     }
                 }
