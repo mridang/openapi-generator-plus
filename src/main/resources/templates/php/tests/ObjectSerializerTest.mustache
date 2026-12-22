@@ -2902,6 +2902,10 @@ test('an empty JSON array decodes to an empty collection distinct from an absent
 
     expect($decoded)->not->toBeNull();
     expect($decoded)->toHaveCount(0);
+
+    $channels = ObjectSerializer::deserialize('[]', \{{modelPackage}}\WorkspaceChannels::class);
+    \assert($channels instanceof \{{modelPackage}}\WorkspaceChannels);
+    expect($channels->getActualInstance())->toBeInstanceOf(\Ds\Vector::class);
 })->group('serialization027');
 
 test('a floating point field decodes any finite JSON number to its exact numeric value', function (): void {

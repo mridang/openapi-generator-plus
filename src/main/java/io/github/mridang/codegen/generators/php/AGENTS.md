@@ -311,7 +311,7 @@ Where: `api/api.mustache`, `base_api.mustache`.
 Test: `BaseApiTest`.
 
 ### An empty array is not an object
-Rule: a body that is the text `[]` is refused for a model and for a union whose variants are models (`isEmptyListText`, `$emptyList`).
+Rule: a body that is the text `[]` is refused for a model and for a union whose variants are models (`isEmptyListText`, `$emptyList`). A list class (`\Ds\Sequence` or `\Ds\Set`, alone or as a union variant) reads it as an empty list (`isListClass`).
 Why: `json_decode` with associative arrays reads `[]` and `{}` as the same empty array, so only the text tells them apart (#611). An empty array nested in a body is already decoded and is still read as an empty object; that is the one place PHP cannot tell.
 Test: `unions051`.
 

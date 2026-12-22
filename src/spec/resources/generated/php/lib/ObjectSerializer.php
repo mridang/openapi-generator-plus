@@ -1699,7 +1699,7 @@ class ObjectSerializer
                 if ($payload === null) {
                     return null;
                 }
-                if (!is_array($payload) || self::isEmptyListText($payload, $data)) {
+                if (!is_array($payload) || (self::isEmptyListText($payload, $data) && !self::isListClass($class))) {
                     throw new \InvalidArgumentException(
                         sprintf('Expected a JSON object, got %s', get_debug_type($payload))
                     );
@@ -1730,7 +1730,7 @@ class ObjectSerializer
         }
 
         try {
-            if (($decoded && !is_array($data)) || ($data === [] && self::$emptyList)) {
+            if (($decoded && !is_array($data)) || ($data === [] && self::$emptyList && !self::isListClass($class))) {
                 throw new \InvalidArgumentException(
                     sprintf('Expected a JSON object, got %s', get_debug_type($data))
                 );
@@ -1766,6 +1766,15 @@ class ObjectSerializer
     private static function isEmptyListText(mixed $payload, string $text): bool
     {
         return $payload === [] && str_starts_with(ltrim($text), '[');
+    }
+
+    /**
+     * Whether a class is a list, a php-ds sequence or set, which is read from a JSON array even
+     * when the array is empty.
+     */
+    private static function isListClass(string $class): bool
+    {
+        return is_a($class, \Ds\Sequence::class, true) || is_a($class, \Ds\Set::class, true);
     }
 
     /**
