@@ -388,7 +388,7 @@ class BetterPHPCodegenTest {
     @Test
     void anIntegerHeaderIsParsedAndBringsItsParser() {
         Map<String, Object> view = responseHeaders("integer", false);
-        assertEquals(List.of(true), only(only(view, "headers"), "scalars").get("integers"));
+        assertEquals(List.of("self::parseInt('X-Value', 'integer', $raw)"), only(view, "headers").get("scalars"));
         assertEquals(List.of(true), view.get("integers"));
         assertEquals(List.of(true), view.get("parsing"));
         assertEquals(List.of(), view.get("lists"));
@@ -397,7 +397,7 @@ class BetterPHPCodegenTest {
     @Test
     void aListHeaderReadsItsItems() {
         Map<String, Object> view = responseHeaders("boolean", true);
-        assertEquals(List.of(true), only(only(view, "headers"), "arrays").get("booleans"));
+        assertEquals("self::parseBool('X-Value', trim($item))", only(only(view, "headers"), "arrays").get("itemExpression"));
         assertEquals(List.of(true), view.get("lists"));
     }
 
