@@ -36,17 +36,18 @@ public final class CSharpResponseHeader {
         return header.fieldType();
     }
 
-    public String itemType() {
-        return header.itemType();
-    }
-
     public int index() {
         return header.index();
     }
 
-    /** The variable that holds the text of one value: an item of a list, or the header itself. */
-    public String value() {
-        return header.isArray() ? "item" : "header" + header.index();
+    /** The expression that reads the one value of the header. */
+    public String scalarRead() {
+        return header.scalarRead();
+    }
+
+    /** The step that parses each trimmed item of a list, or nothing for a list of strings. */
+    public String itemSelect() {
+        return header.isString() ? "" : ".Select(item => " + header.itemRead() + ")";
     }
 
     /** The declared description, when there is one. */
@@ -80,11 +81,4 @@ public final class CSharpResponseHeader {
     public boolean valueReads() {
         return !header.isSetCookie() && !header.isArray();
     }
-
-
-
-
-
-
-
 }

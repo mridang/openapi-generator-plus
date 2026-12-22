@@ -292,4 +292,20 @@ class DecidedResponseHeadersTest {
         assertEquals(0, header.unless().getOrDefault("isArray", List.of()).size());
         assertEquals(1, header.unless().getOrDefault("isString", List.of()).size());
     }
+
+    @Test
+    void aValueIsReadFromItsTextByTheReadOfItsLanguage() {
+        CodegenOperation op = new CodegenOperation();
+        op.responses = new ArrayList<>(List.of(response(true,
+                scalar("X-Text", Kind.STRING), scalar("X-A'B", Kind.INTEGER), list("X-On", Kind.BOOLEAN))));
+        List<Header> headers = DecidedResponseHeaders.of(op, "Read", dialect(SetCookie.NONE)
+                        .reads(header -> "raw" + header.index(), "item",
+                                (header, text) -> header.kind() + "('" + header.wireLiteral() + "', " + text + ")"))
+                .withLiteralSpelling(text -> text.replace("'", "\\'"))
+                .headers();
+        assertEquals("raw0", headers.get(0).scalarRead());
+        assertEquals("item", headers.get(0).itemRead());
+        assertEquals("integer('X-A\\'B', raw1)", headers.get(1).scalarRead());
+        assertEquals("boolean('X-On', item)", headers.get(2).itemRead());
+    }
 }

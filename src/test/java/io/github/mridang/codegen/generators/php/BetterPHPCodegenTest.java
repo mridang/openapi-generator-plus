@@ -388,7 +388,7 @@ class BetterPHPCodegenTest {
     @Test
     void anIntegerHeaderIsParsedAndBringsItsParser() {
         Map<String, Object> view = responseHeaders("integer", false);
-        assertEquals(List.of(true), only(only(view, "headers"), "scalars").get("integers"));
+        assertEquals(List.of("self::parseInt('X-Value', 'integer', $raw)"), only(view, "headers").get("scalars"));
         assertEquals(List.of(true), view.get("integers"));
         assertEquals(List.of(true), view.get("parsing"));
         assertEquals(List.of(), view.get("lists"));
@@ -397,49 +397,49 @@ class BetterPHPCodegenTest {
     @Test
     void aListHeaderReadsItsItems() {
         Map<String, Object> view = responseHeaders("boolean", true);
-        assertEquals(List.of(true), only(only(view, "headers"), "arrays").get("booleans"));
+        assertEquals("bool", only(only(view, "headers"), "arrays").get("itemType"));
         assertEquals(List.of(true), view.get("lists"));
     }
 
-    private static Object itemExpressionOf(String kind) {
+    private static Object itemReadOf(String kind) {
         return java.util.Objects.requireNonNull(
-                only(only(responseHeaders(kind, true), "headers"), "arrays").get("itemExpression"));
+                only(only(responseHeaders(kind, true), "headers"), "arrays").get("itemRead"));
     }
 
     @Test
     void aTextListItemIsOnlyTrimmed() {
-        assertEquals("trim($item)", itemExpressionOf("string"));
+        assertEquals("trim($item)", itemReadOf("string"));
     }
 
     @Test
     void anIntegerListItemIsParsedWithItsKind() {
-        assertEquals("self::parseInt('X-Value', 'integer', trim($item))", itemExpressionOf("integer"));
+        assertEquals("self::parseInt('X-Value', 'integer', trim($item))", itemReadOf("integer"));
     }
 
     @Test
     void aLongListItemIsParsedWithItsKind() {
-        assertEquals("self::parseInt('X-Value', 'long', trim($item))", itemExpressionOf("long"));
+        assertEquals("self::parseInt('X-Value', 'long', trim($item))", itemReadOf("long"));
     }
 
     @Test
     void aNumberListItemIsParsedAsAFloat() {
-        assertEquals("self::parseFloat('X-Value', trim($item))", itemExpressionOf("number"));
+        assertEquals("self::parseFloat('X-Value', trim($item))", itemReadOf("number"));
     }
 
     @Test
     void aBooleanListItemIsParsed() {
-        assertEquals("self::parseBool('X-Value', trim($item))", itemExpressionOf("boolean"));
+        assertEquals("self::parseBool('X-Value', trim($item))", itemReadOf("boolean"));
     }
 
     @Test
     void aListItemWritesTheWireNameAsASingleQuotedLiteral() {
         assertEquals("self::parseBool('X-A\\'B&C', trim($item))",
-                only(only(responseHeaders("boolean", true, "X-A'B&C"), "headers"), "arrays").get("itemExpression"));
+                only(only(responseHeaders("boolean", true, "X-A'B&C"), "headers"), "arrays").get("itemRead"));
     }
 
     @Test
     void aDateTimeListItemIsParsed() {
-        assertEquals("self::parseDateTime('X-Value', trim($item))", itemExpressionOf("date-time"));
+        assertEquals("self::parseDateTime('X-Value', trim($item))", itemReadOf("date-time"));
     }
 
     @Test
@@ -1585,4 +1585,17 @@ class BetterPHPCodegenTest {
                                 .collect(java.util.stream.Collectors.joining("\n")));
             }
         }
-    }}
+    }
+
+    @Test
+    void aScalarHeaderIsParsedFromItsRawTextByTheHelperOfItsKind() {
+        for (Map.Entry<String, String> read : Map.of(
+                "long", "self::parseInt('X-Value', 'long', $raw)",
+                "number", "self::parseFloat('X-Value', $raw)",
+                "boolean", "self::parseBool('X-Value', $raw)",
+                "date-time", "self::parseDateTime('X-Value', $raw)").entrySet()) {
+            assertEquals(List.of(read.getValue()),
+                    only(responseHeaders(read.getKey(), false), "headers").get("scalars"));
+        }
+    }
+}

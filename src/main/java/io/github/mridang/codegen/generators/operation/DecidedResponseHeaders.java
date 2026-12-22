@@ -304,6 +304,7 @@ public final class DecidedResponseHeaders extends DecidedClient {
 
     /** One declared header, as the language writes it. */
     public static final class Header {
+        private final ResponseHeaderDialect dialect;
         private final int index;
         private final String wireName;
         private final String varName;
@@ -331,6 +332,7 @@ public final class DecidedResponseHeaders extends DecidedClient {
         Header(int index, CodegenProperty header, String description, String example,
                 ResponseHeaderDialect dialect) {
             CodegenProperty value = header.isArray && header.items != null ? header.items : header;
+            this.dialect = dialect;
             this.index = index;
             this.wireName = header.baseName;
             this.varName = header.name;
@@ -351,6 +353,16 @@ public final class DecidedResponseHeaders extends DecidedClient {
             this.description = dialect.description(description);
             this.hasDescription = !description.isEmpty();
             this.example = example;
+        }
+
+        /** The expression that reads the value of a header with one value: its text, or the parsed value. */
+        public String scalarRead() {
+            return dialect.read(this, false);
+        }
+
+        /** The expression that reads one item of a list header: its text, or the parsed value. */
+        public String itemRead() {
+            return dialect.read(this, true);
         }
 
         /** The example of the header as the language writes it in documentation. */

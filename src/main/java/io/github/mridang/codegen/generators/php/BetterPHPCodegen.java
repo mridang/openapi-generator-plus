@@ -2183,7 +2183,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                             };
                         })
                 .fields((item, list) -> list ? "array" : item)
-                .docTypes((item, list) -> list ? "list<" + item + ">" : item);
+                .docTypes((item, list) -> list ? "list<" + item + ">" : item)
+                .reads(header -> "$raw", "trim($item)", BetterPHPCodegen::headerRead);
     }
 
     /**
@@ -2195,14 +2196,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         for (final DecidedResponseHeaders.Header header : headers.headers()) {
             final boolean array = header.isArray();
             final boolean plain = !array && header.isString();
-            final Map<String, Object> read = new HashMap<>();
-            read.put("kind", header.kind());
-            read.put("itemType", header.itemType());
-            read.put("integers", OptionalBlock.when(header.isInteger() || header.isLong()));
-            read.put("doubles", OptionalBlock.when(header.isNumber()));
-            read.put("booleans", OptionalBlock.when(header.isBoolean()));
-            read.put("dateTimes", OptionalBlock.when(header.isDateTime()));
-            read.put("itemExpression", itemExpression(header));
             final Map<String, Object> row = new HashMap<>();
             row.put("varName", header.varName());
             row.put("wireLiteral", header.wireLiteral());
@@ -2212,8 +2205,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             row.put("descriptions", OptionalBlock.of(header.hasDescription() ? text.comment(header.description()) : null));
             row.put("examples", OptionalBlock.of(header.hasExample() ? text.comment(header.example()) : null));
             row.put("texts", OptionalBlock.when(plain));
-            row.put("scalars", OptionalBlock.of(!array && !plain ? read : null));
-            row.put("arrays", OptionalBlock.of(array ? read : null));
+            row.put("scalars", OptionalBlock.of(!array && !plain ? header.scalarRead() : null));
+            row.put("arrays", OptionalBlock.of(array
+                    ? Map.of("itemType", header.itemType(), "itemRead", header.itemRead()) : null));
             rows.add(row);
         }
         final Map<String, Object> out = new HashMap<>();
@@ -2227,36 +2221,16 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return out;
     }
 
-    /**
-     * The expression that reads one item of a list header inside the array mapper: the text is
-     * trimmed, and a number, boolean or date is parsed from the trimmed text by the class's helper.
-     * Empty when the item kind has none of these, which the template prints as it is.
-     * The wire name is escaped for a single-quoted literal.
-     *
-     * @param header the list header
-     * @return the expression, without the trailing comma
-     */
-    static String itemExpression(DecidedResponseHeaders.Header header) {
-        final String wire = header.wireLiteral();
-        final String kind = header.kind();
-        final StringBuilder out = new StringBuilder();
-        if (header.isString()) {
-            out.append("trim($item)");
-        }
+    /** The call of the class's helper that parses the text of one header value. */
+    private static String headerRead(final DecidedResponseHeaders.Header header, final String text) {
+        final String name = "'" + header.wireLiteral() + "', ";
         if (header.isInteger() || header.isLong()) {
-            out.append("self::parseInt('").append(wire).append("', '").append(kind)
-                    .append("', trim($item))");
+            return "self::parseInt(" + name + "'" + header.kind() + "', " + text + ")";
         }
         if (header.isNumber()) {
-            out.append("self::parseFloat('").append(wire).append("', trim($item))");
+            return "self::parseFloat(" + name + text + ")";
         }
-        if (header.isBoolean()) {
-            out.append("self::parseBool('").append(wire).append("', trim($item))");
-        }
-        if (header.isDateTime()) {
-            out.append("self::parseDateTime('").append(wire).append("', trim($item))");
-        }
-        return out.toString();
+        return (header.isBoolean() ? "self::parseBool(" : "self::parseDateTime(") + name + text + ")";
     }
 
     @Override

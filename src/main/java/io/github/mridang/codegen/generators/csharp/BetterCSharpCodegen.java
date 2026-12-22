@@ -2602,7 +2602,25 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                             };
                         })
                 .fields((item, list) -> list ? "List<" + item + ">" : item)
-                .fieldNames((wireName, varName) -> NamingConvention.PASCAL_CASE.apply(varName));
+                .fieldNames((wireName, varName) -> NamingConvention.PASCAL_CASE.apply(varName))
+                .reads(header -> "header" + header.index(), "item", this::headerRead);
+    }
+
+    /** The expression that parses one header value in the invariant culture, or raises the error that names its kind. */
+    private String headerRead(final io.github.mridang.codegen.generators.operation.DecidedResponseHeaders.Header header,
+            final String text) {
+        final String invalid = "throw Invalid(\"" + header.wireLiteral() + "\", \"" + header.kind() + "\", " + text + ")";
+        if (header.isBoolean()) {
+            return text + " switch { \"true\" => true, \"false\" => false, _ => " + invalid + " }";
+        }
+        if (header.isDateTime()) {
+            return packageName + ".ObjectSerializer.ParseDateTimeOrNull(" + text + ") ?? " + invalid;
+        }
+        final String parsed = "header" + header.index() + "Value";
+        return header.itemType() + ".TryParse(" + text + ", System.Globalization.NumberStyles."
+                + (header.isNumber() ? "Float" : "AllowLeadingSign")
+                + ", System.Globalization.CultureInfo.InvariantCulture, out " + header.itemType() + " " + parsed + ") ? "
+                + parsed + " : " + invalid;
     }
 
 

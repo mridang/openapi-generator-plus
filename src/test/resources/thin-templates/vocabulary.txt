@@ -76,7 +76,6 @@ collection securitySchemeDescriptions
 collection securitySchemeEnvVars
 collection accessors
 collection arguments
-collection booleans
 collection calls
 collection closings
 collection codedFields
@@ -1514,8 +1513,6 @@ collection voids
 collection args
 collection attributes
 collection auth
-collection dateTimes
-collection doubles
 collection phpHeaders.booleans
 collection phpHeaders.dateTimes
 collection phpHeaders.doubles

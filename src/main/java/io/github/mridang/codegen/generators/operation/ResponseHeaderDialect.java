@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.operation;
 
 import java.util.function.BinaryOperator;
+import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 
@@ -102,8 +103,24 @@ public final class ResponseHeaderDialect {
         String of(String item, boolean list);
     }
 
+    /** Writes the expression that reads one value which is more than the text of the header. */
+    @FunctionalInterface
+    public interface Reads {
+        /**
+         * Returns the expression that parses a value or raises the error of D168.
+         *
+         * @param header the header, for its kind, the type of one value, its name and its index
+         * @param text the expression that holds the text of the value
+         * @return the expression on one line
+         */
+        String of(DecidedResponseHeaders.Header header, String text);
+    }
+
     private final SetCookie setCookie;
     private final Values values;
+    private Function<DecidedResponseHeaders.Header, String> scalarText = header -> "";
+    private String itemText = "";
+    private Reads reads = (header, text) -> text;
     private Fields fields = (item, list) -> item;
     @Nullable
     private Fields docTypes;
@@ -130,6 +147,27 @@ public final class ResponseHeaderDialect {
     public ResponseHeaderDialect fields(Fields spelling) {
         this.fields = spelling;
         return this;
+    }
+
+    /**
+     * Sets the expressions that read a value.
+     *
+     * @param scalar the expression that holds the text of a header with one value
+     * @param item the expression that holds the text of one item of a list
+     * @param parsed the read of a value that is not a string, from its text
+     * @return this dialect
+     */
+    public ResponseHeaderDialect reads(
+            Function<DecidedResponseHeaders.Header, String> scalar, String item, Reads parsed) {
+        this.scalarText = scalar;
+        this.itemText = item;
+        this.reads = parsed;
+        return this;
+    }
+
+    String read(DecidedResponseHeaders.Header header, boolean item) {
+        final String text = item ? itemText : scalarText.apply(header);
+        return header.isString() ? text : reads.of(header, text);
     }
 
     /** Sets how the type of a field is spelled where it is documented or declared a second time. */
