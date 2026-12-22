@@ -46,6 +46,9 @@ import org.slf4j.Logger;
  * <p>Without an item schema, an array is the complete content of a JSON Lines or JSON text sequence
  * body, and its {@code items} is the schema of each item.
  *
+ * <p>A response that declares server-sent events and a JSON Lines or JSON text sequence type keeps
+ * the framing it declares first, because one stream method reads one of them.
+ *
  * <p>A request body is not streamed: a JSON Lines or JSON text sequence request body is bytes the
  * caller supplies, whatever schema or item schema it declares, and the rule says so in a warning.
  */
@@ -191,10 +194,39 @@ public final class StreamedMediaTypeRule implements CustomNormalizationRule {
         if (content == null) {
             return;
         }
+        keepOneFraming(content, logger);
         for (Map.Entry<String, MediaType> entry : content.entrySet()) {
             if (entry.getValue() != null) {
                 rewriteMediaType(openAPI, entry.getKey(), entry.getValue(), logger);
             }
+        }
+    }
+
+    /**
+     * Leaves a response one way to frame its stream (#766). A stream method reads server-sent events
+     * or a sequence of JSON values, not both, and asks for every media type its response declares, so
+     * a response that declares both keeps the one it declares first.
+     */
+    private static void keepOneFraming(Content content, Logger logger) {
+        String first = null;
+        final List<String> dropped = new ArrayList<>();
+        for (String mediaType : content.keySet()) {
+            final String base = baseType(mediaType);
+            final boolean sse = SSE.equals(base);
+            if (!sse && !isJsonLines(base) && !isJsonSeq(base)) {
+                continue;
+            }
+            final String framing = sse ? "events" : "values";
+            if (first == null) {
+                first = framing;
+            } else if (!first.equals(framing)) {
+                dropped.add(mediaType);
+            }
+        }
+        for (String mediaType : dropped) {
+            content.remove(mediaType);
+            logger.warn("Spec warning: a response offers server-sent events and a sequence of JSON values;"
+                    + " the stream is read in the framing declared first, and {} is not requested.", mediaType);
         }
     }
 

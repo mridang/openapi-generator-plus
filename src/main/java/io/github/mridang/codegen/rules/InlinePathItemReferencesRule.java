@@ -15,7 +15,8 @@ import org.slf4j.Logger;
 /**
  * Inlines a path whose item is a {@code $ref} (into {@code #/components/pathItems/...} or
  * {@code #/paths/...}) into the referencing path: operations, parameters and servers come from
- * the target and the referencing item's own fields win. An {@code operationId} already used by
+ * the target and the referencing item's own fields win. A target that is itself a reference is
+ * followed to the path item at the end of the chain. An {@code operationId} already used by
  * an earlier path is dropped from the copy, so the stock generated id applies and the document
  * keeps unique ids; a warning says so.
  */
@@ -40,14 +41,10 @@ public class InlinePathItemReferencesRule implements CustomNormalizationRule {
             if (item == null || item.get$ref() == null) {
                 continue;
             }
-            final PathItem target = resolve(openAPI, item.get$ref());
-            if (target == null) {
+            final PathItem copy = flatten(openAPI, item.get$ref(), new HashSet<>(), logger);
+            if (copy == null) {
                 logger.warn("Path {} references {}, which is not a path item; it is skipped.",
                         entry.getKey(), item.get$ref());
-                continue;
-            }
-            final PathItem copy = copy(target, logger);
-            if (copy == null) {
                 continue;
             }
             for (Operation operation : copy.readOperations()) {
@@ -79,8 +76,29 @@ public class InlinePathItemReferencesRule implements CustomNormalizationRule {
         }
     }
 
+    /**
+     * A copy of the path item a reference names. A path item that is itself a reference is completed
+     * with the one it refers to, hop by hop, and the fields of the nearer one win (#741). Returns
+     * null when the chain names no path item or comes back to itself.
+     */
     @Nullable
-    private static PathItem resolve(OpenAPI openAPI, String ref) {
+    private static PathItem flatten(OpenAPI openAPI, String ref, Set<String> seen, Logger logger) {
+        final PathItem target = seen.add(ref) ? lookup(openAPI, ref) : null;
+        final PathItem copy = target == null ? null : copy(target, logger);
+        if (copy == null || copy.get$ref() == null) {
+            return copy;
+        }
+        final PathItem next = flatten(openAPI, copy.get$ref(), seen, logger);
+        if (next == null) {
+            return null;
+        }
+        merge(copy, next);
+        copy.set$ref(null);
+        return copy;
+    }
+
+    @Nullable
+    private static PathItem lookup(OpenAPI openAPI, String ref) {
         if (ref.startsWith(PATH_ITEMS)) {
             final String name = ref.substring(PATH_ITEMS.length());
             return openAPI.getComponents() == null || openAPI.getComponents().getPathItems() == null
@@ -89,8 +107,7 @@ public class InlinePathItemReferencesRule implements CustomNormalizationRule {
         }
         if (ref.startsWith(PATHS) && openAPI.getPaths() != null) {
             final String path = ref.substring(PATHS.length()).replace("~1", "/").replace("~0", "~");
-            final PathItem target = openAPI.getPaths().get("/" + (path.startsWith("/") ? path.substring(1) : path));
-            return target == null || target.get$ref() != null ? null : target;
+            return openAPI.getPaths().get("/" + (path.startsWith("/") ? path.substring(1) : path));
         }
         return null;
     }

@@ -49,6 +49,30 @@ class DropStructuredEnumRuleTest extends BaseRuleTest<DropStructuredEnumRule> {
     }
 
     @Test
+    @DisplayName("an enum of values of different types is dropped, with the type the first value gave it")
+    void mixedScalarEnumIsDropped() {
+        for (final String version : VERSIONS) {
+            final Schema<?> schema = property(version, "{enum: [1, a, true]}");
+            assertNull(schema.getEnum());
+            assertNull(schema.getType());
+            assertNull(schema.getTypes());
+        }
+        final Schema<?> union = property("3.1.0", "{type: [string, integer], enum: [1, a]}");
+        assertNull(union.getEnum());
+        assertEquals(java.util.Set.of("string", "integer"), union.getTypes());
+    }
+
+    @Test
+    @DisplayName("an enum of one kind, with or without a null, and a string enum of unquoted values are kept")
+    void oneKindAndStringEnumsAreKept() {
+        for (final String version : VERSIONS) {
+            assertEquals(3, property(version, "{enum: [1, 2, 3]}").getEnum().size());
+            assertEquals(3, property(version, "{type: string, enum: [1.0, yes, beta]}").getEnum().size());
+        }
+        assertEquals(3, property("3.1.0", "{type: [string, 'null'], enum: [a, b, null]}").getEnum().size());
+    }
+
+    @Test
     @DisplayName("a schema without an enum is untouched")
     void noEnum() {
         assertNull(property("3.0.3", "{type: object}").getEnum());
