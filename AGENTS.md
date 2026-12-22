@@ -53,13 +53,13 @@ Rules for the pages: keep tables in the language page and the types page only, o
 
 **The fixture cannot leak.** The petstore vocabulary reads as correct in that one output and wrong everywhere else. `FixtureVocabularyLeakTest` generates every SDK from a second spec that shares no vocabulary and fails on any fixture identifier. When it reports a word you think is legitimate, prove that it comes from the spec under generation before adding it to the allow-list.
 
-**Integration tests run in Docker.** The specs for generated clients run inside containers; use `etc/ci-local.sh` (see Commands) and save long Maven output to a file before reading it.
+**Integration tests run in Docker.** The specs for generated clients run inside containers; use `etc/ci-local.sh` (see Commands) and save long Gradle output to a file before reading it.
 
 ## Working method
 
 The twelve SDKs must be perfectly harmonised: the same public API shape, wire bytes, accepted and rejected inputs and errors, differing only by genuine language idiom. These rules hold for every session and every agent, however the work starts:
 
-- **Fix in direct batches.** Fix 15 to 20 items at a time, grouped by bug class: edit the templates and codegen, regenerate with `etc/ci-local.sh mvn -B test`, make one commit per batch, push, and let CI decide. Start with the simple items and leave the cross-language ones (`objectserializer`, `defaultapiclient`, the auth classes) for last. Every fix needs a test or a golden that fails without it. A change found in one language is applied to all twelve; it is never fixed in one alone.
+- **Fix in direct batches.** Fix 15 to 20 items at a time, grouped by bug class: edit the templates and codegen, regenerate with `etc/ci-local.sh gradle test`, make one commit per batch, push, and let CI decide. Start with the simple items and leave the cross-language ones (`objectserializer`, `defaultapiclient`, the auth classes) for last. Every fix needs a test or a golden that fails without it. A change found in one language is applied to all twelve; it is never fixed in one alone.
 - **Never stop on a promise.** A turn ends on a finished result, a real blocker or a question, never on "starting now": the tool call goes in the same turn. Work in rounds of 30 to 50 edits, then run the touched languages' specs once (`etc/ci-local.sh check <Lang...>`, about 2 minutes each) and push once; CI takes about 30 minutes, so do not wait for it between rounds.
 - **Review before the PR leaves draft.** After every few batches, run one independent review of the cumulative diff, with the `idiom-<lang>` agents (`.claude/agents`) for the languages touched. Harmonised means the same capabilities and behaviour, expressed the way that language's developers expect, never a pattern bolted on from another language.
 - **Green before it lands.** `etc/ci-local.sh` is the one definition of green (CI runs the same steps). `.claude/hooks/commit-guard.sh` refuses commit messages with a trailer or attribution line. No local check is required before a push: CI is the only test.
@@ -85,15 +85,16 @@ The desktop app reads hooks and agents from the main checkout's `.claude/`, so a
 The toolchain is managed by devbox, so commands run through it:
 
 ```bash
-devbox run -- mvn verify
+devbox run -- ./gradlew verify
 ```
 
 If `devbox run` fails in your environment, set `JAVA_HOME` to the devbox JDK and put
 `.devbox/nix/profile/default/bin` on `PATH` instead.
 
-- Regenerate the goldens: `mvn test -Dtest='Generate*ClientTest,FixtureVocabularyLeakTest' -DforkCount=0 -Djacoco.skip=true -DfailIfNoTests=false`
-- One language end to end: `mvn verify -Dgroups=<lang>` (`java`, `kotlin`, `csharp`, `php`, `python`, `ruby`, `node`, `dart`, `go`, `rust`, `swift`, `elixir`)
-- Everything: `mvn verify`
+- Regenerate the goldens: `./gradlew test --tests 'Generate*ClientTest' --tests FixtureVocabularyLeakTest`
+- One language end to end: `./gradlew verify -Pgroups=<lang>` (`java`, `kotlin`, `csharp`, `php`, `python`, `ruby`, `node`, `dart`, `go`, `rust`, `swift`, `elixir`)
+- Everything: `./gradlew verify`. The integration specs run only here and in `integrationTest`, because they need Docker; `./gradlew build` and `./gradlew check` run the linters and the unit tests.
+- One class: `./gradlew test --tests <Class>` or `./gradlew integrationTest --tests <Spec>`. A `-D` option on the command line reaches the test JVM.
 - Refactor loop (raw generator output must not change; formatter-written files are not compared). One baseline: from the current HEAD, run `SNAPSHOT_DIR=<baseline-root> etc/benchmarks/run.sh <spec> snapshot` for each spec. One self-check: the same run into a second directory, `<self-check-root>`, which must differ from the baseline root; `etc/benchmarks/snapshot-diff.sh <baseline-root> <self-check-root> <lang...>` must print no differences before the baseline is trusted. Then after each change, snapshot one language into a new directory with `SNAPSHOT_DIR=<new-root> LANGUAGES=<lang> etc/benchmarks/run.sh <spec> snapshot`, and run `etc/benchmarks/snapshot-diff.sh <baseline-root> <new-root> <lang>` (pass the languages explicitly), which must print no differences. A snapshot directory is never overwritten: use a new root each time. A crash in both trees with the same error is reported and not a difference; exit 2 means nothing was compared. `etc/benchmarks/snapshot-diff.test.sh` runs in `etc/ci-local.sh check`. See `etc/benchmarks/README.md`.
 
 **Never pipe a build into `tail`.** Save it to a file and grep the file — a failure

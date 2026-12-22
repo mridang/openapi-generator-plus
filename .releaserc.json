@@ -2,10 +2,11 @@
   "plugins": [
     "@semantic-release/commit-analyzer",
     "@semantic-release/release-notes-generator",
+    "gradle-semantic-release-plugin",
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "mvn --batch-mode --show-version dependency:go-offline"
+        "prepareCmd": "./gradlew assemble"
       }
     ],
     [
@@ -26,17 +27,8 @@
         "failComment": false,
         "assets": [
           {
-            "path": "target/*.jar"
+            "path": "build/libs/*.jar"
           }
-        ]
-      }
-    ],
-    [
-      "semantic-release-maven",
-      {
-        "serverId": "central",
-        "profiles": [
-          "deployment"
         ]
       }
     ],
@@ -45,7 +37,7 @@
       {
         "message": "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}",
         "assets": [
-          "pom.xml"
+          "gradle.properties"
         ]
       }
     ]

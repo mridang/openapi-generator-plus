@@ -1,6 +1,6 @@
 # OpenAPI 3.1 and 3.2 design (issues #96, #49 and #50)
 
-Status: proposal for owner review. Nothing here is built. Written against the worktree `feat/ogen-designs` with OpenAPI Generator 7.22.0 and swagger-parser 2.1.38 (the versions in `pom.xml`; their sources jars were read). "Verified in <file>" means the file was read for this document; "run" means I generated SDKs from a small inline 3.1 spec (and a 3.2 spec) with the shipped generators and read the output (scratch files only, nothing in the repository was changed); "not verified" means neither. The root has no `CLAUDE.md`; the rules are in `AGENTS.md` and `src/main/java/io/github/mridang/codegen/generators/AGENTS.md`, both read.
+Status: proposal for owner review. Nothing here is built. Written against the worktree `feat/ogen-designs` with OpenAPI Generator 7.22.0 and swagger-parser 2.1.38 (the versions in `build.gradle`; their sources jars were read). "Verified in <file>" means the file was read for this document; "run" means I generated SDKs from a small inline 3.1 spec (and a 3.2 spec) with the shipped generators and read the output (scratch files only, nothing in the repository was changed); "not verified" means neither. The root has no `CLAUDE.md`; the rules are in `AGENTS.md` and `src/main/java/io/github/mridang/codegen/generators/AGENTS.md`, both read.
 
 ## 1. Goal
 
