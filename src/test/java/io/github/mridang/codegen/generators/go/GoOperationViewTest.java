@@ -84,6 +84,14 @@ class GoOperationViewTest {
   }
 
   @Test
+  void thePagingMethodIsDescribedByTheSummaryOrByWhatItDoes() {
+    op.operationId = "listPets";
+    assertEquals("lists listPets one page at a time", view().pageSummary());
+    op.summary = "Gets";
+    assertEquals("Gets", view().pageSummary());
+  }
+
+  @Test
   void commentsAreThereOnlyForTextThatIs() {
     assertEquals(List.of(), view().summaries());
     assertEquals(List.of(), view().notesComments());
@@ -292,6 +300,7 @@ class GoOperationViewTest {
       boolean modelBody) {
     final org.openapitools.codegen.CodegenOperation operation = new org.openapitools.codegen.CodegenOperation();
     operation.returnType = returns;
+    operation.operationId = "ping";
     operation.vendorExtensions.put("op", decisions);
     if (modelBody) {
       operation.bodyParam = new CodegenParameter();
@@ -505,7 +514,7 @@ class GoOperationViewTest {
     assertThat(open.when().getOrDefault("clientAuth", java.util.List.of())).isEmpty();
     assertThat(open.fixedContentTypes()).containsExactly("application/json");
     assertThat(open.when().getOrDefault("chosenContentTypes", java.util.List.of())).isEmpty();
-    assertThat(open.when().getOrDefault("unsummarised", java.util.List.of())).hasSize(1);
+    assertThat(open.pageSummary()).isEqualTo("lists ping one page at a time");
     final GoOperationView chosen = decidedBy(java.util.Map.of(), null, true);
     assertThat(chosen.when().getOrDefault("noAuth", java.util.List.of())).isEmpty();
     assertThat(chosen.when().getOrDefault("clientAuth", java.util.List.of())).hasSize(1);

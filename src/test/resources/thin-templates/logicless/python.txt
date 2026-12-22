@@ -239,6 +239,7 @@ loop pyOperations
 loop pySdk.firstGroups
 loop pySdk.firstSchemes
 loop pySdk.groups
+loop pySdk.httpSigningExports
 loop pySdk.modelExports
 loop pySdk.recursionLimits
 loop pySdk.roundTripNames

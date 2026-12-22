@@ -57,20 +57,16 @@ final class JavaSchemeView {
     }
 
     /**
-     * The text of the {@code @param} line of one credential, with its spec text escaped as the template did.
+     * The text of the {@code @param} line of one credential, with its spec text as the template printed it.
      *
      * @param name the name of the credential
      * @param environmentName the environment variable that fills it when it is null, or null for none
      * @return the description of the credential
      */
     static String credentialDoc(@Nullable Object name, @Nullable Object environmentName) {
-        final String base = "the " + escaped(name) + " credential";
+        final String base = "the " + name + " credential";
         return environmentName == null ? base : base + "; when {@code null} it is read from the {@code "
-                + escaped(environmentName) + "} environment variable";
-    }
-
-    private static String escaped(@Nullable Object value) {
-        return com.samskivert.mustache.Escapers.HTML.escape(String.valueOf(value));
+                + environmentName + "} environment variable";
     }
 
     /**

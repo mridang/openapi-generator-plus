@@ -294,8 +294,8 @@ class PythonSdkViewTest {
         assertEquals("", view.typecheckTestsText());
         data.put("generateTests", true);
         assertEquals(" test/ $(if $(shell find spec -name '*.py' -print -quit 2>/dev/null),spec/)", view.typecheckTestsText());
-        assertEquals("", view.httpSigningExportLine());
+        assertEquals(List.of(), view.httpSigningExports());
         data.put("hasHttpSignatureMethods", true);
-        assertEquals("'HttpSigningConfiguration',\n    ", view.httpSigningExportLine());
+        assertEquals(List.of(true), view.httpSigningExports());
     }
 }

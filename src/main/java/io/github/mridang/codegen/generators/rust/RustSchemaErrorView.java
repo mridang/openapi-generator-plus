@@ -29,12 +29,11 @@ public final class RustSchemaErrorView {
 
 
     /**
-     * The expression that turns the status error into the parent error this schema is reached through:
-     * the status error itself for the API parent, a family parent's conversion, or a conversion through
-     * the family error for a parent under a family. Empty when no flag is set.
+     * The one-line expression that turns the status error into the parent error this schema is reached
+     * through: the status error itself for the API parent, the conversion of a family parent, or the
+     * method chain that goes through the family error of a parent under a family.
      */
     public String statusErrorConversion() {
-        final String parent = RustTexts.text(schema.get("parentClassName"));
         final StringBuilder expression = new StringBuilder();
         if (flag("parentIsApi")) {
             expression.append("Some(base.clone())");
@@ -46,14 +45,19 @@ public final class RustSchemaErrorView {
             expression.append("ServerException::try_from(base.clone()).ok()");
         }
         if (flag("parentUnderClient")) {
-            expression.append("ClientException::try_from(base.clone())\n            .ok()\n")
-                    .append("            .and_then(|client_error| ").append(parent).append("::try_from(client_error).ok())");
+            expression.append(familyChain("Client", "client_error"));
         }
         if (flag("parentUnderServer")) {
-            expression.append("ServerException::try_from(base.clone())\n            .ok()\n")
-                    .append("            .and_then(|server_error| ").append(parent).append("::try_from(server_error).ok())");
+            expression.append(familyChain("Server", "server_error"));
         }
         return expression.toString();
+    }
+
+    private String familyChain(String family, String binding) {
+        final String parent = com.samskivert.mustache.Escapers.HTML.escape(
+                java.util.Objects.toString(schema.get("parentClassName"), ""));
+        return family + "Exception::try_from(base.clone())\n            .ok()\n            .and_then(|" + binding
+                + "| " + parent + "::try_from(" + binding + ").ok())";
     }
 
     private boolean flag(String name) {

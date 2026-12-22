@@ -18,12 +18,12 @@
 {{#vendorExtensions.swiftView.when.offsetPaging}}
     /// The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is the offset of the first item,
     /// and each page after one is requested at the offset past the items it received. The list ends on an empty
-    /// page{{#vendorExtensions.swiftView.when.hasMores}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.swiftView.when.hasMores}}.
+    /// page{{{vendorExtensions.swiftView.hasMoreClause}}}.
 {{/vendorExtensions.swiftView.when.offsetPaging}}
 {{#vendorExtensions.swiftView.when.numberPaging}}
     /// The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is the page number of the first
     /// request, and each page after one is requested with the next page number. The list ends on an empty
-    /// page{{#vendorExtensions.swiftView.when.hasMores}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.swiftView.when.hasMores}}.
+    /// page{{{vendorExtensions.swiftView.hasMoreClause}}}.
 {{/vendorExtensions.swiftView.when.numberPaging}}
 {{#vendorExtensions.swiftView.when.linkPaging}}
     /// The page after each one is the `rel="next"` link of its `Link` header, followed only within

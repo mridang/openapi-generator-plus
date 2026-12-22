@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
@@ -71,6 +72,8 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     @Nullable private String discoveredIssuer;
     /** The nonce of the last authorization URL built, until the code exchange uses it. */
     private final AtomicReference<String> pendingNonce = new AtomicReference<>();
+    /* Held across the discovery GET, so a parked virtual thread is not pinned to a carrier. */
+    private final ReentrantLock lock = new ReentrantLock();
 
     /**
      * Create a new OpenID Connect authenticator from a client secret held as a {@link {{secretTypeName}}}.
@@ -112,81 +115,91 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     }
 
     @Override
-    public synchronized void setApiClient(ApiClient apiClient) {
-        this.apiClient = apiClient;
-        this.clock = apiClient == null ? new SystemClock() : apiClient.clock();
+    public void setApiClient(ApiClient apiClient) {
+        lock.lock();
+        try {
+            this.apiClient = apiClient;
+            this.clock = apiClient == null ? new SystemClock() : apiClient.clock();
+        } finally {
+            lock.unlock();
+        }
     }
 
-    private synchronized OAuth2AuthorizationCodeAuthenticator getDelegate() {
-        if (delegate != null && clock.instant().isBefore(discoveryExpiry)) {
-            return delegate;
-        }
-        if (apiClient == null) {
-            throw new IllegalStateException(
-                    "ApiClient has not been injected. "
-                            + "Ensure the {{clientClassName}} constructor calls setApiClient() "
-                            + "on HttpAwareAuthenticator before making API requests.");
-        }
-        /* Discovery is an HTTP call like any other: a transport failure
-         * propagates unchanged as NetworkException / NetworkTimeoutException. */
-        if (!isSecureOrLoopback(openIdConnectUrl)) {
-            throw new IllegalArgumentException("OIDC discovery URL must use https");
-        }
-        Map<String, String> headers = new HashMap<>();
-        headers.put("Accept", "application/json");
-        /* The identity provider is a different origin: the transport's default
-         * headers, which may hold the API credentials, stay off this request. */
-        ApiHttpResponse response = apiClient.sendRequest(
-                "GET", openIdConnectUrl, headers, null, false, true);
-        /* Guard the HTTP status before parsing: a 5xx/4xx discovery
-         * response is typically an HTML/text error page, which would
-         * otherwise surface as a confusing "invalid JSON" error instead
-         * of the real "discovery failed" condition. */
-        if (response.statusCode() < 200 || response.statusCode() >= 300) {
-            throw ApiException.fromResponse(
-                    "GET", openIdConnectUrl, response.statusCode(), response.headers(), response.body());
-        }
-        JsonNode discovery;
+    private OAuth2AuthorizationCodeAuthenticator getDelegate() {
+        lock.lock();
         try {
-            discovery = new ObjectMapper().readTree(response.body());
-        } catch (IOException e) {
-            throw new SerializationException(
-                    "OIDC discovery document is not valid JSON: " + e.getMessage(), e);
+            if (delegate != null && clock.instant().isBefore(discoveryExpiry)) {
+                return delegate;
+            }
+            if (apiClient == null) {
+                throw new IllegalStateException(
+                        "ApiClient has not been injected. "
+                                + "Ensure the {{clientClassName}} constructor calls setApiClient() "
+                                + "on HttpAwareAuthenticator before making API requests.");
+            }
+            /* Discovery is an HTTP call like any other: a transport failure
+             * propagates unchanged as NetworkException / NetworkTimeoutException. */
+            if (!isSecureOrLoopback(openIdConnectUrl)) {
+                throw new IllegalArgumentException("OIDC discovery URL must use https");
+            }
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Accept", "application/json");
+            /* The identity provider is a different origin: the transport's default
+             * headers, which may hold the API credentials, stay off this request. */
+            ApiHttpResponse response = apiClient.sendRequest(
+                    "GET", openIdConnectUrl, headers, null, false, true);
+            /* Guard the HTTP status before parsing: a 5xx/4xx discovery
+             * response is typically an HTML/text error page, which would
+             * otherwise surface as a confusing "invalid JSON" error instead
+             * of the real "discovery failed" condition. */
+            if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                throw ApiException.fromResponse(
+                        "GET", openIdConnectUrl, response.statusCode(), response.headers(), response.body());
+            }
+            JsonNode discovery;
+            try {
+                discovery = new ObjectMapper().readTree(response.body());
+            } catch (IOException e) {
+                throw new SerializationException(
+                        "OIDC discovery document is not valid JSON: " + e.getMessage(), e);
+            }
+            if (discovery == null || !discovery.isObject()) {
+                throw new SerializationException(
+                        "OIDC discovery document is not a JSON object");
+            }
+            requireMatchingIssuer(discovery);
+            String authorizationEndpoint = requireEndpoint(discovery, "authorization_endpoint");
+            String tokenEndpoint         = requireEndpoint(discovery, "token_endpoint");
+            /* The session (tokens and the exchanged flag) lives in the token
+             * manager, which outlives discovery: a document that names the same
+             * endpoints keeps the delegate, and one that names new endpoints gets
+             * a delegate built around the previous token manager, so a refresh of
+             * the discovery cache never discards the code exchange. */
+            String endpoints = authorizationEndpoint + "\n" + tokenEndpoint;
+            OAuth2AuthorizationCodeAuthenticator current = delegate;
+            if (current == null) {
+                current = new OAuth2AuthorizationCodeAuthenticator(
+                        host, clientId, clientSecret.expose(), authorizationEndpoint,
+                        tokenEndpoint, redirectUri, scopes);
+            } else if (!endpoints.equals(discoveredEndpoints)) {
+                OAuth2AuthorizationCodeAuthenticator previous = current;
+                current = new OAuth2AuthorizationCodeAuthenticator(
+                        host, clientId, clientSecret.expose(), authorizationEndpoint,
+                        tokenEndpoint, redirectUri, scopes, previous.tokenManager());
+                /* A PKCE verifier issued with an authorization URL must still be
+                 * there when the code comes back after a rediscovery. */
+                current.adoptPkceVerifierFrom(previous);
+            }
+            delegate = current;
+            discoveredEndpoints = endpoints;
+            JsonNode issuer = discovery.get("issuer");
+            discoveredIssuer = issuer != null && issuer.isTextual() ? issuer.asText() : null;
+            current.setApiClient(apiClient);
+            discoveryExpiry = clock.instant().plusSeconds(parseMaxAge(response.headers()));
+            return current;
+        } finally {
+            lock.unlock();
         }
-        if (discovery == null || !discovery.isObject()) {
-            throw new SerializationException(
-                    "OIDC discovery document is not a JSON object");
-        }
-        requireMatchingIssuer(discovery);
-        String authorizationEndpoint = requireEndpoint(discovery, "authorization_endpoint");
-        String tokenEndpoint         = requireEndpoint(discovery, "token_endpoint");
-        /* The session (tokens and the exchanged flag) lives in the token
-         * manager, which outlives discovery: a document that names the same
-         * endpoints keeps the delegate, and one that names new endpoints gets
-         * a delegate built around the previous token manager, so a refresh of
-         * the discovery cache never discards the code exchange. */
-        String endpoints = authorizationEndpoint + "\n" + tokenEndpoint;
-        OAuth2AuthorizationCodeAuthenticator current = delegate;
-        if (current == null) {
-            current = new OAuth2AuthorizationCodeAuthenticator(
-                    host, clientId, clientSecret.expose(), authorizationEndpoint,
-                    tokenEndpoint, redirectUri, scopes);
-        } else if (!endpoints.equals(discoveredEndpoints)) {
-            OAuth2AuthorizationCodeAuthenticator previous = current;
-            current = new OAuth2AuthorizationCodeAuthenticator(
-                    host, clientId, clientSecret.expose(), authorizationEndpoint,
-                    tokenEndpoint, redirectUri, scopes, previous.tokenManager());
-            /* A PKCE verifier issued with an authorization URL must still be
-             * there when the code comes back after a rediscovery. */
-            current.adoptPkceVerifierFrom(previous);
-        }
-        delegate = current;
-        discoveredEndpoints = endpoints;
-        JsonNode issuer = discovery.get("issuer");
-        discoveredIssuer = issuer != null && issuer.isTextual() ? issuer.asText() : null;
-        current.setApiClient(apiClient);
-        discoveryExpiry = clock.instant().plusSeconds(parseMaxAge(response.headers()));
-        return current;
     }
 
     /**
@@ -311,8 +324,11 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
         OAuth2AuthorizationCodeAuthenticator current = getDelegate();
         String nonce = pendingNonce.getAndSet(null);
         String issuer;
-        synchronized (this) {
+        lock.lock();
+        try {
             issuer = discoveredIssuer;
+        } finally {
+            lock.unlock();
         }
         current.exchangeCode(code, idToken -> validateIdToken(idToken, nonce, issuer));
     }
@@ -403,9 +419,14 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
      * discovery there is no token to drop.
      */
     @Override
-    public synchronized void invalidateAccessToken() {
-        if (delegate != null) {
-            delegate.invalidateAccessToken();
+    public void invalidateAccessToken() {
+        lock.lock();
+        try {
+            if (delegate != null) {
+                delegate.invalidateAccessToken();
+            }
+        } finally {
+            lock.unlock();
         }
     }
 

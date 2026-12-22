@@ -138,6 +138,9 @@ template elixir/trace_context_util.mustache
 template elixir/transport_options.mustache
 template elixir/usage_statements.mustache
 template elixir/value_serializer.mustache
+loop elixirView.appsTestsDirectories
+loop elixirView.testsDirectories
+loop exRows
 loop secretImports
 loop checks
 loop constructorParams
@@ -206,7 +209,6 @@ loop exDeclared
 loop exDefaults
 loop exDeprecations
 loop exDescriptionDocs
-loop exDescriptionLines
 loop exDescriptions
 loop exDeviceTests
 loop exDocs
@@ -262,6 +264,8 @@ loop vendorExtensions.ex
 loop vendorExtensions.ex.binaryBodies
 loop vendorExtensions.ex.bodyParameters
 loop vendorExtensions.ex.contentTypeChoices
+loop vendorExtensions.ex.emptyErrorMaps
+loop vendorExtensions.ex.errorModules
 loop vendorExtensions.ex.errorResponses
 loop vendorExtensions.ex.exNamedExamples
 loop vendorExtensions.ex.exOpExposedExtensions
