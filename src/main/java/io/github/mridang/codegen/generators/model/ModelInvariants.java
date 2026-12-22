@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.model;
 
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Boxing;
+import io.github.mridang.codegen.generators.files.GenerationPool;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -26,23 +27,28 @@ public final class ModelInvariants {
     public static List<String> violations(ModelGraph graph, ModelDecisions decisions, ModelDescriptor d) {
         List<String> out = new ArrayList<>();
         checkReferences(graph, out);
-        for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
-            ModelId id = e.getKey();
-            Model m = e.getValue();
-            checkName(id, decisions.typeName(id), "type", d, out);
-            checkName(id, decisions.fileName(id), "file", d, out);
-            if (m instanceof ObjectModel) {
-                checkObject(graph, decisions, d, (ObjectModel) m, out);
-            } else if (m instanceof EnumModel) {
-                checkEnum(decisions, d, (EnumModel) m, out);
-            } else if (m instanceof UnionModel) {
-                checkUnion(decisions, d, (UnionModel) m, out);
-            }
-            checkCapabilities(decisions, d, m, out);
-        }
+        GenerationPool.shared().map(new ArrayList<>(graph.models().entrySet()),
+                e -> ofModel(graph, decisions, d, e.getKey(), e.getValue())).forEach(out::addAll);
         checkUniqueTypeNames(graph, decisions, d, out);
         checkBoxing(graph, decisions, d, out);
         return out;
+    }
+
+    /** The violations of one model by itself, in the order the checks run. */
+    private static List<String> ofModel(ModelGraph graph, ModelDecisions decisions, ModelDescriptor d, ModelId id,
+            Model m) {
+        List<String> found = new ArrayList<>();
+        checkName(id, decisions.typeName(id), "type", d, found);
+        checkName(id, decisions.fileName(id), "file", d, found);
+        if (m instanceof ObjectModel) {
+            checkObject(graph, decisions, d, (ObjectModel) m, found);
+        } else if (m instanceof EnumModel) {
+            checkEnum(decisions, d, (EnumModel) m, found);
+        } else if (m instanceof UnionModel) {
+            checkUnion(decisions, d, (UnionModel) m, found);
+        }
+        checkCapabilities(decisions, d, m, found);
+        return found;
     }
 
     /** Throws when any invariant is violated, naming the first violations. */

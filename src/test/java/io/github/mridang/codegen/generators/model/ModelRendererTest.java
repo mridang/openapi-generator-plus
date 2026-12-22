@@ -395,6 +395,39 @@ class ModelRendererTest {
     }
 
     @Test
+    void aDocumentLargerThanOnePartRendersEachModelInCanonicalOrder() {
+        Model[] models = new Model[1300];
+        for (int i = 0; i < models.length; i++) {
+            models[i] = object("Model" + (models.length - i), field("id", STRING, Presence.REQUIRED, null));
+        }
+        ModelGraph g = graph(models);
+        Map<ModelId, DecidedModel> out = ModelRenderer.render(g, ModelDecisions.decide(g, java()), java());
+        assertEquals(new ArrayList<>(g.models().keySet()), new ArrayList<>(out.keySet()));
+        out.forEach((id, view) -> {
+            assertEquals(id, view.id());
+            assertEquals(id.key(), view.typeName());
+            assertEquals(1, view.fields().size());
+        });
+    }
+
+    @Test
+    void everyDiscriminatedUnionOfADocumentNamesTheFilesOfItsOwnVariants() {
+        UnionModel pet = new UnionModel(ModelId.of("Pet"), null, Arrays.asList(
+                new Model.Variant("Dog", "dog", new TypeNode.Ref(ModelId.of("Dog")))), "kind", false,
+                Map.of("dog", ModelId.of("Dog")));
+        UnionModel car = new UnionModel(ModelId.of("Vehicle"), null, Arrays.asList(
+                new Model.Variant("Car", "car", new TypeNode.Ref(ModelId.of("Car")))), "kind", false,
+                Map.of("car", ModelId.of("Car")));
+        ModelGraph g = graph(object("Dog"), object("Car"), pet, car);
+        Map<ModelId, DecidedModel> out = ModelRenderer.render(g, ModelDecisions.decide(g, java()), java());
+        for (String[] pair : new String[][] {{"Pet", "Dog"}, {"Vehicle", "Car"}}) {
+            assertEquals(java.util.Objects.requireNonNull(out.get(ModelId.of(pair[1]))).fileName(),
+                    java.util.Objects.requireNonNull(out.get(ModelId.of(pair[0])))
+                            .discriminatorMapping().get(0).fileName());
+        }
+    }
+
+    @Test
     void aFieldCarriesTheShapeOfItsValueDownToTheItemsAndTheirNullability() {
         ObjectModel box = object("Box",
                 field("rows", new TypeNode.ListOf(new TypeNode.ListOf(new TypeNode.Ref(ModelId.of("Cat")), false),

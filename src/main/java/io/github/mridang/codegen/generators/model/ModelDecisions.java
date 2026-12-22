@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.model;
 
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.files.GenerationPool;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -138,50 +139,15 @@ public final class ModelDecisions {
         Map<ModelId, List<String>> fieldNames = new HashMap<>();
         Map<ModelId, List<String>> memberNames = new HashMap<>();
         Map<ModelId, List<String>> variantNames = new HashMap<>();
-        for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
-            ModelId id = e.getKey();
-            Model m = e.getValue();
-            if (m instanceof ObjectModel) {
-                List<Model.Field> fields = ((ObjectModel) m).fields();
-                List<String> bases = new ArrayList<>(fields.size());
-                for (Model.Field f : fields) {
-                    bases.add(NamePipeline.fieldName(f.wireName(), descriptor, input));
-                }
-                if (!descriptor.memberMayShareTypeName()) {
-                    // A member named like its enclosing type is refused (CS0542): it takes the suffix Value.
-                    String typeName = typeNames.get(id);
-                    for (int i = 0; i < bases.size(); i++) {
-                        if (bases.get(i).equals(typeName)) {
-                            bases.set(i, typeName + "Value");
-                        }
-                    }
-                }
-                List<String> composed = new ArrayList<>();
-                for (String name : descriptor.composedNamesClaimFields()
-                        ? ((ObjectModel) m).composedNames() : Collections.<String>emptyList()) {
-                    composed.add(NamePipeline.fieldName(name, descriptor, input));
-                }
-                List<Boolean> inherited = new ArrayList<>(fields.size());
-                for (Model.Field f : fields) {
-                    inherited.add(((ObjectModel) m).inheritedWires().contains(f.wireName()));
-                }
-                fieldNames.put(id, NamePipeline.resolveFields(bases, inherited, composed, descriptor));
-            } else if (m instanceof EnumModel) {
-                EnumModel en = (EnumModel) m;
-                memberNames.put(id, NamePipeline.enumMembers(en.members(), en.numeric(), descriptor, input));
-            } else if (m instanceof UnionModel) {
-                List<Model.Variant> variants = ((UnionModel) m).variants();
-                List<String> bases = new ArrayList<>(variants.size());
-                for (Model.Variant v : variants) {
-                    if (descriptor.variantNaming() == ModelDescriptor.VariantNaming.TYPE_TEXT) {
-                        String base = descriptor.variantBaseName(printer.text(v.type()));
-                        bases.add(base.isEmpty() ? EMPTY_VARIANT : base);
-                    } else {
-                        bases.add(NamePipeline.apply(v.wireName(), CasingKind.TYPE,
-                                descriptor, id.key() + "." + v.wireName()));
-                    }
-                }
-                variantNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
+        List<Map.Entry<ModelId, Model>> models = new ArrayList<>(graph.models().entrySet());
+        List<List<String>> names = GenerationPool.shared().map(models,
+                e -> partNames(e.getKey(), e.getValue(), typeNames, printer, descriptor, input));
+        for (int i = 0; i < models.size(); i++) {
+            Model m = models.get(i).getValue();
+            Map<ModelId, List<String>> target = m instanceof ObjectModel ? fieldNames
+                    : m instanceof EnumModel ? memberNames : m instanceof UnionModel ? variantNames : null;
+            if (target != null) {
+                target.put(models.get(i).getKey(), names.get(i));
             }
         }
 
@@ -197,6 +163,59 @@ public final class ModelDecisions {
         decided.aliasSuffixes = aliasSuffixes(graph, typeNames);
         decided.defaultable = defaultable(graph, descriptor);
         return decided;
+    }
+
+    /**
+     * The names of the parts of one model: the fields of an object, the members of an enum or the variants
+     * of a union. They depend on that model and the type names alone, so the models are named in parallel.
+     */
+    private static List<String> partNames(ModelId id, Model m, Map<ModelId, String> typeNames, TypePrinter printer,
+            ModelDescriptor descriptor, PipelineInput input) {
+        if (m instanceof ObjectModel) {
+            List<Model.Field> fields = ((ObjectModel) m).fields();
+            List<String> bases = new ArrayList<>(fields.size());
+            for (Model.Field f : fields) {
+                bases.add(NamePipeline.fieldName(f.wireName(), descriptor, input));
+            }
+            if (!descriptor.memberMayShareTypeName()) {
+                // A member named like its enclosing type is refused (CS0542): it takes the suffix Value.
+                String typeName = typeNames.get(id);
+                for (int i = 0; i < bases.size(); i++) {
+                    if (bases.get(i).equals(typeName)) {
+                        bases.set(i, typeName + "Value");
+                    }
+                }
+            }
+            List<String> composed = new ArrayList<>();
+            for (String name : descriptor.composedNamesClaimFields()
+                    ? ((ObjectModel) m).composedNames() : Collections.<String>emptyList()) {
+                composed.add(NamePipeline.fieldName(name, descriptor, input));
+            }
+            List<Boolean> inherited = new ArrayList<>(fields.size());
+            for (Model.Field f : fields) {
+                inherited.add(((ObjectModel) m).inheritedWires().contains(f.wireName()));
+            }
+            return NamePipeline.resolveFields(bases, inherited, composed, descriptor);
+        }
+        if (m instanceof EnumModel) {
+            EnumModel en = (EnumModel) m;
+            return NamePipeline.enumMembers(en.members(), en.numeric(), descriptor, input);
+        }
+        if (m instanceof UnionModel) {
+            List<Model.Variant> variants = ((UnionModel) m).variants();
+            List<String> bases = new ArrayList<>(variants.size());
+            for (Model.Variant v : variants) {
+                if (descriptor.variantNaming() == ModelDescriptor.VariantNaming.TYPE_TEXT) {
+                    String base = descriptor.variantBaseName(printer.text(v.type()));
+                    bases.add(base.isEmpty() ? EMPTY_VARIANT : base);
+                } else {
+                    bases.add(NamePipeline.apply(v.wireName(), CasingKind.TYPE,
+                            descriptor, id.key() + "." + v.wireName()));
+                }
+            }
+            return NamePipeline.resolveInOrder(bases, descriptor, false);
+        }
+        return List.of();
     }
 
     /**
