@@ -267,13 +267,25 @@ export class JsonLinesStream<T>
     }
   }
 
+  /**
+   * Decodes one unit. A null is refused whatever the item schema says: it is not an
+   * item of the stream, so the unit that holds it fails like any other that does not decode.
+   */
+  private decodeItem(text: string): T {
+    const item = this.decoder(text);
+    if (item === null) {
+      throw new Error("the item is null");
+    }
+    return item;
+  }
+
   /** Decodes one finished record; END (skipped) for a record with no content. */
   private decodeRecord(text: string, number: number): T | typeof END {
     if (text.trim() === "") {
       return END;
     }
     try {
-      return this.decoder(text);
+      return this.decodeItem(text);
     } catch (error) {
       const cause = error instanceof Error ? error : new Error(String(error));
       throw new SerializationException(
@@ -363,7 +375,7 @@ export class JsonLinesStream<T>
       return END;
     }
     try {
-      return this.decoder(text);
+      return this.decodeItem(text);
     } catch (error) {
       const cause = error instanceof Error ? error : new Error(String(error));
       throw new SerializationException(
@@ -385,7 +397,7 @@ export class JsonLinesStream<T>
         continue;
       }
       try {
-        return this.decoder(line);
+        return this.decodeItem(line);
       } catch (error) {
         const cause = error instanceof Error ? error : new Error(String(error));
         throw new SerializationException(

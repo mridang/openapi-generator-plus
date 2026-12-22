@@ -30,7 +30,7 @@ interface DocumentsApiInterface
      *
      * @param SearchDocumentsOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     public function searchDocuments(?SearchDocumentsOptions $options = null): \PetstoreClient\Models\DocumentShapes;
 
@@ -38,7 +38,7 @@ interface DocumentsApiInterface
      * @param SearchDocumentsOptions|null $options Options for query, header, form, and cookie parameters
      * @return ApiResult<\PetstoreClient\Models\DocumentShapes>
      * @throws \PetstoreClient\Errors\ApiException
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     public function searchDocumentsWithHttpInfo(?SearchDocumentsOptions $options = null): ApiResult;
 }

@@ -492,6 +492,16 @@ class DefaultApiClientUnitTest {
         }
 
         @Test
+        @Tag("serializationwire513")
+        @DisplayName("a control character in a non ASCII multipart filename becomes an underscore in the fallback")
+        fun aControlCharacterInANonAsciiFilenameBecomesAnUnderscoreInTheFallback() {
+            assertEquals(
+                "filename=\"__b.txt\"; filename*=UTF-8''%C3%A9%09b.txt",
+                buildFilenameDirective("é\tb.txt"),
+            )
+        }
+
+        @Test
         @Tag("serializationwire041")
         @DisplayName("multipart filename ascii only omits filename star")
         fun multipartFilenameAsciiOnlyOmitsFilenameStar() {
@@ -501,6 +511,15 @@ class DefaultApiClientUnitTest {
                 directive.contains("filename*="),
                 "ASCII-only filename must not emit filename*=, got: $directive",
             )
+        }
+
+        @Test
+        @Tag("serializationwire512")
+        @DisplayName("a multipart filename of ASCII characters with a tab has no filename star")
+        fun aMultipartFilenameOfAsciiCharactersWithATabHasNoFilenameStar() {
+            val directive = buildFilenameDirective("a\tb.txt")
+            assertEquals("filename=\"a\tb.txt\"", directive)
+            assertFalse(directive.contains("filename*="), directive)
         }
 
         @Test
@@ -1097,10 +1116,23 @@ class DefaultApiClientUnitTest {
             val transport = TransportOptions.builder().defaultHeader("X-Api-Secret", "api-only").build()
             val apiClient = DefaultApiClient(client, transport)
             runBlocking {
-                apiClient.sendRequest("POST", "http://localhost/token", emptyMap(), "a=b", noRedirect = true)
+                apiClient.sendRequest("POST", "http://localhost/token", emptyMap(), "a=b", noRedirect = true, noDefaultHeaders = true)
                 apiClient.sendRequest("GET", "http://localhost/test", emptyMap(), null)
             }
             assertEquals(listOf<String?>(null, "api-only"), seen)
+        }
+
+        @Test
+        @Tag("redirects057")
+        @DisplayName("a request that only refuses redirects still carries the transport default headers")
+        fun aRequestThatOnlyRefusesRedirectsStillCarriesTheDefaultHeaders() {
+            var sent: String? = null
+            val client = mockClient(requestCapture = { req -> sent = req.headers["X-Api-Secret"] })
+            val transport = TransportOptions.builder().defaultHeader("X-Api-Secret", "api-only").build()
+            runBlocking {
+                DefaultApiClient(client, transport).sendRequest("POST", "http://localhost/token", emptyMap(), "a=b", noRedirect = true)
+            }
+            assertEquals("api-only", sent)
         }
 
         @Test
@@ -2218,6 +2250,26 @@ class DefaultApiClientUnitTest {
                 }
             assertEquals(200, response.statusCode)
             assertEquals(2, hopCount, "HTTPS->HTTPS body replay must be followed")
+        }
+
+        @Test
+        @Tag("retries061")
+        @DisplayName("a retryable answer after a redirect starts the call again from its first URL with one retry count")
+        fun aRetryableAnswerAfterARedirectStartsTheCallAgainFromItsFirstUrl() {
+            val seen = mutableListOf<String>()
+            val engine = FakeEngine { request ->
+                seen.add(request.url.encodedPath)
+                if (request.url.encodedPath == "/a") {
+                    respond("", HttpStatusCode.Found, headersOf("Location", "http://localhost/b"))
+                } else {
+                    respond("", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After", "0"))
+                }
+            }
+            val transport = TransportOptions.builder().followRedirects(true).maxRetries(2).build()
+            val apiClient = DefaultApiClient(HttpClient(engine) { followRedirects = false }, transport)
+            val response = runBlocking { apiClient.sendRequest("GET", "http://localhost/a", emptyMap(), null) }
+            assertEquals(503, response.statusCode)
+            assertEquals(listOf("/a", "/b", "/a", "/b", "/a", "/b"), seen)
         }
 
         @Test

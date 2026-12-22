@@ -257,17 +257,17 @@ impl OpenIdConnectAuthenticator {
 
         /* Discovery is an HTTP call like any other: a transport failure is
          * already a NetworkException or NetworkTimeoutException and passes through. It
-         * is sent without following redirects, which also leaves the
-         * transport's default headers out, so an `Authorization` or API-key
-         * header meant for the API never reaches the identity provider, and a
-         * 307 or 308 from the discovery URL is an error rather than a hop. */
+         * is sent with the transport's default headers left out, so an
+         * `Authorization` or API-key header meant for the API never reaches the
+         * identity provider. Redirects are followed, as the discovery URL may
+         * move, and the default headers stay off on every hop. */
         let response = client
             .send_request_with_options(
                 "GET",
                 &self.openid_connect_url,
                 &headers,
                 None,
-                &RequestOptions::new().no_redirect(true),
+                &RequestOptions::new().no_default_headers(true),
             )
             .await?;
 

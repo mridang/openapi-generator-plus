@@ -219,6 +219,45 @@ defmodule PetstoreClient.EventStreamTest do
     assert parts("\x1e1\n\x1e2\n", "application/json-seq; charset=utf-8") == ["1", "2"]
   end
 
+  @tag bhv: "streaming801"
+  test "a null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record" do
+    decoder = fn line ->
+      PetstoreClient.ObjectSerializer.deserialize(line, "%{String.t() => integer()}")
+    end
+
+    parent = self()
+    line_stream = ~s({"a":1}\nnull\n) |> bytes() |> JsonLinesStream.from_source(decoder, 1024)
+
+    error =
+      assert_raise SerializationException, fn ->
+        Enum.each(line_stream, fn item -> send(parent, {:line, item}) end)
+      end
+
+    assert_received {:line, %{"a" => 1}}
+    refute_received {:line, _}
+    assert error.message == "Line 2 of the JSON Lines response does not decode: the item is null"
+
+    record_stream =
+      "\x1e{\"a\":1}\n\x1enull\n" |> bytes() |> JsonLinesStream.from_source(decoder, 1024, true)
+
+    error =
+      assert_raise SerializationException, fn ->
+        Enum.each(record_stream, fn item -> send(parent, {:record, item}) end)
+      end
+
+    assert_received {:record, %{"a" => 1}}
+    refute_received {:record, _}
+    assert error.message ==
+             "Record 2 of the JSON sequence response does not decode: the item is null"
+  end
+
+  @tag bhv: "langelixir095"
+  test "the debug text of a JSON Lines stream names its lines read and its status code" do
+    stream = "1\n2\n" |> bytes() |> JsonLinesStream.from_source(& &1, 1024)
+    assert Enum.count(stream, fn _item -> true end) == 2
+    assert inspect(stream) =~ "JsonLinesStream<status_code: 200, lines_read: 2>"
+  end
+
   @tag bhv: "streaming005"
   test "a line or event longer than the limit raises a serialization error and ends the stream" do
     lines =
@@ -365,8 +404,15 @@ defmodule PetstoreClient.EventStreamTest do
     assert %{status_code: 404} = assert_raise(ApiException, fn -> Enum.to_list(refused) end)
 
     html = ByteStream.new(200, %{"content-type" => "text/html"}, [])
+    html = %{html | request_path: "/items/events"}
     {wrong, agent} = sse(["data: a\n\n", html])
-    assert_raise SerializationException, fn -> Enum.to_list(wrong) end
+
+    assert_raise(
+      SerializationException,
+      "Unexpected response Content-Type 'text/html' for /items/events: expected text/event-stream",
+      fn -> Enum.to_list(wrong) end
+    )
+
     assert length(ids(agent)) == 2, "asked once more, then refused the answer"
   end
 

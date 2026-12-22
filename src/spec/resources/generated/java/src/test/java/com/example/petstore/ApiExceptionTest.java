@@ -755,6 +755,15 @@ class ApiExceptionTest {
       "the request method and path appear on their own line and never carry the query string")
   void theRequestMethodAndPathAppearOnTheirOwnLineAndNeverCarryTheQueryString() {
     assertEquals(
+        "API returned status code 404\nHTTP status code: 404\nRequest: GET /items",
+        ApiException.fromResponse(
+                "GET",
+                "https://host.example:8443/items?x=1",
+                404,
+                ApiHttpResponse.ResponseHeaders.empty(),
+                "")
+            .toString());
+    assertEquals(
         "/v2/items",
         ApiException.fromResponse(
                 "POST",

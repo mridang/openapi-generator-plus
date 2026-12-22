@@ -264,6 +264,42 @@ describe 'DefaultApiClientUnit' do
     _(seen['accept']).must_equal 'application/json'
   end
 
+  # bhv: redirects057
+  it 'a request that only refuses redirects still carries the transport default headers' do
+    seen = nil
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      stub.get('/echo') do |env|
+        seen = env.request_headers.to_h.transform_keys(&:downcase)
+        [200, {}, 'ok']
+      end
+    end
+    transport = Petstore::Client::TransportOptions.builder.default_headers({ 'X-Token' => 'default' }).build
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request(:GET, 'http://localhost/echo', {}, nil, no_redirect: true)
+    _(seen['x-token']).must_equal 'default'
+  end
+
+  # bhv: retries061
+  it 'a retryable answer after a redirect starts the call again from its first URL with one retry count' do
+    seen = []
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      stub.get('/a') do |env|
+        seen << env.url.path
+        [302, { 'location' => '/b' }, '']
+      end
+      stub.get('/b') do |env|
+        seen << env.url.path
+        [503, { 'retry-after' => '0' }, 'busy']
+      end
+    end
+    transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).max_retries(2).build
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    resp = client.send_request(:GET, 'http://localhost/a', {}, nil)
+
+    _(seen).must_equal %w[/a /b /a /b /a /b]
+    _(resp.status_code).must_equal 503
+  end
+
   def sent_query(query)
     sent = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
@@ -808,6 +844,21 @@ describe 'DefaultApiClientUnit' do
     stubs.verify_stubbed_calls
   end
 
+  # bhv: serializationwire513
+  it 'a control character in a non ascii multipart filename becomes an underscore in the fallback' do
+    captured_body = nil
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      stub.post('/upload') do |env|
+        captured_body = multipart_bytes(env.body)
+        [200, {}, '{}']
+      end
+    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { "é\tb.txt" => Petstore::Client::BodySource.of('x') })
+    body_str = captured_body.to_s.dup.force_encoding(Encoding::ASCII_8BIT)
+    _(body_str).must_include %(filename="__b.txt"; filename*=UTF-8''%C3%A9%09b.txt)
+  end
+
   # The filename directive: an ASCII name is quoted and escaped; any other name
   # gets a per-character '_' fallback plus a filename* that keeps only the
   # RFC 3986 unreserved characters.
@@ -1203,6 +1254,22 @@ describe 'DefaultApiClientUnit' do
     directive = client.send(:build_content_disposition, 'file', 'plain.txt')
     _(directive).must_equal 'Content-Disposition: form-data; name="file"; filename="plain.txt"'
     _(directive).wont_include 'filename*'
+  end
+
+  # bhv: serializationwire512
+  it 'a multipart filename of ascii characters with a tab has no filename star' do
+    captured_body = nil
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      stub.post('/upload') do |env|
+        captured_body = multipart_bytes(env.body)
+        [200, {}, '{}']
+      end
+    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { "a\tb.txt" => Petstore::Client::BodySource.of('x') })
+    body_str = captured_body.to_s.dup.force_encoding(Encoding::ASCII_8BIT)
+    _(body_str).must_include %(filename="a\tb.txt")
+    _(body_str).wont_include 'filename*'
   end
 
   # bhv: serializationwire036

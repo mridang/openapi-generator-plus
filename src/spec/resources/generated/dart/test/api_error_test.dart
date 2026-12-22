@@ -614,10 +614,12 @@ void main() {
         expect(err, isA<NotFoundException>());
         expect(err.requestMethod, equals('GET'));
         expect(err.requestPath, equals('/items/7'));
-        expect(err.message, equals('GET /items/7 returned status code 404'));
+        expect(err.message, equals('API returned status code 404'));
         expect(
           err.toString(),
-          startsWith('GET /items/7 returned status code 404\n'),
+          equals(
+            'API returned status code 404\nHTTP status code: 404\nRequest: GET /items/7',
+          ),
         );
       },
     );
@@ -671,17 +673,18 @@ void main() {
       () {
         final err = ApiException.fromResponse(
           404,
-          ResponseHeaders.empty,
-          null,
+          ResponseHeaders.fromMap({'x-request-id': 'abc'}),
+          '{"id":7}',
           requestMethod: 'GET',
-          requestPath: '/items/7?token=secret',
+          requestPath: '/items?token=secret',
         );
 
         expect(
-          err.toString().split('\n').first,
-          equals('GET /items/7 returned status code 404'),
+          err.toString(),
+          equals(
+            'API returned status code 404\nHTTP status code: 404\nRequest: GET /items\nResponse headers: {"x-request-id":"abc"}\nResponse body: {"id":7}',
+          ),
         );
-        expect(err.toString(), isNot(contains('token=secret')));
       },
     );
 
@@ -1455,8 +1458,8 @@ void main() {
         );
 
         expect(
-          err.toString().split('\n').first,
-          equals('GET /items/7 returned status code 0'),
+          err.toString(),
+          equals('API returned status code 0\nRequest: GET /items/7'),
         );
       },
     );
@@ -1538,6 +1541,10 @@ void main() {
         requestPath: '/items/7',
       );
       expect(pathOnly.message, equals('API returned status code 404'));
+      expect(
+        pathOnly.toString(),
+        equals('API returned status code 404\nHTTP status code: 404'),
+      );
 
       final both = ApiException.fromResponse(
         404,
@@ -1546,7 +1553,13 @@ void main() {
         requestMethod: 'GET',
         requestPath: '/items/7',
       );
-      expect(both.message, equals('GET /items/7 returned status code 404'));
+      expect(both.message, equals('API returned status code 404'));
+      expect(
+        both.toString(),
+        equals(
+          'API returned status code 404\nHTTP status code: 404\nRequest: GET /items/7',
+        ),
+      );
     },
   );
 

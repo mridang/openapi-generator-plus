@@ -20,7 +20,7 @@ use PetstoreClient\ResponseHeaders;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\CancellationScope;
 use PetstoreClient\CancellationToken;
-use PetstoreClient\CancelledException;
+use PetstoreClient\Errors\CancelledException;
 use PetstoreClient\DefaultApiClient;
 use PetstoreClient\TransportOptions;
 use PetstoreClient\Errors\OAuth2ServerException;

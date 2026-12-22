@@ -352,6 +352,8 @@ describe Petstore::Client::ObjectSerializer do
         .must_raise(Petstore::Client::Errors::SerializationException)
       _ { Petstore::Client::ObjectSerializer.deserialize('[[1,null]]', 'Array<Array<Integer>>') }
         .must_raise(Petstore::Client::Errors::SerializationException)
+      _ { Petstore::Client::ObjectSerializer.deserialize('[1,null]', 'Array<Integer>') }
+        .must_raise(Petstore::Client::Errors::SerializationException)
     end
 
     # bhv: serialization065

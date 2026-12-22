@@ -615,18 +615,18 @@ import Testing
   }
 
   /* A date-time written with an offset keeps its instant: the zone is not kept, the value is written in UTC. */
-  // bhv: serializationobject107
-  @Test("negative offset preserved in serialized string")
-  func testNegativeOffsetPreservedInSerializedString() throws {
+  // bhv: langswift093
+  @Test("a negative offset keeps the instant and is written in UTC")
+  func testANegativeOffsetKeepsTheInstantAndIsWrittenInUTC() throws {
     let order = try #require(
       try ObjectSerializer.deserialize(
         "{\"shipDate\":\"2024-01-15T13:00:00-08:00\"}", as: Order.self))
     #expect(try ObjectSerializer.serialize(order).contains("2024-01-15T21:00:00.000+00:00"))
   }
 
-  // bhv: serializationobject116
-  @Test("positive offset preserved in serialized string")
-  func testPositiveOffsetPreservedInSerializedString() throws {
+  // bhv: langswift094
+  @Test("a positive offset keeps the instant and is written in UTC")
+  func testAPositiveOffsetKeepsTheInstantAndIsWrittenInUTC() throws {
     let order = try #require(
       try ObjectSerializer.deserialize(
         "{\"shipDate\":\"2024-01-15T13:00:00+05:30\"}", as: Order.self))
@@ -3507,6 +3507,12 @@ import Testing
   func testANullElementOfAMapOfInt32OrOfANestedInt32ArrayIsRejected(json: String) {
     #expect(throws: SerializationException.self) {
       _ = try ObjectSerializer.deserialize(json, as: [String: Int].self)
+    }
+    #expect(throws: SerializationException.self) {
+      _ = try ObjectSerializer.deserialize("[[1,null]]", as: [[Int]].self)
+    }
+    #expect(throws: SerializationException.self) {
+      _ = try ObjectSerializer.deserialize("[1,null]", as: [Int].self)
     }
   }
 

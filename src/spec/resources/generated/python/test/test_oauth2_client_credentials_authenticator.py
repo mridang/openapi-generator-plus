@@ -31,6 +31,7 @@ class _SentRequest(NamedTuple):
     headers: Dict[str, str]
     body: Any
     no_redirect: bool
+    no_default_headers: bool
 
 
 class _ScriptedApiClient:
@@ -52,8 +53,11 @@ class _ScriptedApiClient:
         headers: Dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
-        self.requests.append(_SentRequest(method, url, headers, body, no_redirect))
+        self.requests.append(
+            _SentRequest(method, url, headers, body, no_redirect, no_default_headers)
+        )
         if not self.replies:
             raise AssertionError("no request was expected, got " + method + " " + url)
         reply = self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]

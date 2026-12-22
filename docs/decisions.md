@@ -1319,6 +1319,26 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Consequences.** A server that sends one of the refused forms now fails with the serialization error in every SDK, where some SDKs read it before. In Python an integer model field, parameter and result is annotated `Int32` or `Int64` in place of `StrictInt`; both are a strict `int`. The rows D54, D67, D86, D96 and section S6 of the shared generator rules hold the exact text of each rule.
 
+## D331: Redirects, default headers and retries are independent
+
+**Context.** Five SDKs had one switch for refusing redirects and for leaving out the default headers of the transport, so OpenID Connect discovery could not follow a redirect in four of them ([#686](https://github.com/mridang/openapi-generator-plus/issues/686), [#687](https://github.com/mridang/openapi-generator-plus/issues/687)). Java counted retries for each redirect hop ([#688](https://github.com/mridang/openapi-generator-plus/issues/688)), and Java and Kotlin sent the first authentication headers again on a retry ([#689](https://github.com/mridang/openapi-generator-plus/issues/689)).
+
+**Decision.** The two switches are independent. A token request refuses redirects and leaves out the default headers. Discovery follows redirects and leaves out the default headers, and the issuer is still checked against the configured URL. One call has one retry count; a retry starts from the first URL and asks the authenticator for its headers again. A header that the caller gave for the call, or that the call hook changed, stays as it was.
+
+**Consequences.** A caller who used the no-redirect switch to keep the default headers off a request now sets the second switch too.
+
+## D332: A null item ends a stream
+
+**Context.** An item of a JSON Lines, JSON sequence or multipart stream that is only `null` had four outcomes ([#701](https://github.com/mridang/openapi-generator-plus/issues/701)).
+
+**Decision.** It raises the serialization error, and the message names the line, the record or the part. The rule holds for a nullable item schema too, because a decoder in a dynamic language cannot see that the schema is nullable, and an iterator cannot give null in every language.
+
+## D333: One text for an API error
+
+**Context.** The text of an API error named the request in three places ([#695](https://github.com/mridang/openapi-generator-plus/issues/695)).
+
+**Decision.** The message is `API returned status code 404`. The text has the HTTP status line, the `Request:` line without the query string, the response headers and the response body, in this order.
+
 ## Decision numbers in use
 
-D293, D309, D313 to D319 and D321 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D313 to D319 and D334 onward are free on this branch. D321 to D324 and D330 are rows of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

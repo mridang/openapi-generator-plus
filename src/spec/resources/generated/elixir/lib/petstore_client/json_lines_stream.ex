@@ -41,7 +41,7 @@ defmodule PetstoreClient.JsonLinesStream do
   does a part longer than `:max_event_bytes`, and a `multipart/mixed` response with no boundary is
   a serialization error.
 
-  `inspect/1` shows the status code and the items delivered, never the data.
+  `inspect/1` shows the status code and the lines, records or parts read, never the data.
   """
 
   @rs 0x1E
@@ -198,11 +198,11 @@ defmodule PetstoreClient.JsonLinesStream do
 
   defp next(%{queue: [{number, line} | rest]} = state, stream) do
     state = %{state | queue: rest}
+    :atomics.put(stream.counters, 1, number)
 
     if String.trim(line) == "" do
       next(state, stream)
     else
-      :atomics.add(stream.counters, 1, 1)
       {[decode(line, number, stream.decoder, unit(state))], state}
     end
   end
@@ -367,7 +367,15 @@ defmodule PetstoreClient.JsonLinesStream do
   defp decode(line, _number, nil, _unit), do: line
 
   defp decode(line, number, decoder, {unit, scope}) do
-    decoder.(line)
+    value = decoder.(line)
+
+    # A null item is refused whatever the item schema says. The String decoder
+    # hands a null line back as its text, so the line itself is checked too.
+    if is_nil(value) or String.trim(line) == "null" do
+      raise SerializationException, message: "the item is null"
+    end
+
+    value
   rescue
     error in [SerializationException] ->
       reraise %{
@@ -388,10 +396,10 @@ defmodule PetstoreClient.JsonLinesStream do
     def slice(_stream), do: {:error, __MODULE__}
   end
 
-  # The status and the items delivered: the headers, the URL and the data never show.
+  # The status and the lines, records or parts read; the headers, URL and data never show.
   defimpl Inspect do
     def inspect(%{status_code: status_code, counters: counters}, _opts) do
-      "#PetstoreClient.JsonLinesStream<status_code: #{status_code}, items_delivered: #{:atomics.get(counters, 1)}>"
+      "#PetstoreClient.JsonLinesStream<status_code: #{status_code}, lines_read: #{:atomics.get(counters, 1)}>"
     end
   end
 end

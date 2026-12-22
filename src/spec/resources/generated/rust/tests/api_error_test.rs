@@ -460,10 +460,10 @@ fn every_status_specific_error_accepts_an_optional_cause() {
     );
 }
 
-/// FromResponse puts the method and the path into the message, and into the error's fields.
+/// FromResponse puts the method and the path on a Request line of the text, and into the error's fields.
 #[test]
 /* bhv: errors011 */
-fn from_response_names_the_request_in_the_message_and_the_fields() {
+fn from_response_names_the_request_in_the_text_and_the_fields() {
     let err = ApiException::from_response(
         409,
         &petstore::ResponseHeaders::default(),
@@ -474,7 +474,9 @@ fn from_response_names_the_request_in_the_message_and_the_fields() {
 
     let text = err.to_string();
     assert!(
-        text.starts_with("API returned status code 409 for DELETE /pets/9\nHTTP status code: 409"),
+        text.starts_with(
+            "API returned status code 409\nHTTP status code: 409\nRequest: DELETE /pets/9"
+        ),
         "{text}"
     );
     let api_error = std::iter::successors(Some(&*err as &(dyn std::error::Error + 'static)), |e| {
@@ -542,7 +544,7 @@ fn get_typed_error_body_throws_serialization_exception_for_malformed_json() {
     assert!(
         failure
             .message()
-            .starts_with("failed to deserialize JSON: "),
+            .starts_with("Failed to deserialize JSON: "),
         "unexpected message {:?}",
         failure.message()
     );
@@ -1054,7 +1056,7 @@ fn a_typed_error_body_that_is_valid_json_but_not_an_object_is_refused_with_a_ser
     assert!(
         failure
             .message()
-            .starts_with("failed to deserialize JSON: "),
+            .starts_with("Failed to deserialize JSON: "),
         "unexpected message {:?}",
         failure.message()
     );
@@ -1229,7 +1231,7 @@ fn from_response_records_the_request_method_and_path_without_the_query_string() 
         let text = err.to_string();
         assert!(
             text.starts_with(&format!(
-                "API returned status code {status} for GET /items/7\nHTTP status code: {status}"
+                "API returned status code {status}\nHTTP status code: {status}\nRequest: GET /items/7"
             )),
             "status {status}: {text}"
         );
@@ -1260,14 +1262,19 @@ fn from_response_without_a_request_keeps_the_plain_message() {
 #[test]
 /* bhv: errors026 */
 fn the_request_method_and_path_appear_on_their_own_line_and_never_carry_the_query_string() {
-    let err =
-        ApiException::new(500, "boom".to_string(), None, None).with_request("POST", "/orders?id=1");
-    assert_eq!(err.request_method(), Some("POST"));
-    assert_eq!(err.request_path(), Some("/orders"));
-    let kind = ApiErrorKind::from(err);
-    let fields = kind.fields().expect("a 500 has fields");
-    assert_eq!(fields.request_method(), Some("POST"));
-    assert_eq!(fields.request_path(), Some("/orders"));
+    let mut headers = HashMap::new();
+    headers.insert("x-trace".to_string(), "abc".to_string());
+    let err = ApiException::from_response(
+        404,
+        &petstore::ResponseHeaders::from(headers),
+        "gone",
+        Some("GET"),
+        Some("/items?token=secret"),
+    );
+    assert_eq!(
+        "API returned status code 404\nHTTP status code: 404\nRequest: GET /items\nResponse headers: {\"x-trace\":\"abc\"}\nResponse body: gone",
+        err.to_string()
+    );
 }
 
 #[test]

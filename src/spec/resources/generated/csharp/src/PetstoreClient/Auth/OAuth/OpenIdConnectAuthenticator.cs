@@ -160,9 +160,10 @@ public partial class OpenIdConnectAuthenticator
     {
         /* Discovery is an HTTP call like any other: a transport failure
            propagates unchanged as NetworkException / NetworkTimeoutException.
-           The request goes to the identity provider, not to the API, so it is
-           sent as a no-redirect request: the transport default headers (an
-           API Authorization or key header) stay off it, like the token POST. */
+           The request goes to the identity provider, not to the API, so the
+           transport default headers (an API Authorization or key header) stay
+           off it, like the token POST. Redirects are followed, and a redirect
+           hop carries no default header either. */
         IApiClient apiClient =
             _apiClient
             ?? throw new InvalidOperationException(
@@ -176,7 +177,18 @@ public partial class OpenIdConnectAuthenticator
         }
         Dictionary<string, string> headers = new() { ["Accept"] = "application/json" };
         ApiHttpResponse response = await apiClient
-            .SendRequestAsync("GET", _openIdConnectUrl, headers, null, true)
+            .SendRequestAsync(
+                "GET",
+                _openIdConnectUrl,
+                headers,
+                null,
+                noRedirect: false,
+                noDefaultHeaders: true,
+                refreshHeaders: null,
+                timeout: null,
+                maxRetries: null,
+                cancellationToken: CancellationToken.None
+            )
             .ConfigureAwait(false);
 
         if (response.StatusCode < 200 || response.StatusCode >= 300)

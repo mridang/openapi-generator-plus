@@ -19,6 +19,7 @@ namespace PetstoreClient;
 use PetstoreClient\Errors\NetworkException;
 use PetstoreClient\Errors\NetworkTimeoutException;
 use PetstoreClient\Errors\StreamException;
+use PetstoreClient\Errors\CancelledException;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Contracts\HttpClient\Exception\TimeoutExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;

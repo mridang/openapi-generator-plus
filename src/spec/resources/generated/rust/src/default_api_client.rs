@@ -202,7 +202,9 @@ impl DefaultApiClient {
                     "ApiClient has been closed and can no longer send requests".to_string(),
                 )) as Box<dyn std::error::Error + Send + Sync>
             })?;
-        let mut merged: HashMap<String, String> = if options.no_redirect {
+        /* Default headers are dropped only on request, so a call that merely
+         * refuses redirects keeps them. */
+        let mut merged: HashMap<String, String> = if options.no_default_headers {
             HashMap::new()
         } else {
             self.transport_options.default_headers()
@@ -673,6 +675,8 @@ impl ApiClient for DefaultApiClient {
     /// redirect following entirely; the first 3xx response is returned to the
     /// caller as-is. The token manager inspects and rejects the 3xx itself, so
     /// the credentialed body is never silently replayed to a redirect target.
+    /// Set `options.no_default_headers=true` as well to leave the transport's
+    /// default headers out of the request.
     fn send_request_with_options(
         &self,
         method: &str,
@@ -3103,6 +3107,27 @@ mod tests {
             reserved.ends_with("filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf"),
             "got: {}",
             reserved
+        );
+    }
+
+    /// A tab is ASCII, so a filename holding one is sent raw, with no filename*= parameter.
+    #[test]
+    /* bhv: serializationwire512 */
+    fn multipart_filename_ascii_with_a_tab_has_no_filename_star() {
+        let directive = build_filename_directive("a\tb.txt");
+        assert_eq!(directive, "filename=\"a\tb.txt\"");
+        assert!(!directive.contains("filename*="), "got: {}", directive);
+    }
+
+    /// A control character in a non-ASCII filename becomes an underscore in the
+    /// fallback filename only; the RFC 5987 value keeps it percent-encoded.
+    #[test]
+    /* bhv: serializationwire513 */
+    fn multipart_filename_non_ascii_with_a_control_character_falls_back_to_an_underscore() {
+        let directive = build_filename_directive("é\tb.txt");
+        assert_eq!(
+            directive,
+            "filename=\"__b.txt\"; filename*=UTF-8''%C3%A9%09b.txt"
         );
     }
 

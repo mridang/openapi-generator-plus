@@ -373,7 +373,7 @@ class OAuth2TokenManager:
         # redirection chains in any case, but we enforce it on the client
         # side for defence in depth.
         response = self._api_client.send_request(
-            'POST', url, headers, body, no_redirect=True
+            'POST', url, headers, body, no_redirect=True, no_default_headers=True
         )
         # RFC 6749 §3.2 forbids redirects at the token endpoint. With
         # no_redirect=True the transport surfaces the 3xx verbatim rather

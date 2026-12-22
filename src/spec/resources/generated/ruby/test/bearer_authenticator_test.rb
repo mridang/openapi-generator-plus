@@ -98,6 +98,12 @@ describe Petstore::Client::Auth::BearerAuthenticator do
     }).must_raise ArgumentError
   end
 
+  # bhv: authbearer029
+  it 'a bearer token with an inner space or tab is sent as it is' do
+    auth = Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', "abc def\tghi")
+    _(auth.auth_headers['Authorization']).must_equal "Bearer abc def\tghi"
+  end
+
   # bhv: authbearer028
   it 'a bearer token containing CRLF is rejected at construction' do
     _(lambda {

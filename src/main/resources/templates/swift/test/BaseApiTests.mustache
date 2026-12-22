@@ -2823,7 +2823,8 @@ import Testing
         } catch let error as NotFoundException {
             #expect(error.requestMethod == "GET")
             #expect(error.requestPath == "/v2/pet/7")
-            #expect(error.message == "API returned status code 404 for GET /v2/pet/7")
+            #expect(error.message == "API returned status code 404")
+            #expect(error.errorDescription?.contains("Request: GET /v2/pet/7") == true)
         }
     }
 
@@ -2894,7 +2895,8 @@ import Testing
         } catch let error as NetworkException {
             #expect(error.requestMethod == "GET")
             #expect(error.requestPath == "/pet/3")
-            #expect(error.message == "connection reset for GET /pet/3")
+            #expect(error.message == "connection reset")
+            #expect(error.errorDescription?.contains("Request: GET /pet/3") == true)
         }
     }
 
@@ -4528,6 +4530,24 @@ extension TraceContextUtilTests {
             items.append(item)
         }
         #expect(items == ["first"])
+    }
+
+    // bhv: pagination035
+    @Test("white space around a next link is trimmed, line breaks included")
+    func testWhiteSpaceAroundANextLinkIsTrimmedLineBreaksIncluded() async throws {
+        let pages: Paginator<String, Void> = Paginator<String, Void>.ofNextUrl(
+            baseURL: "http://localhost/items", requestPath: "/items",
+            fetch: { (url: String?) async throws -> ApiResult<[String]> in
+                ApiResult(statusCode: 200, data: [url ?? "first"], rawBody: "", headers: [:])
+            },
+            items: { $0 }, next: { (page: [String]) -> String? in
+                page == ["first"] ? " \r\n/items?page=2\n " : nil
+            })
+        var items: [String] = []
+        for try await item in pages.items() {
+            items.append(item)
+        }
+        #expect(items.count == 2 && items.last?.hasSuffix("/items?page=2") == true)
     }
 
     /* A next URL in the body is followed, and a next URL on another origin is refused and nothing is sent to it. */

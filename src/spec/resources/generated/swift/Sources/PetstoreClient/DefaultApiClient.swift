@@ -1219,11 +1219,12 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       throw ConfigurationException.invalidArgument("malformed request URL: \(url)")
     }
 
-    /* The token POST (noRedirect) goes to the identity provider, another
-     * origin: the caller's default headers (an API Authorization or key
-     * header) are not sent there. */
+    /* A caller that sets sendDefaultHeaders to false (the token POST to
+     * another origin, the discovery GET) keeps the API's default headers
+     * out of the request. The no-redirect switch alone does not, since a
+     * request that only refuses redirects is still an API request. */
     var merged = BaseApi.mergeHeaders(
-      noRedirect || !sendDefaultHeaders ? [:] : transportOptions.defaultHeaders,
+      sendDefaultHeaders ? transportOptions.defaultHeaders : [:],
       overriding: headers)
     /* Header names are case-insensitive (RFC 9110 section 5.1): a caller
      * header in any case wins and nothing is injected beside it. */

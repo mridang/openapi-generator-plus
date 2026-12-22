@@ -32,6 +32,7 @@ class _SentRequest(NamedTuple):
     headers: Dict[str, str]
     body: Any
     no_redirect: bool
+    no_default_headers: bool
 
 
 class _ScriptedApiClient(DefaultApiClient):
@@ -57,8 +58,11 @@ class _ScriptedApiClient(DefaultApiClient):
         no_redirect: bool = False,
         handle: Optional[RequestHandle] = None,
         deadline: Optional[float] = None,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
-        self.requests.append(_SentRequest(method, url, headers, body, no_redirect))
+        self.requests.append(
+            _SentRequest(method, url, headers, body, no_redirect, no_default_headers)
+        )
         if not self.replies:
             raise AssertionError('no request was expected, got ' + method + ' ' + url)
         reply = self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]
@@ -813,6 +817,9 @@ class TestOAuth2TokenManager:
         call = api_client.requests[-1]
         assert call.no_redirect is True, (
             f'OAuth2 token POST must pass no_redirect=True; got call={call!r}'
+        )
+        assert call.no_default_headers is True, (
+            f'OAuth2 token POST must pass no_default_headers=True; got call={call!r}'
         )
 
     @pytest.mark.bhv("authoauthtwotokenmgr033")

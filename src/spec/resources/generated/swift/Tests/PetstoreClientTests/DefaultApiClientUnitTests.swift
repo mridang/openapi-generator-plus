@@ -668,6 +668,14 @@ import Testing
     #expect(!value.contains("filename*"))
   }
 
+  // bhv: serializationwire512
+  @Test("a multipart filename of ASCII characters with a tab has no filename star")
+  func testAMultipartFilenameOfASCIICharactersWithATabHasNoFilenameStar() throws {
+    let value = try DefaultApiClient.buildContentDisposition(name: "file", filename: "a\tb.txt")
+    #expect(value == "Content-Disposition: form-data; name=\"file\"; filename=\"a\tb.txt\"")
+    #expect(!value.contains("filename*"))
+  }
+
   // bhv: serializationwire044
   @Test("multipart filename non ascii emits rfc 5987")
   func testMultipartFilenameNonAsciiEmitsRfc5987() throws {
@@ -685,6 +693,16 @@ import Testing
     let reservedStr = String(data: reserved, encoding: .utf8) ?? ""
     #expect(
       reservedStr.contains("filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf"), "got: \(reservedStr)")
+  }
+
+  // bhv: serializationwire513
+  @Test("a control character in a non ASCII multipart filename becomes an underscore in the fallback")
+  func testAControlCharacterInANonASCIIMultipartFilenameBecomesAnUnderscoreInTheFallback() throws {
+    let value = try DefaultApiClient.buildContentDisposition(name: "file", filename: "é\tb.txt")
+    #expect(
+      value
+        == "Content-Disposition: form-data; name=\"file\"; filename=\"__b.txt\"; filename*=UTF-8''%C3%A9%09b.txt"
+    )
   }
 
   // multipart-nonascii-field-name: a multipart part whose field NAME contains
@@ -2116,6 +2134,22 @@ import Testing
     #expect(failing.hits == 1, "a single use body is sent once")
   }
 
+  /* A single use body opens once: a second send is refused and names the rule. */
+  // bhv: langswift095
+  @Test("a single use request body refuses a second send with an invalid state error")
+  func testASingleUseRequestBodyRefusesASecondSendWithAnInvalidStateError() throws {
+    let source = BodySource.once(InputStream(data: Data("payload".utf8)), length: 7)
+    _ = try source.open()
+    let error = #expect(throws: ConfigurationException.self) {
+      _ = try source.open()
+    }
+    guard case .invalidState(let reason)? = error else {
+      Issue.record("expected ConfigurationException.invalidState, got \(String(describing: error))")
+      return
+    }
+    #expect(reason == "A single use request body can be sent only once")
+  }
+
   /* A 307 or 308 with a single-use upload is refused and nothing is sent on; a replayable upload follows it. */
   // bhv: streaming027
   @Test("a 307 or 308 with a single use upload is refused and the body is never buffered")
@@ -2812,6 +2846,24 @@ import Testing
     #expect(seen[1]["Authorization"] == "Bearer api-token")
   }
 
+  /* A request that only refuses redirects is still an API request and carries the default headers. */
+  // bhv: redirects057
+  @Test("a request that only refuses redirects still carries the transport default headers")
+  func testARequestThatOnlyRefusesRedirectsStillCarriesTheTransportDefaultHeaders() async throws {
+    let transport = try TransportOptionsBuilder()
+      .defaultHeader(name: "Authorization", value: "Bearer api-token")
+      .maxRetries(0)
+      .build()
+    var seen: [[String: String]] = []
+    let (client, origin) = try makeClient(transport: transport) { request in
+      seen.append(request.allHTTPHeaderFields ?? [:])
+      return (Data(), 200, [:])
+    }
+    _ = try await client.sendRequest(
+      method: "GET", url: origin + "/items", headers: [:], body: nil, noRedirect: true)
+    #expect(seen.first?["Authorization"] == "Bearer api-token")
+  }
+
   /* The identity provider is another origin: discovery never carries the API's default headers. */
   // bhv: redirects016
   @Test("no default headers leaves the transport default headers off a request")
@@ -3067,6 +3119,52 @@ import Testing
       })
     #expect(response.statusCode == 200)
     #expect(seen == ["Bearer 0", "Bearer 1", "Bearer 2"])
+  }
+
+  /* A retryable answer that comes after a redirect starts the call again from its first URL, under one retry count. */
+  // bhv: retries061
+  @Test("a retryable answer after a redirect starts the call again from its first URL with one retry count")
+  func testARetryableAnswerAfterARedirectStartsTheCallAgainFromItsFirstURLWithOneRetryCount() async throws {
+    var paths: [String] = []
+    let server = try scriptedServer { request in
+      let path = request.url?.path ?? ""
+      paths.append(path)
+      if path == "/a" {
+        return (Data(), 302, ["Location": "/b"])
+      }
+      return (Data(), 503, ["Retry-After": "0"])
+    }
+    defer { server.stop() }
+    let transport = try TransportOptionsBuilder().maxRetries(2).build()
+    let client = try DefaultApiClient(transportOptions: transport)
+    let response = try await client.sendRequest(
+      method: "GET", url: server.origin + "/a", headers: [:], body: nil)
+    #expect(response.statusCode == 503)
+    #expect(paths == ["/a", "/b", "/a", "/b", "/a", "/b"])
+  }
+
+  /* A retry after a wait sends the authentication headers the authenticator gives at that time. */
+  // bhv: retries062
+  @Test("a retry after a wait sends the authentication headers the authenticator gives then")
+  func testARetryAfterAWaitSendsTheAuthenticationHeadersTheAuthenticatorGivesThen() async throws {
+    final class Counter: @unchecked Sendable { var value = 0 }
+    let issued = Counter()
+    var seen: [String?] = []
+    var calls = 0
+    let (client, origin) = try retryClient { request in
+      calls += 1
+      seen.append(request.value(forHTTPHeaderField: "Authorization"))
+      return calls < 2 ? (Data(), 503, ["Retry-After": "0"]) : (Data("{}".utf8), 200, [:])
+    }
+    let response = try await client.sendRequest(
+      method: "GET", url: origin + "/auth", headers: ["Authorization": "Bearer t0"],
+      body: nil, noRedirect: false,
+      refreshHeaders: {
+        issued.value += 1
+        return ["Authorization": issued.value == 1 ? "Bearer t1" : "Bearer t2"]
+      })
+    #expect(response.statusCode == 200)
+    #expect(seen == ["Bearer t0", "Bearer t1"])
   }
 
   // bhv: retries044
@@ -3759,7 +3857,7 @@ import Testing
     }
     _ = try await client.sendRequest(
       method: "POST", url: origin + "/token", headers: ["Accept": "application/json"],
-      body: Data("a=b".utf8), noRedirect: true)
+      body: Data("a=b".utf8), noRedirect: true, refreshHeaders: nil, sendDefaultHeaders: false)
     _ = try await client.sendRequest(
       method: "GET", url: origin + "/items", headers: [:], body: nil)
 

@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 namespace PetstoreClient;
 
+use PetstoreClient\Errors\CancelledException;
+
 /**
  * The wait between two attempts (retry backoff, SSE reconnect delay, device-flow polling).
  *

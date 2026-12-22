@@ -1549,7 +1549,8 @@ public class BaseApi: @unchecked Sendable {
 
   /// Builds a `Content-Disposition` header value for a file part.
   ///
-  /// Emits an ASCII-safe `filename="..."` (with non-ASCII chars replaced by `_`)
+  /// Emits an ASCII-safe `filename="..."` (every character outside printable
+  /// ASCII becomes `_`)
   /// and, when the original filename contains non-ASCII codepoints, an additional
   /// RFC 5987 `filename*=UTF-8''<percent-encoded>` parameter.
   static func buildContentDisposition(name: String, filename: String) throws -> String {
@@ -1560,7 +1561,7 @@ public class BaseApi: @unchecked Sendable {
     }
     var asciiFallback = ""
     for scalar in filename.unicodeScalars {
-      if scalar.isASCII {
+      if scalar.value >= 0x20 && scalar.value <= 0x7E {
         asciiFallback.unicodeScalars.append(scalar)
       } else {
         asciiFallback.append("_")

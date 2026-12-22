@@ -163,7 +163,7 @@ func TestApiKeyAuthenticator_EachRejectedCredentialRaisesAMessageThatStatesWhyIt
 	}{
 		{"", auth.ApiKeyLocationHeader, "API key value for 'X-API-Key' must not be empty"},
 		{"abc\n", auth.ApiKeyLocationQuery, "API key value for 'X-API-Key' contains forbidden control characters (CR/LF/NUL)"},
-		{"kéy", auth.ApiKeyLocationHeader, "API key value for header 'X-API-Key' must contain only printable ASCII characters (RFC 7230 §3.2.6)"},
+		{"kéy", auth.ApiKeyLocationHeader, "API key for header 'X-API-Key' must contain only printable ASCII characters (RFC 7230 §3.2.6)"},
 	}
 	for _, tc := range cases {
 		_, err := auth.NewApiKeyAuthenticator("https://api.example.com", "X-API-Key", tc.value, tc.location)

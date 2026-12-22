@@ -512,6 +512,19 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
         assert err.message == "Expected Integer, got " <> shown
       end
+
+      for {json, type} <- [
+            {~s({"a":null}), "%{String.t() => integer()}"},
+            {"[[1,null]]", "[[integer()]]"},
+            {"[1,null]", "[integer()]"}
+          ] do
+        err =
+          assert_raise PetstoreClient.Errors.SerializationException, fn ->
+            PetstoreClient.ObjectSerializer.deserialize(json, type)
+          end
+
+        assert err.message == "Expected Integer, got null"
+      end
     end
 
     @tag bhv: "serialization033"

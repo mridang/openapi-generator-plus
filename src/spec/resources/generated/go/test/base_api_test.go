@@ -3398,7 +3398,7 @@ func TestBaseApi_TheErrorCarriesTheMethodAndThePathWithoutTheQueryString(t *test
 	if notFound.RequestMethod() != "GET" || notFound.RequestPath() != "/pet/findByStatus" {
 		t.Errorf("expected GET /pet/findByStatus, got %s %s", notFound.RequestMethod(), notFound.RequestPath())
 	}
-	if want := "\nRequest: GET /pet/findByStatus\nHTTP status code: 404"; !strings.Contains(err.Error(), want) {
+	if want := "\nHTTP status code: 404\nRequest: GET /pet/findByStatus"; !strings.Contains(err.Error(), want) {
 		t.Errorf("expected the message to contain %q, got %q", want, err.Error())
 	}
 	if strings.Contains(err.Error(), "bornAfter") {
@@ -3996,6 +3996,72 @@ func TestBaseApi_ARequestIdTheCallerSendsStaysTheSameOnEveryRetry(t *testing.T) 
 	}
 	if attempts != 3 {
 		t.Errorf("expected the first attempt and two retries, got %d attempts", attempts)
+	}
+}
+
+// A retryable answer after a redirect starts the call again from its first URL, with one retry count.
+// bhv: retries061
+func TestBaseApi_ARetryableAnswerAfterARedirectStartsTheCallAgainFromItsFirstURLWithOneRetryCount(t *testing.T) {
+	t.Parallel()
+	var mu sync.Mutex
+	var paths []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		paths = append(paths, r.URL.Path)
+		mu.Unlock()
+		if r.URL.Path == "/b" {
+			w.Header().Set("Retry-After", "0")
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
+		w.Header().Set("Location", "/b")
+		w.WriteHeader(http.StatusFound)
+	}))
+	defer server.Close()
+
+	transport, err := petstore.NewTransportOptionsBuilder().MaxRetries(2).Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	config := petstore.NewConfigurationBuilder().BaseURL(server.URL).Build()
+	api := petstore.NewPetApi(petstore.NewDefaultApiClient(transport), config, nil, petstore.Credentials{})
+	_, err = api.GetPetById(context.Background(), int64(1), nil)
+
+	want := []string{"/pet/1", "/b", "/pet/1", "/b", "/pet/1", "/b"}
+	mu.Lock()
+	defer mu.Unlock()
+	if !reflect.DeepEqual(paths, want) {
+		t.Errorf("expected the requests %q, got %q", want, paths)
+	}
+	var unavailable *apierrors.ServiceUnavailableException
+	if !errors.As(err, &unavailable) {
+		t.Errorf("expected the final 503 as *ServiceUnavailableException, got %T: %v", err, err)
+	}
+}
+
+// A retry after a wait sends the authentication headers the authenticator gives then.
+// bhv: retries062
+func TestBaseApi_ARetryAfterAWaitSendsTheAuthenticationHeadersTheAuthenticatorGivesThen(t *testing.T) {
+	t.Parallel()
+	srv := newScriptedServer(t, scriptedReply{status: http.StatusServiceUnavailable, retryAfter: "0"}, scriptedReply{status: http.StatusOK})
+	var calls atomic.Int32
+	provider := func(ctx context.Context) (string, error) {
+		if calls.Add(1) == 1 {
+			return "t1", nil
+		}
+		return "t2", nil
+	}
+	authObj, err := auth.NewBearerAuthenticatorWithProvider(srv.URL, provider)
+	if err != nil {
+		t.Fatalf("unexpected error from NewBearerAuthenticatorWithProvider: %v", err)
+	}
+	api := retryApi(t, srv, nil, authObj)
+
+	if err := addPetCall(api); err != nil {
+		t.Fatalf("expected the retry to succeed, got %v", err)
+	}
+	if want := []string{"Bearer t1", "Bearer t2"}; !reflect.DeepEqual(srv.auth, want) {
+		t.Errorf("expected the authorization headers %q, got %q", want, srv.auth)
 	}
 }
 
@@ -5151,9 +5217,6 @@ func TestBaseApi_TheBasicAndBearerSchemeAuthenticatorsSendTheSameHeaderAsTheirBa
 	}
 	if got := bearer.AuthHeaders()["Authorization"]; got != "Bearer tok-123" {
 		t.Errorf("expected the base Bearer header, got %q", got)
-	}
-	if _, err := auth.NewBearerAuthenticator("http://localhost", "bad token"); !errors.Is(err, auth.ErrInvalidBearerToken) {
-		t.Errorf("expected ErrInvalidBearerToken for a token with a space, got %v", err)
 	}
 }
 

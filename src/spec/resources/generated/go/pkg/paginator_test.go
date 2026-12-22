@@ -983,6 +983,25 @@ func TestPaginator_AVendorExtensionOnAnOperationIsReadAsAHintAndTheOverrideOptio
 	}
 }
 
+// White space around a next link is trimmed, line breaks included, before the link is followed.
+// bhv: pagination035
+func TestPaginator_WhiteSpaceAroundANextLinkIsTrimmedLineBreaksIncluded(t *testing.T) {
+	t.Parallel()
+	server := servePaged(t, func(r pagedRequest, n int) pagedReply {
+		if r.param("p") == "1" {
+			return okReply(`{"items":[` + petJSON("f1") + `]}`)
+		}
+		return okReply(`{"items":[` + petJSON("f0") + `],"next_url":" \r\n/pet/next?p=1\n "}`)
+	})
+
+	names, err := petNames(petApiFor(t, server, 0, nil).ListPetNextUrlPages(context.Background(), nil).Items())
+
+	wantNames(t, names, err, "f0", "f1")
+	if got := server.request(1).path; got != "/pet/next" {
+		t.Errorf("expected the trimmed link path, got %q", got)
+	}
+}
+
 // bhv: pagination031
 func TestPaginator_ARepeatedCursorFailureIsAPaginationErrorAndIsNotANetworkErrorOrAnAPIError(t *testing.T) {
 	t.Parallel()

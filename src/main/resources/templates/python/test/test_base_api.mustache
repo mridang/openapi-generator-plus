@@ -1027,7 +1027,7 @@ class TestAuthInjection:
         release = threading.Event()
 
         class _BlockingTokenClient(ApiClient):
-            def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False) -> ApiHttpResponse:
+            def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, no_default_headers: bool = False) -> ApiHttpResponse:
                 started.set()
                 release.wait(5)
                 return _json(200, '{"access_token":"tok","expires_in":3600}')
@@ -2684,6 +2684,7 @@ class ScriptedServer:
         self.script = script
         self.requests: list[dict[str, str]] = []
         self.bodies: list[str] = []
+        self.paths: list[str] = []
         self._lock = threading.Lock()
         owner = self
 
@@ -2694,6 +2695,7 @@ class ScriptedServer:
                 with owner._lock:
                     owner.requests.append({k.lower(): v for k, v in self.headers.items()})
                     owner.bodies.append(received)
+                    owner.paths.append(self.path)
                     reply = owner.script[min(len(owner.requests), len(owner.script)) - 1]
                 if reply is None:
                     self.close_connection = True
@@ -2780,7 +2782,43 @@ class _AdvancesClockOnRetry(StubAuthenticator):
         return {}
 
 
+class _NumberedTokenAuthenticator(StubAuthenticator):
+    """Gives ``Bearer t1``, ``Bearer t2`` and so on, one token for each header build."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._builds = 0
+
+    def get_auth_headers(self) -> dict[str, str]:
+        self._builds += 1
+        return {'Authorization': f'Bearer t{self._builds}'}
+
+
 class TestAutomaticRetries:
+    @pytest.mark.bhv("retries061")
+    async def test_a_retryable_answer_after_a_redirect_starts_the_call_again_from_its_first_url_with_one_retry_count(self, scripted: Any) -> None:
+        server = scripted(
+            (302, {'Location': '/b'}, ''), (503, _SOON, '{}'),
+            (302, {'Location': '/b'}, ''), (503, _SOON, '{}'),
+            (302, {'Location': '/b'}, ''), (503, _SOON, '{}'),
+        )
+
+        with pytest.raises(ApiException) as failure:
+            await _retry_api(server, max_retries=2).call('GET', '/a', {}, {}, None, ['application/json'], 'application/json', None)
+
+        assert failure.value.status_code == 503
+        assert server.paths == ['/a', '/b', '/a', '/b', '/a', '/b']
+
+    @pytest.mark.bhv("retries062")
+    async def test_a_retry_after_a_wait_sends_the_authentication_headers_the_authenticator_gives_then(self, scripted: Any) -> None:
+        server = scripted((503, _SOON, '{}'), _OK)
+
+        await _retry_api(server).call(
+            'GET', '/x', {}, {}, None, ['application/json'], 'application/json', None, _NumberedTokenAuthenticator()
+        )
+
+        assert [request['authorization'] for request in server.requests] == ['Bearer t1', 'Bearer t2']
+
     @pytest.mark.bhv("retries048")
     async def test_the_default_client_retries_a_503_over_a_real_connection_and_returns_the_later_success(self, scripted: Any) -> None:
         server = scripted((503, _SOON, '{}'), _OK)
@@ -5109,6 +5147,26 @@ class TestPagedLists:
         )
         assert [item async for item in pages] == ['i0']
         assert asked == [None]
+
+    @pytest.mark.bhv("pagination035")
+    async def test_white_space_around_a_next_link_is_trimmed_line_breaks_included(self) -> None:
+        asked: list[Optional[str]] = []
+
+        async def fetch(url: Optional[str]) -> ApiResult[list[str]]:
+            asked.append(url)
+            if url is None:
+                return ApiResult(200, ['i0'], '', ResponseHeaders())
+            return ApiResult(200, ['i1'], '', ResponseHeaders())
+
+        pages = Paginator.of_next_url(
+            'http://localhost/items',
+            fetch,
+            lambda body: body,
+            lambda body: None if body == ['i1'] else ' \r\n/items?page=2\n ',
+            '/items',
+        )
+        assert [item async for item in pages] == ['i0', 'i1']
+        assert asked == [None, 'http://localhost/items?page=2']
 
     @pytest.mark.bhv("pagination029")
     async def test_a_next_url_in_the_body_is_followed_and_a_next_url_on_another_origin_is_refused(

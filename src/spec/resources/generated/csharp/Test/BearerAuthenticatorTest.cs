@@ -25,6 +25,15 @@ public class BearerAuthenticatorTest
         Assert.Equal("Bearer xyz", headers["Authorization"]);
     }
 
+    [Fact(DisplayName = "a bearer token with an inner space or tab is sent as it is")]
+    [Trait("bhv", "authbearer029")]
+    public void ABearerTokenWithAnInnerSpaceOrTabIsSentAsItIs()
+    {
+        var auth = new BearerAuthenticator("https://api.example.com", "abc def\tghi");
+        var headers = auth.GetAuthHeaders();
+        Assert.Equal("Bearer abc def\tghi", headers["Authorization"]);
+    }
+
     [Fact(DisplayName = "already prefixed token is not doubled")]
     [Trait("bhv", "authbearer003")]
     public void AlreadyPrefixedTokenIsNotDoubled()

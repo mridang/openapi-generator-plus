@@ -1076,12 +1076,35 @@ func TestDefaultApiClientUnit_MultipartFilenameNonAsciiEmitsRfc5987(t *testing.T
 	}
 }
 
+// A control character in a non-ASCII multipart filename becomes an underscore in the ASCII fallback.
+// bhv: serializationwire513
+func TestDefaultApiClientUnit_AControlCharacterInANonASCIIMultipartFilenameBecomesAnUnderscoreInTheFallback(t *testing.T) {
+	t.Parallel()
+	directive := buildFilenameDirective("é\tb.txt")
+	if want := "filename=\"__b.txt\"; filename*=UTF-8''%C3%A9%09b.txt"; directive != want {
+		t.Errorf("expected %q, got %q", want, directive)
+	}
+}
+
 // bhv: serializationwire041
 func TestDefaultApiClientUnit_MultipartFilenameAsciiOnlyOmitsFilenameStar(t *testing.T) {
 	t.Parallel()
 	directive := buildFilenameDirective("file.png")
 	if directive != `filename="file.png"` {
 		t.Errorf("expected filename=\"file.png\", got: %q", directive)
+	}
+	if strings.Contains(directive, "filename*=") {
+		t.Errorf("ASCII-only filename must not emit filename*=, got: %q", directive)
+	}
+}
+
+// A multipart filename of ASCII characters with a tab is sent raw, with no filename*.
+// bhv: serializationwire512
+func TestDefaultApiClientUnit_AMultipartFilenameOfASCIICharactersWithATabHasNoFilenameStar(t *testing.T) {
+	t.Parallel()
+	directive := buildFilenameDirective("a\tb.txt")
+	if want := "filename=\"a\tb.txt\""; directive != want {
+		t.Errorf("expected %q, got %q", want, directive)
 	}
 	if strings.Contains(directive, "filename*=") {
 		t.Errorf("ASCII-only filename must not emit filename*=, got: %q", directive)
@@ -1421,6 +1444,29 @@ func TestDefaultApiClientUnit_ARedirectToADifferentOriginRemovesAuthorizationCoo
 	}
 	if got := received.Get("X-Tenant-Id"); got != "tenant-1" {
 		t.Errorf("expected X-Tenant-Id to survive, got %q", got)
+	}
+}
+
+// A request that only refuses redirects still carries the transport default headers.
+// bhv: redirects057
+func TestDefaultApiClientUnit_ARequestThatOnlyRefusesRedirectsStillCarriesTheTransportDefaultHeaders(t *testing.T) {
+	t.Parallel()
+	var got string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.Header.Get("X-Default-Header")
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer server.Close()
+	transport, err := NewTransportOptionsBuilder().DefaultHeader("X-Default-Header", "transport-default").Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := NewDefaultApiClient(transport)
+	if _, err := client.SendRequestWithOptions("GET", server.URL, map[string]string{}, nil, &RequestOptions{NoRedirect: true}); err != nil {
+		t.Fatal(err)
+	}
+	if got != "transport-default" {
+		t.Errorf("expected the transport default header, got %q", got)
 	}
 }
 

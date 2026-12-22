@@ -8,6 +8,9 @@ use {{invokerPackage}}\Errors\SerializationException;
 use {{invokerPackage}}\ApiHttpResponse;
 use {{invokerPackage}}\Auth\OAuth\OpenIdConnectAuthenticator;
 use {{invokerPackage}}\Auth\OAuth\SsoAuthAuthenticator;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
+use {{invokerPackage}}\TransportOptions;
 
 function makeOpenIdConnectMockClientWithDiscovery(): MockTokenApiClient
 {
@@ -79,6 +82,43 @@ test('builds authorization url from discovery', function (): void {
     expect($url)->toContain('state=state-123');
     expect($url)->toContain('scope=openid%20profile');
 })->group('authoidc002');
+
+test('discovery follows a redirect and carries none of the transport default headers', function (): void {
+    $seen = [];
+    $factory = function (string $method, string $url, array $options) use (&$seen): MockResponse {
+        $seen[] = [$url, strtolower(implode("\n", $options['headers']))];
+        if ($url === 'https://auth.example.com/.well-known/openid-configuration') {
+            return new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => 'https://auth.example.com/discovery/v1']]);
+        }
+        return new MockResponse((string) json_encode([
+            'issuer' => 'https://auth.example.com',
+            'authorization_endpoint' => 'https://auth.example.com/authorize',
+            'token_endpoint' => 'https://auth.example.com/token',
+        ]), ['http_code' => 200, 'response_headers' => ['content-type' => 'application/json']]);
+    };
+    $transport = TransportOptions::builder()
+        ->defaultHeaders(['Authorization' => 'Bearer api-only'])
+        ->followRedirects(true)
+        ->build();
+    $authenticator = new OpenIdConnectAuthenticator(
+        'https://api.example.com',
+        'https://auth.example.com/.well-known/openid-configuration',
+        'my-client-id',
+        'my-client-secret',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient(new StubbedDefaultApiClient(new MockHttpClient($factory), $transport));
+
+    $url = $authenticator->buildAuthorizationUrl('state-123');
+
+    expect($url)->toContain('https://auth.example.com/authorize?');
+    expect($seen)->toHaveCount(2);
+    expect($seen[0][0])->toBe('https://auth.example.com/.well-known/openid-configuration');
+    expect($seen[1][0])->toBe('https://auth.example.com/discovery/v1');
+    expect($seen[0][1])->not->toContain('authorization:');
+    expect($seen[1][1])->not->toContain('authorization:');
+})->group('authoidc054');
 
 test('the authorization url always requests the openid scope once', function (array $scopes, string $expected): void {
     $client = makeOpenIdConnectMockClientWithDiscovery();

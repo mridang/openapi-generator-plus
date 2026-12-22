@@ -761,6 +761,45 @@ import FoundationNetworking
         #expect(discoveryHeaders["Accept"] == "application/json")
     }
 
+    /* Discovery that is redirected on the same origin is followed, and neither request carries the default headers. */
+    // bhv: authoidc054
+    @Test("discovery follows a redirect and carries none of the transport default headers")
+    func testDiscoveryFollowsARedirectAndCarriesNoneOfTheTransportDefaultHeaders() async throws {
+        var seenHeaders: [[String: String]] = []
+        var issuer = ""
+        let server = try scriptedServer { request in
+            seenHeaders.append(request.allHTTPHeaderFields ?? [:])
+            if request.url?.path == "/.well-known/openid-configuration" {
+                let target = (request.url?.absoluteString ?? "").replacingOccurrences(
+                    of: "/.well-known/openid-configuration", with: "/target")
+                return (Data(), 302, ["Location": target])
+            }
+            let document = Self.discoveryJSON.replacingOccurrences(
+                of: "\"issuer\":\"https://auth.example.com\"", with: "\"issuer\":\"\(issuer)\"")
+            return (Data(document.utf8), 200, ["Content-Type": "application/json"])
+        }
+        defer { server.stop() }
+        issuer = server.origin
+        let transport = try TransportOptionsBuilder()
+            .defaultHeader(name: "Authorization", value: "Bearer api-token")
+            .maxRetries(0)
+            .build()
+        let auth = OpenIdConnectAuthenticator(
+            host: "https://api.example.com",
+            openIDConnectURL: server.origin + "/.well-known/openid-configuration",
+            clientID: "my-client-id",
+            clientSecret: "my-client-secret",
+            redirectURI: "https://app.example.com/callback",
+            scopes: ["openid", "profile"]
+        )
+        auth.setApiClient(try DefaultApiClient(transportOptions: transport))
+
+        _ = try await auth.buildAuthorizationURL()
+
+        #expect(seenHeaders.count == 2)
+        #expect(seenHeaders.allSatisfy { $0["Authorization"] == nil })
+    }
+
     /* A failed rediscovery leaves the delegate in place: the session exchanged
      * before it is still used once discovery works again. */
     // bhv: authoidc009

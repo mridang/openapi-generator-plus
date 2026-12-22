@@ -649,6 +649,59 @@ describe('BaseApi', () => {
     expect(seen[1]!.headers['Authorization']).toBe('Bearer per-call-token');
   });
 
+  // bhv: retries061
+  test('a retryable answer after a redirect starts the call again from its first URL with one retry count', async () => {
+    const paths: string[] = [];
+    const scripted = (async (url: unknown) => {
+      const path = new URL(String(url)).pathname;
+      paths.push(path);
+      if (path === '/a') {
+        return new Response(null, { status: 302, headers: { Location: '/b' } });
+      }
+      return new Response('{}', { status: 503, headers: { 'content-type': 'application/json', 'Retry-After': '0' } });
+    }) as unknown as typeof fetch;
+    const testable = new TestableApi(
+      new DefaultApiClient(TransportOptions.builder().fetch(scripted).maxRetries(2).build()),
+      new Configuration({ baseUrl: 'http://localhost' }),
+    );
+
+    const error = await testable
+      .call('GET', '/a', {}, {}, null, ['application/json'], 'application/json', null)
+      .catch((e: unknown) => e);
+
+    expect(paths).toEqual(['/a', '/b', '/a', '/b', '/a', '/b']);
+    expect(error).toBeInstanceOf(ApiException);
+    expect((error as ApiException).statusCode).toBe(503);
+  });
+
+  // bhv: retries062
+  test('a retry after a wait sends the authentication headers the authenticator gives then', async () => {
+    const authorizations: Array<string | undefined> = [];
+    const scripted = (async (_url: unknown, init: { headers: Record<string, string> }) => {
+      authorizations.push(init.headers['Authorization']);
+      if (authorizations.length === 1) {
+        return new Response('{}', { status: 503, headers: { 'content-type': 'application/json', 'Retry-After': '0' } });
+      }
+      return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
+    }) as unknown as typeof fetch;
+    let issued = 0;
+    const rotating: Authenticator = {
+      getHost: () => '',
+      getAuthHeaders: () => ({ Authorization: `Bearer t${issued}` }),
+      getAuthHeadersAsync: () => Promise.resolve({ Authorization: `Bearer t${++issued}` }),
+      getQueryParams: () => ({}),
+      getCookieParams: () => ({}),
+    };
+    const testable = new TestableApi(
+      new DefaultApiClient(TransportOptions.builder().fetch(scripted).maxRetries(1).build()),
+      new Configuration({ baseUrl: 'http://localhost' }),
+    );
+
+    await testable.call('GET', '/items', {}, {}, null, ['application/json'], 'application/json', null, rotating);
+
+    expect(authorizations).toEqual(['Bearer t1', 'Bearer t2']);
+  });
+
   // bhv: retries032
   test('a stream body is never retried', async () => {
     let requests = 0;
@@ -2099,10 +2152,9 @@ describe('BaseApi error request context', () => {
   test('the request method and path appear on their own line and never carry the query string', async () => {
     const client = new RecordingApiClient();
     client.statusCode = 404;
-    const err = await fail(client, 'GET', '/items/7');
+    const err = await fail(client, 'GET', '/items');
     expect(err.requestPath).not.toContain('?');
-    expect(err.toString()).toContain('\nRequest: GET /items/7\n');
-    expect(err.toString()).not.toContain('page=2');
+    expect(err.toString()).toBe('API returned status code 404\nHTTP status code: 404\nRequest: GET /items\nResponse headers: {"content-type":"application/json"}\nResponse body: {}');
   });
 
 
@@ -3989,6 +4041,28 @@ describe('BaseApi paged lists', () => {
         expect(requests).toBe(1);
       }
     });
+
+  // bhv: pagination035
+  test('white space around a next link is trimmed, line breaks included', async () => {
+    const asked: Array<string | undefined> = [];
+    const pages = Paginator.ofNextUrl<string, string[]>(
+      'http://localhost/items',
+      async (url) => {
+        asked.push(url);
+        return { statusCode: 200, data: [`i${asked.length}`], rawBody: '', headers: new ResponseHeaders() };
+      },
+      (body) => body,
+      (body) => (body[0] === 'i1' ? ' \r\n/items?page=2\n ' : null),
+      '/items',
+    );
+    const items: string[] = [];
+    for await (const item of pages) {
+      items.push(item);
+    }
+
+    expect(items).toEqual(['i1', 'i2']);
+    expect(asked).toEqual([undefined, 'http://localhost/items?page=2']);
+  });
 
   // bhv: pagination029
   test('a next URL in the body is followed and a next URL on another origin is refused', async () => {

@@ -2591,14 +2591,15 @@ export abstract class AbstractApiClient implements ApiClient {
     AbstractApiClient.assertNoControlChars(filename, "multipart filename");
     AbstractApiClient.assertNoControlChars(name, "multipart field name");
     const escapedName = name.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-    let isAscii = true;
+    /* Only a name with a character above 0x7F takes the RFC 5987 parameter. An
+     * ASCII name is sent as it is, tab and DEL included. */
+    const isAscii = [...filename].every((ch) => ch.codePointAt(0)! <= 0x7f);
     let asciiFallback = "";
     for (const ch of filename) {
       const code = ch.codePointAt(0)!;
-      if (code >= 0x20 && code <= 0x7e) {
+      if (isAscii || (code >= 0x20 && code <= 0x7e)) {
         asciiFallback += ch;
       } else {
-        isAscii = false;
         asciiFallback += "_";
       }
     }

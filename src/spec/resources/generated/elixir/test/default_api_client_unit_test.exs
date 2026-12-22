@@ -1307,6 +1307,86 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     assert headers["x-trace"] == "keep"
   end
 
+  @tag bhv: "authoidc054"
+  test "discovery follows a redirect and carries none of the transport default headers" do
+    {:ok, listen} = :gen_tcp.listen(0, [:binary, packet: :raw, active: false, reuseaddr: true])
+    {:ok, port} = :inet.port(listen)
+    base = "http://127.0.0.1:#{port}"
+    caller = self()
+
+    document =
+      Jason.encode!(%{
+        "issuer" => base,
+        "authorization_endpoint" => base <> "/authorize",
+        "token_endpoint" => base <> "/token"
+      })
+
+    spawn(fn ->
+      {:ok, first} = :gen_tcp.accept(listen, 5000)
+      _ = recv_request(first, "")
+      :gen_tcp.send(
+        first,
+        "HTTP/1.1 302 Found\r\nLocation: /doc\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+      )
+      :gen_tcp.close(first)
+
+      {:ok, second} = :gen_tcp.accept(listen, 5000)
+      send(caller, {:document_headers, parse_request_headers(recv_request(second, ""))})
+
+      :gen_tcp.send(
+        second,
+        "HTTP/1.1 200 OK\r\n" <>
+          "Content-Type: application/json\r\n" <>
+          "Content-Length: #{byte_size(document)}\r\n" <>
+          "Connection: close\r\n\r\n" <> document
+      )
+
+      :gen_tcp.close(second)
+    end)
+
+    transport =
+      PetstoreClient.TransportOptions.new(default_headers: %{"X-Default" => "transport"})
+    client = PetstoreClient.DefaultApiClient.new(transport)
+
+    auth =
+      PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.new(
+        "https://api.example.com",
+        base <> "/.well-known/openid-configuration",
+        "my-client-id",
+        "my-client-secret",
+        "https://app.example.com/callback",
+        ["openid"]
+      )
+
+    auth = PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.set_api_client(auth, client)
+
+    assert PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth) =~
+             base <> "/authorize"
+
+    assert_receive {:document_headers, headers}, 5000
+    refute Map.has_key?(headers, "x-default")
+  end
+
+  @tag bhv: "redirects057"
+  test "a request that only refuses redirects still carries the transport default headers" do
+    {url, _} = start_header_capture_server()
+    transport =
+      PetstoreClient.TransportOptions.new(default_headers: %{"X-Api-Key" => "for-the-api"})
+    client = PetstoreClient.DefaultApiClient.new(transport)
+
+    PetstoreClient.DefaultApiClient.send_request(
+      client,
+      :get,
+      url <> "/test",
+      %{},
+      nil,
+      no_redirect: true
+    )
+
+    assert_receive {:captured_headers, headers}, 5000
+    assert headers["x-api-key"] == "for-the-api"
+  end
+
   @tag bhv: "redirects052"
   test "a redirect to a different origin removes Authorization Cookie and secret headers" do
     {target_url, _} = start_header_capture_server()
@@ -3454,6 +3534,15 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
              "filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf"
   end
 
+  @tag bhv: "serializationwire513"
+  test "a control character in a non ascii multipart filename becomes an underscore in the fallback" do
+    cd = PetstoreClient.DefaultApiClient.build_content_disposition("file", "é\tb.txt")
+
+    assert cd ==
+             "Content-Disposition: form-data; name=\"file\"; filename=\"__b.txt\"; " <>
+               "filename*=UTF-8''%C3%A9%09b.txt"
+  end
+
   @tag bhv: "serialization124"
   test "a non ASCII multipart filename is sent with an ASCII fallback and an RFC 5987 encoded form" do
     cd = PetstoreClient.DefaultApiClient.build_content_disposition("file", "日本.pdf")
@@ -3482,6 +3571,12 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     cd = PetstoreClient.DefaultApiClient.build_content_disposition("file", "file.png")
     assert String.contains?(cd, "filename=\"file.png\"")
     refute String.contains?(cd, "filename*=")
+  end
+
+  @tag bhv: "serializationwire512"
+  test "a multipart filename of ascii characters with a tab has no filename star" do
+    cd = PetstoreClient.DefaultApiClient.build_content_disposition("file", "a\tb.txt")
+    assert cd == "Content-Disposition: form-data; name=\"file\"; filename=\"a\tb.txt\""
   end
 
   @tag bhv: "serializationwire042"

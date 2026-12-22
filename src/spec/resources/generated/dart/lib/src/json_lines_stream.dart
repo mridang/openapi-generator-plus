@@ -64,7 +64,8 @@ String? _multipartBoundary(String? contentType) {
 /// Blank lines are skipped, and a last line without a newline counts. A line
 /// that does not decode raises a [SerializationException] that names its
 /// 1-based line number and ends the stream, as does a line over
-/// `maxEventBytes`.
+/// `maxEventBytes`. A `null` item is refused the same way, whatever the schema
+/// allows.
 ///
 /// It is a single-subscription `Stream<T>`: iterate it with `await for`, and
 /// call [close] (`try`/`finally`) when you stop early; cancelling the
@@ -236,8 +237,9 @@ final class JsonLinesStream<T> extends Stream<T> {
     if (text.trim().isEmpty) {
       return null;
     }
+    final T item;
     try {
-      return (_decoder(text),);
+      item = _decoder(text);
     } on SerializationException catch (failure) {
       throw _failure(
         'Record $number of the JSON sequence response does not decode: '
@@ -245,6 +247,14 @@ final class JsonLinesStream<T> extends Stream<T> {
         failure,
       );
     }
+    if (item == null) {
+      throw _failure(
+        'Record $number of the JSON sequence response does not decode: '
+        'the item is null',
+        null,
+      );
+    }
+    return (item,);
   }
 
   SerializationException _missingSeparator() => _failure(
@@ -331,8 +341,9 @@ final class JsonLinesStream<T> extends Stream<T> {
     if (text.trim().isEmpty) {
       return null;
     }
+    final T item;
     try {
-      return (_decoder(text),);
+      item = _decoder(text);
     } on SerializationException catch (failure) {
       throw _failure(
         'Part $number of the multipart response does not decode: '
@@ -340,6 +351,14 @@ final class JsonLinesStream<T> extends Stream<T> {
         failure,
       );
     }
+    if (item == null) {
+      throw _failure(
+        'Part $number of the multipart response does not decode: '
+        'the item is null',
+        null,
+      );
+    }
+    return (item,);
   }
 
   Stream<T> _lineItems() async* {
@@ -370,6 +389,13 @@ final class JsonLinesStream<T> extends Stream<T> {
             'Line $_lineNumber of the JSON Lines response does not decode: '
             '${failure.message}',
             failure,
+          );
+        }
+        if (item == null) {
+          throw _failure(
+            'Line $_lineNumber of the JSON Lines response does not decode: '
+            'the item is null',
+            null,
           );
         }
         yield item;

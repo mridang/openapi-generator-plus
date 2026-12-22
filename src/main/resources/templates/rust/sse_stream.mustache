@@ -217,7 +217,7 @@ impl<T> std::fmt::Debug for SseStream<T> {
         match self.info.lock() {
             Ok(info) => write!(
                 f,
-                "SseStream(status={}, events_delivered={}, last_event_id={})",
+                "SseStream(status_code={}, events_delivered={}, last_event_id={})",
                 info.status_code, info.delivered, info.last_event_id
             ),
             Err(_) => write!(f, "SseStream"),

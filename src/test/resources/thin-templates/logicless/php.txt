@@ -66,7 +66,7 @@ template php/call_observer.mustache
 template php/call_outcome.mustache
 template php/cancellation_scope.mustache
 template php/cancellation_token.mustache
-template php/cancelled_exception.mustache
+template php/errors/CancelledException.mustache
 template php/client.mustache
 template php/client_interface.mustache
 template php/client_lifecycle.mustache

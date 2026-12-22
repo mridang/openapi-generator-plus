@@ -1152,6 +1152,93 @@ void main() {
     );
 
     test(
+      'discovery follows a redirect and carries none of the transport default headers',
+      tags: ['authoidc054'],
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        final origin = 'http://localhost:${server.port}';
+        final seen = <String?>[];
+        server.listen((request) {
+          seen.add(request.headers.value('x-default'));
+          final response = request.response;
+          if (request.uri.path == '/.well-known/openid-configuration') {
+            response.statusCode = HttpStatus.found;
+            response.headers.set('location', '/discovery.json');
+          } else {
+            response.statusCode = HttpStatus.ok;
+            response.headers.contentType = ContentType.json;
+            response.write(
+              jsonEncode({
+                'issuer': origin,
+                'authorization_endpoint': '$origin/authorize',
+                'token_endpoint': '$origin/token',
+              }),
+            );
+          }
+          response.close();
+        });
+
+        try {
+          final client = DefaultApiClient(
+            transportOptions: TransportOptionsBuilder()
+                .defaultHeader('X-Default', 'default-value')
+                .build(),
+          );
+          final auth = OpenIdConnectAuthenticator(
+            host: 'https://api.example.com',
+            openIdConnectUrl: '$origin/.well-known/openid-configuration',
+            clientId: 'my-client-id',
+            clientSecret: 'my-client-secret',
+            redirectUri: 'https://app.example.com/callback',
+            scopes: ['openid', 'profile'],
+          );
+          auth.setApiClient(client);
+
+          final url = await auth.buildAuthorizationUrl('s');
+
+          expect(url, startsWith('$origin/authorize?'));
+          expect(seen, hasLength(2));
+          expect(seen, everyElement(isNull));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'a request that only refuses redirects still carries the transport default headers',
+      tags: ['redirects057'],
+      () async {
+        String? receivedDefault;
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          receivedDefault = request.headers.value('x-default');
+          request.response
+            ..statusCode = 200
+            ..close();
+        });
+
+        try {
+          final transport = TransportOptionsBuilder()
+              .defaultHeader('X-Default', 'default-value')
+              .build();
+          final client = DefaultApiClient(transportOptions: transport);
+
+          await client.sendRequest(
+            'GET',
+            'http://localhost:${server.port}/test',
+            {},
+            null,
+            noRedirect: true,
+          );
+          expect(receivedDefault, equals('default-value'));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
       'a per call timeout replaces the transport timeout',
       tags: ['transport028'],
       () async {
@@ -4181,6 +4268,28 @@ void main() {
         expect(
           buildFilenameDirective('résumé+a&b.pdf'),
           endsWith("filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf"),
+        );
+      },
+    );
+
+    test(
+      'a multipart filename of ASCII characters with a tab has no filename star',
+      tags: ['serializationwire512'],
+      () {
+        final directive = buildFilenameDirective('a\tb.txt');
+        expect(directive, equals('filename="a\tb.txt"'));
+        expect(directive, isNot(contains('filename*=')));
+      },
+    );
+
+    test(
+      'a control character in a non ASCII multipart filename becomes an underscore in the fallback',
+      tags: ['serializationwire513'],
+      () {
+        final directive = buildFilenameDirective('é\tb.txt');
+        expect(
+          directive,
+          equals("filename=\"__b.txt\"; filename*=UTF-8''%C3%A9%09b.txt"),
         );
       },
     );

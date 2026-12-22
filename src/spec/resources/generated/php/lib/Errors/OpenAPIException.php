@@ -27,7 +27,7 @@ use Exception;
  * ({@see ApiException} and its typed subclasses), serialization failures, and
  * OAuth2 token/server errors raised during authentication. This gives PHP the same one-root design the other language
  * clients expose. A cancelled call is the one exception: it raises
- * {@see \PetstoreClient\CancelledException}, which stands outside this tree because it reports
+ * {@see \PetstoreClient\Errors\CancelledException}, which stands outside this tree because it reports
  * the caller's own decision to stop, not a failure. The chain for a typed HTTP error is, for example:
  * UnauthorizedException → ClientException → ApiException → OpenAPIException
  * → \Exception.

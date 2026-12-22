@@ -348,7 +348,7 @@ public final class JsonLinesStream<T> implements Iterator<T>, AutoCloseable {
       return false;
     }
     try {
-      item = decoder.apply(value);
+      item = decodeUnit(value);
     } catch (SerializationException failure) {
       finish();
       throw new SerializationException(
@@ -383,7 +383,7 @@ public final class JsonLinesStream<T> implements Iterator<T>, AutoCloseable {
       return false;
     }
     try {
-      item = decoder.apply(value);
+      item = decodeUnit(value);
     } catch (SerializationException failure) {
       finish();
       throw new SerializationException(
@@ -417,7 +417,7 @@ public final class JsonLinesStream<T> implements Iterator<T>, AutoCloseable {
 
   private T decode(String line) {
     try {
-      return decoder.apply(line);
+      return decodeUnit(line);
     } catch (SerializationException failure) {
       throw new SerializationException(
           "Line "
@@ -433,6 +433,15 @@ public final class JsonLinesStream<T> implements Iterator<T>, AutoCloseable {
     }
   }
 
+  /** Decodes one unit; a JSON null is refused the way a unit that does not decode is. */
+  private T decodeUnit(String text) {
+    T value = decoder.apply(text);
+    if (value == null) {
+      throw new SerializationException("the item is null");
+    }
+    return value;
+  }
+
   @Override
   public T next() {
     if (!hasNext()) {
@@ -442,7 +451,7 @@ public final class JsonLinesStream<T> implements Iterator<T>, AutoCloseable {
     T value = item;
     item = null;
     if (value == null) {
-      throw new IllegalStateException("The line decoded to null");
+      throw new NoSuchElementException();
     }
     return value;
   }

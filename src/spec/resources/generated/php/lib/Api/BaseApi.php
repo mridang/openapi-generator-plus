@@ -727,7 +727,7 @@ class BaseApi
      *
      * @return ApiResult<mixed>
      * @throws ApiException
-     * @throws \PetstoreClient\CancelledException when the call is cancelled
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled
      */
     private function invokeCall(
         bool $stream,

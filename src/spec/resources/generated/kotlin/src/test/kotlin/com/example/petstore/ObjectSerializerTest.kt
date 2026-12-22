@@ -1667,7 +1667,10 @@ class ObjectSerializerTest {
                 serializer.deserialize<Map<String, Int>>("{\"a\":null}")
             }
             assertThrowsExactly(SerializationException::class.java) {
-                serializer.deserialize<List<List<Int>>>("[[null]]")
+                serializer.deserialize<List<List<Int>>>("[[1,null]]")
+            }
+            assertThrowsExactly(SerializationException::class.java) {
+                serializer.deserialize<List<Int>>("[1,null]")
             }
         }
 

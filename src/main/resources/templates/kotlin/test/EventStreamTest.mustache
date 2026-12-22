@@ -145,6 +145,26 @@ class EventStreamTest {
     }
 
     @Test
+    @Tag("streaming801")
+    @DisplayName("a null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record")
+    fun aNullItemOfAJsonLinesOrJsonSequenceStreamRaisesTheSerializationErrorNamingItsLineOrRecord() {
+        val decodeNullable = { text: String -> if (text == "null") null else text }
+        val lineStream = JsonLinesStream(bytes("{\"a\":1}\nnull\n"), decodeNullable, 1024, "GET", "/items")
+        runBlocking {
+            assertEquals("{\"a\":1}", lineStream.next())
+            val lineFailure = assertThrows(SerializationException::class.java) { runBlocking { lineStream.next() } }
+            assertEquals("Line 2 of the JSON Lines response does not decode: the item is null", lineFailure.message)
+        }
+        val recordStream =
+            JsonLinesStream(bytes("\u001e{\"a\":1}\n\u001enull\n"), decodeNullable, 1024, "GET", "/items", recordSeparated = true)
+        runBlocking {
+            assertEquals("{\"a\":1}", recordStream.next())
+            val recordFailure = assertThrows(SerializationException::class.java) { runBlocking { recordStream.next() } }
+            assertEquals("Record 2 of the JSON sequence response does not decode: the item is null", recordFailure.message)
+        }
+    }
+
+    @Test
     @Tag("streaming034")
     @DisplayName("a JSON sequence stream yields one decoded item per record")
     fun ajsonSequenceStreamYieldsOneDecodedItemPerRecord() {

@@ -32,6 +32,11 @@ class TestBearerAuthenticator:
         auth = BearerAuthenticator(host="https://api.example.com", token="bearerish")
         assert auth.get_auth_headers()["Authorization"] == "Bearer bearerish"
 
+    @pytest.mark.bhv("authbearer029")
+    def test_a_bearer_token_with_an_inner_space_or_tab_is_sent_as_it_is(self) -> None:
+        auth = BearerAuthenticator(host="https://api.example.com", token="abc def\tghi")
+        assert auth.get_auth_headers()["Authorization"] == "Bearer abc def\tghi"
+
     @pytest.mark.bhv("authbearer003")
     def test_already_prefixed_token_is_not_doubled(self) -> None:
         auth = BearerAuthenticator(host="https://api.example.com", token="Bearer xyz")

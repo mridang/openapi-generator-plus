@@ -230,6 +230,45 @@ public class EventStreamTest
         Assert.False(await stream.MoveNextAsync(default), "the stream ended at the bad line");
     }
 
+    [Fact(DisplayName = "a null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record")]
+    [Trait("bhv", "streaming801")]
+    public async global::System.Threading.Tasks.Task ANullItemOfAJSONLinesOrJSONSequenceStreamRaisesTheSerializationErrorNamingItsLineOrRecord()
+    {
+        using JsonLinesStream<string> lines = new(
+            Bytes("{\"a\":1}\nnull\n"),
+            line => line == "null" ? null : line,
+            1024,
+            "GET",
+            "/items");
+        Assert.True(await lines.MoveNextAsync(default));
+        Assert.Equal("{\"a\":1}", lines.Current);
+
+        SerializationException lineFailure = await Assert.ThrowsAsync<SerializationException>(async () =>
+        {
+            _ = await lines.MoveNextAsync(default);
+        });
+
+        Assert.Equal("Line 2 of the JSON Lines response does not decode: the item is null", lineFailure.Message);
+        Assert.False(await lines.MoveNextAsync(default), "the stream ended at the null item");
+
+        using JsonLinesStream<string> records = new(
+            Bytes("\u001e{\"a\":1}\n\u001enull\n"),
+            value => value == "null" ? null : value,
+            1024,
+            "GET",
+            "/items",
+            true);
+        Assert.True(await records.MoveNextAsync(default));
+        Assert.Equal("{\"a\":1}", records.Current);
+
+        SerializationException recordFailure = await Assert.ThrowsAsync<SerializationException>(async () =>
+        {
+            _ = await records.MoveNextAsync(default);
+        });
+
+        Assert.Equal("Record 2 of the JSON sequence response does not decode: the item is null", recordFailure.Message);
+    }
+
     [Fact(DisplayName = "a JSON sequence stream yields one decoded item per record")]
     [Trait("bhv", "streaming034")]
     public async global::System.Threading.Tasks.Task AJSONSequenceStreamYieldsOneDecodedItemPerRecord()

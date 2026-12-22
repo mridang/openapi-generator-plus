@@ -37,6 +37,7 @@ class _SentRequest(NamedTuple):
     headers: Dict[str, str]
     body: Any
     no_redirect: bool
+    no_default_headers: bool
 
 
 class _ScriptedApiClient(DefaultApiClient):
@@ -62,8 +63,11 @@ class _ScriptedApiClient(DefaultApiClient):
         no_redirect: bool = False,
         handle: Optional[RequestHandle] = None,
         deadline: Optional[float] = None,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
-        self.requests.append(_SentRequest(method, url, headers, body, no_redirect))
+        self.requests.append(
+            _SentRequest(method, url, headers, body, no_redirect, no_default_headers)
+        )
         if not self.replies:
             raise AssertionError("no request was expected, got " + method + " " + url)
         reply = self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]
@@ -158,7 +162,8 @@ class TestOpenIdConnectAuthenticator:
 
         auth.build_authorization_url()
 
-        assert api_client.requests[-1].no_redirect is True
+        assert api_client.requests[-1].no_default_headers is True
+        assert api_client.requests[-1].no_redirect is False
 
     @pytest.mark.bhv("authoidc017")
     def test_obtains_token_after_code_exchange(self) -> None:

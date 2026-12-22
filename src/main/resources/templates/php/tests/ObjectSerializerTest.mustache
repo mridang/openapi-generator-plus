@@ -1023,7 +1023,9 @@ test('stringify bytes is padded standard base64', function (): void {
 })->group('serializationobject156');
 
 test('a null element of a map of int32 or of a nested int32 array is rejected', function (string $json, string $class, string $leaf, string $actual): void {
-    $expected = "Expected a JSON value of type '" . $leaf . "' but got " . $actual;
+    $expected = $actual === 'null'
+        ? "Null is not a valid '" . $leaf . "' element"
+        : "Expected a JSON value of type '" . $leaf . "' but got " . $actual;
     expect(fn (): mixed => ObjectSerializer::deserialize($json, $class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class, $expected);
 })->group('serializationobject122')->with([
@@ -1039,6 +1041,9 @@ test('a null element of a map of int32 or of a nested int32 array is rejected', 
     'string for float' => ['{"a":"1.5"}', 'Ds\Map<float>', 'float', 'string'],
     'string in nested int vector' => ['[["x"]]', 'Ds\Vector<Ds\Vector<int>>', 'int', 'string'],
     'out of range for int' => ['{"a":99999999999999999999}', 'Ds\Map<int>', 'int', 'float'],
+    'null value in int map' => ['{"a":null}', 'Ds\Map<int>', 'int', 'null'],
+    'null in nested int vector' => ['[[1,null]]', 'Ds\Vector<Ds\Vector<int>>', 'int', 'null'],
+    'null in top level int vector' => ['[1,null]', 'Ds\Vector<int>', 'int', 'null'],
 ]);
 
 test('a required nullable property that has a value is written as given', function (): void {

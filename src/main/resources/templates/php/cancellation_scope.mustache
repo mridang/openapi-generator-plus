@@ -2,6 +2,7 @@
 namespace {{invokerPackage}};
 
 use Psr\Clock\ClockInterface;
+use {{invokerPackage}}\Errors\CancelledException;
 
 /**
  * The SDK's plumbing around {@see CancellationToken}: the cancellation of the call that is

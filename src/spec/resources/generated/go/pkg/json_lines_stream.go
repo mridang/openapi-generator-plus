@@ -28,7 +28,7 @@ import (
 // Range over All to read the items; leaving the loop early, or reaching its end,
 // closes the stream and releases the connection. Blank lines are skipped, CRLF
 // line ends and a last line without a line end are accepted. A line that does not
-// decode, and a line longer than the limit (WithMaxEventBytes, 1 MiB), end the
+// decode or is null, and a line longer than the limit (WithMaxEventBytes, 1 MiB), end the
 // stream with a *SerializationException that names the line. A failure after the
 // headers is a *StreamException, a silence longer than the idle timeout a
 // *NetworkTimeoutException. Close is idempotent, and closing the client cancels the
@@ -37,7 +37,7 @@ import (
 // A JSON text sequence (application/json-seq, RFC 7464, and +json-seq types) is
 // read by the same stream in record mode: a record starts with the RS byte 0x1E
 // at the start of a line and runs to the next record, so it may span lines. A
-// record with no content is skipped, a record that does not decode names its
+// record with no content is skipped, a record that does not decode or is null names its
 // 1-based record number and ends the stream, a final record without a line end
 // is accepted, and a body with no RS byte at all is an error naming record 1.
 //
@@ -45,7 +45,7 @@ import (
 // stream in part mode: the boundary parameter of the response Content-Type
 // delimits the parts, the preamble and the epilogue are ignored, the headers of a
 // part are skipped and its body, which may span lines, is decoded like a line. A
-// part with a blank body is skipped, a part that does not decode names its
+// part with a blank body is skipped, a part that does not decode or is null names its
 // 1-based part number and ends the stream, a final part without the closing
 // delimiter is accepted, and a Content-Type with no boundary is an error.
 //
@@ -139,7 +139,7 @@ func (s *JsonLinesStream[T]) next() (item T, ok bool, err error) {
 		if readErr != nil {
 			s.done = true
 			if tooLong, isLong := isTooLong(readErr); isLong {
-				return zero, false, s.serializationFailure(fmt.Sprintf("line %d of the JSON Lines response is too long: %s", s.lineNumber.Load()+1, tooLong.message), tooLong)
+				return zero, false, s.serializationFailure(fmt.Sprintf("Line %d of the JSON Lines response is too long: %s", s.lineNumber.Load()+1, tooLong.message), tooLong)
 			}
 			if errors.Is(readErr, io.ErrClosedPipe) {
 				return zero, false, nil
@@ -154,10 +154,14 @@ func (s *JsonLinesStream[T]) next() (item T, ok bool, err error) {
 		if strings.TrimSpace(line) == "" {
 			continue
 		}
+		if isJSONNull(line) {
+			s.done = true
+			return zero, false, s.serializationFailure(fmt.Sprintf("Line %d of the JSON Lines response does not decode: the item is null", number), nil)
+		}
 		decoded, decodeErr := s.decode(line)
 		if decodeErr != nil {
 			s.done = true
-			return zero, false, s.serializationFailure(fmt.Sprintf("line %d of the JSON Lines response does not decode: %s", number, decodeErr.Error()), decodeErr)
+			return zero, false, s.serializationFailure(fmt.Sprintf("Line %d of the JSON Lines response does not decode: %s", number, decodeErr.Error()), decodeErr)
 		}
 		return decoded, true, nil
 	}
@@ -250,7 +254,7 @@ func (s *JsonLinesStream[T]) nextPart() (item T, ok bool, err error) {
 		s.partLines++
 		if len(s.partBody) > s.maxBytes {
 			s.done = true
-			return zero, false, s.partTooLong(fmt.Sprintf("the part is longer than %d bytes", s.maxBytes), nil)
+			return zero, false, s.partTooLong(fmt.Sprintf("A part is longer than %d bytes", s.maxBytes), nil)
 		}
 	}
 }
@@ -263,6 +267,10 @@ func (s *JsonLinesStream[T]) finishPart() (decoded T, found bool, err error) {
 	s.partOpen, s.partInHeaders, s.partBody, s.partLines = false, false, "", 0
 	if !wasOpen || strings.TrimSpace(body) == "" {
 		return zero, false, nil
+	}
+	if isJSONNull(body) {
+		s.done = true
+		return zero, false, s.serializationFailure(fmt.Sprintf("Part %d of the multipart response does not decode: the item is null", s.partNumber.Load()), nil)
 	}
 	value, decodeErr := s.decode(body)
 	if decodeErr != nil {
@@ -290,7 +298,7 @@ func (s *JsonLinesStream[T]) nextRecord() (item T, ok bool, err error) {
 		if readErr != nil {
 			s.done = true
 			if tooLong, isLong := isTooLong(readErr); isLong {
-				return zero, false, s.serializationFailure(fmt.Sprintf("record %d of the JSON sequence response is too long: %s", s.recordNumber.Load()+1, tooLong.message), tooLong)
+				return zero, false, s.serializationFailure(fmt.Sprintf("Record %d of the JSON sequence response is too long: %s", s.recordNumber.Load()+1, tooLong.message), tooLong)
 			}
 			if errors.Is(readErr, io.ErrClosedPipe) {
 				return zero, false, nil
@@ -349,16 +357,26 @@ func (s *JsonLinesStream[T]) decodeRecord(text string, number int64) (decoded T,
 	if strings.TrimSpace(text) == "" {
 		return zero, false, nil
 	}
+	if isJSONNull(text) {
+		s.done = true
+		return zero, false, s.serializationFailure(fmt.Sprintf("Record %d of the JSON sequence response does not decode: the item is null", number), nil)
+	}
 	value, decodeErr := s.decode(text)
 	if decodeErr != nil {
 		s.done = true
-		return zero, false, s.serializationFailure(fmt.Sprintf("record %d of the JSON sequence response does not decode: %s", number, decodeErr.Error()), decodeErr)
+		return zero, false, s.serializationFailure(fmt.Sprintf("Record %d of the JSON sequence response does not decode: %s", number, decodeErr.Error()), decodeErr)
 	}
 	return value, true, nil
 }
 
 func (s *JsonLinesStream[T]) missingSeparator() error {
-	return s.serializationFailure("record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)", nil)
+	return s.serializationFailure("Record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)", nil)
+}
+
+// isJSONNull reports whether an item is the JSON null. A stream item is never
+// absent, so a null is refused whatever the item schema says.
+func isJSONNull(text string) bool {
+	return strings.TrimSpace(text) == "null"
 }
 
 func (s *JsonLinesStream[T]) serializationFailure(message string, cause error) error {

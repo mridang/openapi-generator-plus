@@ -2703,7 +2703,7 @@ mod tests {
         let text = err.to_string();
         assert!(
             text.starts_with(
-                "API returned status code 404 for GET /items/7\nHTTP status code: 404"
+                "API returned status code 404\nHTTP status code: 404\nRequest: GET /items/7"
             ),
             "{text}"
         );

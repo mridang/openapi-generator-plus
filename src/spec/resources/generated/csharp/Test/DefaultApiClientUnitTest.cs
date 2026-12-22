@@ -817,8 +817,9 @@ public class DefaultApiClientUnitTest
     [Trait("bhv", "redirects016")]
     public async global::System.Threading.Tasks.Task NoDefaultHeadersLeavesTheTransportDefaultHeadersOffARequest()
     {
-        /* The OAuth2 token POST is sent with noRedirect: a default Authorization
-           header meant for the API must not reach the authorization server. */
+        /* The OAuth2 token POST is sent with noRedirect and noDefaultHeaders: a
+           default Authorization header meant for the API must not reach the
+           authorization server. */
         var captured = new Dictionary<string, string>();
         var handler = new CapturingHandler(req =>
         {
@@ -844,12 +845,47 @@ public class DefaultApiClientUnitTest
                 ["Content-Type"] = "application/x-www-form-urlencoded",
             },
             "grant_type=client_credentials",
-            noRedirect: true
+            noRedirect: true,
+            noDefaultHeaders: true,
+            refreshHeaders: null,
+            timeout: null,
+            maxRetries: null,
+            cancellationToken: CancellationToken.None
         );
 
         Assert.False(captured.ContainsKey("Authorization"));
         Assert.False(captured.ContainsKey("X-Custom"));
         Assert.Equal("SdkDefault/9.9", captured["User-Agent"]);
+    }
+
+    [Fact(DisplayName = "a request that only refuses redirects still carries the transport default headers")]
+    [Trait("bhv", "redirects057")]
+    public async global::System.Threading.Tasks.Task ARequestThatOnlyRefusesRedirectsStillCarriesTheTransportDefaultHeaders()
+    {
+        var captured = new Dictionary<string, string>();
+        var handler = new CapturingHandler(req =>
+        {
+            foreach (var header in req.Headers)
+            {
+                captured[header.Key] = string.Join(",", header.Value);
+            }
+            return global::System.Threading.Tasks.Task.CompletedTask;
+        });
+        var transport = TransportOptions
+            .Builder()
+            .DefaultHeader("Authorization", "Bearer api-only")
+            .Build();
+        var client = new DefaultApiClient(new HttpClient(handler), transport);
+
+        await client.SendRequestAsync(
+            "GET",
+            new Uri("http://example.com/test"),
+            new Dictionary<string, string>(),
+            null,
+            noRedirect: true
+        );
+
+        Assert.Equal("Bearer api-only", captured["Authorization"]);
     }
 
     [Fact(DisplayName = "caller headers override defaults")]
@@ -1613,6 +1649,14 @@ public class DefaultApiClientUnitTest
         );
     }
 
+    [Fact(DisplayName = "a control character in a non ASCII multipart filename becomes an underscore in the fallback")]
+    [Trait("bhv", "serializationwire513")]
+    public void AControlCharacterInANonASCIIMultipartFilenameBecomesAnUnderscoreInTheFallback()
+    {
+        string directive = DefaultApiClient.BuildFilenameDirective("é\tb.txt");
+        Assert.Equal("filename=\"__b.txt\"; filename*=UTF-8''%C3%A9%09b.txt", directive);
+    }
+
     [Theory(DisplayName = "a non BMP character in a multipart filename becomes one underscore")]
     [Trait("bhv", "serializationwire028")]
     [InlineData(
@@ -1634,6 +1678,15 @@ public class DefaultApiClientUnitTest
     {
         string directive = DefaultApiClient.BuildFilenameDirective("file.png");
         Assert.Equal("filename=\"file.png\"", directive);
+        Assert.DoesNotContain("filename*=", directive, StringComparison.Ordinal);
+    }
+
+    [Fact(DisplayName = "a multipart filename of ASCII characters with a tab has no filename star")]
+    [Trait("bhv", "serializationwire512")]
+    public void AMultipartFilenameOfASCIICharactersWithATabHasNoFilenameStar()
+    {
+        string directive = DefaultApiClient.BuildFilenameDirective("a\tb.txt");
+        Assert.Equal("filename=\"a\tb.txt\"", directive);
         Assert.DoesNotContain("filename*=", directive, StringComparison.Ordinal);
     }
 
@@ -6043,6 +6096,61 @@ public class DefaultApiClientUnitTest
         _ = await SendWithCallOptions(client, null, 2);
 
         Assert.Equal(3, handler.Requests.Count);
+    }
+
+    [Fact(DisplayName = "a retryable answer after a redirect starts the call again from its first url with one retry count")]
+    [Trait("bhv", "retries061")]
+    public async global::System.Threading.Tasks.Task ARetryableAnswerAfterARedirectStartsTheCallAgainFromItsFirstUrlWithOneRetryCount()
+    {
+        var handler = new SequenceHandler(index =>
+        {
+            if (index % 2 == 0)
+            {
+                var redirect = new HttpResponseMessage(HttpStatusCode.Found) { Content = new StringContent("x") };
+                redirect.Headers.Location = new Uri("http://example.com/b");
+                return redirect;
+            }
+            return Respond(503);
+        });
+        var client = new DefaultApiClient(new HttpClient(handler), TransportOptions.Builder().MaxRetries(2).Build());
+
+        var response = await client.SendRequestAsync(
+            "GET", new Uri("http://example.com/a"), new Dictionary<string, string>(), null);
+
+        Assert.Equal(503, response.StatusCode);
+        Assert.Equal(
+            new[]
+            {
+                "GET http://example.com/a",
+                "GET http://example.com/b",
+                "GET http://example.com/a",
+                "GET http://example.com/b",
+                "GET http://example.com/a",
+                "GET http://example.com/b",
+            },
+            handler.Requests);
+    }
+
+    [Fact(DisplayName = "a retry after a wait sends the authentication headers the authenticator gives then")]
+    [Trait("bhv", "retries062")]
+    public async global::System.Threading.Tasks.Task ARetryAfterAWaitSendsTheAuthenticationHeadersTheAuthenticatorGivesThen()
+    {
+        var handler = new SequenceHandler(index => index == 0 ? Respond(503) : Respond(200, null));
+        var client = new DefaultApiClient(new HttpClient(handler), TransportOptions.Builder().MaxRetries(1).Build());
+
+        var response = await client.SendRequestAsync(
+            "GET",
+            new Uri("http://example.com/retry"),
+            new Dictionary<string, string> { ["Authorization"] = "Bearer t1" },
+            null,
+            false,
+            () => global::System.Threading.Tasks.Task.FromResult(new Dictionary<string, string> { ["Authorization"] = "Bearer t2" }),
+            null,
+            null,
+            CancellationToken.None);
+
+        Assert.Equal(200, response.StatusCode);
+        Assert.Equal(new[] { "Bearer t1", "Bearer t2" }, handler.Authorizations);
     }
 
     private sealed class DropThenAnswerHandler : HttpMessageHandler

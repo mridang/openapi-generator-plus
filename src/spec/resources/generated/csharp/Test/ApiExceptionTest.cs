@@ -159,9 +159,9 @@ public class ApiExceptionTest
         Assert.IsType<NotFoundException>(ex);
         Assert.Equal("GET", ex.RequestMethod);
         Assert.Equal("/items/7", ex.RequestPath);
-        Assert.Equal("API returned status code 404 for GET /items/7", ex.Message);
+        Assert.Equal("API returned status code 404", ex.Message);
         Assert.StartsWith(
-            "API returned status code 404 for GET /items/7",
+            "API returned status code 404\nHTTP status code: 404\nRequest: GET /items/7",
             ex.ToString(),
             StringComparison.Ordinal
         );
@@ -221,7 +221,7 @@ public class ApiExceptionTest
 
         Assert.Equal("POST", ex.RequestMethod);
         Assert.Equal("/orders", ex.RequestPath);
-        Assert.Equal($"API returned status code {status} for POST /orders", ex.Message);
+        Assert.Equal($"API returned status code {status}", ex.Message);
     }
 
     [Fact(
@@ -385,15 +385,17 @@ public class ApiExceptionTest
     public void TheRequestMethodAndPathAppearOnTheirOwnLineAndNeverCarryTheQueryString()
     {
         var ex = ApiException.FromResponse(
-            400,
+            404,
             ResponseHeaders.Empty,
             null,
             "GET",
             "/items?key=secret#frag"
         );
 
-        Assert.Equal("/items", ex.RequestPath);
-        Assert.DoesNotContain("secret", ex.Message, StringComparison.Ordinal);
+        Assert.Equal(
+            "API returned status code 404\nHTTP status code: 404\nRequest: GET /items",
+            ex.ToString()
+        );
     }
 
     [Fact(DisplayName = "from response without a request keeps the plain message")]
@@ -983,7 +985,7 @@ public class ApiExceptionTest
     {
         var ex = ApiException.FromResponse(409, ResponseHeaders.Empty, null, "DELETE", "/orders/9");
 
-        Assert.Equal("API returned status code 409 for DELETE /orders/9", ex.Message);
+        Assert.Equal("API returned status code 409", ex.Message);
         Assert.Equal("DELETE", ex.RequestMethod);
         Assert.Equal("/orders/9", ex.RequestPath);
     }

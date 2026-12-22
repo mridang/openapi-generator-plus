@@ -375,10 +375,10 @@ class ApiException(OpenAPIException):
         """
         msg = self.message or "Error message: the server returns an error"
 
-        if self.request_method and self.request_path:
-            msg += f"\nRequest: {self.request_method} {self.request_path}"
         if self.status_code:
             msg += f"\nHTTP status code: {self.status_code}"
+        if self.request_method and self.request_path:
+            msg += f"\nRequest: {self.request_method} {self.request_path}"
         if self.response_headers:
             # Compact JSON with sorted keys and literal non-ASCII (D17), so the
             # line reads the same in all twelve SDKs.

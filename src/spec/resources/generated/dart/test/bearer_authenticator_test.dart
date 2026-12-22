@@ -438,6 +438,22 @@ void main() {
     );
 
     test(
+      'a bearer token with an inner space or tab is sent as it is',
+      tags: ['authbearer029'],
+      () {
+        final auth = BearerAuthenticator(
+          host: '/api/v3',
+          token: 'abc def\tghi',
+        );
+
+        expect(
+          auth.authHeaders(),
+          equals({'Authorization': 'Bearer abc def\tghi'}),
+        );
+      },
+    );
+
+    test(
       'doubled bearer prefix is stripped only once',
       tags: ['authbearer004'],
       () {

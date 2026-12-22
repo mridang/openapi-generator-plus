@@ -70,6 +70,14 @@ class BearerAuthenticatorTest {
         }
 
     @Test
+    @Tag("authbearer029")
+    @DisplayName("a bearer token with an inner space or tab is sent as it is")
+    fun aBearerTokenWithAnInnerSpaceOrTabIsSentAsItIs() = runBlocking {
+        val auth = BearerAuthenticator("https://api.example.com", "abc def\tghi")
+        assertEquals("Bearer abc def\tghi", auth.getAuthHeaders()["Authorization"])
+    }
+
+    @Test
     @Tag("authbearer003")
     @DisplayName("already prefixed token is not doubled")
     fun alreadyPrefixedTokenIsNotDoubled() =

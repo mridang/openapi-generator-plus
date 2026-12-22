@@ -883,7 +883,7 @@ class DefaultApiClient:
     Header merge order (lowest to highest priority):
 
     1. :attr:`TransportOptions.default_headers` -- transport-level defaults
-       (left out of a ``no_redirect`` request, the OAuth2 token POST)
+       (left out of a ``no_default_headers`` request, the OAuth2 token POST and OIDC discovery)
     2. Caller-provided headers (from :class:`BaseApi` -- includes config
        defaults, auth, operation headers)
     3. :attr:`TransportOptions.user_agent` -- injected if not already set
@@ -1107,6 +1107,7 @@ class DefaultApiClient:
         no_redirect: bool = False,
         handle: Optional[RequestHandle] = None,
         deadline: Optional[float] = None,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         """Send an HTTP request and return the response.
 
@@ -1123,6 +1124,8 @@ class DefaultApiClient:
             deadline: Optional ``time.monotonic()`` instant the whole call must
                 end by. It replaces the timeout of the transport options, so a
                 caller that retries keeps one end-to-end budget.
+            no_default_headers: When ``True``, the transport default headers
+                are left off this request. Redirects are not affected.
 
         Returns:
             :class:`ApiHttpResponse` containing status code, body, and headers.
@@ -1138,7 +1141,15 @@ class DefaultApiClient:
             _ACTIVE.handle = handle
             unbind = self._bind_client_token(handle)
             try:
-                response = self._send(method, url, headers, body, no_redirect, deadline)
+                response = self._send(
+                    method,
+                    url,
+                    headers,
+                    body,
+                    no_redirect,
+                    deadline,
+                    no_default_headers,
+                )
             except Exception as error:
                 if handle.cancelled:
                     raise RuntimeError("The call was cancelled") from error
@@ -1308,6 +1319,7 @@ class DefaultApiClient:
         no_redirect: bool = False,
         deadline_at: Optional[float] = None,
         streamed: bool = False,
+        no_default_headers: bool = False,
     ) -> Any:
         """Run the header phase of one request and return the response with its body unread.
 
@@ -1331,18 +1343,21 @@ class DefaultApiClient:
                 end by, replacing the configured timeout.
             streamed: ``True`` for a streamed call, which advertises only the
                 built-in codecs in ``Accept-Encoding``.
+            no_default_headers: ``True`` leaves the transport default headers off
+                the request, so a credential meant for the API never reaches an
+                auth endpoint.
 
         Returns:
             The urllib3 response: the headers have arrived and the body is not read.
         """
         # --- Merge headers: transport defaults < caller headers < injected ---
-        # A no_redirect request is a credential-bearing auth call (the OAuth2
-        # token POST): the caller's default headers meant for the API, such as
-        # an Authorization or API-key header, must never reach the token endpoint.
-        # A caller-supplied pool manager's own default headers are sent too:
-        # urllib3 replaces them when a request passes headers of its own.
+        # A no_default_headers request is a credential-bearing auth call (the
+        # OAuth2 token POST, OIDC discovery): the caller's default headers meant
+        # for the API, such as an Authorization or API-key header, must never
+        # reach the identity provider. A caller-supplied pool manager's own
+        # default headers are left off too, because they are defaults as well.
         merged_headers: Dict[str, str] = {}
-        if not no_redirect:
+        if not no_default_headers:
             merged_headers.update(dict(self._pool_manager.headers or {}))
             merged_headers.update(self._transport_options.default_headers)
         _merge_headers(merged_headers, headers)
@@ -1592,6 +1607,7 @@ class DefaultApiClient:
         body: Any = None,
         no_redirect: bool = False,
         deadline_at: Optional[float] = None,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         """Send an HTTP request and read the whole response.
 
@@ -1612,7 +1628,15 @@ class DefaultApiClient:
             deadline = (
                 self._clock.monotonic() + self._transport_options.timeout / 1000.0
             )
-        response = self._open(method, url, headers, body, no_redirect, deadline)
+        response = self._open(
+            method,
+            url,
+            headers,
+            body,
+            no_redirect,
+            deadline,
+            no_default_headers=no_default_headers,
+        )
         try:
             # The body read happens INSIDE the transport try/catch so a
             # connection-reset / read-timeout / truncated-chunked failure

@@ -12,6 +12,15 @@ import * as util from "node:util";
 import { BearerAuthenticator } from "../src/auth/bearer-authenticator.js";
 
 describe("BearerAuthenticator", () => {
+  // bhv: authbearer029
+  it("a bearer token with an inner space or tab is sent as it is", () => {
+    const auth = new BearerAuthenticator(
+      "https://api.example.com",
+      "abc def\tghi",
+    );
+    expect(auth.getAuthHeaders()["Authorization"]).toBe("Bearer abc def\tghi");
+  });
+
   // bhv: authbearer009
   it("raw token is prefixed with bearer", () => {
     const auth = new BearerAuthenticator("https://api.example.com", "xyz");

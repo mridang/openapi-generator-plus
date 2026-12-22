@@ -4004,11 +4004,19 @@ class TestResponseLeavesAreStrict:
             ObjectSerializer().deserialize(payload, "List[List[Int32]]")
 
     @pytest.mark.bhv("serializationobject122")
+    @pytest.mark.parametrize(
+        ("payload", "klass"),
+        [
+            ('{"a":null}', "Dict[str, Int32]"),
+            ("[[1,null]]", "List[List[Int32]]"),
+            ("[1,null]", "List[Int32]"),
+        ],
+    )
     def test_a_null_element_of_a_map_of_int32_or_of_a_nested_int32_array_is_rejected(
-        self,
+        self, payload: str, klass: str
     ) -> None:
         with pytest.raises(SerializationException):
-            ObjectSerializer().deserialize('{"a":null}', "Dict[str, Int32]")
+            ObjectSerializer().deserialize(payload, klass)
 
     @pytest.mark.bhv("langpython168")
     def test_integers_are_still_accepted(self) -> None:
@@ -4667,6 +4675,25 @@ class TestCollectionDecoding:
 
         assert decoded[0] is None
         assert decoded[1] == "b"
+
+    @pytest.mark.bhv("serialization065")
+    def test_a_null_inside_a_map_of_text_values_is_kept_in_its_own_position(
+        self,
+    ) -> None:
+        decoded = ObjectSerializer().deserialize('{"a":null,"b":"c"}', "Dict[str, str]")
+
+        assert decoded == {"a": None, "b": "c"}
+
+    @pytest.mark.bhv("serialization065")
+    def test_a_null_inside_a_list_of_timestamps_is_kept_in_its_own_position(
+        self,
+    ) -> None:
+        decoded = ObjectSerializer().deserialize(
+            '[null, "2024-01-02T03:04:05+00:00"]', "List[datetime]"
+        )
+
+        assert decoded[0] is None
+        assert decoded[1] is not None
 
 
 class TestEnumMemberNames:

@@ -30,7 +30,7 @@ interface TasksApiInterface
      *
      * @param GetCurrentTaskOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     public function getCurrentTask(?GetCurrentTaskOptions $options = null): \PetstoreClient\Models\Task;
 
@@ -38,7 +38,7 @@ interface TasksApiInterface
      * @param GetCurrentTaskOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @return ApiResult<\PetstoreClient\Models\Task>
      * @throws \PetstoreClient\Errors\ApiException
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     public function getCurrentTaskWithHttpInfo(?GetCurrentTaskOptions $options = null): ApiResult;
 }

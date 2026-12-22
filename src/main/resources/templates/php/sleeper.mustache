@@ -1,6 +1,8 @@
 {{>api_info}}
 namespace {{invokerPackage}};
 
+use {{invokerPackage}}\Errors\CancelledException;
+
 /**
  * The wait between two attempts (retry backoff, SSE reconnect delay, device-flow polling).
  *

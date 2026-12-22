@@ -14,7 +14,8 @@ module Petstore::Client
   # Blank lines are skipped, and a last line without a newline counts. A line
   # that does not decode raises an {Errors::SerializationException} that names its
   # 1-based line number and ends the stream, as does a line over
-  # +max_event_bytes+.
+  # +max_event_bytes+. A line that is +null+ is refused the same way, whatever the
+  # item schema says.
   #
   # It is an +Enumerable+: walk it with {#each} (or +lazy+, +first+, +take+) and
   # close it when you stop early. {#close} is idempotent and aborts the
@@ -272,7 +273,7 @@ module Petstore::Client
     def decode_record(text, number, unit = nil)
       return nil if text.strip.empty?
 
-      [@decoder ? @decoder.call(text) : text]
+      [@decoder ? refuse_null(@decoder.call(text)) : text]
     rescue Errors::SerializationException => e
       raise failure("#{unit || "Record #{number} of the JSON sequence"} response does not decode: #{e.message}", e)
     end
@@ -284,9 +285,16 @@ module Petstore::Client
     def decode(line)
       return line unless @decoder
 
-      @decoder.call(line)
+      refuse_null(@decoder.call(line))
     rescue Errors::SerializationException => e
       raise failure("Line #{@line_number} of the JSON Lines response does not decode: #{e.message}", e)
+    end
+
+    # A null item is refused whatever the item schema says: it ends the stream like any other item that does not decode.
+    def refuse_null(item)
+      raise Errors::SerializationException, 'the item is null' if item.nil?
+
+      item
     end
 
     def failure(message, cause)

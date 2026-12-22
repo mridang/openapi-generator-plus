@@ -1180,7 +1180,7 @@ defmodule PetstoreClient.ObjectSerializer do
 
   def convert_to_type(data, "MapSet.t(" <> rest) when is_list(data) do
     sub_type = String.replace_suffix(rest, ")", "")
-    data |> Enum.map(fn item -> convert_to_type(item, sub_type) end) |> MapSet.new()
+    data |> Enum.map(fn item -> convert_element(item, sub_type) end) |> MapSet.new()
   end
 
   def convert_to_type(data, "Map<String, " <> rest) when is_map(data) do
@@ -1300,11 +1300,23 @@ defmodule PetstoreClient.ObjectSerializer do
     end
   end
 
-  # An array or map element. The elements of a container are never nullable
-  # here, so a null where the element type is a generated model (struct, oneOf
-  # or anyOf) is a type mismatch; any other null element is passed through as
-  # before.
+  # An array, set or map element. The descriptor does not say whether an
+  # element is nullable, so a null where the element is an integer, a float, a
+  # boolean or a generated model (struct, oneOf or anyOf) is a type mismatch,
+  # as in the Ruby SDK. Any other null element is passed through as before.
   @spec convert_element(term(), String.t()) :: term()
+  defp convert_element(nil, type) when type in ["Integer", "integer()"] do
+    raise PetstoreClient.Errors.SerializationException, message: "Expected Integer, got null"
+  end
+
+  defp convert_element(nil, type) when type in ["Float", "float()"] do
+    raise PetstoreClient.Errors.SerializationException, message: "Expected Float, got null"
+  end
+
+  defp convert_element(nil, type) when type in ["Boolean", "boolean()"] do
+    raise PetstoreClient.Errors.SerializationException, message: "Expected Boolean, got null"
+  end
+
   defp convert_element(nil, type) do
     module = resolve_model_module(type)
 

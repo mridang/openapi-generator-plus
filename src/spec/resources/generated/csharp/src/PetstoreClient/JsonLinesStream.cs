@@ -359,13 +359,10 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
         {
             return false;
         }
+        T? item;
         try
         {
-            _current =
-                _decoder(value)
-                ?? throw new SerializationException(
-                    $"Part {number} of the multipart response is null"
-                );
+            item = _decoder(value);
         }
         catch (SerializationException failure)
         {
@@ -376,6 +373,13 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
                 )
             );
         }
+        _current =
+            item
+            ?? throw Attach(
+                new SerializationException(
+                    $"Part {number} of the multipart response does not decode: the item is null"
+                )
+            );
         return true;
     }
 
@@ -387,13 +391,10 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
         {
             return false;
         }
+        T? item;
         try
         {
-            _current =
-                _decoder(value)
-                ?? throw new SerializationException(
-                    $"Record {number} of the JSON sequence response is null"
-                );
+            item = _decoder(value);
         }
         catch (SerializationException failure)
         {
@@ -404,6 +405,13 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
                 )
             );
         }
+        _current =
+            item
+            ?? throw Attach(
+                new SerializationException(
+                    $"Record {number} of the JSON sequence response does not decode: the item is null"
+                )
+            );
         return true;
     }
 
@@ -416,12 +424,10 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
 
     private T Decode(string line)
     {
+        T? item;
         try
         {
-            return _decoder(line)
-                ?? throw new SerializationException(
-                    $"Line {_lineNumber} of the JSON Lines response is null"
-                );
+            item = _decoder(line);
         }
         catch (SerializationException failure)
         {
@@ -432,6 +438,12 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
                 )
             );
         }
+        return item
+            ?? throw Attach(
+                new SerializationException(
+                    $"Line {_lineNumber} of the JSON Lines response does not decode: the item is null"
+                )
+            );
     }
 
     private SerializationException Attach(SerializationException failure)

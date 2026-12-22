@@ -197,11 +197,11 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
         if not _is_secure_endpoint(self._openid_connect_url):
             raise ValueError('OIDC discovery URL must use https')
         headers: Dict[str, str] = {'Accept': 'application/json'}
-        # no_redirect also leaves out the transport's default headers, so an
-        # Authorization or API-key header meant for the API never reaches the
-        # identity provider's host.
+        # Discovery follows redirects, but the transport's default headers stay
+        # off: an Authorization or API-key header meant for the API never
+        # reaches the identity provider's host.
         response = self._api_client.send_request(
-            'GET', self._openid_connect_url, headers, None, no_redirect=True
+            'GET', self._openid_connect_url, headers, None, no_default_headers=True
         )
         # Guard the HTTP status before parsing: a 500-HTML error page would
         # otherwise surface as a confusing "invalid JSON" error instead of

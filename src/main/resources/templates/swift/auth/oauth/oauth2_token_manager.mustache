@@ -448,20 +448,31 @@ public final class OAuth2TokenManager: @unchecked Sendable {
             }
             return client
         }
-        let response = try await client.sendRequest(
-            method: "POST",
-            url: url,
+        let response = try await Self.sendTokenRequest(
+            client, url: url,
             headers: [
                 "Content-Type": "application/x-www-form-urlencoded",
                 "Accept": "application/json",
             ],
-            body: Self.encodeForm(params),
-            noRedirect: true
-        )
+            body: Self.encodeForm(params))
         guard response.statusCode >= 200 && response.statusCode < 300 else {
             throw Self.parseOAuth2ServerException(statusCode: response.statusCode, body: response.body)
         }
         return response.body
+    }
+
+    /// Sends a token request to the identity provider, another origin, with the
+    /// API's default headers kept out of it and redirects refused.
+    private static func sendTokenRequest(
+        _ client: ApiClient, url: String, headers: [String: String], body: Any?
+    ) async throws -> ApiHttpResponse {
+        if let sdkClient = client as? DefaultApiClient {
+            return try await sdkClient.sendRequest(
+                method: "POST", url: url, headers: headers, body: body,
+                noRedirect: true, refreshHeaders: nil, sendDefaultHeaders: false)
+        }
+        return try await client.sendRequest(
+            method: "POST", url: url, headers: headers, body: body, noRedirect: true)
     }
 
     private func requestToken(
@@ -495,13 +506,8 @@ public final class OAuth2TokenManager: @unchecked Sendable {
          * code), and the Location header is attacker-controllable
          * on a malicious OP. noRedirect=true makes the transport
          * surface 307/308 as an ApiException instead of replaying. */
-        let response = try await client.sendRequest(
-            method: "POST",
-            url: tokenURL,
-            headers: headers,
-            body: bodyData,
-            noRedirect: true
-        )
+        let response = try await Self.sendTokenRequest(
+            client, url: tokenURL, headers: headers, body: bodyData)
 
         guard response.statusCode >= 200 && response.statusCode < 300 else {
             /* Any non-2xx answer is an OAuth2ServerException carrying its status,

@@ -43,8 +43,8 @@ public interface IApiClient : IDisposable
     /// cannot replay the credentialed body to an attacker-controlled URL
     /// (Gap 3.2).
     ///
-    /// A no-redirect request is sent to the authorization server, so the
-    /// default transport also leaves the caller's default headers off it.
+    /// This flag does not touch the caller's default headers; see the
+    /// <c>noDefaultHeaders</c> overload for that.
     ///
     /// The default implementation delegates to the four-argument overload;
     /// transport implementations that own the redirect loop should implement
@@ -153,6 +153,51 @@ public interface IApiClient : IDisposable
         CancellationToken cancellationToken
     ) =>
         SendRequestAsync(method, url, headers, body, noRedirect, refreshHeaders, cancellationToken);
+
+    /// <summary>
+    /// Send an HTTP request like the nine-argument overload, and leave the
+    /// transport's default headers (an Authorization or API-key header meant for
+    /// the API) off it when <paramref name="noDefaultHeaders"/> is <c>true</c>.
+    /// The no-redirect flag and this one are separate: a request may refuse
+    /// redirects and keep the defaults, or follow redirects and drop them.
+    ///
+    /// The default implementation cannot leave the defaults off, so it delegates
+    /// to the nine-argument overload; a transport that adds default headers
+    /// should implement this method and honour the flag.
+    /// </summary>
+    /// <param name="method">HTTP method</param>
+    /// <param name="url">Fully qualified URL</param>
+    /// <param name="headers">HTTP headers</param>
+    /// <param name="body">Request body (may be null)</param>
+    /// <param name="noRedirect">When <c>true</c>, do not follow 3xx responses.</param>
+    /// <param name="noDefaultHeaders">When <c>true</c>, do not send the transport's default headers.</param>
+    /// <param name="refreshHeaders">Rebuilds the request headers for a retry, or null to reuse them.</param>
+    /// <param name="timeout">End-to-end timeout in milliseconds for this call, or null for the transport's.</param>
+    /// <param name="maxRetries">Maximum number of retries for this call, or null for the transport's.</param>
+    /// <param name="cancellationToken">Token that cancels the request.</param>
+    /// <returns>ApiHttpResponse containing status code, body, and headers</returns>
+    global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
+        string method,
+        Uri url,
+        Dictionary<string, string> headers,
+        object? body,
+        bool noRedirect,
+        bool noDefaultHeaders,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
+        int? timeout,
+        int? maxRetries,
+        CancellationToken cancellationToken
+    ) => SendRequestAsync(
+        method,
+        url,
+        headers,
+        body,
+        noRedirect,
+        refreshHeaders,
+        timeout,
+        maxRetries,
+        cancellationToken
+    );
 
     /// <summary>
     /// Send an HTTP request and return as soon as the response headers are

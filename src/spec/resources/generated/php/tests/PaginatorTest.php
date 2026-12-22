@@ -11,7 +11,7 @@ use PetstoreClient\Api\StoreApi;
 use PetstoreClient\Auth\Authenticator;
 use PetstoreClient\CancellationScope;
 use PetstoreClient\CancellationToken;
-use PetstoreClient\CancelledException;
+use PetstoreClient\Errors\CancelledException;
 use PetstoreClient\Configuration;
 use PetstoreClient\DefaultApiClient;
 use PetstoreClient\Errors\ApiException;
@@ -729,6 +729,29 @@ test('an empty or blank next URL in the body ends the list after one request', f
         expect($requests)->toBe(1);
     }
 })->group('pagination034');
+
+test('white space around a next link is trimmed, line breaks included', function (): void {
+    $urls = [];
+    $pages = \PetstoreClient\Paginator::ofNextUrl(
+        'http://localhost/items',
+        function (?string $url) use (&$urls): \PetstoreClient\ApiResult {
+            $urls[] = $url;
+
+            return new \PetstoreClient\ApiResult(
+                statusCode: 200,
+                data: $url === null ? ['i0'] : ['i1'],
+                rawBody: '',
+                headers: new \PetstoreClient\ResponseHeaders([])
+            );
+        },
+        static fn (array $body): array => $body,
+        static fn (array $body): ?string => $body === ['i0'] ? " \r\n/items?page=2\n " : null,
+        '/items'
+    );
+
+    expect(iterator_to_array($pages, false))->toBe(['i0', 'i1']);
+    expect($urls)->toBe([null, 'http://localhost/items?page=2']);
+})->group('pagination035');
 
 test('a vendor extension on an operation is read as a hint and the override option wins over it', function (): void {
     expect(methodsOf(PetApi::class))->toContain('listPetNotesPages');

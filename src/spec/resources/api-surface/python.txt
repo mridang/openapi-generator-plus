@@ -2984,7 +2984,7 @@ petstore_client.api.tasks_api.TasksApiProtocol.__init__(self, *args, **kwargs)
 petstore_client.api.tasks_api.TasksApiProtocol.get_current_task(self, options: petstore_client.api.options.get_current_task_options.GetCurrentTaskOptions | None = None) -> petstore_client.models.task.Task
 petstore_client.api.tasks_api.TasksApiProtocol.get_current_task_with_http_info(self, options: petstore_client.api.options.get_current_task_options.GetCurrentTaskOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.task.Task]
 petstore_client.api_client.ApiClient.__init__(self, *args, **kwargs)
-petstore_client.api_client.ApiClient.send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False) -> petstore_client.api_http_response.ApiHttpResponse
+petstore_client.api_client.ApiClient.send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, no_default_headers: bool = False) -> petstore_client.api_http_response.ApiHttpResponse
 petstore_client.auth.api_key_authenticator.ApiKeyAuthenticator.__delattr__(self, name)
 petstore_client.auth.api_key_authenticator.ApiKeyAuthenticator.__init__(self, host: str, key_param_name: str, api_key: str | petstore_client.secret_string.SecretString, location: petstore_client.auth.api_key_location.ApiKeyLocation) -> None
 petstore_client.auth.api_key_authenticator.ApiKeyAuthenticator.__post_init__(self) -> None

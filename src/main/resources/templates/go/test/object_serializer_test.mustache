@@ -4167,6 +4167,8 @@ func TestObjectSerializer_ANullElementOfAMapOfInt32OrOfANestedInt32ArrayIsReject
 	requireNullElementError(t, deserialize([]byte(`{"a":null}`), &counts))
 	var matrix [][]int32
 	requireNullElementError(t, deserialize([]byte(`[[1,null]]`), &matrix))
+	var list []int32
+	requireNullElementError(t, deserialize([]byte(`[1,null]`), &list))
 }
 
 // bhv: serializationobject123
