@@ -36,19 +36,17 @@ if [ $# == 0 ]; then
     exit
 fi
 
-# if CLI jar exists, check $1 against completions available in the CLI
-if [[ -f "${codegen}" && -n "$(java ${JAVA_OPTS} -cp "${codegen}:/local/codegen-plus.jar" org.openapitools.codegen.OpenAPIGenerator completion | grep "^$1\$" )" ]]; then
-    command=$1
-    shift
-    exec java ${JAVA_OPTS} -cp "${codegen}:/local/codegen-plus.jar" org.openapitools.codegen.OpenAPIGenerator "${command}" "$@"
-elif [[ -n "$(echo $commands | tr ',' '\n' | grep "^$1\$" )" ]]; then
+# The project main class takes the stock commands and passes every one it does not own, unchanged, to the stock
+# command line, so a known command is all this script has to recognise. One JVM start is saved on every run: the
+# list of commands is the one above and no longer comes from asking the CLI for its completions.
+main="io.github.mridang.codegen.Main"
+
+if [[ -n "$(echo $commands | tr ',' '\n' | grep "^$1\$" )" ]]; then
     # If CLI jar does not exist, and $1 is a known CLI command, build the CLI jar and run that command.
     if [[ ! -f "${codegen}" ]]; then
         (cd "${GEN_DIR}" && exec mvn -am -pl "modules/openapi-generator-cli" -Duser.home=$(dirname $MAVEN_CONFIG) package)
     fi
-    command=$1
-    shift
-    exec java ${JAVA_OPTS} -cp "${codegen}:/local/codegen-plus.jar" org.openapitools.codegen.OpenAPIGenerator "${command}" "$@"
+    exec java ${JAVA_OPTS} -cp "${codegen}:/local/codegen-plus.jar" "${main}" "$@"
 else
     # Pass args as linux commands. This allows us to do something like: docker run -it (-e…, -v…) image ls -la
     exec "$@"
