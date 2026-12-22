@@ -208,8 +208,16 @@ class ParityReportParserTest {
             TestIdIndex.read(
                 "java",
                 "ConfigurationTest",
-                "package com.example;\n\nclass ConfigurationTest {\n  @Tag(\"config007\")\n  void builderIsFluent() {}\n"
-                    + "  @Tag(\"transport004\")\n  void decodesBr() {}\n}\n"));
+                """
+                package com.example;
+
+                class ConfigurationTest {
+                  @Tag("config007")
+                  void builderIsFluent() {}
+                  @Tag("transport004")
+                  void decodesBr() {}
+                }
+                """));
 
     ParitySummary summary = ParityReportParser.parse("java", reports, 1L, index);
 
