@@ -181,7 +181,7 @@ public final class SwiftClientView {
     }
 
     /** The line that closes the client when the usage examples make no call. */
-    public List<String> noExampleCallLines() {
+    public List<String> closeOnlyCallLines() {
         return exampleCalls().isEmpty() ? List.of("client.close()") : List.of();
     }
 

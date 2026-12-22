@@ -1,0 +1,138 @@
+{{#vendorExtensions.rust.allowDeprecatedLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.allowDeprecatedLines}}
+    fn {{operationId}}(
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareServer}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+
+{{#vendorExtensions.rust.contentTypeParameterLines}}
+        {{{.}}}
+{{/vendorExtensions.rust.contentTypeParameterLines}}
+    ) -> impl Future<Output = Result<{{{vendorExtensions.rust.resultPayload}}}, crate::Error>> {
+        {{classname}}::{{operationId}}(
+            self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forward}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forward}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardServer}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardOptions}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+
+{{#vendorExtensions.rust.contentTypeArgumentLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.contentTypeArgumentLines}}
+        )
+    }
+
+{{#vendorExtensions.rust.allowDeprecatedLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.allowDeprecatedLines}}
+    fn {{vendorExtensions.op.httpInfoName}}(
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareServer}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+
+{{#vendorExtensions.rust.contentTypeParameterLines}}
+        {{{.}}}
+{{/vendorExtensions.rust.contentTypeParameterLines}}
+    ) -> impl Future<Output = Result<ApiResult<{{{vendorExtensions.rust.resultPayload}}}>, crate::Error>> {
+        {{classname}}::{{vendorExtensions.op.httpInfoName}}(
+            self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forward}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forward}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardServer}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardOptions}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+
+{{#vendorExtensions.rust.contentTypeArgumentLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.contentTypeArgumentLines}}
+        )
+    }
+{{#vendorExtensions.rust.when.opHasPagesMethod}}
+
+{{#vendorExtensions.rust.allowDeprecatedLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.allowDeprecatedLines}}
+    fn {{vendorExtensions.op.pagesMethodName}}(
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+
+{{#vendorExtensions.rust.contentTypeParameterLines}}
+        {{{.}}}
+{{/vendorExtensions.rust.contentTypeParameterLines}}
+    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{{vendorExtensions.rust.paginatorPageKey}}}, {{{returnType}}}> {
+        {{classname}}::{{vendorExtensions.op.pagesMethodName}}(
+            self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forward}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forward}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardOptions}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+
+{{#vendorExtensions.rust.contentTypeArgumentLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.contentTypeArgumentLines}}
+        )
+    }
+{{/vendorExtensions.rust.when.opHasPagesMethod}}

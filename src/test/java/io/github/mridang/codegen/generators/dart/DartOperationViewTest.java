@@ -435,9 +435,9 @@ class DartOperationViewTest {
 
   @Test
   void aNullBodyIsPrintedOnlyWhenTheOperationSendsNoBody() {
-    assertThat(view.noBodyLines()).containsExactly("null");
+    assertThat(view.nullBodyLines()).containsExactly("null");
     op.bodyParam = new CodegenParameter();
-    assertThat(view.noBodyLines()).isEmpty();
+    assertThat(view.nullBodyLines()).isEmpty();
   }
 
   @Test

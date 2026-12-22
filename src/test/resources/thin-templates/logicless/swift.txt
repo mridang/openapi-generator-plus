@@ -369,6 +369,16 @@ loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template swift/secret_string.mustache
 template swift/test/SecretStringTests.mustache
+template swift/api/api_calls.mustache
+template swift/api/api_stream_only.mustache
+template swift/api/api_protocol_overloads.mustache
+template swift/api/api_protocol_calls.mustache
+template swift/api/operation_pages_number_paging.mustache
+template swift/api/operation_pages_offset_paging.mustache
+template swift/api/operation_prelude_has_multiple_consumes.mustache
+template swift/test/fake_group_calls.mustache
+template swift/api/api_single_successes.mustache
+template swift/test/fake_group_has_pages_method.mustache
 loop checkTables
 loop decidedSlot.slotLines.recordedOptions
 loop decidedSlot.slotLines.recordedPath
@@ -391,7 +401,7 @@ loop requiredContainerWriteLines
 loop setCookieLines
 loop swiftClient.deviceAuthParagraphs
 loop swiftClient.digestAuthParagraphs
-loop swiftClient.noExampleCallLines
+loop swiftClient.closeOnlyCallLines
 loop swiftHeader.appNameLines
 loop swiftHeader.descriptionLines
 loop unmappedUnionBlocks

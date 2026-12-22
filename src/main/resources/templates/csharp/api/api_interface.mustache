@@ -24,20 +24,7 @@ public interface {{apiInterfaceName}}
     {{builtin.Task}}<{{{returnType}}}> {{vendorExtensions.cs.streamAsyncName}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.contentTypeParam}}}{{{vendorExtensions.cs.cancellationLead}}}{{{vendorExtensions.cs.streamOptionsParam}}}CancellationToken cancellationToken = default);
 {{/vendorExtensions.cs.when.callStreamOnly}}
 {{#vendorExtensions.cs.when.bufferedCall}}
-    /// <summary>The <c>{{operationId}}</c> operation.</summary>
-{{#vendorExtensions.cs.deprecationLines}}
-    {{{.}}}
-{{/vendorExtensions.cs.deprecationLines}}
-    {{builtin.Task}}{{{vendorExtensions.cs.taskArguments}}} {{vendorExtensions.cs.asyncName}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.contentTypeParam}}}{{{vendorExtensions.cs.cancellationLead}}}CancellationToken cancellationToken = default);
-
-    /// <summary>The <c>{{operationId}}</c> operation with its status code, headers and body.</summary>
-{{#vendorExtensions.cs.deprecationLines}}
-    {{{.}}}
-{{/vendorExtensions.cs.deprecationLines}}
-    {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.contentTypeParam}}}{{{vendorExtensions.cs.cancellationLead}}}CancellationToken cancellationToken = default);
-{{#vendorExtensions.cs.when.callPaged}}
-{{>api/operation_pages_interface}}
-{{/vendorExtensions.cs.when.callPaged}}
+{{>api/api_interface_buffered_call}}
 {{/vendorExtensions.cs.when.bufferedCall}}
 {{#vendorExtensions.csFollowed}}
 

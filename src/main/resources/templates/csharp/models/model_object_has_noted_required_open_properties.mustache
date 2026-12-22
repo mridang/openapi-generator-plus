@@ -1,0 +1,23 @@
+
+{{#vendorExtensions.decided.when.typedAdditionalProperties}}
+    /// <summary>
+    /// The additional, undeclared properties. They are decoded and encoded through the
+    /// same converters as a declared property, so a value of the wrong JSON type, or a
+    /// null where the value schema is not nullable, fails the decode.
+    /// </summary>
+    [JsonIgnore]
+    public {{{vendorExtensions.decided.additionalPropertiesMapType}}} AdditionalProperties { get; init; } = new();
+
+    /// <summary>
+    /// The raw undeclared properties as they arrive on the wire. System.Text.Json only
+    /// fills an extension-data dictionary of <see cref="global::System.Text.Json.JsonElement"/>; the serializer
+    /// converts it to and from <see cref="AdditionalProperties"/>.
+    /// </summary>
+    [JsonExtensionData]
+    [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+    public Dictionary<string, global::System.Text.Json.JsonElement> AdditionalPropertiesWire { get; init; } = new();
+{{/vendorExtensions.decided.when.typedAdditionalProperties}}
+{{#vendorExtensions.cs.when.untypedAdditionalProperties}}
+    [JsonExtensionData]
+    public {{{vendorExtensions.decided.additionalPropertiesMapType}}} AdditionalProperties { get; init; } = new();
+{{/vendorExtensions.cs.when.untypedAdditionalProperties}}

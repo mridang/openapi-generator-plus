@@ -1,0 +1,32 @@
+    @field_validator('actual_instance')
+    def actual_instance_must_validate_oneof(cls, v: Any) -> Any:
+        {{#vendorExtensions.py.when.nullableUnions}}
+        if v is None:
+            return v
+
+        {{/vendorExtensions.py.when.nullableUnions}}
+        error_messages = []
+        # First-match semantics: return the FIRST oneOf variant the payload
+        # validates against rather than requiring exactly one match. A payload
+        # that satisfies more than one variant is ambiguous only in theory --
+        # the other 11 SDKs all resolve it to the first declared variant, so
+        # Python matches that behaviour for cross-SDK parity. The no-match
+        # case is still an error.
+        {{#vendorExtensions.py.variants}}
+        {{#pyInstanceChecks}}
+        if isinstance(v, {{{typeText}}}):
+            return v
+        error_messages.append(f'Error! Input type `{type(v)}` is not `{{{typeText}}}`')
+        {{/pyInstanceChecks}}
+        {{#pyAdapterChecks}}
+        try:
+            TypeAdapter({{{typeText}}}).validate_python(v)
+            return v
+        except (ValidationError, ValueError) as e:
+            error_messages.append(str(e))
+        {{/pyAdapterChecks}}
+        {{/vendorExtensions.py.variants}}
+        raise ValueError(
+            'No match found when setting `actual_instance` in {{{classname}}} with oneOf schemas: {{#vendorExtensions.py.variants}}{{{typeText}}}{{{separator}}}{{/vendorExtensions.py.variants}}. Details: '
+            + ', '.join(error_messages)
+        )

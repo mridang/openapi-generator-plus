@@ -77,14 +77,14 @@ class SwiftClientViewTest {
 
     @Test
     void theUsageExampleCallsAnOperationWhenThereIsOne() {
-        assertEquals(List.of("client.close()"), view.noExampleCallLines());
+        assertEquals(List.of("client.close()"), view.closeOnlyCallLines());
         final org.openapitools.codegen.CodegenOperation operation = new org.openapitools.codegen.CodegenOperation();
         operation.operationId = "ping";
         data.put("hasExampleOperation", true);
         data.put("exampleOperation", operation);
         data.put("exampleOperationGroup", Map.of("clientPropertyName", "health"));
         assertEquals("health", view.exampleCalls().get(0).get("property"));
-        assertEquals(List.of(), view.noExampleCallLines());
+        assertEquals(List.of(), view.closeOnlyCallLines());
     }
 
     @Test

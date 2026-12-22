@@ -1,0 +1,42 @@
+        /* Required nullable query parameter: a missing Options is a programming
+         * error and is rejected up front; a None value is sent as the key with
+         * an empty value so the required key is always on the wire. */
+        let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}")))
+        })?;
+        match opts.{{paramName}} {
+            None => query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), String::new(), false)),
+            Some(ref val) => {
+{{#vendorExtensions.decided.when.stringTyped}}
+                /* A required string must not be empty, even when nullable. */
+                if val.is_empty() {
+                    return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}"))));
+                }
+{{/vendorExtensions.decided.when.stringTyped}}
+{{#vendorExtensions.rust.valueItemsLines}}
+                {{{.}}}
+{{/vendorExtensions.rust.valueItemsLines}}
+{{#vendorExtensions.rust.objectPairsLines}}
+                {{{.}}}
+{{/vendorExtensions.rust.objectPairsLines}}
+{{#vendorExtensions.rust.absentObjectPairsLines}}
+                {{{.}}}
+{{/vendorExtensions.rust.absentObjectPairsLines}}
+                if let Some(pairs) = object_pairs {
+                    for (k, v) in pairs {
+                        query_params.push((k, v, {{vendorExtensions.decided.allowReserved}}));
+                    }
+                } else if let Some(serialized) = value_serializer::serialize_styled(
+                    "{{{vendorExtensions.wireLiteral}}}",
+                    {{{vendorExtensions.rust.queryValueArgument}}},
+                    {{{vendorExtensions.rust.itemsArgument}}},
+                    "query",
+                    "{{{vendorExtensions.decided.schemaTag}}}",
+                    "{{{vendorExtensions.rust.collectionFormat}}}",
+                    "{{style}}",
+                    {{isExplode}},
+                ) {
+                    value_serializer::push_serialized_query(&mut query_params, "{{{vendorExtensions.wireLiteral}}}", serialized, {{vendorExtensions.decided.allowReserved}});
+                }
+            }
+        }

@@ -1,0 +1,57 @@
+// MarshalJSON implements the json.Marshaler interface.
+func (o {{classname}}) MarshalJSON() ([]byte, error) {
+{{#vendorExtensions.go.seededFields}}
+	/* A struct literal does not go through New{{classname}}, so an unset field takes its schema default here (D225). */
+	if {{{fieldText.seedUnset}}} {
+		{{{fieldText.seedDefault}}}
+		o.{{name}} = {{{fieldText.holds}}}
+	}
+{{/vendorExtensions.go.seededFields}}
+	type Alias {{classname}}
+	b, err := marshalJSON((Alias)(o))
+	if err != nil {
+		return nil, err
+	}
+{{#vendorExtensions.decided.when.hasDurations}}
+	/* encoding/json writes a time.Duration as nanoseconds; the wire form is the protobuf-JSON string. */
+	if b, err = protoduration.EncodeFields(b{{#vendorExtensions.go.durationFields}}, "{{{wireLiteral}}}"{{/vendorExtensions.go.durationFields}}); err != nil {
+		return nil, err
+	}
+{{/vendorExtensions.decided.when.hasDurations}}
+{{#vendorExtensions.decided.when.hasDecimals}}
+	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
+	if b, err = exactdecimal.EncodeFields(b{{#vendorExtensions.go.decimalFields}}, exactdecimal.Field{Key: "{{{wireLiteral}}}", Value: o.{{name}}{{{fieldText.access}}}{{{quotedSuffix}}}}{{/vendorExtensions.go.decimalFields}}); err != nil {
+		return nil, err
+	}
+{{/vendorExtensions.decided.when.hasDecimals}}
+{{#vendorExtensions.decided.when.hasSecretFields}}
+	/* A secret prints its placeholder in every encoder; the wire form carries the value it holds (D288). */
+	if b, err = encodeSecretFields(b{{#vendorExtensions.go.secretFields}}, secretField{Key: "{{{wireLiteral}}}", Value: o.{{name}}}{{/vendorExtensions.go.secretFields}}); err != nil {
+		return nil, err
+	}
+{{/vendorExtensions.decided.when.hasSecretFields}}
+	extras := withoutDeclaredKeys(o.AdditionalProperties{{#fields}}, "{{{wireLiteral}}}"{{/fields}})
+	if len(extras) == 0 {
+		return b, nil
+	}
+	extra, err := marshalJSON(extras)
+	if err != nil {
+		return nil, err
+	}
+{{#vendorExtensions.decided.when.additionalDurations}}
+	if extra, err = protoduration.EncodeJSON(extra); err != nil {
+		return nil, err
+	}
+{{/vendorExtensions.decided.when.additionalDurations}}
+	/* Merge the two JSON objects. When every struct field is omitted the
+	   base marshals to "{}" (len 2); replacing its closing brace with a
+	   comma would yield invalid JSON ("{,...}"), so return the extras
+	   object verbatim in that case. */
+	if len(b) == 2 {
+		return extra, nil
+	}
+	b[len(b)-1] = ','
+	return append(b, extra[1:]...), nil
+}
+
+{{>models/unmarshal_json}}

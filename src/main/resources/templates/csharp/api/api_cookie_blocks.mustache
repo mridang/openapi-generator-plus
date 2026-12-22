@@ -1,0 +1,26 @@
+        List<string> cookieParts = [];
+{{#cookieParams}}
+{{#vendorExtensions.decided.when.cookieStyle}}
+        if ({{{vendorExtensions.decided.paramText.optionPresent}}})
+        {
+            /* OpenAPI 3.2 style: cookie. CookiePairs validates every item
+               against the RFC 6265 cookie-octet set and writes the pairs. */
+            string cookiePairs = ValueSerializer.CookiePairs(
+                "{{{vendorExtensions.wireLiteral}}}",
+                options.{{vendorExtensions.pascalName}},
+                {{isExplode}}
+            );
+            if (cookiePairs.Length > 0)
+            {
+                cookieParts.Add(cookiePairs);
+            }
+        }
+{{/vendorExtensions.decided.when.cookieStyle}}
+{{#vendorExtensions.cs.when.plainCookie}}
+{{>api/api_plain_cookie}}
+{{/vendorExtensions.cs.when.plainCookie}}
+{{/cookieParams}}
+        if (cookieParts.Count > 0)
+        {
+            headerParams["Cookie"] = string.Join("; ", cookieParts);
+        }

@@ -675,7 +675,7 @@ public final class DartOperationView {
     }
 
     /** The null request body, as a list of one item, when the operation sends no body. */
-    public List<String> noBodyLines() {
+    public List<String> nullBodyLines() {
         return noBodyFlag() ? List.of("null") : List.of();
     }
 

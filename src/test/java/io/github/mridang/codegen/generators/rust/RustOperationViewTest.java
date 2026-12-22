@@ -631,7 +631,7 @@ class RustOperationViewTest {
         assertEquals(List.of(), view.pagingIdClosureLines());
         assertEquals(List.of(), view.pagingOffsetClosureLines());
         assertEquals(List.of(), view.pagingPageClosureLines());
-        assertEquals(List.of(), view.hasMoreClosureLines());
+        assertEquals(List.of(), view.moreClosureLines());
         assertEquals(1, view.alwaysMoreClosureLines().size());
         assertEquals(1, view.itemsFromPropertyClosureLines().size());
         assertEquals(List.of(), view.itemsFromBodyClosureLines());
@@ -646,7 +646,7 @@ class RustOperationViewTest {
     @Test
     void theHasMoreClosureNeedsTheHasMoreFlag() {
         decisions.put("pagination", Map.of("hasHasMore", true));
-        assertEquals(1, view.hasMoreClosureLines().size());
+        assertEquals(1, view.moreClosureLines().size());
         assertEquals(List.of(), view.alwaysMoreClosureLines());
     }
 

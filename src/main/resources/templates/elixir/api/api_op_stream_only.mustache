@@ -1,0 +1,102 @@
+  @doc """
+  {{{summary}}}
+  {{#vendorExtensions.ex.notes}}
+
+  {{{.}}}
+  {{/vendorExtensions.ex.notes}}
+{{#vendorExtensions.ex.scopeSummaryLines}}
+
+  {{{.}}}
+{{/vendorExtensions.ex.scopeSummaryLines}}
+  {{#vendorExtensions.ex.exOpResponseSummaryDocs}}
+
+  {{{.}}}
+  {{/vendorExtensions.ex.exOpResponseSummaryDocs}}
+{{#vendorExtensions.ex.deprecatedDocLines}}
+
+  {{{.}}}
+{{/vendorExtensions.ex.deprecatedDocLines}}
+
+  The success response is {{{vendorExtensions.ex.streamResultDoc}}}. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
+
+  ## Parameters
+  {{#pathParams}}
+    * `{{paramName}}` - {{{dataType}}}{{{vendorExtensions.ex.descriptionSuffix}}}
+  {{/pathParams}}
+  {{#vendorExtensions.ex.bodyParameters}}
+    * `{{paramName}}` - {{{dataType}}}{{{vendorExtensions.ex.descriptionSuffix}}}
+  {{/vendorExtensions.ex.bodyParameters}}
+{{#vendorExtensions.ex.when.optionsDocs}}
+  
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{{vendorExtensions.ex.optionalParamsDoc}}}.
+{{/vendorExtensions.ex.when.optionsDocs}}
+  
+    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings {{{vendorExtensions.ex.streamOptionsDoc}}}
+{{#vendorExtensions.ex.examplesSpacer}}
+
+{{/vendorExtensions.ex.examplesSpacer}}
+{{#vendorExtensions.ex.operationExamples}}
+  {{{decidedDoc.docHeading}}} example: {{{decidedDoc.docSummary}}}
+  {{#exDescriptions}}
+
+  {{{decidedDoc.docDescription}}}
+  {{/exDescriptions}}
+
+      {{{decidedDoc.docValue}}}
+{{#exBreaks}}
+
+{{/exBreaks}}
+{{/vendorExtensions.ex.operationExamples}}
+{{#vendorExtensions.ex.extensionsSpacer}}
+
+{{/vendorExtensions.ex.extensionsSpacer}}
+{{#vendorExtensions.ex.exOpExposedExtensions}}
+  Extension {{{decidedDoc.docName}}}: {{{decidedDoc.docValue}}}
+{{/vendorExtensions.ex.exOpExposedExtensions}}
+
+  ## Returns
+
+    * `{:ok, {{{returnType}}}}` on success.
+    * `{:error, exception}` on failure.
+  """
+{{#vendorExtensions.ex.deprecatedAttributeLines}}
+  {{{.}}}
+{{/vendorExtensions.ex.deprecatedAttributeLines}}
+  @spec {{vendorExtensions.op.streamMethodName}}(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {:ok, {{{returnType}}}} | {:error, Exception.t()}
+  @impl true
+  def {{vendorExtensions.op.streamMethodName}}(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
+    _ =
+      Keyword.validate!(opts, [{{{vendorExtensions.ex.streamValidateKeys}}}])
+
+{{#vendorExtensions.ex.when.opStreamsSse}}
+    {{moduleName}}.SseStream.open(
+      fn request_opts -> {{operationId}}_open(api{{{vendorExtensions.elixirText.argNames}}}, request_opts) end,
+      opts,
+      decoder: {{{vendorExtensions.ex.typedDataDecoder}}},
+      terminator: {{{vendorExtensions.ex.terminator}}},
+      has_body: {{{vendorExtensions.ex.hasBody}}},
+      single_use_body: {{{vendorExtensions.ex.singleUseBody}}},
+      api_client: api.api_client
+    )
+{{/vendorExtensions.ex.when.opStreamsSse}}
+{{#vendorExtensions.ex.when.opStreamsJsonLines}}
+{{>api/api_op_streams_json_lines}}
+{{/vendorExtensions.ex.when.opStreamsJsonLines}}
+  end
+
+  @doc """
+  Bang version of `{{vendorExtensions.op.streamMethodName}}`. Raises on error.
+  """
+{{#vendorExtensions.ex.deprecatedAttributeLines}}
+  {{{.}}}
+{{/vendorExtensions.ex.deprecatedAttributeLines}}
+  @spec {{vendorExtensions.ex.streamBangName}}(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {{{returnType}}}
+  @impl true
+  def {{vendorExtensions.ex.streamBangName}}(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
+    case {{vendorExtensions.op.streamMethodName}}(api{{{vendorExtensions.elixirText.argNames}}}, opts) do
+      {:ok, stream} -> stream
+      {:error, error} -> raise error
+    end
+  end

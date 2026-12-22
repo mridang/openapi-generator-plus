@@ -1,0 +1,188 @@
+
+    async def {{operationId}}(
+        self,
+{{#vendorExtensions.decided.callSignature}}
+        {{{decidedSlot.slotText.parameter}}},
+{{/vendorExtensions.decided.callSignature}}
+{{#vendorExtensions.py.contentTypeParameter}}
+        request_content_type: Optional[str] = None,
+{{/vendorExtensions.py.contentTypeParameter}}
+    ) -> {{{vendorExtensions.decided.callReturnOrNone}}}:
+        """{{{vendorExtensions.decided.opSummaryDoc}}}
+{{#vendorExtensions.py.notes}}
+        {{{.}}}
+{{/vendorExtensions.py.notes}}
+{{#vendorExtensions.py.scopeNoteLines}}
+        {{{.}}}
+{{/vendorExtensions.py.scopeNoteLines}}
+{{#vendorExtensions.py.responseSummaries}}
+        {{{.}}}
+{{/vendorExtensions.py.responseSummaries}}
+{{#pathParams}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
+{{#vendorExtensions.py.examples}}
+        {{{summaryLine}}}
+        {{{descriptionLine}}}
+        {{{valueLine}}}
+{{/vendorExtensions.py.examples}}
+{{/pathParams}}
+{{#vendorExtensions.py.bodies}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
+{{#vendorExtensions.py.examples}}
+        {{{summaryLine}}}
+        {{{descriptionLine}}}
+        {{{valueLine}}}
+{{/vendorExtensions.py.examples}}
+{{/vendorExtensions.py.bodies}}
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+{{#vendorExtensions.py.contentTypeDocLines}}
+        {{{.}}}
+{{/vendorExtensions.py.contentTypeDocLines}}
+{{#vendorExtensions.py.returnDocTypes}}
+        :return: {{{.}}}
+{{/vendorExtensions.py.returnDocTypes}}
+        :raises ApiException: if fails to make API call
+{{>api/operation_doc_raises}}{{>api/operation_doc_examples}}{{#vendorExtensions.py.when.deprecations}}
+
+        .. deprecated::
+            This operation is deprecated.
+{{/vendorExtensions.py.when.deprecations}}
+{{#vendorExtensions.py.seeAlso}}
+
+        .. seealso::
+            `{{{description}}} <{{{url}}}>`_
+{{/vendorExtensions.py.seeAlso}}
+        """
+        result = await self.{{vendorExtensions.op.httpInfoName}}(
+{{#vendorExtensions.decided.callSignatureNoServer}}
+            {{{decidedSlot.slotText.forward}}},
+{{/vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.py.serverArgument}}
+            server=server,
+{{/vendorExtensions.py.serverArgument}}
+{{#vendorExtensions.py.requestContentTypeArgument}}
+            request_content_type=request_content_type,
+{{/vendorExtensions.py.requestContentTypeArgument}}
+        )
+
+{{#vendorExtensions.py.when.returningFlag}}
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message='Expected a response body for {{operationId}} but received none',
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+{{/vendorExtensions.py.when.returningFlag}}
+        return result.data
+
+    async def {{vendorExtensions.op.httpInfoName}}(
+        self,
+{{#vendorExtensions.decided.callSignature}}
+        {{{decidedSlot.slotText.parameter}}},
+{{/vendorExtensions.decided.callSignature}}
+{{#vendorExtensions.py.contentTypeParameter}}
+        request_content_type: Optional[str] = None,
+{{/vendorExtensions.py.contentTypeParameter}}
+    ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
+        """{{{vendorExtensions.decided.opSummaryDoc}}} (with HTTP info)
+{{#vendorExtensions.py.notes}}
+        {{{.}}}
+{{/vendorExtensions.py.notes}}
+{{#vendorExtensions.py.scopeNoteLines}}
+        {{{.}}}
+{{/vendorExtensions.py.scopeNoteLines}}
+{{#vendorExtensions.py.responseSummaries}}
+        {{{.}}}
+{{/vendorExtensions.py.responseSummaries}}
+{{#pathParams}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}
+{{/pathParams}}
+{{#vendorExtensions.py.bodies}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}
+{{/vendorExtensions.py.bodies}}
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+{{#vendorExtensions.py.contentTypeDocLines}}
+        {{{.}}}
+{{/vendorExtensions.py.contentTypeDocLines}}
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+{{>api/operation_doc_raises}}{{#vendorExtensions.py.when.deprecations}}
+
+        .. deprecated::
+            This operation is deprecated.
+{{/vendorExtensions.py.when.deprecations}}
+        """
+{{#vendorExtensions.py.when.urlPagedFlag}}
+        return await self._{{operationId}}_page(
+{{#vendorExtensions.decided.callSignatureNoServer}}
+            {{{decidedSlot.slotText.forward}}},
+{{/vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.py.requestContentTypeArgument}}
+            request_content_type=request_content_type,
+{{/vendorExtensions.py.requestContentTypeArgument}}
+        )
+
+    async def _{{operationId}}_page(
+        self,
+{{>api/operation_args}}        page_url: Optional[str] = None,
+    ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
+        """One page of the list: the first when ``page_url`` is ``None``, else the URL the previous page named."""
+{{/vendorExtensions.py.when.urlPagedFlag}}
+{{>api/operation_prelude}}
+{{#vendorExtensions.py.when.urlPagedFlag}}
+        if page_url is not None:
+            path = page_url
+            query_params.clear()
+            if options is not None and options.raw_query:
+                # The next URL is used as given, so the raw query is not appended again.
+                options = _replace_options(options, raw_query=None)
+{{/vendorExtensions.py.when.urlPagedFlag}}
+{{#vendorExtensions.py.when.multipleSuccessesFlag}}
+        def decode_success(status_code: int, body: str) -> Any:
+            """Decode the body by the status code the server answered with."""
+{{#vendorExtensions.py.successResponses}}
+            if {{{statusTest}}}:
+                return {{{vendorExtensions.op.successUnionType}}}(self._object_serializer.deserialize(body, '{{{returnType}}}'))
+{{/vendorExtensions.py.successResponses}}
+            return self._object_serializer.deserialize(body, '{{{vendorExtensions.op.successUnionType}}}')
+
+{{/vendorExtensions.py.when.multipleSuccessesFlag}}
+{{#vendorExtensions.py.typedErrorImport}}
+        from .. import errors as _errors
+
+{{/vendorExtensions.py.typedErrorImport}}
+        return await self._invoke_api_for_{{vendorExtensions.py.resultInvoker}}(
+            '{{httpMethod}}',
+            path,
+            query_params,
+            header_params,
+            body,
+            [{{#vendorExtensions.py.produces}}'{{{mediaType}}}'{{{separator}}}{{/vendorExtensions.py.produces}}],
+            {{{vendorExtensions.py.contentTypeArgument}}},
+{{#vendorExtensions.py.decodedReturnTypeArgument}}
+            {{{.}}},
+{{/vendorExtensions.py.decodedReturnTypeArgument}}
+            {{{vendorExtensions.py.authenticatorArgument}}},
+{{#vendorExtensions.py.rawBodyArgument}}
+            raw_body=True,
+{{/vendorExtensions.py.rawBodyArgument}}
+            operation_name='{{operationId}}',
+            operation_id='{{{vendorExtensions.decided.opIdLiteral}}}',
+            url_template='{{{vendorExtensions.decided.opUrlTemplate}}}',
+            request_options=options,
+{{#vendorExtensions.py.decodeSuccessArgument}}
+            decode_success=decode_success,
+{{/vendorExtensions.py.decodeSuccessArgument}}
+{{#vendorExtensions.py.when.typedErrors}}
+            error_schemas={
+{{#vendorExtensions.op.errorSchemaResponses}}
+                '{{{status}}}': _errors.{{{schemaClassName}}}.from_error_response,
+{{/vendorExtensions.op.errorSchemaResponses}}
+            },
+{{/vendorExtensions.py.when.typedErrors}}
+        )

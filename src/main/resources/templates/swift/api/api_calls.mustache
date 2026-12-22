@@ -1,0 +1,72 @@
+{{>api/deprecation}}
+    public func {{operationId}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeParameter}}}) async throws{{{vendorExtensions.swiftView.returnClause}}} {
+        let result = try await {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeArgument}}})
+{{#vendorExtensions.swiftView.returns}}
+        guard let data = result.data else {
+            throw ApiException(
+                statusCode: result.statusCode,
+                message: "Expected a response body for {{operationId}} but received none",
+                responseBody: result.rawBody,
+                responseHeaders: result.headers
+            )
+        }
+        return data
+{{/vendorExtensions.swiftView.returns}}
+{{#vendorExtensions.swiftView.discardedResultLines}}
+        {{{.}}}
+{{/vendorExtensions.swiftView.discardedResultLines}}
+    }
+
+    /// Performs the {{operationId}} operation and returns the full API result.
+{{>api/operation_doc_throws}}
+{{>api/deprecation}}
+    public func {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeParameter}}}) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {
+{{#vendorExtensions.swiftView.when.pageRequests}}
+        return try await {{operationId}}Page({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}, {{/vendorExtensions.swiftView.signature}}pageURL: nil)
+    }
+
+    /* One page of the list: the first when `pageURL` is nil, else the URL the Link header or the body named. */
+    func {{operationId}}Page({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.swiftView.signature}}pageURL: String?) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {
+{{/vendorExtensions.swiftView.when.pageRequests}}
+{{>api/operation_prelude}}
+
+{{#vendorExtensions.swiftView.returns}}
+{{#vendorExtensions.swiftView.when.hasMultiple2xx}}
+        /* Several 2xx responses with different schemas: the body is read as the
+         * schema of the status that arrived. */
+        return try await invokeAPIForResult(params) { (response: ApiHttpResponse) -> {{{vendorExtensions.op.successUnionType}}}? in
+            switch response.statusCode {
+{{#vendorExtensions.swiftView.successResponses}}
+            case {{statusCode}}:
+                return try ObjectSerializer.deserialize(response.body, as: {{{decodedType}}}.self)
+                    .map {{{unionMap}}}
+{{/vendorExtensions.swiftView.successResponses}}
+            default:
+                /* An undeclared success status takes the first success schema that
+                 * decodes the body, in declaration order. */
+                var lastError: Error?
+{{#vendorExtensions.swiftView.successResponses}}
+                do {
+                    if let value = try ObjectSerializer.deserialize(response.body, as: {{{decodedType}}}.self){{{tupleValue}}} {
+                        return {{{vendorExtensions.op.successUnionType}}}(value)
+                    }
+                } catch {
+                    lastError = error
+                }
+{{/vendorExtensions.swiftView.successResponses}}
+                if let lastError { throw lastError }
+                return nil
+            }
+        }
+{{/vendorExtensions.swiftView.when.hasMultiple2xx}}
+{{#vendorExtensions.swiftView.when.singleSuccesses}}
+{{>api/api_single_successes}}
+{{/vendorExtensions.swiftView.when.singleSuccesses}}
+{{/vendorExtensions.swiftView.returns}}
+{{#vendorExtensions.swiftView.emptyResultCalls}}
+        {{{.}}}
+{{/vendorExtensions.swiftView.emptyResultCalls}}
+    }
+{{#vendorExtensions.swiftView.when.hasPagesMethod}}
+{{>api/operation_pages}}
+{{/vendorExtensions.swiftView.when.hasPagesMethod}}

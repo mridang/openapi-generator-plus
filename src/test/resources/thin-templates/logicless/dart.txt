@@ -425,6 +425,11 @@ loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template dart/secret_string.mustache
 template dart/test/secret_string_test.mustache
+template dart/api/api_buffered_call.mustache
+template dart/api/api_op_stream_only.mustache
+template dart/api/api_interface_buffered_call.mustache
+template dart/api/operation_prelude_op_has_multiple_consumes.mustache
+template dart/api/operation_prelude_form_flag.mustache
 loop vendorExtensions.dartOp.orderedTable
 loop vendorExtensions.dartOp.deprecationLines
 loop vendorExtensions.dartOp.optionsDocLines
@@ -437,7 +442,7 @@ loop vendorExtensions.dartOp.rawItemTypes
 loop vendorExtensions.dartOp.discardedCallLines
 loop vendorExtensions.dartOp.returnTypeLines
 loop vendorExtensions.dartOp.formRequestBodyLines
-loop vendorExtensions.dartOp.noBodyLines
+loop vendorExtensions.dartOp.nullBodyLines
 loop vendorExtensions.dartOp.operationExampleGap
 loop vendorExtensions.dartOp.exposedExtensionGap
 loop dumps

@@ -399,6 +399,16 @@ loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template java/secret_string.mustache
 template java/test/SecretStringTest.mustache
+template java/api/api_buffered_call.mustache
+template java/api/api_call_stream_only.mustache
+template java/api/api_interface_buffered_call.mustache
+template java/api/operation_prelude_selectable_content_type.mustache
+template java/models/model_object.mustache
+template java/models/model_exclusive_union.mustache
+template java/models/model_plain_class_body.mustache
+template java/models/model_class_head.mustache
+template java/models/model_text_extras.mustache
+template java/models/model_required_constructor.mustache
 loop vendorExtensions.javaOp.positionalBody
 loop nestedClasses
 loop vendorExtensions.javaModel.dispatches

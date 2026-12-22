@@ -1,0 +1,182 @@
+{{>models/model_doc}}
+{{#vendorExtensions.javaModel.when.variantsExtendIt}}
+@JsonTypeInfo(
+    use = JsonTypeInfo.Id.NAME,
+    include = JsonTypeInfo.As.EXISTING_PROPERTY,
+    property = "{{{vendorExtensions.decided.discriminatorLiteral}}}",
+    visible = true{{#vendorExtensions.javaModel.discriminatorDefaults}},
+    defaultImpl = {{.}}.class{{/vendorExtensions.javaModel.discriminatorDefaults}})
+@JsonSubTypes({
+{{#vendorExtensions.javaModel.mappings}}
+  @JsonSubTypes.Type(value = {{typeName}}.class, name = "{{{valueLiteral}}}"){{end}}
+{{/vendorExtensions.javaModel.mappings}}
+})
+public abstract class {{classname}} {
+
+  /** Creates a new instance. */
+  protected {{classname}}() {}
+}
+{{/vendorExtensions.javaModel.when.variantsExtendIt}}
+{{#vendorExtensions.javaModel.when.customDeserializer}}
+@com.fasterxml.jackson.databind.annotation.JsonDeserialize(
+    using = {{classname}}.{{vendorExtensions.deserializerName}}.class)
+public class {{classname}} {
+{{>nested_enums}}
+
+{{#vendorExtensions.javaModel.trials}}
+  /* Variant type tokens for the union, in schema declaration order (the
+   * first variant that decodes wins). TypeReference (not Class.class) is
+   * used so that primitive/array/generic variants — e.g. String, byte[],
+   * List<String> — are representable; List<String>.class is not legal Java. */
+  private static final java.util.List<com.fasterxml.jackson.core.type.TypeReference<?>>
+      ONE_OF_SCHEMAS = java.util.List.of(
+    {{#vendorExtensions.javaModel.variants}}{{lead}}new com.fasterxml.jackson.core.type.TypeReference<{{{typeText}}}>() {}{{/vendorExtensions.javaModel.variants}}
+  );
+
+{{/vendorExtensions.javaModel.trials}}
+{{#vendorExtensions.javaModel.dispatches}}
+  /* The variant each value of the discriminator selects, and the one a missing or unlisted value selects. */
+  private static final java.util.Map<String, com.fasterxml.jackson.core.type.TypeReference<?>>
+      ONE_OF_MAPPING = java.util.Map.ofEntries(
+    {{#entries}}
+    java.util.Map.entry("{{value}}", new com.fasterxml.jackson.core.type.TypeReference<{{{typeText}}}>() {}){{end}}
+    {{/entries}}
+  );
+
+  @javax.annotation.Nullable
+  private static final com.fasterxml.jackson.core.type.TypeReference<?> ONE_OF_DEFAULT = {{{fallback}}};
+
+{{/vendorExtensions.javaModel.dispatches}}
+  private Object actualInstance;
+
+  /**
+   * Wraps a concrete variant of this union.
+   *
+   * @param value the concrete variant instance
+   */
+  public {{classname}}(Object value) {
+    this.actualInstance = value;
+  }
+
+  /**
+   * Returns the wrapped concrete variant instance.
+   *
+   * @return the concrete variant instance
+   */
+  @JsonValue
+  public Object getActualInstance() {
+    return actualInstance;
+  }
+
+{{#vendorExtensions.javaModel.variants}}
+
+  /**
+   * Wraps a {@code {{{typeText}}}} as this union.
+   *
+   * @param value the {@code {{{typeText}}}} variant
+   * @return the union holding {@code value}
+   */
+  public static {{classname}} of{{name}}({{{typeText}}} value) {
+    return new {{classname}}(value);
+  }
+{{#tests}}
+
+  /**
+   * Tells whether this union holds a {@code {{{typeText}}}}.
+   *
+   * @return {@code true} when the wrapped variant is a {@code {{{typeText}}}}
+   */
+  public boolean is{{name}}() {
+    return {{{heldTest}}};
+  }
+
+  /**
+   * Returns the wrapped variant as a {@code {{{typeText}}}}.
+   *
+   * @return the variant, or empty when this union holds another variant
+   */
+  public java.util.Optional<{{{typeText}}}> as{{name}}() {
+{{#anyValues}}
+    return actualInstance != null
+        ? java.util.Optional.of(actualInstance)
+        : java.util.Optional.empty();
+{{/anyValues}}
+{{#typedValues}}
+    return actualInstance instanceof {{{typeText}}} variant
+        ? java.util.Optional.of(variant)
+        : java.util.Optional.empty();
+{{/typedValues}}
+  }
+{{/tests}}
+{{/vendorExtensions.javaModel.variants}}
+
+  /* Value equality on the wrapped variant, so two unions decoded from the
+   * same JSON compare equal (byte[] and List variants by content). */
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) {
+      return true;
+    }
+    if (!(o instanceof {{classname}} other)) {
+      return false;
+    }
+    return {{invokerPackage}}.ObjectSerializer.structuralEquals(
+        this.actualInstance, other.actualInstance);
+  }
+
+  @Override
+  public int hashCode() {
+    return {{invokerPackage}}.ObjectSerializer.structuralHashCode(actualInstance);
+  }
+
+  static class {{vendorExtensions.deserializerName}}
+      extends com.fasterxml.jackson.databind.JsonDeserializer<{{classname}}> {
+    @Override
+    public {{classname}} deserialize(
+        com.fasterxml.jackson.core.JsonParser p,
+        com.fasterxml.jackson.databind.DeserializationContext ctxt)
+        throws java.io.IOException {
+      com.fasterxml.jackson.databind.JsonNode node = ctxt.readTree(p);
+{{#vendorExtensions.javaModel.dispatches}}
+      /* The document tells the variants apart by this property, so its value decides and not the shape. */
+      com.fasterxml.jackson.databind.JsonNode tag = node.get("{{property}}");
+      String found = tag == null || tag.isNull() ? null : tag.asText();
+      com.fasterxml.jackson.core.type.TypeReference<?> selected =
+          found == null ? ONE_OF_DEFAULT : ONE_OF_MAPPING.getOrDefault(found, ONE_OF_DEFAULT);
+      if (selected == null) {
+        throw com.fasterxml.jackson.databind.exc.MismatchedInputException.from(
+            p,
+            {{classname}}.class,
+            found == null
+                ? "Missing discriminator property '{{property}}'"
+                : "Unknown discriminator value for {{classname}}: '" + found + "'");
+      }
+      Object variant = ctxt.readTreeAsValue(node, ctxt.getTypeFactory().constructType(selected));
+      return new {{classname}}(variant);
+{{/vendorExtensions.javaModel.dispatches}}
+{{#vendorExtensions.javaModel.trials}}
+      for (com.fasterxml.jackson.core.type.TypeReference<?> schema : ONE_OF_SCHEMAS) {
+        try {
+          com.fasterxml.jackson.databind.JavaType type =
+              ctxt.getTypeFactory().constructType(schema);
+          Object value = ctxt.readTreeAsValue(node, type);
+          return new {{classname}}(value);
+        } catch (Exception ignored) {
+          /* This union variant did not match; try the next. A total
+             no-match throws after the loop. */
+        }
+      }
+      /* No schema in the union matched — throw rather than silently store
+       * the raw JSON tree as the actualInstance. This aligns the oneOf
+       * (no-discriminator) path with the seven SDKs that already throw on
+       * no-match (Python, Swift, Dart, Go, Rust, ...) and with this SDK's
+       * own anyOf path, so data-shape bugs surface loudly. */
+      throw com.fasterxml.jackson.databind.exc.MismatchedInputException.from(
+          p,
+          {{classname}}.class,
+          "JSON did not match any schema in the {{classname}} union: " + node);
+{{/vendorExtensions.javaModel.trials}}
+    }
+  }
+}
+{{/vendorExtensions.javaModel.when.customDeserializer}}

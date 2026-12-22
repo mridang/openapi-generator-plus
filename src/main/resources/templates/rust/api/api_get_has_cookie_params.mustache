@@ -1,0 +1,12 @@
+        let mut cookie_parts: Vec<String> = Vec::new();
+{{#cookieParams}}
+{{#vendorExtensions.rust.when.requiredFlag}}
+{{>api/api_get_has_cookie_params_required_flag}}
+{{/vendorExtensions.rust.when.requiredFlag}}
+{{#vendorExtensions.rust.when.optionalFlag}}
+{{>api/api_get_has_cookie_params_optional_flag}}
+{{/vendorExtensions.rust.when.optionalFlag}}
+{{/cookieParams}}
+        if !cookie_parts.is_empty() {
+            header_params.insert("Cookie".to_string(), cookie_parts.join("; "));
+        }

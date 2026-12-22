@@ -1,0 +1,33 @@
+        /* Reject an unrecognised request content-type client-side so a typo
+         * never rides the wire as an undeclared Content-Type (matching
+         * java/elixir and the other SDKs). Only an explicit selection is
+         * checked; without one the default below is sent. */
+        if let Some(request_content_type) = request_content_type {
+        const DECLARED_CONSUMES: &[&str] = &[{{#vendorExtensions.rust.consumes}}"{{{mediaType}}}"{{{separator}}}{{/vendorExtensions.rust.consumes}}];
+{{#vendorExtensions.rust.mediaRangeCheckLines}}
+        {{{.}}}
+{{/vendorExtensions.rust.mediaRangeCheckLines}}
+{{#vendorExtensions.rust.when.opHasMediaRangeConsumes}}
+        /* D216: a concrete type inside a declared media range is accepted; a
+         * range itself is never sent as a Content-Type. */
+        let chosen = request_content_type.split(';').next().unwrap_or("").trim().to_lowercase();
+        let chosen_concrete = chosen.matches('/').count() == 1
+            && !chosen.starts_with('/')
+            && !chosen.ends_with('/')
+            && !chosen.contains('*')
+            && !chosen.contains(' ');
+        let in_declared_range =
+            chosen_concrete && [{{#vendorExtensions.rust.mediaRangePrefixes}}"{{prefix}}"{{{separator}}}{{/vendorExtensions.rust.mediaRangePrefixes}}].iter().any(|prefix| chosen.starts_with(prefix));
+        if request_content_type.contains('*')
+            || (!DECLARED_CONSUMES.contains(&request_content_type) && !in_declared_range)
+        {
+{{/vendorExtensions.rust.when.opHasMediaRangeConsumes}}
+            return Err(Box::new(
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!(
+                    "Unsupported request content-type '{}' for {{operationId}}; declared types are [{}]",
+                    request_content_type,
+                    DECLARED_CONSUMES.join(", ")
+                )),
+            ));
+        }
+        }

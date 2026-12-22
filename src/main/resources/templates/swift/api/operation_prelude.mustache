@@ -69,36 +69,7 @@
 {{/vendorExtensions.swiftView.when.getHasFormParams}}
 
 {{#vendorExtensions.swiftView.when.hasMultipleConsumes}}
-        /* This operation declares more than one request content-type. The
-         * optional `requestContentType` selector lets the caller pick one of
-         * the declared types; a nil value defaults to the first declared type.
-         * An unrecognized value is rejected client-side so a typo never rides
-         * the wire as an undeclared Content-Type (matching java/elixir and the
-         * other SDKs), rather than being silently dropped. */
-        let declaredRequestContentTypes = [{{#vendorExtensions.swiftView.consumedTypes}}"{{{mediaType}}}"{{separator}}{{/vendorExtensions.swiftView.consumedTypes}}]
-        let effectiveRequestContentType: String
-        if let requestContentType {
-{{#vendorExtensions.swiftView.exactContentTypeGuards}}
-            {{{.}}}
-{{/vendorExtensions.swiftView.exactContentTypeGuards}}
-{{#vendorExtensions.swiftView.when.hasMediaRangeConsumes}}
-            /* D216: a concrete type inside a declared media range is accepted; a
-             * range itself is never sent as a Content-Type. */
-            let chosen = (requestContentType.split(separator: ";", maxSplits: 1).first.map(String.init) ?? "")
-                .trimmingCharacters(in: .whitespaces).lowercased()
-            let chosenConcrete = chosen.filter { $0 == "/" }.count == 1 && !chosen.hasPrefix("/")
-                && !chosen.hasSuffix("/") && !chosen.contains("*") && !chosen.contains(" ")
-            let inDeclaredRange = chosenConcrete && [{{#vendorExtensions.swiftView.mediaRangePrefixes}}"{{prefix}}"{{separator}}{{/vendorExtensions.swiftView.mediaRangePrefixes}}].contains { chosen.hasPrefix($0) }
-            guard !requestContentType.contains("*"),
-                  declaredRequestContentTypes.contains(requestContentType) || inDeclaredRange else {
-{{/vendorExtensions.swiftView.when.hasMediaRangeConsumes}}
-                throw ConfigurationException.invalidArgument(
-                    "Unsupported request content-type '\(requestContentType)' for {{operationId}}; declared types are [\(declaredRequestContentTypes.joined(separator: ", "))]")
-            }
-            effectiveRequestContentType = requestContentType
-        } else {
-            effectiveRequestContentType = "{{{vendorExtensions.op.effectiveConsumes}}}"
-        }
+{{>api/operation_prelude_has_multiple_consumes}}
 {{/vendorExtensions.swiftView.when.hasMultipleConsumes}}
 {{#vendorExtensions.swiftView.bodylessRequestLines}}
         {{{.}}}

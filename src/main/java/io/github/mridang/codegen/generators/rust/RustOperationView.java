@@ -775,7 +775,7 @@ public final class RustOperationView {
     }
 
     /** The paging closure that reads the has-more flag of the response, printed when the paging reads it. */
-    public List<String> hasMoreClosureLines() {
+    public List<String> moreClosureLines() {
         return OptionalBlock.of(readsHasMoreFlag()
                 ? "|page: &" + pageType() + "| page." + paging("hasMorePropertyName") + ".more_of()," : null);
     }

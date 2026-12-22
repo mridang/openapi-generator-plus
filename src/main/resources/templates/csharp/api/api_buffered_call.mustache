@@ -1,0 +1,96 @@
+
+    /// <summary>
+    /// {{#vendorExtensions.cs.summaryTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.summaryTexts}}
+    /// </summary>
+{{#vendorExtensions.cs.noteTexts}}
+    /// <remarks>{{{open}}}{{{first}}}{{{close}}}</remarks>
+{{/vendorExtensions.cs.noteTexts}}
+{{#vendorExtensions.cs.scopeNoteLines}}
+    /// <para>{{{.}}}</para>
+{{/vendorExtensions.cs.scopeNoteLines}}
+{{#vendorExtensions.cs.responseRemarksOpenLines}}
+    {{{.}}}
+{{/vendorExtensions.cs.responseRemarksOpenLines}}
+{{#vendorExtensions.cs.responseSummaryTexts}}
+    /// <para>{{{open}}}{{{first}}}{{{close}}}</para>
+{{/vendorExtensions.cs.responseSummaryTexts}}
+{{#vendorExtensions.cs.responseRemarksCloseLines}}
+    {{{.}}}
+{{/vendorExtensions.cs.responseRemarksCloseLines}}
+    {{#pathParams}}
+    /// <param name="{{paramName}}">{{#vendorExtensions.cs.descriptionTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.descriptionTexts}}{{{vendorExtensions.cs.deprecatedSuffix}}}</param>
+    {{#vendorExtensions.cs.exampleTexts}}
+    /// <example>{{{open}}}{{{first}}}: {{{second}}}{{{close}}}</example>
+    {{/vendorExtensions.cs.exampleTexts}}
+    {{/pathParams}}
+    {{#vendorExtensions.cs.bodyParamList}}
+    /// <param name="{{paramName}}">{{#vendorExtensions.cs.descriptionTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.descriptionTexts}}{{{vendorExtensions.cs.deprecatedSuffix}}}</param>
+    {{#vendorExtensions.cs.exampleTexts}}
+    /// <example>{{{open}}}{{{first}}}: {{{second}}}{{{close}}}</example>
+    {{/vendorExtensions.cs.exampleTexts}}
+    {{/vendorExtensions.cs.bodyParamList}}
+{{#vendorExtensions.cs.serverSelectorDocLines}}
+    {{{.}}}
+{{/vendorExtensions.cs.serverSelectorDocLines}}
+{{#vendorExtensions.cs.fieldOptionsDocLines}}
+
+    {{{.}}}
+
+{{/vendorExtensions.cs.fieldOptionsDocLines}}
+{{#vendorExtensions.cs.settingsOptionsDocLines}}
+
+    {{{.}}}
+
+{{/vendorExtensions.cs.settingsOptionsDocLines}}
+{{! Multi-consume selector: when an operation declares more than one request
+    content-type, the last consume is "not first" (the not-first gate fires
+    exactly once for two-or-more types and never for a single type), so this
+    optional param doc and the matching signature/delegation slots below are
+    emitted only for multi-consume operations. The default (null) preserves
+    the first declared content-type, the prior behaviour, so existing call
+    sites are unchanged. }}
+
+{{#vendorExtensions.cs.opt.selectorDocs}}
+    /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types ({{{.}}}). Defaults to the first declared type when null.</param>
+{{/vendorExtensions.cs.opt.selectorDocs}}
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+{{#vendorExtensions.cs.exampleMarkerLines}}
+    {{{.}}}
+{{/vendorExtensions.cs.exampleMarkerLines}}
+{{#vendorExtensions.cs.examples}}
+    /// <example>
+    /// <para>{{#exampleHeadings}}{{{open}}}{{{first}}} example: {{{second}}}{{{close}}}{{/exampleHeadings}}</para>
+{{#descriptions}}
+    /// <para>{{{open}}}{{{first}}}{{{close}}}</para>
+{{/descriptions}}
+    /// <para>{{#exampleValues}}{{{open}}}{{{first}}}{{{close}}}{{/exampleValues}}</para>
+    /// </example>
+{{/vendorExtensions.cs.examples}}
+{{#vendorExtensions.cs.extensionMarkerLines}}
+    {{{.}}}
+{{/vendorExtensions.cs.extensionMarkerLines}}
+{{#vendorExtensions.cs.extensionTexts}}
+    /// <remarks>{{{open}}}Extension {{{first}}}: {{{second}}}{{{close}}}</remarks>
+{{/vendorExtensions.cs.extensionTexts}}
+    {{#vendorExtensions.cs.returnsLines}}
+    {{{.}}}
+    {{/vendorExtensions.cs.returnsLines}}
+{{#vendorExtensions.cs.externalLinks}}
+    /// <seealso href="{{{url}}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
+{{/vendorExtensions.cs.externalLinks}}
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>{{#vendorExtensions.cs.errorDocs}}
+    /// <exception cref="{{{cref}}}">Thrown on HTTP {{{status}}}{{#schemas}} with a <see cref="{{{.}}}"/> body{{/schemas}}.</exception>{{/vendorExtensions.cs.errorDocs}}
+{{#vendorExtensions.cs.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.cs.deprecationLines}}
+    public async {{builtin.Task}}{{{vendorExtensions.cs.taskArguments}}} {{vendorExtensions.cs.asyncName}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.contentTypeParam}}}{{{vendorExtensions.cs.cancellationLead}}}CancellationToken cancellationToken = default)
+    {
+        {{#vendorExtensions.cs.when.callReturns}}
+{{>api/api_call_returns}}
+        {{/vendorExtensions.cs.when.callReturns}}
+        {{#vendorExtensions.cs.when.voidCall}}
+        {{builtin.Task}}<ApiResult<object?>> task = {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.cs.forwardedArguments}}{{{separator}}}{{{name}}}{{/vendorExtensions.cs.forwardedArguments}}{{{vendorExtensions.cs.contentTypeArg}}}{{{vendorExtensions.cs.cancellationLead}}}cancellationToken);
+        _ = await task.ConfigureAwait(false);
+        {{/vendorExtensions.cs.when.voidCall}}
+    }
+
