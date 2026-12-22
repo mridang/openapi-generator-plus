@@ -911,6 +911,18 @@ class OpenApi32ParserExtensionTest {
                 () -> assertEquals(0, SpecDocuments.treeParses(spec)));
     }
 
+    @Test
+    @DisplayName("a 3.2 document over the 3 MB default of SnakeYAML is read as a 3.2 document")
+    void readsALargeDocument(@TempDir final Path dir) throws IOException {
+        final Path spec = Files.writeString(dir.resolve("spec.yaml"),
+                "openapi: 3.2.0\ninfo:\n  title: T\n  version: '1'\n  description: '"
+                        + "x".repeat(3_200_000) + "'\npaths: {}\n",
+                StandardCharsets.UTF_8);
+        final SwaggerParseResult result =
+                new OpenApi32ParserExtension().readLocation(spec.toString(), List.of(), new ParseOptions());
+        assertEquals("3.2.0", nn(nn(result).getOpenAPI()).getOpenapi());
+    }
+
     /** The tree of a YAML document after the loader has rewritten it, with no other document to read. */
     private static ObjectNode rewritten(final String... lines) throws IOException {
         final ObjectNode root = (ObjectNode) Yaml.mapper().readTree(String.join("\n", lines));

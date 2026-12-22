@@ -2,12 +2,17 @@ package io.github.mridang.codegen;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import com.sun.net.httpserver.HttpServer;
+import io.swagger.v3.parser.OpenAPIV3Parser;
 import io.swagger.v3.parser.core.models.AuthorizationValue;
+import io.swagger.v3.parser.core.models.ParseOptions;
+import io.swagger.v3.parser.core.models.SwaggerParseResult;
+import io.swagger.v3.parser.util.DeserializationUtils;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.util.List;
@@ -18,9 +23,12 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import javax.annotation.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
 
 /** Covers the shared bytes and tree of a specification file. */
 class SpecDocumentsTest {
@@ -133,5 +141,71 @@ class SpecDocumentsTest {
         assertSame(first, SpecDocuments.treeAt(url));
         SpecDocuments.offer(url, second);
         assertSame(second, SpecDocuments.treeAt(url));
+    }
+
+    @Test
+    @DisplayName("a file over the 3 MB default of SnakeYAML gives its tree")
+    void readsADocumentLargerThanTheSnakeYamlDefault(@TempDir final Path dir) throws IOException {
+        final String text = "openapi: 3.1.0\ninfo: {title: T, description: '" + "x".repeat(3_200_000) + "'}\n";
+        final Path file = write(dir, text);
+
+        assertEquals("T", java.util.Objects.requireNonNull(SpecDocuments.tree(file)).at("/info/title").asText());
+    }
+
+    @Test
+    @DisplayName("the YAML code-point limit is raised when the user has not set one")
+    @ResourceLock(Resources.SYSTEM_PROPERTIES)
+    void yamlCodePointLimitIsRaisedWhenUnset() {
+        final String before = System.getProperty("maxYamlCodePoints");
+        try {
+            System.clearProperty("maxYamlCodePoints");
+            SpecDocuments.raiseYamlCodePointLimit();
+            assertEquals("50000000", System.getProperty("maxYamlCodePoints"));
+        } finally {
+            restoreProperty(before);
+        }
+    }
+
+    @Test
+    @DisplayName("a YAML code-point limit the user set is left as it is")
+    @ResourceLock(Resources.SYSTEM_PROPERTIES)
+    void yamlCodePointLimitKeepsUserValue() {
+        final String before = System.getProperty("maxYamlCodePoints");
+        try {
+            System.setProperty("maxYamlCodePoints", "123");
+            SpecDocuments.raiseYamlCodePointLimit();
+            assertEquals("123", System.getProperty("maxYamlCodePoints"));
+        } finally {
+            restoreProperty(before);
+        }
+    }
+
+    @Test
+    @DisplayName("a YAML document over 3 MB parses once the limit is raised")
+    @ResourceLock(Resources.SYSTEM_PROPERTIES)
+    void yamlDocumentLargerThanSnakeYamlDefaultParses() {
+        final String before = System.getProperty("maxYamlCodePoints");
+        try {
+            System.clearProperty("maxYamlCodePoints");
+            DeserializationUtils.getOptions()
+                    .setMaxYamlCodePoints(3 * 1024 * 1024);
+            SpecDocuments.raiseYamlCodePointLimit();
+            final String yaml = "openapi: 3.0.0\ninfo:\n  title: Large API\n  version: '1'\n"
+                    + "  description: '" + "x".repeat(3_200_000) + "'\npaths: {}\n";
+            final SwaggerParseResult result =
+                    new OpenAPIV3Parser().readContents(yaml, null, new ParseOptions());
+            assertNotNull(result.getOpenAPI(), String.valueOf(result.getMessages()));
+            assertEquals("Large API", result.getOpenAPI().getInfo().getTitle());
+        } finally {
+            restoreProperty(before);
+        }
+    }
+
+    private static void restoreProperty(@Nullable final String value) {
+        if (value == null) {
+            System.clearProperty("maxYamlCodePoints");
+        } else {
+            System.setProperty("maxYamlCodePoints", value);
+        }
     }
 }

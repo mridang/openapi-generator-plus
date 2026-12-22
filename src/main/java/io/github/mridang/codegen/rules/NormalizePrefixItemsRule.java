@@ -1,26 +1,24 @@
 package io.github.mridang.codegen.rules;
 
-import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.Operation;
+import io.github.mridang.codegen.DocumentCopier;
 import io.swagger.v3.oas.models.PathItem;
-import io.swagger.v3.oas.models.media.Content;
+import io.swagger.v3.oas.models.headers.Header;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.parameters.RequestBody;
-import io.swagger.v3.oas.models.responses.ApiResponse;
-import java.util.regex.Pattern;
-import org.slf4j.Logger;
-
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
+import javax.annotation.Nullable;
+import org.openapitools.codegen.utils.ModelUtils;
+import org.slf4j.Logger;
 
 /**
  * Rewrites OAS 3.1 / JSON Schema 2020-12 {@code prefixItems} (positional tuples) into a
@@ -55,13 +53,16 @@ import java.util.Set;
  * longer or shorter array is rejected when a language decodes it. This is the same in all
  * twelve SDKs.
  *
- * <p>The rule runs twice. The stock normaliser rebuilds every array schema of an OpenAPI 3.1
- * document without its {@code prefixItems}, so {@link #nested()} runs before it and rewrites the
- * tuples no later step can take back from the document as written: every tuple except a
- * component and a property of a component, which {@code RawSpecReader} restores and names
- * (#679). The rule itself runs after the normaliser on whatever is left.
+ * <p>A parameter, a response header and a multipart body have no JSON array to hold a tuple in: a parameter
+ * and a header write the items of a list by their style, and the parts of a multipart body have a position
+ * and no name (#544). The tuple is a list there, of the type all its positions share, or of any value when
+ * they differ.
+ *
+ * <p>The rule runs in {@code SpecPreChecks}, before the stock OpenAPI 3.1 rewrite, which builds a new array schema
+ * without the {@code prefixItems} (#679), and once more in {@code preprocessOpenAPI} for a document that
+ * another normaliser class read. A document the 3.2 loader read arrives with its tuples already rewritten.
  */
-public class NormalizePrefixItemsRule implements CustomNormalizationRule {
+public class NormalizePrefixItemsRule extends SchemaWalkingRule {
     private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
 
     /** Generator-owned marker on a rewritten tuple schema; read by the shared model code. */
@@ -69,228 +70,22 @@ public class NormalizePrefixItemsRule implements CustomNormalizationRule {
 
     private static final String OBJECT_TYPE = "object";
 
-    /** Whether the components and their properties are left for the later run. */
-    private final boolean nestedOnly;
+    private static final String ARRAY_TYPE = "array";
 
-    /** The schemas the early run walks through without rewriting them. */
-    private final Set<Schema<?>> kept = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
-
-    /** The rule that rewrites every tuple. */
-    public NormalizePrefixItemsRule() {
-        this(false);
-    }
-
-    private NormalizePrefixItemsRule(boolean nestedOnly) {
-        this.nestedOnly = nestedOnly;
-    }
-
-    /**
-     * The rule for the run before the stock normaliser: it rewrites every tuple except a component
-     * and a property of a component, and leaves the ordered parts of a multipart request body alone.
-     *
-     * @return the early rule
-     */
-    public static NormalizePrefixItemsRule nested() {
-        return new NormalizePrefixItemsRule(true);
-    }
-
-    @Override
-    public void apply(OpenAPI openAPI, Map<String, String> ruleConfig, Logger logger) {
-        logger.info("Starting NORMALIZE_PREFIX_ITEMS rule (OAS 3.1 prefixItems tuples).");
-
-        Set<Schema<?>> visited = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
-
-        kept.clear();
-        if (openAPI.getComponents() != null && openAPI.getComponents().getSchemas() != null) {
-            if (nestedOnly) {
-                for (Schema<?> schema : openAPI.getComponents().getSchemas().values()) {
-                    keep(schema);
-                }
-            }
-            for (Schema<?> schema : openAPI.getComponents().getSchemas().values()) {
-                walk(schema, visited, logger);
-            }
-        }
-
-        if (openAPI.getComponents() != null && openAPI.getComponents().getParameters() != null) {
-            for (Parameter parameter : openAPI.getComponents().getParameters().values()) {
-                if (parameter != null) {
-                    walk(parameter.getSchema(), visited, logger);
-                    walkContent(parameter.getContent(), visited, logger);
-                }
-            }
-        }
-
-        if (openAPI.getComponents() != null && openAPI.getComponents().getRequestBodies() != null) {
-            for (RequestBody requestBody : openAPI.getComponents().getRequestBodies().values()) {
-                if (requestBody != null) {
-                    walkContent(parts(requestBody.getContent()), visited, logger);
-                }
-            }
-        }
-
-        if (openAPI.getComponents() != null && openAPI.getComponents().getResponses() != null) {
-            for (ApiResponse apiResponse : openAPI.getComponents().getResponses().values()) {
-                if (apiResponse != null) {
-                    walkContent(apiResponse.getContent(), visited, logger);
-                }
-            }
-        }
-
-        // A path that refers to a reusable path item is replaced by a copy of it only after the early
-        // run, so the reusable path items are read too (#714).
-        final List<PathItem> pathItems = new ArrayList<>();
-        if (openAPI.getPaths() != null) {
-            pathItems.addAll(openAPI.getPaths().values());
-        }
-        if (openAPI.getComponents() != null && openAPI.getComponents().getPathItems() != null) {
-            pathItems.addAll(openAPI.getComponents().getPathItems().values());
-        }
-        if (!pathItems.isEmpty()) {
-            for (PathItem pathItem : pathItems) {
-                if (pathItem == null) {
-                    continue;
-                }
-                if (pathItem.getParameters() != null) {
-                    for (Parameter parameter : pathItem.getParameters()) {
-                        if (parameter != null) {
-                            walk(parameter.getSchema(), visited, logger);
-                            walkContent(parameter.getContent(), visited, logger);
-                        }
-                    }
-                }
-                for (Operation operation : pathItem.readOperations()) {
-                    walkOperation(operation, visited, logger);
-                }
-            }
-        }
-
-        logger.info("NORMALIZE_PREFIX_ITEMS rule completed.");
-    }
-
-    /** Marks a component and its own properties as the ones the later run rewrites. */
-    @SuppressWarnings("rawtypes")
-    private void keep(@Nullable Schema<?> component) {
-        if (component == null) {
-            return;
-        }
-        kept.add(component);
-        final Map<String, Schema> properties = component.getProperties();
-        if (properties != null) {
-            for (Schema<?> property : properties.values()) {
-                if (property != null) {
-                    kept.add(property);
-                }
-            }
-        }
-    }
-
-    /** The content of a request body the run rewrites: all of it, or in the early run all but multipart. */
-    @Nullable
-    private Content parts(@Nullable Content content) {
-        if (!nestedOnly || content == null) {
-            return content;
-        }
-        final Content rest = new Content();
-        for (Map.Entry<String, MediaType> entry : content.entrySet()) {
-            if (!entry.getKey().trim().toLowerCase(java.util.Locale.ROOT).startsWith("multipart/")) {
-                rest.addMediaType(entry.getKey(), entry.getValue());
-            }
-        }
-        return rest;
-    }
-
-    private void walkOperation(Operation operation, Set<Schema<?>> visited, Logger logger) {
-        if (operation == null) {
-            return;
-        }
-        if (operation.getParameters() != null) {
-            for (Parameter parameter : operation.getParameters()) {
-                if (parameter != null) {
-                    walk(parameter.getSchema(), visited, logger);
-                    walkContent(parameter.getContent(), visited, logger);
-                }
-            }
-        }
-        if (operation.getRequestBody() != null) {
-            walkContent(parts(operation.getRequestBody().getContent()), visited, logger);
-        }
-        if (operation.getResponses() != null) {
-            for (ApiResponse apiResponse : operation.getResponses().values()) {
-                if (apiResponse != null) {
-                    walkContent(apiResponse.getContent(), visited, logger);
-                }
-            }
-        }
-    }
-
-    private void walkContent(@Nullable Content content, Set<Schema<?>> visited, Logger logger) {
-        if (content == null) {
-            return;
-        }
-        for (MediaType mediaType : content.values()) {
-            if (mediaType != null) {
-                walk(mediaType.getSchema(), visited, logger);
-            }
-        }
-    }
-
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private void walk(@Nullable Schema schema, Set<Schema<?>> visited, Logger logger) {
-        if (schema == null || schema.get$ref() != null) {
-            return;
-        }
-        if (!visited.add(schema)) {
-            return;
-        }
-
-        if (!kept.contains(schema)) {
-            applyToSchema(schema, logger);
-        }
-
-        Map<String, Schema> properties = schema.getProperties();
-        if (properties != null) {
-            for (Schema<?> child : properties.values()) {
-                walk(child, visited, logger);
-            }
-        }
-        if (schema.getItems() != null) {
-            walk(schema.getItems(), visited, logger);
-        }
-        Object addProps = schema.getAdditionalProperties();
-        if (addProps instanceof Schema) {
-            walk((Schema<?>) addProps, visited, logger);
-        }
-        walkList(schema.getAllOf(), visited, logger);
-        walkList(schema.getAnyOf(), visited, logger);
-        walkList(schema.getOneOf(), visited, logger);
-        if (schema.getNot() != null) {
-            walk(schema.getNot(), visited, logger);
-        }
-    }
-
-    @SuppressWarnings({"rawtypes"})
-    private void walkList(@Nullable List<Schema> list, Set<Schema<?>> visited, Logger logger) {
-        if (list == null) {
-            return;
-        }
-        for (Schema<?> s : new ArrayList<Schema>(list)) {
-            walk(s, visited, logger);
-        }
-    }
+    private static final String MULTIPART = "multipart/";
 
     /**
      * Rewrites one schema's {@code prefixItems} into a required, ordered object model and
      * marks it with {@link #X_TUPLE}. Idempotent: {@code prefixItems} is cleared, so a second
      * run finds nothing to rewrite.
      */
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private void applyToSchema(Schema<?> schema, Logger logger) {
-        List<Schema> prefixItems = schema.getPrefixItems();
-        if (prefixItems == null || prefixItems.isEmpty()) {
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected void visit(Schema<?> schema, Logger logger) {
+        if (!hasPrefixItems(schema)) {
             return;
         }
-
+        final List<Schema> prefixItems = schema.getPrefixItems();
         final List<String> titles = new ArrayList<>();
         for (Schema item : prefixItems) {
             titles.add(item == null ? null : item.getTitle());
@@ -298,28 +93,11 @@ public class NormalizePrefixItemsRule implements CustomNormalizationRule {
         final List<String> names = slotNames(titles);
         final Map<String, Schema> properties = new LinkedHashMap<>();
         for (int i = 0; i < prefixItems.size(); i++) {
-            Schema item = prefixItems.get(i);
+            final Schema item = prefixItems.get(i);
             properties.put(names.get(i), item == null ? new ObjectSchema() : item);
         }
 
-        if (nestedOnly) {
-            // The form the parser gives the same object in a 3.1 document: the type set, with the
-            // null type kept, and no single type.
-            final Set<String> types = new java.util.LinkedHashSet<>();
-            if (schema.getTypes() != null) {
-                for (String type : schema.getTypes()) {
-                    types.add("array".equals(type) ? OBJECT_TYPE : type);
-                }
-            }
-            types.add(OBJECT_TYPE);
-            schema.setTypes(types);
-            if (schema.getType() != null) {
-                schema.setType(OBJECT_TYPE);
-            }
-        } else {
-            schema.setType(OBJECT_TYPE);
-            schema.setTypes(null);
-        }
+        retype(schema, ARRAY_TYPE, OBJECT_TYPE);
         schema.setItems(null);
         schema.setPrefixItems(null);
         schema.setAdditionalProperties(false);
@@ -328,6 +106,111 @@ public class NormalizePrefixItemsRule implements CustomNormalizationRule {
         schema.addExtension(X_TUPLE, true);
         logger.debug("Normalized prefixItems tuple ({} items) on schema '{}'.",
                 prefixItems.size(), schema.getName());
+    }
+
+    @Override
+    protected void visitParameter(Parameter parameter) {
+        final Schema<?> tuple = tupleOf(parameter.getSchema());
+        if (tuple != null) {
+            parameter.setSchema(listOf(tuple));
+        }
+    }
+
+    @Override
+    protected void visitHeader(Header header) {
+        final Schema<?> tuple = tupleOf(header.getSchema());
+        if (tuple != null) {
+            header.setSchema(listOf(tuple));
+        }
+    }
+
+    @Override
+    protected void visitRequestBody(RequestBody body, @Nullable PathItem.HttpMethod method) {
+        if (body.getContent() == null) {
+            return;
+        }
+        for (Map.Entry<String, MediaType> media : body.getContent().entrySet()) {
+            final boolean multipart = media.getKey().trim().regionMatches(true, 0, MULTIPART, 0, MULTIPART.length());
+            final Schema<?> tuple = multipart && media.getValue() != null
+                    ? tupleOf(media.getValue().getSchema()) : null;
+            if (tuple != null) {
+                media.getValue().setSchema(listOf(tuple));
+            }
+        }
+    }
+
+    /**
+     * Whether a schema is a tuple this rule or the 3.2 loader has rewritten.
+     *
+     * @param schema the schema, or null
+     * @return true when it carries the marker {@link #X_TUPLE}
+     */
+    public static boolean isTuple(@Nullable Schema<?> schema) {
+        return schema != null && schema.getExtensions() != null
+                && Boolean.TRUE.equals(schema.getExtensions().get(X_TUPLE));
+    }
+
+    private static boolean hasPrefixItems(Schema<?> schema) {
+        return schema.getPrefixItems() != null && !schema.getPrefixItems().isEmpty();
+    }
+
+    /** The tuple a schema is or refers to, rewritten or not, or null when it is not one. */
+    @Nullable
+    private Schema<?> tupleOf(@Nullable Schema<?> schema) {
+        if (schema == null || document == null) {
+            return null;
+        }
+        final Schema<?> target = ModelUtils.getReferencedSchemaChain(document, schema);
+        return target != null && (hasPrefixItems(target) || (isTuple(target) && target.getProperties() != null))
+                ? target : null;
+    }
+
+    /** The list a tuple is where its items are not written as one JSON array; the tuple itself is not changed. */
+    private static Schema<?> listOf(Schema<?> tuple) {
+        final Schema<?> list = DocumentCopier.copy(tuple);
+        list.setItems(sharedType(hasPrefixItems(list)
+                ? list.getPrefixItems() : new ArrayList<>(list.getProperties().values())));
+        retype(list, OBJECT_TYPE, ARRAY_TYPE);
+        list.setPrefixItems(null);
+        list.setProperties(null);
+        list.setRequired(null);
+        list.setAdditionalProperties(null);
+        if (list.getExtensions() != null) {
+            list.getExtensions().remove(X_TUPLE);
+        }
+        return list;
+    }
+
+    /** The schema every position has, apart from its title, text and example, or any value when they differ. */
+    @SuppressWarnings("rawtypes")
+    private static Schema<?> sharedType(List<Schema> slots) {
+        final Set<Schema> types = new HashSet<>();
+        for (Schema slot : slots) {
+            final Schema<?> type = slot == null ? new Schema<>() : slot;
+            type.setTitle(null);
+            type.setDescription(null);
+            if (type.getExample() != null) {
+                type.setExample(null);
+                type.setExampleSetFlag(false);
+            }
+            types.add(type);
+        }
+        return types.size() == 1 ? types.iterator().next() : new Schema<>();
+    }
+
+    /** Replaces one type of a schema by another, and keeps the null type of an OpenAPI 3.1 type array. */
+    private static void retype(Schema<?> schema, String from, String to) {
+        final Set<String> types = schema.getTypes();
+        if (types == null || types.size() <= 1) {
+            schema.setType(to);
+        }
+        if (types != null) {
+            final Set<String> replaced = new LinkedHashSet<>();
+            for (String type : types) {
+                replaced.add(from.equals(type) ? to : type);
+            }
+            schema.setTypes(replaced);
+        }
     }
 
     /**
