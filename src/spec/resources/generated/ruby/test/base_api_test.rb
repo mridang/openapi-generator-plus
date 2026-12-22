@@ -129,6 +129,34 @@ end
 
 # Serves a scripted list of statuses for API calls and issues numbered tokens
 # at the token endpoint, recording what each received.
+class RenewedElsewhereAuthenticator < Petstore::Client::Auth::BaseAuthenticator
+  attr_reader :refused
+
+  def initialize
+    super
+    @token = 't1'
+    @refused = []
+  end
+
+  def host
+    'https://api.example.com'
+  end
+
+  def auth_headers
+    sent = @token
+    @token = 't2'
+    { 'Authorization' => "Bearer #{sent}" }
+  end
+
+  def invalidate_access_token
+    @refused << nil
+  end
+
+  def invalidate_refused_token(refused_token)
+    @refused << refused_token
+  end
+end
+
 class ReplayApiClient
   attr_reader :api_requests, :token_requests, :opened
 
@@ -2092,6 +2120,16 @@ describe Petstore::Client::Api::BaseApi do
     _(client.token_requests.length).must_equal 2
     _(client.token_requests.last).must_include 'grant_type=refresh_token'
     _(client.token_requests.last).must_include 'refresh_token=ref'
+  end
+
+  # bhv: authintegration021
+  it 'a 401 replays with the token another call has renewed and drops only the refused one' do
+    auth = RenewedElsewhereAuthenticator.new
+    client = ReplayApiClient.new([401, 200])
+
+    replay_call(replay_api(client, auth))
+    _(auth.refused).must_equal ['t1']
+    _(client.api_requests.map { |r| r[:headers]['Authorization'] }).must_equal ['Bearer t1', 'Bearer t2']
   end
 
   # bhv: retries008

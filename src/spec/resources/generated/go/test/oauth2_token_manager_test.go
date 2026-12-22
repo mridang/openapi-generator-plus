@@ -491,6 +491,26 @@ func TestOAuth2TokenManager_SingleFlightRefreshCoalescesConcurrentCallers(t *tes
 	}
 }
 
+// bhv: authoauthtwotokenmgr049
+func TestOAuth2TokenManager_OnlyTheRefusedTokenIsDroppedAndANewerOneIsKept(t *testing.T) {
+	t.Parallel()
+	const url = "https://auth.example.com/token"
+	grant := map[string]string{"grant_type": "client_credentials"}
+	client := newFakeTokenClient(
+		fakeResponse{body: `{"access_token":"tok1","expires_in":3600}`, statusCode: 200},
+		fakeResponse{body: `{"access_token":"tok2","expires_in":3600}`, statusCode: 200},
+	)
+	manager := oauth.NewOAuth2TokenManager()
+	manager.SetApiClient(client)
+	for _, step := range []struct{ refused, want string }{{"none", "tok1"}, {"older", "tok1"}, {"tok1", "tok2"}, {"tok1", "tok2"}} {
+		manager.InvalidateRefusedToken(step.refused)
+		got, err := manager.GetAccessToken(url, grant)
+		if err != nil || got != step.want {
+			t.Errorf("after %q was refused: expected %q, got %q (%v)", step.refused, step.want, got, err)
+		}
+	}
+}
+
 // bhv: authoauthtwotokenmgr030
 func TestOAuth2TokenManager_ThrowsWhenNoApiClientInjected(t *testing.T) {
 	t.Parallel()
