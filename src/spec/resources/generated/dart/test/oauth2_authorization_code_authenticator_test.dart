@@ -1022,11 +1022,21 @@ void main() {
         await expectLater(
           auth.exchangeCode('bad-code'),
           throwsA(
-            isA<OpenAPIException>().having(
-              (e) => '$e',
-              'text',
-              contains('invalid_grant'),
-            ),
+            isA<OAuth2ServerException>()
+                .having((e) => e.code, 'code', equals('invalid_grant'))
+                .having((e) => e.description, 'description', isNull)
+                .having((e) => e.uri, 'uri', isNull),
+          ),
+        );
+
+        client.enqueue('{"error":7,"error_description":"x"}', statusCode: 400);
+        final again = _createAuthenticator();
+        again.setApiClient(client);
+
+        await expectLater(
+          again.exchangeCode('bad-code'),
+          throwsA(
+            isA<OAuth2ServerException>().having((e) => e.code, 'code', isNull),
           ),
         );
       },

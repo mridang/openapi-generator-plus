@@ -955,18 +955,23 @@ Future<void> main(List<String> args) async {
 
     test('sends multipart form data', tags: ['serializationwire027'], () async {
       final client = DefaultApiClient();
-      final headers = {
-        'Content-Type': 'multipart/form-data; boundary=test-boundary',
-      };
-      final body =
-          '--test-boundary\r\nContent-Disposition: form-data; name="description"\r\n\r\nA test file\r\n--test-boundary--\r\n';
       final resp = await client.sendRequest(
         'POST',
         '$chasmHttpUrl/test/echo',
-        headers,
-        body,
+        {},
+        {
+          'description': 'A test file',
+          'file': Uint8List.fromList(utf8.encode('file content')),
+        },
       );
-      expect(resp, isNotNull);
+      final echoed = jsonDecode(resp.body) as Map<String, dynamic>;
+      expect((echoed['headers'] as Map<String, dynamic>)['content-type'],
+          startsWith('multipart/form-data; boundary='));
+      final sent = echoed['body'] as String;
+      expect(sent.toLowerCase(), contains('content-disposition: form-data; name="description"'));
+      expect(sent, contains('A test file'));
+      expect(sent.toLowerCase(), contains('content-disposition: form-data; name="file"'));
+      expect(sent, contains('file content'));
     });
 
     // W-new-2: multipart field name validation must run on every branch, not

@@ -1421,20 +1421,21 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
   @tag bhv: "operations002"
   test "all headers from selector flow through", %{state: state} do
-    assert {:ok, _result} =
+    assert {:ok, result} =
              PetstoreClient.Api.BaseApi.invoke_api(
                state,
-               :get,
+               :post,
                "/test/echo",
                %{},
                %{},
-               nil,
+               %{"key" => "value"},
                ["application/json"],
                "application/json",
                "Object"
              )
 
-    # If the call succeeds, headers flowed through correctly
+    assert result["headers"]["accept"] == "application/json"
+    assert result["headers"]["content-type"] == "application/json"
   end
 
   # R5-1: a config default header wins over the operation-negotiated value.
@@ -2348,35 +2349,53 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "serializationwire016"
-  test "includes empty value param in query string when value is empty string", %{state: state} do
-    assert {:ok, _result} =
-             PetstoreClient.Api.BaseApi.invoke_api(
-               state,
-               :get,
-               "/test/echo",
-               %{"filter" => ""},
-               %{},
-               nil,
-               ["application/json"],
-               "application/json",
-               "Object"
-             )
+  test "includes empty value param in query string when value is empty string" do
+    {:ok, name} = CapturingApiClient.start()
+
+    state = %{
+      config: PetstoreClient.Configuration.new(base_url: "http://localhost"),
+      api_client: CapturingApiClient
+    }
+
+    PetstoreClient.Api.BaseApi.invoke_api(
+      state,
+      :get,
+      "/test/echo",
+      %{"filter" => ""},
+      %{},
+      nil,
+      ["application/json"],
+      "application/json",
+      nil
+    )
+
+    assert CapturingApiClient.captured_url(name) == "http://localhost/test/echo?filter="
+    Agent.stop(name)
   end
 
   @tag bhv: "serializationwire015"
-  test "handles empty query params", %{state: state} do
-    assert {:ok, _result} =
-             PetstoreClient.Api.BaseApi.invoke_api(
-               state,
-               :get,
-               "/test/echo",
-               %{},
-               %{},
-               nil,
-               ["application/json"],
-               "application/json",
-               "Object"
-             )
+  test "handles empty query params" do
+    {:ok, name} = CapturingApiClient.start()
+
+    state = %{
+      config: PetstoreClient.Configuration.new(base_url: "http://localhost"),
+      api_client: CapturingApiClient
+    }
+
+    PetstoreClient.Api.BaseApi.invoke_api(
+      state,
+      :get,
+      "/test/echo",
+      %{},
+      %{},
+      nil,
+      ["application/json"],
+      "application/json",
+      nil
+    )
+
+    assert CapturingApiClient.captured_url(name) == "http://localhost/test/echo"
+    Agent.stop(name)
   end
 
   # Empty content-type defaults to JSON
@@ -6870,6 +6889,92 @@ defmodule PetstoreClient.Api.BaseApiTest do
            |> List.last()
            |> request_headers()
            |> Map.get("transfer-encoding") == "chunked"
+  end
+
+  # A file of `content` the test opened itself, as the open device.
+  defp caller_device(content) do
+    path = Path.join(System.tmp_dir!(), "upload-#{System.unique_integer([:positive])}.bin")
+    File.write!(path, content)
+    on_exit(fn -> File.rm(path) end)
+    File.open!(path, [:read, :binary])
+  end
+
+  @tag bhv: "transport061"
+  test "a caller supplied stream is left open after the request body is sent" do
+    device = caller_device("payload")
+    state = raw_state(upload_server([200]), max_retries: 0)
+
+    assert {:ok, _result} = upload_call(state, PetstoreClient.BodySource.once(device))
+    assert_received {:uploaded, 1, "payload"}
+    assert {:ok, 0} = :file.position(device, 0)
+    assert IO.binread(device, 7) == "payload"
+  end
+
+  @tag bhv: "transport091"
+  test "the SDK leaves a caller supplied file or upload stream open after sending the request" do
+    device = caller_device("file-bytes")
+    state = raw_state(upload_server([200]), max_retries: 0)
+
+    assert {:ok, _result} =
+             put_thing(
+               state,
+               [{"upload", PetstoreClient.BodySource.once(device, 10)}],
+               "multipart/form-data"
+             )
+
+    assert_received {:uploaded, 1, body}
+    assert body =~ "file-bytes"
+    assert :ok = File.close(device)
+  end
+
+  @tag bhv: "misc098"
+  test "a caller stream used as a multipart part is read into the body and never closed by the SDK" do
+    device = caller_device("part-bytes")
+    state = raw_state(upload_server([200]), max_retries: 0)
+
+    assert {:ok, _result} =
+             put_thing(
+               state,
+               [{"blob", PetstoreClient.BodySource.once(device)}],
+               "multipart/form-data"
+             )
+
+    assert_received {:uploaded, 1, body}
+    assert body =~ "name=\"blob\""
+    assert body =~ "part-bytes"
+    assert {:ok, 0} = :file.position(device, 0)
+  end
+
+  @tag bhv: "misc101"
+  test "a body or multipart file that can no longer be read fails the call not sending empty" do
+    missing = PetstoreClient.BodySource.of_file("/nonexistent-dir/source.bin")
+    server = upload_server([200])
+    state = raw_state(server, max_retries: 0)
+
+    assert {:error, raw} = upload_call(state, missing)
+    assert {:error, part} = put_thing(state, [{"file", missing}], "multipart/form-data")
+
+    for error <- [raw, part] do
+      assert Exception.message(error) =~ "no such file or directory"
+    end
+
+    assert RawServer.heads(server) == []
+  end
+
+  @tag bhv: "misc036"
+  test "a callers body part stays readable after the request it was sent with fails" do
+    device = caller_device("content")
+    state = raw_state(upload_server([500]), max_retries: 0)
+
+    assert {:error, _error} =
+             put_thing(
+               state,
+               [{"file", PetstoreClient.BodySource.once(device)}],
+               "multipart/form-data"
+             )
+
+    assert {:ok, 0} = :file.position(device, 0)
+    assert IO.binread(device, 7) == "content"
   end
 
   @tag bhv: "operations900"

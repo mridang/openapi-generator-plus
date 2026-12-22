@@ -1809,53 +1809,32 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
           "error_uri" => ["x"]
         })
 
-      {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
+      non_string = Jason.encode!(%{"error" => 7, "error_description" => "x"})
 
-      PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_api_client(
-        manager,
-        FakeApiClient.new([
-          %PetstoreClient.ApiHttpResponse{status_code: 400, body: malformed}
-        ])
-      )
+      for {body, code} <- [{malformed, "invalid_grant"}, {non_string, nil}] do
+        {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
 
-      error =
-        assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
-          PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
-            manager,
-            "https://auth.example.com/token",
-            %{"grant_type" => "client_credentials"}
-          )
-        end
+        PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_api_client(
+          manager,
+          FakeApiClient.new([
+            %PetstoreClient.ApiHttpResponse{status_code: 400, body: body}
+          ])
+        )
 
-      assert error.code == "invalid_grant"
-      assert error.description == nil
-      assert error.uri == nil
-    end
+        error =
+          assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
+            PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
+              manager,
+              "https://auth.example.com/token",
+              %{"grant_type" => "client_credentials"}
+            )
+          end
 
-    @tag bhv: "langelixir041"
-    test "a non string error value in an OAuth error response is not taken as an error code" do
-      body = Jason.encode!(%{"error" => 7, "error_description" => "x"})
-
-      {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
-
-      PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_api_client(
-        manager,
-        FakeApiClient.new([
-          %PetstoreClient.ApiHttpResponse{status_code: 400, body: body}
-        ])
-      )
-
-      error =
-        assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
-          PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
-            manager,
-            "https://auth.example.com/token",
-            %{"grant_type" => "client_credentials"}
-          )
-        end
-
-      assert error.code == nil
-      assert error.raw_body == body
+        assert error.code == code
+        assert error.description == nil
+        assert error.uri == nil
+        assert error.raw_body == body
+      end
     end
 
     @tag bhv: "authoauthtwotokenmgr036"

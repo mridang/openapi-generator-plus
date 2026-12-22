@@ -893,12 +893,23 @@ final class PetApiTests {
   // bhv: operations089
   @Test("uploading a multipart mock sends the parts and returns the result")
   func testUploadingAMultipartMockSendsThePartsAndReturnsTheResult() async throws {
-    let mockApi = petApiForMock(
-      statusCode: 200, body: "{\"code\":200,\"type\":\"\",\"message\":\"success\"}")
-    let fakeCert = Data("fake-cert".utf8)
+    let mockClient = MockApiClient()
+    mockClient.responseBody = "{\"code\":200,\"type\":\"\",\"message\":\"success\"}"
+    mockClient.responseHeaders = ["Content-Type": "application/json"]
+    let mockApi = PetApi(
+      apiClient: mockClient, config: ConfigurationBuilder().baseURL("https://example.com").build())
+
     let result = try await mockApi.uploadPetCertificate(
-      petId: 1, options: UploadPetCertificateOptions(file: BodySource.of(fakeCert)))
-    _ = result
+      petId: 1, options: UploadPetCertificateOptions(file: BodySource.of(Data("fake-cert".utf8))))
+
+    #expect(result.code == 200)
+    #expect(result.message == "success")
+    #expect(mockClient.lastMethod == "POST")
+    #expect(mockClient.lastURL == "https://example.com/pet/1/certificate")
+    #expect(mockClient.lastHeaders["Content-Type"]?.hasPrefix("multipart/form-data") == true)
+    let sent = String(decoding: try #require(mockClient.lastBody), as: UTF8.self)
+    #expect(sent.contains("name=\"file\""))
+    #expect(sent.contains("fake-cert"))
   }
 
   // bhv: operations017

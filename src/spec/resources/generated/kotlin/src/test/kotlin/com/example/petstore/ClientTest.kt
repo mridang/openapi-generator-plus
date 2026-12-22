@@ -1171,6 +1171,24 @@ class ClientTest {
     }
 
     @Test
+    @Tag("hooks023")
+    @DisplayName("the call hook reaches every API group of the client")
+    fun theCallHookReachesEveryAPIGroupOfTheClient() {
+        val hook = CallHook { _, _ -> null }
+        val held = com.example.petstore.api.BaseApi::class.java.getDeclaredField("config").apply { isAccessible = true }
+        Client(authenticator, TransportOptions.builder().build(), hook).use { client ->
+            assertSame(hook, (held.get(client.adoptions) as Configuration).callHook)
+            assertSame(hook, (held.get(client.documents) as Configuration).callHook)
+            assertSame(hook, (held.get(client.health) as Configuration).callHook)
+            assertSame(hook, (held.get(client.notices) as Configuration).callHook)
+            assertSame(hook, (held.get(client.pet) as Configuration).callHook)
+            assertSame(hook, (held.get(client.problems) as Configuration).callHook)
+            assertSame(hook, (held.get(client.store) as Configuration).callHook)
+            assertSame(hook, (held.get(client.tasks) as Configuration).callHook)
+        }
+    }
+
+    @Test
     @Tag("langkotlin016")
     @DisplayName("the factory helpers pass the configured call hook on to the client they build")
     fun theFactoryHelpersPassTheConfiguredCallHookOnToTheClientTheyBuild() {

@@ -69,6 +69,27 @@ func TestCallHook_ChainedHooksStartInOrderFinishTheirObserversInReverseAndSkipAN
 	}
 }
 
+// bhv: hooks024
+func TestCallHook_AHookSeesTheHeadersAsEditedByTheHooksBeforeIt(t *testing.T) {
+	t.Parallel()
+	first := CallHookFunc(func(ctx context.Context, info CallInfo, headers map[string]string) (CallObserver, error) {
+		headers["X-First"] = "1"
+		return nil, nil
+	})
+	seen := ""
+	second := CallHookFunc(func(ctx context.Context, info CallInfo, headers map[string]string) (CallObserver, error) {
+		seen = headers["X-First"]
+		return nil, nil
+	})
+
+	if _, err := ChainCallHooks(first, second).Start(context.Background(), CallInfo{}, map[string]string{}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if seen != "1" {
+		t.Errorf("expected the second hook to see the first hook's header, got %q", seen)
+	}
+}
+
 // bhv: langgo020
 func TestCallHook_CallHookChainOfHooksThatObserveNothingReturnsNoObserver(t *testing.T) {
 	t.Parallel()

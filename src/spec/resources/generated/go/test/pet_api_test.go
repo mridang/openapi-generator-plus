@@ -1599,7 +1599,13 @@ func TestPetApi_DownloadingABinaryMockReturnsTheBytes(t *testing.T) {
 // bhv: operations089
 func TestPetApi_UploadingAMultipartMockSendsThePartsAndReturnsTheResult(t *testing.T) {
 	t.Parallel()
+	var method, path, part string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		method, path = r.Method, r.URL.Path
+		if file, _, err := r.FormFile("file"); err == nil {
+			content, _ := io.ReadAll(file)
+			part = string(content)
+		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"code":200,"type":"","message":"success"}`))
@@ -1608,7 +1614,16 @@ func TestPetApi_UploadingAMultipartMockSendsThePartsAndReturnsTheResult(t *testi
 
 	api := newPetApiForMock(t, server)
 
-	_, _ = api.UploadPetCertificate(context.Background(), int64(1), nil)
+	result, err := api.UploadPetCertificate(context.Background(), int64(1), &options.UploadPetCertificateOptions{File: petstore.BodyFromBytes([]byte("fake-cert"))})
+	if err != nil {
+		t.Fatalf("UploadPetCertificate failed: %v", err)
+	}
+	if result == nil || result.Code == nil || *result.Code != 200 || result.Message == nil || *result.Message != "success" {
+		t.Errorf("expected the code 200 and the message success, got %v", result)
+	}
+	if method != http.MethodPost || path != "/pet/1/certificate" || part != "fake-cert" {
+		t.Errorf("expected a multipart POST to /pet/1/certificate with the file, got %s %s %q", method, path, part)
+	}
 }
 
 // multipart-object-part-contenttype-go: an object/model form field serialised

@@ -168,14 +168,14 @@ class MetadataTest {
     @Test
     @Tag("models011")
     @DisplayName("test round trip preserves additional properties")
-    fun testRoundTrip() {
-        val original = Metadata()
+    fun testRoundTripPreservesAdditionalProperties() {
+        val original = Metadata(additionalProperties = mutableMapOf("customField" to "hello", "anotherField" to "world"))
+        val serializer = ObjectSerializer()
 
-        val jsonString = json.encodeToString(original)
-        val deserialized = json.decodeFromString<Metadata>(jsonString)
+        val restored = serializer.deserialize<Metadata>(serializer.serialize(original))
 
-        assertNotNull(deserialized)
-        assertEquals(original.createdAt, deserialized.createdAt)
+        assertEquals("hello", restored!!.additionalProperties["customField"])
+        assertEquals("world", restored.additionalProperties["anotherField"])
     }
 
     @Test
@@ -184,7 +184,7 @@ class MetadataTest {
     fun testDeserializesAdditionalStringProperties() {
         val serializer = ObjectSerializer()
 
-        val decoded = serializer.deserialize<Metadata>("{\"customField\":\"hello\"}")
+        val decoded = serializer.deserialize<Metadata>("{\"createdAt\":\"2024-01-01T00:00:00Z\",\"customField\":\"hello\"}")
 
         assertNotNull(decoded)
         assertEquals("hello", decoded!!.additionalProperties["customField"])
@@ -672,7 +672,7 @@ class MetadataTest {
             .toList()
 
     @Test
-    @Tag("langswift086")
+    @Tag("examples001")
     @DisplayName("a generated SDK ships a quickstart example that builds a client and calls one operation")
     fun aGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation() {
         val quickstart = quickstart()
@@ -680,6 +680,50 @@ class MetadataTest {
         assertTrue(quickstart.contains("Client.withToken(host, token).use { client ->"), "the client must be closed by use")
         val call = "client.documents.searchDocuments()"
         assertTrue(quickstart.contains("runBlocking { $call }"), "the quickstart must call $call")
+    }
+
+    @Test
+    @Tag("readme001")
+    @DisplayName("the README names the environment variable of every credential")
+    fun theREADMENamesTheEnvironmentVariableOfEveryCredential() {
+        val readme = java.io.File("README.md").readText()
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET")
+        assertTrue(readme.contains("`SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI`"), "the README must name SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI")
     }
 
     @Test
@@ -705,7 +749,7 @@ class MetadataTest {
     }
 
     @Test
-    @Tag("langswift087")
+    @Tag("examples002")
     @DisplayName("the quickstart reads the host and token from the environment and holds no literal credential")
     fun theQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential() {
         val quickstart = quickstart()
@@ -718,7 +762,7 @@ class MetadataTest {
     }
 
     @Test
-    @Tag("langswift088")
+    @Tag("examples003")
     @DisplayName("the README usage fence and the quickstart hold the same statements line for line")
     fun theREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine() {
         val usage =
@@ -743,7 +787,7 @@ class MetadataTest {
     }
 
     @Test
-    @Tag("langswift089")
+    @Tag("examples004")
     @DisplayName("every fence in the README and SKILLS tagged with the SDK language declares its kind")
     fun everyFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind() {
         for (name in listOf("README.md", "SKILLS.md")) {
@@ -754,7 +798,7 @@ class MetadataTest {
     }
 
     @Test
-    @Tag("langswift090")
+    @Tag("examples005")
     @DisplayName("no fence tagged with the SDK language holds a placeholder line")
     fun noFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine() {
         for (name in listOf("README.md", "SKILLS.md")) {
@@ -771,7 +815,7 @@ class MetadataTest {
     }
 
     @Test
-    @Tag("langswift091")
+    @Tag("examples006")
     @DisplayName("the SDK Makefile has an examples target that builds every file under examples")
     fun theSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples() {
         val makefile = java.io.File("Makefile").readText()

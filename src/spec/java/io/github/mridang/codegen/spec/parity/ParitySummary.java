@@ -32,6 +32,7 @@ public final class ParitySummary {
   private final List<String> errors;
   private final List<String> names;
   private final SortedMap<String, String> ids;
+  private final SortedMap<String, String> skipped;
 
   public ParitySummary(
       String language, long writtenAt, int total, SortedSet<String> keys, List<String> errors) {
@@ -45,12 +46,14 @@ public final class ParitySummary {
       SortedSet<String> keys,
       List<String> errors,
       List<String> names) {
-    this(language, writtenAt, total, keys, errors, names, Map.of());
+    this(language, writtenAt, total, keys, errors, names, Map.of(), Map.of());
   }
 
   /**
    * @param ids the behaviour id of each test of {@code names}, read from the test's metadata in
-   *     the sources (see {@link TestIdIndex}); a test without an entry carries no id
+   *     the sources (see {@link TestIdIndex}); a test without an entry in {@code ids} or {@code
+   *     skipped} carries no id
+   * @param skipped the behaviour id of each test of {@code names} the runner skipped
    */
   public ParitySummary(
       String language,
@@ -59,7 +62,8 @@ public final class ParitySummary {
       SortedSet<String> keys,
       List<String> errors,
       List<String> names,
-      Map<String, String> ids) {
+      Map<String, String> ids,
+      Map<String, String> skipped) {
     this.language = language;
     this.writtenAt = writtenAt;
     this.total = total;
@@ -67,11 +71,20 @@ public final class ParitySummary {
     this.errors = Collections.unmodifiableList(new ArrayList<>(errors));
     this.names = Collections.unmodifiableList(new ArrayList<>(names));
     this.ids = Collections.unmodifiableSortedMap(new TreeMap<>(ids));
+    this.skipped = Collections.unmodifiableSortedMap(new TreeMap<>(skipped));
   }
 
-  /** The behaviour id of each test of {@link #names()} that carries one, read from its metadata. */
+  /** The behaviour id of each test of {@link #names()} that ran and carries one. */
   public SortedMap<String, String> ids() {
     return ids;
+  }
+
+  /**
+   * The behaviour id of each test of {@link #names()} that the runner skipped. Such a test does not
+   * cover its behaviour, so its id is not in {@link #ids()}.
+   */
+  public SortedMap<String, String> skipped() {
+    return skipped;
   }
 
   /**
@@ -144,6 +157,8 @@ public final class ParitySummary {
     names.forEach(nameNodes::add);
     ObjectNode idNodes = root.putObject("ids");
     ids.forEach(idNodes::put);
+    ObjectNode skippedNodes = root.putObject("skipped");
+    skipped.forEach(skippedNodes::put);
     ArrayNode keyNodes = root.putArray("keys");
     keys.forEach(keyNodes::add);
     try {
@@ -163,6 +178,10 @@ public final class ParitySummary {
     root.path("names").forEach(node -> names.add(node.asText()));
     Map<String, String> ids = new TreeMap<>();
     root.path("ids").properties().forEach(e -> ids.put(e.getKey(), e.getValue().asText()));
+    Map<String, String> skipped = new TreeMap<>();
+    root.path("skipped")
+        .properties()
+        .forEach(e -> skipped.put(e.getKey(), e.getValue().asText()));
     return new ParitySummary(
         root.path("language").asText(),
         root.path("writtenAt").asLong(),
@@ -170,6 +189,7 @@ public final class ParitySummary {
         keys,
         errors,
         names,
-        ids);
+        ids,
+        skipped);
   }
 }

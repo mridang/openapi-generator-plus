@@ -3940,7 +3940,7 @@ void main() {
           {'Content-Type': 'application/octet-stream'},
           Uint8List.fromList([0x01, 0x02, 0x03]),
         );
-        expect(receivedBytes, isNotEmpty);
+        expect(receivedBytes, equals([0x01, 0x02, 0x03]));
       } finally {
         await server.close();
       }
@@ -4045,14 +4045,24 @@ void main() {
     );
 
     test('sends no body when null', tags: ['operations016'], () async {
-      final client = DefaultApiClient();
-      final resp = await client.sendRequest(
-        'GET',
-        '$chasmHttpUrl/test/echo',
-        {},
-        null,
+      final client = _ScriptedApiClient([
+        ApiHttpResponse(
+          statusCode: 200,
+          body: '',
+          headers: ResponseHeaders.fromMap({}),
+        ),
+      ]);
+      await _RecordingApi(client).invokeApiForResult<Object>(
+        method: 'GET',
+        path: '/test/echo',
+        accepts: const ['application/json'],
       );
-      expect(resp.statusCode, equals(200));
+      expect(client.sentBodies, equals([null]));
+      final names = client.sentHeaders.single.keys.map(
+        (name) => name.toLowerCase(),
+      );
+      expect(names, isNot(contains('content-type')));
+      expect(names, isNot(contains('content-length')));
     });
 
     test(
@@ -4135,9 +4145,7 @@ void main() {
             config: config,
             schemeAuthenticators: {'adminBasic': auth},
           );
-          try {
-            await api.deletePet(1, null);
-          } catch (_) {}
+          await expectLater(api.deletePet(1, null), completes);
         } finally {
           await server.close();
         }
@@ -4165,9 +4173,7 @@ void main() {
             config: config,
             schemeAuthenticators: {'adminBasic': auth},
           );
-          try {
-            await api.deletePet(1, null);
-          } catch (_) {}
+          await expectLater(api.deletePet(1, null), completes);
         } finally {
           await server.close();
         }
