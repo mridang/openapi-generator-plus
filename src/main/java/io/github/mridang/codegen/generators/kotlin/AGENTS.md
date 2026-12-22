@@ -388,7 +388,7 @@ Still present: `BetterKotlinCodegen.markLongLine` and its `@Suppress("ktlint:sta
 ## Verify
 
 - `etc/ci-local.sh check Kotlin` runs spotless, spotbugs and the kotlin generator and specs (the argument is the spelling of the `GenerateKotlinClientTest` class).
-- One language end to end with Maven: `mvn verify -Dgroups=kotlin`.
+- One language end to end with Gradle: `./gradlew verify -Pgroups=kotlin`.
 - The kotlin specs individually: `KotlinBuildSpec` (`gradle assemble compileTestKotlinJvm`), `KotlinFormattingSpec` (`gradle ktlintCheck`), `KotlinLintingSpec` (`gradle detekt`), `KotlinReservedWordsSpec` (dumps the real keyword list in the Gradle container and compares it to `reserved-words/kotlin.txt`), `KotlinClientSpec` (generated client structure and the petstore run).
 - After any template change, regenerate the golden and review the diff in `src/spec/resources/generated/kotlin/`, then run the generated client's own `make` gates, not only the golden's tests.
 

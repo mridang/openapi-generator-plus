@@ -554,8 +554,8 @@ Rule: phpcs enforces PSR-12's 120 columns on every PHP file outside `vendor/`. A
 ## Verify
 
 - `etc/ci-local.sh check Php` (spotless, spotbugs, unit tests and the php integration specs)
-- `etc/ci-local.sh mvn -B verify -Dgroups=php` for the php specs alone
-- Regenerate the goldens with `etc/ci-local.sh mvn -B test -Dtest='Generate*ClientTest,FixtureVocabularyLeakTest' -DforkCount=0 -Djacoco.skip=true -DfailIfNoTests=false`
+- `etc/ci-local.sh gradle verify -Pgroups=php` for the php specs alone
+- Regenerate the goldens with `etc/ci-local.sh gradle test --tests 'Generate*ClientTest' --tests FixtureVocabularyLeakTest`
 - A container or exit-137 failure is infrastructure: re-run once before concluding anything
 
 ## Gate lessons (what broke the gate and how to avoid it)
