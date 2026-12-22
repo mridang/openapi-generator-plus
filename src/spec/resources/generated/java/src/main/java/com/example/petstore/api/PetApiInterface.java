@@ -968,7 +968,8 @@ public interface PetApiInterface {
    *
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
    *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
-   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42}
+   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42} Example — Any id
+   *     of a list kept in C:\{@literal u}sers\Nina or under *{@literal /}*: {@code 7}
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
@@ -986,7 +987,8 @@ public interface PetApiInterface {
    *
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
    *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
-   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42}
+   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42} Example — Any id
+   *     of a list kept in C:\{@literal u}sers\Nina or under *{@literal /}*: {@code 7}
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
@@ -1008,7 +1010,8 @@ public interface PetApiInterface {
    *
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
    *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
-   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42}
+   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42} Example — Any id
+   *     of a list kept in C:\{@literal u}sers\Nina or under *{@literal /}*: {@code 7}
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1028,7 +1031,8 @@ public interface PetApiInterface {
    *
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
    *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
-   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42}
+   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42} Example — Any id
+   *     of a list kept in C:\{@literal u}sers\Nina or under *{@literal /}*: {@code 7}
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1044,7 +1048,8 @@ public interface PetApiInterface {
    *
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
    *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
-   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42}
+   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42} Example — Any id
+   *     of a list kept in C:\{@literal u}sers\Nina or under *{@literal /}*: {@code 7}
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @param server the server to send the request to, or {@code null} for the default
    * @return {@code Pet}
@@ -1062,7 +1067,8 @@ public interface PetApiInterface {
    *
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
    *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
-   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42}
+   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42} Example — Any id
+   *     of a list kept in C:\{@literal u}sers\Nina or under *{@literal /}*: {@code 7}
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @param server the server to send the request to, or {@code null} for the default
    * @return the API result wrapping {@code Pet}

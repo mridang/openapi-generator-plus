@@ -42,11 +42,11 @@ class SchemeAuthenticatorTest {
             assertEquals("https://api.example.com", admin.getHost());
             assertEquals(
                     "AdminBasicAuthenticator(host=https://api.example.com,"
-                            + " username=alice, password=***)",
+                            + " username=alice, password={{secretPlaceholder}})",
                     admin.toString());
             assertEquals(
                     "PetStoreBasicAuthenticator(host=https://api.example.com,"
-                            + " username=alice, password=***)",
+                            + " username=alice, password={{secretPlaceholder}})",
                     store.toString());
         }
 
@@ -72,8 +72,8 @@ class SchemeAuthenticatorTest {
                 PetStoreBasicAuthenticator auth = new PetStoreBasicAuthenticator(
                         "https://api.example.com", null, null,
                         Map.of(
-                                "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME", "alice",
-                                "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD", "s3cret"));
+                                "{{envVarPrefix}}_PET_STORE_BASIC_USERNAME", "alice",
+                                "{{envVarPrefix}}_PET_STORE_BASIC_PASSWORD", "s3cret"));
                 assertEquals("Basic YWxpY2U6czNjcmV0", auth.getAuthHeaders().get("Authorization"));
             }
         }
@@ -137,7 +137,7 @@ class SchemeAuthenticatorTest {
             String repr = new PetStoreBasicAuthenticator("https://api.example.com", "alice", "s3cret")
                     .toString();
             assertEquals(
-                    "PetStoreBasicAuthenticator(host=https://api.example.com, username=alice, password=***)",
+                    "PetStoreBasicAuthenticator(host=https://api.example.com, username=alice, password={{secretPlaceholder}})",
                     repr);
         }
 
@@ -183,9 +183,9 @@ class SchemeAuthenticatorTest {
             assertEquals("Bearer xyz", store.getAuthHeaders().get("Authorization"));
             assertEquals("Bearer xyz", service.getAuthHeaders().get("Authorization"));
             assertEquals("https://api.example.com", store.getHost());
-            assertEquals("PetStoreBearerAuthenticator(host=https://api.example.com, token=***)",
+            assertEquals("PetStoreBearerAuthenticator(host=https://api.example.com, token={{secretPlaceholder}})",
                     store.toString());
-            assertEquals("ServiceTokenAuthenticator(host=https://api.example.com, token=***)",
+            assertEquals("ServiceTokenAuthenticator(host=https://api.example.com, token={{secretPlaceholder}})",
                     service.toString());
         }
 
@@ -398,7 +398,7 @@ class SchemeAuthenticatorTest {
             String repr = new PetStoreBearerAuthenticator("https://api.example.com", "tok-123")
                     .toString();
             assertTrue(repr.startsWith("PetStoreBearerAuthenticator(host=https://api.example.com"));
-            assertTrue(repr.contains("token=***"));
+            assertTrue(repr.contains("token={{secretPlaceholder}}"));
         }
 
     }
@@ -438,19 +438,19 @@ class SchemeAuthenticatorTest {
             String host = "https://api.example.com";
             assertEquals(
                     "ApiKeyHeaderAuthenticator(host=" + host
-                            + ", keyParamName=X-API-Key, apiKey=***, location=HEADER)",
+                            + ", keyParamName=X-API-Key, apiKey={{secretPlaceholder}}, location=HEADER)",
                     new ApiKeyHeaderAuthenticator(host, "k1").toString());
             assertEquals(
                     "InternalApiKeyAuthenticator(host=" + host
-                            + ", keyParamName=X-Internal-Key, apiKey=***, location=HEADER)",
+                            + ", keyParamName=X-Internal-Key, apiKey={{secretPlaceholder}}, location=HEADER)",
                     new InternalApiKeyAuthenticator(host, "k2").toString());
             assertEquals(
                     "ApiKeyQueryAuthenticator(host=" + host
-                            + ", keyParamName=api_key, apiKey=***, location=QUERY)",
+                            + ", keyParamName=api_key, apiKey={{secretPlaceholder}}, location=QUERY)",
                     new ApiKeyQueryAuthenticator(host, "k3").toString());
             assertEquals(
                     "SessionCookieAuthenticator(host=" + host
-                            + ", keyParamName=SESSION_ID, apiKey=***, location=COOKIE)",
+                            + ", keyParamName=SESSION_ID, apiKey={{secretPlaceholder}}, location=COOKIE)",
                     new SessionCookieAuthenticator(host, "k4").toString());
         }
 
@@ -541,7 +541,7 @@ class SchemeAuthenticatorTest {
                 new SessionCookieAuthenticator(host, "cookie-secret").toString(),
             };
             for (String repr : reprs) {
-                assertTrue(repr.contains("apiKey=***"), repr);
+                assertTrue(repr.contains("apiKey={{secretPlaceholder}}"), repr);
                 assertFalse(repr.contains("-secret"), repr);
             }
         }

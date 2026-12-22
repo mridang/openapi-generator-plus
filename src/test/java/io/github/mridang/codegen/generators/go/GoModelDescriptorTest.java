@@ -176,4 +176,36 @@ class GoModelDescriptorTest {
                 usesOf(Map.of("Color", enumOf("red", "green")), "Color"));
     }
 
+    /** A constant sits beside the types, so {@code StatusActive} cannot be both a model and a constant (#533). */
+    @Test
+    void anEnumConstantTakesANameNoTypeAndNoOtherConstantHas() {
+        final java.util.Map<String, io.swagger.v3.oas.models.media.Schema<?>> schemas = new java.util.LinkedHashMap<>();
+        schemas.put("Status", enumOf("active", "active_value", "a_x", "off"));
+        schemas.put("StatusActive", new io.swagger.v3.oas.models.media.ObjectSchema()
+                .addProperty("id", new io.swagger.v3.oas.models.media.StringSchema()));
+        schemas.put("StatusA", enumOf("x", "y"));
+        final io.github.mridang.codegen.generators.model.ModelDecisions decided =
+                io.github.mridang.codegen.generators.model.ModelDecisions.decide(
+                        io.github.mridang.codegen.generators.model.ModelResolver.resolve(schemas),
+                        GoModelDescriptor.DESCRIPTOR);
+        assertEquals(
+                java.util.List.of("ActiveValue2", "ActiveValue", "AX", "Off"),
+                constants(decided, "Status", 4));
+        assertEquals(java.util.List.of("XValue", "Y"), constants(decided, "StatusA", 2));
+    }
+
+    private static io.swagger.v3.oas.models.media.Schema<?> enumOf(final String... values) {
+        final io.swagger.v3.oas.models.media.StringSchema schema = new io.swagger.v3.oas.models.media.StringSchema();
+        schema.setEnum(java.util.List.of(values));
+        return schema;
+    }
+
+    private static java.util.List<String> constants(
+            final io.github.mridang.codegen.generators.model.ModelDecisions decided, final String type, final int count) {
+        final java.util.List<String> names = new java.util.ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            names.add(decided.memberName(io.github.mridang.codegen.generators.model.ModelId.of(type), i));
+        }
+        return names;
+    }
 }

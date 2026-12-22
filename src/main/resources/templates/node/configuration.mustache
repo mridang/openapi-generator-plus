@@ -95,7 +95,7 @@ export class Configuration {
   /**
    * String form with the value of every secret default header (Authorization,
    * Proxy-Authorization, Cookie, or a name containing key, token or secret)
-   * replaced by `***`.
+   * replaced by `{{secretPlaceholder}}`.
    */
   toString(): string {
     return `Configuration(${JSON.stringify(this.toJSON())})`;

@@ -31,8 +31,8 @@ func (e *PaginationException) RequestPath() string {
 	return e.requestPath
 }
 
-// is{{errorPrefix}}Exception brands PaginationException as a {{rootErrorClassName}}.
-func (e *PaginationException) is{{errorPrefix}}Exception() {}
+// is{{rootErrorClassName}} brands PaginationException as a {{rootErrorClassName}}.
+func (e *PaginationException) is{{rootErrorClassName}}() {}
 
 // Error implements the error interface.
 func (e *PaginationException) Error() string {

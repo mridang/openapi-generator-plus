@@ -199,7 +199,7 @@ func TestServerConfiguration_AServerKeepsTheNameItWasBuiltWithAndAServerBuiltWit
 func TestServerConfiguration_LookingUpAServerByANameThatNoServerHasFailsListingTheKnownNames(t *testing.T) {
 	t.Parallel()
 	server, err := {{packageName}}.ServerByName("missing")
-	want := "unknown server: unknown server name 'missing'. Known names: []"
+	want := "unknown server: unknown server name 'missing'. Known names: [{{{knownServerNamesLiteral}}}]"
 	if server != nil || err == nil || err.Error() != want {
 		t.Errorf("expected message %q, got %v", want, err)
 	}

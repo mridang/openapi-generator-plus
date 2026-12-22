@@ -247,6 +247,14 @@ impl AdoptionsApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<Vec<Pet>>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/findByStatus".to_string();
 
@@ -361,9 +369,10 @@ impl AdoptionsApi {
             return_type: "Vec<Pet>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<Vec<Pet>>(params).await
@@ -587,6 +596,14 @@ impl AdoptionsApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/octet-stream");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/adoptions/{adoptionId}/contract".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -643,9 +660,10 @@ impl AdoptionsApi {
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_empty_result(params).await

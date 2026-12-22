@@ -230,7 +230,7 @@ class BetterNodeCodegenTest {
     }
 
     private static String argument(String type, String kind) {
-        return "(x: unknown) => ObjectSerializer.deserializeLeaf<" + type + ">(x, '" + kind + "')\n";
+        return "(x: unknown) => ObjectSerializer.deserializeLeaf<" + type + ">(x, '" + kind + "')";
     }
 
     @Test
@@ -249,23 +249,23 @@ class BetterNodeCodegenTest {
         assertEquals(argument("Uint8Array", "byte"), BetterNodeCodegen.elementArgument(leaf(p -> p.isByteArray = true)));
         assertEquals(argument("Date | null", "date"), BetterNodeCodegen.elementArgument(leaf(p -> p.isDateTime = true)));
         assertEquals(argument("string | null", "plainDate"), BetterNodeCodegen.elementArgument(leaf(p -> p.isDate = true)));
-        assertEquals("(x: unknown) => x as unknown\n", BetterNodeCodegen.elementArgument(leaf(p -> p.dataType = "unknown")));
+        assertEquals("(x: unknown) => x as unknown", BetterNodeCodegen.elementArgument(leaf(p -> p.dataType = "unknown")));
     }
 
     @Test
     @DisplayName("a nullable element says so, a decimal one names its wire form")
     void elementArgumentNullableAndDecimal() {
-        assertEquals("(x: unknown) => ObjectSerializer.deserializeLeaf<number>(x, 'int32', true)\n",
+        assertEquals("(x: unknown) => ObjectSerializer.deserializeLeaf<number>(x, 'int32', true)",
                 BetterNodeCodegen.elementArgument(leaf(p -> {
                     p.isInteger = true;
                     p.isNullable = true;
                 })));
-        assertEquals("(x: unknown) => ObjectSerializer.deserializeDecimal(x, true)\n",
+        assertEquals("(x: unknown) => ObjectSerializer.deserializeDecimal(x, true)",
                 BetterNodeCodegen.elementArgument(leaf(p -> {
                     p.vendorExtensions.put("isDecimalLeaf", true);
                     p.vendorExtensions.put("isStringDecimalLeaf", true);
                 })));
-        assertEquals("(x: unknown) => ObjectSerializer.deserializeDecimal(x, false, true)\n",
+        assertEquals("(x: unknown) => ObjectSerializer.deserializeDecimal(x, false, true)",
                 BetterNodeCodegen.elementArgument(leaf(p -> {
                     p.vendorExtensions.put("isDecimalLeaf", true);
                     p.isNullable = true;
@@ -277,27 +277,27 @@ class BetterNodeCodegenTest {
     void elementArgumentModelsEnumsAndContainers() {
         final CodegenProperty model = new CodegenProperty();
         model.complexType = "Item";
-        assertEquals("Item\n", BetterNodeCodegen.elementArgument(model));
+        assertEquals("Item", BetterNodeCodegen.elementArgument(model));
         final CodegenProperty inline = leaf(p -> {
             p.isEnum = true;
             p.dataType = "'a'";
         });
-        assertEquals("(x: unknown) => x as 'a'\n", BetterNodeCodegen.elementArgument(inline));
+        assertEquals("(x: unknown) => x as 'a'", BetterNodeCodegen.elementArgument(inline));
         final CodegenProperty named = leaf(p -> {
             p.isEnumRef = true;
             p.dataType = "Kind";
         });
-        assertEquals("(x: unknown) => ObjectSerializer.deserializeEnum<Kind>(x, Kind as unknown as Record<string, unknown>)\n",
+        assertEquals("(x: unknown) => ObjectSerializer.deserializeEnum<Kind>(x, Kind as unknown as Record<string, unknown>)",
                 BetterNodeCodegen.elementArgument(named));
         final CodegenProperty list = new CodegenProperty();
         list.isArray = true;
         list.items = model;
-        assertEquals("(x: unknown) => ObjectSerializer.deserializeArray(x, Item\n)\n",
+        assertEquals("(x: unknown) => ObjectSerializer.deserializeArray(x, Item)",
                 BetterNodeCodegen.elementArgument(list));
         final CodegenProperty map = new CodegenProperty();
         map.isMap = true;
         map.items = list;
-        assertEquals("(x: unknown) => ObjectSerializer.deserializeMap(x, (x: unknown) => ObjectSerializer.deserializeArray(x, Item\n)\n)\n",
+        assertEquals("(x: unknown) => ObjectSerializer.deserializeMap(x, (x: unknown) => ObjectSerializer.deserializeArray(x, Item))",
                 BetterNodeCodegen.elementArgument(map));
     }
 
@@ -347,14 +347,14 @@ class BetterNodeCodegenTest {
         element.complexType = "Item";
         final CodegenOperation op = returning("Array<Item>", p -> p.items = element);
         op.isArray = true;
-        assertEquals("(json: unknown) => ObjectSerializer.deserializeArray(json, Item\n)",
+        assertEquals("(json: unknown) => ObjectSerializer.deserializeArray(json, Item)",
                 BetterNodeCodegen.responseDecoder(op));
         op.returnProperty.setUniqueItems(true);
-        assertEquals("(json: unknown) => new Set(ObjectSerializer.deserializeArray(json, Item\n))",
+        assertEquals("(json: unknown) => new Set(ObjectSerializer.deserializeArray(json, Item))",
                 BetterNodeCodegen.responseDecoder(op));
         op.isArray = false;
         op.isMap = true;
-        assertEquals("(json: unknown) => ObjectSerializer.deserializeMap(json, Item\n)",
+        assertEquals("(json: unknown) => ObjectSerializer.deserializeMap(json, Item)",
                 BetterNodeCodegen.responseDecoder(op));
     }
 

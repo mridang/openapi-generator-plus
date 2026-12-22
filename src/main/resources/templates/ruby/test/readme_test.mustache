@@ -19,6 +19,7 @@ describe 'README' do
   # bhv: metadata001
   it 'the README carries an API information section with the spec metadata' do
     _(readme).must_include "\n## API information\n"
+    ['`offset`', '`page`', '`has_more`', '`next_url`'].each { |name| _(readme).must_include name }
   end
 
   # bhv: langruby068
@@ -91,9 +92,9 @@ describe 'README' do
     finish = readme.index("\n### ", start.to_i + 4)
     section = readme[start.to_i...(finish || readme.length)].to_s
 {{#rubyFirstGroups}}
-    _(section).must_include '_{{classname}}Interface'
+    _(section).must_include '{{apiInterfaceName}}'
 {{/rubyFirstGroups}}
-    _(section).must_include '_{{clientClassName}}Interface'
+    _(section).must_include '{{clientInterfaceName}}'
   end
 {{#rubyExampleFileBlocks}}
 

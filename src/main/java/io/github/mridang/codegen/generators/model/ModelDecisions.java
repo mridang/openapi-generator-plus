@@ -181,6 +181,10 @@ public final class ModelDecisions {
             }
         }
 
+        if (descriptor.enumMembersShareTypeScope()) {
+            freeEnumMembers(typeNames, memberNames);
+        }
+
         Set<ModelId> equatable = closure(graph, descriptor.equality() != ModelDescriptor.Equality.NONE);
         Set<ModelId> hashable = closure(graph, descriptor.hashing() != ModelDescriptor.Hashing.NONE);
         removeUnhashable(graph, descriptor, hashable);
@@ -193,6 +197,30 @@ public final class ModelDecisions {
         decided.aliasSuffixes = aliasSuffixes(graph, typeNames);
         decided.defaultable = defaultable(graph, descriptor);
         return decided;
+    }
+
+    /**
+     * Renames an enum member that, written behind the name of its enum, takes the name of a model or of a
+     * member of an earlier enum. It takes the suffix {@code Value}, then a number.
+     */
+    private static void freeEnumMembers(Map<ModelId, String> typeNames, Map<ModelId, List<String>> memberNames) {
+        Set<String> taken = new HashSet<>(typeNames.values());
+        for (Map.Entry<ModelId, String> type : typeNames.entrySet()) {
+            List<String> members = memberNames.get(type.getKey());
+            if (members == null) {
+                continue;
+            }
+            List<String> free = new ArrayList<>(members);
+            for (int i = 0; i < free.size(); i++) {
+                String name = free.get(i);
+                for (int n = 1; (!name.equals(members.get(i)) && members.contains(name))
+                        || !taken.add(type.getValue() + name); n++) {
+                    name = members.get(i) + "Value" + (n == 1 ? "" : String.valueOf(n));
+                }
+                free.set(i, name);
+            }
+            memberNames.put(type.getKey(), Collections.unmodifiableList(free));
+        }
     }
 
     /**

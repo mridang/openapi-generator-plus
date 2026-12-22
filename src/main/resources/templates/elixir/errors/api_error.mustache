@@ -171,7 +171,7 @@ defmodule {{moduleName}}.Errors.ApiException do
 
   # Compact JSON with the keys sorted, one rendering in every SDK. Credential
   # values (the S15 list plus the cookie and challenge headers a response
-  # carries) are replaced by `***`. Each Set-Cookie line is masked on its own
+  # carries) are replaced by `{{secretPlaceholder}}`. Each Set-Cookie line is masked on its own
   # and rendered as a list, in the order received.
   defp headers_json(headers) do
     headers

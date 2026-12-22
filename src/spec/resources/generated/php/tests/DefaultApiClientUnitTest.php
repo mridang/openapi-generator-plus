@@ -6,7 +6,6 @@ namespace PetstoreClient\Test;
 
 use PetstoreClient\ResponseHeaders;
 use PetstoreClient\AbstractApiClient;
-use PetstoreClient\Auth\ApiKeyLocation;
 use PetstoreClient\BodySource;
 use PetstoreClient\ByteStream;
 use PetstoreClient\CancellationScope;
@@ -1010,12 +1009,12 @@ test('api key header stripped on cross origin redirect', function (): void {
     $client->sendRequest('GET', 'https://api.example.com/start', [
         'X-API-Key' => 'secret-key',
         'X-Internal-Key' => 'secret-key',
-        'X-Legacy-Key' => 'secret-key',
+        'X-Legacy\'n&Key' => 'secret-key',
     ], null);
 
     expect($capturedHeaders)->not->toHaveKey('x-api-key');
     expect($capturedHeaders)->not->toHaveKey('x-internal-key');
-    expect($capturedHeaders)->not->toHaveKey('x-legacy-key');
+    expect($capturedHeaders)->not->toHaveKey('x-legacy\'n&key');
 })->group('redirects011');
 
 test('strips default headers and credential named headers on a cross origin redirect', function (): void {
@@ -2215,7 +2214,7 @@ test('multipart primitive parts are plain text and only models are json', functi
             'flag' => true,
             'total' => 3,
             'at' => new \DateTime('2024-01-15T10:30:00Z'),
-            'choice' => ApiKeyLocation::QUERY,
+            'choice' => WireValueProbeEnum::Open,
             'id' => \Symfony\Component\Uid\Uuid::fromString('E621E1F8-C36C-495A-93FC-0C247A3E6E5F'),
             'model' => new MultipartModelPart(isEnabled: true),
         ]
@@ -2225,7 +2224,7 @@ test('multipart primitive parts are plain text and only models are json', functi
     expect($capturedBody)->toContain("Content-Disposition: form-data; name=\"total\"\r\n\r\n3\r\n");
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect($capturedBody)->toContain("Content-Disposition: form-data; name=\"at\"\r\n\r\n2024-01-15T10:30:00.000+00:00\r\n");
-    expect($capturedBody)->toContain("Content-Disposition: form-data; name=\"choice\"\r\n\r\nquery\r\n");
+    expect($capturedBody)->toContain("Content-Disposition: form-data; name=\"choice\"\r\n\r\nopen-wire\r\n");
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect($capturedBody)->toContain("Content-Disposition: form-data; name=\"id\"\r\n\r\ne621e1f8-c36c-495a-93fc-0c247a3e6e5f\r\n");
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -4109,15 +4108,6 @@ test('a request that exceeds its timeout fails with the network timeout error wi
         ->toThrow(\PetstoreClient\Errors\NetworkTimeoutException::class);
     expect(count($log))->toBe(1);
 })->group('transport086');
-
-test('a form urlencoded body repeats the key for each array element keeping the pairs order', function (): void {
-    $client = new CapturingApiClient();
-    $api = new TestableApi($client, new \PetstoreClient\Configuration('http://localhost'));
-
-    $api->call('POST', '/form', [], [], ['ids' => [1, 2]], ['application/json'], 'application/x-www-form-urlencoded');
-
-    expect($client->capturedBody)->toBe('ids=1&ids=2');
-})->group('serialization122');
 
 test('a connection that cannot be established raises the SDKs network error', function (): void {
     $socket = stream_socket_server('tcp://127.0.0.1:0');

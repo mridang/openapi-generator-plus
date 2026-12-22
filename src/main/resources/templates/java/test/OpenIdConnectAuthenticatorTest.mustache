@@ -787,7 +787,7 @@ class OpenIdConnectAuthenticatorTest {
 
     /**
      * The default {@code toString()} must mask the stored client secret: the
-     * secret value must be absent and a {@code ***} redaction marker present.
+     * secret value must be absent and a {@code {{secretPlaceholder}}} redaction marker present.
      */
     @Test
     @Tag("authbasic006")
@@ -796,11 +796,11 @@ class OpenIdConnectAuthenticatorTest {
         OpenIdConnectAuthenticator auth = createAuthenticator();
         String repr = auth.toString();
         assertFalse(repr.contains("my-client-secret"));
-        assertTrue(repr.contains("***"));
+        assertTrue(repr.contains("{{secretPlaceholder}}"));
         assertEquals(
                 "OpenIdConnectAuthenticator(host=https://api.example.com"
                         + ", openIdConnectUrl=https://auth.example.com/.well-known/openid-configuration"
-                        + ", clientId=my-client-id, clientSecret=***"
+                        + ", clientId=my-client-id, clientSecret={{secretPlaceholder}}"
                         + ", redirectUri=https://app.example.com/callback"
                         + ", scopes=[openid, profile])",
                 repr);

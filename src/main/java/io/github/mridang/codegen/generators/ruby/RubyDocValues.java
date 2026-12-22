@@ -123,6 +123,7 @@ final class RubyDocValues {
             }
             final Map<String, Object> row = new HashMap<>();
             row.put("classname", text(group.get("classname")));
+            row.put("apiInterfaceName", text(group.get("apiInterfaceName")));
             row.put("classFilename", text(api.get("classFilename")));
             row.put("clientPropertyName", text(group.get("clientPropertyName")));
             row.put("members", members);

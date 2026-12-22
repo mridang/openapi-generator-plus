@@ -252,7 +252,7 @@ import Testing
     // bhv: auth038
     @Test("a passed token provider is used even when the environment holds a token")
     func testAPassedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken() async throws {
-        let name = "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN"
+        let name = "{{envVarPrefix}}_PET_STORE_BEARER_TOKEN"
         setenv(name, "from-env", 1)
         defer { unsetenv(name) }
         let auth = PetStoreBearerAuthenticator(host: "https://api.example.com", tokenProvider: { "from-provider" })

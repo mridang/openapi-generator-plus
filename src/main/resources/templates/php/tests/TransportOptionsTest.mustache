@@ -365,7 +365,7 @@ test('inspect masks the proxy password and sensitive default headers', function 
     $dump = print_r($opts, true);
 
     expect($dump)->not->toContain('s3cr3t');
-    expect($dump)->toContain('http://user:***@proxy.example.com:8080');
+    expect($dump)->toContain('http://user:{{secretPlaceholder}}@proxy.example.com:8080');
     expect($dump)->toContain('visible');
     expect($opts->proxy)->toBe('http://user:s3cr3t@proxy.example.com:8080');
 })->group('options023');

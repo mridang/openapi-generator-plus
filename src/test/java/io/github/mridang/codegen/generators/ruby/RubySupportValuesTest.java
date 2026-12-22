@@ -71,9 +71,11 @@ class RubySupportValuesTest {
     void theApisCarryTheirFileAndTheirProperty() {
         final Map<String, Object> data = put(Map.of("apiInfo", Map.of("apis", List.of(Map.of(
                 "classFilename", "pet_api",
-                "operations", Map.of("classname", "PetApi", "clientPropertyName", "pets"))))));
+                "operations", Map.of("classname", "PetApi", "apiInterfaceName", "_PetApiInterface",
+                        "clientPropertyName", "pets"))))));
         assertEquals(List.of("pet_api"), data.get("rubyApiFiles"));
-        assertEquals(List.of(Map.of("classname", "PetApi", "clientPropertyName", "pets")), data.get("rubyApis"));
+        assertEquals(List.of(Map.of("classname", "PetApi", "apiInterfaceName", "_PetApiInterface",
+                "clientPropertyName", "pets")), data.get("rubyApis"));
     }
 
     @Test

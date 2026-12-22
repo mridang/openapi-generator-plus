@@ -63,7 +63,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         "www-authenticate",
         "x-api-key",
         "x-internal-key",
-        "x-legacy-key",
+        "x-legacy'n&key",
     };
 
     /* A header is dropped on a cross-origin hop when it is in the fixed set or

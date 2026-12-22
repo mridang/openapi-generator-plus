@@ -65,7 +65,7 @@ HTTP is the JDK's own `java.net.http.HttpClient`, so there is no HTTP library to
 | Option | Default | Effect |
 |---|---|---|
 | `invokerPackage` | `org.openapitools` | root Java package of the SDK |
-| `apiPackage` | `<invokerPackage>.api` | package of the API classes and their options |
+| `apiPackage` | `<invokerPackage>.api` | package of the API classes, their options and the classes only they use (`BaseApi`, `ValueSerializer`, `HeaderSelector`, `ConstraintValidator`) |
 | `modelPackage` | `<invokerPackage>.model` | package of the model classes |
 | `sourceFolder` | `src/main/java` | source directory inside the project |
 | `groupId` | the invoker package | Maven group |

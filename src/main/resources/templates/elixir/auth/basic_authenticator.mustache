@@ -13,7 +13,7 @@ defmodule {{moduleName}}.Auth.BasicAuthenticator do
           password: {{moduleName}}.SecretString.t()
         }
 
-  # Credential fields are masked as `***` in the Inspect representation (they stay
+  # Credential fields are masked as `{{secretPlaceholder}}` in the Inspect representation (they stay
   # visible but never leak into logs or stack traces); see the impl below.
   defstruct [:host, :username, :password]
 
@@ -31,9 +31,9 @@ defmodule {{moduleName}}.Auth.BasicAuthenticator do
 
     * `host` - API base URL.
     * `username` - The username. `nil` reads it from the environment variable
-      `{{envVarPrefix}}_USERNAME`.
+      `{{envUsernameVariable}}`.
     * `password` - The password. `nil` reads it from the environment variable
-      `{{envVarPrefix}}_PASSWORD`.
+      `{{envPasswordVariable}}`.
 
   """
   @spec new(String.t(), String.t() | nil, String.t() | {{moduleName}}.SecretString.t() | nil) :: t()

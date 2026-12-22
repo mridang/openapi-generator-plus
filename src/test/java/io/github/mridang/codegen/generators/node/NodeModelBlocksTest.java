@@ -146,12 +146,6 @@ class NodeModelBlocksTest {
     }
 
     @Test
-    void theEqualityCommentNamesTheOpenKeysOnlyForAnOpenModel() {
-        assertEquals(" (including the\n   * additionalProperties index keys)", NodeModelBlocks.equalityScope(true));
-        assertEquals("", NodeModelBlocks.equalityScope(false));
-    }
-
-    @Test
     void theExtendsClauseNamesTheParentOnlyWhenThereIsOne() {
         assertEquals(" extends Base", NodeModelBlocks.extendsClause("Base"));
         assertEquals("", NodeModelBlocks.extendsClause(null));

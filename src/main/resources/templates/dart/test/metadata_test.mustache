@@ -89,8 +89,12 @@ void main() {
     });
 
     test('the README carries an API information section with the spec metadata', tags: ['metadata001'], () {
-      expect({{builtin.File}}('${Directory.current.path}/README.md').readAsStringSync(),
-          contains('\n## API information\n'));
+      final readme =
+          {{builtin.File}}('${Directory.current.path}/README.md').readAsStringSync();
+      expect(readme, contains('\n## API information\n'));
+      for (final name in ['`offset`', '`page`', '`has_more`', '`next_url`']) {
+        expect(readme, contains(name));
+      }
     });
     test('the README documents the per call credential and model features', tags: ['langdart051'], () {
       final readme =
@@ -161,6 +165,9 @@ void main() {
       final end = skills.indexOf('\n## ', start + 1);
       final section = skills.substring(start, end < 0 ? skills.length : end);
       expect(section, contains('### Retries'));
+      for (final name in ['`offset`', '`page`', '`has_more`', '`next_url`']) {
+        expect(skills, contains(name));
+      }
     });
 
     test('the skills guide names the root error and the error types that are siblings of the API error', tags: ['skills001'], () {

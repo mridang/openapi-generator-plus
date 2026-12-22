@@ -579,7 +579,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         final String returnDecode = responseDecoder(models, op.returnType, "body");
         final String deserialize = returnDeserializer(op, returnDecode);
         opDeco.put("returnDeserialize",
-                deserialize == null ? "" : containerSpacing(op, "      deserialize: (body) => " + deserialize + ","));
+                deserialize == null ? "" : "deserialize: (body) => " + deserialize + ",");
         final Object item = opDeco.get("streamItem");
         opDeco.put("streamItemDecode", item == null ? null : responseDecoder(models, item.toString(), "data"));
         final Object rows = opDeco.get("successResponses");
@@ -642,11 +642,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return returnDecode != null
                 ? returnDecode
                 : "deserialize(body, " + op.returnBaseType + ".fromJson" + as;
-    }
-
-    /** A list or a map is set apart from the other arguments by a blank line on each side. */
-    private static String containerSpacing(final CodegenOperation op, final String line) {
-        return op.isArray || op.isMap ? "\n" + line + "\n" : line;
     }
 
     private static boolean flagged(final CodegenProperty property, final String key) {
@@ -1816,8 +1811,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * The groups of imports that have a line, each with its lines and with the separator that goes before
-     * it. A line carries the line break that follows it, except the last line of a group.
+     * The groups of imports that have a line, each with its lines and with a block that a template prints
+     * between two groups.
      */
     static List<Map<String, Object>> importGroups(final List<? extends List<?>> groups) {
         final List<Map<String, Object>> out = new ArrayList<>();
@@ -1825,11 +1820,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             if (group.isEmpty()) {
                 continue;
             }
-            final List<String> lines = new ArrayList<>();
-            for (int i = 0; i < group.size(); i++) {
-                lines.add(group.get(i) + (i == group.size() - 1 ? "" : "\n"));
-            }
-            out.add(Map.of("separator", out.isEmpty() ? "" : "\n\n", "lines", lines));
+            out.add(Map.of("spaced", OptionalBlock.when(!out.isEmpty()), "lines", group));
         }
         return out;
     }
