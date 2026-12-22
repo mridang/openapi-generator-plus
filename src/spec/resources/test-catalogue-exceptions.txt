@@ -267,8 +267,8 @@ node | authoidc042 | a waiting caller awaits the shared discovery Promise on the
 dart | authoauthtwotokenmgr801 | a Dart isolate runs on one thread and has no virtual threads: callers await one shared Future; concurrent callers sharing one token request is bhv authoauthtwotokenmgr 027
 dart | authoauthtwotokenmgr802 | a waiting caller awaits the shared refresh Future on the event loop, so no thread waits and there is no thread state to observe
 dart | authoidc042 | a waiting caller awaits the shared discovery Future on the event loop, so no thread waits and there is no thread state to observe
-go | authoauthtwotokenmgr801 | Go has goroutines and no virtual threads: a goroutine that waits on a sync.Mutex is parked by the runtime and never pins its thread; concurrent callers sharing one token request is bhv authoauthtwotokenmgr 027
-go | authoauthtwotokenmgr802 | a waiting goroutine is parked by the runtime on the sync.Mutex of the token manager and releases its thread; Go has no second kind of lock that would pin it
+go | authoauthtwotokenmgr801 | Go has goroutines and no virtual threads: a goroutine that waits for the request lock of the token manager (a channel of one slot) is parked by the runtime and never pins its thread; concurrent callers sharing one token request is bhv authoauthtwotokenmgr 027
+go | authoauthtwotokenmgr802 | a waiting goroutine is parked by the runtime on the request lock of the token manager (a channel of one slot) and releases its thread; Go has no second kind of lock that would pin it
 go | authoidc042 | a waiting goroutine is parked by the runtime on the sync.Mutex of the authenticator and releases its thread; Go has no second kind of lock that would pin it
 rust | authoauthtwotokenmgr801 | Rust has no virtual threads: callers are async tasks that await a tokio Mutex, which yields the worker thread; concurrent callers sharing one token request is bhv authoauthtwotokenmgr 027
 rust | authoauthtwotokenmgr802 | a waiting task awaits the tokio Mutex of the token manager and yields its worker thread, so no thread waits and there is no thread state to observe

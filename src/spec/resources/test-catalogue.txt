@@ -3073,6 +3073,7 @@ langgo134 | A model decoded straight through encoding/json matches keys exactly,
 langgo135 | A three-state Nullable field with no value is unset: it holds neither a value nor null
 langgo136 | Ptr on a Nullable field returns a copy of the value, so changing the copy leaves the field unchanged
 langgo137 | A Nullable field whose key is absent from the JSON stays unset
+langgo138 | A call that waits for the token request of another call leaves when its own context ends, and Stop does not wait for that request
 langelixir001 | A server variable keeps its declared enum values after construction, so they can be checked later.
 langelixir002 | A server variable must declare a default value, and omitting it is an error.
 langelixir003 | An array body where an object is expected raises a serialization error rather than an access error.
