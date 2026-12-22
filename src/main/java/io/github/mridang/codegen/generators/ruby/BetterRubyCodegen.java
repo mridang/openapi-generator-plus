@@ -1060,9 +1060,9 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      * emit: a backslash and a single quote are escaped, a double quote and
      * {@code #{...}} are left as written because single-quoted strings do
      * not interpolate. Cannot be standardized because the other languages
-     * quote differently.
+     * quote differently. A null text stays null, as upstream has it.
      */
-    @Nullable
+    @SuppressWarnings("NullAway")
     @Override
     public String escapeText(@Nullable String input) {
         if (input == null) {

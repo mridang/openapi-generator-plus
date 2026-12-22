@@ -10750,6 +10750,31 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The upstream escaping with a short cut. Upstream escapes a text as a Java literal and unescapes it
+     * again before it replaces anything, which gives a text without a backslash back as it was; so for such
+     * a text only the replacements are left to do.
+     */
+    @SuppressWarnings("NullAway")
+    @Override
+    public String escapeText(@Nullable final String input) {
+        if (input == null || input.indexOf('\\') >= 0) {
+            return super.escapeText(input);
+        }
+        return escapeUnsafeCharacters(
+                input.replace('\t', ' ').replace('\n', ' ').replace('\r', ' ').replace("\"", "\\\""));
+    }
+
+    /** The upstream escaping that keeps line breaks, with the short cut of {@link #escapeText}. */
+    @SuppressWarnings("NullAway")
+    @Override
+    public String escapeTextWhileAllowingNewLines(@Nullable final String input) {
+        if (input == null || input.indexOf('\\') >= 0) {
+            return super.escapeTextWhileAllowingNewLines(input);
+        }
+        return escapeUnsafeCharacters(input.replace('\t', ' ').replace("\"", "\\\""));
+    }
+
+    /**
      * Announces the model files upstream writes next to the engine. An alias gets no file, and the models
      * package is the one value upstream adds to the data of each model only when its file is due.
      */

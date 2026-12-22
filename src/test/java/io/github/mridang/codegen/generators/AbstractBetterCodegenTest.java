@@ -5841,4 +5841,23 @@ class AbstractBetterCodegenTest {
         assertEquals(false, error.containsKey("decidedDoc"));
         assertTrue(context.get("errorSchemas") == errors);
     }
+
+    @Test
+    @DisplayName("a text is escaped as upstream escapes it, with and without a backslash")
+    void textIsEscapedAsUpstreamEscapesIt() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        final org.openapitools.codegen.DefaultCodegen upstream = new org.openapitools.codegen.DefaultCodegen() {
+            @Override
+            public String escapeUnsafeCharacters(String input) {
+                return codegen.escapeUnsafeCharacters(input);
+            }
+        };
+        for (final String text : List.of("", "plain", "say \"hi\"", "a\tb\nc\r\nd", "\b\f\u0000\u007f", "\u00e9 \u4e16",
+                "\ud83d\ude00 and \ud83d alone", "a/b */ /* c", "back\\slash", "\\n \\/ \\u0041 \\\"", "it's <b>&amp;</b>")) {
+            assertEquals(upstream.escapeText(text), codegen.escapeText(text));
+            assertEquals(
+                    upstream.escapeTextWhileAllowingNewLines(text), codegen.escapeTextWhileAllowingNewLines(text));
+        }
+        assertEquals(null, codegen.escapeText(null));
+    }
 }
