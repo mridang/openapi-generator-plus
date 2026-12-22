@@ -23,6 +23,11 @@ struct {{modelName}}TupleBox: Codable, Sendable {
 
     init(from decoder: Decoder) throws {
         var container = try decoder.unkeyedContainer()
+        guard container.count == {{itemCount}} else {
+            throw DecodingError.dataCorruptedError(
+                in: container,
+                debugDescription: "Expected an array of {{itemCount}} elements, found \(container.count ?? 0)")
+        }
 {{#storedFields}}
         let element{{position}} = try container.decode(({{{typeText}}}).self)
 {{/storedFields}}

@@ -86,9 +86,7 @@ module Petstore::Client
         # An RFC 3339 date-time with an offset, read as a date-time property is
         # read, or nil.
         def self.parse_date_time(value)
-          return nil unless value.match?(::Petstore::Client::ObjectSerializer::RFC3339_DATETIME_REGEX)
-
-          Time.iso8601(value)
+          ::Petstore::Client::ObjectSerializer.parse_date_time(value)
         rescue ArgumentError
           nil
         end

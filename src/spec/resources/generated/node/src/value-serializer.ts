@@ -96,16 +96,39 @@ export class ValueSerializer {
     if (location === "path" && typeof value === "string" && value === "") {
       throw new TypeError(`Path parameter '${paramName}' must not be empty`);
     }
-    /* A path value of exactly `.` or `..` is a dot segment (RFC 3986
+    const written = ValueSerializer.writeStyled(
+      paramName,
+      value,
+      location,
+      schemaType,
+      collectionFormat,
+      style,
+      explode,
+    );
+    /* A path segment of exactly `.` or `..` is a dot segment (RFC 3986
      * section 5.2.4): the WHATWG URL parser resolves it, even when percent
      * encoded, and silently re-routes the request to another endpoint.
-     * Reject it before dispatch. */
-    if (location === "path" && (value === "." || value === "..")) {
+     * Reject it before dispatch. The written segment decides: the simple
+     * style can yield both and the label style turns `.` into `..`, while
+     * the matrix style never yields one. */
+    if (location === "path" && (written === "." || written === "..")) {
       throw new TypeError(
         `Path parameter '${paramName}' must not be '.' or '..'`,
       );
     }
+    return written;
+  }
 
+  /** Writes a value in its style and location, before the check of the written path segment. */
+  private static writeStyled(
+    paramName: string,
+    value: unknown,
+    location: string,
+    schemaType: string,
+    collectionFormat: string | null,
+    style: string | null,
+    explode: boolean,
+  ): string | string[] | ExplodedObject | undefined {
     if (value === null || value === undefined) {
       if (location === "query") return undefined;
       return "";

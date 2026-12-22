@@ -43,60 +43,40 @@ internal enum ObjectSerializer {
     return formatter
   }()
 
-  /// Date-only (`yyyy-MM-dd`) fallback used by ``parseDate(_:)``.
-  private static let dateOnlyFormatter: DateFormatter = {
-    let formatter = DateFormatter()
-    formatter.dateFormat = "yyyy-MM-dd"
-    formatter.locale = Locale(identifier: "en_US_POSIX")
-    formatter.timeZone = TimeZone(identifier: "UTC")
-    return formatter
-  }()
-
   private static let iso8601WithFractional: ISO8601DateFormatter = {
     let formatter = ISO8601DateFormatter()
     formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
     return formatter
   }()
 
-  private static let iso8601NoFractional: ISO8601DateFormatter = {
-    let formatter = ISO8601DateFormatter()
-    formatter.formatOptions = [.withInternetDateTime]
-    return formatter
-  }()
-
-  /// Parses an RFC 3339 / ISO 8601 date string, accepting the full range of
-  /// shapes a server may emit: a literal `Z` zone, a numeric `+hh:mm` offset,
-  /// optional fractional seconds, and a bare `yyyy-MM-dd` date-only value. A
-  /// single rigid `DateFormatter` cannot match all of these, so try the
-  /// ISO8601 strategies first (handling `Z`, offsets and fractional seconds)
-  /// and fall back to a date-only formatter.
+  /// Parses a `format: date-time` value: exactly an RFC 3339 date-time with a
+  /// `Z` or numeric offset (`T` and `Z` in either case), an optional fraction
+  /// of any length and a real calendar day. Anything else is nil: the ISO 8601
+  /// parsers alone roll an impossible day or hour 24 over, and on some
+  /// platforms read a slash date or a basic stamp ("20240101T100000Z").
   static func parseDate(_ string: String) -> Date? {
-    /* Only the RFC 3339 date-time shape reaches the ISO 8601 parsers: on
-     * some platforms they also read a slash date or a basic stamp
-     * ("20240101T100000Z"), which the other SDKs refuse. */
-    if string.range(of: rfc3339DateTimePattern, options: .regularExpression) != nil {
-      if let date = iso8601WithFractional.date(from: string) {
-        return date
-      }
-      if let date = iso8601NoFractional.date(from: string) {
-        return date
-      }
-      return dateFormatter.date(from: string)
-    }
-    /* The date-only fallback takes exactly yyyy-MM-dd: a date and time with
-     * no offset ("2024-01-01T10:00:00") is not an instant, and a lenient
-     * prefix match would read it in whatever zone the host uses. */
-    guard string.range(of: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", options: .regularExpression) != nil
+    guard string.range(of: rfc3339DateTimePattern, options: .regularExpression) != nil,
+      (try? decodeDate(String(string.prefix(10)))) != nil
     else {
       return nil
     }
-    return dateOnlyFormatter.date(from: string)
+    /* The formatter reads exactly three fraction digits, the precision that is
+     * written, so a shorter fraction is padded and a longer one cut to them. */
+    let text = string.uppercased()
+    let clock = text.prefix(19)
+    let tail = text.dropFirst(19)
+    let fraction = tail.hasPrefix(".") ? tail.dropFirst().prefix { $0.isNumber } : ""
+    let zone = tail.dropFirst(fraction.isEmpty ? 0 : fraction.count + 1)
+    let millis = String(fraction.prefix(3)).padding(toLength: 3, withPad: "0", startingAt: 0)
+    return iso8601WithFractional.date(from: "\(clock).\(millis)\(zone)")
   }
 
-  /// The RFC 3339 `date-time` shape: a `T` separator, a required zone (`Z` or
-  /// a `+hh:mm` offset) and optional fractional seconds.
+  /// The one RFC 3339 `date-time` grammar of all twelve SDKs. `\z` and not
+  /// `$`, which also matches before a final line feed, and `[0-9]`, because
+  /// `\d` also matches the digits of other scripts.
   private static let rfc3339DateTimePattern =
-    "^\\d{4}-\\d{2}-\\d{2}[Tt]\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?([Zz]|[+-]\\d{2}:\\d{2})$"
+    "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt]([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]+)?"
+    + "([Zz]|[+-]([01][0-9]|2[0-3]):[0-5][0-9])\\z"
 
   /// Formats a date in the canonical `date-time` wire form, TRUNCATING any
   /// sub-millisecond component like the other eleven SDKs. `DateFormatter`
@@ -920,7 +900,7 @@ internal enum ObjectSerializer {
   /// calendar does not have, such as `2023-02-29`.
   static func decodeDate(_ text: String) throws -> DateComponents {
     let parts = text.split(separator: "-", omittingEmptySubsequences: false)
-    guard text.range(of: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", options: .regularExpression) != nil,
+    guard text.range(of: "^[0-9]{4}-[0-9]{2}-[0-9]{2}\\z", options: .regularExpression) != nil,
       parts.count == 3, let year = Int(parts[0]), let month = Int(parts[1]), let day = Int(parts[2])
     else {
       throw SerializationException(message: "Invalid date: \(text)")

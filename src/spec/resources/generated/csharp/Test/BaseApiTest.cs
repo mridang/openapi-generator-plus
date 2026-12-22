@@ -1555,8 +1555,12 @@ public class BaseApiTest
             ApiKeyLocation.Cookie
         );
 
-        _ = await Assert.ThrowsAsync<ArgumentException>(() =>
+        var ex = await Assert.ThrowsAsync<ArgumentException>(() =>
             api.CallAsync<object>("/items/7", auth: auth)
+        );
+        Assert.Equal(
+            "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
+            ex.Message
         );
     }
 

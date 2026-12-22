@@ -447,6 +447,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -559,6 +560,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -696,6 +698,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -853,6 +856,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -959,6 +963,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -1092,6 +1097,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -1249,6 +1255,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -1515,6 +1522,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -1555,7 +1563,7 @@ impl PetApi {
                     });
                     if !cookie_value_valid {
                         return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!(
-                            "Cookie value for '{}' contains characters forbidden by RFC 6265",
+                            "Cookie value for '{}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
                             "api_key"
                         ))));
                     }
@@ -1681,6 +1689,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -1701,6 +1710,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("documentId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -1821,6 +1831,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("bornOn", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -1863,7 +1874,6 @@ impl PetApi {
     }
 
     /// Finds Pets by status
-    #[deprecated]
     /// See <https://example.com/docs/filtering> Find out more about filtering
     /// * `status`: Status values that need to be considered for filter
     /// * `filter`: Filter criteria as key-value pairs
@@ -1884,6 +1894,7 @@ impl PetApi {
     /// ```json
     /// sold
     /// ```
+    #[deprecated(note = "This operation is deprecated.")]
     pub async fn find_pets_by_status(
         &self,
         options: Option<&FindPetsByStatusOptions>,
@@ -1907,7 +1918,7 @@ impl PetApi {
     }
 
     /// Performs the find_pets_by_status operation and returns the full API result.
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     pub async fn find_pets_by_status_with_http_info(
         &self,
         options: Option<&FindPetsByStatusOptions>,
@@ -2142,6 +2153,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -2269,6 +2281,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -2395,6 +2408,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -2520,6 +2534,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -2563,7 +2578,6 @@ impl PetApi {
 
     /// Find pet by ID
     /// Returns a single pet
-    #[deprecated]
     /// * `pet_id`: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
     /// * `options`: Options for query, header, form, and cookie parameters.
     /// # Errors
@@ -2586,6 +2600,7 @@ impl PetApi {
     /// ```json
     /// 7
     /// ```
+    #[deprecated(note = "This operation is deprecated.")]
     pub async fn get_pet_by_id(
         &self,
         pet_id: i64,
@@ -2613,7 +2628,7 @@ impl PetApi {
     }
 
     /// Performs the get_pet_by_id operation and returns the full API result.
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     pub async fn get_pet_by_id_with_http_info(
         &self,
         pet_id: i64,
@@ -2664,6 +2679,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -2781,15 +2797,6 @@ impl PetApi {
                 ),
             ));
         }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if name == "." || name == ".." {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Path parameter '{}' must not be '.' or '..'", "name"),
-                ),
-            ));
-        }
 
         let mut path = "/pet/byName/{name}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -2802,6 +2809,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("name", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3188,6 +3196,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3313,6 +3322,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3331,6 +3341,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("photoId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3458,6 +3469,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3476,6 +3488,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("photoId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3603,6 +3616,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3621,6 +3635,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("photoId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3756,6 +3771,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3774,6 +3790,7 @@ impl PetApi {
             "matrix",
             false,
         ) {
+            value_serializer::reject_dot_segment("asOf", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3849,14 +3866,10 @@ impl PetApi {
                     || (0x5D..=0x7E).contains(&o)
             });
             if !cookie_value_valid {
-                return Err(Box::new(
-                    crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                        format!(
-                            "Cookie value for '{}' contains characters forbidden by RFC 6265",
-                            "session"
-                        ),
-                    ),
-                ));
+                return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!(
+                    "Cookie value for '{}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
+                    "session"
+                ))));
             }
             cookie_parts.push(format!("session={}", v));
         }
@@ -3972,15 +3985,6 @@ impl PetApi {
                 ),
             ));
         }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if tag_name == "." || tag_name == ".." {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Path parameter '{}' must not be '.' or '..'", "tagName"),
-                ),
-            ));
-        }
 
         let mut path = "/pet/{petId}/tag/{tagName}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -3995,6 +3999,7 @@ impl PetApi {
             "matrix",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -4013,6 +4018,7 @@ impl PetApi {
             "label",
             false,
         ) {
+            value_serializer::reject_dot_segment("tagName", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -4307,6 +4313,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -6200,6 +6207,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -6316,6 +6324,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -6422,6 +6431,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -6601,6 +6611,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -7026,6 +7037,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -7140,6 +7152,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -7260,6 +7273,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -7389,6 +7403,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -7515,6 +7530,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -7712,6 +7728,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -7835,6 +7852,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -7979,6 +7997,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -8163,6 +8182,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -8337,6 +8357,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -8520,12 +8541,12 @@ pub trait PetApiTrait {
         born_on: chrono::NaiveDate,
         options: Option<&FindPetsBornOnOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>>;
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     fn find_pets_by_status(
         &self,
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<Vec<Pet>, crate::Error>>;
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     fn find_pets_by_status_with_http_info(
         &self,
         options: Option<&FindPetsByStatusOptions>,
@@ -8574,14 +8595,14 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&GetPetAvatarThumbnailOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<u8>>, crate::Error>>;
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     fn get_pet_by_id(
         &self,
         pet_id: i64,
         server: Option<&dyn GetPetByIdServer>,
         options: Option<&GetPetByIdOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     fn get_pet_by_id_with_http_info(
         &self,
         pet_id: i64,

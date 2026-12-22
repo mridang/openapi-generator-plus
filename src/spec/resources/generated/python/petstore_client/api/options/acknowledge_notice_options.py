@@ -17,7 +17,7 @@ from petstore_client.transport_options import _validated_call_headers
 
 @dataclass(frozen=True)
 class AcknowledgeNoticeOptions:
-    """Options for the acknowledge_notice operation.
+    r"""Options for the acknowledge_notice operation.
 
     Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a

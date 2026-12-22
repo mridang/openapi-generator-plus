@@ -9,7 +9,11 @@
 
 import { Expose, Transform, Type } from "class-transformer";
 import { UUID } from "../brand.js";
-import { decodeInt64Field, decodeIntegerField } from "../object-serializer.js";
+import {
+  decodeInt64Field,
+  decodeIntegerField,
+  isDateTime,
+} from "../object-serializer.js";
 
 export class Order {
   /**
@@ -91,11 +95,7 @@ export class Order {
     ({ value, obj }) => {
       const raw = (obj as Record<string, unknown>)["shipDate"];
       if (typeof raw === "string") {
-        return /^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/.test(
-          raw,
-        )
-          ? value
-          : raw;
+        return isDateTime(raw) ? value : raw;
       }
       return raw === undefined || raw === null || raw instanceof Date
         ? value

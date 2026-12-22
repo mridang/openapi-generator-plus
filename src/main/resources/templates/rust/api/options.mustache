@@ -37,7 +37,7 @@ pub struct {{className}} {
     /// ```
 {{/examples}}
 {{#deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This parameter is deprecated.")]
 {{/deprecations}}
 {{#when.asOption}}
     pub {{name}}: Option<{{{dataType}}}>,
@@ -79,7 +79,7 @@ impl {{className}} {
 
     /// Sets the {{name}} field.
 {{#deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This parameter is deprecated.")]
 {{/deprecations}}
     pub fn {{name}}(mut self, {{name}}: {{{dataType}}}) -> Self {
         self.{{name}} = Some({{name}});

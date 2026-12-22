@@ -94,6 +94,28 @@ public class ComposedSchemaTest
         Assert.True(tracing!.IsTracingConfiguration2());
     }
 
+    [Theory(DisplayName = "a oneof with no discriminator decodes as the first declared variant that can read the payload")]
+    [Trait("bhv", "unions050")]
+    [InlineData("{\"number\":3}", null)]
+    [InlineData("{\"text\":\"a\",\"later\":1}", "a")]
+    [InlineData("{\"other\":1}", null)]
+    public void AOneofWithNoDiscriminatorDecodesAsTheFirstDeclaredVariantThatCanReadThePayload(string json, string? text)
+    {
+        var choice = _serializer.Deserialize<SlotChoice>(json);
+        Assert.True(choice!.IsTextChoice());
+        Assert.Equal(text, choice.AsTextChoice()!.Text);
+    }
+
+    [Theory(DisplayName = "a base64 string or an empty array is refused by a union with no byte variant")]
+    [Trait("bhv", "unions051")]
+    [InlineData("\"YWJj\"")]
+    [InlineData("[]")]
+    public void ABase64StringOrAnEmptyArrayIsRefusedByAUnionWithNoByteVariant(string json)
+    {
+        Assert.Throws<SerializationException>(() => _serializer.Deserialize<SlotChoice>(json));
+        Assert.Throws<SerializationException>(() => _serializer.Deserialize<PetTreatment>(json));
+    }
+
     [Fact(DisplayName = "a discriminator mapping entry that names a schema outside the union is ignored")]
     [Trait("bhv", "unions702")]
     public void AMappingEntryOutsideTheUnionIsIgnored()

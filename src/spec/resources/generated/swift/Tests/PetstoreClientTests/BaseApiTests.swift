@@ -360,6 +360,12 @@ import Testing
     ("a.zip", "application/zip"), ("a.txt", "text/plain"), ("a.csv", "text/csv"),
     ("a.html", "text/html"), ("a.mp4", "video/mp4"), ("a.mp3", "audio/mpeg"),
     ("a.xyz123", "application/octet-stream"), ("nodot", "application/octet-stream"),
+    ("table.csv", "text/csv"),
+    ("clip.MP4", "video/mp4"),
+    ("page.html", "text/html"),
+    ("app.js", "text/javascript"),
+    ("png", "application/octet-stream"),
+    ("data.zzzunknownext", "application/octet-stream"),
   ])
   // bhv: serialization120
   func testAMultipartFilePartTakesItsContentTypeFromItsExtensionOrOctetStreamIfUnknown(
@@ -382,9 +388,19 @@ import Testing
   func testAnAuthCookieWithACharacterRFC6265ForbidsRaisesAnArgumentErrorNotAnAPIError(
     cookies: [String: String]
   ) {
-    #expect(throws: ConfigurationException.self) {
+    let error = #expect(throws: ConfigurationException.self) {
       _ = try BaseApi.cookieHeaderValue(cookies)
     }
+    guard case .invalidArgument(let message)? = error else {
+      Issue.record(
+        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
+      return
+    }
+    let texts = [
+      "Cookie name 'bad name' contains characters forbidden by RFC 6265",
+      "Cookie value for 'name' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
+    ]
+    #expect(texts.contains(message))
   }
 
   // bhv: serialization128
@@ -3245,15 +3261,16 @@ import Testing
   // bhv: serialization014
   @Test("a query parameter whose value is empty or unset produces no query entry at all")
   func testAQueryParameterWhoseValueIsEmptyOrUnsetProducesNoQueryEntryAtAll() {
-    var onlyEmpty: OrderedParams<Any?> = [:]
-    onlyEmpty["q"] = ""
-    #expect(BaseApi.buildQueryString(onlyEmpty) == "")
+    var empty: OrderedParams<Any?> = [:]
+    empty["unset"] = nil
+    empty["tags"] = [String]()
+    #expect(BaseApi.buildQueryString(empty) == "")
 
     var mixed: OrderedParams<Any?> = [:]
-    mixed["q"] = ""
     mixed["unset"] = nil
-    mixed["status"] = "available"
-    #expect(BaseApi.buildQueryString(mixed) == "status=available")
+    mixed["tags"] = [String]()
+    mixed["q"] = ""
+    #expect(BaseApi.buildQueryString(mixed) == "q=")
   }
 
   // MARK: - Behaviour catalogue: per-call options

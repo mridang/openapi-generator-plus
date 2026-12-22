@@ -310,6 +310,11 @@ Why: a typo must never ride the wire as an undeclared Content-Type.
 Where: `api/api.mustache`, `base_api.mustache`.
 Test: `BaseApiTest`.
 
+### An empty array is not an object
+Rule: a body that is the text `[]` is refused for a model and for a union whose variants are models (`isEmptyListText`, `$emptyList`). A `\Ds\Vector` or `\Ds\Set` is a JSON array and still reads it (`isListClass`).
+Why: `json_decode` with associative arrays reads `[]` and `{}` as the same empty array, so only the text tells them apart (#611). An empty array nested in a body is already decoded and is still read as an empty object; that is the one place PHP cannot tell.
+Test: `unions051`.
+
 ### Compressed responses (R-content-encoding, R-empty-body)
 Rule: `br` and `zstd` raise when the optional extension is absent (never return still-encoded bytes); an unrecognised or chained `Content-Encoding` raises and is wrapped into `ApiException` with the response status; `identity`, absent, and an empty body (`$body === ''`) pass through; returned response headers drop `Content-Encoding` and `Content-Length` once the body is decoded (D92, same decision). A decoder registered with `TransportOptions::builder()->contentDecoder(name, decoder)` (D205) is looked up first, by trimmed lower-case name, on a buffered call only (`string` in, `string` out; `AbstractApiClient::decodeRegistered`, from both `decompressBody` and `decompressWithin`), and its name is appended to the `Accept-Encoding` of a buffered call (`getSupportedEncodings`); a streamed call offers only `STREAMING_ENCODINGS`. Like `maxResponseBytes`, only the bundled transport applies them: `AbstractApiClient::contentDecoders()` returns `[]` and `DefaultApiClient` overrides it, so `Psr18ApiClient` is untouched.
 Why: returning encoded bytes is silent corruption; an empty 204 with a stale header has nothing to decode.
@@ -317,7 +322,7 @@ Where: `default_api_client.mustache`, `abstract_api_client.mustache`.
 Test: `DefaultApiClientTest`, `DefaultApiClientUnitTest` (brotli and zstd tests run in the container where the extensions are installed).
 
 ### Parameter encoding (D47, D48, D49, D50, D51, D81, D82)
-Rule: object-valued query and header parameters (a model, a `\Ds\Map` or an associative array) become a wire-keyed map in `serializeObjectStyled` (a model through `ObjectSerializer`, null entries left out) and expand per the style (D139); a path value of exactly `.` or `..` throws; `allowReserved` leaves only the RFC 3986 query-legal reserved set literal (PSR-7 already encodes `# [ ]`); `format: byte` parameters are `base64_encode`d; `format: time` is `H:i:s` plus `.v` only when non-zero (pending in the golden); a `\Ds\Set` or `\Ds\Collection` parameter expands like an array via `toArray()`.
+Rule: object-valued query and header parameters (a model, a `\Ds\Map` or an associative array) become a wire-keyed map in `serializeObjectStyled` (a model through `ObjectSerializer`, null entries left out) and expand per the style (D139); a path segment written as exactly `.` or `..` throws; `allowReserved` leaves only the RFC 3986 query-legal reserved set literal (PSR-7 already encodes `# [ ]`); `format: byte` parameters are `base64_encode`d; `format: time` is `H:i:s` plus `.v` only when non-zero (pending in the golden); a `\Ds\Set` or `\Ds\Collection` parameter expands like an array via `toArray()`.
 Why: one wire rule per type in all twelve.
 Where: `value_serializer.mustache`, `object_serializer.mustache`, `api/api.mustache`.
 Test: `ValueSerializerTest`, `ObjectSerializerTest`.

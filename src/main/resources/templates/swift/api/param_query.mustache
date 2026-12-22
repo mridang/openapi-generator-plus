@@ -2,7 +2,7 @@
         if let val = options.{{{name}}} {
             queryParams["{{{wire}}}"] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{wire}}}", value: val, location: "query", schemaType: "{{{schemaType}}}", collectionFormat: "{{{collectionFormat}}}", style: "{{{style}}}", explode: {{explode}}), allowReserved: {{allowReserved}})
         } else {
-            queryParams["{{{wire}}}"] = ValueSerializer.allowEmptyQuery("")
+            queryParams["{{{wire}}}"] = ""
         }
 {{/when.queryRequiredNullable}}
 {{#when.absentOptionsQueries}}

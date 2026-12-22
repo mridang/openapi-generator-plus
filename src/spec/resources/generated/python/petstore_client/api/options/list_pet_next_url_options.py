@@ -17,7 +17,7 @@ from petstore_client.transport_options import _validated_call_headers
 
 @dataclass(frozen=True)
 class ListPetNextUrlOptions:
-    """Options for the list_pet_next_url operation.
+    r"""Options for the list_pet_next_url operation.
 
     Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a
@@ -30,6 +30,9 @@ class ListPetNextUrlOptions:
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
     may hold only URL query characters and complete percent-encodings.
+
+    Attributes:
+        limit: The number of pets on a page
     """
 
     limit: Optional[Int32] = None

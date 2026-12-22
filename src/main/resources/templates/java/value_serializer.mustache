@@ -635,18 +635,29 @@ final class ValueSerializer {
             throw new IllegalArgumentException(
                     "Path parameter '" + paramName + "' must not be empty");
         }
+        Object written = writeStyled(paramName, value, location, schemaType, collectionFormat, style, explode);
         /* RFC 3986 section 5.2.4: a "." or ".." segment is path navigation, so a
          * URL parser may collapse it and silently re-route the request to a
-         * different endpoint. Matrix and label styles prefix the value, so only
-         * the simple style can yield a bare dot segment. */
-        if ("path".equals(location)
-                && (style == null || style.isEmpty() || "simple".equals(style))
-                && value instanceof String dotValue
-                && (".".equals(dotValue) || "..".equals(dotValue))) {
+         * different endpoint. The written segment decides: the simple style can
+         * yield both and the label style turns "." into "..", while the matrix
+         * style never yields one. */
+        if ("path".equals(location) && (".".equals(written) || "..".equals(written))) {
             throw new IllegalArgumentException(
                     "Path parameter '" + paramName + "' must not be '.' or '..'");
         }
+        return written;
+    }
 
+    /** Writes a value in its style and location, before the check of the written path segment. */
+    @Nullable
+    private static Object writeStyled(
+            String paramName,
+            @Nullable Object value,
+            String location,
+            @Nullable String schemaType,
+            @Nullable String collectionFormat,
+            @Nullable String style,
+            boolean explode) {
         if (value == null) {
             if ("query".equals(location)) {
                 return null;
@@ -766,12 +777,8 @@ final class ValueSerializer {
                 }
                 yield joinKeyed(keys, values, "&");
             }
-            case "spaceDelimited" -> explode && "query".equals(location)
-                    ? new LinkedHashMap<>(fields)
-                    : joinFlat(keys, values, " ");
-            case "pipeDelimited" -> explode && "query".equals(location)
-                    ? new LinkedHashMap<>(fields)
-                    : joinFlat(keys, values, "|");
+            case "spaceDelimited" -> joinFlat(keys, values, " ");
+            case "pipeDelimited" -> joinFlat(keys, values, "|");
             default -> joinFlat(keys, values, ",");
         };
     }

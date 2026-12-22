@@ -479,7 +479,7 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
 {{/integerDecoders}}
 {{#timeBlocks}}
   /* 4.8 — `format: time` round-trips via Temporal.PlainTime. */
-  @Transform(({ value }) => (typeof value === 'string' ? Temporal.PlainTime.from(value) : value), { toClassOnly: true })
+  @Transform(({ value }) => (typeof value === 'string' ? parsePlainTime(value) : value), { toClassOnly: true })
   @Transform(({ value }) => (value != null && typeof (value as { toString?: unknown }).toString === 'function' ? (value as Temporal.PlainTime).toString() : value), { toPlainOnly: true })
 {{/timeBlocks}}
 {{#durationBlocks}}
@@ -513,7 +513,7 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
     ({ value, obj }) => {
       const raw = (obj as Record<string, unknown>)['{{{vendorExtensions.wireLiteral}}}'];
       if (typeof raw === 'string') {
-        return /^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/.test(raw) ? value : raw;
+        return isDateTime(raw) ? value : raw;
       }
       return raw === undefined || raw === null || raw instanceof Date ? value : raw;
     },
@@ -566,6 +566,17 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
 {{/bytesItemBlocks}}
 {{#dateTimeItemBlocks}}
   @Type(() => Date)
+  /* Each element follows the rule of a single date-time: only an RFC 3339 string becomes a Date,
+   * and anything else is handed on raw for the decode-time validation to reject. */
+  @Transform(
+    ({ value, obj }) => {
+      const raw = (obj as Record<string, unknown>)['{{{vendorExtensions.wireLiteral}}}'];
+      return Array.isArray(raw)
+        ? raw.map((item: unknown) => (typeof item === 'string' && isDateTime(item) ? new Date(item) : item))
+        : value;
+    },
+    { toClassOnly: true }
+  )
 {{/dateTimeItemBlocks}}
 {{#unionItems}}
   /* An array of a oneOf or anyOf decodes each element through the union rules of the serializer,
@@ -941,14 +952,14 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
 {{#vendorExtensions.nodeView.timeBlocks}}
     /**
      * 4.8 — `format: time`. Accept a string (parsed via
-     * Temporal.PlainTime.from, which throws RangeError on bad input) or
+     * parsePlainTime, which throws RangeError on bad input) or
      * an already-constructed PlainTime instance. The @Transform decorator
      * normally handles the string case but bypasses ObjectSerializer when
      * callers construct models by hand.
      */
     if (this.{{name}} != null) {
       if (typeof this.{{name}} === 'string') {
-        Object.assign(this, { {{name}}: Temporal.PlainTime.from(this.{{name}} as unknown as string) });
+        Object.assign(this, { {{name}}: parsePlainTime(this.{{name}} as unknown as string) });
       } else if (!isTemporalValue(this.{{name}}, 'PlainTime')) {
         throw new TypeError(`{{name}} must be a Temporal.PlainTime or ISO time string, got ${typeof this.{{name}}}`);
       }
@@ -1070,6 +1081,15 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
       throw new TypeError(`{{name}} must be a valid Date, got ${String(this.{{name}})}`);
     }
 {{/vendorExtensions.nodeView.dateTimeBlocks}}
+{{#vendorExtensions.nodeView.dateTimeItemBlocks}}
+    if (this.{{name}} != null) {
+      for (const __e of this.{{name}} as Iterable<unknown>) {
+        if (__e != null && (!(__e instanceof Date) || Number.isNaN(__e.getTime()))) {
+          throw new TypeError(`{{name}} element must be a valid Date, got ${String(__e)}`);
+        }
+      }
+    }
+{{/vendorExtensions.nodeView.dateTimeItemBlocks}}
 {{#vendorExtensions.nodeView.dateBlocks}}
     /* `format: date` is a plain YYYY-MM-DD string, kept exactly as it came: it
      * must be a real calendar day. A Date is accepted and read as its UTC date. */
@@ -1082,6 +1102,20 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
     must not decode silently. Elements with a declared format are left to their own handling, and
     nested containers are skipped. }}
 {{#vars}}
+{{#vendorExtensions.nodeView.tupleRefs}}
+    if (this.{{name}} != null) {
+      checkTuple(this.{{name}}, {{.}}, '{{name}}');
+    }
+{{/vendorExtensions.nodeView.tupleRefs}}
+{{#vendorExtensions.nodeView.tupleItemRefs}}
+    if (this.{{name}} != null) {
+      for (const __e of this.{{name}} as Iterable<unknown>) {
+        if (__e != null) {
+          checkTuple(__e, {{.}}, '{{name}} element');
+        }
+      }
+    }
+{{/vendorExtensions.nodeView.tupleItemRefs}}
 {{#vendorExtensions.nodeView.dateItemBlocks}}
     if (this.{{name}} != null) {
       const dates = Array.from(this.{{name}} as Iterable<unknown>, (__e) =>

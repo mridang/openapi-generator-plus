@@ -746,6 +746,7 @@ module Petstore::Client
   class DefaultApiClient < ApiClient
     EXTRA_SENSITIVE_HEADER_NAMES: Array[String]
     IDEMPOTENT_METHODS: Array[String]
+    FILE_MEDIA_TYPES: Hash[String, String]
     STANDARD_METHODS: Array[Symbol]
     RETRYABLE_STATUS_CODES: Array[Integer]
     def tls_failure?: (untyped) -> bool
@@ -915,6 +916,7 @@ module Petstore::Client
     def self.serialize_nil: (Symbol) -> untyped
     def self.serialize_array: (Array[untyped], Symbol, Symbol?) -> untyped
     def self.serialize_query_array: (Array[untyped], Symbol?) -> untyped
+    def self.write_styled: (String, untyped, Symbol, String, Symbol?, String?, bool) -> untyped
     def self.encode_item: (untyped value, Symbol location) -> String
     def self.object_fields: (untyped) -> Hash[untyped, untyped]?
     def self.serialize_object: (String, Hash[untyped, untyped], Symbol, String?, bool) -> String
@@ -925,6 +927,8 @@ module Petstore::Client
   class ObjectSerializer
     DEFAULT_DATETIME_FORMAT: String
     RFC3339_DATETIME_REGEX: Regexp
+    FULL_DATE_REGEX: Regexp
+    PARTIAL_TIME_REGEX: Regexp
     MAX_JSON_DEPTH: Integer
     EXACT_NUMBER_TOKEN: String
     EXACT_NUMBER_PREFIX: String
@@ -975,6 +979,8 @@ module Petstore::Client
     def self.validate_uri: (untyped) -> String
     def self.encode_byte: (untyped) -> String
     def self.decode_byte: (untyped) -> String
+    def self.parse_date_time: (String) -> Time
+    def self.parse_date: (String) -> Date
     def self.parse_time_of_day: (String) -> Tod::TimeOfDay
     def self.format_time_of_day: (Tod::TimeOfDay) -> String
     def self.duration_to_protobuf_json: (ISO8601::Duration) -> String

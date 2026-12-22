@@ -2271,6 +2271,9 @@ class DefaultApiClientUnitTest {
     assertTrue(directive.contains("filename*=UTF-8''"));
     assertTrue(directive.contains("%E6%97%A5%E6%9C%AC"));
     assertTrue(directive.startsWith("filename=\""));
+    assertTrue(
+        DefaultApiClient.buildFilenameDirective("résumé+a&b.pdf")
+            .endsWith("filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf"));
   }
 
   @Test
@@ -5899,6 +5902,13 @@ class DefaultApiClientUnitTest {
     assertTrue(
         renderMultipartPart("noextension", new byte[] {1})
             .contains("Content-Type: application/octet-stream"));
+    assertEquals("text/csv", DefaultApiClient.guessMimeTypeFromName("table.csv"));
+    assertEquals("video/mp4", DefaultApiClient.guessMimeTypeFromName("clip.MP4"));
+    assertEquals("text/html", DefaultApiClient.guessMimeTypeFromName("page.html"));
+    assertEquals("text/javascript", DefaultApiClient.guessMimeTypeFromName("app.js"));
+    assertEquals("application/octet-stream", DefaultApiClient.guessMimeTypeFromName("png"));
+    assertEquals(
+        "application/octet-stream", DefaultApiClient.guessMimeTypeFromName("data.zzzunknownext"));
   }
 
   @Test

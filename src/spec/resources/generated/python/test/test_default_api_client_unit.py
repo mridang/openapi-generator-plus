@@ -909,6 +909,10 @@ class TestMultipartFilenameSanitization:
         assert rfc5987 == "UTF-8''%E6%97%A5%E6%9C%AC.pdf"
         # ASCII fallback must still be present and quote-safe
         assert '"' not in ascii_fallback or '\\"' in ascii_fallback
+        assert (
+            _sanitize_multipart_filename("résumé+a&b.pdf")[1]
+            == "UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf"
+        )
 
     @pytest.mark.bhv("serializationwire028")
     def test_a_non_bmp_character_in_a_multipart_filename_becomes_one_underscore(
@@ -1190,6 +1194,12 @@ class TestMultipartContentType:
             client._build_multipart_body({"upload": _file_part(file_like)}, "boundary")
         )
         assert b"Content-Type: application/octet-stream" in body
+        assert _guess_content_type("table.csv") == "text/csv"
+        assert _guess_content_type("clip.MP4") == "video/mp4"
+        assert _guess_content_type("page.html") == "text/html"
+        assert _guess_content_type("app.js") == "text/javascript"
+        assert _guess_content_type("png") == "application/octet-stream"
+        assert _guess_content_type("data.zzzunknownext") == "application/octet-stream"
 
     @pytest.mark.bhv("serialization127")
     def test_primitive_multipart_parts_are_sent_as_plain_text_and_only_model_parts_are_sent_as_json(

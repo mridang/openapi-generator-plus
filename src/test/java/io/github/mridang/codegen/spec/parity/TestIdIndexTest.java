@@ -534,6 +534,22 @@ class TestIdIndexTest {
         .contains("errors084");
   }
 
+  /** A string that ends in the word {@code it} is not a test whose name starts at its closing quote. */
+  @Test
+  void aRubyStringEndingInTheWordItOpensNoTestName() {
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "ruby",
+                "retry_test",
+                "MESSAGE = \"encode it before passing it\"\n"
+                    + "x = 1\n".repeat(20_000)
+                    + "describe 'retries' do\n  # bhv: transport014\n  it 'retries on 503' do\n  end\nend\n"));
+
+    assertThat(index.size()).isEqualTo(1);
+    assertThat(index.lookup("RetryTest", "test_0003_retries on 503").id()).contains("transport014");
+  }
+
   @Test
   void everyGoldenTestDeclarationResolvesToItsOwnIdThroughTheReportMatch() {
     List<String> problems = new ArrayList<>();

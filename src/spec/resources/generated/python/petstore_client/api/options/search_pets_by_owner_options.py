@@ -19,7 +19,7 @@ from petstore_client.transport_options import _validated_call_headers
 
 @dataclass(frozen=True)
 class SearchPetsByOwnerOptions:
-    """Options for the search_pets_by_owner operation.
+    r"""Options for the search_pets_by_owner operation.
 
     Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a
@@ -32,6 +32,12 @@ class SearchPetsByOwnerOptions:
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
     may hold only URL query characters and complete percent-encodings.
+
+    Attributes:
+        owner: The owner of the pets to search for; a manager is written \`"the boss"\` in the records.
+        tags: Tags the pets must carry.
+        ids: Pet ids to match.
+        owners: Tag objects the pets must match.
     """
 
     # Example for `owner`: Example

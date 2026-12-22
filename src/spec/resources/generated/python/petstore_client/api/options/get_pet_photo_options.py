@@ -16,7 +16,7 @@ from petstore_client.transport_options import _validated_call_headers
 
 @dataclass(frozen=True)
 class GetPetPhotoOptions:
-    """Options for the get_pet_photo operation.
+    r"""Options for the get_pet_photo operation.
 
     Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a

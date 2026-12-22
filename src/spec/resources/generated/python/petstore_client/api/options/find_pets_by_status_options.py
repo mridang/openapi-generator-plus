@@ -19,7 +19,7 @@ from petstore_client.transport_options import _validated_call_headers
 
 @dataclass(frozen=True)
 class FindPetsByStatusOptions:
-    """Options for the find_pets_by_status operation.
+    r"""Options for the find_pets_by_status operation.
 
     Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a
@@ -32,6 +32,12 @@ class FindPetsByStatusOptions:
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
     may hold only URL query characters and complete percent-encodings.
+
+    Attributes:
+        status: Status values that need to be considered for filter
+        filter: Filter criteria as key-value pairs
+        born_after: Only return pets born on or after this date
+        report_date: Reference date for the report
     """
 
     # Example for `status`: Available only

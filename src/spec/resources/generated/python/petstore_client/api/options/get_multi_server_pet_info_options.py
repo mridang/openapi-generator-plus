@@ -16,7 +16,7 @@ from petstore_client.transport_options import _validated_call_headers
 
 @dataclass(frozen=True)
 class GetMultiServerPetInfoOptions:
-    """Options for the get_multi_server_pet_info operation.
+    r"""Options for the get_multi_server_pet_info operation.
 
     Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a

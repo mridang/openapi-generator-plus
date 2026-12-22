@@ -331,6 +331,7 @@ loop vendorExtensions.cs.arguments
 loop csParameters
 loop vendorExtensions.cs.pageArguments
 template csharp/api/declared_argument.mustache
+loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template csharp/secret_string.mustache

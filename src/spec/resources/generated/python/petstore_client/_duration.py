@@ -75,11 +75,11 @@ def _parse_timedelta_protobuf(value: datetime.timedelta | str) -> datetime.timed
     else:
         secs_str, frac_str = body, ""
     secs = int(secs_str)
-    if secs > _MAX_DURATION_SECONDS:
+    nanos = int(frac_str.ljust(9, "0")) if frac_str else 0
+    if secs > _MAX_DURATION_SECONDS or (secs == _MAX_DURATION_SECONDS and nanos > 0):
         raise ValueError(
             f"{value!r} is outside the protobuf-JSON duration range of +/-{_MAX_DURATION_SECONDS}s"
         )
-    nanos = int(frac_str.ljust(9, "0")) if frac_str else 0
     micros = nanos // 1000
     return sign * datetime.timedelta(seconds=secs, microseconds=micros)
 

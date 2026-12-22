@@ -18,7 +18,12 @@ pub struct SetPetPreferencesRequest {
     pub tags: Option<Vec<String>>,
     #[serde(rename = "note", skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
-    #[serde(rename = "renewalDate", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "renewalDate",
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "crate::object_serializer::naive_date::deserialize"
+    )]
     pub renewal_date: Option<chrono::NaiveDate>,
     #[serde(rename = "reminder", skip_serializing_if = "Option::is_none")]
     pub reminder: Option<crate::date_time::DateTime>,

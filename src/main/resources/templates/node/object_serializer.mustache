@@ -774,6 +774,15 @@ function decodePlainVariant(json: unknown, schemaName: string): unknown {
   }
   const modelCls = (models as Record<string, unknown>)[name] as ClassConstructor<unknown> | undefined;
   if (modelCls) {
+    /* A model is read from a JSON object only; a union class matches its own variants. */
+    const composed = 'ONE_OF_SCHEMAS' in modelCls || 'ANY_OF_SCHEMAS' in modelCls;
+    if (
+      typeof modelCls === 'function' &&
+      !composed &&
+      (json === null || typeof json !== 'object' || Array.isArray(json))
+    ) {
+      return NO_VARIANT_MATCH;
+    }
     try {
       return ObjectSerializer.deserialize(json, modelCls);
     } catch {
@@ -781,11 +790,6 @@ function decodePlainVariant(json: unknown, schemaName: string): unknown {
     }
   }
   return NO_VARIANT_MATCH;
-}
-
-/** Whether a union variant name is a generated model class. */
-function isModelVariant(schemaName: string): boolean {
-  return typeof (models as Record<string, unknown>)[schemaName.trim()] === 'function';
 }
 
 const MAX_JSON_DEPTH = 1000;
@@ -1075,6 +1079,88 @@ export function isPlainDate(value: string): boolean {
   const probe = new Date(0);
   probe.setUTCFullYear(year, month - 1, day);
   return probe.getUTCFullYear() === year && probe.getUTCMonth() === month - 1 && probe.getUTCDate() === day;
+}
+
+/**
+ * Whether a string is a `format: date-time` value: exactly the RFC 3339
+ * grammar with an offset, naming a real calendar day. `Date` alone rolls an
+ * impossible day and hour 24 over into the next day.
+ *
+ * @param value the text to check
+ * @returns true when it is a date-time and nothing else
+ */
+export function isDateTime(value: string): boolean {
+  const match =
+    /^(\d{4}-\d{2}-\d{2})[Tt](?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:[Zz]|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
+  return match !== null && isPlainDate(match[1]!);
+}
+
+/**
+ * Read a `format: time` value: exactly `HH:MM:SS` with an optional fraction.
+ * `Temporal.PlainTime.from` alone also reads `HH:MM` and a whole date-time. A
+ * fraction beyond nanoseconds is cut off.
+ *
+ * @param value the text to read
+ * @returns the time of day
+ * @throws RangeError when the text is anything else
+ */
+export function parsePlainTime(value: string): Temporal.PlainTime {
+  const match = /^((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)(\.\d+)?$/.exec(value);
+  if (match === null) {
+    throw new RangeError(`not an HH:MM:SS time: ${JSON.stringify(value)}`);
+  }
+  return Temporal.PlainTime.from(`${match[1]}${(match[2] ?? '').slice(0, 10)}`);
+}
+
+/**
+ * Whether a JSON value has the JSON type of a tuple element. The element types are the TypeScript
+ * type texts of `TUPLE_ITEMS`; a type with its own text form (a date, bytes) is read as a string.
+ */
+function isTupleElement(value: unknown, type: string): boolean {
+  if (value === null) {
+    return /(^|\| )null$/.test(type) || type === 'unknown';
+  }
+  const name = type.replace(/ \| null$/, '');
+  if (name === 'number' || name === 'bigint' || name === 'Decimal') {
+    return typeof value === 'number' || (name === 'Decimal' && typeof value === 'string');
+  }
+  if (name === 'string' || name === 'boolean') {
+    return typeof value === name;
+  }
+  if (name.startsWith('Array<')) {
+    return Array.isArray(value);
+  }
+  if (name.startsWith('{ [key') || name === 'object') {
+    return typeof value === 'object' && !Array.isArray(value);
+  }
+  const model = (models as Record<string, unknown>)[name];
+  if (model !== null && typeof model === 'object' && 'TUPLE_ITEMS' in model) {
+    checkTuple(value, model);
+  }
+  return true;
+}
+
+/**
+ * Check a `prefixItems` tuple and return it: the array holds exactly the declared items, each of
+ * its JSON type (D188).
+ *
+ * @param value the parsed JSON value
+ * @param tuple the constant of the tuple type, which names its items
+ * @param name what the value is, for the error message
+ * @returns the value, unchanged
+ * @throws TypeError when it is not that tuple
+ */
+export function checkTuple(value: unknown, tuple: unknown, name = 'tuple'): unknown {
+  const types = (tuple as { TUPLE_ITEMS: readonly string[] }).TUPLE_ITEMS;
+  if (!Array.isArray(value) || value.length !== types.length) {
+    throw new TypeError(`${name} must be an array of ${types.length} items`);
+  }
+  types.forEach((type, index) => {
+    if (!isTupleElement(value[index], type)) {
+      throw new TypeError(`${name} item ${index} must be ${type}, got ${value[index] === null ? 'null' : typeof value[index]}`);
+    }
+  });
+  return value;
 }
 
 /**
@@ -1539,10 +1625,11 @@ export class ObjectSerializer {
     }
     const tupleItems = (cls as { TUPLE_ITEMS?: readonly string[] }).TUPLE_ITEMS;
     if (tupleItems) {
-      if (!Array.isArray(json) || json.length !== tupleItems.length) {
-        throw new SerializationException(`Expected a tuple of ${tupleItems.length} items.`);
+      try {
+        return checkTuple(json, cls) as T;
+      } catch (e) {
+        throw new SerializationException(e instanceof Error ? e.message : String(e));
       }
-      return json as T;
     }
     /* An enum is a const object of its wire values, not a class to construct. */
     if (typeof cls !== 'function') {
@@ -1600,12 +1687,14 @@ export class ObjectSerializer {
       }
 
       /**
-       * A union with a variant that is not a generated model (the union an OAS
-       * 3.1 type array becomes: a string, a number, an array or a map) matches
-       * the JSON value against each declared shape in order: a oneOf keeps the
-       * first match, an anyOf every match.
+       * A union without a discriminator matches the JSON value against each
+       * declared shape in order: a oneOf keeps the first match, an anyOf every
+       * match (one payload may satisfy several variants, and dropping one would
+       * lose its fields). A variant matches when it decodes, so a key it does not
+       * declare is ignored, as in every model (D64). A value that matches no
+       * variant is an error.
        */
-      if (schemas && !(discProp && discMapping) && !schemas.every(isModelVariant)) {
+      if (schemas && !(discProp && discMapping)) {
         const matchedPlain: unknown[] = [];
         for (const schemaName of schemas) {
           const value = decodePlainVariant(json, schemaName);
@@ -1643,7 +1732,7 @@ export class ObjectSerializer {
                * plainToInstance bypasses the variant's constructor, and the
                * constructor validates nothing, so its required-field and
                * primitive-type checks never ran. Build the selected variant
-               * and validate it (as the non-discriminated path below does)
+               * and validate it (as the non-discriminated path above does)
                * before wrapping it.
                */
               const variant = validateDecoded(
@@ -1690,71 +1779,6 @@ export class ObjectSerializer {
             `Missing discriminator property '${discProp}' in payload.`
           );
         }
-        /**
-         * anyOf vs oneOf retention. A `oneOf` is mutually exclusive, so the
-         * first matching variant wins and resolution stops. A non-discriminated
-         * `anyOf` may be co-satisfied by several variants at once ("a
-         * medication, a surgery, OR BOTH"); returning on the first match would
-         * silently drop the other variants' fields and lose them on re-encode.
-         * For `anyOf` we therefore collect EVERY variant that validates and
-         * hand them all to the composite wrapper, which retains them and emits
-         * their union on serialize (lossless round-trip).
-         */
-        const isAnyOf = anyOfSchemas !== undefined;
-        const matched: unknown[] = [];
-        for (const schemaName of schemas) {
-          const schemaCls = (models as Record<string, unknown>)[schemaName] as ClassConstructor<unknown> | undefined;
-          if (schemaCls) {
-            try {
-              const instance = plainToInstance(schemaCls, json, { excludeExtraneousValues: true });
-              const hasValues = Object.values(instance as Record<string, unknown>).some(v => v !== undefined);
-              /* An empty object is a valid value of a variant with no required field. */
-              const isEmptyObject =
-                typeof json === 'object' && json !== null && !Array.isArray(json) && Object.keys(json).length === 0;
-              if (hasValues || isEmptyObject) {
-                /**
-                 * Gap S (union): class-transformer's plainToInstance bypasses
-                 * the variant model's constructor, so a candidate with a
-                 * type-wrong field (e.g. a string on a numeric field) would be
-                 * silently retained. Validate the candidate through the
-                 * variant model's own decode check so its primitive-type
-                 * assertions fire; if they throw, this variant doesn't match
-                 * and we fall through to the next candidate (and ultimately
-                 * the no-match throw below) — matching the strict
-                 * validate-each-variant canonical used by the other SDKs.
-                 */
-                validateDecoded(new (schemaCls as unknown as new (i: unknown) => unknown)(instance));
-                if (isAnyOf) {
-                  matched.push(instance);
-                } else {
-                  return new (cls as unknown as new (i: unknown) => T)(instance);
-                }
-              }
-            } catch {
-              continue;
-            }
-          }
-        }
-        /**
-         * anyOf: hand the wrapper every variant that validated. The composite
-         * retains all of them so co-satisfied fields survive a round-trip. A
-         * single-variant payload still works — `matched` holds one element.
-         */
-        if (isAnyOf && matched.length > 0) {
-          return new (cls as unknown as new (i: unknown) => T)(matched);
-        }
-        /**
-         * 4.7 — oneOf/anyOf without a discriminator and no variant matched
-         * the payload. Previously we fell through to a generic
-         * plainToInstance that stored the raw bag-of-keys, hiding the
-         * spec mismatch (type confusion / silent data corruption). Throw
-         * so the caller sees the payload matches no declared variant,
-         * matching the validate-each-variant-then-throw canonical.
-         */
-        throw new SerializationException(
-          `Value does not match any of the declared schemas ` +
-            `(${schemas.join(', ')}).`
-        );
       }
 
       /**
@@ -2138,10 +2162,7 @@ export class ObjectSerializer {
             ? typeof value === 'number' && Number.isFinite(value)
             : kind === 'boolean'
             ? typeof value === 'boolean'
-            : typeof value === 'string' &&
-              (/^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/.test(value) ||
-                /^\d{4}-\d{2}-\d{2}$/.test(value)) &&
-              !Number.isNaN(new Date(value).getTime());
+            : typeof value === 'string' && isDateTime(value);
     if (!valid) {
       throw new SerializationException(`Expected ${kind} but received: ${typeof value}`);
     }

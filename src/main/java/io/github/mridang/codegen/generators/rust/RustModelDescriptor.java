@@ -69,6 +69,10 @@ public final class RustModelDescriptor {
                 .rule(set, "uri", absent + ", deserialize_with = \"" + serializers + "absolute_uri" + uri + "\"")
                 .rule(set, "declaredDecimalNumber", with + serializers + "decimal_number" + module + "\"")
                 .rule(set, "decimalString", with + serializers + "decimal_string" + module + "\"");
+        // One adapter reads a date in every container, so the attribute is the same at any depth.
+        final String dates = absent + ", deserialize_with = \"" + serializers + "naive_date::deserialize\"";
+        codec.rule(set, "date", dates);
+        codec.rule(set + "Bytes", "date", dates).rule(set + "Map", "date", dates);
         codec.rule(set + "Bytes", "bytes", with + "super::base64_serde::vec" + container + "\"");
         codec.rule(set + "Map", "bytes", with + "super::base64_serde::map" + container + "\"");
         codec.rule(set + "Decimal", "declaredDecimalNumber", with + serializers + "decimal_number::vec" + container + "\"")

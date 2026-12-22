@@ -10,7 +10,6 @@ PetstoreClient\AbstractApiClient::protected function executeStreaming(string $me
 PetstoreClient\AbstractApiClient::protected function extractCharset(string $contentType): ?string [doc $contentType: string; return string|null]
 PetstoreClient\AbstractApiClient::protected function generateUuid(): string [doc return string]
 PetstoreClient\AbstractApiClient::protected function getSupportedEncodings(): string [doc return string]
-PetstoreClient\AbstractApiClient::protected function guessMimeType(?string $path, ?string $filename): string [doc $path: string|null; $filename: string|null; return string]
 PetstoreClient\AbstractApiClient::protected function isTextContentType(string $contentType): bool [doc $contentType: string; return bool]
 PetstoreClient\AbstractApiClient::protected function jitter(): float
 PetstoreClient\AbstractApiClient::protected function maxResponseBytes(): ?int
@@ -24,6 +23,7 @@ PetstoreClient\AbstractApiClient::protected readonly Psr\Clock\ClockInterface $c
 PetstoreClient\AbstractApiClient::protected static function escapeMultipartFieldName(string $name): string [doc $name: string; return string]
 PetstoreClient\AbstractApiClient::protected static function isRedirectStatus(int $code): bool
 PetstoreClient\AbstractApiClient::protected static function isUsableWebUrl(string $url): bool
+PetstoreClient\AbstractApiClient::protected static function mimeTypeForFilename(string $filename): string [doc $filename: string]
 PetstoreClient\AbstractApiClient::protected static function redactUrl(string $url): string
 PetstoreClient\AbstractApiClient::protected static function responseTooLarge(int $statusCode, array $rawHeaders, int $limit): PetstoreClient\Errors\ResponseTooLargeException [doc $rawHeaders: array<array-key,array<array-key,string>>]
 PetstoreClient\AbstractApiClient::protected static function rfc5987EncodeValue(string $s): string [doc $s: string; return string]

@@ -129,6 +129,11 @@ public final class SwiftModelView {
         return self(required().positional());
     }
 
+    /** The number of declared properties, which is the arity of a tuple. */
+    public int itemCount() {
+        return model.vars.size();
+    }
+
     /** This model, when it is a struct. */
     public List<SwiftModelView> structs() {
         return self(!required().positional());

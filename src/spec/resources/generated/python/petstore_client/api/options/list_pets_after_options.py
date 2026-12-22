@@ -18,7 +18,7 @@ from petstore_client.transport_options import _validated_call_headers
 
 @dataclass(frozen=True)
 class ListPetsAfterOptions:
-    """Options for the list_pets_after operation.
+    r"""Options for the list_pets_after operation.
 
     Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a
@@ -31,6 +31,10 @@ class ListPetsAfterOptions:
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
     may hold only URL query characters and complete percent-encodings.
+
+    Attributes:
+        starting_after: The id of the last pet of the previous page
+        limit: The number of pets on a page
     """
 
     starting_after: Optional[StrictStr] = None

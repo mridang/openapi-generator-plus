@@ -17,9 +17,11 @@ import {
   durationFromProtoJson,
   durationToProtoJson,
   encodeBase64,
+  isDateTime,
   isIpv4Address,
   isIpv6Address,
   isTemporalValue,
+  parsePlainTime,
   plainDate,
 } from "../object-serializer.js";
 
@@ -83,8 +85,7 @@ export class FormatDefaults {
   @Expose({ name: "alarm" })
   /* 4.8 — `format: time` round-trips via Temporal.PlainTime. */
   @Transform(
-    ({ value }) =>
-      typeof value === "string" ? Temporal.PlainTime.from(value) : value,
+    ({ value }) => (typeof value === "string" ? parsePlainTime(value) : value),
     { toClassOnly: true },
   )
   @Transform(
@@ -156,11 +157,7 @@ export class FormatDefaults {
     ({ value, obj }) => {
       const raw = (obj as Record<string, unknown>)["createdAt"];
       if (typeof raw === "string") {
-        return /^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/.test(
-          raw,
-        )
-          ? value
-          : raw;
+        return isDateTime(raw) ? value : raw;
       }
       return raw === undefined || raw === null || raw instanceof Date
         ? value
@@ -271,7 +268,7 @@ export class FormatDefaults {
     }
     /**
      * 4.8 — `format: time`. Accept a string (parsed via
-     * Temporal.PlainTime.from, which throws RangeError on bad input) or
+     * parsePlainTime, which throws RangeError on bad input) or
      * an already-constructed PlainTime instance. The @Transform decorator
      * normally handles the string case but bypasses ObjectSerializer when
      * callers construct models by hand.
@@ -279,7 +276,7 @@ export class FormatDefaults {
     if (this.alarm != null) {
       if (typeof this.alarm === "string") {
         Object.assign(this, {
-          alarm: Temporal.PlainTime.from(this.alarm as unknown as string),
+          alarm: parsePlainTime(this.alarm as unknown as string),
         });
       } else if (!isTemporalValue(this.alarm, "PlainTime")) {
         throw new TypeError(

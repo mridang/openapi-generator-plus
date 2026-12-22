@@ -9,7 +9,10 @@
 
 import { PhotoMetadataLocation } from "./photo-metadata-location.js";
 import { Expose, Transform, Type } from "class-transformer";
-import { reattachAdditionalProperties } from "../object-serializer.js";
+import {
+  isDateTime,
+  reattachAdditionalProperties,
+} from "../object-serializer.js";
 
 export class PhotoMetadata {
   /**
@@ -71,11 +74,7 @@ export class PhotoMetadata {
     ({ value, obj }) => {
       const raw = (obj as Record<string, unknown>)["takenAt"];
       if (typeof raw === "string") {
-        return /^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/.test(
-          raw,
-        )
-          ? value
-          : raw;
+        return isDateTime(raw) ? value : raw;
       }
       return raw === undefined || raw === null || raw instanceof Date
         ? value
