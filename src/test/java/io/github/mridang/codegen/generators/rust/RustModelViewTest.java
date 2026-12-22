@@ -197,7 +197,7 @@ class RustModelViewTest {
         assertEquals("&\"***\"", view.debugFields().get(0).get("value"));
         assertEquals(YES, view(struct(string(null))).unless().getOrDefault("hasSecrets", List.of()));
         final Map<String, Object> shown = view(struct(string(null))).debugFields().get(0);
-        assertEquals("&self." + shown.get("name"), shown.get("value"));
+        assertEquals("&self." + shown.get("label"), shown.get("value"));
     }
 
     @Test
@@ -211,4 +211,15 @@ class RustModelViewTest {
         assertEquals("&self." + plain.declaredFields().get(0).name(), plain.debugFields().get(0).get("value"));
     }
 
+    @Test
+    void theLabelOfAFieldNamedByAKeywordHasNoRawIdentifierMark() throws java.io.IOException {
+        final Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("secret", primitive("string", "password"));
+        props.put("type", string(null));
+        final RustModelView view = view(object(props));
+        view.model().spellNames(new BetterRustCodegen()::bareIdentifier, text -> text, text -> text);
+        assertEquals("secret", view.debugFields().get(0).get("label"));
+        assertEquals("type", view.debugFields().get(1).get("label"));
+        assertEquals("&self.r#type", view.debugFields().get(1).get("value"));
+    }
 }
