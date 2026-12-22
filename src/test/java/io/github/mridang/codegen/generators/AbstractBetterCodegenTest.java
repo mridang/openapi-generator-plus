@@ -3526,7 +3526,7 @@ class AbstractBetterCodegenTest {
                       schemas:
                         Pet: {type: object, properties: {name: {type: string}}}
                         Job: {type: object, properties: {id: {type: string}}}
-                    """));
+                    """);
             codegen.processOpenAPI(openAPI);
             final io.swagger.v3.oas.models.PathItem items = Objects.requireNonNull(openAPI.getPaths().get("/items"));
             final Object union = items.getPost().getExtensions().get("x-success-union");
@@ -3571,7 +3571,7 @@ class AbstractBetterCodegenTest {
                       schemas:
                         Pet: {type: object, properties: {name: {type: string}}}
                         Job: {type: object, properties: {id: {type: string}}}
-                    """));
+                    """);
             codegen.setOpenAPI(openAPI);
             final io.swagger.v3.oas.models.PathItem items = Objects.requireNonNull(openAPI.getPaths().get("/items"));
             final org.openapitools.codegen.CodegenOperation second =
