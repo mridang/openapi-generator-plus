@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.files;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
@@ -118,6 +119,7 @@ public final class FormSchemas {
         }
     }
 
+    @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "Media type names are ASCII")
     private void visitSchema(@Nullable Schema<?> schema, @Nullable String mediaType) {
         if (schema == null) {
             return;

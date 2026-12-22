@@ -1077,6 +1077,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      *
      * @param models the finished models, which are handed to the supporting files later
      */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "only the identity of the list is compared")
     public final void startRoundTrips(final List<ModelMap> models) {
         final OpenAPI document = openAPI;
         roundTripModels = models;
