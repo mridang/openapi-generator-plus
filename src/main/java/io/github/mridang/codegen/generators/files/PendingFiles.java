@@ -1,10 +1,11 @@
 package io.github.mridang.codegen.generators.files;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -107,22 +108,19 @@ public final class PendingFiles {
      * @throws IllegalStateException when a file cannot be rendered; it names the first such file in order, and
      *     the failures of the later groups are its suppressed ones
      */
-    @SuppressFBWarnings(
-            value = "THROWS_METHOD_THROWS_RUNTIMEEXCEPTION",
-            justification = "A failed group is rethrown as the exception its writer ended with")
     public List<File> writeAll() {
         startAll();
+        final Deque<Supplier<List<File>>> due = takeStarted();
         final List<File> written = new ArrayList<>();
-        final List<Throwable> failures = join(written);
-        if (failures.isEmpty()) {
-            return written;
+        try {
+            while (!due.isEmpty()) {
+                written.addAll(due.remove().get());
+            }
+        } catch (RuntimeException | Error e) {
+            waitFor(due, e);
+            throw e;
         }
-        final Throwable first = failures.get(0);
-        suppress(first, failures);
-        if (first instanceof Error fatal) {
-            throw fatal;
-        }
-        throw (RuntimeException) first;
+        return written;
     }
 
     /**
@@ -133,29 +131,26 @@ public final class PendingFiles {
      */
     public void abandon(Throwable cause) {
         waiting.clear();
-        suppress(cause, join(new ArrayList<>()));
+        waitFor(takeStarted(), cause);
     }
 
-    /** Waits for every started group, adds its files to {@code written}, and returns the failures in order. */
-    private List<Throwable> join(List<File> written) {
-        final List<Supplier<List<File>>> due = new ArrayList<>(started);
+    /** The groups that were started, in order; none of their files counts as pending any more. */
+    private Deque<Supplier<List<File>>> takeStarted() {
+        final Deque<Supplier<List<File>>> due = new ArrayDeque<>(started);
         started.clear();
         paths.clear();
-        final List<Throwable> failures = new ArrayList<>();
-        for (final Supplier<List<File>> group : due) {
-            try {
-                written.addAll(group.get());
-            } catch (RuntimeException | Error e) {
-                failures.add(e);
-            }
-        }
-        return failures;
+        return due;
     }
 
-    private static void suppress(Throwable cause, List<Throwable> failures) {
-        for (final Throwable failure : failures) {
-            if (failure != cause) {
-                cause.addSuppressed(failure);
+    /** Waits for every group and adds the failures to {@code cause} as suppressed ones, in order. */
+    private static void waitFor(Iterable<Supplier<List<File>>> due, Throwable cause) {
+        for (final Supplier<List<File>> group : due) {
+            try {
+                group.get();
+            } catch (RuntimeException | Error e) {
+                if (e != cause) {
+                    cause.addSuppressed(e);
+                }
             }
         }
     }
