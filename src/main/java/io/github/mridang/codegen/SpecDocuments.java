@@ -32,7 +32,7 @@ public final class SpecDocuments {
     private SpecDocuments() {}
 
     /**
-     * Returns how many times this class has parsed the file into a tree since the JVM started.
+     * Returns how many times this class has tried to parse the file into a tree since the JVM started.
      *
      * @param file the file
      * @return the number of parses, 0 when it was never parsed here
@@ -105,6 +105,9 @@ public final class SpecDocuments {
         private SoftReference<byte[]> bytes = new SoftReference<>(null);
         private SoftReference<JsonNode> tree = new SoftReference<>(null);
 
+        /** Set when the parser refused the content, so the ten readers of one file do not each try again. */
+        private boolean unparsable;
+
         Entry(final Path file, final String stamp) {
             this.file = file;
             this.stamp = stamp;
@@ -119,13 +122,23 @@ public final class SpecDocuments {
             return kept;
         }
 
-        synchronized JsonNode tree() throws IOException {
+        /** Returns the tree, or null when the unchanged file was already found not to parse. */
+        @Nullable synchronized JsonNode tree() throws IOException {
             JsonNode kept = tree.get();
             if (kept == null) {
-                kept = Yaml.mapper().readTree(bytes());
+                if (unparsable) {
+                    return null;
+                }
+                final byte[] content = bytes();
                 TREE_PARSES
                         .computeIfAbsent(file.toFile().getAbsolutePath(), key -> new AtomicLong())
                         .incrementAndGet();
+                try {
+                    kept = Yaml.mapper().readTree(content);
+                } catch (IOException | RuntimeException e) {
+                    unparsable = true;
+                    throw e;
+                }
                 tree = new SoftReference<>(kept);
             }
             return kept;
