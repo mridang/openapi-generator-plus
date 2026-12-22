@@ -1234,21 +1234,21 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Consequences.** An identity provider that omits the issuer no longer works, which the specification does not allow. A discovery URL on plain http works only on the local machine: a test setup that uses a container name or `idp.localhost` needs https or a loopback address. Go gains one sentinel error, `ErrInsecureDiscoveryURL`.
 
-## D306: One grammar reads a Retry-After header
-
-**Context.** [#580](https://github.com/mridang/openapi-generator-plus/issues/580) found the header read by the lenient number and date parsers of each language. `1e1` was ten seconds in one SDK and nothing in another, some accepted a signed number, `Infinity` or an ISO 8601 date, and the two obsolete forms of an HTTP date worked only in some. The event-stream reconnects of PHP and Ruby had a second reader of their own.
-
-**Decision.** The value is digits with an optional fraction, or an HTTP date in one of the three forms of RFC 9110: `Sun, 06 Nov 1994 08:49:37 GMT`, `Sunday, 06-Nov-94 08:49:37 GMT` and `Sun Nov  6 08:49:37 1994`. The names are case-sensitive and the date must exist. A two-digit year is the latest one that is at most 50 years ahead. The wait is at most 60 seconds and a date in the past is no wait. Any other value is ignored, and the normal backoff applies. The retries and the event-stream reconnects use the same reader.
-
-**Consequences.** The fraction is not in RFC 9110 and stays because servers send it. A header in any other format, which some SDKs used to honour, now gives the backoff in all twelve.
-
-## D307: A wrong timeout or stream setting is refused with one message, wherever it is set
+## D306: A wrong timeout or stream setting is refused with one message, wherever it is set
 
 **Context.** [#593](https://github.com/mridang/openapi-generator-plus/issues/593) and [#584](https://github.com/mridang/openapi-generator-plus/issues/584) found the same setting checked on one path and accepted on another. Node and Ruby took any `timeout` on direct construction of the transport options, Elixir took one that is not an integer, and Ruby, Node, Go and C# had their own text for a refused per-call timeout. Seven SDKs accepted any `maxReconnects`, `reconnectDelay` and `maxEventBytes`, so a `maxReconnects` of -5 reconnected for ever.
 
 **Decision.** A setting has one rule and one message on every path. The timeout is null or a positive number of milliseconds, at least one: `Invalid timeout: must be a positive number of milliseconds (got N)` on the builder, on a public constructor and on a call. The stream settings are checked before the first request: `Invalid maxReconnects: must be -1 or more (got N)`, `Invalid reconnectDelay: must not be negative (got N)` and `Invalid maxEventBytes: must be positive (got N)`. Each is the argument error of the language. Go writes the first word in lower case and wraps `ErrInvalidTimeout` or `ErrInvalidStreamOption`; Swift and Rust raise their `ConfigurationException`.
 
 **Consequences.** A value that was accepted and silently changed the behaviour of a stream now fails before anything is sent. Ruby no longer accepts a `max_event_bytes` of 0. Swift and Rust gain one case on `ConfigurationException` for a stream setting. A Rust `Duration` cannot be negative, so Rust has no refusal for the reconnect delay.
+
+## D307: One grammar reads a Retry-After header
+
+**Context.** [#580](https://github.com/mridang/openapi-generator-plus/issues/580) found the header read by the lenient number and date parsers of each language. `1e1` was ten seconds in one SDK and nothing in another, some accepted a signed number, `Infinity` or an ISO 8601 date, and the two obsolete forms of an HTTP date worked only in some. The event-stream reconnects of PHP and Ruby had a second reader of their own.
+
+**Decision.** The value is digits with an optional fraction, or an HTTP date in one of the three forms of RFC 9110: `Sun, 06 Nov 1994 08:49:37 GMT`, `Sunday, 06-Nov-94 08:49:37 GMT` and `Sun Nov  6 08:49:37 1994`. The names are case-sensitive and the date must exist. A two-digit year is the latest one that is at most 50 years ahead. The wait is at most 60 seconds and a date in the past is no wait. Any other value is ignored, and the normal backoff applies. The retries and the event-stream reconnects use the same reader.
+
+**Consequences.** The fraction is not in RFC 9110 and stays because servers send it. A header in any other format, which some SDKs used to honour, now gives the backoff in all twelve.
 
 ## Decision numbers in use
 
