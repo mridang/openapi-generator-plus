@@ -40,11 +40,11 @@ authbearer010 | Reads the token from the environment when none is passed | multi
 authbearer011 | Redacts the token in toString
 authbearer012 | Rejects CR/LF and non-ASCII (RFC 7230 §3.2.6) | multi
 authbearer013 | The redacted repr shows the host and masks the token
-authbearer014 | Token provider is called for every request
+authbearer014 | Token provider is called for every request | multi
 authbearer015 | Token that merely begins with the word bearer is kept whole
 authbearer016 | Unicode space is not blank so the printable ascii check rejects it
 authbearer017 | Whitespace only token is rejected at construction
-authintegration001 | A failed re-authentication leaves the 401 as it is
+authintegration001 | When the token renewal after a 401 fails, the caller gets the 401 and not the error of the renewal
 authintegration002 | A per-call HTTP-aware authenticator is given the API's client
 authintegration003 | A scheme credential wins over the client-level authenticator and the fallback is used when none matches
 authintegration004 | Appends auth cookies to a Cookie header the operation already set
@@ -1037,10 +1037,19 @@ authintegration018 | A configured client authenticator is applied to a secured o
 authintegration019 | An invalid auth cookie fails the call with an invalid argument error before any request is sent
 authintegration020 | A per-call Authorization header replaces the one of the client's authenticator, and a 401 to it is returned without renewing the credential or sending the request again
 authintegration021 | A 401 sends the request again with the token another call has renewed, and drops only the token the refused request carried
+authintegration022 | A per-call Cookie header is joined with the cookie of the authenticator, the per-call value first
+authintegration023 | Several cookie credentials of one security requirement are written in the order the requirement names them
+authintegration024 | An empty Cookie header from the caller counts as absent, so the credential cookie is sent with no leading separator
+authintegration025 | A cancellation during the token renewal after a 401 ends the call with the cancelled error and not with the 401
+authintegration026 | After a 401 the request is sent again once even when the renewed headers equal the refused ones
+authintegration027 | A custom authenticator that can drop its token gets the replay after a 401, whether or not it is HTTP-aware
+authintegration028 | A custom HTTP-aware authenticator that cannot drop a token gets no replay after a 401
 serializationparam107 | A query value keeps only the unreserved set literal and percent-encodes * ! ' ( )
 authoauthtwoauthcode030 | Auth headers before the code exchange fail naming the exchange call to make first
 errors049 | An OAuth2 server error message names the status and the error code
 authoauthtwoauthcode032 | The authorization code exchange body uses a fixed parameter order
+authoauthtwoauthcode033 | With an expired access token and no refresh token the authorization code authenticator sends no token request and fails with the OAuth2 token error The access token expired and no refresh token is held
+authoauthtwoauthcode034 | The PKCE code verifier is sent again after a failed code exchange and is forgotten after a successful one
 authoauthtwoclientcred016 | The client credentials token request body uses a fixed parameter order
 authoauthtwodevice700 | requestDeviceAuthorization posts client_id and the scopes, space separated in declared order, form encoded to the device authorization URL and returns the device code, user code, verification URI, complete verification URI, expires_in and interval, with interval 5 when the server omits it
 authoauthtwodevice701 | A device authorization response that is not JSON, not a JSON object, or lacks device_code, user_code or verification_uri fails with the OAuth2 token error and the exact message, and a non-2xx answer with the OAuth2 server error | multi
@@ -1049,6 +1058,9 @@ authoauthtwodevice703 | A slow_down answer adds five seconds to the polling inte
 authoauthtwodevice704 | access_denied, expired_token or any other token error ends polling with the OAuth2 server error, and polling past expires_in ends with the OAuth2 token error Device authorization expired before the user approved it | multi
 authoauthtwodevice705 | Before a token is obtained the authenticator refuses to authenticate with Must call pollForToken() before making API requests; after it, the bearer header carries the polled access token
 authoauthtwodevice706 | The generated per-scheme wrapper of a deviceAuthorization flow passes the spec device authorization URL, token URL and scopes in declared order
+authoauthtwodevice707 | With an expired access token and no refresh token the device authorization authenticator sends no token request and fails with the OAuth2 token error The access token expired and no refresh token is held
+authoauthtwodevice708 | Cancelling the wait of pollForToken ends it with the cancelled error, and no further token request is sent
+authoauthtwodevice709 | A negative or malformed interval in a device authorization response is the default of 5 seconds, and a negative or malformed expires_in is 0
 authoauthtwoimplicit016 | An implicit access token may contain a tab
 authoauthtwopassword021 | The password grant token request body uses a fixed parameter order
 authoauthtwopassword022 | The generated password scheme wrapper sends the first grant to the declared token URL and the refresh grant to the declared refresh URL
@@ -1073,6 +1085,8 @@ authoidc050 | A discovery document without an issuer is rejected with the messag
 authoidc051 | A clear text discovery URL on a host that is not loopback is refused before any request is sent
 authoidc052 | A clear text endpoint is accepted for localhost, an address of 127.0.0.0/8 and ::1, and refused for any other host
 authoidc053 | A max-age with more digits than an integer holds is read as the one-year ceiling
+authoidc054 | A discovery document that does not parse as JSON fails with OIDC discovery document is not valid JSON and no parser detail
+authoidc055 | A discovery document that is JSON but not an object fails with OIDC discovery document is not a JSON object
 authscheme009 | A credential passed explicitly wins over its environment variable
 authscheme010 | An empty environment variable for the bearer scheme credential is treated as unset and fails naming the variable
 authscheme011 | An empty environment variable for a bearer scheme credential is treated as unset and fails naming the variable
@@ -1104,6 +1118,8 @@ errors061 | A bad request error is a client error, an API error and an OpenAPI e
 authoauthtwotokenmgr047 | An OAuth2 server error without an error code names the status and the raw body
 authoauthtwotokenmgr048 | An exchange waits for a token request in flight, and the session it brings is the one that is kept
 authoauthtwotokenmgr049 | Only the refused access token is dropped, and a newer token that another call obtained meanwhile is kept
+authoauthtwotokenmgr052 | A token request body is written in the fixed key order whatever order the caller gave: the scope before a code_verifier, which is sorted with the other keys
+authoauthtwotokenmgr053 | A string expires_in with no digit on one side of its dot, such as 3600. or .5, is outside the grammar and means a stale token
 errors064 | An empty error message renders the default text, like a missing one
 errors065 | The error text cuts a long response body at 1 KiB and counts the bytes left out
 errors066 | A 429 response becomes a too-many-requests error that is a client error
@@ -1530,6 +1546,8 @@ auth055 | A network failure during a token request reaches the caller unchanged.
 auth056 | An expires_in value is honoured only as a decimal number, with padding allowed; any other value marks the token as stale.
 auth057 | A refresh attempt that is rejected, unreachable or returns a malformed response falls back to the original grant.
 auth058 | A request that needs a new token uses the refresh grant first when a refresh token is held.
+auth059 | The generic Basic, Bearer and API key authenticators read an absent credential from its environment variable, and one found nowhere fails at construction with Missing the credential and the name of the variable | multi
+auth060 | The generic OAuth 2 authenticators read an absent client id, client secret, user name or password from its environment variable, and one found nowhere fails at construction with Missing the credential and the name of the variable | multi
 config026 | A configuration built through the builder entry point returns the base URL that was set on the builder.
 errors085 | A carriage return, line feed or other control character in an error's response body appears escaped in the rendered message, never as a raw line break.
 errors086 | The rendered message truncates a response body only when it exceeds 1 KiB, a body of exactly that size is shown whole, and the full body stays available on the error.
@@ -1730,7 +1748,7 @@ misc181 | Content placed in a header is sent exactly as serialised, with no perc
 misc182 | Removing a header matches its name without regard to letter case, so every spelling of that name is removed.
 misc183 | Closing a client whose credentials hold nothing that needs releasing succeeds.
 misc184 | Closing a client returns without waiting for a request that is still running and does not cancel it; only that request's own cancellation handle aborts it.
-misc185 | Stopping a token manager a second time is a no-op, and any token request after stop fails with a typed error and a fixed message.
+misc185 | Stopping a token manager a second time is a no-op, and any token request after stop fails with the OAuth2 token error and the message The token manager has been stopped.
 misc186 | Supplying a non-connection value as the HTTP connection, or combining a ready-made connection with a CA bundle setting, is rejected when the options are built.
 misc187 | A client built without a host or token takes each from the environment when it is not passed explicitly.
 misc188 | A client reports itself as closed only after close has been called on it.
@@ -1869,7 +1887,7 @@ redirects054 | A redirect chain that runs past the timeout budget fails with a t
 redirects055 | A redirect whose target uses a scheme other than http or https is refused with an error.
 redirects056 | A request that opts out of transport default headers, whether on the no-redirect path or as a token request, sends none of them, and the next normal request sends them again.
 results007 | A result returns the payload data, the raw body and the response headers exactly as they were supplied, all together.
-retries045 | A streamed request body is sent only once: after a 401 that invalidates the token, the request is not replayed.
+retries045 | A streamed request body is sent only once: after a 401 the request is not replayed, and the refused token is still dropped, so the next call obtains a new one
 retries046 | A request body is resent unchanged when a 307 redirect keeps the same scheme.
 retries047 | All attempts and their backoff or Retry-After waits together stay within the timeout the caller set, and a wait that would overrun it is not taken.
 retries048 | The default client retries a 503 response over a real connection and returns the later success.
@@ -2865,6 +2883,7 @@ langpython209 | A cookie value is fully percent-encoded on the wire.
 langpython216 | Python accepts a value outside the declared constraints at decode (D210).
 langpython217 | A canonical uuid given as a string to a uuid parameter is written in lower case.
 langpython218 | A refused token is dropped on a worker thread, so the event loop never waits for a token request of another call
+langpython219 | A custom authenticator receives the scopes of an operation through the public with_scopes method
 langruby001 | The generated YARD documentation shows operation prose without literal escape sequences
 langruby002 | The generated YARD options documentation shows prose without literal escape sequences
 langruby003 | A generated server class built from enum-valued variables resolves its URL from those values
@@ -3173,6 +3192,7 @@ langelixir093 | A UUID whose segments have the wrong lengths is rejected on deco
 langelixir094 | An object none of whose keys a variant of a union knows is refused
 langelixir095 | Closing an SSE stream frees its table and ends a read that is in progress
 langelixir096 | A call on the token manager waits as long as the token request in flight takes instead of exiting after five seconds
+langelixir097 | A chained hook that fails by a throw or an exit reports the tuple {:throw, value} or {:exit, reason} to the observers already started
 langcsharp070 | Null server variable overrides are refused when the url is built
 langcsharp071 | A oneOf without a discriminator throws when no member matches
 langcsharp072 | A token provider also serves the synchronous header getter
