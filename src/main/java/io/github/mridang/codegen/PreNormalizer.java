@@ -7,7 +7,6 @@ import io.swagger.v3.oas.models.PathItem;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
-import org.openapitools.codegen.OpenAPINormalizer;
 
 /**
  * The stock normaliser with {@link SpecPreChecks} run first, so the checks see the document
