@@ -5827,4 +5827,18 @@ class AbstractBetterCodegenTest {
         map.setModel(model);
         return map;
     }
+
+    @Test
+    @DisplayName("a side file gets documentation views without walking the error types of the document")
+    void theErrorTypesAreNotWalkedForDocumentation() {
+        final Map<String, Object> example = new java.util.HashMap<>(Map.of("value", "{}"));
+        final Map<String, Object> error = new java.util.HashMap<>(Map.of("className", "NotFoundError", "value", "x"));
+        final List<Map<String, Object>> errors = List.of(error);
+        final Map<String, Object> context =
+                new java.util.HashMap<>(Map.of("examples", List.of(example), "errorSchemas", errors));
+        codegen("java").attachDocViews(context);
+        assertTrue(example.containsKey("decidedDoc"));
+        assertEquals(false, error.containsKey("decidedDoc"));
+        assertTrue(context.get("errorSchemas") == errors);
+    }
 }

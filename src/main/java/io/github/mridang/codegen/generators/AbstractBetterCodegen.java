@@ -6107,7 +6107,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         d.putAll(decidedErrors.add(op));
         final List<Map<String, Object>> schemas = decidedErrors.schemas();
-        additionalProperties.put("errorSchemas", schemas);
+        additionalProperties.put(ERROR_SCHEMAS, schemas);
         additionalProperties.put("hasErrorSchemas", !schemas.isEmpty());
     }
 
@@ -9318,6 +9318,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Attaches the documentation views to the data of a side file. The error types of the document are left
+     * out: they carry names and statuses only, never documentation text, and a large document has thousands
+     * of them, which every side file would walk again.
+     *
+     * @param context the values the template is rendered with
+     */
+    void attachDocViews(final Map<String, Object> context) {
+        final Object errorSchemas = context.remove(ERROR_SCHEMAS);
+        DecidedViews.docs(context, this::docProseText, this::docBlockText);
+        if (errorSchemas != null) {
+            context.put(ERROR_SCHEMAS, errorSchemas);
+        }
+    }
+
+    /** The key of the error types of the document in the template data. */
+    private static final String ERROR_SCHEMAS = "errorSchemas";
+
+    /**
      * Renders a Mustache template from the embedded template directory
      * with the given context map. Used for programmatic per-operation
      * file generation (e.g. Options classes) where the standard
@@ -9327,7 +9345,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (Map.Entry<String, Object> entry : additionalProperties.entrySet()) {
             context.putIfAbsent(entry.getKey(), entry.getValue());
         }
-        DecidedViews.docs(context, this::docProseText, this::docBlockText);
+        attachDocViews(context);
         final String templatePath = embeddedTemplateDir + "/" + templateName;
         try {
             Template template = compiledOptionsTemplates.get(templatePath);
