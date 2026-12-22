@@ -53,7 +53,7 @@ public sealed class Configuration
     /// Creates a new Configuration with the specified values.
     /// </summary>
     public Configuration(
-        string baseUrl = "{{{basePath}}}",
+        string baseUrl = "{{{basePathLiteral}}}",
         Dictionary<string, string>? defaultHeaders = null,
         ICallHook? callHook = null,
         bool validateConstraints = false
@@ -101,7 +101,7 @@ public sealed class Configuration
 /// </summary>
 public sealed class ConfigurationBuilder
 {
-    private string _baseUrl = "{{{basePath}}}";
+    private string _baseUrl = "{{{basePathLiteral}}}";
     private readonly Dictionary<string, string> _defaultHeaders = [];
     private ICallHook? _callHook;
     private bool _validateConstraints;

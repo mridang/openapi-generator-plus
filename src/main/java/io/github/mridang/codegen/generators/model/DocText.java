@@ -209,6 +209,26 @@ public final class DocText {
         public abstract String apply(String value);
     }
 
+    /**
+     * Free text on one line of a Markdown document: line breaks fold and an opening angle bracket is escaped,
+     * because Markdown reads {@code <word>} as an HTML tag and drops it from the page.
+     *
+     * @param text the raw text, or {@code null}, which is empty
+     */
+    public static String markdownLine(@Nullable String text) {
+        return text == null ? "" : text.replaceAll("\\s+", " ").trim().replace("<", "\\<");
+    }
+
+    /**
+     * Text inside a double-quoted XML attribute, where a CDATA section cannot stand: the characters XML
+     * reserves there become numeric references, the one form the generated sources allow.
+     *
+     * @param text the raw text, or {@code null}, which is empty
+     */
+    public static String xmlAttribute(@Nullable String text) {
+        return text == null ? "" : text.replace("&", "&#38;").replace("<", "&#60;").replace("\"", "&#34;");
+    }
+
     private static final Pattern BRACED_WORD = Pattern.compile("\\S*[{}]\\S*");
 
     /**

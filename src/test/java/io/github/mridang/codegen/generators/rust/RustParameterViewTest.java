@@ -183,7 +183,7 @@ class RustParameterViewTest {
         parameter.vendorExtensions.put("partContentType", "image/png");
         parameter.vendorExtensions.put("partHeaders", List.of(
                 Map.of("name", "X-A", "value", "1"), Map.of("name", "X&B", "value", "two")));
-        assertEquals(", Some(\"image/png\"), &[(\"X-A\", r#\"1\"#), (\"X&amp;B\", r#\"two\"#)])",
+        assertEquals(", Some(\"image/png\"), &[(\"X-A\", r#\"1\"#), (\"X&B\", r#\"two\"#)])",
                 view().partTail());
     }
 
@@ -357,5 +357,11 @@ class RustParameterViewTest {
         assertEquals(
                 "Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(&opts.session)?))",
                 view().requiredCookieValueArgument());
+    }
+
+    @Test
+    void aHeaderValueThatWouldCloseTheRawLiteralIsEscaped() {
+        assertEquals("r#\"a\"b\"#", RustParameterView.rawLiteral("a\"b"));
+        assertEquals("\"a\\\"#b\"", RustParameterView.rawLiteral("a\"#b"));
     }
 }

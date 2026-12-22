@@ -61,12 +61,16 @@ public struct Shape: Codable, @unchecked Sendable {
     let data = try container.decode(AnyCodable.self)
 
     struct DiscriminatorHelper: Decodable {
-      let shapeType: String
+      let value: String
+
+      enum CodingKeys: String, CodingKey {
+        case value = "shapeType"
+      }
     }
     let rawData = try ObjectSerializer.encodeToData(data)
     let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
 
-    switch disc.shapeType {
+    switch disc.value {
     case "Circle":
       let v = try ObjectSerializer.decodeFromData(rawData, as: Circle.self)
       self._value = v
@@ -79,7 +83,7 @@ public struct Shape: Codable, @unchecked Sendable {
       throw DecodingError.dataCorrupted(
         DecodingError.Context(
           codingPath: decoder.codingPath,
-          debugDescription: "Unknown discriminator value: \(disc.shapeType)"
+          debugDescription: "Unknown discriminator value: \(disc.value)"
         )
       )
     }

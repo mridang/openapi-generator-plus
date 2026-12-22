@@ -26,15 +26,12 @@ final class NodeModelBlocks {
     static final String KEY = "nodeView";
 
     private final DocText doc;
-    private final UnaryOperator<String> escape;
 
     /**
      * @param doc the doc comment rules of the language
-     * @param escape how a value is escaped where it is printed raw inside a comment
      */
-    NodeModelBlocks(DocText doc, UnaryOperator<String> escape) {
+    NodeModelBlocks(DocText doc) {
         this.doc = doc;
-        this.escape = escape;
     }
 
     private static List<Boolean> when(boolean value) {
@@ -169,7 +166,7 @@ final class NodeModelBlocks {
         comment.put("gapBlocks", when(description != null && (deprecated || docs != null)));
         comment.put("deprecatedBlocks", when(deprecated));
         comment.put("links", docs == null ? List.of() : List.of(Map.of(
-                "url", escape.apply(text(docs.get("url"))),
+                "url", doc.line(text(docs.get("url"))),
                 "descriptionLine", doc.line(text(docs.get("description"))))));
         return List.of(comment);
     }
@@ -221,7 +218,7 @@ final class NodeModelBlocks {
         discriminator.put("defaults", OptionalBlock.isSet(fallback) ? List.of(text(fallback)) : List.of());
         final List<Map<String, Object>> mapping = new ArrayList<>();
         for (final DecidedModel.Mapping entry : decided.allMapping()) {
-            mapping.add(Map.of("value", text(entry.value()), "typeName", text(entry.typeName()),
+            mapping.add(Map.of("valueLiteral", entry.valueLiteral(), "typeName", text(entry.typeName()),
                     "separator", entry.last() ? "" : ","));
         }
         discriminator.put("mapping", mapping);

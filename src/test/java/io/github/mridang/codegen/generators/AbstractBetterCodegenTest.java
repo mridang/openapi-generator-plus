@@ -256,6 +256,43 @@ class AbstractBetterCodegenTest {
         rows.add(List.of("node", "o'clock", "o\\'clock", "o'clock", "o\\'clock"));
         rows.add(List.of("python", "o'clock", "o\\'clock", "o'clock", "o\\'clock"));
         rows.add(List.of("python", "a\nb", "a\\nb", "a\\nb", "a\\nb"));
+        // Every language: a tab, both quotes, and a control character without a short escape (#594).
+        rows.add(List.of("java", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("java", "'\"", "'\\\"", "'\\\"", "\\'\""));
+        rows.add(List.of("java", "a\u0001", "a\\u0001", "a\\u0001", "a\\u0001"));
+        rows.add(List.of("kotlin", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("kotlin", "'\"", "'\\\"", "'\\\"", "\\'\""));
+        rows.add(List.of("kotlin", "a\u0001", "a\\u0001", "a\\u0001", "a\\u0001"));
+        rows.add(List.of("csharp", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("csharp", "'\"", "'\\\"", "'\\\"", "\\'\""));
+        rows.add(List.of("csharp", "a\u0001", "a\\u0001", "a\\u0001", "a\\u0001"));
+        rows.add(List.of("php", "a\tb", "a\tb", "a\\tb", "a\tb"));
+        rows.add(List.of("php", "'\"", "\\'\"", "'\\\"", "\\'\""));
+        rows.add(List.of("php", "a\u0001", "a\u0001", "a\\x01", "a\u0001"));
+        rows.add(List.of("python", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("python", "'\"", "\\'\"", "'\\\"", "\\'\""));
+        rows.add(List.of("python", "a\u0001", "a\\u0001", "a\\u0001", "a\\u0001"));
+        rows.add(List.of("ruby", "a\tb", "a\tb", "a\\tb", "a\tb"));
+        rows.add(List.of("ruby", "'\"", "\\'\"", "'\\\"", "\\'\""));
+        rows.add(List.of("ruby", "a\u0001", "a\u0001", "a\\u0001", "a\u0001"));
+        rows.add(List.of("node", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("node", "'\"", "\\'\"", "'\\\"", "\\'\""));
+        rows.add(List.of("node", "a\u0001", "a\u0001", "a\u0001", "a\u0001"));
+        rows.add(List.of("dart", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("dart", "'\"", "\\'\"", "'\\\"", "\\'\""));
+        rows.add(List.of("dart", "a\u0001", "a\u0001", "a\u0001", "a\u0001"));
+        rows.add(List.of("go", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("go", "'\"", "'\\\"", "'\\\"", "\\'\""));
+        rows.add(List.of("go", "a\u0001", "a\\x01", "a\\x01", "a\\x01"));
+        rows.add(List.of("rust", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("rust", "'\"", "'\\\"", "'\\\"", "\\'\""));
+        rows.add(List.of("rust", "a\u0001", "a\\u{0001}", "a\\u{0001}", "a\\u{0001}"));
+        rows.add(List.of("swift", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("swift", "'\"", "'\\\"", "'\\\"", "\\'\""));
+        rows.add(List.of("swift", "a\u0001", "a\\u{0001}", "a\\u{0001}", "a\\u{0001}"));
+        rows.add(List.of("elixir", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("elixir", "'\"", "'\\\"", "'\\\"", "\\'\""));
+        rows.add(List.of("elixir", "a\u0001", "a\u0001", "a\u0001", "a\u0001"));
         return rows;
     }
 
@@ -4005,9 +4042,12 @@ class AbstractBetterCodegenTest {
    * precede it on that line.
    */
   @Test
-  @DisplayName("no template prints a raw baseName inside a string literal")
+  @DisplayName("no template prints a raw text of the specification inside a string literal")
   void noRawWireNameInsideAStringLiteral() throws IOException {
-    final Pattern rawTag = Pattern.compile("\\{\\{\\{?baseName\\}?\\}\\}|<%baseName%>");
+    final Pattern rawTag = Pattern.compile("\\{\\{\\{?(?:baseName|(?:[\\w.]+\\.)?(?:wireName|varName|varDefault|serverUrl|basePath"
+        + "|discriminator|discriminatorName|discriminatorProperty|discriminatorValue|typeProperty|tagKey))\\}?\\}\\}|<%baseName%>");
+    /* A url or a path is specification text in the api files; elsewhere the names are links and imports. */
+    final Pattern rawApiTag = Pattern.compile("\\{\\{\\{?(?:path|url)\\}?\\}\\}");
     final Pattern mustacheTag = Pattern.compile("\\{\\{[^{}]*\\}\\}|<%[^%]*%>");
     final List<String> raw = new ArrayList<>();
     try (Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
@@ -4018,7 +4058,8 @@ class AbstractBetterCodegenTest {
           if (isCommentLine(stripped)) {
             continue;
           }
-          final Matcher m = rawTag.matcher(lines.get(i));
+          final boolean api = file.getName(file.getNameCount() - 2).endsWith("api") && !stripped.startsWith("///");
+          final Matcher m = (api ? Pattern.compile(rawTag + "|" + rawApiTag) : rawTag).matcher(lines.get(i));
           while (m.find()) {
             final String before = mustacheTag.matcher(lines.get(i).substring(0, m.start())).replaceAll("");
             final long doubles = before.chars().filter(c -> c == '"').count();
@@ -4030,7 +4071,80 @@ class AbstractBetterCodegenTest {
         }
       }
     }
-    assertTrue(raw.isEmpty(), "raw baseName inside a string literal, use vendorExtensions.wireLiteral: " + raw);
+    assertTrue(raw.isEmpty(), "raw text inside a string literal, print the literal beside it (wireLiteral, opUrlTemplate, urlLiteral): " + raw);
+  }
+
+  @Test
+  @DisplayName("a manifest value is escaped as a JSON string, whatever the language")
+  void jsonEscapingKeepsAManifestValueValid() {
+    assertEquals("a\\\"b\\\\c\\nd", AbstractBetterCodegen.jsonStringBody("a\"b\\c\nd"));
+    assertEquals("\\u0001", AbstractBetterCodegen.jsonStringBody("\u0001"));
+    assertEquals("\"a\\tb\"", AbstractBetterCodegen.toDoubleQuotedLiteral("a\tb"));
+  }
+
+  /**
+   * The rule for the inside of a string literal is the descriptor's ({@code ModelDescriptor.stringBody}), so
+   * no language package may escape a backslash itself: a copy of the rule drifts from the other literals of
+   * the same SDK (#594).
+   */
+  @Test
+  @DisplayName("no language package escapes a string literal beside the descriptor")
+  void noEscapeRuleBesideTheDescriptor() throws IOException {
+    final Pattern copy = Pattern.compile("(?:replace\\(\"\\\\\\\\\",\\s*|append\\()\"\\\\{4}\"\\)");
+    final List<String> copies = new ArrayList<>();
+    for (final String language : CODEGENS.keySet()) {
+      final Path sources = Path.of("src/main/java/io/github/mridang/codegen/generators").resolve(language);
+      assertTrue(Files.isDirectory(sources), sources.toString());
+      try (Stream<Path> files = Files.walk(sources)) {
+        for (final Path file : files.filter(f -> f.toString().endsWith(".java")).sorted().collect(Collectors.toList())) {
+          final Matcher m = copy.matcher(Files.readString(file, StandardCharsets.UTF_8));
+          while (m.find()) {
+            copies.add(file + ": " + m.group());
+          }
+        }
+      }
+    }
+    assertTrue(copies.isEmpty(), "use ModelDescriptor.stringBody or stringLiteral instead: " + copies);
+  }
+
+  /**
+   * HTML escaping is the rule of no place an SDK prints: a literal takes the descriptor's rule, documentation the
+   * doc text and a manifest the escaper of its format (D41, #596).
+   */
+  @Test
+  @DisplayName("no generator class escapes a text as HTML")
+  void noGeneratorClassEscapesHtml() throws IOException {
+    final List<String> uses = new ArrayList<>();
+    try (Stream<Path> files = Files.walk(Path.of("src/main/java/io/github/mridang/codegen/generators"))) {
+      for (final Path file : files.filter(f -> f.toString().endsWith(".java")).sorted().collect(Collectors.toList())) {
+        if (Files.readString(file, StandardCharsets.UTF_8).contains("Escapers")) {
+          uses.add(file.toString());
+        }
+      }
+    }
+    assertTrue(uses.isEmpty(), "use the literal, doc or manifest spelling instead of Escapers.HTML: " + uses);
+  }
+
+  /**
+   * The value serializer is told what a value is by {@code DecidedParameter.schemaTag}, one vocabulary for all
+   * twelve languages. A printed type as a string argument would make the runtime compare spellings again (#587);
+   * the only literal that names a type is the one Ruby decodes a union body as.
+   */
+  @Test
+  @DisplayName("no api template passes a printed type to the runtime as text")
+  void noPrintedTypeIsAStringArgument() throws IOException {
+    final Pattern quoted = Pattern.compile("([\"'])\\{\\{\\{?dataType\\}?\\}\\}\\1");
+    final List<String> typed = new ArrayList<>();
+    try (Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
+      for (final Path file : files.filter(f -> f.getName(f.getNameCount() - 2).endsWith("api")).sorted().collect(Collectors.toList())) {
+        for (final String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+          if (quoted.matcher(line).find() && !line.contains("encode_oneof_body")) {
+            typed.add(file + ": " + line.strip());
+          }
+        }
+      }
+    }
+    assertTrue(typed.isEmpty(), "print vendorExtensions.decided.schemaTag instead of the type: " + typed);
   }
 
   /** Whether a template line is a comment or a docstring, where a raw wire name is prose. */

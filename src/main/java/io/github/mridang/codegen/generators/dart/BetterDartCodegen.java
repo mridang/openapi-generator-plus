@@ -1261,7 +1261,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         out.put("dartDeepObjectReader", p.isArray ? "indexedObject" : "parameterObject");
         final String styledPath = decided.queryContent()
                 ? "encodePathSegment(serialize(" + p.paramName + "))"
-                : "serializeStyled(" + wire + ", " + path + ", 'path','" + Objects.toString(p.dataType, "")
+                : "serializeStyled(" + wire + ", " + path + ", 'path','" + DecidedParameter.schemaTagOf(p)
                         + "', '', '" + Objects.toString(p.style, "") + "', " + p.isExplode + ").toString()";
         out.put("dartPathExpression",
                 decided.pathAllowReserved() ? "allowReservedInPath(" + styledPath + ")" : styledPath);
@@ -1289,14 +1289,14 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     private static String styled(final CodegenParameter p, final String wire, final String value, final String in) {
-        return "serializeStyled(" + wire + ", " + value + ",'" + in + "', '" + Objects.toString(p.dataType, "")
+        return "serializeStyled(" + wire + ", " + value + ",'" + in + "', '" + DecidedParameter.schemaTagOf(p)
                 + "', '', '" + Objects.toString(p.style, "") + "', " + p.isExplode + ")";
     }
 
     private static String styledQuery(final CodegenParameter p, final DecidedParameter decided, final String wire,
             final String value) {
         return "maybeAllowReserved(serializeStyled(" + wire + ", " + value + ",'query', '"
-                + Objects.toString(p.dataType, "") + "', '" + Objects.toString(p.collectionFormat, "") + "', '"
+                + DecidedParameter.schemaTagOf(p) + "', '" + Objects.toString(p.collectionFormat, "") + "', '"
                 + Objects.toString(p.style, "") + "', " + p.isExplode + "), " + decided.allowReserved() + ")";
     }
 
@@ -1305,7 +1305,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         String written = value;
         if (decided.formStyled()) {
             written = "maybeAllowReserved(serializeStyled(" + wire + ", " + value + ", 'query', '"
-                    + Objects.toString(p.dataType, "") + "', '', '" + Objects.toString(p.style, "") + "', "
+                    + DecidedParameter.schemaTagOf(p) + "', '', '" + Objects.toString(p.style, "") + "', "
                     + p.isExplode + "), " + decided.formAllowReserved() + ")";
         } else if (decided.formAllowReserved()) {
             written = "maybeAllowReserved(" + value + ", true)";
@@ -1509,8 +1509,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION && claimFirstScheme("device", spec)) {
             final Map<String, Object> entry = new HashMap<>();
             entry.put("className", baseSchemeContext(spec).get("className"));
-            entry.put("deviceAuthorizationUrlLiteral", "'" + escapeDartString(java.util.Objects.toString(spec.authorizationUrl(), "")) + "'");
-            entry.put("tokenUrlLiteral", "'" + escapeDartString(java.util.Objects.toString(spec.tokenUrl(), "")) + "'");
+            entry.put("deviceAuthorizationUrlLiteral", "'" + DartModelDescriptor.DESCRIPTOR.stringBody(java.util.Objects.toString(spec.authorizationUrl(), "")) + "'");
+            entry.put("tokenUrlLiteral", "'" + DartModelDescriptor.DESCRIPTOR.stringBody(java.util.Objects.toString(spec.tokenUrl(), "")) + "'");
             entry.put("scopesLiteral", formatDartScopes(spec.scopes()));
             deviceSchemes.add(entry);
         }
@@ -1518,7 +1518,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         final Map<String, Object> ctx = baseSchemeContext(spec);
         final Object metadataUrl = ctx.get("oauth2MetadataUrl");
         if (metadataUrl != null) {
-            final String literal = "'" + escapeDartString(String.valueOf(metadataUrl)) + "'";
+            final String literal = "'" + DartModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(metadataUrl)) + "'";
             ctx.put("metadataUrlLiteral", literal);
             /* D190: authscheme700 reads the metadata URL of the first scheme that declares one. */
             if (claimFirstScheme("metadata_url", spec)) {
@@ -1717,7 +1717,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return super.addMustacheLambdas()
                 .put(
                         "dartString",
-                        (fragment, writer) -> writer.write(escapeDartString(fragment.execute())))
+                        (fragment, writer) -> writer.write(DartModelDescriptor.DESCRIPTOR.stringBody(fragment.execute())))
                 .put(
                         "dartDocLines",
                         (fragment, writer) -> writer.write(toDartDocLines(fragment.execute())));
@@ -1767,30 +1767,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     /** The words that name the test directory in the analysis options comment, empty when there are no tests. */
     static String testsScope(final boolean tests) {
         return tests ? " and test/" : "";
-    }
-
-    /** Escapes text for the inside of a single-quoted Dart string literal. */
-    static String escapeDartString(final String text) {
-        final StringBuilder sb = new StringBuilder(text.length());
-        for (int i = 0; i < text.length(); i++) {
-            final char c = text.charAt(i);
-            if (c == '\\') {
-                sb.append("\\\\");
-            } else if (c == '\'') {
-                sb.append("\\'");
-            } else if (c == '$') {
-                sb.append("\\$");
-            } else if (c == '\n') {
-                sb.append("\\n");
-            } else if (c == '\t') {
-                sb.append("\\t");
-            } else if (c == '\r') {
-                sb.append("\\r");
-            } else {
-                sb.append(c);
-            }
-        }
-        return sb.toString();
     }
 
     @Override
@@ -1920,11 +1896,5 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 .form("parameter", "*?", "%{type}? %{name}")
                 .form("pageArgument", "*", "%{name}")
                 .form("pageArgument", "options", "pageOptions");
-    }
-
-    /** A scope is written into a single-quoted Dart literal, where a dollar interpolates. */
-    @Override
-    protected String scopeStringLiteral(final String name) {
-        return name.replace("\\", "\\\\").replace("'", "\\'").replace("$", "\\$");
     }
 }

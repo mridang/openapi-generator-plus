@@ -289,15 +289,21 @@ class DartOperationViewTest {
 
   @Test
   void theOperationIdOnTheWireIsTheWrittenOneWhenThereIsOne() {
-    assertThat(view.operationIdLiteral()).isEqualTo("find");
+    final DecidedOperationView decided = new DecidedOperationView(op, keys::get)
+        .withLiteralSpelling(DartModelDescriptor.DESCRIPTOR::stringBody);
+    assertThat(decided.opIdLiteral()).isEqualTo("find");
     op.operationIdOriginal = "find-pet";
-    assertThat(view.operationIdLiteral()).isEqualTo("find-pet");
+    assertThat(decided.opIdLiteral()).isEqualTo("find-pet");
   }
 
   @Test
   void thePathIsEscaped() {
     op.path = "/pets/$id";
-    assertThat(view.urlTemplateLiteral()).isEqualTo(BetterDartCodegen.escapeDartString("/pets/$id"));
+    final DecidedOperationView decided = new DecidedOperationView(op, keys::get)
+        .withLiteralSpelling(DartModelDescriptor.DESCRIPTOR::stringBody);
+    assertThat(decided.opUrlTemplate()).isEqualTo("/pets/\\$id");
+    op.path = "/a\tb\"c";
+    assertThat(decided.opUrlTemplate()).isEqualTo("/a\\tb\"c");
   }
 
   @Test

@@ -8,7 +8,7 @@ final class KotlinSchemeArguments {
 
     static final SchemeArguments SUPER = SchemeArguments.builder()
             .literal(url -> KotlinModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(url)))
-            .keyLiteral(name -> "\"" + BetterKotlinCodegen.escapeKotlinString(name) + "\"")
+            .keyLiteral(name -> "\"" + KotlinModelDescriptor.DESCRIPTOR.stringBody(name) + "\"")
             .scopes(BetterKotlinCodegen::formatKotlinScopes)
             .credential(BetterKotlinCodegen::resolvedCredential)
             .env((field, names) -> "\"" + names.get(field) + "\"")

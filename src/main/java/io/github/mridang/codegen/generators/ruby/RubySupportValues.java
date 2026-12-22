@@ -11,6 +11,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
 
@@ -20,6 +22,8 @@ import org.openapitools.codegen.CodegenModel;
  * here.
  */
 final class RubySupportValues {
+
+    private static final Pattern PLAIN_WORD = Pattern.compile("[^\\s\\[\\]\\\\]+");
 
     private static final List<String> CHECK_KINDS = List.of("MinLength", "MaxLength", "Pattern", "Minimum", "Maximum",
             "ExclusiveMinimum", "ExclusiveMaximum", "MultipleOf", "MinItems", "MaxItems", "MinProperties",
@@ -53,7 +57,7 @@ final class RubySupportValues {
     }
 
     private static String quoted(@Nullable final Object value) {
-        return BetterRubyCodegen.escapeSingleQuoted(text(value));
+        return RubyModelDescriptor.DESCRIPTOR.stringBody(text(value));
     }
 
     private static String separator(final int index, final int size, final String between) {
@@ -62,11 +66,6 @@ final class RubySupportValues {
 
     private void flag(final String key, final String property) {
         data.put(key, when(isSet(read.apply(property))));
-    }
-
-    private void value(final String key, final String property) {
-        final Object value = read.apply(property);
-        data.put(key, OptionalBlock.of(isSet(value) ? value : null));
     }
 
     private void putGemspec() {
@@ -82,12 +81,14 @@ final class RubySupportValues {
         data.put("rubyAuthors", rows);
         final Object contact = read.apply("infoContactName");
         data.put("rubyFallbackAuthors",
-                OptionalBlock.of(listed ? null : text(isSet(contact) ? contact : read.apply("appNameBase"))));
-        value("rubyEmails", "infoContactEmail");
+                OptionalBlock.of(listed ? null : quoted(isSet(contact) ? contact : read.apply("appNameBase"))));
+        final Object email = read.apply("infoContactEmail");
+        data.put("rubyEmails", OptionalBlock.of(isSet(email) ? quoted(email) : null));
+        data.put("rubySummary", quoted(text(read.apply("appNameBase")) + " Ruby Gem"));
         final Object description = read.apply("appDescription");
         data.put("rubyDescriptionLines", List.of(isSet(description)
-                ? quoted(description)
-                : com.samskivert.mustache.Escapers.HTML.escape(text(read.apply("appNameBase"))) + " Ruby Gem"));
+                ? quoted(DocText.Unescape.SINGLE_QUOTED.apply(text(description)))
+                : quoted(text(read.apply("appNameBase")) + " Ruby Gem")));
         final boolean spdx = isSet(read.apply("licenseIsSpdx"));
         data.put("rubyLicense", spdx ? text(read.apply("licenseId")) : "Nonstandard");
         url("rubyHomepages", "homepageUrl");
@@ -176,6 +177,20 @@ final class RubySupportValues {
         return isSet(value) ? "'" + quoted(value) + "'" : "nil";
     }
 
+    /**
+     * The Ruby array of the words: the `%w[]` form when every word is plain, and quoted strings
+     * otherwise, because `%w[]` splits at white space, reads a backslash and ends at a closing bracket.
+     *
+     * @param words the words as the document writes them
+     * @return the array literal
+     */
+    static String wordArray(final List<String> words) {
+        if (words.stream().allMatch(word -> PLAIN_WORD.matcher(word).matches())) {
+            return "%w[" + String.join(" ", words) + "]";
+        }
+        return words.stream().map(word -> "'" + quoted(word) + "'").collect(Collectors.joining(", ", "[", "]"));
+    }
+
     private static Map<String, Object> variables(final List<?> variables) {
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (int i = 0; i < variables.size(); i++) {
@@ -189,7 +204,7 @@ final class RubySupportValues {
             for (final Object word : list(variable.get("varEnumValues"))) {
                 declared.add(text(word));
             }
-            row.put("enumLiteral", enumerated ? "%w[" + String.join(" ", declared) + "]" : "[]");
+            row.put("enumLiteral", enumerated ? wordArray(declared) : "[]");
             row.put("separator", separator(i, variables.size(), ","));
             rows.add(row);
         }

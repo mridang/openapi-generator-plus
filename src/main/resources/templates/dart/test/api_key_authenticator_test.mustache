@@ -7,7 +7,7 @@ void main() {
   group('ApiKeyAuthenticator', () {
     test('the API key query wrapper sends its key as the api key query parameter on the wire', tags: ['misc189'], () {
       final auth = ApiKeyAuthenticator(
-        host: '{{{basePath}}}',
+        host: '{{{basePathLiteral}}}',
         keyParamName: 'api_key',
         apiKey: 'abc123',
         location: ApiKeyLocation.query,
@@ -18,7 +18,7 @@ void main() {
 
     test('an explicit key wins over the environment', tags: ['serializationobject187'], () {
       final auth = ApiKeyAuthenticator(
-        host: '{{{basePath}}}',
+        host: '{{{basePathLiteral}}}',
         keyParamName: 'X-Api-Key',
         apiKey: 'explicit',
         location: ApiKeyLocation.header,
@@ -31,7 +31,7 @@ void main() {
     test('an API key is read from the environment when none is passed and a passed key wins', tags: ['authapikey021'], () {
       final environment = {ApiKeyAuthenticator.defaultEnvironmentVariable: 'fromenv'};
       final auth = ApiKeyAuthenticator(
-        host: '{{{basePath}}}',
+        host: '{{{basePathLiteral}}}',
         keyParamName: 'api_key',
         location: ApiKeyLocation.query,
         environment: environment,
@@ -42,7 +42,7 @@ void main() {
       expect(auth.queryParams(), equals({'api_key': 'fromenv'}));
 
       final explicit = ApiKeyAuthenticator(
-        host: '{{{basePath}}}',
+        host: '{{{basePathLiteral}}}',
         keyParamName: 'api_key',
         apiKey: 'explicit',
         location: ApiKeyLocation.query,
@@ -59,7 +59,7 @@ void main() {
       ]) {
         expect(
           () => ApiKeyAuthenticator(
-            host: '{{{basePath}}}',
+            host: '{{{basePathLiteral}}}',
             keyParamName: 'X-Api-Key',
             location: ApiKeyLocation.header,
             environment: environment,
@@ -72,7 +72,7 @@ void main() {
 
     test('an API key configured for one location is never sent at another location', tags: ['misc057'], () {
       final auth = ApiKeyAuthenticator(
-        host: '{{{basePath}}}',
+        host: '{{{basePathLiteral}}}',
         keyParamName: 'X-Api-Key',
         apiKey: 'abc123',
         location: ApiKeyLocation.header,
@@ -86,7 +86,7 @@ void main() {
     test('supplying both an API key and an API key provider is refused', tags: ['misc060'], () {
       expect(
         () => ApiKeyAuthenticator(
-          host: '{{{basePath}}}',
+          host: '{{{basePathLiteral}}}',
           keyParamName: 'X-Api-Key',
           apiKey: 'explicit',
           apiKeyProvider: () => 'b',
@@ -99,7 +99,7 @@ void main() {
     test('a key from a provider function is obtained again for each request', tags: ['auth005'], () {
       var calls = 0;
       final auth = ApiKeyAuthenticator(
-        host: '{{{basePath}}}',
+        host: '{{{basePathLiteral}}}',
         keyParamName: 'X-Api-Key',
         apiKeyProvider: () => 'key${++calls}',
         location: ApiKeyLocation.header,
@@ -109,7 +109,7 @@ void main() {
       expect(auth.authHeaders(), equals({'X-Api-Key': 'key2'}));
       expect(
         () => ApiKeyAuthenticator(
-          host: '{{{basePath}}}',
+          host: '{{{basePathLiteral}}}',
           keyParamName: 'X-Api-Key',
           apiKey: 'a',
           apiKeyProvider: () => 'b',
@@ -121,7 +121,7 @@ void main() {
 
     test('an API key in a header is sent under the header name the spec declares', tags: ['auth006'], () {
       final auth = ApiKeyAuthenticator(
-        host: '{{{basePath}}}',
+        host: '{{{basePathLiteral}}}',
         keyParamName: 'X-Api-Key',
         apiKey: 'abc123',
         location: ApiKeyLocation.header,
@@ -132,7 +132,7 @@ void main() {
 
     test('valid query key is exposed in query params', tags: ['authapikey015'], () {
       final auth = ApiKeyAuthenticator(
-        host: '{{{basePath}}}',
+        host: '{{{basePathLiteral}}}',
         keyParamName: 'api_key',
         apiKey: 'abc123',
         location: ApiKeyLocation.query,
@@ -146,7 +146,7 @@ void main() {
       // mangling that varies per HTTP lib.
       expect(
         () => ApiKeyAuthenticator(
-          host: '{{{basePath}}}',
+          host: '{{{basePathLiteral}}}',
           keyParamName: 'X-Api-Key',
           apiKey: 'abc\r\nInjected: yes',
           location: ApiKeyLocation.header,
@@ -155,7 +155,7 @@ void main() {
       );
       expect(
         () => ApiKeyAuthenticator(
-          host: '{{{basePath}}}',
+          host: '{{{basePathLiteral}}}',
           keyParamName: 'X-Api-Key',
           apiKey: 'kéy',
           location: ApiKeyLocation.header,
@@ -167,7 +167,7 @@ void main() {
     test('rejects a CR in a header API key value at construction', tags: ['authapikey018'], () {
       expect(
         () => ApiKeyAuthenticator(
-          host: '{{{basePath}}}',
+          host: '{{{basePathLiteral}}}',
           keyParamName: 'X-Api-Key',
           apiKey: 'abc\rdef',
           location: ApiKeyLocation.header,
@@ -178,7 +178,7 @@ void main() {
 
     test('QUERY location accepts a non ASCII key', tags: ['authapikey009'], () {
       final queryAuth = ApiKeyAuthenticator(
-        host: '{{{basePath}}}',
+        host: '{{{basePathLiteral}}}',
         keyParamName: 'api_key',
         apiKey: 'kéy',
         location: ApiKeyLocation.query,
@@ -190,7 +190,7 @@ void main() {
       // authenticator-secret-in-default-string-repr: the default toString()
       // must never expose the stored API key.
       final auth = ApiKeyAuthenticator(
-        host: '{{{basePath}}}',
+        host: '{{{basePathLiteral}}}',
         keyParamName: 'X-Api-Key',
         apiKey: 'abc123',
         location: ApiKeyLocation.header,
@@ -203,7 +203,7 @@ void main() {
   group('ApiKeyAuthenticator validation', () {
     ApiKeyAuthenticator build(String key, ApiKeyLocation location) =>
         ApiKeyAuthenticator(
-          host: '{{{basePath}}}',
+          host: '{{{basePathLiteral}}}',
           keyParamName: 'k',
           apiKey: key,
           location: location,
@@ -282,7 +282,7 @@ void main() {
 
     test('a value passed to a constructor takes precedence over the same environment variable', tags: ['auth041'], () {
       final auth = ApiKeyAuthenticator(
-        host: '{{{basePath}}}',
+        host: '{{{basePathLiteral}}}',
         keyParamName: 'api_key',
         apiKey: 'explicit',
         location: ApiKeyLocation.query,
@@ -295,7 +295,7 @@ void main() {
     test('an explicitly passed empty value is rejected by its own validation not the environment', tags: ['auth042'], () {
       expect(
         () => ApiKeyAuthenticator(
-          host: '{{{basePath}}}',
+          host: '{{{basePathLiteral}}}',
           keyParamName: 'api_key',
           apiKey: '',
           location: ApiKeyLocation.query,
@@ -375,7 +375,7 @@ void main() {
       expect(
         build('abc', ApiKeyLocation.cookie).toString(),
         equals(
-          'ApiKeyAuthenticator(host: {{{basePath}}}, keyParamName: k, apiKey: ***, location: cookie)',
+          'ApiKeyAuthenticator(host: {{{basePathLiteral}}}, keyParamName: k, apiKey: ***, location: cookie)',
         ),
       );
     });
@@ -384,13 +384,13 @@ void main() {
   group('ApiKeyAuthenticator scheme wrappers', () {
     final builders = <String, ApiKeyAuthenticator Function(String)>{
       'ApiKeyHeaderAuthenticator': (key) =>
-          ApiKeyHeaderAuthenticator(host: '{{{basePath}}}', apiKey: key),
+          ApiKeyHeaderAuthenticator(host: '{{{basePathLiteral}}}', apiKey: key),
       'InternalApiKeyAuthenticator': (key) =>
-          InternalApiKeyAuthenticator(host: '{{{basePath}}}', apiKey: key),
+          InternalApiKeyAuthenticator(host: '{{{basePathLiteral}}}', apiKey: key),
       'ApiKeyQueryAuthenticator': (key) =>
-          ApiKeyQueryAuthenticator(host: '{{{basePath}}}', apiKey: key),
+          ApiKeyQueryAuthenticator(host: '{{{basePathLiteral}}}', apiKey: key),
       'SessionCookieAuthenticator': (key) =>
-          SessionCookieAuthenticator(host: '{{{basePath}}}', apiKey: key),
+          SessionCookieAuthenticator(host: '{{{basePathLiteral}}}', apiKey: key),
     };
 
     test('generated scheme wrappers emit their key at their spec location', tags: ['authapikey007'], () {
@@ -506,7 +506,7 @@ void main() {
       builders.forEach((name, build) {
         final repr = build('abc123').toString();
 
-        expect(repr, startsWith('$name(host: {{{basePath}}}, keyParamName: '), reason: name);
+        expect(repr, startsWith('$name(host: {{{basePathLiteral}}}, keyParamName: '), reason: name);
         expect(repr, contains('apiKey: ***'), reason: name);
         expect(repr, isNot(contains('abc123')), reason: name);
       });
@@ -522,7 +522,7 @@ void main() {
 
     test('an API key authenticator does not leak its key in its default debug output', tags: ['authapikey026'], () {
       final auth = ApiKeyAuthenticator(
-        host: '{{{basePath}}}',
+        host: '{{{basePathLiteral}}}',
         keyParamName: 'X-Api-Key',
         apiKey: 'abc123',
         location: ApiKeyLocation.header,
@@ -537,7 +537,7 @@ void main() {
 
       try {
         ApiKeyAuthenticator(
-          host: '{{{basePath}}}',
+          host: '{{{basePathLiteral}}}',
           keyParamName: 'X-Api-Key',
           location: ApiKeyLocation.header,
           apiKey: secret,

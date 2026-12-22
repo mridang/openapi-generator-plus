@@ -103,8 +103,8 @@ class PythonModelViewTest {
 
     @Test
     void aModelWithoutADiscriminatorNamesNone() {
-        assertEquals("", objectModel().discriminatorName());
-        assertEquals("", view(new CodegenModel()).discriminatorName());
+        assertEquals(List.of(), objectModel().discriminatorValues());
+        assertEquals(List.of(), view(new CodegenModel()).discriminatorValues());
     }
 
     @Test
@@ -165,7 +165,8 @@ class PythonModelViewTest {
         final PythonModelView view = in("Thing", components);
         assertEquals(true, view.mappedUnions());
         assertEquals(false, view.validatedUnions());
-        assertEquals("kind", view.discriminatorName());
+        assertEquals(List.of("Dog", "cat"), view.discriminatorValues().stream()
+                .map(DecidedModel.Mapping::valueLiteral).collect(java.util.stream.Collectors.toList()));
     }
 
     @Test

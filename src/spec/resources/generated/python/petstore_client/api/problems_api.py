@@ -202,7 +202,7 @@ class ProblemsApi(BaseApi):
                     "fallbackId",
                     fallback_id,
                     "path",
-                    "StrictStr",
+                    "string",
                     None,
                     "simple",
                     False,
@@ -285,7 +285,7 @@ class ProblemsApi(BaseApi):
             "{" + "memberId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "memberId", member_id, "path", "StrictStr", None, "simple", False
+                    "memberId", member_id, "path", "string", None, "simple", False
                 )
             ),
         )
@@ -365,7 +365,7 @@ class ProblemsApi(BaseApi):
             "{" + "projectId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "projectId", project_id, "path", "StrictStr", None, "simple", False
+                    "projectId", project_id, "path", "string", None, "simple", False
                 )
             ),
         )
@@ -445,7 +445,7 @@ class ProblemsApi(BaseApi):
             "{" + "rangeId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "rangeId", range_id, "path", "StrictStr", None, "simple", False
+                    "rangeId", range_id, "path", "string", None, "simple", False
                 )
             ),
         )
@@ -528,7 +528,7 @@ class ProblemsApi(BaseApi):
                     "upstreamId",
                     upstream_id,
                     "path",
-                    "StrictStr",
+                    "string",
                     None,
                     "simple",
                     False,
@@ -613,7 +613,7 @@ class ProblemsApi(BaseApi):
             "{" + "lockId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "lockId", lock_id, "path", "StrictStr", None, "simple", False
+                    "lockId", lock_id, "path", "string", None, "simple", False
                 )
             ),
         )

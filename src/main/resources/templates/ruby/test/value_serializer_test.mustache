@@ -831,21 +831,21 @@ describe {{moduleName}}::ValueSerializer do
     # bhv: serialization044
     it 'a date time given for a date format parameter is written as its calendar date only' do
       value = DateTime.new(2024, 1, 15, 23, 59, 30)
-      result = {{moduleName}}::ValueSerializer.serialize_styled('born_on', value, :query, 'Date', nil, 'form', true)
+      result = {{moduleName}}::ValueSerializer.serialize_styled('born_on', value, :query, 'date', nil, 'form', true)
       _(result).must_equal('2024-01-15')
     end
 
     # bhv: serializationparam110
     it 'a date value is written as YYYY MM DD' do
       value = Time.new(2024, 1, 15, 23, 59, 30, '+00:00')
-      result = {{moduleName}}::ValueSerializer.serialize_styled('born_on', value, :path, 'Date', nil, 'simple', false)
+      result = {{moduleName}}::ValueSerializer.serialize_styled('born_on', value, :path, 'date', nil, 'simple', false)
       _(result).must_equal('2024-01-15')
     end
 
     # bhv: serializationparam120
     it 'an array of date values is written with each element as YYYY MM DD' do
       values = [DateTime.new(2024, 1, 15, 1, 2, 3), Date.new(2024, 2, 1)]
-      result = {{moduleName}}::ValueSerializer.serialize_styled('days', values, :path, 'Array<Date>', nil, 'simple', false)
+      result = {{moduleName}}::ValueSerializer.serialize_styled('days', values, :path, 'date[]', nil, 'simple', false)
       _(result).must_equal('2024-01-15,2024-02-01')
     end
 

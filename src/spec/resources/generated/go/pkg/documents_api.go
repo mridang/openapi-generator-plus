@@ -81,7 +81,7 @@ func (a *DocumentsApi) SearchDocumentsWithHTTPInfo(ctx context.Context, options 
 	queryParams := make(map[string]any)
 	if options != nil && options.ContentTypes != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("contentTypes", options.ContentTypes, "query", "[]string", "csv", "form", false)
+			styledValue, styledErr := serializeStyledChecked("contentTypes", options.ContentTypes, "query", "array", "csv", "form", false)
 			if styledErr != nil {
 				return nil, styledErr
 			}

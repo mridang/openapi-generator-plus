@@ -150,10 +150,9 @@ public final class SwiftFieldView {
     }
 
     static String equality(final String name, @javax.annotation.Nullable final Integer arity) {
-        final String escaped = com.samskivert.mustache.Escapers.HTML.escape(name);
         return arity == null
-                ? "lhs." + escaped + " == rhs." + escaped
-                : "ObjectSerializer.sameTuple" + arity + "(lhs." + escaped + ", rhs." + escaped + ")";
+                ? "lhs." + name + " == rhs." + name
+                : "ObjectSerializer.sameTuple" + arity + "(lhs." + name + ", rhs." + name + ")";
     }
 
     /** The member access of each element of the tuple the property holds, such as {@code .0}. */

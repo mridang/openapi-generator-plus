@@ -20,14 +20,14 @@ import Foundation
 /// ```
 public enum Servers {
 {{#swiftClient.servers}}
-    /// Server {{serverIndex}}: `{{serverUrl}}`{{#descriptions}}
+    /// Server {{serverIndex}}: `{{{serverUrl}}}`{{#descriptions}}
     ///
     /// {{{.}}}{{/descriptions}}
     public static let server{{serverIndex}} = ServerConfiguration(
         urlTemplate: {{{urlLiteral}}},
         description: {{{descriptionLiteral}}},
         variables: {{#variableBlocks}}[
-{{#variables}}            "{{{varName}}}": ServerVariable(
+{{#variables}}            "{{{varNameLiteral}}}": ServerVariable(
                 defaultValue: {{{defaultLiteral}}},
                 description: {{{descriptionLiteral}}},
                 enumValues: {{{varEnumValuesLiteral}}}

@@ -59,7 +59,7 @@
             },
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
             next = { page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} },
-            requestPath = "{{{vendorExtensions.kt.pathLiteral}}}",
+            requestPath = "{{{vendorExtensions.decided.opUrlTemplate}}}",
         )
 {{/vendorExtensions.kt.token}}
 {{#vendorExtensions.kt.id}}
@@ -71,7 +71,7 @@
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
             next = { page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} },
             hasMore = { page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}} },
-            requestPath = "{{{vendorExtensions.kt.pathLiteral}}}",
+            requestPath = "{{{vendorExtensions.decided.opUrlTemplate}}}",
         )
 {{/vendorExtensions.kt.id}}
 {{#vendorExtensions.kt.offset}}
@@ -84,7 +84,7 @@
 {{#vendorExtensions.kt.hasMore}}
             hasMore = { page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}} },
 {{/vendorExtensions.kt.hasMore}}
-            requestPath = "{{{vendorExtensions.kt.pathLiteral}}}",
+            requestPath = "{{{vendorExtensions.decided.opUrlTemplate}}}",
         )
 {{/vendorExtensions.kt.offset}}
 {{#vendorExtensions.kt.page}}
@@ -97,7 +97,7 @@
 {{#vendorExtensions.kt.hasMore}}
             hasMore = { page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}} },
 {{/vendorExtensions.kt.hasMore}}
-            requestPath = "{{{vendorExtensions.kt.pathLiteral}}}",
+            requestPath = "{{{vendorExtensions.decided.opUrlTemplate}}}",
         )
 {{/vendorExtensions.kt.page}}
 {{#vendorExtensions.kt.link}}
@@ -110,7 +110,7 @@
 {{#vendorExtensions.kt.itemsFromProperty}}
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
 {{/vendorExtensions.kt.itemsFromProperty}}
-            requestPath = "{{{vendorExtensions.kt.pathLiteral}}}",
+            requestPath = "{{{vendorExtensions.decided.opUrlTemplate}}}",
         )
 {{/vendorExtensions.kt.link}}
 {{#vendorExtensions.kt.nextUrl}}
@@ -119,7 +119,7 @@
             fetch = { pageUrl -> {{operationId}}Page({{#vendorExtensions.kt.signature}}{{argument.paramName}}, {{/vendorExtensions.kt.signature}}pageUrl{{{vendorExtensions.kt.contentTypeCallArgument}}}) },
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
             next = { page -> page.{{vendorExtensions.op.pagination.nextUrlPropertyName}}{{{vendorExtensions.kt.nextUrlSuffix}}} },
-            requestPath = "{{{vendorExtensions.kt.pathLiteral}}}",
+            requestPath = "{{{vendorExtensions.decided.opUrlTemplate}}}",
         )
 {{/vendorExtensions.kt.nextUrl}}
     }

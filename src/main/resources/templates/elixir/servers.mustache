@@ -28,7 +28,7 @@ defmodule {{moduleName}}.Servers do
       url_template: {{{urlLiteral}}},
       description: {{{exDescriptionText}}},
       variables: {{#exVariableMaps}}%{
-{{#serverVariables}}        "{{{varName}}}" => %{{moduleName}}.ServerVariable{
+{{#serverVariables}}        "{{{varNameLiteral}}}" => %{{moduleName}}.ServerVariable{
           default_value: {{{defaultLiteral}}},
           description: {{{exDescriptionText}}},
           enum_values: [{{#enumValues}}{{{literal}}}{{spacedComma}}{{/enumValues}}]
