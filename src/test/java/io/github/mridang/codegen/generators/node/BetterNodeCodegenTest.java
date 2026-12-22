@@ -695,7 +695,7 @@ class BetterNodeCodegenTest {
     }
 
     private static Path generateDateSpec(String name) throws IOException {
-        final Path out = Path.of("target", "node-date-spec", name).toAbsolutePath();
+        final Path out = Path.of("build", "node-date-spec", name).toAbsolutePath();
         final Path spec = Files.createTempFile("node-dates", ".yaml");
         Files.writeString(spec, DATE_SPEC, StandardCharsets.UTF_8);
         ProbeGenerator.generate(
@@ -785,7 +785,7 @@ class BetterNodeCodegenTest {
 
     @Test
     void aBinaryValueIsAUint8ArrayAndNoGeneratedSourceNamesBuffer() throws IOException {
-        final Path out = Path.of("target", "node-byte-spec", "bytes").toAbsolutePath();
+        final Path out = Path.of("build", "node-byte-spec", "bytes").toAbsolutePath();
         final Path spec = Files.createTempFile("node-bytes", ".yaml");
         Files.writeString(spec, BYTE_SPEC, StandardCharsets.UTF_8);
         ProbeGenerator.generate(
@@ -863,7 +863,7 @@ class BetterNodeCodegenTest {
 
     @Test
     void aModelArrayParameterImportsItsElementModelIntoTheOptionsFile() throws IOException {
-        final Path out = Path.of("target", "node-model-array-spec", "options").toAbsolutePath();
+        final Path out = Path.of("build", "node-model-array-spec", "options").toAbsolutePath();
         final Path spec = Files.createTempFile("node-model-array", ".yaml");
         Files.writeString(spec, MODEL_ARRAY_SPEC, StandardCharsets.UTF_8);
         ProbeGenerator.generate(
@@ -875,7 +875,7 @@ class BetterNodeCodegenTest {
 
     @Test
     void aNullStartCursorOfAPagedOperationIsReadAsNoCursor() throws IOException {
-        final Path out = Path.of("target", "node-paginator-spec", "null-cursor").toAbsolutePath();
+        final Path out = Path.of("build", "node-paginator-spec", "null-cursor").toAbsolutePath();
         final Path spec = Files.createTempFile("node-paginator", ".yaml");
         Files.writeString(spec, MODEL_ARRAY_SPEC, StandardCharsets.UTF_8);
         ProbeGenerator.generate(
@@ -909,7 +909,7 @@ class BetterNodeCodegenTest {
 
     @Test
     void aFieldRenamedForItsNameReadsTheRenamedFieldInItsDefaultAndInEquals() throws IOException {
-        final Path out = Path.of("target", "node-renamed-field-spec", "renamed").toAbsolutePath();
+        final Path out = Path.of("build", "node-renamed-field-spec", "renamed").toAbsolutePath();
         final Path spec = Files.createTempFile("node-renamed-field", ".yaml");
         Files.writeString(spec, RENAMED_FIELD_SPEC, StandardCharsets.UTF_8);
         ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true", "npmName", "renamed-client"), out,
@@ -953,7 +953,7 @@ class BetterNodeCodegenTest {
                                               """;
 
     private static Path generateSchemeSpec(String name, Map<String, Object> extra) throws IOException {
-        final Path out = Path.of("target", "node-scheme-spec", name).toAbsolutePath();
+        final Path out = Path.of("build", "node-scheme-spec", name).toAbsolutePath();
         final Path spec = Files.createTempFile("node-schemes", ".yaml");
         Files.writeString(spec, SCHEME_SPEC, StandardCharsets.UTF_8);
         final Map<String, Object> options = new HashMap<>(Map.of("skipFormatter", "true"));
@@ -1194,7 +1194,7 @@ class BetterNodeCodegenTest {
     }
 
     private static String healthApi(String name, String spec) throws IOException {
-        final Path out = Path.of("target", "node-object-serializer-import", name).toAbsolutePath();
+        final Path out = Path.of("build", "node-object-serializer-import", name).toAbsolutePath();
         final Path file = Files.createTempFile("node-import", ".yaml");
         Files.writeString(file, spec, StandardCharsets.UTF_8);
         ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, file.toString());
@@ -1234,7 +1234,7 @@ class BetterNodeCodegenTest {
     /** A mapping key with a hyphen is quoted, so the emitted object literal stays valid TypeScript. */
     @Test
     void aDiscriminatorMappingKeyWithAHyphenIsQuoted() throws IOException {
-        final Path out = Path.of("target", "node-mapping-key-quoted").toAbsolutePath();
+        final Path out = Path.of("build", "node-mapping-key-quoted").toAbsolutePath();
         final Path file = Files.createTempFile("node-mapping", ".yaml");
         Files.writeString(file, HYPHENATED_MAPPING_SPEC, StandardCharsets.UTF_8);
         ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, file.toString());
@@ -1552,7 +1552,7 @@ class BetterNodeCodegenTest {
                                       allOf: [{$ref: '#/components/schemas/Mixed'}]
                                       default: plain
                             """;
-        final Path out = Path.of("target", "node-alias-union-default").toAbsolutePath();
+        final Path out = Path.of("build", "node-alias-union-default").toAbsolutePath();
         final Path file = Files.createTempFile("node-alias-default", ".yaml");
         Files.writeString(file, spec, StandardCharsets.UTF_8);
         ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, file.toString());
@@ -1597,7 +1597,7 @@ class BetterNodeCodegenTest {
                                               """;
 
     private static Path generateParcel(final String name) throws IOException {
-        final Path out = Path.of("target", name).toAbsolutePath();
+        final Path out = Path.of("build", name).toAbsolutePath();
         final Path file = Files.createTempFile("node-parcel", ".yaml");
         Files.writeString(file, PARCEL_SPEC, StandardCharsets.UTF_8);
         ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, file.toString());

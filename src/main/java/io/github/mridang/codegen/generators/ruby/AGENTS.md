@@ -324,8 +324,8 @@ Rule: every API group has an interface and the client has one where the language
 ## Verify
 
 - `etc/ci-local.sh check Ruby` (add `--quick` on a clean tree for the main session)
-- `mvn verify -Dgroups=ruby` for the language end to end
-- Regenerate the golden: `mvn test -Dtest='Generate*ClientTest,FixtureVocabularyLeakTest' -DforkCount=0 -Djacoco.skip=true -DfailIfNoTests=false`, then commit all twelve goldens current
+- `./gradlew verify -Pgroups=ruby` for the language end to end
+- Regenerate the golden: `./gradlew test --tests 'Generate*ClientTest' --tests FixtureVocabularyLeakTest`, then commit all twelve goldens current
 - Inside a generated tree: `bundle exec rake test`, `bundle exec rubocop`, `bundle exec steep check`, `bundle exec yard doc --fail-on-warning`
 
 ### Batch 5 fixes

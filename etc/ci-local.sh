@@ -2,7 +2,7 @@
 # The single definition of "green": CI runs exactly these steps, and a commit or push is
 # allowed only after they pass locally on that commit.
 #
-#   etc/ci-local.sh mvn <args>        run maven with the project JDK (any checkout or worktree)
+#   etc/ci-local.sh gradle <args>     run the Gradle wrapper with the project JDK (any checkout or worktree)
 #   etc/ci-local.sh java <args>       run java with the project JDK 25 (for the benchmark runner)
 #   etc/ci-local.sh check [Lang ...]  spotless, spotbugs, unit tests, the integration specs
 #                                     (all, or only the given spec prefixes such as Go Ruby),
@@ -13,31 +13,28 @@
 #   etc/ci-local.sh green [sha]       exit 0 if the commit (default HEAD) passed a full check
 #
 # Output of each step is saved under ${TMPDIR:-/tmp}/ci-local-<sha>/ and only a summary is
-# printed, so callers never pipe or tail maven output.
+# printed, so callers never pipe or tail Gradle output.
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"
 marks="$(git rev-parse --git-common-dir)/parity-green"
 
-resolve_maven() {
-  if command -v mvn > /dev/null 2>&1 && java -version 2>&1 | grep -q '"25'; then
-    m=mvn
+resolve_jdk() {
+  if "${JAVA_HOME:+$JAVA_HOME/bin/}java" -version 2>&1 | grep -q '"25'; then
+    [ -z "${JAVA_HOME:-}" ] || export PATH="$JAVA_HOME/bin:$PATH"
     return
   fi
-  local jdk="" mvn="" d
-  for d in /nix/store/*-zulu-ca-jdk-25*/Library/Java/JavaVirtualMachines/*/Contents/Home /nix/store/*-zulu-ca-jdk-25*/lib/openjdk; do
+  local jdk="" d
+  for d in /nix/store/*-zulu-ca-jdk-25*/Library/Java/JavaVirtualMachines/*/Contents/Home /nix/store/*-zulu-ca-jdk-25*/lib/openjdk \
+    /nix/store/*-openjdk-25*/lib/openjdk; do
     [ -x "$d/bin/java" ] && jdk="$d"
   done
-  for d in /nix/store/*-maven-3.9.*/bin/mvn; do
-    [ -x "$d" ] && mvn="$d"
-  done
-  if [ -z "$jdk" ] || [ -z "$mvn" ]; then
-    echo "ci-local: no JDK 25 and maven found (PATH or /nix/store)" >&2
+  if [ -z "$jdk" ]; then
+    echo "ci-local: no JDK 25 found (JAVA_HOME, PATH or /nix/store)" >&2
     exit 2
   fi
   export JAVA_HOME="$jdk"
   export PATH="$jdk/bin:$PATH"
-  m="$mvn"
 }
 
 run_step() {
@@ -47,8 +44,8 @@ run_step() {
     echo "ok    $name"
   else
     echo "FAIL  $name  (see $out/$name.txt)"
-    grep -aE '<<< FAIL|ERROR\]|Tests run:.*(Fail|Err)[a-z]*: [1-9]' "$out/$name.txt" | head -20 || true
-    for d in "$root"/target/test-reports/*/; do
+    grep -aE ' FAILED$|error: |tests completed, .* failed|^> ' "$out/$name.txt" | head -20 || true
+    for d in "$root"/build/test-reports/*/; do
       [ -d "$d" ] && [ -n "$(find "$d" -name '*.xml' -mmin -90 | head -1)" ] \
         && (cd "$root" && python3 etc/test-failures.py "$(basename "$d")" | head -24) || true
     done
@@ -59,12 +56,12 @@ run_step() {
 cmd="${1:-check}"
 shift || true
 case "$cmd" in
-  mvn)
-    resolve_maven
-    cd "$root" && exec "$m" "$@"
+  gradle)
+    resolve_jdk
+    cd "$root" && exec ./gradlew "$@"
     ;;
   java)
-    resolve_maven
+    resolve_jdk
     exec java "$@"
     ;;
   green)
@@ -72,7 +69,7 @@ case "$cmd" in
     [ -f "$marks/$sha" ]
     ;;
   check)
-    resolve_maven
+    resolve_jdk
     cd "$root"
     # Leaked mock-server containers and networks from earlier runs exhaust Docker's address
     # pools and make the next run fail to start its containers; sweep them first.
@@ -100,14 +97,14 @@ case "$cmd" in
       quick=1
       shift
     fi
-    run_step spotless "$m" -B spotless:check
-    run_step spotbugs "$m" -B compile spotbugs:check
+    run_step spotless ./gradlew spotlessCheck
+    run_step spotbugs ./gradlew spotbugsMain
     # The oracle the refactor loop trusts (etc/benchmarks/README.md) is tested on every check.
     run_step snapshot-diff bash "$root/etc/benchmarks/snapshot-diff.test.sh"
     if [ "$quick" -eq 1 ]; then
-      run_step test "$m" -B test
+      run_step test ./gradlew test
     elif [ "$#" -eq 0 ]; then
-      run_step verify "$m" -B verify
+      run_step verify ./gradlew verify
     else
       # Focused run: only the named languages' generators and specs. The unit tests and the
       # other generators are covered by the full quick gate that runs once before a push.
@@ -118,11 +115,15 @@ case "$cmd" in
         fi
       done
       # TestParitySpec compares the test suites of the languages that ran (it skips below two).
-      specs="$(printf '%s*Spec,' "$@")TestParitySpec"
-      gens="$(printf 'Generate%sClientTest,' "$@")"
+      specs=(--tests TestParitySpec)
+      gens=()
+      for lang in "$@"; do
+        gens+=(--tests "Generate${lang}ClientTest")
+        specs+=(--tests "${lang}*Spec")
+      done
       # Focused runs stay modest so the machine is not oversubscribed: fewer generators and
       # formatters at once than the full unit-test phase.
-      run_step verify "$m" -B verify "-Dtest=${gens%,}" "-Dit.test=${specs%,}" -DfailIfNoTests=false \
+      run_step verify ./gradlew test "${gens[@]}" integrationTest "${specs[@]}" \
         -Dformatter.parallelism=2 \
         -Djunit.jupiter.execution.parallel.config.fixed.parallelism=3 \
         -Djunit.jupiter.execution.parallel.config.fixed.max-pool-size=3
@@ -150,7 +151,7 @@ case "$cmd" in
     fi
     ;;
   *)
-    echo "usage: etc/ci-local.sh mvn|java <args> | check [Lang ...] | green [sha]" >&2
+    echo "usage: etc/ci-local.sh gradle|java <args> | check [Lang ...] | green [sha]" >&2
     exit 2
     ;;
 esac
