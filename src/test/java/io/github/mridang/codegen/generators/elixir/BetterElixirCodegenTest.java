@@ -500,7 +500,7 @@ class BetterElixirCodegenTest {
             p.isQueryParam = true;
             p.collectionFormat = "csv";
             p.isExplode = true;
-        })).containsEntry("value", "Sdk.ValueSerializer.maybe_allow_reserved(\n            Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :query, \"string\", :csv, \"form\", true),\n            false)")
+        })).containsEntry("value", "Sdk.ValueSerializer.maybe_allow_reserved(Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :query, \"string\", :csv, \"form\", true), false)")
                 .containsEntry("nilGuard", " or is_nil(options.id)");
     }
 

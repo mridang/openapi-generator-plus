@@ -130,12 +130,12 @@ class BetterKotlinCodegenTest {
         assertEquals("?", probe.written("body", true, "Thing").get("nullMark"));
         assertEquals("? = null", probe.written("server", true, "Thing").get("nullDefault"));
         assertEquals(
-                "        val pageOptions = value ?: ListOptions()\n",
+                "val pageOptions = value ?: ListOptions()",
                 probe.written("options", true, "ListOptions").get("pageOptions"));
         assertEquals("", probe.written("path", false, "Thing").get("pageOptions"));
         assertEquals("pageOptions.copy(", probe.written("options", false, "ListOptions").get("pageArgument"));
         assertTrue(String.valueOf(probe.written("options", false, "ListOptions").get("optionsImport"))
-                .endsWith(".options.ListOptions\n"));
+                .endsWith(".options.ListOptions"));
     }
 
 

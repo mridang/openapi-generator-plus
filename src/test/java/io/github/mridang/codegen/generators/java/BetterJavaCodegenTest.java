@@ -975,7 +975,7 @@ class BetterJavaCodegenTest {
                         .withSignatureType(Map.of("paramName", "arg", "dataType", "T", "nullable", optional),
                                 java.util.function.UnaryOperator.identity())
                         .slotText();
-        String importLine = "import com.acme.api.options.T;\n";
+        String importLine = "import com.acme.api.options.T;";
         assertEquals(
                 Map.of("nullableMark", "", "nullOptions", "arg", "pageOptions", "arg", "unlessOptions", "arg",
                         "pageOptionsDeclaration", "", "optionsImport", ""),
@@ -986,14 +986,14 @@ class BetterJavaCodegenTest {
                 write.apply("body", true));
         assertEquals(
                 Map.of("nullableMark", "", "nullOptions", "null", "pageOptions", "pageOptions", "unlessOptions", "",
-                        "pageOptionsDeclaration", "        final T pageOptions = options.copy();",
+                        "pageOptionsDeclaration", "final T pageOptions = options.copy();",
                         "optionsImport", importLine),
                 write.apply("options", false));
         assertEquals(
                 Map.of("nullableMark", "@Nullable ", "nullOptions", "null", "pageOptions", "pageOptions",
                         "unlessOptions", "",
                         "pageOptionsDeclaration",
-                        "        final T pageOptions = options == null ? new T() : options.copy();",
+                        "final T pageOptions = options == null ? new T() : options.copy();",
                         "optionsImport", importLine),
                 write.apply("options", true));
     }
