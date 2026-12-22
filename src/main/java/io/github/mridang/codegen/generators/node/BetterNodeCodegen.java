@@ -2252,8 +2252,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final String content = renderOptionsTemplate("api/options_index.mustache", context);
         final String barrelPath =
                 Path.of(outputFolder, "src", "api", "options", "index.ts").toString();
-        writeFile(barrelPath, content);
-        postProcessFile(Path.of(barrelPath).toFile(), "source");
+        writeCleanFile(barrelPath, content);
     }
 
     /**

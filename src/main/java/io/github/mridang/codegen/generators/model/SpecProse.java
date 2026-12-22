@@ -19,13 +19,13 @@ public final class SpecProse {
     }
 
     /**
-     * Unescapes one piece of prose.
+     * Unescapes one piece of prose. An entity starts with an ampersand, so a text without one is itself.
      *
      * @param input the text as written, or null
      * @return the text with its HTML entities read, or null
      */
     public static String unescape(String input) {
-        return StringEscapeUtils.unescapeHtml4(input);
+        return input == null || input.indexOf('&') < 0 ? input : StringEscapeUtils.unescapeHtml4(input);
     }
 
     /**

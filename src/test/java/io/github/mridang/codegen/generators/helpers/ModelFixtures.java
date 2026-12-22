@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.helpers;
 
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.ShapeMatrixGenerator;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Boxing;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
@@ -11,15 +12,21 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.Presence;
 import io.github.mridang.codegen.generators.model.TypeNode;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.parser.OpenAPIV3Parser;
+import javax.annotation.Nullable;
 
 /**
  * Descriptors and schema builders shared by the model unit tests. A descriptor here is a plain
@@ -250,5 +257,91 @@ public final class ModelFixtures {
     /** Returns the presence of a field from its schema and its required list, for assertions. */
     public static Presence presence(boolean required, boolean nullable) {
         return Presence.of(required, nullable);
+    }
+
+    /**
+     * The components of the shape matrix, more than two thousand schemas with inheritance, unions, nested enums,
+     * recursion and defaults: enough models for several units of every stage that runs on the pool.
+     *
+     * @param dir a scratch directory the document is written to
+     * @return the components by name
+     * @throws IOException when the document cannot be written
+     */
+    public static Map<String, Schema<?>> matrixComponents(Path dir) throws IOException {
+        final Path spec = dir.resolve("matrix.json");
+        ShapeMatrixGenerator.main(new String[] {"3.1", spec.toString()});
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        new OpenAPIV3Parser().read(spec.toString()).getComponents().getSchemas().forEach(components::put);
+        return components;
+    }
+
+    /**
+     * Every field of a decided value and of the values it holds, as text, so that two results can be compared
+     * whole and not by the few facts a test thinks of. A set is written in the order of its texts.
+     *
+     * @param value the value
+     * @return its text
+     */
+    public static String describe(@Nullable Object value) {
+        final StringBuilder out = new StringBuilder();
+        describe(value, out, new IdentityHashMap<>());
+        return out.toString();
+    }
+
+    private static void describe(@Nullable Object value, StringBuilder out, IdentityHashMap<Object, Integer> open) {
+        if (value == null || value instanceof String || value instanceof Number || value instanceof Boolean
+                || value instanceof Enum) {
+            out.append(value);
+        } else if (open.containsKey(value)) {
+            out.append("^").append(value.getClass().getSimpleName());
+        } else {
+            open.put(value, 1);
+            if (value instanceof Map) {
+                ((Map<?, ?>) value).forEach((key, held) -> {
+                    out.append(key).append("=");
+                    describe(held, out, open);
+                    out.append(";");
+                });
+            } else if (value instanceof Set) {
+                final List<String> texts = new ArrayList<>();
+                for (final Object held : (Set<?>) value) {
+                    final StringBuilder text = new StringBuilder();
+                    describe(held, text, open);
+                    texts.add(text.toString());
+                }
+                Collections.sort(texts);
+                out.append(texts);
+            } else if (value instanceof Iterable) {
+                for (final Object held : (Iterable<?>) value) {
+                    describe(held, out, open);
+                    out.append(",");
+                }
+            } else if (value.getClass().getName().startsWith("io.github.mridang") && !value.getClass().isSynthetic()) {
+                describeFields(value, out, open);
+            } else {
+                out.append(value.getClass().isSynthetic() ? "function" : value.toString());
+            }
+            open.remove(value);
+        }
+    }
+
+    private static void describeFields(Object value, StringBuilder out, IdentityHashMap<Object, Integer> open) {
+        out.append(value.getClass().getSimpleName()).append("{");
+        for (Class<?> type = value.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
+            for (final java.lang.reflect.Field field : type.getDeclaredFields()) {
+                if (java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+                    continue;
+                }
+                try {
+                    field.setAccessible(true);
+                    out.append(field.getName()).append(":");
+                    describe(field.get(value), out, open);
+                    out.append(" ");
+                } catch (IllegalAccessException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+        }
+        out.append("}");
     }
 }

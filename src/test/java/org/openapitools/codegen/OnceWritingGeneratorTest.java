@@ -1,0 +1,69 @@
+package org.openapitools.codegen;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.openapitools.codegen.config.CodegenConfigurator;
+
+class OnceWritingGeneratorTest {
+
+    private static final String SPEC = "src/spec/resources/specs/petstore/openapi.yaml";
+
+    private static List<Path> generate(DefaultGenerator generator, String name, Path out, boolean metadata) {
+        generator.setGenerateMetadata(metadata);
+        return generator.opts(new CodegenConfigurator()
+                        .setGeneratorName(name)
+                        .setInputSpec(SPEC)
+                        .setOutputDir(out.toString())
+                        .setValidateSpec(false)
+                        .setAdditionalProperties(new HashMap<>(Map.of("skipFormatter", "true")))
+                        .toClientOptInput())
+                .generate().stream().map(file -> out.relativize(file.toPath())).collect(Collectors.toList());
+    }
+
+    private static Map<String, String> tree(Path dir) throws IOException {
+        final Map<String, String> files = new TreeMap<>();
+        try (Stream<Path> walk = Files.walk(dir)) {
+            for (Path file : walk.filter(Files::isRegularFile).collect(Collectors.toList())) {
+                files.put(dir.relativize(file).toString(), Files.readString(file));
+            }
+        }
+        return files;
+    }
+
+    /** Go cleans its text with a fixup, Ruby moves files after they are written, C# writes two files per API. */
+    @Test
+    @DisplayName("the files written together on the pool are the ones upstream writes one after another")
+    void writesWhatUpstreamWrites(@TempDir Path dir) throws IOException {
+        for (final String name : List.of("go-plus", "ruby-plus", "csharp-plus")) {
+            final Path serial = dir.resolve(name + "-serial");
+            final Path pooled = dir.resolve(name + "-pooled");
+            final List<Path> expected = generate(new DefaultGenerator(), name, serial, true);
+            assertEquals(expected, generate(new OnceWritingGenerator(false), name, pooled, true), name);
+            final Map<String, String> files = tree(serial);
+            assertFalse(files.isEmpty());
+            assertEquals(files, tree(pooled), name);
+        }
+    }
+
+    @Test
+    @DisplayName("a dry run writes nothing")
+    void aDryRunWritesNothing(@TempDir Path dir) throws IOException {
+        generate(new OnceWritingGenerator(true), "go-plus", dir, false);
+        assertEquals(Map.of(), tree(dir).entrySet().stream()
+                .filter(e -> e.getKey().contains("models"))
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
+    }
+}

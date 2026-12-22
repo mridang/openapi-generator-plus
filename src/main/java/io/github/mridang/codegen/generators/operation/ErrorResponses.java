@@ -451,44 +451,62 @@ public final class ErrorResponses {
             UnaryOperator<String> errorClassNamer) {
         final List<Map<String, Object>> schemas = new ArrayList<>();
         for (final Map.Entry<String, Set<String>> e : statuses.entrySet()) {
-            final List<String> stems = new ArrayList<>();
-            for (final String status : e.getValue()) {
-                stems.add(statusStem(status));
-            }
-            final String parent = commonStem(stems);
-            final Map<String, Object> schema = new LinkedHashMap<>();
-            schema.put("schemaName", e.getKey());
-            schema.put("className", errorClassNamer.apply(e.getKey()));
-            schema.put("classFile", io.github.mridang.codegen.generators.NamingConvention.SNAKE_CASE.apply(
-                    errorClassNamer.apply(e.getKey())));
-            schema.put("parentStem", parent);
-            schema.put("parentClassName", statusNamer.apply(parent));
-            final List<String> ancestors = new ArrayList<>();
-            for (String stem = parent; ; stem = parentStem(stem)) {
-                ancestors.add(statusNamer.apply(stem));
-                if (API.equals(stem)) {
-                    break;
-                }
-            }
-            schema.put("ancestorClassNames", ancestors);
-            schema.put("parentIsFamily", API.equals(parent) || CLIENT.equals(parent) || SERVER.equals(parent));
-            schema.put("parentIsApi", API.equals(parent));
-            schema.put("parentIsClient", CLIENT.equals(parent));
-            schema.put("parentIsServer", SERVER.equals(parent));
-            schema.put("parentUnderClient", CLIENT.equals(parentStem(parent)));
-            schema.put("parentUnderServer", SERVER.equals(parentStem(parent)));
-            schema.put("statuses", new ArrayList<>(e.getValue()));
-            schema.put("statusList", String.join(", ", e.getValue()));
-            schema.put("parentImportBlocks", OptionalBlock.when(!API.equals(parent)));
-            schema.put("familyParents", OptionalBlock.when(Boolean.TRUE.equals(schema.get("parentIsFamily"))));
-            schema.put("hasMultipleStatuses", e.getValue().size() > 1);
-            schema.put("sampleStatus", sampleStatus(e.getValue().iterator().next()));
-            schemas.add(schema);
+            schemas.add(schemaOf(e.getKey(), e.getValue(), statusNamer, errorClassNamer));
         }
         for (int i = 0; i < schemas.size(); i++) {
             schemas.get(i).put("isFirst", i == 0);
             schemas.get(i).put("isLast", i == schemas.size() - 1);
         }
         return schemas;
+    }
+
+    /**
+     * One entry of {@link #schemasOf}, without its place in the list. It depends on the schema and its own
+     * statuses alone.
+     *
+     * @param name the schema name
+     * @param declared the statuses the schema is declared under, one or more
+     * @param statusNamer maps a status class stem to the language's class name
+     * @param errorClassNamer maps a model name to the class name of its error
+     * @return the entry
+     */
+    static Map<String, Object> schemaOf(
+            String name,
+            Set<String> declared,
+            Function<String, String> statusNamer,
+            UnaryOperator<String> errorClassNamer) {
+        final List<String> stems = new ArrayList<>();
+        for (final String status : declared) {
+            stems.add(statusStem(status));
+        }
+        final String parent = commonStem(stems);
+        final Map<String, Object> schema = new LinkedHashMap<>();
+        schema.put("schemaName", name);
+        schema.put("className", errorClassNamer.apply(name));
+        schema.put("classFile", io.github.mridang.codegen.generators.NamingConvention.SNAKE_CASE.apply(
+                errorClassNamer.apply(name)));
+        schema.put("parentStem", parent);
+        schema.put("parentClassName", statusNamer.apply(parent));
+        final List<String> ancestors = new ArrayList<>();
+        for (String stem = parent; ; stem = parentStem(stem)) {
+            ancestors.add(statusNamer.apply(stem));
+            if (API.equals(stem)) {
+                break;
+            }
+        }
+        schema.put("ancestorClassNames", ancestors);
+        schema.put("parentIsFamily", API.equals(parent) || CLIENT.equals(parent) || SERVER.equals(parent));
+        schema.put("parentIsApi", API.equals(parent));
+        schema.put("parentIsClient", CLIENT.equals(parent));
+        schema.put("parentIsServer", SERVER.equals(parent));
+        schema.put("parentUnderClient", CLIENT.equals(parentStem(parent)));
+        schema.put("parentUnderServer", SERVER.equals(parentStem(parent)));
+        schema.put("statuses", new ArrayList<>(declared));
+        schema.put("statusList", String.join(", ", declared));
+        schema.put("parentImportBlocks", OptionalBlock.when(!API.equals(parent)));
+        schema.put("familyParents", OptionalBlock.when(Boolean.TRUE.equals(schema.get("parentIsFamily"))));
+        schema.put("hasMultipleStatuses", declared.size() > 1);
+        schema.put("sampleStatus", sampleStatus(declared.iterator().next()));
+        return schema;
     }
 }
