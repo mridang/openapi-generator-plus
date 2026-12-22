@@ -73,7 +73,7 @@ export class TasksApi extends BaseApi implements TasksApiInterface {
   async getCurrentTaskWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Task>> {
-    const path = '/tasks/current';
+    const path = "/tasks/current";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(

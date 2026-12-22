@@ -199,13 +199,7 @@ class ProblemsApi(BaseApi):
             "{" + "fallbackId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "fallbackId",
-                    fallback_id,
-                    "path",
-                    "string",
-                    None,
-                    "simple",
-                    False,
+                    "fallbackId", fallback_id, "path", "string", None, "simple", False
                 )
             ),
         )
@@ -525,13 +519,7 @@ class ProblemsApi(BaseApi):
             "{" + "upstreamId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "upstreamId",
-                    upstream_id,
-                    "path",
-                    "string",
-                    None,
-                    "simple",
-                    False,
+                    "upstreamId", upstream_id, "path", "string", None, "simple", False
                 )
             ),
         )

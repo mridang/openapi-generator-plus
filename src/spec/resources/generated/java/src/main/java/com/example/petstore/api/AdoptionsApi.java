@@ -281,13 +281,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
           "Report-Date",
           (String)
               ValueSerializer.serializeStyled(
-                  "Report-Date",
-                  options.reportDate(),
-                  "header",
-                  "date",
-                  null,
-                  "simple",
-                  false));
+                  "Report-Date", options.reportDate(), "header", "date", null, "simple", false));
     }
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
