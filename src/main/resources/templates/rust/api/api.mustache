@@ -125,7 +125,7 @@ impl {{serverTypeName}} for {{serverTypeName}}{{variantName}} {
 /// It belongs to the {{{.}}} API group.
 {{/rustApi.tagParents}}
 {{#rustApi.tagExternalDocs}}
-/// See <{{url}}> {{{descriptionLine}}}
+/// See <{{{url}}}> {{{descriptionLine}}}
 {{/rustApi.tagExternalDocs}}
 #[derive(Clone)]
 pub struct {{classname}} {
@@ -191,7 +191,7 @@ impl {{classname}} {
     #[deprecated]
 {{/vendorExtensions.rust.when.deprecations}}
 {{#vendorExtensions.rust.externalDocs}}
-    /// See <{{url}}> {{{descriptionLine}}}
+    /// See <{{{url}}}> {{{descriptionLine}}}
 {{/vendorExtensions.rust.externalDocs}}
 {{#vendorExtensions.rust.parameterDocs}}
     /// * `{{paramName}}`: {{{descriptionDoc}}}
@@ -250,7 +250,7 @@ impl {{classname}} {
     #[deprecated]
 {{/vendorExtensions.rust.when.deprecations}}
 {{#vendorExtensions.rust.externalDocs}}
-    /// See <{{url}}> {{{descriptionLine}}}
+    /// See <{{{url}}}> {{{descriptionLine}}}
 {{/vendorExtensions.rust.externalDocs}}
 {{#vendorExtensions.rust.parameterDocs}}
     /// * `{{paramName}}`: {{{descriptionDoc}}}
@@ -832,7 +832,7 @@ impl {{classname}} {
          * up front (matching the required path/query/header param validation)
          * instead of silently sending an empty body. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{vendorExtensions.op.firstRequiredFormParam}}")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.op.firstRequiredFormParamLiteral}}}")))
         })?;
 {{/vendorExtensions.rust.when.opRequiredMultipartBody}}
 {{#vendorExtensions.rust.unless.opRequiredMultipartBody}}

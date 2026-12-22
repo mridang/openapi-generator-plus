@@ -359,7 +359,7 @@ public final class RustClientView {
     /** The description of the API as the manifest quotes it, when it has one. */
     public List<String> manifestDescriptions() {
         final Object description = data.get("appDescription");
-        return OptionalBlock.of(OptionalBlock.isSet(description) ? quoted.apply(RustTexts.text(description)) : null);
+        return OptionalBlock.of(OptionalBlock.isSet(description) ? quoted.apply(DocText.Unescape.DOUBLE_QUOTED.apply(RustTexts.text(description))) : null);
     }
 
 

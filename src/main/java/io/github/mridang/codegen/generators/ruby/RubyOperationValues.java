@@ -500,11 +500,9 @@ final class RubyOperationValues {
      * @return the clause, empty when the page has no flag
      */
     static String hasMoreClause(final Map<?, ?> pagination) {
-        if (!isSet(pagination.get("hasHasMore"))) {
-            return "";
-        }
-        return " or when the +" + com.samskivert.mustache.Escapers.HTML.escape(
-                java.util.Objects.toString(pagination.get("hasMorePropertyName"), "")) + "+ flag is false";
+        return io.github.mridang.codegen.generators.operation.DecidedPagination.hasMoreNote(
+                isSet(pagination.get("hasHasMore")), pagination.get("hasMorePropertyName"),
+                " or when the +%s+ flag is false");
     }
 
     private static void putPages(final Map<String, Object> view, final DecidedOperationView call, final Map<?, ?> decorators) {

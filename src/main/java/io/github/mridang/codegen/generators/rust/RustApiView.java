@@ -158,7 +158,7 @@ public final class RustApiView {
                 "docLine",
                 described
                         ? docText.comment(RustTexts.text(variant.get("description")))
-                        : "Server variant for " + com.samskivert.mustache.Escapers.HTML.escape(RustTexts.text(typeName))
+                        : "Server variant for " + RustTexts.text(typeName)
                                 + ".");
         return variant;
     }

@@ -570,11 +570,10 @@ public final class RustOperationView {
 
     /** The clause that ends an offset or page list at the flag of the page, empty when the page has none. */
     public String hasMoreClause() {
-        if (!is(decided().pagingHasHasMore())) {
-            return "";
-        }
-        final String property = RustTexts.text(RustTexts.copy(decorators().get("pagination")).get("hasMorePropertyName"));
-        return " or when `" + com.samskivert.mustache.Escapers.HTML.escape(property) + "` is false";
+        return io.github.mridang.codegen.generators.operation.DecidedPagination.hasMoreNote(
+                is(decided().pagingHasHasMore()),
+                RustTexts.copy(decorators().get("pagination")).get("hasMorePropertyName"),
+                " or when `%s` is false");
     }
 
     public boolean readsHasMoreFlag() {

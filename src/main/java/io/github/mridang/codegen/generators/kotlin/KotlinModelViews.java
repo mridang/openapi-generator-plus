@@ -56,6 +56,7 @@ final class KotlinModelViews {
         out.put("ktMembers", enumeration ? members(view) : List.of());
         out.put("ktNestedEnums", nestedEnums(view));
         variants(out, exclusive || inclusive ? view.variants() : List.of());
+        out.put("ktDiscriminatorDoc", comment.apply(view.discriminator() == null ? "" : view.discriminator()));
         out.put("ktMappings", mapped || base ? mappings(view) : List.of());
         out.put("ktUnionMappings", mapped ? unionMappings(view) : List.of());
         final String fallback = mapped || base ? view.discriminatorDefault() : null;

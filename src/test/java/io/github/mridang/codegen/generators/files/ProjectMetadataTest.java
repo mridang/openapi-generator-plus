@@ -132,4 +132,19 @@ class ProjectMetadataTest {
                 () -> assertFalse(props.containsKey("infoContactName")),
                 () -> assertFalse(props.containsKey("appSummary")));
     }
+
+    @Test
+    void theTitleAndTheLicenseAreSpelledForEachPlaceThatPrintsThem() {
+        final Map<String, Object> data = new java.util.HashMap<>(
+                Map.of("appName", "escaped", "licenseId", "Lic & <B> \"q\"", "licenseUrl", "https://x/l?a=1&b=2"));
+        ProjectMetadata.putTexts(data, "Cats & <Dogs>\n'x'", text -> "L(" + text + ")", text -> "J(" + text + ")");
+        assertEquals("Cats & \\<Dogs> 'x'", data.get("appNameMarkdown"));
+        assertEquals("Lic & \\<B> \"q\"", data.get("licenseIdMarkdown"));
+        assertEquals("Lic & <B> \"q\"", data.get("licenseIdLine"));
+        assertEquals("L(https://x/l?a=1&b=2)", data.get("licenseUrlLiteral"));
+        assertEquals("J(Lic & <B> \"q\")", data.get("licenseIdJson"));
+        assertEquals("<![CDATA[https://x/l?a=1&b=2]]>", data.get("licenseUrlXml"));
+        ProjectMetadata.putTexts(data, null, text -> text, text -> text);
+        assertEquals("escaped", data.get("appNameMarkdown"));
+    }
 }

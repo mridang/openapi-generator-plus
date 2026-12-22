@@ -382,13 +382,13 @@ class ElixirOperationBlocksTest {
     }
 
     @Test
-    void aTypedDecoderEscapesTheModuleNameAsTheTemplateDid() {
+    void aTypedDecoderNamesTheModuleAsItIs() {
         decorate(Map.of("streamItem", "Pet"));
         decided.put("streamTyped", true);
         final ElixirOperationBlocks special = new ElixirOperationBlocks(op, new DecidedOperationView(op, decided::get),
                 "PetApi", "A&B", properties, text -> "<" + text + ">", "options", false, true);
         assertThat(special.typedDataDecoder())
-                .isEqualTo("fn data -> A&amp;B.ObjectSerializer.deserialize(data, \"Pet\") end");
+                .isEqualTo("fn data -> A&B.ObjectSerializer.deserialize(data, \"Pet\") end");
     }
 
     @Test

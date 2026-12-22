@@ -360,7 +360,7 @@ public final class GoOperationView {
     public String pageSummary() {
         final String summary = text(op.summary);
         return summary != null ? summary
-                : "lists " + com.samskivert.mustache.Escapers.HTML.escape(Objects.toString(op.operationId, ""))
+                : "lists " + Objects.toString(op.operationId, "")
                         + " one page at a time";
     }
 

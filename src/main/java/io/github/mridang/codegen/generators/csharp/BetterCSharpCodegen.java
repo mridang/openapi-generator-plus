@@ -865,7 +865,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
     /** A link to external documentation, as the template prints it. */
     static Map<String, Object> externalLink(@Nullable Object url, @Nullable Object description) {
-        return Map.of("url", url == null ? "" : url, "linkTexts", List.of(CSharpXmlText.of(description)));
+        return Map.of("url", DocText.xmlAttribute(url == null ? "" : url.toString()), "linkTexts", List.of(CSharpXmlText.of(description)));
     }
 
     /** Puts the documentation of the tag of an API group where the template loops over it. */

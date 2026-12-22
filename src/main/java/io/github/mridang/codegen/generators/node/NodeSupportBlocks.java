@@ -219,9 +219,10 @@ final class NodeSupportBlocks {
 
     /** Puts the lists of the package manifest. */
     void manifest(Map<String, Object> data) {
-        data.put("manifestDescriptions", NodeTemplateBlocks.text(data.get("appDescription"), manifestText));
+        data.put("manifestDescriptions", NodeTemplateBlocks.text(data.get("appDescription"),
+                text -> manifestText.apply(DocText.Unescape.DOUBLE_QUOTED.apply(text))));
         final boolean described = on(data.get("appDescription"));
-        final Object subject = on(data.get("appName")) ? data.get("appName") : data.get("npmName");
+        final Object subject = on(data.get("appName")) ? data.getOrDefault("appNameJson", data.get("appName")) : data.get("npmName");
         data.put("manifestSubjects", OptionalBlock.of(described ? null : text(subject)));
         data.put("manifestLicense", manifestLicense(on(data.get("licenseIsSpdx")), text(data.get("licenseId"))));
         for (final String key : List.of("authorsJson", "homepageUrlJson", "repositoryUrlJson", "issueTrackerUrlJson")) {

@@ -38,7 +38,7 @@ pub type {{classname}} = ({{#vendorExtensions.rust.tupleItems}}{{{typeText}}}{{s
 {{#vendorExtensions.rust.decided}}
 {{#vendorExtensions.rust.when.holdsDiscriminator}}
 /// Serde default for the discriminator `{{name}}`: a payload that leaves out
-/// `{{baseName}}` takes the value this schema's mapping declares.
+/// `{{{baseName}}}` takes the value this schema's mapping declares.
 fn default_{{fieldBareName}}() -> {{{vendorExtensions.rust.discriminatorTypeText}}} {
     {{{defaultText}}}.to_string()
 }
@@ -47,7 +47,7 @@ fn default_{{fieldBareName}}() -> {{{vendorExtensions.rust.discriminatorTypeText
 {{#vendorExtensions.rust.when.enumSerdeDefault}}
 /// Serde default for the optional `{{name}}` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `{{baseName}}` deserializes to the declared default variant
+/// omitted `{{{baseName}}}` deserializes to the declared default variant
 /// rather than `None`. An explicit `null` still maps to `None`, and a
 /// present value is taken as-is.
 fn default_{{fieldBareName}}() -> {{{typeText}}} {
@@ -58,7 +58,7 @@ fn default_{{fieldBareName}}() -> {{{typeText}}} {
 {{#vendorExtensions.rust.when.valueSerdeDefault}}
 /// Serde default for the optional `{{name}}` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `{{baseName}}` deserializes to `{{{fieldOptionalDefault}}}`,
+/// omitted `{{{baseName}}}` deserializes to `{{{fieldOptionalDefault}}}`,
 /// the schema default. An explicit `null` still maps to `None`, and a present
 /// value is taken as-is.
 fn default_{{fieldBareName}}() -> {{{typeText}}} {
@@ -78,7 +78,7 @@ fn default_{{fieldBareName}}() -> {{{typeText}}} {
 /// {{classname}} is a model class generated from the OpenAPI schema.
 {{/vendorExtensions.rust.when.undescribed}}
 {{#vendorExtensions.rust.externalDocs}}
-/// See <{{url}}> {{{descriptionLine}}}
+/// See <{{{url}}}> {{{descriptionLine}}}
 {{/vendorExtensions.rust.externalDocs}}
 {{#vendorExtensions.rust.when.deprecations}}
 #[deprecated(note = "This schema is deprecated.")]

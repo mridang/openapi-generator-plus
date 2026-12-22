@@ -252,13 +252,13 @@ final class KotlinApiViews {
     }
 
     /**
-     * The required or optional label of a parameter as doc text, HTML-escaped the way a template prints it.
+     * The required or optional label of a parameter as KDoc text.
      *
      * @param label the required or optional label, empty when there is none
      * @return the escaped label text
      */
     static String labelText(@Nullable Object label) {
-        return com.samskivert.mustache.Escapers.HTML.escape(java.util.Objects.toString(label, ""));
+        return io.github.mridang.codegen.generators.model.DocText.Escape.KDOC.apply(java.util.Objects.toString(label, ""));
     }
 
     /**

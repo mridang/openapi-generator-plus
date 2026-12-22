@@ -100,7 +100,7 @@ public final class ElixirModelBlocks {
     }
 
     private String classname() {
-        return com.samskivert.mustache.Escapers.HTML.escape(Objects.toString(model.classname, ""));
+        return Objects.toString(model.classname, "");
     }
 
     public List<Map<String, Object>> exExternalDocs() {

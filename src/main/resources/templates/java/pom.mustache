@@ -9,21 +9,21 @@
     <version>{{artifactVersion}}</version>
 
 {{#javaFiles.homepages}}
-    <url>{{.}}</url>
+    <url>{{{.}}}</url>
 {{/javaFiles.homepages}}
 
     <licenses>
         <license>
-            <name>{{licenseId}}</name>
-            <url>{{licenseUrl}}</url>
+            <name>{{{licenseIdXml}}}</name>
+            <url>{{{licenseUrlXml}}}</url>
         </license>
     </licenses>
 {{#javaFiles.organizations}}
 
     <organization>
-        <name>{{name}}</name>
+        <name>{{{name}}}</name>
 {{#urls}}
-        <url>{{.}}</url>
+        <url>{{{.}}}</url>
 {{/urls}}
     </organization>
 {{/javaFiles.organizations}}
@@ -32,7 +32,7 @@
     <developers>
 {{#developers}}
         <developer>
-            <name>{{name}}</name>
+            <name>{{{name}}}</name>
         </developer>
 {{/developers}}
     </developers>
@@ -40,13 +40,13 @@
 {{#javaFiles.repositories}}
 
     <scm>
-        <url>{{.}}</url>
+        <url>{{{.}}}</url>
     </scm>
 {{/javaFiles.repositories}}
 {{#javaFiles.issueTrackers}}
 
     <issueManagement>
-        <url>{{.}}</url>
+        <url>{{{.}}}</url>
     </issueManagement>
 {{/javaFiles.issueTrackers}}
 

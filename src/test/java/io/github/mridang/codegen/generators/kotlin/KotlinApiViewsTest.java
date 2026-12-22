@@ -434,11 +434,12 @@ class KotlinApiViewsTest {
     }
 
     @Test
-    void aLabelWithAQuotedDefaultIsEscapedLikeATemplateVariable() {
-        assertEquals(" (optional, default to &quot;available&quot;)",
+    void aLabelIsKDocTextWithoutEntities() {
+        assertEquals(" (optional, default to \"available\")",
                 KotlinApiViews.labelText(" (optional, default to \"available\")"));
-        assertEquals(" (optional, default to &quot;a&quot;) (deprecated)",
+        assertEquals(" (optional, default to \"a\") (deprecated)",
                 KotlinApiViews.paramDocTail(" (optional, default to \"a\")", true));
+        assertEquals(" (default to a&b<c* /)", KotlinApiViews.labelText(" (default to a&b<c*/)"));
         assertEquals("", KotlinApiViews.labelText(null));
     }
 

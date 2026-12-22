@@ -283,6 +283,12 @@ public final class RustParameterView {
         return RustTexts.separated(decided().partHeaders());
     }
 
+    /** A header value as a raw literal, or as an escaped one when the text would close the raw literal. */
+    static String rawLiteral(String value) {
+        return value.contains("\"#") || value.indexOf('\r') >= 0
+                ? RustModelDescriptor.DESCRIPTOR.stringLiteral(value) : "r#\"" + value + "\"#";
+    }
+
     /**
      * What follows the value expression of a multipart part, up to the closing parenthesis of its encoder: the
      * declared content type and fixed headers of a static part, the checked choices of a part the caller shapes,
@@ -292,8 +298,8 @@ public final class RustParameterView {
         if (staticEncoded()) {
             final StringBuilder headers = new StringBuilder();
             for (final Map<String, Object> header : partHeaders()) {
-                headers.append("(\"").append(com.samskivert.mustache.Escapers.HTML.escape(RustTexts.text(header.get("name"))))
-                        .append("\", r#\"").append(RustTexts.text(header.get("value"))).append("\"#)")
+                headers.append("(\"").append(RustModelDescriptor.DESCRIPTOR.stringBody(RustTexts.text(header.get("name"))))
+                        .append("\", ").append(rawLiteral(RustTexts.text(header.get("value")))).append(")")
                         .append(RustTexts.text(header.get("separator")));
             }
             return ", " + staticPartContentType() + ", &[" + headers + "])";

@@ -212,7 +212,7 @@ final class KotlinRequestViews {
     static String pathValue(
             boolean content, String wire, String name, String dataType, String style, String explode) {
         return serializedValue(
-                        "path", content, wire, com.samskivert.mustache.Escapers.HTML.escape(String.valueOf(name)),
+                        "path", content, wire, name,
                         dataType, style, explode)
                 + " as String";
     }

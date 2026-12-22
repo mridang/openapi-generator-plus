@@ -44,13 +44,10 @@ public final class DartOperationView {
 
     /** The clause that ends an offset or page list at the flag of the page, empty when the page has none. */
     public String hasMoreClause() {
-        if (!OptionalBlock.isSet(decided().pagingHasHasMore())) {
-            return "";
-        }
         final Object pagination = deco().get("pagination");
         final Object property = pagination instanceof Map ? ((Map<?, ?>) pagination).get("hasMoreProperty") : null;
-        return " or when its `" + com.samskivert.mustache.Escapers.HTML.escape(Objects.toString(property, ""))
-                + "` is false";
+        return io.github.mridang.codegen.generators.operation.DecidedPagination.hasMoreNote(
+                OptionalBlock.isSet(decided().pagingHasHasMore()), property, " or when its `%s` is false");
     }
 
     private Map<?, ?> deco() {

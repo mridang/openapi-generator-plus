@@ -3821,6 +3821,24 @@ class AbstractBetterCodegenTest {
     assertTrue(copies.isEmpty(), "use ModelDescriptor.stringBody or stringLiteral instead: " + copies);
   }
 
+  /**
+   * HTML escaping is the rule of no place an SDK prints: a literal takes the descriptor's rule, documentation the
+   * doc text and a manifest the escaper of its format (D41, #596).
+   */
+  @Test
+  @DisplayName("no generator class escapes a text as HTML")
+  void noGeneratorClassEscapesHtml() throws IOException {
+    final List<String> uses = new ArrayList<>();
+    try (Stream<Path> files = Files.walk(Path.of("src/main/java/io/github/mridang/codegen/generators"))) {
+      for (final Path file : files.filter(f -> f.toString().endsWith(".java")).sorted().collect(Collectors.toList())) {
+        if (Files.readString(file, StandardCharsets.UTF_8).contains("Escapers")) {
+          uses.add(file.toString());
+        }
+      }
+    }
+    assertTrue(uses.isEmpty(), "use the literal, doc or manifest spelling instead of Escapers.HTML: " + uses);
+  }
+
   /** Whether a template line is a comment or a docstring, where a raw wire name is prose. */
   private static boolean isCommentLine(String stripped) {
     return stripped.startsWith("*") || stripped.startsWith("/*") || stripped.startsWith("//")

@@ -191,6 +191,48 @@ class AbstractBetterCodegenOutputTest {
     assertEquals(List.of(), missing);
   }
 
+  /**
+   * The document {@code special-text/documentation.yaml} puts {@code &}, {@code <}, quotes, a backtick and an
+   * equals sign into every text a person writes: the info object, tags, servers, summaries, descriptions, links,
+   * enum values, defaults and names. No HTML entity may reach any file (D41, #596); only the numeric
+   * reference of a character XML reserves is allowed, in the XML of a C# doc comment.
+   */
+  @Test
+  void noHtmlEntityReachesAnyFileOfAnyLanguage() throws IOException {
+    Path spec = Path.of("src/test/resources/special-text/documentation.yaml").toAbsolutePath();
+    Pattern entity = Pattern.compile("&(?:amp|lt|gt|quot|apos|#(?!38;|60;|34;)\\d+|#x[0-9A-Fa-f]+);");
+    List<String> found = new ArrayList<>();
+    List<String> manifests = new ArrayList<>();
+    for (Language language : ModelOutputRules.LANGUAGES) {
+      Path out = dir.resolve("entities-" + language.name);
+      Map<String, Object> props = new HashMap<>(BenchmarkRunner.properties(language.name, "Special Text"));
+      props.put("skipFormatter", "true");
+      ClientGenerator.generateClient(language.name + "-plus", props, out, spec.toString());
+      try (Stream<Path> files = Files.walk(out)) {
+        for (Path file : files.filter(Files::isRegularFile).sorted().collect(Collectors.toList())) {
+          String name = file.toString();
+          String text = Files.readString(file);
+          for (String line : Splitter.on('\n').split(text)) {
+            if (entity.matcher(line).find()) {
+              found.add(out.relativize(file) + ": " + line.strip());
+            }
+          }
+          if (name.endsWith("package.json") || name.endsWith("composer.json") || name.endsWith("docfx.json")) {
+            Json.mapper().readTree(text);
+            manifests.add(file.getFileName().toString());
+          }
+          if (text.contains("Cats") && file.equals(out.resolve("README.md"))) {
+            String heading = Splitter.on('\n').split(text).iterator().next();
+            assertEquals("# Cats & Dogs \\<API> `x`='y' SDK", heading, language.name);
+            manifests.add("README.md " + language.name);
+          }
+        }
+      }
+    }
+    assertEquals(List.of(), found);
+    assertEquals(15, manifests.size(), manifests.toString());
+  }
+
   /** The literal of {@code text} as a person writes it in the language, without the generator's own escaping. */
   private static String literal(String language, String text) {
     String quote = quote(language);

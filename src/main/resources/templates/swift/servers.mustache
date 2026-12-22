@@ -20,7 +20,7 @@ import Foundation
 /// ```
 public enum Servers {
 {{#swiftClient.servers}}
-    /// Server {{serverIndex}}: `{{serverUrl}}`{{#descriptions}}
+    /// Server {{serverIndex}}: `{{{serverUrl}}}`{{#descriptions}}
     ///
     /// {{{.}}}{{/descriptions}}
     public static let server{{serverIndex}} = ServerConfiguration(

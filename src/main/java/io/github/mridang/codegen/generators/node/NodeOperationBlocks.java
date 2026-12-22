@@ -25,21 +25,18 @@ final class NodeOperationBlocks {
 
     private final DocText doc;
     private final UnaryOperator<String> literal;
-    private final UnaryOperator<String> escape;
     private final String terminator;
 
     /**
      * @param doc the doc comment rules of the language
      * @param literal how a text is written as a TypeScript string literal
-     * @param escape how a value is escaped where it is printed raw inside a comment
      * @param terminator the data of the event that ends a stream, empty when there is none
      */
-    NodeOperationBlocks(DocText doc, UnaryOperator<String> literal, UnaryOperator<String> escape,
+    NodeOperationBlocks(DocText doc, UnaryOperator<String> literal,
             String terminator) {
         this.terminator = terminator;
         this.doc = doc;
         this.literal = literal;
-        this.escape = escape;
     }
 
     private static boolean on(@Nullable Object value) {
@@ -59,11 +56,6 @@ final class NodeOperationBlocks {
 
     private static String text(@Nullable Object value) {
         return NodeTemplateBlocks.string(value);
-    }
-
-    /** The text with the characters HTML-escaped, as a mustache variable would print it. */
-    private static String escaped(@Nullable Object value) {
-        return com.samskivert.mustache.Escapers.HTML.escape(text(value));
     }
 
     /** The items, each with the text that separates it from the next one. */
@@ -123,7 +115,7 @@ final class NodeOperationBlocks {
         for (final Object docs : external instanceof List ? (List<?>) external : list(OptionalBlock.of(external))) {
             final Map<String, Object> read = docs instanceof Map
                     ? (Map<String, Object>) docs : Json.mapper().convertValue(docs, Map.class);
-            externalRows.add(Map.of("url", text(read.get("url")),
+            externalRows.add(Map.of("url", doc.line(text(read.get("url"))),
                     "descriptionLine", doc.line(text(read.get("description")))));
         }
         objs.put("tagExternalDocLines", externalRows);
@@ -209,7 +201,7 @@ final class NodeOperationBlocks {
         view.put("voidBlocks", OptionalBlock.when(op.returnType == null));
         view.put("returnTypeLines", NodeTemplateBlocks.text(op.returnType, UnaryOperator.identity()));
         view.put("externalDocLines", op.externalDocs == null ? List.of() : List.of(Map.of(
-                "url", op.externalDocs.getUrl() == null ? "" : escape.apply(op.externalDocs.getUrl()),
+                "url", doc.line(text(op.externalDocs.getUrl())),
                 "descriptionLine", doc.line(text(op.externalDocs.getDescription())))));
         documentation(op, decided, view);
         request(op, decided, view);
@@ -414,11 +406,11 @@ final class NodeOperationBlocks {
                 ? "pageUrl !== undefined && requestOptions !== undefined ? { ...requestOptions, rawQuery: undefined } : requestOptions"
                 : "requestOptions");
         view.put("hasMoreArgument", on(pagination.get("hasHasMore"))
-                ? "(page) => page." + escaped(pagination.get("hasMorePropertyName")) + ","
+                ? "(page) => page." + text(pagination.get("hasMorePropertyName")) + ","
                 : "undefined,");
         view.put("itemsArgument", on(pagination.get("itemsFromBody"))
                 ? "(page) => page,"
-                : "(page) => page." + escaped(pagination.get("itemsPropertyName")) + ",");
+                : "(page) => page." + text(pagination.get("itemsPropertyName")) + ",");
         final boolean model = on(decided.get("streamIsModel"));
         final boolean typed = on(decided.get("streamTyped"));
         final String item = text(decided.get("streamItem"));
@@ -440,7 +432,7 @@ final class NodeOperationBlocks {
         view.put("linkBlocks", when(pagination.get("isLink")));
         view.put("nextUrlBlocks", when(pagination.get("isBody")));
         view.put("hasMoreClause", hasMoreClause(on(pagination.get("hasHasMore")),
-                escaped(pagination.get("hasMorePropertyName"))));
+                text(pagination.get("hasMorePropertyName"))));
     }
 
     /**
@@ -451,6 +443,6 @@ final class NodeOperationBlocks {
      * @return the clause, or empty when there is no flag
      */
     static String hasMoreClause(boolean hasMore, String propertyName) {
-        return hasMore ? " or when its `" + propertyName + "` is false" : "";
+        return io.github.mridang.codegen.generators.operation.DecidedPagination.hasMoreNote(hasMore, propertyName, " or when its `%s` is false");
     }
 }

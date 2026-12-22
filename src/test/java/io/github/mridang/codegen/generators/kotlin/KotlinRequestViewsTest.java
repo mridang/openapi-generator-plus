@@ -86,7 +86,7 @@ class KotlinRequestViewsTest {
         assertEquals("ValueSerializer.serializeStyled(\"id\", petId, \"path\", \"Long\", null, \"simple\", "
                         + "false) as String",
                 KotlinRequestViews.pathValue(false, "id", "petId", "Long", "simple", "false"));
-        assertEquals("ValueSerializer.serializeContent(\"id\", &#x60;in&#x60;, \"path\") as String",
+        assertEquals("ValueSerializer.serializeContent(\"id\", `in`, \"path\") as String",
                 KotlinRequestViews.pathValue(true, "id", "`in`", "Long", "simple", "false"));
     }
 

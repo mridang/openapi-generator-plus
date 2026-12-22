@@ -1115,6 +1115,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             objs.put("exampleOperationGroup", exampleGroup);
         }
         objs.put("basePathLiteral", stringLiteralBody(rawBasePath(objs)));
+        ProjectMetadata.putTexts(objs, openAPI == null || openAPI.getInfo() == null ? null : openAPI.getInfo().getTitle(),
+                this::stringLiteralBody, AbstractBetterCodegen::jsonStringBody);
         objs.put("decided", clientView(objs));
         return super.postProcessSupportingFileData(objs);
     }
@@ -1329,6 +1331,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // in sync so any template renders the right header literal.
             entry.put("lowerName", lowered);
             entry.put("nameLower", lowered);
+            entry.put("nameLiteral", stringLiteralBody(name));
+            entry.put("nameLowerLiteral", stringLiteralBody(lowered));
             apiKeyHeaderNamesList.add(entry);
         }
         additionalProperties.put("apiKeyHeaderNames", apiKeyHeaderNamesList);
@@ -6313,6 +6317,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("requiredMultipartBody", body.requiredMultipart());
         // The missing-body error names the first required form field, not the Options object.
         d.put("firstRequiredFormParam", body.firstRequiredField());
+        d.put("firstRequiredFormParamLiteral", stringLiteralBody(body.firstRequiredField()));
 
         // F1062 — per-status success variants for multi-2xx operations.
         SuccessResponses.of(

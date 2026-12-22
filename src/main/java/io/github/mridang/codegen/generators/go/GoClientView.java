@@ -198,12 +198,12 @@ public final class GoClientView {
     /** The licence when it is an SPDX identifier. */
     public List<Object> spdxLicences() {
         return isSet(data.get("licenseIsSpdx"))
-                ? List.of(Objects.toString(data.get("licenseId"), "")) : List.of();
+                ? List.of(Objects.toString(data.get("licenseIdLine"), "")) : List.of();
     }
 
     /** The licence when it is not an SPDX identifier. */
     public List<Object> otherLicences() {
-        return isSet(data.get("licenseIsSpdx")) ? List.of() : List.of(Objects.toString(data.get("licenseId"), ""));
+        return isSet(data.get("licenseIsSpdx")) ? List.of() : List.of(Objects.toString(data.get("licenseIdLine"), ""));
     }
 
     /** The Go template token the documentation tool replaces with the directory of a package. */

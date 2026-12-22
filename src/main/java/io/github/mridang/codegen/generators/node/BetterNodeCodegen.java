@@ -25,7 +25,6 @@ import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import java.nio.file.Path;
-import com.samskivert.mustache.Escapers;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -765,7 +764,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 writeCallText((CodegenOperation) op);
             }
         }
-        new NodeOperationBlocks(docText(), NodeModelDescriptor.DESCRIPTOR::stringLiteral, Escapers.HTML::escape,
+        new NodeOperationBlocks(docText(), NodeModelDescriptor.DESCRIPTOR::stringLiteral,
                 NodeTemplateBlocks.string(additionalProperties.get("sseTerminator"))).file(objs);
         return objs;
     }
@@ -1155,7 +1154,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final Object declared = nodeOpFlag(op, "requestWrapperFields");
         final Object pagination = nodeOpFlag(op, "pagination");
         final Object named = pagination instanceof Map ? ((Map<?, ?>) pagination).get("requestParamName") : null;
-        final String cursorOption = named == null ? "" : Escapers.HTML.escape(named.toString());
+        final String cursorOption = named == null ? "" : named.toString();
         final List<String> signature = new ArrayList<>();
         final List<String> args = new ArrayList<>();
         final List<String> cursor = new ArrayList<>();
@@ -2436,7 +2435,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 final Map<String, Object> extensions = modelMap.getModel().vendorExtensions;
                 extensions.put("nestedModelRows", nestedModelRows(modelMap.getModel()));
                 putAdditionalValueType(modelMap.getModel());
-                new NodeModelBlocks(docText(), Escapers.HTML::escape).apply(modelMap.getModel());
+                new NodeModelBlocks(docText()).apply(modelMap.getModel());
             }
         }
         return result;

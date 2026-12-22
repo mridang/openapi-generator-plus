@@ -742,13 +742,10 @@ public final class SwiftOperationView {
 
     /** The clause that ends an offset or page list at the flag of the page, empty when the page has none. */
     public String hasMoreClause() {
-        if (!hasMores()) {
-            return "";
-        }
         final Object pagination = decorators.get("pagination");
         final Object property = pagination instanceof Map ? ((Map<?, ?>) pagination).get("hasMorePropertyName") : null;
-        return " or when its `" + com.samskivert.mustache.Escapers.HTML.escape(Objects.toString(property, ""))
-                + "` is false";
+        return io.github.mridang.codegen.generators.operation.DecidedPagination.hasMoreNote(
+                hasMores(), property, " or when its `%s` is false");
     }
 
     /** One item when the page is the list of items itself. */
