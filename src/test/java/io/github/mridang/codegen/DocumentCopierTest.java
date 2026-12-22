@@ -172,6 +172,48 @@ class DocumentCopierTest {
     }
 
     @Test
+    void aFailureNamesEveryStepFromTheDocumentToTheValue() {
+        final OpenAPI master = parse(PETSTORE);
+        master.getInfo().addExtension("x-list", new ArrayList<>(List.of("fine", new Object[] {"fine", new AtomicInteger(1)})));
+        final IllegalStateException failure = assertThrows(IllegalStateException.class, () -> DocumentCopier.copy(master));
+        assertEquals("The document holds a value of type java.util.concurrent.atomic.AtomicInteger at"
+                + " document.info.extensions.x-list[1][1], which the document copier does not know. Add it to the copier"
+                + " on purpose.", failure.getMessage());
+    }
+
+    /** A key that counts how often its text is asked for. The copier shares an enum, so the count is of the copier. */
+    private enum CountingKey {
+        KEY;
+
+        private static final AtomicInteger TEXTS = new AtomicInteger();
+
+        @Override
+        public String toString() {
+            TEXTS.incrementAndGet();
+            return "key";
+        }
+    }
+
+    @Test
+    void aCopyThatSucceedsMakesNoTextForThePlaceOfAValue() {
+        final Schema<?> schema = new Schema<>();
+        schema.addExtension("x-map", new java.util.LinkedHashMap<>(Map.of(CountingKey.KEY, "value")));
+        CountingKey.TEXTS.set(0);
+        final Schema<?> copy = DocumentCopier.copy(schema);
+        assertEquals(0, CountingKey.TEXTS.get());
+        assertEquals(Map.of(CountingKey.KEY, "value"), copy.getExtensions().get("x-map"));
+    }
+
+    @Test
+    void theFieldsOfAClassAreLookedUpOnce() {
+        final List<Field> fields = DocumentCopier.fieldsOf(Schema.class);
+        assertSame(fields, DocumentCopier.fieldsOf(Schema.class));
+        assertTrue(fields.stream().anyMatch(field -> field.getName().equals("properties")));
+        assertTrue(fields.stream().noneMatch(field -> Modifier.isStatic(field.getModifiers())));
+        assertTrue(DocumentCopier.fieldsOf(java.util.LinkedHashMap.class).isEmpty());
+    }
+
+    @Test
     void theContainersOfTheDocumentsAreOfTheTypesTheParserMakes() {
         final Set<String> allowed = Set.of("java.util.LinkedHashMap", "java.util.ArrayList", "java.util.LinkedHashSet",
                 "io.swagger.v3.oas.models.Paths", "io.swagger.v3.oas.models.responses.ApiResponses",

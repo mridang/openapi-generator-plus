@@ -83,6 +83,19 @@ class SpecDocumentsTest {
     }
 
     @Test
+    @DisplayName("a file that does not parse is tried once until it is edited")
+    void triesAnUnparsableFileOnce(@TempDir final Path dir) throws IOException {
+        final Path file = write(dir, "openapi: [unclosed\n");
+        for (int reader = 0; reader < 5; reader++) {
+            assertNull(SpecDocuments.tree(file));
+        }
+        assertEquals(1, SpecDocuments.treeParses(file));
+        write(dir, "openapi: 3.1.0\nx: 1\n");
+        assertEquals("3.1.0", java.util.Objects.requireNonNull(SpecDocuments.tree(file)).get("openapi").asText());
+        assertEquals(2, SpecDocuments.treeParses(file));
+    }
+
+    @Test
     @DisplayName("a document at a URL is read once, with the authorisation it was read with")
     void readsAUrlOnceWithItsAuthorisation() throws IOException {
         final AtomicInteger reads = new AtomicInteger();

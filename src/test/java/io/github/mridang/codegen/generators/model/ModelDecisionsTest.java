@@ -23,6 +23,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import io.github.mridang.codegen.generators.files.GenerationPool;
+import io.github.mridang.codegen.generators.helpers.ModelFixtures;
+import org.junit.jupiter.api.io.TempDir;
+import java.nio.file.Path;
+import java.io.IOException;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("NullAway")
@@ -382,5 +387,14 @@ class ModelDecisionsTest {
                         new Model.Variant("Dog", "Dog", new TypeNode.Ref(ModelId.of("Dog")))), null)),
                 java.util.Collections.<String>emptyList());
         assertEquals("Type2", ModelDecisions.decide(g, java()).aliasSuffix(ModelId.of("Pet")));
+    }
+
+    @Test
+    void theNamesDecidedOnThePoolAreTheOnesASerialRunDecides(@TempDir Path dir) throws IOException {
+        ModelGraph graph = resolved(ModelFixtures.matrixComponents(dir));
+        String serial = GenerationPool.serially(() -> ModelFixtures.describe(ModelDecisions.decide(graph, go())));
+        for (int run = 0; run < 3; run++) {
+            assertEquals(serial, ModelFixtures.describe(ModelDecisions.decide(graph, go())));
+        }
     }
 }

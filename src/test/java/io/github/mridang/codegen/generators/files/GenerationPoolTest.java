@@ -61,6 +61,63 @@ class GenerationPoolTest {
     }
 
     @Test
+    void aStartedCallRunsWithTheSettingsOfItsCallerAndGivesItsResultLater() {
+        GlobalSettings.setProperty("started.probe", "caller");
+        try {
+            final java.util.function.Supplier<String> started = pool.start(
+                    () -> Thread.currentThread().getName() + " " + GlobalSettings.getProperty("started.probe"));
+            assertTrue(started.get().startsWith(GenerationPool.THREAD_PREFIX), started.get());
+            assertTrue(started.get().endsWith(" caller"), started.get());
+        } finally {
+            GlobalSettings.clearProperty("started.probe");
+        }
+    }
+
+    @Test
+    void theFailureOfAStartedCallIsThrownWhereItIsWaitedFor() {
+        final java.util.function.Supplier<String> started = pool.start(() -> {
+            throw new IllegalStateException("late");
+        });
+        assertEquals("late", assertThrows(IllegalStateException.class, started::get).getMessage());
+    }
+
+    @Test
+    void aRunThatAskedForOneThreadStaysOnTheCallingThreadAndLeavesOthersAlone() {
+        final String caller = Thread.currentThread().getName();
+        final List<Integer> order = new ArrayList<>();
+        GenerationPool.serially(() -> {
+            final List<String> names = pool.map(range(50), i -> {
+                order.add(i);
+                return String.join(" ", pool.map(range(3), inner -> Thread.currentThread().getName()));
+            });
+            names.forEach(name -> assertEquals(caller + " " + caller + " " + caller, name));
+            final List<Integer> started = new ArrayList<>();
+            final java.util.function.Supplier<Boolean> call = pool.start(() -> started.add(1));
+            assertEquals(List.of(1), started);
+            assertTrue(call.get());
+            return null;
+        });
+        assertEquals(range(50), order);
+        assertTrue(pool.map(List.of(1), i -> Thread.currentThread().getName()).get(0)
+                .startsWith(GenerationPool.THREAD_PREFIX));
+    }
+
+    @Test
+    void theFailureOfASerialRunIsTheFirstAndTheRestIsSkipped() {
+        final List<Integer> ran = new ArrayList<>();
+        final IllegalStateException thrown = assertThrows(IllegalStateException.class,
+                () -> GenerationPool.serially(() -> pool.map(range(9), i -> {
+                    ran.add(i);
+                    if (i >= 2) {
+                        throw new IllegalStateException("failed " + i);
+                    }
+                    return i;
+                })));
+        assertEquals("failed 2", thrown.getMessage());
+        assertEquals(List.of(0, 1, 2), ran);
+    }
+
+    @Test
     void anEmptyListGivesAnEmptyResult() {
         assertEquals(List.of(), pool.map(List.of(), i -> i));
         assertEquals(List.of(), pool.mapSettled(List.of(), i -> i));
