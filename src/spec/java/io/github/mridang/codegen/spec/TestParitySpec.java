@@ -22,7 +22,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Compares the test suites of the generated SDKs. Each client spec persists the canonical keys of
- * the tests its language ran under {@code target/test-parity}; this spec reads them after every
+ * the tests its language ran under {@code build/test-parity}; this spec reads them after every
  * client spec of the run has finished (it is ordered last and isolated, and waits for any
  * language still marked as running), and fails when the languages disagree beyond what
  * {@code test-parity-allow.json} lists. A run of fewer than all twelve languages compares only

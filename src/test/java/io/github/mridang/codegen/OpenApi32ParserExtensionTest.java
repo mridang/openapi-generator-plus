@@ -638,7 +638,7 @@ class OpenApi32ParserExtensionTest {
 
     /** Generates one SDK from the fixture and returns the text of every file it wrote. */
     static String generate(final String generator) throws Exception {
-        final Path out = Path.of("target", "oas32", generator).toAbsolutePath();
+        final Path out = Path.of("build", "oas32", generator).toAbsolutePath();
         ProbeGenerator.generate(
                 generator, Map.of("skipFormatter", "true", "exposedExtensions", "x-audience"), out,
                 fixturePath());

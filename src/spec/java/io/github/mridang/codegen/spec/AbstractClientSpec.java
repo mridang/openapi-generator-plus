@@ -74,14 +74,14 @@ public abstract class AbstractClientSpec extends AbstractIntegrationSpec {
   }
 
   /**
-   * Copies the language's JUnit XML reports to {@code target/test-reports/<language>} so a failed
+   * Copies the language's JUnit XML reports to {@code build/test-reports/<language>} so a failed
    * run can be read with {@code etc/test-failures.py} after the temporary output folder is gone.
    */
   private static void keepReports(Path reportsDir, String language) throws IOException {
     if (!Files.isDirectory(reportsDir)) {
       return;
     }
-    Path kept = Path.of("target/test-reports", language).toAbsolutePath();
+    Path kept = Path.of("build/test-reports", language).toAbsolutePath();
     Files.createDirectories(kept);
     try (Stream<Path> reports = Files.list(reportsDir)) {
       for (Path report : reports.filter(p -> p.toString().endsWith(".xml")).collect(Collectors.toList())) {
