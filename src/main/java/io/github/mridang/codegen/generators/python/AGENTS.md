@@ -180,7 +180,7 @@ Test: `test_value_serializer.mustache`, petstore content-parameter operation.
 ### uniqueItems arrays are written sorted (S6)
 Rule: a set of strings is written in code point order and a set of numbers in numeric order, whatever order the members were added in; the README says so and promises nothing for other members.
 Why: equal sets must give equal bytes in all twelve; the rule and its history are in S6 of the shared file.
-Where: `object_serializer.mustache`, `readme.mustache`.
+Where: `_sanitize_for_serialization` (a bare set) and `_in_wire_order` (a set in a model) in `object_serializer.mustache`, `readme.mustache`.
 Test: catalogue ids `misc111` and `serializationobject015`.
 
 ### Out of scope (S11, S12, 2026-11-16)

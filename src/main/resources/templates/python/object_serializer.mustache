@@ -6,6 +6,7 @@ import decimal
 import json
 import re
 import uuid
+from collections.abc import Iterator
 from datetime import timezone
 from enum import Enum
 from typing import Any, ClassVar, Optional, Type, TypeVar, Union, cast, get_args, get_origin, overload
@@ -120,18 +121,31 @@ _UUID_ADAPTER: TypeAdapter[Any] = TypeAdapter(CanonicalUuid)
 _PLAIN_LEAF_TYPES: tuple[Any, ...] = (int, float, str, bool, *_STRICT_LEAF_TYPES.values())
 
 
-def _in_key_order(value: Any) -> Any:
-    """``value`` with every map in it, at any depth, in ascending key order.
+class _SortedSet(set[Any]):
+    """A set that iterates in ascending order, so its field's own serializer writes it sorted."""
+
+    def __iter__(self) -> Iterator[Any]:
+        return iter(sorted(super().__iter__()))
+
+
+def _in_wire_order(value: Any) -> Any:
+    """``value`` with every map and scalar set in it, at any depth, in ascending order.
 
     Equal data must always give identical bytes, so the map properties and the
     additional properties of a model are written by key, not in the order the
-    caller added them. The value given is never changed: a model or container
-    that holds an unordered map is copied, and any other is returned as it is.
+    caller added them, and a set of strings or numbers is written sorted: the
+    hash order of a set of strings differs from one process to the next. The
+    value given is never changed: a model or container that holds an unordered
+    value is copied, and any other is returned as it is.
     """
+    if isinstance(value, (set, frozenset)):
+        strings = all(isinstance(item, str) for item in value)
+        numbers = all(isinstance(item, (int, float, decimal.Decimal)) for item in value)
+        return _SortedSet(value) if strings or numbers else value
     if isinstance(value, BaseModel):
         changes = {}
         for name, held in value.__dict__.items():
-            ordered = _in_key_order(held)
+            ordered = _in_wire_order(held)
             if ordered is not held:
                 changes[name] = ordered
         return value.model_copy(update=changes) if changes else value
@@ -140,11 +154,11 @@ def _in_key_order(value: Any) -> Any:
             keys = sorted(value)
         except TypeError:
             keys = list(value)
-        entries = {key: _in_key_order(value[key]) for key in keys}
+        entries = {key: _in_wire_order(value[key]) for key in keys}
         unchanged = keys == list(value) and all(entries[key] is value[key] for key in keys)
         return value if unchanged else entries
     if isinstance(value, (list, tuple)):
-        items = [_in_key_order(item) for item in value]
+        items = [_in_wire_order(item) for item in value]
         if all(item is held for item, held in zip(items, value)):
             return value
         return items if isinstance(value, list) else tuple(items)
@@ -336,7 +350,7 @@ class ObjectSerializer:
                 # A model keeps the values it was built with, valid or not, so a
                 # value that does not fit its field goes out as it is, without
                 # pydantic's serializer warning about it.
-                return _in_key_order(obj).model_dump_json(
+                return _in_wire_order(obj).model_dump_json(
                     by_alias=True,
                     exclude_none=True,
                     context=EXACT_NUMBER_CONTEXT,

@@ -1759,7 +1759,7 @@ test('a unique items array of strings is written in sorted order as sets are', f
     $pet = ObjectSerializer::deserialize('{"name":"n","photoUrls":["b","a","c"]}', Pet::class);
 
     expect($pet->photoUrls->toArray())->toBe(['b', 'a', 'c']);
-    expect(ObjectSerializer::serialize($pet))->toContain('"photoUrls":["b","a","c"]');
+    expect(ObjectSerializer::serialize($pet))->toContain('"photoUrls":["a","b","c"]');
 })->group('serializationobject015');
 
 test('a tuple of prefix items keeps its mixed items in order', function (): void {

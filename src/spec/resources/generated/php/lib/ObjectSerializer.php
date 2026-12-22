@@ -442,6 +442,35 @@ class ObjectSerializer
         }
     }
 
+    /**
+     * The members of a unique collection in a defined order: code point order for strings
+     * (strcmp compares bytes, which is code point order in UTF-8) and numeric order for
+     * numbers, so equal sets always give identical output. Members of any other kind keep
+     * the order of the set.
+     *
+     * @internal
+     *
+     * @param \Ds\Set<mixed> $set
+     *
+     * @return list<mixed>
+     */
+    public static function sortedSetItems(\Ds\Set $set): array
+    {
+        $items = array_values($set->toArray());
+        $count = count($items);
+        if (count(array_filter($items, is_string(...))) === $count) {
+            sort($items, SORT_STRING);
+        } elseif (count(array_filter($items, is_int(...))) + count(array_filter($items, is_float(...))) === $count) {
+            sort($items, SORT_NUMERIC);
+        } elseif (count(array_filter($items, static fn (mixed $item): bool => $item instanceof BigNumber)) === $count) {
+            usort($items, static fn (mixed $a, mixed $b): int => $a instanceof BigNumber && $b instanceof BigNumber
+                ? $a->compareTo($b)
+                : 0);
+        }
+
+        return $items;
+    }
+
     private static function sanitizeNode(mixed $data): mixed
     {
         if (is_scalar($data) || $data === null) {
@@ -488,17 +517,7 @@ class ObjectSerializer
         }
 
         if ($data instanceof \Ds\Set) {
-            /* A unique collection is written in a defined order: code point order for
-             * strings (strcmp compares bytes, which is code point order in UTF-8) and
-             * numeric order for numbers, so equal sets always give identical output. */
-            $items = $data->toArray();
-            usort($items, static fn (mixed $a, mixed $b): int => match (true) {
-                is_string($a) && is_string($b) => strcmp($a, $b),
-                $a instanceof BigNumber && $b instanceof BigNumber => $a->compareTo($b),
-                default => $a <=> $b,
-            });
-
-            return self::sanitizeForSerialization($items);
+            return self::sanitizeForSerialization(self::sortedSetItems($data));
         }
 
         if ($data instanceof \stdClass) {

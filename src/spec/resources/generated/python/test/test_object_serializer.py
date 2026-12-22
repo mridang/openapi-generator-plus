@@ -4751,6 +4751,17 @@ class TestEnumMemberNames:
         assert json.loads(ObjectSerializer().serialize({"values": {10, 2, 1}}))[
             "values"
         ] == [1, 2, 10]
+        urls = [f"https://example.com/{index:02}" for index in range(40)]
+        record = ObjectSerializer().deserialize(
+            json.dumps({"name": "x", "photoUrls": urls[::-1]}), "Pet"
+        )
+        assert json.loads(ObjectSerializer().serialize(record))["photoUrls"] == urls
+        amounts = ObjectSerializer().deserialize(
+            '{"uniqueAmounts":[10.5,9.25,1.50]}', "DecimalContainers"
+        )
+        assert '"uniqueAmounts":[1.50,9.25,10.5]' in ObjectSerializer().serialize(
+            amounts
+        )
 
     @pytest.mark.bhv("misc112")
     def test_decoding_an_array_that_must_be_unique_drops_repeated_elements_keeping_one_copy_of_each(

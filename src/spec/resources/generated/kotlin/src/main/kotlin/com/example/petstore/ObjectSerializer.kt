@@ -1357,6 +1357,29 @@ internal class ObjectSerializer(
                     }
             }
 
+        /** True for the descriptor of a set, which the library names after its collection class. */
+        private fun isSet(descriptor: SerialDescriptor): Boolean =
+            descriptor.serialName.removeSuffix("?") in
+                setOf(
+                    "kotlin.collections.LinkedHashSet",
+                    "kotlin.collections.HashSet",
+                )
+
+        /**
+         * The members of an encoded set in a defined order: strings in code point order and numbers
+         * in numeric order. Members of any other kind keep the order of the set.
+         */
+        private fun sortedMembers(members: JsonArray): List<JsonElement> {
+            val scalars = members.filterIsInstance<JsonPrimitive>().filter { it !is JsonNull }
+            return when {
+                scalars.size != members.size -> members
+                scalars.all { it.isString } -> scalars.sortedWith(compareBy(KEY_ORDER) { it.content })
+                scalars.all { !it.isString && JSON_NUMBER_TOKEN.matches(it.content) } ->
+                    scalars.sortedBy { BigDecimal(it.content) }
+                else -> members
+            }
+        }
+
         /**
          * Recursively drop JSON object entries whose value is [JsonNull], so a model
          * property left at null is omitted from the serialized object entirely. Array
@@ -1395,7 +1418,8 @@ internal class ObjectSerializer(
                     }
                     is JsonArray -> {
                         val item = descriptor?.takeIf { it.kind == StructureKind.LIST }
-                        JsonArray(element.map { stripJsonNulls(it, item?.getElementDescriptor(0)) })
+                        val members = if (item != null && isSet(item)) sortedMembers(element) else element
+                        JsonArray(members.map { stripJsonNulls(it, item?.getElementDescriptor(0)) })
                     }
                     // Re-encoding a parsed number literal would round it through a double
                     // (a BigDecimal field would lose digits), so a number token is kept

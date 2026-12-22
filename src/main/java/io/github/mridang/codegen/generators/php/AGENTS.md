@@ -162,7 +162,7 @@ Test: `ObjectSerializerTest` (`serializationobject 850`, the default and the dec
 ### uniqueItems arrays are written sorted (S6)
 Rule: a set of strings is written in code point order and a set of numbers in numeric order, whatever order the members were added in; the README says so and promises nothing for other members.
 Why: equal sets must give equal bytes in all twelve; the rule and its history are in S6 of the shared file.
-Where: the `\Ds\Set` branch of `sanitizeNode` in `object_serializer.mustache`, `readme.mustache`.
+Where: `sortedSetItems` in `object_serializer.mustache`, used for a bare set and by `serializer/ds_set_normalizer.mustache` for a set in a model, `readme.mustache`.
 Test: catalogue ids `misc111` and `serializationobject015`.
 
 ### Cancellation (S7, D202, 2026-11-29)

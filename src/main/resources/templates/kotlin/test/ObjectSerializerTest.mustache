@@ -585,11 +585,11 @@ class ObjectSerializerTest {
         @Test
         @Tag("serializationobject015")
         @DisplayName("a unique items array of strings is written in sorted order as sets are")
-        fun scalarSetKeepsItsInsertionOrderOnTheWire() {
+        fun aScalarSetOfAModelIsWrittenSorted() {
             val pet = {{modelPackage}}.Pet(name = "n", photoUrls = linkedSetOf("c", "a", "b"))
             repeat(2) {
                 val json = serializer.serialize(pet)
-                assertTrue(json.contains("\"photoUrls\":[\"c\",\"a\",\"b\"]"), "got: $json")
+                assertTrue(json.contains("\"photoUrls\":[\"a\",\"b\",\"c\"]"), "got: $json")
             }
         }
 
