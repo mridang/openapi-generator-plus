@@ -28,6 +28,10 @@ public class PreNormalizer extends StableOpenAPINormalizer {
     @Override
     protected void normalize() {
         SpecPreChecks.run(this.openAPI, LOGGER);
+        // The stock 3.1 rewrite builds a new array schema without the prefixItems, so a tuple becomes
+        // its object model first. It comes before the rules below, so they see its positions as well.
+        new io.github.mridang.codegen.rules.NormalizePrefixItemsRule()
+                .apply(this.openAPI, java.util.Collections.emptyMap(), LOGGER);
         // The stock 3.1 rewrite turns an anyOf of untyped branches into a composite the
         // generators name "anyOf<>", so it is collapsed to the untyped nullable schema first.
         new io.github.mridang.codegen.rules.CollapseUntypedAnyOfRule()

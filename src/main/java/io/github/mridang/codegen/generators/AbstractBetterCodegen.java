@@ -1284,15 +1284,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         new NormalizeConstRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new IgnoreReservedHeadersRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new NormalizeIntegerWidthRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
-        // Gap AZ — degrade OAS 3.1 `prefixItems` tuple arrays to plain
-        // array-of-Object before the rest of the pipeline inspects schemas.
-        // See NormalizePrefixItemsRule for the chosen cross-language strategy.
-        // The normaliser drops prefixItems before this point, so the tuple components are taken
-        // back from the document as written (RawSpecReader.tupleComponents), then the rule runs.
+        // D188: the normalisers have typed every tuple before the stock rewrite and the inliner have
+        // named the inline ones. A normaliser class of the caller's own drops prefixItems instead, so
+        // a tuple component it lost is taken back from the document as written, then the rule runs.
         if (openAPI.getComponents() != null && openAPI.getComponents().getSchemas() != null) {
-            openAPI.getComponents().getSchemas().putAll(
-                    RawSpecReader.tupleComponents(getInputSpec()));
-            // D188: a tuple declared inline in a component's property becomes a named component
+            RawSpecReader.restoreTupleComponents(openAPI.getComponents().getSchemas(), getInputSpec());
+            // A tuple declared inline in a component's property becomes a named component
             // <Owner><Property> that the property refers to, as the components above do.
             RawSpecReader.hoistInlineTuples(openAPI.getComponents().getSchemas(), getInputSpec());
         }

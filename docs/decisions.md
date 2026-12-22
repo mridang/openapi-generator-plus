@@ -501,9 +501,11 @@ Java is decided separately. A schema named `File` is a model and is referenced a
 
 ## D188: Typed tuples for `prefixItems`
 
-**Decision.** A `prefixItems` tuple is a native positional type in every language: a tuple component such as `GeoPoint` (read from the document as written, since the normaliser drops `prefixItems`) and a tuple declared inline in a property are both typed. An inline tuple is hoisted into a named component `<Owner><Property>` (for example `LetterRoute` for the property `route` of `Letter`), and the property refers to it. Each slot is named by its item's title when that is a plain identifier unique in the tuple, otherwise `item0`, `item1` and so on. The shared model code marks the tuple with `x-generator-tuple`, and each language renders its own tuple form with a JSON array codec that refuses an array of the wrong length (#85, #235).
+**Decision.** A `prefixItems` tuple is a native positional type in every language, wherever the document writes it and the same in a 3.1 and a 3.2 document (#679): a component such as `GeoPoint`, a property at any depth, the items of an array, the value of a map, a member of an `allOf`, a JSON body or a response. The tuple becomes its object model before the normaliser runs, since the stock rewrite of a 3.1 array drops `prefixItems`. An inline tuple in a property of a component is hoisted into a named component `<Owner><Property>` (for example `LetterRoute` for the property `route` of `Letter`), and the property refers to it. The inliner names any other inline tuple as it names an inline object. Each slot is named by its item's title when that is a plain identifier unique in the tuple, otherwise `item0`, `item1` and so on. The shared model code marks the tuple with `x-generator-tuple`, and each language renders its own tuple form with a JSON array codec that refuses an array of the wrong length (#85, #235).
 
 **Consequences.** A tuple field is typed in all twelve SDKs, so the type of the position is known to the caller. An inline tuple whose generated name is already taken by another component is kept as a list of any values, and the generator logs it at debug level. Items after the declared prefix are not modelled.
+
+**Where a tuple is a list.** A parameter and a response header write the items of a list by their style, and the parts of a multipart body have a position and no name, so none of them holds a JSON array. A tuple there, inline or behind a reference, is a list of the type all its positions share, whatever their titles say, or of any value when they differ (ISSUE_PARAM, #544).
 
 
 ## D189: Constraint validation is an opt-in check of the request body
@@ -924,7 +926,7 @@ Each item below was weighed and left out on purpose, or deferred to an open issu
 ### Deferred to an issue
 
 * **Sequential request bodies (#71).** A request body that is a stream of JSON Lines items or multipart parts is not generated; request bodies stream only as bytes (O5). A caller serialises the items and passes the bytes.
-* **Typed tuples (#85, D188)** change generated output in all twelve languages and are waiting for their own change. Positional multipart parts (#69, D172) are done in D287.
+* **Positional multipart parts (#69, D172)** are done in D287, and typed tuples (#85) in D188.
 * **Minimum-runtime test runs for java, php, ruby, dart, go and swift (#111) and the Dart browser client (#115).** The README and SKILLS fences are compiled already; these runs extend the test setup and do not change the SDKs.
 
 ### Settled differences between languages
@@ -1041,7 +1043,7 @@ Decision D251: the generated test suite that checks the generator against the pe
 Nothing below is decided. Each item is an open issue, and the list can change.
 
 * [#69](https://github.com/mridang/openapi-generator-plus/issues/69): positional multipart parts with `prefixEncoding` and `itemEncoding` (deferred by D172, then generated in all twelve SDKs by D287).
-* [#85](https://github.com/mridang/openapi-generator-plus/issues/85): typed tuples for `prefixItems` (deferred by D188).
+* [#85](https://github.com/mridang/openapi-generator-plus/issues/85): typed tuples for `prefixItems` (done by D188).
 * [#111](https://github.com/mridang/openapi-generator-plus/issues/111): test the minimum supported runtimes (the code fences are compiled already).
 * [#115](https://github.com/mridang/openapi-generator-plus/issues/115): cover the Dart browser client and derive the keyword lists from the toolchains.
 * [#121](https://github.com/mridang/openapi-generator-plus/issues/121): harmonise the generated test suites of the twelve languages.

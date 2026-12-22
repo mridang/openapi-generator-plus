@@ -6,7 +6,9 @@ import io.swagger.v3.oas.models.Operation;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.rules.NormalizePrefixItemsRule;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.parser.OpenAPIV3Parser;
@@ -143,5 +145,47 @@ class PreNormalizerTest {
                 Objects.requireNonNull(api.getComponents().getSchemas().get("Verdict"));
 
         assertEquals(2, Objects.requireNonNull(verdict.getOneOf()).size());
+    }
+
+    @Test
+    @DisplayName("a 3.1 tuple stays a tuple in every place a schema is written, with its positions rewritten")
+    void aTupleIsKeptWhereverItIsWritten() {
+        final OpenAPI api =
+                normalise(
+                        """
+                            Track:
+                              type: object
+                              properties:
+                                points:
+                                  type: array
+                                  items: {type: array, prefixItems: [{type: number}, {type: number}]}
+                                nested:
+                                  type: object
+                                  properties:
+                                    at: {type: array, prefixItems: [{type: number}, {type: number}]}
+                              additionalProperties: {type: array, prefixItems: [{type: string}, {const: end}]}
+                            Tour:
+                              allOf:
+                                - type: object
+                                  properties:
+                                    start: {type: array, prefixItems: [{type: number}, {type: number}]}
+                        """);
+        final Schema<?> track = Objects.requireNonNull(api.getComponents().getSchemas().get("Track"));
+        final Schema<?> tour = Objects.requireNonNull(api.getComponents().getSchemas().get("Tour"));
+        final Schema<?> values = (Schema<?>) Objects.requireNonNull(track.getAdditionalProperties());
+
+        for (final Schema<?> tuple : List.<Schema<?>>of(
+                Objects.requireNonNull(property(track, "points").getItems()),
+                property(property(track, "nested"), "at"),
+                values,
+                property(tour.getAllOf().get(0), "start"))) {
+            assertTrue(NormalizePrefixItemsRule.isTuple(tuple), tuple.toString());
+            assertEquals("object", tuple.getType());
+        }
+        assertEquals(List.of("end"), property(values, "item1").getEnum());
+    }
+
+    private static Schema<?> property(Schema<?> owner, String name) {
+        return Objects.requireNonNull(owner.getProperties().get(name));
     }
 }

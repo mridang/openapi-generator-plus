@@ -3,6 +3,7 @@ package io.github.mridang.codegen.rules;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.headers.Header;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
@@ -61,6 +62,12 @@ abstract class SchemaWalkingRule implements CustomNormalizationRule {
      */
     protected void visitResponse(ApiResponse response, @Nullable String code) {}
 
+    /** Called for every parameter before its schemas are walked. */
+    protected void visitParameter(Parameter parameter) {}
+
+    /** Called for every header of a response and every reusable header. Its schemas are not walked. */
+    protected void visitHeader(Header header) {}
+
     /** Whether the document is an OpenAPI 3.1 or 3.2 one, whose schemas are JSON Schema 2020-12. */
     protected static boolean isJsonSchemaDocument(OpenAPI openAPI) {
         final String version = openAPI.getOpenapi();
@@ -101,10 +108,12 @@ abstract class SchemaWalkingRule implements CustomNormalizationRule {
                 for (ApiResponse response : openAPI.getComponents().getResponses().values()) {
                     if (response != null) {
                         visitResponse(response, null);
+                        visitHeaders(response.getHeaders());
                         walkContent(response.getContent(), logger);
                     }
                 }
             }
+            visitHeaders(openAPI.getComponents().getHeaders());
         }
         if (openAPI.getComponents() != null && openAPI.getComponents().getPathItems() != null) {
             // A path that refers to one is replaced by a copy of it only after the early rules ran.
@@ -144,6 +153,7 @@ abstract class SchemaWalkingRule implements CustomNormalizationRule {
                     final ApiResponse response = coded.getValue();
                     if (response != null) {
                         visitResponse(response, coded.getKey());
+                        visitHeaders(response.getHeaders());
                         walkContent(response.getContent(), logger);
                     }
                 }
@@ -153,8 +163,20 @@ abstract class SchemaWalkingRule implements CustomNormalizationRule {
 
     private void walkParameter(@Nullable Parameter parameter, Logger logger) {
         if (parameter != null) {
+            visitParameter(parameter);
             walk(parameter.getSchema(), logger);
             walkContent(parameter.getContent(), logger);
+        }
+    }
+
+    private void visitHeaders(@Nullable Map<String, Header> headers) {
+        if (headers == null) {
+            return;
+        }
+        for (Header header : headers.values()) {
+            if (header != null) {
+                visitHeader(header);
+            }
         }
     }
 

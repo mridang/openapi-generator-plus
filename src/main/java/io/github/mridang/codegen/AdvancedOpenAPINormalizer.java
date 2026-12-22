@@ -86,6 +86,8 @@ public class AdvancedOpenAPINormalizer extends StableOpenAPINormalizer {
     @Override
     protected void normalize() {
         SpecPreChecks.run(this.openAPI, getLogger());
+        // The stock 3.1 rewrite drops prefixItems, as PreNormalizer explains.
+        new NormalizePrefixItemsRule().apply(this.openAPI, Map.of(), getLogger());
         super.normalize();
         getLogger().info("Default normalization complete. Applying custom rules...");
 
