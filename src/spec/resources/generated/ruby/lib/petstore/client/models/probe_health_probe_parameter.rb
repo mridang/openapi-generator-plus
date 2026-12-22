@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Union type for ProbeHealthProbeParameter.
+    # ProbeHealthProbeParameter is a union type (oneOf).
     module ProbeHealthProbeParameter
       class << self
         # List of class defined in oneOf (OpenAPI v3)

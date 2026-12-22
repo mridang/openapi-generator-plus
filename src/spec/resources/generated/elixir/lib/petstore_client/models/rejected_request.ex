@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.RejectedRequest do
   @moduledoc """
-  Model for RejectedRequest.
+  RejectedRequest is a model class generated from the OpenAPI schema.
 
   """
 

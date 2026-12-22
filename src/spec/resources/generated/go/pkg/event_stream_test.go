@@ -568,6 +568,31 @@ func TestEventStream_AnSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamRe
 	}
 }
 
+// bhv: sse033
+func TestEventStream_AnEventStreamReconnectReadsTheRetryAfterHeaderByTheSameGrammar(t *testing.T) {
+	t.Parallel()
+	for value, want := range map[string]time.Duration{
+		"1.5":                            1501 * time.Millisecond,
+		"Sunday, 06-Nov-94 08:49:47 GMT": 1 * time.Millisecond,
+		"1e1":                            3 * time.Millisecond,
+	} {
+		busy := pkgerrors.NewApiException(503, "busy", "{}", NewResponseHeaders(map[string][]string{"retry-after": {value}}), nil, nil)
+		script := scripted("data: a\n\n", busy, noContentResponse())
+		clk := newTimerClock()
+		start := clk.Now()
+		stream, err := openSseWith(context.Background(), clk, false, script.open, decodeText, nil, fast(), false, false, "GET", "/events")
+		if err != nil {
+			t.Fatalf("%q: unexpected error: %v", value, err)
+		}
+		if data, err := dataOf(stream); err != nil || len(data) != 1 {
+			t.Errorf("%q: expected one event, got %q (%v)", value, data, err)
+		}
+		if waited := clk.Since(start); waited != want {
+			t.Errorf("%q: expected %v of waits, got %v", value, want, waited)
+		}
+	}
+}
+
 // bhv: sse014
 func TestEventStream_AnSSERetryFieldThatIsNotDigitsAndAnIdContainingNULAreIgnored(t *testing.T) {
 	t.Parallel()

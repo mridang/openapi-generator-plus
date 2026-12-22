@@ -324,7 +324,7 @@ export class ApiException<T = unknown> extends {{rootErrorClassName}} {
         .map((name): [string, string | string[]] => {
           /* A header sent once is a string; a repeated header is an array holding
            * every value, so no value is joined or dropped. */
-          const values = headers.getAll(name).map((value) => (sensitive(name) ? '***' : value));
+          const values = headers.getAll(name).map((value) => (sensitive(name) ? '{{secretPlaceholder}}' : value));
           return [name, values.length === 1 ? values[0] : values];
         })
     );

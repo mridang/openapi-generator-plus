@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Vessel do
   @moduledoc """
-  Model for Vessel.
+  Vessel is a model class generated from the OpenAPI schema.
 
   """
 

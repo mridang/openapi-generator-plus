@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.AliasContainers do
   @moduledoc """
-  Model for AliasContainers.
+  AliasContainers is a model class generated from the OpenAPI schema.
 
   """
 

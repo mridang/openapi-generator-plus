@@ -487,20 +487,28 @@ class AbstractBetterCodegenTest {
         assertEquals("Tag", codegen.toModelName("tag"));
     }
 
+    /**
+     * The run on one thread is serial in every stage, so it is the reference. The matrix has enough models for
+     * several units of each stage, and the templates of Kotlin print through lambdas.
+     */
     @Test
     void generatingTwiceOnOneThreadAndOnEightGivesTheSameFiles(@org.junit.jupiter.api.io.TempDir java.nio.file.Path root)
             throws java.io.IOException {
-        final java.util.List<String> languages = java.util.List.of("java", "php");
-        for (final String language : languages) {
+        final java.nio.file.Path matrix = root.resolve("matrix.json");
+        ShapeMatrixGenerator.main(new String[] {"3.1", matrix.toString()});
+        for (final String language : java.util.List.of("java", "php", "kotlin", "go")) {
             final java.util.List<java.nio.file.Path> runs = new java.util.ArrayList<>();
             for (final String threads : new String[] {"1", "8", "8"}) {
                 final java.nio.file.Path out = root.resolve(language + "-" + runs.size());
                 ClientGenerator.generateClient(language + "-plus",
-                        java.util.Map.of("skipFormatter", "true", "generationThreads", threads), out);
+                        java.util.Map.of("skipFormatter", "true", "generationThreads", threads), out,
+                        matrix.toString());
                 runs.add(out);
             }
-            assertEquals(tree(runs.get(0)), tree(runs.get(1)), language);
-            assertEquals(tree(runs.get(1)), tree(runs.get(2)), language);
+            final java.util.Map<String, String> serial = tree(runs.get(0));
+            assertTrue(serial.size() > 2000, language + ": " + serial.size());
+            assertEquals(serial, tree(runs.get(1)), language);
+            assertEquals(serial, tree(runs.get(2)), language);
         }
     }
 
@@ -4045,7 +4053,7 @@ class AbstractBetterCodegenTest {
   @DisplayName("no template prints a raw text of the specification inside a string literal")
   void noRawWireNameInsideAStringLiteral() throws IOException {
     final Pattern rawTag = Pattern.compile("\\{\\{\\{?(?:baseName|(?:[\\w.]+\\.)?(?:wireName|varName|varDefault|serverUrl|basePath"
-        + "|discriminator|discriminatorName|discriminatorProperty|discriminatorValue|typeProperty|tagKey))\\}?\\}\\}|<%baseName%>");
+        + "|discriminator|discriminatorName|discriminatorProperty|discriminatorValue|typeProperty|tagKey|nameLower|lowerName))\\}?\\}\\}|<%baseName%>");
     /* A url or a path is specification text in the api files; elsewhere the names are links and imports. */
     final Pattern rawApiTag = Pattern.compile("\\{\\{\\{?(?:path|url)\\}?\\}\\}");
     final Pattern mustacheTag = Pattern.compile("\\{\\{[^{}]*\\}\\}|<%[^%]*%>");
@@ -4072,6 +4080,64 @@ class AbstractBetterCodegenTest {
       }
     }
     assertTrue(raw.isEmpty(), "raw text inside a string literal, print the literal beside it (wireLiteral, opUrlTemplate, urlLiteral): " + raw);
+  }
+
+  @Test
+  @DisplayName("no runtime template types the sensitive header words or the secret placeholder by hand")
+  void theSensitiveWordsAndThePlaceholderAreTheDecidedOnes() throws IOException {
+    final Pattern words = Pattern.compile("contains\\w*\\??\\([^)]*[\"'](?:key|token|secret)[\"']|[\"'](?:key|token|secret)[\"'] in |key\\|token\\|secret");
+    final Pattern placeholder = Pattern.compile("[\"'`].*(?<!\\*)\\*{3}(?!\\*).*[\"'`]");
+    final Pattern testPath = Pattern.compile("[/\\\\]tests?[/\\\\]");
+    final List<String> typed = new ArrayList<>();
+    try (Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
+      for (final Path file : files.filter(f -> f.toString().endsWith(".mustache")
+          && !testPath.matcher(f.toString()).find()
+          && !f.endsWith("readme.mustache") && !f.endsWith("skills.mustache")).sorted().collect(Collectors.toList())) {
+        for (final String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+          final String code = line.strip();
+          if (!isCommentLine(code) && !code.startsWith("assert!") && (words.matcher(code).find() || placeholder.matcher(code).find())) {
+            typed.add(file + " " + code);
+          }
+        }
+      }
+    }
+    assertEquals(List.of(), typed, "print sensitiveHeaderWords and secretPlaceholder");
+  }
+
+  @Test
+  @DisplayName("no template words the documentation of an undescribed model or enum member")
+  void theFallbackSentencesAreDecidedInJava() throws IOException {
+    final Pattern sentence = Pattern.compile("is an enumeration of|is a model class generated|(?:is a |^\\W*U)union type |Union type for "
+        + "|Model for \\{|Model class for \\{|(?i)represents the value|Enum value `|The \\{@code \\{\\{\\{literal");
+    final List<String> worded = new ArrayList<>();
+    try (Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
+      for (final Path file : files.filter(f -> f.toString().endsWith(".mustache")
+          && !f.toString().matches(".*[/\\\\]tests?[/\\\\].*")).sorted().collect(Collectors.toList())) {
+        for (final String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+          if (sentence.matcher(line).find()) {
+            worded.add(file + " " + line.strip());
+          }
+        }
+      }
+    }
+    assertEquals(List.of(), worded, "print the sentence of ModelSentence");
+  }
+
+  @Test
+  @DisplayName("no template names the missing parameter of a call by itself")
+  void theMissingParameterMessageIsDecidedInJava() throws IOException {
+    final Pattern worded = Pattern.compile("Missing the required parameter '\\{\\{|Missing the required parameter '\\{}'[^\"]*\", \"(?!\\{\\{\\{vendorExtensions\\.(?:missingName|op\\.firstRequiredFormParamLiteral)}}})");
+    final List<String> found = new ArrayList<>();
+    try (Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
+      for (final Path file : files.filter(f -> f.toString().endsWith(".mustache")).sorted().collect(Collectors.toList())) {
+        for (final String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+          if (worded.matcher(line).find()) {
+            found.add(file + " " + line.strip());
+          }
+        }
+      }
+    }
+    assertEquals(List.of(), found, "print missingMessage or missingName");
   }
 
   @Test
@@ -6214,6 +6280,77 @@ class AbstractBetterCodegenTest {
         assertEquals(
                 List.of(Map.of("className", "A", "oauth2MetadataUrlLiteral", "https://x/'a'")),
                 codegen.additionalProperties().get("oauth2MetadataUrlSchemes"));
+    }
+
+    @Test
+    @DisplayName("the names outside the models come from one object per generator")
+    void theCodeNamesAreBuiltOncePerGenerator() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        org.junit.jupiter.api.Assertions.assertSame(codegen.codeNames(), codegen.codeNames());
+        org.junit.jupiter.api.Assertions.assertNotSame(codegen.codeNames(), codegen("java").codeNames());
+    }
+
+    @Test
+    @DisplayName("the property cache of the parent class is looked up once")
+    void thePropertyCacheFieldIsLookedUpOnce() {
+        final java.lang.reflect.Field field = AbstractBetterCodegen.propertyCacheField();
+        assertEquals("schemaCodegenPropertyCache", java.util.Objects.requireNonNull(field).getName());
+        org.junit.jupiter.api.Assertions.assertSame(field, AbstractBetterCodegen.propertyCacheField());
+    }
+
+    @Test
+    @DisplayName("the class names of the models are collected once per list and again when it grew")
+    void theModelClassNamesAreCollectedOncePerList() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        final List<ModelMap> models = new java.util.ArrayList<>(List.of(named("A"), named("B")));
+        final java.util.Set<String> first = codegen.modelClassNames(models);
+        assertEquals(java.util.Set.of("A", "B"), first);
+        assertTrue(first == codegen.modelClassNames(models));
+        models.add(named("C"));
+        assertEquals(java.util.Set.of("A", "B", "C"), codegen.modelClassNames(models));
+        assertEquals(java.util.Set.of("D"), codegen.modelClassNames(List.of(named("D"))));
+        assertEquals(java.util.Set.of(), codegen.modelClassNames(null));
+    }
+
+    private static ModelMap named(String classname) {
+        final CodegenModel model = new CodegenModel();
+        model.classname = classname;
+        final ModelMap map = new ModelMap();
+        map.setModel(model);
+        return map;
+    }
+
+    @Test
+    @DisplayName("a side file gets documentation views without walking the error types of the document")
+    void theErrorTypesAreNotWalkedForDocumentation() {
+        final Map<String, Object> example = new java.util.HashMap<>(Map.of("value", "{}"));
+        final Map<String, Object> error = new java.util.HashMap<>(Map.of("className", "NotFoundError", "value", "x"));
+        final List<Map<String, Object>> errors = List.of(error);
+        final Map<String, Object> context =
+                new java.util.HashMap<>(Map.of("examples", List.of(example), "errorSchemas", errors));
+        codegen("java").attachDocViews(context);
+        assertTrue(example.containsKey("decidedDoc"));
+        assertEquals(false, error.containsKey("decidedDoc"));
+        assertTrue(context.get("errorSchemas") == errors);
+    }
+
+    @Test
+    @DisplayName("a text is escaped as upstream escapes it, with and without a backslash")
+    void textIsEscapedAsUpstreamEscapesIt() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        final org.openapitools.codegen.DefaultCodegen upstream = new org.openapitools.codegen.DefaultCodegen() {
+            @Override
+            public String escapeUnsafeCharacters(String input) {
+                return codegen.escapeUnsafeCharacters(input);
+            }
+        };
+        for (final String text : List.of("", "plain", "say \"hi\"", "a\tb\nc\r\nd", "\b\f\u0000\u007f", "\u00e9 \u4e16",
+                "\ud83d\ude00 and \ud83d alone", "a/b */ /* c", "back\\slash", "\\n \\/ \\u0041 \\\"", "it's <b>&amp;</b>")) {
+            assertEquals(upstream.escapeText(text), codegen.escapeText(text));
+            assertEquals(
+                    upstream.escapeTextWhileAllowingNewLines(text), codegen.escapeTextWhileAllowingNewLines(text));
+        }
+        assertEquals(null, codegen.escapeText(null));
     }
 
     @Test

@@ -348,12 +348,12 @@ private val CREDENTIAL_HEADER_NAMES: Set<String> =
  */
 private fun maskCredentialHeaders(headers: ResponseHeaders): Map<String, List<String>> =
     headers.names().associateWith { name ->
-        headers.getAll(name).map { if (isCredentialHeader(name)) "***" else it }
+        headers.getAll(name).map { if (isCredentialHeader(name)) "{{secretPlaceholder}}" else it }
     }
 
 /** Whether a lower-cased header name carries a credential or a cookie, by its name. */
 private fun isCredentialHeader(lower: String): Boolean =
-    lower in CREDENTIAL_HEADER_NAMES || "key" in lower || "token" in lower || "secret" in lower
+    lower in CREDENTIAL_HEADER_NAMES || {{{kotlinClient.sensitiveWordTests}}}
 
 /**
  * The body as shown in the rendered form: at most [MAX_RENDERED_BODY_BYTES] UTF-8 bytes (never

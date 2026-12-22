@@ -75,7 +75,7 @@ impl std::fmt::Debug for BasicAuthenticator {
         f.debug_struct("BasicAuthenticator")
             .field("host", &self.host)
             .field("username", &self.username)
-            .field("password", &"***")
+            .field("password", &"{{secretPlaceholder}}")
             .finish()
     }
 }

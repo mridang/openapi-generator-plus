@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.RequiredNullable do
   @moduledoc """
-  Model for RequiredNullable.
+  RequiredNullable is a model class generated from the OpenAPI schema.
 
   """
 

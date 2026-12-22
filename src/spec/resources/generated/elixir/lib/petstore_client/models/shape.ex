@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Shape do
   @moduledoc """
-  Model for Shape.
+  Shape is a model class generated from the OpenAPI schema.
 
   """
 

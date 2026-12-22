@@ -111,7 +111,7 @@ class TransportOptions private constructor(
             val start = if (schemeEnd == -1) 0 else schemeEnd + 3
             val authorityEnd = url.indexOfAny(charArrayOf('/', '?', '#'), start).let { if (it == -1) url.length else it }
             val at = url.lastIndexOf('@', authorityEnd - 1)
-            return if (at <= start) url else url.substring(0, start) + "***@" + url.substring(at + 1)
+            return if (at <= start) url else url.substring(0, start) + "{{secretPlaceholder}}@" + url.substring(at + 1)
         }
 
         /**
@@ -452,7 +452,7 @@ class TransportOptions private constructor(
      */
     override fun toString(): String {
         val headers = defaultHeaders.entries.joinToString(", ", "{", "}") { (name, value) ->
-            "$name=" + if (DefaultApiClient.isSensitiveHeader(name)) "***" else value
+            "$name=" + if (DefaultApiClient.isSensitiveHeader(name)) "{{secretPlaceholder}}" else value
         }
         return "TransportOptions(verifySsl=$verifySsl, caCertPath=$caCertPath, " +
             "proxy=${proxy?.let { maskUserInfo(it) }}, timeout=$timeout, " +

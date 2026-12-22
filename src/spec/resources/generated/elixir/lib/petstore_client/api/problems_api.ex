@@ -319,7 +319,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
     if is_nil(fallback_id) or fallback_id == "" do
       raise ArgumentError,
-            "Missing the required parameter 'fallback_id' when calling ProblemsApi.get_fallback"
+            "Missing the required parameter 'fallbackId' when calling ProblemsApi.get_fallback"
     end
 
     path = "/fallbacks/{fallbackId}"
@@ -470,7 +470,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
     if is_nil(member_id) or member_id == "" do
       raise ArgumentError,
-            "Missing the required parameter 'member_id' when calling ProblemsApi.get_member"
+            "Missing the required parameter 'memberId' when calling ProblemsApi.get_member"
     end
 
     path = "/members/{memberId}"
@@ -621,7 +621,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
     if is_nil(project_id) or project_id == "" do
       raise ArgumentError,
-            "Missing the required parameter 'project_id' when calling ProblemsApi.get_project"
+            "Missing the required parameter 'projectId' when calling ProblemsApi.get_project"
     end
 
     path = "/projects/{projectId}"
@@ -772,7 +772,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
     if is_nil(range_id) or range_id == "" do
       raise ArgumentError,
-            "Missing the required parameter 'range_id' when calling ProblemsApi.get_range"
+            "Missing the required parameter 'rangeId' when calling ProblemsApi.get_range"
     end
 
     path = "/ranges/{rangeId}"
@@ -923,7 +923,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
     if is_nil(upstream_id) or upstream_id == "" do
       raise ArgumentError,
-            "Missing the required parameter 'upstream_id' when calling ProblemsApi.get_upstream"
+            "Missing the required parameter 'upstreamId' when calling ProblemsApi.get_upstream"
     end
 
     path = "/upstreams/{upstreamId}"
@@ -1076,7 +1076,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
     if is_nil(lock_id) or lock_id == "" do
       raise ArgumentError,
-            "Missing the required parameter 'lock_id' when calling ProblemsApi.take_lock"
+            "Missing the required parameter 'lockId' when calling ProblemsApi.take_lock"
     end
 
     path = "/locks/{lockId}"

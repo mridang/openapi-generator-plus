@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Union type for WorkspaceChannels.
+    # WorkspaceChannels is a union type (anyOf).
     module WorkspaceChannels
       # Composite returned by WorkspaceChannels.build when an anyOf payload
       # satisfies MORE THAN ONE variant at once.

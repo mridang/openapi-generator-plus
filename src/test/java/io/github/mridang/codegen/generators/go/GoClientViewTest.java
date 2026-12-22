@@ -59,13 +59,6 @@ class GoClientViewTest {
   }
 
   @Test
-  void apiKeyHeadersAreLiteralBodies() {
-    assertThat(view(Map.of("apiKeyHeaderNames", List.of(Map.of("name", "X-Key")))).apiKeyHeaders())
-        .containsExactly("<X-Key>");
-    assertThat(view(Map.of()).apiKeyHeaders()).isEmpty();
-  }
-
-  @Test
   void thePackageDocumentationNamesTheApplicationWhenItCan() {
     assertThat(view(Map.of("appName", "Shop", "appDescriptionProse", "Sells.")).appLabel())
         .isEqualTo(new DocText(new BetterGoCodegen().modelDescriptor()).comment("Shop"));

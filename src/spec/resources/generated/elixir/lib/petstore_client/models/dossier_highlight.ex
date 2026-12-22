@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.DossierHighlight do
   @moduledoc """
-  Model for DossierHighlight.
+  DossierHighlight is a model class generated from the OpenAPI schema.
 
   """
 

@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.MemberNotFound do
   @moduledoc """
-  Model for MemberNotFound.
+  MemberNotFound is a model class generated from the OpenAPI schema.
 
   """
 

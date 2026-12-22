@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Shipment do
   @moduledoc """
-  Model for Shipment.
+  Shipment is a model class generated from the OpenAPI schema.
 
   """
 

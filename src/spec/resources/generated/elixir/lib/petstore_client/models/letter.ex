@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Letter do
   @moduledoc """
-  Model for Letter.
+  Letter is a model class generated from the OpenAPI schema.
 
   """
 

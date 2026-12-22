@@ -4014,6 +4014,50 @@ class DefaultApiClientUnitTest {
             assertEquals(listOf(500L), sleeps)
         }
 
+        // The clock stands at Sun, 06 Nov 1994 08:49:37 GMT. The two-digit year 01 is 2001, seven years ahead, and not 1901.
+        @Test
+        @Tag("retries052")
+        @DisplayName("the retry after header is read by one grammar and any other value falls back to the backoff")
+        fun theRetryAfterHeaderIsReadByOneGrammarAndAnyOtherValueFallsBackToTheBackoff() {
+            val now = kotlin.time.Instant.parse("1994-11-06T08:49:37Z")
+            val waits =
+                mapOf(
+                    "0" to 0L,
+                    "7" to 7000L,
+                    "1.5" to 1500L,
+                    "99999999999999999999" to 60000L,
+                    "Sun, 06 Nov 1994 08:49:47 GMT" to 10000L,
+                    "Sunday, 06-Nov-94 08:49:47 GMT" to 10000L,
+                    "Sun Nov  6 08:49:47 1994" to 10000L,
+                    "Sun, 06 Nov 1994 08:49:00 GMT" to 0L,
+                    "Sunday, 06-Nov-01 08:49:47 GMT" to 60000L,
+                )
+            for ((value, millis) in waits) {
+                assertEquals(millis, RetryPolicy.delayMillis(0, value, 0.0, now), value)
+            }
+            val unreadable =
+                listOf(
+                    "1e1",
+                    "+5",
+                    "-1",
+                    "1.",
+                    ".5",
+                    "Infinity",
+                    "NaN",
+                    "0x10",
+                    "tomorrow",
+                    "1994-11-06T08:49:47Z",
+                    "Sun, 06 Nov 1994 08:49:47 +0000",
+                    "sun, 06 nov 1994 08:49:47 gmt",
+                    "Sun, 06 Nov 1994 24:00:00 GMT",
+                    "Thu, 31 Feb 2094 08:49:47 GMT",
+                )
+            for (value in unreadable) {
+                assertNull(RetryPolicy.parseRetryAfter(value, now), value)
+                assertEquals(500L, RetryPolicy.delayMillis(0, value, 0.0, now), value)
+            }
+        }
+
         @Test
         @Tag("retries023")
         @DisplayName("retry After is capped at 60 seconds")

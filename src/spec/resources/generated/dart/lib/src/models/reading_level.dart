@@ -14,7 +14,7 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
-/// ReadingLevel is a union type (anyOf) of primitive/array variants.
+/// ReadingLevel is a union type (anyOf).
 class ReadingLevel {
   /// The decoded payload. For a `string`/`byte` variant this is a
   /// [Uint8List]; for an array variant a [List]; for an object variant the

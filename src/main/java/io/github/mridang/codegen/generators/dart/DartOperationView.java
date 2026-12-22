@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.dart;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.auth.AuthenticatorCall;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
@@ -16,6 +17,7 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenSecurity;
 
 /**
  * What the Dart api templates print for one operation. The templates are logicless: every choice is made
@@ -23,6 +25,10 @@ import org.openapitools.codegen.CodegenParameter;
  */
 @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "a template view, read when the template asks")
 public final class DartOperationView {
+
+    private static final AuthenticatorCall AUTHENTICATOR = new AuthenticatorCall("schemeAuthenticator(const [%s]%s)",
+            "requirementAuthenticator(const <List<String>>[%s]%s)", ", scopes: const { %s }", "%s: [%s]",
+            DartModelDescriptor.DESCRIPTOR::stringLiteral, "'");
 
     private final CodegenOperation op;
     private final Map<String, Object> options;
@@ -488,28 +494,13 @@ public final class DartOperationView {
         return op.hasAuthMethods;
     }
 
-    /** The requirement groups of an operation that needs several schemes at once. */
-    public List<Map<String, Object>> requirementAuth() {
-        if (!OptionalBlock.isSet(decided().opHasAllOfGroup())) {
-            return List.of();
+    /** The lookup of the authenticator of an operation that names the schemes it accepts. */
+    public String authenticatorCall() {
+        final List<Map<String, String>> order = new ArrayList<>();
+        for (final CodegenSecurity method : op.authMethods == null ? List.<CodegenSecurity>of() : op.authMethods) {
+            order.add(Map.of("schemeId", method.name));
         }
-        final Object value = deco().get("securityGroups");
-        final List<Map<String, Object>> groups = new ArrayList<>();
-        if (value instanceof List) {
-            final List<?> rows = (List<?>) value;
-            for (int i = 0; i < rows.size(); i++) {
-                groups.add(Map.of(
-                        "schemes", separated(((Map<?, ?>) rows.get(i)).get("schemes"), "name"),
-                        "separator", i == rows.size() - 1 ? "" : ", "));
-            }
-        }
-        return List.of(Map.of("groups", groups));
-    }
-
-    /** The schemes of an operation any one of which authorises it. */
-    public List<Map<String, Object>> schemeAuth() {
-        return OptionalBlock.isSet(decided().opHasAllOfGroup())
-                ? List.of() : List.of(Map.of("schemes", separated(op.authMethods, "name")));
+        return AUTHENTICATOR.of(decided(), order);
     }
 
     /** Printed when the operation has servers of its own to choose from. */

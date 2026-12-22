@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.DefaultedUnionHolder do
   @moduledoc """
-  Model for DefaultedUnionHolder.
+  DefaultedUnionHolder is a model class generated from the OpenAPI schema.
 
   """
 

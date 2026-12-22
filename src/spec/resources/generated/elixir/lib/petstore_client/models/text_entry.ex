@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.TextEntry do
   @moduledoc """
-  Model for TextEntry.
+  TextEntry is a model class generated from the OpenAPI schema.
 
   """
 
@@ -20,7 +20,7 @@ defmodule PetstoreClient.Models.TextEntry do
     @typedoc "One of the allowed enum atoms for TextEntry.type."
     @type t :: :entry
 
-    @doc "Enum value `entry`"
+    @doc "Represents the value \"entry\"."
     def entry, do: :entry
 
     @doc "All allowed values as atoms."

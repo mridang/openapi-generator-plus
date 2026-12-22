@@ -5,7 +5,6 @@ import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
 import io.github.mridang.codegen.rules.NormalizePrefixItemsRule;
 import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
-import org.apache.commons.text.StringEscapeUtils;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -564,7 +563,7 @@ public final class ModelResolver {
                 String wire = String.valueOf(v);
                 String doc = authorText(docs, index, wire);
                 members.add(new Model.Member(wire, authorName(names, index, wire),
-                        doc == null ? null : StringEscapeUtils.unescapeHtml4(doc)));
+                        doc == null ? null : SpecProse.unescape(doc)));
             }
             index++;
         }

@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.AcknowledgeNoticeRequest do
   @moduledoc """
-  Model for AcknowledgeNoticeRequest.
+  AcknowledgeNoticeRequest is a model class generated from the OpenAPI schema.
 
   """
 

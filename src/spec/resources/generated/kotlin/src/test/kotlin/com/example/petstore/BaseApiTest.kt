@@ -1392,6 +1392,21 @@ class BaseApiTest {
         }
 
         @Test
+        @Tag("options070")
+        @DisplayName("a per call timeout is refused with the message of the transport options")
+        fun aPerCallTimeoutIsRefusedWithTheMessageOfTheTransportOptions() {
+            val (client, seen) = statusClient(200)
+            for (timeout in listOf(-1L, 0L)) {
+                val error =
+                    assertThrows(IllegalArgumentException::class.java) {
+                        runBlocking { PerCallApi(client).call(callTimeout = timeout) }
+                    }
+                assertEquals("Invalid timeout: must be a positive number of milliseconds (got $timeout)", error.message)
+            }
+            assertTrue(seen.isEmpty())
+        }
+
+        @Test
         @Tag("retries009")
         @DisplayName("timeout and max Retries reach the transport")
         fun invalidCallSettingsAreRefused() {

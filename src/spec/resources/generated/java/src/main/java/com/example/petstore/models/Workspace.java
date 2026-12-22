@@ -21,9 +21,9 @@ public class Workspace {
 
   /** Allowed values for the {@code outcome} property. */
   public enum OutcomeEnum {
-    /** The {@code "reserved_name"} value. */
+    /** Represents the value "reserved_name". */
     RESERVED_NAME("reserved_name"),
-    /** The {@code "invalid_profile"} value. */
+    /** Represents the value "invalid_profile". */
     INVALID_PROFILE("invalid_profile");
 
     private final String value;

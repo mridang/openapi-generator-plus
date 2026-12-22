@@ -240,9 +240,13 @@ impl ApiClient for FakeApiClient {
 }
 
 fn create_authenticator() -> OpenIdConnectAuthenticator {
+    authenticator_at("https://auth.example.com/.well-known/openid-configuration")
+}
+
+fn authenticator_at(discovery_url: &str) -> OpenIdConnectAuthenticator {
     OpenIdConnectAuthenticator::new(
         "https://api.example.com",
-        "https://auth.example.com/.well-known/openid-configuration",
+        discovery_url,
         "my-client-id",
         "my-client-secret",
         "https://app.example.com/callback",
@@ -256,7 +260,7 @@ async fn builds_authorization_url_from_discovery() {
     let client = Arc::new(FakeApiClient::new());
     // Discovery document response
     client.enqueue(
-        r#"{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
+        r#"{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
         200,
     );
 
@@ -286,7 +290,7 @@ async fn the_authorization_url_always_requests_the_openid_scope_once() {
     ] {
         let client = Arc::new(FakeApiClient::new());
         client.enqueue(
-            r#"{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
+            r#"{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
             200,
         );
         let mut auth = OpenIdConnectAuthenticator::new(
@@ -320,7 +324,7 @@ async fn the_authorization_url_always_requests_the_openid_scope_once() {
 async fn fetches_discovery_document() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
-        r#"{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
+        r#"{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
         200,
     );
 
@@ -349,7 +353,7 @@ async fn fetches_discovery_document() {
 async fn does_not_send_the_transport_default_headers_to_the_discovery_endpoint() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
-        r#"{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
+        r#"{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
         200,
     );
     let mut auth = create_authenticator();
@@ -427,7 +431,7 @@ async fn malformed_discovery_document_raises_serialization_exception() {
 async fn a_transport_failure_during_the_code_exchange_reaches_the_caller_as_the_same_error() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
-        r#"{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
+        r#"{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
         200,
     );
     client.enqueue_error(Box::new(
@@ -504,7 +508,7 @@ async fn obtains_token_after_code_exchange() {
     let client = Arc::new(FakeApiClient::new());
     // Discovery document
     client.enqueue(
-        r#"{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
+        r#"{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
         200,
     );
     // Token response
@@ -532,7 +536,7 @@ async fn get_auth_headers_returns_bearer_after_exchange() {
     let client = Arc::new(FakeApiClient::new());
     // Discovery document
     client.enqueue(
-        r#"{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
+        r#"{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
         200,
     );
     // Token response for exchange_code
@@ -594,7 +598,7 @@ async fn throws_when_discovery_missing_authorization_endpoint() {
 async fn throws_when_discovery_missing_token_endpoint() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
-        r#"{"authorization_endpoint":"https://auth.example.com/authorize"}"#,
+        r#"{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize"}"#,
         200,
     );
 
@@ -636,7 +640,7 @@ async fn throws_when_no_api_client_injected() {
 async fn fetches_discovery_document_only_once() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
-        r#"{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
+        r#"{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
         200,
     );
 
@@ -661,7 +665,7 @@ async fn a_max_age_beyond_one_year_is_clamped_to_one_year() {
     // overflow; the discovery document is then cached for the clamped span.
     let client = Arc::new(FakeApiClient::new());
     client.enqueue_cached(
-        r#"{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
+        r#"{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
         "max-age=18446744073709551615",
     );
 
@@ -694,7 +698,7 @@ fn redacts_secret() {
     assert!(debug.contains("***"));
 }
 
-const DISCOVERY: &str = r#"{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#;
+const DISCOVERY: &str = r#"{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#;
 
 /// The discovery document is cached for the `max-age` the server sent: a
 /// `max-age=0` document is fetched again on the next call, a positive one is not.
@@ -839,7 +843,7 @@ async fn a_cancelled_code_exchange_keeps_the_discovered_delegate_for_later_calls
     assert_eq!(1, client.get_count());
 }
 
-const REDISCOVERY: &str = r#"{"authorization_endpoint":"https://auth.example.com/authorize-v2","token_endpoint":"https://auth.example.com/token"}"#;
+const REDISCOVERY: &str = r#"{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize-v2","token_endpoint":"https://auth.example.com/token"}"#;
 
 /// Rediscovery after the document's max-age refreshes the endpoints only: the
 /// exchanged session survives, its still-valid token is reused without a token
@@ -1084,7 +1088,7 @@ async fn throws_when_discovery_issuer_does_not_match_the_discovery_url() {
     for (issuer, accepted) in [
         (Some("https://auth.example.com"), true),
         (Some("https://auth.example.com/"), true),
-        (None, true),
+        (None, false),
         (Some("https://evil.example.com"), false),
     ] {
         let client = Arc::new(FakeApiClient::new());
@@ -1115,7 +1119,7 @@ async fn throws_when_discovery_issuer_does_not_match_the_discovery_url() {
                 .downcast_ref::<SerializationException>()
                 .expect("a SerializationException");
             assert_eq!(
-                "OIDC discovery issuer 'https://evil.example.com' does not match 'https://auth.example.com'",
+                "OIDC discovery document issuer does not match the discovery URL",
                 serialization.message()
             );
         }
@@ -1136,6 +1140,7 @@ async fn discovery_rejects_a_clear_text_endpoint_unless_it_is_loopback() {
     ] {
         let client = Arc::new(FakeApiClient::new());
         let document = serde_json::json!({
+            "issuer": "https://auth.example.com",
             "authorization_endpoint": "https://auth.example.com/authorize",
             "token_endpoint": endpoint
         });
@@ -1153,6 +1158,152 @@ async fn discovery_rejects_a_clear_text_endpoint_unless_it_is_loopback() {
             result.err()
         );
     }
+}
+
+/* The issuer is a required member of the discovery document. */
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoidc050 */
+async fn a_discovery_document_without_an_issuer_is_rejected() {
+    for issuer in ["", "\"issuer\":null,", "\"issuer\":7,"] {
+        let client = Arc::new(FakeApiClient::new());
+        let endpoints = r#""authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#;
+        client.enqueue(&["{", issuer, endpoints].concat(), 200);
+        let mut auth = create_authenticator();
+        auth.set_api_client(client);
+
+        let err = auth
+            .build_authorization_url("")
+            .await
+            .expect_err("no issuer must be refused");
+
+        assert!(err.is::<SerializationException>(), "{issuer}: {err}");
+        assert!(
+            err.to_string()
+                .contains("OIDC discovery document issuer does not match the discovery URL"),
+            "{issuer}: {err}"
+        );
+    }
+}
+
+/* The document names the endpoints that receive the client secret, so it is only
+ * fetched over https or from a loopback host. */
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoidc051 */
+async fn a_clear_text_discovery_url_on_a_host_that_is_not_loopback_is_refused_before_any_request_is_sent(
+) {
+    for host in [
+        "auth.example.com",
+        "idp.localhost",
+        "127.example.com",
+        "127.0.0.1.example.com",
+        "192.168.1.10",
+    ] {
+        let client = Arc::new(FakeApiClient::new());
+        let mut auth = authenticator_at(&format!("http://{host}/.well-known/openid-configuration"));
+        auth.set_api_client(client.clone());
+
+        let err = auth
+            .build_authorization_url("")
+            .await
+            .expect_err("clear text must be refused");
+
+        assert!(
+            err.is::<petstore::errors::ConfigurationException>(),
+            "{host}: {err}"
+        );
+        assert_eq!(
+            "invalid argument: OIDC discovery URL must use https",
+            err.to_string(),
+            "{host}"
+        );
+        assert_eq!(0, client.get_count(), "{host}");
+    }
+
+    let client = Arc::new(FakeApiClient::new());
+    client.enqueue(
+        r#"{"issuer":"http://127.0.0.2:8080","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
+        200,
+    );
+    let mut loopback = authenticator_at("http://127.0.0.2:8080/.well-known/openid-configuration");
+    loopback.set_api_client(client);
+    loopback
+        .build_authorization_url("")
+        .await
+        .expect("a loopback discovery URL is accepted");
+}
+
+/* The loopback hosts are localhost, the addresses of 127.0.0.0/8 and ::1. */
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoidc052 */
+async fn a_clear_text_endpoint_is_accepted_on_a_loopback_host_only() {
+    for (host, accepted) in [
+        ("localhost", true),
+        ("127.0.0.1", true),
+        ("127.0.0.2", true),
+        ("[::1]", true),
+        ("idp.localhost", false),
+        ("127.example.com", false),
+        ("127.0.0.1.example.com", false),
+        ("192.168.1.10", false),
+    ] {
+        let client = Arc::new(FakeApiClient::new());
+        let document = serde_json::json!({
+            "issuer": "https://auth.example.com",
+            "authorization_endpoint": "https://auth.example.com/authorize",
+            "token_endpoint": format!("http://{host}/token")
+        });
+        client.enqueue(&document.to_string(), 200);
+        let mut auth = create_authenticator();
+        auth.set_api_client(client);
+
+        let result = auth.build_authorization_url("").await;
+
+        assert_eq!(
+            accepted,
+            result.is_ok(),
+            "{host}: {:?}",
+            result.as_ref().err()
+        );
+        if let Err(err) = result {
+            assert!(err.is::<SerializationException>(), "{host}: {err}");
+            assert!(
+                err.to_string()
+                    .contains("OIDC discovery document 'token_endpoint' must be an https URL"),
+                "{host}: {err}"
+            );
+        }
+    }
+}
+
+/* A max-age past the range of an integer is beyond the ceiling, not a missing one. */
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoidc053 */
+async fn a_max_age_too_long_for_an_integer_is_read_as_the_one_year_ceiling() {
+    let clock = Arc::new(FakeClock::new());
+    let client = Arc::new(FakeApiClient::with_clock(clock.clone()));
+    client.enqueue_cached(DISCOVERY, "max-age=99999999999999999999");
+    client.enqueue_cached(DISCOVERY, "max-age=99999999999999999999");
+    let mut auth = create_authenticator();
+    auth.set_api_client(client.clone());
+
+    auth.build_authorization_url("")
+        .await
+        .expect("should succeed");
+    clock.advance(std::time::Duration::from_secs(31_535_999));
+    auth.build_authorization_url("")
+        .await
+        .expect("should succeed");
+    assert_eq!(
+        1,
+        client.get_count(),
+        "kept for the year, not for the one-day default"
+    );
+
+    clock.advance(std::time::Duration::from_secs(1));
+    auth.build_authorization_url("")
+        .await
+        .expect("should succeed");
+    assert_eq!(2, client.get_count());
 }
 
 /// A discovery document served with max-age=0 is fetched again on every use.
@@ -1203,7 +1354,7 @@ async fn a_cached_discovery_document_is_fetched_again_once_its_max_age_has_elaps
 async fn a_discovered_endpoint_that_is_not_https_is_rejected() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
-        r#"{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"http://auth.example.com/token"}"#,
+        r#"{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"http://auth.example.com/token"}"#,
         200,
     );
     let mut auth = create_authenticator();
@@ -1217,9 +1368,9 @@ async fn a_discovered_endpoint_that_is_not_https_is_rejected() {
         .downcast_ref::<SerializationException>()
         .unwrap_or_else(|| panic!("expected SerializationException, got: {}", err));
     assert!(
-        serialization_error.message().contains(
-            "OIDC discovery token_endpoint 'http://auth.example.com/token' must use https"
-        ),
+        serialization_error
+            .message()
+            .contains("OIDC discovery document 'token_endpoint' must be an https URL"),
         "got: {}",
         serialization_error.message()
     );
@@ -1404,7 +1555,7 @@ async fn a_discovery_document_whose_issuer_names_another_server_is_rejected() {
     for (issuer, accepted) in [
         (Some("https://auth.example.com"), true),
         (Some("https://auth.example.com/"), true),
-        (None, true),
+        (None, false),
         (Some("https://evil.example.com"), false),
     ] {
         let client = Arc::new(FakeApiClient::new());
@@ -1435,7 +1586,7 @@ async fn a_discovery_document_whose_issuer_names_another_server_is_rejected() {
                 .downcast_ref::<SerializationException>()
                 .expect("a SerializationException");
             assert_eq!(
-                "OIDC discovery issuer 'https://evil.example.com' does not match 'https://auth.example.com'",
+                "OIDC discovery document issuer does not match the discovery URL",
                 serialization.message()
             );
         }

@@ -237,7 +237,7 @@ module {{moduleName}}
         (response_headers || ResponseHeaders.new).to_h.each do |name, values|
           masked = ::{{moduleName}}::TransportOptions.sensitive_header?(name) ||
                    CREDENTIAL_RESPONSE_HEADERS.include?(name.to_s.downcase)
-          lines = values.map { |value| masked ? '***' : value }
+          lines = values.map { |value| masked ? '{{secretPlaceholder}}' : value }
           rendered[name] = lines.size == 1 ? lines.first : lines
         end
         rendered

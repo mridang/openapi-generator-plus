@@ -5,12 +5,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.ServiceLoader;
+import java.util.Set;
+import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.openapitools.codegen.CodegenConfig;
 
 class MainTest {
 
@@ -31,6 +38,49 @@ class MainTest {
         assertTrue(Main.ours("php-plus").isPresent());
         assertFalse(Main.ours("go").isPresent());
         assertFalse(Main.ours("no-such-generator").isPresent());
+    }
+
+    @Test
+    void theTableOfOurGeneratorsHoldsTheNamesOfTheServicesFile() {
+        final Set<String> registered = new TreeSet<>();
+        for (CodegenConfig config : ServiceLoader.load(CodegenConfig.class)) {
+            if (config.getClass().getName().startsWith("io.github.mridang.codegen.generators.")) {
+                registered.add(config.getName());
+            }
+        }
+        assertEquals(registered, new TreeSet<>(Main.OURS));
+        assertEquals(12, registered.size());
+    }
+
+    @Test
+    void theNameOfOurGeneratorIsKnownWithoutTheLoader() {
+        final Thread thread = Thread.currentThread();
+        final ClassLoader saved = thread.getContextClassLoader();
+        try {
+            thread.setContextClassLoader(ClassLoader.getPlatformClassLoader());
+            assertTrue(Main.ours("go-plus").isPresent());
+        } finally {
+            thread.setContextClassLoader(saved);
+        }
+    }
+
+    /** Runs the entrypoint of the image with a {@code java} that prints its arguments. */
+    @Test
+    void theImagePutsOurGeneratorsInFrontOfTheStockOnes(@TempDir Path root) throws IOException, InterruptedException {
+        final Path java = Files.writeString(Files.createDirectories(root.resolve("bin")).resolve("java"),
+                "#!/bin/sh\nprintf '%s\\n' \"$@\"\n");
+        assertTrue(java.toFile().setExecutable(true));
+        final Path stock = Files.createDirectories(root.resolve("modules/openapi-generator-cli/target"))
+                .resolve("openapi-generator-cli.jar");
+        Files.createFile(stock);
+        final ProcessBuilder builder = new ProcessBuilder("bash", "etc/docker-entrypoint.sh", "generate", "-g", "go-plus")
+                .redirectErrorStream(true);
+        builder.environment().put("GEN_DIR", root.toString());
+        builder.environment().put("PATH", root.resolve("bin") + File.pathSeparator + System.getenv("PATH"));
+        final Process process = builder.start();
+        final List<String> arguments = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8).lines().toList();
+        assertEquals(0, process.waitFor(), arguments.toString());
+        assertEquals("/local/codegen-plus.jar:" + stock, arguments.get(arguments.indexOf("-cp") + 1));
     }
 
     @Test

@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.PetAfterPage do
   @moduledoc """
-  Model for PetAfterPage.
+  PetAfterPage is a model class generated from the OpenAPI schema.
 
   """
 

@@ -76,7 +76,7 @@ func (a *BasicAuthenticator) Host() string {
 // String returns a string representation that redacts the password so
 // credentials never leak into logs or stack traces (matching the other SDKs).
 func (a BasicAuthenticator) String() string {
-	return fmt.Sprintf("BasicAuthenticator{host: %q, username: %q, password: ***}", a.host, a.username)
+	return fmt.Sprintf("BasicAuthenticator{host: %q, username: %q, password: {{secretPlaceholder}}}", a.host, a.username)
 }
 
 // GoString redacts the same secrets for the %#v verb. fmt ignores String()

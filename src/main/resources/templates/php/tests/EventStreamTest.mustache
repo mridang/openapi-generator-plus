@@ -409,6 +409,65 @@ test('an SSE stream does not reconnect after a 204 a 4xx or a non event stream r
     expect($wrongType)->toHaveCount(2);
 })->group('sse011');
 
+test('a max reconnects below minus one is refused before any request is sent', function (): void {
+    foreach ([-2, -5] as $value) {
+        $ids = [];
+        expect(fn (): SseStream => openEvents(
+            scriptedOpener(["data: a\n\n"], $ids),
+            new StreamOptions(maxReconnects: $value)
+        ))->toThrow(\InvalidArgumentException::class, "Invalid maxReconnects: must be -1 or more (got $value)");
+        expect($ids)->toBe([]);
+    }
+})->group('sse030');
+
+test('a negative reconnect delay is refused before any request is sent', function (): void {
+    foreach ([-1] as $value) {
+        $ids = [];
+        expect(fn (): SseStream => openEvents(
+            scriptedOpener(["data: a\n\n"], $ids),
+            new StreamOptions(reconnectDelay: $value)
+        ))->toThrow(\InvalidArgumentException::class, "Invalid reconnectDelay: must not be negative (got $value)");
+        expect($ids)->toBe([]);
+    }
+})->group('sse031');
+
+test('a max event bytes of zero or below is refused before any request is sent', function (): void {
+    foreach ([0, -1] as $value) {
+        $ids = [];
+        expect(fn (): SseStream => openEvents(
+            scriptedOpener(["data: a\n\n"], $ids),
+            new StreamOptions(maxEventBytes: $value)
+        ))->toThrow(\InvalidArgumentException::class, "Invalid maxEventBytes: must be positive (got $value)");
+        expect($ids)->toBe([]);
+    }
+})->group('sse032');
+
+test('an event stream reconnect reads the retry after header by the same grammar', function (string $value, int $millis): void {
+    $ids = [];
+    $waited = 0;
+    $busy = new ApiException(503, 'busy', new ResponseHeaders(['retry-after' => $value]), '{}');
+    $stream = SseStream::open(
+        scriptedOpener(["data: a\n\n", $busy, noContentStream()], $ids),
+        null,
+        null,
+        new StreamOptions(reconnectDelay: 1),
+        false,
+        'GET',
+        '/events',
+        static function (int $wait) use (&$waited): void {
+            $waited += $wait;
+        },
+        jitter: false
+    );
+
+    expect(eventData($stream))->toBe(['a']);
+    expect($waited)->toBe($millis);
+})->group('sse033')->with([
+    ['1.5', 1501],
+    ['Sunday, 06-Nov-94 08:49:47 GMT', 1],
+    ['1e1', 3],
+]);
+
 test('an SSE retry field that is not digits and an id containing NUL are ignored', function (): void {
     $parser = new EventStream(eventBytes("retry: 12x\nid: a\0b\ndata: x\n\n"), 1024);
 

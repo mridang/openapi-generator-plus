@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.TicketSettings do
   @moduledoc """
-  Model for TicketSettings.
+  TicketSettings is a model class generated from the OpenAPI schema.
 
   """
 

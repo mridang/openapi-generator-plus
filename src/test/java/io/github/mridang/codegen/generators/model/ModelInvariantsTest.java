@@ -18,6 +18,10 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import io.github.mridang.codegen.generators.files.GenerationPool;
+import org.junit.jupiter.api.io.TempDir;
+import java.nio.file.Path;
+import java.io.IOException;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("NullAway")
@@ -287,5 +291,18 @@ class ModelInvariantsTest {
         ModelGraph g = ModelGraph.of(java.util.Arrays.<Model>asList(union, box),
                 java.util.Collections.<String>emptyList());
         assertEquals(java.util.Collections.emptyList(), violations(g, io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR));
+    }
+
+    @Test
+    void theViolationsFoundOnThePoolAreTheOnesASerialRunFindsInTheSameOrder(@TempDir Path dir) throws IOException {
+        ModelGraph g = ModelResolver.resolve(ModelFixtures.matrixComponents(dir));
+        // Names decided for one language break the rules of another, so many models have a violation to report.
+        ModelDecisions decisions = ModelDecisions.decide(g, java());
+        ModelDescriptor strict = javaBuilder().maxLength(16).build();
+        List<String> serial = GenerationPool.serially(() -> ModelInvariants.violations(g, decisions, strict));
+        assertTrue(serial.size() > 1000, "violations: " + serial.size());
+        for (int run = 0; run < 3; run++) {
+            assertEquals(serial, ModelInvariants.violations(g, decisions, strict));
+        }
     }
 }

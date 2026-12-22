@@ -490,6 +490,74 @@ class TestSseStream:
             await _data_of(await _sse(wrong_type, _fast()))
         assert len(wrong_type.last_ids) == 2, "asked once more, then refused the answer"
 
+    @pytest.mark.parametrize("value", [-2, -5])
+    @pytest.mark.bhv("sse030")
+    async def test_a_max_reconnects_below_minus_one_is_refused_before_any_request_is_sent(
+        self, value: int
+    ) -> None:
+        script = _Script("data: a\n\n")
+        with pytest.raises(ValueError) as refusal:
+            await _sse(script, StreamOptions(max_reconnects=value))
+        assert (
+            str(refusal.value)
+            == f"Invalid maxReconnects: must be -1 or more (got {value})"
+        )
+        assert script.last_ids == []
+
+    @pytest.mark.parametrize("value", [-1])
+    @pytest.mark.bhv("sse031")
+    async def test_a_negative_reconnect_delay_is_refused_before_any_request_is_sent(
+        self, value: int
+    ) -> None:
+        script = _Script("data: a\n\n")
+        with pytest.raises(ValueError) as refusal:
+            await _sse(script, StreamOptions(reconnect_delay=value))
+        assert (
+            str(refusal.value)
+            == f"Invalid reconnectDelay: must not be negative (got {value})"
+        )
+        assert script.last_ids == []
+
+    @pytest.mark.parametrize("value", [0, -1])
+    @pytest.mark.bhv("sse032")
+    async def test_a_max_event_bytes_of_zero_or_below_is_refused_before_any_request_is_sent(
+        self, value: int
+    ) -> None:
+        script = _Script("data: a\n\n")
+        with pytest.raises(ValueError) as refusal:
+            await _sse(script, StreamOptions(max_event_bytes=value))
+        assert (
+            str(refusal.value)
+            == f"Invalid maxEventBytes: must be positive (got {value})"
+        )
+        assert script.last_ids == []
+
+    @pytest.mark.parametrize(
+        ("value", "millis"),
+        [("1.5", 1501), ("Sunday, 06-Nov-94 08:49:47 GMT", 1), ("1e1", 3)],
+    )
+    @pytest.mark.bhv("sse033")
+    async def test_an_event_stream_reconnect_reads_the_retry_after_header_by_the_same_grammar(
+        self, fake_clock: Any, value: str, millis: int
+    ) -> None:
+        fake_clock.set(784111797)
+        busy = ApiException(503, "busy", ResponseHeaders({"retry-after": value}), "{}")
+        script = _Script("data: a\n\n", busy, _no_content())
+        stream: SseStream[Any] = await SseStream.open(
+            script,
+            None,
+            None,
+            _fast(),
+            False,
+            "GET",
+            "/events",
+            clock=fake_clock,
+            jitter=False,
+        )
+
+        assert await _data_of(stream) == ["a"]
+        assert round(sum(fake_clock.sleeps) * 1000) == millis
+
     @pytest.mark.bhv("sse016")
     async def test_an_sse_request_with_a_body_is_reconnected_only_when_reconnect_is_on_never_a_single_use_body(
         self,

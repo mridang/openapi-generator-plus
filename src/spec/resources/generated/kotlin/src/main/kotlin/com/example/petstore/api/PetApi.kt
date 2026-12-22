@@ -679,7 +679,7 @@ class PetApi :
             "Missing the required parameter 'petId' when calling PetApi.attachPetFiles"
         }
         requireNotNull(options._file) {
-            "Missing the required parameter '_file' when calling PetApi.attachPetFiles"
+            "Missing the required parameter 'file' when calling PetApi.attachPetFiles"
         }
         var path =
             "/pet/{petId}/attachments"
@@ -1553,10 +1553,10 @@ class PetApi :
             "Missing the required parameter 'category' when calling PetApi.getPetByName"
         }
         requireNotNull(options.xCorrelationId) {
-            "Missing the required parameter 'xCorrelationId' when calling PetApi.getPetByName"
+            "Missing the required parameter 'X-Correlation-Id' when calling PetApi.getPetByName"
         }
         require(options.xCorrelationId.isNotEmpty()) {
-            "Missing the required parameter 'xCorrelationId' when calling PetApi.getPetByName"
+            "Missing the required parameter 'X-Correlation-Id' when calling PetApi.getPetByName"
         }
         var path =
             "/pet/byName/{name}"
@@ -3223,7 +3223,7 @@ class PetApi :
             "Missing the required parameter 'callbackUri' when calling PetApi.registerPetWebhook"
         }
         requireNotNull(options.urlParam) {
-            "Missing the required parameter 'urlParam' when calling PetApi.registerPetWebhook"
+            "Missing the required parameter 'Url' when calling PetApi.registerPetWebhook"
         }
         var path =
             "/pet/{petId}/webhooks"
@@ -3904,7 +3904,7 @@ class PetApi :
             "Missing the required parameter 'petId' when calling PetApi.uploadPetCertificate"
         }
         requireNotNull(options._file) {
-            "Missing the required parameter '_file' when calling PetApi.uploadPetCertificate"
+            "Missing the required parameter 'file' when calling PetApi.uploadPetCertificate"
         }
         var path =
             "/pet/{petId}/certificate"
@@ -3976,7 +3976,7 @@ class PetApi :
             "Missing the required parameter 'petId' when calling PetApi.uploadPetDocument"
         }
         requireNotNull(options._file) {
-            "Missing the required parameter '_file' when calling PetApi.uploadPetDocument"
+            "Missing the required parameter 'file' when calling PetApi.uploadPetDocument"
         }
         var path =
             "/pet/{petId}/documents"

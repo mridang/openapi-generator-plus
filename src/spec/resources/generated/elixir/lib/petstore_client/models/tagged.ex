@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Tagged do
   @moduledoc """
-  Model for Tagged.
+  Tagged is a model class generated from the OpenAPI schema.
 
   """
 

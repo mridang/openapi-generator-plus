@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.PetOffsetPage do
   @moduledoc """
-  Model for PetOffsetPage.
+  PetOffsetPage is a model class generated from the OpenAPI schema.
 
   """
 

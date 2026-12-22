@@ -151,7 +151,7 @@ class ApiKeyAuthenticator extends BaseAuthenticator
         return [
             'host' => $this->host,
             'keyParamName' => $this->keyParamName,
-            'apiKey' => '***',
+            'apiKey' => '{{secretPlaceholder}}',
             'location' => $this->location->name,
         ];
     }

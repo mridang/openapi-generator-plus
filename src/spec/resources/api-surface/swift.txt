@@ -1057,6 +1057,7 @@ PetstoreClient.ConfigurationException: case invalidRawQuery
 PetstoreClient.ConfigurationException: case invalidRequestBody(String)
 PetstoreClient.ConfigurationException: case invalidServerVariable(variable: String, value: String, allowed: [String])
 PetstoreClient.ConfigurationException: case invalidState(String)
+PetstoreClient.ConfigurationException: case invalidStreamOption(String)
 PetstoreClient.ConfigurationException: case invalidTimeout(Int)
 PetstoreClient.ConfigurationException: case unsupported(String)
 PetstoreClient.ConfigurationException: conforms to FoundationEssentials.LocalizedError

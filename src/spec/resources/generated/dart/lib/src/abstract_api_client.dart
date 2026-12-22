@@ -1667,7 +1667,7 @@ abstract class AbstractApiClient
    * redaction rule), which catches bespoke headers a custom authenticator or
    * a default header attaches. */
   static final RegExp _credentialName = RegExp(
-    r'key|token|secret',
+    r'key|secret|token',
     caseSensitive: false,
   );
 

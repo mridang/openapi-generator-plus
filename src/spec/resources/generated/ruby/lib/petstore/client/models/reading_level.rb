@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Union type for ReadingLevel.
+    # ReadingLevel is a union type (anyOf).
     module ReadingLevel
       # Composite returned by ReadingLevel.build when an anyOf payload
       # satisfies MORE THAN ONE variant at once.

@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Employee do
   @moduledoc """
-  Model for Employee.
+  Employee is a model class generated from the OpenAPI schema.
 
   """
 

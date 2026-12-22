@@ -162,16 +162,6 @@ public final class GoClientView {
         return checks;
     }
 
-    /** The names of the headers that carry an API key, each as the body of a Go string literal. */
-    public List<String> apiKeyHeaders() {
-        final List<String> names = new ArrayList<>();
-        final Object declared = decided.clientApiKeyHeaderNames();
-        for (final Object item : declared instanceof List ? (List<?>) declared : List.of()) {
-            names.add(literal.apply(String.valueOf(((Map<?, ?>) item).get("name"))));
-        }
-        return names;
-    }
-
     /** What the package comment calls the client: the application's name as a comment, or "the API". */
     public String appLabel() {
         final Object name = data.get("appName");

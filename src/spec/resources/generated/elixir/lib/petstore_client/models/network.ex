@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Network do
   @moduledoc """
-  Model for Network.
+  Network is a model class generated from the OpenAPI schema.
 
   """
 

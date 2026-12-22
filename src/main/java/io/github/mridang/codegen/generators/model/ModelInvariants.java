@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.model;
 
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Boxing;
+import io.github.mridang.codegen.generators.files.GenerationPool;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -26,21 +27,26 @@ public final class ModelInvariants {
     public static List<String> violations(ModelGraph graph, ModelDecisions decisions, ModelDescriptor d) {
         List<String> out = new ArrayList<>();
         checkReferences(graph, out);
-        for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
-            ModelId id = e.getKey();
-            Model m = e.getValue();
-            checkName(id, decisions.typeName(id), "type", d, out);
-            checkName(id, decisions.fileName(id), "file", d, out);
-            switch (m) {
-                case ObjectModel object -> checkObject(graph, decisions, d, object, out);
-                case EnumModel enumeration -> checkEnum(decisions, d, enumeration, out);
-                case UnionModel union -> checkUnion(decisions, d, union, out);
-            }
-            checkCapabilities(decisions, d, m, out);
-        }
+        GenerationPool.shared().map(new ArrayList<>(graph.models().entrySet()),
+                e -> ofModel(graph, decisions, d, e.getKey(), e.getValue())).forEach(out::addAll);
         checkUniqueTypeNames(graph, decisions, d, out);
         checkBoxing(graph, decisions, d, out);
         return out;
+    }
+
+    /** The violations of one model by itself, in the order the checks run. */
+    private static List<String> ofModel(ModelGraph graph, ModelDecisions decisions, ModelDescriptor d, ModelId id,
+            Model m) {
+        List<String> found = new ArrayList<>();
+        checkName(id, decisions.typeName(id), "type", d, found);
+        checkName(id, decisions.fileName(id), "file", d, found);
+        switch (m) {
+            case ObjectModel object -> checkObject(graph, decisions, d, object, found);
+            case EnumModel enumeration -> checkEnum(decisions, d, enumeration, found);
+            case UnionModel union -> checkUnion(decisions, d, union, found);
+        }
+        checkCapabilities(decisions, d, m, found);
+        return found;
     }
 
     /** Throws when any invariant is violated, naming the first violations. */

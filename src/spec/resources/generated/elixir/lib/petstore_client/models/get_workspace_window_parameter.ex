@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.GetWorkspaceWindowParameter do
   @moduledoc """
-  Model for GetWorkspaceWindowParameter.
+  GetWorkspaceWindowParameter is a model class generated from the OpenAPI schema.
 
   """
 

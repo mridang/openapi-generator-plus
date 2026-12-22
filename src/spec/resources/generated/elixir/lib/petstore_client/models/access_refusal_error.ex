@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.AccessRefusalError do
   @moduledoc """
-  Model for AccessRefusalError.
+  AccessRefusalError is a model class generated from the OpenAPI schema.
 
   """
 
