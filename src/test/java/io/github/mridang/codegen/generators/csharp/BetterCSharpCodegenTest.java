@@ -302,14 +302,24 @@ class BetterCSharpCodegenTest {
   @DisplayName("the client reads the environment through System, because a group named Environment shadows it")
   void theClientNamesSystemEnvironmentWhenAGroupIsNamedEnvironment(@TempDir Path dir)
       throws IOException {
-    final Path spec = Files.writeString(
-        dir.resolve("spec.yaml"),
-        "openapi: 3.0.3\n"
-            + "info:\n  title: Environment Api\n  version: 1.0.0\n"
-            + "paths:\n  /things:\n    get:\n      tags: [Environment]\n"
-            + "      operationId: listThings\n      responses:\n        '200':\n"
-            + "          description: ok\n",
-        StandardCharsets.UTF_8);
+        final Path spec =
+                Files.writeString(
+                        dir.resolve("spec.yaml"),
+                        """
+        openapi: 3.0.3
+        info:
+          title: Environment Api
+          version: 1.0.0
+        paths:
+          /things:
+            get:
+              tags: [Environment]
+              operationId: listThings
+              responses:
+                '200':
+                  description: ok
+        """,
+                        StandardCharsets.UTF_8);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate("csharp-plus", Map.of("skipFormatter", "true", "packageName", "EnvironmentApi"), out, spec.toString());
     final String client =
@@ -321,16 +331,30 @@ class BetterCSharpCodegenTest {
   @Test
   @DisplayName("a path parameter is substituted by its wire name, which need not be the C# name")
   void aPathParameterIsSubstitutedByItsWireName(@TempDir Path dir) throws IOException {
-    final Path spec = Files.writeString(
-        dir.resolve("spec.yaml"),
-        "openapi: 3.0.3\n"
-            + "info:\n  title: Probe\n  version: 1.0.0\n"
-            + "paths:\n  /things/{thing_id}:\n    get:\n      operationId: getThing\n"
-            + "      parameters:\n        - name: thing_id\n          in: path\n"
-            + "          required: true\n          style: matrix\n          schema:\n"
-            + "            type: string\n"
-            + "      responses:\n        '200':\n          description: ok\n",
-        StandardCharsets.UTF_8);
+        final Path spec =
+                Files.writeString(
+                        dir.resolve("spec.yaml"),
+                        """
+        openapi: 3.0.3
+        info:
+          title: Probe
+          version: 1.0.0
+        paths:
+          /things/{thing_id}:
+            get:
+              operationId: getThing
+              parameters:
+                - name: thing_id
+                  in: path
+                  required: true
+                  style: matrix
+                  schema:
+                    type: string
+              responses:
+                '200':
+                  description: ok
+        """,
+                        StandardCharsets.UTF_8);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate("csharp-plus", Map.of("skipFormatter", "true"), out, spec.toString());
     final String api;
@@ -861,36 +885,39 @@ class BetterCSharpCodegenTest {
   @Test
   @DisplayName("a record declares its bases, constructors and properties by what was decided about it")
   void modelDeclarationText(@TempDir final Path tmp) throws IOException {
-    final String text = ProbeGenerator.generateText("csharp-plus", String.join(
-        "\n",
-        "openapi: 3.0.3",
-        "info: {title: Probe, version: 1.0.0}",
-        "paths: {}",
-        "components:",
-        "  schemas:",
-        "    Animal:",
-        "      type: object",
-        "      required: [kind]",
-        "      discriminator: {propertyName: kind}",
-        "      properties:",
-        "        kind: {type: string}",
-        "    Cat:",
-        "      allOf:",
-        "        - $ref: '#/components/schemas/Animal'",
-        "        - type: object",
-        "          properties:",
-        "            lives: {type: integer}",
-        "    Note:",
-        "      type: object",
-        "      required: [maybe]",
-        "      properties:",
-        "        maybe: {type: string, nullable: true}",
-        "        size: {type: integer, default: 3}",
-        "    Either:",
-        "      oneOf:",
-        "        - type: string",
-        "        - type: integer",
-        ""), tmp);
+        final String text =
+                ProbeGenerator.generateText(
+                        "csharp-plus",
+                        """
+                                                                   openapi: 3.0.3
+                                                                   info: {title: Probe, version: 1.0.0}
+                                                                   paths: {}
+                                                                   components:
+                                                                     schemas:
+                                                                       Animal:
+                                                                         type: object
+                                                                         required: [kind]
+                                                                         discriminator: {propertyName: kind}
+                                                                         properties:
+                                                                           kind: {type: string}
+                                                                       Cat:
+                                                                         allOf:
+                                                                           - $ref: '#/components/schemas/Animal'
+                                                                           - type: object
+                                                                             properties:
+                                                                               lives: {type: integer}
+                                                                       Note:
+                                                                         type: object
+                                                                         required: [maybe]
+                                                                         properties:
+                                                                           maybe: {type: string, nullable: true}
+                                                                           size: {type: integer, default: 3}
+                                                                       Either:
+                                                                         oneOf:
+                                                                           - type: string
+                                                                           - type: integer
+                                                                   """,
+                        tmp);
 
     assertThat(text)
         .contains("public abstract record Animal : global::System.Text.Json.Serialization.IJsonOnDeserialized")
@@ -964,21 +991,24 @@ class BetterCSharpCodegenTest {
   @Test
   @DisplayName("a record prints the decode guard, equality, hash and string form of each property")
   void modelPropertyText(@TempDir final Path tmp) throws IOException {
-    final String text = ProbeGenerator.generateText("csharp-plus", String.join(
-        "\n",
-        "openapi: 3.0.3",
-        "info: {title: Probe, version: 1.0.0}",
-        "paths: {}",
-        "components:",
-        "  schemas:",
-        "    Login:",
-        "      type: object",
-        "      required: [name, secret]",
-        "      properties:",
-        "        name: {type: string}",
-        "        secret: {type: string, format: password}",
-        "        tags: {type: array, items: {type: string}}",
-        ""), tmp);
+        final String text =
+                ProbeGenerator.generateText(
+                        "csharp-plus",
+                        """
+                                                                   openapi: 3.0.3
+                                                                   info: {title: Probe, version: 1.0.0}
+                                                                   paths: {}
+                                                                   components:
+                                                                     schemas:
+                                                                       Login:
+                                                                         type: object
+                                                                         required: [name, secret]
+                                                                         properties:
+                                                                           name: {type: string}
+                                                                           secret: {type: string, format: password}
+                                                                           tags: {type: array, items: {type: string}}
+                                                                   """,
+                        tmp);
 
     assertThat(text)
         .contains("public record Login : global::System.Text.Json.Serialization.IJsonOnDeserialized")
@@ -996,27 +1026,30 @@ class BetterCSharpCodegenTest {
   @Test
   @DisplayName("an enum prints the documentation of its schema and a blank line between its members")
   void enumText(@TempDir final Path tmp) throws IOException {
-    final String text = ProbeGenerator.generateText("csharp-plus", String.join(
-        "\n",
-        "openapi: 3.0.3",
-        "info: {title: Probe, version: 1.0.0}",
-        "paths: {}",
-        "components:",
-        "  schemas:",
-        "    Colour:",
-        "      type: string",
-        "      description: red < green",
-        "      enum: [red, green]",
-        "    Size:",
-        "      type: integer",
-        "      enum: [1, 2]",
-        "    Box:",
-        "      type: object",
-        "      properties:",
-        "        lid:",
-        "          type: string",
-        "          enum: [open, shut]",
-        ""), tmp);
+        final String text =
+                ProbeGenerator.generateText(
+                        "csharp-plus",
+                        """
+                                                                   openapi: 3.0.3
+                                                                   info: {title: Probe, version: 1.0.0}
+                                                                   paths: {}
+                                                                   components:
+                                                                     schemas:
+                                                                       Colour:
+                                                                         type: string
+                                                                         description: red < green
+                                                                         enum: [red, green]
+                                                                       Size:
+                                                                         type: integer
+                                                                         enum: [1, 2]
+                                                                       Box:
+                                                                         type: object
+                                                                         properties:
+                                                                           lid:
+                                                                             type: string
+                                                                             enum: [open, shut]
+                                                                   """,
+                        tmp);
 
     assertThat(text)
         .contains("/// <![CDATA[red < green]]>")
@@ -1098,25 +1131,28 @@ class BetterCSharpCodegenTest {
   @Test
   @DisplayName("an abstract base that composes no base declares a protected constructor")
   void baseConstructorText(@TempDir final Path tmp) throws IOException {
-    final String text = ProbeGenerator.generateText("csharp-plus", String.join(
-        "\n",
-        "openapi: 3.0.3",
-        "info: {title: Probe, version: 1.0.0}",
-        "paths: {}",
-        "components:",
-        "  schemas:",
-        "    Animal:",
-        "      type: object",
-        "      properties:",
-        "        kind: {type: string}",
-        "      discriminator: {propertyName: kind}",
-        "    Dog:",
-        "      allOf:",
-        "        - $ref: '#/components/schemas/Animal'",
-        "        - type: object",
-        "          properties:",
-        "            bark: {type: string}",
-        ""), tmp);
+        final String text =
+                ProbeGenerator.generateText(
+                        "csharp-plus",
+                        """
+                                                                   openapi: 3.0.3
+                                                                   info: {title: Probe, version: 1.0.0}
+                                                                   paths: {}
+                                                                   components:
+                                                                     schemas:
+                                                                       Animal:
+                                                                         type: object
+                                                                         properties:
+                                                                           kind: {type: string}
+                                                                         discriminator: {propertyName: kind}
+                                                                       Dog:
+                                                                         allOf:
+                                                                           - $ref: '#/components/schemas/Animal'
+                                                                           - type: object
+                                                                             properties:
+                                                                               bark: {type: string}
+                                                                   """,
+                        tmp);
 
     assertThat(text)
         .contains("public abstract record Animal")

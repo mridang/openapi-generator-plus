@@ -35,9 +35,13 @@ class PreNormalizerTest {
     void aOneOfOfConstantsComponentBecomesAnEnum() {
         final OpenAPI api =
                 normalise(
-                        "    ActionTypes:\n      type: string\n      oneOf:\n"
-                                + "        - {const: A, title: A}\n"
-                                + "        - {const: B, title: B}\n");
+                        """
+                            ActionTypes:
+                              type: string
+                              oneOf:
+                                - {const: A, title: A}
+                                - {const: B, title: B}
+                        """);
         final Schema<?> actions =
                 Objects.requireNonNull(api.getComponents().getSchemas().get("ActionTypes"));
 
@@ -50,8 +54,14 @@ class PreNormalizerTest {
     void aMapKeepsItsNullableUnionValue() {
         final OpenAPI api =
                 normalise(
-                        "    Counts:\n      type: object\n      additionalProperties:\n"
-                                + "        anyOf:\n          - {type: integer}\n          - {type: 'null'}\n");
+                        """
+                            Counts:
+                              type: object
+                              additionalProperties:
+                                anyOf:
+                                  - {type: integer}
+                                  - {type: 'null'}
+                        """);
         final Schema<?> counts =
                 Objects.requireNonNull(api.getComponents().getSchemas().get("Counts"));
         final Schema<?> value = (Schema<?>) Objects.requireNonNull(counts.getAdditionalProperties());
@@ -64,8 +74,12 @@ class PreNormalizerTest {
     void anUntypedPropertyIsTheEmptySchema() {
         final OpenAPI api =
                 normalise(
-                        "    Box:\n      type: object\n      properties:\n"
-                                + "        anything: {description: Any JSON value}\n");
+                        """
+                            Box:
+                              type: object
+                              properties:
+                                anything: {description: Any JSON value}
+                        """);
         final Schema<?> box =
                 Objects.requireNonNull(api.getComponents().getSchemas().get("Box"));
 
@@ -77,11 +91,15 @@ class PreNormalizerTest {
     void aStringKeepsItsOneOf() {
         final OpenAPI api =
                 normalise(
-                        "    Verdict:\n      type: string\n      oneOf:\n"
-                                + "        - {$ref: '#/components/schemas/Yes'}\n"
-                                + "        - {$ref: '#/components/schemas/No'}\n"
-                                + "    Yes: {type: string, description: Passed}\n"
-                                + "    No: {type: string, description: Failed}\n");
+                        """
+                            Verdict:
+                              type: string
+                              oneOf:
+                                - {$ref: '#/components/schemas/Yes'}
+                                - {$ref: '#/components/schemas/No'}
+                            Yes: {type: string, description: Passed}
+                            No: {type: string, description: Failed}
+                        """);
         final Schema<?> verdict =
                 Objects.requireNonNull(api.getComponents().getSchemas().get("Verdict"));
 

@@ -343,16 +343,22 @@ public final class JavaFilesView {
     }
 
     /** The member flags of a class registered with its constructors and methods. */
-    private static final String REFLECTED_MEMBERS = "    \"allDeclaredConstructors\": true,\n"
-            + "    \"allDeclaredMethods\": true,\n"
-            + "    \"allPublicConstructors\": true,\n"
-            + "    \"allPublicMethods\": true\n";
+    private static final String REFLECTED_MEMBERS =
+            """
+                "allDeclaredConstructors": true,
+                "allDeclaredMethods": true,
+                "allPublicConstructors": true,
+                "allPublicMethods": true
+            """;
 
     /** The member flags of an enum: its fields and methods. */
-    private static final String REFLECTED_ENUM_MEMBERS = "    \"allDeclaredFields\": true,\n"
-            + "    \"allDeclaredMethods\": true,\n"
-            + "    \"allPublicFields\": true,\n"
-            + "    \"allPublicMethods\": true\n";
+    private static final String REFLECTED_ENUM_MEMBERS =
+            """
+                "allDeclaredFields": true,
+                "allDeclaredMethods": true,
+                "allPublicFields": true,
+                "allPublicMethods": true
+            """;
 
     private static Map<String, Object> nestedClass(String suffix, String members) {
         return Map.of("suffix", suffix, "members", members);

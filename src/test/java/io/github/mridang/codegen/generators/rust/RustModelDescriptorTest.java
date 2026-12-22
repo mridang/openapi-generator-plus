@@ -29,26 +29,27 @@ class RustModelDescriptorTest {
     @DisplayName("a field whose value needs its own serde module names it for its presence")
     void aFieldNamesItsSerdeModule(@org.junit.jupiter.api.io.TempDir java.nio.file.Path directory)
             throws java.io.IOException {
-        final String spec = String.join("\n",
-                "openapi: 3.0.3",
-                "info: {title: probe, version: 1.0.0}",
-                "paths: {}",
-                "components:",
-                "  schemas:",
-                "    Parcel:",
-                "      type: object",
-                "      required: [seal, labels, stamp]",
-                "      properties:",
-                "        seal: {type: string, format: byte}",
-                "        labels:",
-                "          type: array",
-                "          items: {type: string, format: byte}",
-                "        stamp: {type: string, format: byte, nullable: true}",
-                "        note: {type: string, format: byte}",
-                "        weights:",
-                "          type: object",
-                "          additionalProperties: {type: string, format: byte}",
-                "");
+        final String spec =
+                """
+                            openapi: 3.0.3
+                            info: {title: probe, version: 1.0.0}
+                            paths: {}
+                            components:
+                              schemas:
+                                Parcel:
+                                  type: object
+                                  required: [seal, labels, stamp]
+                                  properties:
+                                    seal: {type: string, format: byte}
+                                    labels:
+                                      type: array
+                                      items: {type: string, format: byte}
+                                    stamp: {type: string, format: byte, nullable: true}
+                                    note: {type: string, format: byte}
+                                    weights:
+                                      type: object
+                                      additionalProperties: {type: string, format: byte}
+                            """;
         final String text =
                 io.github.mridang.codegen.generators.ProbeGenerator.generateText("rust-plus", spec, directory);
 

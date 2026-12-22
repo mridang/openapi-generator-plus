@@ -681,9 +681,11 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 .form("setFlag", "requiredNullable", "\n    private boolean %{name}IsSet;")
                 .form("requireSet", "*", "")
                 .form("requireSet", "requiredNullable",
-                        "      if (!%{name}IsSet) {\n"
-                                + "        throw new IllegalArgumentException(\"%{name} is required\");\n"
-                                + "      }\n")
+                        """
+                              if (!%{name}IsSet) {
+                                throw new IllegalArgumentException("%{name} is required");
+                              }
+                        """)
                 .form("superArgument", "*", "builder.%{name}")
                 .form("superArgument", "required",
                         "java.util.Objects.requireNonNull(builder.%{name}, \"%{name} is required\")")

@@ -51,8 +51,12 @@ class WarnUnsupportedKeywordsRuleTest {
     @DisplayName("each unsupported keyword warns once")
     void eachKeywordWarnsOnce() {
         final List<String> out =
-                warnings("    A: {not: {type: string}}\n    B: {not: {type: integer}}\n"
-                        + "    C: {type: object, propertyNames: {pattern: '^x'}}\n");
+                warnings(
+                        """
+                             A: {not: {type: string}}
+                             B: {not: {type: integer}}
+                             C: {type: object, propertyNames: {pattern: '^x'}}
+                         """);
 
         assertEquals(2, out.size());
     }

@@ -21,9 +21,15 @@ class NormalizeNullTypeRuleTest extends BaseRuleTest<NormalizeNullTypeRule> {
         final OpenAPI api =
                 new OpenAPIV3Parser()
                         .readContents(
-                                "openapi: 3.1.0\ninfo: {title: t, version: '1'}\npaths: {}\n"
-                                        + "components:\n  schemas:\n    N: {type: 'null'}\n"
-                                        + "    S: {type: string}\n",
+                                """
+                                openapi: 3.1.0
+                                info: {title: t, version: '1'}
+                                paths: {}
+                                components:
+                                  schemas:
+                                    N: {type: 'null'}
+                                    S: {type: string}
+                                """,
                                 null,
                                 null)
                         .getOpenAPI();

@@ -201,21 +201,20 @@ class BetterRubyCodegenTest {
     }
 
     private static final String PAGED_REQUIRED_SPEC =
-            String.join(
-                    "\n",
-                    "openapi: 3.0.3",
-                    "info: {title: Paged, version: '1'}",
-                    "paths:",
-                    "  /items:",
-                    "    get:",
-                    "      operationId: listItems",
-                    "      x-fern-pagination: {cursor: $request.cursor, next_cursor: $response.next, results: $response.rows}",
-                    "      parameters:",
-                    "        - {name: owner, in: query, required: true, schema: {type: string}}",
-                    "        - {name: cursor, in: query, required: false, schema: {type: string}}",
-                    "      responses:",
-                    "        '200': {description: ok, content: {application/json: {schema: {type: object, properties: {rows: {type: array, items: {type: string}}, next: {type: string}}}}}}",
-                    "");
+            """
+            openapi: 3.0.3
+            info: {title: Paged, version: '1'}
+            paths:
+              /items:
+                get:
+                  operationId: listItems
+                  x-fern-pagination: {cursor: $request.cursor, next_cursor: $response.next, results: $response.rows}
+                  parameters:
+                    - {name: owner, in: query, required: true, schema: {type: string}}
+                    - {name: cursor, in: query, required: false, schema: {type: string}}
+                  responses:
+                    '200': {description: ok, content: {application/json: {schema: {type: object, properties: {rows: {type: array, items: {type: string}}, next: {type: string}}}}}}
+            """;
 
     /** The copy of a paged options object names each required keyword at its call, so Steep sees it. */
     @Test
@@ -235,15 +234,27 @@ class BetterRubyCodegenTest {
         final Path spec = tmp.resolve("openapi.yaml");
         Files.writeString(
                 spec,
-                "openapi: 3.1.0\ninfo: {title: t, version: '1'}\npaths: {}\ncomponents:\n  schemas:\n"
-                        + "    Cat: {type: object, properties: {kind: {type: string}}}\n"
-                        + "    Dog: {type: object, properties: {kind: {type: string}}}\n"
-                        + "    Pet:\n      oneOf:\n        - $ref: '#/components/schemas/Cat'\n"
-                        + "        - $ref: '#/components/schemas/Dog'\n"
-                        + "      discriminator:\n        propertyName: kind\n"
-                        + "        mapping:\n          cat: '#/components/schemas/Cat'\n"
-                        + "          dog: '#/components/schemas/Dog'\n"
-                        + "    Single:\n      allOf:\n        - $ref: '#/components/schemas/Pet'\n");
+                """
+                openapi: 3.1.0
+                info: {title: t, version: '1'}
+                paths: {}
+                components:
+                  schemas:
+                    Cat: {type: object, properties: {kind: {type: string}}}
+                    Dog: {type: object, properties: {kind: {type: string}}}
+                    Pet:
+                      oneOf:
+                        - $ref: '#/components/schemas/Cat'
+                        - $ref: '#/components/schemas/Dog'
+                      discriminator:
+                        propertyName: kind
+                        mapping:
+                          cat: '#/components/schemas/Cat'
+                          dog: '#/components/schemas/Dog'
+                    Single:
+                      allOf:
+                        - $ref: '#/components/schemas/Pet'
+                """);
         final Path out = tmp.resolve("out");
         ProbeGenerator.generate("ruby-plus", Map.of("skipFormatter", "true"), out, spec.toString());
 
@@ -256,13 +267,23 @@ class BetterRubyCodegenTest {
         final Path spec = tmp.resolve("openapi.yaml");
         Files.writeString(
                 spec,
-                "openapi: 3.1.0\ninfo: {title: t, version: '1'}\npaths: {}\ncomponents:\n  schemas:\n"
-                        + "    Params:\n      type: object\n      properties:\n        choice:\n"
-                        + "          default: auto\n          oneOf:\n"
-                        + "            - $ref: '#/components/schemas/ZoneMode'\n"
-                        + "            - $ref: '#/components/schemas/ZoneTool'\n"
-                        + "    ZoneMode: {type: string, enum: [none, auto]}\n"
-                        + "    ZoneTool: {type: object, required: [name], properties: {name: {type: string}}}\n");
+                """
+                openapi: 3.1.0
+                info: {title: t, version: '1'}
+                paths: {}
+                components:
+                  schemas:
+                    Params:
+                      type: object
+                      properties:
+                        choice:
+                          default: auto
+                          oneOf:
+                            - $ref: '#/components/schemas/ZoneMode'
+                            - $ref: '#/components/schemas/ZoneTool'
+                    ZoneMode: {type: string, enum: [none, auto]}
+                    ZoneTool: {type: object, required: [name], properties: {name: {type: string}}}
+                """);
         final Path out = tmp.resolve("out");
         ProbeGenerator.generate("ruby-plus", Map.of("skipFormatter", "true"), out, spec.toString());
 

@@ -45,8 +45,10 @@ class KeepTitledSchemasApartRuleTest {
     void componentsWithOneTitleStayApart() throws ReflectiveOperationException {
         final OpenAPI api =
                 resolve(
-                        "    UserId: {title: Id, type: string, description: Of a user}\n"
-                                + "    OrderId: {title: Id, type: string, description: Of an order}\n");
+                        """
+                            UserId: {title: Id, type: string, description: Of a user}
+                            OrderId: {title: Id, type: string, description: Of an order}
+                        """);
 
         assertEquals(Set.of("UserId", "OrderId"), api.getComponents().getSchemas().keySet());
     }
