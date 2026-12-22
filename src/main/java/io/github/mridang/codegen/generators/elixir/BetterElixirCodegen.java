@@ -795,6 +795,16 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     }
 
     @Override
+    protected String streamMethodName(DecidedStream stream) {
+        return stream.suffixedMethodName();
+    }
+
+    @Override
+    protected String httpInfoSuffix() {
+        return "_with_http_info";
+    }
+
+    @Override
     public void processOpts() {
         super.processOpts();
 

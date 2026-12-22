@@ -177,6 +177,7 @@ public final class JavaFilesView {
         final Map<String, Object> row = new HashMap<>();
         row.put("streamed", streamOnly ? List.of(String.valueOf(op.get("streamMethodName"))) : List.of());
         row.put("called", streamOnly ? List.of() : List.of(operation.operationId));
+        row.put("httpInfoCalled", streamOnly ? List.of() : List.of(String.valueOf(op.get("httpInfoName"))));
         return row;
     }
 

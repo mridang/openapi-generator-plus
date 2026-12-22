@@ -418,7 +418,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
         end
 
       # A wrong call order is not an SDK error.
-      refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
+      refute {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(err)
     end
 
     @tag bhv: "authoauthtwotokenmgr027"

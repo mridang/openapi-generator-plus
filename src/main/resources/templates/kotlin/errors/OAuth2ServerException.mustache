@@ -24,7 +24,7 @@ class OAuth2ServerException(
     val description: String?,
     val uri: String?,
     val rawBody: String,
-) : {{errorPrefix}}Exception(buildMessage(statusCode, code, description, rawBody)) {
+) : {{rootErrorClassName}}(buildMessage(statusCode, code, description, rawBody)) {
     private companion object {
         private fun buildMessage(statusCode: Int, code: String?, description: String?, rawBody: String): String =
             when {

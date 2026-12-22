@@ -492,6 +492,11 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     @Override
+    protected String httpInfoSuffix() {
+        return "WithHTTPInfo";
+    }
+
+    @Override
     public void processOpts() {
         super.processOpts();
 

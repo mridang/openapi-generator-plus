@@ -162,7 +162,7 @@ public final class {{operations.classname}}: BaseApi, {{operations.classname}}Pr
 {{#vendorExtensions.swiftView.when.calls}}
 {{>api/deprecation}}
     public func {{operationId}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeParameter}}}) async throws{{{vendorExtensions.swiftView.returnClause}}} {
-        let result = try await {{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeArgument}}})
+        let result = try await {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeArgument}}})
 {{#vendorExtensions.swiftView.returns}}
         guard let data = result.data else {
             throw ApiException(
@@ -182,7 +182,7 @@ public final class {{operations.classname}}: BaseApi, {{operations.classname}}Pr
     /// Performs the {{operationId}} operation and returns the full API result.
 {{>api/operation_doc_throws}}
 {{>api/deprecation}}
-    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeParameter}}}) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {
+    public func {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeParameter}}}) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {
 {{#vendorExtensions.swiftView.when.pageRequests}}
         return try await {{operationId}}Page({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}, {{/vendorExtensions.swiftView.signature}}pageURL: nil)
     }

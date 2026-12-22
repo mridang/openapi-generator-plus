@@ -332,6 +332,12 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         });
     }
 
+    /** Without the underscore that escapes a reserved word: {@code enum_} is asked as {@code enumWithHttpInfo}. */
+    @Override
+    protected String httpInfoMethod(CodegenOperation op) {
+        return op.operationId.replaceAll("_+$", "");
+    }
+
     @Override
     public void processOpts() {
         super.processOpts();
@@ -1104,8 +1110,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     decideRequiredChecks(op, operations.get("classname") + "." + op.operationId);
                     opDeco.put("optionsSafeAccess",
                             Boolean.TRUE.equals(opDeco.get("optionsParamRequired")) ? "" : "?");
-                    // Without the underscore that escapes a reserved word: enum_ is asked as enumWithHttpInfo.
-                    opDeco.put("httpInfoName", op.operationId.replaceAll("_+$", "") + "WithHttpInfo");
                     op.vendorExtensions.put("op", opDeco);
                     final Object declared = opDeco.get("errorSchemaResponses");
                     if (declared instanceof List) {

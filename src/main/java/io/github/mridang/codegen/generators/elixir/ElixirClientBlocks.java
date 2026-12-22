@@ -172,6 +172,7 @@ public final class ElixirClientBlocks {
         row.put("clientPropertyName", Objects.toString(group.get("clientPropertyName"), ""));
         final Map<String, Object> decorators = map(op.vendorExtensions.get("op"));
         row.put("pagesMethodName", Objects.toString(decorators.get("pagesMethodName"), ""));
+        row.put("streamMethodName", Objects.toString(decorators.get("streamMethodName"), ""));
         row.put("optionsClassName", Objects.toString(decorators.get("optionsClassName"), ""));
         final Object decided = op.vendorExtensions.get("decided");
         final List<Map<String, Object>> arguments = new ArrayList<>();

@@ -621,11 +621,11 @@ class TestMocking:
         assert {{clientPropertyName}}_group is client.{{clientPropertyName}}
 {{#pyOperations}}
 {{#pyStreamOnly}}
-        assert '{{operationId}}_stream' in {{clientPropertyName}}_listed
+        assert '{{vendorExtensions.op.streamMethodName}}' in {{clientPropertyName}}_listed
 {{/pyStreamOnly}}
 {{#pyNotStreamOnly}}
         assert '{{operationId}}' in {{clientPropertyName}}_listed
-        assert '{{operationId}}_with_http_info' in {{clientPropertyName}}_listed
+        assert '{{vendorExtensions.op.httpInfoName}}' in {{clientPropertyName}}_listed
 {{/pyNotStreamOnly}}
 {{/pyOperations}}
 {{/pySdk.groups}}

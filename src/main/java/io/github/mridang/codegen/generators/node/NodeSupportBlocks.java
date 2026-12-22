@@ -110,7 +110,7 @@ final class NodeSupportBlocks {
                     members.add(text(decided.get("streamMethodName")));
                     continue;
                 }
-                final List<String> names = new ArrayList<>(List.of(op.nickname, op.nickname + "WithHttpInfo"));
+                final List<String> names = new ArrayList<>(List.of(op.nickname, text(decided.get("httpInfoName"))));
                 if (on(decided.get("hasPagesMethod"))) {
                     names.add(text(decided.get("pagesMethodName")));
                 }

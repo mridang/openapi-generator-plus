@@ -408,6 +408,11 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     @Override
+    protected String httpInfoSuffix() {
+        return "_with_http_info";
+    }
+
+    @Override
     public void processOpts() {
         super.processOpts();
 

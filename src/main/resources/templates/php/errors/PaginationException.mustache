@@ -5,13 +5,13 @@ namespace {{invokerPackage}}\Errors;
  * Raised when a paged list cannot be followed safely: the server returned the cursor that was just
  * sent, so asking again would loop forever, or a `Link` header pointed to another origin, so following
  * it would send the credentials there. It is not a network error and not an API error: it is a direct
- * child of {@see {{errorPrefix}}Exception}, and the items already delivered are complete and correct. A
+ * child of {@see {{rootErrorClassName}}}, and the items already delivered are complete and correct. A
  * failed page request raises the SDK error of that failure instead.
  *
  * @category Class
  * @package  {{invokerPackage}}
  */
-class PaginationException extends {{errorPrefix}}Exception
+class PaginationException extends {{rootErrorClassName}}
 {
     private readonly ?string $requestPath;
 

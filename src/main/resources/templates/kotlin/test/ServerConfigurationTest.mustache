@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
-import {{invokerPackage}}.errors.{{errorPrefix}}Exception
+import {{invokerPackage}}.errors.{{rootErrorClassName}}
 
 class ServerConfigurationTest {
 
@@ -110,7 +110,7 @@ class ServerConfigurationTest {
             server.getUrl(mapOf("env" to "invalid"))
         }
         // A server variable outside its enum is a caller mistake, not an SDK error.
-        assertFalse({{errorPrefix}}Exception::class.java.isInstance(ex))
+        assertFalse({{rootErrorClassName}}::class.java.isInstance(ex))
         assertTrue(ex.message!!.contains("Invalid value"))
     }
 

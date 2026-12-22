@@ -6,7 +6,7 @@ import { OAuth2ServerException } from '../src/errors/oauth2-server-exception{{im
 import { OAuth2TokenException } from '../src/errors/oauth2-token-exception{{importFileExtension}}';
 import { NetworkException } from '../src/errors/network-exception{{importFileExtension}}';
 import { ApiException } from '../src/errors/api-exception{{importFileExtension}}';
-import { {{errorPrefix}}Exception } from '../src/errors/{{errorPrefixKebab}}-exception{{importFileExtension}}';
+import { {{rootErrorClassName}} } from '../src/errors/{{errorPrefixKebab}}-exception{{importFileExtension}}';
 import type { ApiClient, SendRequestOptions } from '../src/api-client{{importFileExtension}}';
 import type { ApiHttpResponse } from '../src/api-http-response{{importFileExtension}}';
 import { FakeClock } from './fake-clock{{importFileExtension}}';
@@ -207,7 +207,7 @@ describe('OAuth2TokenManager', () => {
       })
       .catch((e: unknown) => e);
     expect((error as Error).constructor).toBe(Error);
-    expect(error).not.toBeInstanceOf({{errorPrefix}}Exception);
+    expect(error).not.toBeInstanceOf({{rootErrorClassName}});
   });
 
   // bhv: authoauthtwotokenmgr018
@@ -667,8 +667,8 @@ describe('OAuth2TokenManager', () => {
       grant_type: 'client_credentials'
     });
     await expect(promise).rejects.toBeInstanceOf(OAuth2TokenException);
-    // INVARIANT: every SDK-thrown error reaches the branded {{errorPrefix}}Exception root.
-    await expect(promise).rejects.toBeInstanceOf({{errorPrefix}}Exception);
+    // INVARIANT: every SDK-thrown error reaches the branded {{rootErrorClassName}} root.
+    await expect(promise).rejects.toBeInstanceOf({{rootErrorClassName}});
   });
 
   // bhv: authoauthtwotokenmgr047
@@ -701,8 +701,8 @@ describe('OAuth2TokenManager', () => {
       grant_type: 'client_credentials'
     });
     await expect(promise).rejects.toBeInstanceOf(OAuth2ServerException);
-    // INVARIANT: every SDK-thrown error reaches the branded {{errorPrefix}}Exception root.
-    await expect(promise).rejects.toBeInstanceOf({{errorPrefix}}Exception);
+    // INVARIANT: every SDK-thrown error reaches the branded {{rootErrorClassName}} root.
+    await expect(promise).rejects.toBeInstanceOf({{rootErrorClassName}});
     await promise.catch((err: OAuth2ServerException) => {
       expect(err.statusCode).toBe(400);
       expect(err.code).toBe('invalid_grant');
@@ -1239,13 +1239,13 @@ describe('OAuth2TokenManager', () => {
             client_secret: 'topsecret'
           })
         ).rejects.toBeInstanceOf(OAuth2ServerException);
-        // INVARIANT: every SDK-thrown error reaches the branded {{errorPrefix}}Exception root.
+        // INVARIANT: every SDK-thrown error reaches the branded {{rootErrorClassName}} root.
         await expect(
           tokenManager.getAccessToken('https://auth.example.com/token', {
             grant_type: 'client_credentials',
             client_secret: 'topsecret'
           })
-        ).rejects.toBeInstanceOf({{errorPrefix}}Exception);
+        ).rejects.toBeInstanceOf({{rootErrorClassName}});
         await expect(
           tokenManager.getAccessToken('https://auth.example.com/token', {
             grant_type: 'client_credentials',

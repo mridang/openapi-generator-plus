@@ -98,6 +98,16 @@ public final class ElixirOperationBlocks {
 
 
 
+    /** The name of the function that raises on an error: the operation id and a bang. */
+    public String bangName() {
+        return op.operationId + "!";
+    }
+
+    /** The name of the stream function that raises on an error: the stream function name and a bang. */
+    public String streamBangName() {
+        return text(decorators.get("streamMethodName")) + "!";
+    }
+
     public List<String> notes() {
         return OptionalBlock.of(isSet(op.notes) ? op.notes : null);
     }

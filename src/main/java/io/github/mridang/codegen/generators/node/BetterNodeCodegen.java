@@ -328,6 +328,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     @Override
+    protected String httpInfoMethod(CodegenOperation op) {
+        return op.nickname == null ? op.operationId : op.nickname;
+    }
+
+    @Override
     public void processOpts() {
         // `license` is the SPDX identifier under its package-metadata name; the shared
         // option that fills the manifest is `licenseId`, which wins when both are given.

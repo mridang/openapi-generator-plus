@@ -3,7 +3,7 @@ import Foundation
 
 /// Error raised when an API call fails, including the HTTP status code,
 /// response headers, and response body.
-public class ApiException: {{errorPrefix}}Exception, LocalizedError, @unchecked Sendable {
+public class ApiException: {{rootErrorClassName}}, LocalizedError, @unchecked Sendable {
     /// The HTTP status code.
     public let statusCode: Int
 

@@ -45,11 +45,11 @@ typedef ErrorFactory = ApiException Function({
 /// Exception thrown when an API call fails.
 ///
 /// Carries the HTTP status code, response headers, and response body. Extends
-/// [{{errorPrefix}}Exception], the branded root of the exception hierarchy, so
-/// that `apiError is {{errorPrefix}}Exception` holds. The typed subclasses
+/// [{{rootErrorClassName}}], the branded root of the exception hierarchy, so
+/// that `apiError is {{rootErrorClassName}}` holds. The typed subclasses
 /// ([ClientException], [ServerException] and their leaves) extend
-/// [ApiException] and are therefore [{{errorPrefix}}Exception]s as well.
-class ApiException extends {{errorPrefix}}Exception {
+/// [ApiException] and are therefore [{{rootErrorClassName}}]s as well.
+class ApiException extends {{rootErrorClassName}} {
   /// The HTTP status code.
   final int statusCode;
 
