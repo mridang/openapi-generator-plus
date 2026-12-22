@@ -1722,6 +1722,7 @@ Petstore::Client::Models::Counters#inspect() [doc return: String]
 Petstore::Client::Models::Counters#to_s()
 Petstore::Client::Models::Counters#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Counters]
 Petstore::Client::Models::Counters::ADDITIONAL_PROPERTIES = true
+Petstore::Client::Models::Counters::ADDITIONAL_PROPERTIES_FORMAT = "int32"
 Petstore::Client::Models::Counters::ADDITIONAL_PROPERTIES_TYPE = "Integer"
 Petstore::Client::Models::Counters::ATTRIBUTE_MAP = Hash
 Petstore::Client::Models::Counters::JSON_KEY_MAP = Hash
@@ -3242,6 +3243,7 @@ Petstore::Client::Models::Sensors#inspect() [doc return: String]
 Petstore::Client::Models::Sensors#to_s()
 Petstore::Client::Models::Sensors#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Sensors]
 Petstore::Client::Models::Sensors::ADDITIONAL_PROPERTIES = true
+Petstore::Client::Models::Sensors::ADDITIONAL_PROPERTIES_FORMAT = "int32"
 Petstore::Client::Models::Sensors::ADDITIONAL_PROPERTIES_TYPE = "Integer"
 Petstore::Client::Models::Sensors::ATTRIBUTE_MAP = Hash
 Petstore::Client::Models::Sensors::JSON_KEY_MAP = Hash

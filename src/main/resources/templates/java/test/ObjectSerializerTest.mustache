@@ -1229,7 +1229,7 @@ class ObjectSerializerTest {
         @Test
         @Tag("serialization871")
         @DisplayName("a number token that is not JSON such as a leading plus or a bare point is refused")
-        void aNumberTokenThatIsNotJsonSuchAsALeadingPlusOrABarePointIsRefused() {
+        void numberTokenThatIsNotJsonSuchAsALeadingPlusOrABarePointIsRefused() {
             for (String token : new String[] {"+1.5", ".5", "5.", "007"}) {
                 assertThrowsExactly(SerializationException.class, () ->
                         serializer.deserialize("{\"ratio\":" + token + "}", {{modelPackage}}.Defaults.class), token);
@@ -1239,7 +1239,7 @@ class ObjectSerializerTest {
         @Test
         @Tag("serialization872")
         @DisplayName("a float literal beyond the 32 bit range is refused")
-        void aFloatLiteralBeyondThe32BitRangeIsRefused() {
+        void floatLiteralBeyondThe32BitRangeIsRefused() {
             assertThrowsExactly(SerializationException.class, () ->
                     serializer.deserialize("{\"scale\":1e40}", {{modelPackage}}.Defaults.class));
         }

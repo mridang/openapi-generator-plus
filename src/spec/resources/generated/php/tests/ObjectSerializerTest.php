@@ -2882,7 +2882,12 @@ test('an integer field refuses any number written with a fraction or an exponent
 test('an integer outside the 64 bit range is refused in a field and in an array', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('{"id":9223372036854775808}', Order::class))
         ->toThrow(\PetstoreClient\Errors\SerializationException::class);
-    foreach (['{"entryId":9223372036854775808}', '{"entryId":1,"entryIds":[9223372036854775808]}'] as $json) {
+    $payloads = [
+        '{"entryId":9223372036854775808}',
+        '{"entryId":1,"entryIds":[9223372036854775808]}',
+        '{"entryId":1,"entryIds":["1"]}',
+    ];
+    foreach ($payloads as $json) {
         expect(fn (): mixed => ObjectSerializer::deserialize($json, \PetstoreClient\Models\Ledger::class))
             ->toThrow(\PetstoreClient\Errors\SerializationException::class);
     }

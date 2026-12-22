@@ -1584,7 +1584,7 @@ class ObjectSerializer
                 }
             }
 
-            return $data === null ? null : self::parseUuid($data);
+            return self::parseUuid($data);
         }
 
         if ($class === 'SplFileObject') {
