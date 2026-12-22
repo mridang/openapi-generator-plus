@@ -54,6 +54,8 @@ A `password` is held as the SDK's `SecretString` in Java, Kotlin and C# (D288): 
 
 A `uuid` is written in lower case with hyphens and validated in both directions. A `byte` string is decoded with the strict RFC 4648 standard alphabet, padded and without whitespace. A `binary` body is never re-encoded: it goes out as the bytes the caller gave, under the content type the caller chose.
 
+In an OpenAPI 3.1 or 3.2 document a media type without a `schema`, a `contentMediaType` without a `type` and an empty multipart part are `binary` too ([D312](decisions.md#d312-binary-content-needs-no-format-binary-in-openapi-31)).
+
 A `uri` keeps each language's own type, and the wire rule is an absolute RFC 3986 URI with any scheme, written as given. The clients do not enforce `pattern`, `minLength`, `maxLength`, `minimum`, `maximum`, `multipleOf`, `minItems` or `maxItems`; the server owns validation. Python enforces what pydantic enforces natively and nothing more.
 
 Enum members take the names an author gives in `x-enum-varnames`, `x-enumNames` or `x-enumnames`, and their doc comments from `x-enum-descriptions`, `x-enumDescriptions` or `x-enumdescriptions`; see the decision on enum member names. An enum or `const` takes the kind its schema gives: a string, an integer, a number or a boolean. The kind comes from the schema's `type` and the values it lists, and is decided once for all twelve. An integer member is a whole number, a number member is written with a decimal point, and a boolean member is `true` or `false`. An enum value the spec does not list, and a discriminator value that maps to no variant, are errors (a `SerializationException`), never a silent fallback. Regenerate the client when the API adds a value.
