@@ -9322,7 +9322,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * list and merely ABSENT security:
      *
      * <ul>
-     *   <li>Operation declares {@code security: []} → unauthenticated → suppress.
+     *   <li>Operation declares {@code security: []}, or only empty requirements
+     *       ({@code security: [{}]}) → unauthenticated → suppress.
      *   <li>Operation declares no security, but the global {@code security} is an
      *       explicit empty list → the inherited requirement is "no auth" →
      *       suppress.
@@ -9334,12 +9335,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * </ul>
      */
     static boolean isSecurityNone(Operation operation, OpenAPI openAPI) {
-        if (operation != null && operation.getSecurity() != null) {
-            return operation.getSecurity().isEmpty();
-        }
-        return openAPI != null
-                && openAPI.getSecurity() != null
-                && openAPI.getSecurity().isEmpty();
+        return SecurityRequirements.isAnonymous(operation, openAPI);
     }
 
     /**
