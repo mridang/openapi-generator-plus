@@ -621,7 +621,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   ): Promise<ApiResult<Account>> {
     if (account == null) {
       throw new TypeError(
-        "Missing the required parameter 'account' when calling StoreApi.createAccount",
+        "Missing the required parameter 'body' when calling StoreApi.createAccount",
       );
     }
     const path = "/store/account";
@@ -1385,7 +1385,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     }
     if (pathParam == null || pathParam === "") {
       throw new TypeError(
-        "Missing the required parameter 'pathParam' when calling StoreApi.getLedgerEntry",
+        "Missing the required parameter 'path' when calling StoreApi.getLedgerEntry",
       );
     }
     let path = "/store/ledgers/{accountId}/{path}";
@@ -2791,7 +2791,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     }
     if (memo == null) {
       throw new TypeError(
-        "Missing the required parameter 'memo' when calling StoreApi.patchMemo",
+        "Missing the required parameter 'body' when calling StoreApi.patchMemo",
       );
     }
     let path = "/store/memos/{memoId}/revisions";
@@ -3190,7 +3190,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   ): Promise<ApiResult<void>> {
     if (allowance == null) {
       throw new TypeError(
-        "Missing the required parameter 'allowance' when calling StoreApi.submitAllowance",
+        "Missing the required parameter 'body' when calling StoreApi.submitAllowance",
       );
     }
     const path = "/store/allowance";
@@ -3273,7 +3273,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   ): Promise<ApiResult<SubmitTicket>> {
     if (submitTicket == null) {
       throw new TypeError(
-        "Missing the required parameter 'submitTicket' when calling StoreApi.submitTicket",
+        "Missing the required parameter 'body' when calling StoreApi.submitTicket",
       );
     }
     const path = "/store/tickets";

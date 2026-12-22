@@ -228,12 +228,16 @@ class ElixirOperationBlocksTest {
         op.queryParams = List.of(query);
         op.headerParams = List.of(parameter("h", false));
         final List<ElixirOperationBlocks.Guard> guards = blocks().guards();
-        assertThat(guards).extracting(ElixirOperationBlocks.Guard::name).containsExactly("id", "pet", "q");
+        path.baseName = "id";
+        query.baseName = "q-x";
+        assertThat(guards).extracting(ElixirOperationBlocks.Guard::message).containsExactly(
+                "Missing the required parameter 'id' when calling PetApi." + (op.operationId == null ? "" : op.operationId),
+                "Missing the required parameter 'body' when calling PetApi." + (op.operationId == null ? "" : op.operationId),
+                "Missing the required parameter 'q-x' when calling PetApi." + (op.operationId == null ? "" : op.operationId));
         assertThat(guards.get(0).condition()).isEqualTo("is_nil(id) or id == \"\"");
         assertThat(guards.get(1).condition()).isEqualTo("is_nil(pet)");
         assertThat(guards.get(2).condition()).isEqualTo("is_nil(options) or is_nil(options.q) or options.q == \"\"");
         assertThat(guards.get(2).when().getOrDefault("exQueryComments", java.util.List.of())).containsExactly(true);
-        assertThat(guards.get(2).apiModule()).isEqualTo("PetApi");
     }
 
     @Test

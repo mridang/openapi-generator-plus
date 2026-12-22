@@ -49,7 +49,7 @@ module Petstore::Client
       def create_adoption_with_http_info(adoption, options = nil)
         if adoption.nil?
           raise ArgumentError,
-                "Missing the required parameter 'adoption' when calling AdoptionsApi.create_adoption"
+                "Missing the required parameter 'body' when calling AdoptionsApi.create_adoption"
         end
 
         path = '/adoptions'
@@ -183,12 +183,12 @@ module Petstore::Client
       def get_adoption_with_http_info(adoption_id, options = nil)
         if adoption_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'adoption_id' when calling AdoptionsApi.get_adoption"
+                "Missing the required parameter 'adoptionId' when calling AdoptionsApi.get_adoption"
         end
 
         if adoption_id == ''
           raise ArgumentError,
-                "Missing the required parameter 'adoption_id' when calling AdoptionsApi.get_adoption"
+                "Missing the required parameter 'adoptionId' when calling AdoptionsApi.get_adoption"
         end
 
         path = '/adoptions/{adoptionId}'
@@ -244,12 +244,12 @@ module Petstore::Client
       def upload_adoption_contract_with_http_info(adoption_id, body, options = nil)
         if adoption_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'adoption_id' when calling AdoptionsApi.upload_adoption_contract"
+                "Missing the required parameter 'adoptionId' when calling AdoptionsApi.upload_adoption_contract"
         end
 
         if adoption_id == ''
           raise ArgumentError,
-                "Missing the required parameter 'adoption_id' when calling AdoptionsApi.upload_adoption_contract"
+                "Missing the required parameter 'adoptionId' when calling AdoptionsApi.upload_adoption_contract"
         end
 
         if body.nil?

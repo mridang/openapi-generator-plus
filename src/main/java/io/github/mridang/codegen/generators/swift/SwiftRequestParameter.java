@@ -62,6 +62,11 @@ public final class SwiftRequestParameter {
         return Objects.toString(parameter.vendorExtensions.get("wireLiteral"), "");
     }
 
+    /** The message that refuses a call without the parameter, as the inside of a string literal. */
+    public String requiredMessage() {
+        return decided().requiredMessage();
+    }
+
     /** The declared serialization style, empty when there is none. */
     public String style() {
         return Objects.toString(parameter.style, "");

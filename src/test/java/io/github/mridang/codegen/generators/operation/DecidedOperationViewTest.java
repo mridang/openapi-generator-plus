@@ -292,4 +292,18 @@ class DecidedOperationViewTest {
             .execute(operation);
     assertEquals("id!, payload?", printed);
   }
+
+    @Test
+    void theFirstRequiredFormFieldNamesTheRefusalOfAnEmptyForm() {
+        assertEquals("", view.opRequiredFormMessage());
+        for (final String name : List.of("note", "file", "label")) {
+            final CodegenParameter field = new CodegenParameter();
+            field.baseName = name;
+            field.required = !"note".equals(name);
+            field.vendorExtensions.put("op", Map.of(DecidedParameter.CALL_NAME, "A.b"));
+            field.vendorExtensions.put("decided", DecidedParameter.of(field, null, "x", false));
+            operation.formParams.add(field);
+        }
+        assertEquals("Missing the required parameter 'file' when calling A.b", view.opRequiredFormMessage());
+    }
 }

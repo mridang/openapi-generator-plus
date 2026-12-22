@@ -700,7 +700,7 @@ describe {{moduleName}}::Api::StoreApi do
       api, server, thread, captured = capture_wire_request('{}')
       begin
         err = _ { api.create_account(nil) }.must_raise(ArgumentError)
-        _(err.message).must_equal("Missing the required parameter 'account' when calling StoreApi.create_account")
+        _(err.message).must_equal("Missing the required parameter 'body' when calling StoreApi.create_account")
         _(captured.empty?).must_equal(true)
       ensure
         server.close

@@ -63,11 +63,11 @@ final class KotlinRequestViews {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final CodegenParameter param : op.pathParams) {
             if (param.required) {
-                out.add(required(decisions(param), param.paramName, "", call));
+                out.add(required(param, "", call));
             }
         }
         if (op.bodyParam != null && op.bodyParam.required) {
-            out.add(check(op.bodyParam.paramName, "", call, true, false, false));
+            out.add(check(op.bodyParam, "", call, true, false, false));
         }
         for (final CodegenParameter param : op.queryParams) {
             if (!param.required) {
@@ -75,28 +75,30 @@ final class KotlinRequestViews {
             }
             final DecidedParameter decided = decisions(param);
             if (!decided.queryRequiredNullable()) {
-                out.add(required(decided, param.paramName, "options.", call));
+                out.add(required(param, "options.", call));
             } else if (decided.stringTyped()) {
-                out.add(check(param.paramName, "options.", call, false, false, true));
+                out.add(check(param, "options.", call, false, false, true));
             }
         }
         Stream.of(op.headerParams, op.formParams, op.cookieParams)
                 .flatMap(List::stream)
                 .filter(param -> param.required)
-                .forEach(param -> out.add(required(decisions(param), param.paramName, "options.", call)));
+                .forEach(param -> out.add(required(param, "options.", call)));
         return out;
     }
 
-    private static Map<String, Object> required(DecidedParameter decided, String name, String owner, String call) {
-        return check(name, owner, call, true, decided.stringTyped(), false);
+    private static Map<String, Object> required(CodegenParameter param, String owner, String call) {
+        return check(param, owner, call, true, decisions(param).stringTyped(), false);
     }
 
     private static Map<String, Object> check(
-            String name, String owner, String call, boolean present, boolean nonEmpty, boolean nonEmptyIfSet) {
+            CodegenParameter param, String owner, String call, boolean present, boolean nonEmpty,
+            boolean nonEmptyIfSet) {
         final Map<String, Object> row = new LinkedHashMap<>();
-        row.put("name", name);
+        row.put("name", param.paramName);
         row.put("owner", owner);
-        row.put("call", call);
+        row.put("message",
+                KotlinModelDescriptor.DESCRIPTOR.stringBody(DecidedParameter.requiredText(param, call)));
         row.put("present", OptionalBlock.when(present));
         row.put("nonEmpty", OptionalBlock.when(nonEmpty));
         row.put("nonEmptyIfSet", OptionalBlock.when(nonEmptyIfSet));

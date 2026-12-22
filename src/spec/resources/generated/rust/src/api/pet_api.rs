@@ -579,7 +579,7 @@ impl PetApi {
         let mut form_pairs: Vec<(String, serde_json::Value, bool)> = Vec::new();
         if let Some(opts) = options {
             if opts.label.is_empty() {
-                return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.add_pet_label_form", "label"))));
+                return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'label' when calling PetApi.add_pet_label_form".to_string())));
             }
             form_pairs.push((
                 "label".to_string(),
@@ -728,10 +728,8 @@ impl PetApi {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!(
-                        "Missing the required parameter '{}' when calling PetApi.add_pet_photos",
-                        "files"
-                    ),
+                    "Missing the required parameter 'files' when calling PetApi.add_pet_photos"
+                        .to_string(),
                 ),
             )
         })?;
@@ -1124,10 +1122,8 @@ impl PetApi {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!(
-                        "Missing the required parameter '{}' when calling PetApi.attach_pet_files",
-                        "file"
-                    ),
+                    "Missing the required parameter 'file' when calling PetApi.attach_pet_files"
+                        .to_string(),
                 ),
             )
         })?;
@@ -1281,10 +1277,8 @@ impl PetApi {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!(
-                        "Missing the required parameter '{}' when calling PetApi.attach_pet_image",
-                        "image"
-                    ),
+                    "Missing the required parameter 'image' when calling PetApi.attach_pet_image"
+                        .to_string(),
                 ),
             )
         })?;
@@ -2774,10 +2768,8 @@ impl PetApi {
         if name.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!(
-                        "Missing the required parameter '{}' when calling PetApi.get_pet_by_name",
-                        "name"
-                    ),
+                    "Missing the required parameter 'name' when calling PetApi.get_pet_by_name"
+                        .to_string(),
                 ),
             ));
         }
@@ -2816,10 +2808,8 @@ impl PetApi {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!(
-                        "Missing the required parameter '{}' when calling PetApi.get_pet_by_name",
-                        "category"
-                    ),
+                    "Missing the required parameter 'category' when calling PetApi.get_pet_by_name"
+                        .to_string(),
                 ),
             )
         })?;
@@ -2828,10 +2818,8 @@ impl PetApi {
         if opts.category.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!(
-                        "Missing the required parameter '{}' when calling PetApi.get_pet_by_name",
-                        "category"
-                    ),
+                    "Missing the required parameter 'category' when calling PetApi.get_pet_by_name"
+                        .to_string(),
                 ),
             ));
         }
@@ -2862,25 +2850,11 @@ impl PetApi {
         let mut header_params: HashMap<String, String> = HashMap::new();
         /* Required header parameter: a missing Options is a programming error. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!(
-                        "Missing the required parameter '{}' when calling PetApi.get_pet_by_name",
-                        "X-Correlation-Id"
-                    ),
-                ),
-            )
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'X-Correlation-Id' when calling PetApi.get_pet_by_name".to_string()))
         })?;
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.x_correlation_id.is_empty() {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!(
-                        "Missing the required parameter '{}' when calling PetApi.get_pet_by_name",
-                        "X-Correlation-Id"
-                    ),
-                ),
-            ));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'X-Correlation-Id' when calling PetApi.get_pet_by_name".to_string())));
         }
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "X-Correlation-Id",
@@ -2996,10 +2970,8 @@ impl PetApi {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!(
-                        "Missing the required parameter '{}' when calling PetApi.get_pet_by_note",
-                        "note"
-                    ),
+                    "Missing the required parameter 'note' when calling PetApi.get_pet_by_note"
+                        .to_string(),
                 ),
             )
         })?;
@@ -3008,7 +2980,7 @@ impl PetApi {
             Some(ref val) => {
                 /* A required string must not be empty, even when nullable. */
                 if val.is_empty() {
-                    return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.get_pet_by_note", "note"))));
+                    return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'note' when calling PetApi.get_pet_by_note".to_string())));
                 }
                 let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
                 if let Some(pairs) = object_pairs {
@@ -3040,10 +3012,8 @@ impl PetApi {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!(
-                        "Missing the required parameter '{}' when calling PetApi.get_pet_by_note",
-                        "rank"
-                    ),
+                    "Missing the required parameter 'rank' when calling PetApi.get_pet_by_note"
+                        .to_string(),
                 ),
             )
         })?;
@@ -3804,10 +3774,8 @@ impl PetApi {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!(
-                        "Missing the required parameter '{}' when calling PetApi.get_pet_summary",
-                        "session"
-                    ),
+                    "Missing the required parameter 'session' when calling PetApi.get_pet_summary"
+                        .to_string(),
                 ),
             )
         })?;
@@ -3815,10 +3783,8 @@ impl PetApi {
         if opts.session.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!(
-                        "Missing the required parameter '{}' when calling PetApi.get_pet_summary",
-                        "session"
-                    ),
+                    "Missing the required parameter 'session' when calling PetApi.get_pet_summary"
+                        .to_string(),
                 ),
             ));
         }
@@ -3965,10 +3931,8 @@ impl PetApi {
         if tag_name.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!(
-                        "Missing the required parameter '{}' when calling PetApi.get_pet_tag",
-                        "tag_name"
-                    ),
+                    "Missing the required parameter 'tagName' when calling PetApi.get_pet_tag"
+                        .to_string(),
                 ),
             ));
         }
@@ -6434,12 +6398,12 @@ impl PetApi {
          * missing Options is a programming error and is rejected up front,
          * matching the required-param validation the other SDKs perform. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.register_pet_webhook", "callbackUri")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'callbackUri' when calling PetApi.register_pet_webhook".to_string()))
         })?;
         /* A required string must not be empty: an empty string is not a present
          * value for a required parameter, so reject it like the other SDKs. */
         if opts.callback_uri.is_empty() {
-            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.register_pet_webhook", "callbackUri"))));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'callbackUri' when calling PetApi.register_pet_webhook".to_string())));
         }
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
@@ -6497,7 +6461,7 @@ impl PetApi {
         let mut form_pairs: Vec<(String, serde_json::Value, bool)> = Vec::new();
         if let Some(opts) = options {
             if opts.url.is_empty() {
-                return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.register_pet_webhook", "Url"))));
+                return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'Url' when calling PetApi.register_pet_webhook".to_string())));
             }
             form_pairs.push(("Url".to_string(), serde_json::to_value(&opts.url)?, false));
         }
@@ -6634,12 +6598,12 @@ impl PetApi {
          * missing Options is a programming error and is rejected up front,
          * matching the required-param validation the other SDKs perform. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.schedule_pet_reminder", "channel")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'channel' when calling PetApi.schedule_pet_reminder".to_string()))
         })?;
         /* A required string must not be empty: an empty string is not a present
          * value for a required parameter, so reject it like the other SDKs. */
         if opts.channel.is_empty() {
-            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.schedule_pet_reminder", "channel"))));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'channel' when calling PetApi.schedule_pet_reminder".to_string())));
         }
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
@@ -6790,12 +6754,12 @@ impl PetApi {
          * missing Options is a programming error and is rejected up front,
          * matching the required-param validation the other SDKs perform. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.search_pets_by_owner", "owner")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'owner' when calling PetApi.search_pets_by_owner".to_string()))
         })?;
         /* A required string must not be empty: an empty string is not a present
          * value for a required parameter, so reject it like the other SDKs. */
         if opts.owner.is_empty() {
-            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.search_pets_by_owner", "owner"))));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'owner' when calling PetApi.search_pets_by_owner".to_string())));
         }
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
@@ -7535,7 +7499,7 @@ impl PetApi {
         let mut form_pairs: Vec<(String, serde_json::Value, bool)> = Vec::new();
         if let Some(opts) = options {
             if opts.nickname.is_empty() {
-                return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.set_pet_preferences", "nickname"))));
+                return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'nickname' when calling PetApi.set_pet_preferences".to_string())));
             }
             form_pairs.push((
                 "nickname".to_string(),
@@ -7865,7 +7829,7 @@ impl PetApi {
          * up front (matching the required path/query/header param validation)
          * instead of silently sending an empty body. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.upload_pet_certificate", "file")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'file' when calling PetApi.upload_pet_certificate".to_string()))
         })?;
         multipart.push(("file".to_string(), MultipartValue::File(opts.file.clone())));
         let request_body: Option<Vec<u8>> = None;
@@ -8009,7 +7973,12 @@ impl PetApi {
          * up front (matching the required path/query/header param validation)
          * instead of silently sending an empty body. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.upload_pet_document", "file")))
+            Box::new(
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    "Missing the required parameter 'file' when calling PetApi.upload_pet_document"
+                        .to_string(),
+                ),
+            )
         })?;
         multipart.push(("file".to_string(), MultipartValue::File(opts.file.clone())));
         if let Some(ref val) = opts.document_type {

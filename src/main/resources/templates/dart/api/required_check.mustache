@@ -2,7 +2,7 @@
 
 {{#missing}}
     if ({{{.}}} == null) {
-      throw ArgumentError("Missing the required parameter '{{{name}}}' when calling {{{method}}}");
+      throw ArgumentError("{{{message}}}");
     }
 {{/missing}}
 {{#nulls}}
@@ -10,7 +10,7 @@
 {{/nulls}}
 {{#empties}}
     if ({{{.}}} == '') {
-      throw ArgumentError("Missing the required parameter '{{{name}}}' when calling {{{method}}}");
+      throw ArgumentError("{{{message}}}");
     }
 {{/empties}}
 {{/vendorExtensions.dartRequiredChecks}}

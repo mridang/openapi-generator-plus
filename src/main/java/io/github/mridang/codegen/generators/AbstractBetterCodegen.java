@@ -6344,8 +6344,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("requestBodyKind", body.kind().key());
         d.put("requiredMultipartBody", body.requiredMultipart());
         // The missing-body error names the first required form field, not the Options object.
-        d.put("firstRequiredFormParam", body.firstRequiredField());
-        d.put("firstRequiredFormParamLiteral", stringLiteralBody(body.firstRequiredField()));
 
         // F1062 — per-status success variants for multi-2xx operations.
         SuccessResponses.of(
@@ -6970,6 +6968,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
         param.vendorExtensions.put("decided", DecidedParameter.of(
                 param, typeMapping.get("string"), accessorName(param.paramName), isOpenApi32Document())
+                .withQuotedLiteral(text -> stringLiteralBody(text, '"'))
                 .withDocLine(this::docLineText)
                 .withSyntax(parameterSyntax()));
 
@@ -8094,6 +8093,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // reaches every API doc comment. See preprocessOpenAPI for the why.
             if (ops != null) {
                 ops.forEach(this::applyDecidedDocs);
+                final String apiClass = objs.getOperations().getClassname();
+                /* What the refusal of a missing parameter names: the class and the method of the call (FD-15). */
+                ops.forEach(op -> decoratorMap(op.vendorExtensions, OP_DECORATOR_NS)
+                        .put(DecidedParameter.CALL_NAME, apiClass + "." + op.operationId));
             }
             // Whether any operation in this API class emits the no-auth sentinel
             // (an explicit `security: []` op — hasAuthMethods false AND

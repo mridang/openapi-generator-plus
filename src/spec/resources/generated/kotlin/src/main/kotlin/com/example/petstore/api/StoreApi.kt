@@ -314,7 +314,7 @@ class StoreApi :
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
         requireNotNull(account) {
-            "Missing the required parameter 'account' when calling StoreApi.createAccount"
+            "Missing the required parameter 'body' when calling StoreApi.createAccount"
         }
         var path = "/store/account"
         val queryParams = mutableMapOf<String, Any?>()
@@ -992,10 +992,10 @@ class StoreApi :
             "Missing the required parameter 'accountId' when calling StoreApi.getLedgerEntry"
         }
         requireNotNull(pathParam) {
-            "Missing the required parameter 'pathParam' when calling StoreApi.getLedgerEntry"
+            "Missing the required parameter 'path' when calling StoreApi.getLedgerEntry"
         }
         require(pathParam.isNotEmpty()) {
-            "Missing the required parameter 'pathParam' when calling StoreApi.getLedgerEntry"
+            "Missing the required parameter 'path' when calling StoreApi.getLedgerEntry"
         }
         var path =
             "/store/ledgers/{accountId}/{path}"
@@ -2014,7 +2014,7 @@ class StoreApi :
             "Missing the required parameter 'memoId' when calling StoreApi.patchMemo"
         }
         requireNotNull(memo) {
-            "Missing the required parameter 'memo' when calling StoreApi.patchMemo"
+            "Missing the required parameter 'body' when calling StoreApi.patchMemo"
         }
         var path =
             "/store/memos/{memoId}/revisions"
@@ -2304,7 +2304,7 @@ class StoreApi :
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
         requireNotNull(allowance) {
-            "Missing the required parameter 'allowance' when calling StoreApi.submitAllowance"
+            "Missing the required parameter 'body' when calling StoreApi.submitAllowance"
         }
         var path = "/store/allowance"
         val queryParams = mutableMapOf<String, Any?>()
@@ -2368,7 +2368,7 @@ class StoreApi :
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
         requireNotNull(submitTicket) {
-            "Missing the required parameter 'submitTicket' when calling StoreApi.submitTicket"
+            "Missing the required parameter 'body' when calling StoreApi.submitTicket"
         }
         var path = "/store/tickets"
         val queryParams = mutableMapOf<String, Any?>()

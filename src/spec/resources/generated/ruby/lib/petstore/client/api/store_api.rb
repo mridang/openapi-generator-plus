@@ -181,7 +181,7 @@ module Petstore::Client
       def create_account_with_http_info(account, options = nil)
         if account.nil?
           raise ArgumentError,
-                "Missing the required parameter 'account' when calling StoreApi.create_account"
+                "Missing the required parameter 'body' when calling StoreApi.create_account"
         end
 
         path = '/store/account'
@@ -227,7 +227,7 @@ module Petstore::Client
       def delete_order_with_http_info(order_id, options = nil)
         if order_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'order_id' when calling StoreApi.delete_order"
+                "Missing the required parameter 'orderId' when calling StoreApi.delete_order"
         end
 
         path = '/store/order/{orderId}'
@@ -499,7 +499,7 @@ module Petstore::Client
       def get_by_swatch_with_http_info(path_swatch, options = nil)
         if path_swatch.nil?
           raise ArgumentError,
-                "Missing the required parameter 'path_swatch' when calling StoreApi.get_by_swatch"
+                "Missing the required parameter 'pathSwatch' when calling StoreApi.get_by_swatch"
         end
 
         path = '/store/by-swatch/{pathSwatch}'
@@ -737,22 +737,22 @@ module Petstore::Client
       def get_ledger_entry_with_http_info(account_id, path_param, options = nil)
         if account_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'account_id' when calling StoreApi.get_ledger_entry"
+                "Missing the required parameter 'accountId' when calling StoreApi.get_ledger_entry"
         end
 
         if account_id == ''
           raise ArgumentError,
-                "Missing the required parameter 'account_id' when calling StoreApi.get_ledger_entry"
+                "Missing the required parameter 'accountId' when calling StoreApi.get_ledger_entry"
         end
 
         if path_param.nil?
           raise ArgumentError,
-                "Missing the required parameter 'path_param' when calling StoreApi.get_ledger_entry"
+                "Missing the required parameter 'path' when calling StoreApi.get_ledger_entry"
         end
 
         if path_param == ''
           raise ArgumentError,
-                "Missing the required parameter 'path_param' when calling StoreApi.get_ledger_entry"
+                "Missing the required parameter 'path' when calling StoreApi.get_ledger_entry"
         end
 
         path = '/store/ledgers/{accountId}/{path}'
@@ -866,12 +866,12 @@ module Petstore::Client
       def get_memo_with_http_info(memo_id, options = nil, server: nil)
         if memo_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'memo_id' when calling StoreApi.get_memo"
+                "Missing the required parameter 'memoId' when calling StoreApi.get_memo"
         end
 
         if memo_id == ''
           raise ArgumentError,
-                "Missing the required parameter 'memo_id' when calling StoreApi.get_memo"
+                "Missing the required parameter 'memoId' when calling StoreApi.get_memo"
         end
 
         path = '/store/memos/{memoId}'
@@ -1059,7 +1059,7 @@ module Petstore::Client
       def get_order_by_id_with_http_info(order_id, options = nil)
         if order_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'order_id' when calling StoreApi.get_order_by_id"
+                "Missing the required parameter 'orderId' when calling StoreApi.get_order_by_id"
         end
 
         path = '/store/order/{orderId}'
@@ -1110,22 +1110,22 @@ module Petstore::Client
       def get_order_by_tracking_id_with_http_info(tracking_id, options)
         if tracking_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'tracking_id' when calling StoreApi.get_order_by_tracking_id"
+                "Missing the required parameter 'trackingId' when calling StoreApi.get_order_by_tracking_id"
         end
 
         if tracking_id == ''
           raise ArgumentError,
-                "Missing the required parameter 'tracking_id' when calling StoreApi.get_order_by_tracking_id"
+                "Missing the required parameter 'trackingId' when calling StoreApi.get_order_by_tracking_id"
         end
 
         if options.nil? || options.session_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'session_id' when calling StoreApi.get_order_by_tracking_id"
+                "Missing the required parameter 'sessionId' when calling StoreApi.get_order_by_tracking_id"
         end
 
         if options.session_id == ''
           raise ArgumentError,
-                "Missing the required parameter 'session_id' when calling StoreApi.get_order_by_tracking_id"
+                "Missing the required parameter 'sessionId' when calling StoreApi.get_order_by_tracking_id"
         end
 
         if options.nil? || options.since.nil?
@@ -1479,12 +1479,12 @@ module Petstore::Client
       def head_memo_with_http_info(memo_id, options = nil)
         if memo_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'memo_id' when calling StoreApi.head_memo"
+                "Missing the required parameter 'memoId' when calling StoreApi.head_memo"
         end
 
         if memo_id == ''
           raise ArgumentError,
-                "Missing the required parameter 'memo_id' when calling StoreApi.head_memo"
+                "Missing the required parameter 'memoId' when calling StoreApi.head_memo"
         end
 
         path = '/store/memos/{memoId}/revisions'
@@ -1630,12 +1630,12 @@ module Petstore::Client
       def options_memo_with_http_info(memo_id, options = nil)
         if memo_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'memo_id' when calling StoreApi.options_memo"
+                "Missing the required parameter 'memoId' when calling StoreApi.options_memo"
         end
 
         if memo_id == ''
           raise ArgumentError,
-                "Missing the required parameter 'memo_id' when calling StoreApi.options_memo"
+                "Missing the required parameter 'memoId' when calling StoreApi.options_memo"
         end
 
         path = '/store/memos/{memoId}/revisions'
@@ -1698,17 +1698,17 @@ module Petstore::Client
       def patch_memo_with_http_info(memo_id, memo, options = nil)
         if memo_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'memo_id' when calling StoreApi.patch_memo"
+                "Missing the required parameter 'memoId' when calling StoreApi.patch_memo"
         end
 
         if memo_id == ''
           raise ArgumentError,
-                "Missing the required parameter 'memo_id' when calling StoreApi.patch_memo"
+                "Missing the required parameter 'memoId' when calling StoreApi.patch_memo"
         end
 
         if memo.nil?
           raise ArgumentError,
-                "Missing the required parameter 'memo' when calling StoreApi.patch_memo"
+                "Missing the required parameter 'body' when calling StoreApi.patch_memo"
         end
 
         path = '/store/memos/{memoId}/revisions'
@@ -1965,7 +1965,7 @@ module Petstore::Client
       def submit_allowance_with_http_info(allowance, options = nil)
         if allowance.nil?
           raise ArgumentError,
-                "Missing the required parameter 'allowance' when calling StoreApi.submit_allowance"
+                "Missing the required parameter 'body' when calling StoreApi.submit_allowance"
         end
 
         path = '/store/allowance'
@@ -2031,7 +2031,7 @@ module Petstore::Client
       def submit_ticket_with_http_info(submit_ticket, options = nil)
         if submit_ticket.nil?
           raise ArgumentError,
-                "Missing the required parameter 'submit_ticket' when calling StoreApi.submit_ticket"
+                "Missing the required parameter 'body' when calling StoreApi.submit_ticket"
         end
 
         path = '/store/tickets'
@@ -2123,12 +2123,12 @@ module Petstore::Client
       def tickets_settings_with_http_info(ticket_code, options = nil)
         if ticket_code.nil?
           raise ArgumentError,
-                "Missing the required parameter 'ticket_code' when calling StoreApi.tickets_settings"
+                "Missing the required parameter 'ticketCode' when calling StoreApi.tickets_settings"
         end
 
         if ticket_code == ''
           raise ArgumentError,
-                "Missing the required parameter 'ticket_code' when calling StoreApi.tickets_settings"
+                "Missing the required parameter 'ticketCode' when calling StoreApi.tickets_settings"
         end
 
         path = '/store/tickets/settings/{ticketCode}'
@@ -2167,12 +2167,12 @@ module Petstore::Client
       def trace_memo_with_http_info(memo_id, options = nil)
         if memo_id.nil?
           raise ArgumentError,
-                "Missing the required parameter 'memo_id' when calling StoreApi.trace_memo"
+                "Missing the required parameter 'memoId' when calling StoreApi.trace_memo"
         end
 
         if memo_id == ''
           raise ArgumentError,
-                "Missing the required parameter 'memo_id' when calling StoreApi.trace_memo"
+                "Missing the required parameter 'memoId' when calling StoreApi.trace_memo"
         end
 
         path = '/store/memos/{memoId}/revisions'

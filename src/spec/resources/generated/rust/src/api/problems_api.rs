@@ -133,14 +133,7 @@ impl ProblemsApi {
     ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if fallback_id.is_empty() {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!(
-                        "Missing the required parameter '{}' when calling ProblemsApi.get_fallback",
-                        "fallback_id"
-                    ),
-                ),
-            ));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'fallbackId' when calling ProblemsApi.get_fallback".to_string())));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
@@ -273,10 +266,8 @@ impl ProblemsApi {
         if member_id.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!(
-                        "Missing the required parameter '{}' when calling ProblemsApi.get_member",
-                        "member_id"
-                    ),
+                    "Missing the required parameter 'memberId' when calling ProblemsApi.get_member"
+                        .to_string(),
                 ),
             ));
         }
@@ -407,14 +398,7 @@ impl ProblemsApi {
     ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if project_id.is_empty() {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!(
-                        "Missing the required parameter '{}' when calling ProblemsApi.get_project",
-                        "project_id"
-                    ),
-                ),
-            ));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'projectId' when calling ProblemsApi.get_project".to_string())));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
@@ -547,10 +531,8 @@ impl ProblemsApi {
         if range_id.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!(
-                        "Missing the required parameter '{}' when calling ProblemsApi.get_range",
-                        "range_id"
-                    ),
+                    "Missing the required parameter 'rangeId' when calling ProblemsApi.get_range"
+                        .to_string(),
                 ),
             ));
         }
@@ -683,14 +665,7 @@ impl ProblemsApi {
     ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if upstream_id.is_empty() {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!(
-                        "Missing the required parameter '{}' when calling ProblemsApi.get_upstream",
-                        "upstream_id"
-                    ),
-                ),
-            ));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'upstreamId' when calling ProblemsApi.get_upstream".to_string())));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
@@ -824,10 +799,8 @@ impl ProblemsApi {
         if lock_id.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!(
-                        "Missing the required parameter '{}' when calling ProblemsApi.take_lock",
-                        "lock_id"
-                    ),
+                    "Missing the required parameter 'lockId' when calling ProblemsApi.take_lock"
+                        .to_string(),
                 ),
             ));
         }

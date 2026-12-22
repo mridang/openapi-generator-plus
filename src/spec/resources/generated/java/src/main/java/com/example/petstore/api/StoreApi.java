@@ -610,7 +610,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
       Account account, @Nullable CreateAccountOptions options) {
     if (account == null) {
       throw new IllegalArgumentException(
-          "Missing the required parameter 'account' when calling StoreApi.createAccount");
+          "Missing the required parameter 'body' when calling StoreApi.createAccount");
     }
     String path = "/store/account";
     Map<String, Object> queryParams = new LinkedHashMap<>();
@@ -1631,7 +1631,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     }
     if (pathParam == null || pathParam.isEmpty()) {
       throw new IllegalArgumentException(
-          "Missing the required parameter 'pathParam' when calling StoreApi.getLedgerEntry");
+          "Missing the required parameter 'path' when calling StoreApi.getLedgerEntry");
     }
     String path =
         "/store/ledgers/{accountId}/{path}"
@@ -3260,7 +3260,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     }
     if (memo == null) {
       throw new IllegalArgumentException(
-          "Missing the required parameter 'memo' when calling StoreApi.patchMemo");
+          "Missing the required parameter 'body' when calling StoreApi.patchMemo");
     }
     String path =
         "/store/memos/{memoId}/revisions"
@@ -3740,7 +3740,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
       Allowance allowance, @Nullable SubmitAllowanceOptions options) {
     if (allowance == null) {
       throw new IllegalArgumentException(
-          "Missing the required parameter 'allowance' when calling StoreApi.submitAllowance");
+          "Missing the required parameter 'body' when calling StoreApi.submitAllowance");
     }
     String path = "/store/allowance";
     Map<String, Object> queryParams = new LinkedHashMap<>();
@@ -3861,7 +3861,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
       SubmitTicket submitTicket, @Nullable SubmitTicketOptions options) {
     if (submitTicket == null) {
       throw new IllegalArgumentException(
-          "Missing the required parameter 'submitTicket' when calling StoreApi.submitTicket");
+          "Missing the required parameter 'body' when calling StoreApi.submitTicket");
     }
     String path = "/store/tickets";
     Map<String, Object> queryParams = new LinkedHashMap<>();

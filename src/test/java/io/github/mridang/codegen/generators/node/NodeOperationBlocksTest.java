@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.node;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -124,7 +125,11 @@ class NodeOperationBlocksTest {
         op.bodyParam = parameter("item");
         assertEquals(List.of(), view(op, Map.of()).get("bodyGuards"));
         op.bodyParam.required = true;
-        assertEquals(List.of(Map.of("name", "item")), view(op, Map.of()).get("bodyGuards"));
+        op.bodyParam.isBodyParam = true;
+        op.bodyParam.vendorExtensions.put("decided", DecidedParameter.of(op.bodyParam, null, "item", false));
+        assertEquals(List.of(Map.of("name", "item",
+                "message", "Missing the required parameter 'body' when calling ")),
+                view(op, Map.of()).get("bodyGuards"));
     }
 
     @Test

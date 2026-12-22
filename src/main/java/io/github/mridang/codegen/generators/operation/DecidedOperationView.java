@@ -9,6 +9,7 @@ import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenParameter;
 
 /**
  * What a template may branch on about one operation. It is attached to the operation as
@@ -130,6 +131,16 @@ public final class DecidedOperationView {
     public DecidedOperationView withLiteralSpelling(UnaryOperator<String> literalBody) {
         this.literalBody = literalBody;
         return this;
+    }
+
+    /** The message that refuses a call without its first required form field, empty when it has none. */
+    public String opRequiredFormMessage() {
+        for (final CodegenParameter field : operation.formParams) {
+            if (field.required && field.vendorExtensions.get("decided") instanceof DecidedParameter decidedField) {
+                return decidedField.requiredMessage();
+            }
+        }
+        return "";
     }
 
     /** The request body parameter, or null when the operation takes none. */

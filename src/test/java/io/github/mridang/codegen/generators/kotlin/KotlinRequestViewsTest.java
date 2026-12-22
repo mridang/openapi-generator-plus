@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenParameter;
 
 class KotlinRequestViewsTest {
 
@@ -266,5 +267,21 @@ class KotlinRequestViewsTest {
     void aReservedPathValueClosesItsWrapperOnlyWhenItAllowsReservedCharacters() {
         assertEquals(")", KotlinRequestViews.reservedClose(true));
         assertEquals("", KotlinRequestViews.reservedClose(false));
+    }
+
+    @Test
+    void aCheckNamesTheParameterAsTheDocumentDoes() {
+        final CodegenParameter path = new CodegenParameter();
+        path.paramName = "_file";
+        path.baseName = "file$";
+        path.required = true;
+        path.vendorExtensions.put("decided", DecidedParameter.of(path, "String", "File", false));
+        final CodegenOperation op = operation();
+        op.operationId = "read";
+        op.pathParams.add(path);
+        final Map<?, ?> check = (Map<?, ?>) ((List<?>) java.util.Objects.requireNonNull(
+                KotlinRequestViews.of(op, "ThingApi").get("checks"))).get(0);
+        assertEquals("_file", check.get("name"));
+        assertEquals("Missing the required parameter 'file\\$' when calling ThingApi.read", check.get("message"));
     }
 }

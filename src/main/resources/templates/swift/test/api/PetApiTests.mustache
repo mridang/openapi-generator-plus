@@ -1801,7 +1801,7 @@ final class PetApiTests {
             Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")
             return
         }
-        #expect(message == "Missing the required parameter 'xCorrelationId' when calling PetApi.getPetByName")
+        #expect(message == "Missing the required parameter 'X-Correlation-Id' when calling PetApi.getPetByName")
         #expect(mockClient.lastURL.isEmpty)
     }
 

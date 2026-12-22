@@ -1262,7 +1262,7 @@ class PetApi(BaseApi):
         """
         if pet is None:
             raise ValueError(
-                "Missing the required parameter 'pet' when calling PetApi.add_pet"
+                "Missing the required parameter 'body' when calling PetApi.add_pet"
             )
 
         path = "/pet"
@@ -1324,12 +1324,12 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.add_pet_label"
+                "Missing the required parameter 'petId' when calling PetApi.add_pet_label"
             )
 
         if pet_label is None:
             raise ValueError(
-                "Missing the required parameter 'pet_label' when calling PetApi.add_pet_label"
+                "Missing the required parameter 'body' when calling PetApi.add_pet_label"
             )
 
         path = "/pet/{petId}/label"
@@ -1394,7 +1394,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.add_pet_label_form"
+                "Missing the required parameter 'petId' when calling PetApi.add_pet_label_form"
             )
 
         if options is None or options.label is None or options.label == "":
@@ -1478,7 +1478,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.add_pet_photos"
+                "Missing the required parameter 'petId' when calling PetApi.add_pet_photos"
             )
 
         if options is None or options.files is None:
@@ -1572,12 +1572,12 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.add_pet_treatment"
+                "Missing the required parameter 'petId' when calling PetApi.add_pet_treatment"
             )
 
         if pet_treatment is None:
             raise ValueError(
-                "Missing the required parameter 'pet_treatment' when calling PetApi.add_pet_treatment"
+                "Missing the required parameter 'body' when calling PetApi.add_pet_treatment"
             )
 
         path = "/pet/{petId}/treatment"
@@ -1638,7 +1638,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.append_pet_note"
+                "Missing the required parameter 'petId' when calling PetApi.append_pet_note"
             )
 
         path = "/pet/{petId}/notes/append"
@@ -1717,7 +1717,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.attach_pet_files"
+                "Missing the required parameter 'petId' when calling PetApi.attach_pet_files"
             )
 
         if options is None or options.file is None:
@@ -1806,7 +1806,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.attach_pet_image"
+                "Missing the required parameter 'petId' when calling PetApi.attach_pet_image"
             )
 
         if options is None or options.image is None:
@@ -1908,7 +1908,7 @@ class PetApi(BaseApi):
         """
         if adoption is None:
             raise ValueError(
-                "Missing the required parameter 'adoption' when calling PetApi.create_adoption"
+                "Missing the required parameter 'body' when calling PetApi.create_adoption"
             )
 
         path = "/adoptions"
@@ -1970,7 +1970,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.delete_pet"
+                "Missing the required parameter 'petId' when calling PetApi.delete_pet"
             )
 
         path = "/pet/{petId}"
@@ -2079,12 +2079,12 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.download_pet_document"
+                "Missing the required parameter 'petId' when calling PetApi.download_pet_document"
             )
 
         if document_id is None:
             raise ValueError(
-                "Missing the required parameter 'document_id' when calling PetApi.download_pet_document"
+                "Missing the required parameter 'documentId' when calling PetApi.download_pet_document"
             )
 
         path = "/pet/{petId}/documents/{documentId}"
@@ -2164,7 +2164,7 @@ class PetApi(BaseApi):
         """
         if born_on is None:
             raise ValueError(
-                "Missing the required parameter 'born_on' when calling PetApi.find_pets_born_on"
+                "Missing the required parameter 'bornOn' when calling PetApi.find_pets_born_on"
             )
 
         path = "/pet/born-on/{bornOn}"
@@ -2376,7 +2376,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.get_external_pet_info"
+                "Missing the required parameter 'petId' when calling PetApi.get_external_pet_info"
             )
 
         path = "/pet/{petId}/external"
@@ -2456,7 +2456,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.get_multi_server_pet_info"
+                "Missing the required parameter 'petId' when calling PetApi.get_multi_server_pet_info"
             )
 
         path = "/pet/{petId}/multi"
@@ -2537,7 +2537,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_avatar"
+                "Missing the required parameter 'petId' when calling PetApi.get_pet_avatar"
             )
 
         path = "/pet/{petId}/avatar"
@@ -2613,7 +2613,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_avatar_thumbnail"
+                "Missing the required parameter 'petId' when calling PetApi.get_pet_avatar_thumbnail"
             )
 
         path = "/pet/{petId}/avatar/thumbnail"
@@ -2710,7 +2710,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_by_id"
+                "Missing the required parameter 'petId' when calling PetApi.get_pet_by_id"
             )
 
         path = "/pet/{petId}"
@@ -2801,7 +2801,7 @@ class PetApi(BaseApi):
             or options.x_correlation_id == ""
         ):
             raise ValueError(
-                "Missing the required parameter 'x_correlation_id' when calling PetApi.get_pet_by_name"
+                "Missing the required parameter 'X-Correlation-Id' when calling PetApi.get_pet_by_name"
             )
 
         path = "/pet/byName/{name}"
@@ -3001,7 +3001,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_passport"
+                "Missing the required parameter 'petId' when calling PetApi.get_pet_passport"
             )
 
         path = "/pet/{petId}/passport"
@@ -3083,12 +3083,12 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_photo"
+                "Missing the required parameter 'petId' when calling PetApi.get_pet_photo"
             )
 
         if photo_id is None:
             raise ValueError(
-                "Missing the required parameter 'photo_id' when calling PetApi.get_pet_photo"
+                "Missing the required parameter 'photoId' when calling PetApi.get_pet_photo"
             )
 
         path = "/pet/{petId}/photos/{photoId}"
@@ -3177,12 +3177,12 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_photo_jpeg"
+                "Missing the required parameter 'petId' when calling PetApi.get_pet_photo_jpeg"
             )
 
         if photo_id is None:
             raise ValueError(
-                "Missing the required parameter 'photo_id' when calling PetApi.get_pet_photo_jpeg"
+                "Missing the required parameter 'photoId' when calling PetApi.get_pet_photo_jpeg"
             )
 
         path = "/pet/{petId}/photos/{photoId}"
@@ -3271,12 +3271,12 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_photo_png"
+                "Missing the required parameter 'petId' when calling PetApi.get_pet_photo_png"
             )
 
         if photo_id is None:
             raise ValueError(
-                "Missing the required parameter 'photo_id' when calling PetApi.get_pet_photo_png"
+                "Missing the required parameter 'photoId' when calling PetApi.get_pet_photo_png"
             )
 
         path = "/pet/{petId}/photos/{photoId}"
@@ -3368,12 +3368,12 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_summary"
+                "Missing the required parameter 'petId' when calling PetApi.get_pet_summary"
             )
 
         if as_of is None:
             raise ValueError(
-                "Missing the required parameter 'as_of' when calling PetApi.get_pet_summary"
+                "Missing the required parameter 'asOf' when calling PetApi.get_pet_summary"
             )
 
         if options is None or options.session is None or options.session == "":
@@ -3503,12 +3503,12 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_tag"
+                "Missing the required parameter 'petId' when calling PetApi.get_pet_tag"
             )
 
         if tag_name is None or tag_name == "":
             raise ValueError(
-                "Missing the required parameter 'tag_name' when calling PetApi.get_pet_tag"
+                "Missing the required parameter 'tagName' when calling PetApi.get_pet_tag"
             )
 
         path = "/pet/{petId}/tag/{tagName}"
@@ -3748,7 +3748,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.get_staging_pet_info"
+                "Missing the required parameter 'petId' when calling PetApi.get_staging_pet_info"
             )
 
         path = "/pet/{petId}/staging"
@@ -4898,7 +4898,7 @@ class PetApi(BaseApi):
         """
         if post_note_request is None:
             raise ValueError(
-                "Missing the required parameter 'post_note_request' when calling PetApi.post_note"
+                "Missing the required parameter 'body' when calling PetApi.post_note"
             )
 
         path = "/notes"
@@ -4951,7 +4951,7 @@ class PetApi(BaseApi):
         """
         if post_note_request is None:
             raise ValueError(
-                "Missing the required parameter 'post_note_request' when calling PetApi.post_note_xml"
+                "Missing the required parameter 'body' when calling PetApi.post_note_xml"
             )
 
         path = "/notes"
@@ -5022,7 +5022,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.read_pet_as_machine"
+                "Missing the required parameter 'petId' when calling PetApi.read_pet_as_machine"
             )
 
         path = "/pet/{petId}/machine-read"
@@ -5093,7 +5093,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.record_pet_catalog_entry"
+                "Missing the required parameter 'petId' when calling PetApi.record_pet_catalog_entry"
             )
 
         if (
@@ -5101,7 +5101,7 @@ class PetApi(BaseApi):
             is None
         ):
             raise ValueError(
-                "Missing the required parameter 'pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields' when calling PetApi.record_pet_catalog_entry"
+                "Missing the required parameter 'body' when calling PetApi.record_pet_catalog_entry"
             )
 
         path = "/pet/{petId}/catalog-entries"
@@ -5162,7 +5162,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.register_pet_webhook"
+                "Missing the required parameter 'petId' when calling PetApi.register_pet_webhook"
             )
 
         if (
@@ -5171,12 +5171,12 @@ class PetApi(BaseApi):
             or options.callback_uri == ""
         ):
             raise ValueError(
-                "Missing the required parameter 'callback_uri' when calling PetApi.register_pet_webhook"
+                "Missing the required parameter 'callbackUri' when calling PetApi.register_pet_webhook"
             )
 
         if options is None or options.url is None or options.url == "":
             raise ValueError(
-                "Missing the required parameter 'url' when calling PetApi.register_pet_webhook"
+                "Missing the required parameter 'Url' when calling PetApi.register_pet_webhook"
             )
 
         path = "/pet/{petId}/webhooks"
@@ -5276,7 +5276,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.schedule_pet_reminder"
+                "Missing the required parameter 'petId' when calling PetApi.schedule_pet_reminder"
             )
 
         if options is None or options.channel is None or options.channel == "":
@@ -5561,12 +5561,12 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.set_pet_avatar"
+                "Missing the required parameter 'petId' when calling PetApi.set_pet_avatar"
             )
 
         if set_pet_avatar_request is None:
             raise ValueError(
-                "Missing the required parameter 'set_pet_avatar_request' when calling PetApi.set_pet_avatar"
+                "Missing the required parameter 'body' when calling PetApi.set_pet_avatar"
             )
 
         path = "/pet/{petId}/avatar"
@@ -5636,7 +5636,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.set_pet_avatar_jpeg"
+                "Missing the required parameter 'petId' when calling PetApi.set_pet_avatar_jpeg"
             )
 
         if body is None:
@@ -5712,7 +5712,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.set_pet_avatar_png"
+                "Missing the required parameter 'petId' when calling PetApi.set_pet_avatar_png"
             )
 
         if body is None:
@@ -5788,12 +5788,12 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.set_pet_avatar_thumbnail"
+                "Missing the required parameter 'petId' when calling PetApi.set_pet_avatar_thumbnail"
             )
 
         if set_pet_avatar_thumbnail_request is None:
             raise ValueError(
-                "Missing the required parameter 'set_pet_avatar_thumbnail_request' when calling PetApi.set_pet_avatar_thumbnail"
+                "Missing the required parameter 'body' when calling PetApi.set_pet_avatar_thumbnail"
             )
 
         path = "/pet/{petId}/avatar/thumbnail"
@@ -5870,7 +5870,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.set_pet_preferences"
+                "Missing the required parameter 'petId' when calling PetApi.set_pet_preferences"
             )
 
         if options is None or options.nickname is None or options.nickname == "":
@@ -6002,12 +6002,12 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.update_pet"
+                "Missing the required parameter 'petId' when calling PetApi.update_pet"
             )
 
         if pet is None:
             raise ValueError(
-                "Missing the required parameter 'pet' when calling PetApi.update_pet"
+                "Missing the required parameter 'body' when calling PetApi.update_pet"
             )
 
         path = "/pet/{petId}"
@@ -6084,7 +6084,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.upload_pet_certificate"
+                "Missing the required parameter 'petId' when calling PetApi.upload_pet_certificate"
             )
 
         if options is None or options.file is None:
@@ -6168,7 +6168,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.upload_pet_document"
+                "Missing the required parameter 'petId' when calling PetApi.upload_pet_document"
             )
 
         if options is None or options.file is None:
@@ -6269,7 +6269,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.upload_pet_document_octet"
+                "Missing the required parameter 'petId' when calling PetApi.upload_pet_document_octet"
             )
 
         if body is None:
@@ -6362,7 +6362,7 @@ class PetApi(BaseApi):
         """
         if pet_id is None:
             raise ValueError(
-                "Missing the required parameter 'pet_id' when calling PetApi.upload_pet_scan"
+                "Missing the required parameter 'petId' when calling PetApi.upload_pet_scan"
             )
 
         if body is None:

@@ -2785,7 +2785,7 @@ func (a *PetApi) GetPetByNameWithHTTPInfo(ctx context.Context, name string, opti
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.GetPetByName", ErrMissingRequiredParameter, "category")
 	}
 	if options.XCorrelationId == "" {
-		return nil, fmt.Errorf("%w '%s' when calling PetApi.GetPetByName", ErrMissingRequiredParameter, "xCorrelationId")
+		return nil, fmt.Errorf("%w '%s' when calling PetApi.GetPetByName", ErrMissingRequiredParameter, "X-Correlation-Id")
 	}
 
 	path := "/pet/byName/{name}"
@@ -6261,7 +6261,7 @@ func (a *PetApi) RegisterPetWebhookWithHTTPInfo(ctx context.Context, petId int64
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.RegisterPetWebhook", ErrMissingRequiredParameter, "callbackUri")
 	}
 	if options.Url == "" {
-		return nil, fmt.Errorf("%w '%s' when calling PetApi.RegisterPetWebhook", ErrMissingRequiredParameter, "url")
+		return nil, fmt.Errorf("%w '%s' when calling PetApi.RegisterPetWebhook", ErrMissingRequiredParameter, "Url")
 	}
 
 	path := "/pet/{petId}/webhooks"

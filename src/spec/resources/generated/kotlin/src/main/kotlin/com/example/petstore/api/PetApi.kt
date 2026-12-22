@@ -271,7 +271,7 @@ class PetApi :
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
         requireNotNull(pet) {
-            "Missing the required parameter 'pet' when calling PetApi.addPet"
+            "Missing the required parameter 'body' when calling PetApi.addPet"
         }
         var path = "/pet"
         val queryParams = mutableMapOf<String, Any?>()
@@ -332,7 +332,7 @@ class PetApi :
             "Missing the required parameter 'petId' when calling PetApi.addPetLabel"
         }
         requireNotNull(petLabel) {
-            "Missing the required parameter 'petLabel' when calling PetApi.addPetLabel"
+            "Missing the required parameter 'body' when calling PetApi.addPetLabel"
         }
         var path =
             "/pet/{petId}/label"
@@ -548,7 +548,7 @@ class PetApi :
             "Missing the required parameter 'petId' when calling PetApi.addPetTreatment"
         }
         requireNotNull(petTreatment) {
-            "Missing the required parameter 'petTreatment' when calling PetApi.addPetTreatment"
+            "Missing the required parameter 'body' when calling PetApi.addPetTreatment"
         }
         var path =
             "/pet/{petId}/treatment"
@@ -679,7 +679,7 @@ class PetApi :
             "Missing the required parameter 'petId' when calling PetApi.attachPetFiles"
         }
         requireNotNull(options._file) {
-            "Missing the required parameter '_file' when calling PetApi.attachPetFiles"
+            "Missing the required parameter 'file' when calling PetApi.attachPetFiles"
         }
         var path =
             "/pet/{petId}/attachments"
@@ -839,7 +839,7 @@ class PetApi :
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
         requireNotNull(adoption) {
-            "Missing the required parameter 'adoption' when calling PetApi.createAdoption"
+            "Missing the required parameter 'body' when calling PetApi.createAdoption"
         }
         var path = "/adoptions"
         val queryParams = mutableMapOf<String, Any?>()
@@ -1554,10 +1554,10 @@ class PetApi :
             "Missing the required parameter 'category' when calling PetApi.getPetByName"
         }
         requireNotNull(options.xCorrelationId) {
-            "Missing the required parameter 'xCorrelationId' when calling PetApi.getPetByName"
+            "Missing the required parameter 'X-Correlation-Id' when calling PetApi.getPetByName"
         }
         require(options.xCorrelationId.isNotEmpty()) {
-            "Missing the required parameter 'xCorrelationId' when calling PetApi.getPetByName"
+            "Missing the required parameter 'X-Correlation-Id' when calling PetApi.getPetByName"
         }
         var path =
             "/pet/byName/{name}"
@@ -2989,7 +2989,7 @@ class PetApi :
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
         requireNotNull(postNoteRequest) {
-            "Missing the required parameter 'postNoteRequest' when calling PetApi.postNote"
+            "Missing the required parameter 'body' when calling PetApi.postNote"
         }
         var path = "/notes"
         val queryParams = mutableMapOf<String, Any?>()
@@ -3039,7 +3039,7 @@ class PetApi :
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
         requireNotNull(postNoteRequest) {
-            "Missing the required parameter 'postNoteRequest' when calling PetApi.postNoteXml"
+            "Missing the required parameter 'body' when calling PetApi.postNoteXml"
         }
         var path = "/notes"
         val queryParams = mutableMapOf<String, Any?>()
@@ -3163,7 +3163,7 @@ class PetApi :
             "Missing the required parameter 'petId' when calling PetApi.recordPetCatalogEntry"
         }
         requireNotNull(petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields) {
-            "Missing the required parameter 'petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields' when calling PetApi.recordPetCatalogEntry"
+            "Missing the required parameter 'body' when calling PetApi.recordPetCatalogEntry"
         }
         var path =
             "/pet/{petId}/catalog-entries"
@@ -3224,7 +3224,7 @@ class PetApi :
             "Missing the required parameter 'callbackUri' when calling PetApi.registerPetWebhook"
         }
         requireNotNull(options.urlParam) {
-            "Missing the required parameter 'urlParam' when calling PetApi.registerPetWebhook"
+            "Missing the required parameter 'Url' when calling PetApi.registerPetWebhook"
         }
         var path =
             "/pet/{petId}/webhooks"
@@ -3457,7 +3457,7 @@ class PetApi :
             "Missing the required parameter 'petId' when calling PetApi.setPetAvatar"
         }
         requireNotNull(setPetAvatarRequest) {
-            "Missing the required parameter 'setPetAvatarRequest' when calling PetApi.setPetAvatar"
+            "Missing the required parameter 'body' when calling PetApi.setPetAvatar"
         }
         var path =
             "/pet/{petId}/avatar"
@@ -3649,7 +3649,7 @@ class PetApi :
             "Missing the required parameter 'petId' when calling PetApi.setPetAvatarThumbnail"
         }
         requireNotNull(setPetAvatarThumbnailRequest) {
-            "Missing the required parameter 'setPetAvatarThumbnailRequest' when calling PetApi.setPetAvatarThumbnail"
+            "Missing the required parameter 'body' when calling PetApi.setPetAvatarThumbnail"
         }
         var path =
             "/pet/{petId}/avatar/thumbnail"
@@ -3836,7 +3836,7 @@ class PetApi :
             "Missing the required parameter 'petId' when calling PetApi.updatePet"
         }
         requireNotNull(pet) {
-            "Missing the required parameter 'pet' when calling PetApi.updatePet"
+            "Missing the required parameter 'body' when calling PetApi.updatePet"
         }
         var path =
             "/pet/{petId}"
@@ -3905,7 +3905,7 @@ class PetApi :
             "Missing the required parameter 'petId' when calling PetApi.uploadPetCertificate"
         }
         requireNotNull(options._file) {
-            "Missing the required parameter '_file' when calling PetApi.uploadPetCertificate"
+            "Missing the required parameter 'file' when calling PetApi.uploadPetCertificate"
         }
         var path =
             "/pet/{petId}/certificate"
@@ -3977,7 +3977,7 @@ class PetApi :
             "Missing the required parameter 'petId' when calling PetApi.uploadPetDocument"
         }
         requireNotNull(options._file) {
-            "Missing the required parameter '_file' when calling PetApi.uploadPetDocument"
+            "Missing the required parameter 'file' when calling PetApi.uploadPetDocument"
         }
         var path =
             "/pet/{petId}/documents"

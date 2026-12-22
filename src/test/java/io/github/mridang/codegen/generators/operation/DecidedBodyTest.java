@@ -81,21 +81,18 @@ class DecidedBodyTest {
                 withFields(true, parameter("note", false), parameter("file", true), parameter("id", true)),
                 "multipart/form-data");
         assertTrue(body.requiredMultipart());
-        assertEquals("file", body.firstRequiredField());
     }
 
     @Test
     void aMultipartBodyWithOnlyOptionalPartsIsNotRequired() {
         DecidedBody body = DecidedBody.of(withFields(true, parameter("note", false)), "multipart/form-data");
         assertFalse(body.requiredMultipart());
-        assertEquals("", body.firstRequiredField());
     }
 
     @Test
-    void aUrlencodedBodyNamesItsFirstRequiredFieldButIsNotMultipart() {
+    void aUrlencodedBodyWithARequiredFieldIsNotMultipart() {
         DecidedBody body = DecidedBody.of(withFields(false, parameter("id", true)), "application/json");
         assertFalse(body.requiredMultipart());
-        assertEquals("id", body.firstRequiredField());
     }
 
     @Test

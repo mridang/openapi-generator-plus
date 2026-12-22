@@ -290,7 +290,8 @@ final class NodeOperationBlocks {
             params.forEach(NodeOperationBlocks::parameter);
         }
         view.put("bodyGuards", op.bodyParam != null && op.bodyParam.required
-                ? List.of(Map.of("name", op.bodyParam.paramName)) : List.of());
+                ? List.of(Map.of("name", op.bodyParam.paramName, "message", requiredMessage(op.bodyParam)))
+                : List.of());
         view.put("fixedPathBlocks", unless(op.pathParams));
         view.put("replacedPathBlocks", when(op.pathParams));
         view.put("serverBlocks", when(op.servers));
@@ -444,5 +445,10 @@ final class NodeOperationBlocks {
      */
     static String hasMoreClause(boolean hasMore, String propertyName) {
         return io.github.mridang.codegen.generators.operation.DecidedPagination.hasMoreNote(hasMore, propertyName, " or when its `%s` is false");
+    }
+
+    private static String requiredMessage(CodegenParameter parameter) {
+        return parameter.vendorExtensions.get("decided") instanceof DecidedParameter decided
+                ? decided.requiredMessage() : "";
     }
 }

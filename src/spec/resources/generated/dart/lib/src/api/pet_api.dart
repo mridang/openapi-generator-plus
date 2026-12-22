@@ -2661,7 +2661,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     ArgumentError.checkNotNull(options.xCorrelationId, 'xCorrelationId');
     if (options.xCorrelationId == '') {
       throw ArgumentError(
-        "Missing the required parameter 'xCorrelationId' when calling PetApi.getPetByName",
+        "Missing the required parameter 'X-Correlation-Id' when calling PetApi.getPetByName",
       );
     }
 
@@ -5096,7 +5096,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     ArgumentError.checkNotNull(options.url, 'url');
     if (options.url == '') {
       throw ArgumentError(
-        "Missing the required parameter 'url' when calling PetApi.registerPetWebhook",
+        "Missing the required parameter 'Url' when calling PetApi.registerPetWebhook",
       );
     }
 

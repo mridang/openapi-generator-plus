@@ -124,7 +124,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   ): Promise<ApiResult<Adoption>> {
     if (adoption == null) {
       throw new TypeError(
-        "Missing the required parameter 'adoption' when calling AdoptionsApi.createAdoption",
+        "Missing the required parameter 'body' when calling AdoptionsApi.createAdoption",
       );
     }
     const path = "/adoptions";

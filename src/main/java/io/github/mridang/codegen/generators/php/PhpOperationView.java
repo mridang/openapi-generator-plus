@@ -300,7 +300,7 @@ public final class PhpOperationView {
         final List<Map<String, String>> guards = new ArrayList<>();
         for (final CodegenParameter p : op.pathParams) {
             if (guarded(p)) {
-                guards.add(Map.of("variable", "$" + p.paramName, "name", Objects.toString(p.paramName, "")));
+                guards.add(Map.of("variable", "$" + p.paramName, "message", requiredMessage(p)));
             }
         }
         final List<Map<String, Object>> optionGuards = new ArrayList<>();
@@ -311,7 +311,7 @@ public final class PhpOperationView {
                 if (p.required) {
                     optionGuards.add(Map.of("guards", OptionalBlock.of(guarded(p)
                             ? Map.of("variable", "$options->" + p.paramName,
-                                    "name", Objects.toString(p.vendorExtensions.get("wireLiteralDouble"), ""))
+                                    "message", requiredMessage(p))
                             : null)));
                 }
             }
@@ -339,6 +339,11 @@ public final class PhpOperationView {
                     "prefix", field((Map<?, ?>) element, "prefix")));
         }
         out.put("rangePrefixes", prefixes);
+    }
+
+    private static String requiredMessage(CodegenParameter p) {
+        return p.vendorExtensions.get("decided") instanceof DecidedParameter decidedParameter
+                ? decidedParameter.requiredMessage() : "";
     }
 
     private static boolean guarded(CodegenParameter p) {

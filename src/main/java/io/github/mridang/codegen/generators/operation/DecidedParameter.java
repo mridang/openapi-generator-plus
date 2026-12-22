@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.operation;
 
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
@@ -45,9 +46,13 @@ public final class DecidedParameter {
         }
     }
 
+    /** The key under which the operation's decorators hold the class and the method of the call. */
+    public static final String CALL_NAME = "callName";
+
     private final CodegenParameter parameter;
     private io.github.mridang.codegen.generators.PresenceSyntax syntax =
             new io.github.mridang.codegen.generators.PresenceSyntax();
+    private UnaryOperator<String> quoted = UnaryOperator.identity();
     private final Query query;
     private final boolean stringTyped;
     private final String getterName;
@@ -95,6 +100,38 @@ public final class DecidedParameter {
     public DecidedParameter withSyntax(io.github.mridang.codegen.generators.PresenceSyntax forms) {
         this.syntax = forms;
         return this;
+    }
+
+    /**
+     * Gives the parameter the way the language writes text inside a double-quoted string literal.
+     *
+     * @param literalBody how a text becomes the inside of the literal
+     * @return this parameter
+     */
+    public DecidedParameter withQuotedLiteral(UnaryOperator<String> literalBody) {
+        this.quoted = literalBody;
+        return this;
+    }
+
+    /**
+     * The message that refuses a call without a required parameter (FD-15). It names the parameter as the document
+     * does, which is the one name all twelve SDKs share and a reader finds in the API description. A request body
+     * has no name in the document, so it is called the body.
+     *
+     * @param parameter the parameter that is missing
+     * @param call the class and the method of the call
+     * @return the message, not escaped
+     */
+    public static String requiredText(CodegenParameter parameter, String call) {
+        return "Missing the required parameter '" + (parameter.isBodyParam ? "body" : parameter.baseName)
+                + "' when calling " + call;
+    }
+
+    /** The message that refuses a call without this parameter, as the inside of a double-quoted literal. */
+    public String requiredMessage() {
+        final Object operation = parameter.vendorExtensions.get("op");
+        final Object call = operation instanceof Map ? ((Map<?, ?>) operation).get(CALL_NAME) : null;
+        return quoted.apply(requiredText(parameter, Objects.toString(call, "")));
     }
 
     /** The parameter in each form the language declares by presence, by form name. */

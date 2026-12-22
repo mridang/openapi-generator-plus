@@ -1069,7 +1069,8 @@ class BetterDartCodegenTest {
 
   private static Map<String, Object> check(final List<String> missing, final List<String> nulls,
       final List<String> empties) {
-    return Map.of("name", "day", "method", "DaysApi.find", "missing", missing, "nulls", nulls, "empties", empties);
+    return Map.of("name", "day",
+        "message", "Missing the required parameter 'day' when calling DaysApi.find", "missing", missing, "nulls", nulls, "empties", empties);
   }
 
   @Test

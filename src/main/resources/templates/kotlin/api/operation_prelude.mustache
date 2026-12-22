@@ -7,17 +7,17 @@
 {{#vendorExtensions.ktRequest.checks}}
 {{#present}}
         requireNotNull({{owner}}{{name}}) {
-            "Missing the required parameter '{{name}}' when calling {{{call}}}"
+            "{{{message}}}"
         }
 {{/present}}
 {{#nonEmpty}}
         require({{owner}}{{name}}.isNotEmpty()) {
-            "Missing the required parameter '{{name}}' when calling {{{call}}}"
+            "{{{message}}}"
         }
 {{/nonEmpty}}
 {{#nonEmptyIfSet}}
         require(options.{{name}}?.isNotEmpty() != false) {
-            "Missing the required parameter '{{name}}' when calling {{{call}}}"
+            "{{{message}}}"
         }
 {{/nonEmptyIfSet}}
 {{/vendorExtensions.ktRequest.checks}}

@@ -1468,7 +1468,7 @@ public class StoreApi : BaseApi, IStoreApi
         if (string.IsNullOrEmpty(pathParam))
         {
             throw new ArgumentException(
-                "Missing the required parameter 'pathParam' when calling StoreApi.GetLedgerEntry",
+                "Missing the required parameter 'path' when calling StoreApi.GetLedgerEntry",
                 nameof(pathParam)
             );
         }

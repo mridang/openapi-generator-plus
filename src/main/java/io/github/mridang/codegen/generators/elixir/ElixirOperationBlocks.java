@@ -665,16 +665,10 @@ public final class ElixirOperationBlocks {
             this.classname = classname;
         }
 
-        public String name() {
-            return param.paramName;
-        }
-
-        public String operationId() {
-            return operationId;
-        }
-
-        public String apiModule() {
-            return classname;
+        /** The message of the refusal, as the inside of a string literal. */
+        public String message() {
+            return ElixirModelDescriptor.DESCRIPTOR.stringBody(
+                    DecidedParameter.requiredText(param, classname + "." + operationId));
         }
 
         public boolean exQueryComments() {

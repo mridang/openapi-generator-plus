@@ -1217,7 +1217,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
 
     private static Map<String, Object> requiredCheck(final CodegenParameter p, final String method,
             final List<String> missing, final List<String> nulls, final List<String> empties) {
-        return Map.of("name", p.paramName, "method", method, "missing", missing, "nulls", nulls, "empties", empties);
+        return Map.of("name", p.paramName,
+                "message", DartModelDescriptor.DESCRIPTOR.stringBody(DecidedParameter.requiredText(p, method), '"'),
+                "missing", missing, "nulls", nulls, "empties", empties);
     }
 
     private static boolean guardsEmpty(final CodegenParameter p) {
