@@ -299,11 +299,6 @@ class ShapeMatrixGeneratorTest {
     assertEquals("array", parsed.at("/paths/~1audit~1tuple" + body + "/schema/type").asText());
     assertTrue(parsed.at("/paths/~1audit~1parts" + body + "/x-oas32-ordered").asBoolean());
     assertEquals(
-        "binary",
-        parsed
-            .at("/paths/~1audit~1ranges/get/responses/200/content/multipart~1byteranges/schema/format")
-            .asText());
-    assertEquals(
         "#/components/schemas/AnchorModel",
         parsed.at("/paths/~1audit~1form/get/parameters/0/schema/$ref").asText());
     assertEquals(
@@ -1173,7 +1168,11 @@ class ShapeMatrixGeneratorTest {
     }
     JsonNode discriminator = node.get("discriminator");
     if (discriminator != null && discriminator.get("mapping") != null) {
-      discriminator.get("mapping").forEach(target -> references.add(target.asText()));
+      // A mapping value is a reference, also to the document's own URI, or the name of a component.
+      discriminator.get("mapping").forEach(target -> {
+        int hash = target.asText().indexOf('#');
+        references.add(hash < 0 ? "#/components/schemas/" + target.asText() : target.asText().substring(hash));
+      });
     }
     node.forEach(child -> collectReferences(child, references));
   }

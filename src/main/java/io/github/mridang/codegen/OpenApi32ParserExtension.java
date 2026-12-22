@@ -1217,7 +1217,12 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
                 types.add(schema.get("items"));
             }
             final JsonNode item = types.size() == 1 ? types.iterator().next() : root.objectNode();
-            media.set("schema", root.objectNode().put("type", "array").set("items", item.deepCopy()));
+            final ObjectNode list = schema.deepCopy();
+            list.remove("prefixItems");
+            if (!list.has("type")) {
+                list.put("type", "array");
+            }
+            media.set("schema", list.set("items", item.deepCopy()));
         } else if (media.has("itemSchema")) {
             media.set("schema", root.objectNode().put("type", "array").set("items", media.get("itemSchema")));
         } else if (!"array".equals(schema.path("type").asText()) && !(schema.has("items") && !schema.has("type"))) {

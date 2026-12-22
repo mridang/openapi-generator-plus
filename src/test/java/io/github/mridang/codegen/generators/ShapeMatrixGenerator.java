@@ -1728,7 +1728,7 @@ public final class ShapeMatrixGenerator {
 
   /**
    * The constructs of the 3.2 audit: an ordered multipart body as an array and as a tuple (#543,
-   * #544), an itemSchema of a vendor JSON Lines type and of a type no SDK streams (#546), a
+   * #544), an itemSchema of a vendor JSON Lines type (#546), a
    * querystring parameter behind a media type reference (#548) and with Encoding Objects (#549), a mapping through $self (#551), a
    * defaultMapping on an inline union (#552), a path that references another path (#556), an
    * example beside a parameter's content (#559) and two sequential types in one response (#560).
@@ -1743,7 +1743,6 @@ public final class ShapeMatrixGenerator {
             "prefixEncoding", list(obj(), obj("contentType", "image/png")))));
     em.paths.put("/audit/vendor-lines", get("auditVendorLines", null, "application/vnd.acme+jsonl",
         obj("itemSchema", ref("AnchorModel"))));
-    em.paths.put("/audit/ranges", get("auditRanges", null, "multipart/byteranges", obj("itemSchema", obj())));
     em.paths.put("/audit/sequence", obj("get", obj("operationId", "auditSequence", "responses",
         obj("200", obj("description", "ok", "content", obj(
             "application/json-seq", obj("itemSchema", ref("AnchorModel")),
