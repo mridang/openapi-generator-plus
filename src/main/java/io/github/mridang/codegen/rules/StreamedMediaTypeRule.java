@@ -6,10 +6,14 @@ import io.swagger.v3.core.util.Json31;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.SpecVersion;
+import io.swagger.v3.oas.models.media.BinarySchema;
 import io.swagger.v3.oas.models.media.Content;
+import io.swagger.v3.oas.models.media.JsonSchema;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
+import io.swagger.v3.oas.models.parameters.RequestBody;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -41,6 +45,9 @@ import org.slf4j.Logger;
  *
  * <p>Without an item schema, an array is the complete content of a JSON Lines or JSON text sequence
  * body, and its {@code items} is the schema of each item.
+ *
+ * <p>A request body is not streamed: a JSON Lines or JSON text sequence request body is bytes the
+ * caller supplies, whatever schema or item schema it declares, and the rule says so in a warning.
  */
 public final class StreamedMediaTypeRule implements CustomNormalizationRule {
 
@@ -104,6 +111,7 @@ public final class StreamedMediaTypeRule implements CustomNormalizationRule {
                     continue;
                 }
                 for (Operation operation : path.getValue().readOperations()) {
+                    rewriteRequest(openAPI, operation.getRequestBody(), logger);
                     if (operation.getResponses() == null) {
                         continue;
                     }
@@ -122,6 +130,54 @@ public final class StreamedMediaTypeRule implements CustomNormalizationRule {
                 }
             }
         }
+        if (openAPI.getComponents() != null && openAPI.getComponents().getRequestBodies() != null) {
+            for (RequestBody body : openAPI.getComponents().getRequestBodies().values()) {
+                rewriteRequest(openAPI, body, logger);
+            }
+        }
+    }
+
+    /**
+     * Makes the JSON Lines and JSON text sequence media types of a request body binary (#677). No
+     * SDK writes a sequence of items, so the caller serialises them and passes the bytes; typed as
+     * its schema, the body would be written as one JSON document under a content type that
+     * promises one value per line or record.
+     */
+    private static void rewriteRequest(OpenAPI openAPI, @Nullable RequestBody body, Logger logger) {
+        if (body == null || body.getContent() == null) {
+            return;
+        }
+        for (Map.Entry<String, MediaType> entry : body.getContent().entrySet()) {
+            final MediaType media = entry.getValue();
+            final String base = baseType(entry.getKey());
+            if (media == null || (!isJsonLines(base) && !isJsonSeq(base))) {
+                continue;
+            }
+            if (media.getExtensions() != null) {
+                media.getExtensions().remove(ITEM_SCHEMA_EXTENSION);
+                media.getExtensions().remove(SEQUENTIAL_EXTENSION);
+            }
+            final Schema<?> declared = media.getSchema();
+            if (declared != null && "binary".equals(declared.getFormat())) {
+                continue;
+            }
+            media.setSchema(binary(openAPI));
+            logger.warn("Spec warning: the request body {} is a sequence of items, which no SDK writes;"
+                    + " the body is bytes that the caller supplies.", entry.getKey());
+        }
+    }
+
+    /** The schema of a binary body, in the form the version of the document reads. */
+    private static Schema<?> binary(OpenAPI openAPI) {
+        final String version = openAPI.getOpenapi();
+        if (version == null || version.startsWith("3.0")) {
+            return new BinarySchema();
+        }
+        final Schema<?> schema = new JsonSchema();
+        schema.setSpecVersion(SpecVersion.V31);
+        schema.setTypes(new java.util.LinkedHashSet<>(List.of("string")));
+        schema.setFormat("binary");
+        return schema;
     }
 
     private void rewriteContent(OpenAPI openAPI, @Nullable Content content, Logger logger) {

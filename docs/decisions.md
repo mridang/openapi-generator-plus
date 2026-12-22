@@ -927,7 +927,7 @@ Each item below was weighed and left out on purpose, or deferred to an open issu
 
 ### Deferred to an issue
 
-* **Sequential request bodies (#71).** A request body that is a stream of JSON Lines items or multipart parts is not generated; request bodies stream only as bytes (O5). A caller serialises the items and passes the bytes.
+* **Sequential request bodies (#71).** A request body that is a stream of JSON Lines items or multipart parts is not generated; request bodies stream only as bytes (O5). A caller serialises the items and passes the bytes. A JSON Lines or JSON text sequence request body is therefore a binary body in every SDK, whatever `schema` or `itemSchema` it declares, and generation logs a specification warning for it (#677).
 * **Typed tuples (#85, D188)** change generated output in all twelve languages and are waiting for their own change. Positional multipart parts (#69, D172) are done in D287.
 * **Minimum-runtime test runs for java, php, ruby, dart, go and swift (#111) and the Dart browser client (#115).** The README and SKILLS fences are compiled already; these runs extend the test setup and do not change the SDKs.
 
