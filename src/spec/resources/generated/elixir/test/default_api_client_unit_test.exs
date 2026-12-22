@@ -1310,8 +1310,10 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   @tag bhv: "redirects057"
   test "a request that only refuses redirects still carries the transport default headers" do
     {url, _} = start_header_capture_server()
+
     transport =
       PetstoreClient.TransportOptions.new(default_headers: %{"X-Api-Key" => "for-the-api"})
+
     client = PetstoreClient.DefaultApiClient.new(transport)
 
     PetstoreClient.DefaultApiClient.send_request(

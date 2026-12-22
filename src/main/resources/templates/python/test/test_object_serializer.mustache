@@ -3789,7 +3789,9 @@ class TestCollectionDecoding:
         decoded = ObjectSerializer().deserialize('[null, "b"]', 'List[str]')
 
         assert decoded[0] is None
-        assert decoded[1] == X:null,"b":"c"}', 'Dict[str, str]')
+        assert decoded[1] == 'b'
+
+        decoded = ObjectSerializer().deserialize('{"a":null,"b":"c"}', 'Dict[str, str]')
 
         assert decoded == {'a': None, 'b': 'c'}
 

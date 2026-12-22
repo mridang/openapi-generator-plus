@@ -4872,6 +4872,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     assert {:error, error} = get_thing_with(state, max_retries: 2)
     assert error.status_code == 503
+
     assert Enum.map(attempts(), & &1.url.path) ==
              ["/things", "/b", "/things", "/b", "/things", "/b"]
   end
@@ -8235,6 +8236,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     end
 
     next = fn body -> if body == ["first"], do: " \r\n/items?page=2\n ", else: nil end
+
     pages =
       PetstoreClient.Paginator.of_next_url("http://localhost/items", fetch, & &1, next, "/items")
 

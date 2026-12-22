@@ -247,6 +247,7 @@ defmodule PetstoreClient.EventStreamTest do
 
     assert_received {:record, %{"a" => 1}}
     refute_received {:record, _}
+
     assert error.message ==
              "Record 2 of the JSON sequence response does not decode: the item is null"
   end
