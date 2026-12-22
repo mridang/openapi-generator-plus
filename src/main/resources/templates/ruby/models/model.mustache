@@ -509,7 +509,7 @@ module {{moduleName}}
       }
       REQUIRED_NULLABLE = required_nullable.freeze
 
-      # Properties declared +format: password+. #inspect prints them as +***+
+      # Properties declared +format: password+. #inspect prints them as +{{secretPlaceholder}}+
       # so a logged model never carries the secret; the value itself is
       # unchanged and still sent and decoded like any other string.
       # @type var password_attributes: Hash[Symbol, bool]

@@ -24,6 +24,7 @@ from petstore_client.client import Client, ClientProtocol
 from petstore_client.byte_stream import ByteStream
 from petstore_client.default_api_client import DefaultApiClient
 from petstore_client.call_hook import CallInfo, CallObserver
+from petstore_client.servers import ALL
 from petstore_client.transport_options import TransportOptions
 
 
@@ -1281,3 +1282,28 @@ class TestClientCloseCancelsStreams:
             await asyncio.to_thread(
                 client._api_client.send_streaming, "GET", url, {}, None
             )
+
+
+class TestHostileGlobalServer:
+    """The third global server carries quotes, an ampersand, a dollar sign and
+    an interpolation opener in every text field."""
+
+    @pytest.mark.bhv("servers013")
+    def test_the_third_global_server_keeps_its_hostile_text_unchanged(self) -> None:
+        server = ALL[2]
+
+        assert server.url_template == "https://{tenant}.example.com/api"
+        assert server.description == 'Bob\'s "sandbox" & co: $5 #{x} a*/b'
+        tenant = server.variables["tenant"]
+        assert tenant.default_value == "o'neil"
+        assert tenant.description == 'Tenant\'s "id"'
+        assert tuple(tenant.enum_values) == ("o'neil", "a&b")
+
+    @pytest.mark.bhv("servers021")
+    def test_a_server_url_with_special_characters_in_its_defaults_and_enum_values_resolves_them_raw(
+        self,
+    ) -> None:
+        server = ALL[2]
+
+        assert server.get_url() == "https://o'neil.example.com/api"
+        assert server.get_url({"tenant": "a&b"}) == "https://a&b.example.com/api"

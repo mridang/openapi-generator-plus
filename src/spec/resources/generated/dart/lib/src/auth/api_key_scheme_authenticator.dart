@@ -19,7 +19,7 @@ class ApiKeySchemeAuthenticator extends ApiKeyAuthenticator {
     super.apiKeyProvider,
     super.environment,
   }) : super(
-         keyParamName: 'X-Legacy-Key',
+         keyParamName: 'X-Legacy\'n&Key',
          location: ApiKeyLocation.header,
          environmentVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY',
        );

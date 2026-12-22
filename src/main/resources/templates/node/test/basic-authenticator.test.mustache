@@ -102,8 +102,8 @@ describe('BasicAuthenticator', () => {
   });
 
   describe('credential resolution', () => {
-    const userVariable = '{{envVarPrefix}}_USERNAME';
-    const secretVariable = '{{envVarPrefix}}_PASSWORD';
+    const userVariable = '{{envUsernameVariable}}';
+    const secretVariable = '{{envPasswordVariable}}';
     const savedUser = process.env[userVariable];
     const savedSecret = process.env[secretVariable];
     const restore = (name: string, value: string | undefined): void => {

@@ -167,7 +167,7 @@ class OAuth2ImplicitAuthenticatorTest {
         auth.setAccessToken("implicit-tok")
         val rendered = auth.toString()
         assertFalse(rendered.contains("implicit-tok"))
-        assertTrue(rendered.contains("***"))
+        assertTrue(rendered.contains("{{secretPlaceholder}}"))
     }
 
     @Test
@@ -183,7 +183,7 @@ class OAuth2ImplicitAuthenticatorTest {
         auth.setAccessToken("implicit-tok")
         assertEquals(
             "OAuth2ImplicitAuthenticator(host=https://api.example.com, clientId=my-client-id, " +
-                "authorizationUrl=https://auth.example.com/authorize, scopes=[read, write], accessToken=***)",
+                "authorizationUrl=https://auth.example.com/authorize, scopes=[read, write], accessToken={{secretPlaceholder}})",
             auth.toString(),
         )
     }

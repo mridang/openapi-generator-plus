@@ -57,7 +57,7 @@ pub const SENSITIVE_HEADER_NAMES: &[&str] = &[
     "www-authenticate",
     "x-api-key",
     "x-internal-key",
-    "x-legacy-key",
+    "x-legacy'n&key",
 ];
 
 /// Default implementation of [`ApiClient`] using reqwest.
@@ -3225,8 +3225,8 @@ mod tests {
             names
         );
         assert!(
-            names.contains(&"x-legacy-key"),
-            "expected spec apiKey header 'x-legacy-key' in {:?}",
+            names.contains(&"x-legacy'n&key"),
+            "expected spec apiKey header 'x-legacy'n&key' in {:?}",
             names
         );
     }

@@ -40,8 +40,8 @@ defmodule {{moduleName}}.Auth.BasicAuthenticatorTest do
 
     @tag bhv: "authbasic001"
     test "basic credentials are read from the environment when none are passed" do
-      user = "{{envVarPrefix}}_USERNAME"
-      pass = "{{envVarPrefix}}_PASSWORD"
+      user = "{{envUsernameVariable}}"
+      pass = "{{envPasswordVariable}}"
       System.put_env(user, "alice")
       System.put_env(pass, "from-env")
 
@@ -62,8 +62,8 @@ defmodule {{moduleName}}.Auth.BasicAuthenticatorTest do
 
     @tag bhv: "misc068"
     test "an environment credential that is set but empty counts as unset and an empty value is refused" do
-      user = "{{envVarPrefix}}_USERNAME"
-      pass = "{{envVarPrefix}}_PASSWORD"
+      user = "{{envUsernameVariable}}"
+      pass = "{{envPasswordVariable}}"
       System.put_env(user, "alice")
       System.put_env(pass, "from-env")
 
@@ -78,8 +78,8 @@ defmodule {{moduleName}}.Auth.BasicAuthenticatorTest do
 
     @tag bhv: "authbasic013"
     test "explicit credentials win over the environment" do
-      user = "{{envVarPrefix}}_USERNAME"
-      pass = "{{envVarPrefix}}_PASSWORD"
+      user = "{{envUsernameVariable}}"
+      pass = "{{envPasswordVariable}}"
       System.put_env(user, "env-user")
       System.put_env(pass, "env-pass")
 
@@ -94,8 +94,8 @@ defmodule {{moduleName}}.Auth.BasicAuthenticatorTest do
 
     @tag bhv: "authbasic003"
     test "missing or empty credentials fail at construction" do
-      user = "{{envVarPrefix}}_USERNAME"
-      pass = "{{envVarPrefix}}_PASSWORD"
+      user = "{{envUsernameVariable}}"
+      pass = "{{envPasswordVariable}}"
 
       on_exit(fn ->
         System.delete_env(user)
@@ -245,8 +245,8 @@ defmodule {{moduleName}}.Auth.BasicAuthenticatorTest do
 
     @tag bhv: "auth024"
     test "each credential field takes its passed value or else its own environment variable" do
-      user = "{{envVarPrefix}}_USERNAME"
-      pass = "{{envVarPrefix}}_PASSWORD"
+      user = "{{envUsernameVariable}}"
+      pass = "{{envPasswordVariable}}"
       System.put_env(user, "env-user")
       System.put_env(pass, "env-pass")
 

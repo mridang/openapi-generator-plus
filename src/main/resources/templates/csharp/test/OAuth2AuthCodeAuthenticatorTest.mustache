@@ -505,7 +505,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         var auth = CreateAuthenticator();
         string repr = auth.ToString();
         Assert.DoesNotContain("my-client-secret", repr, StringComparison.Ordinal);
-        Assert.Contains("***", repr, StringComparison.Ordinal);
+        Assert.Contains("{{secretPlaceholder}}", repr, StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "the redacted repr shows the non secret fields")]
@@ -515,7 +515,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         var auth = CreateAuthenticator();
         Assert.Equal(
             "OAuth2AuthorizationCodeAuthenticator(Host=https://api.example.com, "
-            + "ClientId=my-client-id, ClientSecret=***, "
+            + "ClientId=my-client-id, ClientSecret={{secretPlaceholder}}, "
             + "AuthorizationUrl=https://auth.example.com/authorize, "
             + "TokenUrl=https://auth.example.com/token, "
             + "RedirectUri=https://app.example.com/callback, Scopes=[read, write])",

@@ -892,6 +892,9 @@ fn the_readme_carries_an_api_information_section_with_the_spec_metadata() {
         readme.contains("\n## API information\n"),
         "the README has an API information section"
     );
+    for name in ["`offset`", "`page`", "`has_more`", "`next_url`"] {
+        assert!(readme.contains(name), "the README names {name}");
+    }
 }
 
 fn read_root_file(name: &str) -> String {

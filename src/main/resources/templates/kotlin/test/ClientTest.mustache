@@ -573,7 +573,7 @@ class ClientTest {
             requested.add(request.url.toString())
             respond("""{"access_token":"tok","expires_in":3600}""", HttpStatusCode.OK)
         }
-        val credential = com.example.petstore.auth.oauth.MachineAuthClientCredentialsAuthenticator(
+        val credential = {{invokerPackage}}.auth.oauth.MachineAuthClientCredentialsAuthenticator(
             "https://api.example.com",
             "client-id",
             "client-secret",
@@ -626,8 +626,8 @@ class ClientTest {
     @DisplayName("every API group has an interface listing its operations and the with http info variants")
     fun everyGroupHasAnInterfaceTheClassImplements() {
 {{#kotlinClient.groupMethods}}
-        assertTrue({{apiPackage}}.{{group.classname}}Interface::class.java.isAssignableFrom({{apiPackage}}.{{group.classname}}::class.java))
-        val {{group.clientPropertyName}}Listed = {{apiPackage}}.{{group.classname}}Interface::class.java.methods.map { it.name }.toSet()
+        assertTrue({{apiPackage}}.{{group.apiInterfaceName}}::class.java.isAssignableFrom({{apiPackage}}.{{group.classname}}::class.java))
+        val {{group.clientPropertyName}}Listed = {{apiPackage}}.{{group.apiInterfaceName}}::class.java.methods.map { it.name }.toSet()
 {{#methods}}
 {{#streamOnly}}
         assertTrue("{{operation.vendorExtensions.op.streamMethodName}}" in {{group.clientPropertyName}}Listed)
@@ -653,7 +653,7 @@ class ClientTest {
 {{#kotlinClient.groups}}
         assertEquals(
             publicMethodNames({{apiPackage}}.{{classname}}::class.java.declaredMethods),
-            publicMethodNames({{apiPackage}}.{{classname}}Interface::class.java.methods),
+            publicMethodNames({{apiPackage}}.{{apiInterfaceName}}::class.java.methods),
         )
 {{/kotlinClient.groups}}
     }
@@ -663,12 +663,12 @@ class ClientTest {
     @DisplayName("the top level client interface exposes every group as its group interface plus close")
     fun clientInterfaceExposesEveryGroupTypedAsItsInterfaceAndClose() {
         val client = {{clientClassName}}(authenticator)
-        val viaInterface: {{clientClassName}}Interface = client
+        val viaInterface: {{clientInterfaceName}} = client
 
 {{#kotlinClient.groups}}
         assertEquals(
-            {{apiPackage}}.{{classname}}Interface::class.java,
-            {{clientClassName}}Interface::class.java.getMethod("get{{clientAccessorSuffix}}").returnType,
+            {{apiPackage}}.{{apiInterfaceName}}::class.java,
+            {{clientInterfaceName}}::class.java.getMethod("get{{clientAccessorSuffix}}").returnType,
         )
         assertSame(client.{{clientPropertyName}}, viaInterface.{{clientPropertyName}})
 {{/kotlinClient.groups}}
@@ -684,13 +684,13 @@ class ClientTest {
     fun clientBuiltFromFakesNeverConnectsAndClosesWithoutError() {
         var closed = 0
         val fake =
-            object : {{clientClassName}}Interface {
+            object : {{clientInterfaceName}} {
 {{#kotlinClient.groups}}
-                override val {{clientPropertyName}}: {{apiPackage}}.{{classname}}Interface =
+                override val {{clientPropertyName}}: {{apiPackage}}.{{apiInterfaceName}} =
                     java.lang.reflect.Proxy.newProxyInstance(
-                        {{apiPackage}}.{{classname}}Interface::class.java.classLoader,
-                        arrayOf({{apiPackage}}.{{classname}}Interface::class.java),
-                    ) { _, _, _ -> null } as {{apiPackage}}.{{classname}}Interface
+                        {{apiPackage}}.{{apiInterfaceName}}::class.java.classLoader,
+                        arrayOf({{apiPackage}}.{{apiInterfaceName}}::class.java),
+                    ) { _, _, _ -> null } as {{apiPackage}}.{{apiInterfaceName}}
 {{/kotlinClient.groups}}
 
                 override fun close() {
@@ -833,4 +833,18 @@ class ClientTest {
         }
     }
 
+    @Test
+    @Tag("servers013")
+    @DisplayName("the third global server keeps its hostile text unchanged")
+    fun theThirdGlobalServerKeepsItsHostileTextUnchanged() {
+        val server = Servers.SERVER_2
+
+        assertEquals("https://{tenant}.example.com/api", server.urlTemplate)
+        assertEquals("Bob's \"sandbox\" & co: \$5 #{x} a*/b", server.description)
+        val tenant = server.variables.getValue("tenant")
+        assertEquals("o'neil", tenant.defaultValue)
+        assertEquals("Tenant's \"id\"", tenant.description)
+        assertEquals(listOf("o'neil", "a&b"), tenant.enumValues)
+        assertEquals("https://o'neil.example.com/api", server.getUrl())
+    }
 }

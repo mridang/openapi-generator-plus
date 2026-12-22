@@ -242,6 +242,11 @@ paths:
               summary: Large breed ID
               description: A common large-breed pet identifier
               value: 42
+            # Text with a backslash or a comment delimiter stays text in every comment (#601, #635).
+            imported:
+              summary: Any id of a list kept in C:\users\Nina or under */*
+              description: An id read from C:\users\Nina, whatever the type */* is
+              value: 7
       responses:
         '200':
           description: Successful operation
@@ -3644,7 +3649,8 @@ components:
     api_key:
       type: apiKey
       in: header
-      name: X-Legacy-Key
+      # A header name is an HTTP token, which may hold a quote and an ampersand (#603).
+      name: X-Legacy'n&Key
     machineAuth:
       type: oauth2
       # OpenAPI 3.2 fields swagger-models has no field for (D190, #91): read from the raw document.
@@ -4029,6 +4035,9 @@ components:
               summary: Large breed
               description: Working or guard breed dogs
               value: GreatDane
+            any_breed:
+              summary: Any breed, as in */*
+              value: '*/*'
         annotation:
           description: A free-form value, or null. An anyOf of untyped branches.
           anyOf:
@@ -6784,6 +6793,7 @@ components:
             type: array
             items:
               type: string
+          example: ['C:\users\Nina', '*/*']
         X-Archived:
           description: Whether the memo is archived
           schema:
@@ -6818,6 +6828,9 @@ components:
             stored:
               summary: A memo kept as a file
               externalValue: https://example.com/memos/m1.json
+            path:
+              summary: A memo that names C:\users\Nina and */*
+              value: C:\users\Nina\*/*
 
   headers:
     Revision:

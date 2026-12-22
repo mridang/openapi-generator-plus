@@ -966,6 +966,8 @@ class BetterJavaCodegenTest {
                         "{\"accept\":\"*{@literal /}*\"}",
                         BetterJavaCodegen.javadocCode("{\"accept\":\"*/*\"}", docText)),
                 () -> org.junit.jupiter.api.Assertions.assertEquals(
+                        "C:\\{@literal u}sers", BetterJavaCodegen.javadocCode("C:\\users", docText)),
+                () -> org.junit.jupiter.api.Assertions.assertEquals(
                         "{@code {\"accept\":\"text\"}}",
                         BetterJavaCodegen.javadocCode("{\"accept\":\"text\"}", docText)));
     }
@@ -980,7 +982,7 @@ class BetterJavaCodegenTest {
                         .withSignatureType(Map.of("paramName", "arg", "dataType", "T", "nullable", optional),
                                 java.util.function.UnaryOperator.identity())
                         .slotText();
-        String importLine = "import com.acme.api.options.T;\n";
+        String importLine = "import com.acme.api.options.T;";
         assertEquals(
                 Map.of("nullableMark", "", "nullOptions", "arg", "pageOptions", "arg", "unlessOptions", "arg",
                         "pageOptionsDeclaration", "", "optionsImport", ""),
@@ -991,14 +993,14 @@ class BetterJavaCodegenTest {
                 write.apply("body", true));
         assertEquals(
                 Map.of("nullableMark", "", "nullOptions", "null", "pageOptions", "pageOptions", "unlessOptions", "",
-                        "pageOptionsDeclaration", "        final T pageOptions = options.copy();",
+                        "pageOptionsDeclaration", "final T pageOptions = options.copy();",
                         "optionsImport", importLine),
                 write.apply("options", false));
         assertEquals(
                 Map.of("nullableMark", "@Nullable ", "nullOptions", "null", "pageOptions", "pageOptions",
                         "unlessOptions", "",
                         "pageOptionsDeclaration",
-                        "        final T pageOptions = options == null ? new T() : options.copy();",
+                        "final T pageOptions = options == null ? new T() : options.copy();",
                         "optionsImport", importLine),
                 write.apply("options", true));
     }
@@ -1043,17 +1045,13 @@ class BetterJavaCodegenTest {
         assertEquals(
                 Map.of(
                         "markSetOnCopy",
-                        "\n    builder.tagIsSet = true;",
+                        "builder.tagIsSet = true;",
                         "markSetOnSet",
-                        "\n      this.tagIsSet = true;",
+                        "this.tagIsSet = true;",
                         "setFlag",
-                        "\n    private boolean tagIsSet;",
+                        "private boolean tagIsSet;",
                         "requireSet",
-                        """
-                                            if (!tagIsSet) {
-                                              throw new IllegalArgumentException("tag is required");
-                                            }
-                                      """,
+                        "tag",
                         "superArgument",
                         "builder.tag"),
                 write.apply(true, true));
@@ -1068,6 +1066,37 @@ class BetterJavaCodegenTest {
         assertEquals(
                 Map.of("optionsGuard", "", "optionsNullCheck", "java.util.Objects.isNull(options) || "),
                 syntax.write(false, false, false, key -> null));
+    }
+
+    /** The files of the API package sit where {@code apiPackage} says, beside the classes they share it with (#533). */
+    @Test
+    void everyFileSitsInTheFolderOfItsPackage(@TempDir final Path out) throws IOException {
+        ProbeGenerator.generate(
+                "java-plus",
+                Map.of(
+                        "skipFormatter", "true",
+                        "invokerPackage", "com.acme.sdk",
+                        "apiPackage", "com.acme.calls",
+                        "modelPackage", "com.acme.shapes",
+                        "generateUnitTests", "true"),
+                out);
+        final Pattern declared = Pattern.compile("(?m)^package ([\\w.]+)");
+        final List<String> misplaced = new java.util.ArrayList<>();
+        final Set<String> packages = new java.util.TreeSet<>();
+        try (Stream<Path> files = Files.walk(out)) {
+            for (final Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {
+                final java.util.regex.Matcher line = declared.matcher(Files.readString(file, java.nio.charset.StandardCharsets.UTF_8));
+                if (line.find()) {
+                    packages.add(line.group(1));
+                    if (!Objects.requireNonNull(file.getParent()).endsWith(line.group(1).replace('.', '/'))) {
+                        misplaced.add(out.relativize(file) + ": " + line.group(1));
+                    }
+                }
+            }
+        }
+        assertEquals(List.of(), misplaced);
+        assertTrue(packages.contains("com.acme.calls"), packages.toString());
+        assertFalse(packages.contains("com.acme.sdk.api"), packages.toString());
     }
 
     @Test

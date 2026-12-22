@@ -1737,40 +1737,42 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     /** How a model writes the fields it masks, replaces and presets, by whether the field is a pointer. */
     @Override
     protected PresenceSyntax fieldSyntax() {
-        final String maskPointer = "\tif masked.%{name} != nil {\n\t\tmask := secret.NewSecretString(\"***\")\n"
-                + "\t\tmasked.%{name} = &mask\n\t}";
         return new PresenceSyntax()
-                .form("mask", "required", "\tmasked.%{name} = secret.NewSecretString(\"***\")")
-                .form("mask", "nullable", maskPointer)
-                .form("mask", "optional", maskPointer)
-                .form("with", "required", "\to.%{name} = value")
-                .form("with", "nullable", "\to.%{name} = &value")
-                .form("with", "optional", "\to.%{name} = &value")
-                .form("preset", "required", "\t\t%{name}: default%{name},")
-                .form("preset", "nullable", "\t\t%{name}: &default%{name},")
-                .form("preset", "optional", "\t\t%{name}: &default%{name},")
+                .form("maskValue", "*", "")
+                .form("maskValue", "required", "%{name}")
+                .form("maskValue", "requiredNullable", "")
+                .form("maskPointer", "*", "")
+                .form("maskPointer", "nullable", "%{name}")
+                .form("maskPointer", "optional", "%{name}")
+                .form("maskNullable", "*", "")
+                .form("with", "required", "o.%{name} = value")
+                .form("with", "nullable", "o.%{name} = &value")
+                .form("with", "optional", "o.%{name} = &value")
+                .form("preset", "required", "%{name}: default%{name},")
+                .form("preset", "nullable", "%{name}: &default%{name},")
+                .form("preset", "optional", "%{name}: &default%{name},")
                 // An optional nullable field with a default is a Nullable[T] (D289): its unset state is the zero
                 // value, so it is seeded when unset, and it holds null and a value apart.
-                .form("mask", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE,
-                        "\tif _, ok := masked.%{name}.Get(); ok {\n\t\tmasked.%{name} = NewNullable(\"***\")\n\t}")
-                .form("with", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE, "\to.%{name} = NewNullable(value)")
+                .form("maskPointer", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE, "")
+                .form("maskNullable", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE, "%{name}")
+                .form("with", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE, "o.%{name} = NewNullable(value)")
                 .form("preset", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE,
-                        "\t\t%{name}: NewNullable(default%{name}),")
-                .form("seed", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE,
-                        "\tif o.%{name}.IsUnset() {\n\t\tvar default%{name} %{value} = %{default}\n"
-                                + "\t\to.%{name} = NewNullable(default%{name})\n\t}")
-                .form("seed", PresenceSyntax.DEFAULTED_OPTIONAL,
-                        "\tif o.%{name} == nil {\n\t\tvar default%{name} %{value} = %{default}\n"
-                                + "\t\to.%{name} = &default%{name}\n\t}")
-                .form("seed", "*", "")
+                        "%{name}: NewNullable(default%{name}),")
+                .form("seedUnset", "*", "")
+                .form("seedUnset", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE, "o.%{name}.IsUnset()")
+                .form("seedUnset", PresenceSyntax.DEFAULTED_OPTIONAL, "o.%{name} == nil")
+                .form("seedDefault", "*", "")
+                .form("seedDefault", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE,
+                        "var default%{name} %{value} = %{default}")
+                .form("seedDefault", PresenceSyntax.DEFAULTED_OPTIONAL, "var default%{name} %{value} = %{default}")
                 .form("holds", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE, "NewNullable(default%{name})")
                 .form("holds", "optional", "&default%{name}")
                 .form("holds", "*", "default%{name}")
                 .form("access", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE, ".Ptr()")
                 .form("access", "*", "")
                 // Without leaves an optional field unset, so a defaulted one takes its zero value, which is unset.
-                .form("without", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE, "\to.%{name} = Nullable[%{value}]{}")
-                .form("without", "*", "\to.%{name} = nil");
+                .form("without", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE, "o.%{name} = Nullable[%{value}]{}")
+                .form("without", "*", "o.%{name} = nil");
     }
 
 
@@ -1919,10 +1921,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 .form("pageArgument", "options", "&page")
                 .form("pageBase", "*", "")
                 .form("pageBase", "options",
-                        "\tvar base opts.%{type}\n\tif options != nil {\n\t\tbase = *options\n\t}\n")
+                        "var base opts.%{type}")
                 .form("pageDoc", "*", "")
                 .form("pageDoc", "options",
                         "// param options: Options for query, header, form, and cookie parameters;"
-                                + " they are repeated on every page.\n");
+                                + " they are repeated on every page.");
     }
 }

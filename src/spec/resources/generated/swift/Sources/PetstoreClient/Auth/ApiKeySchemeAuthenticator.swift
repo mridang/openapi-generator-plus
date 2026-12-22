@@ -29,6 +29,6 @@ public final class ApiKeySchemeAuthenticator: ApiKeyAuthenticator, @unchecked Se
     let apiKey = try BaseAuthenticator.credential(
       apiKey, name: "apiKey", variable: "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY",
       environment: environment)
-    try super.init(host: host, keyParamName: "X-Legacy-Key", apiKey: apiKey, location: .header)
+    try super.init(host: host, keyParamName: "X-Legacy'n&Key", apiKey: apiKey, location: .header)
   }
 }

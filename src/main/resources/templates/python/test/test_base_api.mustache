@@ -25,13 +25,13 @@ from {{packageName}}.api.options.set_pet_preferences_options import SetPetPrefer
 from {{packageName}}.api.options.list_pet_catalog_options import ListPetCatalogOptions
 from {{packageName}}.api.options.list_pet_feed_options import ListPetFeedOptions
 from {{packageName}}.api.options.reserve_stock_options import ReserveStockOptions
-from {{packageName}}.models.reservation import Reservation
-from {{packageName}}.models.reservation_receipt import ReservationReceipt
-from {{packageName}}.models.allowance import Allowance
-from {{packageName}}.models.allowance_badge import AllowanceBadge
-from {{packageName}}.models.allowance_tier import AllowanceTier
-from {{packageName}}.models.pet import Pet
-from {{packageName}}.models.pet_catalog_page import PetCatalogPage
+from {{modelPackage}}.reservation import Reservation
+from {{modelPackage}}.reservation_receipt import ReservationReceipt
+from {{modelPackage}}.allowance import Allowance
+from {{modelPackage}}.allowance_badge import AllowanceBadge
+from {{modelPackage}}.allowance_tier import AllowanceTier
+from {{modelPackage}}.pet import Pet
+from {{modelPackage}}.pet_catalog_page import PetCatalogPage
 from {{packageName}}.page import Page
 from {{packageName}}.call_hook import CallInfo, CallObserver, CallOutcome
 from {{packageName}}.configuration import Configuration
@@ -70,7 +70,7 @@ from {{packageName}}.byte_stream import ByteStream
 from {{packageName}}.sse_stream import SseStream
 from {{packageName}}.stream_options import StreamOptions
 from {{packageName}}.errors.serialization_exception import SerializationException
-from {{packageName}}.models import Category
+from {{modelPackage}} import Category
 from {{packageName}} import servers as Servers
 
 
@@ -1347,8 +1347,8 @@ class TestSchemeCredentials:
     @pytest.mark.bhv("langpython018")
     async def test_an_operation_naming_only_an_undeclared_scheme_uses_the_default(self) -> None:
         # add_pet_treatment requires petstore_auth, which the spec never declares.
-        from {{packageName}}.models.pet_treatment import PetTreatment
-        from {{packageName}}.models.medication import Medication
+        from {{modelPackage}}.pet_treatment import PetTreatment
+        from {{modelPackage}}.medication import Medication
 
         client = JsonReplyApiClient('{"drugName":"m"}')
         api = self._api(
@@ -2404,7 +2404,7 @@ class TestNamedEnumParams:
         from {{packageName}}.api.options.get_by_swatch_options import (
             GetBySwatchOptions,
         )
-        from {{packageName}}.models.swatch import Swatch
+        from {{modelPackage}}.swatch import Swatch
 
         client = JsonReplyApiClient("{}")
         api = StoreApi(api_client=client, config=Configuration(base_url="http://localhost"))
@@ -2419,7 +2419,7 @@ class TestNamedEnumParams:
 
     @pytest.mark.bhv("serializationwire010")
     async def test_omitting_an_optional_status_array_sends_no_status_key_in_the_query(self) -> None:
-        from {{packageName}}.models.swatch import Swatch
+        from {{modelPackage}}.swatch import Swatch
 
         client = JsonReplyApiClient("{}")
         api = StoreApi(api_client=client, config=Configuration(base_url="http://localhost"))

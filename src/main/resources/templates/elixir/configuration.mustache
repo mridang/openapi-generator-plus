@@ -46,7 +46,7 @@ defmodule {{moduleName}}.Configuration do
             validate_constraints: false
 
   # Default headers may carry credentials (for example Authorization), so the
-  # Inspect representation masks the sensitive ones as `***`. A hook may hold
+  # Inspect representation masks the sensitive ones as `{{secretPlaceholder}}`. A hook may hold
   # anything, so it is shown as `:set`, never printed.
   defimpl Inspect do
     def inspect(config, opts) do

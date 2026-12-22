@@ -7,7 +7,7 @@ module {{moduleName}}
     end
 {{#variants}}
 {{#serverVariables}}{{#rubyEnumBlocks}}
-    module {{serverTypeName}}{{enumTypeName}}
+    module {{serverEnumTypeName}}
 {{#enumValues}}
       {{{constantName}}}: String
 {{/enumValues}}
@@ -15,7 +15,7 @@ module {{moduleName}}
 {{/rubyEnumBlocks}}{{/serverVariables}}
 {{/variants}}
 {{#variants}}
-    class {{serverTypeName}}{{variantName}} < {{serverTypeName}}
+    class {{serverVariantTypeName}} < {{serverTypeName}}
 {{#rubyVariableBlocks}}
 {{#serverVariables}}
       attr_reader {{snakeName}}: String
@@ -26,7 +26,7 @@ module {{moduleName}}
     end
 {{/variants}}
 {{/serverTypeDefs}}
-    interface _{{classname}}Interface
+    interface {{apiInterfaceName}}
 {{#operation}}
 {{#vendorExtensions.rubyOp.streamOnlyBlocks}}
       def {{vendorExtensions.op.streamMethodName}}: ({{{vendorExtensions.rubyOp.rbsStreamArgs}}}) -> ::{{moduleName}}::{{{returnType}}}

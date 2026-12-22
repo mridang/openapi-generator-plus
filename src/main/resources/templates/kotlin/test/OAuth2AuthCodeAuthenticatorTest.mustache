@@ -462,7 +462,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
         val auth = createAuthenticator()
         val rendered = auth.toString()
         assertFalse(rendered.contains("my-client-secret"))
-        assertTrue(rendered.contains("***"))
+        assertTrue(rendered.contains("{{secretPlaceholder}}"))
     }
 
     @Test
@@ -471,7 +471,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     fun theRedactedReprShowsTheNonSecretFields() {
         assertEquals(
             "OAuth2AuthorizationCodeAuthenticator(host=https://api.example.com, clientId=my-client-id, " +
-                "clientSecret=***, authorizationUrl=https://auth.example.com/authorize, " +
+                "clientSecret={{secretPlaceholder}}, authorizationUrl=https://auth.example.com/authorize, " +
                 "tokenUrl=https://auth.example.com/token, refreshUrl=https://auth.example.com/token, " +
                 "redirectUri=https://app.example.com/callback, scopes=[read, write])",
             createAuthenticator().toString(),

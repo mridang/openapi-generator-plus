@@ -2579,7 +2579,7 @@ extension DefaultApiClient {
 
     "x-api-key",
     "x-internal-key",
-    "x-legacy-key",
+    "x-legacy'n&key",
   ]
 
   /// Whether a header must not leave the origin on a redirect: one named in

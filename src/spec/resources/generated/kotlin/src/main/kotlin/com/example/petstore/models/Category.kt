@@ -36,6 +36,8 @@ data class Category(
      * Example "Small breed" — Toy or small breed dogs; value: Chihuahua
      *
      * Example "Large breed" — Working or guard breed dogs; value: GreatDane
+     *
+     * Example "Any breed, as in * / *"; value: * / *
      */
     @SerialName("name")
     val name: String? = null,

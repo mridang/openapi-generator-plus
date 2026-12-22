@@ -2590,6 +2590,7 @@ func (a *PetApi) GetPetAvatarThumbnailWithHTTPInfo(ctx context.Context, petId in
 // param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
 // Example for `petId` — Small breed ID: 1
 // Example for `petId` — Large breed ID: 42
+// Example for `petId` — Any id of a list kept in C:\users\Nina or under */*: 7
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException

@@ -3354,7 +3354,7 @@ func TestObjectSerializer_DeepJSONWithinTheDepthCapDecodesButPastItIsRejected(t 
 
 // A oneOf payload that names no usable variant is a decode failure like any
 // other: through the SDK's deserializer it is a *SerializationException that
-// satisfies the OpenAPIException root, never a bare error or a silently empty union.
+// satisfies the {{rootErrorClassName}} root, never a bare error or a silently empty union.
 // bhv: unions033
 func TestObjectSerializer_AnUnknownMissingOrEmptyDiscriminatorFailsWithTheSDKsSerializationError(t *testing.T) {
 	t.Parallel()
@@ -3375,9 +3375,9 @@ func TestObjectSerializer_AnUnknownMissingOrEmptyDiscriminatorFailsWithTheSDKsSe
 			t.Errorf("%s: expected *SerializationException, got %T: %v", tc.name, err, err)
 			continue
 		}
-		var root apierrors.OpenAPIException
+		var root apierrors.{{rootErrorClassName}}
 		if !errors.As(err, &root) {
-			t.Errorf("%s: expected the error to satisfy OpenAPIException", tc.name)
+			t.Errorf("%s: expected the error to satisfy {{rootErrorClassName}}", tc.name)
 		}
 		if !strings.Contains(err.Error(), tc.want) {
 			t.Errorf("%s: expected the message to mention %q, got %v", tc.name, tc.want, err)

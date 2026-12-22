@@ -120,6 +120,9 @@ module Petstore::Client
       # Large breed
       # Working or guard breed dogs
       # Example: GreatDane
+      # Any breed, as in */*
+      #
+      # Example: */*
       attribute :name, Types::Any.optional.meta(omittable: true)
       # A free-form value, or null. An anyOf of untyped branches.
       attribute :annotation, Types::Any.optional.meta(omittable: true)

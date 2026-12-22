@@ -180,7 +180,7 @@ class OAuth2ImplicitAuthenticatorTest {
     /**
      * The default {@code toString()} must mask the stored access token: once an
      * access token has been set, its value must be absent from the string and a
-     * {@code ***} redaction marker present.
+     * {@code {{secretPlaceholder}}} redaction marker present.
      */
     @Test
     @Tag("authbasic006")
@@ -190,7 +190,7 @@ class OAuth2ImplicitAuthenticatorTest {
         auth.setAccessToken("implicit-tok");
         String repr = auth.toString();
         assertFalse(repr.contains("implicit-tok"));
-        assertTrue(repr.contains("***"));
+        assertTrue(repr.contains("{{secretPlaceholder}}"));
     }
 
     @Test
@@ -201,12 +201,12 @@ class OAuth2ImplicitAuthenticatorTest {
         auth.setAccessToken("implicit-tok");
         String repr = auth.toString();
         assertFalse(repr.contains("implicit-tok"));
-        assertTrue(repr.contains("***"));
+        assertTrue(repr.contains("{{secretPlaceholder}}"));
         assertEquals(
                 "OAuth2ImplicitAuthenticator(host=https://api.example.com"
                         + ", clientId=my-client-id"
                         + ", authorizationUrl=https://auth.example.com/authorize"
-                        + ", scopes=[read, write], accessToken=***)",
+                        + ", scopes=[read, write], accessToken={{secretPlaceholder}})",
                 repr);
     }
 

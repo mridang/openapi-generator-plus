@@ -2,15 +2,15 @@
 
 {{/vendorExtensions.py.when.exampleGaps}}
 {{#vendorExtensions.py.examples}}
-        {{{heading}}} example: {{{summary}}}
+        {{{headingLine}}}
 {{#pyDescribed}}
         {{{decidedDoc.docDescriptionBlock}}}
 {{/pyDescribed}}
-        # >>> {{{value}}}
+        {{{valueLine}}}
 {{/vendorExtensions.py.examples}}
 {{#vendorExtensions.py.when.extensionGaps}}
 
 {{/vendorExtensions.py.when.extensionGaps}}
-{{#vendorExtensions.decided.callExposedExtensions}}
-        Extension {{{name}}}: {{{value}}}
-{{/vendorExtensions.decided.callExposedExtensions}}
+{{#vendorExtensions.py.extensionLines}}
+        {{{.}}}
+{{/vendorExtensions.py.extensionLines}}

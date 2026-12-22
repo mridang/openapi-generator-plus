@@ -17,7 +17,7 @@ from pydantic import BaseModel, StrictBool, StrictStr, TypeAdapter, ValidationEr
 # The protobuf-JSON duration helpers live in a tiny dependency-free module so
 # both this serializer and the generated pydantic models (via the
 # ProtobufDuration annotated type) can import them without a circular import
-# back through {{packageName}}.models.
+# back through {{modelPackage}}.
 from {{packageName}}.secret_string import {{secretTypeName}}
 from {{packageName}}._duration import (
     _format_timedelta_protobuf,
@@ -44,7 +44,7 @@ from {{packageName}}._types import (
 # top-level import does not create a cycle.
 from {{packageName}}.errors.serialization_exception import SerializationException
 
-import {{packageName}}.models
+import {{modelPackage}}
 
 
 T = TypeVar('T')
@@ -238,7 +238,7 @@ def _decode_failure_message(error: Exception) -> str:
     message = f'Failed to deserialize JSON: {error}'
     if not isinstance(error, ValidationError):
         return message
-    owner = getattr({{packageName}}.models, error.title, None)
+    owner = getattr({{modelPackage}}, error.title, None)
     notes: list[str] = []
     for detail in error.errors():
         if detail.get('type') != 'enum':
@@ -559,7 +559,7 @@ class ObjectSerializer:
             return _UUID_LEAF
         if name in self._NATIVE_TYPES_MAPPING:
             return self._NATIVE_TYPES_MAPPING[name]
-        resolved = getattr({{packageName}}.models, name, None)
+        resolved = getattr({{modelPackage}}, name, None)
         if isinstance(resolved, type):
             return resolved
         return None
@@ -630,7 +630,7 @@ class ObjectSerializer:
             if klass in self._NATIVE_TYPES_MAPPING:
                 klass = self._NATIVE_TYPES_MAPPING[klass]
             else:
-                klass = getattr({{packageName}}.models, klass)
+                klass = getattr({{modelPackage}}, klass)
 
         # A prefixItems tuple is a JSON array of exactly its declared length, each
         # element typed by its own item. The adapter enforces both; a wrong length
