@@ -109,7 +109,7 @@ public class MetadataTest
         var metadata = _serializer.Deserialize<Metadata>(json);
         Assert.NotNull(metadata);
         Assert.NotNull(metadata!.AdditionalProperties);
-        Assert.True(metadata.AdditionalProperties!.ContainsKey("customField"));
+        Assert.Equal("hello", metadata.AdditionalProperties!["customField"]);
     }
 
     [Fact(DisplayName = "test round trip preserves additional properties")]
@@ -128,7 +128,8 @@ public class MetadataTest
         var deserialized = _serializer.Deserialize<Metadata>(json);
         Assert.NotNull(deserialized);
         Assert.NotNull(deserialized!.AdditionalProperties);
-        Assert.Equal(2, deserialized.AdditionalProperties!.Count);
+        Assert.Equal("hello", deserialized.AdditionalProperties!["customField"]);
+        Assert.Equal("world", deserialized.AdditionalProperties["anotherField"]);
     }
 
     [Fact(

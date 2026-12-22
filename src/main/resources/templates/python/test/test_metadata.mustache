@@ -40,19 +40,19 @@ class TestMetadataTypedAdditionalProperties:
 
     @pytest.mark.bhv("models004")
     def test_deserializes_additional_string_properties(self) -> None:
-        json_str = '{"createdAt":"2024-01-01T00:00:00Z"}'
-        metadata = ObjectSerializer().deserialize(json_str, 'Metadata')
+        metadata = ObjectSerializer().deserialize('{"createdAt":"2024-01-01T00:00:00Z","customField":"hello"}', 'Metadata')
         assert metadata is not None
-        assert metadata.created_at is not None
+        assert metadata.additional_properties == {'customField': 'hello'}
 
     @pytest.mark.bhv("models011")
     def test_test_round_trip_preserves_additional_properties(self) -> None:
-        json_str = '{"createdAt":"2024-01-15T10:30:00Z"}'
-        metadata = ObjectSerializer().deserialize(json_str, 'Metadata')
+        from {{packageName}}.models import Metadata
+
+        extras = {'customField': 'hello', 'anotherField': 'world'}
+        serialized = ObjectSerializer().serialize(Metadata(additional_properties=extras))
+        metadata = ObjectSerializer().deserialize(serialized, 'Metadata')
         assert metadata is not None
-        serialized = ObjectSerializer().serialize(metadata)
-        data = json.loads(serialized)
-        assert data.get('createdAt') is not None
+        assert metadata.additional_properties == extras
 
     @pytest.mark.bhv("misc093")
     def test_additional_properties_with_numeric_names_are_written_as_members_beside_the_named_fields(self) -> None:

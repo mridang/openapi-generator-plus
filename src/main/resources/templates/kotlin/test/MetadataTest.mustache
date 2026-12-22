@@ -160,14 +160,14 @@ class MetadataTest {
     @Test
     @Tag("models011")
     @DisplayName("test round trip preserves additional properties")
-    fun testRoundTrip() {
-        val original = Metadata()
+    fun testRoundTripPreservesAdditionalProperties() {
+        val original = Metadata(additionalProperties = mutableMapOf("customField" to "hello", "anotherField" to "world"))
+        val serializer = ObjectSerializer()
 
-        val jsonString = json.encodeToString(original)
-        val deserialized = json.decodeFromString<Metadata>(jsonString)
+        val restored = serializer.deserialize<Metadata>(serializer.serialize(original))
 
-        assertNotNull(deserialized)
-        assertEquals(original.createdAt, deserialized.createdAt)
+        assertEquals("hello", restored!!.additionalProperties["customField"])
+        assertEquals("world", restored.additionalProperties["anotherField"])
     }
 
     @Test
@@ -176,7 +176,7 @@ class MetadataTest {
     fun testDeserializesAdditionalStringProperties() {
         val serializer = ObjectSerializer()
 
-        val decoded = serializer.deserialize<Metadata>("{\"customField\":\"hello\"}")
+        val decoded = serializer.deserialize<Metadata>("{\"createdAt\":\"2024-01-01T00:00:00Z\",\"customField\":\"hello\"}")
 
         assertNotNull(decoded)
         assertEquals("hello", decoded!!.additionalProperties["customField"])

@@ -46,27 +46,28 @@ fn a_schema_named_with_dots_a_hyphen_and_an_accent_is_one_model_with_a_plain_nam
 #[test]
 /* bhv: models004 */
 fn deserializes_additional_string_properties() {
-    // Metadata may contain additional properties beyond the defined schema fields.
-    // This test verifies that unknown fields are handled gracefully during
-    // deserialization (either ignored or captured depending on schema config).
-    let json_data =
-        r#"{"createdAt":"2024-01-15T10:30:00+00:00","customField":"customValue","count":"42"}"#;
+    let metadata: Metadata =
+        serde_json::from_str(r#"{"createdAt":"2024-01-01T00:00:00Z","customField":"hello"}"#)
+            .expect("failed to deserialize");
 
-    let result = serde_json::from_str::<Metadata>(json_data);
-    // Should either succeed (ignoring unknown keys) or fail gracefully
-    let _ = result;
+    assert_eq!(metadata.additional_properties.get("customField").map(String::as_str), Some("hello"));
 }
 
 #[test]
 /* bhv: models011 */
 fn test_round_trip_preserves_additional_properties() {
-    let json_data = r#"{"createdAt":"2024-01-15T10:30:00+00:00"}"#;
+    let original = Metadata::new().with_additional_properties(
+        [("customField", "hello"), ("anotherField", "world")]
+            .map(|(name, value)| (name.to_string(), value.to_string()))
+            .into(),
+    );
 
-    let metadata: Metadata =
-        serde_json::from_str(json_data).expect("failed to deserialize");
+    let data = serde_json::to_string(&original).expect("failed to serialize");
+    let restored: Metadata = serde_json::from_str(&data).expect("failed to deserialize");
 
-    let data = serde_json::to_string(&metadata).expect("failed to serialize");
-    assert!(!data.is_empty(), "expected non-empty serialized data after round-trip");
+    let extras = &restored.additional_properties;
+    assert_eq!(extras.get("customField").map(String::as_str), Some("hello"));
+    assert_eq!(extras.get("anotherField").map(String::as_str), Some("world"));
 }
 
 #[test]

@@ -129,12 +129,14 @@ defmodule {{moduleName}}.Models.MetadataTest do
     @tag bhv: "models011"
     test "test round trip preserves additional properties" do
       metadata = %{{moduleName}}.Models.Metadata{
-        created_at: "2024-01-01T00:00:00+00:00"
+        additional_properties: %{"customField" => "hello", "anotherField" => "world"}
       }
 
       json = {{moduleName}}.ObjectSerializer.serialize(metadata)
-      data = Jason.decode!(json)
-      assert data["createdAt"] != nil
+      restored = {{moduleName}}.ObjectSerializer.deserialize(json, "Metadata")
+
+      assert restored.additional_properties["customField"] == "hello"
+      assert restored.additional_properties["anotherField"] == "world"
     end
 
     @tag bhv: "models001"

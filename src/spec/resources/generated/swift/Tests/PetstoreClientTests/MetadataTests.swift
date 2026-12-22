@@ -82,16 +82,10 @@ import Testing
   // bhv: models004
   @Test("deserializes additional string properties")
   func testDeserializesAdditionalStringProperties() throws {
-    // Metadata may contain additional properties beyond the defined schema fields.
-    // This test verifies that unknown fields are handled gracefully during
-    // deserialization (either ignored or captured depending on schema config).
-    let jsonData = Data(
-      "{\"createdAt\":\"2024-01-15T10:30:00+00:00\",\"customField\":\"customValue\",\"count\":\"42\"}"
-        .utf8)
+    let jsonData = Data("{\"createdAt\":\"2024-01-01T00:00:00Z\",\"customField\":\"hello\"}".utf8)
 
-    // Use ObjectSerializer, which captures unknown keys into the typed bucket
-    let metadata = try ObjectSerializer.deserialize(jsonData, as: Metadata.self)
-    #expect(metadata != nil)
+    let metadata = try #require(try ObjectSerializer.deserialize(jsonData, as: Metadata.self))
+    #expect(metadata.additionalProperties["customField"] == "hello")
   }
 
   /* A key the schema does not declare is captured into additionalProperties. */
@@ -242,13 +236,13 @@ import Testing
   // bhv: models011
   @Test("test round trip preserves additional properties")
   func testTestRoundTripPreservesAdditionalProperties() throws {
-    // Use ObjectSerializer for consistent date encoding/decoding
-    let jsonData = Data("{\"createdAt\":\"2024-01-15T10:30:00+00:00\"}".utf8)
+    let original = Metadata(additionalProperties: ["customField": "hello", "anotherField": "world"])
 
-    let metadata = try ObjectSerializer.deserialize(jsonData, as: Metadata.self)
+    let data = try ObjectSerializer.serialize(original)
+    let restored = try #require(try ObjectSerializer.deserialize(data, as: Metadata.self))
 
-    let data = try JSONEncoder().encode(metadata)
-    #expect(!(data.isEmpty))
+    #expect(restored.additionalProperties["customField"] == "hello")
+    #expect(restored.additionalProperties["anotherField"] == "world")
   }
 
   // bhv: models007

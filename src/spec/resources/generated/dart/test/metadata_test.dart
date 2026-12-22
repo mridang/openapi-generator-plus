@@ -460,26 +460,33 @@ void main() {
     );
 
     test('deserializes additional string properties', tags: ['models004'], () {
-      final jsonData =
-          '{"createdAt":"2024-01-15T10:30:00+00:00","customField":"customValue","count":"42"}';
+      final metadata = Metadata.fromJson({
+        'createdAt': '2024-01-01T00:00:00Z',
+        'customField': 'hello',
+      });
 
-      final parsed = jsonDecode(jsonData) as Map<String, dynamic>;
-      expect(parsed['customField'], equals('customValue'));
-      expect(parsed['count'], equals('42'));
+      expect(metadata.additionalProperties, equals({'customField': 'hello'}));
     });
 
     test(
       'test round trip preserves additional properties',
       tags: ['models011'],
       () {
-        final jsonData = '{"createdAt":"2024-01-15T10:30:00+00:00"}';
+        const original = Metadata(
+          additionalProperties: {
+            'customField': 'hello',
+            'anotherField': 'world',
+          },
+        );
 
-        final parsed = jsonDecode(jsonData);
-        final serialized = jsonEncode(parsed);
-        expect(serialized, isNotEmpty);
+        final restored = Metadata.fromJson(
+          jsonDecode(jsonEncode(original.toJson())) as Map<String, dynamic>,
+        );
 
-        final restored = jsonDecode(serialized) as Map<String, dynamic>;
-        expect(restored['createdAt'], equals('2024-01-15T10:30:00+00:00'));
+        expect(
+          restored.additionalProperties,
+          equals({'customField': 'hello', 'anotherField': 'world'}),
+        );
       },
     );
 
