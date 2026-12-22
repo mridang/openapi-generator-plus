@@ -4185,8 +4185,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (int i = 0; i < keys.size(); i++) {
             // The decided tree numbers an inline model before a component of the same name, so the name it
             // gives a component is the one every reference prints; the class is declared under that name too.
-            final DecidedModel decided = shared == null ? null : shared.models().get(ModelId.of(keys.get(i)));
-            assigned.put(keys.get(i), decided != null ? decided.typeName() : names.get(i));
+            final String decided = shared == null ? null : shared.typeName(ModelId.of(keys.get(i)));
+            assigned.put(keys.get(i), decided != null ? decided : names.get(i));
         }
         uniqueModelNames = Map.copyOf(assigned);
         modelNameMemo.clear();
@@ -10356,7 +10356,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         sharedBuilding = true;
         try {
-            sharedResult = SharedModelGenerator.generate(components, descriptor, pipelineInput());
+            sharedResult = SharedModelGenerator.resolve(components, descriptor, pipelineInput());
             sharedComponents = components;
             builtFrom = schemas instanceof VersionedSchemas ? (VersionedSchemas) schemas : null;
             builtVersion = stamp;

@@ -67,6 +67,30 @@ public final class ModelDecisions {
 
     /** Decides every graph-wide fact of {@code graph} for {@code descriptor} and one run's input. */
     public static ModelDecisions decide(ModelGraph graph, ModelDescriptor descriptor, PipelineInput input) {
+        return decide(graph, descriptor, input, nameTypes(graph, descriptor, input));
+    }
+
+    /** The first step of {@link #decide}: the type and the file name of every model, which need no other decision. */
+    static final class TypeNames {
+        private final Map<ModelId, String> typeNames;
+        private final Map<ModelId, String> fileNames;
+        private final Set<ModelId> nested;
+
+        TypeNames(Map<ModelId, String> typeNames, Map<ModelId, String> fileNames, Set<ModelId> nested) {
+            this.typeNames = typeNames;
+            this.fileNames = fileNames;
+            this.nested = nested;
+        }
+
+        /** The type name of a model, or null when the graph holds no such model. */
+        @Nullable
+        String typeName(ModelId id) {
+            return typeNames.get(id);
+        }
+    }
+
+    /** Names the type and the file of every model of {@code graph}. */
+    static TypeNames nameTypes(ModelGraph graph, ModelDescriptor descriptor, PipelineInput input) {
         List<String> typeBases = new ArrayList<>();
         List<ModelId> typeOrder = new ArrayList<>();
         Map<String, String> fileCandidates = new HashMap<>();
@@ -134,7 +158,13 @@ public final class ModelDecisions {
                 fileNames.put(id, fileNames.get(ownerOf(id)));
             }
         }
+        return new TypeNames(typeNames, fileNames, nested);
+    }
 
+    /** Decides the rest of the graph-wide facts once the types are named. */
+    static ModelDecisions decide(ModelGraph graph, ModelDescriptor descriptor, PipelineInput input, TypeNames named) {
+        Map<ModelId, String> typeNames = named.typeNames;
+        Map<ModelId, String> fileNames = named.fileNames;
         TypePrinter printer = new TypePrinter(typeNames, descriptor);
         Map<ModelId, List<String>> fieldNames = new HashMap<>();
         Map<ModelId, List<String>> memberNames = new HashMap<>();
@@ -158,7 +188,7 @@ public final class ModelDecisions {
                 ? recursiveEdges(graph, descriptor) : Collections.<String>emptySet();
         ModelDecisions decided = new ModelDecisions(typeNames, fileNames, fieldNames, memberNames, variantNames,
                 Collections.unmodifiableSet(equatable), Collections.unmodifiableSet(hashable),
-                Collections.unmodifiableSet(boxed), Collections.unmodifiableSet(nested));
+                Collections.unmodifiableSet(boxed), Collections.unmodifiableSet(named.nested));
         decided.layout = input::layout;
         decided.aliasSuffixes = aliasSuffixes(graph, typeNames);
         decided.defaultable = defaultable(graph, descriptor);
