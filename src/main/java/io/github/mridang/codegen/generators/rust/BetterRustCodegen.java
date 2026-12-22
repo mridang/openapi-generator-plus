@@ -18,6 +18,7 @@ import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.EnvVarNames;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.Regexes;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.servers.Server;
 import java.io.IOException;
@@ -30,6 +31,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
@@ -55,6 +57,12 @@ import org.slf4j.LoggerFactory;
  */
 @SuppressWarnings("unused")
 public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFileEmitter {
+
+    /** A line break. */
+    private static final Pattern LINE_BREAK = Pattern.compile("\\r?\\n");
+
+    /** A line break with the blanks in front of it. */
+    private static final Pattern LINE_END = Pattern.compile("[ \\t]*\\r?\\n");
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterRustCodegen.class);
 
@@ -822,7 +830,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      * @return the text, every line after the first starting with the doc marker
      */
     static String docLines(final String text) {
-        return text.strip().replaceAll("\\r?\\n", "\n/// ");
+        return LINE_BREAK.matcher(text.strip()).replaceAll("\n/// ");
     }
 
     /**
@@ -848,10 +856,8 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      * @return the text with comment delimiters neutralised
      */
     static String escapeBlockComment(String text) {
-        return text.strip()
-                .replace("*/", "*\\/")
-                .replace("/*", "/\\*")
-                .replaceAll("[ \\t]*\\r?\\n", "\n * ")
+        return LINE_END.matcher(text.strip().replace("*/", "*\\/").replace("/*", "/\\*"))
+                .replaceAll("\n * ")
                 .replace("\n * \n", "\n *\n");
     }
 
@@ -1292,7 +1298,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         String renamed = type;
         for (final String prelude : RUST_PRELUDE_TYPES) {
-            renamed = renamed.replaceAll("(?<![\\w:])" + prelude + "(?![\\w<])", "Model" + prelude);
+            renamed = Regexes.replaceAll(renamed, "(?<![\\w:])" + prelude + "(?![\\w<])", "Model" + prelude);
         }
         return renamed;
     }

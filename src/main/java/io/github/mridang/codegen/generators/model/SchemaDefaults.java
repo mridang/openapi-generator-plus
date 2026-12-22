@@ -985,7 +985,7 @@ public final class SchemaDefaults {
             return element;
         }
         final String literal = descriptorLiteral(Literal.Kind.DATE_TIME,
-                dateTime.format(java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSxxx")));
+                dateTime.format(ModelRenderer.MILLISECONDS));
         if (literal != null) {
             return literal;
         }

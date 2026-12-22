@@ -33,6 +33,12 @@ import javax.annotation.Nullable;
  */
 final class RustWorkspaceLayout {
 
+    /** A character a module path cannot hold. */
+    private static final Pattern NOT_A_PATH_CHARACTER = Pattern.compile("[^a-z_0-9:]");
+
+    /** What separates the modules of a path. */
+    private static final Pattern PATH_SEPARATOR = Pattern.compile("::");
+
     private static final Pattern DECLARED = Pattern.compile("(?m)^pub (?:struct|enum|type|trait) ([A-Za-z0-9_]+)");
     private static final Pattern SIBLING = Pattern.compile("super::([A-Za-z0-9_]+)");
     private static final Pattern CRATE_PATH = Pattern.compile("crate::[a-z_0-9:]+");
@@ -338,7 +344,7 @@ final class RustWorkspaceLayout {
             }
             items.add(current.toString());
             return items.stream()
-                    .map(i -> i.trim().split("\\{", -1)[0].replaceAll("[^a-z_0-9:]", ""))
+                    .map(i -> NOT_A_PATH_CHARACTER.matcher(i.trim().split("\\{", -1)[0]).replaceAll(""))
                     .map(i -> i.endsWith("::") ? i.substring(0, i.length() - 2) : i)
                     .filter(i -> !i.isEmpty())
                     .toList();
@@ -350,7 +356,7 @@ final class RustWorkspaceLayout {
             if (module.equals(BASE64)) {
                 return "models/" + BASE64 + ".rs";
             }
-            final String[] parts = module.split("::", -1);
+            final String[] parts = PATH_SEPARATOR.split(module, -1);
             for (int n = parts.length; n > 0; n--) {
                 final String joined = String.join("/", java.util.Arrays.copyOf(parts, n));
                 if (Files.isRegularFile(src.resolve(joined + ".rs"))) {
@@ -368,7 +374,7 @@ final class RustWorkspaceLayout {
             for (final String stem : chunk) {
                 final Matcher m = CRATE_PATH.matcher(Objects.requireNonNull(text.get(stem)));
                 while (m.find()) {
-                    used.add(m.group().substring("crate::".length()).split("::", -1)[0].replace(":", ""));
+                    used.add(PATH_SEPARATOR.split(m.group().substring("crate::".length()), -1)[0].replace(":", ""));
                 }
             }
             return used;

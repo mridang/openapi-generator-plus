@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,6 +38,9 @@ import org.slf4j.LoggerFactory;
  * the templates through the shared generator. A reference to another document is not followed.
  */
 public final class RawSpecReader {
+
+    /** A name every language can declare. */
+    private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
 
     private static final Logger LOGGER = LoggerFactory.getLogger(RawSpecReader.class);
 
@@ -346,7 +350,7 @@ public final class RawSpecReader {
                 if (ownerSchema == null || ownerSchema.getProperties() == null
                         || !ownerSchema.getProperties().containsKey(property.getKey())
                         || schemas.containsKey(name)
-                        || !name.matches("[A-Za-z_][A-Za-z0-9_]*")) {
+                        || !IDENTIFIER.matcher(name).matches()) {
                     LOGGER.debug("Inline tuple {}.{} is kept as a list: its name is unusable or taken.",
                             owner.getKey(), property.getKey());
                     continue;

@@ -499,4 +499,17 @@ class BetterGoCodegenTest {
     BetterGoCodegen.prepareOptionsParameter(optional, false, doc);
     assertEquals("", optional.get("pointerMark"));
   }
+
+  @Test
+  void aGoIdentifierHoldsOnlyWordCharacters() {
+    assertEquals("user_id", BetterGoCodegen.goIdentifier("user_id"));
+    assertEquals("userid", BetterGoCodegen.goIdentifier("user-i.d"));
+    assertEquals("N2fa", BetterGoCodegen.goIdentifier("2-fa"));
+    assertEquals("N", BetterGoCodegen.goIdentifier("$"));
+  }
+
+  @Test
+  void everyLineOfADocCommentStartsWithTheMarker() {
+    assertEquals("one\n// two\n// three", new BetterGoCodegen().docProseText("one\r\ntwo\nthree"));
+  }
 }

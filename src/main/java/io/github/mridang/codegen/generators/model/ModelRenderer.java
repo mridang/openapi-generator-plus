@@ -26,6 +26,10 @@ import javax.annotation.Nullable;
  */
 public final class ModelRenderer {
 
+    /** A date and time with milliseconds and an offset, as the literals write it. */
+    static final java.time.format.DateTimeFormatter MILLISECONDS =
+            java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSxxx");
+
     private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
     private static final String HOLE = "{0}";
 
@@ -1482,7 +1486,7 @@ public final class ModelRenderer {
             if (kind == TypeNode.ScalarKind.DATE_TIME && descriptor.literal(Literal.Kind.DATE_TIME) != null) {
                 java.time.OffsetDateTime dateTime = java.time.OffsetDateTime.parse(value.value());
                 return literal(Literal.of(Literal.Kind.DATE_TIME, dateTime.format(
-                        java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSxxx"))));
+                        MILLISECONDS)));
             }
         } catch (java.time.format.DateTimeParseException e) {
             return null;

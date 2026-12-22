@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 
 /**
@@ -25,6 +26,18 @@ import javax.annotation.Nullable;
  * before any model is generated.
  */
 public final class ModelDescriptor {
+
+    /** A run of characters that are neither letters nor digits. */
+    private static final Pattern SYMBOLS = Pattern.compile("[^A-Za-z0-9]+");
+
+    /** A type name with no generics and no symbols. */
+    private static final Pattern PLAIN_TYPE = Pattern.compile("[A-Za-z_][A-Za-z0-9_.]*");
+
+    /** A whole number. */
+    private static final Pattern INTEGER = Pattern.compile("-?\\d+");
+
+    /** A pattern with a numbered hole. */
+    private static final Pattern NUMBERED_HOLE = Pattern.compile("(?s).*\\{[0-9]}.*");
 
     /** The identifier kinds that have their own casing. */
     public enum CasingKind {
@@ -1205,7 +1218,7 @@ public final class ModelDescriptor {
         String spaced = variantArrayWord.isEmpty() ? simple : simple.replace("[]", " " + variantArrayWord + " ");
         spaced = variantGenericWord.isEmpty() ? spaced : spaced.replace("<", " " + variantGenericWord + " ");
         StringBuilder name = new StringBuilder();
-        for (String word : spaced.split("[^A-Za-z0-9]+", -1)) {
+        for (String word : SYMBOLS.split(spaced, -1)) {
             if (!word.isEmpty()) {
                 name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
             }
@@ -1234,7 +1247,7 @@ public final class ModelDescriptor {
     public boolean isPlainVariantType(String typeText) {
         String simple = variantSimpleName && typeText.indexOf('<') < 0 && typeText.indexOf('.') > 0
                 ? typeText.substring(typeText.lastIndexOf('.') + 1) : typeText;
-        return simple.matches("[A-Za-z_][A-Za-z0-9_.]*") && (anyVariantTestable || !isAnyVariantType(typeText));
+        return PLAIN_TYPE.matcher(simple).matches() && (anyVariantTestable || !isAnyVariantType(typeText));
     }
 
     /**
@@ -2400,7 +2413,7 @@ public final class ModelDescriptor {
      * separator ({@code 9_000_000_000}); any other text is returned as it is.
      */
     public String groupDigits(String text) {
-        if (groupMinDigits <= 0 || !text.matches("-?\\d+") || text.replace("-", "").length() < groupMinDigits) {
+        if (groupMinDigits <= 0 || !INTEGER.matcher(text).matches() || text.replace("-", "").length() < groupMinDigits) {
             return text;
         }
         StringBuilder grouped = new StringBuilder(text.length() + text.length() / 3);
@@ -4466,7 +4479,7 @@ public final class ModelDescriptor {
         }
 
         private void requireAnyHole(@Nullable String pattern, String what) {
-            if (pattern == null || !pattern.matches("(?s).*\\{[0-9]}.*")) {
+            if (pattern == null || !NUMBERED_HOLE.matcher(pattern).matches()) {
                 throw new IllegalStateException(language + ": " + what + " pattern must contain a numbered hole");
             }
         }
