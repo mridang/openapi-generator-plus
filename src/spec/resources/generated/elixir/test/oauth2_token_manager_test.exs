@@ -147,6 +147,28 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
     def call_count(%__MODULE__{agent: agent}), do: Agent.get(agent, & &1)
   end
 
+  defmodule HeldApiClient do
+    @moduledoc """
+    A token endpoint that says when a request arrived and answers it when the
+    test says so.
+    """
+
+    defstruct [:test]
+
+    def send_request(%__MODULE__{test: test}, _method, _url, _headers, _body) do
+      send(test, {:token_request, self()})
+
+      receive do
+        :answer -> :ok
+      end
+
+      %PetstoreClient.ApiHttpResponse{
+        status_code: 200,
+        body: Jason.encode!(%{"access_token" => "slow-tok", "refresh_token" => "slow-ref"})
+      }
+    end
+  end
+
   defmodule NoRedirectCapturingClient do
     @moduledoc """
     Exports `send_request/6` so the token manager exercises its
@@ -506,6 +528,41 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
 
       assert Enum.all?(tokens, &(&1 == "shared-tok"))
       assert CountingApiClient.call_count(counting_client) == 1
+    end
+
+    @tag bhv: "langelixir096"
+    test "a call waits as long as the token request in flight takes" do
+      alias PetstoreClient.Auth.OAuth.OAuth2TokenManager
+
+      {:ok, manager} = OAuth2TokenManager.start_link()
+      OAuth2TokenManager.set_api_client(manager, %HeldApiClient{test: self()})
+      url = "http://localhost:8080/oauth/token"
+      params = %{"grant_type" => "client_credentials"}
+
+      fetch = Task.async(fn -> OAuth2TokenManager.get_access_token(manager, url, params) end)
+      assert_receive {:token_request, agent}
+
+      calls = [
+        &OAuth2TokenManager.exchanged?/1,
+        &OAuth2TokenManager.refresh_token/1,
+        &OAuth2TokenManager.code_verifier/1,
+        &OAuth2TokenManager.mark_exchanged/1,
+        &is_binary(OAuth2TokenManager.begin_pkce(&1)),
+        &is_pid(OAuth2TokenManager.for_scopes(&1, ["read"])),
+        &OAuth2TokenManager.invalidate_access_token/1,
+        &OAuth2TokenManager.set_access_token(&1, "manual-tok")
+      ]
+
+      waiting = for call <- calls, do: Task.async(fn -> call.(manager) end)
+
+      # An Agent call gives up after 5000 ms unless it is told otherwise.
+      Process.sleep(5_500)
+      send(agent, :answer)
+
+      assert Task.await(fetch) == "slow-tok"
+      results = Task.await_many(waiting)
+      assert length(results) == length(calls)
+      assert Enum.at(results, 1) == "slow-ref"
     end
 
     @tag bhv: "authoauthtwotokenmgr013"

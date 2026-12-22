@@ -16,7 +16,9 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   honour the same transport configuration (proxy, TLS, timeouts) as
   regular API calls.
 
-  This module uses an Agent for thread-safe state management.
+  This module uses an Agent for thread-safe state management. A token request
+  runs inside the Agent, so every other call on it waits for that request with
+  no timeout of its own: the transport's timeouts are the ones that end it.
   """
 
   use Agent
@@ -68,7 +70,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   """
   @spec set_api_client(pid(), term()) :: :ok
   def set_api_client(manager, client) do
-    Agent.update(manager, &Map.put(&1, :api_client, client))
+    write(manager, &Map.put(&1, :api_client, client))
   end
 
   @doc """
@@ -97,27 +99,37 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   def for_scopes(manager, scopes) do
     key = scopes |> Enum.uniq() |> Enum.sort() |> Enum.join(" ")
 
-    Agent.get_and_update(manager, fn state ->
-      scoped = Map.get(state, :scoped, %{})
+    Agent.get_and_update(
+      manager,
+      fn state ->
+        scoped = Map.get(state, :scoped, %{})
 
-      child =
-        case Map.get(scoped, key) do
-          nil ->
-            {:ok, started} = start_link()
-            started
+        child =
+          case Map.get(scoped, key) do
+            nil ->
+              {:ok, started} = start_link()
+              started
 
-          existing ->
-            existing
-        end
+            existing ->
+              existing
+          end
 
-      if state.api_client, do: set_api_client(child, state.api_client)
-      {child, Map.put(state, :scoped, Map.put(scoped, key, child))}
-    end)
+        if state.api_client, do: set_api_client(child, state.api_client)
+        {child, Map.put(state, :scoped, Map.put(scoped, key, child))}
+      end,
+      :infinity
+    )
   end
 
   defp scoped_managers(manager) do
-    Agent.get(manager, fn state -> state |> Map.get(:scoped, %{}) |> Map.values() end)
+    read(manager, fn state -> state |> Map.get(:scoped, %{}) |> Map.values() end)
   end
+
+  # The state is read and changed through these two. The five seconds that an
+  # Agent call allows by default would end the caller while a slow token request
+  # of another process holds the Agent.
+  defp read(manager, fun), do: Agent.get(manager, fun, :infinity)
+  defp write(manager, fun), do: Agent.update(manager, fun, :infinity)
 
   @doc """
   Record that the authorization code has been exchanged.
@@ -127,7 +139,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   """
   @spec mark_exchanged(pid()) :: :ok
   def mark_exchanged(manager) do
-    Agent.update(manager, &Map.put(&1, :token_exchanged, true))
+    write(manager, &Map.put(&1, :token_exchanged, true))
   end
 
   @doc """
@@ -135,7 +147,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   """
   @spec exchanged?(pid()) :: boolean()
   def exchanged?(manager) do
-    Agent.get(manager, & &1.token_exchanged)
+    read(manager, & &1.token_exchanged)
   end
 
   @doc """
@@ -152,7 +164,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   def begin_pkce(manager) do
     verifier = Base.url_encode64(:crypto.strong_rand_bytes(32), padding: false)
     challenge = Base.url_encode64(:crypto.hash(:sha256, verifier), padding: false)
-    Agent.update(manager, &Map.put(&1, :code_verifier, verifier))
+    write(manager, &Map.put(&1, :code_verifier, verifier))
     challenge
   end
 
@@ -162,7 +174,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   """
   @spec code_verifier(pid()) :: String.t() | nil
   def code_verifier(manager) do
-    Agent.get(manager, & &1.code_verifier)
+    read(manager, & &1.code_verifier)
   end
 
   @doc """
@@ -170,7 +182,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   """
   @spec refresh_token(pid()) :: String.t() | nil
   def refresh_token(manager) do
-    Agent.get(manager, & &1.refresh_token)
+    read(manager, & &1.refresh_token)
   end
 
   @doc """
@@ -347,7 +359,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   """
   @spec set_access_token(pid(), String.t()) :: :ok
   def set_access_token(manager, token) do
-    Agent.update(manager, fn state ->
+    write(manager, fn state ->
       %{state | access_token: token, token_expiry: nil}
     end)
   end
@@ -361,7 +373,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   def invalidate_access_token(manager) do
     manager |> scoped_managers() |> Enum.each(&invalidate_access_token/1)
 
-    Agent.update(manager, fn state ->
+    write(manager, fn state ->
       %{state | access_token: nil, token_expiry: nil}
     end)
   end
@@ -373,7 +385,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   # The device authorization request (RFC 8628 section 3.1) goes through here.
   @spec post_form(pid(), String.t(), %{optional(String.t()) => String.t()}) :: String.t()
   def post_form(manager, url, params) do
-    client = Agent.get(manager, & &1.api_client)
+    client = read(manager, & &1.api_client)
     send_form(client, url, params, {%{}, []}).body || ""
   catch
     :exit, {reason, _} when reason in [:noproc, :normal, :shutdown] ->
