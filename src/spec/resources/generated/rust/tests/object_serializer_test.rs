@@ -1339,6 +1339,93 @@ fn values_with_equal_content_compare_and_hash_equal_and_values_with_different_co
 }
 
 #[test]
+/* bhv: serializationobject401 */
+fn a_date_value_that_is_not_an_exact_yyyy_mm_dd_calendar_day_is_rejected() {
+    use petstore::models::*;
+    for text in [
+        "2024-02-30",
+        "2024-1-5",
+        "2024-01-15T10:00:00Z",
+        "20240115",
+        "monday",
+        "15",
+        "-2024-01-15",
+        "2024-01-15\\n",
+    ] {
+        let json = format!("{{\"since\":\"{text}\"}}");
+        assert!(
+            serde_json::from_str::<NativeValues>(&json).is_err(),
+            "{json}"
+        );
+    }
+    for text in [
+        "2024-02-30",
+        "2024-1-5",
+        "2024-01-15T10:00:00Z",
+        "20240115",
+        "monday",
+        "15",
+        "-2024-01-15",
+        "2024-01-15\\n",
+    ] {
+        let json = format!("{{\"dates\":[\"{text}\"]}}");
+        assert!(serde_json::from_str::<Defaults>(&json).is_err(), "{json}");
+    }
+}
+
+#[test]
+/* bhv: serialization132 */
+fn a_time_value_that_is_not_an_exact_hh_mm_ss_time_of_day_is_rejected() {
+    use petstore::models::*;
+    for text in [
+        "10:30",
+        "noon",
+        "24:00:00",
+        "10:30:60",
+        "10:30:00Z",
+        "2024-01-15T10:30:00Z",
+        "10:30:00,5",
+        "10:30:00\\n",
+    ] {
+        let json = format!("{{\"cutoff\":\"{text}\"}}");
+        assert!(serde_json::from_str::<EdgeCases>(&json).is_err(), "{json}");
+    }
+}
+
+#[test]
+/* bhv: serialization133 */
+fn a_trailing_line_feed_is_not_accepted_after_a_byte_uuid_duration_or_uri_value() {
+    use petstore::models::*;
+    assert!(serde_json::from_str::<PetPassport>("{\"thumbnail\":\"AQID\\n\"}").is_err());
+    assert!(serde_json::from_str::<Order>(
+        "{\"trackingId\":\"0d0c4d0e-3b1c-4a7e-9d5a-2f6f0c9b1a11\\n\"}"
+    )
+    .is_err());
+    assert!(serde_json::from_str::<NativeValues>("{\"wait\":\"3s\\n\"}").is_err());
+    assert!(
+        serde_json::from_str::<NativeValues>("{\"homepage\":\"https://example.com/a\\n\"}")
+            .is_err()
+    );
+}
+
+#[test]
+/* bhv: serialization134 */
+fn a_duration_with_a_tenth_fraction_digit_or_with_a_fraction_at_the_protobuf_bound_is_rejected() {
+    use petstore::models::*;
+    for text in [
+        "1.2345678901s",
+        "315576000000.000000001s",
+        "-315576000000.000000001s",
+    ] {
+        let json = format!("{{\"wait\":\"{text}\"}}");
+        assert!(
+            serde_json::from_str::<NativeValues>(&json).is_err(),
+            "{json}"
+        );
+    }
+}
+
+#[test]
 /* bhv: serialization039 */
 fn a_date_time_is_read_from_any_rfc_3339_spelling_to_the_same_instant_whatever_its_offset() {
     use petstore::date_time::DateTime;
@@ -1353,6 +1440,25 @@ fn a_date_time_is_read_from_any_rfc_3339_spelling_to_the_same_instant_whatever_i
         zulu.timestamp_subsec_nanos(),
         fraction.timestamp_subsec_nanos()
     );
+    let instant = |text: &str| -> DateTime {
+        serde_json::from_str(&format!("\"{text}\"")).unwrap_or_else(|e| panic!("{text}: {e}"))
+    };
+    let whole = instant("2024-01-02T03:04:05Z").timestamp_millis();
+    for text in [
+        "2024-01-02T03:04:05Z",
+        "2024-01-02t03:04:05z",
+        "2024-01-02T03:04:05-00:00",
+        "2024-01-02T04:04:05+01:00",
+    ] {
+        assert_eq!(whole, instant(text).timestamp_millis(), "{text}");
+    }
+    for text in [
+        "2024-01-02T03:04:05.5Z",
+        "2024-01-02T03:04:05.500000000Z",
+        "2024-01-02T03:04:05.5000000001Z",
+    ] {
+        assert_eq!(whole + 500, instant(text).timestamp_millis(), "{text}");
+    }
 }
 
 #[test]
@@ -4154,6 +4260,21 @@ fn a_union_value_inside_a_list_and_a_union_default_serialise_to_the_branchs_wire
     let wire = serde_json::to_value(Defaults::new()).expect("serializes");
     assert_eq!(wire["readings"], serde_json::json!(["high"]));
     assert_eq!(wire["measure"], serde_json::json!(7));
+}
+
+#[test]
+/* bhv: serializationobject012 */
+fn a_tuple_property_with_a_missing_or_an_extra_or_a_mistyped_item_is_refused() {
+    use petstore::models::Pet;
+
+    for location in [r#"[1.5,2.5]"#, r#"[1.5,2.5,"x",true]"#, r#"["a",2.5,"x"]"#] {
+        let json = format!(r#"{{"name":"x","photoUrls":[],"location":{}}}"#, location);
+        assert!(
+            serde_json::from_str::<Pet>(&json).is_err(),
+            "{} must be refused",
+            location
+        );
+    }
 }
 
 #[test]

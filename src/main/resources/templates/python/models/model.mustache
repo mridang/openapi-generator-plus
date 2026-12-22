@@ -409,7 +409,7 @@ from typing import Any, Callable, ClassVar, Dict, List, Optional, Set, Union
 {{{.}}}
 {{/vendorExtensions.typeImports}}
 {{#vendorExtensions.py.when.composedBases}}
-from {{packageName}}.models.{{parentFile}} import {{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{{vendorExtensions.py.noParentText}}}
+from {{modelPackage}}.{{parentFile}} import {{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{{vendorExtensions.py.noParentText}}}
 {{/vendorExtensions.py.when.composedBases}}
 {{! A bare number default is built as a Decimal; ruff prunes it when unused. }}
 from decimal import Decimal
@@ -419,7 +419,7 @@ from enum import Enum
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
 {{#vendorExtensions.py.discriminatorMapping}}
-    from {{packageName}}.models.{{fileName}} import {{typeName}}
+    from {{modelPackage}}.{{fileName}} import {{typeName}}
 {{/vendorExtensions.py.discriminatorMapping}}
 
 {{/vendorExtensions.py.when.discriminatedBases}}
@@ -692,7 +692,7 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
         """
         if cls is not {{classname}} or not isinstance(data, dict):
             return handler(data)
-        import {{packageName}}.models as _models
+        import {{modelPackage}} as _models
         subtype = getattr(_models, cls.get_discriminator_value(data))
         wire = bool(info.context and info.context.get('wire_decode'))
         return subtype.model_validate(

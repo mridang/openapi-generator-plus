@@ -247,7 +247,7 @@ async fn delete_pet_cookie_param_with_a_character_outside_cookie_octet_fails_bef
         assert_eq!(
             err.downcast_ref::<ConfigurationException>(),
             Some(&ConfigurationException::InvalidArgument(
-                "Cookie value for 'api_key' contains characters forbidden by RFC 6265".to_string()
+                "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it".to_string()
             )),
             "cookie value {:?}",
             value
@@ -269,7 +269,7 @@ async fn delete_pet_cookie_param_with_crlf_fails_closed() {
         assert_eq!(
             err.downcast_ref::<ConfigurationException>(),
             Some(&ConfigurationException::InvalidArgument(
-                "Cookie value for 'api_key' contains characters forbidden by RFC 6265".to_string()
+                "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it".to_string()
             )),
             "cookie value {:?}",
             value
@@ -652,7 +652,7 @@ async fn an_operation_uses_the_first_scheme_of_its_security_requirement_that_the
             {{packageName}}::auth::BearerAuthenticator::new(&host, "bearer-token").expect("valid bearer token"),
         )
         .with_api_key_header(ApiKeyHeaderAuthenticator::new(&host, Some("key-token")).expect("valid api key"));
-    let client = {{packageName}}::Client::with_credentials(&host, credentials, None);
+    let client = {{packageName}}::{{clientClassName}}::with_credentials(&host, credentials, None);
 
     let _ = client.pet.add_pet(Pet::new("Rex".to_string(), HashSet::new()), None).await;
 
@@ -685,7 +685,7 @@ async fn an_alternative_whose_requirement_names_two_schemes_sends_the_credential
             {{packageName}}::auth::BearerAuthenticator::new(&host, "bearer-token").expect("valid bearer token"),
         )
         .with_api_key_header(ApiKeyHeaderAuthenticator::new(&host, Some("key-token")).expect("valid api key"));
-    let client = {{packageName}}::Client::with_credentials(&host, credentials, None);
+    let client = {{packageName}}::{{clientClassName}}::with_credentials(&host, credentials, None);
 
     let _ = client.store.get_audit_trail(None).await;
 
@@ -1619,7 +1619,7 @@ async fn get_pet_summary_refuses_an_empty_required_cookie_before_sending() {
     assert_eq!(
         forbidden.downcast_ref::<ConfigurationException>(),
         Some(&ConfigurationException::InvalidArgument(
-            "Cookie value for 'session' contains characters forbidden by RFC 6265".to_string()
+            "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it".to_string()
         ))
     );
 }
@@ -2121,12 +2121,12 @@ fn deprecated_operations_parameters_and_models_carry_the_deprecation_marker() {
     let api = squash(include_str!("../src/api/pet_api.rs"));
     for operation in ["find_pets_by_status", "get_pet_by_id"] {
         assert!(
-            api.contains(&format!("#[deprecated]pubasyncfn{}_with_http_info(", operation)),
-            "{operation} must carry #[deprecated]"
+            api.contains(&format!("#[deprecated(note=\"Thisoperationisdeprecated.\")]pubasyncfn{}_with_http_info(", operation)),
+            "{operation} must carry #[deprecated(note = ...)]"
         );
     }
     let options = squash(include_str!("../src/api/options/find_pets_by_status_options.rs"));
-    assert!(options.contains("#[deprecated]pubstatus:"), "the status option must be deprecated");
+    assert!(options.contains("#[deprecated(note=\"Thisparameterisdeprecated.\")]pubstatus:"), "the status option must be deprecated");
     let tag = squash(include_str!("../src/models/tag.rs"));
     assert!(tag.contains("#[deprecated(note=\"Thisschemaisdeprecated.\")]"), "Tag must be deprecated");
     let pet = squash(include_str!("../src/models/pet.rs"));
@@ -2137,7 +2137,7 @@ fn deprecated_operations_parameters_and_models_carry_the_deprecation_marker() {
 }
 
 /* Returns true when the item declared at `signature` is preceded, through its
- * doc comments and other attributes, by `#[deprecated]`. */
+ * doc comments and other attributes, by `#[deprecated]` with its message. */
 fn is_marked_deprecated(source: &str, signature: &str) -> bool {
     let lines: Vec<&str> = source.lines().collect();
     let Some(at) = lines.iter().position(|line| line.trim_start().starts_with(signature)) else {
@@ -2148,7 +2148,7 @@ fn is_marked_deprecated(source: &str, signature: &str) -> bool {
         .rev()
         .map(|line| line.trim())
         .take_while(|line| line.starts_with("///") || line.starts_with("#["))
-        .any(|line| line == "#[deprecated]")
+        .any(|line| line == "#[deprecated(note = \"This operation is deprecated.\")]")
 }
 
 /* Every variant of a deprecated operation (the plain call and the
@@ -2163,7 +2163,7 @@ fn deprecation_markers_sit_on_every_variant_of_a_deprecated_operation() {
         "pub async fn get_pet_by_id(",
         "pub async fn get_pet_by_id_with_http_info(",
     ] {
-        assert!(is_marked_deprecated(source, signature), "{signature} must carry #[deprecated]");
+        assert!(is_marked_deprecated(source, signature), "{signature} must carry #[deprecated(note = ...)]");
     }
 }
 

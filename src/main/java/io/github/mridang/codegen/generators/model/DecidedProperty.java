@@ -1,7 +1,9 @@
 package io.github.mridang.codegen.generators.model;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.PresenceSyntax;
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenProperty;
@@ -29,6 +31,11 @@ public final class DecidedProperty {
     public DecidedProperty(CodegenProperty property, PresenceSyntax syntax) {
         this.property = property;
         this.syntax = syntax;
+    }
+
+    /** Each form as a block of one line, or none when the form is empty. */
+    public Map<String, List<String>> fieldLines() {
+        return OptionalBlock.lines(fieldText());
     }
 
     /** The property in each form the language declares by presence, by form name. */

@@ -466,6 +466,7 @@ class MetadataTest {
   void theREADMECarriesAnAPIInformationSectionWithTheSpecMetadata() throws IOException {
     String readme = Files.readString(Path.of("README.md"));
     assertThat(readme).contains("## API information");
+    assertThat(readme).contains("`offset`", "`page`", "`has_more`", "`next_url`");
   }
 
   @Test

@@ -9,7 +9,6 @@
 
 from __future__ import annotations
 
-from datetime import date
 from typing import List, Optional
 
 from pydantic import ConfigDict, Field, StrictStr
@@ -17,6 +16,7 @@ from pydantic import ConfigDict, Field, StrictStr
 from petstore_client._duration import ProtobufDuration
 from petstore_client._types import (
     ApiModel,
+    CalendarDate,
     DecimalStr,
     Ipv4Address,
     Ipv6Address,
@@ -46,7 +46,7 @@ class NativeValues(ApiModel):
     # Example: '3600s'
     wait: Optional[ProtobufDuration] = Field(default=None, alias="wait")
     # Example: 2024-02-29
-    since: Optional[date] = Field(default=None, alias="since")
+    since: Optional[CalendarDate] = Field(default=None, alias="since")
     # Example: 'example.com'
     host: Optional[StrictStr] = Field(default=None, alias="host")
     # Example: 'a@example.com'

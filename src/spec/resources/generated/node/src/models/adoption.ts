@@ -10,7 +10,11 @@
 import { Coverage } from "./coverage.js";
 import { Expose, Transform, Type } from "class-transformer";
 import { Decimal, UUID } from "../brand.js";
-import { decodeInt64Field, decodePlainNumber } from "../object-serializer.js";
+import {
+  decodeInt64Field,
+  decodePlainNumber,
+  isDateTime,
+} from "../object-serializer.js";
 
 /**
  * An adoption request for a pet
@@ -83,11 +87,7 @@ export class Adoption {
     ({ value, obj }) => {
       const raw = (obj as Record<string, unknown>)["adoptedAt"];
       if (typeof raw === "string") {
-        return /^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/.test(
-          raw,
-        )
-          ? value
-          : raw;
+        return isDateTime(raw) ? value : raw;
       }
       return raw === undefined || raw === null || raw instanceof Date
         ? value

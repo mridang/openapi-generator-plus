@@ -5,7 +5,7 @@
  * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
- * A line that closes *_/ early, and one that holds """ triple quotes.
+ * A line that closes *_/ early, and one that holds ""' triple quotes.
  *
  * The version of the OpenAPI document: 2.4.1
  *
@@ -85,7 +85,7 @@ use PetstoreClient\Api\Options\UploadPetScanOptions;
  * Everything about your Pets
  * (globs like /pets/* and /pets/**_/ and an id of #{petId})
  * # A line that starts with a hash mark, which a comment reads as a marker.
- * A line that closes *_/ early, and one that holds """ triple quotes.
+ * A line that closes *_/ early, and one that holds ""' triple quotes.
  * @see https://example.com/docs/pets Find out more about pets (it's *_/ here)
  * on two lines
  */
@@ -1006,7 +1006,8 @@ class PetApi extends BaseApi implements PetApiInterface
              * InvalidArgumentException instead of enabling header injection. */
             if (preg_match('/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/', $cookieValue) !== 1) {
                 throw new \InvalidArgumentException(
-                    "Cookie value for 'api_key' contains characters forbidden by RFC 6265"
+                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                    "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
                 );
             }
             $cookieParts[] = 'api_key=' . $cookieValue;
@@ -1801,9 +1802,10 @@ class PetApi extends BaseApi implements PetApiInterface
      * Find pet by ID
      * Returns a single pet
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param int $petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+     * @param int $petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds ""' triple quotes.
      * @example 1 Small breed ID
      * @example 42 Large breed ID
+     * @example 7 Any id of a list kept in C:\users\Nina or under *_/*
      * @param GetPetByIdOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1837,7 +1839,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param int $petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+     * @param int $petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds ""' triple quotes.
      * @param GetPetByIdOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @return ApiResult<\PetstoreClient\Models\Pet>
      * @throws \PetstoreClient\Errors\ApiException
@@ -2717,7 +2719,8 @@ class PetApi extends BaseApi implements PetApiInterface
          * InvalidArgumentException instead of enabling header injection. */
         if (preg_match('/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/', $cookieValue) !== 1) {
             throw new \InvalidArgumentException(
-                "Cookie value for 'session' contains characters forbidden by RFC 6265"
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
             );
         }
         $cookieParts[] = 'session=' . $cookieValue;
@@ -5014,7 +5017,7 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Set the pet's profile photo
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+     * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds ""' triple quotes.
      * @param SetPetAvatarOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -5100,7 +5103,7 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Set the pet's profile photo
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+     * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds ""' triple quotes.
      * @param SetPetAvatarJpegOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -5187,7 +5190,7 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Set the pet's profile photo
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+     * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds ""' triple quotes.
      * @param SetPetAvatarPngOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong

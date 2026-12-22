@@ -113,7 +113,7 @@ public class BearerAuthenticatorTest
 
     /// <summary>
     /// The default ToString() must mask the stored token: the secret value
-    /// must be absent and a *** redaction marker present.
+    /// must be absent and a {{secretPlaceholder}} redaction marker present.
     /// </summary>
     [Fact(DisplayName = "redacts the token in to string")]
     [Trait("bhv", "authbearer011")]
@@ -122,7 +122,7 @@ public class BearerAuthenticatorTest
         var auth = new BearerAuthenticator("https://api.example.com", "xyz");
         string repr = auth.ToString();
         Assert.DoesNotContain("Token=xyz", repr, StringComparison.Ordinal);
-        Assert.Contains("***", repr, StringComparison.Ordinal);
+        Assert.Contains("{{secretPlaceholder}}", repr, StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "the redacted repr shows the host and masks the token")]
@@ -131,7 +131,7 @@ public class BearerAuthenticatorTest
     {
         var auth = new BearerAuthenticator("https://api.example.com", "xyz");
 
-        Assert.Equal("BearerAuthenticator(Host=https://api.example.com, Token=***)", auth.ToString());
+        Assert.Equal("BearerAuthenticator(Host=https://api.example.com, Token={{secretPlaceholder}})", auth.ToString());
     }
 
     [Fact(DisplayName = "token provider is called for every request")]

@@ -665,15 +665,15 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     /**
      * The package metadata lines of {@code composer.json} that the generator options produce
      * ({@code authors}, {@code homepageUrl}, {@code repositoryUrl}, {@code documentationUrl},
-     * {@code issueTrackerUrl}), each one a complete, comma-terminated JSON member line; empty when
+     * {@code issueTrackerUrl}), each one a complete JSON member; empty when
      * none is set. {@code authors} is a comma or semicolon separated list of {@code Name} or
      * {@code Name <email>}.
      */
-    static String composerExtras(Map<String, Object> options) {
-        final StringBuilder extras = new StringBuilder();
+    static List<String> composerExtras(Map<String, Object> options) {
+        final List<String> extras = new ArrayList<>();
         final String homepage = optionText(options, "homepageUrl");
         if (homepage != null) {
-            extras.append("    \"homepage\": ").append(toDoubleQuotedLiteral(homepage)).append(",\n");
+            extras.add("\"homepage\": " + toDoubleQuotedLiteral(homepage));
         }
         final List<String> authorLines = new ArrayList<>();
         for (final String trimmed : authorList(options.get("authors"))) {
@@ -689,16 +689,16 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             }
         }
         if (!authorLines.isEmpty()) {
-            extras.append("    \"authors\": [").append(String.join(", ", authorLines)).append("],\n");
+            extras.add("\"authors\": [" + String.join(", ", authorLines) + "]");
         }
         final List<String> support = new ArrayList<>();
         addSupport(support, "source", optionText(options, "repositoryUrl"));
         addSupport(support, "docs", optionText(options, "documentationUrl"));
         addSupport(support, "issues", optionText(options, "issueTrackerUrl"));
         if (!support.isEmpty()) {
-            extras.append("    \"support\": {").append(String.join(", ", support)).append("},\n");
+            extras.add("\"support\": {" + String.join(", ", support) + "}");
         }
-        return extras.toString();
+        return extras;
     }
 
     /**
@@ -774,6 +774,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                             + additionalProperties.get(CodegenConstants.MODEL_PACKAGE);
         }
         additionalProperties.put(CodegenConstants.MODEL_PACKAGE, modelPackage);
+        additionalProperties.put("modelPackageLiteral", modelDescriptor().stringBody(modelPackage));
 
         if (additionalProperties.containsKey(CodegenConstants.API_PACKAGE)) {
             apiPackage =
@@ -786,13 +787,14 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         additionalProperties.put("escapedInvokerPackage", jsonStringBody(invokerPackage));
 
         final String invokerFolder = toSrcPath(invokerPackage);
-        final String clientClassName = (String) additionalProperties.get("clientClassName");
+        final String clientClassName =
+                Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         filePlan.add(
                         "client.mustache", invokerFolder, clientClassName + ".php");
         filePlan.add(
                         "client_interface.mustache",
                         invokerFolder,
-                        clientClassName + "Interface.php");
+                        clientInterfaceName() + ".php");
 
         filePlan.when(FileCondition.UNIT_TESTS, () -> {
             // Spec-independent pure-unit tests. These reference only supporting
@@ -827,6 +829,10 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                             "tests/TransportOptionsTest.mustache",
                             "tests",
                             "TransportOptionsTest.php");
+            filePlan.add(
+                            "tests/TestAuthenticator.mustache",
+                            "tests",
+                            "TestAuthenticator.php");
             filePlan.add(
                             "tests/CompositeAuthenticatorTest.mustache",
                             "tests",
@@ -953,10 +959,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                             "tests/TestableApi.mustache",
                             "tests",
                             "TestableApi.php");
-            filePlan.add(
-                            "tests/TestAuthenticator.mustache",
-                            "tests",
-                            "TestAuthenticator.php");
             filePlan.add(
                             "tests/MetadataTest.mustache",
                             "tests",
@@ -2013,7 +2015,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                             }
                             ctx.put("enumValues", phpCases);
                             writePhpClassFile(apiFileFolder(),
-                                    serverTypeName + var.get("enumTypeName"),
+                                    String.valueOf(var.get("serverEnumTypeName")),
                                     "api/server_variable_enum.mustache", ctx);
                         }
                     }
@@ -2022,7 +2024,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 ctx.put("serverTypeName", serverTypeName);
                 ctx.put("phpVariant", serverVariantView(variant, docText()));
                 writePhpClassFile(apiFileFolder(),
-                        serverTypeName + variant.get("variantName"),
+                        String.valueOf(variant.get("serverVariantTypeName")),
                         "api/server_variant.mustache", ctx);
             }
         }

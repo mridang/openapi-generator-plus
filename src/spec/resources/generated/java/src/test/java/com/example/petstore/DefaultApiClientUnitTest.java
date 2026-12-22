@@ -2374,6 +2374,9 @@ class DefaultApiClientUnitTest {
     assertTrue(directive.contains("filename*=UTF-8''"));
     assertTrue(directive.contains("%E6%97%A5%E6%9C%AC"));
     assertTrue(directive.startsWith("filename=\""));
+    assertTrue(
+        DefaultApiClient.buildFilenameDirective("résumé+a&b.pdf")
+            .endsWith("filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf"));
   }
 
   @Test
@@ -2609,8 +2612,8 @@ class DefaultApiClientUnitTest {
         DefaultApiClient.SENSITIVE_HEADER_NAMES.contains("x-internal-key"),
         "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header 'x-internal-key'");
     assertTrue(
-        DefaultApiClient.SENSITIVE_HEADER_NAMES.contains("x-legacy-key"),
-        "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header 'x-legacy-key'");
+        DefaultApiClient.SENSITIVE_HEADER_NAMES.contains("x-legacy'n&key"),
+        "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header 'x-legacy'n&key'");
   }
 
   @Test
@@ -2620,7 +2623,7 @@ class DefaultApiClientUnitTest {
     // A spec-declared apiKey-in-header credential must be dropped when the
     // manual redirect loop follows a cross-origin 307. Use the first harvested
     // apiKey header name for the assertion.
-    String apiKeyHeader = List.of("X-API-Key", "X-Internal-Key", "X-Legacy-Key").get(0);
+    String apiKeyHeader = List.of("X-API-Key", "X-Internal-Key", "X-Legacy'n&Key").get(0);
 
     final java.util.concurrent.atomic.AtomicReference<String> seenApiKey =
         new java.util.concurrent.atomic.AtomicReference<>("__unset__");
@@ -6010,6 +6013,13 @@ class DefaultApiClientUnitTest {
     assertTrue(
         renderMultipartPart("noextension", new byte[] {1})
             .contains("Content-Type: application/octet-stream"));
+    assertEquals("text/csv", DefaultApiClient.guessMimeTypeFromName("table.csv"));
+    assertEquals("video/mp4", DefaultApiClient.guessMimeTypeFromName("clip.MP4"));
+    assertEquals("text/html", DefaultApiClient.guessMimeTypeFromName("page.html"));
+    assertEquals("text/javascript", DefaultApiClient.guessMimeTypeFromName("app.js"));
+    assertEquals("application/octet-stream", DefaultApiClient.guessMimeTypeFromName("png"));
+    assertEquals(
+        "application/octet-stream", DefaultApiClient.guessMimeTypeFromName("data.zzzunknownext"));
   }
 
   @Test

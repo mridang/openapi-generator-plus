@@ -488,6 +488,7 @@ class DefaultApiClientUnitTest {
                 directive.startsWith("filename=\""),
                 "must still include an ASCII fallback filename=\"...\", got: $directive",
             )
+            assertTrue(buildFilenameDirective("résumé+a&b.pdf").endsWith("filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf"))
         }
 
         @Test
@@ -646,6 +647,12 @@ class DefaultApiClientUnitTest {
         fun aMultipartFilePartTakesItsContentTypeFromItsExtensionOrOctetStreamIfUnknown() {
             assertEquals("image/png", contentTypeForFilename("avatar.png").toString())
             assertEquals("application/octet-stream", contentTypeForFilename("blob").toString())
+            assertEquals("text/csv", contentTypeForFilename("table.csv").toString())
+            assertEquals("video/mp4", contentTypeForFilename("clip.MP4").toString())
+            assertEquals("text/html", contentTypeForFilename("page.html").toString())
+            assertEquals("text/javascript", contentTypeForFilename("app.js").toString())
+            assertEquals("application/octet-stream", contentTypeForFilename("png").toString())
+            assertEquals("application/octet-stream", contentTypeForFilename("data.zzzunknownext").toString())
         }
     }
 
@@ -1451,8 +1458,8 @@ class DefaultApiClientUnitTest {
                 "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header 'x-internal-key'",
             )
             assertTrue(
-                names.contains("x-legacy-key"),
-                "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header 'x-legacy-key'",
+                names.contains("x-legacy'n&key"),
+                "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header 'x-legacy'n&key'",
             )
         }
 

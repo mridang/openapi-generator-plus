@@ -376,7 +376,9 @@ pub fn serialize<T: Serialize>(value: &T) -> Result<String, SerializationExcepti
 /// Returns `None` if the data is empty or a bare JSON `null` (an absent body,
 /// as in the other SDKs), and a [`SerializationException`] if deserialization
 /// fails.
-pub fn deserialize<T: DeserializeOwned>(data: &[u8]) -> Result<Option<T>, SerializationException> {
+pub fn deserialize<T: DeserializeOwned + 'static>(
+    data: &[u8],
+) -> Result<Option<T>, SerializationException> {
     if data.is_empty() {
         return Ok(None);
     }
@@ -434,6 +436,9 @@ pub fn deserialize<T: DeserializeOwned>(data: &[u8]) -> Result<Option<T>, Serial
             format!("failed to deserialize JSON: {e}"),
             Some(Box::new(e)),
         )
+    })?;
+    check_civil_text::<T>(stripped).map_err(|e| {
+        SerializationException::new(format!("failed to deserialize JSON: {e}"), None)
     })?;
     Ok(Some(value))
 }
@@ -697,6 +702,176 @@ pub fn format_time(value: &chrono::NaiveTime) -> String {
     }
 }
 
+/// Whether `text` has the shape of `pattern`, where `0` stands for an ASCII digit.
+fn has_shape(text: &str, pattern: &str) -> bool {
+    text.len() == pattern.len()
+        && text.bytes().zip(pattern.bytes()).all(|(byte, expected)| {
+            if expected == b'0' {
+                byte.is_ascii_digit()
+            } else {
+                byte == expected
+            }
+        })
+}
+
+/// Whether `text` is the shape of a `format: date` value, exactly `YYYY-MM-DD`.
+/// chrono alone also reads `2024-1-5` and a signed year; it checks the day.
+fn is_full_date(text: &str) -> bool {
+    has_shape(text, "0000-00-00")
+}
+
+/// Whether `text` is a `format: time` value: exactly `HH:MM:SS`, each field in
+/// range, and an optional fraction of any length. chrono alone also reads
+/// one-digit fields and second 60.
+fn is_partial_time(text: &str) -> bool {
+    let Some((clock, fraction)) = text.split_at_checked(8) else {
+        return false;
+    };
+    let in_range = has_shape(clock, "00:00:00")
+        && clock[..2] < *"24"
+        && clock[3..5] < *"60"
+        && clock[6..] < *"60";
+    in_range
+        && (fraction.is_empty()
+            || fraction.strip_prefix('.').is_some_and(|digits| {
+                !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())
+            }))
+}
+
+/// Whether `text` is an RFC 3339 date-time with an offset, the one grammar of
+/// all twelve SDKs. chrono alone also reads a space for the `T` and second 60;
+/// it checks the day.
+pub(crate) fn is_date_time(text: &str) -> bool {
+    let Some((date, rest)) = text.split_at_checked(10) else {
+        return false;
+    };
+    let Some(rest) = rest.strip_prefix(['T', 't']) else {
+        return false;
+    };
+    let clock = match rest.strip_suffix(['Z', 'z']) {
+        Some(clock) => clock,
+        None => {
+            let Some((clock, offset)) = rest
+                .len()
+                .checked_sub(6)
+                .and_then(|at| rest.split_at_checked(at))
+            else {
+                return false;
+            };
+            let zone = offset.strip_prefix(['+', '-']);
+            if !zone.is_some_and(|zone| is_partial_time(&format!("{zone}:00"))) {
+                return false;
+            }
+            clock
+        }
+    };
+    is_full_date(date) && is_partial_time(clock)
+}
+
+/// Reads one `format: time` text.
+fn parse_time(text: &str) -> Result<chrono::NaiveTime, String> {
+    if !is_partial_time(text) {
+        return Err(format!("{text:?} is not an HH:MM:SS time"));
+    }
+    chrono::NaiveTime::parse_from_str(text, "%H:%M:%S%.f").map_err(|e| e.to_string())
+}
+
+/// Serde adapter for `format: date` model fields, bare or in a list, a set or a
+/// map: reads exactly `YYYY-MM-DD` naming a real calendar day.
+pub mod naive_date {
+    use serde::{Deserialize, Deserializer};
+    use std::collections::{HashMap, HashSet};
+
+    /// A type whose dates are read strictly.
+    pub trait WireDates: Sized {
+        /// Reads the value with every date in it checked.
+        fn read<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error>;
+    }
+
+    struct Strict<T>(T);
+
+    impl<'de, T: WireDates> Deserialize<'de> for Strict<T> {
+        fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+            T::read(deserializer).map(Strict)
+        }
+    }
+
+    impl WireDates for chrono::NaiveDate {
+        fn read<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+            let text = String::deserialize(deserializer)?;
+            if !super::is_full_date(&text) {
+                return Err(serde::de::Error::custom(format!(
+                    "{text:?} is not a YYYY-MM-DD date"
+                )));
+            }
+            text.parse().map_err(serde::de::Error::custom)
+        }
+    }
+
+    impl<T: WireDates> WireDates for Option<T> {
+        fn read<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+            Ok(Option::<Strict<T>>::deserialize(deserializer)?.map(|value| value.0))
+        }
+    }
+
+    impl<T: WireDates> WireDates for Vec<T> {
+        fn read<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+            Ok(Vec::<Strict<T>>::deserialize(deserializer)?
+                .into_iter()
+                .map(|value| value.0)
+                .collect())
+        }
+    }
+
+    impl<T: WireDates + Eq + std::hash::Hash> WireDates for HashSet<T> {
+        fn read<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+            Ok(Vec::<T>::read(deserializer)?.into_iter().collect())
+        }
+    }
+
+    impl<T: WireDates> WireDates for HashMap<String, T> {
+        fn read<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+            let entries = HashMap::<String, Strict<T>>::deserialize(deserializer)?;
+            Ok(entries
+                .into_iter()
+                .map(|(key, value)| (key, value.0))
+                .collect())
+        }
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>, T: WireDates>(
+        deserializer: D,
+    ) -> Result<T, D::Error> {
+        T::read(deserializer)
+    }
+}
+
+/// Refuses a bare date or time, or a list of them, that chrono reads but the
+/// wire grammar does not allow. A model field is checked by its own adapter.
+fn check_civil_text<T: 'static>(json: &[u8]) -> Result<(), String> {
+    use std::any::TypeId;
+    let target = TypeId::of::<T>();
+    let allowed: fn(&str) -> bool = if target == TypeId::of::<chrono::NaiveDate>()
+        || target == TypeId::of::<Vec<chrono::NaiveDate>>()
+    {
+        is_full_date
+    } else if target == TypeId::of::<chrono::NaiveTime>()
+        || target == TypeId::of::<Vec<chrono::NaiveTime>>()
+    {
+        is_partial_time
+    } else {
+        return Ok(());
+    };
+    let texts = serde_json::from_slice::<String>(json)
+        .map(|text| vec![text])
+        .or_else(|_| serde_json::from_slice::<Vec<String>>(json))
+        .map_err(|e| e.to_string())?;
+    match texts.iter().find(|text| !allowed(text)) {
+        Some(text) => Err(format!("{text:?} is not a date or time in its wire form")),
+        None => Ok(()),
+    }
+}
+
 /// Serde adapter for `format: time` model fields: writes [`format_time`] and
 /// reads `HH:mm:ss` with an optional fraction.
 pub mod naive_time {
@@ -713,7 +888,7 @@ pub mod naive_time {
         deserializer: D,
     ) -> Result<chrono::NaiveTime, D::Error> {
         let text = String::deserialize(deserializer)?;
-        chrono::NaiveTime::parse_from_str(&text, "%H:%M:%S%.f").map_err(serde::de::Error::custom)
+        super::parse_time(&text).map_err(serde::de::Error::custom)
     }
 
     /// The same adapter for an optional field.
@@ -734,7 +909,7 @@ pub mod naive_time {
             deserializer: D,
         ) -> Result<Option<chrono::NaiveTime>, D::Error> {
             match Option::<String>::deserialize(deserializer)? {
-                Some(text) => chrono::NaiveTime::parse_from_str(&text, "%H:%M:%S%.f")
+                Some(text) => super::super::parse_time(&text)
                     .map(Some)
                     .map_err(serde::de::Error::custom),
                 None => Ok(None),
@@ -1561,10 +1736,16 @@ mod tests {
     ) {
         let mut map = sample_object();
 
-        assert_eq!(
-            "breed|lab|min_age|3",
-            object_serializer::stringify_param("p", &map, "pipeDelimited", false).unwrap()
-        );
+        for explode in [false, true] {
+            assert_eq!(
+                "breed|lab|min_age|3",
+                object_serializer::stringify_param("p", &map, "pipeDelimited", explode).unwrap()
+            );
+            assert_eq!(
+                "breed lab min_age 3",
+                object_serializer::stringify_param("p", &map, "spaceDelimited", explode).unwrap()
+            );
+        }
         assert_eq!(
             "lab",
             object_serializer::stringify_param("p", &"lab".to_string(), "form", true).unwrap()
@@ -2258,7 +2439,9 @@ mod tests {
     #[test]
     /* bhv: serializationobject077 */
     fn every_wire_shape_failure_is_a_serialization_error() {
-        fn assert_serialization_error<T: serde::de::DeserializeOwned + std::fmt::Debug>(
+        fn assert_serialization_error<
+            T: serde::de::DeserializeOwned + std::fmt::Debug + 'static,
+        >(
             case: &str,
             payload: &[u8],
         ) {
@@ -3508,6 +3691,9 @@ mod tests {
     ) {
         assert!(deserialize::<chrono::NaiveTime>(br#""25:61:00""#).is_err());
         assert!(deserialize::<chrono::NaiveTime>(br#""not a time""#).is_err());
+        assert!(deserialize::<chrono::NaiveTime>(br#""10:30""#).is_err());
+        assert!(deserialize::<Vec<chrono::NaiveDate>>(br#"["2024-1-5"]"#).is_err());
+        assert!(deserialize::<Vec<chrono::NaiveDate>>(br#"["2024-01-05"]"#).is_ok());
     }
 
     #[test]

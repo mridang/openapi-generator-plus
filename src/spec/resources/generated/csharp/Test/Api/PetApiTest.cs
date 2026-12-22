@@ -429,7 +429,10 @@ public class PetApiTest
             api.DeletePetAsync(1L, new DeletePetOptions { ApiKey = value })
         );
 
-        Assert.Contains("percent-encode", ex.Message, StringComparison.Ordinal);
+        Assert.Equal(
+            "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
+            ex.Message
+        );
         Assert.Empty(client.CapturedHeaders);
     }
 
@@ -1449,7 +1452,7 @@ public class PetApiTest
 
         try
         {
-            await api.AddPetTreatmentAsync(1L, new PetTreatment(pet));
+            await api.GetPetByIdAsync(1L);
         }
         catch (OpenAPIException)
         {

@@ -154,12 +154,12 @@ public class ApiException: {{rootErrorClassName}}, LocalizedError, @unchecked Se
         return out
     }
 
-    /// The configured headers with every credential-bearing value shown as `***`.
+    /// The configured headers with every credential-bearing value shown as `{{secretPlaceholder}}`.
     static func maskingSecrets(_ headers: [String: String]) -> [String: Any] {
         return maskingSecrets(ResponseHeaders(lines: headers.mapValues { [$0] }))
     }
 
-    /// The headers with every credential-bearing value shown as `***`:
+    /// The headers with every credential-bearing value shown as `{{secretPlaceholder}}`:
     /// authorization, cookie and challenge headers and any name containing
     /// `key`, `token` or `secret`.
     static func maskingSecrets(_ headers: ResponseHeaders) -> [String: Any] {

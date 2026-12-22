@@ -1015,7 +1015,10 @@ void main() {
         await expectLater(
           api.addPet(Pet(name: 'Fido', photoUrls: <String>{}),
               const AddPetOptions()),
-          throwsA(allOf(isA<ArgumentError>(), isNot(isA<OpenAPIException>()))),
+          throwsA(allOf(
+              isA<ArgumentError>().having((e) => e.message, 'message',
+                  "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"),
+              isNot(isA<{{rootErrorClassName}}>()))),
         );
         expect(requests, equals(0));
       } finally {
@@ -4128,6 +4131,12 @@ void main() {
         contentType: 'multipart/form-data',
       );
       expect(client.capturedBody, contains('Content-Type: application/octet-stream'));
+      expect(mediaTypeForFilename('table.csv'), equals('text/csv'));
+      expect(mediaTypeForFilename('clip.MP4'), equals('video/mp4'));
+      expect(mediaTypeForFilename('page.html'), equals('text/html'));
+      expect(mediaTypeForFilename('app.js'), equals('text/javascript'));
+      expect(mediaTypeForFilename('png'), equals('application/octet-stream'));
+      expect(mediaTypeForFilename('data.zzzunknownext'), equals('application/octet-stream'));
     });
 
     test('a model sent as a multipart part uses its wire property names and the SDK date format', tags: ['serialization121'], () async {
@@ -6562,6 +6571,14 @@ void main() {
         expect(capturedUrl, isNot(contains('colors')), reason: capturedUrl);
         expect(capturedUrl, isNot(contains('sizes')), reason: capturedUrl);
         expect(capturedUrl, isNot(contains('revision')), reason: capturedUrl);
+
+        final wire = _CapturingApiClient();
+        await _RecordingApi(wire).invokeApi(
+          method: 'GET',
+          path: '/test/echo',
+          queryParams: {'unset': null, 'tags': <String>[], 'q': ''},
+        );
+        expect(wire.capturedUrl.toString(), endsWith('/test/echo?q='));
       } finally {
         await server.close();
       }

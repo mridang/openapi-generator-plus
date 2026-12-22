@@ -131,7 +131,7 @@ describe 'scheme authenticators' do
     end
     _(emitted).must_include 'X-API-Key'
     _(emitted).must_include 'X-Internal-Key'
-    _(emitted).must_include 'X-Legacy-Key'
+    _(emitted).must_include 'X-Legacy\'n&Key'
   end
 
   # bhv: authbearer006

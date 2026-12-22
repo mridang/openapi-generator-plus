@@ -148,8 +148,9 @@ public final class GeneratedReferenceChecker {
     private void checkRust() {
         for (final String file : filesEnding(".rs")) {
             final String stem = baseName(file);
+            // Every file directly in tests/ is the root of its own crate, like lib.rs.
             final String moduleDir =
-                    stem.equals("lib") || stem.equals("main") || stem.equals("mod")
+                    stem.equals("lib") || stem.equals("main") || stem.equals("mod") || dirOf(file).equals("tests")
                             ? dirOf(file)
                             : join(dirOf(file), stem);
             for (final String module : captures(RUST_MOD, file)) {

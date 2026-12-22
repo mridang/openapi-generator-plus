@@ -89,7 +89,7 @@ class NativeValues {
             ? parseProtobufDuration(json['wait'] as String)
             : null,
         since: json['since'] != null
-            ? DateTime.parse(json['since'] as String)
+            ? parseDate(json['since'] as String)
             : null,
         host: json['host'] as String?,
         contact: json['contact'] as String?,

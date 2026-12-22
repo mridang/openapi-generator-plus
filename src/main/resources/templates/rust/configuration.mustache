@@ -47,7 +47,7 @@ pub struct Configuration {
 
 impl std::fmt::Debug for Configuration {
     /// Renders the base URL and default headers, masking the value of any
-    /// credential-bearing header as `***`.
+    /// credential-bearing header as `{{secretPlaceholder}}`.
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Configuration")
             .field("base_url", &self.base_url)

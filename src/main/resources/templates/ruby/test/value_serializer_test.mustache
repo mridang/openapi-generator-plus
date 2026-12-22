@@ -689,6 +689,9 @@ describe {{moduleName}}::ValueSerializer do
       _({{moduleName}}::ValueSerializer.serialize_styled('id', '.hidden', :path, 'string', nil, 'simple', false)).must_equal('.hidden')
       _({{moduleName}}::ValueSerializer.serialize_styled('id', '..', :path, 'string', nil, 'label', false)).must_equal('...')
       _({{moduleName}}::ValueSerializer.serialize_styled('id', '..', :path, 'string', nil, 'matrix', false)).must_equal(';id=..')
+      _({{moduleName}}::ValueSerializer.serialize_styled('id', '.', :path, 'string', nil, 'matrix', false)).must_equal(';id=.')
+      err = _(-> { {{moduleName}}::ValueSerializer.serialize_styled('id', '.', :path, 'string', nil, 'label', false) }).must_raise ArgumentError
+      _(err.message).must_equal "Path parameter 'id' must not be '.' or '..'"
     end
 
     # bhv: serializationparam073
@@ -792,7 +795,7 @@ describe {{moduleName}}::ValueSerializer do
         err = _(-> {
           {{moduleName}}::ValueSerializer.cookie_pairs('region', value, explode)
         }).must_raise ArgumentError
-        _(err.message).must_equal "Cookie value for 'region' contains characters forbidden by RFC 6265"
+        _(err.message).must_equal "Cookie value for 'region' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
       end
     end
 
@@ -962,10 +965,12 @@ describe {{moduleName}}::ValueSerializer do
     # bhv: serialization016
     it 'an object valued parameter in a delimited style alternates keys and values joined by the delimiter' do
       fields = { 'breed' => 'lab', 'min_age' => 3 }
-      space = {{moduleName}}::ValueSerializer.serialize_styled('c', fields, :query, 'Criteria', nil, 'spaceDelimited', false)
-      pipe = {{moduleName}}::ValueSerializer.serialize_styled('c', fields, :query, 'Criteria', nil, 'pipeDelimited', false)
-      _(space).must_equal('breed lab min_age 3')
-      _(pipe).must_equal('breed|lab|min_age|3')
+      [false, true].each do |explode|
+        space = {{moduleName}}::ValueSerializer.serialize_styled('c', fields, :query, 'Criteria', nil, 'spaceDelimited', explode)
+        pipe = {{moduleName}}::ValueSerializer.serialize_styled('c', fields, :query, 'Criteria', nil, 'pipeDelimited', explode)
+        _(space).must_equal('breed lab min_age 3')
+        _(pipe).must_equal('breed|lab|min_age|3')
+      end
     end
 
     # bhv: serializationparam082
@@ -974,6 +979,10 @@ describe {{moduleName}}::ValueSerializer do
         'X-Criteria', object_model, :header, 'Criteria', nil, 'simple', false
       )
       _(result).must_equal('breed,lab,min_age,3')
+      %i[header path].each do |location|
+        exploded = {{moduleName}}::ValueSerializer.serialize_styled('X-Criteria', object_model, location, 'Criteria', nil, 'simple', true)
+        _(exploded).must_equal('breed=lab,min_age=3')
+      end
     end
   end
 
@@ -998,6 +1007,7 @@ describe {{moduleName}}::ValueSerializer do
   # bhv: misc250
   it 'array items containing a comma keep the literal comma across path styles' do
     _({{moduleName}}::ValueSerializer.serialize_styled('list', ['a,b', 'c'], :path, 'array', nil, 'simple', false)).must_equal('a,b,c')
+    _({{moduleName}}::ValueSerializer.serialize_styled('list', ['a,b', 'c'], :path, 'array', nil, 'label', false)).must_equal('.a,b,c')
   end
 
   # bhv: misc253

@@ -38,7 +38,7 @@ import (
 	"{{packageName}}/pkg/auth"
 )
 
-func newClient() (*{{packageName}}.Client, error) {
+func newClient() (*{{packageName}}.{{clientClassName}}, error) {
 	authenticator, err := auth.NewBearerAuthenticator("https://api.example.com", "your-token")
 	if err != nil {
 		return nil, err
@@ -56,7 +56,7 @@ import (
 	"{{packageName}}/pkg/auth"
 )
 
-func newClient() (*{{packageName}}.Client, error) {
+func newClient() (*{{packageName}}.{{clientClassName}}, error) {
 	authenticator, err := auth.NewBasicAuthenticator("https://api.example.com", "username", "password")
 	if err != nil {
 		return nil, err
@@ -75,7 +75,7 @@ import (
 	"{{packageName}}/pkg/auth"
 )
 
-func newClient() (*{{packageName}}.Client, error) {
+func newClient() (*{{packageName}}.{{clientClassName}}, error) {
 	authenticator, err := auth.NewApiKeyAuthenticator("https://api.example.com", "key-name", "key-value", auth.ApiKeyLocationHeader)
 	if err != nil {
 		return nil, err
@@ -94,7 +94,7 @@ import (
 	"{{packageName}}/pkg/auth/oauth"
 )
 
-func newClient() *{{packageName}}.Client {
+func newClient() *{{packageName}}.{{clientClassName}} {
 	authenticator := oauth.NewOAuth2ClientCredentialsAuthenticator(
 		"https://api.example.com", "client-id", "client-secret", "https://auth.example.com/token", nil)
 	return {{packageName}}.New{{clientClassName}}(authenticator, nil)
@@ -111,7 +111,7 @@ import (
 	"{{packageName}}/pkg/auth/oauth"
 )
 
-func newClient() *{{packageName}}.Client {
+func newClient() *{{packageName}}.{{clientClassName}} {
 	authenticator := oauth.NewOAuth2AuthorizationCodeAuthenticator(
 		"https://api.example.com", "client-id", "client-secret",
 		"https://auth.example.com/authorize", "https://auth.example.com/token",
@@ -130,7 +130,7 @@ import (
 	"{{packageName}}/pkg/auth/oauth"
 )
 
-func newClient() *{{packageName}}.Client {
+func newClient() *{{packageName}}.{{clientClassName}} {
 	authenticator := oauth.NewOAuth2PasswordAuthenticator(
 		"https://api.example.com", "client-id", "client-secret",
 		"https://auth.example.com/token", "username", "password", nil, "")
@@ -150,7 +150,7 @@ import (
 	"{{packageName}}/pkg/auth/oauth"
 )
 
-func newClient() (*{{packageName}}.Client, error) {
+func newClient() (*{{packageName}}.{{clientClassName}}, error) {
 	authenticator := oauth.NewOAuth2ImplicitAuthenticator(
 		"https://api.example.com", "client-id", "https://auth.example.com/authorize", nil)
 	if err := authenticator.SetAccessToken("your-access-token"); err != nil {
@@ -170,7 +170,7 @@ import (
 	"{{packageName}}/pkg/auth/oauth"
 )
 
-func newClient() *{{packageName}}.Client {
+func newClient() *{{packageName}}.{{clientClassName}} {
 	authenticator := oauth.NewOpenIdConnectAuthenticator(
 		"https://api.example.com", "https://auth.example.com/.well-known/openid-configuration",
 		"client-id", "client-secret", "https://app.example.com/callback", nil)
@@ -249,7 +249,7 @@ If the OpenAPI spec defines multiple servers, the generated package exposes each
 ```go file
 import "{{packageName}}/pkg"
 
-func newClient() (*{{packageName}}.Client, error) {
+func newClient() (*{{packageName}}.{{clientClassName}}, error) {
 	url, err := {{packageName}}.Server0.URL(nil)
 	if err != nil {
 		return nil, err
@@ -276,7 +276,7 @@ func (fakeAuth) AuthHeaders() map[string]string {
 func (fakeAuth) QueryParams() map[string]string  { return nil }
 func (fakeAuth) CookieParams() map[string]string { return nil }
 
-func newClient() *{{packageName}}.Client {
+func newClient() *{{packageName}}.{{clientClassName}} {
 	return {{packageName}}.New{{clientClassName}}(fakeAuth{}, nil)
 }
 ```
@@ -332,10 +332,10 @@ import (
 {{/firstOperations}}
 )
 
-func {{#firstOperations}}{{vendorExtensions.decided.opLocalName}}OrReport(ctx context.Context, client *{{packageName}}.Client{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{{typeText}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}){{/firstOperations}} {
+func {{#firstOperations}}{{vendorExtensions.decided.opLocalName}}OrReport(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{{typeText}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}){{/firstOperations}} {
 	{{#firstOperations}}{{{vendorExtensions.go.resultDiscard}}}{{/firstOperations}}err := client.{{baseName}}.{{#firstOperations}}{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}}){{/firstOperations}}
 	var notFound *{{packageName}}.NotFoundException
-	var clientErr *{{packageName}}.ClientException
+	var clientErr *{{packageName}}.{{clientClassName}}Exception
 	var serverErr *{{packageName}}.ServerException
 	var apiErr *{{packageName}}.ApiException
 	var root {{packageName}}.{{rootErrorClassName}}
@@ -361,7 +361,7 @@ func {{#firstOperations}}{{vendorExtensions.decided.opLocalName}}OrReport(ctx co
 ```go file
 import "{{packageName}}/pkg"
 
-func newClient(authenticator {{packageName}}.Authenticator) (*{{packageName}}.Client, error) {
+func newClient(authenticator {{packageName}}.Authenticator) (*{{packageName}}.{{clientClassName}}, error) {
 	timeout := 5000
 	transport, err := {{packageName}}.NewTransportOptionsBuilder().
 		Proxy("http://proxy:3128").
@@ -555,7 +555,7 @@ A list that is followed by a `Link` header (`rel="next"`, RFC 8288) takes the ne
 
 A list whose page body carries the next URL in a property (a next URL list) is followed in the same way as a `Link` list: the URL is taken from the body of each response, a next URL that leaves the scheme, host or port of the client is refused with `PaginationException`, nothing is sent to it, and such a method cannot resume from a saved position.
 
-The generator finds a paged operation by its names and shape. The operation must be a GET with one JSON 2xx response, and it must match exactly one of these styles. A token cursor is one query parameter among `cursor`, `after`, `page_token`, `next_token`, `continuation_token` and `marker`, paired with a next-cursor property among `next_cursor`, `next_page_token`, `next_token`, `next_marker`, `next_continuation_token`, `continuation_token` and `next` of the same type. An id cursor is one query parameter among `starting_after`, `after_id` and `after`, paired with a boolean `has_more` and a string `last_id` or `next_cursor` property. A `Link` list has a `Link` header declared on the response. An offset list has an `offset` query parameter with a `limit`, and a page-number list has a `page` query parameter with one of `per_page`, `page_size`, `size` or `limit`. A next URL list has no cursor parameter and a string property with `format: uri` or `uri-reference`, or one named `next_url`, `next_uri`, `nextlink` or `next_link`, that is optional or nullable. An operation that matches more than one style is ambiguous, and one that is streamed is never paged; either keeps only its plain method, and the generation log names it and says why. The `x-fern-pagination` and `x-speakeasy-pagination` (cursor type) extensions are read as hints. The generator option `paginationOverrides` (a JSON object that maps an operation id to `none` or to `{style, requestParam, responseProperty, itemsProperty, hasMoreProperty}`, where the style is `token`, `link`, `id`, `offset`, `page` or `body`) wins over a hint and over inference, and `pagination=off` switches the feature off.
+{{{decided.clientPagingDetection}}}
 
 Pagination covers the token cursor, id cursor, offset, page number, `Link` header and next URL in the body styles. The override option and the vendor hints are as described in the readme.
 
@@ -601,7 +601,7 @@ import (
 {{/firstOperations}}
 )
 
-func {{#firstOperations}}{{vendorExtensions.decided.opLocalName}}WithCancel(client *{{packageName}}.Client{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{{typeText}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}){{/firstOperations}} {
+func {{#firstOperations}}{{vendorExtensions.decided.opLocalName}}WithCancel(client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{{typeText}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}){{/firstOperations}} {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go func() {

@@ -46,6 +46,7 @@ describe 'SKILLS' do
     _(section).must_include '### Retries'
     _(section).must_include 'max_retries(0)'
     _(section).must_include '`Retry-After`'
+    ['`offset`', '`page`', '`has_more`', '`next_url`'].each { |name| _(skills).must_include name }
   end
 
   # bhv: langruby083

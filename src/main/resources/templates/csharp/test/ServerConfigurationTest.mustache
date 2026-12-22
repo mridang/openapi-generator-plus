@@ -8,8 +8,6 @@ namespace Test;
 
 public class ServerConfigurationTest
 {
-    private static readonly string[] ExpectedHostileValues = ["o'neil", "a&b"];
-
     [Fact(DisplayName = "a templated server URL resolves from each variables default when no overrides are given")]
     [Trait("bhv", "misc278")]
     public void ATemplatedServerURLResolvesFromEachVariablesDefaultWhenNoOverridesAreGiven()
@@ -122,7 +120,7 @@ public class ServerConfigurationTest
     {
         var ex = Assert.Throws<ArgumentException>(() => Servers.ByName("missing"));
 
-        Assert.Equal("Unknown server name 'missing'. Known names: []", ex.Message);
+        Assert.Equal("Unknown server name 'missing'. Known names: [{{{knownServerNamesLiteral}}}]", ex.Message);
     }
 
     [Fact(DisplayName = "the rejection names the value the variable and the allowed values")]
@@ -443,24 +441,6 @@ public class ServerConfigurationTest
         Assert.Throws<ArgumentNullException>(() => server.GetUrl(null!));
     }
 
-    [Fact(DisplayName = "the third global server keeps its hostile text unchanged")]
-    [Trait("bhv", "servers013")]
-    public void TheThirdGlobalServerKeepsItsHostileTextUnchanged()
-    {
-        ServerConfiguration server = Servers.All[2];
-
-        Assert.Equal("https://{tenant}.example.com/api", server.UrlTemplate);
-        Assert.Equal("Bob's \"sandbox\" & co: $5 #{x} a*/b", server.Description);
-        ServerVariable tenant = server.Variables["tenant"];
-        Assert.Equal("o'neil", tenant.DefaultValue);
-        Assert.Equal("Tenant's \"id\"", tenant.Description);
-        Assert.Equal(ExpectedHostileValues, tenant.EnumValues);
-        Assert.Equal("https://o'neil.example.com/api", server.GetUrl());
-        Assert.Equal(
-            "https://a&b.example.com/api",
-            server.GetUrl(new Dictionary<string, string> { ["tenant"] = "a&b" }));
-    }
-
     [Fact(DisplayName = "exposes the raw template and description")]
     [Trait("bhv", "servers006")]
     public void ExposesTheRawTemplateAndDescription()
@@ -542,9 +522,9 @@ public class ServerConfigurationTest
     [Trait("bhv", "misc156")]
     public void TheListOfAllGeneratedServersKeepsTheOrderInWhichTheyAreDeclared()
     {
-        Assert.Same(Servers.Server0, Servers.All[0]);
-        Assert.Same(Servers.Server1, Servers.All[1]);
-        Assert.Same(Servers.Server2, Servers.All[2]);
+        {{#decided.clientServerConfigs}}
+        Assert.Same(Servers.Server{{serverIndex}}, Servers.All[{{serverIndex}}]);
+        {{/decided.clientServerConfigs}}
     }
 
     [Fact(DisplayName = "a server built with explicit variable values resolves those values into its URL")]

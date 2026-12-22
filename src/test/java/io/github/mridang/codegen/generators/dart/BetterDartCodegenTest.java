@@ -1134,7 +1134,7 @@ class BetterDartCodegenTest {
           p.isLong = true;
         })).isEqualTo("(Object? e) => T.fromJson(e as int)");
     assertThat(decoderOf(p -> p.isDateTime = true)).isEqualTo("(Object? e) => parseDateTime(e as String)");
-    assertThat(decoderOf(p -> p.isDate = true)).isEqualTo("(Object? e) => DateTime.parse(e as String)");
+    assertThat(decoderOf(p -> p.isDate = true)).isEqualTo("(Object? e) => parseDate(e as String)");
     assertThat(decoderOf(p -> p.isUuid = true)).isEqualTo("(Object? e) => UuidValue.fromString(e as String)");
     assertThat(decoderOf(p -> p.vendorExtensions.put("isDuration", true)))
         .isEqualTo("(Object? e) => parseProtobufDuration(e as String)");
@@ -1146,7 +1146,7 @@ class BetterDartCodegenTest {
           p.isArray = true;
           p.items = new CodegenProperty();
           p.items.isDate = true;
-        })).isEqualTo("(Object? e) => deserializeArray(e, (Object? e) => DateTime.parse(e as String))");
+        })).isEqualTo("(Object? e) => deserializeArray(e, (Object? e) => parseDate(e as String))");
     assertThat(decoderOf(p -> {
           p.isMap = true;
           p.items = new CodegenProperty();
@@ -1241,8 +1241,8 @@ class BetterDartCodegenTest {
     assertThat(BetterDartCodegen.importGroups(
             List.of(List.of(), List.of("import 'a';", "import 'b';"), List.of("import 'c';"))))
         .containsExactly(
-            Map.of("separator", "", "lines", List.of("import 'a';\n", "import 'b';")),
-            Map.of("separator", "\n\n", "lines", List.of("import 'c';")));
+            Map.of("spaced", List.of(), "lines", List.of("import 'a';", "import 'b';")),
+            Map.of("spaced", List.of(true), "lines", List.of("import 'c';")));
   }
 
   @Test

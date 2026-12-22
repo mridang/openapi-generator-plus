@@ -232,7 +232,7 @@ public final class DartSupportViews {
                 continue;
             }
             final Map<String, Object> row = new HashMap<>();
-            for (final String key : List.of("classname", "classFilename", "clientPropertyName")) {
+            for (final String key : List.of("classname", "apiInterfaceName", "classFilename", "clientPropertyName")) {
                 final Object own = map(operations).get(key);
                 row.put(key, text(own == null ? api.get(key) : own));
             }

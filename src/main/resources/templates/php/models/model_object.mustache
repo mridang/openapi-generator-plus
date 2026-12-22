@@ -282,7 +282,7 @@ class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} implements \Ds\Hasha
     /**
      * The string form names the class and lists each property with its contents (lists, maps and
      * byte fields included), so interpolating a model shows what it holds. A password property is
-     * shown as *** and never printed, matching __debugInfo().
+     * shown as {{secretPlaceholder}} and never printed, matching __debugInfo().
      */
     public function __toString(): string
     {

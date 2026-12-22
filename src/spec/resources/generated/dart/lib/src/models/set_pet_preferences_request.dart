@@ -75,7 +75,7 @@ class SetPetPreferencesRequest {
             : null,
         note: json['note'] as String?,
         renewalDate: json['renewalDate'] != null
-            ? DateTime.parse(json['renewalDate'] as String)
+            ? parseDate(json['renewalDate'] as String)
             : null,
         reminder: json['reminder'] != null
             ? parseDateTime(json['reminder'] as String)

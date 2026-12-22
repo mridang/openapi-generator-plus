@@ -256,7 +256,7 @@ Where: `value_serializer.mustache`, `object_serializer.mustache`.
 Test: `test/value_serializer_test.mustache`.
 
 ### Path parameter dot segments (D48)
-Rule: a path parameter of exactly `.` or `..` is rejected before dispatch with `ConfigurationException::InvalidArgument("Path parameter '<name>' must not be '.' or '..'")`; the guard is skipped for uuid parameters (which also removed an `is_empty`-on-`Uuid` compile error). An empty required path parameter is an `Err`, never a panic.
+Rule: a path segment written as exactly `.` or `..` (`.` and `..` in simple style, `.` in label style, never a matrix value) is rejected before dispatch by `value_serializer::reject_dot_segment` with `ConfigurationException::InvalidArgument("Path parameter '<name>' must not be '.' or '..'")`; the guard is skipped for uuid parameters (which also removed an `is_empty`-on-`Uuid` compile error). An empty required path parameter is an `Err`, never a panic.
 Why: dot segments are normalised away by URL parsing and change the route.
 Where: `api/api.mustache`, `value_serializer.mustache`.
 Test: `test/api/pet_api_test.mustache`.
@@ -328,7 +328,7 @@ Where: `BetterRustCodegen.renderSchemeAuthenticator`.
 Test: `RustLintingSpec`, `RustBuildSpec`.
 
 ### The no-auth comment, deprecation markers, empty body message
-Rule: the "explicitly unauthenticated" comment is emitted only when `vendorExtensions.op.securityNone`; every public variant of a deprecated operation carries `#[deprecated]`; an empty body error reads `Expected a response body for <op> but received none`.
+Rule: the "explicitly unauthenticated" comment is emitted only when `vendorExtensions.op.securityNone`; every public variant of a deprecated operation carries `#[deprecated(note = "This operation is deprecated.")]` after its whole doc block, and a deprecated option parameter carries `This parameter is deprecated.` on its field and its setter (#625); an empty body error reads `Expected a response body for <op> but received none`.
 Why: the comment contradicted inherited-auth operations; the wording is uniform in all twelve.
 Where: `api/api.mustache`, `base_api.mustache`.
 Test: the golden; `test/api/pet_api_test.mustache`.

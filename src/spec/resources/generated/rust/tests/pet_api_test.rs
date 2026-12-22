@@ -294,7 +294,7 @@ async fn delete_pet_cookie_param_with_a_character_outside_cookie_octet_fails_bef
         assert_eq!(
             err.downcast_ref::<ConfigurationException>(),
             Some(&ConfigurationException::InvalidArgument(
-                "Cookie value for 'api_key' contains characters forbidden by RFC 6265".to_string()
+                "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it".to_string()
             )),
             "cookie value {:?}",
             value
@@ -318,7 +318,7 @@ async fn delete_pet_cookie_param_with_crlf_fails_closed() {
         assert_eq!(
             err.downcast_ref::<ConfigurationException>(),
             Some(&ConfigurationException::InvalidArgument(
-                "Cookie value for 'api_key' contains characters forbidden by RFC 6265".to_string()
+                "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it".to_string()
             )),
             "cookie value {:?}",
             value
@@ -1902,7 +1902,7 @@ async fn get_pet_summary_refuses_an_empty_required_cookie_before_sending() {
     assert_eq!(
         forbidden.downcast_ref::<ConfigurationException>(),
         Some(&ConfigurationException::InvalidArgument(
-            "Cookie value for 'session' contains characters forbidden by RFC 6265".to_string()
+            "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it".to_string()
         ))
     );
 }
@@ -2449,17 +2449,17 @@ fn deprecated_operations_parameters_and_models_carry_the_deprecation_marker() {
     for operation in ["find_pets_by_status", "get_pet_by_id"] {
         assert!(
             api.contains(&format!(
-                "#[deprecated]pubasyncfn{}_with_http_info(",
+                "#[deprecated(note=\"Thisoperationisdeprecated.\")]pubasyncfn{}_with_http_info(",
                 operation
             )),
-            "{operation} must carry #[deprecated]"
+            "{operation} must carry #[deprecated(note = ...)]"
         );
     }
     let options = squash(include_str!(
         "../src/api/options/find_pets_by_status_options.rs"
     ));
     assert!(
-        options.contains("#[deprecated]pubstatus:"),
+        options.contains("#[deprecated(note=\"Thisparameterisdeprecated.\")]pubstatus:"),
         "the status option must be deprecated"
     );
     let tag = squash(include_str!("../src/models/tag.rs"));
@@ -2475,7 +2475,7 @@ fn deprecated_operations_parameters_and_models_carry_the_deprecation_marker() {
 }
 
 /* Returns true when the item declared at `signature` is preceded, through its
- * doc comments and other attributes, by `#[deprecated]`. */
+ * doc comments and other attributes, by `#[deprecated]` with its message. */
 fn is_marked_deprecated(source: &str, signature: &str) -> bool {
     let lines: Vec<&str> = source.lines().collect();
     let Some(at) = lines
@@ -2489,7 +2489,7 @@ fn is_marked_deprecated(source: &str, signature: &str) -> bool {
         .rev()
         .map(|line| line.trim())
         .take_while(|line| line.starts_with("///") || line.starts_with("#["))
-        .any(|line| line == "#[deprecated]")
+        .any(|line| line == "#[deprecated(note = \"This operation is deprecated.\")]")
 }
 
 /* Every variant of a deprecated operation (the plain call and the
@@ -2506,7 +2506,7 @@ fn deprecation_markers_sit_on_every_variant_of_a_deprecated_operation() {
     ] {
         assert!(
             is_marked_deprecated(source, signature),
-            "{signature} must carry #[deprecated]"
+            "{signature} must carry #[deprecated(note = ...)]"
         );
     }
 }

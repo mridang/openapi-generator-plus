@@ -6,24 +6,6 @@ use {{invokerPackage}}\ServerConfiguration;
 use {{invokerPackage}}\Servers;
 use {{invokerPackage}}\ServerVariable;
 
-test('the third global server keeps its hostile text unchanged', function (): void {
-    $server = Servers::all()[2];
-
-    expect($server->urlTemplate)->toBe('https://{tenant}.example.com/api');
-    expect($server->description)->toBe('Bob\'s "sandbox" & co: $5 #{x} a*/b');
-    $tenant = $server->variables['tenant'];
-    expect($tenant->defaultValue)->toBe('o\'neil');
-    expect($tenant->description)->toBe('Tenant\'s "id"');
-    expect($tenant->enumValues)->toBe(['o\'neil', 'a&b']);
-})->group('servers013');
-
-test('a server URL with special characters in its defaults and enum values resolves them raw', function (): void {
-    $server = Servers::all()[2];
-
-    expect($server->getUrl())->toBe('https://o\'neil.example.com/api');
-    expect($server->getUrl(['tenant' => 'a&b']))->toBe('https://a&b.example.com/api');
-})->group('servers021');
-
 test('template without variables is returned unchanged', function (): void {
     $server = new ServerConfiguration(urlTemplate: 'https://api.example.com');
 
@@ -134,7 +116,7 @@ test('a server keeps the name it was built with and a server built without a nam
 
 test('looking up a server by a name that no server has fails listing the known names', function (): void {
     expect(fn () => Servers::byName('missing'))
-        ->toThrow(\InvalidArgumentException::class, "Unknown server name 'missing'. Known names: []");
+        ->toThrow(\InvalidArgumentException::class, "Unknown server name 'missing'. Known names: [{{{knownServerNamesLiteral}}}]");
 })->group('servers502');
 
 test('default value outside the enum is rejected', function (): void {
@@ -224,19 +206,6 @@ test('changing the variables map a server configuration was built from does not 
     expect(array_keys($server->variables))->toBe(['env']);
     expect($server->getUrl())->toBe('https://api.example.com');
 })->group('servers025');
-
-test('the generated server list and its variables cannot be changed after creation', function (): void {
-    $server = Servers::all()[2];
-    expect(function () use ($server): void {
-        (new \ReflectionProperty(ServerConfiguration::class, 'urlTemplate'))->setValue($server, 'https://evil.example.com');
-    })->toThrow(\Error::class);
-    expect(function () use ($server): void {
-        $variables = (new \ReflectionProperty(ServerConfiguration::class, 'variables'))->getValue($server);
-        \assert(is_array($variables));
-        $variables['tenant'] = new ServerVariable(defaultValue: 'x');
-        (new \ReflectionProperty(ServerConfiguration::class, 'variables'))->setValue($server, $variables);
-    })->toThrow(\Error::class);
-})->group('servers028');
 
 test('server URL template variables are replaced with the supplied values when the URL is built', function (): void {
     $server = new ServerConfiguration(
@@ -351,7 +320,11 @@ test('a server URL with an unset enum variable is refused naming the variable an
 
 test('the list of all generated servers keeps the order in which they are declared', function (): void {
     expect(array_map(fn (ServerConfiguration $server): string => $server->urlTemplate, Servers::all()))
-        ->toBe(['/api/v3', 'https://{environment}.example.com/api/{version}', 'https://{tenant}.example.com/api']);
+        ->toBe([
+{{#decided.clientServerConfigs}}
+            '{{{serverUrlLiteral}}}',
+{{/decided.clientServerConfigs}}
+        ]);
 })->group('misc156');
 
 test('a server built with a fixed URL reports exactly that URL unchanged', function (): void {

@@ -130,6 +130,8 @@ loop pyExamples
 loop pyFields
 loop pyFile.groups
 loop pyFile.optionsImports
+loop pyAttributeSections
+loop pyAttributes
 loop pyFile.serverTypes
 loop pyFile.tagParents
 loop pyNullableTypes
@@ -139,7 +141,6 @@ loop queryParams
 loop requiredParams
 loop serverVariables
 loop variants
-loop vendorExtensions.decided.callExposedExtensions
 loop vendorExtensions.decided.callSignatureNoServer
 loop vendorExtensions.decided.callSignatureNoServerNoOptions
 loop vendorExtensions.op.errorSchemaResponses
@@ -285,11 +286,13 @@ template python/skills.mustache
 loop vendorExtensions.py.parents
 loop vendorExtensions.py.additionalTypes
 loop vendorExtensions.py.bodyNames
+loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template python/secret_string.mustache
 template python/test/test_secret_string.mustache
 loop vendorExtensions.py.orderedTable
+loop vendorExtensions.py.extensionLines
 loop vendorExtensions.decided.queryStrings
 loop forms
 loop reserved

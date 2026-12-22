@@ -211,7 +211,7 @@ class ConfigurationTest {
                 .toString();
 
         assertFalse(text.contains("c0nfig-value"));
-        assertTrue(text.contains("Authorization=***"));
+        assertTrue(text.contains("Authorization={{secretPlaceholder}}"));
         assertTrue(text.contains("X-Trace=trace-1"));
     }
 

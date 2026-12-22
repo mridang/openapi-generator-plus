@@ -19,11 +19,11 @@ export class ApiKeySchemeAuthenticator extends ApiKeyAuthenticator {
   constructor(host: string, apiKey?: string | SecretString) {
     super(
       host,
-      "X-Legacy-Key",
+      "X-Legacy'n&Key",
       resolveCredential(
         apiKey,
         "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY",
-        "API key for 'X-Legacy-Key'",
+        "API key for 'X-Legacy'n&Key'",
       ),
       ApiKeyLocation.HEADER,
     );

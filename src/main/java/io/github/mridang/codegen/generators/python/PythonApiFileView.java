@@ -78,10 +78,6 @@ public final class PythonApiFileView {
                             "pyEnums", OptionalBlock.when(OptionalBlock.isSet(variable.get("hasEnumValues"))));
                 }
                 variant.put("serverVariables", variables);
-                variant.put(
-                        "pyClassName",
-                        Objects.toString(type.get("serverTypeName"), "")
-                                + Objects.toString(variant.get("variantName"), ""));
                 variant.put("pyWithoutVariables", OptionalBlock.when(variables.isEmpty()));
                 variant.put("pyDescribed", OptionalBlock.when(OptionalBlock.isSet(variant.get("hasDescription"))));
                 variants.add(variant);

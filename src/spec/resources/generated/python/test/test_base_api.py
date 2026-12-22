@@ -18,7 +18,7 @@ import time
 from dataclasses import dataclass, field
 from email.utils import formatdate
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, Callable, Iterator, Optional, Union
+from typing import Any, Callable, Dict, Iterator, Optional, Union
 from urllib.parse import parse_qsl, urlsplit
 
 from urllib3._collections import HTTPHeaderDict
@@ -335,6 +335,29 @@ class TestExceptionDispatch:
         )
 
         assert "q=a%2Fb%3Ac" in client.captured_url
+
+    @pytest.mark.bhv("serialization014")
+    async def test_a_query_parameter_whose_value_is_empty_or_unset_produces_no_query_entry_at_all(
+        self,
+    ) -> None:
+        client = CapturingApiClient()
+        api = StubApi(
+            api_client=client, config=Configuration(base_url="http://localhost")
+        )
+        query: Dict[str, Any] = {"unset": None, "tags": [], "q": ""}
+
+        await api.call(
+            "GET",
+            "/test/echo",
+            query,
+            {},
+            None,
+            ["application/json"],
+            "application/json",
+            None,
+        )
+
+        assert client.captured_url == "http://localhost/test/echo?q="
 
     @pytest.mark.bhv("misc255")
     async def test_separate_query_parameters_encode_a_space_as_20(self) -> None:
@@ -1970,6 +1993,10 @@ class TestAuthInjection:
             )
 
         assert not isinstance(exc_info.value, ApiException)
+        assert str(exc_info.value) == (
+            "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; "
+            "percent-encode the value before passing it"
+        )
 
 
 class TestNoAuthSentinel:

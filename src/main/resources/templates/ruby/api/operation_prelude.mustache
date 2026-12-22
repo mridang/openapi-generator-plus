@@ -167,7 +167,7 @@
           # URL-encoding, mirroring the auth path.
           cookie_value = {{>api/operation_cookie_value}}
           unless cookie_value.match?(/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/)
-            raise ArgumentError, "Cookie value for '{{{vendorExtensions.wireLiteralDouble}}}' contains characters forbidden by RFC 6265"
+            raise ArgumentError, "Cookie value for '{{{vendorExtensions.wireLiteralDouble}}}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
           end
           cookie_parts << "{{{vendorExtensions.wireLiteralDouble}}}=#{cookie_value}"
 {{/vendorExtensions.rubyP.plainCookies}}

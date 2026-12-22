@@ -46,15 +46,21 @@ import Testing
     #expect(decoded == original)
   }
 
-  /* A tuple property must hold exactly its arity: a shorter or longer JSON array is refused. */
+  /* A tuple property must hold exactly its items, each of its type; the box that reads a tuple as a response
+     or a union variant holds to the same rule. */
   // bhv: serializationobject012
-  @Test(arguments: [
-    #"{"name":"Rex","photoUrls":[],"location":[1.5,2.25]}"#,
-    #"{"name":"Rex","photoUrls":[],"location":[1.5,2.25,"north","extra"]}"#,
-  ])
-  func testATuplePropertyWhoseArrayIsNotExactlyItsArityIsRefused(json: String) throws {
+  @Test(
+    "a tuple property with a missing or an extra or a mistyped item is refused",
+    arguments: [
+      #"[1.5,2.25]"#, #"[1.5,2.25,"north","extra"]"#, #"["a",2.25,"north"]"#,
+    ])
+  func testATuplePropertyWithAMissingOrAnExtraOrAMistypedItemIsRefused(location: String) throws {
+    let json = "{\"name\":\"Rex\",\"photoUrls\":[],\"location\":\(location)}"
     #expect(throws: (any Error).self) {
       try ObjectSerializer.decodeFromData(Data(json.utf8), as: Pet.self)
+    }
+    #expect(throws: (any Error).self) {
+      try JSONDecoder().decode(GeoPointTupleBox.self, from: Data(location.utf8))
     }
   }
 
@@ -659,16 +665,15 @@ import Testing
         == 1.2222222222222223)
   }
 
-  /* A duration finer than a nanosecond keeps every digit it can hold and cuts the rest off toward zero: it is
-     neither rounded up nor refused. */
+  /* The native Duration holds all nine fraction digits the wire form allows, so none is rounded or cut off. */
   // bhv: serializationobject404
   @Test(
     "a duration finer than the native type keeps every digit it can hold and truncates the rest")
   func testADurationFinerThanTheNativeTypeKeepsEveryDigitItCanHoldAndTruncatesTheRest() throws {
-    let value = try parseProtobufDuration("1.9999999999s")
+    let value = try parseProtobufDuration("1.999999999s")
     #expect(try formatProtobufDuration(value) == "1.999999999s")
     #expect(
-      try formatProtobufDuration(try parseProtobufDuration("-1.9999999999s")) == "-1.999999999s")
+      try formatProtobufDuration(try parseProtobufDuration("-1.999999999s")) == "-1.999999999s")
   }
 
   /* A malformed address fails decode with the serialization error. */
@@ -1764,7 +1769,9 @@ import Testing
     }
   }
 
-  @Test(arguments: ["2024-01-01T10:00:00Z", "2024-01-01T10:00:00+02:00", "2024-01-01"])
+  @Test(arguments: [
+    "2024-01-01T10:00:00Z", "2024-01-01T10:00:00+02:00", "2024-01-01T10:00:00.5-05:30",
+  ])
   // bhv: serializationobject064
   func testDeserializeTimeAsDateTimeImmutablePreservesTimePortion(text: String) {
     #expect(ObjectSerializer.parseDate(text) != nil)
@@ -1782,11 +1789,21 @@ import Testing
   /* Text that is not an RFC 3339 date-time is refused as a date-time value. */
   @Test(arguments: [
     "yesterday", "2024/01/01T10:00:00Z", "20240101T100000Z", "Mon, 01 Jan 2024 10:00:00 GMT",
+    "2024-01-01T10:00:00", "2024-01-02", "01/02/2024 10:00", "tomorrow",
+    "10:00", "1700000000", "2024-02-30T03:04:05Z", "2024-01-02T24:00:00Z",
+    "2016-12-31T23:59:60Z", "2024-01-02T03:04Z", "2024-01-02T03:04:05+0100",
+    "2024-01-02T03:04:05+01",
+    "2024-01-02T03:04:05+25:00", "2024-01-02 03:04:05Z", "2024-01-02T03:04:05,123Z",
+    "-2024-01-02T03:04:05Z",
+    " 2024-01-02T03:04:05Z", "2024-01-02T03:04:05Z\\n",
   ])
   // bhv: serializationobject011
   func testADateTimeThatIsNotRFC3339IsRejected(text: String) {
     #expect(throws: SerializationException.self) {
       _ = try ObjectSerializer.deserialize("{\"shipDate\":\"\(text)\"}", as: Order.self)
+    }
+    #expect(throws: SerializationException.self) {
+      _ = try ObjectSerializer.deserialize("{\"stamps\":[\"\(text)\"]}", as: Defaults.self)
     }
   }
 
@@ -3715,6 +3732,61 @@ import Testing
     }
   }
 
+  @Test(arguments: [
+    "2024-02-30", "2024-1-5", "2024-01-15T10:00:00Z", "20240115",
+    "monday", "15", "-2024-01-15", "2024-01-15\\n",
+  ])
+  // bhv: serializationobject401
+  func testADateValueThatIsNotAnExactYYYYMMDDCalendarDayIsRejected(text: String) {
+    #expect(throws: SerializationException.self) {
+      _ = try ObjectSerializer.deserialize("{\"since\":\"\(text)\"}", as: NativeValues.self)
+    }
+    #expect(throws: SerializationException.self) {
+      _ = try ObjectSerializer.deserialize("{\"dates\":[\"\(text)\"]}", as: Defaults.self)
+    }
+  }
+
+  @Test(arguments: [
+    "10:30", "noon", "24:00:00", "10:30:60",
+    "10:30:00Z", "2024-01-15T10:30:00Z", "10:30:00,5", "10:30:00\\n",
+  ])
+  // bhv: serialization132
+  func testATimeValueThatIsNotAnExactHHMMSSTimeOfDayIsRejected(text: String) {
+    #expect(throws: SerializationException.self) {
+      _ = try ObjectSerializer.deserialize("{\"cutoff\":\"\(text)\"}", as: EdgeCases.self)
+    }
+  }
+
+  // bhv: serialization133
+  @Test("a trailing line feed is not accepted after a byte uuid duration or uri value")
+  func testATrailingLineFeedIsNotAcceptedAfterAByteUuidDurationOrUriValue() {
+    #expect(throws: SerializationException.self) {
+      _ = try ObjectSerializer.deserialize("{\"thumbnail\":\"AQID\\n\"}", as: PetPassport.self)
+    }
+    #expect(throws: SerializationException.self) {
+      _ = try ObjectSerializer.deserialize(
+        "{\"trackingId\":\"0d0c4d0e-3b1c-4a7e-9d5a-2f6f0c9b1a11\\n\"}", as: Order.self)
+    }
+    #expect(throws: SerializationException.self) {
+      _ = try ObjectSerializer.deserialize("{\"wait\":\"3s\\n\"}", as: NativeValues.self)
+    }
+    #expect(throws: SerializationException.self) {
+      _ = try ObjectSerializer.deserialize(
+        "{\"homepage\":\"https://example.com/a\\n\"}", as: NativeValues.self)
+    }
+  }
+
+  @Test(arguments: [
+    "1.2345678901s", "315576000000.000000001s", "-315576000000.000000001s",
+  ])
+  // bhv: serialization134
+  func testADurationWithATenthFractionDigitOrWithAFractionAtTheProtobufBoundIsRejected(text: String)
+  {
+    #expect(throws: SerializationException.self) {
+      _ = try ObjectSerializer.deserialize("{\"wait\":\"\(text)\"}", as: NativeValues.self)
+    }
+  }
+
   /* A date-time read from any RFC 3339 spelling gives the same instant. */
   // bhv: serialization039
   @Test("a date time is read from any RFC 3339 spelling to the same instant whatever its offset")
@@ -3724,6 +3796,19 @@ import Testing
     #expect(utc == offset)
     let fraction = try #require(ObjectSerializer.parseDate("2024-01-15T10:30:00.5Z"))
     #expect(fraction.timeIntervalSince(utc) == 0.5)
+    let whole = try #require(ObjectSerializer.parseDate("2024-01-02T03:04:05Z"))
+    for text in [
+      "2024-01-02T03:04:05Z", "2024-01-02t03:04:05z",
+      "2024-01-02T03:04:05-00:00", "2024-01-02T04:04:05+01:00",
+    ] {
+      #expect(ObjectSerializer.parseDate(text) == whole, "\(text)")
+    }
+    for text in [
+      "2024-01-02T03:04:05.5Z", "2024-01-02T03:04:05.500000000Z",
+      "2024-01-02T03:04:05.5000000001Z",
+    ] {
+      #expect(ObjectSerializer.parseDate(text)?.timeIntervalSince(whole) == 0.5, "\(text)")
+    }
   }
 
   /* A malformed duration string is refused with an error rather than decoded to a wrong value. */
@@ -4128,13 +4213,13 @@ import Testing
   // bhv: misc110
   @Test("a list of dates is refused with a type error when any element is not a calendar date")
   func testAListOfDatesIsRefusedWithATypeErrorWhenAnyElementIsNotACalendarDate() throws {
-    let dates = try #require(
+    let holder = try #require(
       try ObjectSerializer.deserialize(
-        Data("[\"2024-01-01\",\"2024-02-29\"]".utf8), as: [Date].self))
-    #expect(dates.count == 2)
+        "{\"dates\":[\"2024-01-01\",\"2024-02-29\"]}", as: Defaults.self))
+    #expect(holder.dates?.count == 2)
     #expect(throws: SerializationException.self) {
       _ = try ObjectSerializer.deserialize(
-        Data("[\"2024-01-01\",\"not-a-date\"]".utf8), as: [Date].self)
+        "{\"dates\":[\"2024-01-01\",\"not-a-date\"]}", as: Defaults.self)
     }
   }
 

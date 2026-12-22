@@ -70,6 +70,8 @@ public final class GetMemoResponseHeaders {
    *
    * <p>The labels of the memo.
    *
+   * <p>Example: ["C:\{@literal u}sers\Nina","*{@literal /}*"]
+   *
    * @return the value, or {@code null} when the response does not carry the header
    */
   @Nullable
@@ -165,7 +167,7 @@ public final class GetMemoResponseHeaders {
 
   private static OffsetDateTime parseOffsetDateTime(String name, String value) {
     try {
-      return OffsetDateTime.parse(value);
+      return com.example.petstore.ObjectSerializer.parseDateTime(value);
     } catch (DateTimeParseException e) {
       throw invalid(name, "date-time", value, e);
     }

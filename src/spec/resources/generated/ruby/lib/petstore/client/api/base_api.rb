@@ -526,7 +526,7 @@ module Petstore::Client
             name = k.to_s
             value = v.to_s
             raise ArgumentError, "Cookie name '#{name}' contains characters forbidden by RFC 6265" unless name.match?(/\A[A-Za-z0-9!#$%&'*+\-.^_`|~]+\z/)
-            raise ArgumentError, "Cookie value for '#{name}' contains characters forbidden by RFC 6265" unless value.match?(/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/)
+            raise ArgumentError, "Cookie value for '#{name}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it" unless value.match?(/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/)
 
             "#{name}=#{value}"
           end.join('; ')

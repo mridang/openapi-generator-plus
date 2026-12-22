@@ -439,6 +439,7 @@ loop operations
 loop urls
 loop streams
 loop calls
+loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template ruby/secret_string.mustache

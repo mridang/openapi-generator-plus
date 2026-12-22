@@ -320,48 +320,32 @@ public final class JavaFilesView {
                     && javaModelView.objectFlag() && !base;
             final List<Map<String, Object>> nested = new ArrayList<>();
             if (builder) {
-                nested.add(nestedClass("$Builder", REFLECTED_MEMBERS));
+                nested.add(nestedClass("$Builder", false));
             }
             if (tuple) {
-                nested.add(nestedClass("$" + model.vendorExtensions.get("serializerName"), REFLECTED_MEMBERS));
+                nested.add(nestedClass("$" + model.vendorExtensions.get("serializerName"), false));
             }
             if (tuple || union) {
-                nested.add(nestedClass("$" + model.vendorExtensions.get("deserializerName"), REFLECTED_MEMBERS));
+                nested.add(nestedClass("$" + model.vendorExtensions.get("deserializerName"), false));
             }
             for (final String name : decided instanceof DecidedModel decidedModel
                     ? decidedModel.declaredEnumNames() : List.<String>of()) {
-                nested.add(nestedClass("$" + name, REFLECTED_ENUM_MEMBERS));
+                nested.add(nestedClass("$" + name, true));
             }
             final Map<String, Object> row = new HashMap<>();
             row.put("classname", model.classname);
             row.put("nestedClasses", nested);
-            /* Every row is followed by a comma: the optional codec entries come last in the template. */
-            row.put("end", ",\n");
             out.add(row);
         }
         return out;
     }
 
-    /** The member flags of a class registered with its constructors and methods. */
-    private static final String REFLECTED_MEMBERS =
-            """
-                "allDeclaredConstructors": true,
-                "allDeclaredMethods": true,
-                "allPublicConstructors": true,
-                "allPublicMethods": true
-            """;
-
-    /** The member flags of an enum: its fields and methods. */
-    private static final String REFLECTED_ENUM_MEMBERS =
-            """
-                "allDeclaredFields": true,
-                "allDeclaredMethods": true,
-                "allPublicFields": true,
-                "allPublicMethods": true
-            """;
-
-    private static Map<String, Object> nestedClass(String suffix, String members) {
-        return Map.of("suffix", suffix, "members", members);
+    /**
+     * A class nested in a model. An enum is registered with its fields, any other class with its constructors;
+     * both with their methods.
+     */
+    private static Map<String, Object> nestedClass(String suffix, boolean enumeration) {
+        return Map.of("suffix", suffix, "members", enumeration ? "Fields" : "Constructors");
     }
 
     /** The models whose request bodies are checked, with the checks of each property. */

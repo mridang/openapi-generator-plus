@@ -94,9 +94,9 @@ class BasicAuthenticatorTest {
                 new BasicAuthenticator("https://api.example.com", "alice", "s3cret");
         String repr = auth.toString();
         assertFalse(repr.contains("s3cret"));
-        assertTrue(repr.contains("***"));
+        assertTrue(repr.contains("{{secretPlaceholder}}"));
         assertEquals(
-                "BasicAuthenticator(host=https://api.example.com, username=alice, password=***)",
+                "BasicAuthenticator(host=https://api.example.com, username=alice, password={{secretPlaceholder}})",
                 repr);
     }
 
@@ -106,7 +106,7 @@ class BasicAuthenticatorTest {
     void theRedactedReprShowsHostAndUsernameAndMasksThePassword() {
         String repr = new BasicAuthenticator("https://api.example.com", "alice", "s3cret").toString();
         assertEquals(
-                "BasicAuthenticator(host=https://api.example.com, username=alice, password=***)",
+                "BasicAuthenticator(host=https://api.example.com, username=alice, password={{secretPlaceholder}})",
                 repr);
     }
 
@@ -228,7 +228,7 @@ class BasicAuthenticatorTest {
         IllegalArgumentException quote = assertThrows(IllegalArgumentException.class,
                 () -> new DigestAuthenticator("https://api.example.com", "ali\"ce", secret));
         assertEquals("Digest username must not contain a double quote", quote.getMessage());
-        assertEquals("DigestAuthenticator(host=https://api.example.com, username=alice, password=***)",
+        assertEquals("DigestAuthenticator(host=https://api.example.com, username=alice, password={{secretPlaceholder}})",
                 new DigestAuthenticator("https://api.example.com", "alice", secret).toString());
     }
 {{/decided.clientWhen.hasDigestAuth}}

@@ -326,6 +326,16 @@ test('a per call max retries value overrides the client setting for that call', 
     expect(count($attempts))->toBe(3);
 })->group('misc229');
 
+test('a query parameter whose value is empty or unset produces no query entry at all', function (): void {
+    $client = new CapturingApiClient();
+    $api = new TestableApi($client, new Configuration('http://localhost'));
+    $query = ['unset' => null, 'tags' => [], 'q' => ''];
+
+    $api->call('GET', '/test/echo', $query, [], null, ['application/json'], null);
+
+    expect($client->capturedUrl)->toBe('http://localhost/test/echo?q=');
+})->group('serialization014');
+
 test('an operations query parameter is serialized when no authenticator is configured', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
@@ -448,7 +458,7 @@ test('an invalid auth cookie fails the call before any request is sent', functio
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(fn () => $api->call('GET', '/test/echo', [], [], null, ['application/json'], 'application/json', 'object', $auth))
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        ->toThrow(\InvalidArgumentException::class, "Cookie value for 'session' contains characters forbidden by RFC 6265");
+        ->toThrow(\InvalidArgumentException::class, "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it");
     expect($client->capturedUrl)->toBe('');
 })->group('authintegration019');
 
@@ -3197,6 +3207,8 @@ test('an auth cookie with a character RFC 6265 forbids raises an argument error 
         test()->fail('Expected exception not thrown');
     } catch (\InvalidArgumentException $e) {
         expect($e)->not->toBeInstanceOf(ApiException::class);
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        expect($e->getMessage())->toBe("Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it");
     }
 })->group('misc191');
 
@@ -4522,3 +4534,12 @@ test('null and absent values are not checked', function (): void {
     expect($error)->toBeNull();
     expect($sends)->toBe(1);
 })->group('models709');
+
+test('a form urlencoded body repeats the key for each array element keeping the pairs order', function (): void {
+    $client = new CapturingApiClient();
+    $api = new TestableApi($client, new Configuration('http://localhost'));
+
+    $api->call('POST', '/form', [], [], ['ids' => [1, 2]], ['application/json'], 'application/x-www-form-urlencoded');
+
+    expect($client->capturedBody)->toBe('ids=1&ids=2');
+})->group('serialization122');

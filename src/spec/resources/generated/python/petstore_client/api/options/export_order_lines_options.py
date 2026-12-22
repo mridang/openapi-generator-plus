@@ -16,7 +16,7 @@ from petstore_client.transport_options import _validated_call_headers
 
 @dataclass(frozen=True)
 class ExportOrderLinesOptions:
-    """Options for the export_order_lines operation.
+    r"""Options for the export_order_lines operation.
 
     Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a

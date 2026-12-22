@@ -706,7 +706,7 @@ void main() {
       final auth = _createAuthenticator();
       auth.setApiClient(client);
 
-      await expectLater(auth.exchangeCode('bad-code'), throwsA(isA<OpenAPIException>()));
+      await expectLater(auth.exchangeCode('bad-code'), throwsA(isA<{{rootErrorClassName}}>()));
       expect(() => auth.authHeaders(), throwsStateError);
     });
 

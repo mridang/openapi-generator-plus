@@ -641,11 +641,20 @@ class BaseApiTest {
     @DisplayName("an auth cookie with a character RFC 6265 forbids raises an argument error not an API error")
     fun anAuthCookieWithACharacterRFC6265ForbidsRaisesAnArgumentErrorNotAnAPIError() {
         val client = CapturingApiClient()
-        val auth = TestAuthenticator(emptyMap(), emptyMap(), mapOf("bad;name" to "value"))
-        val ex = assertThrows(IllegalArgumentException::class.java) {
-            runBlocking { TestableApiWithClient(client, "http://localhost").call("GET", "/test/echo", auth = auth) }
+        val refusals =
+            mapOf(
+                ("bad;name" to "value") to "Cookie name 'bad;name' contains characters forbidden by RFC 6265",
+                ("session" to "a;b") to
+                    "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
+            )
+        for ((cookie, message) in refusals) {
+            val auth = TestAuthenticator(emptyMap(), emptyMap(), mapOf(cookie))
+            val ex = assertThrows(IllegalArgumentException::class.java) {
+                runBlocking { TestableApiWithClient(client, "http://localhost").call("GET", "/test/echo", auth = auth) }
+            }
+            assertFalse(ex is ApiException, ex.message)
+            assertEquals(message, ex.message)
         }
-        assertFalse(ex is ApiException, ex.message)
     }
 
     @Test

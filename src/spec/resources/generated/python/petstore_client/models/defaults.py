@@ -10,7 +10,6 @@
 from __future__ import annotations
 
 import datetime
-from datetime import date
 from decimal import Decimal
 from enum import Enum
 from typing import Any, Callable, Dict, List, Optional
@@ -26,6 +25,7 @@ from pydantic import (
 
 from petstore_client._types import (
     ApiModel,
+    CalendarDate,
     Int32,
     Int64,
     JsonNumber,
@@ -86,13 +86,13 @@ class Defaults(ApiModel):
     limits: Optional[Dict[str, Int32]] = Field(
         default_factory=lambda: {"low": 1, "high": 9}, alias="limits"
     )
-    since: Optional[date] = Field(
+    since: Optional[CalendarDate] = Field(
         default_factory=lambda: datetime.date.fromisoformat("2024-01-02"), alias="since"
     )
     swatches: Optional[List[Swatch]] = Field(
         default_factory=lambda: [Swatch.RED, Swatch.BLUE], alias="swatches"
     )
-    dates: Optional[List[date]] = Field(
+    dates: Optional[List[CalendarDate]] = Field(
         default_factory=lambda: [
             datetime.date.fromisoformat("2024-01-02"),
             datetime.date.fromisoformat("2024-03-04"),

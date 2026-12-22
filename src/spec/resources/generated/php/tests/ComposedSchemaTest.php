@@ -13,6 +13,8 @@ use PetstoreClient\Models\PetTreatment;
 use PetstoreClient\Models\TreatmentRecord;
 use PetstoreClient\Models\PetWithOwner;
 use PetstoreClient\Models\SetPetAvatarThumbnailRequest;
+use PetstoreClient\Models\SlotChoice;
+use PetstoreClient\Models\TextChoice;
 use PetstoreClient\Models\Vehicle;
 use PetstoreClient\Models\Car;
 use PetstoreClient\Models\Boat;
@@ -139,6 +141,27 @@ test('any of no matching variant throws', function (): void {
     expect(fn () => PetTreatment::build($data))
         ->toThrow(\UnexpectedValueException::class);
 })->group('unions007');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a oneof with no discriminator decodes as the first declared variant that can read the payload', function (string $json, ?string $text): void {
+    $choice = ObjectSerializer::deserialize($json, SlotChoice::class);
+    \assert($choice instanceof SlotChoice);
+    $variant = $choice->getActualInstance();
+    expect($variant)->toBeInstanceOf(TextChoice::class);
+    \assert($variant instanceof TextChoice);
+    expect($variant->text)->toBe($text);
+})->with([
+    ['{"number":3}', null],
+    ['{"text":"a","later":1}', 'a'],
+    ['{"other":1}', null],
+])->group('unions050');
+
+test('a base64 string or an empty array is refused by a union with no byte variant', function (string $json): void {
+    expect(fn (): mixed => ObjectSerializer::deserialize($json, SlotChoice::class))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+    expect(fn (): mixed => ObjectSerializer::deserialize($json, PetTreatment::class))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+})->with(['"YWJj"', '[]'])->group('unions051');
 
 test('an any Of keeps all matching variants medication and surgery losslessly', function (): void {
     // anyOf matches one OR MORE schemas: a payload that co-satisfies BOTH

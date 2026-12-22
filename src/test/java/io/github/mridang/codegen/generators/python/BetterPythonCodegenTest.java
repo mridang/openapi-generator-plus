@@ -535,7 +535,7 @@ class BetterPythonCodegenTest {
 
         final int header = stamp.indexOf("class Stamp");
         assertTrue(stamp.substring(0, header).contains("\nimport uuid\n"), stamp);
-        assertTrue(stamp.substring(0, header).contains("\nfrom datetime import date\n"), stamp);
+        assertTrue(stamp.substring(0, header).contains("\nfrom openapi_client._types import CalendarDate\n"), stamp);
     }
 
     /** A uuid default is a UUID, so it matches the field's type. */

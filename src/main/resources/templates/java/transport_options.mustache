@@ -136,7 +136,7 @@ public final class TransportOptions {
 
     /**
      * Describe these options for a log. The proxy password and the value of every sensitive
-     * default header are replaced by {@code ***}, so the text never carries a credential.
+     * default header are replaced by {@code {{secretPlaceholder}}}, so the text never carries a credential.
      *
      * @return a masked description of the options
      */
@@ -544,7 +544,7 @@ public final class TransportOptions {
 
         /**
          * Render a proxy URL for an error message with any {@code user:password@}
-         * userinfo replaced by {@code ***@}, so credentials never reach a log.
+         * userinfo replaced by {@code {{secretPlaceholder}}@}, so credentials never reach a log.
          *
          * @param url the proxy URL as supplied
          * @return the URL with its userinfo masked

@@ -287,6 +287,17 @@ func TestBaseApi_AMultipartFilePartTakesItsContentTypeFromItsExtensionOrOctetStr
 	if got := mimeTypeForFilename("data.zzzunknownext"); got != "application/octet-stream" {
 		t.Errorf("expected application/octet-stream for an unknown extension, got %q", got)
 	}
+	for name, want := range map[string]string{
+		"table.csv": "text/csv",
+		"clip.MP4":  "video/mp4",
+		"page.html": "text/html",
+		"app.js":    "text/javascript",
+		"png":       "application/octet-stream",
+	} {
+		if got := mimeTypeForFilename(name); got != want {
+			t.Errorf("%s: expected %q, got %q", name, want, got)
+		}
+	}
 }
 
 // A model sent as a multipart part is serialized with its wire property names and the SDK's date-time format.

@@ -181,7 +181,7 @@ public class OAuth2ImplicitAuthenticatorTest
         auth.SetAccessToken("implicit-tok");
         string repr = auth.ToString();
         Assert.DoesNotContain("implicit-tok", repr, StringComparison.Ordinal);
-        Assert.Contains("***", repr, StringComparison.Ordinal);
+        Assert.Contains("{{secretPlaceholder}}", repr, StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "the redacted repr shows the non secret fields")]
@@ -195,7 +195,7 @@ public class OAuth2ImplicitAuthenticatorTest
         Assert.Equal(prefix + "null)", auth.ToString());
 
         auth.SetAccessToken("implicit-tok");
-        Assert.Equal(prefix + "***)", auth.ToString());
+        Assert.Equal(prefix + "{{secretPlaceholder}})", auth.ToString());
     }
 
     [Fact(DisplayName = "the implicit authorization URL percent encodes reserved punctuation and keeps tilde")]

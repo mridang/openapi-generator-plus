@@ -721,7 +721,7 @@ module Petstore::Client
           # Cookie request header. Pass the raw value through without
           # URL-encoding, mirroring the auth path.
           cookie_value = ::Petstore::Client::ValueSerializer.serialize_styled('api_key', options.api_key, :cookie, 'string', nil, 'form', true).to_s
-          raise ArgumentError, "Cookie value for 'api_key' contains characters forbidden by RFC 6265" unless cookie_value.match?(/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/)
+          raise ArgumentError, "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it" unless cookie_value.match?(/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/)
 
           cookie_parts << "api_key=#{cookie_value}"
         end
@@ -1148,6 +1148,7 @@ module Petstore::Client
       # @param pet_id [Integer] ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
       # Example for +pet_id+ — Small breed ID: 1
       # Example for +pet_id+ — Large breed ID: 42
+      # Example for +pet_id+ — Any id of a list kept in C:\users\Nina or under */*: 7
       # @param options [GetPetByIdOptions] per-call options: the optional timeout, headers and max_retries
       # @return [Pet]
       # @raise [ApiException] if fails to make API call
@@ -1681,7 +1682,7 @@ module Petstore::Client
           # Cookie request header. Pass the raw value through without
           # URL-encoding, mirroring the auth path.
           cookie_value = ::Petstore::Client::ValueSerializer.serialize_styled('session', options.session, :cookie, 'string', nil, 'form', true).to_s
-          raise ArgumentError, "Cookie value for 'session' contains characters forbidden by RFC 6265" unless cookie_value.match?(/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/)
+          raise ArgumentError, "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it" unless cookie_value.match?(/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/)
 
           cookie_parts << "session=#{cookie_value}"
         end

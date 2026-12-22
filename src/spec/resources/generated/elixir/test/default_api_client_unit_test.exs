@@ -1340,7 +1340,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   # sent in a custom header (e.g. X-API-Key) is stripped on the hop too.
   @tag bhv: "redirects011"
   test "api key header stripped on cross origin redirect" do
-    api_key_header_names = ["X-API-Key", "X-Internal-Key", "X-Legacy-Key"]
+    api_key_header_names = ["X-API-Key", "X-Internal-Key", "X-Legacy'n&Key"]
     api_key_header = List.first(api_key_header_names)
 
     {target_url, _} = start_header_capture_server()
@@ -3449,6 +3449,9 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     assert String.contains?(cd, "filename*=UTF-8''")
     assert String.contains?(cd, "%E6%97%A5%E6%9C%AC")
     assert String.contains?(cd, "filename=\"")
+
+    assert PetstoreClient.DefaultApiClient.build_content_disposition("file", "résumé+a&b.pdf") =~
+             "filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf"
   end
 
   @tag bhv: "serialization124"

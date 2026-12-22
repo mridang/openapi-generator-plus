@@ -186,7 +186,8 @@ pub struct FormatDefaults {
     #[serde(
         rename = "createdOn",
         default = "default_created_on",
-        skip_serializing_if = "Option::is_none"
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::object_serializer::naive_date::deserialize"
     )]
     pub created_on: Option<chrono::NaiveDate>,
     #[serde(

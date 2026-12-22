@@ -1200,8 +1200,9 @@ collection ktPropertyExamples
 collection ktRawEnums
 collection ktRawNestedEnums
 collection ktReadOnly
-collection ktStrictTyped
-collection ktStrictUntyped
+collection ktReadTyped
+collection ktReadUntyped
+collection ktByteBlocks
 collection ktStringEnums
 collection ktStringNestedEnums
 collection ktTestable
@@ -1692,6 +1693,8 @@ collection rustClient.manifestDescriptions
 # Lists the logicless python templates loop over, built by the python view classes.
 collection pyHeader.appNames
 collection pyHeader.descriptions
+collection pyAttributeSections
+collection pyAttributes
 collection pyDateTimes
 collection pyDeprecations
 collection pyDescribed
@@ -1714,6 +1717,7 @@ collection vendorExtensions.py.mediaRangePrefixes
 collection vendorExtensions.py.notes
 collection vendorExtensions.py.partHeaders
 collection vendorExtensions.py.produces
+collection vendorExtensions.py.extensionLines
 collection vendorExtensions.py.responseSummaries
 collection vendorExtensions.py.seeAlso
 collection vendorExtensions.py.successResponses
@@ -2074,6 +2078,9 @@ collection vendorExtensions.nodeView.closedOverBlocks
 collection vendorExtensions.nodeView.compositeBlocks
 collection vendorExtensions.nodeView.dateBlocks
 collection vendorExtensions.nodeView.dateItemBlocks
+collection vendorExtensions.nodeView.dateTimeItemBlocks
+collection vendorExtensions.nodeView.tupleRefs
+collection vendorExtensions.nodeView.tupleItemRefs
 collection vendorExtensions.nodeView.dateTimeBlocks
 collection vendorExtensions.nodeView.decimalNumberBlocks
 collection vendorExtensions.nodeView.decimalNumberNames
@@ -2519,6 +2526,7 @@ collection kotlinInfo.constraintParts
 collection partModels
 
 # Secret values (D288) and the one shared header rule: lists Java prepares.
+collection fileMediaTypes
 collection sensitiveHeaderNames
 collection sensitiveHeaderWords
 collection secretImports
@@ -2552,6 +2560,41 @@ collection hasBase64
 collection httpInfoCalled
 collection httpInfoCalls
 collection toJsonOverrides
+collection argument.decidedSlot.slotLines.optionsImport
+collection argument.decidedSlot.slotLines.pageOptions
+collection composerExtras
+collection decidedSlot.slotLines.baseOptionsLine
+collection decidedSlot.slotLines.cloneLine
+collection decidedSlot.slotLines.declare
+collection decidedSlot.slotLines.declareOptions
+collection decidedSlot.slotLines.declareServer
+collection decidedSlot.slotLines.exampleDeclare
+collection decidedSlot.slotLines.exampleDeclareOptions
+collection decidedSlot.slotLines.exampleDeclareServer
+collection decidedSlot.slotLines.forward
+collection decidedSlot.slotLines.forwardOptions
+collection decidedSlot.slotLines.forwardPage
+collection decidedSlot.slotLines.forwardServer
+collection decidedSlot.slotLines.optionsDoc
+collection decidedSlot.slotLines.optionsImport
+collection decidedSlot.slotLines.pageBase
+collection decidedSlot.slotLines.pageDoc
+collection decidedSlot.slotLines.pageOptionsDeclaration
+collection decidedSlot.slotLines.pageOptionsLine
+collection decidedSlot.slotLines.recordedOptions
+collection decidedSlot.slotLines.recordedPath
+collection fieldLines.markSetOnCopy
+collection fieldLines.markSetOnSet
+collection fieldLines.maskNullable
+collection fieldLines.maskPointer
+collection fieldLines.maskValue
+collection fieldLines.requireSet
+collection fieldLines.setFlag
+collection openKeyScopes
+collection spaced
+collection vendorExtensions.nodeView.openKeyScopes
+collection vendorExtensions.decided.paramLines.optionalGuard
+collection vendorExtensions.decided.paramLines.objectPairsNote
 collection vendorExtensions.cs.dispatches
 collection vendorExtensions.cs.trials
 collection vendorExtensions.javaModel.dispatches

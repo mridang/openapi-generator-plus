@@ -100,9 +100,9 @@ test('printing dumping or debugging an authenticator never reveals its secret', 
     $printR = print_r($auth, true);
 
     expect($varDump)->not->toContain('token=xyz');
-    expect($varDump)->toContain('***');
+    expect($varDump)->toContain('{{secretPlaceholder}}');
     expect($printR)->not->toContain('token=xyz');
-    expect($printR)->toContain('***');
+    expect($printR)->toContain('{{secretPlaceholder}}');
 })->group('auth033');
 
 test('a secret passed to an authenticator never appears in a stack trace error message or dump', function (): void {
@@ -128,7 +128,7 @@ test('the redacted repr shows the host and masks the token', function (): void {
     $printR = print_r($auth, true);
 
     expect($printR)->toContain('[host] => https://api.example.com');
-    expect($printR)->toContain('[token] => ***');
+    expect($printR)->toContain('[token] => {{secretPlaceholder}}');
 })->group('authbearer013');
 
 test('generated scheme wrapper emits a bearer header and masks the token', function (): void {
@@ -291,7 +291,7 @@ test('the bearer authenticator names itself with the token masked', function ():
         $wrappers++;
         $auth = (new \ReflectionClass($class))->newInstance('https://api.example.com', 'wrapper-token');
         expect(print_r($auth, true))->toContain(basename($file, '.php') . ' Object');
-        expect(print_r($auth, true))->toContain('***');
+        expect(print_r($auth, true))->toContain('{{secretPlaceholder}}');
     }
     expect($wrappers)->toBeGreaterThan(0);
 })->group('authbearer001');

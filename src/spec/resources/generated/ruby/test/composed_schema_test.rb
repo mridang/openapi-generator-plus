@@ -215,6 +215,24 @@ describe 'Composed Schema' do
       _(tracing).must_be_instance_of(Petstore::Client::Models::TracingConfiguration2)
     end
 
+    # bhv: unions050
+    it 'a oneof with no discriminator decodes as the first declared variant that can read the payload' do
+      { '{"number":3}' => nil, '{"text":"a","later":1}' => 'a', '{"other":1}' => nil }.each do |json, text|
+        choice = Petstore::Client::ObjectSerializer.deserialize(json, 'SlotChoice')
+
+        _(choice).must_be_instance_of(Petstore::Client::Models::TextChoice)
+        text.nil? ? _(choice.text).must_be_nil : _(choice.text).must_equal(text)
+      end
+    end
+
+    # bhv: unions051
+    it 'a base64 string or an empty array is refused by a union with no byte variant' do
+      ['"YWJj"', '[]'].product(%w[SlotChoice PetTreatment]).each do |json, union|
+        _ { Petstore::Client::ObjectSerializer.deserialize(json, union) }
+          .must_raise Petstore::Client::Errors::SerializationException
+      end
+    end
+
     # bhv: unions702
     it 'a discriminator mapping entry that names a schema outside the union is ignored' do
       _ { Petstore::Client::ObjectSerializer.deserialize('{"foodType":"medication","drugName":"Amoxicillin"}', 'PetFood') }

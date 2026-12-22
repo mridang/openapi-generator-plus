@@ -479,23 +479,6 @@ internal enum ValueSerializer {
     return (inner, false, part)
   }
 
-  /// Wraps a query value of an `allowEmptyValue` parameter so the query-string
-  /// builder sends an empty string as `key=` instead of leaving the key out.
-  struct AllowEmptyValue {
-    let value: Any
-  }
-
-  /// Wraps `value` in an ``AllowEmptyValue``; a nil value stays nil.
-  ///
-  /// - Parameter value: The serialized query value, possibly already wrapped.
-  /// - Returns: The value wrapped for the query builder, or nil.
-  static func allowEmptyQuery(_ value: Any?) -> Any? {
-    guard let value = value else {
-      return nil
-    }
-    return AllowEmptyValue(value: value)
-  }
-
   /// Rejects an empty path parameter.
   ///
   /// Path parameters are required components of the URL — accepting an
@@ -503,32 +486,39 @@ internal enum ValueSerializer {
   /// `/resource//details`, which most servers route to 404 instead of
   /// surfacing the bug at the call site.
   ///
-  /// A simple-style value of exactly `.` or `..` is rejected as well: RFC 3986
-  /// section 5.2.4 treats those segments as path navigation, so the request
-  /// would be routed to a different resource (matrix and label styles prefix
-  /// their value, so they can never form a dot segment).
-  ///
-  /// - Throws: ``ConfigurationException/invalidArgument(_:)`` when `value` is empty,
-  ///   or is `.` or `..` in the simple style.
+  /// - Throws: ``ConfigurationException/invalidArgument(_:)`` when `value` is empty.
   static func requirePathParam(
-    _ paramName: String, _ value: String, style: String = "simple", operation: String
+    _ paramName: String, _ value: String, operation: String
   ) throws {
     if value.isEmpty {
       throw ConfigurationException.invalidArgument(
         "Missing the required parameter '\(paramName)' when calling \(operation)"
       )
     }
-    if (style.isEmpty || style == "simple") && (value == "." || value == "..") {
+  }
+
+  /// The text of a styled path parameter.
+  ///
+  /// A written segment of exactly `.` or `..` is rejected: RFC 3986 section
+  /// 5.2.4 treats it as path navigation, so the request would be routed to a
+  /// different resource. The simple style can yield both and the label style
+  /// turns `.` into `..`, while the matrix style never yields one.
+  ///
+  /// - Throws: ``ConfigurationException/invalidArgument(_:)`` for a dot segment.
+  static func pathSegment(_ paramName: String, _ written: Any?) throws -> String {
+    let segment = "\(written ?? "")"
+    if segment == "." || segment == ".." {
       throw ConfigurationException.invalidArgument(
         "Path parameter '\(paramName)' must not be '.' or '..'")
     }
+    return segment
   }
 
   /// A `format: date` or `format: time` path parameter is DateComponents
   /// (D215); one with no field set is refused as missing, like an empty
   /// string.
   static func requirePathParam(
-    _ paramName: String, _ value: DateComponents, style: String = "simple", operation: String
+    _ paramName: String, _ value: DateComponents, operation: String
   ) throws {
     if value.isEmpty {
       throw ConfigurationException.invalidArgument(
@@ -540,16 +530,16 @@ internal enum ValueSerializer {
   /// A `format: uuid` path parameter is a `UUID`, which is never empty, so
   /// there is nothing to reject; the overload keeps the call sites uniform.
   static func requirePathParam(
-    _ paramName: String, _ value: UUID, style: String = "simple", operation: String
+    _ paramName: String, _ value: UUID, operation: String
   ) throws {}
 
   /// A decimal or duration path parameter is a value type, never empty.
   static func requirePathParam(
-    _ paramName: String, _ value: ExactDecimal, style: String = "simple", operation: String
+    _ paramName: String, _ value: ExactDecimal, operation: String
   ) throws {}
 
   static func requirePathParam(
-    _ paramName: String, _ value: Duration, style: String = "simple", operation: String
+    _ paramName: String, _ value: Duration, operation: String
   ) throws {}
 
   /// Serialize a value with OAS 3.0 parameter style formatting.
@@ -744,6 +734,7 @@ internal enum ValueSerializer {
   /// pipeDelimited style (OAS 3.0 section 4.8.12.4). Unexploded, the fields are
   /// alternating names and values joined by the style's separator, and exploded
   /// each field is its own `name=value` pair, with the matrix and label prefixes.
+  /// The two delimited styles have no exploded object form, so they ignore `explode`.
   private static func styledObjectValue(
     _ object: Result<[(name: String, value: String)], SerializationException>,
     style: String,
@@ -766,9 +757,9 @@ internal enum ValueSerializer {
       case "label":
         return "." + (explode ? pairs.joined(separator: ".") : flat.joined(separator: ","))
       case "pipeDelimited":
-        return explode ? pairs.joined(separator: "|") : flat.joined(separator: "|")
+        return flat.joined(separator: "|")
       default:
-        return explode ? pairs.joined(separator: " ") : flat.joined(separator: " ")
+        return flat.joined(separator: " ")
       }
     }
   }

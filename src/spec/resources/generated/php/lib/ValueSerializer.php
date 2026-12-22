@@ -5,7 +5,7 @@
  * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
- * A line that closes *_/ early, and one that holds """ triple quotes.
+ * A line that closes *_/ early, and one that holds ""' triple quotes.
  *
  * The version of the OpenAPI document: 2.4.1
  *
@@ -397,7 +397,8 @@ final class ValueSerializer
     {
         if (preg_match('/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/', $value) !== 1) {
             throw new \InvalidArgumentException(
-                "Cookie value for '$name' contains characters forbidden by RFC 6265"
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                "Cookie value for '$name' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
             );
         }
 
@@ -461,18 +462,34 @@ final class ValueSerializer
                 "Path parameter '$paramName' must not be empty"
             );
         }
-        if (
-            $location === 'path'
-            && (in_array($style, [null, '', 'simple'], true))
-            && ($value === '.' || $value === '..')
-        ) {
+        $written = self::writeStyled($paramName, $value, $location, $schemaType, $collectionFormat, $style, $explode);
+        if ($location === 'path' && ($written === '.' || $written === '..')) {
             /* A dot segment would be collapsed by URL resolution and silently
-             * reroute the request to the parent resource. */
+             * reroute the request to the parent resource. The written segment
+             * decides: the simple style can yield both and the label style
+             * turns '.' into '..', while the matrix style never yields one. */
             throw new \InvalidArgumentException(
                 "Path parameter '$paramName' must not be '.' or '..'"
             );
         }
 
+        return $written;
+    }
+
+    /**
+     * Writes a value in its style and location, before the check of the written path segment.
+     *
+     * @return string|array<int|string, string>|null
+     */
+    private static function writeStyled(
+        string $paramName,
+        mixed $value,
+        string $location,
+        string $schemaType,
+        ?string $collectionFormat,
+        ?string $style,
+        bool $explode
+    ): string|array|null {
         if ($style === null || $style === '') {
             return self::serialize($value, $location, $schemaType, $collectionFormat);
         }
@@ -519,9 +536,7 @@ final class ValueSerializer
         if ($isList) {
             $items = array_map($stringifier, $value);
             if ($location === 'path') {
-                /* An item is encoded in full, so a comma inside it is %2C and only the
-                 * structural separators that are added between items stay literal. */
-                $items = array_map(rawurlencode(...), $items);
+                $items = array_map(self::encodePathSegment(...), $items);
             }
         } else {
             $scalar = $stringifier($value);
@@ -621,8 +636,8 @@ final class ValueSerializer
             'matrix' => $explode
                 ? implode('', array_map(static fn (string $pair): string => ';' . $pair, $pairs))
                 : ';' . $paramName . '=' . implode(',', $flat),
-            'spaceDelimited' => $explode ? $map : implode(' ', $flat),
-            'pipeDelimited' => $explode ? $map : implode('|', $flat),
+            'spaceDelimited' => implode(' ', $flat),
+            'pipeDelimited' => implode('|', $flat),
             default => null,
         };
     }

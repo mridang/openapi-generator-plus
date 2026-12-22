@@ -368,11 +368,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         additionalProperties.put("schemeAuthTests", schemeAuthTests);
 
-        final String clientClassName = (String) additionalProperties.get("clientClassName");
+        final String clientClassName =
+                Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         filePlan.add(
                         "client.mustache", invokerFolder, clientClassName + ".cs");
         filePlan.add(
-                        "client_interface.mustache", invokerFolder, "I" + clientClassName + ".cs");
+                        "client_interface.mustache", invokerFolder, clientInterfaceName() + ".cs");
 
         filePlan.when(FileCondition.UNIT_TESTS, () -> {
             filePlan.add(
@@ -660,7 +661,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         entry.put("authorizationUrl", java.util.Objects.toString(spec.authorizationUrl(), ""));
         entry.put("scopesLiteral", formatCSharpScopes(spec.scopes()));
         final String keyIn = java.util.Objects.toString(spec.keyIn(), "header").toLowerCase(Locale.ROOT);
-        entry.put("apiKeyName", java.util.Objects.toString(spec.keyParamName(), ""));
+        entry.put("apiKeyNameLiteral", stringLiteralBody(java.util.Objects.toString(spec.keyParamName(), "")));
         entry.put("isHeaderKey", "header".equals(keyIn));
         entry.put("isQueryKey", "query".equals(keyIn));
         entry.put("isCookieKey", "cookie".equals(keyIn));
@@ -1936,7 +1937,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         private boolean combines() {
-            return op.hasAuthMethods && call().callCombinesSchemes();
+            return call().callNamesSchemes() && call().callCombinesSchemes();
         }
 
         /** The credential of an operation whose security combines schemes, with each alternative. */
@@ -1958,22 +1959,24 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The names of the schemes of an operation that takes the first credential it finds. */
         public List<String> schemeAuths() {
-            if (!op.hasAuthMethods || combines()) {
+            if (!call().callNamesSchemes() || combines()) {
                 return List.of();
             }
             final List<String> names = new ArrayList<>();
-            op.authMethods.forEach(method -> names.add("\"" + method.name + "\""));
+            for (final Object scheme : rows(call().callSchemeOrder())) {
+                names.add("\"" + ((Map<?, ?>) scheme).get("schemeId") + "\"");
+            }
             return List.of(String.join(", ", names));
         }
 
         /** The credential of an operation that is declared anonymous. */
         public boolean anonymousAuths() {
-            return !op.hasAuthMethods && call().callAnonymous();
+            return !call().callNamesSchemes() && call().callAnonymous();
         }
 
         /** The credential of an operation that declares nothing about security. */
         public boolean nullAuths() {
-            return !op.hasAuthMethods && !call().callAnonymous();
+            return !call().callNamesSchemes() && !call().callAnonymous();
         }
 
         /** The argument of a binary request body, which is sent as it is. */
@@ -2655,5 +2658,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 .options("guard", "", "options != null && ")
                 .form("optionPresent", "required", "%{guard}(object?) options.%{ext:pascalName} is not null")
                 .form("optionPresent", "optional", "%{guard}options.%{ext:pascalName} is not null");
+    }
+
+    @Override
+    protected String interfaceName(String className) {
+        return "I" + className;
     }
 }

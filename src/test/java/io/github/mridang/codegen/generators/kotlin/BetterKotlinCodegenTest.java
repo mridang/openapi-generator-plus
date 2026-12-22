@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -129,12 +130,12 @@ class BetterKotlinCodegenTest {
         assertEquals("?", probe.written("body", true, "Thing").get("nullMark"));
         assertEquals("? = null", probe.written("server", true, "Thing").get("nullDefault"));
         assertEquals(
-                "        val pageOptions = value ?: ListOptions()\n",
+                "val pageOptions = value ?: ListOptions()",
                 probe.written("options", true, "ListOptions").get("pageOptions"));
         assertEquals("", probe.written("path", false, "Thing").get("pageOptions"));
         assertEquals("pageOptions.copy(", probe.written("options", false, "ListOptions").get("pageArgument"));
         assertTrue(String.valueOf(probe.written("options", false, "ListOptions").get("optionsImport"))
-                .endsWith(".options.ListOptions\n"));
+                .endsWith(".options.ListOptions"));
     }
 
 
@@ -1158,4 +1159,35 @@ class BetterKotlinCodegenTest {
         "a \\\"b\\\" c's */ d ]]> \\$e #{f} \\\\g",
         new BetterKotlinCodegen().manifestDescriptionText("a \"b\" c's */ d ]]> $e #{f} \\g"));
   }
+
+    /** The files of the API package sit where {@code apiPackage} says, beside the classes they share it with (#533). */
+    @Test
+    void everyFileSitsInTheFolderOfItsPackage(@TempDir final Path out) throws IOException {
+        ProbeGenerator.generate(
+                "kotlin-plus",
+                Map.of(
+                        "skipFormatter", "true",
+                        "invokerPackage", "com.acme.sdk",
+                        "apiPackage", "com.acme.calls",
+                        "modelPackage", "com.acme.shapes",
+                        "generateUnitTests", "true"),
+                out);
+        final Pattern declared = Pattern.compile("(?m)^package ([\\w.]+)");
+        final List<String> misplaced = new java.util.ArrayList<>();
+        final Set<String> packages = new java.util.TreeSet<>();
+        try (Stream<Path> files = Files.walk(out)) {
+            for (final Path file : files.filter(f -> f.toString().endsWith(".kt")).toList()) {
+                final java.util.regex.Matcher line = declared.matcher(Files.readString(file, java.nio.charset.StandardCharsets.UTF_8));
+                if (line.find()) {
+                    packages.add(line.group(1));
+                    if (!Objects.requireNonNull(file.getParent()).endsWith(line.group(1).replace('.', '/'))) {
+                        misplaced.add(out.relativize(file) + ": " + line.group(1));
+                    }
+                }
+            }
+        }
+        assertEquals(List.of(), misplaced);
+        assertTrue(packages.contains("com.acme.calls"), packages.toString());
+        assertFalse(packages.contains("com.acme.sdk.api"), packages.toString());
+    }
 }

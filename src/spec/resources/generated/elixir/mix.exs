@@ -74,7 +74,6 @@ defmodule PetstoreClient.MixProject do
       {:jason, "~> 1.4"},
       {:decimal, "~> 3.2"},
       {:brotli, "~> 0.3", only: :prod, optional: true},
-      {:mime, "~> 2.0"},
       {:excoveralls, "~> 0.18", only: :test},
       {:junit_formatter, "~> 3.4", only: :test},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},

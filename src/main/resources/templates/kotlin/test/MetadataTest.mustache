@@ -502,7 +502,7 @@ class MetadataTest {
     @DisplayName("the skills guide names the root error and the error types that are siblings of the API error")
     fun theSkillsGuideNamesTheRootErrorAndTheErrorTypesThatAreSiblingsOfTheAPIError() {
         val section = java.io.File("SKILLS.md").readText().substringAfter("## Error Handling", "").substringBefore("## Configuration")
-        assertTrue(section.contains("`OpenAPIException` (root)"), "the error section must name the root, got: $section")
+        assertTrue(section.contains("`{{rootErrorClassName}}` (root)"), "the error section must name the root, got: $section")
         assertTrue(section.contains("`SerializationException`"), "the error section must name SerializationException")
         assertTrue(section.contains("`OAuth2ServerException`"), "the error section must name OAuth2ServerException")
         assertTrue(section.contains("`OAuth2TokenException`"), "the error section must name OAuth2TokenException")
@@ -516,6 +516,10 @@ class MetadataTest {
         assertTrue(section.contains("### Retries"), "the configuration section must have a Retries subsection")
         assertTrue(section.contains("maxRetries(n)"), "the Retries subsection must name the maxRetries option")
         assertTrue(section.contains("`Retry-After`"), "the Retries subsection must name the Retry-After header")
+        val skills = java.io.File("SKILLS.md").readText()
+        listOf("`offset`", "`page`", "`has_more`", "`next_url`").forEach { name ->
+            assertTrue(skills.contains(name), "the skills guide must name $name")
+        }
     }
 
     @Test
@@ -646,6 +650,9 @@ class MetadataTest {
     fun theREADMECarriesAnAPIInformationSectionWithTheSpecMetadata() {
         val readme = java.io.File("README.md").readText()
         assertTrue(readme.contains("## API information"), "the README must have the API information section")
+        listOf("`offset`", "`page`", "`has_more`", "`next_url`").forEach { name ->
+            assertTrue(readme.contains(name), "the README must name $name")
+        }
     }
 
     @Test
@@ -658,9 +665,9 @@ class MetadataTest {
         val end = readme.indexOf("\n### ", start + 4)
         val section = if (end < 0) readme.substring(start) else readme.substring(start, end)
 {{#kotlinClient.firstGroups}}
-        assertTrue(section.contains("{{classname}}Interface"), "the section must name the group interface")
+        assertTrue(section.contains("{{apiInterfaceName}}"), "the section must name the group interface")
 {{/kotlinClient.firstGroups}}
-        assertTrue(section.contains("{{clientClassName}}Interface"), "the section must name the client interface")
+        assertTrue(section.contains("{{clientInterfaceName}}"), "the section must name the client interface")
         assertTrue(section.contains("fun <reified T : Any> fake("), "the section must show a fake")
     }
 

@@ -11,14 +11,14 @@ import Foundation
 {{/first}}
 {{#later}}
 
-/// The groups of ``{{clientClassName}}`` that ``{{clientClassName}}Protocol`` does not hold. The Swift
+/// The groups of ``{{clientClassName}}`` that ``{{clientInterfaceName}}`` does not hold. The Swift
 /// compiler accepts only a few hundred associated types in one protocol, so a client with more
 /// groups declares them in further protocols; a fake client conforms to all of them.
 {{/later}}
 public protocol {{protocolName}}: Sendable {
 {{#groups}}
     /// The type of the {{classname}} group.
-    associatedtype {{classname}}Type: {{classname}}Protocol
+    associatedtype {{classname}}Type: {{apiInterfaceName}}
 
 {{/groups}}
 {{#groups}}

@@ -771,7 +771,7 @@ describe("BaseApi", () => {
     await testApi.call(
       "GET",
       "/test/echo",
-      { filter: undefined },
+      { filter: undefined, unset: null, tags: [] },
       {},
       null,
       ["application/json"],
@@ -779,6 +779,17 @@ describe("BaseApi", () => {
       null,
     );
     expect(client.capturedUrl).toBe("http://localhost/test/echo");
+    await testApi.call(
+      "GET",
+      "/test/echo",
+      { q: "" },
+      {},
+      null,
+      ["application/json"],
+      "application/json",
+      null,
+    );
+    expect(client.capturedUrl).toBe("http://localhost/test/echo?q=");
   });
 
   // bhv: serializationwire016
@@ -1245,6 +1256,9 @@ describe("BaseApi", () => {
 
       expect(error).toBeInstanceOf(TypeError);
       expect(error).not.toBeInstanceOf(ApiException);
+      expect((error as Error).message).toBe(
+        "Cookie value for 'SESSION_ID' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
+      );
     });
 
     // bhv: retries008

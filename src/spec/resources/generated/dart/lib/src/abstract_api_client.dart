@@ -13,7 +13,6 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
-import 'package:mime/mime.dart';
 import 'dart:math';
 
 import 'api_client.dart';
@@ -959,7 +958,7 @@ abstract class AbstractApiClient
         'www-authenticate',
         'x-api-key',
         'x-internal-key',
-        'x-legacy-key',
+        'x-legacy\'n&key',
       };
       var hops = 0;
       var currentMethod = method;
@@ -1367,7 +1366,7 @@ abstract class AbstractApiClient
     validateMultipartFieldName(name);
     if (value is Uint8List) {
       validateMultipartFilename(name);
-      final mimeType = lookupMimeType(name) ?? 'application/octet-stream';
+      final mimeType = mediaTypeForFilename(name);
       final parts = mimeType.split('/');
       final contentType = parts.length == 2
           ? MediaType(parts[0], parts[1])
@@ -1719,6 +1718,70 @@ void validateMultipartFieldName(String? name) {
 String escapeMultipartFieldName(String name) {
   return name.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
 }
+
+/// The media type of a multipart file part, from the extension of its name.
+///
+/// Every SDK carries the same table and asks neither the platform nor a
+/// package, so a name has one type on every host. A missing or unknown
+/// extension is `application/octet-stream`.
+String mediaTypeForFilename(String filename) {
+  final dot = filename.lastIndexOf('.');
+  return _fileMediaTypes[dot < 0
+          ? ''
+          : filename.substring(dot + 1).toLowerCase()] ??
+      'application/octet-stream';
+}
+
+const _fileMediaTypes = <String, String>{
+  'png': 'image/png',
+  'jpg': 'image/jpeg',
+  'jpeg': 'image/jpeg',
+  'gif': 'image/gif',
+  'webp': 'image/webp',
+  'avif': 'image/avif',
+  'heic': 'image/heic',
+  'bmp': 'image/bmp',
+  'svg': 'image/svg+xml',
+  'tif': 'image/tiff',
+  'tiff': 'image/tiff',
+  'ico': 'image/x-icon',
+  'pdf': 'application/pdf',
+  'json': 'application/json',
+  'xml': 'application/xml',
+  'yaml': 'application/yaml',
+  'yml': 'application/yaml',
+  'zip': 'application/zip',
+  'gz': 'application/gzip',
+  'gzip': 'application/gzip',
+  'tar': 'application/x-tar',
+  '7z': 'application/x-7z-compressed',
+  'rtf': 'application/rtf',
+  'txt': 'text/plain',
+  'md': 'text/markdown',
+  'csv': 'text/csv',
+  'html': 'text/html',
+  'htm': 'text/html',
+  'css': 'text/css',
+  'js': 'text/javascript',
+  'mp3': 'audio/mpeg',
+  'm4a': 'audio/mp4',
+  'aac': 'audio/aac',
+  'flac': 'audio/flac',
+  'wav': 'audio/wav',
+  'ogg': 'audio/ogg',
+  'mp4': 'video/mp4',
+  'webm': 'video/webm',
+  'mov': 'video/quicktime',
+  'avi': 'video/x-msvideo',
+  'doc': 'application/msword',
+  'docx':
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'xls': 'application/vnd.ms-excel',
+  'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'ppt': 'application/vnd.ms-powerpoint',
+  'pptx':
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+};
 
 /// Builds the `filename=...` directive for a multipart Content-Disposition
 /// header. For ASCII-only filenames emits a quote/backslash-escaped

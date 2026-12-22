@@ -104,7 +104,7 @@ class TransportOptions private constructor(
     val jitter: Boolean,
 ) {
     companion object {
-        /* The proxy URL with any user-info replaced by `***@`, so an error message or a string
+        /* The proxy URL with any user-info replaced by `{{secretPlaceholder}}@`, so an error message or a string
          * form never carries the proxy credentials (D79). */
         internal fun maskUserInfo(url: String): String {
             val schemeEnd = url.indexOf("://")
@@ -444,8 +444,8 @@ class TransportOptions private constructor(
     }
 
     /**
-     * A redacted string form: the proxy password is replaced by `***` and a default header
-     * that carries a credential (see [DefaultApiClient.isSensitiveHeader]) prints as `***`
+     * A redacted string form: the proxy password is replaced by `{{secretPlaceholder}}` and a default header
+     * that carries a credential (see [DefaultApiClient.isSensitiveHeader]) prints as `{{secretPlaceholder}}`
      * (S15, D73, D79). The HTTP client is not printed.
      *
      * @return the string form with the credentials masked

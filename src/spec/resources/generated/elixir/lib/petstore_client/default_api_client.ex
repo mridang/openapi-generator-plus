@@ -1300,7 +1300,7 @@ defmodule PetstoreClient.DefaultApiClient do
     "www-authenticate",
     "x-api-key",
     "x-internal-key",
-    "x-legacy-key"
+    "x-legacy'n&key"
   ]
 
   # Mint forwards an http:// target through the connection to the proxy and
@@ -2187,15 +2187,59 @@ defmodule PetstoreClient.DefaultApiClient do
     end)
   end
 
+  # The media type of a multipart file part, from the extension of its name.
+  # Every SDK carries the same table and asks neither the platform nor a
+  # library, so a name has one type on every host. A missing or unknown
+  # extension is `application/octet-stream`.
   defp guess_mime_type(filename) when is_binary(filename) do
-    if Code.ensure_loaded?(MIME) and function_exported?(MIME, :from_path, 1) do
-      try do
-        MIME.from_path(filename)
-      rescue
-        _ -> "application/octet-stream"
-      end
-    else
-      "application/octet-stream"
+    case filename |> String.split(".") |> tl() |> List.last("") |> String.downcase() do
+      "png" -> "image/png"
+      "jpg" -> "image/jpeg"
+      "jpeg" -> "image/jpeg"
+      "gif" -> "image/gif"
+      "webp" -> "image/webp"
+      "avif" -> "image/avif"
+      "heic" -> "image/heic"
+      "bmp" -> "image/bmp"
+      "svg" -> "image/svg+xml"
+      "tif" -> "image/tiff"
+      "tiff" -> "image/tiff"
+      "ico" -> "image/x-icon"
+      "pdf" -> "application/pdf"
+      "json" -> "application/json"
+      "xml" -> "application/xml"
+      "yaml" -> "application/yaml"
+      "yml" -> "application/yaml"
+      "zip" -> "application/zip"
+      "gz" -> "application/gzip"
+      "gzip" -> "application/gzip"
+      "tar" -> "application/x-tar"
+      "7z" -> "application/x-7z-compressed"
+      "rtf" -> "application/rtf"
+      "txt" -> "text/plain"
+      "md" -> "text/markdown"
+      "csv" -> "text/csv"
+      "html" -> "text/html"
+      "htm" -> "text/html"
+      "css" -> "text/css"
+      "js" -> "text/javascript"
+      "mp3" -> "audio/mpeg"
+      "m4a" -> "audio/mp4"
+      "aac" -> "audio/aac"
+      "flac" -> "audio/flac"
+      "wav" -> "audio/wav"
+      "ogg" -> "audio/ogg"
+      "mp4" -> "video/mp4"
+      "webm" -> "video/webm"
+      "mov" -> "video/quicktime"
+      "avi" -> "video/x-msvideo"
+      "doc" -> "application/msword"
+      "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      "xls" -> "application/vnd.ms-excel"
+      "xlsx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      "ppt" -> "application/vnd.ms-powerpoint"
+      "pptx" -> "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+      _ -> "application/octet-stream"
     end
   end
 

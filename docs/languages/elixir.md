@@ -46,7 +46,6 @@ Runtime dependencies, from the generated `mix.exs`:
 | `req` | ~> 0.5 | HTTP client (on Finch and Mint) |
 | `jason` | ~> 1.4 | JSON |
 | `decimal` | ~> 3.2 | `format: decimal` values |
-| `mime` | ~> 2.0 | Content types |
 | `brotli` | ~> 0.3 | Optional, `prod` only: decoding `br` responses |
 
 The extra applications are `:logger` and `:crypto`. If a `br` response arrives and `brotli` is not installed, the call raises. The OpenTelemetry packages are used by the generated tests only (`opentelemetry_api`, `opentelemetry`, and `opentelemetry_api_experimental` and `opentelemetry_experimental` for the metrics of the call hook recipe); the SDK depends on none of them. If `:opentelemetry_api` is not installed, trace-context injection does nothing. Other dependencies (`excoveralls`, `credo`, `dialyxir`, `ex_doc`, `testcontainers` and so on) are for development and tests.

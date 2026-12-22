@@ -45,6 +45,23 @@ import Testing
         #expect(tracing.isTracingConfiguration2)
     }
 
+    // bhv: unions050
+    @Test("a oneof with no discriminator decodes as the first declared variant that can read the payload", arguments: [
+        ("{\"number\":3}", nil), ("{\"text\":\"a\",\"later\":1}", "a"), ("{\"other\":1}", nil),
+    ] as [(String, String?)])
+    func testAOneofWithNoDiscriminatorDecodesAsTheFirstDeclaredVariantThatCanReadThePayload(json: String, text: String?) throws {
+        let choice = try JSONDecoder().decode(SlotChoice.self, from: Data(json.utf8))
+        let variant = try #require(choice.asTextChoice)
+        #expect(variant.text == text)
+    }
+
+    // bhv: unions051
+    @Test("a base64 string or an empty array is refused by a union with no byte variant", arguments: ["\"YWJj\"", "[]"])
+    func testABase64StringOrAnEmptyArrayIsRefusedByAUnionWithNoByteVariant(json: String) {
+        #expect(throws: (any Error).self) { try JSONDecoder().decode(SlotChoice.self, from: Data(json.utf8)) }
+        #expect(throws: (any Error).self) { try JSONDecoder().decode(PetTreatment.self, from: Data(json.utf8)) }
+    }
+
     // bhv: unions702
     @Test("a discriminator mapping entry that names a schema outside the union is ignored")
     func testAMappingEntryOutsideTheUnionIsIgnored() throws {

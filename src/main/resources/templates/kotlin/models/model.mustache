@@ -246,57 +246,51 @@ class {{classname}}(
         ?: throw kotlinx.serialization.SerializationException(
           "{{classname}} can only be deserialized from JSON")
       val element = jsonDecoder.decodeJsonElement()
-      // Decode variants with a STRICT Json (ignoreUnknownKeys = false) rather
-      // than the SDK's lenient decoder. Two variants that differ ONLY by an
-      // optional field would otherwise both decode against the first variant —
-      // the lenient decoder silently drops the discriminating extra key — so the
-      // union mis-resolves to whichever variant is declared first. Strict
-      // decoding rejects a payload carrying keys the candidate variant does not
-      // declare, so each variant only matches a payload shaped exactly like it.
-      // The contextual module is copied so @Contextual variant fields still
-      // resolve their serializers.
-      val strictJson = kotlinx.serialization.json.Json(jsonDecoder.json) {
-        ignoreUnknownKeys = false
+      // Decode the variants with ignoreUnknownKeys, as every model is decoded: a variant ignores a key it
+      // does not declare, so a field the server adds later does not break the union. The contextual module
+      // is copied so @Contextual variant fields still resolve their serializers.
+      val lenientJson = kotlinx.serialization.json.Json(jsonDecoder.json) {
+        ignoreUnknownKeys = true
       }
       // Try each declared variant against the raw payload; the first that
       // decodes without error wins. A payload matching no variant is spec
       // drift and fails loud rather than yielding an empty wrapper.
       {{#ktVariants}}
-      {{#ktStrictUntyped}}
+      {{#ktReadUntyped}}
       return {{classname}}(element)
-      {{/ktStrictUntyped}}
-      {{#ktStrictTyped}}
+      {{/ktReadUntyped}}
+      {{#ktReadTyped}}
       try {
         return {{classname}}(
-          strictJson.decodeFromJsonElement(
-            strictJson.serializersModule.serializer<{{{typeText}}}>(), element))
+          lenientJson.decodeFromJsonElement(
+            lenientJson.serializersModule.serializer<{{{typeText}}}>(), element))
       } catch (_: Exception) {
         // variant did not match; fall through to the next
       }
-      {{/ktStrictTyped}}
+      {{/ktReadTyped}}
       {{/ktVariants}}
+{{#ktByteBlocks}}
       // Base64 fallback for format:byte variants. A base64 scalar arrives as a
       // JSON STRING and an array of base64 values as a JSON array of strings —
       // neither of which the generic loop above can decode, because the reified
       // serializer<ByteArray>() expects a JSON int-array (its built-in wire form)
       // rather than a base64 string. The scalar branch is tried FIRST so a lone
       // base64 string deserializes to the scalar ByteArray variant and is never
-      // mis-parsed element-by-element into a List<ByteArray>. These attempts only
-      // succeed for genuine base64 payloads, so unions without a byte variant are
-      // unaffected (they have already failed loud above).
+      // mis-parsed element-by-element into a List<ByteArray>.
       try {
         return {{classname}}(
-          strictJson.decodeFromJsonElement(Base64ByteArraySerializer, element))
+          lenientJson.decodeFromJsonElement(Base64ByteArraySerializer, element))
       } catch (_: Exception) {
         // not a base64 scalar; try the array-of-base64 form
       }
       try {
         return {{classname}}(
-          strictJson.decodeFromJsonElement(
+          lenientJson.decodeFromJsonElement(
             kotlinx.serialization.builtins.ListSerializer(Base64ByteArraySerializer), element))
       } catch (_: Exception) {
         // not an array of base64 values either; fall through to fail loud
       }
+{{/ktByteBlocks}}
       throw kotlinx.serialization.SerializationException(
         "No oneOf variant of {{classname}} matched the response body")
     }
@@ -719,12 +713,12 @@ class {{classname}}(
       // Retain EVERY declared variant that decodes against the raw payload.
       val retained = mutableListOf<Any?>()
       {{#ktVariants}}
-      {{#ktUntyped}}
+      {{#ktReadUntyped}}
       // A free-form variant takes any JSON value as its JsonElement: equal JSON compares equal, whatever
       // the decoder would have made of it, and no serializer is looked up by the variant's type name.
       retained.add(element)
-      {{/ktUntyped}}
-      {{#ktTyped}}
+      {{/ktReadUntyped}}
+      {{#ktReadTyped}}
       try {
         retained.add(
           lenientJson.decodeFromJsonElement(
@@ -732,11 +726,12 @@ class {{classname}}(
       } catch (_: Exception) {
         // variant did not match; try the next
       }
-      {{/ktTyped}}
+      {{/ktReadTyped}}
       {{/ktVariants}}
       if (retained.isNotEmpty()) {
         return {{classname}}(matchedInstances = retained)
       }
+{{#ktByteBlocks}}
       // Base64 fallback for format:byte variants. A base64 scalar arrives as a
       // JSON STRING and an array of base64 values as a JSON array of strings --
       // neither of which the generic loop above can decode, because the reified
@@ -757,6 +752,7 @@ class {{classname}}(
       } catch (_: Exception) {
         // not an array of base64 values either; fall through to fail loud
       }
+{{/ktByteBlocks}}
       throw kotlinx.serialization.SerializationException(
         "No anyOf variant of {{classname}} matched the response body")
     }
@@ -917,7 +913,7 @@ data class {{classname}}(
   {{/ktWriteOnly}}
   {{#ktPluralExamples}}
    *
-   * Example "{{{example.summary}}}" — {{{text}}}; value: {{{example.value}}}
+   * {{{.}}}
   {{/ktPluralExamples}}
   {{#ktDeprecatedProperty}}
    *
@@ -1136,7 +1132,7 @@ data class {{classname}}(
    * bucket and does not look inside containers. This override keeps the
    * data-class shape but renders byte data by content, containers
    * element-wise and appends additionalProperties. A `format: password`
-   * property prints as `***`. */
+   * property prints as `{{secretPlaceholder}}`. */
   override fun toString(): String =
     listOf(
 {{#ktProperties}}

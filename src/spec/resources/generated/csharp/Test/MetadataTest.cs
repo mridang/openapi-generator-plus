@@ -16,6 +16,14 @@ namespace Test;
 
 public class MetadataTest
 {
+    private static readonly string[] PagingNames =
+    [
+        "`offset`",
+        "`page`",
+        "`has_more`",
+        "`next_url`",
+    ];
+
     private readonly ObjectSerializer _serializer = new();
 
     private static object? NoObject() => null;
@@ -368,6 +376,7 @@ public class MetadataTest
         );
 
         Assert.Contains("## API information", readme, StringComparison.Ordinal);
+        Assert.All(PagingNames, name => Assert.Contains(name, readme, StringComparison.Ordinal));
     }
 
     [Fact(DisplayName = "the README names the environment variable of every credential")]
@@ -632,6 +641,7 @@ public class MetadataTest
         var section = end < 0 ? skills.Substring(start) : skills.Substring(start, end - start);
 
         Assert.Contains("### Retries", section, StringComparison.Ordinal);
+        Assert.All(PagingNames, name => Assert.Contains(name, skills, StringComparison.Ordinal));
     }
 
     [Fact(DisplayName = "equality includes additional properties")]

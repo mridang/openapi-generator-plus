@@ -69,6 +69,24 @@ fn encode_path_array_item(s: &str) -> String {
     encode_path_segment(s)
 }
 
+/// Refuses a written path segment of exactly `.` or `..`, which is path
+/// navigation (RFC 3986 section 5.2.4): the URL parser would collapse it and
+/// silently re-route the request. The simple style can yield both and the label
+/// style turns `.` into `..`, while the matrix style never yields one.
+pub fn reject_dot_segment(
+    param_name: &str,
+    written: &str,
+) -> Result<(), crate::errors::configuration_exception::ConfigurationException> {
+    if written == "." || written == ".." {
+        return Err(
+            crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                format!("Path parameter '{param_name}' must not be '.' or '..'"),
+            ),
+        );
+    }
+    Ok(())
+}
+
 /// Percent-encodes a query value while leaving the RFC 3986 query-legal reserved
 /// characters literal (OAS `allowReserved: true`).
 ///
@@ -187,11 +205,9 @@ pub fn cookie_pairs<T: serde::Serialize + 'static>(
         if is_cookie_octets(text) {
             Ok(())
         } else {
-            Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Cookie value for '{name}' contains characters forbidden by RFC 6265"),
-                ),
-            ))
+            Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!(
+                "Cookie value for '{name}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
+            ))))
         }
     };
     if let Some(pairs) = crate::object_serializer::object_param_pairs(name, value)? {
@@ -857,8 +873,10 @@ mod tests {
                 "expected a ConfigurationException, got: {err}"
             );
             assert!(
-                err.to_string().contains("'region'"),
-                "message must name the parameter: {err}"
+                err.to_string().ends_with(
+                    "Cookie value for 'region' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
+                ),
+                "got: {err}"
             );
         }
     }
@@ -890,7 +908,40 @@ mod tests {
             "simple",
             false,
         );
-        assert_eq!(unwrap_single(result), "a.b.c");
+        let written = unwrap_single(result);
+        assert_eq!(written, "a.b.c");
+        assert!(super::reject_dot_segment("id", &written).is_ok());
+
+        let write = |value: &str, style: &str| {
+            unwrap_single(super::serialize_styled(
+                "id",
+                Some(value),
+                None,
+                "path",
+                "string",
+                "",
+                style,
+                false,
+            ))
+        };
+        for (value, style, expected) in [
+            ("..", "label", "..."),
+            (".", "matrix", ";id=."),
+            ("..", "matrix", ";id=.."),
+        ] {
+            assert_eq!(expected, write(value, style));
+            assert!(super::reject_dot_segment("id", &write(value, style)).is_ok());
+        }
+        for (value, style) in [(".", "simple"), ("..", "simple"), (".", "label")] {
+            let err = super::reject_dot_segment("id", &write(value, style))
+                .expect_err("a written dot segment is refused");
+            assert_eq!(
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    "Path parameter 'id' must not be '.' or '..'".to_string()
+                ),
+                err
+            );
+        }
     }
 
     /* -- serialize_value by location -- */

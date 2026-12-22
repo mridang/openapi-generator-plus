@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Test;
 
-use PetstoreClient\Auth\ApiKeyLocation;
 use PetstoreClient\Errors\ApiException;
 use PetstoreClient\Psr18ApiClient;
 use PetstoreClient\TransportOptions;
@@ -658,7 +657,7 @@ test('primitive multipart parts are plain text and only model parts are sent as 
             'flag' => true,
             'total' => 3,
             'at' => new \DateTime('2024-01-15T10:30:00Z'),
-            'choice' => ApiKeyLocation::QUERY,
+            'choice' => WireValueProbeEnum::Open,
             'id' => \Symfony\Component\Uid\Uuid::fromString('E621E1F8-C36C-495A-93FC-0C247A3E6E5F'),
             'model' => new MultipartModelPart(isEnabled: true),
         ]
@@ -668,7 +667,7 @@ test('primitive multipart parts are plain text and only model parts are sent as 
     expect($sent)->toContain("Content-Disposition: form-data; name=\"flag\"\r\n\r\ntrue\r\n");
     expect($sent)->toContain("Content-Disposition: form-data; name=\"total\"\r\n\r\n3\r\n");
     expect($sent)->toContain("Content-Disposition: form-data; name=\"at\"\r\n\r\n2024-01-15T10:30:00.000+00:00\r\n");
-    expect($sent)->toContain("Content-Disposition: form-data; name=\"choice\"\r\n\r\nquery\r\n");
+    expect($sent)->toContain("Content-Disposition: form-data; name=\"choice\"\r\n\r\nopen-wire\r\n");
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect($sent)->toContain("Content-Disposition: form-data; name=\"id\"\r\n\r\ne621e1f8-c36c-495a-93fc-0c247a3e6e5f\r\n");
     /* phpcs:ignore Generic.Files.LineLength.TooLong */

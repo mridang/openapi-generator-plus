@@ -1941,6 +1941,9 @@ defmodule PetstoreClient.Api.BaseApiTest do
       end
 
     refute PetstoreClient.Errors.OpenAPIException.open_api_error?(error)
+
+    assert Exception.message(error) ==
+             "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
   end
 
   # Cookie injection via authenticator
@@ -3710,7 +3713,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
         state,
         :get,
         "/test/echo",
-        %{"unset" => nil, "tags" => [], "kept" => "x"},
+        %{"unset" => nil, "tags" => [], "q" => ""},
         %{},
         nil,
         ["application/json"],
@@ -3720,8 +3723,8 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     url = UrlCapturingApiClient.captured_url(name)
 
-    assert String.ends_with?(url, "/test/echo?kept=x"),
-           "Only the kept parameter may appear, got: #{url}"
+    assert String.ends_with?(url, "/test/echo?q="),
+           "Only the explicit empty string may appear, got: #{url}"
 
     Agent.stop(name)
   end
@@ -4405,6 +4408,23 @@ defmodule PetstoreClient.Api.BaseApiTest do
       )
 
     assert String.contains?(bare, "Content-Type: application/octet-stream")
+
+    for {name, type} <- [
+          {"table.csv", "text/csv"},
+          {"clip.MP4", "video/mp4"},
+          {"page.html", "text/html"},
+          {"app.js", "text/javascript"},
+          {"png", "application/octet-stream"},
+          {"data.zzzunknownext", "application/octet-stream"}
+        ] do
+      part =
+        PetstoreClient.DefaultApiClient.build_multipart_body(
+          %{"file" => {:file, name, <<1, 2, 3>>}},
+          "BOUNDARY"
+        )
+
+      assert String.contains?(part, "Content-Type: #{type}\r\n"), "#{name}: #{inspect(part)}"
+    end
   end
 
   @tag bhv: "serializationwire039"

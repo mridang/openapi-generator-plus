@@ -26,6 +26,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -443,6 +444,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 .orElse(invokerPackage);
         final String invokerFolder = Path.of(sf, pkg.replace(".", "/")).toString();
         final String errorsFolder = Path.of(invokerFolder, "errors").toString();
+        final String apiFolder = Path.of(
+                sf, getPropertyOrDefault(CodegenConstants.API_PACKAGE, pkg + ".api").replace(".", "/")).toString();
         /* GraalVM native-image reflection metadata. The generator knows every
          * model class it emits, so it lists them in a reflect-config.json under
          * META-INF/native-image (auto-detected by native-image) — without it,
@@ -509,17 +512,17 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             filePlan.add("paginator.mustache", invokerFolder, "Paginator.java");
             filePlan.add("page.mustache", invokerFolder, "Page.java");
             filePlan.add("link_header.mustache", invokerFolder, "LinkHeader.java");
-            filePlan.add("base_api.mustache", Path.of(invokerFolder, "api").toString(), "BaseApi.java");
+            filePlan.add("base_api.mustache", apiFolder, "BaseApi.java");
             filePlan.add("configuration.mustache", invokerFolder, "Configuration.java");
             filePlan.add("transport_options.mustache", invokerFolder, "TransportOptions.java");
             filePlan.add("server_configuration.mustache", invokerFolder, "ServerConfiguration.java");
             filePlan.add("server_variable.mustache", invokerFolder, "ServerVariable.java");
             filePlan.add("servers.mustache", invokerFolder, "Servers.java");
             filePlan.add("object_serializer.mustache", invokerFolder, "ObjectSerializer.java");
-            filePlan.add("value_serializer.mustache", Path.of(invokerFolder, "api").toString(), "ValueSerializer.java");
-            filePlan.add("header_selector.mustache", Path.of(invokerFolder, "api").toString(), "HeaderSelector.java");
+            filePlan.add("value_serializer.mustache", apiFolder, "ValueSerializer.java");
+            filePlan.add("header_selector.mustache", apiFolder, "HeaderSelector.java");
             filePlan.add(
-                "constraint_validator.mustache", Path.of(invokerFolder, "api").toString(), "ConstraintValidator.java");
+                "constraint_validator.mustache", apiFolder, "ConstraintValidator.java");
             filePlan.add("trace_context_util.mustache", invokerFolder, "TraceContextUtil.java");
             filePlan.add("call_hook.mustache", invokerFolder, "CallHook.java");
             filePlan.add("call_info.mustache", invokerFolder, "CallInfo.java");
@@ -647,18 +650,13 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     protected PresenceSyntax fieldSyntax() {
         return new PresenceSyntax()
                 .form("markSetOnCopy", "*", "")
-                .form("markSetOnCopy", "requiredNullable", "\n    builder.%{name}IsSet = true;")
+                .form("markSetOnCopy", "requiredNullable", "builder.%{name}IsSet = true;")
                 .form("markSetOnSet", "*", "")
-                .form("markSetOnSet", "requiredNullable", "\n      this.%{name}IsSet = true;")
+                .form("markSetOnSet", "requiredNullable", "this.%{name}IsSet = true;")
                 .form("setFlag", "*", "")
-                .form("setFlag", "requiredNullable", "\n    private boolean %{name}IsSet;")
+                .form("setFlag", "requiredNullable", "private boolean %{name}IsSet;")
                 .form("requireSet", "*", "")
-                .form("requireSet", "requiredNullable",
-                        """
-                              if (!%{name}IsSet) {
-                                throw new IllegalArgumentException("%{name} is required");
-                              }
-                        """)
+                .form("requireSet", "requiredNullable", "%{name}")
                 .form("superArgument", "*", "builder.%{name}")
                 .form("superArgument", "required",
                         "java.util.Objects.requireNonNull(builder.%{name}, \"%{name} is required\")")
@@ -688,11 +686,11 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 .form("unlessOptions", "options", "")
                 .form("pageOptionsDeclaration", "*", "")
                 .form("pageOptionsDeclaration", "options",
-                        "        final %{type} pageOptions = options.copy();")
+                        "final %{type} pageOptions = options.copy();")
                 .form("pageOptionsDeclaration", "options?",
-                        "        final %{type} pageOptions = options == null ? new %{type}() : options.copy();")
+                        "final %{type} pageOptions = options == null ? new %{type}() : options.copy();")
                 .form("optionsImport", "*", "")
-                .form("optionsImport", "options", "import " + apiPackage() + ".options.%{type};\n");
+                .form("optionsImport", "options", "import " + apiPackage() + ".options.%{type};");
     }
 
     /** Java ships an adapter on the OpenTelemetry API, an optional dependency of the SDK. */
@@ -725,15 +723,16 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * A literal value in a javadoc comment. It is inline code, except when it holds the end of a
-     * comment: an inline code tag interprets nothing, so such a value is escaped as prose is (#370).
+     * A literal value in a javadoc comment. It is inline code, except when it holds the end of a comment
+     * or a Unicode escape: an inline code tag interprets nothing, so such a value is escaped as prose is
+     * (#370, #635).
      *
      * @param value the raw text
      * @param docText how the language writes prose into a comment
      * @return the text for the comment
      */
     static String javadocCode(String value, io.github.mridang.codegen.generators.model.DocText docText) {
-        return value.contains("*/") ? docText.comment(value) : "{@code " + value + "}";
+        return value.contains("*/") || value.contains("\\u") ? docText.comment(value) : "{@code " + value + "}";
     }
 
     @Override
@@ -789,18 +788,20 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
 
         final String invokerFolder =
                 Path.of(sourceFolder, invokerPackage.replace(".", "/")).toString();
-        final String clientClassName = (String) additionalProperties.get("clientClassName");
+        final String clientClassName =
+                Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         filePlan.add(
                         "client.mustache", invokerFolder, clientClassName + ".java");
         filePlan.add(
                         "client_interface.mustache",
                         invokerFolder,
-                        clientClassName + "Interface.java");
+                        clientInterfaceName() + ".java");
 
         filePlan.when(FileCondition.UNIT_TESTS, () -> {
             final String testFolder =
                     Path.of("src", "test", "java", invokerPackage.replace(".", "/")).toString();
-            final String testApiFolder = Path.of(testFolder, "api").toString();
+            final String testApiFolder =
+                    Path.of("src", "test", "java", apiPackage.replace(".", "/")).toString();
             filePlan.add(
                             "test/DefaultApiClientUnitTest.mustache",
                             testFolder,
@@ -848,7 +849,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         filePlan.when(FileCondition.TESTS, () -> {
             final String testFolder =
                     Path.of("src", "test", "java", invokerPackage.replace(".", "/")).toString();
-            final String testApiFolder = Path.of(testFolder, "api").toString();
+            final String testApiFolder =
+                    Path.of("src", "test", "java", apiPackage.replace(".", "/")).toString();
             filePlan.add(
                             "test/api/PetApiTest.mustache", testApiFolder, "PetApiTest.java");
             filePlan.add(

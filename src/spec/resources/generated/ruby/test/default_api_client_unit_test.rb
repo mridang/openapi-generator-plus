@@ -803,6 +803,8 @@ describe 'DefaultApiClientUnit' do
     client.send_request('POST', 'http://localhost/upload', {}, { '日本.pdf' => Petstore::Client::BodySource.once(io) })
     body_str = captured_body.to_s.dup.force_encoding(Encoding::ASCII_8BIT)
     _(body_str).must_include "filename*=UTF-8''%E6%97%A5%E6%9C%AC.pdf"
+    client.send_request('POST', 'http://localhost/upload', {}, { 'résumé+a&b.pdf' => Petstore::Client::BodySource.of('x') })
+    _(captured_body.to_s.b).must_include "filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf"
     stubs.verify_stubbed_calls
   end
 
@@ -1116,6 +1118,14 @@ describe 'DefaultApiClientUnit' do
     client.send_request('POST', 'http://localhost/upload', {}, { 'blob.xyzunknown' => Petstore::Client::BodySource.once(io) })
     _(captured_body.to_s).must_include 'Content-Type: application/octet-stream'
     stubs.verify_stubbed_calls
+    {
+      'table.csv' => 'text/csv',
+      'clip.MP4' => 'video/mp4',
+      'page.html' => 'text/html',
+      'app.js' => 'text/javascript',
+      'png' => 'application/octet-stream',
+      'data.zzzunknownext' => 'application/octet-stream'
+    }.each { |name, type| _(client.send(:sniff_part_mime, name)).must_equal type }
   end
 
   # bhv: serializationwire040
@@ -1946,7 +1956,7 @@ describe 'DefaultApiClientUnit' do
     end
     _(names).must_include 'x-api-key'
     _(names).must_include 'x-internal-key'
-    _(names).must_include 'x-legacy-key'
+    _(names).must_include 'x-legacy\'n&key'
   end
 
   # bhv: redirects012
@@ -2005,14 +2015,14 @@ describe 'DefaultApiClientUnit' do
     headers = {
       'X-API-Key' => 'secret-api-key-value',
       'X-Internal-Key' => 'secret-api-key-value',
-      'X-Legacy-Key' => 'secret-api-key-value'
+      'X-Legacy\'n&Key' => 'secret-api-key-value'
     }
     client.send_request(:GET, 'http://localhost/start', headers, nil)
     _(captured_followup_headers).wont_be_nil
     lc = captured_followup_headers.transform_keys(&:downcase)
     _(lc.key?('x-api-key')).must_equal false
     _(lc.key?('x-internal-key')).must_equal false
-    _(lc.key?('x-legacy-key')).must_equal false
+    _(lc.key?('x-legacy\'n&key')).must_equal false
   end
 
   # ── Bucket T4: explicit CA cert that cannot be read fails fast ──

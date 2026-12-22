@@ -115,7 +115,7 @@ class CSharpSupportingTextTest {
     final Map<String, Object> bare = complete(Map.of("packageName", "Acme"));
     assertEquals("Acme", bare.get("csTitleJson"));
     assertEquals("Acme", bare.get("csTitleMarkdown"));
-    assertEquals("    <PackageLicenseFile>LICENSE</PackageLicenseFile>", bare.get("csLicenseXml"));
+    assertEquals("<PackageLicenseFile>LICENSE</PackageLicenseFile>", bare.get("csLicenseXml"));
     assertEquals(List.of(), bare.get("csAuthors"));
     final Map<String, Object> given = new java.util.HashMap<>(Map.of("appName", "Shop",
         "licenseIsSpdx", true, "licenseId", "MIT", "authors", "me", "homepageUrl", "h", "repositoryUrl", "r",
@@ -125,7 +125,7 @@ class CSharpSupportingTextTest {
     final Map<String, Object> full = complete(given);
     assertEquals("Sh\\\"op", full.get("csTitleJson"));
     assertEquals("Sh\\<op", full.get("csTitleMarkdown"));
-    assertEquals("    <PackageLicenseExpression>MIT</PackageLicenseExpression>", full.get("csLicenseXml"));
+    assertEquals("<PackageLicenseExpression>MIT</PackageLicenseExpression>", full.get("csLicenseXml"));
     assertEquals(List.of(true), full.get("csGitHubRepositories"));
   }
 
@@ -152,14 +152,13 @@ class CSharpSupportingTextTest {
     final Map<?, ?> plain = (Map<?, ?>) servers.get(0);
     assertEquals(List.of(true), plain.get("plains"));
     assertEquals("null", plain.get("descriptionArgument"));
-    assertEquals("", plain.get("plainNameText"));
+    assertEquals(List.of(), plain.get("names"));
     final Map<?, ?> templated = (Map<?, ?>) servers.get(1);
     assertEquals(List.of(true), templated.get("templated"));
     assertEquals("", plain.get("separator"));
     assertEquals(", ", templated.get("separator"));
     assertEquals("\"<regional>\"", templated.get("descriptionArgument"));
-    assertEquals(", \"<eu>\"", templated.get("plainNameText"));
-    assertEquals(",\n        \"<eu>\"", templated.get("templatedNameText"));
+    assertEquals(List.of("<eu>"), templated.get("names"));
     final Map<?, ?> variable =
         (Map<?, ?>) ((List<?>) Objects.requireNonNull(templated.get("serverVariables"))).get(0);
     assertEquals("<r>", variable.get("nameLiteral"));

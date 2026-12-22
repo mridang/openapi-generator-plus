@@ -425,6 +425,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/label".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -439,6 +447,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -472,9 +481,10 @@ impl PetApi {
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_empty_result(params).await
@@ -528,6 +538,14 @@ impl PetApi {
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type =
             request_content_type.unwrap_or("application/x-www-form-urlencoded");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/label".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -542,6 +560,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -591,9 +610,10 @@ impl PetApi {
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_empty_result(params).await
@@ -656,6 +676,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<Vec<Photo>>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("multipart/form-data");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/photos".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -670,6 +698,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -747,9 +776,10 @@ impl PetApi {
             return_type: "Vec<Photo>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<Vec<Photo>>(params).await
@@ -812,12 +842,6 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<PetTreatment>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
-        /* The credential of the first security alternative this operation lists
-         * whose schemes the client all holds (an alternative that names two
-         * schemes sends both credentials); otherwise None, and the base client
-         * falls back to its single authenticator. There is no per-call override. */
-        let credential = self.base.authenticator_for_alternatives(&[]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/treatment".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -832,6 +856,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -865,10 +890,10 @@ impl PetApi {
             return_type: "PetTreatment",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
+            /* This operation names no scheme the client can hold a credential
+             * for; pass None so BaseApi falls back to the client-level
+             * authenticator. */
+            auth: None,
         };
 
         self.base
@@ -916,6 +941,14 @@ impl PetApi {
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type =
             request_content_type.unwrap_or("application/x-www-form-urlencoded");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/notes/append".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -930,6 +963,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -977,9 +1011,10 @@ impl PetApi {
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_empty_result(params).await
@@ -1040,6 +1075,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("multipart/mixed");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/attachments".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -1054,6 +1097,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -1125,9 +1169,10 @@ impl PetApi {
             return_type: "ApiResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<ApiResponse>(params).await
@@ -1188,6 +1233,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("multipart/form-data");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/images".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -1202,6 +1255,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -1288,9 +1342,10 @@ impl PetApi {
             return_type: "ApiResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<ApiResponse>(params).await
@@ -1467,6 +1522,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -1507,7 +1563,7 @@ impl PetApi {
                     });
                     if !cookie_value_valid {
                         return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!(
-                            "Cookie value for '{}' contains characters forbidden by RFC 6265",
+                            "Cookie value for '{}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
                             "api_key"
                         ))));
                     }
@@ -1611,6 +1667,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/documents/{documentId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -1625,6 +1689,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -1646,6 +1711,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("documentId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -1678,9 +1744,10 @@ impl PetApi {
             return_type: "ByteStream",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         /* A binary response is returned as a stream, not read yet; the call
@@ -1743,6 +1810,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<Vec<Pet>>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/born-on/{bornOn}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -1757,6 +1832,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("bornOn", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -1789,16 +1865,16 @@ impl PetApi {
             return_type: "Vec<Pet>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<Vec<Pet>>(params).await
     }
 
     /// Finds Pets by status
-    #[deprecated]
     /// See <https://example.com/docs/filtering> Find out more about filtering
     /// * `status`: Status values that need to be considered for filter
     /// * `filter`: Filter criteria as key-value pairs
@@ -1819,6 +1895,7 @@ impl PetApi {
     /// ```json
     /// sold
     /// ```
+    #[deprecated(note = "This operation is deprecated.")]
     pub async fn find_pets_by_status(
         &self,
         options: Option<&FindPetsByStatusOptions>,
@@ -1842,7 +1919,7 @@ impl PetApi {
     }
 
     /// Performs the find_pets_by_status operation and returns the full API result.
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     pub async fn find_pets_by_status_with_http_info(
         &self,
         options: Option<&FindPetsByStatusOptions>,
@@ -1867,6 +1944,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<Vec<Pet>>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/findByStatus".to_string();
 
@@ -1997,9 +2082,10 @@ impl PetApi {
             return_type: "Vec<Pet>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<Vec<Pet>>(params).await
@@ -2062,6 +2148,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/external".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -2076,6 +2170,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -2114,9 +2209,10 @@ impl PetApi {
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<Pet>(params).await
@@ -2180,6 +2276,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/multi".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -2194,6 +2298,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -2232,9 +2337,10 @@ impl PetApi {
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<Pet>(params).await
@@ -2297,6 +2403,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/avatar".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -2311,6 +2425,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -2343,9 +2458,10 @@ impl PetApi {
             return_type: "ByteStream",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         /* A binary response is returned as a stream, not read yet; the call
@@ -2413,6 +2529,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<Vec<u8>>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/avatar/thumbnail".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -2427,6 +2551,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -2459,9 +2584,10 @@ impl PetApi {
             return_type: "Vec<u8>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<Vec<u8>>(params).await
@@ -2469,7 +2595,6 @@ impl PetApi {
 
     /// Find pet by ID
     /// Returns a single pet
-    #[deprecated]
     /// * `pet_id`: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
     /// * `options`: Options for query, header, form, and cookie parameters.
     /// # Errors
@@ -2487,6 +2612,12 @@ impl PetApi {
     /// ```json
     /// 42
     /// ```
+    /// ### `pet_id` — Any id of a list kept in C:\users\Nina or under */*
+    /// An id read from C:\users\Nina, whatever the type */* is
+    /// ```json
+    /// 7
+    /// ```
+    #[deprecated(note = "This operation is deprecated.")]
     pub async fn get_pet_by_id(
         &self,
         pet_id: i64,
@@ -2514,7 +2645,7 @@ impl PetApi {
     }
 
     /// Performs the get_pet_by_id operation and returns the full API result.
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     pub async fn get_pet_by_id_with_http_info(
         &self,
         pet_id: i64,
@@ -2543,6 +2674,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -2557,6 +2696,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -2595,9 +2735,10 @@ impl PetApi {
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<Pet>(params).await
@@ -2655,6 +2796,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
         if name.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
@@ -2662,15 +2811,6 @@ impl PetApi {
                         "Missing the required parameter '{}' when calling PetApi.get_pet_by_name",
                         "name"
                     ),
-                ),
-            ));
-        }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if name == "." || name == ".." {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Path parameter '{}' must not be '.' or '..'", "name"),
                 ),
             ));
         }
@@ -2688,6 +2828,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("name", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -2809,9 +2950,10 @@ impl PetApi {
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<Pet>(params).await
@@ -2866,6 +3008,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/byNote".to_string();
 
@@ -2984,9 +3134,10 @@ impl PetApi {
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<Pet>(params).await
@@ -3051,6 +3202,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<PetPassport>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/passport".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -3065,6 +3224,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3097,9 +3257,10 @@ impl PetApi {
             return_type: "PetPassport",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<PetPassport>(params).await
@@ -3167,6 +3328,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/photos/{photoId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -3181,6 +3350,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3199,6 +3369,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("photoId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3231,9 +3402,10 @@ impl PetApi {
             return_type: "ByteStream",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         /* A binary response is returned as a stream, not read yet; the call
@@ -3303,6 +3475,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/photos/{photoId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -3317,6 +3497,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3335,6 +3516,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("photoId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3367,9 +3549,10 @@ impl PetApi {
             return_type: "ByteStream",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         /* A binary response is returned as a stream, not read yet; the call
@@ -3439,6 +3622,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/photos/{photoId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -3453,6 +3644,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3471,6 +3663,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("photoId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3503,9 +3696,10 @@ impl PetApi {
             return_type: "ByteStream",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         /* A binary response is returned as a stream, not read yet; the call
@@ -3583,6 +3777,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<String>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/summary/{asOf}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -3597,6 +3799,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3615,6 +3818,7 @@ impl PetApi {
             "matrix",
             false,
         ) {
+            value_serializer::reject_dot_segment("asOf", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3690,14 +3894,10 @@ impl PetApi {
                     || (0x5D..=0x7E).contains(&o)
             });
             if !cookie_value_valid {
-                return Err(Box::new(
-                    crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                        format!(
-                            "Cookie value for '{}' contains characters forbidden by RFC 6265",
-                            "session"
-                        ),
-                    ),
-                ));
+                return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!(
+                    "Cookie value for '{}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
+                    "session"
+                ))));
             }
             cookie_parts.push(format!("session={}", v));
         }
@@ -3726,9 +3926,10 @@ impl PetApi {
             return_type: "String",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<String>(params).await
@@ -3794,6 +3995,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
         if tag_name.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
@@ -3801,15 +4010,6 @@ impl PetApi {
                         "Missing the required parameter '{}' when calling PetApi.get_pet_tag",
                         "tagName"
                     ),
-                ),
-            ));
-        }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if tag_name == "." || tag_name == ".." {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Path parameter '{}' must not be '.' or '..'", "tagName"),
                 ),
             ));
         }
@@ -3827,6 +4027,7 @@ impl PetApi {
             "matrix",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -3845,6 +4046,7 @@ impl PetApi {
             "label",
             false,
         ) {
+            value_serializer::reject_dot_segment("tagName", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -4081,9 +4283,10 @@ impl PetApi {
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<Pet>(params).await
@@ -4146,6 +4349,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/staging".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -4160,6 +4371,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -4198,9 +4410,10 @@ impl PetApi {
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<Pet>(params).await
@@ -6099,6 +6312,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -6193,6 +6407,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/catalog-entries".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -6207,6 +6429,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -6240,9 +6463,10 @@ impl PetApi {
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_empty_result(params).await
@@ -6290,6 +6514,14 @@ impl PetApi {
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type =
             request_content_type.unwrap_or("application/x-www-form-urlencoded");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/webhooks".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -6304,6 +6536,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -6409,9 +6642,10 @@ impl PetApi {
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_empty_result(params).await
@@ -6465,6 +6699,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/reminder".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -6479,6 +6721,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -6583,9 +6826,10 @@ impl PetApi {
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_empty_result(params).await
@@ -6894,6 +7138,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/avatar".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -6908,6 +7160,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -6942,9 +7195,10 @@ impl PetApi {
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_empty_result(params).await
@@ -6999,6 +7253,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("image/jpeg");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/avatar".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -7013,6 +7275,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -7053,9 +7316,10 @@ impl PetApi {
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_empty_result(params).await
@@ -7110,6 +7374,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("image/png");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/avatar".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -7124,6 +7396,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -7164,9 +7437,10 @@ impl PetApi {
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_empty_result(params).await
@@ -7230,6 +7504,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/avatar/thumbnail".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -7244,6 +7526,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -7279,9 +7562,10 @@ impl PetApi {
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_empty_result(params).await
@@ -7347,6 +7631,14 @@ impl PetApi {
     ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type =
             request_content_type.unwrap_or("application/x-www-form-urlencoded");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/preferences".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -7361,6 +7653,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -7465,9 +7758,10 @@ impl PetApi {
             return_type: "ApiResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<ApiResponse>(params).await
@@ -7535,6 +7829,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -7549,6 +7851,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -7582,9 +7885,10 @@ impl PetApi {
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<Pet>(params).await
@@ -7649,6 +7953,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("multipart/form-data");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/certificate".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -7663,6 +7975,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -7717,9 +8030,10 @@ impl PetApi {
             return_type: "ApiResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<ApiResponse>(params).await
@@ -7784,6 +8098,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("multipart/form-data");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/documents".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -7798,6 +8120,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -7888,9 +8211,10 @@ impl PetApi {
             return_type: "ApiResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<ApiResponse>(params).await
@@ -7959,6 +8283,14 @@ impl PetApi {
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/octet-stream");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/documents".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -7973,6 +8305,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -8013,9 +8346,10 @@ impl PetApi {
             return_type: "ApiResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         self.base.invoke_api_for_result::<ApiResponse>(params).await
@@ -8124,6 +8458,14 @@ impl PetApi {
             }
         }
         let request_content_type = request_content_type.unwrap_or("application/octet-stream");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/scan".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -8138,6 +8480,7 @@ impl PetApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("petId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -8178,9 +8521,10 @@ impl PetApi {
             return_type: "ByteStream",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
-            auth: None,
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
         };
 
         /* A binary response is returned as a stream, not read yet; the call
@@ -8320,12 +8664,12 @@ pub trait PetApiTrait {
         born_on: chrono::NaiveDate,
         options: Option<&FindPetsBornOnOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>>;
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     fn find_pets_by_status(
         &self,
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<Vec<Pet>, crate::Error>>;
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     fn find_pets_by_status_with_http_info(
         &self,
         options: Option<&FindPetsByStatusOptions>,
@@ -8374,14 +8718,14 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&GetPetAvatarThumbnailOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<u8>>, crate::Error>>;
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     fn get_pet_by_id(
         &self,
         pet_id: i64,
         server: Option<&dyn GetPetByIdServer>,
         options: Option<&GetPetByIdOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     fn get_pet_by_id_with_http_info(
         &self,
         pet_id: i64,

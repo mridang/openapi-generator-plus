@@ -150,14 +150,15 @@ class NodeSupportBlocksTest {
         final CodegenOperation stream = new CodegenOperation();
         stream.vendorExtensions.put("op", Map.of("streamOnly", true, "streamMethodName", "watch"));
         final Map<String, Object> group = new HashMap<>(Map.of("operation", List.of(paged, stream),
-                "clientPropertyName", "pets"));
+                "clientPropertyName", "pets", "apiInterfaceName", "PetApiInterface"));
         final Map<String, Object> data = new HashMap<>(Map.of("apiInfo",
                 Map.of("apis", List.of(Map.of("operations", group)))));
         BLOCKS.tests(data);
         assertEquals(List.of("list", "listWithHttpInfo", "listPages", "watch"), group.get("nodeListedMethods"));
         assertEquals(List.of("list", "listWithHttpInfo", "listPages", "listPage", "watch"),
                 group.get("nodeClassMethods"));
-        assertEquals(List.of(Map.of("clientPropertyName", "pets", "classname", "", "classFilename", "",
+        assertEquals(List.of(Map.of("clientPropertyName", "pets", "classname", "",
+                "apiInterfaceName", "PetApiInterface", "classFilename", "",
                 "nickname", "list")), data.get("firstApis"));
     }
 }

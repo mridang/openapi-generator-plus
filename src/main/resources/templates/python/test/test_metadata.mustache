@@ -23,7 +23,7 @@ class TestMetadataTypedAdditionalProperties:
 
     @pytest.mark.bhv("models008")
     def test_serialize_empty_metadata(self) -> None:
-        from {{packageName}}.models import Metadata
+        from {{modelPackage}} import Metadata
         metadata = Metadata()
         result = ObjectSerializer().serialize(metadata)
         assert result is not None
@@ -89,7 +89,7 @@ class TestMetadataTypedAdditionalProperties:
     def test_a_typed_additional_property_decodes_to_its_model_and_undeclared_keys_survive_a_round_trip(self) -> None:
         import json
 
-        from {{packageName}}.models import Category
+        from {{modelPackage}} import Category
         roster = ObjectSerializer().deserialize('{"label":"l","a":{"id":1,"name":"x"}}', 'Roster')
         assert roster is not None
         assert isinstance(roster.additional_properties['a'], Category)
@@ -112,7 +112,7 @@ class TestMetadataTypedAdditionalProperties:
 
     @pytest.mark.bhv("models028")
     def test_a_typed_additional_property_is_written_back_at_the_top_level_after_the_declared_properties(self) -> None:
-        from {{packageName}}.models import Blobs, Moments
+        from {{modelPackage}} import Blobs, Moments
         moments = ObjectSerializer().deserialize('{"label":"l","at":"2024-01-01T00:00:00Z"}', 'Moments')
         assert moments is not None
         assert isinstance(moments.additional_properties['at'], datetime.datetime)
@@ -140,7 +140,7 @@ class TestMetadataTypedAdditionalProperties:
         # being a dict. A wire payload addresses `createdAt` by its alias, so
         # the `additional_properties` entry here is a genuine wire property and
         # survives the round trip under its real name.
-        from {{packageName}}.models import Metadata
+        from {{modelPackage}} import Metadata
         wire = {
             'createdAt': '2024-01-01T00:00:00Z',
             'additional_properties': 'bar',
@@ -154,7 +154,7 @@ class TestMetadataTypedAdditionalProperties:
     def test_a_wire_key_named_additional_properties_is_kept_as_an_extra_rather_than_clashing_with_them(self) -> None:
         # The string-valued `additional_properties` wire key coexists with other
         # genuine extras; none are lost.
-        from {{packageName}}.models import Metadata
+        from {{modelPackage}} import Metadata
         wire = {
             'createdAt': '2024-01-01T00:00:00Z',
             'additional_properties': 'bar',
@@ -168,7 +168,7 @@ class TestMetadataTypedAdditionalProperties:
     def test_field_name_kwargs_bucket_is_spread_not_nested(self) -> None:
         # The internal bucket on the field-name path (direct kwargs) is spread
         # into `additional_properties`, never re-nested under itself.
-        from {{packageName}}.models import Metadata
+        from {{modelPackage}} import Metadata
         metadata = Metadata(additional_properties={'k': 'v'})
         assert metadata.additional_properties == {'k': 'v'}
 
@@ -194,7 +194,7 @@ class TestMetadataTypedAdditionalProperties:
 
     @pytest.mark.bhv("models001")
     def test_undeclared_keys_are_captured_into_additional_properties(self) -> None:
-        from {{packageName}}.models import Metadata
+        from {{modelPackage}} import Metadata
 
         metadata = Metadata.model_validate({'createdAt': '2024-01-01T00:00:00Z', 'region': 'eu'})
 
@@ -204,7 +204,7 @@ class TestMetadataTypedAdditionalProperties:
     def test_test_declared_property_wins_over_colliding_additional_property(self) -> None:
         from datetime import datetime, timezone
 
-        from {{packageName}}.models import Metadata
+        from {{modelPackage}} import Metadata
 
         stamp = datetime(2024, 1, 15, 10, 30, tzinfo=timezone.utc)
         declared_only = json.loads(ObjectSerializer().serialize(Metadata(createdAt=stamp)))
@@ -229,7 +229,7 @@ class TestModelDocstringNoExampleNull:
         # "Example: null" / "@example null" documentation line (a JS/Java-style
         # null-example doc artefact). Python is not affected, but assert it so a
         # regression in the shared codegen surfaces in this SDK too.
-        import {{packageName}}.models.metadata as metadata_module
+        import {{modelPackage}}.metadata as metadata_module
 
         source_path = metadata_module.__file__
         assert source_path is not None
@@ -241,7 +241,7 @@ class TestModelDocstringNoExampleNull:
 
     @pytest.mark.bhv("models006")
     def test_file_header_prints_the_info_description_without_backslash_escaped_quotes(self) -> None:
-        import {{packageName}}.models.metadata as metadata_module
+        import {{modelPackage}}.metadata as metadata_module
 
         source_path = metadata_module.__file__
         assert source_path is not None
@@ -310,6 +310,8 @@ class TestReadmeAndSkillsText:
     @pytest.mark.bhv("metadata001")
     def test_the_readme_carries_an_api_information_section_with_the_spec_metadata(self) -> None:
         assert '\n## API information\n' in self._read('README.md')
+        for name in ('`offset`', '`page`', '`has_more`', '`next_url`'):
+            assert name in self._read('README.md')
 
     @pytest.mark.bhv("langpython090")
     def test_skills_install_command_uses_the_manifest_name(self) -> None:
@@ -322,7 +324,7 @@ class TestReadmeAndSkillsText:
         end = readme.index('\n### ', start + 5)
         section = readme[start:end]
         assert 'ApiProtocol' in section
-        assert 'ClientProtocol' in section
+        assert '{{clientInterfaceName}}' in section
         assert 'class Fake' in section
 
     @pytest.mark.bhv("langpython091")
@@ -423,6 +425,8 @@ class TestReadmeAndSkillsText:
         assert '### Retries' in section
         assert 'max_retries(0)' in section
         assert '`Retry-After`' in section
+        for name in ('`offset`', '`page`', '`has_more`', '`next_url`'):
+            assert name in self._read('SKILLS.md')
 
     @pytest.mark.bhv("langpython098")
     def test_skills_call_the_authenticator_an_abstract_base_class(self) -> None:
@@ -674,7 +678,7 @@ class TestMetadataEquality:
 
     @pytest.mark.bhv("models012")
     def test_to_string_dumps_the_fields_and_the_additional_properties_map(self) -> None:
-        from {{packageName}}.models import Metadata
+        from {{modelPackage}} import Metadata
 
         metadata = Metadata(additional_properties={'customField': 'hello'})
 
@@ -685,7 +689,7 @@ class TestMetadataEquality:
     def test_models_whose_decimal_fields_are_numerically_equal_compare_equal_whatever_their_trailing_zeros(self) -> None:
         from decimal import Decimal
 
-        from {{packageName}}.models.defaults import Defaults
+        from {{modelPackage}}.defaults import Defaults
 
         assert Defaults(ratio=Decimal('1.5')) == Defaults(ratio=Decimal('1.50'))
 
@@ -703,13 +707,13 @@ class TestMetadataEquality:
 class TestMetadataBehaviours:
     @pytest.mark.bhv("models013")
     def test_a_newly_built_models_additional_properties_start_as_an_empty_collection_never_null(self) -> None:
-        from {{packageName}}.models import Metadata
+        from {{modelPackage}} import Metadata
 
         assert Metadata().additional_properties == {}
 
     @pytest.mark.bhv("models015")
     def test_a_changed_copy_of_a_model_keeps_the_additional_properties_of_the_original(self) -> None:
-        from {{packageName}}.models import Metadata
+        from {{modelPackage}} import Metadata
 
         original = ObjectSerializer().deserialize('{"origin":"a","extra":"x"}', Metadata)
         assert original is not None
@@ -720,7 +724,7 @@ class TestMetadataBehaviours:
 
     @pytest.mark.bhv("models016")
     def test_a_copy_clears_an_optional_field_only_when_null_is_passed_explicitly_else_keeps_it(self) -> None:
-        from {{packageName}}.models import Metadata
+        from {{modelPackage}} import Metadata
 
         original = ObjectSerializer().deserialize('{"createdAt":"2024-01-01T00:00:00Z"}', Metadata)
         assert original is not None
@@ -732,7 +736,7 @@ class TestMetadataBehaviours:
 
     @pytest.mark.bhv("models017")
     def test_a_copy_can_set_or_clear_an_optional_field_and_the_original_model_keeps_its_value(self) -> None:
-        from {{packageName}}.models import Metadata
+        from {{modelPackage}} import Metadata
 
         original = ObjectSerializer().deserialize('{"createdAt":"2024-01-01T00:00:00Z"}', Metadata)
         assert original is not None
@@ -745,22 +749,22 @@ class TestMetadataBehaviours:
 
     @pytest.mark.bhv("models021")
     def test_each_member_of_an_integer_backed_enum_carries_its_declared_number_as_its_value(self) -> None:
-        from {{packageName}}.models.priority import Priority
+        from {{modelPackage}}.priority import Priority
 
         assert [member.value for member in Priority] == [1, 2, 3]
         assert Priority.NUMBER_3.value == 3
 
     @pytest.mark.bhv("models022")
     def test_a_generated_model_whose_schema_allows_undeclared_properties_reports_that_it_does(self) -> None:
-        from {{packageName}}.models import Metadata
-        from {{packageName}}.models.category import Category
+        from {{modelPackage}} import Metadata
+        from {{modelPackage}}.category import Category
 
         assert 'additional_properties' in Metadata.model_fields
         assert 'additional_properties' not in Category.model_fields
 
     @pytest.mark.bhv("models019")
     def test_two_models_with_a_different_value_in_any_field_compare_unequal(self) -> None:
-        from {{packageName}}.models import Metadata
+        from {{modelPackage}} import Metadata
 
         first = ObjectSerializer().deserialize('{"origin":"a"}', Metadata)
         second = ObjectSerializer().deserialize('{"origin":"b"}', Metadata)
@@ -769,7 +773,7 @@ class TestMetadataBehaviours:
 
     @pytest.mark.bhv("models020")
     def test_models_with_the_same_field_values_compare_equal_and_hash_alike_so_a_set_stores_them_once(self) -> None:
-        from {{packageName}}.models import Metadata
+        from {{modelPackage}} import Metadata
 
         first = ObjectSerializer().deserialize('{"origin":"a"}', Metadata)
         second = ObjectSerializer().deserialize('{"origin":"a"}', Metadata)

@@ -3,7 +3,7 @@ defmodule Fake{{classname}} do
   A hand-written fake of the {{classname}} group: a module that implements the behaviour, tells the
   test process about each call and fails with the typed not-found error.
   """
-  @behaviour {{moduleName}}.Api.{{classname}}Behaviour
+  @behaviour {{moduleName}}.Api.{{apiInterfaceName}}
 
   defp failure, do: {{moduleName}}.Errors.NotFoundException.exception("missing")
 {{#operation}}

@@ -1633,4 +1633,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         }
     }
 
+    @Override
+    protected String interfaceName(String className) {
+        return "_" + className + "Interface";
+    }
 }

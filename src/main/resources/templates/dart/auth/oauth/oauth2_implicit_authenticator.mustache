@@ -27,7 +27,7 @@ class OAuth2ImplicitAuthenticator extends BaseAuthenticator
   /// Creates a new implicit flow authenticator.
   ///
   /// [clientId] is read from [clientIdVariable] (default
-  /// `{{envVarPrefix}}_CLIENT_ID`) when not passed; an empty variable counts as
+  /// `{{envClientIdVariable}}`) when not passed; an empty variable counts as
   /// unset.
   OAuth2ImplicitAuthenticator({
     required String host,
@@ -38,7 +38,7 @@ class OAuth2ImplicitAuthenticator extends BaseAuthenticator
     Map<String, String>? environment,
   })  : _host = host,
         _clientId = requireCredential(clientId,
-            clientIdVariable ?? '{{envVarPrefix}}_CLIENT_ID', 'clientId', environment),
+            clientIdVariable ?? '{{envClientIdVariable}}', 'clientId', environment),
         _authorizationUrl = authorizationUrl,
         _scopes = scopes;
 

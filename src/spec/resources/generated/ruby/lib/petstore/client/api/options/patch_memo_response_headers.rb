@@ -23,6 +23,7 @@ module Petstore::Client
       # A line that closes */ early, and one that holds """ triple quotes.
       # @!attribute [r] x_labels
       #   @return [Array<String>, nil] the +X-Labels+ header: The labels of the memo
+      #   Example: ["C:\\users\\Nina","*/*"]
       # @!attribute [r] x_archived
       #   @return [Boolean, nil] the +X-Archived+ header: Whether the memo is archived
       #   Example: false
@@ -101,9 +102,7 @@ module Petstore::Client
         # An RFC 3339 date-time with an offset, read as a date-time property is
         # read, or nil.
         def self.parse_date_time(value)
-          return nil unless value.match?(::Petstore::Client::ObjectSerializer::RFC3339_DATETIME_REGEX)
-
-          Time.iso8601(value)
+          ::Petstore::Client::ObjectSerializer.parse_date_time(value)
         rescue ArgumentError
           nil
         end

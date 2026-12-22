@@ -265,7 +265,7 @@ final RegExp _cookieOctets = RegExp(r'^[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*$
 /// of RFC 6265 cookie-octets; returns [text] otherwise.
 String _cookieOctetsOf(String name, String text) {
   if (!_cookieOctets.hasMatch(text)) {
-    throw ArgumentError("Cookie value for '$name' contains characters forbidden by RFC 6265");
+    throw ArgumentError("Cookie value for '$name' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it");
   }
   return text;
 }
@@ -501,13 +501,9 @@ Object? _serializeStyledObject(
     case 'simple':
       return explode ? keyed.join(',') : flat;
     case 'spaceDelimited':
-      return explode && location == 'query'
-          ? ExplodedObject(_entriesOf(pairs))
-          : pairs.entries.expand((e) => [e.key, e.value]).join(' ');
+      return pairs.entries.expand((e) => [e.key, e.value]).join(' ');
     case 'pipeDelimited':
-      return explode && location == 'query'
-          ? ExplodedObject(_entriesOf(pairs))
-          : pairs.entries.expand((e) => [e.key, e.value]).join('|');
+      return pairs.entries.expand((e) => [e.key, e.value]).join('|');
     default:
       return explode && location == 'query' ? ExplodedObject(_entriesOf(pairs)) : flat;
   }
@@ -548,13 +544,30 @@ Object? serializeStyled(
   if (location == 'path' && value is String && value.isEmpty) {
     throw ArgumentError("Path parameter '$paramName' must not be empty");
   }
-  /* A value of exactly '.' or '..' is a dot segment (RFC 3986 section
+  final written = _writeStyled(paramName, value, location, schemaType,
+      collectionFormat, style, explode);
+  /* A path segment of exactly '.' or '..' is a dot segment (RFC 3986 section
    * 5.2.4): dart:core Uri removes it, so the request would silently reach
-   * a different endpoint. Reject it like the empty value. */
-  if (location == 'path' && (value == '.' || value == '..')) {
+   * a different endpoint. Reject it like the empty value. The written segment
+   * decides: the simple style can yield both and the label style turns '.'
+   * into '..', while the matrix style never yields one. */
+  if (location == 'path' && (written == '.' || written == '..')) {
     throw ArgumentError("Path parameter '$paramName' must not be '.' or '..'");
   }
+  return written;
+}
 
+/// Writes a value in its style and location, before the check of the written
+/// path segment.
+Object? _writeStyled(
+  String paramName,
+  Object? value,
+  String location,
+  String schemaType,
+  String collectionFormat,
+  String style,
+  bool explode,
+) {
   if (style.isEmpty) {
     return serializeValue(value, location, schemaType, collectionFormat);
   }

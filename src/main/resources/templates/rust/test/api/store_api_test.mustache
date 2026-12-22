@@ -895,6 +895,21 @@ async fn a_query_parameter_whose_value_is_empty_or_unset_produces_no_query_entry
 
     let url = client.url.lock().unwrap().clone();
     assert!(!url.contains('?'), "no query entry may be written for an unset parameter: {}", url);
+
+    let _ = api.search_store(Some(&SearchStoreOptions::new().labels(vec![]))).await;
+    let url = client.url.lock().unwrap().clone();
+    assert!(!url.contains('?'), "no query entry may be written for an empty array: {}", url);
+
+    let pets = PetApi::new(
+        client.clone(),
+        ConfigurationBuilder::new().base_url("http://localhost").build(),
+        None,
+    );
+    let _ = pets
+        .list_pets_after(Some(&ListPetsAfterOptions::new().starting_after(String::new())))
+        .await;
+    let url = client.url.lock().unwrap().clone();
+    assert!(url.ends_with("?starting_after="), "an explicit empty string is sent: {}", url);
 }
 
 /* a content-typed parameter is JSON-encoded once, then percent-encoded once for its location. */

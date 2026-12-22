@@ -212,4 +212,10 @@ class DecidedClientTest {
     assertEquals("https://root", view.clientHomepageXml());
   }
 
+  @Test
+  void theDocumentsSayHowTheDetectorFindsAPagedOperation() {
+    assertEquals(
+        io.github.mridang.codegen.generators.operation.PaginationDetector.documentation(),
+        client.clientPagingDetection());
+  }
 }

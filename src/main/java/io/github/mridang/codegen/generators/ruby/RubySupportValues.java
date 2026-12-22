@@ -133,6 +133,7 @@ final class RubySupportValues {
             if (operations instanceof Map) {
                 final Map<?, ?> group = (Map<?, ?>) operations;
                 apis.add(Map.of("classname", text(group.get("classname")),
+                        "apiInterfaceName", text(group.get("apiInterfaceName")),
                         "clientPropertyName", text(group.get("clientPropertyName"))));
             }
         }

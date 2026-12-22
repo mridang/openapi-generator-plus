@@ -154,8 +154,8 @@ class TestBasicSchemeWrappers:
     ) -> None:
         import importlib
 
-        environment.set('SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME', 'alice')
-        environment.set('SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD', 's3cret')
+        environment.set('{{envVarPrefix}}_PET_STORE_BASIC_USERNAME', 'alice')
+        environment.set('{{envVarPrefix}}_PET_STORE_BASIC_PASSWORD', 's3cret')
         cls = getattr(importlib.import_module('{{packageName}}.auth.pet_store_basic_authenticator'), 'PetStoreBasicAuthenticator')
 
         auth = cls('https://api.example.com')
@@ -169,10 +169,10 @@ class TestBasicSchemeWrappers:
     ) -> None:
         import importlib
 
-        environment.unset('SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME')
+        environment.unset('{{envVarPrefix}}_PET_STORE_BASIC_USERNAME')
         if username_value is not None:
-            environment.set('SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME', username_value)
-        environment.set('SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD', 's3cret')
+            environment.set('{{envVarPrefix}}_PET_STORE_BASIC_USERNAME', username_value)
+        environment.set('{{envVarPrefix}}_PET_STORE_BASIC_PASSWORD', 's3cret')
         cls = getattr(importlib.import_module('{{packageName}}.auth.pet_store_basic_authenticator'), 'PetStoreBasicAuthenticator')
 
         with pytest.raises(ValueError, match='Missing the credential'):

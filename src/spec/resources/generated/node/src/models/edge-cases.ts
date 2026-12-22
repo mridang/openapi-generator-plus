@@ -16,7 +16,9 @@ import { Temporal } from "temporal-polyfill";
 import {
   durationFromProtoJson,
   durationToProtoJson,
+  isDateTime,
   isTemporalValue,
+  parsePlainTime,
   reattachAdditionalProperties,
 } from "../object-serializer.js";
 
@@ -148,11 +150,7 @@ export class EdgeCases {
     ({ value, obj }) => {
       const raw = (obj as Record<string, unknown>)["expiresAt"];
       if (typeof raw === "string") {
-        return /^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/.test(
-          raw,
-        )
-          ? value
-          : raw;
+        return isDateTime(raw) ? value : raw;
       }
       return raw === undefined || raw === null || raw instanceof Date
         ? value
@@ -200,8 +198,7 @@ export class EdgeCases {
   @Expose({ name: "cutoff" })
   /* 4.8 — `format: time` round-trips via Temporal.PlainTime. */
   @Transform(
-    ({ value }) =>
-      typeof value === "string" ? Temporal.PlainTime.from(value) : value,
+    ({ value }) => (typeof value === "string" ? parsePlainTime(value) : value),
     { toClassOnly: true },
   )
   @Transform(
@@ -313,7 +310,7 @@ export class EdgeCases {
     }
     /**
      * 4.8 — `format: time`. Accept a string (parsed via
-     * Temporal.PlainTime.from, which throws RangeError on bad input) or
+     * parsePlainTime, which throws RangeError on bad input) or
      * an already-constructed PlainTime instance. The @Transform decorator
      * normally handles the string case but bypasses ObjectSerializer when
      * callers construct models by hand.
@@ -321,7 +318,7 @@ export class EdgeCases {
     if (this.cutoff != null) {
       if (typeof this.cutoff === "string") {
         Object.assign(this, {
-          cutoff: Temporal.PlainTime.from(this.cutoff as unknown as string),
+          cutoff: parsePlainTime(this.cutoff as unknown as string),
         });
       } else if (!isTemporalValue(this.cutoff, "PlainTime")) {
         throw new TypeError(

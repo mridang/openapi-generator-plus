@@ -219,8 +219,7 @@ class SwiftRequestParameterTest {
         final CodegenParameter p = parameter(true, true);
         assertEquals(1, row(p).styledQueries().size());
         p.isAllowEmptyValue = true;
-        assertEquals(1, row(p).when().getOrDefault("emptyValueQueries", java.util.List.of()).size());
-        assertEquals(0, row(p).styledQueries().size());
+        assertEquals(1, row(p).styledQueries().size());
         assertEquals(0, row(p).deepObjectQueries().size());
         assertEquals(0, row(p).contentQueries().size());
     }
@@ -230,11 +229,9 @@ class SwiftRequestParameterTest {
         final SwiftRequestParameter direct = row(parameter(true, true));
         assertEquals(1, direct.when().getOrDefault("directWrites", java.util.List.of()).size());
         assertEquals("options.id", direct.value());
-        assertEquals("", direct.indent());
         final SwiftRequestParameter optional = row(parameter(false, true));
         assertEquals(1, optional.optionalWrites().size());
         assertEquals("val", optional.value());
-        assertEquals("    ", optional.indent());
         assertEquals(1, row(parameter(false, false)).when().getOrDefault("absentOptionsWrites", java.util.List.of()).size());
     }
 

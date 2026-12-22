@@ -17,7 +17,7 @@ The policy behind the floor is the oldest Python release that still receives sec
 | `number` with no format, `format: decimal` | `JsonNumber` (`decimal.Decimal`) | The digits are kept exactly on decode. On encode the value is written as a bare JSON number, never a quoted string. A quoted number is rejected on decode. Every digit is kept on the way in and on the way out, in a model, a list and a body built from maps and lists (D204). |
 | `boolean` | `StrictBool` | |
 | `string` | `StrictStr` | |
-| `string` with `format: date` | `datetime.date` | |
+| `string` with `format: date` | `CalendarDate` (`datetime.date`) | Read only as `YYYY-MM-DD` and only as a real day. |
 | `string` with `format: date-time` | `OffsetDateTime` (a timezone-aware `datetime`) | A datetime without a timezone is rejected. It is written with exactly three fractional digits and a numeric offset such as `+00:00`, never `Z`. |
 | `string` with `format: time` | `TimeOfDay` (`datetime.time`) | Written as `HH:MM:SS`, with milliseconds only when they are not zero. |
 | `string` with `format: duration` | `ProtobufDuration` (`datetime.timedelta`) | The wire form is the protobuf-JSON form such as `3600s`, not ISO 8601. |
@@ -41,7 +41,7 @@ A `prefixItems` tuple (for example `GeoPoint`, a number, a number and a string) 
 
 ## Dependencies
 
-Runtime dependencies are `urllib3` (2.8 or newer, below 3), `python_dateutil` (2.8.2 or newer) and `pydantic` (2.11 or newer, below 3). The HTTP transport is a synchronous urllib3 `PoolManager`, called from the async API through `asyncio.to_thread`.
+Runtime dependencies are `urllib3` (2.8 or newer, below 3) and `pydantic` (2.11 or newer, below 3). The HTTP transport is a synchronous urllib3 `PoolManager`, called from the async API through `asyncio.to_thread`.
 
 Response decompression for `br` and `zstd` is an optional extra: `pip install <project-name>[compression]` installs `brotli` (1.0.0 or newer) and `zstandard` (0.23.0 or newer). The client imports them inside `try`/`except ImportError` and offers a codec in `Accept-Encoding` only when its package is installed. Without them the client still handles gzip and deflate.
 
@@ -222,7 +222,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 
 These are ideas from a review of the type mapping against current Python. None is decided, and none changes what the SDK does today.
 
-- Raise the floor to Python 3.11, because 3.10 is past end of life. That would allow `enum.StrEnum` in place of the `str, Enum` classes, `datetime.UTC`, the standard `tomllib` for the tests, and `datetime.fromisoformat` for any RFC 3339 form. The last point might let the `python_dateutil` dependency be dropped if nothing else uses it.
+- Raise the floor to Python 3.11, because 3.10 is past end of life. That would allow `enum.StrEnum` in place of the `str, Enum` classes, `datetime.UTC` and the standard `tomllib` for the tests.
 - Write annotations with built-in generics and `X | None` instead of `List`, `Dict`, `Set` and `Optional`. This works on 3.10 and does not change the floor.
 - Use `frozenset` for `uniqueItems` so frozen models hash without the helper that freezes sets today. This needs a test of pydantic strict JSON handling.
 - Type free-form objects as `Any` rather than `object`, so mypy allows attribute access.

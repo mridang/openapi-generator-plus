@@ -53,8 +53,8 @@ var ErrMissingCredential = auth.ErrMissingCredential
 type {{clientClassName}} struct {
 {{#goClient.apiGroups}}
 	/* {{baseName}} holds the API operations for the {{classname}} group, typed as
-	 * {{classname}}Interface so that a fake can stand in for the real group. */
-	{{baseName}} {{classname}}Interface
+	 * {{apiInterfaceName}} so that a fake can stand in for the real group. */
+	{{baseName}} {{apiInterfaceName}}
 {{/goClient.apiGroups}}
 
 	apiClient     ApiClient
@@ -105,24 +105,24 @@ func (c *{{clientClassName}}) Close() error {
 	return c.apiClient.Close()
 }
 
-// {{clientClassName}}Interface is the top-level client: one accessor per API group,
+// {{clientInterfaceName}} is the top-level client: one accessor per API group,
 // typed as the group's interface, plus Close. *{{clientClassName}} implements it,
 // so code that depends on it can be handed a fake.
-type {{clientClassName}}Interface interface {
+type {{clientInterfaceName}} interface {
 {{#goClient.apiGroups}}
 	// {{classname}} returns the API operations for the {{classname}} group.
-	{{classname}}() {{classname}}Interface
+	{{classname}}() {{apiInterfaceName}}
 {{/goClient.apiGroups}}
 	// Close releases the transport the client built.
 	Close() error
 }
 
-var _ {{clientClassName}}Interface = (*{{clientClassName}})(nil)
+var _ {{clientInterfaceName}} = (*{{clientClassName}})(nil)
 {{#goClient.apiGroups}}
 
 // {{classname}} returns the API operations for the {{classname}} group, the
 // {{baseName}} field.
-func (c *{{clientClassName}}) {{classname}}() {{classname}}Interface {
+func (c *{{clientClassName}}) {{classname}}() {{apiInterfaceName}} {
 	return c.{{baseName}}
 }
 {{/goClient.apiGroups}}

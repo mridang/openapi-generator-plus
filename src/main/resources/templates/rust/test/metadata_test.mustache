@@ -726,6 +726,9 @@ fn the_readme_carries_an_api_information_section_with_the_spec_metadata() {
     let readme_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("README.md");
     let readme = std::fs::read_to_string(&readme_path).expect("failed to read README.md");
     assert!(readme.contains("\n## API information\n"), "the README has an API information section");
+    for name in ["`offset`", "`page`", "`has_more`", "`next_url`"] {
+        assert!(readme.contains(name), "the README names {name}");
+    }
 }
 {{#decided.clientWhen.generateExamples}}
 

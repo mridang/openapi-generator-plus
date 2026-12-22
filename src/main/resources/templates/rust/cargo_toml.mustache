@@ -131,7 +131,9 @@ rand = "0.9"
 # containers. Cargo compiles each file under tests/ separately, so without it
 # each of them starts its own Squid and Chasm; see tests/testcontainers_helper.rs.
 testcontainers = { version = "0.24", features = ["blocking", "reusable-containers"] }
+{{/decided.clientWhen.generateTests}}
+{{#decided.clientWhen.hasUnitTests}}
 # The HTTPS origin of the redirect tests in tests/raw_server.rs. reqwest already builds
 # rustls with the aws-lc-rs provider, so this adds no crate to the build.
 rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "std"] }
-{{/decided.clientWhen.generateTests}}
+{{/decided.clientWhen.hasUnitTests}}

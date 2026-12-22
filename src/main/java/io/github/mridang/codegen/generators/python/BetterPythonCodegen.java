@@ -736,6 +736,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         putPackageMetadata(true);
 
         modelPackage = packageName + ".models";
+        additionalProperties.put("modelPackage", modelPackage);
         apiPackage = packageName + ".api";
 
         final String packagePath = packageName.replace('.', File.separatorChar);
@@ -1300,6 +1301,12 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             options.rows().get(i).put("vendorExtensions", optionsParams.get(i).vendorExtensions);
             options.rows().get(i).remove("description");
         }
+        final List<Map<String, Object>> described = options.rows().stream()
+                .filter(row -> row.containsKey("pyDescription"))
+                .toList();
+        context.put(
+                "pyAttributeSections",
+                described.isEmpty() ? List.of() : List.of(Map.of("pyAttributes", described)));
         return true;
     }
 
@@ -1309,6 +1316,12 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 "pyExamples",
                 PythonParameterView.examplesOf(row.get("pluralExamples"), text -> docText().comment(text)));
         row.put("pyDeprecations", OptionalBlock.when(Boolean.TRUE.equals(row.get("deprecated"))));
+        final Object description = row.get("description");
+        if (OptionalBlock.isSet(description)) {
+            row.put(
+                    "pyDescription",
+                    docText().line(tagLineText(DocText.Unescape.DOUBLE_QUOTED.apply(String.valueOf(description)))));
+        }
         final boolean nullable = Boolean.TRUE.equals(row.get("requiredNullable"));
         row.put("pyNullableTypes", OptionalBlock.when(nullable));
         row.put("pyPlainTypes", OptionalBlock.when(!nullable));
@@ -1462,7 +1475,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     @Override
     protected String docBlockText(final String text) {
-        return DocText.Escape.RST_STAR.apply(docText().comment(text, ""));
+        return DocText.Escape.RST_STAR.apply(docText().comment(text, "", DocText.Escape.DOCSTRING_TEXT));
     }
 
     @Override
@@ -1509,5 +1522,10 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     protected String scopeStringLiteral(final String name) {
         return stringLiteralBody(name, '"');
+    }
+
+    @Override
+    protected String interfaceName(String className) {
+        return className + "Protocol";
     }
 }

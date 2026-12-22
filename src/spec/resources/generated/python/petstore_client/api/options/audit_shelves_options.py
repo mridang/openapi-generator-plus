@@ -16,7 +16,7 @@ from petstore_client.transport_options import _validated_call_headers
 
 @dataclass(frozen=True)
 class AuditShelvesOptions:
-    """Options for the audit_shelves operation.
+    r"""Options for the audit_shelves operation.
 
     Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a

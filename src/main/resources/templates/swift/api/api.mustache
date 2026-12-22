@@ -13,7 +13,7 @@ public protocol {{serverTypeName}} {
 {{#enums}}
 
 /// Valid values for the {{name}} server variable in {{serverTypeName}}.
-public enum {{serverTypeName}}{{enumTypeName}}: String {
+public enum {{serverEnumTypeName}}: String {
 {{#enumValues}}
     case {{name}} = {{{literal}}}
 {{/enumValues}}
@@ -24,7 +24,7 @@ public enum {{serverTypeName}}{{enumTypeName}}: String {
 {{#variants}}
 
 /// {{{docLine}}}
-public struct {{serverTypeName}}{{variantName}}: {{serverTypeName}} {
+public struct {{serverVariantTypeName}}: {{serverTypeName}} {
 {{#serverVariables}}
     public let {{camelName}}: {{{variableType}}}
 {{/serverVariables}}
@@ -64,7 +64,7 @@ public struct {{serverTypeName}}{{variantName}}: {{serverTypeName}} {
 {{#operations.swiftApi.tagExternalDocs}}
 /// See {{{url}}} {{{prose}}}
 {{/operations.swiftApi.tagExternalDocs}}
-public final class {{operations.classname}}: BaseApi, {{operations.classname}}Protocol, @unchecked Sendable {
+public final class {{operations.classname}}: BaseApi, {{operations.apiInterfaceName}}, @unchecked Sendable {
     /// Creates a new `{{operations.classname}}`.
     public override init(
         apiClient: ApiClient? = nil, config: Configuration? = nil, authenticator: Authenticator? = nil,

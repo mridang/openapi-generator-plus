@@ -129,7 +129,7 @@ public final class PhpModelDescriptor {
                 // A stream or file object is no value a JSON payload can carry, so it takes no default.
                 .defaultlessKinds(ScalarKind.BINARY)
                 .defaultForm(DefaultForm.UUID, "\\Symfony\\Component\\Uid\\Uuid::fromString('{0}')")
-                .defaultForm(DefaultForm.TIME, "new \\DateTimeImmutable('{0}')")
+                .defaultForm(DefaultForm.TIME, "new \\DateTimeImmutable('1970-01-01 {0} UTC')")
                 .defaultForm(DefaultForm.DURATION, "new \\DateInterval('{0}')")
                 // A byte property holds the decoded bytes, written as escapes because they stay a constant.
                 .defaultForm(DefaultForm.BYTES, "\"{2}\"")

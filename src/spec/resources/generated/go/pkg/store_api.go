@@ -4282,6 +4282,8 @@ func (a *StoreApi) OptionsMemoWithHTTPInfo(ctx context.Context, memoId string, c
 // {"memoId":"m1","text":"Restock on Friday"}
 // Request body example: A memo kept as a file
 // https://example.com/memos/m1.json
+// Request body example: A memo that names C:\users\Nina and */*
+// C:\users\Nina\*/*
 // Response 200 example: A short memo
 // {"memoId":"m1","text":"Restock on Friday"}
 //

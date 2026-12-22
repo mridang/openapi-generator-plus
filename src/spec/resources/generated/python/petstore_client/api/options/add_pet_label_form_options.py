@@ -17,7 +17,7 @@ from petstore_client.transport_options import _validated_call_headers
 
 @dataclass(frozen=True)
 class AddPetLabelFormOptions:
-    """Options for the add_pet_label_form operation.
+    r"""Options for the add_pet_label_form operation.
 
     Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a
@@ -30,6 +30,9 @@ class AddPetLabelFormOptions:
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
     may hold only URL query characters and complete percent-encodings.
+
+    Attributes:
+        label: The label text.
     """
 
     label: StrictStr

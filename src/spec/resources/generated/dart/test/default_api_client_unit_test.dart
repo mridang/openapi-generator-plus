@@ -2388,7 +2388,7 @@ void main() {
         final apiKeyHeader = <String>[
           'X-API-Key',
           'X-Internal-Key',
-          'X-Legacy-Key',
+          'X-Legacy\'n&Key',
         ].first;
 
         String? targetApiKey;
@@ -4178,6 +4178,10 @@ void main() {
         expect(directive, contains("filename*=UTF-8''"));
         expect(directive, contains('%E6%97%A5%E6%9C%AC'));
         expect(directive, startsWith('filename="'));
+        expect(
+          buildFilenameDirective('résumé+a&b.pdf'),
+          endsWith("filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf"),
+        );
       },
     );
 

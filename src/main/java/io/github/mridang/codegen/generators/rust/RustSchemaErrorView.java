@@ -55,7 +55,7 @@ public final class RustSchemaErrorView {
 
     private String familyChain(String family, String binding) {
         final String parent = java.util.Objects.toString(schema.get("parentClassName"), "");
-        return family + "Exception::try_from(base.clone())\n            .ok()\n            .and_then(|" + binding
+        return family + "Exception::try_from(base.clone()).ok().and_then(|" + binding
                 + "| " + parent + "::try_from(" + binding + ").ok())";
     }
 

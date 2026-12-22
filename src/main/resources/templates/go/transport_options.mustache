@@ -381,7 +381,7 @@ func (b *TransportOptionsBuilder) Proxy(val string) *TransportOptionsBuilder {
 	return b
 }
 
-// redactProxyUserinfo replaces the user:password part of a proxy URL with ***
+// redactProxyUserinfo replaces the user:password part of a proxy URL with {{secretPlaceholder}}
 // so a rejected value that carries credentials (a socks5 URL, for instance)
 // never reaches an error message. It works on the raw text because the value
 // may not parse.

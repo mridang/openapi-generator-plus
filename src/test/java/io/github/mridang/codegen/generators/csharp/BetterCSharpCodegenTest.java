@@ -688,11 +688,8 @@ class BetterCSharpCodegenTest {
     assertEquals(true, operationTextWith(op, deco).anonymousAuths());
     assertEquals(false, operationTextWith(op, deco).nullAuths());
 
-    final org.openapitools.codegen.CodegenSecurity key =
-        new org.openapitools.codegen.CodegenSecurity();
-    key.name = "key";
-    op.authMethods = List.of(key);
-    op.hasAuthMethods = true;
+    deco.put("hasSecuritySchemes", true);
+    deco.put("securitySchemeOrder", List.of(Map.of("schemeId", "key")));
     assertEquals(List.of("\"key\""), operationTextWith(op, deco).schemeAuths());
     assertEquals(List.of(), operationTextWith(op, deco).requirementAuths());
     deco.put("hasAllOfGroup", true);
@@ -779,23 +776,20 @@ class BetterCSharpCodegenTest {
   @Test
   @DisplayName("the credential argument names the scheme, the alternatives, the scopes, or none, and the raw body flag")
   void authArgumentIsDecidedPerOperation() {
-    final org.openapitools.codegen.CodegenSecurity key =
-        new org.openapitools.codegen.CodegenSecurity();
-    key.name = "key";
     final org.openapitools.codegen.CodegenOperation scheme =
         new org.openapitools.codegen.CodegenOperation();
-    scheme.authMethods = List.of(key);
-    scheme.hasAuthMethods = true;
-    final Map<String, Object> scoped = new HashMap<>();
+    final Map<String, Object> plain = new HashMap<>();
+    plain.put("hasSecuritySchemes", true);
+    plain.put("securitySchemeOrder", List.of(Map.of("schemeId", "key")));
+    final Map<String, Object> scoped = new HashMap<>(plain);
     scoped.put("scopedCalls", List.of(Map.of("schemes", List.of(Map.of(
         "schemeLiteral", "key",
         "scopes", List.of(Map.of("literal", "read", "separator", "")),
         "separator", "")))));
     final org.openapitools.codegen.CodegenOperation combined =
         new org.openapitools.codegen.CodegenOperation();
-    combined.authMethods = List.of(key);
-    combined.hasAuthMethods = true;
     final Map<String, Object> alternatives = new HashMap<>();
+    alternatives.put("hasSecuritySchemes", true);
     alternatives.put("hasAllOfGroup", true);
     alternatives.put("securityAlternatives", List.of(
         Map.of("schemeIds", List.of(Map.of("schemeId", "key"), Map.of("schemeId", "app"))),
@@ -811,7 +805,7 @@ class BetterCSharpCodegenTest {
         new org.openapitools.codegen.CodegenOperation(), new HashMap<>()).authArgument());
     assertEquals("NoAuth.Instance", operationTextWith(
         new org.openapitools.codegen.CodegenOperation(), anonymous).authArgument());
-    assertEquals("ResolveSchemeAuth(\"key\")", operationTextWith(scheme, new HashMap<>()).authArgument());
+    assertEquals("ResolveSchemeAuth(\"key\")", operationTextWith(scheme, plain).authArgument());
     assertEquals("ResolveSchemeAuth(new Dictionary<string, string[]> { [\"key\"] = [\"read\"] }, \"key\")",
         operationTextWith(scheme, scoped).authArgument());
     assertEquals("ResolveRequirementAuth(new List<string> { \"key\", \"app\" }, new List<string> { \"token\" })",

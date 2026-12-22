@@ -321,7 +321,22 @@ use {{packageName}}::{{clientClassName}};
 use {{packageName}}::Error;
 
 async fn {{operationId}}_or_report(
-    client: &{{clientClassName}},{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+    client: &{{clientClassName}},
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.exampleDeclare}}
+    {{{.}}}
+{{/decidedSlot.slotLines.exampleDeclare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.exampleDeclareServer}}
+    {{{.}}}
+{{/decidedSlot.slotLines.exampleDeclareServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.exampleDeclareOptions}}
+    {{{.}}}
+{{/decidedSlot.slotLines.exampleDeclareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.rust.when.multipleConsumes}}
     request_content_type: Option<&str>,
 {{/vendorExtensions.rust.when.multipleConsumes}}
@@ -394,7 +409,14 @@ use {{packageName}}::models::{{{dataType}}};
 {{/rustClient.binaryOperations}}
 
 async fn download(
-    client: &{{clientClassName}},{{#rustClient.binaryOperations}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/rustClient.binaryOperations}}
+    client: &{{clientClassName}},
+{{#rustClient.binaryOperations}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.exampleDeclare}}
+    {{{.}}}
+{{/decidedSlot.slotLines.exampleDeclare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{/rustClient.binaryOperations}}
 ) -> Result<u64, Box<dyn std::error::Error + Send + Sync>> {
     let mut stream = client.{{#rustClient.binaryOperations}}{{#rustClient.binaryGroups}}{{clientPropertyName}}{{/rustClient.binaryGroups}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{{vendorExtensions.rust.exampleNoneArgument}}}).await?{{/rustClient.binaryOperations}};
     println!("{}", stream.status_code());
@@ -425,7 +447,14 @@ use {{packageName}}::models::{{{dataType}}};
 {{/rustClient.jsonLinesOperations}}
 
 async fn read_json_lines(
-    client: &{{clientClassName}},{{#rustClient.jsonLinesOperations}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/rustClient.jsonLinesOperations}}
+    client: &{{clientClassName}},
+{{#rustClient.jsonLinesOperations}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.exampleDeclare}}
+    {{{.}}}
+{{/decidedSlot.slotLines.exampleDeclare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{/rustClient.jsonLinesOperations}}
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let mut feed = client.{{#rustClient.jsonLinesOperations}}{{#rustClient.jsonLinesGroups}}{{clientPropertyName}}{{/rustClient.jsonLinesGroups}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{{vendorExtensions.rust.exampleNoneArgument}}}, None).await?{{/rustClient.jsonLinesOperations}};
     while let Some(item) = feed.next().await {
@@ -448,7 +477,14 @@ use {{packageName}}::models::{{{dataType}}};
 {{/rustClient.sseOperations}}
 
 async fn read_events(
-    client: &{{clientClassName}},{{#rustClient.sseOperations}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/rustClient.sseOperations}}
+    client: &{{clientClassName}},
+{{#rustClient.sseOperations}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.exampleDeclare}}
+    {{{.}}}
+{{/decidedSlot.slotLines.exampleDeclare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{/rustClient.sseOperations}}
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let mut feed = client.{{#rustClient.sseOperations}}{{#rustClient.sseGroups}}{{clientPropertyName}}{{/rustClient.sseGroups}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{{vendorExtensions.rust.exampleNoneArgument}}}, None).await?{{/rustClient.sseOperations}};
     while let Some(item) = feed.next().await {
@@ -473,7 +509,12 @@ use {{packageName}}::{{clientClassName}};
 {{#rustClient.pagedOperations}}
 
 async fn read_everything(
-    client: &{{clientClassName}},{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}
+    client: &{{clientClassName}},
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.exampleDeclare}}
+    {{{.}}}
+{{/decidedSlot.slotLines.exampleDeclare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 ) -> Result<(), {{packageName}}::Error> {
     let list = client.{{#rustClient.pagedGroups}}{{clientPropertyName}}{{/rustClient.pagedGroups}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}});
     let mut items = list.items();
@@ -499,7 +540,7 @@ A list that is followed by a `Link` header (`rel="next"`, RFC 8288) takes the ne
 
 A list whose page body carries the next URL in a property (a next URL list) is followed in the same way as a `Link` list: the URL is taken from the body of each response, a next URL that leaves the scheme, host or port of the client is refused with `PaginationException`, nothing is sent to it, and such a method cannot resume from a saved position.
 
-The generator finds a paged operation by its names and shape. The operation must be a GET with one JSON 2xx response, and it must match exactly one of these styles. A token cursor is one query parameter among `cursor`, `after`, `page_token`, `next_token`, `continuation_token` and `marker`, paired with a next-cursor property among `next_cursor`, `next_page_token`, `next_token`, `next_marker`, `next_continuation_token`, `continuation_token` and `next` of the same type. An id cursor is one query parameter among `starting_after`, `after_id` and `after`, paired with a boolean `has_more` and a string `last_id` or `next_cursor` property. A `Link` list has a `Link` header declared on the response. An offset list has an `offset` query parameter with a `limit`, and a page-number list has a `page` query parameter with one of `per_page`, `page_size`, `size` or `limit`. A next URL list has no cursor parameter and a string property with `format: uri` or `uri-reference`, or one named `next_url`, `next_uri`, `nextlink` or `next_link`, that is optional or nullable. An operation that matches more than one style is ambiguous, and one that is streamed is never paged; either keeps only its plain method, and the generation log names it and says why. The `x-fern-pagination` and `x-speakeasy-pagination` (cursor type) extensions are read as hints. The generator option `paginationOverrides` (a JSON object that maps an operation id to `none` or to `{style, requestParam, responseProperty, itemsProperty, hasMoreProperty}`, where the style is `token`, `link`, `id`, `offset`, `page` or `body`) wins over a hint and over inference, and `pagination=off` switches the feature off.
+{{{decided.clientPagingDetection}}}
 
 Pagination covers the token cursor, id cursor, offset, page number, `Link` header and next URL in the body styles. The override option and the vendor hints are as described in the readme.
 

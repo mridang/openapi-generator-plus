@@ -8,7 +8,7 @@ import {{invokerPackage}}.errors.BadRequestException;
 import {{invokerPackage}}.errors.ConflictException;
 import {{invokerPackage}}.errors.{{rootErrorClassName}};
 import {{invokerPackage}}.errors.OAuth2ServerException;
-import {{invokerPackage}}.errors.OpenAPIException;
+import {{invokerPackage}}.errors.{{rootErrorClassName}};
 import {{invokerPackage}}.errors.ClientException;
 import {{invokerPackage}}.errors.InternalServerErrorException;
 import {{invokerPackage}}.errors.NotFoundException;
@@ -188,7 +188,7 @@ class ApiExceptionTest {
 
         assertEquals(
                 "no\nHTTP status code: 401\nResponse headers: "
-                        + "{\"retry-after\":\"5\",\"set-cookie\":\"***\",\"x-api-key\":\"***\"}",
+                        + "{\"retry-after\":\"5\",\"set-cookie\":\"{{secretPlaceholder}}\",\"x-api-key\":\"{{secretPlaceholder}}\"}",
                 ex.toString());
         assertEquals("sid=abc",
                 java.util.Objects.requireNonNull(ex.getResponseHeaders()).firstValue("set-cookie").orElse(null));
@@ -206,9 +206,9 @@ class ApiExceptionTest {
 
         assertEquals(
                 "no\nHTTP status code: 401\nResponse headers: "
-                        + "{\"authorization\":\"***\",\"content-type\":\"text/plain\",\"cookie\":\"***\","
-                        + "\"proxy-authenticate\":\"***\",\"proxy-authorization\":\"***\","
-                        + "\"www-authenticate\":\"***\",\"x-auth-token\":\"***\"}",
+                        + "{\"authorization\":\"{{secretPlaceholder}}\",\"content-type\":\"text/plain\",\"cookie\":\"{{secretPlaceholder}}\","
+                        + "\"proxy-authenticate\":\"{{secretPlaceholder}}\",\"proxy-authorization\":\"{{secretPlaceholder}}\","
+                        + "\"www-authenticate\":\"{{secretPlaceholder}}\",\"x-auth-token\":\"{{secretPlaceholder}}\"}",
                 ex.toString());
     }
 
@@ -843,7 +843,7 @@ class ApiExceptionTest {
     @Tag("errors025")
     @DisplayName("serialization exception is a open API exception")
     void serializationExceptionIsAOpenAPIException() {
-        assertInstanceOf(OpenAPIException.class, new SerializationException("bad"));
+        assertInstanceOf({{rootErrorClassName}}.class, new SerializationException("bad"));
     }
 
     @Test
@@ -1075,7 +1075,7 @@ class ApiExceptionTest {
     void serverErrorIsAnSDKRootErrorWhoseCauseIsTheAPIErrorItWraps() {
         ApiException err = ApiException.fromResponse(503, ApiHttpResponse.ResponseHeaders.empty(), "{}");
         assertInstanceOf(ServerException.class, err);
-        assertInstanceOf(OpenAPIException.class, err);
+        assertInstanceOf({{rootErrorClassName}}.class, err);
     }
 
     @Test

@@ -124,6 +124,7 @@ final class NodeSupportBlocks {
                 final List<?> ops = list(group2.get("operation"));
                 first.add(Map.of("clientPropertyName", text(group2.get("clientPropertyName")),
                         "classname", text(group2.get("classname")),
+                        "apiInterfaceName", text(group2.get("apiInterfaceName")),
                         "classFilename", text(group2.get("classFilename")),
                         "nickname", ops.isEmpty() ? "" : text(((CodegenOperation) ops.getFirst()).nickname)));
             }

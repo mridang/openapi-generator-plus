@@ -2690,7 +2690,7 @@ fn petstore::errors::ApiErrorFields::request_path(&self) -> Option<&str>
 fn petstore::errors::ApiErrorFields::response_body(&self) -> Option<&str>
 fn petstore::errors::ApiErrorFields::response_headers(&self) -> Option<&petstore::ResponseHeaders>
 fn petstore::errors::ApiErrorFields::status_code(&self) -> u16
-fn petstore::errors::ApiErrorFields::typed_error_body<T: serde::DeserializeOwned>(&self) -> Result<Option<T>, petstore::errors::SerializationException>
+fn petstore::errors::ApiErrorFields::typed_error_body<T: serde::DeserializeOwned + 'static>(&self) -> Result<Option<T>, petstore::errors::SerializationException>
 fn petstore::errors::ApiErrorInfo::api_error(&self) -> &petstore::errors::ApiException
 fn petstore::errors::ApiErrorInfo::is_retryable(&self) -> bool (provided)
 fn petstore::errors::ApiErrorInfo::request_id(&self) -> Option<String> (provided)
@@ -2713,7 +2713,7 @@ fn petstore::errors::ApiException::request_path(&self) -> Option<&str>
 fn petstore::errors::ApiException::response_body(&self) -> Option<&str>
 fn petstore::errors::ApiException::response_headers(&self) -> Option<&petstore::ResponseHeaders>
 fn petstore::errors::ApiException::status_code(&self) -> u16
-fn petstore::errors::ApiException::typed_error_body<T: serde::DeserializeOwned>(&self) -> Result<Option<T>, petstore::errors::SerializationException>
+fn petstore::errors::ApiException::typed_error_body<T: serde::DeserializeOwned + 'static>(&self) -> Result<Option<T>, petstore::errors::SerializationException>
 fn petstore::errors::ApiException::with_request(self, &str, &str) -> Self
 fn petstore::errors::ApiException::with_source(u16, String, Option<String>, Option<petstore::ResponseHeaders>, Arc<dyn Error + Send + Sync>) -> Self
 fn petstore::errors::BadGatewayException::server_error(&self) -> &petstore::errors::ServerException

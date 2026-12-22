@@ -227,7 +227,7 @@ class Defaults {
          `null` is a provided value and is kept. */
         since: json.containsKey('since')
             ? (json['since'] != null
-                  ? DateTime.parse(json['since'] as String)
+                  ? parseDate(json['since'] as String)
                   : null)
             : DateTime.parse('2024-01-02'),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
@@ -246,7 +246,7 @@ class Defaults {
             ? (json['dates'] != null
                   ? deserializeArray(
                       json['dates'] as List,
-                      (Object? e) => DateTime.parse(e as String),
+                      (Object? e) => parseDate(e as String),
                     )
                   : null)
             : <DateTime>[

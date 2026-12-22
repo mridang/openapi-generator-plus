@@ -5,7 +5,7 @@
  * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
- * A line that closes *_/ early, and one that holds """ triple quotes.
+ * A line that closes *_/ early, and one that holds ""' triple quotes.
  *
  * The version of the OpenAPI document: 2.4.1
  *
@@ -28,6 +28,7 @@ class Category implements \Ds\Hashable, \Stringable
     /** @example Dogs */
     /** @example Chihuahua Small breed */
     /** @example GreatDane Large breed */
+    /** @example *_/* Any breed, as in *_/* */
     #[SerializedName('name')]
     public readonly ?string $name;
 

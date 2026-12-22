@@ -2017,15 +2017,16 @@ defmodule {{moduleName}}.DefaultApiClient do
     end)
   end
 
+  # The media type of a multipart file part, from the extension of its name.
+  # Every SDK carries the same table and asks neither the platform nor a
+  # library, so a name has one type on every host. A missing or unknown
+  # extension is `application/octet-stream`.
   defp guess_mime_type(filename) when is_binary(filename) do
-    if Code.ensure_loaded?(MIME) and function_exported?(MIME, :from_path, 1) do
-      try do
-        MIME.from_path(filename)
-      rescue
-        _ -> "application/octet-stream"
-      end
-    else
-      "application/octet-stream"
+    case filename |> String.split(".") |> tl() |> List.last("") |> String.downcase() do
+{{#fileMediaTypes}}
+      "{{extension}}" -> "{{{mediaType}}}"
+{{/fileMediaTypes}}
+      _ -> "application/octet-stream"
     end
   end
 

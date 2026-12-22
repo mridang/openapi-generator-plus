@@ -519,24 +519,35 @@ internal static class ValueSerializer
                 $"Path parameter '{paramName}' must not be empty", nameof(value));
         }
 
-        /* A simple-style path value of exactly '.' or '..' is a dot segment:
-         * URL parsers resolve it (RFC 3986 section 5.2.4) and silently route
-         * the request to a different endpoint, so it is refused before any
-         * request. Matrix and label styles prefix the value and cannot form
-         * a dot segment. */
-        if (location == "path"
-            && value is not null
-            && AsArray(value) is null
-            && (string.IsNullOrEmpty(style) || style == "simple"))
+        object? written = WriteStyled(paramName, value, location, schemaType, collectionFormat, style, explode);
+
+        /* A path segment of exactly '.' or '..' is a dot segment: URL parsers
+         * resolve it (RFC 3986 section 5.2.4) and silently route the request
+         * to a different endpoint, so it is refused before any request. The
+         * written segment decides: the simple style can yield both and the
+         * label style turns '.' into '..', while the matrix style never
+         * yields one. */
+        if (location == "path" && written is ("." or ".."))
         {
-            string segment = ObjectSerializer.Stringify(value);
-            if (segment is "." or "..")
-            {
-                throw new ArgumentException(
-                    $"Path parameter '{paramName}' must not be '.' or '..'", nameof(value));
-            }
+            throw new ArgumentException(
+                $"Path parameter '{paramName}' must not be '.' or '..'", nameof(value));
         }
 
+        return written;
+    }
+
+    /* Writes a value in its style and location, before the check of the
+     * written path segment. */
+    private static object? WriteStyled(
+        string paramName,
+        object? value,
+        string location,
+        string schemaType,
+        string? collectionFormat,
+        string? style,
+        bool explode
+    )
+    {
         if (string.IsNullOrEmpty(style))
         {
             return Serialize(value, location, schemaType, collectionFormat);
@@ -724,9 +735,9 @@ internal static class ValueSerializer
             case "form":
                 return explode ? new ExplodedFields(fields) : string.Join(",", flat);
             case "spaceDelimited":
-                return explode ? new ExplodedFields(fields) : string.Join(" ", flat);
+                return string.Join(" ", flat);
             case "pipeDelimited":
-                return explode ? new ExplodedFields(fields) : string.Join("|", flat);
+                return string.Join("|", flat);
             default:
                 return explode ? string.Join(",", pairs) : string.Join(",", flat);
         }

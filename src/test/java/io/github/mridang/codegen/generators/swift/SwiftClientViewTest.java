@@ -170,7 +170,7 @@ class SwiftClientViewTest {
 
     @Test
     void aClientWithManyGroupsSpreadsThemOverFurtherProtocols() {
-        data.put("clientClassName", "Client");
+        data.put("clientInterfaceName", "ClientProtocol");
         final List<Map<String, Object>> apis = new java.util.ArrayList<>();
         for (int i = 0; i < SwiftClientView.PROTOCOL_MAX_GROUPS * 2 + 1; i++) {
             apis.add(Map.of("operations", Map.of("classname", "G" + i)));
@@ -189,7 +189,7 @@ class SwiftClientViewTest {
 
     @Test
     void aClientWithNoGroupsStillHasItsProtocol() {
-        data.put("clientClassName", "Client");
+        data.put("clientInterfaceName", "ClientProtocol");
         assertEquals("ClientProtocol", view.protocolNames());
     }
 }

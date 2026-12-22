@@ -2,7 +2,10 @@
     "name": "{{composerPackageName}}",
     "description": "{{{decided.clientManifestDescription}}}",
     "license": "{{{licenseIdJson}}}",
-{{{composerExtras}}}    "version": "{{packageVersion}}",
+{{#composerExtras}}
+    {{{.}}},
+{{/composerExtras}}
+    "version": "{{packageVersion}}",
     "require": {
         "php": "^8.3",
         "ext-curl": "*",
@@ -11,7 +14,6 @@
         "ext-zlib": "*",
         "brick/math": "^1.0",
         "symfony/http-client": "^6.4|^7.4",
-        "symfony/mime": "^6.4|^7.4",
         "symfony/serializer": "^6.4|^7.4",
         "symfony/property-access": "^6.4|^7.4",
         "symfony/property-info": "^6.4|^7.4",

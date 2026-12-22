@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.operation;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -125,6 +126,11 @@ public final class DecidedParameter {
     public DecidedParameter withSyntax(io.github.mridang.codegen.generators.PresenceSyntax forms) {
         this.syntax = forms;
         return this;
+    }
+
+    /** Each form as a block of one line, or none when the form is empty. */
+    public Map<String, List<String>> paramLines() {
+        return OptionalBlock.lines(paramText());
     }
 
     /** The parameter in each form the language declares by presence, by form name. */

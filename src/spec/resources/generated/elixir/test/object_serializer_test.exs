@@ -401,19 +401,27 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     # A payload the converter does not check for fails inside a stdlib call (a
-    # JSON object cannot be turned into a date-time string); it still surfaces
+    # JSON object cannot be turned into the text of an enum member); it still surfaces
     # as a SerializationException that carries the original exception as its cause.
+    # A date-time is checked first, so its error needs no cause.
     @tag bhv: "langelixir060"
-    test "a value that is not a date time string raises a serialization error that carries its cause" do
+    test "a value a standard library call cannot read raises a serialization error that carries its cause" do
+      enum_err =
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(~s({"status":{"a":1}}), "Order")
+        end
+
+      assert %Protocol.UndefinedError{protocol: String.Chars} = enum_err.cause
+
+      assert enum_err.message ==
+               "Failed to convert to Order: " <> Exception.message(enum_err.cause)
+
       err =
         assert_raise PetstoreClient.Errors.SerializationException, fn ->
           PetstoreClient.ObjectSerializer.deserialize(~s({"shipDate":{"a":1}}), "Order")
         end
 
-      assert %Protocol.UndefinedError{protocol: String.Chars} = err.cause
-
-      assert err.message ==
-               "Failed to convert to Order: " <> Exception.message(err.cause)
+      assert err.message =~ "date-time"
     end
 
     @tag bhv: "serializationobject080"
@@ -423,8 +431,13 @@ defmodule PetstoreClient.ObjectSerializerTest do
           PetstoreClient.ObjectSerializer.deserialize(~s({"a":1}), "DateTime")
         end
 
-      assert %Protocol.UndefinedError{protocol: String.Chars} = err.cause
-      assert err.message == "Failed to convert to DateTime: " <> Exception.message(err.cause)
+      assert err.message =~ "date-time"
+
+      for text <- ["PT1H", "1.2345678901s", "315576000001s"] do
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(Jason.encode!(text), "Duration")
+        end
+      end
     end
 
     @tag bhv: "serialization028"
@@ -572,6 +585,17 @@ defmodule PetstoreClient.ObjectSerializerTest do
     test "a JSON array longer than the tuple arity is rejected with a serialization error" do
       assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.ObjectSerializer.deserialize(~s([1.5,2.5,"north","extra"]), "GeoPoint")
+      end
+    end
+
+    @tag bhv: "serializationobject012"
+    test "a tuple property with a missing or an extra or a mistyped item is refused" do
+      for location <- ["[1.5,2.5]", ~s([1.5,2.5,"x",true]), ~s(["a",2.5,"x"])] do
+        json = ~s({"name":"x","photoUrls":[],"location":) <> location <> "}"
+
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(json, "Pet")
+        end
       end
     end
 
@@ -1642,6 +1666,60 @@ defmodule PetstoreClient.ObjectSerializerTest do
       for text <- ["not-a-date-time", "2024-01-01", "01/02/2024 10:00"] do
         assert_raise PetstoreClient.Errors.SerializationException, fn ->
           PetstoreClient.ObjectSerializer.convert_to_type(text, "DateTime")
+        end
+      end
+
+      for text <- [
+            ~S(2024-01-01T10:00:00),
+            ~S(2024-01-02),
+            ~S(01/02/2024 10:00),
+            ~S(tomorrow),
+            ~S(10:00),
+            ~S(1700000000),
+            ~S(2024-02-30T03:04:05Z),
+            ~S(2024-01-02T24:00:00Z),
+            ~S(2016-12-31T23:59:60Z),
+            ~S(2024-01-02T03:04Z),
+            ~S(2024-01-02T03:04:05+0100),
+            ~S(2024-01-02T03:04:05+01),
+            ~S(2024-01-02T03:04:05+25:00),
+            ~S(2024-01-02 03:04:05Z),
+            ~S(2024-01-02T03:04:05,123Z),
+            ~S(-2024-01-02T03:04:05Z),
+            ~S( 2024-01-02T03:04:05Z),
+            ~S(2024-01-02T03:04:05Z\n)
+          ] do
+        json = ~S({"shipDate":") <> text <> ~S("})
+
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(json, "Order")
+        end
+      end
+
+      for text <- [
+            ~S(2024-01-01T10:00:00),
+            ~S(2024-01-02),
+            ~S(01/02/2024 10:00),
+            ~S(tomorrow),
+            ~S(10:00),
+            ~S(1700000000),
+            ~S(2024-02-30T03:04:05Z),
+            ~S(2024-01-02T24:00:00Z),
+            ~S(2016-12-31T23:59:60Z),
+            ~S(2024-01-02T03:04Z),
+            ~S(2024-01-02T03:04:05+0100),
+            ~S(2024-01-02T03:04:05+01),
+            ~S(2024-01-02T03:04:05+25:00),
+            ~S(2024-01-02 03:04:05Z),
+            ~S(2024-01-02T03:04:05,123Z),
+            ~S(-2024-01-02T03:04:05Z),
+            ~S( 2024-01-02T03:04:05Z),
+            ~S(2024-01-02T03:04:05Z\n)
+          ] do
+        json = ~S({"stamps":[") <> text <> ~S("]})
+
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(json, "Defaults")
         end
       end
     end
@@ -3367,6 +3445,92 @@ defmodule PetstoreClient.ObjectSerializerTest do
                "2020-01-02T03:04:05.999+00:00"
     end
 
+    @tag bhv: "serializationobject401"
+    test "a date value that is not an exact YYYY MM DD calendar day is rejected" do
+      for text <- [
+            ~S(2024-02-30),
+            ~S(2024-1-5),
+            ~S(2024-01-15T10:00:00Z),
+            ~S(20240115),
+            ~S(monday),
+            ~S(15),
+            ~S(-2024-01-15),
+            ~S(2024-01-15\n)
+          ] do
+        json = ~S({"since":") <> text <> ~S("})
+
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(json, "NativeValues")
+        end
+      end
+
+      for text <- [
+            ~S(2024-02-30),
+            ~S(2024-1-5),
+            ~S(2024-01-15T10:00:00Z),
+            ~S(20240115),
+            ~S(monday),
+            ~S(15),
+            ~S(-2024-01-15),
+            ~S(2024-01-15\n)
+          ] do
+        json = ~S({"dates":[") <> text <> ~S("]})
+
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(json, "Defaults")
+        end
+      end
+    end
+
+    @tag bhv: "serialization132"
+    test "a time value that is not an exact HH MM SS time of day is rejected" do
+      for text <- [
+            ~S(10:30),
+            ~S(noon),
+            ~S(24:00:00),
+            ~S(10:30:60),
+            ~S(10:30:00Z),
+            ~S(2024-01-15T10:30:00Z),
+            ~S(10:30:00,5),
+            ~S(10:30:00\n)
+          ] do
+        json = ~S({"cutoff":") <> text <> ~S("})
+
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(json, "EdgeCases")
+        end
+      end
+    end
+
+    @tag bhv: "serialization133"
+    test "a trailing line feed is not accepted after a byte uuid duration or uri value" do
+      for {model, json} <- [
+            {"PetPassport", ~S({"thumbnail":"AQID\n"})},
+            {"Order", ~S({"trackingId":"0d0c4d0e-3b1c-4a7e-9d5a-2f6f0c9b1a11\n"})},
+            {"NativeValues", ~S({"wait":"3s\n"})},
+            {"NativeValues", ~S({"homepage":"https://example.com/a\n"})}
+          ] do
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(json, model)
+        end
+      end
+    end
+
+    @tag bhv: "serialization134"
+    test "a duration with a tenth fraction digit or with a fraction at the protobuf bound is rejected" do
+      for text <- [
+            ~S(1.2345678901s),
+            ~S(315576000000.000000001s),
+            ~S(-315576000000.000000001s)
+          ] do
+        json = ~S({"wait":") <> text <> ~S("})
+
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(json, "NativeValues")
+        end
+      end
+    end
+
     @tag bhv: "serialization039"
     test "a date time is read from any RFC 3339 spelling to the same instant whatever its offset" do
       texts = ["2024-01-01T12:30:45Z", "2024-01-01T13:30:45+01:00", "2024-01-01T12:30:45.000000Z"]
@@ -3378,6 +3542,24 @@ defmodule PetstoreClient.ObjectSerializerTest do
         )
 
       assert length(Enum.uniq(instants)) == 1
+
+      for {texts, expected} <- [
+            {[
+               "2024-01-02T03:04:05Z",
+               "2024-01-02t03:04:05z",
+               "2024-01-02T03:04:05-00:00",
+               "2024-01-02T04:04:05+01:00"
+             ], ~U[2024-01-02 03:04:05Z]},
+            {[
+               "2024-01-02T03:04:05.5Z",
+               "2024-01-02T03:04:05.500000000Z",
+               "2024-01-02T03:04:05.5000000001Z"
+             ], ~U[2024-01-02 03:04:05.500000Z]}
+          ],
+          text <- texts do
+        decoded = PetstoreClient.ObjectSerializer.convert_to_type(text, "DateTime.t()")
+        assert DateTime.compare(decoded, expected) == :eq, text
+      end
     end
 
     @tag bhv: "serialization042"

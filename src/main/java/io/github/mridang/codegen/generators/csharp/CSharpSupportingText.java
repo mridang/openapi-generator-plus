@@ -293,10 +293,10 @@ final class CSharpSupportingText {
     /** The license line of the project file: the SPDX expression, or the license file when there is none. */
     private String licenseXml() {
         if (OptionalBlock.isSet(lookup.apply("licenseIsSpdx"))) {
-            return "    <PackageLicenseExpression>" + Objects.toString(lookup.apply("licenseId"), "")
+            return "<PackageLicenseExpression>" + Objects.toString(lookup.apply("licenseId"), "")
                     + "</PackageLicenseExpression>";
         }
-        return "    <PackageLicenseFile>LICENSE</PackageLicenseFile>";
+        return "<PackageLicenseFile>LICENSE</PackageLicenseFile>";
     }
 
     private List<String> literals(@Nullable Object value) {
@@ -307,12 +307,6 @@ final class CSharpSupportingText {
     private String descriptionArgument(@Nullable Object description) {
         final List<String> literals = literals(description);
         return literals.isEmpty() ? "null" : "\"" + literals.getFirst() + "\"";
-    }
-
-    /** The name argument of a server after the separator, or nothing when the server has no name. */
-    private String nameText(@Nullable Object name, String separator) {
-        final List<String> literals = literals(name);
-        return literals.isEmpty() ? "" : separator + "\"" + literals.getFirst() + "\"";
     }
 
     private void putServers(Map<String, Object> out) {
@@ -328,8 +322,7 @@ final class CSharpSupportingText {
             row.put("descriptionTexts", CSharpXmlText.ifPresent(description));
             row.put("urlLiteral", literal.apply(url == null ? "" : String.valueOf(url)));
             row.put("descriptionArgument", descriptionArgument(description));
-            row.put("plainNameText", nameText(server.get("serverName"), ", "));
-            row.put("templatedNameText", nameText(server.get("serverName"), ",\n        "));
+            row.put("names", literals(server.get("serverName")));
             final boolean variables = OptionalBlock.isSet(server.get("hasVariables"));
             row.put("plains", OptionalBlock.when(!variables));
             row.put("templated", OptionalBlock.when(variables));

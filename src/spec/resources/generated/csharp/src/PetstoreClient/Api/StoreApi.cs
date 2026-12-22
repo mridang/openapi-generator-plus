@@ -567,7 +567,7 @@ public class StoreApi : BaseApi, IStoreApi
                 [],
                 "application/json",
                 null,
-                null,
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 cancellationToken: cancellationToken,
                 operationName: "StoreApi.DeleteOrder",
                 operationId: "deleteOrder",
@@ -1528,7 +1528,7 @@ public class StoreApi : BaseApi, IStoreApi
                 GetLedgerEntryAccepts,
                 "application/json",
                 typeof(ApiResponse),
-                null,
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 cancellationToken: cancellationToken,
                 operationName: "StoreApi.GetLedgerEntry",
                 operationId: "getLedgerEntry",
@@ -2097,7 +2097,7 @@ public class StoreApi : BaseApi, IStoreApi
                 GetOrderByIdAccepts,
                 "application/json",
                 typeof(Order),
-                null,
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 cancellationToken: cancellationToken,
                 operationName: "StoreApi.GetOrderById",
                 operationId: "getOrderById",
@@ -3225,6 +3225,10 @@ public class StoreApi : BaseApi, IStoreApi
     /// <para>https://example.com/memos/m1.json</para>
     /// </example>
     /// <example>
+    /// <para>Request body example: A memo that names C:\users\Nina and */*</para>
+    /// <para>C:\users\Nina\*/*</para>
+    /// </example>
+    /// <example>
     /// <para>Response 200 example: A short memo</para>
     /// <para>{"memoId":"m1","text":"Restock on Friday"}</para>
     /// </example>
@@ -3284,6 +3288,10 @@ public class StoreApi : BaseApi, IStoreApi
     /// <example>
     /// <para>Request body example: A memo kept as a file</para>
     /// <para>https://example.com/memos/m1.json</para>
+    /// </example>
+    /// <example>
+    /// <para>Request body example: A memo that names C:\users\Nina and */*</para>
+    /// <para>C:\users\Nina\*/*</para>
     /// </example>
     /// <example>
     /// <para>Response 200 example: A short memo</para>
@@ -3418,7 +3426,7 @@ public class StoreApi : BaseApi, IStoreApi
                 PlaceOrderAccepts,
                 "application/json",
                 typeof(Order),
-                null,
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 cancellationToken: cancellationToken,
                 operationName: "StoreApi.PlaceOrder",
                 operationId: "placeOrder",
@@ -3816,7 +3824,7 @@ public class StoreApi : BaseApi, IStoreApi
                 [],
                 "application/json",
                 null,
-                null,
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 cancellationToken: cancellationToken,
                 operationName: "StoreApi.SubmitAllowance",
                 operationId: "submitAllowance",

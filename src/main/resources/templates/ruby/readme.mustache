@@ -160,7 +160,7 @@ A list that is followed by a `Link` header (`rel="next"`, RFC 8288) takes the ne
 
 A list whose page body carries the next URL in a property (a next URL list) is followed in the same way as a `Link` list: the URL is taken from the body of each response, a next URL that leaves the scheme, host or port of the client is refused with `PaginationException`, nothing is sent to it, and such a method cannot resume from a saved position.
 
-The generator finds a paged operation by its names and shape. The operation must be a GET with one JSON 2xx response, and it must match exactly one of these styles. A token cursor is one query parameter among `cursor`, `after`, `page_token`, `next_token`, `continuation_token` and `marker`, paired with a next-cursor property among `next_cursor`, `next_page_token`, `next_token`, `next_marker`, `next_continuation_token`, `continuation_token` and `next` of the same type. An id cursor is one query parameter among `starting_after`, `after_id` and `after`, paired with a boolean `has_more` and a string `last_id` or `next_cursor` property. A `Link` list has a `Link` header declared on the response. An offset list has an `offset` query parameter with a `limit`, and a page-number list has a `page` query parameter with one of `per_page`, `page_size`, `size` or `limit`. A next URL list has no cursor parameter and a string property with `format: uri` or `uri-reference`, or one named `next_url`, `next_uri`, `nextlink` or `next_link`, that is optional or nullable. An operation that matches more than one style is ambiguous, and one that is streamed is never paged; either keeps only its plain method, and the generation log names it and says why. The `x-fern-pagination` and `x-speakeasy-pagination` (cursor type) extensions are read as hints. The generator option `paginationOverrides` (a JSON object that maps an operation id to `none` or to `{style, requestParam, responseProperty, itemsProperty, hasMoreProperty}`, where the style is `token`, `link`, `id`, `offset`, `page` or `body`) wins over a hint and over inference, and `pagination=off` switches the feature off.
+{{{decided.clientPagingDetection}}}
 
 ### Custom HTTP client
 
@@ -168,7 +168,7 @@ The generator finds a paged operation by its names and shape. The operation must
 
 ### Testing your code
 
-Every API group has an interface (`{{#rubyFirstGroups}}_{{classname}}Interface{{/rubyFirstGroups}}`, an RBS interface) and the client has one (`_{{clientClassName}}Interface`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`{{#rubyFirstGroups}}{{apiInterfaceName}}{{/rubyFirstGroups}}`, an RBS interface) and the client has one (`{{clientInterfaceName}}`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```ruby statements
 # A fake is any object that responds to the operations you use; Ruby needs no base class.
@@ -260,7 +260,7 @@ A credential comes from the first of: the value you pass to the constructor, for
 | `{{schemeId}}` | `{{fieldSnake}}` | `{{envName}}` |
 {{/securitySchemeEnvVars}}
 
-An authenticator you build without a scheme (`Client.with_token`, or `BearerAuthenticator`, `BasicAuthenticator` and `ApiKeyAuthenticator` on their own) reads `{{envTokenVariable}}`, `{{envVarPrefix}}_USERNAME`, `{{envVarPrefix}}_PASSWORD` or `{{envVarPrefix}}_API_KEY`.
+An authenticator you build without a scheme (`{{clientClassName}}.with_token`, or `BearerAuthenticator`, `BasicAuthenticator` and `ApiKeyAuthenticator` on their own) reads `{{envTokenVariable}}`, `{{envUsernameVariable}}`, `{{envPasswordVariable}}` or `{{envApiKeyVariable}}`.
 {{/rubyEnvVarBlocks}}
 
 {{#rubySchemeClientBlocks}}

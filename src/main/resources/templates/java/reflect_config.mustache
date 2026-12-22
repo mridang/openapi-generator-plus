@@ -10,7 +10,13 @@
   }{{#nestedClasses}},
   {
     "name": "{{modelPackage}}.{{classname}}{{suffix}}",
-{{{members}}}  }{{/nestedClasses}}{{end}}{{/javaFiles.reflected}}  {
+    "allDeclared{{members}}": true,
+    "allDeclaredMethods": true,
+    "allPublic{{members}}": true,
+    "allPublicMethods": true
+  }{{/nestedClasses}},
+{{/javaFiles.reflected}}
+  {
     "name": "org.brotli.dec.BrotliInputStream",
     "allPublicConstructors": true,
     "allPublicMethods": true
