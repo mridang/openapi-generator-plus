@@ -1314,6 +1314,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // endpoints baked into the petstore spec don't generate junk SDK
         // methods. No-op when the spec contains no x-internal operations.
         new DropInternalOperationsRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
+        nameUnnamedOperations(openAPI);
         // F1062 — an operation with several distinct 2xx schemas gets a synthesised
         // oneOf result union plus a status-to-variant mapping (see
         // MultipleSuccessResponsesRule); single-schema operations are untouched.
@@ -8879,6 +8880,33 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         copy.setExtensions(resolved.getExtensions());
         copy.setContent(content);
         return super.fromResponse(responseCode, copy);
+    }
+
+    /**
+     * Gives every operation that declares no {@code operationId} the id the generator derives from its
+     * path and method (#799). The success union, the methods of the other request media types and the
+     * methods of the other response media types are all named from the id before an operation is built,
+     * and read the text {@code null} when it is still absent.
+     *
+     * @param openAPI the document, whose unnamed operations get their id
+     */
+    private void nameUnnamedOperations(final OpenAPI openAPI) {
+        if (openAPI.getPaths() == null) {
+            return;
+        }
+        for (final Map.Entry<String, io.swagger.v3.oas.models.PathItem> path : openAPI.getPaths().entrySet()) {
+            if (path.getValue() == null) {
+                continue;
+            }
+            for (final Map.Entry<io.swagger.v3.oas.models.PathItem.HttpMethod, Operation> op :
+                    path.getValue().readOperationsMap().entrySet()) {
+                final String declared = op.getValue().getOperationId();
+                if (declared == null || declared.isBlank()) {
+                    op.getValue().setOperationId(getOrGenerateOperationId(
+                            op.getValue(), path.getKey(), op.getKey().name().toLowerCase(Locale.ROOT)));
+                }
+            }
+        }
     }
 
     /**

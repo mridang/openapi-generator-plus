@@ -3497,6 +3497,42 @@ class AbstractBetterCodegenTest {
                 () -> assertEquals("Own description", own.getDescription()));
     }
 
+    @Test
+    @DisplayName("an operation without an operationId gets its derived id before the success union is named")
+    void anUnnamedOperationIsNamedBeforeItsDecisions() {
+        for (final String language : CODEGENS.keySet()) {
+            final AbstractBetterCodegen codegen = codegen(language);
+            final io.swagger.v3.oas.models.OpenAPI openAPI = parseYaml(String.join("\n",
+                    "openapi: 3.0.3",
+                    "info: {title: t, version: '1'}",
+                    "paths:",
+                    "  /items:",
+                    "    post:",
+                    "      responses:",
+                    "        '200':",
+                    "          description: ok",
+                    "          content: {application/json: {schema: {$ref: '#/components/schemas/Pet'}}}",
+                    "        '202':",
+                    "          description: later",
+                    "          content: {application/json: {schema: {$ref: '#/components/schemas/Job'}}}",
+                    "    get:",
+                    "      operationId: listItems",
+                    "      responses: {'204': {description: none}}",
+                    "components:",
+                    "  schemas:",
+                    "    Pet: {type: object, properties: {name: {type: string}}}",
+                    "    Job: {type: object, properties: {id: {type: string}}}"));
+            codegen.processOpenAPI(openAPI);
+            final io.swagger.v3.oas.models.PathItem items = openAPI.getPaths().get("/items");
+            final Object union = items.getPost().getExtensions().get("x-success-union");
+            assertAll(language,
+                    () -> assertEquals("itemspost",
+                            items.getPost().getOperationId().replace("_", "").toLowerCase(Locale.ROOT)),
+                    () -> assertEquals("listItems", items.getGet().getOperationId()),
+                    () -> assertEquals("ItemsPostResponse", codegen.toModelName(String.valueOf(union))));
+        }
+    }
+
     /** Parses an inline YAML document with references resolved. */
     private static io.swagger.v3.oas.models.OpenAPI parseYaml(final String yaml) {
         final io.swagger.v3.parser.core.models.ParseOptions options =

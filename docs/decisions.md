@@ -876,6 +876,8 @@ A success response is typed from the same primary type: its schema comes from th
 
 **Status.** The request methods and the primary response typing are generated in all twelve SDKs. The raw-bytes path for a response in a non-primary type with a different schema is verified only by the client specs in CI. Issue [#270](https://github.com/mridang/openapi-generator-plus/issues/270).
 
+**An operation without an `operationId` (#799).** The id is optional. An operation that declares none gets the id the generator derives from its path and method (`textPost` for `POST /text`) before any decision reads it, so its media type methods are named `textPost` and `textPostText`, and an operation with two success bodies gets its result union (`TextPostResponse`) like a named one.
+
 ## D262: The OAuth scopes of each operation are listed in its docs
 
 **Decision.** The generated doc comment of each operation and the Operations table in the README list the OAuth scopes that its security requirement declares, per accepted scheme, as written in the spec (for example `pets:read` of `machineAuth`). An operation whose accepted schemes name no scope says none. How the declared scopes are used when a call is made is decided in D279, which replaced this decision's original "listing only, no per-operation token cache".
