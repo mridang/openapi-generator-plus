@@ -706,6 +706,55 @@ class ShapeMatrixGeneratorTest {
   }
 
   @Test
+  void theJsonSchemaShapesAreWrittenAndReadInBothDocuments() {
+    for (Version version : Version.values()) {
+      JsonNode w = fixture(version).written();
+      JsonNode parsed = fixture(version).parsed();
+      String schemas = "/components/schemas/";
+      assertEquals(
+          "#/components/schemas/AnchorModel",
+          w.at(schemas + "JsRefSiblings/$ref").asText(),
+          version + " keywords beside a reference");
+      assertTrue(w.at(schemas + "JsRefSiblings/properties").has("bark"), version + " siblings");
+      assertEquals(
+          "integer",
+          w.at(schemas + "JsUnevaluatedTyped/unevaluatedProperties/type").asText(),
+          version + " typed unevaluated properties");
+      assertTrue(
+          w.at(schemas + "JsUnevaluatedPatterns/unevaluatedProperties").isBoolean(),
+          version + " closed unevaluated properties");
+      assertTrue(w.at(schemas + "JsAnything").isBoolean(), version + " boolean schema");
+      assertTrue(parsed.at(schemas + "JsAnything").isObject(), version + " boolean schema read");
+      assertFalse(
+          w.at("/paths/~1json-schema~1shapes/delete").has("responses"),
+          version + " operation without responses");
+      assertTrue(
+          w.at("/paths/~1json-schema~1binary/post/requestBody/content/application~1octet-stream")
+              .isEmpty(),
+          version + " binary body without a schema");
+    }
+  }
+
+  @Test
+  void theThreeTwoPathItemNamesItsSchemeByUriAndUsesAResponseWithoutADescription() {
+    Fixture fixture = fixture(Version.V32);
+    assertTrue(
+        fixture
+            .written()
+            .at("/components/pathItems/MatrixPathItems/get/security/0")
+            .has("#/components/securitySchemes/matrixLogin"));
+    assertTrue(
+        fixture
+            .parsed()
+            .at("/components/pathItems/MatrixPathItems/get/security/0")
+            .has("matrixLogin"));
+    assertEquals(
+        ShapeMatrixGenerator.DONE_SUMMARY,
+        fixture.written().at("/components/responses/MatrixDone/summary").asText());
+    assertFalse(fixture.written().at("/components/responses/MatrixDone").has("description"));
+  }
+
+  @Test
   void aConstRowWithoutItsConstFailsThePlacementCheck() {
     assertRejectsMutation(Feature.CONST, node -> node.remove("const"));
   }
