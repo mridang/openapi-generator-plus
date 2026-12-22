@@ -52,8 +52,7 @@ final class JavaOptionsView {
                 ? List.of()
                 : List.of(docText.comment(DocText.Unescape.DOUBLE_QUOTED.apply(description.toString()))));
         row.put("paramDoc", description == null || "".equals(description)
-                ? "the {@code " + com.samskivert.mustache.Escapers.HTML.escape(String.valueOf(row.get("paramName")))
-                        + "} parameter"
+                ? "the {@code " + row.get("paramName") + "} parameter"
                 : docText.comment(DocText.Unescape.DOUBLE_QUOTED.apply(description.toString())));
         row.put("collectionValues", when(collection));
         row.put("uncopiedValues", when(!collection));

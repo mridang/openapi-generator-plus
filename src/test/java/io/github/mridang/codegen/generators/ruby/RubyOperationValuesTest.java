@@ -463,6 +463,9 @@ class RubyOperationValuesTest {
 
     @Test
     void aValueIsReadFromItsOptionWithItsEncodingWrapped() {
+        assertEquals("", RubyOperationValues.hasMoreClause(Map.of("hasMorePropertyName", "more")));
+        assertEquals(" or when the +more+ flag is false",
+                RubyOperationValues.hasMoreClause(Map.of("hasHasMore", true, "hasMorePropertyName", "more")));
         assertEquals("options.tag", RubyOperationValues.valueExpression("tag", "M", false, false, false));
         assertEquals("options&.tag", RubyOperationValues.valueExpression("tag", "M", false, false, true));
         assertEquals("::M::ObjectSerializer.validate_uuid(options.tag)",

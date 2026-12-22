@@ -90,6 +90,18 @@ class DartModelViewTest {
   }
 
   @Test
+  void anObjectWithoutFieldsOrExtrasEndsItsEqualityAtTheTypeTest() {
+    Schema<?> closed = io.github.mridang.codegen.generators.helpers.ModelFixtures.allOf(object(props()));
+    Map<String, Object> declared = only(view(decide(props("Empty", closed), "Empty"), new CodegenModel()).objects());
+    assertThat(declared)
+        .containsEntry("emptyConstructors", List.of(true))
+        .containsEntry("equalityHead", ";")
+        .containsEntry("equalities", List.of())
+        .containsEntry("hashes", List.of())
+        .containsEntry("dumps", List.of());
+  }
+
+  @Test
   void typedAdditionalPropertiesPrintTheirValueType() {
     Schema<?> open = object(props("name", string(null)));
     open.setAdditionalProperties(primitive("integer", "int64"));

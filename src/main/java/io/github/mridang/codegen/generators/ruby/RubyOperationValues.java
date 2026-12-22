@@ -503,6 +503,20 @@ final class RubyOperationValues {
                 : type == null ? "nil" : "'" + type + "'");
     }
 
+    /**
+     * The clause that ends an offset or page list at the flag of the page.
+     *
+     * @param pagination the pagination of the operation
+     * @return the clause, empty when the page has no flag
+     */
+    static String hasMoreClause(final Map<?, ?> pagination) {
+        if (!isSet(pagination.get("hasHasMore"))) {
+            return "";
+        }
+        return " or when the +" + com.samskivert.mustache.Escapers.HTML.escape(
+                java.util.Objects.toString(pagination.get("hasMorePropertyName"), "")) + "+ flag is false";
+    }
+
     private static void putPages(final Map<String, Object> view, final DecidedOperationView call, final Map<?, ?> decorators) {
         view.put("pagedBlocks", when(call.callPaged()));
         final Map<?, ?> pagination = decorators.get("pagination") instanceof Map
@@ -517,6 +531,7 @@ final class RubyOperationValues {
         view.put("linkBlocks", when(isSet(pagination.get("isLink"))));
         view.put("nextUrlBlocks", when(isSet(pagination.get("isBody"))));
         view.put("hasMoreBlocks", when(isSet(pagination.get("hasHasMore"))));
+        view.put("hasMoreClause", hasMoreClause(pagination));
         view.put("bodyItemBlocks", when(isSet(pagination.get("itemsFromBody"))));
         view.put("propertyItemBlocks", when(!isSet(pagination.get("itemsFromBody"))));
     }

@@ -16,12 +16,12 @@
 {{#vendorExtensions.rubyOp.offsetBlocks}}
       # The value of the +{{vendorExtensions.op.pagination.requestParamName}}+ option is the offset of
       # the first item, and the offset of each next page is the offset sent plus the items received; the list
-      # ends on an empty page{{#vendorExtensions.rubyOp.hasMoreBlocks}} or when the +{{vendorExtensions.op.pagination.hasMorePropertyName}}+ flag is false{{/vendorExtensions.rubyOp.hasMoreBlocks}}.
+      # ends on an empty page{{{vendorExtensions.rubyOp.hasMoreClause}}}.
 {{/vendorExtensions.rubyOp.offsetBlocks}}
 {{#vendorExtensions.rubyOp.pageBlocks}}
       # The value of the +{{vendorExtensions.op.pagination.requestParamName}}+ option is the page number
       # of the first page, and each next page asks for the page after the one it asked for; the list ends on an
-      # empty page{{#vendorExtensions.rubyOp.hasMoreBlocks}} or when the +{{vendorExtensions.op.pagination.hasMorePropertyName}}+ flag is false{{/vendorExtensions.rubyOp.hasMoreBlocks}}.
+      # empty page{{{vendorExtensions.rubyOp.hasMoreClause}}}.
 {{/vendorExtensions.rubyOp.pageBlocks}}
 {{#vendorExtensions.rubyOp.linkBlocks}}
       # The page after each one is the +rel="next"+ link of its +Link+ header, followed

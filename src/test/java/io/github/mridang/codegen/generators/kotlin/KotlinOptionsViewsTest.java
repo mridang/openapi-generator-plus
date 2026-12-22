@@ -65,11 +65,11 @@ class KotlinOptionsViewsTest {
         final Map<String, Object> context = new HashMap<>(Map.of("usesUuid", true, "hasCopy", false,
                 "requiredParams", List.of(new HashMap<String, Object>(Map.of("description", "a")))));
         KotlinOptionsViews.options(context, text -> "c:" + text);
-        assertEquals("@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)\n", context.get("fileOptIn"));
+        assertEquals(List.of(true), context.get("fileOptIns"));
         assertEquals(List.of(), context.get("copies"));
         final Map<String, Object> plain = new HashMap<>(Map.of("hasCopy", true));
         KotlinOptionsViews.options(plain, text -> "c:" + text);
-        assertEquals("", plain.get("fileOptIn"));
+        assertEquals(List.of(), plain.get("fileOptIns"));
         assertEquals(List.of(true), plain.get("copies"));
     }
 
@@ -153,12 +153,6 @@ class KotlinOptionsViewsTest {
     void theSingleValueReaderIsWrittenOnlyWhenAHeaderIsReadWithIt() {
         assertEquals(List.of(true), headersContext("X-Thing", false).get("scalarReaders"));
         assertEquals(List.of(), headersContext("Set-Cookie", true).get("scalarReaders"));
-    }
-
-    @Test
-    void theFileOptInIsWrittenWithItsLineBreakOnlyWhenAnOptionIsAUuid() {
-        assertEquals("@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)\n", KotlinOptionsViews.fileOptIn(true));
-        assertEquals("", KotlinOptionsViews.fileOptIn(false));
     }
 
     @Test
