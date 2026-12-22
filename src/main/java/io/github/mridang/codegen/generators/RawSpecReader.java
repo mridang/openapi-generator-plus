@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.MissingNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.SpecDocuments;
+import io.github.mridang.codegen.generators.files.GenerationPool;
 import io.swagger.v3.core.util.Json;
 import io.swagger.v3.core.util.Yaml;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -17,13 +18,16 @@ import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.slf4j.Logger;
@@ -38,6 +42,9 @@ import org.slf4j.LoggerFactory;
  * the templates through the shared generator. A reference to another document is not followed.
  */
 public final class RawSpecReader {
+
+    /** A reference to a component schema as the document writes it: in quotes, the name in the group. */
+    private static final Pattern COMPONENT_REFERENCE = Pattern.compile("\"#/components/schemas/([^\"]*)\"");
 
     /** A name every language can declare. */
     private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
@@ -368,13 +375,42 @@ public final class RawSpecReader {
                         property.getKey(), new Schema<>().$ref("#/components/schemas/" + name));
             }
         }
-        // The inliner reuses a component for equal schemas, so one that is still referred to stays.
-        for (final String inlined : replaced) {
-            final String reference = "\"#/components/schemas/" + inlined + "\"";
-            if (schemas.values().stream().noneMatch(schema -> Json.pretty(schema).contains(reference))) {
-                schemas.remove(inlined);
+        if (replaced.isEmpty()) {
+            return;
+        }
+        // The inliner reuses a component for equal schemas, so one that is still referred to stays. Every
+        // schema is written once, however many tuples were replaced, and the pool shares the work. A schema
+        // that is removed no longer counts, so a component only the removed one referred to goes as well.
+        final List<String> keys = new ArrayList<>(schemas.keySet());
+        final List<Set<String>> found = GenerationPool.shared().map(
+                new ArrayList<Schema>(schemas.values()), RawSpecReader::referencedComponents);
+        final Map<String, Set<String>> referencesOf = new HashMap<>();
+        final Map<String, Integer> referrers = new HashMap<>();
+        for (int i = 0; i < keys.size(); i++) {
+            referencesOf.put(keys.get(i), found.get(i));
+            for (final String name : found.get(i)) {
+                referrers.merge(name, 1, Integer::sum);
             }
         }
+        for (final String inlined : replaced) {
+            if (referrers.getOrDefault(inlined, 0) == 0) {
+                schemas.remove(inlined);
+                for (final String name : referencesOf.getOrDefault(inlined, Set.of())) {
+                    referrers.merge(name, -1, Integer::sum);
+                }
+            }
+        }
+    }
+
+    /** The component references a schema is written with, as the names of the components. */
+    @SuppressWarnings("rawtypes")
+    private static Set<String> referencedComponents(final Schema schema) {
+        final Set<String> names = new HashSet<>();
+        final Matcher matcher = COMPONENT_REFERENCE.matcher(Json.pretty(schema));
+        while (matcher.find()) {
+            names.add(matcher.group(1));
+        }
+        return names;
     }
 
     /**

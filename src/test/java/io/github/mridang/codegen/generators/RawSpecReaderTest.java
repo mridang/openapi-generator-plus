@@ -472,6 +472,26 @@ class RawSpecReaderTest {
     }
 
     @Test
+    @DisplayName("of two inliner components, the one a nested schema refers to stays and the other goes")
+    void keepsOnlyTheInlinerComponentsThatAreStillReferredTo(@TempDir final Path dir) throws IOException {
+        @SuppressWarnings("rawtypes")
+        final Map<String, Schema> schemas = new LinkedHashMap<>();
+        schemas.put("Letter", letterModel());
+        schemas.put("Letter_route", new Schema<>().type("array"));
+        schemas.put("Parcel", new Schema<>().addProperty("legs", new Schema<>().type("array")
+                .items(new Schema<>().$ref("#/components/schemas/Letter_route"))));
+        for (int i = 0; i < 40; i++) {
+            schemas.put("Filler" + i, new Schema<>().type("string"));
+        }
+
+        RawSpecReader.hoistInlineTuples(schemas, write(dir, INLINE_TUPLE_SPEC).toString());
+
+        assertTrue(schemas.containsKey("Letter_route"));
+        assertTrue(schemas.containsKey("LetterRoute"));
+        assertEquals(44, schemas.size());
+    }
+
+    @Test
     @DisplayName("an inline tuple whose component name is taken stays a plain property")
     void keepsAnInlineTupleWhoseComponentNameIsTaken(@TempDir final Path dir) throws IOException {
         final Schema<Object> letter = letterModel();

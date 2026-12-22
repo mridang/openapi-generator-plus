@@ -20,10 +20,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.openapitools.codegen.config.CodegenConfigurator;
+import org.openapitools.codegen.config.CodegenConfiguratorUtils;
 
 class GenerationRunTest {
 
@@ -46,6 +49,19 @@ class GenerationRunTest {
             }
         }
         return files;
+    }
+
+    @Test
+    void anOptionGivenOnTheCommandLineSurvivesWhenThereIsNoConfigurationFile(@TempDir Path root) {
+        final Consumer<CodegenConfigurator> commandLine = configurator ->
+                CodegenConfiguratorUtils.applyAdditionalPropertiesKvpList(
+                        List.of("skipFormatter=true"), configurator);
+        final GenerationRun.Job job = new GenerationRun.Job("go", "go-plus", root.resolve("go"),
+                Map.of("generateExamples", "true"), commandLine, null);
+        final Map<String, Object> properties = GenerationRun.configurator(SPEC, job, options())
+                .toContext().getGeneratorSettings().getAdditionalProperties();
+        assertEquals("true", String.valueOf(properties.get("skipFormatter")));
+        assertEquals("true", String.valueOf(properties.get("generateExamples")));
     }
 
     @Test

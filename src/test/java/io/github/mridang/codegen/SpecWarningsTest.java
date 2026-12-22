@@ -1,5 +1,6 @@
 package io.github.mridang.codegen;
 
+import io.github.mridang.codegen.generators.files.GenerationPool;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
@@ -155,6 +156,25 @@ class SpecWarningsTest {
 
         assertEquals(1, warnings.size());
         assertEquals("#/components/schemas/Widget/$schema", warnings.get(0).getPointer());
+    }
+
+    @Test
+    @DisplayName("Lists the dialect warnings after the other warnings, whether the walks run on the pool or one thread")
+    void warningsComeInTheOrderOfASerialRunOnThePool() {
+        OpenAPI spec = specWithResponseSchema("#/components/schemas/Missing");
+        Schema<?> widget = new Schema<>().type("object");
+        widget.set$schema("https://json-schema.org/draft/2019-09/schema");
+        spec.getComponents().addSchemas("Widget", widget);
+
+        List<String> pooled = SpecWarnings.collect(spec).stream()
+            .map(SpecWarnings.Warning::toString).collect(Collectors.toList());
+        List<String> serial = GenerationPool.serially(() -> SpecWarnings.collect(spec)).stream()
+            .map(SpecWarnings.Warning::toString).collect(Collectors.toList());
+
+        assertEquals(2, pooled.size());
+        assertTrue(pooled.get(0).contains("dangling $ref"), pooled.toString());
+        assertTrue(pooled.get(1).contains("JSON Schema dialect"), pooled.toString());
+        assertEquals(serial, pooled);
     }
 
     @Test

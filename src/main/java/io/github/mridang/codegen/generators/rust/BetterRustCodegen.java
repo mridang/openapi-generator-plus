@@ -7,6 +7,7 @@ import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
+import io.github.mridang.codegen.generators.files.GenerationPool;
 
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
@@ -1387,7 +1388,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             return;
         }
         try (Stream<Path> entries = Files.list(dir)) {
-            final List<Map<String, Object>> modules =
+            final List<String> names =
                     entries.filter(p -> p.toString().endsWith(".rs"))
                             .map(Path::getFileName)
                             .filter(Objects::nonNull)
@@ -1395,13 +1396,14 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                             .filter(name -> !name.equals("mod.rs"))
                             .map(name -> name.replace(".rs", ""))
                             .sorted()
-                            /* A module with nothing public (base_api is
-                             * crate-internal) is declared but not re-exported:
-                             * a glob that re-exports nothing is a rustc
-                             * warning, not a no-op. */
-                            .map(name -> RustClientView.moduleRow(
-                                    name, exportsPublicItems(dir.resolve(name + ".rs"))))
                             .toList();
+            /* A module with nothing public (base_api is
+             * crate-internal) is declared but not re-exported:
+             * a glob that re-exports nothing is a rustc
+             * warning, not a no-op. The files are read by the pool,
+             * and the rows keep the order of the sorted names. */
+            final List<Map<String, Object>> modules = GenerationPool.shared().map(
+                    names, name -> RustClientView.moduleRow(name, exportsPublicItems(dir.resolve(name + ".rs"))));
 
             final Map<String, Object> ctx = new HashMap<>();
             ctx.put("modules", modules);
