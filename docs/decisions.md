@@ -60,6 +60,8 @@ Swift is the one place the platform joins repeated lines before the SDK sees the
 
 **Consequences.** An operation whose requirement names two schemes now sends both credentials in all twelve languages, with a tagged test per language (misc074). The exceptions for misc074 are removed.
 
+**No credential at all (#675).** An operation whose `security`, its own or the one it inherits from the document, is the empty list or lists only empty requirements (`security: [{}]`) takes no credential: no SDK attaches the client's credential to it. A list that names a scheme beside an empty requirement is optional security, and the credential is sent when the client holds one.
+
 ## D118: Streaming goes through one transport method that returns an unread body
 
 **Context.** The transport contract of all twelve SDKs (`sendRequest` returning a response whose body is a string) reads every response in full before it returns, so it cannot carry a server-sent event feed, a JSON Lines export or a large download, and the finding F837 deferred streaming for that reason ([#114](https://github.com/mridang/openapi-generator-plus/issues/114)). The injected transport is the only escape hatch and it makes every user rebuild signing, error mapping and decoding.
