@@ -553,16 +553,29 @@ final class ValueSerializer
      * object that explodes into one parameter per property) is merged into the
      * query as it is; any other value is set under the parameter's own name.
      *
-     * @param array<string, mixed>                  $query  the query parameters so far
-     * @param string|array<int|string, string>|null $styled the result of {@see serializeStyled()}
+     * A parameter that keeps reserved characters literal (OAS `allowReserved`)
+     * hands the flag on to each of its properties, because the query encoder
+     * looks a value up by the name it is written under.
+     *
+     * @param array<string, mixed>                  $query             the query parameters so far
+     * @param string|array<int|string, string>|null $styled            the result of {@see serializeStyled()}
+     * @param array<string, bool>                   $allowReservedKeys the names whose values keep reserved characters
      *
      * @return array<string, mixed> the query parameters with the value added
      */
-    public static function putQueryParam(array $query, string $name, string|array|null $styled): array
+    public static function putQueryParam(
+        array $query,
+        string $name,
+        string|array|null $styled,
+        array &$allowReservedKeys = [],
+    ): array
     {
         if (is_array($styled) && $styled !== [] && !array_is_list($styled)) {
             foreach ($styled as $key => $value) {
                 $query[(string) $key] = $value;
+                if (isset($allowReservedKeys[$name])) {
+                    $allowReservedKeys[(string) $key] = true;
+                }
             }
 
             return $query;

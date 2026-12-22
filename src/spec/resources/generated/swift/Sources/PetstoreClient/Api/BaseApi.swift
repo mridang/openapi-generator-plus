@@ -578,7 +578,11 @@ public class BaseApi: @unchecked Sendable {
 
     /* An object-valued parameter that holds a nested field cannot be sent. */
     for (_, value) in queryParams {
-      if let object = value as? ValueSerializer.ObjectParameter, let failure = object.failure {
+      var written: Any? = value
+      if let reserved = value as? ValueSerializer.AllowReservedValue {
+        written = reserved.value
+      }
+      if let object = written as? ValueSerializer.ObjectParameter, let failure = object.failure {
         throw failure
       }
     }
@@ -1080,23 +1084,6 @@ public class BaseApi: @unchecked Sendable {
     for (k, v) in queryParams {
       /* Only an unset value is left out: an explicit empty string is sent as `key=`. */
       guard let v = v else { continue }
-      /* An exploded object-valued parameter is one `field=value` pair per
-       * field, under the field's own name rather than the parameter's. */
-      if let object = v as? ValueSerializer.ObjectParameter {
-        for field in object.fields {
-          let name =
-            field.name.addingPercentEncoding(
-              withAllowedCharacters: BaseApi.queryComponentAllowed) ?? field.name
-          let value =
-            field.value.addingPercentEncoding(
-              withAllowedCharacters: BaseApi.queryComponentAllowed) ?? field.value
-          parts.append("\(name)=\(value)")
-        }
-        continue
-      }
-      let encodedKey =
-        k.addingPercentEncoding(withAllowedCharacters: BaseApi.queryComponentAllowed) ?? k
-
       /* Unwrap an allowReserved marker: a wrapped value keeps RFC 3986
        * reserved characters literal, an unwrapped value uses the default
        * unreserved-only set (byte-identical to allowReserved: false). */
@@ -1109,6 +1096,24 @@ public class BaseApi: @unchecked Sendable {
         allowedForValue = BaseApi.queryComponentAllowed
         rawValue = v
       }
+
+      /* An exploded object-valued parameter is one `field=value` pair per
+       * field, under the field's own name rather than the parameter's. The
+       * marker of the parameter holds for the value of every field. */
+      if let object = rawValue as? ValueSerializer.ObjectParameter {
+        for field in object.fields {
+          let name =
+            field.name.addingPercentEncoding(
+              withAllowedCharacters: BaseApi.queryComponentAllowed) ?? field.name
+          let value =
+            field.value.addingPercentEncoding(
+              withAllowedCharacters: allowedForValue) ?? field.value
+          parts.append("\(name)=\(value)")
+        }
+        continue
+      }
+      let encodedKey =
+        k.addingPercentEncoding(withAllowedCharacters: BaseApi.queryComponentAllowed) ?? k
 
       if let items = rawValue as? [String] {
         for item in items {

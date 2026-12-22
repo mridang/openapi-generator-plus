@@ -94,14 +94,6 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'fallbackId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -202,14 +194,6 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'memberId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -310,14 +294,6 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'projectId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -418,14 +394,6 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'rangeId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -526,14 +494,6 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'upstreamId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -638,14 +598,6 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'lockId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`

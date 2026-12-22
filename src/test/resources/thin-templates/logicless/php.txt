@@ -516,7 +516,6 @@ loop vendorExtensions.phpView.requiredPart
 loop vendorExtensions.phpView.requiredPlain
 loop vendorExtensions.phpView.requiredStyled
 loop vendorExtensions.phpView.reserved
-loop vendorExtensions.phpView.reservedContent
 loop vendorExtensions.phpView.responseSummaries
 loop vendorExtensions.phpView.resultMethods
 loop vendorExtensions.phpView.returnTags

@@ -491,16 +491,28 @@ class PhpOperationViewTest {
     }
 
     @Test
-    void aPathParameterIsStyledOrContentAndEncodedUnlessReserved() {
+    void aStyledPathParameterIsNotEncodedAgain() {
         CodegenParameter id = describedId();
         op.pathParams.add(id);
         view();
         assertEquals(YES, view(id).get("styled"));
         assertEquals(NO, view(id).get("content"));
-        assertEquals(YES, view(id).get("encoded"));
+        assertEquals(NO, view(id).get("encoded"));
         assertEquals(NO, view(id).get("reserved"));
-        assertEquals(NO, view(id).get("reservedContent"));
         assertEquals(List.of("The id"), view(id).get("pagedDescriptions"));
+    }
+
+    @Test
+    void aContentPathParameterIsEncodedOnce() {
+        CodegenParameter id = describedId();
+        java.util.LinkedHashMap<String, org.openapitools.codegen.CodegenMediaType> content = new java.util.LinkedHashMap<>();
+        content.put("application/json", new org.openapitools.codegen.CodegenMediaType(null, null, null));
+        id.setContent(content);
+        op.pathParams.add(id);
+        view();
+        assertEquals(NO, view(id).get("styled"));
+        assertEquals(YES, view(id).get("content"));
+        assertEquals(YES, view(id).get("encoded"));
     }
 
     @Test

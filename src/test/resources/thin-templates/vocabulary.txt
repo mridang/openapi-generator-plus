@@ -1412,7 +1412,6 @@ collection vendorExtensions.phpView.requiredPart
 collection vendorExtensions.phpView.requiredPlain
 collection vendorExtensions.phpView.requiredStyled
 collection vendorExtensions.phpView.reserved
-collection vendorExtensions.phpView.reservedContent
 collection vendorExtensions.phpView.responseSummaries
 collection vendorExtensions.phpView.resultMethods
 collection vendorExtensions.phpView.returnTags
