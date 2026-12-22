@@ -474,7 +474,7 @@ public class BaseApi: @unchecked Sendable {
   private static func answerChallenge(
     _ auth: Authenticator?, _ responseHeaders: ResponseHeaders, method: String, url: String
   ) -> String? {
-    // A server may send one line per scheme, so every line is read, joined as one value.
+    /* A server may send one line per scheme, so every line is read, joined as one value. */
     guard let challenger = auth as? ChallengeAuthenticating,
       challenger.acceptChallenge(
         responseHeaders.values(forName: "WWW-Authenticate").joined(separator: ", "))

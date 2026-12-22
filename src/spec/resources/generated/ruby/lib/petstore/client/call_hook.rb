@@ -76,17 +76,19 @@ module Petstore::Client
 
       def start(info, headers)
         observers = [] # : Array[untyped]
-        @hooks.each do |hook|
-          observer = hook.start(info, headers)
-          observers.unshift(observer) if observer
+        begin
+          @hooks.each do |hook|
+            observer = hook.start(info, headers)
+            observers.unshift(observer) if observer
+          end
+        rescue StandardError, ScriptError => e
+          # The hooks that already started learn that the call was refused. It never
+          # began, so its duration is zero (D141).
+          refused = CallOutcome.new(status_code: 0, headers: nil, error: e, duration: ISO8601::Duration.new('PT0S'))
+          ChainObserver.new(observers).finish(refused)
+          raise
         end
         ChainObserver.new(observers)
-      rescue StandardError, ScriptError => e
-        # The hooks that already started learn that the call was refused. It never
-        # began, so its duration is zero (D141).
-        refused = CallOutcome.new(status_code: 0, headers: nil, error: e, duration: ISO8601::Duration.new('PT0S'))
-        ChainObserver.new(observers).finish(refused)
-        raise
       end
     end
     private_constant :ChainObserver, :Chain

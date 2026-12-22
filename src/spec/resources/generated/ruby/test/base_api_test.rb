@@ -206,9 +206,10 @@ class DigestChallengeApiClient
   end
 
   def response_headers(status)
-    headers = { 'content-type' => 'application/json' }
-    headers['WWW-Authenticate'] = ['Basic realm="api"', 'Digest realm="api", nonce="abc", qop="auth"'] if status == 401
-    headers
+    return { 'content-type' => 'application/json' } unless status == 401
+
+    { 'content-type' => 'application/json',
+      'WWW-Authenticate' => ['Basic realm="api"', 'Digest realm="api", nonce="abc", qop="auth"'] }
   end
 end
 

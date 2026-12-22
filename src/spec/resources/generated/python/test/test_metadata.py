@@ -428,7 +428,7 @@ class TestReadmeAndSkillsText:
             assert readme.index(heading) < not_supported
         assert "fail loudly with `SerializationException`" in readme
         assert "Streaming is not supported" not in readme
-        assert "stay separate objects" in readme
+        assert "They stay two objects on purpose" in readme
 
     @pytest.mark.bhv("langpython094")
     def test_readme_not_supported_lists_xml_links_and_mutual_tls(self) -> None:

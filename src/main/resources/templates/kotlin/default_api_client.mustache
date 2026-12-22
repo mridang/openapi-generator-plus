@@ -809,7 +809,7 @@ class DefaultApiClient internal constructor(
         when {
             body == null && method in listOf("POST", "PUT", "PATCH") ->
                 builder.setBody(ByteArray(0))
-            body == null -> {}
+            body == null -> builder.setBody(NoBody)
             body is ValueSerializer.OrderedParts -> {
                 val parts = MultipartWriter()
                 for (wrapped in body.parts) {
@@ -1530,6 +1530,12 @@ internal class CallSettings(
 ) : kotlin.coroutines.AbstractCoroutineContextElement(Key) {
     internal companion object Key : kotlin.coroutines.CoroutineContext.Key<CallSettings>
 }
+
+/**
+ * The content of a request that has no body. ktor's own empty content declares a length of zero,
+ * which its CIO engine writes on a DELETE; this one declares no length, so no header is sent.
+ */
+private object NoBody : OutgoingContent.NoContent()
 
 /**
  * The content of a [BodySource] that is not held in memory: it is written to the connection piece

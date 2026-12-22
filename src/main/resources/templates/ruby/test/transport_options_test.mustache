@@ -187,7 +187,9 @@ describe {{moduleName}}::TransportOptions do
   it 'a negative max Redirects is rejected at configuration' do
     err = assert_raises(ArgumentError) { {{moduleName}}::TransportOptions.builder.max_redirects(-1) }
     _(err.message).must_equal 'Invalid maxRedirects: must be a non-negative integer (got -1)'
-    [1.5, '2'].each do |bad|
+    # @type var wrong: Array[untyped]
+    wrong = [1.5, '2']
+    wrong.each do |bad|
       err = assert_raises(ArgumentError) { {{moduleName}}::TransportOptions.builder.max_redirects(bad) }
       _(err.message).must_equal "Invalid maxRedirects: must be a non-negative integer (got #{bad.inspect})"
     end

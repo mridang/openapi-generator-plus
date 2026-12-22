@@ -618,7 +618,7 @@ class BaseApi {
              * A Digest challenge the authenticator accepts is answered and the
              * request replayed once; anything else leaves the 401 as it is. */
             reauthenticated = true;
-            // A server may send one line per scheme, so every line is read, joined as one value.
+            /* A server may send one line per scheme, so every line is read, joined as one value. */
             final challenge = response.headers
                 .values('www-authenticate')
                 .join(', ');

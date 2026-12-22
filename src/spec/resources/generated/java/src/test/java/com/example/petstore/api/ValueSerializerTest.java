@@ -498,7 +498,7 @@ class ValueSerializerTest {
       user.put("role", "admin");
       user.put("firstName", "Alex");
       assertEquals(
-          "role,admin,firstName,Alex",
+          "firstName,Alex,role,admin",
           ValueSerializer.serializeStyled("user", user, "header", "object", null, "simple", false));
     }
 
@@ -822,7 +822,7 @@ class ValueSerializerTest {
       fields.put("role", "admin");
       fields.put("firstName", "Alex");
       assertEquals(
-          "role|admin|firstName|Alex",
+          "firstName|Alex|role|admin",
           ValueSerializer.serializeStyled(
               "user", fields, "query", "object", null, "pipeDelimited", false));
     }

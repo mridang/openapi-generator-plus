@@ -1133,6 +1133,7 @@ class ValueSerializerTest {
         @Test
         @Tag("serializationparam505")
         @DisplayName("a deep object parameter built from a model keeps its declaration order")
+        @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
         fun deepObjectBuiltFromAModelKeepsItsDeclarationOrder() {
             val order =
                 com.example.petstore.models
