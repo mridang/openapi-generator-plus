@@ -1008,6 +1008,8 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Consequences.** Types and names that compiled and were correct are unchanged. An Options file can gain the import of a model it already named, and lose an import of the models namespace it never used.
 
+**A referenced success response (#817).** A success response written as a `$ref` to `#/components/responses` is a member of the success union like an inline one. The reader of a 3.1 document leaves the reference in place, so `MultipleSuccessResponsesRule` follows it, and writes the union onto a copy so the shared response component is not changed.
+
 ## D278: Names a language owns, deepObject lists and spec text in literals are handled in the shared layer
 
 **Decision.** A reference to a component with properties whose name is also a `typeMapping` key (`File`) is that model. `Thread` and `Environment` in C#, `Thread` in Swift and `Default` in Rust are printed qualified when a model has the name (the rule of D254), so the model keeps its name. A path or body argument that the reserved-word escape would start with an underscore takes the underscore as a suffix where the descriptor says so (Elixir: `quote_`). An array of an inline enum held in a union is an array of the scalar. A `deepObject` parameter whose value is a list is written under its indexes (`expand[0]=a`), and a required `deepObject` object is written without a nil check. Auth URLs and scope names are escaped as string literals of the language, and a Java javadoc example that contains `*/` is escaped as prose.
