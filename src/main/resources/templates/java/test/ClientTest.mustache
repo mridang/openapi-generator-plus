@@ -282,7 +282,7 @@ class ClientTest {
         java.lang.reflect.Field held = {{apiPackage}}.BaseApi.class.getDeclaredField("config");
         held.setAccessible(true);
         try ({{clientClassName}} client =
-                {{clientClassName}}.builder("{{{basePath}}}").callHook(hook).build()) {
+                {{clientClassName}}.builder("{{{basePathLiteral}}}").callHook(hook).build()) {
 {{#javaFiles.groups}}
             assertSame(hook, ((Configuration) held.get(client.{{clientPropertyName}})).getCallHook());
 {{/javaFiles.groups}}

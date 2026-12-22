@@ -824,7 +824,7 @@ defmodule {{moduleName}}.ClientTest do
 
   @tag bhv: "hooks023"
   test "the call hook reaches every API group of the client" do
-    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "test-token")
+    authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "test-token")
     hook = {{moduleName}}.CallHook.chain([])
 
     client = {{moduleName}}.{{clientClassName}}.new(authenticator, nil, [], call_hook: hook)

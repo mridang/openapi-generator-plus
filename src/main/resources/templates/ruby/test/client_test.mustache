@@ -79,7 +79,7 @@ describe 'Client' do
   # bhv: lifecycle017
   it 'with Token takes a token provider instead of a token' do
     tokens = %w[one two]
-    client = {{moduleName}}::{{clientClassName}}.with_token('{{{basePath}}}', token_provider: -> { tokens.shift })
+    client = {{moduleName}}::{{clientClassName}}.with_token('{{{basePathLiteral}}}', token_provider: -> { tokens.shift })
     api = client.instance_variables.map { |name| client.instance_variable_get(name) }.grep({{moduleName}}::Api::BaseApi).first
     authenticator = api.instance_variable_get(:@authenticator)
 
