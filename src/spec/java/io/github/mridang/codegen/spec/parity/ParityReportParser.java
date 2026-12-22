@@ -45,7 +45,8 @@ public final class ParityReportParser {
    * As {@link #parse(String, Path, long)}, and records the behaviour id of each test that {@code
    * index} resolves from the test's metadata in the sources. A name that two tests with different
    * ids match equally well is recorded as an error, so it fails the comparison rather than being
-   * counted against the wrong behaviour.
+   * counted against the wrong behaviour. The id of a test the runner skipped is kept apart, in
+   * {@link ParitySummary#skipped()}, because a test that did not run checks nothing.
    *
    * @param index the ids of the language's tests, read from the generated SDK
    */
@@ -53,12 +54,13 @@ public final class ParityReportParser {
       String language, Path reportsDir, long writtenAt, TestIdIndex index) {
     SortedSet<String> keys = new TreeSet<>();
     Map<String, String> ids = new TreeMap<>();
+    Map<String, String> skipped = new TreeMap<>();
     List<String> errors = new ArrayList<>();
     int[] total = {0};
     List<String> names = new ArrayList<>();
     if (!Files.isDirectory(reportsDir)) {
       errors.add("no reports directory at " + reportsDir);
-      return new ParitySummary(language, writtenAt, 0, keys, errors, names, ids);
+      return new ParitySummary(language, writtenAt, 0, keys, errors, names, ids, skipped);
     }
     List<Path> files;
     try (Stream<Path> stream = Files.list(reportsDir)) {
@@ -69,17 +71,17 @@ public final class ParityReportParser {
               .collect(Collectors.toList());
     } catch (IOException e) {
       errors.add("cannot list " + reportsDir + ": " + e.getMessage());
-      return new ParitySummary(language, writtenAt, 0, keys, errors, names, ids);
+      return new ParitySummary(language, writtenAt, 0, keys, errors, names, ids, skipped);
     }
     for (Path file : files) {
       try {
-        collect(language, document(file).getDocumentElement(), keys, names, total, index, ids, errors);
+        collect(language, document(file).getDocumentElement(), keys, names, total, index, ids, skipped, errors);
       } catch (Exception e) {
         errors.add("cannot read " + file.getFileName() + ": " + e.getMessage());
       }
     }
     Collections.sort(names);
-    return new ParitySummary(language, writtenAt, total[0], keys, errors, names, ids);
+    return new ParitySummary(language, writtenAt, total[0], keys, errors, names, ids, skipped);
   }
 
   private static Document document(Path file) throws Exception {
@@ -106,9 +108,20 @@ public final class ParityReportParser {
     return (classname + " " + suite.getAttribute("name")).trim();
   }
 
+  /** Whether the runner reported the test as skipped: its element holds a {@code <skipped>} child. */
+  private static boolean isSkipped(Element testcase) {
+    NodeList children = testcase.getChildNodes();
+    for (int i = 0; i < children.getLength(); i++) {
+      if ("skipped".equals(children.item(i).getNodeName())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private static void collect(String language, Element element, SortedSet<String> keys,
       List<String> names, int[] total, TestIdIndex index, Map<String, String> ids,
-      List<String> errors) {
+      Map<String, String> skipped, List<String> errors) {
     NodeList children = element.getChildNodes();
     for (int i = 0; i < children.getLength(); i++) {
       Node child = children.item(i);
@@ -123,7 +136,8 @@ public final class ParityReportParser {
         String test = ParitySummary.qualify(suite, name);
         names.add(test);
         TestIdIndex.Lookup lookup = index.lookup(suite, name);
-        lookup.id().ifPresent(id -> ids.put(test, id));
+        Map<String, String> target = isSkipped(childElement) ? skipped : ids;
+        lookup.id().ifPresent(id -> target.put(test, id));
         if (!lookup.ambiguous().isEmpty()) {
           String error = "test " + name + " matches the tests of " + lookup.ambiguous()
               + " equally well; give one of them a different name";
@@ -139,7 +153,7 @@ public final class ParityReportParser {
                     childElement.getAttribute("name"))
                 .canonical());
       } else {
-        collect(language, childElement, keys, names, total, index, ids, errors);
+        collect(language, childElement, keys, names, total, index, ids, skipped, errors);
       }
     }
   }

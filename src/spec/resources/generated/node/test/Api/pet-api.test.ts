@@ -983,7 +983,8 @@ describe("PetApi", () => {
     try {
       const file = BodySource.of(new Uint8Array([0x25, 0x50, 0x44, 0x46]));
       const result = await mockApi.uploadPetCertificate(1n, { file });
-      expect(result).toBeDefined();
+      expect(result.code).toBe(200);
+      expect(result.message).toBe("success");
     } finally {
       close();
     }

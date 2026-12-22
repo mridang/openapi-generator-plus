@@ -632,6 +632,17 @@ void main() {
           reason: 'ApiKeySchemeAuthenticator',
         );
         expect(
+          () => ArchiveDigestAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME': 'value',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD': 'value',
+            },
+          ),
+          returnsNormally,
+          reason: 'ArchiveDigestAuthenticator',
+        );
+        expect(
           () => BrowserAuthImplicitAuthenticator(
             host: '/api/v3',
             environment: {
@@ -868,6 +879,20 @@ void main() {
             ),
           ),
           reason: 'ApiKeySchemeAuthenticator',
+        );
+        expect(
+          () => ArchiveDigestAuthenticator(
+            host: '/api/v3',
+            environment: const {'UNRELATED_CREDENTIAL': 'x'},
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains('SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME'),
+            ),
+          ),
+          reason: 'ArchiveDigestAuthenticator',
         );
         expect(
           () => BrowserAuthImplicitAuthenticator(
@@ -1138,6 +1163,20 @@ void main() {
             ),
           ),
           reason: 'ApiKeySchemeAuthenticator',
+        );
+        expect(
+          () => ArchiveDigestAuthenticator(
+            host: '/api/v3',
+            environment: const {},
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains('SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME'),
+            ),
+          ),
+          reason: 'ArchiveDigestAuthenticator',
         );
         expect(
           () => BrowserAuthImplicitAuthenticator(
@@ -1425,6 +1464,22 @@ void main() {
           reason: 'ApiKeySchemeAuthenticator',
         );
         expect(
+          () => ArchiveDigestAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME': '',
+            },
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains('SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME'),
+            ),
+          ),
+          reason: 'ArchiveDigestAuthenticator',
+        );
+        expect(
           () => BrowserAuthImplicitAuthenticator(
             host: '/api/v3',
             environment: {
@@ -1710,6 +1765,17 @@ void main() {
           ).toString(),
           startsWith('ApiKeySchemeAuthenticator('),
           reason: 'ApiKeySchemeAuthenticator',
+        );
+        expect(
+          ArchiveDigestAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME': 'value',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD': 'value',
+            },
+          ).toString(),
+          startsWith('ArchiveDigestAuthenticator('),
+          reason: 'ArchiveDigestAuthenticator',
         );
         expect(
           BrowserAuthImplicitAuthenticator(

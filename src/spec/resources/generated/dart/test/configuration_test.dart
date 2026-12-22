@@ -395,8 +395,8 @@ void main() {
     );
 
     test(
-      'the string form of a configuration omits the call hook',
-      tags: ['langdart038'],
+      'the string form of a configuration does not print the call hook',
+      tags: ['hooks022'],
       () {
         final config = ConfigurationBuilder().callHook(_NoopHook()).build();
 
