@@ -433,6 +433,52 @@ defmodule PetstoreClient.EventStreamTest do
     end
   end
 
+  defmodule WaitCountingClock do
+    @moduledoc false
+    # A clock that never waits: it adds up, in the calling process, the waits it is asked for.
+    @behaviour PetstoreClient.Clock
+
+    def waited, do: Process.get(__MODULE__, 0)
+
+    @impl true
+    def now, do: ~U[2024-01-01 00:00:00Z]
+
+    @impl true
+    def monotonic_ms, do: waited()
+
+    @impl true
+    def sleep(milliseconds) do
+      Process.put(__MODULE__, waited() + milliseconds)
+      :ok
+    end
+  end
+
+  @tag bhv: "sse033"
+  test "an event stream reconnect reads the retry after header by the same grammar" do
+    client = %{
+      transport_options:
+        PetstoreClient.TransportOptions.new(clock: WaitCountingClock, jitter: false)
+    }
+
+    for {value, millis} <- [{"1.5", 1501}, {"Sunday, 06-Nov-94 08:49:47 GMT", 1}, {"1e1", 3}] do
+      Process.delete(WaitCountingClock)
+
+      busy =
+        ApiException.exception(
+          message: "busy",
+          status_code: 503,
+          response_headers: %{"retry-after" => value},
+          response_body: "{}"
+        )
+
+      {stream, _agent} =
+        sse(["data: a\n\n", busy, no_content()], [reconnect_delay: 1], api_client: client)
+
+      assert data_of(stream) == ["a"]
+      assert {value, WaitCountingClock.waited()} == {value, millis}
+    end
+  end
+
   @tag bhv: "sse014"
   test "an SSE retry field that is not digits and an id containing NUL are ignored" do
     {parser, [event]} =

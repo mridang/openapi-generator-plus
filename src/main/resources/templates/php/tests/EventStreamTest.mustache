@@ -436,6 +436,32 @@ test('a max event bytes of zero or below is refused before any request is sent',
     }
 })->group('sse032');
 
+test('an event stream reconnect reads the retry after header by the same grammar', function (string $value, int $millis): void {
+    $ids = [];
+    $waited = 0;
+    $busy = new ApiException(503, 'busy', new ResponseHeaders(['retry-after' => $value]), '{}');
+    $stream = SseStream::open(
+        scriptedOpener(["data: a\n\n", $busy, noContentStream()], $ids),
+        null,
+        null,
+        new StreamOptions(reconnectDelay: 1),
+        false,
+        'GET',
+        '/events',
+        static function (int $wait) use (&$waited): void {
+            $waited += $wait;
+        },
+        jitter: false
+    );
+
+    expect(eventData($stream))->toBe(['a']);
+    expect($waited)->toBe($millis);
+})->group('sse033')->with([
+    ['1.5', 1501],
+    ['Sunday, 06-Nov-94 08:49:47 GMT', 1],
+    ['1e1', 3],
+]);
+
 test('an SSE retry field that is not digits and an id containing NUL are ignored', function (): void {
     $parser = new EventStream(eventBytes("retry: 12x\nid: a\0b\ndata: x\n\n"), 1024);
 

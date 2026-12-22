@@ -1232,6 +1232,14 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Consequences.** An identity provider that omits the issuer no longer works, which the specification does not allow. A discovery URL on plain http works only on the local machine: a test setup that uses a container name or `idp.localhost` needs https or a loopback address. Go gains one sentinel error, `ErrInsecureDiscoveryURL`.
 
+## D306: One grammar reads a Retry-After header
+
+**Context.** [#580](https://github.com/mridang/openapi-generator-plus/issues/580) found the header read by the lenient number and date parsers of each language. `1e1` was ten seconds in one SDK and nothing in another, some accepted a signed number, `Infinity` or an ISO 8601 date, and the two obsolete forms of an HTTP date worked only in some. The event-stream reconnects of PHP and Ruby had a second reader of their own.
+
+**Decision.** The value is digits with an optional fraction, or an HTTP date in one of the three forms of RFC 9110: `Sun, 06 Nov 1994 08:49:37 GMT`, `Sunday, 06-Nov-94 08:49:37 GMT` and `Sun Nov  6 08:49:37 1994`. The names are case-sensitive and the date must exist. A two-digit year is the latest one that is at most 50 years ahead. The wait is at most 60 seconds and a date in the past is no wait. Any other value is ignored, and the normal backoff applies. The retries and the event-stream reconnects use the same reader.
+
+**Consequences.** The fraction is not in RFC 9110 and stays because servers send it. A header in any other format, which some SDKs used to honour, now gives the backoff in all twelve.
+
 ## Decision numbers in use
 
-D293 and D306 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293 and D307 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

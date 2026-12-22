@@ -857,6 +857,11 @@ describe("ApiError", () => {
           { "retry-after": "Wed, 21 Oct 2015 07:28:00 GMT" },
           0,
         ],
+        [
+          "an RFC 850 date in the past",
+          { "retry-after": "Wednesday, 21-Oct-15 07:28:00 GMT" },
+          0,
+        ],
       ] as const) {
         expect(tooMany(headers).retryAfter).toBe(expected);
       }
@@ -894,6 +899,8 @@ describe("ApiError", () => {
         ["no headers", null],
         ["no Retry-After", { "x-other": "1" }],
         ["an unparseable value", { "retry-after": "soon" }],
+        ["a number with an exponent", { "retry-after": "1e1" }],
+        ["an ISO 8601 date", { "retry-after": "2015-10-21T07:28:00Z" }],
         ["an empty value", { "retry-after": "" }],
       ] as const) {
         expect(tooMany(headers).retryAfter).toBeNull();

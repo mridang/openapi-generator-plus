@@ -882,7 +882,7 @@ mod tests {
         for value in [-2, -5] {
             let (opener, ids) = script(vec![Connection::Text("data: a\n\n")]);
             let options = StreamOptions::new().max_reconnects(value);
-            let refusal = SseStream::open(
+            let opened = SseStream::open(
                 opener,
                 text_decoder(),
                 None,
@@ -894,9 +894,10 @@ mod tests {
                 test_clock(),
                 false,
             )
-            .await
-            .err()
-            .expect("the setting is refused");
+            .await;
+            let Err(refusal) = opened else {
+                panic!("the setting is refused");
+            };
             assert!(refusal.is::<crate::errors::ConfigurationException>());
             assert_eq!(
                 format!("Invalid maxReconnects: must be -1 or more (got {value})"),
@@ -912,7 +913,7 @@ mod tests {
         for value in [0_usize] {
             let (opener, ids) = script(vec![Connection::Text("data: a\n\n")]);
             let options = StreamOptions::new().max_event_bytes(value);
-            let refusal = SseStream::open(
+            let opened = SseStream::open(
                 opener,
                 text_decoder(),
                 None,
@@ -924,15 +925,87 @@ mod tests {
                 test_clock(),
                 false,
             )
-            .await
-            .err()
-            .expect("the setting is refused");
+            .await;
+            let Err(refusal) = opened else {
+                panic!("the setting is refused");
+            };
             assert!(refusal.is::<crate::errors::ConfigurationException>());
             assert_eq!(
                 format!("Invalid maxEventBytes: must be positive (got {value})"),
                 refusal.to_string()
             );
             assert!(ids.lock().expect("ids").is_empty());
+        }
+    }
+
+    /* A clock that never waits: it adds up the waits it is asked for. */
+    #[derive(Default)]
+    struct WaitCountingClock {
+        waited: Mutex<Duration>,
+    }
+
+    impl Clock for WaitCountingClock {
+        fn now(&self) -> SystemTime {
+            SystemTime::now()
+        }
+
+        fn instant(&self) -> Instant {
+            Instant::now()
+        }
+
+        fn sleep(&self, duration: Duration) -> Pin<Box<dyn Future<Output = ()> + Send + 'static>> {
+            *self.waited.lock().expect("waited") += duration;
+            Box::pin(std::future::ready(()))
+        }
+    }
+
+    fn busy(retry_after: &str) -> Failure {
+        let headers = ResponseHeaders::from(HashMap::from([(
+            "retry-after".to_string(),
+            retry_after.to_string(),
+        )]));
+        Box::new(ApiException::new(
+            503,
+            "busy".to_string(),
+            Some(headers),
+            Some("{}".to_string()),
+        ))
+    }
+
+    #[tokio::test]
+    /* bhv: sse033 */
+    async fn an_event_stream_reconnect_reads_the_retry_after_header_by_the_same_grammar() {
+        let rows: [(fn() -> Failure, u64); 3] = [
+            (|| busy("1.5"), 1501),
+            (|| busy("Sunday, 06-Nov-94 08:49:47 GMT"), 1),
+            (|| busy("1e1"), 3),
+        ];
+        for (failure, millis) in rows {
+            let (opener, _) = script(vec![
+                Connection::Text("data: a\n\n"),
+                Connection::Failure(failure),
+                Connection::NoContent,
+            ]);
+            let clock = Arc::new(WaitCountingClock::default());
+            let stream = SseStream::open(
+                opener,
+                text_decoder(),
+                None,
+                Some(&fast()),
+                false,
+                false,
+                "GET",
+                "/events",
+                clock.clone(),
+                false,
+            )
+            .await
+            .expect("opens");
+            assert_eq!(vec!["a"], data_of(stream).await.expect("ends"));
+            assert_eq!(
+                Duration::from_millis(millis),
+                *clock.waited.lock().expect("waited")
+            );
         }
     }
 

@@ -694,6 +694,46 @@ public class EventStreamTest
         }
     }
 
+    [Theory(
+        DisplayName = "an event stream reconnect reads the retry after header by the same grammar"
+    )]
+    [Trait("bhv", "sse033")]
+    [InlineData("1.5", 1501)]
+    [InlineData("Sunday, 06-Nov-94 08:49:47 GMT", 1)]
+    [InlineData("1e1", 3)]
+    public async global::System.Threading.Tasks.Task AnEventStreamReconnectReadsTheRetryAfterHeaderByTheSameGrammar(
+        string value,
+        int millis
+    )
+    {
+        var busy = new ApiException(
+            503,
+            "busy",
+            ResponseHeaders.From(new Dictionary<string, string> { ["retry-after"] = value }),
+            "{}"
+        );
+        Script script = new("data: a\n\n", busy, NoContent());
+        var time = new FakeTimeProvider();
+        await using SseStream<string> stream = await SseStream<string>.OpenAsync(
+            script.OpenAsync,
+            null,
+            null,
+            Fast(),
+            false,
+            false,
+            "GET",
+            "/events",
+            time,
+            false,
+            default
+        );
+        DateTimeOffset start = time.GetUtcNow();
+
+        await time.DriveAsync(DataOfAsync(stream));
+
+        Assert.Equal(millis, (time.GetUtcNow() - start).TotalMilliseconds);
+    }
+
     [Fact(
         DisplayName = "an SSE retry field that is not digits and an id containing NUL are ignored"
     )]

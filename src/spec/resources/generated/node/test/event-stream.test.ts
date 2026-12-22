@@ -23,6 +23,7 @@ import {
   NetworkException,
   SerializationException,
 } from "../src/errors/index.js";
+import { FakeClock } from "./fake-clock.js";
 
 /** A stream over canned bytes, delivered in the given pieces. */
 function sourceOf(
@@ -541,6 +542,40 @@ describe("the server-sent events parser and stream", () => {
         new TypeError(`Invalid maxEventBytes: must be positive (got ${value})`),
       );
       expect(script.lastIds).toHaveLength(0);
+    }
+  });
+
+  // bhv: sse033
+  test("an event stream reconnect reads the retry after header by the same grammar", async () => {
+    const waited: Array<[string, number]> = [
+      ["1.5", 1501],
+      ["Sunday, 06-Nov-94 08:49:47 GMT", 1],
+      ["1e1", 3],
+    ];
+    for (const [value, millis] of waited) {
+      const busy = new ApiException(
+        503,
+        "busy",
+        new ResponseHeaders({ "retry-after": value }),
+        "{}",
+      );
+      const clock = new FakeClock();
+      const stream = await SseStream.open<string>(
+        new Script("data: a\n\n", busy, noContent()).opener,
+        null,
+        null,
+        fast,
+        false,
+        false,
+        "GET",
+        "/events",
+        undefined,
+        clock,
+        false,
+      );
+
+      expect(await dataOf(stream)).toEqual(["a"]);
+      expect([value, clock.monotonic()]).toEqual([value, millis]);
     }
   });
 

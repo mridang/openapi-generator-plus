@@ -1706,7 +1706,13 @@ internal object RetryPolicy {
     private const val MAX_DELAY_MILLIS = 8_000L
     private const val MAX_RETRY_AFTER_MILLIS = 60_000L
     private const val JITTER_SHARE = 0.25
-    private val SECONDS = Regex("^[0-9]+(\\.[0-9]+)?$")
+    private val SECONDS = Regex("[0-9]+(\\.[0-9]+)?")
+    private const val MONTH = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)"
+    private const val TIME = "([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])"
+    private val IMF_FIXDATE = Regex("(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), ([0-9]{2}) $MONTH ([0-9]{4}) $TIME GMT")
+    private val RFC_850_DATE =
+        Regex("(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), ([0-9]{2})-$MONTH-([0-9]{2}) $TIME GMT")
+    private val ASCTIME_DATE = Regex("(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) $MONTH ([ 0-9][0-9]) $TIME ([0-9]{4})")
 
     /** True for GET, HEAD, OPTIONS, TRACE, PUT, DELETE and QUERY: safe to send again after a dropped connection. */
     fun isIdempotentMethod(method: String): Boolean = method.uppercase() in setOf("GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE", "QUERY")
@@ -1732,7 +1738,10 @@ internal object RetryPolicy {
         return (doubled * (1.0 - JITTER_SHARE * jitter)).toLong()
     }
 
-    /** The `Retry-After` value in milliseconds, capped at 60 s, or null when absent or unusable. */
+    /**
+     * The `Retry-After` value in milliseconds, capped at 60 s, or null when absent or unusable: digits
+     * with an optional fraction, or an HTTP date in one of its three forms.
+     */
     fun parseRetryAfter(
         value: String?,
         now: Instant,
@@ -1745,13 +1754,59 @@ internal object RetryPolicy {
             val seconds = text.toDouble()
             return if (seconds >= MAX_RETRY_AFTER_MILLIS / 1000.0) MAX_RETRY_AFTER_MILLIS else (seconds * 1000).toLong()
         }
-        return try {
-            val date = java.time.ZonedDateTime.parse(text, java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME)
-            (date.toInstant().toEpochMilli() - now.toEpochMilliseconds()).coerceIn(0L, MAX_RETRY_AFTER_MILLIS)
-        } catch (_: java.time.format.DateTimeParseException) {
+        val date = httpDate(text, now) ?: return null
+        return (date.toEpochMilli() - now.toEpochMilliseconds()).coerceIn(0L, MAX_RETRY_AFTER_MILLIS)
+    }
+
+    /**
+     * Reads an HTTP date (RFC 9110 section 5.6.7): an IMF-fixdate, an RFC 850 date or an asctime date.
+     * The two-digit year of an RFC 850 date is the latest one that is at most 50 years ahead of [now].
+     */
+    private fun httpDate(
+        text: String,
+        now: Instant,
+    ): java.time.Instant? {
+        IMF_FIXDATE.matchEntire(text)?.let {
+            val (day, month, year, hour, minute, second) = it.destructured
+            return instantOf(year.toInt(), month, day, hour, minute, second)
+        }
+        RFC_850_DATE.matchEntire(text)?.let {
+            val (day, month, year, hour, minute, second) = it.destructured
+            val nowUtc =
+                java.time.Instant
+                    .ofEpochMilli(now.toEpochMilliseconds())
+                    .atZone(java.time.ZoneOffset.UTC)
+            val limit = nowUtc.year + 50
+            return instantOf(limit - (limit - year.toInt()) % 100, month, day, hour, minute, second)
+        }
+        ASCTIME_DATE.matchEntire(text)?.let {
+            val (month, day, hour, minute, second, year) = it.destructured
+            return instantOf(year.toInt(), month, day, hour, minute, second)
+        }
+        return null
+    }
+
+    private fun instantOf(
+        year: Int,
+        month: String,
+        day: String,
+        hour: String,
+        minute: String,
+        second: String,
+    ): java.time.Instant? =
+        try {
+            java.time.LocalDateTime
+                .of(
+                    year,
+                    "JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(month) / 3 + 1,
+                    day.trim().toInt(),
+                    hour.toInt(),
+                    minute.toInt(),
+                    second.toInt(),
+                ).toInstant(java.time.ZoneOffset.UTC)
+        } catch (_: java.time.DateTimeException) {
             null
         }
-    }
 }
 
 /**

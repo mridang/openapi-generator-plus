@@ -5931,6 +5931,41 @@ public class DefaultApiClientUnitTest
         Assert.Equal(TimeSpan.FromSeconds(2), DefaultApiClient.RetryDelay(2, Header("not a date or a number"), now, 0));
     }
 
+    /* The clock stands at Sun, 06 Nov 1994 08:49:37 GMT. The two-digit year 01 is 2001, seven years ahead, and not 1901. */
+    [Theory(DisplayName = "the retry after header is read by one grammar and any other value falls back to the backoff")]
+    [Trait("bhv", "retries052")]
+    [InlineData("0", 0.0)]
+    [InlineData("7", 7.0)]
+    [InlineData("1.5", 1.5)]
+    [InlineData("99999999999999999999", 60.0)]
+    [InlineData("Sun, 06 Nov 1994 08:49:47 GMT", 10.0)]
+    [InlineData("Sunday, 06-Nov-94 08:49:47 GMT", 10.0)]
+    [InlineData("Sun Nov  6 08:49:47 1994", 10.0)]
+    [InlineData("Sun, 06 Nov 1994 08:49:00 GMT", 0.0)]
+    [InlineData("Sunday, 06-Nov-01 08:49:47 GMT", 60.0)]
+    [InlineData("1e1", null)]
+    [InlineData("+5", null)]
+    [InlineData("-1", null)]
+    [InlineData("1.", null)]
+    [InlineData(".5", null)]
+    [InlineData("Infinity", null)]
+    [InlineData("NaN", null)]
+    [InlineData("0x10", null)]
+    [InlineData("tomorrow", null)]
+    [InlineData("1994-11-06T08:49:47Z", null)]
+    [InlineData("Sun, 06 Nov 1994 08:49:47 +0000", null)]
+    [InlineData("sun, 06 nov 1994 08:49:47 gmt", null)]
+    [InlineData("Sun, 06 Nov 1994 24:00:00 GMT", null)]
+    [InlineData("Thu, 31 Feb 2094 08:49:47 GMT", null)]
+    public void TheRetryAfterHeaderIsReadByOneGrammarAndAnyOtherValueFallsBackToTheBackoff(string value, double? seconds)
+    {
+        var now = new DateTimeOffset(1994, 11, 6, 8, 49, 37, TimeSpan.Zero);
+
+        Assert.Equal(
+            TimeSpan.FromSeconds(seconds ?? 0.5), DefaultApiClient.RetryDelay(0, Header(value), now, 0));
+        Assert.Equal(seconds is null, DefaultApiClient.ParseRetryAfter(value, now) is null);
+    }
+
     [Fact(DisplayName = "retry after as an HTTP date is honoured")]
     [Trait("bhv", "retries022")]
     public void RetryAfterAsAnHTTPDateIsHonoured()

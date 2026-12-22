@@ -2,7 +2,6 @@
 
 {{>api_info}}
 
-require 'time'
 
 module {{moduleName}}
   # The events of a server-sent events response, parsed as they arrive (WHATWG
@@ -26,9 +25,6 @@ module {{moduleName}}
   class SseStream
     # The longest a reconnect waits, in milliseconds, before jitter.
     MAX_RECONNECT_DELAY_MS = 30_000
-
-    # The longest wait a +Retry-After+ header may ask for, in milliseconds.
-    RETRY_AFTER_CAP_MS = 60_000
 
     # The statuses of a failed reconnect that are tried again.
     RECONNECTABLE_STATUSES = [408, 429, *(500..599).to_a].freeze
@@ -278,15 +274,8 @@ module {{moduleName}}
       return nil unless failure.is_a?(Errors::ApiException) && !failure.is_a?(Errors::NetworkException)
       return nil unless [429, 502, 503, 504].include?(failure.status_code)
 
-      value = failure.response_headers&.get('retry-after').to_s.strip
-      millis = if value.match?(/\A\d+\z/)
-                 value.to_i * 1000
-               else
-                 ((Time.httpdate(value) - @clock.now) * 1000).to_i
-               end
-      millis.negative? ? nil : [millis, RETRY_AFTER_CAP_MS].min
-    rescue ArgumentError
-      nil
+      seconds = DefaultApiClient.retry_after_seconds(failure.response_headers&.get('retry-after'), @clock.now)
+      seconds && (seconds * 1000).to_i
     end
 
     def pause(millis)

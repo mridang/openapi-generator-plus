@@ -452,6 +452,35 @@ class EventStreamTest {
     }
 
     @Test
+    @Tag("sse033")
+    @DisplayName("an event stream reconnect reads the retry after header by the same grammar")
+    fun anEventStreamReconnectReadsTheRetryAfterHeaderByTheSameGrammar() {
+        val waited = mapOf("1.5" to 1501L, "Sunday, 06-Nov-94 08:49:47 GMT" to 1L, "1e1" to 3L)
+        for ((value, millis) in waited) {
+            val busy = ApiException(503, "busy", ResponseHeaders.of(mapOf("retry-after" to listOf(value))), "{}")
+            val script = EventScript("data: a\n\n", busy, noContent())
+            val clock = FakeClock()
+            runBlocking {
+                val stream =
+                    SseStream.open<String>(
+                        script.opener,
+                        null,
+                        null,
+                        fast(),
+                        false,
+                        false,
+                        "GET",
+                        "/events",
+                        clock,
+                        false,
+                    )
+                assertEquals(listOf<String?>("a"), dataOf(stream))
+            }
+            assertEquals(millis, clock.sleeps.sum(), value)
+        }
+    }
+
+    @Test
     @Tag("sse014")
     @DisplayName("an SSE retry field that is not digits and an id containing NUL are ignored")
     fun anSSERetryFieldThatIsNotDigitsAndAnIdContainingNULAreIgnored() {

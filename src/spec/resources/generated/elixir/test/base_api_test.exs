@@ -5516,6 +5516,53 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert RecordingClock.sleeps() == [500]
   end
 
+  # The clock stands at Sun, 06 Nov 1994 08:49:37 GMT.
+  # The two-digit year 01 is 2001, seven years ahead, and not 1901.
+  @tag bhv: "retries052"
+  test "the retry after header is read by one grammar and any other value falls back to the backoff" do
+    now = ~U[1994-11-06 08:49:37Z]
+    retry_after = &PetstoreClient.Api.BaseApi.retry_after_ms(%{"retry-after" => &1}, now)
+
+    for {value, millis} <- [
+          {"0", 0},
+          {"7", 7000},
+          {"1.5", 1500},
+          {"99999999999999999999", 60000},
+          {"Sun, 06 Nov 1994 08:49:47 GMT", 10000},
+          {"Sunday, 06-Nov-94 08:49:47 GMT", 10000},
+          {"Sun Nov  6 08:49:47 1994", 10000},
+          {"Sun, 06 Nov 1994 08:49:00 GMT", 0},
+          {"Sunday, 06-Nov-01 08:49:47 GMT", 60000}
+        ] do
+      assert {value, retry_after.(value)} == {value, millis}
+    end
+
+    for value <- [
+          "1e1",
+          "+5",
+          "-1",
+          "1.",
+          ".5",
+          "Infinity",
+          "NaN",
+          "0x10",
+          "tomorrow",
+          "1994-11-06T08:49:47Z",
+          "Sun, 06 Nov 1994 08:49:47 +0000",
+          "sun, 06 nov 1994 08:49:47 gmt",
+          "Sun, 06 Nov 1994 24:00:00 GMT",
+          "Thu, 31 Feb 2094 08:49:47 GMT"
+        ] do
+      assert {value, retry_after.(value)} == {value, nil}
+    end
+
+    state =
+      retry_state([{503, [{"retry-after", "1e1"}]}, 200], clock: RecordingClock, jitter: false)
+
+    assert {:ok, _} = get_thing(state)
+    assert RecordingClock.sleeps() == [500]
+  end
+
   @tag bhv: "transport059"
   test "authenticating proxy refuses a request without credentials" do
     state = retry_state([{407, [{"proxy-authenticate", "Basic"}]}, 200])

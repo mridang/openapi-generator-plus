@@ -370,6 +370,23 @@ class TestSseStream:
         assert str(refusal.value) == f'Invalid maxEventBytes: must be positive (got {value})'
         assert script.last_ids == []
 
+    @pytest.mark.parametrize(
+        ('value', 'millis'), [('1.5', 1501), ('Sunday, 06-Nov-94 08:49:47 GMT', 1), ('1e1', 3)]
+    )
+    @pytest.mark.bhv("sse033")
+    async def test_an_event_stream_reconnect_reads_the_retry_after_header_by_the_same_grammar(
+        self, fake_clock: Any, value: str, millis: int
+    ) -> None:
+        fake_clock.set(784111797)
+        busy = ApiException(503, 'busy', ResponseHeaders({'retry-after': value}), '{}')
+        script = _Script('data: a\n\n', busy, _no_content())
+        stream: SseStream[Any] = await SseStream.open(
+            script, None, None, _fast(), False, 'GET', '/events', clock=fake_clock, jitter=False
+        )
+
+        assert await _data_of(stream) == ['a']
+        assert round(sum(fake_clock.sleeps) * 1000) == millis
+
     @pytest.mark.bhv("sse016")
     async def test_an_sse_request_with_a_body_is_reconnected_only_when_reconnect_is_on_never_a_single_use_body(self) -> None:
         off = _Script('data: a\n\n', 'data: b\n\n')

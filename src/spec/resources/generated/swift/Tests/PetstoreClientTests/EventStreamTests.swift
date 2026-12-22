@@ -514,6 +514,45 @@ import Testing
     }
   }
 
+  /// A clock that never waits: it adds up the waits it is asked for.
+  private final class WaitCountingClock: SDKClock, @unchecked Sendable {
+    private let lock = NSLock()
+    private var total: Duration = .zero
+
+    var waited: Duration { lock.withLock { total } }
+
+    func now() -> Date { Date(timeIntervalSince1970: 1_700_000_000) }
+
+    func uptime() -> Duration { waited }
+
+    func sleep(for duration: Duration) async throws {
+      lock.withLock { total += duration }
+    }
+  }
+
+  /* A reconnect waits for a Retry-After that the retry grammar reads, else for the doubling delay. */
+  // bhv: sse033
+  @Test("an event stream reconnect reads the retry after header by the same grammar")
+  func testAnEventStreamReconnectReadsTheRetryAfterHeaderByTheSameGrammar() async throws {
+    for (value, millis) in [("1.5", 1501), ("Sunday, 06-Nov-94 08:49:47 GMT", 1), ("1e1", 3)] {
+      let script = Script([
+        .body("data: a\n\n"),
+        .failure(
+          ApiException(
+            statusCode: 503, message: "busy", responseHeaders: ["retry-after": value],
+            responseBody: "{}")),
+        .stream(noContent()),
+      ])
+      let clock = WaitCountingClock()
+      let stream = try await SseStream<String>.open(
+        opener: { try await script.open($0) }, decode: { (text: String) -> String in text },
+        options: EventStreamTests.fast, method: "GET", path: "/events", clock: clock, jitter: false)
+
+      #expect(try await data(of: stream) == ["a"])
+      #expect(clock.waited == .milliseconds(millis), "\(value)")
+    }
+  }
+
   /* An SSE retry field that is not digits and an id containing NUL are ignored. */
   // bhv: sse014
   @Test("an SSE retry field that is not digits and an id containing NUL are ignored")

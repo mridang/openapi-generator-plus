@@ -1862,6 +1862,7 @@ retries048 | The default client retries a 503 response over a real connection an
 retries049 | The max retries setting allows that many retries after the first attempt, so n retries means n plus one requests, after which the last failure is returned.
 retries050 | A Retry-After header given as an HTTP date is honoured: the wait is the time left until that date and the request is retried after it.
 retries051 | A request with a body is refused, and fails with status 307, when a redirect downgrades https to http rather than resending the body.
+retries052 | Retry-After is digits with an optional fraction or one of the three HTTP date forms, and any other value is ignored and the backoff applies
 serialization067 | Extra properties set on a model are written as top-level keys beside its declared fields.
 serialization068 | Building a model in code does not validate it: wrong types, unknown enum values and missing required fields are kept as given and raise nothing.
 serialization069 | Schema constraint keywords such as maximum, pattern and length are not enforced, so out-of-bound values are accepted.
@@ -3247,6 +3248,7 @@ sse023 | An unknown SSE field is ignored
 sse030 | A maxReconnects below -1 is refused with the canonical message before any request is sent
 sse031 | A negative reconnectDelay is refused with the canonical message before any request is sent
 sse032 | A maxEventBytes of zero or below is refused with the canonical message before any request is sent
+sse033 | An SSE reconnect reads Retry-After by the grammar of the retries
 streaming023 | A streamed upload of unknown length is sent chunked and arrives intact
 streaming024 | A streamed upload with a known length sends Content-Length
 streaming025 | A caller supplied upload stream is never closed by the SDK

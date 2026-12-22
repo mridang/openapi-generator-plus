@@ -644,7 +644,7 @@ class TestDiscoveryDocumentIsChecked:
         auth.set_api_client(api_client)
         with pytest.raises(
             SerializationException,
-            match="OIDC discovery 'authorization_endpoint' must use https",
+            match="OIDC discovery document 'authorization_endpoint' must be an https URL",
         ):
             auth.build_authorization_url()
 

@@ -1834,30 +1834,82 @@ public final class DefaultApiClient implements ApiClient {
         return (long) (base * (1.0 - 0.25 * sample));
     }
 
+    private static final Pattern RETRY_AFTER_SECONDS = Pattern.compile("[0-9]+(?:\\.[0-9]+)?");
+
+    private static final String HTTP_MONTH = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)";
+
+    private static final String HTTP_TIME = "([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])";
+
+    private static final Pattern IMF_FIXDATE =
+            Pattern.compile(
+                    "(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), ([0-9]{2}) " + HTTP_MONTH + " ([0-9]{4}) " + HTTP_TIME + " GMT");
+
+    private static final Pattern RFC_850_DATE =
+            Pattern.compile(
+                    "(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), ([0-9]{2})-"
+                            + HTTP_MONTH + "-([0-9]{2}) " + HTTP_TIME + " GMT");
+
+    private static final Pattern ASCTIME_DATE =
+            Pattern.compile(
+                    "(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) " + HTTP_MONTH + " ([ 0-9][0-9]) " + HTTP_TIME + " ([0-9]{4})");
+
     /**
-     * Parse a {@code Retry-After} value (RFC 9110 section 10.2.3): a number of
-     * seconds or an HTTP date, capped at 60 s.
+     * Parse a {@code Retry-After} value (RFC 9110 section 10.2.3): digits with an optional
+     * fraction, or an HTTP date in one of its three forms, capped at 60 s.
      *
      * @return the delay in milliseconds, or -1 when the value is unusable
      */
     static long retryAfterMillis(String value, java.time.Instant now) {
         String trimmed = value.trim();
-        if (trimmed.isEmpty()) {
+        if (RETRY_AFTER_SECONDS.matcher(trimmed).matches()) {
+            return (long) Math.min(Double.parseDouble(trimmed) * 1000.0, RETRY_AFTER_MAX_MILLIS);
+        }
+        java.time.Instant date = httpDate(trimmed, now);
+        if (date == null) {
             return -1L;
         }
-        if (trimmed.chars().allMatch(c -> c >= '0' && c <= '9')) {
-            if (trimmed.length() > 9) {
-                return RETRY_AFTER_MAX_MILLIS;
-            }
-            return Math.min(Long.parseLong(trimmed) * 1000L, RETRY_AFTER_MAX_MILLIS);
+        return Math.max(0L, Math.min(Duration.between(now, date).toMillis(), RETRY_AFTER_MAX_MILLIS));
+    }
+
+    /**
+     * Read an HTTP date (RFC 9110 section 5.6.7): an IMF-fixdate, an RFC 850 date or an asctime
+     * date. The two-digit year of an RFC 850 date is the latest one that is at most 50 years
+     * ahead of {@code now}.
+     */
+    @Nullable
+    private static java.time.Instant httpDate(String text, java.time.Instant now) {
+        java.util.regex.Matcher date = IMF_FIXDATE.matcher(text);
+        if (date.matches()) {
+            return instantOf(Integer.parseInt(date.group(3)), date.group(2), date.group(1), date, 4);
         }
+        date = RFC_850_DATE.matcher(text);
+        if (date.matches()) {
+            int limit = now.atZone(java.time.ZoneOffset.UTC).getYear() + 50;
+            int year = limit - (limit - Integer.parseInt(date.group(3))) % 100;
+            return instantOf(year, date.group(2), date.group(1), date, 4);
+        }
+        date = ASCTIME_DATE.matcher(text);
+        if (date.matches()) {
+            return instantOf(Integer.parseInt(date.group(6)), date.group(1), date.group(2), date, 3);
+        }
+        return null;
+    }
+
+    /** The instant of a date whose hour, minute and second are three groups from {@code time} on. */
+    @Nullable
+    private static java.time.Instant instantOf(
+            int year, String month, String day, java.util.regex.Matcher date, int time) {
         try {
-            java.time.ZonedDateTime date = java.time.ZonedDateTime.parse(
-                    trimmed, java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME);
-            long millis = Duration.between(now, date.toInstant()).toMillis();
-            return Math.max(0L, Math.min(millis, RETRY_AFTER_MAX_MILLIS));
-        } catch (java.time.format.DateTimeParseException unparseable) {
-            return -1L;
+            return java.time.LocalDateTime.of(
+                            year,
+                            "JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(month) / 3 + 1,
+                            Integer.parseInt(day.trim()),
+                            Integer.parseInt(date.group(time)),
+                            Integer.parseInt(date.group(time + 1)),
+                            Integer.parseInt(date.group(time + 2)))
+                    .toInstant(java.time.ZoneOffset.UTC);
+        } catch (java.time.DateTimeException noSuchDay) {
+            return null;
         }
     }
 
