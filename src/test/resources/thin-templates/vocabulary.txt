@@ -1706,6 +1706,8 @@ collection rustClient.manifestDescriptions
 # Lists the logicless python templates loop over, built by the python view classes.
 collection pyHeader.appNames
 collection pyHeader.descriptions
+collection pyAttributeSections
+collection pyAttributes
 collection pyDateTimes
 collection pyDeprecations
 collection pyDescribed
