@@ -1,5 +1,7 @@
 package io.github.mridang.codegen;
 
+import io.github.mridang.codegen.rules.BinaryContentRule;
+import io.github.mridang.codegen.rules.ComposeReferenceSiblingsRule;
 import io.github.mridang.codegen.rules.DropEmptyPropertyNamesRule;
 import io.github.mridang.codegen.rules.DropScalarPropertiesRule;
 import io.github.mridang.codegen.rules.HoistDefsRule;
@@ -7,6 +9,7 @@ import io.github.mridang.codegen.rules.HoistNestedAllOfObjectsRule;
 import io.github.mridang.codegen.rules.InlineDeepReferencesRule;
 import io.github.mridang.codegen.rules.MergeConditionalPropertiesRule;
 import io.github.mridang.codegen.rules.NormalizeDiscriminatedBasesRule;
+import io.github.mridang.codegen.rules.NormalizeUnevaluatedPropertiesRule;
 import io.github.mridang.codegen.rules.StreamedMediaTypeRule;
 import io.github.mridang.codegen.rules.UnwrapAnnotatedInlineSchemaRule;
 import io.github.mridang.codegen.rules.WarnUnsupportedKeywordsRule;
@@ -37,6 +40,10 @@ public final class SpecPreChecks {
         }
         new HoistDefsRule().apply(openAPI, Collections.emptyMap(), logger);
         new InlineDeepReferencesRule().apply(openAPI, Collections.emptyMap(), logger);
+        // A $ref whose neighbours shape the value becomes an allOf before any rule skips it as a $ref.
+        new ComposeReferenceSiblingsRule().apply(openAPI, Collections.emptyMap(), logger);
+        new NormalizeUnevaluatedPropertiesRule().apply(openAPI, Collections.emptyMap(), logger);
+        new BinaryContentRule().apply(openAPI, Collections.emptyMap(), logger);
         new DropEmptyPropertyNamesRule().apply(openAPI, Collections.emptyMap(), logger);
         new HoistNestedAllOfObjectsRule().apply(openAPI, Collections.emptyMap(), logger);
         new MergeConditionalPropertiesRule().apply(openAPI, Collections.emptyMap(), logger);
