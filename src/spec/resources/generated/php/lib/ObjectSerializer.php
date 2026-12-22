@@ -982,12 +982,13 @@ class ObjectSerializer
              * normalizes to an empty array (SKIP_NULL_VALUES), and PHP's
              * json_encode([]) yields `[]` — which protobuf-JSON servers
              * reject. Force object encoding for the empty-array case so the
-             * wire form matches the `{}` the other SDKs send. */
+             * wire form matches the `{}` the other SDKs send. A \Ds list, and a
+             * union that holds only lists, is a JSON array and stays `[]`. */
             /* Slashes, non-ASCII text and U+2028/U+2029 go out literally, like
              * the other SDKs (and this class's own query-value encoding),
              * instead of as \/ and \uXXXX escapes. */
             $flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_LINE_TERMINATORS;
-            if ($sanitized === []) {
+            if ($sanitized === [] && !self::isListValue($data)) {
                 $flags |= JSON_FORCE_OBJECT;
             }
             $json = json_encode($sanitized, $flags);
@@ -1699,7 +1700,7 @@ class ObjectSerializer
                 if ($payload === null) {
                     return null;
                 }
-                if (!is_array($payload) || self::isEmptyListText($payload, $data)) {
+                if (!is_array($payload) || (self::isEmptyListText($payload, $data) && !self::isListClass($class))) {
                     throw new \InvalidArgumentException(
                         sprintf('Expected a JSON object, got %s', get_debug_type($payload))
                     );
@@ -1730,7 +1731,10 @@ class ObjectSerializer
         }
 
         try {
-            if (($decoded && !is_array($data)) || ($data === [] && self::$emptyList)) {
+            if (
+                ($decoded && !is_array($data))
+                || ($data === [] && self::$emptyList && !self::isListClass($class))
+            ) {
                 throw new \InvalidArgumentException(
                     sprintf('Expected a JSON object, got %s', get_debug_type($data))
                 );
@@ -1766,6 +1770,39 @@ class ObjectSerializer
     private static function isEmptyListText(mixed $payload, string $text): bool
     {
         return $payload === [] && str_starts_with(ltrim($text), '[');
+    }
+
+    /**
+     * Whether a class is a collection written as a JSON array, which an empty array is a value of.
+     */
+    private static function isListClass(string $class): bool
+    {
+        return is_a($class, \Ds\Sequence::class, true) || is_a($class, \Ds\Set::class, true);
+    }
+
+    /**
+     * Whether a value is written as a JSON array: a list or a set, or a union that holds only such values.
+     */
+    private static function isListValue(mixed $value): bool
+    {
+        if (!is_object($value)) {
+            return false;
+        }
+        if (method_exists($value, 'getMatchedInstances')) {
+            /** @var array<int, mixed> $instances */
+            $instances = $value->getMatchedInstances();
+            foreach ($instances as $instance) {
+                if (!self::isListValue($instance)) {
+                    return false;
+                }
+            }
+            return $instances !== [];
+        }
+        if (method_exists($value, 'getActualInstance')) {
+            return self::isListValue($value->getActualInstance());
+        }
+
+        return self::isListClass($value::class);
     }
 
     /**

@@ -22,6 +22,7 @@ use PetstoreClient\Models\Pet;
 use PetstoreClient\Models\PetPassport;
 use PetstoreClient\Models\PhotoMetadataLocation;
 use PetstoreClient\Models\Priority;
+use PetstoreClient\Models\ReadingShape;
 use PetstoreClient\Models\RequiredNullable;
 use PetstoreClient\Models\SetPetAvatarRequest;
 use PetstoreClient\Models\StrictTag;
@@ -2875,6 +2876,12 @@ test('an empty JSON array decodes to an empty collection distinct from an absent
 
     expect($decoded)->not->toBeNull();
     expect($decoded)->toHaveCount(0);
+    expect(ObjectSerializer::serialize($decoded))->toBe('[]');
+
+    $shape = ObjectSerializer::deserialize('[]', ReadingShape::class);
+    \assert($shape instanceof ReadingShape);
+    expect($shape->getMatchedInstances())->toHaveCount(1);
+    expect(ObjectSerializer::serialize($shape))->toBe('[]');
 })->group('serialization027');
 
 test('a floating point field decodes any finite JSON number to its exact numeric value', function (): void {
