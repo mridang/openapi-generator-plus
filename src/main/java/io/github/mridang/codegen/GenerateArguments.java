@@ -320,7 +320,6 @@ public final class GenerateArguments {
         }
     }
 
-    /** A step that sets one option on the configurator of every language. */
     /** The languages parse the document with the authorisation, and the run reads it as written with it. */
     private static void authorise(Parsed parsed, String value) {
         if (!value.isEmpty()) {
@@ -329,6 +328,7 @@ public final class GenerateArguments {
         }
     }
 
+    /** A step that sets one option on the configurator of every language. */
     private static BiConsumer<Parsed, String> configure(Consumer<CodegenConfigurator> plain,
             BiConsumer<CodegenConfigurator, String> withValue) {
         return (p, v) -> p.customizers.add(configurator -> {

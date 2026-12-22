@@ -71,10 +71,11 @@ public final class RawSpecReader {
             // The fields beside a path item's reference win over the ones of its target.
             for (final JsonNode item : List.of(target(root, pathItem, base, false), pathItem)) {
                 for (final String field : OPERATION_FIELDS) {
-                    putSummaries(summaries, field + " " + entry.getKey(), root, item.path(field), base);
+                    putSummaries(summaries, field, entry.getKey(), root, item.path(field), base);
                 }
                 for (final Map.Entry<String, JsonNode> method : item.path("additionalOperations").properties()) {
-                    putSummaries(summaries, method.getKey() + " " + entry.getKey(), root, method.getValue(), base);
+                    putSummaries(summaries, method.getKey(), entry.getKey(), root, method.getValue(),
+                            base);
                 }
             }
         }
@@ -82,8 +83,9 @@ public final class RawSpecReader {
     }
 
     /** Adds the summaries of one operation under {@code "METHOD path"}, or nothing when it has none. */
-    private static void putSummaries(final Map<String, Map<String, String>> summaries, final String key,
-            final JsonNode root, final JsonNode operation, @Nullable final String base) {
+    private static void putSummaries(final Map<String, Map<String, String>> summaries,
+            final String method, final String path, final JsonNode root,
+            final JsonNode operation, @Nullable final String base) {
         final Map<String, String> byCode = new LinkedHashMap<>();
         for (final Map.Entry<String, JsonNode> response : operation.path("responses").properties()) {
             final String own = text(response.getValue().get("summary"));
@@ -93,8 +95,7 @@ public final class RawSpecReader {
             }
         }
         if (!byCode.isEmpty()) {
-            final int method = key.indexOf(' ');
-            summaries.put(key.substring(0, method).toUpperCase(Locale.ROOT) + key.substring(method), byCode);
+            summaries.put(method.toUpperCase(Locale.ROOT) + " " + path, byCode);
         }
     }
 
