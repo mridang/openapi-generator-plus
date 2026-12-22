@@ -44,7 +44,26 @@ class ParityIdComparisonTest {
         ids.put(name, test.substring(bar + 3));
       }
     }
-    return new ParitySummary(language, 1L, names.size(), new TreeSet<>(), List.of(), names, ids);
+    return new ParitySummary(language, 1L, names.size(), new TreeSet<>(), List.of(), names, ids, Map.of());
+  }
+
+  /** As {@link #full(String)}, with the transport014 test skipped by the runner. */
+  private static ParitySummary withSkippedRetry(String language, String... otherTests) {
+    List<String> tests = new ArrayList<>(List.of(otherTests));
+    tests.add("BacksOff | retries007");
+    tests.add("Refreshes | authoauth031");
+    ParitySummary ran = summary(language, tests.toArray(new String[0]));
+    List<String> names = new ArrayList<>(ran.names());
+    names.add("SkippedRetry");
+    return new ParitySummary(
+        language,
+        1L,
+        names.size(),
+        new TreeSet<>(),
+        List.of(),
+        names,
+        ran.ids(),
+        Map.of("SkippedRetry", "transport014"));
   }
 
   private static ParitySummary full(String language) {
@@ -231,6 +250,51 @@ class ParityIdComparisonTest {
             "go | retries007 | no backoff hook\ngo | authoauth031 | no oauth in go");
 
     assertThat(compare(present, exceptions)).isEmpty();
+  }
+
+  @Test
+  void shouldReportABehaviourWhoseOnlyTestWasSkippedAsMissing() {
+    Map<String, ParitySummary> present = Map.of("elixir", withSkippedRetry("elixir"));
+
+    assertThat(compare(present, TestCatalogueExceptions.empty()))
+        .singleElement()
+        .asString()
+        .contains("elixir: missing behaviours")
+        .contains("transport014 - Retries on 503 (its only test was skipped)");
+  }
+
+  @Test
+  void shouldAcceptASkippedTestThatIsExcepted() {
+    Map<String, ParitySummary> present = Map.of("elixir", withSkippedRetry("elixir"));
+
+    assertThat(
+            compare(
+                present,
+                TestCatalogueExceptions.parse("elixir | transport014 | no retry timer here\n")))
+        .isEmpty();
+  }
+
+  @Test
+  void shouldAcceptASkippedTestWhoseBehaviourAnotherTestCovers() {
+    Map<String, ParitySummary> present =
+        Map.of("node", withSkippedRetry("node", "SkippedRetry | transport014"));
+
+    assertThat(compare(present, TestCatalogueExceptions.empty())).isEmpty();
+  }
+
+  @Test
+  void shouldReportATestThatCarriesTheIdOfAnotherLanguage() {
+    TestCatalogue catalogue = TestCatalogue.parse("langrust084 | Sees the edited headers\n");
+    Map<String, ParitySummary> present = new TreeMap<>();
+    present.put("php", summary("php", "sees the edited headers | langrust084"));
+    present.put("rust", summary("rust", "sees_the_edited_headers | langrust084"));
+
+    assertThat(
+            ParityIdComparison.compare(present, catalogue, TestCatalogueExceptions.empty()))
+        .singleElement()
+        .asString()
+        .contains("php: ids of another language")
+        .contains("langrust084 (sees the edited headers)");
   }
 
   @Test

@@ -2004,19 +2004,19 @@ test('same origin redirect keeps sensitive headers', function (string $start, st
 ]);
 
 test('a response compressed with an uninstalled codec raises an error not the encoded body', function (string $encoding, string $library): void {
-    if (function_exists($library)) {
-        test()->markTestSkipped("$library is installed, so the $encoding body is decoded instead");
-    }
-    $client = new StubbedDefaultApiClient(new MockHttpClient(new MockResponse('encoded-bytes', [
-        'http_code' => 200,
-        'response_headers' => ['Content-Encoding' => $encoding],
-    ])));
+    /* A fresh process with the decoder disabled sees what an installation without the extension
+     * sees, whether or not this one has it. */
+    $code = 'require ' . var_export(dirname(__DIR__) . '/vendor/autoload.php', true) . ';'
+        . ' $response = new \\' . MockResponse::class . "('encoded-bytes', ['http_code' => 200,"
+        . " 'response_headers' => ['Content-Encoding' => '$encoding']]);"
+        . ' $client = new \\' . StubbedDefaultApiClient::class . '(new \\' . MockHttpClient::class . '($response));'
+        . " try { \$client->sendRequest('GET', 'http://example.com/codec', [], null); echo 'decoded'; }"
+        . " catch (\\Exception \$e) { echo \$e::class, ' ', \$e->getCode(); }";
+    $command = escapeshellarg(PHP_BINARY) . ' -d ' . escapeshellarg("disable_functions=$library");
+    $output = [];
+    exec($command . ' -r ' . escapeshellarg($code) . ' 2>&1', $output);
 
-    expect(fn (): mixed => $client->sendRequest('GET', 'http://example.com/codec', [], null))
-        ->toThrow(function (\Exception $e): void {
-            expect($e::class)->toBe(ApiException::class);
-            expect($e->getCode())->toBe(200);
-        });
+    expect(implode("\n", $output))->toBe(ApiException::class . ' 200');
 })->group('transport074')->with([
     'br without ext-brotli' => ['br', 'brotli_uncompress'],
     'zstd without ext-zstd' => ['zstd', 'zstd_uncompress'],

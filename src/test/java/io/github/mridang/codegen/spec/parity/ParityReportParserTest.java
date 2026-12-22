@@ -179,6 +179,35 @@ class ParityReportParserTest {
   }
 
   @Test
+  void shouldKeepTheIdOfASkippedTestApartFromTheIdsThatRan() throws IOException {
+    write(
+        "TEST-a.xml",
+        "<testsuite name='com.example.ConfigurationTest'>"
+            + "<testcase classname='com.example.ConfigurationTest' name='builderIsFluent'>"
+            + "<system-out>built</system-out></testcase>"
+            + "<testcase classname='com.example.ConfigurationTest' name='decodesBr'>"
+            + "<skipped message='no codec'/></testcase>"
+            + "</testsuite>");
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "java",
+                "ConfigurationTest",
+                "package com.example;\n\nclass ConfigurationTest {\n  @Tag(\"config007\")\n  void builderIsFluent() {}\n"
+                    + "  @Tag(\"transport004\")\n  void decodesBr() {}\n}\n"));
+
+    ParitySummary summary = ParityReportParser.parse("java", reports, 1L, index);
+
+    assertThat(summary.total()).isEqualTo(2);
+    assertThat(summary.ids().values()).containsExactly("config007");
+    assertThat(summary.skipped())
+        .containsExactly(
+            Map.entry(
+                ParitySummary.qualify("com.example.ConfigurationTest", "decodesBr"),
+                "transport004"));
+  }
+
+  @Test
   void shouldReportZeroTestsForAnEmptyDirectoryWithoutAnError() {
     ParitySummary summary = ParityReportParser.parse("go", reports, 1L);
 
