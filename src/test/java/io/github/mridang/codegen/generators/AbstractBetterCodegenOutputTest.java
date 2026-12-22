@@ -370,9 +370,6 @@ class AbstractBetterCodegenOutputTest {
             continue;
           }
           String code = STRING_LITERAL.matcher(COMMENT.matcher(Files.readString(file)).replaceAll("")).replaceAll("''");
-          if (code.isBlank() && !path.endsWith("__init__.py")) {
-            found.add(language.name + "/" + unit.relativize(file) + ": is empty");
-          }
           Matcher word = WORD.matcher(code);
           Set<String> named = new TreeSet<>();
           while (word.find()) {

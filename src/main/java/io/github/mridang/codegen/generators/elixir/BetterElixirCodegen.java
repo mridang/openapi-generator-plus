@@ -830,8 +830,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
         // Spec-independent unit tests exercise infrastructure modules
         // (value serializer, header selector, configuration, transport
-        // options, trace-context util, and the pure-unit default API
-        // client) that exist in every generated client regardless of the
+        // options and trace-context util) that exist in every generated client regardless of the
         // OpenAPI spec. These ship to real clients when unit tests are
         // requested. Everything else below stays golden-only because it
         // is petstore-coupled or depends on the container test harness.
@@ -869,10 +868,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                             "test",
                             "call_hook_recipe_test.exs");
             filePlan.add(
-                            "test/default_api_client_unit_test.mustache",
-                            "test",
-                            "default_api_client_unit_test.exs");
-            filePlan.add(
                             "test/server_configuration_test.mustache",
                             "test",
                             "server_configuration_test.exs");
@@ -885,6 +880,10 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         });
 
         filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(
+                            "test/default_api_client_unit_test.mustache",
+                            "test",
+                            "default_api_client_unit_test.exs");
             filePlan.add(
                             "test/api/pet_api_test.mustache", "test", "pet_api_test.exs");
             filePlan.add(

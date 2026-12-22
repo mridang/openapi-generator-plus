@@ -634,4 +634,20 @@ class BetterElixirCodegenTest {
                 Map.of("text", "404", "spacedComma", "", "pipe", "")))
                 .doesNotContainKey("exAncestorClassNamesSeparated");
     }
+
+    @Test
+    void theUnitTestsAloneAreWrittenWithTheirHelperAndTheirPackages(@TempDir final Path dir) throws IOException {
+        ProbeGenerator.generate("elixir-plus", Map.of("skipFormatter", "true", "generateUnitTests", "true"), dir);
+        try (var files = Files.list(dir.resolve("test"))) {
+            final List<Path> tests = files.filter(file -> file.toString().endsWith("_test.exs")).toList();
+            assertThat(tests).hasSizeGreaterThan(8);
+            for (final Path test : tests) {
+                assertThat(Files.readString(test)).as(test.toString()).contains("use ExUnit.Case");
+            }
+        }
+        assertThat(Files.readString(dir.resolve("test/test_helper.exs")))
+                .contains("ExUnit.start(").doesNotContain("Testcontainers");
+        assertThat(Files.readString(dir.resolve("mix.exs")))
+                .contains(":opentelemetry").doesNotContain("testcontainers");
+    }
 }

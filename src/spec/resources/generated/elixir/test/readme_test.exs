@@ -64,6 +64,25 @@ defmodule PetstoreClient.ReadmeTest do
     end
   end
 
+  @tag bhv: "options044"
+  test "README names the builder setter that rejects a SOCKS proxy" do
+    readme = File.read!("README.md")
+
+    assert readme =~ "The `proxy:` option of `TransportOptions.new/1` accepts only"
+    refute readme =~ "TransportOptions.proxy()"
+  end
+
+  @tag bhv: "skills002"
+  test "the skills guide documents the retries in its configuration section" do
+    skills = File.read!("SKILLS.md")
+
+    assert skills =~ ~r/## Configuration.*### Retries.*max_retries/s
+
+    for name <- ["`offset`", "`page`", "`has_more`", "`next_url`"] do
+      assert skills =~ name
+    end
+  end
+
   # Every fence of a markdown file whose info string starts with the word elixir, as the
   # info string and the body; the bodies of other fences are skipped.
   defp elixir_fences(text) do

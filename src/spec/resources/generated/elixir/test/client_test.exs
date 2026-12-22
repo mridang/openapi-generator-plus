@@ -1523,4 +1523,18 @@ defmodule PetstoreClient.ClientTest do
       assert ServerConfiguration.url(config) == "https://o'neil.example.com/api"
     end
   end
+
+  describe "Servers.all/0" do
+    @tag bhv: "misc156"
+    test "the list of all generated servers keeps the order in which they are declared" do
+      assert PetstoreClient.Servers.all() == [
+               PetstoreClient.Servers.server_0(),
+               PetstoreClient.Servers.server_1(),
+               PetstoreClient.Servers.server_2()
+             ]
+
+      assert File.read!("SKILLS.md") =~
+               "returning a `ServerConfiguration`, plus a `PetstoreClient.Servers.all/0` list."
+    end
+  end
 end

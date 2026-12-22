@@ -328,20 +328,6 @@ defmodule PetstoreClient.ServerConfigurationTest do
     end
   end
 
-  describe "Servers.all/0" do
-    @tag bhv: "misc156"
-    test "the list of all generated servers keeps the order in which they are declared" do
-      assert PetstoreClient.Servers.all() == [
-               PetstoreClient.Servers.server_0(),
-               PetstoreClient.Servers.server_1(),
-               PetstoreClient.Servers.server_2()
-             ]
-
-      assert File.read!("SKILLS.md") =~
-               "returning a `ServerConfiguration`, plus a `PetstoreClient.Servers.all/0` list."
-    end
-  end
-
   describe "copies and the generated server list" do
     @tag bhv: "servers025"
     test "changing the variables map a server configuration was built from does not change it" do

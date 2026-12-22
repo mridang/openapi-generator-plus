@@ -315,18 +315,6 @@ defmodule {{moduleName}}.ServerConfigurationTest do
     end
   end
 
-  describe "Servers.all/0" do
-    @tag bhv: "misc156"
-    test "the list of all generated servers keeps the order in which they are declared" do
-      assert {{moduleName}}.Servers.all() == [
-{{#ex.serverConfigs}}               {{moduleName}}.Servers.server_{{serverIndex}}(){{comma}}
-{{/ex.serverConfigs}}             ]
-
-      assert File.read!("SKILLS.md") =~
-               "returning a `ServerConfiguration`, plus a `{{moduleName}}.Servers.all/0` list."
-    end
-  end
-
   describe "copies and the generated server list" do
     @tag bhv: "servers025"
     test "changing the variables map a server configuration was built from does not change it" do
