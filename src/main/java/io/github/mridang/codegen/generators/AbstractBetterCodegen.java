@@ -11249,6 +11249,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 applyWireLiteralToParameter(op.bodyParam);
                 applyMissingMessage(op.bodyParam, call(objs, op));
             }
+            decoratorMap(op.vendorExtensions, OP_DECORATOR_NS).put("callName", call(objs, op));
         }
     }
 

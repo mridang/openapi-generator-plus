@@ -276,6 +276,29 @@ class AbstractBetterCodegenOutputTest {
   }
 
   /**
+   * The calls of these languages hand the runtime the name of the operation with its class. A template that reads a
+   * key the generator no longer sets prints an empty text, which every language compiles.
+   */
+  @Test
+  void everyCallCarriesTheNameOfItsOperation() throws IOException {
+    Path spec = Path.of("src/test/resources/special-text/openapi.yaml").toAbsolutePath();
+    Pattern named = Pattern.compile("[\"']UsersApi(?:\\.|::)count_?users[\"']", Pattern.CASE_INSENSITIVE);
+    List<String> unnamed = new ArrayList<>();
+    Set<String> qualified = Set.of("csharp", "dart", "kotlin", "ruby", "rust");
+    for (Language language : ModelOutputRules.LANGUAGES.stream().filter(l -> qualified.contains(l.name)).toList()) {
+      Path out = dir.resolve("call-name-" + language.name);
+      Map<String, Object> props = new HashMap<>(BenchmarkRunner.properties(language.name, "Special Text"));
+      props.put("skipFormatter", "true");
+      ClientGenerator.generateClient(language.name + "-plus", props, out, spec.toString());
+      String extension = language.name.equals("ruby") ? ".rb" : language.extension;
+      if (!named.matcher(sources(out, extension)).find()) {
+        unnamed.add(language.name);
+      }
+    }
+    assertEquals(List.of(), unnamed);
+  }
+
+  /**
    * The petstore tests read the root error, the environment prefix and the packages from the options. A default typed
    * by hand passes only while the fixture is generated with that default (#533).
    */
