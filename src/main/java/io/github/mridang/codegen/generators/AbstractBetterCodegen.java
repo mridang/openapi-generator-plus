@@ -4905,7 +4905,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 final String text =
                         suppliedEnumText(vendorExtensions.get(descriptionKey), entry);
                 if (text != null) {
-                    entry.put("enumDescription", StringEscapeUtils.unescapeHtml4(text));
+                    entry.put("enumDescription", SpecProse.unescape(text));
                 }
             }
         }
