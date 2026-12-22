@@ -4617,11 +4617,12 @@ class DefaultApiClientUnitTest {
   private static String renderMultipartBody(Map<?, ?> fields) throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     java.lang.reflect.Method method =
-        DefaultApiClient.class.getDeclaredMethod("buildMultipartBody", Map.class, String.class, List.class);
+        DefaultApiClient.class.getDeclaredMethod(
+            "buildMultipartBody", Map.class, String.class, DefaultApiClient.OpenedStreams.class);
     method.setAccessible(true);
     java.net.http.HttpRequest.BodyPublisher publisher =
         (java.net.http.HttpRequest.BodyPublisher)
-            method.invoke(client, fields, "BOUNDARY", new java.util.ArrayList<java.io.InputStream>());
+            method.invoke(client, fields, "BOUNDARY", new DefaultApiClient.OpenedStreams());
     java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
     java.util.concurrent.CompletableFuture<Void> done = new java.util.concurrent.CompletableFuture<>();
     publisher.subscribe(
@@ -6897,5 +6898,18 @@ class DefaultApiClientUnitTest {
       now = now.plus(duration);
       nanos += duration.toNanos();
     }
+  }
+
+  @Test
+  @Tag("cancellationtoken001")
+  @DisplayName("a listener added to a cancelled token runs outside the token's monitor")
+  void aListenerAddedToACancelledTokenRunsOutsideTheTokensMonitor() {
+    CancellationToken token = new CancellationToken();
+    token.cancel();
+    java.util.concurrent.atomic.AtomicBoolean heldMonitor =
+        new java.util.concurrent.atomic.AtomicBoolean(true);
+    token.onCancel(() -> heldMonitor.set(Thread.holdsLock(token)));
+    org.junit.jupiter.api.Assertions.assertFalse(heldMonitor.get(),
+        "the listener of a cancelled token must not run while the token's monitor is held");
   }
 }
