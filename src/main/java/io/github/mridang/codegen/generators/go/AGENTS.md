@@ -455,7 +455,7 @@ The "Skipped" lists of batches 6, 7, 9 and 10 above are history: every id implem
 
 ```
 etc/ci-local.sh check Go
-mvn verify -Dgroups=go
+./gradlew verify -Pgroups=go
 ```
 
 Inside the generated module: `make lint`, `make vet`, `make staticcheck`, `make test`, `make docs`.

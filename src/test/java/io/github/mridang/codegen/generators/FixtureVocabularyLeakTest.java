@@ -130,7 +130,7 @@ class FixtureVocabularyLeakTest {
         final List<String> leaks = new ArrayList<>();
         final List<String> dangling = new ArrayList<>();
         for (final String generator : ProbeGenerator.ALL_GENERATORS) {
-            final Path out = Path.of("target", "leakcheck-official", generator).toAbsolutePath();
+            final Path out = Path.of("build", "leakcheck-official", generator).toAbsolutePath();
             if (Files.exists(out)) {
                 deleteRecursively(out);
             }
@@ -267,10 +267,10 @@ class FixtureVocabularyLeakTest {
     /** Generates one SDK from the probe spec and reports any forbidden word in it. */
     private static List<String> leaksFor(String generator, Set<String> forbidden)
             throws IOException {
-        /* Generate under target/ rather than the system temp dir: the codegen
+        /* Generate under build/ rather than the system temp dir: the codegen
            runs its formatters in Docker, which can only mount paths shared with
            the daemon, and /var/folders is not one of them. */
-        final Path out = Path.of("target", "leakcheck", generator).toAbsolutePath();
+        final Path out = Path.of("build", "leakcheck", generator).toAbsolutePath();
         if (Files.exists(out)) {
             deleteRecursively(out);
         }

@@ -8,9 +8,9 @@
 # hand with --label parity.guard=1.
 #
 #   sweep     remove our containers running longer than MAX_AGE_MIN (hand-started ones
-#             after HAND_AGE_MIN), and the maven-started ones when no maven process is
+#             after HAND_AGE_MIN), and the test-started ones when no Gradle test JVM is
 #             alive to own them
-#   capacity  before a command that starts containers (mvn, docker run), wait until fewer
+#   capacity  before a command that starts containers (gradle, docker run), wait until fewer
 #             than MAX_RUNNING of ours are running; refuse after WAIT_SEC
 #   docker run without --rm and --label parity.guard=1 is refused, so hand-started
 #             containers can always be found and cleaned up
@@ -47,9 +47,9 @@ ours() {
 }
 
 sweep() {
-  local id started age limit hand maven_alive
-  maven_alive=0
-  pgrep -f 'plexus-classworlds|surefire|failsafe' > /dev/null 2>&1 && maven_alive=1
+  local id started age limit hand tests_alive
+  tests_alive=0
+  pgrep -f 'Gradle Test Executor' > /dev/null 2>&1 && tests_alive=1
   for id in $(ours); do
     started="$(docker inspect -f '{{.State.StartedAt}}' "$id" 2> /dev/null | cut -c1-19)"
     [ -n "$started" ] || continue
@@ -61,8 +61,8 @@ sweep() {
     case "$image" in mridang/chasm* | ubuntu/squid*) limit="$HELPER_AGE_MIN" ;; esac
     if [ "$age" -ge "$limit" ]; then
       docker rm -f "$id" > /dev/null 2>&1 && log "removed $id (running ${age} min)"
-    elif [ "$maven_alive" -eq 0 ] && [ "$hand" != "1" ]; then
-      docker rm -f "$id" > /dev/null 2>&1 && log "removed $id (no maven process owns it)"
+    elif [ "$tests_alive" -eq 0 ] && [ "$hand" != "1" ]; then
+      docker rm -f "$id" > /dev/null 2>&1 && log "removed $id (no Gradle test JVM owns it)"
     fi
   done
   # Leaked test networks exhaust Docker's address pools ("all predefined address pools
@@ -73,7 +73,7 @@ sweep() {
 if ! timeout 20 docker ps -q > /dev/null 2>&1; then
   [ "$event" = "PreToolUse" ] || exit 0
   case "$command" in
-    *mvn*verify* | *ci-local.sh\ check* | *docker\ run*)
+    *gradle*verify* | *gradle*integrationTest* | *ci-local.sh\ check* | *docker\ run*)
       deny "Docker is not responding (docker ps timed out). Do not retry in a loop: stop this task and report that Docker is wedged; the docker-guard agent knows how to recover it." ;;
   esac
   exit 0
@@ -89,7 +89,7 @@ case "$command" in
     if ! grep -q -- '--rm' <<< "$command" || ! grep -q -- '--label parity.guard=1' <<< "$command"; then
       deny "Start hand-run containers with: docker run --rm --label parity.guard=1 ... so the guard can clean them up if this task is interrupted."
     fi ;;
-  *mvn* | *ci-local.sh\ check*) ;;
+  *gradle* | *ci-local.sh\ check*) ;;
   *) exit 0 ;;
 esac
 
