@@ -263,4 +263,58 @@ class MultipleSuccessResponsesRuleTest extends BaseRuleTest<MultipleSuccessRespo
             assertFalse(key.contains("/") || key.contains("~"), key);
         }
     }
+
+    /** A map of schemas that counts how often its keys are listed. */
+    @SuppressWarnings("rawtypes")
+    private static final class CountingSchemas extends java.util.LinkedHashMap<String, Schema> {
+        private static final long serialVersionUID = 1L;
+        private int listed;
+
+        @Override
+        public java.util.Set<String> keySet() {
+            listed++;
+            return super.keySet();
+        }
+    }
+
+    @Test
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    @DisplayName("the component names are listed once for the whole document, not for every name asked")
+    void theComponentNamesAreListedOnce() {
+        final CountingSchemas counting = new CountingSchemas();
+        counting.put("Reservation", new ObjectSchema());
+        counting.put("Receipt", new ObjectSchema());
+        final Components components = new Components();
+        components.setSchemas(counting);
+        final OpenAPI api = new OpenAPI().components(components);
+        for (int i = 0; i < 20; i++) {
+            api.path("/r" + i, new PathItem().post(new Operation().operationId("reserve" + i)
+                    .responses(new ApiResponses()
+                            .addApiResponse("200", json(ref("Reservation")))
+                            .addApiResponse("201", json(ref("Receipt"))))));
+        }
+        rule.apply(api, Map.of(), logger);
+
+        assertEquals(1, counting.listed);
+        for (int i = 0; i < 20; i++) {
+            assertTrue(counting.containsKey("Reserve" + i + "Response"));
+        }
+    }
+
+    @Test
+    @DisplayName("a name another operation made earlier counts as taken, however it is spelled")
+    void aNameMadeByAnEarlierOperationIsTaken() {
+        final OpenAPI api = new OpenAPI().components(new Components()
+                .addSchemas("Reservation", new ObjectSchema())
+                .addSchemas("Receipt", new ObjectSchema()));
+        api.path("/a", new PathItem().post(new Operation().operationId("guild_search").responses(new ApiResponses()
+                .addApiResponse("200", json(ref("Reservation"))).addApiResponse("201", json(ref("Receipt"))))));
+        api.path("/b", new PathItem().post(new Operation().operationId("GuildSearch").responses(new ApiResponses()
+                .addApiResponse("200", json(ref("Reservation"))).addApiResponse("201", json(ref("Receipt"))))));
+        rule.apply(api, Map.of(), logger);
+
+        final java.util.Set<String> names = Objects.requireNonNull(api.getComponents().getSchemas()).keySet();
+        assertTrue(names.contains("Guild_searchResponse"), names.toString());
+        assertTrue(names.contains("GuildSearchResponse2"), names.toString());
+    }
 }

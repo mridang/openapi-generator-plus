@@ -1,5 +1,9 @@
 package io.github.mridang.codegen.generators;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import io.github.mridang.codegen.GenerationRun;
+import io.github.mridang.codegen.LanguageOutcome;
+import io.github.mridang.codegen.SpecDocuments;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.parser.OpenAPIParser;
 import java.util.HashMap;
@@ -7,6 +11,7 @@ import org.openapitools.codegen.config.GlobalSettings;
 import io.swagger.v3.parser.core.models.SwaggerParseResult;
 import io.swagger.v3.parser.core.models.ParseOptions;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -19,7 +24,9 @@ import javax.annotation.Nullable;
 
 /**
  * Generates one SDK from an arbitrary OpenAPI document, for etc/benchmarks/run.sh. Run once per
- * language: {@code BenchmarkRunner <language> <spec-file> <output-dir> [models]}. Exits non-zero when
+ * language, or once for several languages at the same time when the first argument is a comma list
+ * or {@code -Dbenchmark.many=true} is set; the third argument is then the folder that holds one
+ * folder per language (see {@link #generateAll}): {@code BenchmarkRunner <language> <spec-file> <output-dir> [models]}. Exits non-zero when
  * generation throws, so the caller records a crash. With {@code models} only the models and the
  * supporting files are generated, and the formatter is skipped so every compiler error is the
  * generator's own (etc/benchmarks/run.sh models).
@@ -37,6 +44,10 @@ public final class BenchmarkRunner {
   private BenchmarkRunner() {}
 
   public static void main(String[] args) throws IOException {
+    if (args.length == 3 && (args[0].contains(",") || Boolean.getBoolean("benchmark.many"))) {
+      System.exit(generateAll(List.of(args[0].split(",")), args[1], Path.of(args[2]).toAbsolutePath()));
+      return;
+    }
     if (args.length != 3 && !(args.length == 4 && "models".equals(args[3]))) {
       System.err.println("usage: BenchmarkRunner <language> <spec-file> <output-dir> [models]");
       System.exit(2);
@@ -57,6 +68,76 @@ public final class BenchmarkRunner {
     }
     ClientGenerator.generateClient(
         language + "-plus", props, Path.of(args[2]).toAbsolutePath(), args[1]);
+  }
+
+  /**
+   * Generates every language at the same time through {@link GenerationRun}, each into {@code
+   * <root>/<language>}, with the options {@link ClientGenerator} gives a single language: the folder
+   * is emptied first, no metadata folder is written and the document is not validated. A language
+   * that fails leaves no folder and a {@code <language>.crashed} marker holding the first error line,
+   * as the snapshot of a language run alone does, and the others still finish. When the system
+   * property {@code benchmark.results} names a file, one line per language is written to it: the
+   * language, whether it was generated and the whole seconds it took.
+   *
+   * @return 0 when every language was generated, 1 when one failed, 2 for a language or document
+   *     that cannot be read
+   */
+  static int generateAll(List<String> languages, String specPath, Path root) throws IOException {
+    boolean skipFormatter = Boolean.getBoolean("benchmark.skipFormatter");
+    String title;
+    List<GenerationRun.Job> jobs = new java.util.ArrayList<>();
+    try {
+      title = title(specPath);
+      for (String language : languages) {
+        Map<String, Object> props = new HashMap<>(properties(language, title, skipFormatter));
+        props.put("generateExamples", "true");
+        jobs.add(new GenerationRun.Job(language, language + "-plus", root.resolve(language), props));
+      }
+    } catch (IllegalArgumentException e) {
+      System.err.println(e.getMessage());
+      return 2;
+    }
+    Files.createDirectories(root);
+    List<LanguageOutcome> outcomes =
+        GenerationRun.run(
+            specPath, jobs, new GenerationRun.Options().validateSpec(false).generateMetadata(false).cleanOutput(true));
+    StringBuilder results = new StringBuilder();
+    int failed = 0;
+    for (int i = 0; i < outcomes.size(); i++) {
+      LanguageOutcome outcome = outcomes.get(i);
+      Path out = jobs.get(i).outputDir();
+      if (!outcome.ok()) {
+        failed++;
+        deleteTree(out);
+        String crash =
+            outcome.firstErrorLine().replace(specPath, "<spec>").replace(out.toString(), "<out>");
+        Files.writeString(root.resolve(outcome.name() + ".crashed"), crash + "\n");
+      }
+      System.out.println(outcome.row());
+      results
+          .append(outcome.name())
+          .append('\t')
+          .append(outcome.ok() ? "yes" : "no")
+          .append('\t')
+          .append(Math.round(outcome.seconds()))
+          .append('\n');
+    }
+    String resultsFile = System.getProperty("benchmark.results");
+    if (resultsFile != null) {
+      Files.writeString(Path.of(resultsFile), results.toString());
+    }
+    return failed == 0 ? 0 : 1;
+  }
+
+  private static void deleteTree(Path dir) throws IOException {
+    if (!Files.exists(dir)) {
+      return;
+    }
+    try (java.util.stream.Stream<Path> walk = Files.walk(dir)) {
+      for (Path path : walk.sorted(java.util.Comparator.reverseOrder()).collect(Collectors.toList())) {
+        Files.delete(path);
+      }
+    }
   }
 
   /**
@@ -84,6 +165,13 @@ public final class BenchmarkRunner {
     // The title is read before any generator class loads, so the YAML limit the generator raises
     // is not in force yet: a spec over 3 MB (Asana) would fail here first.
     AbstractBetterCodegen.raiseYamlCodePointLimit();
+    // A local document is read once for the whole run (SpecDocuments), and the generator reads the
+    // same tree later, so the title comes from it and the document is not parsed again here. A
+    // document that does not parse falls through to the parser, which names the reason.
+    JsonNode raw = SpecDocuments.tree(Path.of(specPath));
+    if (raw != null && raw.path("info").path("title").isTextual()) {
+      return raw.get("info").get("title").asText();
+    }
     // OpenAPIParser tries every registered parser extension, so an OpenAPI 3.2 document is read
     // by OpenApi32ParserExtension exactly as the generator reads it; OpenAPIV3Parser alone is not.
     SwaggerParseResult result =

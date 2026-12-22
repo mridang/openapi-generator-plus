@@ -13,7 +13,8 @@ import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -57,7 +58,9 @@ public class ContentEncodingRule implements CustomNormalizationRule {
     public void apply(OpenAPI openAPI, Map<String, String> ruleConfig, Logger logger) {
         logger.info("Starting CONTENT_ENCODING rule (OAS 3.1 contentEncoding/contentMediaType).");
 
-        Set<Schema<?>> visited = new HashSet<>();
+        // Identity, not equality: Schema.hashCode hashes the whole subtree, and a node mutated after it was
+        // added would be looked up under a stale hash.
+        Set<Schema<?>> visited = Collections.newSetFromMap(new IdentityHashMap<>());
 
         // Walk components.schemas
         if (openAPI.getComponents() != null && openAPI.getComponents().getSchemas() != null) {
