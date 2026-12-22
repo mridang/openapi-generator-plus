@@ -28,12 +28,17 @@ class NormalizeIntegerWidthRuleTest extends BaseRuleTest<NormalizeIntegerWidthRu
         final OpenAPI api =
                 new OpenAPIV3Parser()
                         .readContents(
-                                "openapi: 3.0.3\ninfo: {title: t, version: '1'}\npaths: {}\n"
-                                        + "components:\n  schemas:\n"
-                                        + "    A: {type: integer}\n"
-                                        + "    B: {type: integer, format: int32}\n"
-                                        + "    C: {type: array, items: {type: integer}}\n"
-                                        + "    D: {type: number}\n",
+                                """
+                                openapi: 3.0.3
+                                info: {title: t, version: '1'}
+                                paths: {}
+                                components:
+                                  schemas:
+                                    A: {type: integer}
+                                    B: {type: integer, format: int32}
+                                    C: {type: array, items: {type: integer}}
+                                    D: {type: number}
+                                """,
                                 null,
                                 null)
                         .getOpenAPI();
@@ -52,11 +57,16 @@ class NormalizeIntegerWidthRuleTest extends BaseRuleTest<NormalizeIntegerWidthRu
         final OpenAPI api =
                 new OpenAPIV3Parser()
                         .readContents(
-                                "openapi: 3.0.3\ninfo: {title: t, version: '1'}\npaths: {}\n"
-                                        + "components:\n  schemas:\n"
-                                        + "    A: {type: integer}\n"
-                                        + "    B: {type: integer, format: int32}\n"
-                                        + "    E: {type: integer, format: int64}\n",
+                                """
+                                openapi: 3.0.3
+                                info: {title: t, version: '1'}
+                                paths: {}
+                                components:
+                                  schemas:
+                                    A: {type: integer}
+                                    B: {type: integer, format: int32}
+                                    E: {type: integer, format: int64}
+                                """,
                                 null,
                                 null)
                         .getOpenAPI();

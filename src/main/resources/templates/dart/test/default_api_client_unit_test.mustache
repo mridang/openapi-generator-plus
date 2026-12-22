@@ -2663,7 +2663,7 @@ void main() {
         client.sendRequest('GET', 'http://127.0.0.1:1/after-close', {}, null),
         throwsA(
           isA<StateError>()
-              .having((e) => e, 'not an SDK exception', isNot(isA<{{errorPrefix}}Exception>()))
+              .having((e) => e, 'not an SDK exception', isNot(isA<{{rootErrorClassName}}>()))
               .having((e) => e.message, 'message',
                   equals('ApiClient has been closed and can no longer send requests')),
         ),
@@ -3401,7 +3401,7 @@ void main() {
       );
       expect(
         () => DefaultApiClient(transportOptions: transport),
-        throwsA(isNot(isA<{{errorPrefix}}Exception>())),
+        throwsA(isNot(isA<{{rootErrorClassName}}>())),
       );
     });
 

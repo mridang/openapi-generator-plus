@@ -59,7 +59,7 @@ public final class ElixirParameterBlocks {
     /** The text the description adds after the parameter name in the parameter list, none when it has none. */
     public String descriptionSuffix() {
         final List<String> described = descriptions();
-        return described.isEmpty() ? "" : " - " + described.get(0);
+        return described.isEmpty() ? "" : " - " + described.getFirst();
     }
 
 

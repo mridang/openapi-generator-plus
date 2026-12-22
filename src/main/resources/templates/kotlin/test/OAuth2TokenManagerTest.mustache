@@ -15,7 +15,7 @@ import {{invokerPackage}}.FakeEngine
 import {{invokerPackage}}.respond
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
-import {{invokerPackage}}.errors.{{errorPrefix}}Exception
+import {{invokerPackage}}.errors.{{rootErrorClassName}}
 import {{invokerPackage}}.errors.OAuth2ServerException
 import {{invokerPackage}}.errors.OAuth2TokenException
 import kotlin.time.Duration.Companion.seconds
@@ -828,7 +828,7 @@ class OAuth2TokenManagerTest {
             }
         }
         assertEquals(401, ex.statusCode)
-        assertInstanceOf({{errorPrefix}}Exception::class.java, ex)
+        assertInstanceOf({{rootErrorClassName}}::class.java, ex)
     }
 
     @Test
@@ -952,7 +952,7 @@ class OAuth2TokenManagerTest {
                 )
             }
         }
-        assertInstanceOf({{errorPrefix}}Exception::class.java, ex)
+        assertInstanceOf({{rootErrorClassName}}::class.java, ex)
     }
 
     @Test

@@ -3287,7 +3287,7 @@ public class DefaultApiClientUnitTest
             new Dictionary<string, string>(),
             null
         ));
-        Assert.False(typeof({{errorPrefix}}Exception).IsInstanceOfType(ex), "use-after-close must not be an SDK error");
+        Assert.False(typeof({{rootErrorClassName}}).IsInstanceOfType(ex), "use-after-close must not be an SDK error");
         Assert.Equal("ApiClient has been closed and can no longer send requests", ex.Message);
     }
 
@@ -3428,7 +3428,7 @@ public class DefaultApiClientUnitTest
         // It is a configuration mistake, so the type is ArgumentException.
         var transport = TransportOptions.Builder().CaCertPath("/nonexistent/ca.pem").Build();
         var ex = Assert.Throws<ArgumentException>(() => new DefaultApiClient(transport));
-        Assert.False(typeof({{errorPrefix}}Exception).IsInstanceOfType(ex), "a configuration mistake must not be an SDK error");
+        Assert.False(typeof({{rootErrorClassName}}).IsInstanceOfType(ex), "a configuration mistake must not be an SDK error");
         Assert.NotNull(ex.InnerException);
         Assert.StartsWith(
             "failed to read CA certificate from \"/nonexistent/ca.pem\": ",
@@ -3465,7 +3465,7 @@ public class DefaultApiClientUnitTest
                 "failed to parse CA certificate from \"" + path + "\": ",
                 ex.Message,
                 StringComparison.Ordinal);
-            Assert.False(typeof({{errorPrefix}}Exception).IsInstanceOfType(ex), "a configuration mistake must not be an SDK error");
+            Assert.False(typeof({{rootErrorClassName}}).IsInstanceOfType(ex), "a configuration mistake must not be an SDK error");
         }
         finally
         {
@@ -3478,7 +3478,7 @@ public class DefaultApiClientUnitTest
     public void AZeroTimeoutIsRefusedWhenTheConfigurationIsBuiltWithAnArgumentError()
     {
         var ex = Assert.ThrowsAny<ArgumentException>(() => TransportOptions.Builder().Timeout(0));
-        Assert.False(typeof({{errorPrefix}}Exception).IsInstanceOfType(ex), "a configuration mistake must not be an SDK error");
+        Assert.False(typeof({{rootErrorClassName}}).IsInstanceOfType(ex), "a configuration mistake must not be an SDK error");
     }
 
     // ---- network failures: no HTTP response ----
@@ -3620,7 +3620,7 @@ public class DefaultApiClientUnitTest
         httpClient.CancelPendingRequests();
 
         var ex = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
-        Assert.False(typeof({{errorPrefix}}Exception).IsInstanceOfType(ex), "cancellation must not be rewrapped as an SDK error");
+        Assert.False(typeof({{rootErrorClassName}}).IsInstanceOfType(ex), "cancellation must not be rewrapped as an SDK error");
     }
 
     [Fact(DisplayName = "a cancellation supplied at client level aborts a request that is already in flight")]
@@ -3644,7 +3644,7 @@ public class DefaultApiClientUnitTest
         await clientSource.CancelAsync();
 
         var ex = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
-        Assert.False(typeof({{errorPrefix}}Exception).IsInstanceOfType(ex), "cancellation must not be rewrapped as an SDK error");
+        Assert.False(typeof({{rootErrorClassName}}).IsInstanceOfType(ex), "cancellation must not be rewrapped as an SDK error");
     }
 
     [Fact(DisplayName = "a call whose cancellation has already happened raises the cancellation error and sends nothing")]
@@ -6824,7 +6824,7 @@ public class DefaultApiClientUnitTest
             await clientSource.CancelAsync();
             _ = await reading.WaitAsync(TimeSpan.FromSeconds(5));
         });
-        Assert.False(typeof({{errorPrefix}}Exception).IsInstanceOfType(failure), "cancellation must not be rewrapped as an SDK error");
+        Assert.False(typeof({{rootErrorClassName}}).IsInstanceOfType(failure), "cancellation must not be rewrapped as an SDK error");
         _ = await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
         {
             _ = await response.Body.ReadAsync(new byte[1]);

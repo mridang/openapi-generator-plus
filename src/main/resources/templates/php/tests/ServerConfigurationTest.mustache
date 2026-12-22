@@ -80,7 +80,7 @@ test('rejects override value outside the variable enum', function (): void {
     expect(fn () => $server->getUrl(['env' => 'invalid']))
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\InvalidArgumentException::class);
-            expect($e)->not->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+            expect($e)->not->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
         });
 })->group('servers008');
 
@@ -276,7 +276,7 @@ test('a value outside a server variables declared enum values is rejected with a
     expect(fn () => $server->getUrl(['env' => 'invalid']))
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\InvalidArgumentException::class);
-            expect($e)->not->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+            expect($e)->not->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
         });
 })->group('servers030');
 

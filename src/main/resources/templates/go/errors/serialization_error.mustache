@@ -9,7 +9,7 @@ import (
 // SerializationException is returned when serialization or deserialization fails: a
 // value cannot be encoded to, or decoded from, its wire form (malformed JSON, a
 // wrong primitive type, a missing required field, an unknown enum value or a
-// malformed date, time or duration). It satisfies the branded {{errorPrefix}}Exception
+// malformed date, time or duration). It satisfies the branded {{rootErrorClassName}}
 // root, so it shares a common ancestor with the transport-level ApiException hierarchy.
 //
 // Its state is immutable: fields are set once at construction via
@@ -94,7 +94,7 @@ func (e *SerializationException) RequestPath() string {
 	return e.requestPath
 }
 
-// is{{errorPrefix}}Exception brands SerializationException as a {{errorPrefix}}Exception.
+// is{{errorPrefix}}Exception brands SerializationException as a {{rootErrorClassName}}.
 func (e *SerializationException) is{{errorPrefix}}Exception() {}
 
 // Error implements the error interface.

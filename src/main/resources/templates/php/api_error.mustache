@@ -8,13 +8,13 @@ use Throwable;
 /**
  * Represents an error response from the API.
  *
- * Extends {@see {{errorPrefix}}Exception}, the single SDK exception root, so the full
+ * Extends {@see {{rootErrorClassName}}}, the single SDK exception root, so the full
  * chain for a typed HTTP error reads
- * UnauthorizedException → ClientException → ApiException → {{errorPrefix}}Exception
- * → \Exception. A caller catching {@see {{errorPrefix}}Exception} therefore catches
+ * UnauthorizedException → ClientException → ApiException → {{rootErrorClassName}}
+ * → \Exception. A caller catching {@see {{rootErrorClassName}}} therefore catches
  * every API/HTTP error the SDK throws.
  */
-class ApiException extends {{errorPrefix}}Exception
+class ApiException extends {{rootErrorClassName}}
 {
     /** Most response-body bytes shown by {@see __toString()}. */
     private const int MAX_RENDERED_BODY_BYTES = 1024;

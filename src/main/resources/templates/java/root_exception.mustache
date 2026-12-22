@@ -8,7 +8,7 @@ import javax.annotation.Nullable;
  * Root of the SDK exception hierarchy.
  *
  * <p>Every error the SDK raises ultimately extends this single branded base, so
- * a caller can write one {@code catch ({{invokerPackage}}.errors.{{errorPrefix}}Exception e)}
+ * a caller can write one {@code catch ({{invokerPackage}}.errors.{{rootErrorClassName}} e)}
  * and be certain it covers all SDK-originated failures — API/HTTP errors
  * ({@link ApiException} and its typed subclasses), serialization failures, and
  * OAuth2 token/server errors raised during authentication.
@@ -16,12 +16,12 @@ import javax.annotation.Nullable;
  * unchecked: callers are never forced to declare or catch SDK exceptions. The
  * chain for a typed HTTP error is, for example:
  * {@code UnauthorizedException → ClientException → ApiException →
- * {{errorPrefix}}Exception → RuntimeException}.
+ * {{rootErrorClassName}} → RuntimeException}.
  */
 {{! The class name comes from the errorPrefix option, whose default is an }}
 {{! acronym, so Checkstyle's abbreviation rule cannot apply to it. }}
 @SuppressWarnings("checkstyle:AbbreviationAsWordInName")
-public class {{errorPrefix}}Exception extends RuntimeException {
+public class {{rootErrorClassName}} extends RuntimeException {
     @java.io.Serial
     private static final long serialVersionUID = 1L;
 
@@ -30,7 +30,7 @@ public class {{errorPrefix}}Exception extends RuntimeException {
      *
      * @param message the detail message
      */
-    public {{errorPrefix}}Exception(@Nullable String message) {
+    public {{rootErrorClassName}}(@Nullable String message) {
         super(message);
     }
 
@@ -40,7 +40,7 @@ public class {{errorPrefix}}Exception extends RuntimeException {
      * @param message the detail message
      * @param cause   the underlying cause
      */
-    public {{errorPrefix}}Exception(@Nullable String message, @Nullable Throwable cause) {
+    public {{rootErrorClassName}}(@Nullable String message, @Nullable Throwable cause) {
         super(message, cause);
     }
 }

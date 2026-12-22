@@ -23,7 +23,7 @@ func (e *OAuth2TokenException) Message() string {
 	return e.message
 }
 
-// is{{errorPrefix}}Exception brands OAuth2TokenException as a {{errorPrefix}}Exception.
+// is{{errorPrefix}}Exception brands OAuth2TokenException as a {{rootErrorClassName}}.
 func (e *OAuth2TokenException) is{{errorPrefix}}Exception() {}
 
 // Error implements the error interface.

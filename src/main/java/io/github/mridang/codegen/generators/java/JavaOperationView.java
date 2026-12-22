@@ -131,7 +131,7 @@ public final class JavaOperationView {
         final List<Map<String, Object>> ordered = positionalBody();
         return ordered.isEmpty()
                 ? ""
-                : Objects.toString(ordered.get(0).get("argName"), "") + "Ordered";
+                : Objects.toString(ordered.getFirst().get("argName"), "") + "Ordered";
     }
 
     /** The argument that passes the request body: the form, the ordered parts, the body parameter, or null. */
@@ -139,7 +139,7 @@ public final class JavaOperationView {
         final String positional = orderedName();
         final String direct = directBody().isEmpty()
                 ? ""
-                : Objects.toString(directBody().get(0).paramName, "");
+                : Objects.toString(directBody().getFirst().paramName, "");
         return (operation.getHasFormParams() ? "formBody" : "")
                 + positional
                 + direct
@@ -205,8 +205,8 @@ public final class JavaOperationView {
         final StringBuilder out = new StringBuilder();
         for (final Led argument : signature()) {
             final Object slot = argument.get("decidedSlot");
-            final String nullable = slot instanceof DecidedArgumentSlot
-                    ? Objects.toString(((DecidedArgumentSlot) slot).slotText().get("nullableMark"), "")
+            final String nullable = slot instanceof DecidedArgumentSlot decidedArgumentSlot
+                    ? Objects.toString(decidedArgumentSlot.slotText().get("nullableMark"), "")
                     : "";
             out.append(nullable)
                     .append(Objects.toString(argument.get("dataType"), ""))
@@ -320,7 +320,7 @@ public final class JavaOperationView {
 
     /** The first server of the operation, when it declares servers of its own. */
     public List<CodegenServer> firstServers() {
-        return some(operation.servers) ? OptionalBlock.of(operation.servers.get(0)) : List.of();
+        return some(operation.servers) ? OptionalBlock.of(operation.servers.getFirst()) : List.of();
     }
 
     private boolean hasDeclaredOptions() {
@@ -777,16 +777,14 @@ public final class JavaOperationView {
         @Override
         @Nullable
         public Object get(String name) {
-            switch (name) {
-                case "lead":
-                    return lead;
-                case "serverQualifiers":
-                    return OptionalBlock.when(OptionalBlock.isSet(values.get("isServer")));
-                case "optionsArguments":
-                    return OptionalBlock.when(OptionalBlock.isSet(values.get("isOptions")));
-                default:
-                    return values.get(name);
-            }
+            return switch (name) {
+                case "lead" -> lead;
+                case "serverQualifiers" ->
+                        OptionalBlock.when(OptionalBlock.isSet(values.get("isServer")));
+                case "optionsArguments" ->
+                        OptionalBlock.when(OptionalBlock.isSet(values.get("isOptions")));
+                default -> values.get(name);
+            };
         }
     }
 
@@ -801,16 +799,12 @@ public final class JavaOperationView {
         @Override
         @Nullable
         public Object get(String name) {
-            switch (name) {
-                case "paramName":
-                    return parameter.paramName;
-                case "vendorExtensions":
-                    return parameter.vendorExtensions;
-                case "deprecatedNote":
-                    return parameter.isDeprecated ? " (deprecated)" : "";
-                default:
-                    return null;
-            }
+            return switch (name) {
+                case "paramName" -> parameter.paramName;
+                case "vendorExtensions" -> parameter.vendorExtensions;
+                case "deprecatedNote" -> parameter.isDeprecated ? " (deprecated)" : "";
+                default -> null;
+            };
         }
     }
 }

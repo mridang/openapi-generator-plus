@@ -274,29 +274,29 @@ import Testing
     // bhv: errors047
     @Test("{{errorPrefix}} a typed internal server error is an API error a server error and the branded root")
     func test{{errorPrefix}}ATypedInternalServerErrorIsAnAPIErrorAServerErrorAndTheBrandedRoot() {
-        // Branded root: every SDK-thrown error reaches {{errorPrefix}}Exception, so a
-        // caller can catch the whole hierarchy with one `as? {{errorPrefix}}Exception`.
+        // Branded root: every SDK-thrown error reaches {{rootErrorClassName}}, so a
+        // caller can catch the whole hierarchy with one `as? {{rootErrorClassName}}`.
         let err: any Error = ApiException(statusCode: 500, message: "boom")
 
-        #expect(err is {{errorPrefix}}Exception)
-        #expect(err as? {{errorPrefix}}Exception != nil)
+        #expect(err is {{rootErrorClassName}})
+        #expect(err as? {{rootErrorClassName}} != nil)
     }
 
     /* A 404 is a NotFoundException and a 500 an InternalServerErrorException; each is an
-     * ApiException of the right family and part of the {{errorPrefix}}Exception hierarchy. */
+     * ApiException of the right family and part of the {{rootErrorClassName}} hierarchy. */
     /* Every error type lives in the Errors folder, and the module exports each one under its own name. */
     // bhv: errors044
     @Test("every error lives in the errors package and the package root exports it")
     func testEveryErrorLivesInTheErrorsPackageAndThePackageRootExportsIt() {
         let names = [
-            "{{errorPrefix}}Exception", "ApiException", "ClientException", "ServerException", "BadRequestException",
+            "{{rootErrorClassName}}", "ApiException", "ClientException", "ServerException", "BadRequestException",
             "UnauthorizedException", "ForbiddenException", "NotFoundException", "ConflictException",
             "UnprocessableEntityException", "TooManyRequestsException", "InternalServerErrorException", "NetworkException",
             "NetworkTimeoutException", "SerializationException", "ConfigurationException", "OAuth2ServerException",
             "OAuth2TokenException", "OAuth2AuthorizationCodeException", "ResponseTooLargeException",
         ]
         let exported: [Any.Type] = [
-            {{errorPrefix}}Exception.self, ApiException.self, ClientException.self, ServerException.self, BadRequestException.self,
+            {{rootErrorClassName}}.self, ApiException.self, ClientException.self, ServerException.self, BadRequestException.self,
             UnauthorizedException.self, ForbiddenException.self, NotFoundException.self, ConflictException.self,
             UnprocessableEntityException.self, TooManyRequestsException.self, InternalServerErrorException.self, NetworkException.self,
             NetworkTimeoutException.self, SerializationException.self, ConfigurationException.self, OAuth2ServerException.self,
@@ -327,7 +327,7 @@ import Testing
                                         #expect(notFound is ClientException)
                                         #expect(!(notFound is ServerException))
                                         #expect(!(notFound is NetworkException))
-                                        #expect(notFound is {{errorPrefix}}Exception)
+                                        #expect(notFound is {{rootErrorClassName}})
                                         #expect((notFound as? ApiException)?.statusCode == 404)
 
                                         let serverError: any Error = ApiException.fromResponse(
@@ -335,7 +335,7 @@ import Testing
                                         #expect(serverError is InternalServerErrorException)
                                         #expect(serverError is ServerException)
                                         #expect(!(serverError is ClientException))
-                                        #expect(serverError is {{errorPrefix}}Exception)
+                                        #expect(serverError is {{rootErrorClassName}})
                                         #expect((serverError as? ApiException)?.statusCode == 500)
 
                                         /* A status outside 400-599 is neither a ClientException nor a ServerException:
@@ -532,7 +532,7 @@ import Testing
         let err: any Error = BadRequestException(message: "bad")
         #expect(err is ClientException)
         #expect(err is ApiException)
-        #expect(err is {{errorPrefix}}Exception)
+        #expect(err is {{rootErrorClassName}})
     }
 
     // bhv: errors066
@@ -578,7 +578,7 @@ import Testing
     }
 
     /* A typed client error thrown as itself is caught by the base API error catch and
-     * reaches the {{errorPrefix}}Exception root. */
+     * reaches the {{rootErrorClassName}} root. */
     // bhv: errors052
     @Test("a typed client error is caught by a base API error handler and chains to the root")
     func testATypedClientErrorIsCaughtByABaseAPIErrorHandlerAndChainsToTheRoot() {
@@ -592,7 +592,7 @@ import Testing
         }
         #expect(caught is NotFoundException)
         #expect(caught?.statusCode == 404)
-        let asProtocol: (any {{errorPrefix}}Exception)? = caught
+        let asProtocol: (any {{rootErrorClassName}})? = caught
         #expect(asProtocol != nil)
     }
 
@@ -617,12 +617,12 @@ import Testing
     @Test("{{errorPrefix}} a typed error is an API error and the branded root of the SDK error family")
     func test{{errorPrefix}}ATypedErrorIsAnAPIErrorAndTheBrandedRootOfTheSDKErrorFamily() {
         // A typed HTTP error subclasses ApiException and therefore conforms to
-        // {{errorPrefix}}Exception transitively.
+        // {{rootErrorClassName}} transitively.
         let err: any Error = BadRequestException(message: "bad")
 
         #expect(err is ApiException)
-        #expect(err is {{errorPrefix}}Exception)
-        #expect(err as? {{errorPrefix}}Exception != nil)
+        #expect(err is {{rootErrorClassName}})
+        #expect(err as? {{rootErrorClassName}} != nil)
     }
 
     /* Only a status above 599 is outside the 5xx arm, so it stays the base error. */
@@ -640,11 +640,11 @@ import Testing
     @Test("{{errorPrefix}} serialization exception is a open API exception")
     func test{{errorPrefix}}SerializationExceptionIsAOpenAPIException() {
         // The serialization failure value type is branded too, so a single
-        // {{errorPrefix}}Exception catch covers transport, HTTP, and (de)serialization.
+        // {{rootErrorClassName}} catch covers transport, HTTP, and (de)serialization.
         let err: any Error = SerializationException(message: "decode failed")
 
-        #expect(err is {{errorPrefix}}Exception)
-        #expect(err as? {{errorPrefix}}Exception != nil)
+        #expect(err is {{rootErrorClassName}})
+        #expect(err as? {{rootErrorClassName}} != nil)
     }
 
     /* The OAuth2 errors sit under the branded root, not under ApiException: they are
@@ -665,8 +665,8 @@ import Testing
         let serverError: any Error = OAuth2ServerException(
             statusCode: 400, code: "invalid_grant", description: nil, uri: nil, rawBody: "{}")
 
-        #expect(tokenError is {{errorPrefix}}Exception)
-        #expect(serverError is {{errorPrefix}}Exception)
+        #expect(tokenError is {{rootErrorClassName}})
+        #expect(serverError is {{rootErrorClassName}})
         #expect(!(tokenError is ApiException))
         #expect(!(serverError is ApiException))
     }
@@ -691,7 +691,7 @@ import Testing
     func test{{errorPrefix}}EverySDKErrorIncludingSerializationNetworkAndOAuthErrorsIsTheRootError() {
         // INVARIANT: every SDK-thrown error type — including the auth and
         // serialization value types that do not subclass ApiException — is branded
-        // with {{errorPrefix}}Exception, so a single `as? {{errorPrefix}}Exception` catch covers the
+        // with {{rootErrorClassName}}, so a single `as? {{rootErrorClassName}}` catch covers the
         // entire surface the SDK can throw.
         let errors: [any Error] = [
             SerializationException(message: "not a duration"),
@@ -709,8 +709,8 @@ import Testing
         ]
 
         for err in errors {
-            #expect(err is {{errorPrefix}}Exception)
-            #expect(err as? {{errorPrefix}}Exception != nil)
+            #expect(err is {{rootErrorClassName}})
+            #expect(err as? {{rootErrorClassName}} != nil)
         }
     }
 
@@ -732,7 +732,7 @@ import Testing
             OAuth2AuthorizationCodeException.emptyCode,
         ]
         for err in errors {
-            #expect(!(err is {{errorPrefix}}Exception))
+            #expect(!(err is {{rootErrorClassName}}))
             #expect(!(err is ApiException))
         }
     }
@@ -1149,7 +1149,7 @@ import Testing
     // bhv: errors080
     @Test("a typed HTTP error is caught by a handler for the SDK root error and keeps its status code")
     func testATypedHTTPErrorIsCaughtByAHandlerForTheSDKRootErrorAndKeepsItsStatusCode() {
-        let error: any {{errorPrefix}}Exception = ApiException.fromResponse(statusCode: 404, headers: nil, body: "")
+        let error: any {{rootErrorClassName}} = ApiException.fromResponse(statusCode: 404, headers: nil, body: "")
         #expect(error is NotFoundException)
         #expect((error as? ApiException)?.statusCode == 404)
     }
@@ -1298,7 +1298,7 @@ import Testing
     func testAServerErrorIsAnSDKRootErrorWhoseCauseIsTheAPIErrorItWraps() {
         let err: any Error = ApiException.fromResponse(statusCode: 503, headers: [:], body: "{}")
         #expect(err is ServerException)
-        #expect(err is {{errorPrefix}}Exception)
+        #expect(err is {{rootErrorClassName}})
     }
 
     /* A 5xx status with no specific class is the generic ServerException; any other unmapped status is the plain ApiException. */

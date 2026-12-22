@@ -37,8 +37,8 @@ final class PhpModelView {
      */
     static void attach(final CodegenModel model, final DocText text) {
         final Object decided = model.vendorExtensions.get("decided");
-        if (decided instanceof DecidedModel) {
-            model.vendorExtensions.put("phpModel", new PhpModelView((DecidedModel) decided, text).of(model));
+        if (decided instanceof DecidedModel decidedModel) {
+            model.vendorExtensions.put("phpModel", new PhpModelView(decidedModel, text).of(model));
         }
     }
 
@@ -335,8 +335,8 @@ final class PhpModelView {
             final CodegenProperty property = vars.get(i);
             final Object decided = property.vendorExtensions.get("decided");
             out.add(Map.of(
-                    "declarations", OptionalBlock.of(decided instanceof DecidedModel.Field
-                            ? declaration(property, (DecidedModel.Field) decided)
+                    "declarations", OptionalBlock.of(decided instanceof DecidedModel.Field field
+                            ? declaration(property, field)
                             : null),
                     "gaps", OptionalBlock.when(i + 1 < vars.size())));
         }

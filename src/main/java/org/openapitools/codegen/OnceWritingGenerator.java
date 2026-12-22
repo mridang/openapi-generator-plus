@@ -30,9 +30,8 @@ public class OnceWritingGenerator extends DefaultGenerator {
     @Override
     public Generator opts(ClientOptInput opts) {
         super.opts(opts);
-        final TemplateProcessor upstream = templateProcessor;
-        if (config instanceof AbstractBetterCodegen && upstream instanceof TemplateManager) {
-            templateProcessor = new CleaningProcessor((TemplateManager) upstream, (AbstractBetterCodegen) config);
+        if (config instanceof AbstractBetterCodegen ours && templateProcessor instanceof TemplateManager upstream) {
+            templateProcessor = new CleaningProcessor(upstream, ours);
         }
         return this;
     }

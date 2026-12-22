@@ -121,45 +121,48 @@ class KotlinRequestViewsTest {
     @Test
     void anOptionalQueryParameterIsWrittenBehindItsProbe() throws IOException {
         assertEquals(
-                String.join("\n",
-                        "        if (options?.tag != null) {",
-                        "            ValueSerializer.putQuery(queryParams, \"tag\", ValueSerializer.serializeStyled(\"tag\", "
-                                + "options!!.tag, \"query\", \"String\", null, \"form\", true), false)",
-                        "        }",
-                        ""),
-                render("query_write", Map.of(
-                        "styled", List.of(true),
-                        "guards", List.of(Map.of("probe", "options?.tag")))));
+                """
+                        if (options?.tag != null) {
+                            ValueSerializer.putQuery(queryParams, "tag", ValueSerializer.serializeStyled("tag", options!!.tag, "query", "String", null, "form", true), false)
+                        }
+                """,
+                render(
+                        "query_write",
+                        Map.of(
+                                "styled", List.of(true),
+                                "guards", List.of(Map.of("probe", "options?.tag")))));
     }
 
     @Test
     void aRequiredNullableQueryParameterSendsAnEmptyValueForNull() throws IOException {
         assertEquals(
-                String.join("\n",
-                        "        val tagValue = options.tag",
-                        "        if (tagValue == null) {",
-                        "            queryParams[\"tag\"] = \"\"",
-                        "        } else {",
-                        "            ValueSerializer.putQuery(queryParams, \"tag\", ValueSerializer.serializeStyled(\"tag\", "
-                                + "tagValue, \"query\", \"String\", null, \"form\", true), false)",
-                        "        }",
-                        ""),
+                """
+                        val tagValue = options.tag
+                        if (tagValue == null) {
+                            queryParams["tag"] = ""
+                        } else {
+                            ValueSerializer.putQuery(queryParams, "tag", ValueSerializer.serializeStyled("tag", tagValue, "query", "String", null, "form", true), false)
+                        }
+                """,
                 render("query_write", Map.of("emptyForNull", List.of(true))));
     }
 
     @Test
     void aQueryParameterThatAllowsEmptyIsStyledFirst() throws IOException {
         assertEquals(
-                String.join("\n",
-                        "        if (options != null) {",
-                        "            val tagStyled = ValueSerializer.serializeStyled(\"tag\", options.tag, \"query\", "
-                                + "\"String\", \"csv\", \"form\", true)",
-                        "            ValueSerializer.putQuery(queryParams, \"tag\", tagStyled, false)",
-                        "        }",
-                        ""),
-                render("query_write", Map.of(
-                        "styledAllowEmpty", List.of(true),
-                        "collectionArgument", "\"csv\"")));
+                """
+                        if (options != null) {
+                            val tagStyled = ValueSerializer.serializeStyled("tag", options.tag, "query", "String", "csv", "form", true)
+                            ValueSerializer.putQuery(queryParams, "tag", tagStyled, false)
+                        }
+                """,
+                render(
+                        "query_write",
+                        Map.of(
+                                "styledAllowEmpty",
+                                List.of(true),
+                                "collectionArgument",
+                                "\"csv\"")));
     }
 
     @Test
@@ -175,66 +178,82 @@ class KotlinRequestViewsTest {
     @Test
     void aStyledCookieIsAddedAsPairs() throws IOException {
         assertEquals(
-                String.join("\n",
-                        "        run {",
-                        "            val tagPairs = ValueSerializer.cookiePairs(\"tag\", options!!.tag, true)",
-                        "            if (tagPairs.isNotEmpty()) {",
-                        "                cookieParts.add(tagPairs)",
-                        "            }",
-                        "        }",
-                        ""),
+                """
+                        run {
+                            val tagPairs = ValueSerializer.cookiePairs("tag", options!!.tag, true)
+                            if (tagPairs.isNotEmpty()) {
+                                cookieParts.add(tagPairs)
+                            }
+                        }
+                """,
                 render("cookie_write", Map.of("always", List.of(true), "pairs", List.of(true))));
     }
 
     @Test
     void anOptionalFormFieldIsWrittenBehindANullCheck() throws IOException {
         assertEquals(
-                String.join("\n",
-                        "        if (options?.tag != null) {",
-                        "            formBody[\"tag\"] = options!!.tag",
-                        "        }",
-                        ""),
-                render("form_write", Map.of(
-                        "plain", List.of(true),
-                        "indent", "            ",
-                        "valueExpression", "options!!.tag",
-                        "guards", List.of(Map.of("probe", "options?.tag")))));
+                """
+                        if (options?.tag != null) {
+                            formBody["tag"] = options!!.tag
+                        }
+                """,
+                render(
+                        "form_write",
+                        Map.of(
+                                "plain",
+                                List.of(true),
+                                "indent",
+                                "            ",
+                                "valueExpression",
+                                "options!!.tag",
+                                "guards",
+                                List.of(Map.of("probe", "options?.tag")))));
     }
 
     @Test
     void anEncodedPartNamesItsContentTypeAndHeaders() throws IOException {
         assertEquals(
-                String.join("\n",
-                        "        formBody[\"tag\"] =",
-                        "            ValueSerializer.encodedPart(",
-                        "                options.tag,",
-                        "                \"text/csv\",",
-                        "                linkedMapOf(\"X-A\" to \"a\", \"X-B\" to \"b\"),",
-                        "            )",
-                        ""),
-                render("form_write", Map.of(
-                        "encoded", List.of(true),
-                        "typeExpression", "\"text/csv\"",
-                        "headersExpression", "linkedMapOf(\"X-A\" to \"a\", \"X-B\" to \"b\")")));
+                """
+                        formBody["tag"] =
+                            ValueSerializer.encodedPart(
+                                options.tag,
+                                "text/csv",
+                                linkedMapOf("X-A" to "a", "X-B" to "b"),
+                            )
+                """,
+                render(
+                        "form_write",
+                        Map.of(
+                                "encoded", List.of(true),
+                                "typeExpression", "\"text/csv\"",
+                                "headersExpression",
+                                        "linkedMapOf(\"X-A\" to \"a\", \"X-B\" to \"b\")")));
     }
 
     @Test
     void anEncodedPartWithANestedEncodingPassesItAfterTheHeaders() throws IOException {
         assertEquals(
-                String.join("\n",
-                        "        formBody[\"tag\"] =",
-                        "            ValueSerializer.encodedPart(",
-                        "                options.tag,",
-                        "                null,",
-                        "                linkedMapOf(),",
-                        "                ValueSerializer.nestedEncoding(mapOf(), listOf(), null),",
-                        "            )",
-                        ""),
-                render("form_write", Map.of(
-                        "encoded", List.of(true),
-                        "typeExpression", "null",
-                        "headersExpression", "linkedMapOf()",
-                        "nestedArguments", List.of("ValueSerializer.nestedEncoding(mapOf(), listOf(), null)"))));
+                """
+                        formBody["tag"] =
+                            ValueSerializer.encodedPart(
+                                options.tag,
+                                null,
+                                linkedMapOf(),
+                                ValueSerializer.nestedEncoding(mapOf(), listOf(), null),
+                            )
+                """,
+                render(
+                        "form_write",
+                        Map.of(
+                                "encoded",
+                                List.of(true),
+                                "typeExpression",
+                                "null",
+                                "headersExpression",
+                                "linkedMapOf()",
+                                "nestedArguments",
+                                List.of(
+                                        "ValueSerializer.nestedEncoding(mapOf(), listOf(), null)"))));
     }
 
     @Test

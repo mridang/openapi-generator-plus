@@ -92,8 +92,8 @@ public final class DiscriminatorWiring {
                 return (String) declared.getConst();
             }
             List<?> values = declared.getEnum();
-            if (values != null && values.size() == 1 && values.get(0) instanceof String) {
-                return (String) values.get(0);
+            if (values != null && values.size() == 1 && values.getFirst() instanceof String) {
+                return (String) values.getFirst();
             }
         }
         if (schema.getAllOf() != null) {

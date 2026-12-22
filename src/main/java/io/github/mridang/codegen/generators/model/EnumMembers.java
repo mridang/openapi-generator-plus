@@ -65,7 +65,7 @@ public final class EnumMembers {
      * @param enumVars the enum entries, mutated in place
      * @param reserved the names no member may take
      */
-    public static void renameReserved(List<Map<String, Object>> enumVars, Set<String> reserved) {
+    public static void renameReserved(List<? extends Map<String, Object>> enumVars, Set<String> reserved) {
         if (reserved.isEmpty()) {
             return;
         }

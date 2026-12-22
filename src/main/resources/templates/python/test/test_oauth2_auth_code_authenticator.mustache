@@ -9,7 +9,7 @@ from urllib.parse import urlparse, parse_qs
 
 from {{packageName}}.auth.oauth.oauth2_authorization_code_authenticator import OAuth2AuthorizationCodeAuthenticator
 from {{packageName}}.api_http_response import ApiHttpResponse, ResponseHeaders
-from {{packageName}}.errors import {{errorPrefix}}Exception
+from {{packageName}}.errors import {{rootErrorClassName}}
 
 
 class _SentRequest(NamedTuple):
@@ -214,7 +214,7 @@ class TestOAuth2AuthorizationCodeAuthenticator:
         with pytest.raises(RuntimeError) as exc_info:
             auth.get_auth_headers()
         assert type(exc_info.value) is RuntimeError
-        assert not isinstance(exc_info.value, {{errorPrefix}}Exception)
+        assert not isinstance(exc_info.value, {{rootErrorClassName}})
 
     @pytest.mark.bhv("authoauthtwoauthcode014")
     def test_get_host_returns_configured_host(self) -> None:

@@ -463,19 +463,16 @@ public final class GeneratedNameChecker {
 
     /** The namespace a file's top-level names live in. */
     private String scopeOf(String file, String namespace) {
-        switch (dialect.scopeBy) {
-            case "namespace":
-                return namespace;
-            case "directory":
-                return file.contains("/") ? file.substring(0, file.lastIndexOf('/')) : "";
-            case "first":
-                return file.contains("/") ? file.substring(0, file.indexOf('/')) : "";
-            case "module":
+        return switch (dialect.scopeBy) {
+            case "namespace" -> namespace;
+            case "directory" -> file.contains("/") ? file.substring(0, file.lastIndexOf('/')) : "";
+            case "first" -> file.contains("/") ? file.substring(0, file.indexOf('/')) : "";
+            case "module" -> {
                 final String[] parts = file.split("/", -1);
-                return parts.length > 2 ? parts[0] + "/" + parts[1] : parts[0];
-            default:
-                return "";
-        }
+                yield parts.length > 2 ? parts[0] + "/" + parts[1] : parts[0];
+            }
+            default -> "";
+        };
     }
 
     private static String displayScope(String scope) {

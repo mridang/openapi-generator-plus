@@ -40,12 +40,10 @@ public final class ModelInvariants {
         List<String> found = new ArrayList<>();
         checkName(id, decisions.typeName(id), "type", d, found);
         checkName(id, decisions.fileName(id), "file", d, found);
-        if (m instanceof ObjectModel) {
-            checkObject(graph, decisions, d, (ObjectModel) m, found);
-        } else if (m instanceof EnumModel) {
-            checkEnum(decisions, d, (EnumModel) m, found);
-        } else if (m instanceof UnionModel) {
-            checkUnion(decisions, d, (UnionModel) m, found);
+        switch (m) {
+            case ObjectModel object -> checkObject(graph, decisions, d, object, found);
+            case EnumModel enumeration -> checkEnum(decisions, d, enumeration, found);
+            case UnionModel union -> checkUnion(decisions, d, union, found);
         }
         checkCapabilities(decisions, d, m, found);
         return found;
@@ -82,16 +80,12 @@ public final class ModelInvariants {
     private static final Pattern KEBAB_FILE_NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_.-]*");
     /** The identifier kind a name of the given description is cased and escaped as. */
     private static ModelDescriptor.CasingKind casingOf(String kind) {
-        switch (kind) {
-            case "field":
-                return ModelDescriptor.CasingKind.FIELD;
-            case "member":
-                return ModelDescriptor.CasingKind.ENUM_MEMBER;
-            case "file":
-                return ModelDescriptor.CasingKind.FILE;
-            default:
-                return ModelDescriptor.CasingKind.TYPE;
-        }
+        return switch (kind) {
+            case "field" -> ModelDescriptor.CasingKind.FIELD;
+            case "member" -> ModelDescriptor.CasingKind.ENUM_MEMBER;
+            case "file" -> ModelDescriptor.CasingKind.FILE;
+            default -> ModelDescriptor.CasingKind.TYPE;
+        };
     }
 
     private static void checkName(ModelId id, String name, String kind, ModelDescriptor d, List<String> out) {
@@ -184,8 +178,7 @@ public final class ModelInvariants {
             expected = Literal.forScalar((TypeNode.Scalar) f.type()).orElse(null);
         } else if (f.type() instanceof TypeNode.Ref) {
             Model target = graph.models().get(((TypeNode.Ref) f.type()).target());
-            if (target instanceof EnumModel) {
-                EnumModel en = (EnumModel) target;
+            if (target instanceof EnumModel en) {
                 expected = en.rawKind();
                 if (!memberValues(en).contains(lit.value())) {
                     out.add("I4 " + owner + "." + f.wireName() + " defaults to a value that is not an enum member");
@@ -208,15 +201,15 @@ public final class ModelInvariants {
 
     private static void checkParent(ModelGraph graph, ObjectModel m, List<String> out) {
         Model parent = graph.models().get(m.parent());
-        if (!(parent instanceof ObjectModel) || ((ObjectModel) parent).discriminator() == null) {
+        if (!(parent instanceof ObjectModel objectModel) || objectModel.discriminator() == null) {
             out.add("I7 " + m.id() + " inherits from " + m.parent() + ", which is not an object with a discriminator");
         }
         if (inheritanceCycles(graph, m)) {
             out.add("I7 " + m.id() + " inherits through a cycle of parents");
         }
         for (Model candidate : graph.models().values()) {
-            if (candidate instanceof UnionModel) {
-                for (Model.Variant v : ((UnionModel) candidate).variants()) {
+            if (candidate instanceof UnionModel unionModel) {
+                for (Model.Variant v : unionModel.variants()) {
                     if (refsOf(v.type()).contains(m.parent())) {
                         out.add("I7 " + m.parent() + " is a union variant and cannot be a parent (S4)");
                     }
@@ -341,7 +334,7 @@ public final class ModelInvariants {
                 return true;
             }
             Model next = graph.models().get(cur);
-            cur = next instanceof ObjectModel ? ((ObjectModel) next).parent() : null;
+            cur = next instanceof ObjectModel objectModel ? objectModel.parent() : null;
         }
         return false;
     }
@@ -352,7 +345,7 @@ public final class ModelInvariants {
         List<ModelId> stack = new ArrayList<>();
         stack.add(from);
         while (!stack.isEmpty()) {
-            ModelId cur = stack.remove(stack.size() - 1);
+            ModelId cur = stack.removeLast();
             if (cur.equals(to)) {
                 return true;
             }
@@ -369,16 +362,15 @@ public final class ModelInvariants {
 
     private static List<TypeNode> typesOf(Model m) {
         List<TypeNode> types = new ArrayList<>();
-        if (m instanceof ObjectModel) {
-            ObjectModel o = (ObjectModel) m;
+        if (m instanceof ObjectModel o) {
             for (Model.Field f : o.fields()) {
                 types.add(f.type());
             }
             if (o.additionalProperties() != null) {
                 types.add(o.additionalProperties());
             }
-        } else if (m instanceof UnionModel) {
-            for (Model.Variant v : ((UnionModel) m).variants()) {
+        } else if (m instanceof UnionModel unionModel) {
+            for (Model.Variant v : unionModel.variants()) {
                 types.add(v.type());
             }
         }
@@ -401,16 +393,12 @@ public final class ModelInvariants {
     }
 
     private static void collect(TypeNode t, List<ModelId> out) {
-        if (t instanceof TypeNode.Ref) {
-            out.add(((TypeNode.Ref) t).target());
-        } else if (t instanceof TypeNode.ListOf) {
-            collect(((TypeNode.ListOf) t).item(), out);
-        } else if (t instanceof TypeNode.MapOf) {
-            collect(((TypeNode.MapOf) t).value(), out);
-        } else if (t instanceof TypeNode.Tuple) {
-            for (TypeNode item : ((TypeNode.Tuple) t).items()) {
-                collect(item, out);
-            }
+        switch (t) {
+            case TypeNode.Ref ref -> out.add(ref.target());
+            case TypeNode.ListOf list -> collect(list.item(), out);
+            case TypeNode.MapOf map -> collect(map.value(), out);
+            case TypeNode.Tuple tuple -> tuple.items().forEach(item -> collect(item, out));
+            case TypeNode.Scalar _ -> {}
         }
     }
 }

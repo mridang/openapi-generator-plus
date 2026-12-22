@@ -292,7 +292,7 @@ void main() {
       expect(
         () => TransportOptionsBuilder().proxy('not a valid url').build(),
         throwsA(isA<ArgumentError>()
-            .having((e) => e, 'not an SDK exception', isNot(isA<{{errorPrefix}}Exception>()))),
+            .having((e) => e, 'not an SDK exception', isNot(isA<{{rootErrorClassName}}>()))),
       );
     });
 

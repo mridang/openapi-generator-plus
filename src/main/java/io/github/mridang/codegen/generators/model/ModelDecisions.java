@@ -201,8 +201,8 @@ public final class ModelDecisions {
      */
     private static List<String> partNames(ModelId id, Model m, Map<ModelId, String> typeNames, TypePrinter printer,
             ModelDescriptor descriptor, PipelineInput input) {
-        if (m instanceof ObjectModel) {
-            List<Model.Field> fields = ((ObjectModel) m).fields();
+        if (m instanceof ObjectModel objectModel) {
+            List<Model.Field> fields = objectModel.fields();
             List<String> bases = new ArrayList<>(fields.size());
             for (Model.Field f : fields) {
                 bases.add(NamePipeline.fieldName(f.wireName(), descriptor, input));
@@ -218,21 +218,20 @@ public final class ModelDecisions {
             }
             List<String> composed = new ArrayList<>();
             for (String name : descriptor.composedNamesClaimFields()
-                    ? ((ObjectModel) m).composedNames() : Collections.<String>emptyList()) {
+                    ? objectModel.composedNames() : Collections.<String>emptyList()) {
                 composed.add(NamePipeline.fieldName(name, descriptor, input));
             }
             List<Boolean> inherited = new ArrayList<>(fields.size());
             for (Model.Field f : fields) {
-                inherited.add(((ObjectModel) m).inheritedWires().contains(f.wireName()));
+                inherited.add(objectModel.inheritedWires().contains(f.wireName()));
             }
             return NamePipeline.resolveFields(bases, inherited, composed, descriptor);
         }
-        if (m instanceof EnumModel) {
-            EnumModel en = (EnumModel) m;
+        if (m instanceof EnumModel en) {
             return NamePipeline.enumMembers(en.members(), en.numeric(), descriptor, input);
         }
-        if (m instanceof UnionModel) {
-            List<Model.Variant> variants = ((UnionModel) m).variants();
+        if (m instanceof UnionModel unionModel) {
+            List<Model.Variant> variants = unionModel.variants();
             List<String> bases = new ArrayList<>(variants.size());
             for (Model.Variant v : variants) {
                 if (descriptor.variantNaming() == ModelDescriptor.VariantNaming.TYPE_TEXT) {
@@ -410,7 +409,7 @@ public final class ModelDecisions {
             return family;
         }
         for (Model m : graph.models().values()) {
-            ModelId parent = m instanceof ObjectModel ? ((ObjectModel) m).parent() : null;
+            ModelId parent = m instanceof ObjectModel objectModel ? objectModel.parent() : null;
             if (parent != null && base.id().equals(parent)) {
                 family.add(m.id());
             }
@@ -436,8 +435,7 @@ public final class ModelDecisions {
     }
 
     private static boolean hashes(ModelGraph graph, Model m, ModelDescriptor descriptor, Set<ModelId> set) {
-        if (m instanceof ObjectModel) {
-            ObjectModel o = (ObjectModel) m;
+        if (m instanceof ObjectModel o) {
             List<ModelId> family = unionFamily(graph, o, descriptor);
             if (!family.isEmpty()) {
                 return set.containsAll(family);
@@ -447,35 +445,29 @@ public final class ModelDecisions {
                     || !descriptor.unhashableContainers().contains(ModelDescriptor.Container.MAP))
                     && o.fields().stream().allMatch(f -> hashable(f.type(), descriptor, set));
         }
-        return !(m instanceof UnionModel)
-                || ((UnionModel) m).variants().stream().allMatch(v -> hashable(v.type(), descriptor, set));
+        return !(m instanceof UnionModel unionModel)
+                || unionModel.variants().stream().allMatch(v -> hashable(v.type(), descriptor, set));
     }
 
     /** True when a value of the type can be hashed, given the models {@code set} holds. */
     static boolean hashable(TypeNode t, ModelDescriptor descriptor, Set<ModelId> set) {
-        if (t instanceof TypeNode.Scalar) {
-            TypeNode.Scalar scalar = (TypeNode.Scalar) t;
-            // A number with no format is declared as the language's number, whatever it is parsed as.
-            TypeNode.ScalarKind kind = scalar.origin() == TypeNode.Origin.UNFORMATTED_NUMBER
-                    && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)
-                            ? TypeNode.ScalarKind.NUMBER : scalar.kind();
-            return !descriptor.unhashableScalars().contains(kind);
-        }
-        if (t instanceof TypeNode.Ref) {
-            return set.contains(((TypeNode.Ref) t).target());
-        }
-        if (t instanceof TypeNode.ListOf) {
-            TypeNode.ListOf list = (TypeNode.ListOf) t;
-            boolean item = hashable(list.item(), descriptor, set);
+        return switch (t) {
+            case TypeNode.Scalar scalar -> {
+                // A number with no format is declared as the language's number, whatever it is parsed as.
+                TypeNode.ScalarKind kind = scalar.origin() == TypeNode.Origin.UNFORMATTED_NUMBER
+                        && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)
+                                ? TypeNode.ScalarKind.NUMBER : scalar.kind();
+                yield !descriptor.unhashableScalars().contains(kind);
+            }
+            case TypeNode.Ref ref -> set.contains(ref.target());
             // A set of an unhashable item is printed as a list, so only its item decides then.
-            return item && !(list.unique() && descriptor.unhashableContainers().contains(ModelDescriptor.Container.SET));
-        }
-        if (t instanceof TypeNode.MapOf) {
-            return !descriptor.unhashableContainers().contains(ModelDescriptor.Container.MAP)
-                    && hashable(((TypeNode.MapOf) t).value(), descriptor, set);
-        }
-        return !(t instanceof TypeNode.Tuple)
-                || ((TypeNode.Tuple) t).items().stream().allMatch(item -> hashable(item, descriptor, set));
+            case TypeNode.ListOf list -> hashable(list.item(), descriptor, set)
+                    && !(list.unique() && descriptor.unhashableContainers().contains(ModelDescriptor.Container.SET));
+            case TypeNode.MapOf map -> !descriptor.unhashableContainers().contains(ModelDescriptor.Container.MAP)
+                    && hashable(map.value(), descriptor, set);
+            case TypeNode.Tuple tuple ->
+                    tuple.items().stream().allMatch(item -> hashable(item, descriptor, set));
+        };
     }
 
     /**
@@ -499,22 +491,22 @@ public final class ModelDecisions {
 
     private static boolean hasZeroValue(ModelGraph graph, Model m, ModelDescriptor descriptor, Set<ModelId> set) {
         if (m instanceof UnionModel
-                || (m instanceof ObjectModel && !unionFamily(graph, (ObjectModel) m, descriptor).isEmpty())) {
+                || (m instanceof ObjectModel objectModel && !unionFamily(graph, objectModel, descriptor).isEmpty())) {
             return false;
         }
-        if (!(m instanceof ObjectModel)) {
+        if (!(m instanceof ObjectModel objectModel)) {
             return true;
         }
-        for (Model.Field f : ((ObjectModel) m).fields()) {
+        for (Model.Field f : objectModel.fields()) {
             if (f.presence() != Presence.REQUIRED) {
                 continue;
             }
             TypeNode t = f.type();
-            if (t instanceof TypeNode.Scalar
-                    && descriptor.scalarsWithoutZeroValue().contains(((TypeNode.Scalar) t).kind())) {
+            if (t instanceof TypeNode.Scalar scalar
+                    && descriptor.scalarsWithoutZeroValue().contains(scalar.kind())) {
                 return false;
             }
-            if (t instanceof TypeNode.Ref && !set.contains(((TypeNode.Ref) t).target())) {
+            if (t instanceof TypeNode.Ref ref && !set.contains(ref.target())) {
                 return false;
             }
         }
@@ -522,43 +514,22 @@ public final class ModelDecisions {
     }
 
     private static boolean supported(Model m, Set<ModelId> set) {
-        if (m instanceof ObjectModel) {
-            ObjectModel o = (ObjectModel) m;
-            for (Model.Field f : o.fields()) {
-                if (!typeSupported(f.type(), set)) {
-                    return false;
-                }
-            }
-            return o.additionalProperties() == null || typeSupported(o.additionalProperties(), set);
-        }
-        if (m instanceof UnionModel) {
-            for (Model.Variant v : ((UnionModel) m).variants()) {
-                if (!typeSupported(v.type(), set)) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        return switch (m) {
+            case ObjectModel o -> o.fields().stream().allMatch(f -> typeSupported(f.type(), set))
+                    && (o.additionalProperties() == null || typeSupported(o.additionalProperties(), set));
+            case UnionModel u -> u.variants().stream().allMatch(v -> typeSupported(v.type(), set));
+            case EnumModel _ -> true;
+        };
     }
 
     private static boolean typeSupported(TypeNode t, Set<ModelId> set) {
-        if (t instanceof TypeNode.Ref) {
-            return set.contains(((TypeNode.Ref) t).target());
-        }
-        if (t instanceof TypeNode.ListOf) {
-            return typeSupported(((TypeNode.ListOf) t).item(), set);
-        }
-        if (t instanceof TypeNode.MapOf) {
-            return typeSupported(((TypeNode.MapOf) t).value(), set);
-        }
-        if (t instanceof TypeNode.Tuple) {
-            for (TypeNode item : ((TypeNode.Tuple) t).items()) {
-                if (!typeSupported(item, set)) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        return switch (t) {
+            case TypeNode.Ref ref -> set.contains(ref.target());
+            case TypeNode.ListOf list -> typeSupported(list.item(), set);
+            case TypeNode.MapOf map -> typeSupported(map.value(), set);
+            case TypeNode.Tuple tuple -> tuple.items().stream().allMatch(item -> typeSupported(item, set));
+            case TypeNode.Scalar _ -> true;
+        };
     }
 
     /**
@@ -602,19 +573,19 @@ public final class ModelDecisions {
      */
     static Set<ModelId> directSuccessors(ModelGraph graph, Model m, ModelDescriptor descriptor) {
         Set<ModelId> out = new HashSet<>();
-        if (m instanceof ObjectModel && !descriptor.unionsBreakRecursion()) {
-            List<ModelId> family = unionFamily(graph, (ObjectModel) m, descriptor);
+        if (m instanceof ObjectModel objectModel && !descriptor.unionsBreakRecursion()) {
+            List<ModelId> family = unionFamily(graph, objectModel, descriptor);
             if (!family.isEmpty()) {
                 out.addAll(family);
                 return out;
             }
         }
-        if (m instanceof ObjectModel) {
-            for (Model.Field f : ((ObjectModel) m).fields()) {
+        if (m instanceof ObjectModel objectModel) {
+            for (Model.Field f : objectModel.fields()) {
                 addDirect(f.type(), out);
             }
-        } else if (m instanceof UnionModel) {
-            for (Model.Variant v : ((UnionModel) m).variants()) {
+        } else if (m instanceof UnionModel unionModel) {
+            for (Model.Variant v : unionModel.variants()) {
                 addDirect(v.type(), out);
             }
         }
@@ -622,13 +593,13 @@ public final class ModelDecisions {
     }
 
     private static void addDirect(TypeNode t, Set<ModelId> out) {
-        if (t instanceof TypeNode.Ref) {
-            out.add(((TypeNode.Ref) t).target());
+        if (t instanceof TypeNode.Ref ref) {
+            out.add(ref.target());
         }
     }
 
     private static boolean isEdgeInto(Map<ModelId, Set<ModelId>> succ, TypeNode t, ModelId owner) {
-        return t instanceof TypeNode.Ref && reaches(succ, ((TypeNode.Ref) t).target(), owner);
+        return t instanceof TypeNode.Ref ref && reaches(succ, ref.target(), owner);
     }
 
     private static boolean reaches(Map<ModelId, Set<ModelId>> succ, ModelId from, ModelId to) {
@@ -636,7 +607,7 @@ public final class ModelDecisions {
         List<ModelId> stack = new ArrayList<>();
         stack.add(from);
         while (!stack.isEmpty()) {
-            ModelId cur = stack.remove(stack.size() - 1);
+            ModelId cur = stack.removeLast();
             if (cur.equals(to)) {
                 return true;
             }

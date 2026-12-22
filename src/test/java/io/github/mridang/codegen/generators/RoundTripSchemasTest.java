@@ -27,78 +27,80 @@ import org.openapitools.codegen.model.ModelMap;
 /** Covers the model descriptors {@link RoundTripSchemas} hands the round-trip test (D220). */
 class RoundTripSchemasTest {
 
-    private static final String SPEC = String.join("\n",
-            "openapi: 3.1.0",
-            "info: {title: t, version: '1'}",
-            "paths: {}",
-            "components:",
-            "  schemas:",
-            "    Base:",
-            "      type: object",
-            "      properties:",
-            "        kind: {type: string}",
-            "      discriminator:",
-            "        propertyName: kind",
-            "        mapping: {first: '#/components/schemas/First'}",
-            "    First:",
-            "      allOf:",
-            "        - $ref: '#/components/schemas/Base'",
-            "        - type: object",
-            "          required: [size]",
-            "          properties:",
-            "            size: {type: integer, format: int32, minimum: 1, maximum: 10}",
-            "            ratio: {type: number, exclusiveMinimum: 0, exclusiveMaximum: 1}",
-            "            step: {type: integer, multipleOf: 5}",
-            "            note: {type: [string, 'null']}",
-            "            slug: {type: string, pattern: '^\\d+/[a-z]+$'}",
-            "            name: {type: string, minLength: 2, maxLength: 5, pattern: '^[a-z]+$'}",
-            "            when: {type: string, format: date-time}",
-            "            tags: {type: array, uniqueItems: true, items: {type: string}}",
-            "            loose: {type: array, items: {}}",
-            "            meta: {type: object}",
-            "      additionalProperties: {type: integer}",
-            "    Colour:",
-            "      type: string",
-            "      enum: [red, green]",
-            "    Either:",
-            "      oneOf:",
-            "        - type: string",
-            "        - $ref: '#/components/schemas/Colour'",
-            "    Narrowed:",
-            "      type: object",
-            "      properties:",
-            "        kept:",
-            "          allOf:",
-            "            - $ref: '#/components/schemas/Colour'",
-            "            - {type: string, enum: [red]}",
-            "        dropped:",
-            "          allOf:",
-            "            - $ref: '#/components/schemas/Colour'",
-            "            - {type: string, not: {enum: [red]}}",
-            "    Names:",
-            "      type: array",
-            "      items: {type: string}",
-            "    Restated:",
-            "      type: object",
-            "      properties:",
-            "        labels:",
-            "          allOf:",
-            "            - $ref: '#/components/schemas/Names'",
-            "            - {type: array, items: {type: string}}",
-            "    Wrapped:",
-            "      type: object",
-            "      allOf:",
-            "        - $ref: '#/components/schemas/Either'",
-            "    Upload:",
-            "      type: object",
-            "      required: [file]",
-            "      properties:",
-            "        file: {type: string, format: binary}",
-            "    Gallery:",
-            "      type: object",
-            "      required: [files]",
-            "      properties:",
-            "        files: {type: array, items: {type: string, format: binary}}");
+    private static final String SPEC =
+            """
+                                       openapi: 3.1.0
+                                       info: {title: t, version: '1'}
+                                       paths: {}
+                                       components:
+                                         schemas:
+                                           Base:
+                                             type: object
+                                             properties:
+                                               kind: {type: string}
+                                             discriminator:
+                                               propertyName: kind
+                                               mapping: {first: '#/components/schemas/First'}
+                                           First:
+                                             allOf:
+                                               - $ref: '#/components/schemas/Base'
+                                               - type: object
+                                                 required: [size]
+                                                 properties:
+                                                   size: {type: integer, format: int32, minimum: 1, maximum: 10}
+                                                   ratio: {type: number, exclusiveMinimum: 0, exclusiveMaximum: 1}
+                                                   step: {type: integer, multipleOf: 5}
+                                                   note: {type: [string, 'null']}
+                                                   slug: {type: string, pattern: '^\\d+/[a-z]+$'}
+                                                   name: {type: string, minLength: 2, maxLength: 5, pattern: '^[a-z]+$'}
+                                                   when: {type: string, format: date-time}
+                                                   tags: {type: array, uniqueItems: true, items: {type: string}}
+                                                   loose: {type: array, items: {}}
+                                                   meta: {type: object}
+                                             additionalProperties: {type: integer}
+                                           Colour:
+                                             type: string
+                                             enum: [red, green]
+                                           Either:
+                                             oneOf:
+                                               - type: string
+                                               - $ref: '#/components/schemas/Colour'
+                                           Narrowed:
+                                             type: object
+                                             properties:
+                                               kept:
+                                                 allOf:
+                                                   - $ref: '#/components/schemas/Colour'
+                                                   - {type: string, enum: [red]}
+                                               dropped:
+                                                 allOf:
+                                                   - $ref: '#/components/schemas/Colour'
+                                                   - {type: string, not: {enum: [red]}}
+                                           Names:
+                                             type: array
+                                             items: {type: string}
+                                           Restated:
+                                             type: object
+                                             properties:
+                                               labels:
+                                                 allOf:
+                                                   - $ref: '#/components/schemas/Names'
+                                                   - {type: array, items: {type: string}}
+                                           Wrapped:
+                                             type: object
+                                             allOf:
+                                               - $ref: '#/components/schemas/Either'
+                                           Upload:
+                                             type: object
+                                             required: [file]
+                                             properties:
+                                               file: {type: string, format: binary}
+                                           Gallery:
+                                             type: object
+                                             required: [files]
+                                             properties:
+                                               files: {type: array, items: {type: string, format: binary}}\
+                                       """;
 
     private static CodegenModel model(String name, boolean isEnum) {
         final CodegenModel model = new CodegenModel();

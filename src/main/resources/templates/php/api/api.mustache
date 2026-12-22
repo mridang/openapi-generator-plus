@@ -25,10 +25,10 @@ use {{invokerPackage}}\ValueSerializer;
 use {{invokerPackage}}\Auth\NoAuth;
 {{/phpFile.noAuthImports}}
 {{#optionsImports}}
-use {{invokerPackage}}\Api\Options\{{optionsClassName}};
+use {{apiPackage}}\Options\{{optionsClassName}};
 {{/optionsImports}}
 {{#enumParamImports}}
-use {{invokerPackage}}\Models\{{.}};
+use {{modelPackage}}\{{.}};
 {{/enumParamImports}}
 
 {{#phpFile.groups}}
