@@ -644,7 +644,7 @@ public class DefaultApiClientTest
                 cts.Token
             )
         );
-        Assert.False(typeof({{errorPrefix}}Exception).IsInstanceOfType(ex), "cancellation must not be rewrapped as an SDK error");
+        Assert.False(typeof({{rootErrorClassName}}).IsInstanceOfType(ex), "cancellation must not be rewrapped as an SDK error");
     }
 
     [Fact(DisplayName = "a cancellation or deadline set by the caller surfaces as the callers own error")]
@@ -664,7 +664,7 @@ public class DefaultApiClientTest
                 cts.Token
             )
         );
-        Assert.False(typeof({{errorPrefix}}Exception).IsInstanceOfType(ex), "cancellation must not be rewrapped as an SDK error");
+        Assert.False(typeof({{rootErrorClassName}}).IsInstanceOfType(ex), "cancellation must not be rewrapped as an SDK error");
     }
 
     [Fact(DisplayName = "cancelling the client level token aborts a slow endpoint and reports the cancellation")]
@@ -683,7 +683,7 @@ public class DefaultApiClientTest
                 null
             )
         );
-        Assert.False(typeof({{errorPrefix}}Exception).IsInstanceOfType(ex), "cancellation must not be rewrapped as an SDK error");
+        Assert.False(typeof({{rootErrorClassName}}).IsInstanceOfType(ex), "cancellation must not be rewrapped as an SDK error");
     }
 
     [Fact(DisplayName = "the timeout is one budget for every redirect hop")]
@@ -1437,7 +1437,7 @@ public class DefaultApiClientTest
                 null
             )
         );
-        Assert.False(typeof({{errorPrefix}}Exception).IsInstanceOfType(ex), "use-after-close must not be an SDK error");
+        Assert.False(typeof({{rootErrorClassName}}).IsInstanceOfType(ex), "use-after-close must not be an SDK error");
         Assert.Contains("closed", ex.Message, StringComparison.Ordinal);
     }
 

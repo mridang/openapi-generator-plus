@@ -52,9 +52,9 @@ func TestApiError_ATypedClientErrorIsCaughtByABaseAPIErrorHandlerAndChainsToTheR
 	if base.StatusCode() != 400 {
 		t.Errorf("expected status 400, got %d", base.StatusCode())
 	}
-	var root apierrors.{{errorPrefix}}Exception
+	var root apierrors.{{rootErrorClassName}}
 	if !errors.As(err, &root) {
-		t.Errorf("expected %T to satisfy {{errorPrefix}}Exception", err)
+		t.Errorf("expected %T to satisfy {{rootErrorClassName}}", err)
 	}
 }
 
@@ -134,62 +134,62 @@ func TestApiError_EveryErrorLivesInTheErrorsPackageAndThePackageRootExportsIt(t 
 }
 
 // Compile-time proof that every SDK-thrown error type satisfies the branded
-// {{errorPrefix}}Exception root. Go has no inheritance, so the hierarchy is expressed
+// {{rootErrorClassName}} root. Go has no inheritance, so the hierarchy is expressed
 // through interface conformance: *ApiException, the typed 4xx/5xx and network
 // subclasses (which embed ApiException), *SerializationException and the OAuth2 errors
-// all carry the brand's marker method and therefore satisfy {{errorPrefix}}Exception. If any of these stops satisfying the brand, the
+// all carry the brand's marker method and therefore satisfy {{rootErrorClassName}}. If any of these stops satisfying the brand, the
 // package fails to compile rather than failing a test at runtime.
 var (
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.ApiException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.ClientException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.ServerException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.BadRequestException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.UnauthorizedException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.ForbiddenException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.NotFoundException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.ConflictException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.UnprocessableEntityException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.TooManyRequestsException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.PaymentRequiredException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.MethodNotAllowedException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.RequestTimeoutException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.GoneException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.PayloadTooLargeException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.UnsupportedMediaTypeException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.LockedException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.NotImplementedException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.BadGatewayException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.ServiceUnavailableException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.GatewayTimeoutException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.InternalServerErrorException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.NetworkException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.NetworkTimeoutException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.StreamException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.ResponseTooLargeException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.SerializationException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.OAuth2TokenException)(nil)
-	_ apierrors.{{errorPrefix}}Exception = (*apierrors.OAuth2ServerException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.ApiException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.ClientException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.ServerException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.BadRequestException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.UnauthorizedException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.ForbiddenException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.NotFoundException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.ConflictException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.UnprocessableEntityException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.TooManyRequestsException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.PaymentRequiredException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.MethodNotAllowedException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.RequestTimeoutException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.GoneException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.PayloadTooLargeException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.UnsupportedMediaTypeException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.LockedException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.NotImplementedException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.BadGatewayException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.ServiceUnavailableException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.GatewayTimeoutException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.InternalServerErrorException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.NetworkException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.NetworkTimeoutException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.StreamException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.ResponseTooLargeException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.SerializationException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.OAuth2TokenException)(nil)
+	_ apierrors.{{rootErrorClassName}} = (*apierrors.OAuth2ServerException)(nil)
 )
 
 // TestApiError_ForeignError_DoesNotSatisfy{{errorPrefix}}Error confirms the brand is exclusive:
 // an arbitrary error, even one wrapping nothing SDK-shaped, must not match
-// {{errorPrefix}}Exception, or errors.As against the brand would tell a caller nothing.
+// {{rootErrorClassName}}, or errors.As against the brand would tell a caller nothing.
 // bhv: errors076
 func TestApiError_{{errorPrefix}}AnErrorTheSDKDidNotRaiseIsNotClassifiedAsOneOfItsOwnEvenWhenWrapped(t *testing.T) {
 	t.Parallel()
 	for _, err := range []error{errors.New("boom"), fmt.Errorf("wrapped: %w", errors.New("boom"))} {
 		if _, ok := err.({{errorPrefix}}ErrorBrand); ok {
-			t.Errorf("expected %T not to satisfy {{errorPrefix}}Exception", err)
+			t.Errorf("expected %T not to satisfy {{rootErrorClassName}}", err)
 		}
-		var ze apierrors.{{errorPrefix}}Exception
+		var ze apierrors.{{rootErrorClassName}}
 		if errors.As(err, &ze) {
-			t.Errorf("expected errors.As not to match %T against {{errorPrefix}}Exception", err)
+			t.Errorf("expected errors.As not to match %T against {{rootErrorClassName}}", err)
 		}
 	}
 }
 
 // {{errorPrefix}}ErrorBrand aliases the brand so the type assertion above reads as one.
-type {{errorPrefix}}ErrorBrand = apierrors.{{errorPrefix}}Exception
+type {{errorPrefix}}ErrorBrand = apierrors.{{rootErrorClassName}}
 
 // TestApiError_NetworkErrors_AreApiErrorsWithStatusZero confirms the transport errors
 // carry status 0, keep their cause and satisfy the brand.
@@ -207,9 +207,9 @@ func TestApiError_NetworkExceptionsExtendApiExceptionWithStatusZero(t *testing.T
 		if !errors.Is(err, cause) {
 			t.Errorf("expected %T to unwrap to its cause", err)
 		}
-		var ze apierrors.{{errorPrefix}}Exception
+		var ze apierrors.{{rootErrorClassName}}
 		if !errors.As(err, &ze) {
-			t.Errorf("expected %T to satisfy {{errorPrefix}}Exception", err)
+			t.Errorf("expected %T to satisfy {{rootErrorClassName}}", err)
 		}
 	}
 	var asTimeout *apierrors.NetworkTimeoutException
@@ -262,9 +262,9 @@ func TestApiError_ATypedErrorForA4xxOr5xxStatusIsFoundByItsStatusClassFamilyChec
 		if errors.As(err, &asNetwork) {
 			t.Errorf("a %T must not match *NetworkException", err)
 		}
-		var root apierrors.{{errorPrefix}}Exception
+		var root apierrors.{{rootErrorClassName}}
 		if !errors.As(err, &root) {
-			t.Errorf("expected %T to satisfy {{errorPrefix}}Exception", err)
+			t.Errorf("expected %T to satisfy {{rootErrorClassName}}", err)
 		}
 	}
 }
@@ -532,9 +532,9 @@ func TestApiError_FromResponseMapsEveryStatusToItsException(t *testing.T) {
 		if body, ok := apiErr.ErrorBody().(map[string]any); !ok || body["k"] != "v" {
 			t.Errorf("status %d: expected the JSON body to be parsed, got %v", tc.status, apiErr.ErrorBody())
 		}
-		var root apierrors.{{errorPrefix}}Exception
+		var root apierrors.{{rootErrorClassName}}
 		if !errors.As(err, &root) {
-			t.Errorf("status %d: expected %T to satisfy {{errorPrefix}}Exception", tc.status, err)
+			t.Errorf("status %d: expected %T to satisfy {{rootErrorClassName}}", tc.status, err)
 		}
 	}
 }
@@ -545,35 +545,35 @@ func TestApiError_FromResponseMapsEveryStatusToItsException(t *testing.T) {
 func TestApiError_ThePackagesRootModuleReExportsEveryErrorTypeInTheErrorTree(t *testing.T) {
 	t.Parallel()
 	var (
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.ApiException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.ClientException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.BadRequestException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.UnauthorizedException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.ForbiddenException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.NotFoundException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.ConflictException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.UnprocessableEntityException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.TooManyRequestsException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.PaymentRequiredException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.MethodNotAllowedException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.RequestTimeoutException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.GoneException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.PayloadTooLargeException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.UnsupportedMediaTypeException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.LockedException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.NotImplementedException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.BadGatewayException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.ServiceUnavailableException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.GatewayTimeoutException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.ServerException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.InternalServerErrorException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.NetworkException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.NetworkTimeoutException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.StreamException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.ResponseTooLargeException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.SerializationException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.OAuth2ServerException)(nil)
-		_ {{packageName}}.{{errorPrefix}}Exception = (*{{packageName}}.OAuth2TokenException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.ApiException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.ClientException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.BadRequestException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.UnauthorizedException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.ForbiddenException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.NotFoundException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.ConflictException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.UnprocessableEntityException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.TooManyRequestsException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.PaymentRequiredException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.MethodNotAllowedException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.RequestTimeoutException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.GoneException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.PayloadTooLargeException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.UnsupportedMediaTypeException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.LockedException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.NotImplementedException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.BadGatewayException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.ServiceUnavailableException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.GatewayTimeoutException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.ServerException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.InternalServerErrorException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.NetworkException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.NetworkTimeoutException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.StreamException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.ResponseTooLargeException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.SerializationException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.OAuth2ServerException)(nil)
+		_ {{packageName}}.{{rootErrorClassName}} = (*{{packageName}}.OAuth2TokenException)(nil)
 	)
 	var notFound *{{packageName}}.NotFoundException
 	if !errors.As(apierrors.FromResponse(404, {{packageName}}.NewResponseHeaders(nil), ""), &notFound) {
@@ -593,13 +593,13 @@ func TestApiError_{{errorPrefix}}ATypedErrorIsAnAPIErrorAndTheBrandedRootOfTheSD
 	t.Parallel()
 	var err error = apierrors.NewApiException(500, "boom", "", {{packageName}}.NewResponseHeaders(nil), nil, nil)
 
-	if _, ok := err.(apierrors.{{errorPrefix}}Exception); !ok {
-		t.Errorf("expected *ApiException to satisfy {{errorPrefix}}Exception, got %T", err)
+	if _, ok := err.(apierrors.{{rootErrorClassName}}); !ok {
+		t.Errorf("expected *ApiException to satisfy {{rootErrorClassName}}, got %T", err)
 	}
 
-	var ze apierrors.{{errorPrefix}}Exception
+	var ze apierrors.{{rootErrorClassName}}
 	if !errors.As(err, &ze) {
-		t.Error("expected errors.As to match *ApiException against {{errorPrefix}}Exception")
+		t.Error("expected errors.As to match *ApiException against {{rootErrorClassName}}")
 	}
 
 	var apiErr *apierrors.ApiException
@@ -609,7 +609,7 @@ func TestApiError_{{errorPrefix}}ATypedErrorIsAnAPIErrorAndTheBrandedRootOfTheSD
 }
 
 // TestApiError_{{errorPrefix}}ATypedInternalServerErrorIsAnAPIErrorAServerErrorAndTheBrandedRoot confirms a typed 4xx/5xx error
-// is matchable as {{errorPrefix}}Exception and as the specific typed error through
+// is matchable as {{rootErrorClassName}} and as the specific typed error through
 // errors.As, and — because it embeds ApiException — promotes the ApiException getters.
 // This preserves how consumers currently narrow typed errors while adding the
 // branded root.
@@ -618,13 +618,13 @@ func TestApiError_{{errorPrefix}}ATypedInternalServerErrorIsAnAPIErrorAServerErr
 	t.Parallel()
 	err := apierrors.FromResponse(404, {{packageName}}.NewResponseHeaders(nil), `{"k":"v"}`)
 
-	if _, ok := err.(apierrors.{{errorPrefix}}Exception); !ok {
-		t.Errorf("expected typed error to satisfy {{errorPrefix}}Exception, got %T", err)
+	if _, ok := err.(apierrors.{{rootErrorClassName}}); !ok {
+		t.Errorf("expected typed error to satisfy {{rootErrorClassName}}, got %T", err)
 	}
 
-	var ze apierrors.{{errorPrefix}}Exception
+	var ze apierrors.{{rootErrorClassName}}
 	if !errors.As(err, &ze) {
-		t.Error("expected errors.As to match *NotFoundException against {{errorPrefix}}Exception")
+		t.Error("expected errors.As to match *NotFoundException against {{rootErrorClassName}}")
 	}
 
 	var notFound *apierrors.NotFoundException
@@ -641,7 +641,7 @@ func TestApiError_{{errorPrefix}}ATypedInternalServerErrorIsAnAPIErrorAServerErr
 }
 
 // TestApiError_TheOAuth2ErrorsAreRootedAtTheBrandedBaseNotAtApiError pins that the OAuth2 errors hang off the branded root alone:
-// they satisfy {{errorPrefix}}Exception but are not an *ApiException, so a caller that
+// they satisfy {{rootErrorClassName}} but are not an *ApiException, so a caller that
 // narrows on ApiException never mistakes a token failure for an HTTP status error.
 // bhv: errors045
 func TestApiError_TheOAuth2ErrorsAreRootedAtTheBrandedBaseNotAtApiError(t *testing.T) {
@@ -651,8 +651,8 @@ func TestApiError_TheOAuth2ErrorsAreRootedAtTheBrandedBaseNotAtApiError(t *testi
 		apierrors.NewOAuth2TokenException("no access_token"),
 	}
 	for _, err := range errs {
-		if _, ok := err.(apierrors.{{errorPrefix}}Exception); !ok {
-			t.Errorf("expected %T to satisfy {{errorPrefix}}Exception", err)
+		if _, ok := err.(apierrors.{{rootErrorClassName}}); !ok {
+			t.Errorf("expected %T to satisfy {{rootErrorClassName}}", err)
 		}
 		var apiErr *apierrors.ApiException
 		if errors.As(err, &apiErr) {
@@ -722,9 +722,9 @@ func TestApiError_ABadRequestErrorIsAClientErrorAnAPIErrorAndAnOpenAPIError(t *t
 	if !errors.As(err, &apiErr) {
 		t.Errorf("expected %T to match *ApiException", err)
 	}
-	var root apierrors.{{errorPrefix}}Exception
+	var root apierrors.{{rootErrorClassName}}
 	if !errors.As(err, &root) {
-		t.Errorf("expected %T to satisfy {{errorPrefix}}Exception", err)
+		t.Errorf("expected %T to satisfy {{rootErrorClassName}}", err)
 	}
 }
 
@@ -844,9 +844,9 @@ func TestApiError_{{errorPrefix}}SerializationExceptionIsAOpenAPIException(t *te
 	t.Parallel()
 	cause := errors.New("unexpected end of JSON input")
 	var err error = apierrors.NewSerializationException("failed to decode", cause)
-	var ze apierrors.{{errorPrefix}}Exception
+	var ze apierrors.{{rootErrorClassName}}
 	if !errors.As(err, &ze) {
-		t.Errorf("expected %T to satisfy {{errorPrefix}}Exception", err)
+		t.Errorf("expected %T to satisfy {{rootErrorClassName}}", err)
 	}
 	var viaMain *{{packageName}}.SerializationException
 	if !errors.As(err, &viaMain) {
@@ -1315,7 +1315,7 @@ func TestApiError_ATypedHTTPErrorIsCaughtByAHandlerForTheSDKRootErrorAndKeepsIts
 	t.Parallel()
 	var err error = apierrors.FromResponse(404, {{packageName}}.NewResponseHeaders(nil), "")
 
-	var root apierrors.{{errorPrefix}}Exception
+	var root apierrors.{{rootErrorClassName}}
 	if !errors.As(err, &root) {
 		t.Fatalf("expected the SDK root error type to catch %T", err)
 	}
@@ -1471,9 +1471,9 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 		if !errors.As(got, &apiErr) {
 			t.Error("expected errors.As to reach ApiException")
 		}
-		var root apierrors.{{errorPrefix}}Exception
+		var root apierrors.{{rootErrorClassName}}
 		if !errors.As(got, &root) {
-			t.Error("expected errors.As to reach the {{errorPrefix}}Exception root")
+			t.Error("expected errors.As to reach the {{rootErrorClassName}} root")
 		}
 	})
 {{/schemas}}

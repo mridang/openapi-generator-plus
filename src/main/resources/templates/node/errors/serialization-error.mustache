@@ -1,7 +1,7 @@
 {{>api_info}}
 
 import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
-import { {{errorPrefix}}Exception } from './{{errorPrefixKebab}}-exception{{importFileExtension}}';
+import { {{rootErrorClassName}} } from './{{errorPrefixKebab}}-exception{{importFileExtension}}';
 
 /** The response, and the request it answers, a {@link SerializationException} is about. */
 export interface SerializationErrorResponse {
@@ -14,10 +14,10 @@ export interface SerializationErrorResponse {
 
 /**
  * Exception raised when serialization or deserialization fails. Extends the
- * branded {@link {{errorPrefix}}Exception} root so it shares a common `instanceof
- * {{errorPrefix}}Exception` ancestor with the transport-level `ApiException` hierarchy.
+ * branded {@link {{rootErrorClassName}}} root so it shares a common `instanceof
+ * {{rootErrorClassName}}` ancestor with the transport-level `ApiException` hierarchy.
  */
-export class SerializationException extends {{errorPrefix}}Exception {
+export class SerializationException extends {{rootErrorClassName}} {
   public readonly cause?: Error;
 
   /** HTTP status code of the response whose body could not be decoded, or null when the error is not about a response. */

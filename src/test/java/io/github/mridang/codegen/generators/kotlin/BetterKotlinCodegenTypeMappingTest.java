@@ -141,46 +141,45 @@ class BetterKotlinCodegenTypeMappingTest {
     }
 
     private static final String ALL_OF_DISCRIMINATOR_SPEC =
-            String.join(
-                    "\n",
-                    "openapi: 3.0.3",
-                    "info: {title: t, version: '1'}",
-                    "paths:",
-                    "  /animal:",
-                    "    get:",
-                    "      operationId: getAnimal",
-                    "      responses:",
-                    "        '200':",
-                    "          description: ok",
-                    "          content:",
-                    "            application/json:",
-                    "              schema: {$ref: '#/components/schemas/Animal'}",
-                    "components:",
-                    "  schemas:",
-                    "    Animal:",
-                    "      type: object",
-                    "      required: [petType]",
-                    "      properties:",
-                    "        petType: {type: string}",
-                    "        name: {type: string}",
-                    "      discriminator:",
-                    "        propertyName: petType",
-                    "        mapping:",
-                    "          cat: '#/components/schemas/Cat'",
-                    "          dog: '#/components/schemas/Dog'",
-                    "    Cat:",
-                    "      allOf:",
-                    "        - $ref: '#/components/schemas/Animal'",
-                    "        - type: object",
-                    "          properties:",
-                    "            indoor: {type: boolean}",
-                    "    Dog:",
-                    "      allOf:",
-                    "        - $ref: '#/components/schemas/Animal'",
-                    "        - type: object",
-                    "          properties:",
-                    "            barkVolume: {type: integer, format: int32}",
-                    "");
+            """
+            openapi: 3.0.3
+            info: {title: t, version: '1'}
+            paths:
+              /animal:
+                get:
+                  operationId: getAnimal
+                  responses:
+                    '200':
+                      description: ok
+                      content:
+                        application/json:
+                          schema: {$ref: '#/components/schemas/Animal'}
+            components:
+              schemas:
+                Animal:
+                  type: object
+                  required: [petType]
+                  properties:
+                    petType: {type: string}
+                    name: {type: string}
+                  discriminator:
+                    propertyName: petType
+                    mapping:
+                      cat: '#/components/schemas/Cat'
+                      dog: '#/components/schemas/Dog'
+                Cat:
+                  allOf:
+                    - $ref: '#/components/schemas/Animal'
+                    - type: object
+                      properties:
+                        indoor: {type: boolean}
+                Dog:
+                  allOf:
+                    - $ref: '#/components/schemas/Animal'
+                    - type: object
+                      properties:
+                        barkVolume: {type: integer, format: int32}
+            """;
 
     private static String generated(Path out, String fileName) throws IOException {
         try (Stream<Path> files = Files.walk(out)) {

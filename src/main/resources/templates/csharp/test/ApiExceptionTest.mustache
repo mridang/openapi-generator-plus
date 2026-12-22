@@ -290,7 +290,7 @@ public class ApiExceptionTest
     {
         var ex = ApiException.FromResponse(status, ResponseHeaders.Empty, null);
 
-        Assert.IsAssignableFrom<{{errorPrefix}}Exception>(ex);
+        Assert.IsAssignableFrom<{{rootErrorClassName}}>(ex);
     }
 
     [Fact(DisplayName = "a typed error for a 4 xx or 5 xx status is found by its status class family check")]
@@ -496,7 +496,7 @@ public class ApiExceptionTest
         // branded root so one catch covers every SDK-originated failure.
         var ex = new ApiException(500, "boom");
 
-        Assert.IsAssignableFrom<{{errorPrefix}}Exception>(ex);
+        Assert.IsAssignableFrom<{{rootErrorClassName}}>(ex);
         Assert.IsAssignableFrom<Exception>(ex);
     }
 
@@ -504,12 +504,12 @@ public class ApiExceptionTest
     [Trait("bhv", "errors052")]
     public void ATypedClientErrorIsCaughtByABaseAPIErrorHandlerAndChainsToTheRoot()
     {
-        // BadRequest → ClientException → ApiException → {{errorPrefix}}Exception.
+        // BadRequest → ClientException → ApiException → {{rootErrorClassName}}.
         var ex = new BadRequestException("bad request");
 
         Assert.IsAssignableFrom<ClientException>(ex);
         Assert.IsAssignableFrom<ApiException>(ex);
-        Assert.IsAssignableFrom<{{errorPrefix}}Exception>(ex);
+        Assert.IsAssignableFrom<{{rootErrorClassName}}>(ex);
         Assert.IsAssignableFrom<Exception>(ex);
         Assert.Equal(400, ex.StatusCode);
     }
@@ -540,7 +540,7 @@ public class ApiExceptionTest
     {
         var ex = new SerializationException("nope");
 
-        Assert.IsAssignableFrom<{{errorPrefix}}Exception>(ex);
+        Assert.IsAssignableFrom<{{rootErrorClassName}}>(ex);
         Assert.IsAssignableFrom<Exception>(ex);
     }
 
@@ -604,7 +604,7 @@ public class ApiExceptionTest
 
     [Theory(DisplayName = "every error lives in the errors package and the package root exports it")]
     [Trait("bhv", "errors044")]
-    [InlineData(typeof({{errorPrefix}}Exception))]
+    [InlineData(typeof({{rootErrorClassName}}))]
     [InlineData(typeof(ApiException))]
     [InlineData(typeof(ClientException))]
     [InlineData(typeof(ServerException))]
@@ -637,7 +637,7 @@ public class ApiExceptionTest
     {
         Assert.Equal("{{packageName}}.Errors", error.Namespace);
         Assert.False(error.IsNested);
-        Assert.True(typeof({{errorPrefix}}Exception).IsAssignableFrom(error));
+        Assert.True(typeof({{rootErrorClassName}}).IsAssignableFrom(error));
     }
 
     [Fact(DisplayName = "each named error pins its own HTTP status code")]
@@ -837,7 +837,7 @@ public class ApiExceptionTest
 
         Assert.IsAssignableFrom<ClientException>(ex);
         Assert.IsAssignableFrom<ApiException>(ex);
-        Assert.IsAssignableFrom<{{errorPrefix}}Exception>(ex);
+        Assert.IsAssignableFrom<{{rootErrorClassName}}>(ex);
     }
 
     [Fact(DisplayName = "a 429 response becomes a too many requests error that is a client error")]
@@ -1087,9 +1087,9 @@ public class ApiExceptionTest
         var wrapped = new InvalidOperationException("outer", foreign);
 
         Assert.IsNotAssignableFrom<ApiException>(foreign);
-        Assert.IsNotAssignableFrom<{{errorPrefix}}Exception>(foreign);
+        Assert.IsNotAssignableFrom<{{rootErrorClassName}}>(foreign);
         Assert.IsNotAssignableFrom<ApiException>(wrapped);
-        Assert.IsNotAssignableFrom<{{errorPrefix}}Exception>(wrapped);
+        Assert.IsNotAssignableFrom<{{rootErrorClassName}}>(wrapped);
     }
 
     [Fact(DisplayName = "attaching request details keeps the first complete request and ignores later ones")]
@@ -1115,7 +1115,7 @@ public class ApiExceptionTest
         {
             throw new NotFoundException("missing");
         }
-        catch ({{errorPrefix}}Exception ex)
+        catch ({{rootErrorClassName}} ex)
         {
             caught = ex;
         }
@@ -1178,7 +1178,7 @@ public class ApiExceptionTest
         var cause = new ApiException(502, "upstream failed", null, "");
         var ex = new ServerException(502, "boom", cause);
 
-        Assert.IsAssignableFrom<{{errorPrefix}}Exception>(ex);
+        Assert.IsAssignableFrom<{{rootErrorClassName}}>(ex);
         Assert.Same(cause, ex.InnerException);
     }
     [Theory(DisplayName = "a 5 xx status with no specific class is a generic server error other statuses a generic error")]

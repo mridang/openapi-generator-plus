@@ -9,12 +9,12 @@ declare(strict_types=1);
 namespace {{invokerPackage}}\Test\Api;
 
 use {{invokerPackage}}\ResponseHeaders;
-use {{invokerPackage}}\Api\Options\GetInventoryOptions;
-use {{invokerPackage}}\Api\Options\GetOrderByTrackingIdOptions;
-use {{invokerPackage}}\Api\Options\GetMemoResponseHeaders;
-use {{invokerPackage}}\Api\Options\GetMemo404ResponseHeaders;
-use {{invokerPackage}}\Api\Options\GetMemoServerResponseHeaders;
-use {{invokerPackage}}\Api\StoreApi;
+use {{apiPackage}}\Options\GetInventoryOptions;
+use {{apiPackage}}\Options\GetOrderByTrackingIdOptions;
+use {{apiPackage}}\Options\GetMemoResponseHeaders;
+use {{apiPackage}}\Options\GetMemo404ResponseHeaders;
+use {{apiPackage}}\Options\GetMemoServerResponseHeaders;
+use {{apiPackage}}\StoreApi;
 use {{invokerPackage}}\ApiResult;
 use {{invokerPackage}}\Configuration;
 use {{invokerPackage}}\DefaultApiClient;
@@ -29,12 +29,12 @@ use {{invokerPackage}}\Errors\NotFoundException;
 use {{invokerPackage}}\Errors\BadGatewayException;
 use {{invokerPackage}}\Errors\SerializationException;
 use {{invokerPackage}}\Errors\ServerException;
-use {{invokerPackage}}\Models\Category;
-use {{invokerPackage}}\Models\Order;
-use {{invokerPackage}}\Models\OrderStatusEnum;
-use {{invokerPackage}}\Models\Reservation;
-use {{invokerPackage}}\Models\ReservationReceipt;
-use {{invokerPackage}}\Models\ReserveStockResponse;
+use {{modelPackage}}\Category;
+use {{modelPackage}}\Order;
+use {{modelPackage}}\OrderStatusEnum;
+use {{modelPackage}}\Reservation;
+use {{modelPackage}}\ReservationReceipt;
+use {{modelPackage}}\ReserveStockResponse;
 
 beforeEach(function (): void {
     $config = Configuration::builder()
@@ -381,11 +381,11 @@ test('each union variant has a typed constructor or factory and a typed accessor
 test('a content query parameter that cannot be serialized raises a serialization error sending nothing', function (): void {
     $client = new \{{invokerPackage}}\Test\CapturingApiClient();
     $api = new StoreApi(apiClient: $client, config: Configuration::builder()->baseUrl('http://localhost')->build());
-    $photo = new \{{invokerPackage}}\Models\PhotoMetadata(
-        location: new \{{invokerPackage}}\Models\PhotoMetadataLocation(lat: \NAN),
+    $photo = new \{{modelPackage}}\PhotoMetadata(
+        location: new \{{modelPackage}}\PhotoMetadataLocation(lat: \NAN),
     );
 
-    expect(fn () => $api->searchStore(new \{{invokerPackage}}\Api\Options\SearchStoreOptions(q: $photo)))
+    expect(fn () => $api->searchStore(new \{{apiPackage}}\Options\SearchStoreOptions(q: $photo)))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
     expect($client->capturedUrl)->toBe('');
 })->group('operations128');
@@ -450,8 +450,8 @@ test('content json query param is the object serializer output', function (): vo
     [$api, $captured] = newCapturingStoreApi();
 
     try {
-        $api->searchStore(new \{{invokerPackage}}\Api\Options\SearchStoreOptions(
-            q: new \{{invokerPackage}}\Models\PhotoMetadata(caption: "a/b<\u{00E9}"),
+        $api->searchStore(new \{{apiPackage}}\Options\SearchStoreOptions(
+            q: new \{{modelPackage}}\PhotoMetadata(caption: "a/b<\u{00E9}"),
         ));
     } catch (\Throwable) {
         /* The canned reply is not the operation's model; only the URL matters. */
@@ -464,7 +464,7 @@ test('search Store sends the content header X Filter as the Object Serializer JS
     [$api, $captured] = newCapturingStoreApi();
 
     try {
-        $api->searchStore(new \{{invokerPackage}}\Api\Options\SearchStoreOptions(
+        $api->searchStore(new \{{apiPackage}}\Options\SearchStoreOptions(
             xFilter: ['k' => 'a/b<'],
         ));
     } catch (\Throwable) {
@@ -478,10 +478,10 @@ test('test get by swatch sends the enum wire value in path query and header', fu
     [$api, $captured] = newCapturingStoreApi();
 
     $api->getBySwatch(
-        \{{invokerPackage}}\Models\Swatch::RED,
-        new \{{invokerPackage}}\Api\Options\GetBySwatchOptions(
-            querySwatch: \{{invokerPackage}}\Models\Swatch::GREEN,
-            preferredSwatch: \{{invokerPackage}}\Models\Swatch::BLUE,
+        \{{modelPackage}}\Swatch::RED,
+        new \{{apiPackage}}\Options\GetBySwatchOptions(
+            querySwatch: \{{modelPackage}}\Swatch::GREEN,
+            preferredSwatch: \{{modelPackage}}\Swatch::BLUE,
         )
     );
 
@@ -492,7 +492,7 @@ test('test get by swatch sends the enum wire value in path query and header', fu
 test('get By Swatch omits the optional query parameter and header when they are not set', function (): void {
     [$api, $captured] = newCapturingStoreApi();
 
-    $api->getBySwatch(\{{invokerPackage}}\Models\Swatch::BLUE);
+    $api->getBySwatch(\{{modelPackage}}\Swatch::BLUE);
 
     expect($captured->url)->toBe('http://localhost:9999/store/by-swatch/blue');
     expect($captured->headers)->not->toHaveKey('Preferred-Swatch');
@@ -529,7 +529,7 @@ test('create Account sends the write Only password and decodes the read Only id'
     [$api, $captured] = newCapturingStoreApi();
 
     try {
-        $api->createAccount(new \{{invokerPackage}}\Models\Account('ada', null, new \{{invokerPackage}}\{{secretTypeName}}('hunter2')));
+        $api->createAccount(new \{{modelPackage}}\Account('ada', null, new \{{invokerPackage}}\{{secretTypeName}}('hunter2')));
     } catch (\Throwable) {
         // The canned reply has no username, so decoding it may fail; only the request matters.
     }
@@ -546,7 +546,7 @@ test('create Account sends the write Only password and decodes the read Only id'
 test('get Swatch decodes a bare enum', function (): void {
     $api = newStoreApiForMock(200, 'application/json', '"red"');
 
-    expect($api->getSwatch())->toBe(\{{invokerPackage}}\Models\Swatch::RED);
+    expect($api->getSwatch())->toBe(\{{modelPackage}}\Swatch::RED);
 })->group('operations113');
 
 test('get Swatch Groups decodes enum leaves into Swatch', function (): void {
@@ -559,9 +559,9 @@ test('get Swatch Groups decodes enum leaves into Swatch', function (): void {
     $second = $groups->get(1);
     expect($first)->toBeInstanceOf(\Ds\Map::class);
     expect($second)->toBeInstanceOf(\Ds\Map::class);
-    expect($first->get('a'))->toBe(\{{invokerPackage}}\Models\Swatch::RED);
-    expect($first->get('b'))->toBe(\{{invokerPackage}}\Models\Swatch::BLUE);
-    expect($second->get('c'))->toBe(\{{invokerPackage}}\Models\Swatch::GREEN);
+    expect($first->get('a'))->toBe(\{{modelPackage}}\Swatch::RED);
+    expect($first->get('b'))->toBe(\{{modelPackage}}\Swatch::BLUE);
+    expect($second->get('c'))->toBe(\{{modelPackage}}\Swatch::GREEN);
 })->group('operations114');
 
 test('get Timestamp Groups decodes date time leaves into Date', function (): void {
@@ -588,9 +588,9 @@ test('get Department decodes the mutually recursive models', function (): void {
     $department = $api->getDepartment();
 
     expect($department->name)->toBe('Research');
-    expect($department->lead)->toBeInstanceOf(\{{invokerPackage}}\Models\Employee::class);
+    expect($department->lead)->toBeInstanceOf(\{{modelPackage}}\Employee::class);
     expect($department->lead?->name)->toBe('Ada');
-    expect($department->lead?->department)->toBeInstanceOf(\{{invokerPackage}}\Models\Department::class);
+    expect($department->lead?->department)->toBeInstanceOf(\{{modelPackage}}\Department::class);
     expect($department->lead?->department?->name)->toBe('Inner');
 })->group('operations108');
 
@@ -639,8 +639,8 @@ test('get Stock Item decodes the int enum and the nested arrays', function (): v
 
     $item = $api->getStockItem();
 
-    expect($item->priority)->toBe(\{{invokerPackage}}\Models\Priority::NUMBER_2);
-    expect($item->availability)->toBe(\{{invokerPackage}}\Models\Availability::ON_HOLD);
+    expect($item->priority)->toBe(\{{modelPackage}}\Priority::NUMBER_2);
+    expect($item->availability)->toBe(\{{modelPackage}}\Availability::ON_HOLD);
     expect($item->matrix?->toArray()[0]->toArray())->toBe([1, 2]);
     expect($item->matrix?->toArray()[1]->toArray())->toBe([3]);
 })->group('operations112');
@@ -780,7 +780,7 @@ function newMethodRecordingStoreApi(): array
 test('an operation under a path item with its own servers is sent to a server chosen from them', function (): void {
     [$api, $recorded] = newMethodRecordingStoreApi();
 
-    $memo = $api->getMemo('m1', new \{{invokerPackage}}\Api\GetMemoServerMemos());
+    $memo = $api->getMemo('m1', new \{{apiPackage}}\GetMemoServerMemos());
 
     expect($memo->memoId)->toBe('m1');
     expect($recorded->urls)->toHaveCount(1);
@@ -830,7 +830,7 @@ test('a 5XX response header is read into its declared type leaving an absent one
 test('a PATCH HEAD OPTIONS or TRACE operation is sent with its own HTTP method', function (): void {
     [$api, $recorded] = newMethodRecordingStoreApi();
 
-    $api->patchMemo('m1', new \{{invokerPackage}}\Models\Memo('m1'));
+    $api->patchMemo('m1', new \{{modelPackage}}\Memo('m1'));
     $api->headMemo('m1');
     $api->optionsMemo('m1');
     $api->traceMemo('m1');

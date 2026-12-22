@@ -16,7 +16,7 @@ import {{invokerPackage}}.ApiClient;
 import {{invokerPackage}}.ApiHttpResponse;
 import {{invokerPackage}}.Clock;
 import {{invokerPackage}}.DefaultApiClient;
-import {{invokerPackage}}.errors.{{errorPrefix}}Exception;
+import {{invokerPackage}}.errors.{{rootErrorClassName}};
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
@@ -854,7 +854,7 @@ class OAuth2TokenManagerTest {
                 OAuth2ServerException.class, () ->
                         manager.getAccessToken("https://auth.example.com/token", params));
         assertEquals(401, ex.getStatusCode());
-        assertInstanceOf({{errorPrefix}}Exception.class, ex);
+        assertInstanceOf({{rootErrorClassName}}.class, ex);
     }
 
     @Test
@@ -920,7 +920,7 @@ class OAuth2TokenManagerTest {
         // A 2xx response whose body omits access_token (e.g. only refresh_token)
         // must surface as the typed OAuth2TokenException, not silently cache an
         // empty/null token. The typed error extends the branded
-        // {{errorPrefix}}Exception root, so a single catch covers all SDK failures.
+        // {{rootErrorClassName}} root, so a single catch covers all SDK failures.
         OAuth2TokenManager manager = new OAuth2TokenManager();
         manager.setApiClient(fakeClient(200, "{\"refresh_token\":\"x\"}"));
 
@@ -930,7 +930,7 @@ class OAuth2TokenManagerTest {
         OAuth2TokenException ex = assertThrowsExactly(
                 OAuth2TokenException.class, () ->
                         manager.getAccessToken("https://auth.example.com/token", params));
-        assertInstanceOf({{errorPrefix}}Exception.class, ex);
+        assertInstanceOf({{rootErrorClassName}}.class, ex);
     }
 
     @Test

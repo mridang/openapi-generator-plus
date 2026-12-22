@@ -13,7 +13,7 @@ use std::fmt;
 /// client or access token is set).
 ///
 /// This is a programming error, not an API failure, so it is deliberately not
-/// part of the SDK error hierarchy rooted at `{{errorPrefix}}Exception`.
+/// part of the SDK error hierarchy rooted at `{{rootErrorClassName}}`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ConfigurationException {
     /// The proxy URL does not parse, is not http(s), or has no host. Holds the full

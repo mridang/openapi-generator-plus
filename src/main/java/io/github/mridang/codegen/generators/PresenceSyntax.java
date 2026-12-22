@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.regex.Matcher;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
@@ -109,7 +108,7 @@ public final class PresenceSyntax {
         final List<String> keys = nullable ? List.of(base + "Nullable", "nullable", base, "*") : List.of(base, "*");
         final List<String> chain = defaulted && !required
                 ? Stream.concat(Stream.of(nullable ? DEFAULTED_OPTIONAL_NULLABLE : DEFAULTED_OPTIONAL), keys.stream())
-                        .collect(Collectors.toList())
+                        .toList()
                 : keys;
         for (final String key : chain) {
             final String pattern = patterns.get(key);
@@ -117,7 +116,7 @@ public final class PresenceSyntax {
                 return pattern;
             }
         }
-        throw new IllegalStateException("The form " + form + " has no pattern for a " + chain.get(0) + " value");
+        throw new IllegalStateException("The form " + form + " has no pattern for a " + chain.getFirst() + " value");
     }
 
     private String fill(String pattern, boolean optionsOptional, Function<String, Object> values) {

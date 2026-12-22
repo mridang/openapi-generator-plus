@@ -34,7 +34,7 @@ public class NormalizePatternPropertiesRule extends SchemaWalkingRule {
             return;
         }
         final List<Schema> values = new ArrayList<>(patterns.values());
-        final Schema first = values.get(0);
+        final Schema first = values.getFirst();
         final boolean uniform = values.stream().allMatch(first::equals);
         Object declared = schema.getAdditionalProperties();
         if (declared instanceof Schema && ((Schema) declared).getBooleanSchemaValue() != null) {

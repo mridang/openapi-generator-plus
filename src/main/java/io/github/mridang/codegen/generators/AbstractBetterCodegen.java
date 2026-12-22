@@ -105,6 +105,7 @@ import org.openapitools.codegen.CodegenServer;
 import org.openapitools.codegen.CodegenServerVariable;
 import org.openapitools.codegen.CodegenType;
 import org.openapitools.codegen.DefaultCodegen;
+import org.openapitools.codegen.model.EnumVarMap;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
@@ -154,6 +155,7 @@ import io.github.mridang.codegen.generators.model.PropertyNames;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.model.TypeRef;
 import io.github.mridang.codegen.generators.model.TypeNode;
+import io.github.mridang.codegen.rules.KeepTitledSchemasApartRule;
 import io.github.mridang.codegen.rules.ApplyReferenceOverridesRule;
 import io.github.mridang.codegen.rules.ContentEncodingRule;
 import io.github.mridang.codegen.rules.DropInternalOperationsRule;
@@ -218,8 +220,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final CodegenProperty source =
                 property.isContainer && property.items != null ? property.items : property;
         final Object recorded = source.vendorExtensions.get("enumValueKind");
-        final Literal.Kind kind = recorded instanceof String
-                ? literalKind(EnumValueKind.valueOf((String) recorded), source.isLong)
+        final Literal.Kind kind = recorded instanceof String string
+                ? literalKind(EnumValueKind.valueOf(string), source.isLong)
                 : source.isInteger || source.isLong ? Literal.Kind.INT64 : Literal.Kind.STRING;
         return descriptor.enumClause(kind);
     }
@@ -945,6 +947,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put("errorPrefix", errorPrefix);
         additionalProperties.put("errorPrefixSnake", NamingConvention.SNAKE_CASE.apply(errorPrefix));
         additionalProperties.put("errorPrefixKebab", NamingConvention.KEBAB_CASE.apply(errorPrefix));
+        // The whole class name of the root error, so no template glues the prefix and the suffix itself.
+        additionalProperties.put("rootErrorClassName", rootErrorName(errorSuffix()));
 
         /* Every package manifest used to declare MIT as a literal, whatever the
            package was actually licensed under — Zitadel's Ruby SDK shipped a
@@ -1379,7 +1383,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     ? null
                     : server.getExtensions().get(OpenApi32ParserExtension.SERVER_NAME);
             serverMap.put("serverName",
-                    name instanceof String && !((String) name).isBlank() ? name : null);
+                    name instanceof String string && !string.isBlank() ? name : null);
 
             final boolean hasVariables =
                     Optional.ofNullable(server.getVariables())
@@ -1857,10 +1861,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * the inherited no-op.
      */
     protected void postWriteSchemeAuthenticator(SchemeAuthSpec spec, String writtenPath) {
-        if (!(this instanceof WithTypeSignatureSupport)) {
+        if (!(this instanceof WithTypeSignatureSupport ts)) {
             return;
         }
-        final WithTypeSignatureSupport ts = (WithTypeSignatureSupport) this;
         final String template = ts.getAuthenticatorSignatureTemplate();
         if (template.isEmpty()) {
             return;
@@ -2658,10 +2661,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return null;
         }
         final TypeNode node = operationTypes(decided).resolve(schema).node();
-        if (!(node instanceof TypeNode.Ref)) {
+        if (!(node instanceof TypeNode.Ref ref)) {
             return null;
         }
-        final DecidedModel model = decided.models().get(((TypeNode.Ref) node).target());
+        final DecidedModel model = decided.models().get(ref.target());
         return model == null ? null : model.typeName();
     }
 
@@ -3266,9 +3269,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     }
                     final Object bucket = model.vendorExtensions.get("additionalPropertiesValue");
                     if (!found
-                            && bucket instanceof CodegenProperty
-                            && ((CodegenProperty) bucket).dataType != null
-                            && ((CodegenProperty) bucket).dataType.contains(typeSubstring)) {
+                            && bucket instanceof CodegenProperty codegenProperty
+                            && codegenProperty.dataType != null
+                            && codegenProperty.dataType.contains(typeSubstring)) {
                         found = true;
                     }
                     if (found) {
@@ -4139,9 +4142,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static void liftChildren(
             final Map<String, Schema> schemas, final String owner, final Schema container, final String suffix) {
-        if (container instanceof ArraySchema && ((ArraySchema) container).getItems() != null) {
-            final Schema items = ((ArraySchema) container).getItems();
-            ((ArraySchema) container).setItems(liftChild(schemas, owner, items, suffix + "Item"));
+        if (container instanceof ArraySchema arraySchema && arraySchema.getItems() != null) {
+            final Schema items = arraySchema.getItems();
+            arraySchema.setItems(liftChild(schemas, owner, items, suffix + "Item"));
         } else if (container.getAdditionalProperties() instanceof Schema) {
             final Schema values = (Schema) container.getAdditionalProperties();
             container.setAdditionalProperties(liftChild(schemas, owner, values, suffix + "Value"));
@@ -4483,10 +4486,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     protected final boolean sameEnumMember(
             final CodegenProperty property, final String member, final String declared) {
         final Object recorded = property.vendorExtensions.get("enumValueKind");
-        if (!(recorded instanceof String)) {
+        if (!(recorded instanceof String string)) {
             return member.equals(declared);
         }
-        final EnumValueKind kind = EnumValueKind.valueOf((String) recorded);
+        final EnumValueKind kind = EnumValueKind.valueOf(string);
         if (kind == EnumValueKind.STRING) {
             return member.equals(declared);
         }
@@ -4593,9 +4596,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /**
      * What {@code DefaultCodegen#updateCodegenPropertyEnum} of openapi-generator 7.22.0 does, line for line,
-     * except for finding the component a property names. Upstream streams every schema of the document and
+     * except for finding the component a property names. That release streams every schema of the document and
      * asks {@link #toModelName} for each one until a class name equals the property's data type, for every
-     * enum property: a document of seven thousand schemas asks it hundreds of millions of times. The answer
+     * enum property: a document of seven thousand schemas asks it hundreds of millions of times. Release 7.28.0
+     * has an index of its own but also changes the default of a referenced enum, which is not taken (D304). The answer
      * is the first schema, in the document's order, whose class name is that data type, so it is looked up in
      * {@link #enumTargets}, built once.
      */
@@ -4617,7 +4621,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final Optional<Schema> referencedSchema = componentNamedAsClass(varDataType);
         final String dataType =
                 referencedSchema.isPresent() ? getTypeDeclaration(referencedSchema.get()) : varDataType;
-        final List<Map<String, Object>> enumVars = buildEnumVars(values, dataType);
+        final List<EnumVarMap> enumVars = buildEnumVars(values, dataType);
         postProcessEnumVars(enumVars);
 
         Map<String, Object> extensions =
@@ -4650,13 +4654,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings({"rawtypes", "ReferenceEquality"})
     private Optional<Schema> componentNamedAsClass(@Nullable final String className) {
         final Map<String, Schema> schemas = ModelUtils.getSchemas(openAPI);
-        if (!(schemas instanceof VersionedSchemas)) {
+        if (!(schemas instanceof VersionedSchemas counting)) {
             return schemas.entrySet().stream()
                     .filter(entry -> Objects.equals(className, toModelName(entry.getKey())))
                     .map(Map.Entry::getValue)
                     .findFirst();
         }
-        final VersionedSchemas counting = (VersionedSchemas) schemas;
         if (enumTargets == null || enumTargetsFrom != counting || enumTargetsVersion != counting.version()
                 || enumTargetsSize != counting.size()) {
             final Map<String, Schema> targets = new HashMap<>();
@@ -4793,6 +4796,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Leaves the import set alone. The import table holds templates ({@code {base}.SecretString})
+     * that the import planner resolves for the types a file really names, so a mapped type that
+     * upstream adds here would be printed unresolved, or twice.
+     */
+    @Override
+    protected void addImportMappedType(Set<String> imports, String dataType) {
+        // The import planner owns the mapped imports.
+    }
+
+    /**
      * Gives every constant of one enum a distinct name: a later constant
      * whose name equals an earlier one gets a {@code _2}, {@code _3}
      * suffix in declaration order ({@code 2}, {@code 3} for a name
@@ -4801,7 +4814,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * before the upstream pass so that pass finds nothing to rename.
      */
     @Override
-    protected void postProcessEnumVars(List<Map<String, Object>> enumVars) {
+    protected void postProcessEnumVars(List<EnumVarMap> enumVars) {
         EnumMembers.dedupe(enumVars, "name");
         EnumMembers.renameReserved(enumVars, reservedEnumMembers());
         super.postProcessEnumVars(enumVars);
@@ -4845,8 +4858,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * either key.
      */
     @Override
-    protected List<Map<String, Object>> buildEnumVars(List<Object> values, String dataType) {
-        final List<Map<String, Object>> enumVars = super.buildEnumVars(values, dataType);
+    protected List<EnumVarMap> buildEnumVars(List<Object> values, String dataType) {
+        final List<EnumVarMap> enumVars = super.buildEnumVars(values, dataType);
         int next = 0;
         for (int i = 0; i < values.size() && next < enumVars.size(); i++) {
             if (values.get(i) == null) {
@@ -4869,7 +4882,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     protected void updateEnumVarsWithExtensions(
-            List<Map<String, Object>> enumVars,
+            List<EnumVarMap> enumVars,
             Map<String, Object> vendorExtensions,
             String dataType) {
         if (vendorExtensions == null || vendorExtensions.isEmpty()) {
@@ -4921,7 +4934,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private String winningEnumKey(
             Map<String, Object> extensions,
             List<String> spellings,
-            List<Map<String, Object>> enumVars) {
+            List<EnumVarMap> enumVars) {
         String winner = null;
         for (final String spelling : spellings) {
             if (!extensions.containsKey(spelling)) {
@@ -4985,8 +4998,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (extension instanceof List) {
             final Object index = entry.get("specIndex");
             final List<?> list = (List<?>) extension;
-            if (index instanceof Integer && (Integer) index < list.size()) {
-                raw = list.get((Integer) index);
+            if (index instanceof Integer i && i < list.size()) {
+                raw = list.get(i);
             }
         } else if (extension instanceof Map) {
             final Object wire = entry.get("wire");
@@ -5003,7 +5016,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return ((String) raw).trim();
     }
 
-    private static String enumLabel(List<Map<String, Object>> enumVars) {
+    private static String enumLabel(List<EnumVarMap> enumVars) {
         final List<String> wires = new ArrayList<>();
         for (final Map<String, Object> entry : enumVars) {
             if (entry.get("wire") != null) {
@@ -5056,7 +5069,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final List<Object> values = new ArrayList<Object>(enumSchema.getEnum());
         @SuppressWarnings("unchecked")
         final Map<String, Object> extensions = (Map<String, Object>) enumSchema.getExtensions();
-        final List<Map<String, Object>> enumVars = buildEnumVars(values, datatype);
+        final List<EnumVarMap> enumVars = buildEnumVars(values, datatype);
         postProcessEnumVars(enumVars);
         updateEnumVarsWithExtensions(enumVars, extensions, datatype);
         for (final Map<String, Object> entry : enumVars) {
@@ -5546,6 +5559,26 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The word that ends the name of the method that returns the whole result of an operation, with its status
+     * code, headers and body. A language declares its own spelling, such as {@code _with_http_info}.
+     *
+     * @return the suffix of the HTTP-info method name
+     */
+    protected String httpInfoSuffix() {
+        return "WithHttpInfo";
+    }
+
+    /**
+     * The name the HTTP-info method of an operation is derived from.
+     *
+     * @param op the operation
+     * @return the method name of the operation
+     */
+    protected String httpInfoMethod(CodegenOperation op) {
+        return op.operationId;
+    }
+
+    /**
      * The name the language gives the stream method of an operation.
      *
      * @param stream the decided stream of the operation
@@ -5564,8 +5597,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** Whether a row of a success union decodes into a model itself, not into a container or a scalar. */
     protected static boolean isModelMember(Map<String, Object> row) {
-        final Object member = row.get("member");
-        return member instanceof SuccessResponses.Member && ((SuccessResponses.Member) member).isModel();
+        return row.get("member") instanceof SuccessResponses.Member member && member.isModel();
     }
 
     /**
@@ -5584,6 +5616,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("streamEventIsText", stream.eventIsText());
         d.put("hasStreamRequestBody", stream.requestBody());
         d.put("streamMethodName", streamMethodName(stream));
+        d.put("httpInfoName", CodeNames.httpInfoName(httpInfoMethod(op), httpInfoSuffix()));
         // A stream method of a mixed operation shares the operation id of its buffered method, so the private
         // members a template names after the id take this name instead.
         d.put("helperName", streamTwinPlains.containsKey(op) ? streamMethodName(stream) : op.operationId);
@@ -6818,7 +6851,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected static boolean isRequiredNullableQuery(CodegenParameter p) {
         final Object decided = p.vendorExtensions.get("decided");
-        return decided instanceof DecidedParameter && ((DecidedParameter) decided).queryRequiredNullable();
+        return decided instanceof DecidedParameter decidedParameter && decidedParameter.queryRequiredNullable();
     }
 
     /** Whether the document under generation declares OpenAPI 3.2. */
@@ -7480,6 +7513,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public void preprocessOpenAPI(OpenAPI openAPI) {
+        if (openAPI != null) {
+            KeepTitledSchemasApartRule.clear(openAPI, LOGGER);
+        }
         VersionedSchemas.install(openAPI);
         if (openAPI != null && openAPI.getComponents() != null
                 && openAPI.getComponents().getSchemas() != null) {
@@ -7862,8 +7898,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         String ref = p.get$ref();
         if (ref == null && p.getAllOf() != null && p.getAllOf().size() == 1) {
             final Object only = p.getAllOf().get(0);
-            if (only instanceof Schema) {
-                ref = ((Schema) only).get$ref();
+            if (only instanceof Schema<?> schema) {
+                ref = schema.get$ref();
             }
         }
         if (ref == null) {
@@ -7971,9 +8007,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (prop.allowableValues == null) {
             return null;
         }
-        final List<Map<String, Object>> members;
+        final List<EnumVarMap> members;
         if (prop.allowableValues.get("enumVars") instanceof List) {
-            members = (List<Map<String, Object>>) prop.allowableValues.get("enumVars");
+            members = (List<EnumVarMap>) prop.allowableValues.get("enumVars");
         } else if (prop.allowableValues.get("values") instanceof List) {
             /* A const is built with its values only: name its one member as enumMemberName would. */
             members = buildEnumVars((List<Object>) prop.allowableValues.get("values"), prop.dataType);
@@ -8678,8 +8714,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private static void putTagCarrier(
             final Tag tag, final String carrier, final String key, final Map<String, Object> operations) {
         final Object value = tag.getExtensions() == null ? null : tag.getExtensions().get(carrier);
-        if (value instanceof String && !((String) value).isBlank()) {
-            operations.put(key, SpecProse.unescape(((String) value).trim()));
+        if (value instanceof String string && !string.isBlank()) {
+            operations.put(key, SpecProse.unescape(string.trim()));
         }
     }
 
@@ -9279,8 +9315,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return out;
         }
         final Object type = part.vendorExtensions.get("partTypeOption");
-        if (type instanceof CodegenParameter) {
-            out.add((CodegenParameter) type);
+        if (type instanceof CodegenParameter codegenParameter) {
+            out.add(codegenParameter);
         }
         final Object headers = part.vendorExtensions.get("partHeaderOptions");
         if (headers instanceof List) {
@@ -9530,8 +9566,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * codegen implements that interface; otherwise a no-op.
      */
     protected void writeOptionsBarrelFiles(List<Map<String, String>> optionsFiles) {
-        if (this instanceof BarrelFileEmitter) {
-            ((BarrelFileEmitter) this).emitBarrelFiles(optionsFiles);
+        if (this instanceof BarrelFileEmitter barrelFileEmitter) {
+            barrelFileEmitter.emitBarrelFiles(optionsFiles);
         }
     }
 
@@ -9986,8 +10022,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** Moves a type-signature file to its target directory (Gap 27); any other file stays where it is. */
     private void moveSignature(final File file) {
-        if (this instanceof WithTypeSignatureSupport) {
-            final WithTypeSignatureSupport ts = (WithTypeSignatureSupport) this;
+        if (this instanceof WithTypeSignatureSupport ts) {
             if (file.getName().endsWith(ts.getSignatureFileExtension())) {
                 moveToSignatureDir(file, ts);
             }
@@ -10407,7 +10442,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (sharedResult != null && unchangedComponents(schemas)) {
             return sharedResult;
         }
-        final long stamp = schemas instanceof VersionedSchemas ? ((VersionedSchemas) schemas).version() : -1;
+        final long stamp =
+                schemas instanceof VersionedSchemas versionedSchemas
+                        ? versionedSchemas.version()
+                        : -1;
         final Map<String, Schema<?>> components = new LinkedHashMap<>();
         for (final Map.Entry<String, Schema> e : schemas.entrySet()) {
             components.put(e.getKey(), e.getValue());
@@ -10416,7 +10454,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         try {
             sharedResult = SharedModelGenerator.resolve(components, descriptor, pipelineInput());
             sharedComponents = components;
-            builtFrom = schemas instanceof VersionedSchemas ? (VersionedSchemas) schemas : null;
+            builtFrom =
+                    schemas instanceof VersionedSchemas versionedSchemas ? versionedSchemas : null;
             builtVersion = stamp;
         } finally {
             sharedBuilding = false;
@@ -10451,7 +10490,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @SuppressWarnings({"rawtypes", "ReferenceEquality"})
     private boolean unchangedComponents(final Map<String, Schema> schemas) {
-        final VersionedSchemas counting = schemas instanceof VersionedSchemas ? (VersionedSchemas) schemas : null;
+        final VersionedSchemas counting =
+                schemas instanceof VersionedSchemas versionedSchemas ? versionedSchemas : null;
         if (counting != null && counting == builtFrom && counting.version() == builtVersion
                 && schemas.size() == sharedComponents.size()) {
             return true;
@@ -10519,22 +10559,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     continue;
                 }
                 final Object view = model.vendorExtensions.get("decided");
-                if (view instanceof DecidedModel) {
+                if (view instanceof DecidedModel decidedModel) {
                     final List<DecidedModel.Field> required = new ArrayList<>();
                     for (final CodegenProperty prop : model.requiredVars) {
-                        final Object field = prop.vendorExtensions.get("decided");
-                        if (field instanceof DecidedModel.Field) {
-                            required.add((DecidedModel.Field) field);
+                        if (prop.vendorExtensions.get("decided") instanceof DecidedModel.Field field) {
+                            required.add(field);
                         }
                     }
-                    ((DecidedModel) view).note(model.isDeprecated, required);
+                    decidedModel.note(model.isDeprecated, required);
                 }
                 for (final List<CodegenProperty> properties : Arrays.asList(model.allVars, model.vars)) {
                     for (final CodegenProperty prop : properties) {
-                        final Object field = prop.vendorExtensions.get("decided");
-                        if (field instanceof DecidedModel.Field) {
-                            ((DecidedModel.Field) field)
-                                    .note(prop.deprecated, prop.isReadOnly, prop.isWriteOnly);
+                        if (prop.vendorExtensions.get("decided") instanceof DecidedModel.Field field) {
+                            field.note(prop.deprecated, prop.isReadOnly, prop.isWriteOnly);
                         }
                     }
                 }
@@ -11002,10 +11039,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
                 final Object view = model.vendorExtensions.get("decided");
-                if (!(view instanceof DecidedModel)) {
+                if (!(view instanceof DecidedModel decidedModel)) {
                     continue;
                 }
-                final ImportPlanner.Plan plan = planModelImports((DecidedModel) view);
+                final ImportPlanner.Plan plan = planModelImports(decidedModel);
                 model.vendorExtensions.put("importLines", plan.lines());
                 model.vendorExtensions.put("hasImportLines", !plan.lines().isEmpty());
                 model.vendorExtensions.put("libraryImportLines", plan.libraryLines());
@@ -11047,11 +11084,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected void applyWireLiteral(final @Nullable Object carrier, final String baseName) {
         final Map<String, Object> ext;
-        if (carrier instanceof CodegenProperty) {
-            final CodegenProperty property = (CodegenProperty) carrier;
+        if (carrier instanceof CodegenProperty property) {
             ext = property.vendorExtensions;
-        } else if (carrier instanceof CodegenParameter) {
-            final CodegenParameter parameter = (CodegenParameter) carrier;
+        } else if (carrier instanceof CodegenParameter parameter) {
             ext = parameter.vendorExtensions;
         } else {
             return;

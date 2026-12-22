@@ -101,9 +101,9 @@ public final class AmbiguousUnions {
 
     private static String joinNames(final List<String> names) {
         if (names.size() == 1) {
-            return names.get(0);
+            return names.getFirst();
         }
         return String.join(", ", names.subList(0, names.size() - 1))
-                + " and " + names.get(names.size() - 1);
+                + " and " + names.getLast();
     }
 }

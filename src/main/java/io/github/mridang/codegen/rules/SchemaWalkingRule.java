@@ -39,6 +39,9 @@ abstract class SchemaWalkingRule implements CustomNormalizationRule {
     /** Rewrites one schema in place; called once per schema, never for a {@code $ref}. */
     protected abstract void visit(Schema<?> schema, Logger logger);
 
+    /** Sees one {@code $ref} in place; called once per reference. The default leaves it alone. */
+    protected void visitReference(Schema<?> schema) {}
+
     @Override
     @SuppressWarnings("rawtypes")
     public final void apply(OpenAPI openAPI, Map<String, String> ruleConfig, Logger logger) {
@@ -127,7 +130,11 @@ abstract class SchemaWalkingRule implements CustomNormalizationRule {
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     private void walk(@Nullable Schema schema, Logger logger) {
-        if (schema == null || schema.get$ref() != null || !visited.add(schema)) {
+        if (schema == null || !visited.add(schema)) {
+            return;
+        }
+        if (schema.get$ref() != null) {
+            visitReference(schema);
             return;
         }
         visit(schema, logger);

@@ -99,7 +99,7 @@ public class CopyAnnotatedReferencesRule implements CustomNormalizationRule {
         if (schema.getAllOf() == null) {
             return schema.get$ref();
         }
-        return schema.getAllOf().size() == 1 ? ((Schema<?>) schema.getAllOf().get(0)).get$ref() : null;
+        return schema.getAllOf().size() == 1 ? ((Schema<?>) schema.getAllOf().getFirst()).get$ref() : null;
     }
 
     /** The component a chain of references ends at, or {@code null} when it leaves the document or loops. */

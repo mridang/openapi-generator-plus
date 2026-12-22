@@ -408,6 +408,11 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     @Override
+    protected String httpInfoSuffix() {
+        return "_with_http_info";
+    }
+
+    @Override
     public void processOpts() {
         super.processOpts();
 
@@ -692,9 +697,9 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
                 final Object view = model == null ? null : model.vendorExtensions.get("decided");
-                if (view instanceof DecidedModel) {
+                if (view instanceof DecidedModel decidedModel) {
                     decidedModels.add(model);
-                    names.add(((DecidedModel) view).typeName());
+                    names.add(decidedModel.typeName());
                 }
             }
         }
@@ -1146,7 +1151,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 Boolean.TRUE.equals(entry.get("deviceTest"))));
         entry.put("metadataUrlTests", io.github.mridang.codegen.generators.OptionalBlock.when(
                 Boolean.TRUE.equals(entry.get("metadataUrlTest"))));
-        entry.put("firstEnvName", credentials.isEmpty() ? "" : credentials.get(0).get("envName"));
+        entry.put("firstEnvName", credentials.isEmpty() ? "" : credentials.getFirst().get("envName"));
         if (spec.isPrimary()) {
             schemeEnvironmentEntries.add(entry);
         }
@@ -1175,23 +1180,11 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /** The constructor of one scheme authenticator, as the templates print it. */
-    private static final class SchemeConstructor {
-        private final String signature;
-        private final String rbsSignature;
-        private final List<String> superArgs;
-        private final List<String> resolutions;
-
-        private SchemeConstructor(
-                String signature,
-                String rbsSignature,
-                List<String> superArgs,
-                List<String> resolutions) {
-            this.signature = signature;
-            this.rbsSignature = rbsSignature;
-            this.superArgs = superArgs;
-            this.resolutions = resolutions;
-        }
-    }
+    private record SchemeConstructor(
+            String signature,
+            String rbsSignature,
+            List<String> superArgs,
+            List<String> resolutions) {}
 
     private SchemeConstructor schemeConstructor(
             SchemeAuthSpec spec, Map<String, String> envByParam) {
@@ -1620,27 +1613,42 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     protected ResponseHeaderDialect responseHeaderDialect() {
         /* A header of any other schema (a date, a uuid) is read as the string it is on the wire, so its
          * reader is typed String; a date-time is a Time. A number is read as the type its schema maps to. */
-        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.MARKED, (kind, declared) -> {
-                    switch (kind) {
-                        case STRING:
-                            return ResponseHeaderDialect.Value.of(
-                                    "String", ResponseHeaderDialect.Parser.NONE, kind.key());
-                        case DATE_TIME:
-                            return ResponseHeaderDialect.Value.of(
-                                    "Time", ResponseHeaderDialect.Parser.DATE_TIME, kind.key());
-                        case NUMBER:
-                            return "BigDecimal".equals(declared)
-                                    ? ResponseHeaderDialect.Value.of(
-                                            declared, ResponseHeaderDialect.Parser.DECIMAL, "decimal")
-                                    : ResponseHeaderDialect.Value.of(
-                                            declared, ResponseHeaderDialect.Parser.DOUBLE, "float");
-                        default:
-                            return ResponseHeaderDialect.Value.of(
-                                    declared, ResponseHeaderDialect.Parser.NONE, kind.key());
-                    }
-                })
+        return ResponseHeaderDialect.of(
+                        ResponseHeaderDialect.SetCookie.MARKED,
+                        (kind, declared) -> {
+                            return switch (kind) {
+                                case STRING ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "String",
+                                                ResponseHeaderDialect.Parser.NONE,
+                                                kind.key());
+                                case DATE_TIME ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "Time",
+                                                ResponseHeaderDialect.Parser.DATE_TIME,
+                                                kind.key());
+                                case NUMBER ->
+                                        "BigDecimal".equals(declared)
+                                                ? ResponseHeaderDialect.Value.of(
+                                                        declared,
+                                                        ResponseHeaderDialect.Parser.DECIMAL,
+                                                        "decimal")
+                                                : ResponseHeaderDialect.Value.of(
+                                                        declared,
+                                                        ResponseHeaderDialect.Parser.DOUBLE,
+                                                        "float");
+                                default ->
+                                        ResponseHeaderDialect.Value.of(
+                                                declared,
+                                                ResponseHeaderDialect.Parser.NONE,
+                                                kind.key());
+                            };
+                        })
                 .fields((item, list) -> list ? "Array<" + item + ">" : item)
-                .docTypes((item, list) -> io.github.mridang.codegen.generators.model.RbsSpelling.of(list ? "Array<" + item + ">" : item));
+                .docTypes(
+                        (item, list) ->
+                                io.github.mridang.codegen.generators.model.RbsSpelling.of(
+                                        list ? "Array<" + item + ">" : item));
     }
 
     @Override

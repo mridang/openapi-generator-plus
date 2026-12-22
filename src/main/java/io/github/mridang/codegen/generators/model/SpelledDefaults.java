@@ -36,7 +36,7 @@ public final class SpelledDefaults {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
                 final Object view = model.vendorExtensions.get("decided");
-                if (!(view instanceof DecidedModel)) {
+                if (!(view instanceof DecidedModel decidedModel)) {
                     continue;
                 }
                 final Map<String, String> spelled = new HashMap<>();
@@ -65,7 +65,7 @@ public final class SpelledDefaults {
                 }
                 final List<DecidedModel.Field> replaced = new ArrayList<>();
                 final Map<String, DecidedModel.Field> byWire = new HashMap<>();
-                for (final DecidedModel.Field field : ((DecidedModel) view).fields()) {
+                for (final DecidedModel.Field field : decidedModel.fields()) {
                     DecidedModel.Field next = field;
                     if (field.defaultText() == null && spelled.containsKey(field.wireName())
                             && !isObjectModelField(field)
@@ -85,7 +85,7 @@ public final class SpelledDefaults {
                     replaced.add(next);
                     byWire.putIfAbsent(next.wireName(), next);
                 }
-                model.vendorExtensions.put("decided", ((DecidedModel) view).withFields(replaced));
+                model.vendorExtensions.put("decided", decidedModel.withFields(replaced));
                 for (final List<CodegenProperty> props :
                         Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
                     if (props == null) {
