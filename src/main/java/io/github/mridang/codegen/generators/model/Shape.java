@@ -391,6 +391,11 @@ public final class Shape {
         return int64() || (item != null && item.holdsInt64());
     }
 
+    /** True for an integer of any width, and for a container at any depth whose innermost value is one. */
+    public boolean holdsInteger() {
+        return int32() || int64() || unformattedInteger() || (item != null && item.holdsInteger());
+    }
+
     @Override
     public String toString() {
         return "Shape(" + kind + "," + typeText + ")";

@@ -197,7 +197,7 @@ final class TransportOptions
 
     /**
      * Renders a proxy URL for an error message with any user:password
-     * userinfo replaced by `***@`, so a configuration error never carries
+     * userinfo replaced by `{{secretPlaceholder}}@`, so a configuration error never carries
      * credentials into logs or error trackers.
      */
     private static function redactProxyUserinfo(string $proxy): string

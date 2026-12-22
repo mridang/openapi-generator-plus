@@ -1328,7 +1328,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   # sent in a custom header (e.g. X-API-Key) is stripped on the hop too.
   @tag bhv: "redirects011"
   test "api key header stripped on cross origin redirect" do
-    api_key_header_names = ["X-API-Key", "X-Internal-Key", "X-Legacy-Key"]
+    api_key_header_names = ["X-API-Key", "X-Internal-Key", "X-Legacy'n&Key"]
     api_key_header = List.first(api_key_header_names)
 
     {target_url, _} = start_header_capture_server()
@@ -4531,6 +4531,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
         Enum.to_list(response.body)
       end
 
+    assert error.message == "The response body was silent for 300 ms"
     assert error.status_code == 0
 
     assert System.monotonic_time(:millisecond) - started < 5_000,

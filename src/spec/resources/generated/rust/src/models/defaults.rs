@@ -354,7 +354,8 @@ pub struct Defaults {
     #[serde(
         rename = "scale",
         default = "default_scale",
-        skip_serializing_if = "Option::is_none"
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::object_serializer::finite_float::deserialize"
     )]
     pub scale: Option<f32>,
     #[serde(

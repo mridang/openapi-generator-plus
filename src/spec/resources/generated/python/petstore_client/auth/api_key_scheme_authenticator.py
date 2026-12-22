@@ -34,4 +34,4 @@ class ApiKeySchemeAuthenticator(ApiKeyAuthenticator):
         api_key = resolve_credential(
             api_key, "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY", "api_key"
         )
-        super().__init__(host, "X-Legacy-Key", api_key, ApiKeyLocation.HEADER)
+        super().__init__(host, "X-Legacy'n&Key", api_key, ApiKeyLocation.HEADER)

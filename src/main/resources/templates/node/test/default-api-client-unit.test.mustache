@@ -5244,6 +5244,7 @@ describe('DefaultApiClient streaming', () => {
     const failure = await reader.read().catch((error: unknown) => error);
 
     expect(failure).toBeInstanceOf(NetworkTimeoutException);
+    expect((failure as NetworkTimeoutException).message).toBe('The response body was silent for 300 ms');
     expect((failure as NetworkTimeoutException).statusCode).toBe(0);
     expect(Date.now() - started).toBeLessThan(5000);
     expect(server.hits).toBe(1);

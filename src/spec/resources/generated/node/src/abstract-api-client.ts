@@ -56,7 +56,7 @@ export const SENSITIVE_HEADER_NAMES: ReadonlySet<string> = new Set<string>([
   "www-authenticate",
   "x-api-key",
   "x-internal-key",
-  "x-legacy-key",
+  "x-legacy'n&key",
 ]);
 
 /** What one read of a response body settles with: a chunk, or the end of the body. */
@@ -967,7 +967,7 @@ export abstract class AbstractApiClient implements ApiClient {
     }
     if (idle) {
       return new NetworkTimeoutException(
-        `No data arrived for ${ctx.idleTimeout} ms while reading the response body`,
+        `The response body was silent for ${ctx.idleTimeout} ms`,
         {
           cause: error,
           ...request,

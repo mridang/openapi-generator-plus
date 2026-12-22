@@ -214,7 +214,7 @@ A credential comes from the first of: the value you pass to the constructor, for
 | `userAuth` | `CLIENT_SECRET` | `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET` |
 | `userAuth` | `REDIRECT_URI` | `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI` |
 
-An authenticator you build without a scheme (`Client.with_token`, or `BearerAuthenticator`, `BasicAuthenticator` and `ApiKeyAuthenticator` on their own) reads `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN`, `SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME`, `SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD` or `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY`.
+An authenticator you build without a scheme (`Petstore.with_token`, or `BearerAuthenticator`, `BasicAuthenticator` and `ApiKeyAuthenticator` on their own) reads `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN`, `SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME`, `SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD` or `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY`.
 
 ### Credentials per security scheme
 
@@ -604,8 +604,10 @@ constraint predicates, so Ruby does not enforce them client-side. If you want
 fast-fail validation before the network round trip, plug in a JSON Schema
 validator.
 
-`uniqueItems` arrays are modelled as `Set`. A `Set` is sent in its own iteration
-order: the SDK does not sort it, so do not rely on the order of the values on the wire.
+A `uniqueItems` array is held in a `Set` and written in a defined order,
+whatever order its members were added in: strings in code point order and
+numbers in numeric order, so equal sets always give the same bytes. Do not
+rely on the order of any other kind of member.
 
 Constraint validation can be turned on with the `validate_constraints` configuration option, which is off by default. The SDK then checks every request body against the `minLength`, `maxLength`, `pattern`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`, `minItems`, `maxItems`, `minProperties` and `maxProperties` keywords of its schema and of the models it holds before the request is sent, and refuses a body that breaks one with an argument error such as `Invalid request body: label must be at least 2 characters long`. Responses are never checked, and a pattern the regular expression engine cannot compile is not enforced.
 

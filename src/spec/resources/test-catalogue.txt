@@ -554,7 +554,7 @@ serializationobject011 | A text that is not exactly an RFC 3339 date-time with a
 serializationobject012 | A prefixItems tuple (Pet.location) keeps its mixed items in order | multi
 serializationobject013 | A protobuf-JSON duration decodes, encodes back and keeps its sign
 serializationobject014 | A readOnly property is decoded
-serializationobject015 | A uniqueItems array of strings is written in sorted order, as misc111 settles for sets
+serializationobject015 | A uniqueItems array of strings is written in sorted order, as misc111 settles for sets, in a model too
 serializationobject016 | A uuid property is written lowercase and decoded from uppercase
 serializationobject017 | A writeOnly property is decoded
 serializationobject018 | A writeOnly property is serialized
@@ -633,7 +633,7 @@ serializationobject099 | Joins array with pipe for pipes
 serializationobject100 | Joins array with space for ssv
 serializationobject101 | Joins array with tab for tsv
 serializationobject102 | Malformed date-time throws SerializationException
-serializationobject103 | Malformed UUID string raises SerializationException on decode
+serializationobject103 | A malformed UUID string raises SerializationException on decode, and so does any form but 8-4-4-4-12 hexadecimal digits: braced, without hyphens, urn:uuid:, empty or padded
 serializationobject104 | Models named Error and Result nest and round trip
 serializationobject105 | Negative duration carries the sign
 serializationobject106 | Negative fractional duration
@@ -1314,7 +1314,7 @@ serialization008 | A content-typed parameter is JSON-encoded exactly once and th
 serialization009 | A value that cannot be serialized raises the serialization error before any request or partial output is produced.
 serialization010 | A body is sent with exactly the content type the caller declared, with no charset parameter added.
 serialization011 | Query parameters and model keys are written in the order the caller or schema gives them, never sorted.
-serialization012 | Keys of maps and additional properties are written in ascending order, so equal data always produces identical output.
+serialization012 | The keys of a map, of a map property of a model and of additional properties are written in ascending code point order whatever their number, so equal data always produces identical output.
 serialization013 | A set or array parameter in an unstyled, header or simple style is written as its items.
 serialization014 | A query parameter whose value is empty or unset produces no query entry at all: unset, null and an exploded empty array are left out, and an explicit empty string is not empty and is sent as key=.
 serialization015 | An object-valued path or query parameter is written with the prefix, separators and explode behaviour of its declared style.
@@ -1421,7 +1421,7 @@ serializationobject407 | An ipv4 or ipv6 value with a leading zero, a prefix len
 serializationobject408 | Every absolute URI of the shared corpus round-trips byte for byte through a format: uri field
 serializationobject409 | A format: hostname or email value is kept as given and never rejected
 serializationobject410 | A type: number field keeps all 25 digits of 12.345678901234567890123 from decode to encode and writes them as a bare JSON number in plain notation where the language has an exact decimal
-serializationobject411 | A type: string field with format decimal decodes a quoted number into the native decimal, writes it back as a JSON string, and rejects a bare JSON number
+serializationobject411 | A type: string field with format decimal decodes a quoted plain decimal (an optional minus sign, digits and an optional fraction) into the native decimal, writes it back as a JSON string, and rejects a bare JSON number and any other text such as 1e2, +1.5 or .5
 serializationobject412 | A type: number value the native decimal cannot hold fails with the SDK serialization error and is never rounded
 serializationobject413 | A format: decimal field, number- or string-shaped, is the language's exact decimal type and never a binary float
 serializationobject850 | A boolean, array or object property with a schema default that is absent from the payload decodes to that default, as a scalar one does
@@ -1653,7 +1653,7 @@ misc112 | Decoding an array that must be unique drops repeated elements, keeping
 misc113 | A model's string form shows the contents of its list, map and byte fields rather than their type names.
 misc114 | A success response is decoded by the decoder for the status code actually received.
 misc115 | Serializing a bare string value yields a quoted JSON string.
-misc116 | An int32 field accepts exactly the values from its minimum to its maximum and refuses overflow and fractional values.
+misc116 | An int32 field, and an additional property whose schema is int32, accepts exactly the values from its minimum to its maximum and refuses overflow and fractional values.
 misc117 | Serializing an absent value writes the JSON literal null.
 misc118 | When a payload carries a property name and a differently cased duplicate, the exact-case value is the one decoded.
 misc119 | Two object keys that differ only by an escape sequence are the same key, and the last value wins.
@@ -2237,7 +2237,7 @@ langjava035 | A property with a default keeps that default until it is set.
 langjava036 | The license name and URL in the project manifest come from the same license choice.
 langjava037 | Every dependency a generated test imports is declared in the project manifest.
 langjava038 | The README carries the shared sections in the shared order.
-langjava039 | The README's schema constraints section says what the server validates and that unique items are not sorted.
+langjava039 | The README's schema constraints section says what the server validates and the order in which a uniqueItems array is written.
 langjava040 | The README's retries section documents the retry option and does not say requests are never retried.
 langjava041 | The README says every operation takes an options object.
 langjava043 | Without per-call settings a call uses the plain send path with no overrides applied.
@@ -2395,7 +2395,7 @@ langnode040 | A request already running finishes after close
 langnode041 | Generated usage notes import every symbol from the published package
 langnode042 | Generated usage notes import only values the entry point exports
 langnode043 | Generated usage notes show error handling with real arguments
-langnode044 | The generated README documents schema constraints, uniqueItems order and cancellation
+langnode044 | The generated README documents schema constraints, the sorted order of a uniqueItems array and cancellation
 langnode045 | The generated README opens with a quick start that installs the package by name
 langnode046 | The generated README lists the features that are not generated
 langnode047 | The generated docs cancel through the per-call signal only
@@ -2914,9 +2914,9 @@ langruby064 | A value the caller sets is written in place of the schema default
 langruby065 | A present value for a nullable property is decoded as given
 langruby066 | An out-of-range duration string is refused
 langruby067 | Discovery failure with a given status raises the matching error class
-langruby068 | The README documents the schema constraints and uniqueItems ordering
+langruby068 | The README documents the schema constraints and the sorted order of a uniqueItems array
 langruby069 | The README makes no claim about how other SDKs handle a discriminator with no match
-langruby070 | The README lists unsupported features and states that uniqueItems order is unspecified
+langruby070 | The README lists unsupported features and states the order in which a uniqueItems array is written
 langruby071 | The README documents the retry option and does not say requests are never retried
 langruby072 | The README documents per-call options, error request context and design notes
 langruby074 | The README documents the credential per security scheme, closing the client and cookie
@@ -3027,7 +3027,7 @@ langgo082 | Object serializer looks like jsondocument.
 langgo083 | Object serializer date time returns iso8601 string.
 langgo084 | Readme lint note names only the linters the config runs.
 langgo085 | Readme lint command checks the generated sources.
-langgo086 | Readme schema constraints section says what go validates and that unique items are not sorted.
+langgo086 | The README's schema constraints section says what Go validates and the order in which a uniqueItems array is written.
 langgo087 | Readme cancellation section describes the context parameter.
 langgo088 | Readme configuration section documents the retries.
 langgo089 | Readme has the shared sections in the shared order.
@@ -3167,12 +3167,15 @@ serialization134 | A duration with a tenth fraction digit, or at the protobuf bo
 serialization850 | Every model, filled with random schema-valid values from a seeded faker (enum members, formats, bounds, oneOf and anyOf variants, nullable values and additional properties), encodes to JSON and decodes back to a value equal to the first decode
 serialization851 | A nullable property with a schema default that is null is written as an explicit null, so it reads back as null and not as its default
 serialization852 | A union value in a list and a union default serialise to the branch wire value: a default array of a union writes each element as its wire value, and a scalar union default writes its wire value exactly
+serialization870 | An integer outside the 64-bit range is refused on decode, in an int64 field, in an integer field with no format and in an array of integers
+serialization871 | A number written in a form JSON does not have, such as +1.5, .5, 5. or 007, is refused on decode
+serialization872 | A format: float number beyond the 32-bit range is refused on decode and never read as infinity
 enums012 | An enum value the spec does not list fails the decode with the serialization error, and the message names the enum and the value.
 streaming001 | A binary stream call delivers the bytes in order and returns before the body has ended
 streaming008 | A non-2xx streaming call raises the typed error with the status and the error body and never returns a stream
 streaming009 | A stream exposes the status and the lower-cased response headers
 streaming010 | The call timeout bounds only the wait for the response headers, not the body
-streaming011 | The idle timeout raises a network timeout error when the server stalls in the middle of the body
+streaming011 | The idle timeout raises a network timeout error with the message "The response body was silent for N ms" when the server stalls in the middle of the body
 streaming012 | A connection reset in the middle of the body raises a network error and is not retried
 streaming013 | A body shorter than its Content-Length raises a network error and is never a silent short success
 streaming014 | A streaming call retries a 503 before the headers and then streams the retried response
@@ -3180,7 +3183,7 @@ streaming015 | A streaming call never retries after the first body byte was deli
 streaming016 | A streaming call follows a redirect before the body and strips credentials across origins
 streaming017 | A streaming call sends the same User-Agent, request id, trace context and authentication headers as a buffered call
 streaming018 | A 401 on a streaming call authenticated by OAuth2 refreshes the token and replays once before the stream is returned
-streaming019 | Closing a stream twice is safe and aborts the connection
+streaming019 | Closing a stream twice is safe and aborts the connection, and a read after close is an error and never a clean end
 streaming020 | Cancelling the call aborts the stream and is never raised as a timeout
 streaming021 | Closing the client cancels the streams that are open, the next read of each raises the closed-client error, and new calls are refused
 streaming022 | The string form of a stream hides credentials, the query and the data

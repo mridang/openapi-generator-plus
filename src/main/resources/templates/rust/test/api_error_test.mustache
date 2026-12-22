@@ -1250,6 +1250,9 @@ fn the_skills_guide_documents_the_retries_in_its_configuration_section() {
     assert!(configuration.contains("### Retries"), "the Configuration section must document retries");
     assert!(configuration.contains("`max_retries`"), "the retries must name the max_retries setting");
     assert!(configuration.contains("`Retry-After`"), "the retries must name the Retry-After header");
+    for name in ["`offset`", "`page`", "`has_more`", "`next_url`"] {
+        assert!(skills.contains(name), "the skills guide names {name}");
+    }
 }
 
 #[test]

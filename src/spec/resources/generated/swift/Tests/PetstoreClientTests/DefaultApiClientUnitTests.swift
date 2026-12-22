@@ -1088,7 +1088,7 @@ import Testing
       lowered.contains("x-internal-key"),
       "spec apiKey header must be on the strip-list")
     #expect(
-      lowered.contains("x-legacy-key"),
+      lowered.contains("x-legacy'n&key"),
       "spec apiKey header must be on the strip-list")
   }
 
@@ -1457,6 +1457,7 @@ import Testing
     let error = await #expect(throws: NetworkTimeoutException.self) {
       _ = try await iterator.next()
     }
+    #expect(error?.message == "The response body was silent for 300 ms")
     #expect(error?.statusCode == 0)
     #expect(
       Date().timeIntervalSince(started) < 5,

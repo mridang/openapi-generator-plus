@@ -2955,7 +2955,7 @@ class TestGarbageCaCertPath:
     def test_garbage_pem_ca_cert_path_throws_argument_error_at_construction(
         self, tmp_path: Any
     ) -> None:
-        from {{packageName}}.errors import OpenAPIException
+        from {{packageName}}.errors import {{rootErrorClassName}}
 
         ca_file = tmp_path / "ca.pem"
         ca_file.write_text("this is not a certificate")
@@ -2965,7 +2965,7 @@ class TestGarbageCaCertPath:
             DefaultApiClient(transport)
 
         assert type(excinfo.value) is ValueError
-        assert not isinstance(excinfo.value, OpenAPIException)
+        assert not isinstance(excinfo.value, {{rootErrorClassName}})
         assert str(excinfo.value).startswith(
             f'failed to parse CA certificate from "{ca_file}": '
         )
@@ -3742,6 +3742,7 @@ class TestByteStreamTransport:
         started = time.monotonic()
         with pytest.raises(NetworkTimeoutException) as raised:
             await stream.read()
+        assert raised.value.message == 'The response body was silent for 300 ms'
         assert raised.value.status_code == 0
         assert time.monotonic() - started < 5, 'the stall ended by the idle timeout and not by the server'
         assert server.hits == 1, 'a stalled body is not retried'

@@ -51,10 +51,10 @@ class GoDocsViewTest {
   @Test
   void theExamplesUseTheFirstGroupAndItsFirstOperation() {
     final Map<String, Object> data = Map.of("apiInfo", Map.of("apis", List.of(
-        Map.of("baseName", "Pet", "operations", Map.of("classname", "PetApi", "operation", List.of("a", "b"))),
+        Map.of("baseName", "Pet", "operations", Map.of("classname", "PetApi", "apiInterfaceName", "PetApiInterface", "operation", List.of("a", "b"))),
         Map.of("baseName", "Store", "operations", Map.of("classname", "StoreApi", "operation", List.of("c"))))));
     assertThat(view(data).firstApis()).containsExactly(
-        Map.of("classname", "PetApi", "baseName", "Pet", "firstOperations", List.of("a")));
+        Map.of("classname", "PetApi", "apiInterfaceName", "PetApiInterface", "baseName", "Pet", "firstOperations", List.of("a")));
     assertThat(view(data).operations()).containsExactly("a", "b", "c");
     assertThat(view(Map.of()).firstApis()).isEmpty();
     assertThat(view(Map.of()).operations()).isEmpty();

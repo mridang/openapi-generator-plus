@@ -59,12 +59,12 @@ export abstract class {{serverTypeName}} {
 }
 {{#serverEnums}}
 
-export const {{serverTypeName}}{{typeName}} = {
+export const {{serverEnumTypeName}} = {
 {{#enumValues}}
   {{name}}: {{{literal}}},
 {{/enumValues}}
 } as const;
-export type {{serverTypeName}}{{typeName}} = (typeof {{serverTypeName}}{{typeName}})[keyof typeof {{serverTypeName}}{{typeName}}];
+export type {{serverEnumTypeName}} = (typeof {{serverEnumTypeName}})[keyof typeof {{serverEnumTypeName}}];
 {{/serverEnums}}
 {{#variants}}
 {{#descriptionLines}}
@@ -72,7 +72,7 @@ export type {{serverTypeName}}{{typeName}} = (typeof {{serverTypeName}}{{typeNam
  * {{{.}}}
  */
 {{/descriptionLines}}
-export class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
+export class {{serverVariantTypeName}} extends {{serverTypeName}} {
 {{#serverVariables}}
   readonly {{camelName}}: {{{variableType}}};
 {{/serverVariables}}
@@ -110,7 +110,7 @@ export class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
  * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
  * your own tests; the class has protected members, so a plain object cannot stand in for it.
  */
-export interface {{classname}}Interface {
+export interface {{apiInterfaceName}} {
 {{#operation}}
 {{#vendorExtensions.nodeView.streamOnlyBlocks}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
@@ -152,7 +152,7 @@ export interface {{classname}}Interface {
  * @see {@link {{{url}}}} {{{descriptionLine}}}
 {{/tagExternalDocLines}}
  */
-export class {{classname}} extends BaseApi implements {{classname}}Interface {
+export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
   constructor(
     apiClient?: ApiClient,
     config?: Configuration,

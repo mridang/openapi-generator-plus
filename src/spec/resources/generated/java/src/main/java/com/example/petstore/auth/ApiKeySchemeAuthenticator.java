@@ -47,7 +47,7 @@ public final class ApiKeySchemeAuthenticator extends BaseAuthenticator {
     this.delegate =
         new ApiKeyAuthenticator(
             host,
-            "X-Legacy-Key",
+            "X-Legacy'n&Key",
             resolveCredential(
                 apiKey, "apiKey", "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY", environment),
             ApiKeyLocation.HEADER);

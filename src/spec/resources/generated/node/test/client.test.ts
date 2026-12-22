@@ -1269,6 +1269,9 @@ describe("generated documentation", () => {
     expect(configuration).toContain(
       "`TransportOptions.builder().maxRetries(n)`",
     );
+    for (const name of ["`offset`", "`page`", "`has_more`", "`next_url`"]) {
+      expect(skills).toContain(name);
+    }
   });
 
   // bhv: readme001
@@ -1331,8 +1334,8 @@ describe("generated documentation", () => {
     expect(readme).toContain("### Schema constraints");
     expect(readme).toContain("validated by the server");
     expect(readme).toContain("pydantic");
-    expect(readme).toContain(
-      "`uniqueItems` arrays are sent in the natural order",
+    expect(readme).toMatch(
+      /A `uniqueItems` array is held in a `Set` [^.]*strings\s+in\s+code\s+point\s+order/,
     );
     expect(readme).toContain("### Cancellation");
     expect(readme).toContain("RequestOptions");

@@ -953,7 +953,7 @@ abstract class AbstractApiClient
         'www-authenticate',
         'x-api-key',
         'x-internal-key',
-        'x-legacy-key',
+        'x-legacy\'n&key',
       };
       var hops = 0;
       var currentMethod = method;
@@ -1944,7 +1944,9 @@ class _OpenBody {
       if (_ended) return;
       unawaited(_subscription.cancel());
       _controller.addError(
-        _failure(TimeoutException('Response body idle for $millis ms')),
+        _failure(
+          TimeoutException('The response body was silent for $millis ms'),
+        ),
       );
       unawaited(_controller.close());
       _end();

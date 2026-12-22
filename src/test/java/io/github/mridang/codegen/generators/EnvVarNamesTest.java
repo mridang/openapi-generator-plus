@@ -87,4 +87,14 @@ class EnvVarNamesTest {
     assertEquals("CLIENT_SECRET", out.get(1).get("fieldSnake"));
     assertEquals("PET_CLIENT_SECRET", out.get(1).get("envName"));
   }
+
+  @Test
+  @DisplayName("an authenticator without a scheme reads a variable of the prefix and the field")
+  void aCredentialWithoutASchemeIsNamedByItsField() {
+    assertEquals("PET_CLIENT_ID", EnvVarNames.variable("PET", "CLIENT_ID"));
+    assertEquals(
+        List.of("API_KEY", "CLIENT_ID", "CLIENT_SECRET", "PASSWORD", "REDIRECT_URI", "USERNAME"),
+        EnvVarNames.CREDENTIAL_KEYS.values().stream().sorted().collect(Collectors.toList()));
+    assertEquals(EnvVarNames.CREDENTIAL_KEYS.size(), EnvVarNames.CREDENTIAL_KEYS.values().stream().distinct().count());
+  }
 }

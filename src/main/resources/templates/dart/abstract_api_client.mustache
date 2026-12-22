@@ -1728,7 +1728,7 @@ class _OpenBody {
       if (_ended) return;
       unawaited(_subscription.cancel());
       _controller.addError(_failure(TimeoutException(
-          'Response body idle for $millis ms')));
+          'The response body was silent for $millis ms')));
       unawaited(_controller.close());
       _end();
     });

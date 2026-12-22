@@ -71,7 +71,7 @@ class Reading {
       json['inlineLevel'] = inlineLevel!.toJson();
     }
     if (nothing != null) {
-      json['nothing'] = nothing;
+      json['nothing'] = wireValue(nothing);
     }
     return json;
   }

@@ -47,7 +47,7 @@ public final class PresenceSyntax {
      * @return this syntax
      */
     public PresenceSyntax form(String form, String presence, String pattern) {
-        forms.computeIfAbsent(form, key -> new HashMap<>()).put(presence, pattern);
+        forms.computeIfAbsent(form, key -> new HashMap<>()).put(presence, OptionalBlock.oneLine(form, pattern));
         return this;
     }
 

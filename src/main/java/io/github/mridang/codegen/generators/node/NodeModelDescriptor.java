@@ -73,7 +73,9 @@ public final class NodeModelDescriptor {
         }
         if (s.int64()) {
             uses.add("Transform decodeInt64Field");
-        } else if (s.holdsInt64()) {
+        } else if (s.int32() || s.unformattedInteger()) {
+            uses.add("Transform decodeIntegerField");
+        } else if (s.holdsInteger()) {
             // The decoder of a container is deserializeArray or deserializeMap, at every depth.
             uses.add("Transform decodeWithSource ObjectSerializer");
         }
@@ -355,6 +357,7 @@ public final class NodeModelDescriptor {
             .importFor("ObjectSerializer", "../object-serializer.js#ObjectSerializer")
             .importFor("decodeBase64", "../object-serializer.js#decodeBase64")
             .importFor("decodeInt64Field", "../object-serializer.js#decodeInt64Field")
+            .importFor("decodeIntegerField", "../object-serializer.js#decodeIntegerField")
             .importFor("decodePlainNumber", "../object-serializer.js#decodePlainNumber")
             .importFor("decodePlainNumberArray", "../object-serializer.js#decodePlainNumberArray")
             .importFor("decodeStringDecimal", "../object-serializer.js#decodeStringDecimal")
@@ -404,6 +407,6 @@ public final class NodeModelDescriptor {
                 .rule("decode", "asIs", "(x: unknown) => x as %{type}")
                 .rule("decode", "object", "%{ref}")
                 .rule("decode", "union", "%{ref}")
-                .rule("decode", "", "\n");
+                .rule("decode", "", "");
     }
 }

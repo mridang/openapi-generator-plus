@@ -74,7 +74,7 @@ end
 {{/variants}}
 {{/serverTypeDefs}}
 
-defmodule {{moduleName}}.Api.{{classname}}Behaviour do
+defmodule {{moduleName}}.Api.{{apiInterfaceName}} do
   @moduledoc """
   The contract of `{{moduleName}}.Api.{{classname}}`: every operation of the {{baseName}} API group
   with its bang and `_with_http_info` forms, at the full arity (the lower arities come from the
@@ -130,7 +130,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{/elixirTagDocs}}
   """
 
-  @behaviour {{moduleName}}.Api.{{classname}}Behaviour
+  @behaviour {{moduleName}}.Api.{{apiInterfaceName}}
 
   @type t :: %__MODULE__{
           api_client: term(),

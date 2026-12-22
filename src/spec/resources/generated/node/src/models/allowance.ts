@@ -14,7 +14,9 @@ import { Expose, Transform, Type } from "class-transformer";
 import { Decimal } from "../brand.js";
 import {
   ObjectSerializer,
+  decodeIntegerField,
   decodePlainNumber,
+  decodeWithSource,
   reattachAdditionalProperties,
 } from "../object-serializer.js";
 
@@ -84,6 +86,10 @@ export class Allowance {
   /** @minimum 1 */
   /** @maximum 10 */
   @Expose({ name: "count" })
+  /* JSON.parse turns 1.0 and 1e2 into whole numbers: decode reads the source text, so only plain digits are an integer. */
+  @Transform(({ obj }) => decodeIntegerField(obj, "count"), {
+    toClassOnly: true,
+  })
   readonly count?: number;
   /** @minimum 0 */
   /** @maximum 1 */
@@ -99,6 +105,10 @@ export class Allowance {
   readonly confirmed?: AllowanceConfirmedEnum = AllowanceConfirmedEnum.True;
   /** @multipleOf 5 */
   @Expose({ name: "step" })
+  /* JSON.parse turns 1.0 and 1e2 into whole numbers: decode reads the source text, so only plain digits are an integer. */
+  @Transform(({ obj }) => decodeIntegerField(obj, "step"), {
+    toClassOnly: true,
+  })
   readonly step?: number;
   /** @maximum 100 */
   /** @multipleOf 0.01 */
@@ -114,6 +124,16 @@ export class Allowance {
   /** @minItems 1 */
   /** @maxItems 2 */
   @Expose({ name: "limits" })
+  /* An array, set or map of integers: each element is read from its exact digits. */
+  @Transform(
+    ({ obj }) =>
+      decodeWithSource(obj, "limits", (x: unknown) =>
+        ObjectSerializer.deserializeMap(x, (x: unknown) =>
+          ObjectSerializer.deserializeLeaf<number>(x, "int32"),
+        ),
+      ),
+    { toClassOnly: true },
+  )
   readonly limits?: { [key: string]: number };
   @Expose({ name: "tier" })
   @Type(() => AllowanceTier)

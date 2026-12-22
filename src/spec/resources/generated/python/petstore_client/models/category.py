@@ -11,9 +11,9 @@ from __future__ import annotations
 
 from typing import Optional
 
-from pydantic import ConfigDict, Field, StrictInt, StrictStr
+from pydantic import ConfigDict, Field, StrictStr
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, Int64, hash_model
 
 
 class Category(ApiModel):
@@ -22,7 +22,7 @@ class Category(ApiModel):
     """
 
     # Example: 1
-    id: Optional[StrictInt] = Field(default=None, alias="id")
+    id: Optional[Int64] = Field(default=None, alias="id")
     # Example: 'Dogs'
     # Small breed
     # Toy or small breed dogs
@@ -30,6 +30,9 @@ class Category(ApiModel):
     # Large breed
     # Working or guard breed dogs
     # >>> GreatDane
+    # Any breed, as in */*
+    #
+    # >>> */*
     name: Optional[StrictStr] = Field(default=None, alias="name")
     annotation: Optional[object] = Field(
         default=None,
@@ -38,7 +41,7 @@ class Category(ApiModel):
     )
     type: Optional[StrictStr] = Field(default="standard", alias="type")
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.

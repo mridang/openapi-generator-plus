@@ -191,6 +191,11 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(
     FindPetsByStatusOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/findByStatus';
 
     final queryParams = <String, Object?>{};
@@ -267,13 +272,12 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       accepts: ['application/json'],
       contentType: 'application/json',
       returnType: 'List<Pet>',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) => deserializeList(body, Pet.fromJson) as List<Pet>,
     );
   }
@@ -420,6 +424,11 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     BodySource body,
     UploadAdoptionContractOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/adoptions/{adoptionId}/contract';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -462,7 +471,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       contentType: 'application/octet-stream',
       returnType: '',
       rawBody: true,
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,

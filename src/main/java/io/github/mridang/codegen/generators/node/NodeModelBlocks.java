@@ -278,7 +278,7 @@ final class NodeModelBlocks {
         view.put("parentNames", OptionalBlock.of(OptionalBlock.isSet(decided.parent()) ? decided.parent() : null));
         view.put("extendsClause", extendsClause(decided.parent()));
         view.put("openBlocks", when(decided.openProperties()));
-        view.put("equalityScope", equalityScope(decided.openProperties()));
+        view.put("openKeyScopes", OptionalBlock.when(decided.openProperties()));
         view.put("closedOverBlocks", when(!decided.openProperties()));
         view.put("closedBlocks", when(decided.closed()));
         final Shape additional = decided.additionalShape();
@@ -431,16 +431,6 @@ final class NodeModelBlocks {
     }
 
     /**
-     * The words the value-equality comment adds when the model keeps its open keys.
-     *
-     * @param open whether the model keeps additional properties
-     * @return the words, or empty for a closed model
-     */
-    static String equalityScope(boolean open) {
-        return open ? " (including the\n   * additionalProperties index keys)" : "";
-    }
-
-    /**
      * The extends clause of a model with a parent, written after the model's name.
      *
      * @param parent the parent model's name, or null when the model has none
@@ -466,7 +456,8 @@ final class NodeModelBlocks {
                 ? List.of(Map.of("decimalItemArguments", decimalArguments(item.nullable()))) : List.of());
         row.put("decimalStringBlocks", when(shape != null && shape.decimalString()));
         row.put("int64Blocks", when(shape != null && shape.int64()));
-        row.put("int64Decoders", OptionalBlock.of(shape != null && shape.holdsInt64() && !shape.int64()
+        row.put("integerBlocks", when(shape != null && (shape.int32() || shape.unformattedInteger())));
+        row.put("integerDecoders", OptionalBlock.of(shape != null && shape.holdsInteger() && (shape.list() || shape.map())
                 ? text(shape.coded().get("decode")) : null));
         row.put("timeBlocks", when(shape != null && shape.time()));
         row.put("durationBlocks", when(shape != null && shape.duration()));

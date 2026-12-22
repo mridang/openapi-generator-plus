@@ -343,7 +343,7 @@ private val CREDENTIAL_HEADER_NAMES: Set<String> =
     )
 
 /**
- * The headers by name, one entry per name, with every credential-bearing value replaced by `***`.
+ * The headers by name, one entry per name, with every credential-bearing value replaced by `{{secretPlaceholder}}`.
  * A repeated header keeps every one of its values, and a `Set-Cookie` header is masked whatever its lines.
  */
 private fun maskCredentialHeaders(headers: ResponseHeaders): Map<String, List<String>> =

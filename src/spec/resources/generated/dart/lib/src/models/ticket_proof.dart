@@ -53,7 +53,7 @@ class TicketProof {
   Object? toJson() {
     final v = _value;
     if (v == null) return null;
-    if (v is Map) return v;
+    if (v is Map) return wireValue(v);
     try {
       return (v as dynamic).toJson();
     } catch (_) {

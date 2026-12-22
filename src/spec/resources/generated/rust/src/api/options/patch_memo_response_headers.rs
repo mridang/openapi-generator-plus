@@ -10,6 +10,10 @@ pub struct PatchMemoResponseHeaders {
     /// A line that closes */ early, and one that holds """ triple quotes.
     x_revision: Option<i32>,
     /// The labels of the memo
+    /// Example:
+    /// ```json
+    /// ["C:\\users\\Nina","*/*"]
+    /// ```
     x_labels: Option<Vec<String>>,
     /// Whether the memo is archived
     /// Example:
@@ -79,6 +83,10 @@ impl PatchMemoResponseHeaders {
     }
 
     /// The labels of the memo
+    /// Example:
+    /// ```json
+    /// ["C:\\users\\Nina","*/*"]
+    /// ```
     pub fn x_labels(&self) -> Option<&[String]> {
         self.x_labels.as_deref()
     }

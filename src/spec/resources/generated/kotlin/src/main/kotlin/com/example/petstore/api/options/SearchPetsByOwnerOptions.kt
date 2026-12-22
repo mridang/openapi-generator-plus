@@ -6,11 +6,20 @@ import com.example.petstore.models.Tag
  * Options for the searchPetsByOwner operation.
  */
 class SearchPetsByOwnerOptions(
-    /** The owner of the pets to search for; a manager is written `"the boss"` in the records. */
+    /**
+     * The owner of the pets to search for; a manager is written `"the boss"` in the records.
+     * Example — Example: `Ada`
+     */
     val owner: String,
-    /** Tags the pets must carry. */
+    /**
+     * Tags the pets must carry.
+     * Example — Example: `\["red","blue"\]`
+     */
     val tags: List<String>? = null,
-    /** Pet ids to match. */
+    /**
+     * Pet ids to match.
+     * Example — Example: `\[1,2,3\]`
+     */
     val ids: List<Long>? = null,
     /** Tag objects the pets must match. */
     val owners: List<Tag>? = null,

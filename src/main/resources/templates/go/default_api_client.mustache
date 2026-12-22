@@ -229,7 +229,7 @@ func redactURL(u *url.URL) string {
 }
 
 // redactedTransportMessage is err's text with the query of a *url.Error's URL
-// replaced by "***". The original error stays reachable as the cause.
+// replaced by "{{secretPlaceholder}}". The original error stays reachable as the cause.
 func redactedTransportMessage(err error) string {
 	var urlErr *url.Error
 	if !errors.As(err, &urlErr) {
@@ -853,7 +853,7 @@ func (s *streamBody) classify(err error) error {
 		return io.ErrClosedPipe
 	case s.idleFired.Load():
 		return errors_pkg.NewNetworkTimeoutException(
-			fmt.Sprintf("the response body stayed silent for longer than the idle timeout of %s", s.idle), context.DeadlineExceeded)
+			fmt.Sprintf("the response body was silent for %d ms", s.idle.Milliseconds()), context.DeadlineExceeded)
 	case errors.Is(s.callCtx.Err(), context.Canceled):
 		return s.client.cancellationError()
 	case errors.Is(s.callCtx.Err(), context.DeadlineExceeded):

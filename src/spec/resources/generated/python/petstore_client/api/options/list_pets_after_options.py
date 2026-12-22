@@ -10,7 +10,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pydantic import StrictInt, StrictStr
+from petstore_client._types import Int32
+from pydantic import StrictStr
 from typing import Mapping, Optional
 from petstore_client.transport_options import _validated_call_headers
 
@@ -37,7 +38,7 @@ class ListPetsAfterOptions:
     """
 
     starting_after: Optional[StrictStr] = None
-    limit: Optional[StrictInt] = None
+    limit: Optional[Int32] = None
     timeout: Optional[int] = None
     headers: Optional[Mapping[str, str]] = None
     max_retries: Optional[int] = None

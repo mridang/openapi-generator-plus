@@ -1927,7 +1927,7 @@ describe 'DefaultApiClientUnit' do
     end
     _(names).must_include 'x-api-key'
     _(names).must_include 'x-internal-key'
-    _(names).must_include 'x-legacy-key'
+    _(names).must_include 'x-legacy\'n&key'
   end
 
   # bhv: redirects012
@@ -1986,14 +1986,14 @@ describe 'DefaultApiClientUnit' do
     headers = {
       'X-API-Key' => 'secret-api-key-value',
       'X-Internal-Key' => 'secret-api-key-value',
-      'X-Legacy-Key' => 'secret-api-key-value'
+      'X-Legacy\'n&Key' => 'secret-api-key-value'
     }
     client.send_request(:GET, 'http://localhost/start', headers, nil)
     _(captured_followup_headers).wont_be_nil
     lc = captured_followup_headers.transform_keys(&:downcase)
     _(lc.key?('x-api-key')).must_equal false
     _(lc.key?('x-internal-key')).must_equal false
-    _(lc.key?('x-legacy-key')).must_equal false
+    _(lc.key?('x-legacy\'n&key')).must_equal false
   end
 
   # ── Bucket T4: explicit CA cert that cannot be read fails fast ──
@@ -4253,6 +4253,7 @@ describe 'DefaultApiClientUnit' do
     _(response.body.read(2)).must_equal 'ab'
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     error = assert_raises(Petstore::Client::Errors::NetworkTimeoutException) { response.body.read(1) }
+    _(error.message.lines.first.chomp).must_equal 'The response body was silent for 300 ms'
     _(error.status_code).must_equal 0
     _(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).must_be :<, 5
     _(server.hits).must_equal 1

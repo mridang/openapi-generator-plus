@@ -396,6 +396,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             // client's own jest config and need no container harness — the
             // generator's jest.config / global-setup / global-teardown / setup
             // (which spin up the chasm/squid containers) stay golden-only.
+            filePlan.add("test/fake-clock.mustache", "test", "fake-clock.ts");
             filePlan.add(
                             "test/value-serializer.test.mustache",
                             "test",
@@ -473,7 +474,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             filePlan.add("test/global-setup.ts", "test", "global-setup.ts");
             filePlan.add("test/global-teardown.ts", "test", "global-teardown.ts");
             filePlan.add("test/setup.ts", "test", "setup.ts");
-            filePlan.add("test/fake-clock.mustache", "test", "fake-clock.ts");
             filePlan.add(
                             "test/api/pet-api.test.mustache",
                             Path.of("test", "api").toString(),
@@ -1452,8 +1452,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      * recognised before a model, so neither is mistaken for a model class.
      */
     static String elementArgument(CodegenProperty element) {
-        // Every element ends with a line break, which the formatter of the generated SDK removes.
-        return elementFunction(element) + "\n";
+        return elementFunction(element);
     }
 
     private static String elementFunction(CodegenProperty element) {

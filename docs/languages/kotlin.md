@@ -21,7 +21,7 @@ The build does not pin a JVM toolchain: it uses whichever JDK is on the `PATH`, 
 | `string`, `format: date-time` | `java.time.OffsetDateTime` | keeps the offset |
 | `string`, `format: time` | `java.time.LocalTime` | |
 | `string`, `format: duration` | `java.time.Duration` | sent and read as a protobuf-JSON duration string such as `3600s` |
-| `string`, `format: uuid` | `kotlin.uuid.Uuid` | experimental in Kotlin 2.2, so generated files opt in with `ExperimentalUuidApi` |
+| `string`, `format: uuid` | `kotlin.uuid.Uuid` | only the 8-4-4-4-12 form is read; experimental in Kotlin 2.2, so generated files opt in with `ExperimentalUuidApi` |
 | `string`, `format: byte` | `ByteArray` | base64 on the wire |
 | `string`, `format: binary` | `BodySource` for a raw request body; `ByteStream` for a response | the response body is read as you consume it and the request body is sent as it is read, see Streaming |
 | `string`, `format: uri` | `java.net.URI` | Keeps the text it was built from, so a value is written back byte for byte; it rejects a square bracket in a path, as RFC 3986 does; `uri-reference` and `uri-template` stay `String` |
@@ -35,7 +35,7 @@ The build does not pin a JVM toolchain: it uses whichever JDK is on the `PATH`, 
 | `number`, no format, or `format: decimal` | `java.math.BigDecimal` | exact; serialized through a precision-preserving serializer Every digit is kept on the way in and on the way out, in a model, a list and a body built from maps and lists (D204). |
 | `boolean` | `Boolean` | |
 | `array` | `List` | |
-| `array` with `uniqueItems` | `Set` | built as a `LinkedHashSet`; the order on the wire is the set's iteration order and should not be relied on |
+| `array` with `uniqueItems` | `Set` | Built as a `LinkedHashSet`. Strings are written in code point order and numbers in numeric order. |
 | `object` with `additionalProperties` | `Map` | `T` is the declared value type; a free-form bucket keeps the any-type |
 | free-form `object` | `@Contextual Any?` | |
 | nullable or optional property | `T?` | an absent key and an explicit `null` read the same; a required and nullable property keeps its key and is written as `null` when unset |
@@ -66,7 +66,7 @@ The generated project also configures ktlint, detekt, Kover and Dokka, and tests
 | Option | Default | Effect |
 |---|---|---|
 | `invokerPackage` | `org.openapitools` | root Kotlin package |
-| `apiPackage` | `<invokerPackage>.api` | package of the API classes and their options |
+| `apiPackage` | `<invokerPackage>.api` | package of the API classes, their options and `BaseApi` |
 | `modelPackage` | `<invokerPackage>.model` | package of the model classes |
 | `sourceFolder` | `src/main/kotlin` | source directory |
 | `groupId` | the invoker package | Gradle group |

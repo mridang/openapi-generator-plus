@@ -29,6 +29,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -218,12 +219,12 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 .form("nullDefault", "*", "")
                 .form("nullDefault", "*?", "? = null")
                 .form("pageOptions", "*", "")
-                .form("pageOptions", "options", "        val pageOptions = %{name}\n")
-                .form("pageOptions", "options?", "        val pageOptions = %{name} ?: %{type}()\n")
+                .form("pageOptions", "options", "val pageOptions = %{name}")
+                .form("pageOptions", "options?", "val pageOptions = %{name} ?: %{type}()")
                 .form("pageArgument", "*", "%{name}")
                 .form("pageArgument", "options", "pageOptions.copy(")
                 .form("optionsImport", "*", "")
-                .form("optionsImport", "options", "import " + apiPackage() + ".options.%{type}\n");
+                .form("optionsImport", "options", "import " + apiPackage() + ".options.%{type}");
     }
 
     @Override
@@ -510,6 +511,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 .orElse(invokerPackage);
         final String invokerFolder = Path.of(sf, pkg.replace(".", "/")).toString();
         final String errorsFolder = Path.of(invokerFolder, "errors").toString();
+        final String apiFolder =
+                Path.of(sf, getPropertyOrDefault("apiPackage", pkg + ".api").replace(".", "/")).toString();
         final String jvmInvokerFolder =
                 Path.of("src", "jvmMain", "kotlin", pkg.replace(".", "/")).toString();
         
@@ -565,7 +568,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             filePlan.add("paginator.mustache", invokerFolder, "Paginator.kt");
             filePlan.add("page.mustache", invokerFolder, "Page.kt");
             filePlan.add("link_header.mustache", invokerFolder, "LinkHeader.kt");
-            filePlan.add("base_api.mustache", Path.of(invokerFolder, "api").toString(), "BaseApi.kt");
+            filePlan.add("base_api.mustache", apiFolder, "BaseApi.kt");
             filePlan.add("configuration.mustache", invokerFolder, "Configuration.kt");
             filePlan.add("transport_options.mustache", invokerFolder, "TransportOptions.kt");
             filePlan.add("server_configuration.mustache", invokerFolder, "ServerConfiguration.kt");
@@ -645,13 +648,14 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         resolvePackageLinks();
         final String invokerFolder =
                 Path.of(sourceFolder, invokerPackage.replace(".", "/")).toString();
-        final String clientClassName = (String) additionalProperties.get("clientClassName");
+        final String clientClassName =
+                Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         filePlan.add(
                         "client.mustache", invokerFolder, clientClassName + ".kt");
         filePlan.add(
                         "client_interface.mustache",
                         invokerFolder,
-                        clientClassName + "Interface.kt");
+                        clientInterfaceName() + ".kt");
 
         final String testFolder =
                 Path.of("src", "test", "kotlin", invokerPackage.replace(".", "/")).toString();
@@ -708,7 +712,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         });
 
         filePlan.when(FileCondition.TESTS, () -> {
-            final String testApiFolder = Path.of(testFolder, "api").toString();
+            final String testApiFolder =
+                    Path.of("src", "test", "kotlin", apiPackage.replace(".", "/")).toString();
             filePlan.add(
                             "test/ChasmContainer.mustache", testFolder, "ChasmContainer.kt");
             filePlan.add("test/FakeClock.mustache", testFolder, "FakeClock.kt");
@@ -974,7 +979,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             if (p.description != null && p.description.isBlank()) {
                 param.remove("description");
             }
-            final List<Map<String, Object>> examples = kdocExamples(p);
+            final List<String> examples =
+                    KotlinApiViews.exampleLines(p.vendorExtensions.get("pluralExamples"));
             param.put("hasPluralExamples", !examples.isEmpty());
             if (examples.isEmpty()) {
                 param.remove("pluralExamples");
@@ -1048,7 +1054,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                             };
                         })
                 .fields((item, list) -> list ? "List<" + item + ">" : item)
-                .descriptions(text -> kdocLine(text));
+                .descriptions(docText()::line);
     }
 
     @Override
@@ -1070,30 +1076,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         context.put("extraImports", new ArrayList<>(extraImports));
         KotlinOptionsViews.responseHeaders(headers, context, docText()::comment);
         return super.responseHeadersFiles(op, headers, context);
-    }
-
-    /**
-     * The named examples of a parameter as KDoc-safe single-line entries: a
-     * comment terminator or a line break inside a summary or value would end or
-     * break the comment.
-     */
-    private static List<Map<String, Object>> kdocExamples(CodegenParameter p) {
-        final List<Map<String, Object>> result = new ArrayList<>();
-        if (p.examples == null || p.examples.isEmpty()) {
-            return result;
-        }
-        for (final Map<String, Object> example : io.github.mridang.codegen.generators.model.DocExamples.named(p.examples)) {
-            final Map<String, Object> entry = new HashMap<>();
-            entry.put("summary", kdocLine(String.valueOf(example.get("summary"))));
-            entry.put("value", kdocLine(String.valueOf(example.get("value"))));
-            result.add(entry);
-        }
-        return result;
-    }
-
-    private static String kdocLine(String text) {
-        final String safe = text.replace("*/", "* /").replace("/*", "/ *");
-        return safe.replaceAll("\\s*[\\r\\n]+\\s*", " ");
     }
 
     /**

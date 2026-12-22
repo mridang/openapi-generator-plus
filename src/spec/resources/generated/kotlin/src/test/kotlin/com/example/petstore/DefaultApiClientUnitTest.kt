@@ -1387,8 +1387,8 @@ class DefaultApiClientUnitTest {
                 "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header 'x-internal-key'",
             )
             assertTrue(
-                names.contains("x-legacy-key"),
-                "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header 'x-legacy-key'",
+                names.contains("x-legacy'n&key"),
+                "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header 'x-legacy'n&key'",
             )
         }
 
@@ -6021,6 +6021,7 @@ class DefaultApiClientUnitTest {
                         assertThrows(NetworkTimeoutException::class.java) {
                             runBlocking { response.body.read(ByteArray(8)) }
                         }
+                    assertEquals("The response body was silent for 300 ms", timeout.message)
                     assertEquals(0, timeout.statusCode)
                     assertTrue(
                         System.nanoTime() - started <

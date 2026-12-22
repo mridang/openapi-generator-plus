@@ -23,6 +23,7 @@ module Petstore::Client
       # A line that closes */ early, and one that holds """ triple quotes.
       # @!attribute [r] x_labels
       #   @return [Array<String>, nil] the +X-Labels+ header: The labels of the memo
+      #   Example: ["C:\\users\\Nina","*/*"]
       # @!attribute [r] x_archived
       #   @return [Boolean, nil] the +X-Archived+ header: Whether the memo is archived
       #   Example: false

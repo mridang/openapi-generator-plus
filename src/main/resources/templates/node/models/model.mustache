@@ -469,10 +469,14 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
   /* An int64 is a bigint: decode reads its exact digits from the JSON source text, never a rounded double. */
   @Transform(({ obj }) => decodeInt64Field(obj, '{{{vendorExtensions.wireLiteral}}}'), { toClassOnly: true })
 {{/int64Blocks}}
-{{#int64Decoders}}
-  /* An array, set or map of int64 values: each element is read from its exact digits. */
+{{#integerBlocks}}
+  /* JSON.parse turns 1.0 and 1e2 into whole numbers: decode reads the source text, so only plain digits are an integer. */
+  @Transform(({ obj }) => decodeIntegerField(obj, '{{{vendorExtensions.wireLiteral}}}'), { toClassOnly: true })
+{{/integerBlocks}}
+{{#integerDecoders}}
+  /* An array, set or map of integers: each element is read from its exact digits. */
   @Transform(({ obj }) => decodeWithSource(obj, '{{{vendorExtensions.wireLiteral}}}', {{{.}}}), { toClassOnly: true })
-{{/int64Decoders}}
+{{/integerDecoders}}
 {{#timeBlocks}}
   /* 4.8 — `format: time` round-trips via Temporal.PlainTime. */
   @Transform(({ value }) => (typeof value === 'string' ? parsePlainTime(value) : value), { toClassOnly: true })
@@ -1193,7 +1197,7 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
 {{#vendorExtensions.nodeView.passwordTables}}
   /**
    * String form for `util.inspect` and `console.log`: every `format: password`
-   * field prints as `***`. The field and the JSON sent on the wire keep the
+   * field prints as `{{secretPlaceholder}}`. The field and the JSON sent on the wire keep the
    * real value.
    */
   [Symbol.for('nodejs.util.inspect.custom')](
@@ -1212,7 +1216,8 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
 
 {{/vendorExtensions.nodeView.passwordTables}}
   /**
-   * Value-equality across all declared fields{{{vendorExtensions.nodeView.equalityScope}}}. Two instances are equal when
+   * Value-equality across all declared fields{{#vendorExtensions.nodeView.openKeyScopes}} (including the
+   * additionalProperties index keys){{/vendorExtensions.nodeView.openKeyScopes}}. Two instances are equal when
    * every field deep-equals the other's. Arrays, plain objects, Sets, Maps,
    * Uint8Arrays and Date values are compared structurally; nested model fields
    * fall through to their own {@link equals} when present, otherwise to a

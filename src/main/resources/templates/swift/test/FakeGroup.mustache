@@ -1,6 +1,6 @@
 /* A hand-written fake of the {{classname}} group: it implements every operation, records each
  * call as "operation(path arguments)" and fails with the typed not-found error. */
-private final class Fake{{classname}}: {{classname}}Protocol, @unchecked Sendable {
+private final class Fake{{classname}}: {{apiInterfaceName}}, @unchecked Sendable {
     private let lock = NSLock()
     private var recorded: [String] = []
 
@@ -21,9 +21,19 @@ private final class Fake{{classname}}: {{classname}}Protocol, @unchecked Sendabl
 {{>api/deprecation}}
     public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}{{vendorExtensions.swiftView.afterSignature}}streamOptions: StreamOptions?) async throws -> {{{returnType}}} {
         let parts: [String] = [
-{{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedPath}}}{{/vendorExtensions.swiftView.signature}}        ]
+{{#vendorExtensions.swiftView.signature}}
+{{#decidedSlot.slotLines.recordedPath}}
+            {{{.}}}
+{{/decidedSlot.slotLines.recordedPath}}
+{{/vendorExtensions.swiftView.signature}}
+        ]
         var call = "{{vendorExtensions.op.streamMethodName}}(" + parts.joined(separator: ",") + ")"
-{{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedOptions}}}{{/vendorExtensions.swiftView.signature}}        record(call)
+{{#vendorExtensions.swiftView.signature}}
+{{#decidedSlot.slotLines.recordedOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.recordedOptions}}
+{{/vendorExtensions.swiftView.signature}}
+        record(call)
         throw NotFoundException(message: "missing")
     }
 {{/vendorExtensions.swiftView.when.streamOnly}}
@@ -32,18 +42,38 @@ private final class Fake{{classname}}: {{classname}}Protocol, @unchecked Sendabl
 {{>api/deprecation}}
     public func {{operationId}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}) async throws{{#vendorExtensions.swiftView.returns}} -> {{{.}}}{{/vendorExtensions.swiftView.returns}} {
         let parts: [String] = [
-{{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedPath}}}{{/vendorExtensions.swiftView.signature}}        ]
+{{#vendorExtensions.swiftView.signature}}
+{{#decidedSlot.slotLines.recordedPath}}
+            {{{.}}}
+{{/decidedSlot.slotLines.recordedPath}}
+{{/vendorExtensions.swiftView.signature}}
+        ]
         var call = "{{operationId}}(" + parts.joined(separator: ",") + ")"
-{{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedOptions}}}{{/vendorExtensions.swiftView.signature}}        record(call)
+{{#vendorExtensions.swiftView.signature}}
+{{#decidedSlot.slotLines.recordedOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.recordedOptions}}
+{{/vendorExtensions.swiftView.signature}}
+        record(call)
         throw NotFoundException(message: "missing")
     }
 
 {{>api/deprecation}}
     public func {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {
         let parts: [String] = [
-{{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedPath}}}{{/vendorExtensions.swiftView.signature}}        ]
+{{#vendorExtensions.swiftView.signature}}
+{{#decidedSlot.slotLines.recordedPath}}
+            {{{.}}}
+{{/decidedSlot.slotLines.recordedPath}}
+{{/vendorExtensions.swiftView.signature}}
+        ]
         var call = "{{vendorExtensions.op.httpInfoName}}(" + parts.joined(separator: ",") + ")"
-{{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedOptions}}}{{/vendorExtensions.swiftView.signature}}        record(call)
+{{#vendorExtensions.swiftView.signature}}
+{{#decidedSlot.slotLines.recordedOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.recordedOptions}}
+{{/vendorExtensions.swiftView.signature}}
+        record(call)
         throw NotFoundException(message: "missing")
     }
 {{#vendorExtensions.swiftView.when.hasPagesMethod}}

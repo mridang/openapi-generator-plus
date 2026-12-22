@@ -262,7 +262,7 @@ describe('ApiKeyAuthenticator', () => {
   });
 
   describe('credential resolution', () => {
-    const variable = '{{envVarPrefix}}_API_KEY';
+    const variable = '{{envApiKeyVariable}}';
     const saved = process.env[variable];
     afterEach(() => {
       if (saved === undefined) {

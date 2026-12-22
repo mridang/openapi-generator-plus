@@ -1202,7 +1202,7 @@ Petstore::Client::DefaultApiClient#send_request(method, url, headers, body, no_r
 Petstore::Client::DefaultApiClient#send_streaming(method, url, headers, body, no_redirect: ?, retry_headers: ?, no_default_headers: ?, timeout: ?, max_retries: ?, idle_timeout: ?) [doc param method: Symbol, String; param url: String; param headers: Hash{String => String}; param body: Object, nil; param no_redirect: Boolean; param retry_headers: Proc, nil; param no_default_headers: Boolean; param timeout: Numeric, false, nil; param max_retries: Integer, nil; param idle_timeout: Numeric, nil; raise: Errors::NetworkException; return: ApiStreamResponse]
 Petstore::Client::DefaultApiClient.new(transport_options = ?, clock: ?) [doc return: DefaultApiClient]
 Petstore::Client::DefaultApiClient.supported_encodings() [doc return: String]
-Petstore::Client::DefaultApiClient::EXTRA_SENSITIVE_HEADER_NAMES = ["x-api-key", "x-internal-key", "x-legacy-key"]
+Petstore::Client::DefaultApiClient::EXTRA_SENSITIVE_HEADER_NAMES = ["x-api-key", "x-internal-key", "x-legacy'n&key"]
 Petstore::Client::DefaultApiClient::IDEMPOTENT_METHODS = ["GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE", "QUERY"]
 Petstore::Client::DefaultApiClient::QueryParamsEncoder.decode(query)
 Petstore::Client::DefaultApiClient::QueryParamsEncoder.encode(params)
@@ -1724,6 +1724,7 @@ Petstore::Client::Models::Counters#inspect() [doc return: String]
 Petstore::Client::Models::Counters#to_s()
 Petstore::Client::Models::Counters#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Counters]
 Petstore::Client::Models::Counters::ADDITIONAL_PROPERTIES = true
+Petstore::Client::Models::Counters::ADDITIONAL_PROPERTIES_FORMAT = "int32"
 Petstore::Client::Models::Counters::ADDITIONAL_PROPERTIES_TYPE = "Integer"
 Petstore::Client::Models::Counters::ATTRIBUTE_MAP = Hash
 Petstore::Client::Models::Counters::JSON_KEY_MAP = Hash
@@ -3244,6 +3245,7 @@ Petstore::Client::Models::Sensors#inspect() [doc return: String]
 Petstore::Client::Models::Sensors#to_s()
 Petstore::Client::Models::Sensors#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Sensors]
 Petstore::Client::Models::Sensors::ADDITIONAL_PROPERTIES = true
+Petstore::Client::Models::Sensors::ADDITIONAL_PROPERTIES_FORMAT = "int32"
 Petstore::Client::Models::Sensors::ADDITIONAL_PROPERTIES_TYPE = "Integer"
 Petstore::Client::Models::Sensors::ATTRIBUTE_MAP = Hash
 Petstore::Client::Models::Sensors::JSON_KEY_MAP = Hash

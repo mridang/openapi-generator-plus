@@ -184,6 +184,7 @@ com/example/petstore/ObjectSerializer: public fun <init> ()V
 com/example/petstore/ObjectSerializer: public fun <init> (Lkotlinx/serialization/json/Json;)V
 com/example/petstore/ObjectSerializer: public static final field Companion Lcom/example/petstore/ObjectSerializer$Companion;
 com/example/petstore/ObjectSerializer: public static final field MAX_JSON_DEPTH I
+com/example/petstore/ObjectSerializerKt: public static final fun rejectMalformedLiterals (Lkotlinx/serialization/json/JsonElement;)V
 com/example/petstore/ObjectSerializerKt: public static final fun rejectUnevaluatedKeys (Lkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
 com/example/petstore/ObjectSerializerKt: public static final fun validateScalarLeaves (Lkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/descriptors/SerialDescriptor;Ljava/lang/String;)V
 com/example/petstore/OpenTelemetryCallHook$Companion: public final fun create ()Lcom/example/petstore/OpenTelemetryCallHook;

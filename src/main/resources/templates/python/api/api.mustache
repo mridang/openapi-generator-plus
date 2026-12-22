@@ -5,7 +5,7 @@ from __future__ import annotations
 {{#pyFile.when.hasServerTypeDefs}}from abc import ABC, abstractmethod
 from enum import Enum
 {{/pyFile.when.hasServerTypeDefs}}from typing import Any, Dict, List, Mapping, Optional, Protocol
-from pydantic import AwareDatetime, StrictBool, StrictFloat, StrictInt, StrictStr
+from pydantic import AwareDatetime, StrictBool, StrictFloat, StrictStr
 
 {{#imports}}
 {{import}}
@@ -39,7 +39,7 @@ class {{serverTypeName}}(ABC):
 {{#variants}}
 {{#serverVariables}}{{#pyEnums}}
 
-class {{serverTypeName}}{{enumTypeName}}(str, Enum):
+class {{serverEnumTypeName}}(str, Enum):
 {{#enumValues}}
     {{name}} = {{{literal}}}
 {{/enumValues}}
@@ -47,7 +47,7 @@ class {{serverTypeName}}{{enumTypeName}}(str, Enum):
 {{/variants}}
 {{#variants}}
 
-class {{pyClassName}}({{serverTypeName}}):
+class {{serverVariantTypeName}}({{serverTypeName}}):
 {{#pyDescribed}}
     """{{{descriptionBlock}}}"""
 {{/pyDescribed}}
@@ -69,7 +69,7 @@ class {{pyClassName}}({{serverTypeName}}):
 {{/variants}}
 {{/pyFile.serverTypes}}
 
-class {{classname}}Protocol(Protocol):
+class {{apiInterfaceName}}(Protocol):
     """The contract of :class:`{{classname}}`: every operation of the {{baseName}} API group and its
     ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
@@ -239,17 +239,17 @@ class {{classname}}(BaseApi):
 {{#pathParams}}
         :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
 {{#vendorExtensions.py.examples}}
-        # {{{summary}}}
-        # {{{pyComment}}}
-        # >>> {{{value}}}
+        {{{summaryLine}}}
+        {{{descriptionLine}}}
+        {{{valueLine}}}
 {{/vendorExtensions.py.examples}}
 {{/pathParams}}
 {{#vendorExtensions.py.bodies}}
         :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
 {{#vendorExtensions.py.examples}}
-        # {{{summary}}}
-        # {{{pyComment}}}
-        # >>> {{{value}}}
+        {{{summaryLine}}}
+        {{{descriptionLine}}}
+        {{{valueLine}}}
 {{/vendorExtensions.py.examples}}
 {{/vendorExtensions.py.bodies}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call

@@ -21,6 +21,7 @@ public record Category
     /// <example>Dogs</example>
     /// <example>Small breed: Chihuahua</example>
     /// <example>Large breed: GreatDane</example>
+    /// <example>Any breed, as in */*: */*</example>
     [JsonPropertyName("name")]
     public string? Name { get; init; }
 

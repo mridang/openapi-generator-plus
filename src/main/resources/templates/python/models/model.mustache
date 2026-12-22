@@ -48,7 +48,7 @@ from typing import Optional
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field, SerializationInfo, TypeAdapter, ValidationError, field_validator, model_serializer, model_validator
-from pydantic import StrictBool, StrictFloat, StrictInt, StrictStr
+from pydantic import StrictBool, StrictFloat, StrictStr
 from {{packageName}}._types import ApiModel, hash_model, lenient_init
 from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set, Tuple, Union
 {{#vendorExtensions.typeImports}}
@@ -232,7 +232,7 @@ from pydantic import BaseModel, ConfigDict, Field, SerializationInfo, TypeAdapte
 {{! A scalar member (an OAS 3.1 type array such as string or integer) is a strict
     pydantic alias that the codegen imports set does not record, so the aliases are
     imported here as the object model does. }}
-from pydantic import StrictBool, StrictFloat, StrictInt, StrictStr
+from pydantic import StrictBool, StrictFloat, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Set, Tuple, Union
 
 from {{packageName}}._types import ApiModel, hash_model, lenient_init
@@ -397,19 +397,19 @@ from pydantic import BaseModel, ConfigDict, Field, SerializationInfo, Validation
 {{! The strict scalar aliases are imported unconditionally because the
     codegen `imports` set (rendered in the footer below) only records strict
     types referenced directly by a property's dataType. A strict type nested
-    inside a container annotation (e.g. List of List of StrictInt) is missed
+    inside a container annotation (e.g. List of List of Int64) is missed
     there, so without this line the forward-ref annotation cannot resolve and
     model_rebuild leaves the model "not fully defined". Importing the four
     aliases here is harmless when unused and keeps any nested-strict field
     resolvable; the footer may re-import a subset, which Python tolerates. }}
-from pydantic import StrictBool, StrictFloat, StrictInt, StrictStr
+from pydantic import StrictBool, StrictFloat, StrictStr
 from {{packageName}}._types import ApiModel, hash_model
 from typing import Any, Callable, ClassVar, Dict, List, Optional, Set, Union
 {{#vendorExtensions.typeImports}}
 {{{.}}}
 {{/vendorExtensions.typeImports}}
 {{#vendorExtensions.py.when.composedBases}}
-from {{packageName}}.models.{{parentFile}} import {{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{{vendorExtensions.py.noParentText}}}
+from {{modelPackage}}.{{parentFile}} import {{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{{vendorExtensions.py.noParentText}}}
 {{/vendorExtensions.py.when.composedBases}}
 {{! A bare number default is built as a Decimal; ruff prunes it when unused. }}
 from decimal import Decimal
@@ -419,7 +419,7 @@ from enum import Enum
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
 {{#vendorExtensions.py.discriminatorMapping}}
-    from {{packageName}}.models.{{fileName}} import {{typeName}}
+    from {{modelPackage}}.{{fileName}} import {{typeName}}
 {{/vendorExtensions.py.discriminatorMapping}}
 
 {{/vendorExtensions.py.when.discriminatedBases}}
@@ -616,7 +616,7 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
     the other eleven SDKs. Configuration.validate_constraints checks a request
     body before it is sent (D189). }}
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.
@@ -692,7 +692,7 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
         """
         if cls is not {{classname}} or not isinstance(data, dict):
             return handler(data)
-        import {{packageName}}.models as _models
+        import {{modelPackage}} as _models
         subtype = getattr(_models, cls.get_discriminator_value(data))
         wire = bool(info.context and info.context.get('wire_decode'))
         return subtype.model_validate(

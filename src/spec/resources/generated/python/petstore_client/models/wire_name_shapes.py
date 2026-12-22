@@ -18,7 +18,7 @@ from petstore_client._types import ApiModel, hash_model
 
 class WireNameShapes(ApiModel):
     """
-    Ends a comment early with \\*/ or opens one with /\\*, holds a regex ^[a-z]+$, a generic List<String>, #{interpolation}, $variable, \(swift) and an @example tag.
+    Ends a comment early with \\*/ or opens one with /\\*, holds a regex ^[a-z]+$, a generic List<String>, #{interpolation}, $variable, \\(swift) and an @example tag.
     """
 
     parent: Optional[StrictStr] = Field(
@@ -41,7 +41,7 @@ class WireNameShapes(ApiModel):
         description="A pattern and an example that are regexes.",
     )
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.

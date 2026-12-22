@@ -639,7 +639,7 @@ test('throws when discovery missing token endpoint', function (): void {
 
 /**
  * Asserts that the client secret never leaks through print_r()'s use of
- * __debugInfo(): the literal secret is absent and the masked '***'
+ * __debugInfo(): the literal secret is absent and the masked '{{secretPlaceholder}}'
  * placeholder is present.
  */
 test('redacts secret', function (): void {
@@ -655,7 +655,7 @@ test('redacts secret', function (): void {
     $printR = print_r($authenticator, true);
 
     expect($printR)->not->toContain('my-client-secret');
-    expect($printR)->toContain('***');
+    expect($printR)->toContain('{{secretPlaceholder}}');
 })->group('authbasic006');
 
 test('a discovery document served with max age of zero is fetched again on every use', function (): void {
@@ -895,7 +895,7 @@ test('the redacted repr shows the non secret fields', function (): void {
     expect($printR)->toContain('[host] => https://api.example.com');
     expect($printR)->toContain('[openIdConnectUrl] => https://auth.example.com/.well-known/openid-configuration');
     expect($printR)->toContain('[clientId] => my-client-id');
-    expect($printR)->toContain('[clientSecret] => ***');
+    expect($printR)->toContain('[clientSecret] => {{secretPlaceholder}}');
     expect($printR)->toContain('[redirectUri] => https://app.example.com/callback');
 })->group('authoauthtwoauthcode025');
 

@@ -17,10 +17,10 @@ import 'api/{{classFilename}}.dart';
 /// `close()`. Depend on it instead of the class to substitute a hand-written fake client in your
 /// own tests; a fake client built from fake groups opens no connection, and closing it does
 /// nothing.
-abstract interface class {{clientClassName}}Interface {
+abstract interface class {{clientInterfaceName}} {
 {{#dartApiGroups}}
   /// API operations for the {{classname}} group.
-  {{classname}}Interface get {{clientPropertyName}};
+  {{apiInterfaceName}} get {{clientPropertyName}};
 
 {{/dartApiGroups}}
   /// Closes the client; a fake client has nothing to release.
@@ -51,7 +51,7 @@ abstract interface class {{clientClassName}}Interface {
 ///   transportOptions: transport,
 /// );
 /// ```
-class {{clientClassName}} implements {{clientClassName}}Interface {
+class {{clientClassName}} implements {{clientInterfaceName}} {
 {{#dartApiGroups}}
   /// API operations for the {{classname}} group.
   @override

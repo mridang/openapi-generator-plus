@@ -253,7 +253,7 @@ public sealed class ClientTest : IDisposable
            body is not what this test checks. */
         using var handler = new SchemeRecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).MaxRetries(0).Build();
-        using var client = new Client(
+        using var client = new {{clientClassName}}(
             "http://localhost",
             petStoreBearer: new PetStoreBearerAuthenticator("http://localhost", "bearer-token"),
             apiKeyHeader: new ApiKeyHeaderAuthenticator("http://localhost", "key-token"),
@@ -555,8 +555,8 @@ public sealed class ClientTest : IDisposable
     public void EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInfoVariants()
     {
 {{#csApiGroups}}
-        Assert.True(typeof(I{{classname}}).IsAssignableFrom(typeof({{classname}})));
-        var {{clientPropertyName}}Listed = typeof(I{{classname}}).GetMethods().Select(m => m.Name).ToHashSet();
+        Assert.True(typeof({{apiInterfaceName}}).IsAssignableFrom(typeof({{classname}})));
+        var {{clientPropertyName}}Listed = typeof({{apiInterfaceName}}).GetMethods().Select(m => m.Name).ToHashSet();
 {{#operation}}
 {{#vendorExtensions.cs.when.callStreamOnly}}
         Assert.Contains("{{vendorExtensions.cs.streamAsyncName}}", {{clientPropertyName}}Listed);
@@ -582,7 +582,7 @@ public sealed class ClientTest : IDisposable
                 System.Reflection.BindingFlags.Public
                 | System.Reflection.BindingFlags.Instance
                 | System.Reflection.BindingFlags.DeclaredOnly)),
-            PublicMethodNames(typeof(I{{classname}}).GetMethods()));
+            PublicMethodNames(typeof({{apiInterfaceName}}).GetMethods()));
 {{/csApiGroups}}
     }
 
@@ -591,10 +591,10 @@ public sealed class ClientTest : IDisposable
     public async {{builtin.Task}} TheTopLevelClientInterfaceExposesEveryGroupAsItsGroupInterfacePlusClose()
     {
         var client = new {{clientClassName}}(_authenticator);
-        I{{clientClassName}} viaInterface = client;
+        {{clientInterfaceName}} viaInterface = client;
 
 {{#csApiGroups}}
-        Assert.Equal(typeof(I{{classname}}), typeof(I{{clientClassName}}).GetProperty("{{clientPropertyName}}")!.PropertyType);
+        Assert.Equal(typeof({{apiInterfaceName}}), typeof({{clientInterfaceName}}).GetProperty("{{clientPropertyName}}")!.PropertyType);
         Assert.Same(client.{{clientPropertyName}}, viaInterface.{{clientPropertyName}});
 {{/csApiGroups}}
         viaInterface.Dispose();
@@ -602,13 +602,13 @@ public sealed class ClientTest : IDisposable
         await Assert.ThrowsAsync<InvalidOperationException>(() => client.Store.GetInventoryAsync());
     }
 
-    private sealed class FakeClient : I{{clientClassName}}
+    private sealed class FakeClient : {{clientInterfaceName}}
     {
         public int Disposed { get; private set; }
 
 {{#csApiGroups}}
-        public I{{classname}} {{clientPropertyName}} { get; } =
-            System.Reflection.DispatchProxy.Create<I{{classname}}, NullProxy>();
+        public {{apiInterfaceName}} {{clientPropertyName}} { get; } =
+            System.Reflection.DispatchProxy.Create<{{apiInterfaceName}}, NullProxy>();
 
 {{/csApiGroups}}
         public void Dispose() => Disposed++;
@@ -624,7 +624,7 @@ public sealed class ClientTest : IDisposable
     public void AFakeClientBuiltFromFakeGroupsNeverOpensAConnectionAndClosingItDoesNotFail()
     {
         var fake = new FakeClient();
-        I{{clientClassName}} viaInterface = fake;
+        {{clientInterfaceName}} viaInterface = fake;
 
 {{#csApiGroups}}
         Assert.NotNull(viaInterface.{{clientPropertyName}});
@@ -906,7 +906,7 @@ public sealed class ClientTest : IDisposable
         Assert.DoesNotContain("secret-key", new ApiKeyQueryAuthenticator(Host, "secret-key").ToString(), StringComparison.Ordinal);
         Assert.DoesNotContain("secret-key", new SessionCookieAuthenticator(Host, "secret-key").ToString(), StringComparison.Ordinal);
         Assert.Contains(
-            "KeyParamName=SESSION_ID, ApiKey=***, Location=Cookie",
+            "KeyParamName=SESSION_ID, ApiKey={{secretPlaceholder}}, Location=Cookie",
             new SessionCookieAuthenticator(Host, "secret-key").ToString(),
             StringComparison.Ordinal);
     }

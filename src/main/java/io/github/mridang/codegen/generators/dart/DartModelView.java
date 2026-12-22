@@ -29,7 +29,6 @@ public final class DartModelView {
     private static final String EQUALITY_END = ";";
 
     private static final String EXTRA_INITIALIZER = " : _additionalProperties = additionalProperties";
-    private static final String EXTRA_EQUALITY_SCOPE = " (including the\n  /// additionalProperties map)";
     private static final String EXTRA_DUMP_SCOPE = " and the additionalProperties map";
     private static final String EXTRA_EQUALITY =
             "const DeepCollectionEquality().equals(additionalProperties, other.additionalProperties)";
@@ -357,7 +356,7 @@ public final class DartModelView {
         final boolean hasFields = view.hasFields();
         out.put("extras", extra ? List.of(Map.of("extraType", extraType())) : List.of());
         out.put("constructorInitializer", extra ? EXTRA_INITIALIZER : "");
-        out.put("equalityScope", extra ? EXTRA_EQUALITY_SCOPE : "");
+        out.put("openKeyScopes", OptionalBlock.when(extra));
         out.put("dumpScope", extra ? EXTRA_DUMP_SCOPE : "");
         final List<Map<String, Object>> equalities = equalities(view, extra);
         out.put("equalityHead", equalityHead(!equalities.isEmpty()));
@@ -371,7 +370,7 @@ public final class DartModelView {
         out.put("typedExtras", extra && view.typedAdditionalProperties() && additional != null
                 ? List.of(Map.of("shapeCoded", additional.coded())) : List.of());
         out.put("untypedExtras", OptionalBlock.when(extra && !view.typedAdditionalProperties()));
-        out.put("extraValue", additional == null ? "entry.value" : text(additional.coded().get("entryValue")));
+        out.put("extraValue", additional == null ? "wireValue(entry.value)" : text(additional.coded().get("entryValue")));
         out.put("closings", OptionalBlock.when(!view.extended() && view.closed()));
         out.put("copies", OptionalBlock.when(!view.extended() && (hasFields || extra)));
         out.put("dispatchers", view.extended() ? List.of(dispatcher()) : List.of());

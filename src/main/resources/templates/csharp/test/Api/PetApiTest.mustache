@@ -1219,9 +1219,9 @@ public class PetApiTest
 
         try
         {
-            await api.AddPetTreatmentAsync(1L, new PetTreatment(pet));
+            await api.GetPetByIdAsync(1L);
         }
-        catch (OpenAPIException)
+        catch ({{rootErrorClassName}})
         {
             // The captured request is asserted regardless of the response shape.
         }
@@ -1297,7 +1297,7 @@ public class PetApiTest
         {
             await api.GetInventoryAsync();
         }
-        catch (OpenAPIException)
+        catch ({{rootErrorClassName}})
         {
             // The captured request is asserted regardless of the response shape.
         }
@@ -1384,7 +1384,7 @@ public class PetApiTest
         {
             await api.GetPetSummaryAsync(7L, new DateOnly(2024, 1, 15), new GetPetSummaryOptions { Session = "s" });
         }
-        catch (OpenAPIException)
+        catch ({{rootErrorClassName}})
         {
             // The request is captured before the empty body fails to deserialize.
         }

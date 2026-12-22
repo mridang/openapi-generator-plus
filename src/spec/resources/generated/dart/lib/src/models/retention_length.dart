@@ -81,7 +81,7 @@ class RetentionLength {
     if (v == null) return null;
     if (v is Uint8List) return base64Encode(v);
     if (v is List) return v.map(_encodeValue).toList();
-    if (v is Map) return v;
+    if (v is Map) return wireValue(v);
     try {
       return (v as dynamic).toJson();
     } catch (_) {

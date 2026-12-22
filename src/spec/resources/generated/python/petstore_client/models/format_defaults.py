@@ -22,6 +22,7 @@ from petstore_client._types import (
     ApiModel,
     Base64Bytes,
     CalendarDate,
+    CanonicalUuid,
     DecimalStr,
     Ipv4Address,
     Ipv6Address,
@@ -38,7 +39,7 @@ class FormatDefaults(ApiModel):
     FormatDefaults
     """
 
-    identifier: Optional[uuid.UUID] = Field(
+    identifier: Optional[CanonicalUuid] = Field(
         default=uuid.UUID("3f2a9c1e-5b7d-4e8a-9c0d-1a2b3c4d5e6f"), alias="identifier"
     )
     homepage: Optional[UrlStr] = Field(
@@ -70,7 +71,7 @@ class FormatDefaults(ApiModel):
         alias="createdAt",
     )
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.

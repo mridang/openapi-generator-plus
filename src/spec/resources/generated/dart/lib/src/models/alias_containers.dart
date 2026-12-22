@@ -125,7 +125,7 @@ class AliasContainers {
       json['uniqueIds'] = wireListOrNull(uniqueIds, uniqueIds);
     }
     if (idsByName != null) {
-      json['idsByName'] = idsByName;
+      json['idsByName'] = wireValue(idsByName);
     }
     if (sessions != null) {
       json['sessions'] = wireListOrNull(
@@ -140,7 +140,7 @@ class AliasContainers {
       json['bagsByName'] = wireJson(bagsByName);
     }
     if (describedBag != null) {
-      json['describedBag'] = describedBag;
+      json['describedBag'] = wireValue(describedBag);
     }
     if (describedBags != null) {
       json['describedBags'] = wireJson(describedBags);

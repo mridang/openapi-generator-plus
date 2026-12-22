@@ -48,6 +48,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Supplier;
+import java.util.TreeMap;
 import java.util.stream.Stream;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -1071,6 +1072,69 @@ class AbstractBetterCodegenTest {
         assertEquals(
                 List.of("RegionalRegion", "MirrorRegion", "Channel"),
                 serverEnums.stream().map(e -> e.get("typeName")).collect(Collectors.toList()));
+    }
+
+    @Test
+    @DisplayName("the variants and enums of a server start with the name of its type")
+    @SuppressWarnings("unchecked")
+    void serverVariantsAndEnumsCarryTheirWholeTypeName() {
+        final Map<String, Object> typeDef =
+                serverTypeDef("python", server("Mirror", variable("region", "us", "eu")));
+        final String type = String.valueOf(typeDef.get("serverTypeName"));
+        final Map<String, Object> variant =
+                Objects.requireNonNull((List<Map<String, Object>>) typeDef.get("variants")).get(0);
+        assertEquals(type + "Mirror", variant.get("serverVariantTypeName"));
+        assertEquals(type + "Region", vars(typeDef, 0).get(0).get("serverEnumTypeName"));
+        assertEquals(type + "Region", vars(typeDef, 0).get(0).get("variableType"));
+        assertEquals(
+                type + "Region",
+                Objects.requireNonNull((List<Map<String, Object>>) typeDef.get("serverEnums"))
+                        .get(0).get("serverEnumTypeName"));
+    }
+
+    @Test
+    @DisplayName("the failed server lookup of the tests lists the names the document gives its servers")
+    void theKnownServerNamesComeFromTheDocument() {
+        final AbstractBetterCodegen named = codegen("kotlin");
+        named.processOpenAPI(new OpenAPI().servers(List.of(
+                namedServer("$eu"), new io.swagger.v3.oas.models.servers.Server().url("/"), namedServer("us\"1"))));
+        assertEquals("\\$eu, us\\\"1", named.additionalProperties().get("knownServerNamesLiteral"));
+        final AbstractBetterCodegen plain = codegen("kotlin");
+        plain.processOpenAPI(new OpenAPI());
+        assertEquals("", plain.additionalProperties().get("knownServerNamesLiteral"));
+    }
+
+    private static io.swagger.v3.oas.models.servers.Server namedServer(final String name) {
+        final io.swagger.v3.oas.models.servers.Server server =
+                new io.swagger.v3.oas.models.servers.Server().url("https://" + "a.example.org");
+        server.addExtension(
+                io.github.mridang.codegen.OpenApi32ParserExtension.SERVER_NAME, name);
+        return server;
+    }
+
+    @Test
+    @DisplayName("each language names the contract type of a class in its own way")
+    void contractTypesAreNamedPerLanguage() {
+        final Map<String, String> named = new TreeMap<>();
+        for (final String language : List.of("java", "kotlin", "csharp", "php", "python", "ruby", "node",
+                "dart", "go", "rust", "swift", "elixir")) {
+            named.put(language, codegen(language).interfaceName("PetApi"));
+        }
+        assertEquals(
+                new TreeMap<>(Map.ofEntries(
+                        Map.entry("java", "PetApiInterface"),
+                        Map.entry("kotlin", "PetApiInterface"),
+                        Map.entry("csharp", "IPetApi"),
+                        Map.entry("php", "PetApiInterface"),
+                        Map.entry("python", "PetApiProtocol"),
+                        Map.entry("ruby", "_PetApiInterface"),
+                        Map.entry("node", "PetApiInterface"),
+                        Map.entry("dart", "PetApiInterface"),
+                        Map.entry("go", "PetApiInterface"),
+                        Map.entry("rust", "PetApiTrait"),
+                        Map.entry("swift", "PetApiProtocol"),
+                        Map.entry("elixir", "PetApiBehaviour"))),
+                named);
     }
 
     @Test
@@ -5460,7 +5524,7 @@ class AbstractBetterCodegenTest {
     void aDescriptorLanguageSpellsAMapWithTheMapPattern() {
         final Schema<?> counts = new io.swagger.v3.oas.models.media.MapSchema();
         counts.setAdditionalProperties(new IntegerSchema());
-        assertEquals("Dict[str, StrictInt]", new BetterPythonCodegen().getTypeDeclaration(counts));
+        assertEquals("Dict[str, Int32]", new BetterPythonCodegen().getTypeDeclaration(counts));
     }
 
     @Test
@@ -5560,7 +5624,7 @@ class AbstractBetterCodegenTest {
     org.junit.jupiter.api.Assertions.assertEquals(
         "ReadingLevel(\"high\")", codegen.schemaDefaults().formatUnionDefault("ReadingLevel", 0, "StrictStr", "\"high\""));
     org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel(7)", codegen.schemaDefaults().formatUnionDefault("ReadingLevel", 1, "StrictInt", "7"));
+        "ReadingLevel(7)", codegen.schemaDefaults().formatUnionDefault("ReadingLevel", 1, "Int64", "7"));
   }
 
   @Test

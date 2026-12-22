@@ -27,6 +27,11 @@ class Category {
   /// ```json
   /// GreatDane
   /// ```
+  /// ## Any breed, as in */*
+  ///
+  /// ```json
+  /// */*
+  /// ```
   final String? name;
 
   /// A free-form value, or null. An anyOf of untyped branches.
@@ -62,7 +67,7 @@ class Category {
       json['name'] = name;
     }
     if (annotation != null) {
-      json['annotation'] = annotation;
+      json['annotation'] = wireValue(annotation);
     }
     if (type != null) {
       json['type'] = type;

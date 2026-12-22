@@ -89,13 +89,11 @@ Rule: an optional nullable property with a schema default is `models.Nullable[T]
 
 Query side (D98): a required nullable query parameter is a pointer field on the Options struct (`*T`); the api template tests `options.X == nil` before calling `serializeStyled` (a typed nil pointer in an `any` is a non-nil interface) and writes `""` for nil.
 
-### uniqueItems order (S6, D69)
-
-`models.Set[T]` is declared for any `T`, not for `comparable`: the items of a `uniqueItems` array can be slices or models that hold one (#409). Scalars are deduplicated through a map and every other member by `reflect.DeepEqual`.
-Rule: sets are sent in the language's natural order; for go `Set[T].MarshalJSON` sorts a copy of scalar members (string, int, uint, float, bool kinds, enums included) and leaves other members in insertion order. Do not sort elsewhere.
-Why: a `map`-backed set iterates in random order, so unsorted bytes would differ per run. `T` stays `comparable`, so there is no public type change.
-Where: `models/set.mustache`.
-Test: the `Set` tests in `test/model_test.mustache`.
+### uniqueItems arrays are written sorted (S6)
+Rule: a set of strings is written in code point order and a set of numbers in numeric order, whatever order the members were added in; the README says so and promises nothing for other members.
+Why: equal sets must give equal bytes in all twelve; the rule and its history are in S6 of the shared file.
+Where: `models/set.mustache`, `readme.mustache`.
+Test: catalogue ids `misc111` and `serializationobject015`.
 
 ### Cancellation (S7)
 Rule: every operation takes `ctx context.Context` as its FIRST parameter, before the path parameters, body, options and server. Cancelling that context cancels the call and returns `the call was cancelled: context.Canceled`, never `*NetworkTimeoutException`. The client owns no base context any more: `Close()` is graceful and cancels nothing. Landed in batch 4. D202: `NewTransportOptionsBuilder().Context(ctx)` is the client-level cancellation; `DefaultApiClient.withClientContext` merges it into the call context (`context.AfterFunc`), so either one cancels the call; a stream's request context derives from the merged one, so cancelling it aborts an open body too.
@@ -435,6 +433,7 @@ The "Skipped" lists of batches 6, 7, 9 and 10 above are history: every id implem
 - **F866 (sibling default on a `$ref`).** the descriptor (`refSiblingEnumDefaultIsMember`) turns `siblingDefaultEnumType` plus `siblingDefaultEnumVar` into the property's default (`AvailabilityOnHold`), so the existing default paths of `model.mustache` (the `New` function and the decoder) apply it with no template change. Only a referenced string enum; the schema's own default wins. Test: `test/model_test.mustache` (`ASiblingDefault...`), `BetterGoCodegenTest`.
 - **F874 and F1053 (the call context reaches the token request).** `auth.ContextAuthenticator` (`AuthHeadersOrErrorContext(ctx)`) is implemented by the client credentials, password, authorization code, OpenID Connect and bearer authenticators; `baseApi` prefers it, `auth.RequestOptions.Context` carries the context to the transport through `authApiClientAdapter`, and the token manager and OIDC discovery send their requests with it. Cancelling the call aborts the token request and releases the manager's lock. A caller blocked on that lock behind another call's token request still waits for it. Test: `test/base_api_test.mustache` (`CancellingTheCallAbortsTheTokenRequest`, `AnAuthenticatorThatNeedsRequestsReceivesTheCallContext`).
 - **F882 (operation doc comments).** The comment lists only the positional parameters (`ctx`, path, body), `options` and `callOptions`, leaves the query, header, form and cookie parameters to the Options struct, and ends with a `//` paragraph and `METHOD /path`. After the parameter examples, D169 adds one `<heading> example: <summary>` line per `operationExamples` row (its description, then its value, each on its own `//` line, from the decided `row*Comment` text of the row) and D170 adds one `Extension <name>: <value>` line per `exposedExtensions` row, each group after a blank `//` line; a typed response header getter ends with `Example: <value>` when the header declares one.
+- **Enum constants share the scope of the types (#533).** A constant is `<Type><Member>` at package scope, so `Status` with `active` collides with a model `StatusActive` and does not compile. `GoModelDescriptor` declares `enumMembersShareTypeScope()` and `ModelDecisions.freeEnumMembers` gives the constant the suffix `Value`, then a number; the model keeps its name. Test: `GoModelDescriptorTest`.
 - **F876 (inline parameter enums).** An inline enum parameter is a named type in the options package (`FindPetsByStatusStatus`, constants `...Available`, a `String` method), built in `completeOptions`. Only a scalar string or integer enum; an array of enum values stays the element type.
 - **F881 (enum values).** `All<Enum>Values()` is exported for inline enums too and every enum has `IsValid()`.
 - **F308 (integer enum casing).** `NUMBER_1` becomes `Number1` (`PriorityNumber1`, `...NumberMinus1`).

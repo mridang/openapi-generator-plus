@@ -4,10 +4,10 @@ __version__ = '{{packageVersion}}'
 # Define package exports
 __all__ = [
     {{#pySdk.groups}}'{{classname}}',
-    '{{classname}}Protocol',
+    '{{apiInterfaceName}}',
     {{/pySdk.groups}}'Authenticator',
     '{{clientClassName}}',
-    '{{clientClassName}}Protocol',
+    '{{clientInterfaceName}}',
     'ApiClient',
     'BodySource',
     'ByteStream',
@@ -66,7 +66,7 @@ __all__ = [
 
 # import apis into sdk package
 {{#pySdk.groups}}from {{apiPackage}}.{{classFilename}} import {{classname}} as {{classname}}
-from {{apiPackage}}.{{classFilename}} import {{classname}}Protocol as {{classname}}Protocol
+from {{apiPackage}}.{{classFilename}} import {{apiInterfaceName}} as {{apiInterfaceName}}
 {{/pySdk.groups}}
 
 # import ApiClient
@@ -82,7 +82,7 @@ from {{packageName}}.paginator import Paginator as Paginator
 from {{packageName}}.page import Page as Page
 from {{packageName}}.auth.authenticator import Authenticator as Authenticator
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}} as {{clientClassName}}
-from {{packageName}}.{{clientClassFile}} import {{clientClassName}}Protocol as {{clientClassName}}Protocol
+from {{packageName}}.{{clientClassFile}} import {{clientInterfaceName}} as {{clientInterfaceName}}
 from {{packageName}}.configuration import Configuration as Configuration
 from {{packageName}}.call_hook import CallHook as CallHook
 from {{packageName}}.call_hook import CallObserver as CallObserver

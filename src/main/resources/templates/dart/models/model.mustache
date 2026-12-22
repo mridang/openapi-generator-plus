@@ -3,7 +3,14 @@
 {{#dartModels}}
 {{>tuple_model}}
 {{#vendorExtensions.dartModel.unless.positional}}
-{{#vendorExtensions.importGroups}}{{{separator}}}{{#lines}}{{{.}}}{{/lines}}{{/vendorExtensions.importGroups}}
+{{#vendorExtensions.importGroups}}
+{{#spaced}}
+
+{{/spaced}}
+{{#lines}}
+{{{.}}}
+{{/lines}}
+{{/vendorExtensions.importGroups}}
 
 {{#vendorExtensions.dartModel.enumerations}}
 /// {{{docLine}}}
@@ -241,8 +248,8 @@
 {{#extras}}
     /* A declared property is authoritative: an additionalProperties entry
      * whose key equals a declared wire name is dropped, so no key is written
-     * twice and the typed value wins. */
-    for (final entry in additionalProperties.entries) {
+     * twice and the typed value wins. The others follow in ascending key order. */
+    for (final entry in entriesInKeyOrder(additionalProperties)) {
       json.putIfAbsent(entry.key, () => {{{extraValue}}});
     }
 {{/extras}}
@@ -284,7 +291,8 @@
   }
 
 {{/copies}}
-  /// Value-equality based on all declared fields{{{equalityScope}}}. List, Map and Uint8List
+  /// Value-equality based on all declared fields{{#openKeyScopes}} (including the
+  /// additionalProperties map){{/openKeyScopes}}. List, Map and Uint8List
   /// fields are compared element-wise via `DeepCollectionEquality` (Dart's
   /// built-in `==` on those is identity), so two instances decoded from
   /// identical JSON are equal and usable as Set/Map keys.
@@ -307,7 +315,7 @@
 
   /// Dumps every field{{{dumpScope}}}; lists, maps
   /// and byte data render element-wise through Dart's own container output.
-  /// A `format: password` property prints as `***`; the value on the wire is
+  /// A `format: password` property prints as `{{secretPlaceholder}}`; the value on the wire is
   /// unchanged.
   @override
   String toString() => '{{classname}}({{#dumps}}{{{term}}}{{{separator}}}{{/dumps}})';
@@ -365,7 +373,7 @@ class {{classname}} {
     if (v == null) return null;
     if (v is Uint8List) return base64Encode(v);
     if (v is List) return v.map(_encodeValue).toList();
-    if (v is Map) return v;
+    if (v is Map) return wireValue(v);
     try {
       return (v as dynamic).toJson();
     } catch (_) {
@@ -417,7 +425,7 @@ class {{classname}} {
   Object? toJson() {
     final v = _value;
     if (v == null) return null;
-    if (v is Map) return v;
+    if (v is Map) return wireValue(v);
 {{#typeChecks}}
     if (!({{#variants}}v is {{{typeText}}} || {{/variants}}false)) {
       throw SerializationException(
@@ -560,7 +568,7 @@ class {{classname}} {
     if (v == null) return null;
     if (v is Uint8List) return base64Encode(v);
     if (v is List) return v.map(_encodeValue).toList();
-    if (v is Map) return v;
+    if (v is Map) return wireValue(v);
     try {
       return (v as dynamic).toJson();
     } catch (_) {
@@ -639,7 +647,7 @@ class {{classname}} {
     if (_values.length == 1) {
       final v = _values.first;
       if (v == null) return null;
-      if (v is Map) return v;
+      if (v is Map) return wireValue(v);
       try {
         return (v as dynamic).toJson();
       } catch (_) {

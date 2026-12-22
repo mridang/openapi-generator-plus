@@ -257,12 +257,16 @@ module Petstore::Client
       raise Errors::SerializationException, "Expected an #{family} address, got #{ip_to_text(address).inspect}"
     end
 
+    # The text of a +type: string+ decimal: an optional minus sign, digits and an
+    # optional fraction, the same grammar in every SDK.
+    PLAIN_DECIMAL_REGEX = /\A-?[0-9]+(?:\.[0-9]+)?\z/
+
     # Read a +type: string+ decimal: from a JSON string only, never a number.
     #
     # @param value [Object] the decoded JSON value
     # @return [BigDecimal] the decimal
     def self.parse_decimal_string(value)
-      raise Errors::SerializationException, "Expected a decimal JSON string, got #{value.inspect}" unless value.is_a?(String) && value.match?(/\A[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?\z/)
+      raise Errors::SerializationException, "Expected a decimal JSON string, got #{value.inspect}" unless value.is_a?(String) && value.match?(PLAIN_DECIMAL_REGEX)
 
       scaled_decimal(value)
     end
@@ -666,6 +670,9 @@ module Petstore::Client
         data
       when 'Integer'
         raise ArgumentError, "Expected Integer, got #{shown.class}: #{shown.inspect}" unless data.is_a?(Integer)
+        # A Ruby Integer is unbounded, so the 64-bit bound is checked here. The 32-bit
+        # bound of an int32 is narrower and is checked by its format.
+        raise ArgumentError, "Value #{data} is outside the int64 range" unless INT64_RANGE.cover?(data)
 
         data
       when 'Float'
@@ -916,9 +923,7 @@ module Petstore::Client
       when 'int32'
         # A Ruby Integer is unbounded, so the 32-bit bound of a decoded int32
         # property is checked here (D210).
-        raise ArgumentError, "Value #{value} is outside the int32 range" unless value.between?(-2_147_483_648, 2_147_483_647)
-
-        value
+        validate_int32(value)
       when 'byte'
         decode_byte(value)
       when 'uuid'
@@ -933,6 +938,8 @@ module Petstore::Client
         raise Errors::SerializationException, "Expected Array for format: byte[], got #{value.class}" unless value.is_a?(Array)
 
         value.map { |item| decode_byte(item) }
+      when 'int32[]'
+        value.each { |item| validate_int32(item) }
       when 'uuid[]'
         raise Errors::SerializationException, "Expected Array for format: uuid[], got #{value.class}" unless value.is_a?(Array)
 
@@ -941,6 +948,8 @@ module Petstore::Client
         raise Errors::SerializationException, "Expected Hash for format: byte{}, got #{value.class}" unless value.is_a?(Hash)
 
         value.transform_values { |item| decode_byte(item) }
+      when 'int32{}'
+        value.each_value { |item| validate_int32(item) }
       when 'uuid{}'
         raise Errors::SerializationException, "Expected Hash for format: uuid{}, got #{value.class}" unless value.is_a?(Hash)
 
@@ -948,6 +957,16 @@ module Petstore::Client
       else
         value
       end
+    end
+
+    # The range of an int64, which an integer with no format is too (D113).
+    INT64_RANGE = (-9_223_372_036_854_775_808..9_223_372_036_854_775_807)
+
+    # Refuse an Integer outside the 32-bit range; a nil item was checked already.
+    def self.validate_int32(value)
+      return value if value.nil? || value.between?(-2_147_483_648, 2_147_483_647)
+
+      raise ArgumentError, "Value #{value} is outside the int32 range"
     end
 
     def self.decode_byte(value)
@@ -1132,6 +1151,9 @@ module Petstore::Client
         raise Errors::SerializationException, "Expected Array for format: byte[], got #{value.class}" unless value.is_a?(Array)
 
         value.map { |item| encode_byte(item) }
+      when 'int32[]', 'int32{}'
+        # The range is a rule of the decoder (D210); the container is written like any other.
+        sanitize_for_serialization(value)
       when 'uuid[]'
         raise Errors::SerializationException, "Expected Array for format: uuid[], got #{value.class}" unless value.is_a?(Array)
 

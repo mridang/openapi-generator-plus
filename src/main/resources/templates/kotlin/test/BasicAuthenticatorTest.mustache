@@ -64,7 +64,7 @@ class BasicAuthenticatorTest {
         val auth = BasicAuthenticator("https://api.example.com", "alice", "s3cret")
         val rendered = auth.toString()
         assertFalse(rendered.contains("s3cret"))
-        assertTrue(rendered.contains("***"))
+        assertTrue(rendered.contains("{{secretPlaceholder}}"))
     }
 
     @Test
@@ -81,7 +81,7 @@ class BasicAuthenticatorTest {
     @DisplayName("the redacted repr shows host and username and masks the password")
     fun theRedactedReprShowsHostAndUsernameAndMasksThePassword() {
         val auth = BasicAuthenticator("https://api.example.com", "alice", "s3cret")
-        assertEquals("BasicAuthenticator(host=https://api.example.com, username=alice, password=***)", auth.toString())
+        assertEquals("BasicAuthenticator(host=https://api.example.com, username=alice, password={{secretPlaceholder}})", auth.toString())
     }
 
     @Test
@@ -91,7 +91,7 @@ class BasicAuthenticatorTest {
         runBlocking {
             val auth = AdminBasicAuthenticator("https://api.example.com", "alice", "s3cret")
             assertEquals("Basic YWxpY2U6czNjcmV0", auth.getAuthHeaders()["Authorization"])
-            assertEquals("AdminBasicAuthenticator(host=https://api.example.com, username=alice, password=***)", auth.toString())
+            assertEquals("AdminBasicAuthenticator(host=https://api.example.com, username=alice, password={{secretPlaceholder}})", auth.toString())
             assertThrows(IllegalArgumentException::class.java) {
                 AdminBasicAuthenticator("https://api.example.com", "ali:ce", "s3cret")
             }
@@ -123,7 +123,7 @@ class BasicAuthenticatorTest {
         val auth = PetStoreBasicAuthenticator("https://api.example.com", "alice", "s3cret")
         val rendered = "$auth"
         assertTrue(rendered.startsWith("PetStoreBasicAuthenticator("))
-        assertTrue(rendered.contains("password=***"))
+        assertTrue(rendered.contains("password={{secretPlaceholder}}"))
         assertFalse(rendered.contains("s3cret"))
     }
 
@@ -158,14 +158,14 @@ class BasicAuthenticatorTest {
         } finally {
             CredentialEnvironment.lookup = saved
         }
-        assertEquals(listOf("{{envVarPrefix}}_USERNAME"), read)
+        assertEquals(listOf("{{envUsernameVariable}}"), read)
     }
 
     @Test
     @Tag("auth024")
     @DisplayName("each credential field takes its passed value or else its own environment variable")
     fun eachCredentialFieldTakesItsPassedValueOrElseItsOwnEnvironmentVariable() = runBlocking {
-        val auth = withEnvironment(mapOf("{{envVarPrefix}}_PASSWORD" to "pw")) {
+        val auth = withEnvironment(mapOf("{{envPasswordVariable}}" to "pw")) {
             BasicAuthenticator("https://api.example.com", "alice")
         }
         assertEquals("Basic YWxpY2U6cHc=", auth.getAuthHeaders()["Authorization"])
@@ -187,8 +187,8 @@ class BasicAuthenticatorTest {
     fun credentialsComeFromTheEnvironment() = runBlocking {
         val env =
             mapOf(
-                "{{envVarPrefix}}_USERNAME" to "alice",
-                "{{envVarPrefix}}_PASSWORD" to "s3" + "cret",
+                "{{envUsernameVariable}}" to "alice",
+                "{{envPasswordVariable}}" to "s3" + "cret",
             )
         val auth = withEnvironment(env) { BasicAuthenticator("https://api.example.com") }
         assertEquals("Basic YWxpY2U6czNjcmV0", auth.getAuthHeaders()["Authorization"])
@@ -201,10 +201,10 @@ class BasicAuthenticatorTest {
     @Tag("authbasic003")
     @DisplayName("missing or empty credentials fail at construction")
     fun missingCredentialFailsAtConstruction() {
-        val ex = withEnvironment(mapOf("{{envVarPrefix}}_USERNAME" to "alice", "{{envVarPrefix}}_PASSWORD" to "")) {
+        val ex = withEnvironment(mapOf("{{envUsernameVariable}}" to "alice", "{{envPasswordVariable}}" to "")) {
             assertThrows(IllegalArgumentException::class.java) { BasicAuthenticator("https://api.example.com") }
         }
-        assertTrue(ex.message!!.contains("{{envVarPrefix}}_PASSWORD"), ex.message)
+        assertTrue(ex.message!!.contains("{{envPasswordVariable}}"), ex.message)
     }
 
     @Test
@@ -212,8 +212,8 @@ class BasicAuthenticatorTest {
     @DisplayName("explicit credentials win over the environment")
     fun explicitCredentialWinsOverTheEnvironment() = runBlocking {
         val env = mapOf(
-            "{{envVarPrefix}}_USERNAME" to "from-env",
-            "{{envVarPrefix}}_PASSWORD" to "pw" + "-env",
+            "{{envUsernameVariable}}" to "from-env",
+            "{{envPasswordVariable}}" to "pw" + "-env",
         )
         val auth =
             withEnvironment(env) { BasicAuthenticator("https://api.example.com", "alice") }
@@ -227,10 +227,10 @@ class BasicAuthenticatorTest {
     @Tag("authbasic012")
     @DisplayName("an empty variable counts as unset")
     fun emptyUsernameVariableFails() {
-        val ex = withEnvironment(mapOf("{{envVarPrefix}}_USERNAME" to "", "{{envVarPrefix}}_PASSWORD" to "x")) {
+        val ex = withEnvironment(mapOf("{{envUsernameVariable}}" to "", "{{envPasswordVariable}}" to "x")) {
             assertThrows(IllegalArgumentException::class.java) { BasicAuthenticator("https://api.example.com") }
         }
-        assertTrue(ex.message!!.contains("{{envVarPrefix}}_USERNAME"), ex.message)
+        assertTrue(ex.message!!.contains("{{envUsernameVariable}}"), ex.message)
     }
 
     @Test
@@ -405,7 +405,7 @@ class BasicAuthenticatorTest {
         }
         assertEquals("Digest username must not contain a double quote", quote.message)
         assertEquals(
-            "DigestAuthenticator(host=https://api.example.com, username=alice, password=***)",
+            "DigestAuthenticator(host=https://api.example.com, username=alice, password={{secretPlaceholder}})",
             DigestAuthenticator("https://api.example.com", "alice", secret).toString(),
         )
     }

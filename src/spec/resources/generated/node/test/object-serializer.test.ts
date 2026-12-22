@@ -29,6 +29,7 @@ import {
   GeoPoint,
   NativeValues,
   Account,
+  Allowance,
   BinaryVault,
   Category,
   Department,
@@ -874,7 +875,7 @@ describe("ObjectSerializer", () => {
         freeFormAny: { weightKg: "12", note: "x" },
       });
       expect(ObjectSerializer.serialize(edge)).toBe(
-        '{"freeFormAny":{"weightKg":"12","note":"x"}}',
+        '{"freeFormAny":{"note":"x","weightKg":"12"}}',
       );
     });
 
@@ -1589,6 +1590,18 @@ describe("ObjectSerializer", () => {
       expect(ObjectSerializer.serialize({ mid: 3, zeta: 1, alpha: 2 })).toBe(
         '{"alpha":2,"mid":3,"zeta":1}',
       );
+      expect(
+        ObjectSerializer.serialize(
+          new Metadata({ y: "1", x: "2" } as Partial<Metadata>),
+        ),
+      ).toBe('{"x":"2","y":"1"}');
+      expect(
+        ObjectSerializer.serialize(new Allowance({ limits: { b: 2, a: 1 } })),
+      ).toContain('"limits":{"a":1,"b":2}');
+      const named = new Allowance({ limits: { name: 2, id: 1 } });
+      expect(ObjectSerializer.serialize(named)).toContain(
+        '"limits":{"id":1,"name":2}',
+      );
     });
 
     // bhv: langnode116
@@ -1698,6 +1711,51 @@ describe("ObjectSerializer", () => {
       expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(
         /^Failed to deserialize JSON: id must be an integer, got 1\.5$/,
       );
+      for (const text of ["1.0", "1e2"]) {
+        expect(() =>
+          ObjectSerializer.deserialize(
+            ObjectSerializer.parseJson(`{"quantity":${text}}`),
+            Order,
+          ),
+        ).toThrow(SerializationException);
+        expect(() =>
+          ObjectSerializer.deserialize(
+            ObjectSerializer.parseJson(`{"entryId":${text}}`),
+            Ledger,
+          ),
+        ).toThrow(SerializationException);
+      }
+    });
+
+    // bhv: serialization870
+    test("an integer outside the 64 bit range is refused in a field and in an array", () => {
+      expect(() =>
+        ObjectSerializer.deserialize(
+          ObjectSerializer.parseJson('{"id":9223372036854775808}'),
+          Order,
+        ),
+      ).toThrow(SerializationException);
+      for (const text of [
+        '{"entryId":9223372036854775808}',
+        '{"entryId":1e19}',
+        '{"entryId":1,"entryIds":[9223372036854775808]}',
+      ]) {
+        expect(() =>
+          ObjectSerializer.deserialize(
+            ObjectSerializer.parseJson(text),
+            Ledger,
+          ),
+        ).toThrow(SerializationException);
+      }
+    });
+
+    // bhv: serialization871
+    test("a number token that is not JSON such as a leading plus or a bare point is refused", () => {
+      for (const token of ["+1.5", ".5", "5.", "007"]) {
+        expect(() => ObjectSerializer.parseJson(`{"ratio":${token}}`)).toThrow(
+          SerializationException,
+        );
+      }
     });
 
     // bhv: serializationobject120
@@ -2160,6 +2218,18 @@ describe("ObjectSerializer", () => {
     // bhv: serializationobject103
     test("malformed UUID string raises Serialization Exception on decode", () => {
       expect(() => uuid("not-a-uuid")).toThrow(TypeError);
+      for (const form of [
+        "{3f2504e0-4f89-11d3-9a0c-0305e82c3301}",
+        "3f2504e04f8911d39a0c0305e82c3301",
+        "urn:uuid:3f2504e0-4f89-11d3-9a0c-0305e82c3301",
+        "",
+        " 3f2504e0-4f89-11d3-9a0c-0305e82c3301 ",
+        "3f2504e0-4f89-11d3-9a0c-0305e82c3301\n",
+      ]) {
+        expect(() =>
+          ObjectSerializer.deserialize({ trackingId: form }, Order),
+        ).toThrow(SerializationException);
+      }
     });
 
     // bhv: misc247
@@ -5035,6 +5105,19 @@ describe("toBinary", () => {
       expect(values.ledger!.eq(new Decimal("12.50"))).toBe(true);
       expect(ObjectSerializer.serialize(values)).toBe('{"ledger":"12.50"}');
       expect(() => decode('{"ledger":12.50}')).toThrow(SerializationException);
+      for (const text of [
+        "1e2",
+        "+1.5",
+        ".5",
+        "5.",
+        " 1.5",
+        "1_000",
+        "1.5\\n",
+      ]) {
+        expect(() => decode(`{"ledger":"${text}"}`)).toThrow(
+          SerializationException,
+        );
+      }
     });
 
     // bhv: serializationobject412

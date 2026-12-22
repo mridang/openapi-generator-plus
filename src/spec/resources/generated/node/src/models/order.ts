@@ -9,7 +9,11 @@
 
 import { Expose, Transform, Type } from "class-transformer";
 import { UUID } from "../brand.js";
-import { decodeInt64Field, isDateTime } from "../object-serializer.js";
+import {
+  decodeInt64Field,
+  decodeIntegerField,
+  isDateTime,
+} from "../object-serializer.js";
 
 export class Order {
   /**
@@ -72,6 +76,10 @@ export class Order {
   /** @maximum 100 */
   /** @example 7 */
   @Expose({ name: "quantity" })
+  /* JSON.parse turns 1.0 and 1e2 into whole numbers: decode reads the source text, so only plain digits are an integer. */
+  @Transform(({ obj }) => decodeIntegerField(obj, "quantity"), {
+    toClassOnly: true,
+  })
   readonly quantity?: number;
   @Expose({ name: "trackingId" })
   readonly trackingId?: UUID;

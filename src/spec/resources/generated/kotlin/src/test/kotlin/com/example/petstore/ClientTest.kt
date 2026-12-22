@@ -1277,4 +1277,19 @@ class ClientTest {
             withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN" to "")) { Client.withToken("https://api.example.com") }
         }
     }
+
+    @Test
+    @Tag("servers013")
+    @DisplayName("the third global server keeps its hostile text unchanged")
+    fun theThirdGlobalServerKeepsItsHostileTextUnchanged() {
+        val server = Servers.SERVER_2
+
+        assertEquals("https://{tenant}.example.com/api", server.urlTemplate)
+        assertEquals("Bob's \"sandbox\" & co: \$5 #{x} a*/b", server.description)
+        val tenant = server.variables.getValue("tenant")
+        assertEquals("o'neil", tenant.defaultValue)
+        assertEquals("Tenant's \"id\"", tenant.description)
+        assertEquals(listOf("o'neil", "a&b"), tenant.enumValues)
+        assertEquals("https://o'neil.example.com/api", server.getUrl())
+    }
 }

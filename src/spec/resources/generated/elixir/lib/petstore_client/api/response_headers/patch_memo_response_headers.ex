@@ -23,6 +23,11 @@ defmodule PetstoreClient.Api.ResponseHeaders.PatchMemoResponseHeaders do
   # A line that starts with a hash mark, which a comment reads as a marker.
   A line that closes */ early, and one that holds \"\"\" triple quotes.
   * `x_labels` - The `X-Labels` header. The labels of the memo
+
+    Example:
+
+        ["C:\\\\users\\\\Nina","*/*"]
+
   * `x_archived` - The `X-Archived` header. Whether the memo is archived
 
     Example:

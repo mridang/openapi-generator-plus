@@ -637,7 +637,7 @@ public class OpenIdConnectAuthenticatorTest
         var auth = CreateAuthenticator();
         string repr = auth.ToString();
         Assert.DoesNotContain("my-client-secret", repr, StringComparison.Ordinal);
-        Assert.Contains("***", repr, StringComparison.Ordinal);
+        Assert.Contains("{{secretPlaceholder}}", repr, StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "the redacted repr shows the non secret fields")]
@@ -647,7 +647,7 @@ public class OpenIdConnectAuthenticatorTest
         Assert.Equal(
             "OpenIdConnectAuthenticator(Host=https://api.example.com, "
             + "OpenIdConnectUrl=https://auth.example.com/.well-known/openid-configuration, "
-            + "ClientId=my-client-id, ClientSecret=***)",
+            + "ClientId=my-client-id, ClientSecret={{secretPlaceholder}})",
             CreateAuthenticator().ToString());
     }
 

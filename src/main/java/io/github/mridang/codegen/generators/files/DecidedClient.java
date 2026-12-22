@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.files;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.PaginationDetector;
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import org.openapitools.codegen.CodegenModel;
 import java.util.AbstractMap;
@@ -498,6 +499,11 @@ public class DecidedClient {
   /** The packages of the client itself that the file being rendered imports, as declared under {@code ownImportFlags}. */
   public List<Object> clientOwnImports() {
     return flagged("ownImportFlags");
+  }
+
+  /** How the generator finds a paged operation, as the documents of every SDK say it. */
+  public String clientPagingDetection() {
+    return PaginationDetector.documentation();
   }
 
   /** The lower-case names of the headers that carry an API key, each as the inside of a string literal. */

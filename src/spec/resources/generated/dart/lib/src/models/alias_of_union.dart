@@ -53,7 +53,7 @@ class AliasOfUnion {
   Object? toJson() {
     final v = _value;
     if (v == null) return null;
-    if (v is Map) return v;
+    if (v is Map) return wireValue(v);
     if (!(v is String || v is Note || false)) {
       throw SerializationException(
         'Cannot serialize AliasOfUnion: ${v.runtimeType} is not a variant of AliasOfUnion',

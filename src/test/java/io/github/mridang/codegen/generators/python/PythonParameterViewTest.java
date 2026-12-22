@@ -185,4 +185,15 @@ class PythonParameterViewTest {
                 + view.when().getOrDefault("styledAllowEmpty", java.util.List.of()).size() + view.when().getOrDefault("styled", java.util.List.of()).size();
         assertEquals(1, chosen);
     }
+
+    @Test
+    void anExampleIsWrittenAsLinesOfTheDocstring() {
+        final CodegenParameter parameter = new CodegenParameter();
+        parameter.vendorExtensions.put("pluralExamples", List.of(
+                Map.of("summary", "In C:\\Users", "description", "A \\N and \"\"\"", "value", "C:\\Users\\me\\")));
+        final Map<String, Object> row = of(parameter).examples().get(0);
+        assertEquals("# In C:\\\\Users", row.get("summaryLine"));
+        assertEquals("# A \\\\N and \\\"\\\"\\\"", row.get("descriptionLine"));
+        assertEquals("# >>> C:\\\\Users\\\\me\\\\", row.get("valueLine"));
+    }
 }

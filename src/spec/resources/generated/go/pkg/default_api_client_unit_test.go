@@ -39,7 +39,6 @@ import (
 	"os"
 	"path/filepath"
 	"petstore/pkg/auth"
-	"petstore/pkg/auth/oauth"
 	pkgerrors "petstore/pkg/errors"
 	"petstore/pkg/models"
 	"strconv"
@@ -1439,9 +1438,9 @@ func TestDefaultApiClientUnit_SensitiveHeaderNamesIncludesApiKeyHeaderNames(t *t
 		t.Errorf("expected spec-declared API-key header %q to be in sensitiveHeaderAllowlist, got %v",
 			"X-Internal-Key", sensitiveHeaderAllowlist)
 	}
-	if !contains("X-Legacy-Key") {
+	if !contains("X-Legacy'n&Key") {
 		t.Errorf("expected spec-declared API-key header %q to be in sensitiveHeaderAllowlist, got %v",
-			"X-Legacy-Key", sensitiveHeaderAllowlist)
+			"X-Legacy'n&Key", sensitiveHeaderAllowlist)
 	}
 }
 
@@ -1453,7 +1452,7 @@ func TestDefaultApiClientUnit_ApiKeyHeaderStrippedOnCrossOriginRedirect(t *testi
 	t.Parallel()
 	// Use the first spec-declared API-key header for the assertion.
 	apiKeyHeader := []string{
-		"X-API-Key", "X-Internal-Key", "X-Legacy-Key",
+		"X-API-Key", "X-Internal-Key", "X-Legacy'n&Key",
 	}[0]
 
 	var receivedKey string
@@ -3977,129 +3976,6 @@ func TestDefaultApiClientUnit_MultipartPngFileGetsImagePngContentType(t *testing
 	}
 }
 
-// bhv: authoidc008
-func TestDefaultApiClientUnit_DoesNotSendTheTransportDefaultHeadersToTheDiscoveryEndpoint(t *testing.T) {
-	t.Parallel()
-	seen := make(chan http.Header, 1)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		select {
-		case seen <- r.Header.Clone():
-		default:
-		}
-		base := "http://" + r.Host
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = fmt.Fprintf(w, `{"issuer":%q,"authorization_endpoint":%q,"token_endpoint":%q}`, base, base+"/authorize", base+"/token")
-	}))
-	defer server.Close()
-
-	transport, err := NewTransportOptionsBuilder().DefaultHeader("X-Default-Header", "transport-default").Build()
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	client := NewDefaultApiClient(transport)
-	defer func() { _ = client.Close() }()
-
-	authenticator := oauth.NewOpenIdConnectAuthenticator(
-		"https://api.example.com",
-		server.URL+"/.well-known/openid-configuration",
-		"client-id",
-		"client-secret",
-		"http://127.0.0.1/callback",
-		[]string{"openid"},
-	)
-	authenticator.SetApiClient(&authApiClientAdapter{inner: client})
-	if _, err := authenticator.BuildAuthorizationURL("state"); err != nil {
-		t.Fatalf("unexpected error from discovery: %v", err)
-	}
-
-	var headers http.Header
-	select {
-	case headers = <-seen:
-	default:
-		t.Fatal("expected the discovery request to reach the server")
-	}
-	if got := headers.Get("X-Default-Header"); got != "" {
-		t.Errorf("expected no transport default header on the discovery request, got %q", got)
-	}
-}
-
-// The token endpoint of a client-credentials grant is sent without the transport's
-// default headers, the same as a discovery request.
-// bhv: auth010
-func TestDefaultApiClientUnit_TheTokenEndpointRequestNeverCarriesTheTransportsDefaultHeaders(t *testing.T) {
-	t.Parallel()
-	seen := make(chan http.Header, 1)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		seen <- r.Header.Clone()
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"access_token":"token-1","expires_in":3600}`))
-	}))
-	defer server.Close()
-
-	transport, err := NewTransportOptionsBuilder().DefaultHeader("X-Default-Header", "transport-default").Build()
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	client := NewDefaultApiClient(transport)
-	defer func() { _ = client.Close() }()
-
-	authenticator := oauth.NewOAuth2ClientCredentialsAuthenticator(
-		"https://api.example.com",
-		"client-id",
-		"client-secret",
-		server.URL+"/token",
-		[]string{"read"},
-	)
-	authenticator.SetApiClient(&authApiClientAdapter{inner: client})
-	if _, err := authenticator.AuthHeadersOrError(); err != nil {
-		t.Fatalf("unexpected error from the token endpoint: %v", err)
-	}
-
-	var headers http.Header
-	select {
-	case headers = <-seen:
-	default:
-		t.Fatal("expected the token request to reach the server")
-	}
-	if got := headers.Get("X-Default-Header"); got != "" {
-		t.Errorf("expected no transport default header on the token request, got %q", got)
-	}
-}
-
-// A credential that sends HTTP requests is given the client's transport when the
-// client is built, so its token request reaches the server.
-// bhv: auth025
-func TestDefaultApiClientUnit_ACredentialThatSendsHTTPRequestsUsesTheClientsTransport(t *testing.T) {
-	t.Parallel()
-	var hits atomic.Int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		hits.Add(1)
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"access_token":"token-1","expires_in":3600}`))
-	}))
-	defer server.Close()
-
-	transport, err := NewTransportOptionsBuilder().Build()
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	credential := oauth.NewOAuth2ClientCredentialsAuthenticator(
-		"https://api.example.com",
-		"client-id",
-		"client-secret",
-		server.URL+"/token",
-		[]string{"read"},
-	)
-	_ = newClient("https://api.example.com", nil, map[string]Authenticator{"oauth": credential}, transport, nil)
-
-	if _, err := credential.AuthHeadersOrError(); err != nil {
-		t.Fatalf("expected the credential to fetch its token through the client's transport, got %v", err)
-	}
-	if got := hits.Load(); got != 1 {
-		t.Errorf("expected one token request to the server, got %d", got)
-	}
-}
-
 // Each credential field takes its passed value or else its own environment variable,
 // independently of the other fields.
 // bhv: auth024
@@ -5315,6 +5191,9 @@ func TestDefaultApiClientUnit_TheIdleTimeoutRaisesANetworkTimeoutErrorWhenTheSer
 	var timedOut *pkgerrors.NetworkTimeoutException
 	if !errors.As(err, &timedOut) {
 		t.Fatalf("expected *NetworkTimeoutException, got %T: %v", err, err)
+	}
+	if want := "the response body was silent for 300 ms"; !strings.Contains(timedOut.Error(), want) {
+		t.Errorf("expected the message %q, got %q", want, timedOut.Error())
 	}
 	if timedOut.StatusCode() != 0 {
 		t.Errorf("expected status 0, got %d", timedOut.StatusCode())

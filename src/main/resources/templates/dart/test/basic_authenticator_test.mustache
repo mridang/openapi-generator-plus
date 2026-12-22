@@ -322,10 +322,10 @@ void main() {
       expect(
         () => AdminBasicAuthenticator(
           host: 'https://api.example.com',
-          environment: const {'SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME': ''},
+          environment: const {'{{envVarPrefix}}_ADMIN_BASIC_USERNAME': ''},
         ),
         throwsA(isA<ArgumentError>().having((e) => e.message, 'message',
-            contains('SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME'))),
+            contains('{{envVarPrefix}}_ADMIN_BASIC_USERNAME'))),
       );
     });
 
@@ -333,10 +333,10 @@ void main() {
       expect(
         () => AdminBasicAuthenticator(
           host: 'https://api.example.com',
-          environment: const {'SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME': ''},
+          environment: const {'{{envVarPrefix}}_ADMIN_BASIC_USERNAME': ''},
         ),
         throwsA(isA<ArgumentError>().having((e) => e.message, 'message',
-            contains('SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME'))),
+            contains('{{envVarPrefix}}_ADMIN_BASIC_USERNAME'))),
       );
     });
 

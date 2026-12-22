@@ -71,10 +71,10 @@ func TestReadme_ReadmeLintCommandChecksTheGeneratedSources(t *testing.T) {
 }
 
 // bhv: langgo086
-func TestReadme_TheREADMESchemaConstraintsSectionSaysWhatGoValidatesAndThatUniqueItemsAreNotSorted(t *testing.T) {
+func TestReadme_TheREADMESchemaConstraintsSectionSaysWhatGoValidatesAndTheOrderOfAUniqueItemsArray(t *testing.T) {
 	t.Parallel()
 	readme := readSourceFile(t, "../README.md")
-	for _, want := range []string{"### Schema constraints", "validated by the server", "uniqueItems", "not sorted"} {
+	for _, want := range []string{"### Schema constraints", "validated by the server", "A `uniqueItems` array is held in a `models.Set[T]`", "strings in code point order"} {
 		if !strings.Contains(readme, want) {
 			t.Errorf("expected the README to contain %q", want)
 		}
@@ -182,6 +182,11 @@ func TestReadme_TheREADMECarriesAnAPIInformationSectionWithTheSpecMetadata(t *te
 	readme := readSourceFile(t, "../README.md")
 	if !strings.Contains(readme, "\n## API information\n") {
 		t.Errorf("expected the README to carry the API information section")
+	}
+	for _, name := range []string{"`offset`", "`page`", "`has_more`", "`next_url`"} {
+		if !strings.Contains(readme, name) {
+			t.Errorf("expected the README to name %s", name)
+		}
 	}
 }
 

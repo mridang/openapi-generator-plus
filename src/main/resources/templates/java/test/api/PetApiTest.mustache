@@ -82,9 +82,9 @@ class PetApiTest {
     void eachSchemeAuthenticatorPrintsItsOwnNameWithItsSecretRedacted() {
         String baseUrl = ChasmContainer.getBaseUrl();
         assertThat(bearerAuth.toString())
-                .isEqualTo("PetStoreBearerAuthenticator(host=" + baseUrl + ", token=***)");
+                .isEqualTo("PetStoreBearerAuthenticator(host=" + baseUrl + ", token={{secretPlaceholder}})");
         assertThat(basicAuth.toString())
-                .isEqualTo("AdminBasicAuthenticator(host=" + baseUrl + ", username=admin, password=***)");
+                .isEqualTo("AdminBasicAuthenticator(host=" + baseUrl + ", username=admin, password={{secretPlaceholder}})");
     }
 
     @Test

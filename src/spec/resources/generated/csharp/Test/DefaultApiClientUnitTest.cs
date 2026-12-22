@@ -2311,7 +2311,7 @@ public class DefaultApiClientUnitTest
     {
         Assert.Contains("X-API-Key", DefaultApiClient.SensitiveHeaderNames);
         Assert.Contains("X-Internal-Key", DefaultApiClient.SensitiveHeaderNames);
-        Assert.Contains("X-Legacy-Key", DefaultApiClient.SensitiveHeaderNames);
+        Assert.Contains("X-Legacy'n&Key", DefaultApiClient.SensitiveHeaderNames);
     }
 
     [Fact(DisplayName = "api key header stripped on cross origin redirect")]
@@ -2319,7 +2319,7 @@ public class DefaultApiClientUnitTest
     public async global::System.Threading.Tasks.Task ApiKeyHeaderStrippedOnCrossOriginRedirect()
     {
         // Use the first spec-declared API-key header for the assertion.
-        string[] apiKeyHeaderNames = ["X-API-Key", "X-Internal-Key", "X-Legacy-Key"];
+        string[] apiKeyHeaderNames = ["X-API-Key", "X-Internal-Key", "X-Legacy'n&Key"];
         string apiKeyHeader = apiKeyHeaderNames[0];
 
         var handler = new RedirectingHandler(
@@ -5730,7 +5730,11 @@ public class DefaultApiClientUnitTest
     [Trait("bhv", "misc219")]
     public async global::System.Threading.Tasks.Task AnOperationWithSeveralServersSendsItsRequestToTheServerChosenForIt()
     {
-        var chosen = Servers.Server1.GetUrl();
+        var chosen = new ServerConfiguration(
+            "https://eu.example.com",
+            null,
+            new Dictionary<string, ServerVariable>()
+        ).GetUrl();
         var handler = new SequenceHandler(_ => Respond(200, null));
         var client = new DefaultApiClient(
             new HttpClient(handler),
@@ -5770,7 +5774,7 @@ public class DefaultApiClientUnitTest
     [Trait("bhv", "misc221")]
     public async global::System.Threading.Tasks.Task ACredentialIsSentWithTheSecuritySchemeTheOperationDeclaresSuchAsAnAPIKeyHeader()
     {
-        string[] apiKeyHeaderNames = ["X-API-Key", "X-Internal-Key", "X-Legacy-Key"];
+        string[] apiKeyHeaderNames = ["X-API-Key", "X-Internal-Key", "X-Legacy'n&Key"];
         string apiKeyHeader = apiKeyHeaderNames[0];
         HttpRequestMessage? sent = null;
         var handler = new CapturingHandler(req =>
@@ -8113,6 +8117,7 @@ public class DefaultApiClientUnitTest
             }
         );
 
+        Assert.Equal("The response body was silent for 300 ms", timeout.Message);
         Assert.Equal(0, timeout.StatusCode);
         Assert.True(
             Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(5),

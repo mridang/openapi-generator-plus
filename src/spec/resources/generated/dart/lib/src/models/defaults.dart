@@ -360,7 +360,7 @@ class Defaults {
       json['tags'] = wireListOrNull(tags, tags);
     }
     if (limits != null) {
-      json['limits'] = limits;
+      json['limits'] = wireValue(limits);
     }
     if (since != null) {
       json['since'] = since!.toIso8601String().substring(0, 10);

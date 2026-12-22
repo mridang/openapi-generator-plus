@@ -161,7 +161,7 @@ class EdgeCases {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (freeFormAny != null) {
-      json['freeFormAny'] = freeFormAny;
+      json['freeFormAny'] = wireValue(freeFormAny);
     }
     if (favoriteColor != null) {
       json['favoriteColor'] = favoriteColor!.toJson();

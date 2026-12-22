@@ -60,7 +60,7 @@ import {{package}}.options.{{optionsClassName}}
  * @see <a href="{{{url}}}">{{{line}}}</a>
 {{/kotlinApi.tagExternalDocs}}
  */
-class {{classname}} : BaseApi, {{classname}}Interface {
+class {{classname}} : BaseApi, {{apiInterfaceName}} {
 {{#kotlinApi.serverTypeDefs}}
 
     /**
@@ -210,13 +210,13 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{#vendorExtensions.kt.pathParams}}
      * @param {{parameter.paramName}} {{{doc}}}{{{requiredDocWithDefault}}}
 {{#ktExamples}}
-     * Example — {{{summary}}}: `{{{value}}}`
+     * {{{.}}}
 {{/ktExamples}}
 {{/vendorExtensions.kt.pathParams}}
 {{#vendorExtensions.kt.body}}
      * @param {{parameter.paramName}} {{{doc}}}{{{requiredDoc}}}
 {{#ktExamples}}
-     * Example — {{{summary}}}: `{{{value}}}`
+     * {{{.}}}
 {{/ktExamples}}
 {{/vendorExtensions.kt.body}}
 {{#vendorExtensions.kt.optionsDocLine}}
@@ -302,7 +302,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 {{{vendorExtensions.kt.contentTypeArgument}}},
                 {{{vendorExtensions.kt.authArgument}}},
 {{#vendorExtensions.kt.named}}
-                "{{classname}}.{{operationId}}",
+                "{{vendorExtensions.op.callName}}",
 {{/vendorExtensions.kt.named}}
                 callTimeout = callTimeout,
                 callHeaders = callHeaders,

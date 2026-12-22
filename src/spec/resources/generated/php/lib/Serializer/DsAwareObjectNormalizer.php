@@ -5,7 +5,7 @@
  * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
- * A line that closes *_/ early, and one that holds """ triple quotes.
+ * A line that closes *_/ early, and one that holds ""' triple quotes.
  *
  * The version of the OpenAPI document: 2.4.1
  *
@@ -354,6 +354,15 @@ final class DsAwareObjectNormalizer extends AbstractObjectNormalizer
                     } elseif ($innerType === 'object' && is_array($item)) {
                         $items[$itemKey] = \PetstoreClient\ObjectSerializer::toFreeFormObject($item);
                     } else {
+                        /* PHP reads an integer beyond 64 bits as a float, and nothing below this
+                         * point checks an element, so a value that is not an integer stops here. */
+                        if ($innerType === 'int' && $item !== null && !is_int($item)) {
+                            throw new \InvalidArgumentException(sprintf(
+                                "Element '%s' of '%s' is not a 64-bit integer",
+                                (string) $itemKey,
+                                $parameter->getName()
+                            ));
+                        }
                         $items[$itemKey] = $item;
                     }
                 }

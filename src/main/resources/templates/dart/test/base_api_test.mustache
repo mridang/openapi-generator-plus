@@ -1017,7 +1017,7 @@ void main() {
           throwsA(allOf(
               isA<ArgumentError>().having((e) => e.message, 'message',
                   "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"),
-              isNot(isA<OpenAPIException>()))),
+              isNot(isA<{{rootErrorClassName}}>()))),
         );
         expect(requests, equals(0));
       } finally {
@@ -5950,6 +5950,8 @@ void main() {
 
         await expectLater(storeApi(client).getInventory(null),
             throwsA(isA<SerializationException>()),
+            reason: leaf);
+        expect(() => Counters.fromJson({'x': jsonDecode(leaf)}), throwsA(isA<SerializationException>()),
             reason: leaf);
       }
     });

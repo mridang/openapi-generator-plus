@@ -766,6 +766,10 @@ class _StreamBody:
         finally:
             self._armed = None
 
+    def _idle_message(self) -> str:
+        """The message of a read that outlived the idle timeout, the same text in every SDK."""
+        return f"The response body was silent for {int(round((self._idle_seconds or 0.0) * 1000))} ms"
+
     def _read(self, size: int = -1) -> bytes:
         if self._cancelled:
             raise RuntimeError(_CLOSED_MESSAGE)
@@ -787,9 +791,7 @@ class _StreamBody:
             if self._cancelled:
                 raise RuntimeError(_CLOSED_MESSAGE) from error
             if self._idle_expired:
-                raise NetworkTimeoutException(
-                    message=f"The response body was silent for {int(round((self._idle_seconds or 0.0) * 1000))} ms"
-                ) from error
+                raise NetworkTimeoutException(message=self._idle_message()) from error
             self._check_call_cancelled()
             if self._aborted:
                 raise ValueError("I/O operation on a closed stream") from error
@@ -806,7 +808,11 @@ class _StreamBody:
                     response_headers=_response_headers(self._response.headers),
                 ) from error
             if isinstance(error, (urllib3.exceptions.TimeoutError, TimeoutError)):
-                raise NetworkTimeoutException(message=str(error)) from error
+                # The socket timeout of a streamed body is the idle timeout.
+                message = (
+                    str(error) if self._idle_seconds is None else self._idle_message()
+                )
+                raise NetworkTimeoutException(message=message) from error
             raise StreamException(message=str(error)) from error
         self._check_call_cancelled()
         if not data and size != 0:
@@ -1697,7 +1703,7 @@ class DefaultApiClient:
     # to avoid leaking bearer tokens / cookies / proxy credentials to an
     # attacker-controlled host. Names are compared case-insensitively.
     #
-    # The spec-declared API-key header names (X-API-Key, X-Internal-Key, X-Legacy-Key)
+    # The spec-declared API-key header names (X-API-Key, X-Internal-Key, X-Legacy'n&Key)
     # are merged in at codegen time so an API key sent in a custom header
     # (e.g. ``X-API-Key``) is also treated as a credential and stripped on
     # a cross-origin hop, matching the canonical SDKs.
@@ -1711,7 +1717,7 @@ class DefaultApiClient:
             "www-authenticate",
             "x-api-key",
             "x-internal-key",
-            "x-legacy-key",
+            "x-legacy'n&key",
         ]
     )
 

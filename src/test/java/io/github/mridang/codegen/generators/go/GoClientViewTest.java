@@ -18,14 +18,14 @@ class GoClientViewTest {
   @Test
   void apiGroupsCarryTheFieldAndTheClass() {
     final Map<String, Object> data = Map.of("apiInfo", Map.of("apis", List.of(
-        Map.of("baseName", "Pet", "operations", Map.of("classname", "PetApi")),
-        Map.of("operations", Map.of("classname", "StoreApi", "baseName", "Store")),
+        Map.of("baseName", "Pet", "operations", Map.of("classname", "PetApi", "apiInterfaceName", "PetApiInterface")),
+        Map.of("operations", Map.of("classname", "StoreApi", "apiInterfaceName", "StoreApiInterface", "baseName", "Store")),
         Map.of("baseName", "Empty"))));
     assertThat(view(data).apiGroups()).containsExactly(
-        Map.of("baseName", "Pet", "classname", "PetApi", "operation", List.of()),
-        Map.of("baseName", "Store", "classname", "StoreApi", "operation", List.of()));
+        Map.of("baseName", "Pet", "classname", "PetApi", "apiInterfaceName", "PetApiInterface", "operation", List.of()),
+        Map.of("baseName", "Store", "classname", "StoreApi", "apiInterfaceName", "StoreApiInterface", "operation", List.of()));
     assertThat(view(data).firstApiGroups()).containsExactly(
-        Map.of("baseName", "Pet", "classname", "PetApi", "operation", List.of()));
+        Map.of("baseName", "Pet", "classname", "PetApi", "apiInterfaceName", "PetApiInterface", "operation", List.of()));
     assertThat(view(Map.of()).firstApiGroups()).isEmpty();
     assertThat(view(Map.of()).apiGroups()).isEmpty();
   }

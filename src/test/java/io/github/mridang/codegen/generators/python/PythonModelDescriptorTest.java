@@ -51,11 +51,11 @@ class PythonModelDescriptorTest {
             new String[] {"string", "", "StrictStr"},
             new String[] {"string", "date", "CalendarDate"},
             new String[] {"string", "date-time", "OffsetDateTime"},
-            new String[] {"string", "uuid", "uuid.UUID"},
+            new String[] {"string", "uuid", "CanonicalUuid"},
             new String[] {"string", "uri", "UrlStr"},
             new String[] {"string", "byte", "Base64Bytes"},
-            new String[] {"integer", "int32", "StrictInt"},
-            new String[] {"integer", "int64", "StrictInt"},
+            new String[] {"integer", "int32", "Int32"},
+            new String[] {"integer", "int64", "Int64"},
             new String[] {"number", "float", "LaxFloat"},
             new String[] {"number", "double", "LaxFloat"},
             new String[] {"boolean", "", "StrictBool"});
@@ -68,12 +68,13 @@ class PythonModelDescriptorTest {
     }
 
     @Test
-    void onlyAnInt32FieldCarriesTheInt32Bounds() {
+    void theTypeOfAnIntegerCarriesItsBoundsInAFieldAndInAContainer() {
         assertAll(
-                () -> assertEquals(List.of("ge=-2147483648, le=2147483647"),
-                        onlyField(primitive("integer", "int32"), true).annotationLines()),
-                () -> assertEquals(List.of(), onlyField(primitive("integer", "int64"), true).annotationLines()),
-                () -> assertEquals(List.of(), onlyField(primitive("integer", "uint32"), true).annotationLines()));
+                () -> assertEquals(List.of(), onlyField(primitive("integer", "int32"), true).annotationLines()),
+                () -> assertEquals("Int64", onlyField(primitive("integer", "uint32"), true).typeText()),
+                () -> assertEquals("Int64", onlyField(primitive("integer", null), true).typeText()),
+                () -> assertEquals("List[Int32]",
+                        onlyField(array(primitive("integer", "int32")), true).typeText()));
     }
 
     @Test
@@ -93,7 +94,7 @@ class PythonModelDescriptorTest {
 
     @Test
     void aMapIsADictWithStringKeys() {
-        assertEquals("Dict[str, StrictInt]", onlyField(map(primitive("integer", "int32")), true).typeText());
+        assertEquals("Dict[str, Int32]", onlyField(map(primitive("integer", "int32")), true).typeText());
     }
 
     @Test

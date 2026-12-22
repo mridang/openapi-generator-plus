@@ -668,6 +668,30 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
       assert first == ~s({"alpha":2,"mid":3,"zeta":1})
       assert first == second
+
+      metadata = %PetstoreClient.Models.Metadata{additional_properties: %{"y" => "1", "x" => "2"}}
+      assert PetstoreClient.ObjectSerializer.serialize(metadata) == ~s({"x":"2","y":"1"})
+      allowance = %PetstoreClient.Models.Allowance{limits: %{"b" => 2, "a" => 1}}
+      assert PetstoreClient.ObjectSerializer.serialize(allowance) =~ ~s("limits":{"a":1,"b":2})
+
+      # Erlang keeps a map in key order up to 32 keys only, so the rule shows from the 33rd on.
+      keys = for n <- 100..139, do: "k#{n}"
+      many = Map.new(keys, &{&1, "v"})
+      expected = "{" <> Enum.map_join(keys, ",", &~s("#{&1}":"v")) <> "}"
+      assert PetstoreClient.ObjectSerializer.serialize(many) == expected
+
+      assert PetstoreClient.ObjectSerializer.serialize(%PetstoreClient.Models.Metadata{
+               additional_properties: many
+             }) == expected
+
+      limits = Map.new(keys, &{&1, 1})
+
+      wire =
+        PetstoreClient.ObjectSerializer.serialize(%PetstoreClient.Models.Allowance{
+          limits: limits
+        })
+
+      assert wire =~ ~s("limits":{) <> Enum.map_join(keys, ",", &~s("#{&1}":1)) <> "}"
     end
 
     @tag bhv: "serializationobject190"
@@ -2709,6 +2733,24 @@ defmodule PetstoreClient.ObjectSerializerTest do
       assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.ObjectSerializer.deserialize(~s({"trackingId":"not-a-uuid"}), "Order")
       end
+
+      forms = [
+        "{3f2504e0-4f89-11d3-9a0c-0305e82c3301}",
+        "3f2504e04f8911d39a0c0305e82c3301",
+        "urn:uuid:3f2504e0-4f89-11d3-9a0c-0305e82c3301",
+        "",
+        " 3f2504e0-4f89-11d3-9a0c-0305e82c3301 ",
+        "3f2504e0-4f89-11d3-9a0c-0305e82c3301\n"
+      ]
+
+      for form <- forms do
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(
+            Jason.encode!(%{"trackingId" => form}),
+            "Order"
+          )
+        end
+      end
     end
 
     @tag bhv: "serialization064"
@@ -3347,6 +3389,35 @@ defmodule PetstoreClient.ObjectSerializerTest do
         assert_raise PetstoreClient.Errors.SerializationException, fn ->
           PetstoreClient.ObjectSerializer.deserialize(~s({"quantity":#{number}}), "Order")
         end
+
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(~s({"entryId":#{number}}), "Ledger")
+        end
+      end
+    end
+
+    @tag bhv: "serialization870"
+    test "an integer outside the 64 bit range is refused in a field and in an array" do
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
+        PetstoreClient.ObjectSerializer.deserialize(~s({"id":9223372036854775808}), "Order")
+      end
+
+      for body <- [
+            ~s({"entryId":9223372036854775808}),
+            ~s({"entryId":1,"entryIds":[9223372036854775808]})
+          ] do
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(body, "Ledger")
+        end
+      end
+    end
+
+    @tag bhv: "serialization871"
+    test "a number token that is not JSON such as a leading plus or a bare point is refused" do
+      for token <- ["+1.5", ".5", "5.", "007"] do
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(~s({"ratio":#{token}}), "Defaults")
+        end
       end
     end
 
@@ -3689,6 +3760,12 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
       assert_raise PetstoreClient.Errors.SerializationException, fn ->
         native_values(~s({"ledger":12.50}))
+      end
+
+      for text <- ["1e2", "+1.5", ".5", "5.", " 1.5", "1_000", "1.5\n"] do
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          native_values(Jason.encode!(%{"ledger" => text}))
+        end
       end
     end
 
@@ -4324,6 +4401,16 @@ defmodule PetstoreClient.ObjectSerializerTest do
     test "a collection of unique strings or numbers is written in sorted order" do
       assert PetstoreClient.ObjectSerializer.sanitize_for_serialization(MapSet.new(["b", "a"])) ==
                ["a", "b"]
+
+      members = for n <- 100..139, do: "k#{n}"
+
+      assert PetstoreClient.ObjectSerializer.serialize(MapSet.new(members)) ==
+               Jason.encode!(members)
+
+      numbers = Enum.to_list(1..40)
+
+      assert PetstoreClient.ObjectSerializer.serialize(MapSet.new(numbers)) ==
+               Jason.encode!(numbers)
     end
 
     @tag bhv: "misc115"

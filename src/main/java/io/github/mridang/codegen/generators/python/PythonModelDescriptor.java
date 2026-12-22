@@ -14,7 +14,6 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.ModelFormatRule;
 import io.github.mridang.codegen.generators.model.Presence;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
-import io.github.mridang.codegen.generators.model.TypeNode.Wire;
 import java.util.List;
 import java.util.Set;
 
@@ -37,7 +36,8 @@ public final class PythonModelDescriptor {
      * keywords ({@code keyword.kwlist}) in {@code reserved-words/python.txt}; they are lowercased, and
      * the lookup lowercases its candidate, so {@code True}, {@code False} and {@code None} are escaped.
      *
-     * <p>Types: the pydantic 2 strict primitives, so no lax JSON coercion. {@code format: float} and
+     * <p>Types: the pydantic 2 strict primitives, so no lax JSON coercion. An integer is the {@code
+     * Int32} or {@code Int64} alias, a strict int bounded to its width. {@code format: float} and
      * {@code double} are {@code LaxFloat}, a StrictFloat that also accepts an integral JSON number. A
      * bare {@code type: number} is {@code JsonNumber}, a Decimal that is written unquoted. {@code
      * format: date-time} is {@code AwareDatetime}, which rejects naive date-times. {@code format:
@@ -76,10 +76,11 @@ public final class PythonModelDescriptor {
             // Set), so it takes the Model suffix like the other SDK-owned names.
             .ownTypeNames(Set.of("List", "Dict", "Set", "Optional", "Any", "Union", "Decimal",
                     "Annotated", "Callable", "ClassVar", "Tuple", "BaseModel", "ConfigDict", "Field",
-                    "SerializationInfo", "StrictBool", "StrictFloat", "StrictInt", "StrictStr", "TypeAdapter",
+                    "SerializationInfo", "StrictBool", "StrictFloat", "StrictStr", "TypeAdapter", "Int32", "Int64",
+                    "CanonicalUuid",
                     "ValidationError", "ValidationInfo"))
-            .extraType("integer", "StrictInt")
-            .extraType("long", "StrictInt")
+            .extraType("integer", "Int32")
+            .extraType("long", "Int64")
             .extraType("float", "LaxFloat")
             .extraType("double", "LaxFloat")
             .extraType("number", "JsonNumber")
@@ -114,14 +115,14 @@ public final class PythonModelDescriptor {
                     "Ipv4Address", "Ipv6Address", "DecimalStr", "OffsetDateTime", "CalendarDate", "TimeOfDay",
                     "SecretString", "uuid.UUID", "List", "Dict", "Set", "Tuple", "Optional",
                     "HttpUrl", "SecretStr", "AwareDatetime", "Base64Bytes",
-                    "StrictInt", "StrictStr", "StrictBool", "StrictFloat", "Decimal"))
-            .numericTypes(Set.of("int", "float", "StrictInt", "StrictFloat", "LaxFloat", "Decimal", "JsonNumber"))
+                    "Int32", "Int64", "CanonicalUuid", "StrictStr", "StrictBool", "StrictFloat", "Decimal"))
+            .numericTypes(Set.of("int", "float", "Int32", "Int64", "StrictFloat", "LaxFloat", "Decimal", "JsonNumber"))
             .scalar(ScalarKind.STRING, "StrictStr")
             .scalar(ScalarKind.BOOL, "StrictBool")
-            // An invented integer format is not bounded like int32: pydantic would reject a valid uint32.
+            // An invented integer format is not bounded like int32: Int32 would reject a valid uint32.
             .inventedIntegerFormatIsInt64(true)
-            .scalar(ScalarKind.INT32, "StrictInt")
-            .scalar(ScalarKind.INT64, "StrictInt")
+            .scalar(ScalarKind.INT32, "Int32")
+            .scalar(ScalarKind.INT64, "Int64")
             .scalar(ScalarKind.NUMBER, "JsonNumber")
             .scalar(ScalarKind.TIME, "TimeOfDay")
             // A string literal is not a value of these types, so a default of one is left out.
@@ -131,7 +132,7 @@ public final class PythonModelDescriptor {
             .scalar(ScalarKind.DECIMAL, "DecimalStr")
             .scalar(ScalarKind.DATE, "CalendarDate")
             .scalar(ScalarKind.DATE_TIME, "OffsetDateTime")
-            .scalar(ScalarKind.UUID, "uuid.UUID")
+            .scalar(ScalarKind.UUID, "CanonicalUuid")
             .scalar(ScalarKind.URI, "UrlStr")
             .scalar(ScalarKind.BYTES, "Base64Bytes")
             .scalar(ScalarKind.BINARY, "bytes")
@@ -153,6 +154,7 @@ public final class PythonModelDescriptor {
             .variantScalar(ScalarKind.BYTES, "bytes")
             .variantScalar(ScalarKind.DATE_TIME, "AwareDatetime")
             .variantScalar(ScalarKind.TIME, "datetime.time")
+            .variantScalar(ScalarKind.UUID, "uuid.UUID")
             .variantScalar(ScalarKind.PASSWORD, "StrictStr")
             .variantScalar(ScalarKind.DECIMAL, "Decimal")
             .inlineEnumVariantsAsScalars(true)
@@ -162,9 +164,6 @@ public final class PythonModelDescriptor {
             .list("List[{0}]")
             .set("Set[{0}]")
             .map("Dict[str, {0}]")
-            // A 32-bit integer field is bounded by pydantic's Field arguments, since StrictInt alone
-            // accepts any Python int.
-            .fieldAnnotation(ScalarKind.INT32, Wire.JSON_NUMBER, "ge=-2147483648, le=2147483647")
             .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
             .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("Optional[{0}]", "", IfIndirect.SKIP))
             .fieldCell(Presence.OPTIONAL, new FieldCell("Optional[{0}]", "", IfIndirect.SKIP))
@@ -274,7 +273,9 @@ public final class PythonModelDescriptor {
             .importFor("HttpUrl", "from pydantic import HttpUrl")
             .importFor("SecretStr", "from pydantic import SecretStr")
             .importFor("AwareDatetime", "from pydantic import AwareDatetime")
-            .importFor("StrictInt", "from pydantic import StrictInt")
+            .importFor("Int32", TYPES_MODULE + "Int32")
+            .importFor("Int64", TYPES_MODULE + "Int64")
+            .importFor("CanonicalUuid", TYPES_MODULE + "CanonicalUuid")
             .importFor("StrictStr", "from pydantic import StrictStr")
             .importFor("StrictBool", "from pydantic import StrictBool")
             .importFor("StrictFloat", "from pydantic import StrictFloat")

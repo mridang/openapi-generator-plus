@@ -5,7 +5,7 @@
  * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
- * A line that closes *_/ early, and one that holds """ triple quotes.
+ * A line that closes *_/ early, and one that holds ""' triple quotes.
  *
  * The version of the OpenAPI document: 2.4.1
  *
@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Serializer;
 
+use PetstoreClient\ObjectSerializer;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareTrait;
@@ -46,7 +47,7 @@ final class DsSetNormalizer implements NormalizerInterface, DenormalizerInterfac
     {
         \assert($object instanceof \Ds\Set);
         $out = [];
-        foreach ($object as $item) {
+        foreach (ObjectSerializer::sortedSetItems($object) as $item) {
             $out[] = is_scalar($item) || $item === null
                 ? $item
                 : $this->normalizer->normalize($item, $format, $context);

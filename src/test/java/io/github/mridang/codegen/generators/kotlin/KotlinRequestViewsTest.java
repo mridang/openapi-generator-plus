@@ -105,7 +105,6 @@ class KotlinRequestViewsTest {
         context.put("explode", "true");
         context.put("reserved", "false");
         context.put("read", "options!!.tag");
-        context.put("indent", "        ");
         context.put("value", "options.tag");
         context.put("collectionArgument", "null");
         context.putAll(values);
@@ -194,7 +193,7 @@ class KotlinRequestViewsTest {
         assertEquals(
                 """
                         if (options?.tag != null) {
-                            formBody["tag"] = options!!.tag
+                        formBody["tag"] = options!!.tag
                         }
                 """,
                 render(
@@ -202,8 +201,6 @@ class KotlinRequestViewsTest {
                         Map.of(
                                 "plain",
                                 List.of(true),
-                                "indent",
-                                "            ",
                                 "valueExpression",
                                 "options!!.tag",
                                 "guards",

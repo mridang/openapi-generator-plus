@@ -44,7 +44,7 @@ class PortExposure {
       json['exposedPorts'] = wireJson(exposedPorts);
     }
     if (marker != null) {
-      json['marker'] = marker;
+      json['marker'] = wireValue(marker);
     }
     return json;
   }

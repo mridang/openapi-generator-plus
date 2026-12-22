@@ -4014,6 +4014,20 @@ void main() {
           () => deserialize<Order>('{"trackingId":"12345"}', Order.fromJson),
           throwsA(isA<SerializationException>()),
         );
+        for (final form in [
+          '{3f2504e0-4f89-11d3-9a0c-0305e82c3301}',
+          '3f2504e04f8911d39a0c0305e82c3301',
+          'urn:uuid:3f2504e0-4f89-11d3-9a0c-0305e82c3301',
+          '',
+          ' 3f2504e0-4f89-11d3-9a0c-0305e82c3301 ',
+          '3f2504e0-4f89-11d3-9a0c-0305e82c3301\\n',
+        ]) {
+          expect(
+            () => deserialize<Order>('{"trackingId":"$form"}', Order.fromJson),
+            throwsA(isA<SerializationException>()),
+            reason: form,
+          );
+        }
       },
     );
   });
@@ -4281,6 +4295,52 @@ void main() {
           throwsA(isA<SerializationException>()),
         );
         expect(() => readInt32(1.5), throwsA(isA<SerializationException>()));
+        for (final text in ['1.0', '1e2']) {
+          expect(
+            () => deserialize<Order>('{"quantity":$text}', Order.fromJson),
+            throwsA(isA<SerializationException>()),
+          );
+          expect(
+            () => deserialize<Ledger>('{"entryId":$text}', Ledger.fromJson),
+            throwsA(isA<SerializationException>()),
+          );
+        }
+      },
+    );
+
+    test(
+      'an integer outside the 64 bit range is refused in a field and in an array',
+      tags: ['serialization870'],
+      () {
+        expect(
+          () =>
+              deserialize<Order>('{"id":9223372036854775808}', Order.fromJson),
+          throwsA(isA<SerializationException>()),
+        );
+        for (final text in [
+          '{"entryId":9223372036854775808}',
+          '{"entryId":1,"entryIds":[9223372036854775808]}',
+        ]) {
+          expect(
+            () => deserialize<Ledger>(text, Ledger.fromJson),
+            throwsA(isA<SerializationException>()),
+            reason: text,
+          );
+        }
+      },
+    );
+
+    test(
+      'a number token that is not JSON such as a leading plus or a bare point is refused',
+      tags: ['serialization871'],
+      () {
+        for (final token in ['+1.5', '.5', '5.', '007']) {
+          expect(
+            () => deserialize<Defaults>('{"ratio":$token}', Defaults.fromJson),
+            throwsA(isA<SerializationException>()),
+            reason: token,
+          );
+        }
       },
     );
 
@@ -4862,6 +4922,14 @@ void main() {
       tags: ['serialization012'],
       () {
         expect(serialize({'b': 1, 'a': 2}), equals('{"a":2,"b":1}'));
+        expect(
+          serialize(const Metadata(additionalProperties: {'y': '1', 'x': '2'})),
+          equals('{"x":"2","y":"1"}'),
+        );
+        expect(
+          serialize(const Allowance(limits: {'b': 2, 'a': 1})),
+          contains('"limits":{"a":1,"b":2}'),
+        );
       },
     );
 
@@ -5223,6 +5291,21 @@ void main() {
             () => decode('{"ledger":12.50}'),
             throwsA(isA<SerializationException>()),
           );
+          for (final text in [
+            '1e2',
+            '+1.5',
+            '.5',
+            '5.',
+            ' 1.5',
+            '1_000',
+            '1.5\\n',
+          ]) {
+            expect(
+              () => decode('{"ledger":"$text"}'),
+              throwsA(isA<SerializationException>()),
+              reason: text,
+            );
+          }
         },
       );
 

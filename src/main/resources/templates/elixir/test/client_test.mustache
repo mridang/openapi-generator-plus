@@ -120,7 +120,7 @@ defmodule {{moduleName}}.ClientTest do
   # A fake of the whole client, built from fake groups: it holds no transport
   # and tells the test process each time it is closed.
   defmodule FakeClient do
-    @behaviour {{moduleName}}.{{clientClassName}}Behaviour
+    @behaviour {{moduleName}}.{{clientInterfaceName}}
 
     defstruct [:notify{{#ex.groups}}, :{{clientPropertyName}}{{/ex.groups}}]
 
@@ -771,10 +771,10 @@ defmodule {{moduleName}}.ClientTest do
       |> Keyword.get_values(:behaviour)
       |> List.flatten()
 
-    assert {{moduleName}}.Api.{{classname}}Behaviour in {{clientPropertyName}}_behaviours
+    assert {{moduleName}}.Api.{{apiInterfaceName}} in {{clientPropertyName}}_behaviours
 
     {{clientPropertyName}}_listed =
-      {{moduleName}}.Api.{{classname}}Behaviour.behaviour_info(:callbacks) |> Enum.map(&elem(&1, 0))
+      {{moduleName}}.Api.{{apiInterfaceName}}.behaviour_info(:callbacks) |> Enum.map(&elem(&1, 0))
 {{#operation}}
 {{#vendorExtensions.ex.unless.opStreamOnly}}
     assert :{{operationId}} in {{clientPropertyName}}_listed
@@ -793,7 +793,7 @@ defmodule {{moduleName}}.ClientTest do
   test "the group interface lists exactly the public operations of the group class" do
 {{#ex.groups}}
     listed =
-      {{moduleName}}.Api.{{classname}}Behaviour.behaviour_info(:callbacks)
+      {{moduleName}}.Api.{{apiInterfaceName}}.behaviour_info(:callbacks)
       |> Enum.map(&elem(&1, 0))
       |> Enum.uniq()
       |> Enum.sort()
@@ -814,7 +814,7 @@ defmodule {{moduleName}}.ClientTest do
     behaviours = Keyword.get_values({{moduleName}}.{{clientClassName}}.module_info(:attributes), :behaviour)
     keys = Map.keys(struct({{moduleName}}.{{clientClassName}}))
 
-    assert {{moduleName}}.{{clientClassName}}Behaviour in List.flatten(behaviours)
+    assert {{moduleName}}.{{clientInterfaceName}} in List.flatten(behaviours)
 
 {{#ex.groups}}
     assert :{{clientPropertyName}} in keys
