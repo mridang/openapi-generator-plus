@@ -136,10 +136,16 @@ Where: `AbstractBetterCodegen` (`formatJavaScopes`), `auth/bearer_authenticator.
 Test: `BearerAuthenticatorTest`, `ApiKeyAuthenticatorTest`, `ApiExceptionTest`.
 
 ### OIDC rediscovery keeps the session, and the exchange replaces it (D01, D02, D03)
-Rule: the exchanged flag lives in `OAuth2TokenManager` (`markExchanged`, `isExchanged`); the OIDC authenticator rebuilds its delegate around the previous delegate's manager under `synchronized`. `exchange(tokenUrl, params, extraHeaders)` always POSTs the authorization_code grant, restores the previous state on failure and replaces the session on success. The refresh grant carries client authentication and the password authenticator no longer branches on a stored refresh token.
+Rule: the exchanged flag lives in `OAuth2TokenManager` (`markExchanged`, `isExchanged`); the OIDC authenticator rebuilds its delegate around the previous delegate's manager under the authenticator's `ReentrantLock`. `exchange(tokenUrl, params, extraHeaders)` always POSTs the authorization_code grant, restores the previous state on failure and replaces the session on success. The refresh grant carries client authentication and the password authenticator no longer branches on a stored refresh token.
 Why: RFC 6749 sections 3.2.1, 4.1.3 and 6; rediscovery used to drop the session and `exchangeCode` could skip the request.
 Where: `auth/oauth/{oauth2_token_manager,oauth2_auth_code_authenticator,oauth2_password_authenticator,openid_connect_authenticator}.mustache`.
 Test: `OAuth2TokenManagerTest`, `OAuth2AuthCodeAuthenticatorTest`, `OAuth2PasswordAuthenticatorTest`, `OpenIdConnectAuthenticatorTest`.
+
+### Locks held across network calls are `ReentrantLock` (JDK 21 to 23 pinning)
+Rule: a lock that is held while a request or a stream is opened or closed is a `java.util.concurrent.locks.ReentrantLock`, never a `synchronized` monitor. A virtual thread that blocks inside a monitor is pinned to its carrier thread on JDK 21 to 23, which the SDK floor (21) allows. The token manager and the OpenID Connect authenticator share one lock per object, and public methods keep the same single-flight behaviour. A monitor is kept only where it guards a short, non-blocking update.
+Why: the lock keeps the serialisation and removes the pinning. The other eleven languages hold their own locks on purpose and are not defects.
+Where: `auth/oauth/oauth2_token_manager.mustache`, `auth/oauth/openid_connect_authenticator.mustache`, `default_api_client.mustache` (`OpenedStreams`), `cancellation_token.mustache`.
+Test: `OAuth2TokenManagerTest` (801, 802), `OpenIdConnectAuthenticatorTest` (042), `DefaultApiClientUnitTest` (cancellationtoken001).
 
 ### OAuth request details (D05, D06, D08, D10, D11)
 Rule: OIDC always requests `openid` first (the configured scopes are deduplicated against it); an empty implicit-flow token is "unset" and `getAuthHeaders` throws `IllegalStateException`; `expires_in` and discovery max-age are clamped to one year (31 536 000 s) before date arithmetic; token-request and authorize-URL parameters use `LinkedHashMap` in the fixed order; an empty `state` is omitted. The token manager requires a JSON string `refresh_token` (`JsonNode.isTextual()`) and ignores a numeric or boolean one.
