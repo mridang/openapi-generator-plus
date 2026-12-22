@@ -558,15 +558,11 @@ func TestClient_TheCallHookReachesEveryAPIGroupOfTheClient(t *testing.T) {
 		return reflect.ValueOf(group).Elem().FieldByName("config").Pointer()
 	}
 	want := configOf(client.Pet)
-	for _, group := range []any{
 {{#goClient.apiGroups}}
-		client.{{baseName}},
-{{/goClient.apiGroups}}
-	} {
-		if configOf(group) != want {
-			t.Errorf("expected %T to hold the configuration with the hook", group)
-		}
+	if configOf(client.{{baseName}}) != want {
+		t.Error("expected every api group to hold the configuration with the hook")
 	}
+{{/goClient.apiGroups}}
 }
 
 // A token provider takes precedence over the same token read from the environment.
