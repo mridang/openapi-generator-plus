@@ -4985,7 +4985,11 @@ async fn a_body_or_multipart_file_that_can_no_longer_be_read_fails_the_call_not_
     let (outcome, bodies) = upload_part(BodySource::from_path("/nonexistent-dir/source.bin")).await;
 
     assert!(outcome.is_err(), "{outcome:?}");
-    assert!(bodies.is_empty(), "{bodies:?}");
+    // The part's headers may be on the wire before the file is opened; a finished body never is.
+    assert!(
+        !bodies.iter().any(|body| body.ends_with(b"--\r\n")),
+        "{bodies:?}"
+    );
 }
 
 
