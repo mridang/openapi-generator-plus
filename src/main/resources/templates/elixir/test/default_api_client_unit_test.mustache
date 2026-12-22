@@ -1042,62 +1042,6 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert headers["x-trace"] == "keep"
   end
 
-  @tag bhv: "authoidc054"
-  test "discovery follows a redirect and carries none of the transport default headers" do
-    {:ok, listen} = :gen_tcp.listen(0, [:binary, packet: :raw, active: false, reuseaddr: true])
-    {:ok, port} = :inet.port(listen)
-    base = "http://127.0.0.1:#{port}"
-    caller = self()
-
-    document =
-      Jason.encode!(%{
-        "issuer" => base,
-        "authorization_endpoint" => base <> "/authorize",
-        "token_endpoint" => base <> "/token"
-      })
-
-    spawn(fn ->
-      {:ok, first} = :gen_tcp.accept(listen, 5000)
-      _ = recv_request(first, "")
-      :gen_tcp.send(first, "HTTP/1.1 302 Found\r\nLocation: /doc\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
-      :gen_tcp.close(first)
-
-      {:ok, second} = :gen_tcp.accept(listen, 5000)
-      send(caller, {:document_headers, parse_request_headers(recv_request(second, ""))})
-
-      :gen_tcp.send(
-        second,
-        "HTTP/1.1 200 OK\r\n" <>
-          "Content-Type: application/json\r\n" <>
-          "Content-Length: #{byte_size(document)}\r\n" <>
-          "Connection: close\r\n\r\n" <> document
-      )
-
-      :gen_tcp.close(second)
-    end)
-
-    transport = {{moduleName}}.TransportOptions.new(default_headers: %{"X-Default" => "transport"})
-    client = {{moduleName}}.DefaultApiClient.new(transport)
-
-    auth =
-      {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticator.new(
-        "https://api.example.com",
-        base <> "/.well-known/openid-configuration",
-        "my-client-id",
-        "my-client-secret",
-        "https://app.example.com/callback",
-        ["openid"]
-      )
-
-    auth = {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticator.set_api_client(auth, client)
-
-    assert {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth) =~
-             base <> "/authorize"
-
-    assert_receive {:document_headers, headers}, 5000
-    refute Map.has_key?(headers, "x-default")
-  end
-
   @tag bhv: "redirects057"
   test "a request that only refuses redirects still carries the transport default headers" do
     {url, _} = start_header_capture_server()

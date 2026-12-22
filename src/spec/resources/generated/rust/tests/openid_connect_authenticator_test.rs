@@ -21,11 +21,15 @@ use petstore::auth::oauth::{OpenIdConnectAuthenticator, SsoAuthAuthenticator};
 use petstore::auth::Authenticator;
 use petstore::auth::HttpAwareAuthenticator;
 use petstore::{
-    ApiException, ConfigurationException, InternalServerErrorException, NetworkException,
-    NetworkTimeoutException, NotFoundException, OAuth2AuthorizationCodeException,
-    OAuth2TokenException, SerializationException,
+    ApiException, ConfigurationException, DefaultApiClient, InternalServerErrorException,
+    NetworkException, NetworkTimeoutException, NotFoundException, OAuth2AuthorizationCodeException,
+    OAuth2TokenException, SerializationException, TransportOptionsBuilder,
 };
 use petstore::{Clock, SystemClock};
+
+mod raw_server;
+
+use raw_server::RawServer;
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -346,6 +350,63 @@ async fn fetches_discovery_document() {
 /// oauth-oidc-discovery-no-status-check: a non-2xx discovery response (e.g. a
 /// 500 returning an HTML error page) must surface as a status error, NOT a
 /// misleading "invalid JSON" parse error.
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoidc054 */
+async fn discovery_follows_a_redirect_and_carries_none_of_the_transport_default_headers() {
+    let server = RawServer::serve(|conn| {
+        if conn
+            .head
+            .starts_with("GET /start/.well-known/openid-configuration ")
+        {
+            let _ = conn.head(
+                302,
+                &[
+                    "Location: /final/.well-known/openid-configuration",
+                    "Content-Length: 0",
+                ],
+            );
+            return;
+        }
+        /* The issuer must equal the configured discovery URL minus its well-known suffix. */
+        let head = conn.head.to_lowercase();
+        let host = head
+            .lines()
+            .find_map(|line| line.strip_prefix("host: "))
+            .unwrap_or_default();
+        let body = r#"{"issuer":"http://HOST/start","authorization_endpoint":"http://HOST/authorize","token_endpoint":"http://HOST/token"}"#
+            .replace("HOST", host);
+        let _ = conn.head(200, &[&format!("Content-Length: {}", body.len())]);
+        let _ = conn.write(body.as_bytes());
+    });
+
+    let transport = TransportOptionsBuilder::new()
+        .default_header("Authorization", "Bearer secret")
+        .build()
+        .expect("valid transport options");
+    let client = Arc::new(DefaultApiClient::new(Some(transport)));
+    let mut auth = OpenIdConnectAuthenticator::new(
+        "https://api.example.com",
+        &server.url("/start/.well-known/openid-configuration"),
+        "my-client-id",
+        "my-client-secret",
+        "https://app.example.com/callback",
+        vec!["openid".to_string()],
+    );
+    auth.set_api_client(client);
+
+    let url = auth
+        .build_authorization_url("state")
+        .await
+        .expect("discovery succeeds");
+
+    assert!(url.starts_with(&server.url("/authorize")), "got: {}", url);
+    let heads = server.heads();
+    assert_eq!(2, heads.len(), "the discovery GET and its redirect target");
+    for head in &heads {
+        assert!(!head.to_lowercase().contains("authorization:"), "{}", head);
+    }
+}
+
 /* F860: discovery is sent without the transport's default headers, which
  * keeps an API credential away from the identity provider, and it follows
  * redirects. */

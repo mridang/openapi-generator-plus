@@ -477,59 +477,6 @@ async fn a_request_that_only_refuses_redirects_still_carries_the_transport_defau
     );
 }
 
-#[tokio::test]
-/* bhv: authoidc054 */
-async fn discovery_follows_a_redirect_and_carries_none_of_the_transport_default_headers() {
-    let server = RawServer::serve(|conn| {
-        if conn
-            .head
-            .starts_with("GET /start/.well-known/openid-configuration ")
-        {
-            let _ = conn.head(
-                302,
-                &[
-                    "Location: /final/.well-known/openid-configuration",
-                    "Content-Length: 0",
-                ],
-            );
-            return;
-        }
-        /* The issuer must equal the configured discovery URL minus its well-known suffix. */
-        let host = head_header(&conn.head, "host").unwrap_or_default();
-        let body = r#"{"issuer":"http://HOST/start","authorization_endpoint":"http://HOST/authorize","token_endpoint":"http://HOST/token"}"#
-            .replace("HOST", &host);
-        let _ = conn.head(200, &[&format!("Content-Length: {}", body.len())]);
-        let _ = conn.write(body.as_bytes());
-    });
-
-    let transport = TransportOptionsBuilder::new()
-        .default_header("Authorization", "Bearer secret")
-        .build()
-        .expect("valid transport options");
-    let client = Arc::new(DefaultApiClient::new(Some(transport)));
-    let mut auth = petstore::auth::oauth::OpenIdConnectAuthenticator::new(
-        "https://api.example.com",
-        &server.url("/start/.well-known/openid-configuration"),
-        "my-client-id",
-        "my-client-secret",
-        "https://app.example.com/callback",
-        vec!["openid".to_string()],
-    );
-    petstore::auth::HttpAwareAuthenticator::set_api_client(&mut auth, client);
-
-    let url = auth
-        .build_authorization_url("state")
-        .await
-        .expect("discovery succeeds");
-
-    assert!(url.starts_with(&server.url("/authorize")), "got: {}", url);
-    let heads = server.heads();
-    assert_eq!(2, heads.len(), "the discovery GET and its redirect target");
-    for head in &heads {
-        assert_eq!(None, head_header(head, "authorization"), "{}", head);
-    }
-}
-
 /// F1044: two spellings of one header are sent once, the later layer winning,
 /// and a caller's lower-case Accept-Encoding suppresses the SDK's own.
 #[tokio::test]

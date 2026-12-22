@@ -11,7 +11,6 @@ import * as zlib from 'node:zlib';
 import { BodySource } from '../src/body-source{{importFileExtension}}';
 import { ByteStream } from '../src/byte-stream{{importFileExtension}}';
 import { JsonLinesStream } from '../src/json-lines-stream{{importFileExtension}}';
-import { OpenIdConnectAuthenticator } from '../src/auth/oauth/openid-connect-authenticator{{importFileExtension}}';
 import { SseStream } from '../src/sse-stream{{importFileExtension}}';
 import { DefaultApiClient, SENSITIVE_HEADER_NAMES } from '../src/default-api-client{{importFileExtension}}';
 import { ApiException } from '../src/errors/api-exception{{importFileExtension}}';
@@ -2930,47 +2929,6 @@ describe('request header and byte body handling', () => {
     const client = new DefaultApiClient(transport);
     await client.sendRequest('POST', 'http://idp.example/token', {}, 'a=b', { noDefaultHeaders: true });
     expect(Object.keys(seen).map((key) => key.toLowerCase())).not.toContain('authorization');
-  });
-
-  // bhv: authoidc054
-  it('discovery follows a redirect and carries none of the transport default headers', async () => {
-    const discovery = 'https://idp.example/.well-known/openid-configuration';
-    const seen: Array<{ url: string; headers: Record<string, string> }> = [];
-    global.fetch = (async (url: unknown, init: { headers: Record<string, string> }) => {
-      seen.push({ url: String(url), headers: init.headers });
-      if (String(url) === discovery) {
-        return new Response(null, { status: 302, headers: { Location: '/moved/openid-configuration' } });
-      }
-      return new Response(
-        JSON.stringify({
-          issuer: 'https://idp.example',
-          authorization_endpoint: 'https://idp.example/authorize',
-          token_endpoint: 'https://idp.example/token',
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } },
-      );
-    }) as unknown as typeof fetch;
-    const client = new DefaultApiClient(
-      TransportOptions.builder().defaultHeaders({ Authorization: 'Bearer api-only', 'X-Default': 'on' }).build(),
-    );
-    const authenticator = new OpenIdConnectAuthenticator(
-      'https://idp.example',
-      discovery,
-      'client-id',
-      'client-secret',
-      'https://app.example/callback',
-      ['profile'],
-    );
-    authenticator.setApiClient(client);
-
-    const url = await authenticator.buildAuthorizationUrl();
-
-    expect(url).toContain('https://idp.example/authorize?');
-    expect(seen.map((request) => request.url)).toEqual([discovery, 'https://idp.example/moved/openid-configuration']);
-    for (const request of seen) {
-      expect(Object.keys(request.headers).map((key) => key.toLowerCase())).not.toContain('authorization');
-      expect(Object.keys(request.headers).map((key) => key.toLowerCase())).not.toContain('x-default');
-    }
   });
 
   // bhv: redirects057

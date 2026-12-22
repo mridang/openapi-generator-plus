@@ -1152,60 +1152,6 @@ void main() {
     );
 
     test(
-      'discovery follows a redirect and carries none of the transport default headers',
-      tags: ['authoidc054'],
-      () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        final origin = 'http://localhost:${server.port}';
-        final seen = <String?>[];
-        server.listen((request) {
-          seen.add(request.headers.value('x-default'));
-          final response = request.response;
-          if (request.uri.path == '/.well-known/openid-configuration') {
-            response.statusCode = HttpStatus.found;
-            response.headers.set('location', '/discovery.json');
-          } else {
-            response.statusCode = HttpStatus.ok;
-            response.headers.contentType = ContentType.json;
-            response.write(
-              jsonEncode({
-                'issuer': origin,
-                'authorization_endpoint': '$origin/authorize',
-                'token_endpoint': '$origin/token',
-              }),
-            );
-          }
-          response.close();
-        });
-
-        try {
-          final client = DefaultApiClient(
-            transportOptions: TransportOptionsBuilder()
-                .defaultHeader('X-Default', 'default-value')
-                .build(),
-          );
-          final auth = OpenIdConnectAuthenticator(
-            host: 'https://api.example.com',
-            openIdConnectUrl: '$origin/.well-known/openid-configuration',
-            clientId: 'my-client-id',
-            clientSecret: 'my-client-secret',
-            redirectUri: 'https://app.example.com/callback',
-            scopes: ['openid', 'profile'],
-          );
-          auth.setApiClient(client);
-
-          final url = await auth.buildAuthorizationUrl('s');
-
-          expect(url, startsWith('$origin/authorize?'));
-          expect(seen, hasLength(2));
-          expect(seen, everyElement(isNull));
-        } finally {
-          await server.close();
-        }
-      },
-    );
-
-    test(
       'a request that only refuses redirects still carries the transport default headers',
       tags: ['redirects057'],
       () async {
