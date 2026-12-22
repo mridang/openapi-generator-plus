@@ -900,7 +900,7 @@ Each row is decided in `ModelDecisions` and stored in the graph. No template, an
 | Boxing of a recursive edge | Tarjan strongly connected components over `Ref` edges that are not inside `ListOf` or `MapOf` | `Ref.boxed` | `boxing` of the descriptor (RC-11) |
 | Equality | every reachable field type supports equality (fixed point over the graph, cycles allowed) | `ObjectModel.equality` | `capabilities.equality` (RC-15) |
 | Hashing | the same closure, for hashing | `ObjectModel.hashable` | `capabilities.hashing` (RC-15) |
-| Inheritance | `allOf` with a discriminator and one object parent | `ObjectModel.parent`; a model that is a union variant is never a parent (S4) | `objects.parent` |
+| Inheritance | `allOf` with a discriminator and one object parent | `ObjectModel.parent`; a union is never a parent, and a parent may itself be a union variant (S4, #797) | `objects.parent` |
 | Discriminator mapping | the schema discriminator, with the synthetic default | `discriminatorValue` per variant, unique per union | `unions` form, decoder |
 | Imports | the closure of the types printed in the file | `DecidedModel.imports`, equal to the types used | `vocabulary.importFor` |
 | File path | the layout of the descriptor and the file name | `DecidedModel.path`, unique without regard to case where the file system needs it | file writer |
@@ -1053,7 +1053,7 @@ The migrated template count is therefore a checked number, not an estimate. Toda
 | I4 | Defaults: a default literal's kind matches its field's type; a required field with a default is filled when absent; an enum default is a member; a union default is a variant constructor. |
 | I5 | Equality and hashing closure: a model derives a trait only if every reachable field type has it. |
 | I6 | Recursion: every cycle of `Ref` edges that no `ListOf` or `MapOf` breaks contains a boxed edge when `boxing` is `INDIRECTION`. |
-| I7 | Inheritance: a parent is an `ObjectModel` with a discriminator; a model has at most one parent; a model that is a union variant is never a parent (S4). |
+| I7 | Inheritance: a parent is an `ObjectModel` with a discriminator; a model has at most one parent, which is never a union; a parent may itself be a variant of a union (S4, #797). |
 | I8 | Enums: at least one member; member names unique; wire values unique; `rawKind` is set from the members. |
 | I9 | Unions: at least one variant; variant names unique; discriminator values unique within the union. |
 | I10 | Containers hold only `Scalar`, `Ref`, `ObjectModel`, `ListOf`, `MapOf`, `EnumModel` or `UnionModel` nodes that are declared; no `$ref` survives into a container. |
