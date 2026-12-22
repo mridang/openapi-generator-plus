@@ -6923,7 +6923,9 @@ public static class ObjectSerializerTest
 
         private readonly ObjectSerializer _serializer = new();
 
-        [Fact(DisplayName = "a deep object parameter built from a model keeps its declaration order")]
+        [Fact(
+            DisplayName = "a deep object parameter built from a model keeps its declaration order"
+        )]
         [Trait("bhv", "serializationparam505")]
         public void ADeepObjectParameterBuiltFromAModelKeepsItsDeclarationOrder()
         {
