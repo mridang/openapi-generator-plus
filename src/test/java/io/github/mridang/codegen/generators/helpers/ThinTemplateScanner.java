@@ -26,8 +26,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -73,9 +71,6 @@ public final class ThinTemplateScanner {
           "decided.");
   private static final Set<String> FLAG_BLOCKS = Set.of("clientWhen", "clientUnless", "when", "unless", "opt");
   private static final Set<String> SCOPES = Set.of("decided", "vendorExtensions.decided");
-  private static final Pattern TAG =
-      Pattern.compile("\\{\\{\\{\\s*(.*?)\\s*}}}|\\{\\{\\s*([#^/>!&=]?)(.*?)\\s*}}", Pattern.DOTALL);
-
   private final Set<String> decided;
   private final Set<String> decidedLists;
   private final Set<String> names;
@@ -214,23 +209,47 @@ public final class ThinTemplateScanner {
     return counts;
   }
 
+  /**
+   * The tags of a template in order, each as the text between its braces, read the way JMustache reads them: a tag
+   * that meets an opening brace before it closes was text, and the search starts again at that brace. Only a
+   * comment may hold one. So a brace run of the generated language (a Go {@code {{}, x}}, an Elixir tuple of
+   * tuples, a Rust {@code format!} escape) hides no tag that follows it. A tag that opens with a third brace keeps
+   * that brace as its first character.
+   */
+  static List<String> tags(String template) {
+    final List<String> tags = new ArrayList<>();
+    int at = template.indexOf("{{");
+    while (at >= 0) {
+      final int start = at + 2;
+      final boolean comment = template.startsWith("!", start);
+      final boolean triple = template.startsWith("{", start);
+      final int close = template.indexOf("}}", start);
+      final int brace = comment ? -1 : template.indexOf('{', triple ? start + 1 : start);
+      if (brace >= 0 && (close < 0 || brace < close)) {
+        at = template.indexOf("{{", brace);
+        continue;
+      }
+      if (close < 0) {
+        break;
+      }
+      tags.add(template.substring(start, close).strip());
+      at = template.indexOf("{{", close + (triple ? 3 : 2));
+    }
+    return tags;
+  }
+
   @Nullable
   private static Node parse(String template) {
     final Node root = new Node('#', "");
     final Deque<Node> open = new ArrayDeque<>();
     open.push(root);
-    final Matcher m = TAG.matcher(template);
-    while (m.find()) {
+    for (final String tag : tags(template)) {
       final Node top = java.util.Objects.requireNonNull(open.peek());
-      if (m.group(1) != null) {
-        top.children.add(new Node(VALUE, m.group(1)));
-        continue;
-      }
-      final String sigil = m.group(2);
-      final String name = m.group(3).strip();
-      switch (sigil.isEmpty() ? VALUE : sigil.charAt(0)) {
+      final char sigil = tag.isEmpty() ? VALUE : tag.charAt(0);
+      final String name = "#^/>!&={".indexOf(sigil) < 0 ? tag : tag.substring(1).strip();
+      switch (sigil) {
         case '#', '^' -> {
-          final Node section = new Node(sigil.charAt(0), name);
+          final Node section = new Node(sigil, name);
           top.children.add(section);
           open.push(section);
         }

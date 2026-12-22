@@ -156,4 +156,20 @@ class ThinTemplateScannerTest {
         IllegalArgumentException.class,
         () -> ThinTemplateScanner.fromVocabularyLines(List.of("flag isDate")));
   }
+
+  @Test
+  void aBraceRunOfTheGeneratedLanguageHidesNoTagAfterIt() {
+    for (String code : List.of(
+        "deserialize(b\"not json {{{\");",
+        "x := [][]byte{{}, []byte(\"payload\")}",
+        "{{:ok, state.token}, {state, 1}}",
+        "format!(r#\"{{\"a\":\"{}\"}}\"#, 1)")) {
+      assertEquals(Map.of("section:unknownFlag", 1), scan(code + "\n{{#unknownFlag}}x{{/unknownFlag}}"), code);
+    }
+  }
+
+  @Test
+  void aCommentMayHoldABrace() {
+    assertEquals(List.of("! a { b", "c", "{d"), ThinTemplateScanner.tags("{{! a { b }}{{ c }}{{{d}}}"));
+  }
 }
