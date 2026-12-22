@@ -1003,7 +1003,7 @@ test('api key header stripped on cross origin redirect', function (): void {
 
     $client->sendRequest('GET', 'https://api.example.com/start', [
 {{#decided.clientApiKeyHeaderNames}}
-        '{{name}}' => 'secret-key',
+        '{{{nameLiteral}}}' => 'secret-key',
 {{/decided.clientApiKeyHeaderNames}}
     ], null);
 

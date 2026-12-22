@@ -416,9 +416,9 @@ class BetterDartCodegenTest {
   @Test
   void aStandardHeaderNameInTheStripSetIsNotRepeated() {
     final Map<String, Object> authorization = new HashMap<>();
-    authorization.put("nameLower", "authorization");
+    authorization.put("name", "Authorization");
     final Map<String, Object> apiKey = new HashMap<>();
-    apiKey.put("nameLower", "x-api-key");
+    apiKey.put("name", "X-Api-Key");
 
     final List<Map<String, Object>> kept =
         BetterDartCodegen.withoutStandardHeaderNames(List.of(authorization, apiKey));

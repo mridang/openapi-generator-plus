@@ -859,9 +859,9 @@ abstract class AbstractApiClient
 {{#sensitiveHeaderNames}}
         '{{name}}',
 {{/sensitiveHeaderNames}}
-{{#dartApiKeyHeaderLines}}
+{{#decided.clientApiKeyHeaderLiterals}}
         '{{{.}}}',
-{{/dartApiKeyHeaderLines}}
+{{/decided.clientApiKeyHeaderLiterals}}
       };
       var hops = 0;
       var currentMethod = method;

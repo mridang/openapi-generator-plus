@@ -152,7 +152,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         final List<Map<String, Object>> kept = new ArrayList<>();
         for (final Object header : headers) {
             final Map<String, Object> entry = (Map<String, Object>) header;
-            if (!STRIP_SET_STANDARD_HEADERS.contains(entry.get("nameLower"))) {
+            if (!STRIP_SET_STANDARD_HEADERS.contains(DartOperationView.field(entry, "name").toLowerCase(Locale.ROOT))) {
                 kept.add(entry);
             }
         }

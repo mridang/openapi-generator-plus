@@ -196,7 +196,7 @@ final class KotlinClientViews {
     private static List<Map<String, Object>> apiKeyHeaders(List<Map<?, ?>> headers) {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final Map<?, ?> header : headers) {
-            out.add(Map.of("literal", escape(header.get("lowerName")), "nameLiteral", escape(header.get("name"))));
+            out.add(Map.of("literal", java.util.Objects.toString(header.get("nameLowerLiteral"), ""), "nameLiteral", java.util.Objects.toString(header.get("nameLiteral"), "")));
         }
         return out;
     }

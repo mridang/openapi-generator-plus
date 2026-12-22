@@ -1329,12 +1329,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Map<String, Object> entry = new HashMap<>();
             entry.put("name", name);
             final String lowered = name.toLowerCase(java.util.Locale.ROOT);
-            // Both keys are populated because templates across the 12 langs
-            // settled on different spellings — Kotlin/Java use {{lowerName}},
-            // Python/Dart/Ruby/PHP/Rust/Elixir use {{nameLower}}. Keep both
-            // in sync so any template renders the right header literal.
-            entry.put("lowerName", lowered);
-            entry.put("nameLower", lowered);
             entry.put("nameLiteral", stringLiteralBody(name));
             entry.put("nameLowerLiteral", stringLiteralBody(lowered));
             apiKeyHeaderNamesList.add(entry);

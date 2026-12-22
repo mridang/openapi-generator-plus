@@ -170,7 +170,8 @@ class AbstractBetterCodegenOutputTest {
         "@type",
         "k$i'n\"d&{}",
         "l'e$f\"t&",
-        "s'u$b\"&");
+        "s'u$b\"&",
+        "x-k&y'$x");
     List<String> missing = new ArrayList<>();
     for (Language language : ModelOutputRules.LANGUAGES) {
       Path out = dir.resolve("special-" + language.name);

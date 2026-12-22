@@ -4045,7 +4045,7 @@ class AbstractBetterCodegenTest {
   @DisplayName("no template prints a raw text of the specification inside a string literal")
   void noRawWireNameInsideAStringLiteral() throws IOException {
     final Pattern rawTag = Pattern.compile("\\{\\{\\{?(?:baseName|(?:[\\w.]+\\.)?(?:wireName|varName|varDefault|serverUrl|basePath"
-        + "|discriminator|discriminatorName|discriminatorProperty|discriminatorValue|typeProperty|tagKey))\\}?\\}\\}|<%baseName%>");
+        + "|discriminator|discriminatorName|discriminatorProperty|discriminatorValue|typeProperty|tagKey|nameLower|lowerName))\\}?\\}\\}|<%baseName%>");
     /* A url or a path is specification text in the api files; elsewhere the names are links and imports. */
     final Pattern rawApiTag = Pattern.compile("\\{\\{\\{?(?:path|url)\\}?\\}\\}");
     final Pattern mustacheTag = Pattern.compile("\\{\\{[^{}]*\\}\\}|<%[^%]*%>");

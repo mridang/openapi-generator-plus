@@ -181,7 +181,7 @@ loop rubyDeviceBlocks
 loop rubyApiKeyHeaders
 loop rubyApiKeyHeaderBlocks
 loop rubyNoApiKeyHeaderBlocks
-loop rubyApiKeyHeaderWords
+loop rubyApiKeyHeaderArrays
 loop rubyFirstErrorSchemas
 loop rubyReturningExamples
 loop rubySilentExamples
@@ -444,7 +444,6 @@ loop operations
 loop urls
 loop streams
 loop calls
-loop words
 loop scopes
 loop vendorExtensions.op.scopedCalls
 loop sensitiveHeaderNames

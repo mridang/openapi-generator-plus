@@ -2531,9 +2531,9 @@ extension DefaultApiClient {
     "set-cookie",
     "www-authenticate",
 
-    "X-API-Key",
-    "X-Internal-Key",
-    "X-Legacy-Key",
+    "x-api-key",
+    "x-internal-key",
+    "x-legacy-key",
   ]
 
   /// Whether a header must not leave the origin on a redirect: one named in

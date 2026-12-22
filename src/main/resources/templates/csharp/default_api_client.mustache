@@ -49,9 +49,9 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             {{#sensitiveHeaderNames}}
             "{{name}}",
             {{/sensitiveHeaderNames}}
-            {{#decided.clientApiKeyHeaderNames}}
-            "{{{nameLiteral}}}",
-            {{/decided.clientApiKeyHeaderNames}}
+            {{#decided.clientApiKeyHeaderLiterals}}
+            "{{{.}}}",
+            {{/decided.clientApiKeyHeaderLiterals}}
         };
 
     /* A header is dropped on a cross-origin hop when it is in the fixed set or

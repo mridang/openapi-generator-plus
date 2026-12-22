@@ -22,6 +22,8 @@ paths:
             "X-L&D'$x": { schema: { type: array, items: { type: integer, format: int32 } } }
           content: { application/json: { schema: { $ref: "#/components/schemas/Thing" } } }
 components:
+  securitySchemes:
+    special: { type: apiKey, in: header, name: "X-K&Y'$x" }
   schemas:
     Left: { type: object, required: ["@type"], properties: { "@type": { type: string }, a: { type: string } } }
     Right: { type: object, required: ["@type"], properties: { "@type": { type: string }, b: { type: string } } }
