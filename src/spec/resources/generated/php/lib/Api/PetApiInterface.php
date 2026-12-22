@@ -5,7 +5,7 @@
  * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
- * A line that closes *_/ early, and one that holds """ triple quotes.
+ * A line that closes *_/ early, and one that holds ""' triple quotes.
  *
  * The version of the OpenAPI document: 2.4.1
  *
@@ -414,7 +414,7 @@ interface PetApiInterface
      * Find pet by ID
      * Returns a single pet
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param int $petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+     * @param int $petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds ""' triple quotes.
      * @example 1 Small breed ID
      * @example 42 Large breed ID
      * @example 7 Any id of a list kept in C:\users\Nina or under *_/*
@@ -430,7 +430,7 @@ interface PetApiInterface
 
     /**
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param int $petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+     * @param int $petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds ""' triple quotes.
      * @param GetPetByIdOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @return ApiResult<\PetstoreClient\Models\Pet>
      * @throws \PetstoreClient\Errors\ApiException
@@ -1073,7 +1073,7 @@ interface PetApiInterface
     /**
      * Set the pet's profile photo
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+     * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds ""' triple quotes.
      * @param SetPetAvatarOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
@@ -1095,7 +1095,7 @@ interface PetApiInterface
     /**
      * Set the pet's profile photo
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+     * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds ""' triple quotes.
      * @param SetPetAvatarJpegOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
@@ -1117,7 +1117,7 @@ interface PetApiInterface
     /**
      * Set the pet's profile photo
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+     * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds ""' triple quotes.
      * @param SetPetAvatarPngOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's

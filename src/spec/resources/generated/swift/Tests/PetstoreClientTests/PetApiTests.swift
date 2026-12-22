@@ -1688,7 +1688,9 @@ final class PetApiTests {
       Issue.record("expected invalidArgument")
       return
     }
-    #expect(message.contains("'xCorrelationId'"))
+    #expect(
+      message
+        == "Missing the required parameter 'X-Correlation-Id' when calling PetApi.getPetByName")
   }
 
   // bhv: misc010

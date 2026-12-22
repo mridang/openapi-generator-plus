@@ -8,6 +8,8 @@ namespace Test;
 
 public class MetadataTest
 {
+    private static readonly string[] PagingNames = ["`offset`", "`page`", "`has_more`", "`next_url`"];
+
     private readonly ObjectSerializer _serializer = new();
 
     private static object? NoObject() => null;
@@ -295,7 +297,7 @@ public class MetadataTest
 
         Assert.Contains("## API information", readme, StringComparison.Ordinal);
         Assert.All(
-            new[] { "`offset`", "`page`", "`has_more`", "`next_url`" },
+            PagingNames,
             name => Assert.Contains(name, readme, StringComparison.Ordinal)
         );
     }
@@ -451,7 +453,7 @@ public class MetadataTest
 
         Assert.Contains("### Retries", section, StringComparison.Ordinal);
         Assert.All(
-            new[] { "`offset`", "`page`", "`has_more`", "`next_url`" },
+            PagingNames,
             name => Assert.Contains(name, skills, StringComparison.Ordinal)
         );
     }

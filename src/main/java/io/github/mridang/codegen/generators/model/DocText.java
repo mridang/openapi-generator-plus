@@ -63,11 +63,20 @@ public final class DocText {
                 return "<![CDATA[" + line.replace("]]>", "]]]]><![CDATA[>") + "]]>";
             }
         },
-        /** PHPDoc: no comment terminator and no code span. */
+        /**
+         * PHPDoc: no comment terminator and no code span. A double quote without a partner opens a string that
+         * the parsers of the comment read up to the next quote, over the tags between the two, so it is written
+         * as a single quote.
+         */
         PHPDOC {
             @Override
             public String apply(String line) {
-                return line.replace("*/", "*_/").replace("`", "");
+                final String text = line.replace("*/", "*_/").replace("`", "");
+                if (text.chars().filter(c -> c == '"').count() % 2 == 0) {
+                    return text;
+                }
+                final int unpaired = text.lastIndexOf('"');
+                return text.substring(0, unpaired) + "'" + text.substring(unpaired + 1);
             }
         },
         /** TSDoc: no comment terminator, and an inline tag the prose writes ({@code x}) is escaped so TypeDoc keeps it as text. */

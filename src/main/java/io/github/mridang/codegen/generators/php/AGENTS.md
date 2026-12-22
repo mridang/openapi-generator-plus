@@ -58,7 +58,7 @@ Test: `BetterPHPCodegenTest`, `AbstractBetterCodegenTest`; the petstore fixture 
 
 ### Docblock prose without code spans (D274)
 
-Rule: docblock prose drops the backticks of a Markdown code span (`escapeDocCommentLine`, which also breaks `*/`). PHPStan's docblock lexer cannot pair a double quote inside a code span that holds a space (`` `"the boss"` ``): the stray quote opens a string that runs to the next quote in the constructor docblock, so every `@param` in between is lost and an array option reports `missingType.iterableValue` with no value type. Without the backticks every quote pairs and the array types are read.
+Rule: docblock prose drops the backticks of a Markdown code span (`escapeDocCommentLine`, which also breaks `*/`). PHPStan's docblock lexer cannot pair a double quote inside a code span that holds a space (`` `"the boss"` ``): the stray quote opens a string that runs to the next quote in the constructor docblock, so every `@param` in between is lost and an array option reports `missingType.iterableValue` with no value type. Without the backticks every quote pairs and the array types are read. A double quote without a partner on its line opens such a string too, up to the next quote of the docblock and over the `@param` between them, so `DocText.Escape.PHPDOC` writes the unpaired one as a single quote.
 Where: `BetterPHPCodegen.escapeDocCommentLine`, `api/options.mustache`.
 Test: `BetterPHPCodegenTest` (`aCodeSpanInDocblockProseIsWrittenWithoutItsBackticks`); the petstore fixture `searchPetsByOwner` (a required `owner` whose description and example hold the code span, before the array `tags` whose example holds quotes), checked by `PhpStaticAnalysisSpec`.
 
