@@ -307,3 +307,4 @@ loop vendorExtensions.ex.requiredFormFieldLines
 loop vendorExtensions.ex.optionalFormFieldLines
 loop vendorExtensions.ex.plainResultClauses
 loop vendorExtensions.ex.plainContentTypeChecks
+loop elixirView.roundTripDependencyLines

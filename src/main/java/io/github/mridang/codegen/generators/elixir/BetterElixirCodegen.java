@@ -833,6 +833,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         // is petstore-coupled or depends on the container test harness.
         filePlan.when(FileCondition.UNIT_TESTS, () -> {
             filePlan.add(
+                            "test/test_helper.mustache", "test", "test_helper.exs");
+            filePlan.add(
                             "test/value_serializer_test.mustache",
                             "test",
                             "value_serializer_test.exs");
@@ -879,8 +881,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         });
 
         filePlan.when(FileCondition.TESTS, () -> {
-            filePlan.add(
-                            "test/test_helper.mustache", "test", "test_helper.exs");
             filePlan.add(
                             "test/api/pet_api_test.mustache", "test", "pet_api_test.exs");
             filePlan.add(

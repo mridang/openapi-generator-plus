@@ -48,12 +48,19 @@ public final class ElixirTemplateView {
 
     /** One item when the package has tests, so the Credo list includes their directory. */
     public List<Boolean> testsDirectories() {
-        return OptionalBlock.when(isSet("generateTests"));
+        return OptionalBlock.when(isSet("hasUnitTests"));
     }
 
     /** One item when the package has tests, so the Credo list includes the test directory of each app. */
     public List<Boolean> appsTestsDirectories() {
-        return OptionalBlock.when(isSet("generateTests"));
+        return OptionalBlock.when(isSet("hasUnitTests"));
+    }
+
+    /** The line of the dependency list for the round trip test, which only the whole test tree has. */
+    public List<String> roundTripDependencyLines() {
+        return OptionalBlock.of(isSet("generateTests")
+                ? "stream_data ~> 1.1  # test/object_serializer_test.exs (the D220 round trip)"
+                : null);
     }
 
     private boolean isSet(String key) {

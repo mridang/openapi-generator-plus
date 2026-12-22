@@ -92,6 +92,8 @@ defmodule {{moduleName}}.MixProject do
       # warning, no apt-install. `override: true` is required because
       # `testcontainers` declares `fs` itself.
       {:fs, "~> 8.6", only: :test, override: true, runtime: false},
+{{/elixirView.when.generateTests}}
+{{#elixirView.when.hasUnitTests}}
       # The trace-context tests start the OpenTelemetry SDK themselves, with
       # a processor that exports finished spans to the test process.
       {:opentelemetry_api, "~> 1.4", only: :test},
@@ -100,7 +102,7 @@ defmodule {{moduleName}}.MixProject do
       # metrics API and its SDK, which it starts itself.
       {:opentelemetry_api_experimental, "~> 0.5", only: :test},
       {:opentelemetry_experimental, "~> 0.5", only: :test, runtime: false}
-{{/elixirView.when.generateTests}}
+{{/elixirView.when.hasUnitTests}}
     ]
   end
 end

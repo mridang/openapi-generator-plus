@@ -27,6 +27,7 @@ if missing_dependencies != [] do
           "required by the generated tests but not declared in mix.exs; every entry " <>
           "in .openapi-generator/DEV-DEPENDENCIES must be declared there"
 end
+{{#elixirView.when.generateTests}}
 
 System.put_env("TESTCONTAINERS_RYUK_DISABLED", "true")
 Process.flag(:trap_exit, true)
@@ -142,3 +143,4 @@ unless System.get_env("CHASM_HTTP_URL") && System.get_env("PROXY_URL") do
     :ok
   end)
 end
+{{/elixirView.when.generateTests}}

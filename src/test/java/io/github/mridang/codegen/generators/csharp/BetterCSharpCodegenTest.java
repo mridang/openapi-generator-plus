@@ -35,6 +35,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.openapitools.codegen.CodegenMediaType;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenProperty;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import io.github.mridang.codegen.generators.ProbeGenerator;

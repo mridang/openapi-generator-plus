@@ -219,8 +219,6 @@ public final class SwiftRequestParameter {
         return !optionsRequired();
     }
 
-
-    /** One item when a cookie is written as one value declared with content. */
     /** One item when a cookie parameter is written as its style says. */
     public List<Boolean> cookieStyleBlocks() {
         return when(decided().cookieStyle());
