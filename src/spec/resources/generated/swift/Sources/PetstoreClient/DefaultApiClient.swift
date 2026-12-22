@@ -853,22 +853,68 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   }
 
   /// The wait a `Retry-After` header asks for, in seconds and capped at 60:
-  /// delta seconds or an HTTP date. Nil when the header is absent or unusable.
+  /// digits with an optional fraction, or an HTTP date in one of its three
+  /// forms. Nil when the header is absent or anything else.
   static func parseRetryAfter(_ value: String?, now: Date) -> TimeInterval? {
-    guard let header = value?.trimmingCharacters(in: .whitespaces), !header.isEmpty else {
+    guard let header = value?.trimmingCharacters(in: .whitespaces) else {
       return nil
     }
-    if let seconds = Double(header), seconds >= 0 {
-      return min(seconds, 60)
+    if let digits = groups(of: "[0-9]+(?:\\.[0-9]+)?", in: header) {
+      return Double(digits[0]).map { min($0, 60) }
     }
-    let formatter = DateFormatter()
-    formatter.locale = Locale(identifier: "en_US_POSIX")
-    formatter.timeZone = TimeZone(identifier: "GMT")
-    formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
-    if let date = formatter.date(from: header) {
-      return min(max(date.timeIntervalSince(now), 0), 60)
+    return httpDate(header, now: now).map { min(max($0.timeIntervalSince(now), 0), 60) }
+  }
+
+  /// Reads an HTTP date (RFC 9110 section 5.6.7): an IMF-fixdate, an RFC 850
+  /// date or an asctime date. The two-digit year of an RFC 850 date is the
+  /// latest one that is at most 50 years ahead of `now`.
+  private static func httpDate(_ text: String, now: Date) -> Date? {
+    let month = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)"
+    let time = "([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])"
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? calendar.timeZone
+    var parts: [String]
+    var year: Int?
+    if let date = groups(
+      of: "(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), ([0-9]{2}) \(month) ([0-9]{4}) \(time) GMT", in: text)
+    {
+      parts = [date[1], date[2]] + date[4...6]
+      year = Int(date[3])
+    } else if let date = groups(
+      of:
+        "(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), ([0-9]{2})-\(month)-([0-9]{2}) \(time) GMT",
+      in: text)
+    {
+      parts = [date[1], date[2]] + date[4...6]
+      let limit = calendar.component(.year, from: now) + 50
+      year = Int(date[3]).map { limit - (limit - $0) % 100 }
+    } else if let date = groups(
+      of: "(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \(month) ([ 0-9][0-9]) \(time) ([0-9]{4})", in: text)
+    {
+      parts = [date[2], date[1]] + date[3...5]
+      year = Int(date[6])
+    } else {
+      return nil
     }
-    return nil
+    let months = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec".split(separator: "|").map(
+      String.init)
+    let components = DateComponents(
+      year: year, month: (months.firstIndex(of: parts[1]) ?? 0) + 1,
+      day: Int(parts[0].trimmingCharacters(in: .whitespaces)),
+      hour: Int(parts[2]), minute: Int(parts[3]), second: Int(parts[4]))
+    return components.isValidDate(in: calendar) ? calendar.date(from: components) : nil
+  }
+
+  /// The whole match and the groups of `pattern` when it matches all of `text`.
+  private static func groups(of pattern: String, in text: String) -> [String]? {
+    guard let regex = try? NSRegularExpression(pattern: "\\A(?:" + pattern + ")\\z"),
+      let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text))
+    else {
+      return nil
+    }
+    return (0..<match.numberOfRanges).map { index in
+      Swift.Range(match.range(at: index), in: text).map { String(text[$0]) } ?? ""
+    }
   }
 
   private func sendOnce(

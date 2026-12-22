@@ -45,7 +45,7 @@ pub struct OpenIdConnectAuthenticator {
     /* Held across the discovery fetch so concurrent callers share one GET
      * (single-flight); the expiry is re-checked once it is acquired. */
     discovery_lock: tokio::sync::Mutex<()>,
-    /* The issuer named by the last discovery document, None when it named none. */
+    /* The issuer named by the last discovery document, None before the first. */
     discovered_issuer: Mutex<Option<String>>,
     /* The nonce of the last authorization URL built, until the code exchange
      * uses it. */
@@ -73,8 +73,12 @@ fn parse_max_age(headers: &ResponseHeaders) -> u64 {
                 .chars()
                 .take_while(|c| c.is_ascii_digit())
                 .collect();
-            if let Ok(seconds) = digits.parse::<u64>() {
-                return seconds.min(MAX_DISCOVERY_MAX_AGE_SECONDS);
+            if !digits.is_empty() {
+                /* Only digits are left, so a failed parse is an overflow: that
+                 * value is beyond the ceiling as well. */
+                return digits
+                    .parse::<u64>()
+                    .map_or(MAX_DISCOVERY_MAX_AGE_SECONDS, |seconds| seconds.min(MAX_DISCOVERY_MAX_AGE_SECONDS));
             }
         }
     }
@@ -229,6 +233,14 @@ impl OpenIdConnectAuthenticator {
                 .clone()
         };
 
+        /* The document names the endpoints that later receive the client secret,
+         * so it is only fetched over https or from a loopback host. */
+        if !is_secure_endpoint(&self.openid_connect_url) {
+            return Err(Box::new(ConfigurationException::InvalidArgument(
+                "OIDC discovery URL must use https".to_string(),
+            )));
+        }
+
         let mut headers = HashMap::new();
         headers.insert("Accept".to_string(), "application/json".to_string());
 
@@ -293,26 +305,25 @@ impl OpenIdConnectAuthenticator {
         let authorization_endpoint = endpoint("authorization_endpoint")?;
         let token_endpoint = endpoint("token_endpoint")?;
 
-        /* OpenID Connect Discovery 1.0 section 4.3: the issuer must equal the URL
-         * the document was fetched from (minus the well-known suffix), the
-         * defence against a document served for another issuer. A document that
-         * carries no issuer is not rejected here. */
+        /* OpenID Connect Discovery 1.0 section 4.3: the document must name an
+         * issuer, equal to the URL the document was fetched from (minus the
+         * well-known suffix), the defence against a document served for another
+         * issuer. A discovery URL of another shape has no issuer to compare. */
         const WELL_KNOWN: &str = "/.well-known/openid-configuration";
-        if let (Some(issuer), Some(prefix)) = (
-            parsed.get("issuer").and_then(|v| v.as_str()),
-            self.openid_connect_url.strip_suffix(WELL_KNOWN),
-        ) {
-            if issuer.trim_end_matches('/') != prefix.trim_end_matches('/') {
-                return Err(Box::new(SerializationException::new(
-                    format!(
-                        "OIDC discovery issuer '{}' does not match '{}'",
-                        issuer,
-                        prefix.trim_end_matches('/')
-                    ),
+        let expected = self.openid_connect_url.strip_suffix(WELL_KNOWN);
+        let issuer = parsed
+            .get("issuer")
+            .and_then(|v| v.as_str())
+            .filter(|issuer| {
+                expected.is_none_or(|prefix| issuer.trim_end_matches('/') == prefix.trim_end_matches('/'))
+            })
+            .map(str::to_string)
+            .ok_or_else(|| {
+                Box::new(SerializationException::new(
+                    "OIDC discovery document issuer does not match the discovery URL".to_string(),
                     None,
-                )));
-            }
-        }
+                )) as Box<dyn std::error::Error + Send + Sync>
+            })?;
         /* The authorization code and the client secret travel to these
          * endpoints: refuse clear text unless the host is a loopback address
          * (RFC 8252 section 8.3). */
@@ -322,7 +333,7 @@ impl OpenIdConnectAuthenticator {
         ] {
             if !is_secure_endpoint(value) {
                 return Err(Box::new(SerializationException::new(
-                    format!("OIDC discovery {} '{}' must use https", name, value),
+                    format!("OIDC discovery document '{}' must be an https URL", name),
                     None,
                 )));
             }
@@ -363,8 +374,7 @@ impl OpenIdConnectAuthenticator {
         let mut expiry_guard = self.discovery_expiry.lock().unwrap();
         *delegate_guard = Some(Arc::new(delegate));
         *expiry_guard = Some(new_expiry);
-        *self.discovered_issuer.lock().unwrap() =
-            parsed.get("issuer").and_then(|v| v.as_str()).map(str::to_string);
+        *self.discovered_issuer.lock().unwrap() = Some(issuer);
         Ok(())
     }
 }
@@ -545,7 +555,8 @@ impl HttpAwareAuthenticator for OpenIdConnectAuthenticator {
 }
 
 /// Reports whether a discovered endpoint may carry credentials: an `https` URL,
-/// or an `http` URL whose host is a loopback address.
+/// or an `http` URL whose host is `localhost`, an address of `127.0.0.0/8` or
+/// `::1`. A public name such as `127.example.com` is not one of them.
 fn is_secure_endpoint(endpoint: &str) -> bool {
     let url = match reqwest::Url::parse(endpoint) {
         Ok(url) => url,
@@ -556,9 +567,10 @@ fn is_secure_endpoint(endpoint: &str) -> bool {
         "http" => match url.host_str() {
             Some(host) => {
                 host == "localhost"
-                    || host.ends_with(".localhost")
-                    || host == "127.0.0.1"
                     || host == "[::1]"
+                    || host
+                        .parse::<std::net::Ipv4Addr>()
+                        .is_ok_and(|address| address.is_loopback())
             }
             None => false,
         },

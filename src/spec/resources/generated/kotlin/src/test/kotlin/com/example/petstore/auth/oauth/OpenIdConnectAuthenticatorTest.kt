@@ -11,7 +11,10 @@ package com.example.petstore.auth.oauth
 
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiHttpResponse
+import com.example.petstore.Clock
+import com.example.petstore.FakeClock
 import com.example.petstore.ResponseHeaders
+import com.example.petstore.SystemClock
 import com.example.petstore.auth.CredentialEnvironment
 import com.example.petstore.errors.ApiException
 import com.example.petstore.errors.OpenAPIException
@@ -23,10 +26,14 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.util.LinkedList
+import kotlin.time.Duration.Companion.seconds
 
 class OpenIdConnectAuthenticatorTest {
     private class FakeApiClient : ApiClient {
         private val responses = LinkedList<ApiHttpResponse>()
+        var testClock: Clock = SystemClock
+        override val clock: Clock
+            get() = testClock
         var lastBody: String? = null
             private set
         var lastUrl: String? = null
@@ -64,10 +71,12 @@ class OpenIdConnectAuthenticatorTest {
         }
     }
 
-    private fun createAuthenticator(): OpenIdConnectAuthenticator =
+    private fun createAuthenticator(
+        discoveryUrl: String = "https://auth.example.com/.well-known/openid-configuration",
+    ): OpenIdConnectAuthenticator =
         OpenIdConnectAuthenticator(
             host = "https://api.example.com",
-            openIdConnectUrl = "https://auth.example.com/.well-known/openid-configuration",
+            openIdConnectUrl = discoveryUrl,
             clientId = "my-client-id",
             clientSecret = "my-client-secret",
             redirectUri = "https://app.example.com/callback",
@@ -490,7 +499,7 @@ class OpenIdConnectAuthenticatorTest {
                 assertThrowsExactly(com.example.petstore.errors.SerializationException::class.java) {
                     runBlocking { auth.buildAuthorizationUrl() }
                 }
-            assertTrue(ex.message!!.contains("OIDC discovery issuer does not match the discovery URL"), doc)
+            assertTrue(ex.message!!.contains("OIDC discovery document issuer does not match the discovery URL"), doc)
         }
     }
 
@@ -536,8 +545,105 @@ class OpenIdConnectAuthenticatorTest {
                     assertThrowsExactly(com.example.petstore.errors.SerializationException::class.java) {
                         runBlocking { auth.buildAuthorizationUrl() }
                     }
-                assertEquals("OIDC discovery 'token_endpoint' must use https", ex.message, tokenEndpoint)
+                assertEquals("OIDC discovery document 'token_endpoint' must be an https URL", ex.message, tokenEndpoint)
             }
+        }
+    }
+
+    @Test
+    @Tag("authoidc050")
+    @DisplayName("a discovery document without an issuer is rejected")
+    fun aDiscoveryDocumentWithoutAnIssuerIsRejected() {
+        for (issuer in listOf("", "\"issuer\":null,", "\"issuer\":7,")) {
+            val client = FakeApiClient()
+            client.enqueue(
+                """{$issuer"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""",
+            )
+            val auth = createAuthenticator()
+            auth.setApiClient(client)
+
+            val ex =
+                assertThrowsExactly(com.example.petstore.errors.SerializationException::class.java) {
+                    runBlocking { auth.buildAuthorizationUrl() }
+                }
+            assertEquals("OIDC discovery document issuer does not match the discovery URL", ex.message, issuer)
+        }
+    }
+
+    @Test
+    @Tag("authoidc051")
+    @DisplayName("a clear text discovery url on a host that is not loopback is refused before any request is sent")
+    fun aClearTextDiscoveryUrlOnAHostThatIsNotLoopbackIsRefusedBeforeAnyRequestIsSent() {
+        for (host in listOf("auth.example.com", "idp.localhost", "127.example.com", "127.0.0.1.example.com", "192.168.1.10")) {
+            val client = FakeApiClient()
+            val auth = createAuthenticator("http://$host/.well-known/openid-configuration")
+            auth.setApiClient(client)
+
+            val ex =
+                assertThrowsExactly(IllegalArgumentException::class.java) {
+                    runBlocking { auth.buildAuthorizationUrl() }
+                }
+            assertEquals("OIDC discovery URL must use https", ex.message, host)
+            assertEquals(0, client.getCount, host)
+        }
+
+        val client = FakeApiClient()
+        client.enqueue("""{"issuer":"http://127.0.0.2:8080","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""")
+        val auth = createAuthenticator("http://127.0.0.2:8080/.well-known/openid-configuration")
+        auth.setApiClient(client)
+        assertTrue(runBlocking { auth.buildAuthorizationUrl() }.startsWith("https://auth.example.com/authorize?"))
+    }
+
+    @Test
+    @Tag("authoidc052")
+    @DisplayName("a clear text endpoint is accepted on a loopback host only")
+    fun aClearTextEndpointIsAcceptedOnALoopbackHostOnly() {
+        val accepted = listOf("localhost", "127.0.0.1", "127.0.0.2", "[::1]")
+        val refused = listOf("idp.localhost", "127.example.com", "127.0.0.1.example.com", "192.168.1.10")
+        for (host in accepted + refused) {
+            val client = FakeApiClient()
+            client.enqueue("""{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"http://$host/token"}""")
+            val auth = createAuthenticator()
+            auth.setApiClient(client)
+
+            if (host in accepted) {
+                val url = runBlocking { auth.buildAuthorizationUrl() }
+                assertTrue(url.startsWith("https://auth.example.com/authorize?"), host)
+            } else {
+                val ex =
+                    assertThrowsExactly(com.example.petstore.errors.SerializationException::class.java) {
+                        runBlocking { auth.buildAuthorizationUrl() }
+                    }
+                assertEquals("OIDC discovery document 'token_endpoint' must be an https URL", ex.message, host)
+            }
+        }
+    }
+
+    @Test
+    @Tag("authoidc053")
+    @DisplayName("a max age too long for an integer is read as the one year ceiling")
+    fun aMaxAgeTooLongForAnIntegerIsReadAsTheOneYearCeiling() {
+        val clock = FakeClock()
+        val client = FakeApiClient()
+        client.testClock = clock
+        repeat(2) {
+            client.enqueue(
+                discovery("https://auth.example.com/authorize"),
+                headers = mapOf("Cache-Control" to "max-age=99999999999999999999"),
+            )
+        }
+        val auth = createAuthenticator()
+        auth.setApiClient(client)
+
+        runBlocking {
+            auth.buildAuthorizationUrl()
+            clock.advance(31_535_999.seconds)
+            auth.buildAuthorizationUrl()
+            assertEquals(1, client.getCount, "kept for the year, not for the one-day default")
+
+            clock.advance(1.seconds)
+            auth.buildAuthorizationUrl()
+            assertEquals(2, client.getCount)
         }
     }
 
@@ -587,7 +693,7 @@ class OpenIdConnectAuthenticatorTest {
             assertThrowsExactly(com.example.petstore.errors.SerializationException::class.java) {
                 runBlocking { auth.buildAuthorizationUrl() }
             }
-        assertTrue(ex.message!!.contains("OIDC discovery 'token_endpoint' must use https"))
+        assertTrue(ex.message!!.contains("OIDC discovery document 'token_endpoint' must be an https URL"))
     }
 
     @Test

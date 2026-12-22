@@ -445,6 +445,87 @@ import FoundationNetworking
         #expect(wrongType.lastIds.count == 2, "asked once more, then refused the answer")
     }
 
+    /* A maxReconnects below -1 is refused with the canonical message before any request is sent. */
+    // bhv: sse030
+    @Test("a max reconnects below minus one is refused before any request is sent")
+    func testAMaxReconnectsBelowMinusOneIsRefusedBeforeAnyRequestIsSent() async throws {
+        for value in [-2, -5] {
+            let script = Script([.body("data: a\n\n")])
+            let refusal = await #expect(throws: ConfigurationException.self) {
+                _ = try await self.sse(script, StreamOptions(maxReconnects: value))
+            }
+            #expect(refusal?.errorDescription == "Invalid maxReconnects: must be -1 or more (got \(value))")
+            #expect(script.lastIds.isEmpty)
+        }
+    }
+
+    /* A negative reconnectDelay is refused with the canonical message before any request is sent. */
+    // bhv: sse031
+    @Test("a negative reconnect delay is refused before any request is sent")
+    func testANegativeReconnectDelayIsRefusedBeforeAnyRequestIsSent() async throws {
+        for value in [-1] {
+            let script = Script([.body("data: a\n\n")])
+            let refusal = await #expect(throws: ConfigurationException.self) {
+                _ = try await self.sse(script, StreamOptions(reconnectDelay: value))
+            }
+            #expect(refusal?.errorDescription == "Invalid reconnectDelay: must not be negative (got \(value))")
+            #expect(script.lastIds.isEmpty)
+        }
+    }
+
+    /* A maxEventBytes of zero or below is refused with the canonical message before any request is sent. */
+    // bhv: sse032
+    @Test("a max event bytes of zero or below is refused before any request is sent")
+    func testAMaxEventBytesOfZeroOrBelowIsRefusedBeforeAnyRequestIsSent() async throws {
+        for value in [0, -1] {
+            let script = Script([.body("data: a\n\n")])
+            let refusal = await #expect(throws: ConfigurationException.self) {
+                _ = try await self.sse(script, StreamOptions(maxEventBytes: value))
+            }
+            #expect(refusal?.errorDescription == "Invalid maxEventBytes: must be positive (got \(value))")
+            #expect(script.lastIds.isEmpty)
+        }
+    }
+
+    /// A clock that never waits: it adds up the waits it is asked for.
+    private final class WaitCountingClock: SDKClock, @unchecked Sendable {
+        private let lock = NSLock()
+        private var total: Duration = .zero
+
+        var waited: Duration { lock.withLock { total } }
+
+        func now() -> Date { Date(timeIntervalSince1970: 1_700_000_000) }
+
+        func uptime() -> Duration { waited }
+
+        func sleep(for duration: Duration) async throws {
+            lock.withLock { total += duration }
+        }
+    }
+
+    /* A reconnect waits for a Retry-After that the retry grammar reads, else for the doubling delay. */
+    // bhv: sse033
+    @Test("an event stream reconnect reads the retry after header by the same grammar")
+    func testAnEventStreamReconnectReadsTheRetryAfterHeaderByTheSameGrammar() async throws {
+        for (value, millis) in [("1.5", 1501), ("Sunday, 06-Nov-94 08:49:47 GMT", 1), ("1e1", 3)] {
+            let script = Script([
+                .body("data: a\n\n"),
+                .failure(
+                    ApiException(
+                        statusCode: 503, message: "busy", responseBody: "{}",
+                        responseHeaders: ["retry-after": value])),
+                .stream(noContent()),
+            ])
+            let clock = WaitCountingClock()
+            let stream = try await SseStream<String>.open(
+                opener: { try await script.open($0) }, decode: { (text: String) -> String in text },
+                options: EventStreamTests.fast, method: "GET", path: "/events", clock: clock, jitter: false)
+
+            #expect(try await data(of: stream) == ["a"])
+            #expect(clock.waited == .milliseconds(millis), "\(value)")
+        }
+    }
+
     /* An SSE retry field that is not digits and an id containing NUL are ignored. */
     // bhv: sse014
     @Test("an SSE retry field that is not digits and an id containing NUL are ignored")

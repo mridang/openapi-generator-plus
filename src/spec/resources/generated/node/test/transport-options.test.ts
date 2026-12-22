@@ -161,6 +161,26 @@ describe("TransportOptions", () => {
       ),
     );
     expect(() => TransportOptions.builder().timeout(0)).toThrow(TypeError);
+    for (const timeout of [
+      0,
+      0.5,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      "30" as unknown as number,
+    ]) {
+      const refusal = new TypeError(
+        `Invalid timeout: must be a positive number of milliseconds (got ${timeout})`,
+      );
+      expect(() => TransportOptions.builder().timeout(timeout)).toThrow(
+        refusal,
+      );
+      expect(() => new TransportOptions({ ...directOptions, timeout })).toThrow(
+        refusal,
+      );
+    }
+    expect(
+      new TransportOptions({ ...directOptions, timeout: null }).timeout,
+    ).toBeNull();
   });
 
   // bhv: misc298
@@ -215,6 +235,13 @@ describe("TransportOptions", () => {
   // bhv: options047
   test("a negative timeout is rejected at configuration", () => {
     expect(() => TransportOptions.builder().timeout(-1)).toThrow(TypeError);
+    expect(
+      () => new TransportOptions({ ...directOptions, timeout: -1 }),
+    ).toThrow(
+      new TypeError(
+        "Invalid timeout: must be a positive number of milliseconds (got -1)",
+      ),
+    );
   });
 
   // bhv: options013
