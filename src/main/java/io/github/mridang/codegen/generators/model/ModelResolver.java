@@ -135,7 +135,7 @@ public final class ModelResolver {
             operationPosition = false;
             diagnostics.addAll(this.diagnostics.subList(before, this.diagnostics.size()));
             while (this.diagnostics.size() > before) {
-                this.diagnostics.remove(this.diagnostics.size() - 1);
+                this.diagnostics.removeLast();
             }
         }
     }
@@ -852,7 +852,7 @@ public final class ModelResolver {
             }
         }
         List<Schema> all = s.getAllOf();
-        return all != null && all.size() == 1 && allowsNull(all.get(0), depth + 1);
+        return all != null && all.size() == 1 && allowsNull(all.getFirst(), depth + 1);
     }
 
     @Nullable
@@ -895,8 +895,8 @@ public final class ModelResolver {
                     ? TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER)
                     : resolveType(holder, location + "Item", s.getItems(), depth + 1);
             boolean unique = Boolean.TRUE.equals(s.getUniqueItems());
-            if (unique && descriptor != null && descriptor.uniqueDecimalsAreList() && item instanceof TypeNode.Scalar
-                    && ((TypeNode.Scalar) item).kind() == TypeNode.ScalarKind.DECIMAL) {
+            if (unique && descriptor != null && descriptor.uniqueDecimalsAreList() && item instanceof TypeNode.Scalar scalar
+                    && scalar.kind() == TypeNode.ScalarKind.DECIMAL) {
                 unique = false;
             }
             return new TypeNode.ListOf(item, unique, s.getItems() != null && nullableSchema(s.getItems()));
@@ -907,7 +907,7 @@ public final class ModelResolver {
         if (hasNullAlternative(s) && (s.getProperties() == null || s.getProperties().isEmpty())) {
             List<Schema> rest = nonNullAlternatives(nonEmpty(s.getOneOf()) ? s.getOneOf() : s.getAnyOf());
             if (rest.size() == 1 && s.getEnum() == null) {
-                return resolveType(holder, location, rest.get(0), depth + 1);
+                return resolveType(holder, location, rest.getFirst(), depth + 1);
             }
             if (rest.isEmpty()) {
                 return TypeNode.Scalar.of(TypeNode.ScalarKind.NULL, TypeNode.Wire.JSON_NUMBER);
@@ -960,11 +960,11 @@ public final class ModelResolver {
      */
     @Nullable
     private Schema<?> singleReference(Schema<?> s) {
-        if (s.getAllOf() != null && s.getAllOf().size() == 1 && ((Schema<?>) s.getAllOf().get(0)).get$ref() != null
+        if (s.getAllOf() != null && s.getAllOf().size() == 1 && ((Schema<?>) s.getAllOf().getFirst()).get$ref() != null
                 && !nonEmpty(s.getOneOf()) && !nonEmpty(s.getAnyOf())
                 && (s.getProperties() == null || s.getProperties().isEmpty())
                 && s.getAdditionalProperties() == null && s.getDiscriminator() == null) {
-            Schema<?> reference = (Schema<?>) s.getAllOf().get(0);
+            Schema<?> reference = (Schema<?>) s.getAllOf().getFirst();
             // An enum that narrows the enum it wraps (a discriminator pinned to one of the values) is
             // that enum: the narrowing would only declare a second type with fewer members.
             if (s.getEnum() == null || isEnumReference(reference)) {
@@ -1005,37 +1005,69 @@ public final class ModelResolver {
         String declared = typeOf(s);
         String type = declared == null ? "" : declared;
         String format = s.getFormat();
-        switch (type) {
-            case "string":
+        return switch (type) {
+            case "string" -> {
                 TypeNode.ScalarKind kind = stringKind(format);
                 if (kind == TypeNode.ScalarKind.STRING && format != null && !format.isEmpty()) {
-                    return TypeNode.Scalar.ofFormat(kind, TypeNode.Origin.DECLARED, TypeNode.Wire.JSON_STRING, format);
+                    yield TypeNode.Scalar.ofFormat(
+                            kind, TypeNode.Origin.DECLARED, TypeNode.Wire.JSON_STRING, format);
                 }
-                return scalar(kind, TypeNode.Wire.JSON_STRING, TypeNode.Origin.DECLARED);
-            case "integer":
-                // A format the document invents (unixtime, int16) is not a width: the type is a plain int32, as
+                yield scalar(kind, TypeNode.Wire.JSON_STRING, TypeNode.Origin.DECLARED);
+            }
+            case "integer" -> {
+                // A format the document invents (unixtime, int16) is not a width: the type is a
+                // plain int32, as
                 // openapi-generator maps an unknown integer format.
-                if (format != null && !"int64".equals(format) && !"int32".equals(format)
-                        && descriptor != null && descriptor.inventedIntegerFormatIsInt64()) {
-                    return scalar(TypeNode.ScalarKind.INT64, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
+                if (format != null
+                        && !"int64".equals(format)
+                        && !"int32".equals(format)
+                        && descriptor != null
+                        && descriptor.inventedIntegerFormatIsInt64()) {
+                    yield scalar(
+                            TypeNode.ScalarKind.INT64,
+                            TypeNode.Wire.JSON_NUMBER,
+                            TypeNode.Origin.DECLARED);
                 }
                 if (format != null && !"int64".equals(format)) {
-                    return scalar(TypeNode.ScalarKind.INT32, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
+                    yield scalar(
+                            TypeNode.ScalarKind.INT32,
+                            TypeNode.Wire.JSON_NUMBER,
+                            TypeNode.Origin.DECLARED);
                 }
-                // The normalizer gives an unformatted integer the int64 format, so only its record tells that
-                // integer from one the author declared int64 (#270). Without a format it is unformatted by
-                // definition, with or without the normalizer, so the origin never depends on an earlier run.
-                boolean declared64 = "int64".equals(format) && !NormalizeIntegerWidthRule.isUnformattedInteger(s);
-                return scalar(TypeNode.ScalarKind.INT64, TypeNode.Wire.JSON_NUMBER,
-                        declared64 ? TypeNode.Origin.DECLARED : TypeNode.Origin.UNFORMATTED_INTEGER);
-            case "number":
-                return scalar(numberKind(format), TypeNode.Wire.JSON_NUMBER,
-                        format == null ? TypeNode.Origin.UNFORMATTED_NUMBER : TypeNode.Origin.DECLARED);
-            case "boolean":
-                return scalar(TypeNode.ScalarKind.BOOL, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
-            default:
-                return scalar(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
-        }
+                // The normalizer gives an unformatted integer the int64 format, so only its record
+                // tells that
+                // integer from one the author declared int64 (#270). Without a format it is
+                // unformatted by
+                // definition, with or without the normalizer, so the origin never depends on an
+                // earlier run.
+                boolean declared64 =
+                        "int64".equals(format)
+                                && !NormalizeIntegerWidthRule.isUnformattedInteger(s);
+                yield scalar(
+                        TypeNode.ScalarKind.INT64,
+                        TypeNode.Wire.JSON_NUMBER,
+                        declared64
+                                ? TypeNode.Origin.DECLARED
+                                : TypeNode.Origin.UNFORMATTED_INTEGER);
+            }
+            case "number" ->
+                    scalar(
+                            numberKind(format),
+                            TypeNode.Wire.JSON_NUMBER,
+                            format == null
+                                    ? TypeNode.Origin.UNFORMATTED_NUMBER
+                                    : TypeNode.Origin.DECLARED);
+            case "boolean" ->
+                    scalar(
+                            TypeNode.ScalarKind.BOOL,
+                            TypeNode.Wire.JSON_NUMBER,
+                            TypeNode.Origin.DECLARED);
+            default ->
+                    scalar(
+                            TypeNode.ScalarKind.ANY,
+                            TypeNode.Wire.JSON_NUMBER,
+                            TypeNode.Origin.DECLARED);
+        };
     }
 
     private static TypeNode.Scalar scalar(TypeNode.ScalarKind kind, TypeNode.Wire wire, TypeNode.Origin origin) {
@@ -1132,8 +1164,8 @@ public final class ModelResolver {
         if (ps.getConst() != null) {
             return ps.getConst();
         }
-        if (ps.get$ref() == null && ps.getEnum() != null && ps.getEnum().size() == 1 && ps.getEnum().get(0) != null) {
-            return ps.getEnum().get(0);
+        if (ps.get$ref() == null && ps.getEnum() != null && ps.getEnum().size() == 1 && ps.getEnum().getFirst() != null) {
+            return ps.getEnum().getFirst();
         }
         return null;
     }
@@ -1181,7 +1213,7 @@ public final class ModelResolver {
                 || (s.getProperties() != null && !s.getProperties().isEmpty())) {
             return null;
         }
-        Schema<?> only = branches.get(0);
+        Schema<?> only = branches.getFirst();
         return only.get$ref() != null ? only : singleOneOfReference(only);
     }
 
@@ -1248,18 +1280,13 @@ public final class ModelResolver {
     }
 
     private static boolean typeMatches(Literal.Kind kind, Object value) {
-        switch (kind) {
-            case STRING:
-                return value instanceof String;
-            case BOOL:
-                return value instanceof Boolean;
-            case INT32:
-            case INT64:
-            case UNFORMATTED_INTEGER:
-                return value instanceof Integer || value instanceof Long;
-            default:
-                return value instanceof Number;
-        }
+        return switch (kind) {
+            case STRING -> value instanceof String;
+            case BOOL -> value instanceof Boolean;
+            case INT32, INT64, UNFORMATTED_INTEGER ->
+                    value instanceof Integer || value instanceof Long;
+            default -> value instanceof Number;
+        };
     }
 
     /** Follows references to a component schema, or returns null when a reference is broken. */

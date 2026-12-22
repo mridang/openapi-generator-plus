@@ -4,10 +4,10 @@ import '{{errorPrefixSnake}}_exception.dart';
 
 /// Exception raised when serialization or deserialization fails.
 ///
-/// Extends [{{errorPrefix}}Exception], the branded root of the exception
-/// hierarchy, so that `serializationError is {{errorPrefix}}Exception` holds
+/// Extends [{{rootErrorClassName}}], the branded root of the exception
+/// hierarchy, so that `serializationError is {{rootErrorClassName}}` holds
 /// alongside the API errors.
-class SerializationException extends {{errorPrefix}}Exception {
+class SerializationException extends {{rootErrorClassName}} {
   /// The detail message.
   @override
   final String message;

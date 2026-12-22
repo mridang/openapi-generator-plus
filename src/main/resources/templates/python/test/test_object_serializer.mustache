@@ -9,7 +9,7 @@ import pytest
 from faker import Faker
 from pydantic import ValidationError
 from {{packageName}}.secret_string import SecretString
-from {{packageName}}.errors import {{errorPrefix}}Exception
+from {{packageName}}.errors import {{rootErrorClassName}}
 from {{packageName}}.errors import SerializationException
 from {{packageName}}.object_serializer import ObjectSerializer
 from {{packageName}}.models.category import Category
@@ -275,7 +275,7 @@ class TestDeserializationErrorWrapping:
         with pytest.raises(SerializationException) as exc_info:
             ObjectSerializer().deserialize(payload, type_name)
         assert type(exc_info.value) is SerializationException
-        assert isinstance(exc_info.value, {{errorPrefix}}Exception)
+        assert isinstance(exc_info.value, {{rootErrorClassName}})
 
     @pytest.mark.bhv("serializationobject170")
     def test_truncated_json_raises_serialization_error(self) -> None:
@@ -1689,7 +1689,7 @@ class TestExcludeNoneOnSerialize:
 class TestDeserialize:
     @pytest.mark.bhv("serialization083")
     def test_a_serialization_error_can_be_caught_as_the_librarys_error_type_with_a_non_empty_message(self) -> None:
-        with pytest.raises({{errorPrefix}}Exception) as exc_info:
+        with pytest.raises({{rootErrorClassName}}) as exc_info:
             ObjectSerializer().deserialize('{', 'Pet')
         assert str(exc_info.value)
 

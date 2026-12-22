@@ -45,8 +45,13 @@ class NormalizeConstRuleTest extends BaseRuleTest<NormalizeConstRule> {
     @DisplayName("a oneOf of constants becomes one enum")
     void aOneOfOfConstantsBecomesAnEnum() {
         final OpenAPI api =
-                run("    Colour:\n      oneOf:\n        - {const: red, title: Red}\n"
-                        + "        - {const: green}\n");
+                run(
+                        """
+                        Colour:
+                          oneOf:
+                            - {const: red, title: Red}
+                            - {const: green}
+                    """);
         final Schema<?> colour = nn(api.getComponents().getSchemas().get("Colour"));
 
         assertNull(colour.getOneOf());

@@ -15,10 +15,10 @@ use {{invokerPackage}}\SseStream;
 use {{invokerPackage}}\StreamOptions;
 {{/phpFile.streamOptionsImports}}
 {{#optionsImports}}
-use {{invokerPackage}}\Api\Options\{{optionsClassName}};
+use {{apiPackage}}\Options\{{optionsClassName}};
 {{/optionsImports}}
 {{#enumParamImports}}
-use {{invokerPackage}}\Models\{{.}};
+use {{modelPackage}}\{{.}};
 {{/enumParamImports}}
 
 {{#phpFile.groups}}
@@ -58,7 +58,7 @@ interface {{classname}}Interface
 {{>api/operation_doc_throws}}
 {{>api/operation_doc_deprecated}}
      */
-    public function {{operationId}}WithHttpInfo({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult;
+    public function {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult;
 {{/vendorExtensions.phpView.resultMethods}}
 {{#vendorExtensions.phpView.paged}}
 
@@ -72,7 +72,7 @@ interface {{classname}}Interface
 {{>api/operation_doc_throws}}
 {{>api/operation_doc_deprecated}}
      */
-    public function {{operationId}}WithHttpInfo({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult;
+    public function {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult;
 {{/vendorExtensions.phpView.voidMethods}}
 {{#vendorExtensions.phpView.separators}}
 

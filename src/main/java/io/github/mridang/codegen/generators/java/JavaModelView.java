@@ -179,8 +179,8 @@ public final class JavaModelView {
         if (deprecated() || descriptions().isEmpty() || links().isEmpty()) {
             return List.of();
         }
-        final Map<String, Object> doc = new HashMap<>(links().get(0));
-        doc.put("commentText", descriptions().get(0));
+        final Map<String, Object> doc = new HashMap<>(links().getFirst());
+        doc.put("commentText", descriptions().getFirst());
         return List.of(doc);
     }
 

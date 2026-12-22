@@ -10,7 +10,7 @@ package {{invokerPackage}}.errors
  * typically a malformed-server-response bug needs operator attention rather
  * than a client-side retry.
  */
-class OAuth2TokenException : {{errorPrefix}}Exception {
+class OAuth2TokenException : {{rootErrorClassName}} {
     /**
      * Creates a token error with the given detail message.
      *

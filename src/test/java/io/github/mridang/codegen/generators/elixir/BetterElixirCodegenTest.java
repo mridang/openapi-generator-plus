@@ -398,11 +398,21 @@ class BetterElixirCodegenTest {
   void aSpecWithoutSecuritySchemesLeavesNoEmptySchemeKeyInTheClientTests(@TempDir final Path dir)
       throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
-    Files.writeString(
-        spec,
-        "openapi: 3.0.3\ninfo:\n  title: Bare\n  version: '1'\n"
-            + "paths:\n  /ping:\n    get:\n      operationId: ping\n"
-            + "      responses:\n        '200':\n          description: ok\n");
+        Files.writeString(
+                spec,
+                """
+        openapi: 3.0.3
+        info:
+          title: Bare
+          version: '1'
+        paths:
+          /ping:
+            get:
+              operationId: ping
+              responses:
+                '200':
+                  description: ok
+        """);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate(
         "elixir-plus",

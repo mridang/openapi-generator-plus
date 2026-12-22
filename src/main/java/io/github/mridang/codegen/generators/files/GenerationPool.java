@@ -251,7 +251,7 @@ public final class GenerationPool {
 
     private <V> V onPool(Supplier<V> task) {
         final Thread thread = Thread.currentThread();
-        if (thread instanceof Worker && ((Worker) thread).getPool() == pool) {
+        if (thread instanceof Worker worker && worker.getPool() == pool) {
             return task.get();
         }
         return pool.submit(task::get).join();
@@ -266,11 +266,11 @@ public final class GenerationPool {
     }
 
     private static RuntimeException rethrow(Throwable error) {
-        if (error instanceof Error) {
-            throw (Error) error;
+        if (error instanceof Error fatal) {
+            throw fatal;
         }
-        if (error instanceof RuntimeException) {
-            return (RuntimeException) error;
+        if (error instanceof RuntimeException runtimeException) {
+            return runtimeException;
         }
         return new IllegalStateException(error.getMessage(), error);
     }

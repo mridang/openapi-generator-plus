@@ -549,7 +549,7 @@ public class StoreApiTest
         {
             await api.GetInventoryAsync(options);
         }
-        catch ({{errorPrefix}}Exception)
+        catch ({{rootErrorClassName}})
         {
             // Only the captured headers matter here.
         }

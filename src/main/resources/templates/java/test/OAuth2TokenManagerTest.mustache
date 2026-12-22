@@ -16,7 +16,7 @@ import {{invokerPackage}}.ApiClient;
 import {{invokerPackage}}.ApiHttpResponse;
 import {{invokerPackage}}.Clock;
 import {{invokerPackage}}.DefaultApiClient;
-import {{invokerPackage}}.errors.{{errorPrefix}}Exception;
+import {{invokerPackage}}.errors.{{rootErrorClassName}};
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
@@ -24,12 +24,17 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.annotation.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 @SuppressWarnings("NullAway")
 class OAuth2TokenManagerTest {
@@ -248,7 +253,7 @@ class OAuth2TokenManagerTest {
     @DisplayName("single flight refresh coalesces concurrent callers")
     void singleFlightRefreshCoalescesConcurrentCallers() throws InterruptedException {
         // 10 threads all see no cached token and race into getAccessToken.
-        // The synchronized method + double-checked cache must coalesce them
+        // The lock + double-checked cache must coalesce them
         // into exactly one network round-trip to the token endpoint.
         AtomicInteger networkCalls = new AtomicInteger(0);
         ApiClient client = (method, url, headers, body) -> {
@@ -849,7 +854,7 @@ class OAuth2TokenManagerTest {
                 OAuth2ServerException.class, () ->
                         manager.getAccessToken("https://auth.example.com/token", params));
         assertEquals(401, ex.getStatusCode());
-        assertInstanceOf({{errorPrefix}}Exception.class, ex);
+        assertInstanceOf({{rootErrorClassName}}.class, ex);
     }
 
     @Test
@@ -915,7 +920,7 @@ class OAuth2TokenManagerTest {
         // A 2xx response whose body omits access_token (e.g. only refresh_token)
         // must surface as the typed OAuth2TokenException, not silently cache an
         // empty/null token. The typed error extends the branded
-        // {{errorPrefix}}Exception root, so a single catch covers all SDK failures.
+        // {{rootErrorClassName}} root, so a single catch covers all SDK failures.
         OAuth2TokenManager manager = new OAuth2TokenManager();
         manager.setApiClient(fakeClient(200, "{\"refresh_token\":\"x\"}"));
 
@@ -925,7 +930,7 @@ class OAuth2TokenManagerTest {
         OAuth2TokenException ex = assertThrowsExactly(
                 OAuth2TokenException.class, () ->
                         manager.getAccessToken("https://auth.example.com/token", params));
-        assertInstanceOf({{errorPrefix}}Exception.class, ex);
+        assertInstanceOf({{rootErrorClassName}}.class, ex);
     }
 
     @Test
@@ -1933,4 +1938,103 @@ class OAuth2TokenManagerTest {
         assertEquals("client_id=my-client&scope=pets%3Aread+pets%3Awrite", bodies.get(0));
     }
 {{/decided.clientWhen.hasOAuth2DeviceAuthorization}}
+
+    @Test
+    @Timeout(60)
+    @Tag("authoauthtwotokenmgr801")
+    @DisplayName("virtual thread callers share one token request")
+    void virtualThreadCallersShareOneTokenRequest() {
+        AtomicInteger networkCalls = new AtomicInteger(0);
+        ApiClient client = (method, url, headers, body) -> {
+            networkCalls.incrementAndGet();
+            sleepQuietly(100);
+            return new ApiHttpResponse(200,
+                    "{\"access_token\":\"shared-tok\",\"expires_in\":3600}", ApiHttpResponse.ResponseHeaders.empty());
+        };
+        OAuth2TokenManager manager = new OAuth2TokenManager();
+        manager.setApiClient(client);
+
+        Map<String, String> params = new HashMap<>();
+        params.put("grant_type", "client_credentials");
+
+        int callers = 200;
+        ConcurrentLinkedQueue<String> tokens = new ConcurrentLinkedQueue<>();
+        try (ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int i = 0; i < callers; i++) {
+                pool.execute(() -> tokens.add(manager.getAccessToken("https://auth.example.com/token", params)));
+            }
+        }
+
+        assertEquals(1, networkCalls.get(),
+                "concurrent virtual thread callers must share one token request");
+        assertEquals(callers, tokens.size(), "every virtual thread caller must return a token");
+        for (String token : tokens) {
+            assertEquals("shared-tok", token, "all callers must observe the same token");
+        }
+    }
+
+    @Test
+    @Timeout(60)
+    @Tag("authoauthtwotokenmgr802")
+    @DisplayName("a caller waiting for an in-flight token request parks instead of blocking its thread")
+    void theCallerWaitingForAnInFlightTokenRequestParksItsThread() throws InterruptedException {
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        AtomicInteger networkCalls = new AtomicInteger(0);
+        ApiClient client = (method, url, headers, body) -> {
+            networkCalls.incrementAndGet();
+            entered.countDown();
+            awaitQuietly(release);
+            return new ApiHttpResponse(200,
+                    "{\"access_token\":\"shared-tok\",\"expires_in\":3600}", ApiHttpResponse.ResponseHeaders.empty());
+        };
+        OAuth2TokenManager manager = new OAuth2TokenManager();
+        manager.setApiClient(client);
+
+        Map<String, String> params = new HashMap<>();
+        params.put("grant_type", "client_credentials");
+
+        AtomicReference<String> first = new AtomicReference<>();
+        AtomicReference<String> second = new AtomicReference<>();
+        Thread firstCaller = new Thread(() ->
+                first.set(manager.getAccessToken("https://auth.example.com/token", params)));
+        Thread waiter = new Thread(() ->
+                second.set(manager.getAccessToken("https://auth.example.com/token", params)));
+        firstCaller.start();
+        try {
+            assertTrue(entered.await(10, TimeUnit.SECONDS), "the first request must reach the token endpoint");
+            waiter.start();
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            while ((waiter.getState() == Thread.State.NEW || waiter.getState() == Thread.State.RUNNABLE)
+                    && System.nanoTime() < deadline) {
+                Thread.sleep(1);
+            }
+            assertEquals(Thread.State.WAITING, waiter.getState(),
+                    "a caller waiting on the token lock must park, not block its thread on a monitor");
+        } finally {
+            release.countDown();
+        }
+        firstCaller.join();
+        waiter.join();
+
+        assertEquals(1, networkCalls.get(), "the waiting caller must share the in-flight token request");
+        assertEquals("shared-tok", first.get());
+        assertEquals("shared-tok", second.get());
+    }
+
+    private static void sleepQuietly(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private static void awaitQuietly(CountDownLatch latch) {
+        try {
+            latch.await();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
 }

@@ -104,44 +104,19 @@ public final class GeneratedReferenceChecker {
     public static List<String> check(String generator, Path root) throws IOException {
         final GeneratedReferenceChecker checker = new GeneratedReferenceChecker(generator, root);
         switch (generator) {
-            case "dart-plus":
-                checker.checkDart();
-                break;
-            case "rust-plus":
-                checker.checkRust();
-                break;
-            case "php-plus":
-                checker.checkPhp();
-                break;
-            case "node-plus":
-                checker.checkNode();
-                break;
-            case "python-plus":
-                checker.checkPython();
-                break;
-            case "go-plus":
-                checker.checkGo();
-                break;
-            case "java-plus":
-                checker.checkJava();
-                break;
-            case "kotlin-plus":
-                checker.checkKotlin();
-                break;
-            case "csharp-plus":
-                checker.checkCSharp();
-                break;
-            case "ruby-plus":
-                checker.checkRuby();
-                break;
-            case "elixir-plus":
-                checker.checkElixir();
-                break;
-            case "swift-plus":
-                checker.checkSwift();
-                break;
-            default:
-                throw new IllegalArgumentException("no reference rules for " + generator);
+            case "dart-plus" -> checker.checkDart();
+            case "rust-plus" -> checker.checkRust();
+            case "php-plus" -> checker.checkPhp();
+            case "node-plus" -> checker.checkNode();
+            case "python-plus" -> checker.checkPython();
+            case "go-plus" -> checker.checkGo();
+            case "java-plus" -> checker.checkJava();
+            case "kotlin-plus" -> checker.checkKotlin();
+            case "csharp-plus" -> checker.checkCSharp();
+            case "ruby-plus" -> checker.checkRuby();
+            case "elixir-plus" -> checker.checkElixir();
+            case "swift-plus" -> checker.checkSwift();
+            default -> throw new IllegalArgumentException("no reference rules for " + generator);
         }
         return checker.problems;
     }

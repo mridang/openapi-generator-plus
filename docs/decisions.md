@@ -1216,13 +1216,15 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Consequences.** No public type or signature changes. The wasm transport must call the suspending import itself, so `future.get()`, thread pools and `java.net.http` stay unavailable on that target. JSPI needs Node 25 or later, or `--experimental-wasm-jspi` on Node 24, and a browser from Chrome 137, Firefox 153 or Safari 27. The loader reads names inside Oracle's generated output, so the implementation pins the Graal version and adds a spec that detects a change. Neither exists yet. The async client in #529 is parked until a user needs it.
 
-## D304: A wrong timeout or stream setting is refused with one message, wherever it is set
+## D304: An upstream upgrade does not change the generated SDKs
 
-**Context.** [#593](https://github.com/mridang/openapi-generator-plus/issues/593) and [#584](https://github.com/mridang/openapi-generator-plus/issues/584) found the same setting checked on one path and accepted on another. Node and Ruby took any `timeout` on direct construction of the transport options, Elixir took one that is not an integer, and Ruby, Node, Go and C# had their own text for a refused per-call timeout. Seven SDKs accepted any `maxReconnects`, `reconnectDelay` and `maxEventBytes`, so a `maxReconnects` of -5 reconnected for ever.
+**Context.** [#542](https://github.com/mridang/openapi-generator-plus/issues/542) moves the generator from OpenAPI Generator 7.22.0 to 7.28.0. The newer release rewrites OpenAPI 3.1 documents differently before a generator sees them, so model names, property types and comments of a published SDK would change although neither the document nor our templates did. The difference is a handful of files in the petstore SDK and about seventy in the shape matrix SDK, in every language.
 
-**Decision.** A setting has one rule and one message on every path. The timeout is null or a positive number of milliseconds, at least one: `Invalid timeout: must be a positive number of milliseconds (got N)` on the builder, on a public constructor and on a call. The stream settings are checked before the first request: `Invalid maxReconnects: must be -1 or more (got N)`, `Invalid reconnectDelay: must not be negative (got N)` and `Invalid maxEventBytes: must be positive (got N)`. Each is the argument error of the language. Go writes the first word in lower case and wraps `ErrInvalidTimeout` or `ErrInvalidStreamOption`; Swift and Rust raise their `ConfigurationException`.
+**Options.** (a) Accept the new output, which removes and renames public models of SDKs that are already in use. (b) Stay on the old release, which also gives up its parser and security fixes. (c) Take the new release and undo the rewrites that change the output in the shared layer.
 
-**Consequences.** A value that was accepted and silently changed the behaviour of a stream now fails before anything is sent. Ruby no longer accepts a `max_event_bytes` of 0. Swift and Rust gain one case on `ConfigurationException` for a stream setting. A Rust `Duration` cannot be negative, so Rust has no refusal for the reconnect delay.
+**Decision.** Option (c). `StableOpenAPINormalizer`, the base of both normalisers, undoes four rewrites: the value schema of a map is replaced with its normalised copy, a map's own OpenAPI 3.1 types are rewritten, an untyped schema keeps its description and its additional properties, and a scalar schema loses its `oneOf`. `KeepTitledSchemasApartRule` stops the inline model resolver from merging schemas that share a title and differ only in their description or example. `AbstractBetterCodegen` ignores the mapped imports upstream now adds to an operation, because the import planner owns them. Each override names the rewrite it undoes, so one can be deleted later to adopt the upstream behaviour in all twelve languages at once.
+
+**Consequences.** The output for the petstore, matrix and matrix32 documents is byte-identical to the one 7.22.0 produced. Keeping the description of an untyped property is an improvement that is left for a change of its own, because it changes the goldens. Unit tests in `PreNormalizerTest` and `KeepTitledSchemasApartRuleTest`.
 
 ## D305: The OpenID Connect discovery document is checked by one rule
 
@@ -1232,6 +1234,14 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Consequences.** An identity provider that omits the issuer no longer works, which the specification does not allow. A discovery URL on plain http works only on the local machine: a test setup that uses a container name or `idp.localhost` needs https or a loopback address. Go gains one sentinel error, `ErrInsecureDiscoveryURL`.
 
+## D306: A wrong timeout or stream setting is refused with one message, wherever it is set
+
+**Context.** [#593](https://github.com/mridang/openapi-generator-plus/issues/593) and [#584](https://github.com/mridang/openapi-generator-plus/issues/584) found the same setting checked on one path and accepted on another. Node and Ruby took any `timeout` on direct construction of the transport options, Elixir took one that is not an integer, and Ruby, Node, Go and C# had their own text for a refused per-call timeout. Seven SDKs accepted any `maxReconnects`, `reconnectDelay` and `maxEventBytes`, so a `maxReconnects` of -5 reconnected for ever.
+
+**Decision.** A setting has one rule and one message on every path. The timeout is null or a positive number of milliseconds, at least one: `Invalid timeout: must be a positive number of milliseconds (got N)` on the builder, on a public constructor and on a call. The stream settings are checked before the first request: `Invalid maxReconnects: must be -1 or more (got N)`, `Invalid reconnectDelay: must not be negative (got N)` and `Invalid maxEventBytes: must be positive (got N)`. Each is the argument error of the language. Go writes the first word in lower case and wraps `ErrInvalidTimeout` or `ErrInvalidStreamOption`; Swift and Rust raise their `ConfigurationException`.
+
+**Consequences.** A value that was accepted and silently changed the behaviour of a stream now fails before anything is sent. Ruby no longer accepts a `max_event_bytes` of 0. Swift and Rust gain one case on `ConfigurationException` for a stream setting. A Rust `Duration` cannot be negative, so Rust has no refusal for the reconnect delay.
+
 ## Decision numbers in use
 
-D293 and D306 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293 and D307 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

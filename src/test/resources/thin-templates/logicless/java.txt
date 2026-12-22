@@ -403,3 +403,4 @@ template java/secret_string.mustache
 template java/test/SecretStringTest.mustache
 loop vendorExtensions.javaOp.positionalBody
 loop nestedClasses
+loop httpInfoCalled

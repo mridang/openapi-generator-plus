@@ -1,6 +1,6 @@
 {{>api_info}}
 
-export { {{errorPrefix}}Exception } from './{{errorPrefixKebab}}-exception{{importFileExtension}}';
+export { {{rootErrorClassName}} } from './{{errorPrefixKebab}}-exception{{importFileExtension}}';
 export { ApiException } from './api-exception{{importFileExtension}}';
 export type { ApiErrorOptions, ErrorSchemaFactory, ErrorSchemas, StatusErrorFactory } from './api-exception{{importFileExtension}}';
 export { ClientException } from './client-exception{{importFileExtension}}';

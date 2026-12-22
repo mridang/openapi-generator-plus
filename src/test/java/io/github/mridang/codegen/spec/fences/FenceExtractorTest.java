@@ -11,8 +11,23 @@ class FenceExtractorTest {
   @Test
   void shouldReturnOnlyFencesOfTheSdkLanguageWithTheirKind() {
     String md =
-        "# Title\n\n## Usage\n\n```go file\npackage main\n```\n\n```bash\nmake\n```\n\n"
-            + "```go statements\nx := 1\n```\n";
+        """
+        # Title
+
+        ## Usage
+
+        ```go file
+        package main
+        ```
+
+        ```bash
+        make
+        ```
+
+        ```go statements
+        x := 1
+        ```
+        """;
 
     List<Fence> fences = FenceExtractor.extract("README.md", md, "go");
 

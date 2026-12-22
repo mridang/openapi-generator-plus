@@ -44,16 +44,24 @@ class DisambiguateCollidingModelNamesRuleTest {
         return api;
     }
 
-    private static final String BOX_SHAPE = "    SlotChoice:\n      oneOf:\n"
-            + "        - {$ref: '#/components/schemas/TextChoice'}\n"
-            + "        - {$ref: '#/components/schemas/NumberChoice'}\n"
-            + "    TextChoice: {type: object, properties: {text: {type: string}}}\n"
-            + "    NumberChoice: {type: object, properties: {number: {type: integer}}}\n"
-            + "    Slot:\n      type: object\n      properties:\n        choice:\n"
-            + "          $ref: '#/components/schemas/Slot_choice'\n"
-            + "    Slot_choice:\n      anyOf:\n"
-            + "        - {$ref: '#/components/schemas/SlotChoice'}\n"
-            + "        - {type: 'null'}\n";
+    private static final String BOX_SHAPE =
+            """
+                                                SlotChoice:
+                                                  oneOf:
+                                                    - {$ref: '#/components/schemas/TextChoice'}
+                                                    - {$ref: '#/components/schemas/NumberChoice'}
+                                                TextChoice: {type: object, properties: {text: {type: string}}}
+                                                NumberChoice: {type: object, properties: {number: {type: integer}}}
+                                                Slot:
+                                                  type: object
+                                                  properties:
+                                                    choice:
+                                                      $ref: '#/components/schemas/Slot_choice'
+                                                Slot_choice:
+                                                  anyOf:
+                                                    - {$ref: '#/components/schemas/SlotChoice'}
+                                                    - {type: 'null'}
+                                            """;
 
     @Test
     @DisplayName("an inline component that camel-cases to a written component's name does not overwrite it")

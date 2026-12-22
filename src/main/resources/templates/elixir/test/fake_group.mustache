@@ -16,14 +16,14 @@ defmodule Fake{{classname}} do
   end
 
   @impl true
-  def {{operationId}}!(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
-    send(self(), {:called, :{{operationId}}!, [{{{vendorExtensions.elixirText.fakePathArgs}}}]})
+  def {{vendorExtensions.ex.bangName}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{vendorExtensions.ex.bangName}}, [{{{vendorExtensions.elixirText.fakePathArgs}}}]})
     raise failure()
   end
 
   @impl true
-  def {{operationId}}_with_http_info(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
-    send(self(), {:called, :{{operationId}}_with_http_info, [{{{vendorExtensions.elixirText.fakePathArgs}}}]})
+  def {{vendorExtensions.op.httpInfoName}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{vendorExtensions.op.httpInfoName}}, [{{{vendorExtensions.elixirText.fakePathArgs}}}]})
     {:error, failure()}
   end
 {{#vendorExtensions.ex.when.opHasPagesMethod}}
@@ -37,14 +37,14 @@ defmodule Fake{{classname}} do
 {{/vendorExtensions.ex.unless.opStreamOnly}}
 {{#vendorExtensions.ex.when.opStreamOnly}}
   @impl true
-  def {{operationId}}_stream(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
-    send(self(), {:called, :{{operationId}}_stream, []})
+  def {{vendorExtensions.op.streamMethodName}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{vendorExtensions.op.streamMethodName}}, []})
     {:error, failure()}
   end
 
   @impl true
-  def {{operationId}}_stream!(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
-    send(self(), {:called, :{{operationId}}_stream!, []})
+  def {{vendorExtensions.ex.streamBangName}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{vendorExtensions.ex.streamBangName}}, []})
     raise failure()
   end
 {{/vendorExtensions.ex.when.opStreamOnly}}

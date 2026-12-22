@@ -120,10 +120,12 @@ class ElixirClientBlocksTest {
     void aCallNamesItsGroupAndItsArguments() {
         final CodegenOperation op = operation("get", Map.of("signatureArgsNoServer",
                 List.of(Map.of("paramName", "id"))));
+        op.vendorExtensions.put("op", Map.of("streamMethodName", "get_stream"));
         data.put("exampleOperation", op);
         data.put("exampleOperationGroup", Map.of("classname", "PetApi", "clientPropertyName", "pets"));
         final Map<String, Object> call = blocks.exampleCalls().get(0);
-        assertThat(call).containsEntry("classname", "PetApi").containsEntry("clientPropertyName", "pets");
+        assertThat(call).containsEntry("classname", "PetApi").containsEntry("clientPropertyName", "pets")
+                .containsEntry("streamMethodName", "get_stream");
         assertThat((List<?>) java.util.Objects.requireNonNull(call.get("exArguments"))).hasSize(1);
     }
 

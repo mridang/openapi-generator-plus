@@ -32,7 +32,7 @@ class SkillsTest {
     @DisplayName("the skills guide names the root error and the error types that are siblings of the API error")
     void theSkillsGuideNamesTheRootErrorAndTheErrorTypesThatAreSiblingsOfTheAPIError() throws IOException {
         String section = section("## Error Handling", "## Configuration");
-        assertTrue(section.contains("`{{errorPrefix}}Exception` (root)"));
+        assertTrue(section.contains("`{{rootErrorClassName}}` (root)"));
         assertTrue(section.contains("`SerializationException`"));
         assertTrue(section.contains("`ApiException`"));
     }

@@ -1070,6 +1070,7 @@ authoidc038 | An id_token whose audience does not contain the client id is rejec
 authoidc039 | An id_token that expired beyond the clock skew is rejected with the OAuth2 token error
 authoidc040 | An id_token that is not a decodable JWT is rejected with the OAuth2 token error
 authoidc041 | A rejected id_token leaves no session behind
+authoidc042 | A caller that waits for a discovery request in flight parks its thread instead of blocking on a monitor
 authoidc050 | A discovery document without an issuer is rejected with the message of an issuer that does not match
 authoidc051 | A clear text discovery URL on a host that is not loopback is refused before any request is sent
 authoidc052 | A clear text endpoint is accepted for localhost, an address of 127.0.0.0/8 and ::1, and refused for any other host
@@ -3313,6 +3314,8 @@ headers801 | A declared date-time response header whose value is not an RFC 3339
 headers802 | A header declared on an error response is read through the headers type named for the operation and the status, such as a 404, in its declared type, whatever the case of the header name, and leaves an absent header empty
 headers803 | A header declared on a status range response, such as 5XX, is read through the headers type named for the operation and the class of the range, Server for 5XX
 authoauthtwotokenmgr800 | An injected clock decides when a cached token expires: a token with expires_in 60 is fetched once, reused after the clock moves 29 s, and fetched again after 2 s more
+authoauthtwotokenmgr801 | Many virtual threads that ask one token manager for a token at the same time share one token request
+authoauthtwotokenmgr802 | A caller that waits for a token request in flight parks its thread instead of blocking on a monitor
 clock001 | A call hook is told the duration of the call measured on the injected clock | multi
 clock002 | A call timeout ends a call once the injected clock passes it
 clock003 | A call that finishes before the injected clock passes its timeout is not cancelled | multi
@@ -3326,3 +3329,4 @@ secretstring002 | Only the accessor reveals the value of a secret | multi
 secretstring003 | A secret is built from a plain string and read back as one, and secrets with the same value are equal | multi
 secretparam001 | A password parameter is sent as its plain value and shows the placeholder in its text
 authsecret001 | A credential given as a secret is sent as its plain value and never printed | multi
+cancellationtoken001 | A listener added to a cancellation token that is already cancelled runs outside the lock of the token

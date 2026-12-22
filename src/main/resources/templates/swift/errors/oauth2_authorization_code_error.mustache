@@ -8,7 +8,7 @@ import Foundation
 ///
 /// This is a caller mistake, not an API failure, so like
 /// ``ConfigurationException`` it conforms to plain `Error` and is deliberately not
-/// part of the SDK error hierarchy rooted at ``{{errorPrefix}}Exception``.
+/// part of the SDK error hierarchy rooted at ``{{rootErrorClassName}}``.
 public enum OAuth2AuthorizationCodeException: Error, Equatable, LocalizedError {
     /// Auth headers were requested before `exchangeCode(_:)`.
     case codeNotExchanged

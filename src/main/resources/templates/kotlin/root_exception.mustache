@@ -6,7 +6,7 @@ package {{invokerPackage}}.errors
  * Root of the SDK exception hierarchy.
  *
  * Every error the SDK raises ultimately extends this single branded base, so
- * a caller can write one `catch (e: {{invokerPackage}}.errors.{{errorPrefix}}Exception)`
+ * a caller can write one `catch (e: {{invokerPackage}}.errors.{{rootErrorClassName}})`
  * and be certain it covers all SDK-originated failures — API/HTTP errors
  * ([ApiException] and its typed subclasses), serialization failures, and
  * OAuth2 token/server errors raised during authentication.
@@ -14,9 +14,9 @@ package {{invokerPackage}}.errors
  * unchecked: callers are never forced to declare or catch SDK exceptions. The
  * chain for a typed HTTP error is, for example:
  * `UnauthorizedException → ClientException → ApiException →
- * {{errorPrefix}}Exception → RuntimeException`.
+ * {{rootErrorClassName}} → RuntimeException`.
  */
-open class {{errorPrefix}}Exception : RuntimeException {
+open class {{rootErrorClassName}} : RuntimeException {
     /**
      * Construct an exception with a detail message.
      *

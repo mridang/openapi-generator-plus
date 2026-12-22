@@ -46,36 +46,42 @@ public class CSharpWasmSpec extends AbstractWasmSpec implements CSharpSpec {
           + "</Project>\n";
 
   private static final String BLAZOR_PROGRAM =
-      "using Microsoft.AspNetCore.Components.WebAssembly.Hosting;\n"
-          + "using PetstoreClient;\n"
-          + "using PetstoreClient.Api;\n"
-          + "\n"
-          + "WebAssemblyHostBuilder builder = WebAssemblyHostBuilder.CreateDefault(args);\n"
-          + "DefaultApiClient client = new(TransportOptions.Builder().Build());\n"
-          + "StoreApi store = new(client, Configuration.DefaultConfiguration());\n"
-          + "await builder.Build().RunAsync();\n";
+      """
+      using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+      using PetstoreClient;
+      using PetstoreClient.Api;
+
+      WebAssemblyHostBuilder builder = WebAssemblyHostBuilder.CreateDefault(args);
+      DefaultApiClient client = new(TransportOptions.Builder().Build());
+      StoreApi store = new(client, Configuration.DefaultConfiguration());
+      await builder.Build().RunAsync();
+      """;
 
   private static final String WASI_PROJECT =
-      "<Project Sdk=\"Microsoft.NET.Sdk\">\n"
-          + "  <PropertyGroup>\n"
-          + "    <OutputType>Exe</OutputType>\n"
-          + "    <TargetFramework>net10.0</TargetFramework>\n"
-          + "    <RuntimeIdentifier>wasi-wasm</RuntimeIdentifier>\n"
-          + "    <Nullable>enable</Nullable>\n"
-          + "    <ImplicitUsings>enable</ImplicitUsings>\n"
-          + "  </PropertyGroup>\n"
-          + "  <ItemGroup>\n"
-          + "    <ProjectReference Include=\"/work/src/PetstoreClient/PetstoreClient.csproj\" />\n"
-          + "  </ItemGroup>\n"
-          + "</Project>\n";
+      """
+      <Project Sdk="Microsoft.NET.Sdk">
+        <PropertyGroup>
+          <OutputType>Exe</OutputType>
+          <TargetFramework>net10.0</TargetFramework>
+          <RuntimeIdentifier>wasi-wasm</RuntimeIdentifier>
+          <Nullable>enable</Nullable>
+          <ImplicitUsings>enable</ImplicitUsings>
+        </PropertyGroup>
+        <ItemGroup>
+          <ProjectReference Include="/work/src/PetstoreClient/PetstoreClient.csproj" />
+        </ItemGroup>
+      </Project>
+      """;
 
   private static final String WASI_PROGRAM =
-      "using PetstoreClient;\n"
-          + "using PetstoreClient.Api;\n"
-          + "\n"
-          + "DefaultApiClient client = new(TransportOptions.Builder().Build());\n"
-          + "StoreApi store = new(client, Configuration.DefaultConfiguration());\n"
-          + "Console.WriteLine(store is null ? \"no client\" : \"client built\");\n";
+      """
+      using PetstoreClient;
+      using PetstoreClient.Api;
+
+      DefaultApiClient client = new(TransportOptions.Builder().Build());
+      StoreApi store = new(client, Configuration.DefaultConfiguration());
+      Console.WriteLine(store is null ? "no client" : "client built");
+      """;
 
   /**
    * Writes {@code content} to {@code path} inside the container. The content is single-quoted, so

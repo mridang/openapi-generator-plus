@@ -3368,7 +3368,7 @@ void main() {
       } on NotFoundException catch (e) {
         expect(e, isA<ClientException>());
         expect(e, isA<ApiException>());
-        expect(e, isA<{{errorPrefix}}Exception>());
+        expect(e, isA<{{rootErrorClassName}}>());
       }
     });
 
@@ -3387,7 +3387,7 @@ void main() {
       } on InternalServerErrorException catch (e) {
         expect(e, isA<ServerException>());
         expect(e, isA<ApiException>());
-        expect(e, isA<{{errorPrefix}}Exception>());
+        expect(e, isA<{{rootErrorClassName}}>());
       }
     });
 
@@ -7405,14 +7405,14 @@ void main() {
           (request, number) => _Reply.ok('{"items":[],"next_cursor":"c1"}'));
       try {
         const root = PaginationException('x');
-        expect(root, isA<{{errorPrefix}}Exception>());
+        expect(root, isA<{{rootErrorClassName}}>());
         await expectLater(
           _namesOf(_petApi(server)
               .listPetCatalogPages(const ListPetCatalogOptions(cursor: 'c1'))
               .items()),
           throwsA(allOf(
             isA<PaginationException>(),
-            isA<{{errorPrefix}}Exception>(),
+            isA<{{rootErrorClassName}}>(),
             isNot(isA<ApiException>()),
             isNot(isA<NetworkException>()),
           )),

@@ -42,7 +42,7 @@ import { OAuth2ClientCredentialsAuthenticator } from '../src/auth/oauth/oauth2-c
 import { ApiKeyLocation } from '../src/auth/api-key-location{{importFileExtension}}';
 import { Allowance, Category, Pet, PetCatalogPage } from '../src/models/index{{importFileExtension}}';
 import { ObjectSerializer } from '../src/object-serializer{{importFileExtension}}';
-import { {{errorPrefix}}Exception, NetworkException, NetworkTimeoutException, SerializationException } from '../src/errors/index{{importFileExtension}}';
+import { {{rootErrorClassName}}, NetworkException, NetworkTimeoutException, SerializationException } from '../src/errors/index{{importFileExtension}}';
 import { chain } from '../src/call-hook{{importFileExtension}}';
 import type { CallHook, CallInfo, CallOutcome } from '../src/call-hook{{importFileExtension}}';
 import { TransportOptions } from '../src/transport-options{{importFileExtension}}';
@@ -251,7 +251,7 @@ describe('BaseApi exception hierarchy', () => {
       expect(e).toBeInstanceOf(NotFoundException);
       expect(e).toBeInstanceOf(ClientException);
       expect(e).toBeInstanceOf(ApiException);
-      expect(e).toBeInstanceOf({{errorPrefix}}Exception);
+      expect(e).toBeInstanceOf({{rootErrorClassName}});
     }
   });
 
@@ -265,7 +265,7 @@ describe('BaseApi exception hierarchy', () => {
       expect(e).toBeInstanceOf(InternalServerErrorException);
       expect(e).toBeInstanceOf(ServerException);
       expect(e).toBeInstanceOf(ApiException);
-      expect(e).toBeInstanceOf({{errorPrefix}}Exception);
+      expect(e).toBeInstanceOf({{rootErrorClassName}});
     }
   });
 });
@@ -3942,13 +3942,13 @@ describe('BaseApi paged lists', () => {
 
   // bhv: pagination031
   test('a repeated cursor failure is a pagination error and is not a network error or an API error', async () => {
-    expect(Object.getPrototypeOf(PaginationException.prototype)).toBe({{errorPrefix}}Exception.prototype);
+    expect(Object.getPrototypeOf(PaginationException.prototype)).toBe({{rootErrorClassName}}.prototype);
     const server = await start(() => replyOk('{"items":[],"next_cursor":"c1"}'));
 
     const failure = await names(petApi(server).listPetCatalogPages({ cursor: 'c1' })).catch((error: unknown) => error);
 
     expect(failure).toBeInstanceOf(PaginationException);
-    expect(failure).toBeInstanceOf({{errorPrefix}}Exception);
+    expect(failure).toBeInstanceOf({{rootErrorClassName}});
     expect(failure).not.toBeInstanceOf(ApiException);
     expect(failure).not.toBeInstanceOf(NetworkException);
   });

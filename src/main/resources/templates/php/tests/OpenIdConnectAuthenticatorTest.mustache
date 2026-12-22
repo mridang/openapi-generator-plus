@@ -488,7 +488,7 @@ test('throws when discovery returns a non 2xx status', function (): void {
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\{{invokerPackage}}\Errors\InternalServerErrorException::class);
             expect($e->getCode())->toBe(500);
-            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
         });
 })->group('authoidc027');
 
@@ -540,7 +540,7 @@ test('malformed discovery document raises serialization exception', function ():
     expect(fn () => $authenticator->buildAuthorizationUrl())
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\{{invokerPackage}}\Errors\SerializationException::class);
-            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
         });
 })->group('authoidc016');
 
