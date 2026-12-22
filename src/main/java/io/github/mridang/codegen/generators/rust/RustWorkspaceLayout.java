@@ -43,35 +43,7 @@ final class RustWorkspaceLayout {
     private RustWorkspaceLayout() {}
 
     /** One line of a module index: its visibility, whether it declares or re-exports, and the module it names. */
-    private static final class Declaration {
-        private final String visibility;
-        private final String kind;
-        private final String name;
-        private final String rest;
-
-        private Declaration(String visibility, String kind, String name, String rest) {
-            this.visibility = visibility;
-            this.kind = kind;
-            this.name = name;
-            this.rest = rest;
-        }
-
-        String visibility() {
-            return visibility;
-        }
-
-        String kind() {
-            return kind;
-        }
-
-        String name() {
-            return name;
-        }
-
-        String rest() {
-            return rest;
-        }
-
+    private record Declaration(String visibility, String kind, String name, String rest) {
         @Nullable
         static Declaration of(String line) {
             String visibility = "";

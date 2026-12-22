@@ -207,19 +207,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     }
 
     /** One argument of an operation's functions: its role, name, printed type and optionality. */
-    static final class SignatureArgument {
-        private final DecidedOperation.Argument.Role role;
-        private final String name;
-        private final String type;
-        private final boolean optional;
-
-        SignatureArgument(DecidedOperation.Argument.Role role, String name, String type, boolean optional) {
-            this.role = role;
-            this.name = name;
-            this.type = type;
-            this.optional = optional;
-        }
-    }
+    record SignatureArgument(DecidedOperation.Argument.Role role, String name, String type, boolean optional) {}
 
     /**
      * The argument lists of an operation's functions, without the server argument, each entry led by

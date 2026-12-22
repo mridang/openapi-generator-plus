@@ -234,23 +234,7 @@ public final class ConstraintChecks {
     }
 
     /** One property of a model and its checks. */
-    private static final class Entry {
-        private final CodegenProperty prop;
-        private final List<Map<String, Object>> checks;
-
-        Entry(CodegenProperty prop, List<Map<String, Object>> checks) {
-            this.prop = prop;
-            this.checks = checks;
-        }
-
-        CodegenProperty prop() {
-            return prop;
-        }
-
-        List<Map<String, Object>> checks() {
-            return checks;
-        }
-    }
+    private record Entry(CodegenProperty prop, List<Map<String, Object>> checks) {}
 
     private static boolean holds(Set<String> validating, @Nullable String name) {
         return name != null && validating.contains(name);

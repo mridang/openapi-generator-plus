@@ -197,43 +197,21 @@ public final class DecidedModel {
     }
 
     /** The types a language that declares them writes for a field: of the property and the parameter, and in prose. */
-    static final class Declared {
-        private final String propertyType;
-        private final String parameterType;
-        private final String varDoc;
-        private final String paramDoc;
-        private final boolean admitsNull;
-        private final boolean collection;
-
-        Declared(String propertyType, String parameterType, String varDoc, String paramDoc, boolean admitsNull,
-                boolean collection) {
-            this.admitsNull = admitsNull;
-            this.collection = collection;
-            this.propertyType = propertyType;
-            this.parameterType = parameterType;
-            this.varDoc = varDoc;
-            this.paramDoc = paramDoc;
-        }
-    }
+    record Declared(
+            String propertyType,
+            String parameterType,
+            String varDoc,
+            String paramDoc,
+            boolean admitsNull,
+            boolean collection) {}
 
     /** How a field is annotated and how a runtime codec names its type. */
-    static final class Annotation {
-        private final String typespec;
-        private final String runtimeType;
-        private final String runtimeOpen;
-        private final String runtimeClose;
-        @Nullable
-        private final DecidedModel inlineEnum;
-
-        Annotation(String typespec, String runtimeType, String runtimeOpen, String runtimeClose,
-                @Nullable DecidedModel inlineEnum) {
-            this.typespec = typespec;
-            this.runtimeType = runtimeType;
-            this.runtimeOpen = runtimeOpen;
-            this.runtimeClose = runtimeClose;
-            this.inlineEnum = inlineEnum;
-        }
-    }
+    record Annotation(
+            String typespec,
+            String runtimeType,
+            String runtimeOpen,
+            String runtimeClose,
+            @Nullable DecidedModel inlineEnum) {}
 
     /** A decided field: its name, its wire name, its printed type and its presence marker. */
     public static final class Field {
@@ -1335,68 +1313,29 @@ public final class DecidedModel {
         }
     }
 
-    /** One discriminator value and the type it selects. */
-    public static final class Mapping {
-        private final String value;
-        private final String typeName;
-        private final boolean last;
-        private final String variantName;
-        private final String variantType;
-
+    /**
+     * One discriminator value and the type it selects.
+     *
+     * @param last true for the last entry, so a template can separate the entries
+     * @param variantName the name of the union variant that holds the selected type
+     * @param variantType the type the variant holds: the selected type, boxed where the variant is
+     * @param fileName the file name of the selected model
+     * @param plain true when the value selects a variant that is no model: a free-form object, which a
+     *     language decodes as its plain object type and not through a model class
+     */
+    public record Mapping(
+            String value,
+            String typeName,
+            boolean last,
+            String variantName,
+            String variantType,
+            String fileName,
+            boolean plain) {
         Mapping(String value, String typeName, boolean last, String variantName, String variantType,
                 String fileName) {
             this(value, typeName, last, variantName, variantType, fileName, false);
         }
 
-        Mapping(String value, String typeName, boolean last, String variantName, String variantType,
-                String fileName, boolean plain) {
-            this.plain = plain;
-            this.fileName = fileName;
-            this.value = value;
-            this.typeName = typeName;
-            this.last = last;
-            this.variantName = variantName;
-            this.variantType = variantType;
-        }
-
-        private final String fileName;
-        private final boolean plain;
-
-        /**
-         * True when the value selects a variant that is no model: a free-form object, which a
-         * language decodes as its plain object type and not through a model class.
-         */
-        public boolean plain() {
-            return plain;
-        }
-
-        /** The file name of the selected model. */
-        public String fileName() {
-            return fileName;
-        }
-
-        /** The name of the union variant that holds the selected type. */
-        public String variantName() {
-            return variantName;
-        }
-
-        /** The type the variant holds: the selected type, boxed where the variant is. */
-        public String variantType() {
-            return variantType;
-        }
-
-        public String value() {
-            return value;
-        }
-
-        public String typeName() {
-            return typeName;
-        }
-
-        /** True for the last entry, so a template can separate the entries. */
-        public boolean last() {
-            return last;
-        }
     }
 
     private List<Mapping> discriminatorMapping = Collections.emptyList();

@@ -242,25 +242,16 @@ public final class PositionalParts {
         return out.isEmpty() ? null : out;
     }
 
-    /** The encoding of one part: its Content-Type (null when it has none) and its fixed headers. */
-    public static final class Part {
-
-        @Nullable private final String contentType;
-        private final List<Map<String, Object>> headers;
-
-        Part(@Nullable final String contentType, final List<Map<String, Object>> headers) {
-            this.contentType = contentType;
-            this.headers = Collections.unmodifiableList(headers);
-        }
-
-        /** The part's Content-Type, or null when it has none. */
-        @Nullable public String contentType() {
-            return contentType;
-        }
-
-        /** The fixed part headers in declaration order, each a map with {@code name} and {@code value}. */
-        public List<Map<String, Object>> headers() {
-            return headers;
+    /**
+     * The encoding of one part: its Content-Type (null when it has none) and its fixed headers.
+     *
+     * @param contentType the part's Content-Type, or null when it has none
+     * @param headers the fixed part headers in declaration order, each a map with {@code name} and {@code
+     *     value}
+     */
+    public record Part(@Nullable String contentType, List<Map<String, Object>> headers) {
+        public Part {
+            headers = Collections.unmodifiableList(headers);
         }
 
         /** Whether the part carries nothing beyond its position: no type and no header. */

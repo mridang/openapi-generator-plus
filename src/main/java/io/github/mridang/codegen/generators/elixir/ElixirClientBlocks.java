@@ -24,20 +24,11 @@ import org.openapitools.codegen.CodegenOperation;
 public final class ElixirClientBlocks {
 
     /** How text of the document is written in Elixir source. */
-    static final class Spelling {
-        private final UnaryOperator<String> literal;
-        private final UnaryOperator<String> literalBody;
-        private final UnaryOperator<String> singleLine;
-        private final UnaryOperator<String> comment;
-
-        Spelling(UnaryOperator<String> literal, UnaryOperator<String> literalBody,
-                UnaryOperator<String> singleLine, UnaryOperator<String> comment) {
-            this.literal = literal;
-            this.literalBody = literalBody;
-            this.singleLine = singleLine;
-            this.comment = comment;
-        }
-    }
+    record Spelling(
+            UnaryOperator<String> literal,
+            UnaryOperator<String> literalBody,
+            UnaryOperator<String> singleLine,
+            UnaryOperator<String> comment) {}
 
     private final Map<String, Object> data;
     private final Spelling spelling;

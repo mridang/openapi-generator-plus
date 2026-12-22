@@ -31,15 +31,7 @@ public final class ShapeCodec {
 
     private final Map<String, List<Rule>> sets = new HashMap<>();
 
-    private static final class Rule {
-        private final String condition;
-        private final String text;
-
-        Rule(String condition, String text) {
-            this.condition = condition;
-            this.text = text;
-        }
-    }
+    private record Rule(String condition, String text) {}
 
     /** A codec with no rules, for a language whose templates print none of its expressions. */
     public static ShapeCodec none() {

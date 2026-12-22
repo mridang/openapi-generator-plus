@@ -87,43 +87,21 @@ public final class SuccessResponses {
         return new SuccessResponses(rows, variants);
     }
 
-    /** One schema of a success union: the type the operation prints for it, as the shared generator decided it. */
-    public static final class Member {
-        private final String text;
-        @Nullable
-        private final TypeNode node;
-        private final Set<String> models;
-
-        /**
-         * @param text the printed type
-         * @param node the structural type the text prints, or null when the language prints its own
-         * @param models the class names of the models the type names
-         */
-        public Member(String text, @Nullable TypeNode node, Set<String> models) {
-            this.text = text;
-            this.node = node;
-            this.models = Collections.unmodifiableSet(new TreeSet<>(models));
+    /**
+     * One schema of a success union: the type the operation prints for it, as the shared generator decided it.
+     *
+     * @param text the printed type
+     * @param node the structural type the text prints, or null
+     * @param models the class names of the models the type names, sorted
+     */
+    public record Member(String text, @Nullable TypeNode node, Set<String> models) {
+        public Member {
+            models = Collections.unmodifiableSet(new TreeSet<>(models));
         }
 
         /** A member of a language with no decided types. */
         public static Member printed(String text) {
             return new Member(text, null, Collections.emptySet());
-        }
-
-        /** The printed type. */
-        public String text() {
-            return text;
-        }
-
-        /** The structural type the text prints, or null. */
-        @Nullable
-        public TypeNode node() {
-            return node;
-        }
-
-        /** The class names of the models the type names, sorted. */
-        public Set<String> models() {
-            return models;
         }
 
         /** True when the member is a model itself, not a container of one, a scalar or a free-form value. */

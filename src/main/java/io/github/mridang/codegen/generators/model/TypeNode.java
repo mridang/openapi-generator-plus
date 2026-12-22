@@ -1,16 +1,18 @@
 package io.github.mridang.codegen.generators.model;
 
+import java.util.List;
 import java.util.Objects;
+import javax.annotation.Nullable;
 
 /**
  * An immutable type of a field, an item, a variant or an additional-properties value. The kinds
- * are closed (the constructor is private), and no node carries a schema. A reference to a model is
+ * are closed (the interface is sealed), and no node carries a schema. A reference to a model is
  * a {@link Ref} to its id, so a dangling reference is a graph error (invariant I1), not a string.
  */
-public abstract class TypeNode {
+public sealed interface TypeNode {
 
     /** The scalar kinds a language maps to its own type text. */
-    public enum ScalarKind {
+    enum ScalarKind {
         STRING,
         BOOL,
         INT32,
@@ -52,7 +54,7 @@ public abstract class TypeNode {
          * kind every descriptor must declare. The kinds with a fallback were added after the first
          * descriptors, so a descriptor that predates them stays complete.
          */
-        @javax.annotation.Nullable
+        @Nullable
         public ScalarKind fallback() {
             return switch (this) {
                 case INT16 -> INT32;
@@ -86,34 +88,29 @@ public abstract class TypeNode {
      * Where a scalar came from: a declared type, an integer the normalizer widened (#270), or a
      * number declared with no format, which a language may spell apart from a declared double.
      */
-    public enum Origin {
+    enum Origin {
         DECLARED,
         UNFORMATTED_INTEGER,
         UNFORMATTED_NUMBER
     }
 
     /** How a scalar appears on the wire. */
-    public enum Wire {
+    enum Wire {
         JSON_STRING,
         JSON_NUMBER
     }
 
-    private TypeNode() {
-    }
+    /**
+     * A scalar. Its value-type flag is a property of its kind, so no caller sets it.
+     *
+     * @param format the declared format no scalar kind names, or null
+     */
+    record Scalar(ScalarKind kind, Origin origin, Wire wire, @Nullable String format) implements TypeNode {
 
-    /** A scalar. Its value-type flag is a property of its kind, so no caller sets it. */
-    public static final class Scalar extends TypeNode {
-        private final ScalarKind kind;
-        private final Origin origin;
-        private final Wire wire;
-        @javax.annotation.Nullable
-        private final String format;
-
-        private Scalar(ScalarKind kind, Origin origin, Wire wire, @javax.annotation.Nullable String format) {
-            this.format = format;
-            this.kind = Objects.requireNonNull(kind, "kind");
-            this.origin = Objects.requireNonNull(origin, "origin");
-            this.wire = Objects.requireNonNull(wire, "wire");
+        public Scalar {
+            Objects.requireNonNull(kind, "kind");
+            Objects.requireNonNull(origin, "origin");
+            Objects.requireNonNull(wire, "wire");
             if (origin == Origin.UNFORMATTED_INTEGER && kind != ScalarKind.INT64) {
                 throw new IllegalArgumentException(
                         "an unformatted integer is only an INT64 scalar, not " + kind);
@@ -138,54 +135,12 @@ public abstract class TypeNode {
             return new Scalar(kind, origin, wire, format);
         }
 
-        /** The declared format no scalar kind names, or null. */
-        @javax.annotation.Nullable
-        public String format() {
-            return format;
-        }
-
-        public ScalarKind kind() {
-            return kind;
-        }
-
-        public Origin origin() {
-            return origin;
-        }
-
-        public Wire wire() {
-            return wire;
-        }
-
         /** True for kinds a language holds by value (a null guard is needed for them). */
         public boolean valueType() {
             return switch (kind) {
-                case BOOL,
-                        INT32,
-                        INT64,
-                        FLOAT32,
-                        FLOAT64,
-                        DECIMAL,
-                        DATE,
-                        DATE_TIME,
-                        TIME,
-                        DURATION,
-                        UUID ->
-                        true;
+                case BOOL, INT32, INT64, FLOAT32, FLOAT64, DECIMAL, DATE, DATE_TIME, TIME, DURATION, UUID -> true;
                 default -> false;
             };
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            if (!(o instanceof Scalar s)) {
-                return false;
-            }
-            return s.kind == kind && s.origin == origin && s.wire == wire && Objects.equals(s.format, format);
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash(kind, origin, wire, format);
         }
 
         @Override
@@ -194,47 +149,20 @@ public abstract class TypeNode {
         }
     }
 
-    /** A list of items. Items keep their declared order; {@code unique} records uniqueItems. */
-    public static final class ListOf extends TypeNode {
-        private final TypeNode item;
-        private final boolean unique;
-        private final boolean nullableItem;
+    /**
+     * A list of items. Items keep their declared order.
+     *
+     * @param unique records uniqueItems
+     * @param nullableItem true when an item may be null
+     */
+    record ListOf(TypeNode item, boolean unique, boolean nullableItem) implements TypeNode {
+
+        public ListOf {
+            Objects.requireNonNull(item, "item");
+        }
 
         public ListOf(TypeNode item, boolean unique) {
             this(item, unique, false);
-        }
-
-        /** @param nullableItem true when an item may be null */
-        public ListOf(TypeNode item, boolean unique, boolean nullableItem) {
-            this.item = Objects.requireNonNull(item, "item");
-            this.unique = unique;
-            this.nullableItem = nullableItem;
-        }
-
-        /** True when an item may be null. */
-        public boolean nullableItem() {
-            return nullableItem;
-        }
-
-        public TypeNode item() {
-            return item;
-        }
-
-        public boolean unique() {
-            return unique;
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            if (!(o instanceof ListOf l)) {
-                return false;
-            }
-            return l.unique == unique && l.nullableItem == nullableItem && l.item.equals(item);
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash(item, unique, nullableItem);
         }
 
         @Override
@@ -243,51 +171,24 @@ public abstract class TypeNode {
         }
     }
 
-    /** A map from strings to values. A free-form object is a map, not a reference to a model. */
-    public static final class MapOf extends TypeNode {
-        private final TypeNode value;
-        private final boolean freeForm;
-        private final boolean nullableValue;
+    /**
+     * A map from strings to values. A free-form object is a map, not a reference to a model.
+     *
+     * @param freeForm true for an object that declares neither properties nor additionalProperties
+     * @param nullableValue true when a value may be null
+     */
+    record MapOf(TypeNode value, boolean freeForm, boolean nullableValue) implements TypeNode {
+
+        public MapOf {
+            Objects.requireNonNull(value, "value");
+        }
 
         public MapOf(TypeNode value) {
             this(value, false);
         }
 
-        /** A map; {@code freeForm} is true for an object that declares neither properties nor additionalProperties. */
         public MapOf(TypeNode value, boolean freeForm) {
             this(value, freeForm, false);
-        }
-
-        /** @param nullableValue true when a value may be null */
-        public MapOf(TypeNode value, boolean freeForm, boolean nullableValue) {
-            this.value = Objects.requireNonNull(value, "value");
-            this.freeForm = freeForm;
-            this.nullableValue = nullableValue;
-        }
-
-        /** True when a value may be null. */
-        public boolean nullableValue() {
-            return nullableValue;
-        }
-
-        public TypeNode value() {
-            return value;
-        }
-
-        /** True for an object that declares neither properties nor additionalProperties. */
-        public boolean freeForm() {
-            return freeForm;
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            return o instanceof MapOf mapOf && mapOf.value.equals(value) && mapOf.freeForm == freeForm
-                    && mapOf.nullableValue == nullableValue;
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash("map", value, freeForm, nullableValue);
         }
 
         @Override
@@ -297,28 +198,13 @@ public abstract class TypeNode {
     }
 
     /** A fixed-length positional tuple (a {@code prefixItems} schema), written in the language's tuple syntax. */
-    public static final class Tuple extends TypeNode {
-        private final java.util.List<TypeNode> items;
+    record Tuple(List<TypeNode> items) implements TypeNode {
 
-        public Tuple(java.util.List<TypeNode> items) {
+        public Tuple {
             if (Objects.requireNonNull(items, "items").isEmpty()) {
                 throw new IllegalArgumentException("a tuple has at least one item");
             }
-            this.items = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(items));
-        }
-
-        public java.util.List<TypeNode> items() {
-            return items;
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            return o instanceof Tuple tuple && tuple.items.equals(items);
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash("tuple", items);
+            items = List.copyOf(items);
         }
 
         @Override
@@ -328,25 +214,10 @@ public abstract class TypeNode {
     }
 
     /** A reference to a declared model. */
-    public static final class Ref extends TypeNode {
-        private final ModelId target;
+    record Ref(ModelId target) implements TypeNode {
 
-        public Ref(ModelId target) {
-            this.target = Objects.requireNonNull(target, "target");
-        }
-
-        public ModelId target() {
-            return target;
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            return o instanceof Ref ref && ref.target.equals(target);
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash("ref", target);
+        public Ref {
+            Objects.requireNonNull(target, "target");
         }
 
         @Override

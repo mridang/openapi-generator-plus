@@ -1175,23 +1175,11 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /** The constructor of one scheme authenticator, as the templates print it. */
-    private static final class SchemeConstructor {
-        private final String signature;
-        private final String rbsSignature;
-        private final List<String> superArgs;
-        private final List<String> resolutions;
-
-        private SchemeConstructor(
-                String signature,
-                String rbsSignature,
-                List<String> superArgs,
-                List<String> resolutions) {
-            this.signature = signature;
-            this.rbsSignature = rbsSignature;
-            this.superArgs = superArgs;
-            this.resolutions = resolutions;
-        }
-    }
+    private record SchemeConstructor(
+            String signature,
+            String rbsSignature,
+            List<String> superArgs,
+            List<String> resolutions) {}
 
     private SchemeConstructor schemeConstructor(
             SchemeAuthSpec spec, Map<String, String> envByParam) {

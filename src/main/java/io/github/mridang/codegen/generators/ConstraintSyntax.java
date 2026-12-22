@@ -34,15 +34,7 @@ public final class ConstraintSyntax {
     private UnaryOperator<String> patternText = UnaryOperator.identity();
     private UnaryOperator<String> literal = UnaryOperator.identity();
 
-    private static final class Rule {
-        private final String condition;
-        private final String text;
-
-        Rule(String condition, String text) {
-            this.condition = condition;
-            this.text = text;
-        }
-    }
+    private record Rule(String condition, String text) {}
 
     private ConstraintSyntax() {}
 

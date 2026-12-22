@@ -88,30 +88,23 @@ public class DecidedClient {
     return of(operations, of(file, root).data());
   }
 
-  /** How the language writes the text of the document that describes the client. */
-  public static final class Spelling {
+  /**
+   * How the language writes the text of the document that describes the client.
+   *
+   * @param headerComment how text is written in the comment at the head of a file
+   * @param moduleDoc how text is written in the documentation of the root module
+   * @param manifest how the description (first argument, empty when the document has none) or the
+   *     application name (second argument) becomes the description in the package manifest
+   * @param tagLine how text of a tag is written as one line of the documentation of its API class
+   */
+  public record Spelling(
+        UnaryOperator<String> headerComment,
+        UnaryOperator<String> moduleDoc,
+        BinaryOperator<String> manifest,
+        UnaryOperator<String> tagLine) {
     /** The key the spelling is kept under in the data of the client. */
     public static final String KEY = "clientSpelling";
 
-    private final UnaryOperator<String> headerComment;
-    private final UnaryOperator<String> moduleDoc;
-    private final BinaryOperator<String> manifest;
-    private final UnaryOperator<String> tagLine;
-
-    /**
-     * @param headerComment how text is written in the comment at the head of a file
-     * @param moduleDoc how text is written in the documentation of the root module
-     * @param manifest how the description (first argument, empty when the document has none) or the
-     *     application name (second argument) becomes the description in the package manifest
-     * @param tagLine how text of a tag is written as one line of the documentation of its API class
-     */
-    public Spelling(UnaryOperator<String> headerComment, UnaryOperator<String> moduleDoc,
-        BinaryOperator<String> manifest, UnaryOperator<String> tagLine) {
-      this.tagLine = tagLine;
-      this.headerComment = headerComment;
-      this.moduleDoc = moduleDoc;
-      this.manifest = manifest;
-    }
   }
 
   private Spelling spelling() {

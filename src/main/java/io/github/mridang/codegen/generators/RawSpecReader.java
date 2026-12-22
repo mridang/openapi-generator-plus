@@ -166,61 +166,29 @@ public final class RawSpecReader {
 
     /**
      * The OpenAPI 3.2 fields of a Security Scheme Object that swagger-models 2.2 has no field for:
-     * {@code deprecated}, {@code oauth2MetadataUrl} and the {@code deviceAuthorization} flow
+     * {@code deprecated}, {@code oauth2MetadataUrl} and the device authorization flow
      * (issues 91 and 92).
+     *
+     * @param deprecated whether the scheme is marked {@code deprecated: true}
+     * @param oauth2MetadataUrl the scheme's {@code oauth2MetadataUrl} (RFC 8414), or null
+     * @param deviceAuthorizationUrl the device flow's {@code deviceAuthorizationUrl}, or null
+     * @param deviceTokenUrl the device flow's {@code tokenUrl}, or null
+     * @param deviceRefreshUrl the device flow's {@code refreshUrl}, or null
      */
-    public static final class RawSecurityScheme {
-        private final boolean deprecated;
-        @Nullable private final String oauth2MetadataUrl;
-        @Nullable private final String deviceAuthorizationUrl;
-        @Nullable private final String deviceTokenUrl;
-        @Nullable private final String deviceRefreshUrl;
-        private final Map<String, String> deviceScopes;
-
-        RawSecurityScheme(boolean deprecated, @Nullable String oauth2MetadataUrl,
-                @Nullable String deviceAuthorizationUrl, @Nullable String deviceTokenUrl,
-                @Nullable String deviceRefreshUrl, Map<String, String> deviceScopes) {
-            this.deprecated = deprecated;
-            this.oauth2MetadataUrl = oauth2MetadataUrl;
-            this.deviceAuthorizationUrl = deviceAuthorizationUrl;
-            this.deviceTokenUrl = deviceTokenUrl;
-            this.deviceRefreshUrl = deviceRefreshUrl;
-            this.deviceScopes = new LinkedHashMap<>(deviceScopes);
-        }
-
-        /** Whether the scheme is marked {@code deprecated: true}. */
-        public boolean deprecated() {
-            return deprecated;
-        }
-
-        /** The scheme's {@code oauth2MetadataUrl} (RFC 8414), or null. */
-        @Nullable public String oauth2MetadataUrl() {
-            return oauth2MetadataUrl;
+    public record RawSecurityScheme(
+            boolean deprecated,
+            @Nullable String oauth2MetadataUrl,
+            @Nullable String deviceAuthorizationUrl,
+            @Nullable String deviceTokenUrl,
+            @Nullable String deviceRefreshUrl,
+            Map<String, String> deviceScopes) {
+        public RawSecurityScheme {
+            deviceScopes = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(deviceScopes));
         }
 
         /** Whether the scheme declares a device authorization flow with both of its URLs. */
         public boolean hasDeviceFlow() {
             return deviceAuthorizationUrl != null && deviceTokenUrl != null;
-        }
-
-        /** The device flow's {@code deviceAuthorizationUrl}, or null. */
-        @Nullable public String deviceAuthorizationUrl() {
-            return deviceAuthorizationUrl;
-        }
-
-        /** The device flow's {@code tokenUrl}, or null. */
-        @Nullable public String deviceTokenUrl() {
-            return deviceTokenUrl;
-        }
-
-        /** The device flow's {@code refreshUrl}, or null. */
-        @Nullable public String deviceRefreshUrl() {
-            return deviceRefreshUrl;
-        }
-
-        /** The device flow's scopes in declaration order. */
-        public Map<String, String> deviceScopes() {
-            return java.util.Collections.unmodifiableMap(deviceScopes);
         }
     }
 
@@ -629,15 +597,7 @@ public final class RawSpecReader {
     private static final java.util.concurrent.ConcurrentMap<String, Cached> readTrees =
             new java.util.concurrent.ConcurrentHashMap<>();
 
-    private static final class Cached {
-        private final String stamp;
-        private final java.lang.ref.SoftReference<JsonNode> tree;
-
-        Cached(final String stamp, final java.lang.ref.SoftReference<JsonNode> tree) {
-            this.stamp = stamp;
-            this.tree = tree;
-        }
-    }
+    private record Cached(String stamp, java.lang.ref.SoftReference<JsonNode> tree) {}
 
     private static Map<String, String> summariesOf(@Nullable final JsonNode responses) {
         final Map<String, String> byCode = new LinkedHashMap<>();

@@ -217,26 +217,13 @@ public final class DecidedParameter {
         return option instanceof CodegenParameter codegenParameter ? decidedOf(codegenParameter) : null;
     }
 
-    /** One part header the caller supplies (D298): the header name and the Options argument that carries its value. */
-    public static final class PartHeaderOption {
-        private final String name;
-        private final DecidedParameter option;
-
-        PartHeaderOption(String name, DecidedParameter option) {
-            this.name = name;
-            this.option = option;
-        }
-
-        /** The name of the header as the document writes it. */
-        public String name() {
-            return name;
-        }
-
-        /** The Options argument that carries its value. */
-        public DecidedParameter option() {
-            return option;
-        }
-    }
+    /**
+     * One part header the caller supplies (D298): the header name and the Options argument that carries its value.
+     *
+     * @param name the name of the header as the document writes it
+     * @param option the Options argument that carries its value
+     */
+    public record PartHeaderOption(String name, DecidedParameter option) {}
 
     /** The part headers whose value the caller supplies, in declaration order (D298). */
     public java.util.List<PartHeaderOption> partHeaderOptions() {

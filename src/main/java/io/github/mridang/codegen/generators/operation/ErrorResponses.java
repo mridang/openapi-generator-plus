@@ -113,20 +113,16 @@ public final class ErrorResponses {
         return stems;
     }
 
-    /** One declared error response: a status key and the model it carries, if any. */
-    public static final class Declared {
-        private final String status;
-        @Nullable private final String modelName;
-
-        /**
-         * Creates a declared response.
-         *
-         * @param status {@code 404}, {@code 4XX}, {@code 5XX} or {@code default}
-         * @param modelName the language's model class the body decodes to, or null for none
-         */
-        public Declared(String status, @Nullable String modelName) {
-            this.status = normaliseStatus(status);
-            this.modelName = modelName == null || modelName.isEmpty() ? null : modelName;
+    /**
+     * One declared error response: a status key and the model it carries, if any.
+     *
+     * @param status {@code 404}, {@code 4XX}, {@code 5XX} or {@code default}
+     * @param modelName the language's model class the body decodes to, or null for none
+     */
+    public record Declared(String status, @Nullable String modelName) {
+        public Declared {
+            status = normaliseStatus(status);
+            modelName = modelName == null || modelName.isEmpty() ? null : modelName;
         }
     }
 

@@ -7,21 +7,20 @@ import java.util.Objects;
  * (for example {@code Pet#photos}). The separator of an inline path is {@code #}, which an OpenAPI
  * component key cannot contain, so a component {@code Pet.photos} and an inline {@code Pet.photos}
  * never claim one id. It is never a display name, so no name is derived from a null schema name.
+ *
+ * @param key the canonical key, which orders and hashes models
  */
-public final class ModelId implements Comparable<ModelId> {
+public record ModelId(String key) implements Comparable<ModelId> {
 
-    private final String key;
-
-    private ModelId(String key) {
-        this.key = key;
-    }
-
-    /** Returns the id for a non-blank canonical key. */
-    public static ModelId of(String key) {
+    public ModelId {
         Objects.requireNonNull(key, "key");
         if (key.trim().isEmpty()) {
             throw new IllegalArgumentException("a model id must not be blank");
         }
+    }
+
+    /** Returns the id for a non-blank canonical key. */
+    public static ModelId of(String key) {
         return new ModelId(key);
     }
 
@@ -30,24 +29,9 @@ public final class ModelId implements Comparable<ModelId> {
         return of(holder.key + "#" + location);
     }
 
-    /** Returns the canonical key, which orders and hashes models. */
-    public String key() {
-        return key;
-    }
-
     @Override
     public int compareTo(ModelId other) {
         return key.compareTo(other.key);
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        return o instanceof ModelId modelId && modelId.key.equals(key);
-    }
-
-    @Override
-    public int hashCode() {
-        return key.hashCode();
     }
 
     @Override

@@ -164,31 +164,13 @@ public final class PaginationDetector {
     }
 
     /** What the detector settled on for one operation: a style and the names it reads. */
-    private static final class PaginationPlan {
-        private final String style;
-        @Nullable private final String requestParam;
-        @Nullable private final String responseProperty;
-        @Nullable private final String itemsProperty;
-        @Nullable private final String hasMoreProperty;
-        private final String source;
-
-        PaginationPlan(String style, @Nullable String requestParam, @Nullable String responseProperty,
-                @Nullable String itemsProperty, @Nullable String hasMoreProperty, String source) {
-            this.style = style;
-            this.requestParam = requestParam;
-            this.responseProperty = responseProperty;
-            this.itemsProperty = itemsProperty;
-            this.hasMoreProperty = hasMoreProperty;
-            this.source = source;
-        }
-
-        String style() { return style; }
-        @Nullable String requestParam() { return requestParam; }
-        @Nullable String responseProperty() { return responseProperty; }
-        @Nullable String itemsProperty() { return itemsProperty; }
-        @Nullable String hasMoreProperty() { return hasMoreProperty; }
-        String source() { return source; }
-    }
+    private record PaginationPlan(
+            String style,
+            @Nullable String requestParam,
+            @Nullable String responseProperty,
+            @Nullable String itemsProperty,
+            @Nullable String hasMoreProperty,
+            String source) {}
 
     /** Why an operation is not paged, thrown inside the detector and logged once by its caller. */
     private static final class NotPaged extends RuntimeException {

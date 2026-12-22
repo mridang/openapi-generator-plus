@@ -8,7 +8,7 @@ import java.util.Objects;
  * every name and every spelling is decided later by {@link ModelDecisions} and rendered by
  * {@link ModelRenderer}.
  */
-public abstract class Model {
+public abstract sealed class Model permits EnumModel, ObjectModel, UnionModel {
 
     private final ModelId id;
     private final String doc;
@@ -186,31 +186,15 @@ public abstract class Model {
         }
     }
 
-    /** One variant of a union: its wire name, its discriminator value (or null) and its type. */
-    public static final class Variant {
-        private final String wireName;
-        @Nullable
-        private final String discriminatorValue;
-        private final TypeNode type;
-
-        public Variant(String wireName, @Nullable String discriminatorValue, TypeNode type) {
-            this.wireName = Objects.requireNonNull(wireName, "wireName");
-            this.discriminatorValue = discriminatorValue;
-            this.type = Objects.requireNonNull(type, "type");
-        }
-
-        public String wireName() {
-            return wireName;
-        }
-
-        /** The discriminator value, or null when the union has no discriminator. */
-        @Nullable
-        public String discriminatorValue() {
-            return discriminatorValue;
-        }
-
-        public TypeNode type() {
-            return type;
+    /**
+     * One variant of a union: its wire name, its discriminator value (or null) and its type.
+     *
+     * @param discriminatorValue the discriminator value, or null when the union has no discriminator
+     */
+    public record Variant(String wireName, @Nullable String discriminatorValue, TypeNode type) {
+        public Variant {
+            Objects.requireNonNull(wireName, "wireName");
+            Objects.requireNonNull(type, "type");
         }
 
         @Override
