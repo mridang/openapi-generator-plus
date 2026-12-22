@@ -2543,7 +2543,6 @@ public final class DefaultApiClient implements ApiClient {
         return known ? HttpRequest.BodyPublishers.fromPublisher(publisher, total) : publisher;
     }
 
-    /** The segments of a multipart body read one after another; a source opens when reached. */
     /**
      * The streams the SDK opened for a body. The lock guards the list and is held while a stream
      * is opened or closed, so a virtual thread that waits for it parks instead of pinning a carrier.
@@ -2567,6 +2566,7 @@ public final class DefaultApiClient implements ApiClient {
         }
     }
 
+    /** The segments of a multipart body read one after another; a source opens when reached. */
     private static final class PartStreams extends InputStream {
         private final List<Object> segments;
         private final OpenedStreams opened;

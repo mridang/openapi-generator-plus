@@ -1141,7 +1141,7 @@ class OpenIdConnectAuthenticatorTest {
     @Timeout(60)
     @Tag("authoidc042")
     @DisplayName("a caller waiting for discovery parks instead of blocking its thread")
-    void aCallerWaitingForDiscoveryParksItsThread() throws InterruptedException {
+    void theCallerWaitingForDiscoveryParksItsThread() throws InterruptedException {
         CountDownLatch entered = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
         ApiClient client = (method, url, headers, body) -> {

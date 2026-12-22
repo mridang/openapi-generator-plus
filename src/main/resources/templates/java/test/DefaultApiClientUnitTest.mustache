@@ -6903,7 +6903,7 @@ class DefaultApiClientUnitTest {
   @Test
   @Tag("cancellationtoken001")
   @DisplayName("a listener added to a cancelled token runs outside the token's monitor")
-  void aListenerAddedToACancelledTokenRunsOutsideTheTokensMonitor() {
+  void theListenerAddedToACancelledTokenRunsOutsideTheTokensMonitor() {
     CancellationToken token = new CancellationToken();
     token.cancel();
     java.util.concurrent.atomic.AtomicBoolean heldMonitor =

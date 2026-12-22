@@ -1977,7 +1977,7 @@ class OAuth2TokenManagerTest {
     @Timeout(60)
     @Tag("authoauthtwotokenmgr802")
     @DisplayName("a caller waiting for an in-flight token request parks instead of blocking its thread")
-    void aCallerWaitingForAnInFlightTokenRequestParksItsThread() throws InterruptedException {
+    void theCallerWaitingForAnInFlightTokenRequestParksItsThread() throws InterruptedException {
         CountDownLatch entered = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
         AtomicInteger networkCalls = new AtomicInteger(0);
