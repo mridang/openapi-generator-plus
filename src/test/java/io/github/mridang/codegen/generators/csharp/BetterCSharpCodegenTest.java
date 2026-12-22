@@ -1619,7 +1619,9 @@ class BetterCSharpCodegenTest {
       old.setDeprecated(true);
       final CodegenModel model = new CodegenModel();
       model.classname = "Old";
-      final BetterCSharpCodegen.ModelText view = view(decide(schemas("Old", old), "Old"), model);
+      final io.github.mridang.codegen.generators.model.DecidedModel decided = decide(schemas("Old", old), "Old");
+      decided.note(true, List.of());
+      final BetterCSharpCodegen.ModelText view = view(decided, model);
       assertEquals(List.of("/// <remarks>Deprecated.</remarks>"), view.deprecationRemarkLines());
       assertEquals(List.of("[Obsolete(\"This schema is deprecated.\")]"), view.deprecatedAttributeLines());
     }
@@ -1635,7 +1637,7 @@ class BetterCSharpCodegenTest {
     @Test
     void anOpenSchemaNamesItsAdditionalPropertiesInTheEquality() {
       final io.swagger.v3.oas.models.media.Schema<?> open = object(schemas("name", string(null)), "name");
-      open.setAdditionalProperties(true);
+      open.setAdditionalProperties(string(null));
       final CodegenModel model = new CodegenModel();
       model.classname = "Open";
       final BetterCSharpCodegen.ModelText view = view(decide(schemas("Open", open), "Open"), model);

@@ -1,9 +1,16 @@
 package io.github.mridang.codegen.generators.swift;
 
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.schemas;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import io.swagger.v3.oas.models.media.Schema;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
@@ -43,6 +50,28 @@ class SwiftFieldViewTest {
     }
 
     @Test
+    void aFormattedTextIsCheckedByItsFormat() {
+        assertEquals(
+                List.of("try ObjectSerializer.requireAbsoluteUri(self.link, property: \"link\")"),
+                fieldOf(string("uri")).formatCheckLines());
+        assertEquals(
+                List.of("try ObjectSerializer.requireIpAddress(self.link, format: \"ipv4\", property: \"link\")"),
+                fieldOf(string("ipv4")).formatCheckLines());
+        assertEquals(
+                List.of("try ObjectSerializer.requireIpAddress(self.link, format: \"ipv6\", property: \"link\")"),
+                fieldOf(string("ipv6")).formatCheckLines());
+        assertEquals(List.of(), fieldOf(string(null)).formatCheckLines());
+    }
+
+    private static SwiftFieldView fieldOf(final Schema<?> schema) {
+        final DecidedModel model = SharedModelGenerator
+                .generate(schemas("Page", object(schemas("link", schema), "link")), SwiftModelDescriptor.DESCRIPTOR)
+                .models()
+                .get(ModelId.of("Page"));
+        return new SwiftFieldView(model.fields().get(0), 0, true);
+    }
+
+    @Test
     void everyChoiceIsReadByATemplateTheWayItsTypeSays() throws IOException {
         final String templates = templates();
         int choices = 0;
@@ -66,7 +95,7 @@ class SwiftFieldViewTest {
             }
             choices++;
         }
-        assertTrue(choices > 25);
+        assertTrue(choices > 20);
     }
 
     private static String templates() throws IOException {

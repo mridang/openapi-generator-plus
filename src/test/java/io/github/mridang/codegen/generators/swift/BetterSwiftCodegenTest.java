@@ -181,7 +181,7 @@ class BetterSwiftCodegenTest {
     @Test
     void protocolOverloadsCallThroughSelf() throws java.io.IOException {
         final String protocol = java.nio.file.Files.readString(
-                java.nio.file.Path.of("src/main/resources/templates/swift/api/api_protocol.mustache"));
+                java.nio.file.Path.of("src/main/resources/templates/swift/api/api_protocol_overloads.mustache"));
         assertTrue(protocol.contains("try await self.{{operationId}}("));
         assertFalse(protocol.contains("await {{"));
         assertFalse(protocol.contains("\n        {{vendorExtensions.op.pagesMethodName}}("));

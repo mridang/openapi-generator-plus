@@ -175,31 +175,6 @@ public final class SwiftFieldView {
     }
 
 
-    /** One item when the value must be an absolute URI. */
-    public boolean uriChecks() {
-        return shape(Shape::uri);
-    }
-
-    /** One item when the value must be an IPv4 address. */
-    public boolean ipv4Checks() {
-        return shape(Shape::ipv4);
-    }
-
-    /** One item when the value must be an IPv6 address. */
-    public boolean ipv6Checks() {
-        return shape(Shape::ipv6);
-    }
-
-    /** One item when every item must be an IPv4 address. */
-    public boolean ipv4ItemChecks() {
-        return item(Shape::ipv4);
-    }
-
-    /** One item when every item must be an IPv6 address. */
-    public boolean ipv6ItemChecks() {
-        return item(Shape::ipv6);
-    }
-
     enum Codec {
         TUPLE, DECIMAL, CHECKED, TEMPORAL_CONTAINER, TEMPORAL, PLAIN
     }
@@ -364,19 +339,19 @@ public final class SwiftFieldView {
     /** The checks of the values of the property that must be a URI or an IP address, in the order they are made. */
     public List<String> formatCheckLines() {
         final List<String> lines = new java.util.ArrayList<>();
-        if (uriChecks()) {
+        if (shape(Shape::uri)) {
             lines.add("try ObjectSerializer.requireAbsoluteUri(self." + name() + ", property: \"" + wireLiteral() + "\")");
         }
-        if (ipv4Checks()) {
+        if (shape(Shape::ipv4)) {
             lines.add(ipCheck("ipv4"));
         }
-        if (ipv6Checks()) {
+        if (shape(Shape::ipv6)) {
             lines.add(ipCheck("ipv6"));
         }
-        if (ipv4ItemChecks()) {
+        if (item(Shape::ipv4)) {
             lines.add(ipCheck("ipv4"));
         }
-        if (ipv6ItemChecks()) {
+        if (item(Shape::ipv6)) {
             lines.add(ipCheck("ipv6"));
         }
         return lines;

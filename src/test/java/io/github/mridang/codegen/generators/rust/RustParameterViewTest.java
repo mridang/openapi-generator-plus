@@ -128,7 +128,7 @@ class RustParameterViewTest {
 
     @Test
     void anObjectIsAJsonPart() {
-        assertEquals(YES, view().when().getOrDefault("jsonPart", java.util.List.of()));
+        assertEquals(NO, view().when().getOrDefault("filePart", java.util.List.of()));
         assertEquals(NO, view().when().getOrDefault("textPart", java.util.List.of()));
     }
 

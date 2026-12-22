@@ -119,10 +119,8 @@ class RustOptionsViewTest {
     @Test
     void aRequiredFieldIsAValue() {
         final RustOptionsView.Field field = view(parameter("a", true)).fields().get(0);
-        assertEquals(YES, field.when().getOrDefault("asValue", java.util.List.of()));
-        assertEquals(NO, field.when().getOrDefault("asOption", java.util.List.of()));
-        assertEquals(YES, field.when().getOrDefault("takenByConstructor", java.util.List.of()));
-        assertEquals(NO, field.when().getOrDefault("startsEmpty", java.util.List.of()));
+        assertEquals("pub a: String,", field.declaration());
+        assertEquals("a,", field.constructorArgument());
     }
 
     @Test
@@ -139,15 +137,15 @@ class RustOptionsViewTest {
         final CodegenParameter parameter = parameter("a", true);
         parameter.isNullable = true;
         final RustOptionsView.Field field = view(parameter).fields().get(0);
-        assertEquals(YES, field.when().getOrDefault("asOption", java.util.List.of()));
-        assertEquals(YES, field.when().getOrDefault("takenByConstructor", java.util.List.of()));
+        assertEquals("pub a: Option<String>,", field.declaration());
+        assertEquals("a,", field.constructorArgument());
     }
 
     @Test
     void anOptionalFieldStartsEmpty() {
         final RustOptionsView.Field field = view(parameter("a", false)).fields().get(0);
-        assertEquals(YES, field.when().getOrDefault("asOption", java.util.List.of()));
-        assertEquals(YES, field.when().getOrDefault("startsEmpty", java.util.List.of()));
+        assertEquals("pub a: Option<String>,", field.declaration());
+        assertEquals("a: None,", field.constructorArgument());
     }
 
     @Test
