@@ -1368,6 +1368,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (generateTests) {
             writeTestFixtures();
         }
+        if (whenProcessed != null) {
+            whenProcessed.run();
+        }
+    }
+
+    @Nullable
+    private Runnable whenProcessed;
+
+    /**
+     * Sets what runs once the document is processed.
+     *
+     * @param action the action of the generator that runs this language
+     */
+    public final void whenProcessed(final Runnable action) {
+        whenProcessed = action;
     }
 
     /**

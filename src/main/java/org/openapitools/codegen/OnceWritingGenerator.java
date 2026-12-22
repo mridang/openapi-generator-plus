@@ -1,9 +1,11 @@
 package org.openapitools.codegen;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.files.FormSchemas;
 import io.github.mridang.codegen.generators.files.GenerationPool;
 import io.github.mridang.codegen.generators.files.GenerationThreads;
 import io.github.mridang.codegen.generators.files.PendingFiles;
+import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Paths;
 import java.io.File;
 import java.io.IOException;
@@ -31,6 +33,10 @@ public class OnceWritingGenerator extends DefaultGenerator {
     @Nullable
     private CleaningProcessor cleaning;
 
+    /** The document, while upstream looks at an empty one in its place, see {@link #hideDocument}. */
+    @Nullable
+    private OpenAPI hidden;
+
     /**
      * A generator.
      *
@@ -46,8 +52,19 @@ public class OnceWritingGenerator extends DefaultGenerator {
         if (config instanceof AbstractBetterCodegen ours && templateProcessor instanceof TemplateManager upstream) {
             cleaning = new CleaningProcessor(upstream, ours);
             templateProcessor = cleaning;
+            ours.whenProcessed(this::hideDocument);
         }
         return this;
+    }
+
+    /**
+     * Hands upstream an empty document from the end of {@code processOpenAPI} to the start of the models. All it
+     * does with the document in between is to search it for the schemas only form bodies use, in a time that is
+     * quadratic in their number; {@link FormSchemas} gives the same answer when the models start.
+     */
+    private void hideDocument() {
+        hidden = openAPI;
+        openAPI = new OpenAPI();
     }
 
     /** A run that asked for one thread runs every stage on the calling thread, one after another. */
@@ -67,7 +84,13 @@ public class OnceWritingGenerator extends DefaultGenerator {
             return;
         }
         cleaning.inBackground = true;
-        super.generateModels(files, allModels, unusedModels, aliasModels);
+        List<String> onlyInForms = unusedModels;
+        if (hidden != null) {
+            openAPI = hidden;
+            hidden = null;
+            onlyInForms = FormSchemas.usedOnlyInForms(openAPI);
+        }
+        super.generateModels(files, allModels, onlyInForms, aliasModels);
         cleaning.config.startPendingFiles();
     }
 
