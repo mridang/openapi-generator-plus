@@ -158,6 +158,8 @@ tasks.withType(Test).configureEach {
 	}
 	testLogging {
 		events "passed", "skipped", "failed"
+		// The short format leaves out the message of a failed assertion, which is the list a guard found.
+		exceptionFormat = 'full'
 	}
 	// The generators log every file they write, over 1 GB in a full run, which is too much for the
 	// tools that read the XML reports. The HTML report keeps the output.
