@@ -602,6 +602,139 @@ class AbstractBetterCodegenTest {
         assertEquals(walks, codegen.componentWalks());
     }
 
+    /** A java generator that counts how often a schema is given its class name. */
+    private static final class NameCountingCodegen extends BetterJavaCodegen {
+        private int nameCalls;
+
+        @Override
+        public String toModelName(final String name) {
+            nameCalls++;
+            return super.toModelName(name);
+        }
+    }
+
+    /** A document of {@code filler} plain schemas and then the enum component {@code Color}, named by x-enum-varnames. */
+    private static io.swagger.v3.oas.models.OpenAPI documentWithColorLast(final int filler) {
+        final io.swagger.v3.oas.models.Components components = new io.swagger.v3.oas.models.Components();
+        for (int i = 0; i < filler; i++) {
+            components.addSchemas("Filler" + i, new io.swagger.v3.oas.models.media.StringSchema());
+        }
+        final io.swagger.v3.oas.models.media.StringSchema color = new io.swagger.v3.oas.models.media.StringSchema();
+        color.setEnum(new ArrayList<>(List.of("r", "g")));
+        color.addExtension("x-enum-varnames", List.of("RED", "GREEN"));
+        components.addSchemas("Color", color);
+        return new io.swagger.v3.oas.models.OpenAPI().components(components);
+    }
+
+    /** The name of each member of the enum a property carries. */
+    @SuppressWarnings("unchecked")
+    private static List<String> memberNames(final CodegenProperty property) {
+        return ((List<Map<String, Object>>)
+                        Objects.requireNonNull(Objects.requireNonNull(property.allowableValues).get("enumVars")))
+                .stream()
+                .map(m -> String.valueOf(m.get("name"))).collect(Collectors.toList());
+    }
+
+    /** A property whose data type is {@code dataType} and whose members are the two colours. */
+    private static CodegenProperty enumPropertyOf(final String dataType) {
+        final CodegenProperty property = new CodegenProperty();
+        property.dataType = dataType;
+        property.allowableValues = new HashMap<>(Map.of("values", new ArrayList<Object>(List.of("r", "g"))));
+        return property;
+    }
+
+    @Test
+    @DisplayName("an enum property finds its component by an index, not by naming every schema each time")
+    void enumPropertyFindsItsComponentWithoutNamingEverySchemaEachTime() {
+        final NameCountingCodegen codegen = new NameCountingCodegen();
+        codegen.setOpenAPI(documentWithColorLast(200));
+        final List<CodegenProperty> properties = new ArrayList<>();
+        for (int i = 0; i < 300; i++) {
+            properties.add(enumPropertyOf("Color"));
+        }
+
+        properties.forEach(codegen::updateCodegenPropertyEnum);
+
+        assertEquals(1, ((AbstractBetterCodegen) codegen).enumTargetIndexBuilds());
+        assertTrue(codegen.nameCalls <= 2 * 201, "toModelName ran " + codegen.nameCalls + " times");
+        assertEquals(List.of("RED", "GREEN"), memberNames(properties.get(299)));
+    }
+
+    @Test
+    @DisplayName("an enum property that names no component is left as the data type says, without a scan")
+    void enumPropertyNamingNoComponentIsNotScanned() {
+        final NameCountingCodegen codegen = new NameCountingCodegen();
+        codegen.setOpenAPI(documentWithColorLast(200));
+        final CodegenProperty property = enumPropertyOf("InlineEnum");
+
+        for (int i = 0; i < 100; i++) {
+            codegen.updateCodegenPropertyEnum(property);
+        }
+
+        assertTrue(codegen.nameCalls <= 2 * 201, "toModelName ran " + codegen.nameCalls + " times");
+        assertEquals(1, ((AbstractBetterCodegen) codegen).enumTargetIndexBuilds());
+    }
+
+    @Test
+    @DisplayName("an enum property gets the same members from the index as from the scan upstream does")
+    void enumPropertyMembersAreTheSameFromTheIndexAndFromTheScan() {
+        final AbstractBetterCodegen indexed = codegen("java");
+        indexed.setOpenAPI(documentWithColorLast(5));
+        final AbstractBetterCodegen scanning = codegen("java");
+        final io.swagger.v3.oas.models.OpenAPI plain = documentWithColorLast(5);
+        scanning.setOpenAPI(plain);
+        plain.getComponents().setSchemas(new LinkedHashMap<>(plain.getComponents().getSchemas()));
+
+        final CodegenProperty fromIndex = enumPropertyOf("Color");
+        final CodegenProperty fromScan = enumPropertyOf("Color");
+        indexed.updateCodegenPropertyEnum(fromIndex);
+        scanning.updateCodegenPropertyEnum(fromScan);
+
+        assertEquals(fromScan.allowableValues, fromIndex.allowableValues);
+        assertEquals(0, scanning.enumTargetIndexBuilds());
+    }
+
+    @Test
+    @DisplayName("the enum component index is rebuilt after a component is added, and the first of two equal class names wins")
+    void enumComponentIndexIsRebuiltAfterAComponentIsAdded() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        final io.swagger.v3.oas.models.OpenAPI document = documentWithColorLast(2);
+        codegen.setOpenAPI(document);
+        final CodegenProperty before = enumPropertyOf("Shade");
+        codegen.updateCodegenPropertyEnum(before);
+
+        final io.swagger.v3.oas.models.media.StringSchema shade = new io.swagger.v3.oas.models.media.StringSchema();
+        shade.addExtension("x-enum-varnames", List.of("DARK", "LIGHT"));
+        document.getComponents().addSchemas("Shade", shade);
+        final io.swagger.v3.oas.models.media.StringSchema later = new io.swagger.v3.oas.models.media.StringSchema();
+        later.addExtension("x-enum-varnames", List.of("NOPE", "NEVER"));
+        document.getComponents().addSchemas("shade", later);
+        final CodegenProperty after = enumPropertyOf("Shade");
+        codegen.updateCodegenPropertyEnum(after);
+
+        assertEquals(2, codegen.enumTargetIndexBuilds());
+        assertEquals(List.of("DARK", "LIGHT"), memberNames(after));
+        assertNotEquals(before.allowableValues.get("enumVars"), after.allowableValues.get("enumVars"));
+    }
+
+    @Test
+    @DisplayName("class names are asked of the pipeline with one input, built again only when the reserved names change")
+    void baseModelNamesShareOnePipelineInput() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        codegen.setOpenAPI(documentWithColorLast(100));
+        codegen.processOpts();
+        final int before = codegen.baseModelInputBuilds();
+
+        for (int i = 0; i < 100; i++) {
+            codegen.toModelName("Filler" + i);
+        }
+        assertEquals(before + 1, codegen.baseModelInputBuilds());
+
+        codegen.processOpts();
+        codegen.toModelName("Brand" + "New");
+        assertEquals(before + 2, codegen.baseModelInputBuilds());
+    }
+
     @Test
     @DisplayName("the shared model result is rebuilt when a component is added")
     void sharedModelResultIsRebuiltWhenAComponentIsAdded() {
