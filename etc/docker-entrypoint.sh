@@ -6,19 +6,15 @@ set -euo pipefail
 GEN_DIR=${GEN_DIR:-/opt/openapi-generator}
 JAVA_OPTS=${JAVA_OPTS:-"-DloggerPath=conf/log4j.properties"}
 
-# The upstream name caches (camelize, underscore, escape: 200 entries for 5 s; sanitizeName: 500 entries
-# for 10 s) are far smaller than the names of a large document (7,000 schemas), so every lookup misses
-# and the name is computed again. They are sized by system properties that are read when the upstream
-# class loads, before any code of this generator runs, so they can only be set on the command line.
-# The cached values are pure functions of the name, so the size changes the time and never the output.
-case "${JAVA_OPTS}" in
-    *namecache.cachesize*) ;;
-    *) JAVA_OPTS="${JAVA_OPTS} -Dorg.openapitools.codegen.utils.namecache.cachesize=${CODEGEN_NAME_CACHE_SIZE:-65536}" ;;
-esac
-case "${JAVA_OPTS}" in
-    *namecache.expireafter.seconds*) ;;
-    *) JAVA_OPTS="${JAVA_OPTS} -Dorg.openapitools.codegen.utils.namecache.expireafter.seconds=${CODEGEN_NAME_CACHE_SECONDS:-3600}" ;;
-esac
+# The options every run starts with. An option given later on the command line wins, so the name cache
+# variables override this file and JAVA_OPTS overrides both.
+jvm_opts=("@${GEN_DIR}/generator.jvmopts")
+if [[ -n "${CODEGEN_NAME_CACHE_SIZE:-}" ]]; then
+    jvm_opts+=("-Dorg.openapitools.codegen.utils.namecache.cachesize=${CODEGEN_NAME_CACHE_SIZE}")
+fi
+if [[ -n "${CODEGEN_NAME_CACHE_SECONDS:-}" ]]; then
+    jvm_opts+=("-Dorg.openapitools.codegen.utils.namecache.expireafter.seconds=${CODEGEN_NAME_CACHE_SECONDS}")
+fi
 
 cli="${GEN_DIR}/modules/openapi-generator-cli"
 codegen="${cli}/target/openapi-generator-cli.jar"
@@ -46,7 +42,7 @@ if [[ -n "$(echo $commands | tr ',' '\n' | grep "^$1\$" )" ]]; then
     if [[ ! -f "${codegen}" ]]; then
         (cd "${GEN_DIR}" && exec mvn -am -pl "modules/openapi-generator-cli" -Duser.home=$(dirname $MAVEN_CONFIG) package)
     fi
-    exec java ${JAVA_OPTS} -cp "${codegen}:/local/codegen-plus.jar" "${main}" "$@"
+    exec java "${jvm_opts[@]}" ${JAVA_OPTS} -cp "${codegen}:/local/codegen-plus.jar" "${main}" "$@"
 else
     # Pass args as linux commands. This allows us to do something like: docker run -it (-e…, -v…) image ls -la
     exec "$@"

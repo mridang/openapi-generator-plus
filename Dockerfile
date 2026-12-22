@@ -26,6 +26,8 @@ COPY --from=builder /opt/cli/openapi-generator-cli.jar ${GEN_DIR}/modules/openap
 
 COPY --from=builder /app/target/codegen-plus.jar ./
 
+COPY ./etc/generator.jvmopts ${GEN_DIR}/generator.jvmopts
+
 COPY ./etc/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh

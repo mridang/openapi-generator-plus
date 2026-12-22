@@ -68,10 +68,8 @@ if [ -z "$spec_url" ]; then
     exit 2
   }
 fi
-# The upstream name caches are 200 and 500 entries and expire in 5 and 10 s, which is less than the
-# names of a large document. The sizes are read when the upstream classes load, so they go on the java
-# command line (etc/docker-entrypoint.sh does the same). The cached values are pure, so output is unchanged.
-name_cache_opts="-Dorg.openapitools.codegen.utils.namecache.cachesize=65536 -Dorg.openapitools.codegen.utils.namecache.expireafter.seconds=3600"
+# The JVM options the Docker image runs the generator with (etc/docker-entrypoint.sh reads the same file).
+jvm_opts="@$root/etc/generator.jvmopts"
 work="$(mktemp -d "${TMPDIR:-/tmp}/openapi-bench-$name.XXXXXX")"
 mkdir -p "$work/logs" "$work/sdk" "$work/mock"
 echo "work dir: $work"
@@ -116,7 +114,7 @@ else
     *) matrix_version=3.2 ;;
   esac
   spec="$work/$name.json"
-  "$root/etc/ci-local.sh" java $name_cache_opts -cp "$classpath" io.github.mridang.codegen.generators.ShapeMatrixGenerator \
+  "$root/etc/ci-local.sh" java "$jvm_opts" -cp "$classpath" io.github.mridang.codegen.generators.ShapeMatrixGenerator \
     "$matrix_version" "$spec" > "$work/logs/spec.log" 2>&1 || {
     echo "spec generation failed: $work/logs/spec.log" >&2
     exit 1
@@ -183,7 +181,7 @@ if [ "$mode" = snapshot ]; then
     all_results="$work/snapshot-results-all.tsv"
     log="$work/logs/all.snapshot.log"
     rc=0
-    "$root/etc/ci-local.sh" java -Dbenchmark.skipFormatter=true -Dbenchmark.many=true \
+    "$root/etc/ci-local.sh" java "$jvm_opts" -Dbenchmark.skipFormatter=true -Dbenchmark.many=true \
       -Dbenchmark.results="$all_results" -cp "$classpath" \
       io.github.mridang.codegen.generators.BenchmarkRunner "$all_langs" "$spec" "$snapshot_out" > "$log" 2>&1 || rc=$?
     if [ ! -s "$all_results" ]; then
@@ -203,7 +201,7 @@ if [ "$mode" = snapshot ]; then
     log="$work/logs/$lang.snapshot.log"
     start=$(date +%s)
     rc=0
-    "$root/etc/ci-local.sh" java $name_cache_opts -Dbenchmark.skipFormatter=true -cp "$classpath" \
+    "$root/etc/ci-local.sh" java "$jvm_opts" -Dbenchmark.skipFormatter=true -cp "$classpath" \
       io.github.mridang.codegen.generators.BenchmarkRunner "$lang" "$spec" "$out" > "$log" 2>&1 || rc=$?
     gen_s=$(($(date +%s) - start))
     generated=yes
@@ -477,7 +475,7 @@ for lang in $LANGUAGES; do
   # models adds a fourth argument: BenchmarkRunner then generates the models and the supporting files only.
   models_arg=""
   [ "$mode" = models ] && models_arg=models
-  "$root/etc/ci-local.sh" java $name_cache_opts -cp "$classpath" io.github.mridang.codegen.generators.BenchmarkRunner \
+  "$root/etc/ci-local.sh" java "$jvm_opts" -cp "$classpath" io.github.mridang.codegen.generators.BenchmarkRunner \
     "$lang" "$spec" "$out" $models_arg > "$log" 2>&1 || rc=$?
   gen_s=$(($(date +%s) - start))
   grep -iE 'warn' "$log" > "$work/logs/$lang.warnings.txt" || true
