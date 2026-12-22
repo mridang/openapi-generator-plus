@@ -511,6 +511,8 @@ The value schema of a pattern is read like any other schema of the model, so a t
 
 **Consequences.** A tuple field is typed in all twelve SDKs, so the type of the position is known to the caller. An inline tuple whose generated name is already taken by another component is kept as a list of any values, and the generator logs it at debug level. Items after the declared prefix are not modelled.
 
+A tuple anywhere else in an OpenAPI 3.1 document (the items of an array, the value of a map, a member of a union, a parameter, a request body or a response) is typed too, as it always was in a 3.2 document: it is rewritten before the normaliser can drop it and takes the name the generator gives any inline model there (#679). The ordered parts of a multipart request body are not a tuple model.
+
 
 ## D189: Constraint validation is an opt-in check of the request body
 

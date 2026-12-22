@@ -54,6 +54,12 @@ import java.util.Set;
  * the prefix (an {@code items} schema beside {@code prefixItems}) are not modelled, and a
  * longer or shorter array is rejected when a language decodes it. This is the same in all
  * twelve SDKs.
+ *
+ * <p>The rule runs twice. The stock normaliser rebuilds every array schema of an OpenAPI 3.1
+ * document without its {@code prefixItems}, so {@link #nested()} runs before it and rewrites the
+ * tuples no later step can take back from the document as written: every tuple except a
+ * component and a property of a component, which {@code RawSpecReader} restores and names
+ * (#679). The rule itself runs after the normaliser on whatever is left.
  */
 public class NormalizePrefixItemsRule implements CustomNormalizationRule {
     private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
@@ -63,13 +69,44 @@ public class NormalizePrefixItemsRule implements CustomNormalizationRule {
 
     private static final String OBJECT_TYPE = "object";
 
+    /** Whether the components and their properties are left for the later run. */
+    private final boolean nestedOnly;
+
+    /** The schemas the early run walks through without rewriting them. */
+    private final Set<Schema<?>> kept = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+
+    /** The rule that rewrites every tuple. */
+    public NormalizePrefixItemsRule() {
+        this(false);
+    }
+
+    private NormalizePrefixItemsRule(boolean nestedOnly) {
+        this.nestedOnly = nestedOnly;
+    }
+
+    /**
+     * The rule for the run before the stock normaliser: it rewrites every tuple except a component
+     * and a property of a component, and leaves the ordered parts of a multipart request body alone.
+     *
+     * @return the early rule
+     */
+    public static NormalizePrefixItemsRule nested() {
+        return new NormalizePrefixItemsRule(true);
+    }
+
     @Override
     public void apply(OpenAPI openAPI, Map<String, String> ruleConfig, Logger logger) {
         logger.info("Starting NORMALIZE_PREFIX_ITEMS rule (OAS 3.1 prefixItems tuples).");
 
         Set<Schema<?>> visited = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
 
+        kept.clear();
         if (openAPI.getComponents() != null && openAPI.getComponents().getSchemas() != null) {
+            if (nestedOnly) {
+                for (Schema<?> schema : openAPI.getComponents().getSchemas().values()) {
+                    keep(schema);
+                }
+            }
             for (Schema<?> schema : openAPI.getComponents().getSchemas().values()) {
                 walk(schema, visited, logger);
             }
@@ -87,7 +124,7 @@ public class NormalizePrefixItemsRule implements CustomNormalizationRule {
         if (openAPI.getComponents() != null && openAPI.getComponents().getRequestBodies() != null) {
             for (RequestBody requestBody : openAPI.getComponents().getRequestBodies().values()) {
                 if (requestBody != null) {
-                    walkContent(requestBody.getContent(), visited, logger);
+                    walkContent(parts(requestBody.getContent()), visited, logger);
                 }
             }
         }
@@ -121,6 +158,39 @@ public class NormalizePrefixItemsRule implements CustomNormalizationRule {
 
         logger.info("NORMALIZE_PREFIX_ITEMS rule completed.");
     }
+
+    /** Marks a component and its own properties as the ones the later run rewrites. */
+    @SuppressWarnings("rawtypes")
+    private void keep(@Nullable Schema<?> component) {
+        if (component == null) {
+            return;
+        }
+        kept.add(component);
+        final Map<String, Schema> properties = component.getProperties();
+        if (properties != null) {
+            for (Schema<?> property : properties.values()) {
+                if (property != null) {
+                    kept.add(property);
+                }
+            }
+        }
+    }
+
+    /** The content of a request body the run rewrites: all of it, or in the early run all but multipart. */
+    @Nullable
+    private Content parts(@Nullable Content content) {
+        if (!nestedOnly || content == null) {
+            return content;
+        }
+        final Content rest = new Content();
+        for (Map.Entry<String, MediaType> entry : content.entrySet()) {
+            if (!entry.getKey().trim().toLowerCase(java.util.Locale.ROOT).startsWith("multipart/")) {
+                rest.addMediaType(entry.getKey(), entry.getValue());
+            }
+        }
+        return rest;
+    }
+
     private void walkOperation(Operation operation, Set<Schema<?>> visited, Logger logger) {
         if (operation == null) {
             return;
@@ -134,7 +204,7 @@ public class NormalizePrefixItemsRule implements CustomNormalizationRule {
             }
         }
         if (operation.getRequestBody() != null) {
-            walkContent(operation.getRequestBody().getContent(), visited, logger);
+            walkContent(parts(operation.getRequestBody().getContent()), visited, logger);
         }
         if (operation.getResponses() != null) {
             for (ApiResponse apiResponse : operation.getResponses().values()) {
@@ -165,7 +235,9 @@ public class NormalizePrefixItemsRule implements CustomNormalizationRule {
             return;
         }
 
-        applyToSchema(schema, logger);
+        if (!kept.contains(schema)) {
+            applyToSchema(schema, logger);
+        }
 
         Map<String, Schema> properties = schema.getProperties();
         if (properties != null) {
@@ -221,8 +293,24 @@ public class NormalizePrefixItemsRule implements CustomNormalizationRule {
             properties.put(names.get(i), item == null ? new ObjectSchema() : item);
         }
 
-        schema.setType(OBJECT_TYPE);
-        schema.setTypes(null);
+        if (nestedOnly) {
+            // The form the parser gives the same object in a 3.1 document: the type set, with the
+            // null type kept, and no single type.
+            final Set<String> types = new java.util.LinkedHashSet<>();
+            if (schema.getTypes() != null) {
+                for (String type : schema.getTypes()) {
+                    types.add("array".equals(type) ? OBJECT_TYPE : type);
+                }
+            }
+            types.add(OBJECT_TYPE);
+            schema.setTypes(types);
+            if (schema.getType() != null) {
+                schema.setType(OBJECT_TYPE);
+            }
+        } else {
+            schema.setType(OBJECT_TYPE);
+            schema.setTypes(null);
+        }
         schema.setItems(null);
         schema.setPrefixItems(null);
         schema.setAdditionalProperties(false);
