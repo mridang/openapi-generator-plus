@@ -52,15 +52,24 @@ mod {{module}} {
     use super::*;
     use {{packageName}}::{{{path}}}::{{className}};
 
-{{{rust.allowDeadCode}}}    fn set_all() -> Vec<(&'static str, Option<&'static str>)> {
+{{#rust.deadCodeAllowances}}
+    #[allow(dead_code)]
+{{/rust.deadCodeAllowances}}
+    fn set_all() -> Vec<(&'static str, Option<&'static str>)> {
         vec![{{#envParams}}("{{envName}}", Some("value-{{name}}")), {{/envParams}}]
     }
 
-{{{rust.allowDeadCode}}}    fn unset_all() -> Vec<(&'static str, Option<&'static str>)> {
+{{#rust.deadCodeAllowances}}
+    #[allow(dead_code)]
+{{/rust.deadCodeAllowances}}
+    fn unset_all() -> Vec<(&'static str, Option<&'static str>)> {
         vec![{{#envParams}}("{{envName}}", None), {{/envParams}}]
     }
 
-{{{rust.allowDeadCode}}}    fn empty_all() -> Vec<(&'static str, Option<&'static str>)> {
+{{#rust.deadCodeAllowances}}
+    #[allow(dead_code)]
+{{/rust.deadCodeAllowances}}
+    fn empty_all() -> Vec<(&'static str, Option<&'static str>)> {
         vec![{{#envParams}}("{{envName}}", Some("")), {{/envParams}}]
     }
 

@@ -243,6 +243,15 @@ class PythonOperationViewTest {
     }
 
     @Test
+    void theHasMoreClauseNamesTheFlagOnlyWhenThePageHasOne() {
+        assertEquals("", view().hasMoreClause());
+        decorators.put("pagination", Map.of("hasHasMore", true, "hasMorePropertyName", "more"));
+        assertEquals(" or when its ``more`` is false", view().hasMoreClause());
+        decorators.put("pagination", Map.of("hasMorePropertyName", "more"));
+        assertEquals("", view().hasMoreClause());
+    }
+
+    @Test
     void thePaginationKindChoosesTheBlocks() {
         assertEquals(YES, view().when().getOrDefault("valuePaged", java.util.List.of()));
         assertEquals(YES, view().when().getOrDefault("noHasMore", java.util.List.of()));

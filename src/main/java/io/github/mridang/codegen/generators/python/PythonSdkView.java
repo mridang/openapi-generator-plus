@@ -161,9 +161,9 @@ public final class PythonSdkView {
                 : "";
     }
 
-    /** The export of the HTTP signing configuration in the package list, with its line break, or none. */
-    public String httpSigningExportLine() {
-        return has("hasHttpSignatureMethods") ? "'HttpSigningConfiguration',\n    " : "";
+    /** One item when the package lists the export of the HTTP signing configuration, none otherwise. */
+    public List<Boolean> httpSigningExports() {
+        return OptionalBlock.when(has("hasHttpSignatureMethods"));
     }
 
 

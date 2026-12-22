@@ -469,6 +469,17 @@ public final class PythonOperationView {
         return paged("hasHasMore");
     }
 
+    /** The clause that ends an offset or page list at the flag of the page, empty when the page has none. */
+    public String hasMoreClause() {
+        final Object pagination = decorators.get("pagination");
+        if (!hasMore() || !(pagination instanceof Map)) {
+            return "";
+        }
+        final Object property = ((Map<?, ?>) pagination).get("hasMorePropertyName");
+        return " or when its ``" + com.samskivert.mustache.Escapers.HTML.escape(java.util.Objects.toString(property, ""))
+                + "`` is false";
+    }
+
     public boolean noHasMore() {
         return !paged("hasHasMore");
     }

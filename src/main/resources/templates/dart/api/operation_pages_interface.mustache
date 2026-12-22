@@ -18,12 +18,12 @@
 {{#vendorExtensions.dartOp.when.pagingOffset}}
   /// The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is the offset of the first
   /// item, and each page after one is requested at the offset past the items it received. The list ends on an
-  /// empty page{{#vendorExtensions.dartOp.when.pagingHasHasMore}} or when its `{{vendorExtensions.op.pagination.hasMoreProperty}}` is false{{/vendorExtensions.dartOp.when.pagingHasHasMore}}.
+  /// empty page{{{vendorExtensions.dartOp.hasMoreClause}}}.
 {{/vendorExtensions.dartOp.when.pagingOffset}}
 {{#vendorExtensions.dartOp.when.pagingPage}}
   /// The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is the page number of the first
   /// request, and each page after one is requested with the next page number. The list ends on an empty
-  /// page{{#vendorExtensions.dartOp.when.pagingHasHasMore}} or when its `{{vendorExtensions.op.pagination.hasMoreProperty}}` is false{{/vendorExtensions.dartOp.when.pagingHasHasMore}}.
+  /// page{{{vendorExtensions.dartOp.hasMoreClause}}}.
 {{/vendorExtensions.dartOp.when.pagingPage}}
 {{#vendorExtensions.dartOp.when.pagingLink}}
   /// The page after each one is the `rel="next"` link of its `Link` header, followed only within

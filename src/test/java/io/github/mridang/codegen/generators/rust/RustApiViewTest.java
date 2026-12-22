@@ -118,15 +118,29 @@ class RustApiViewTest {
     void aVariantWithoutVariablesHasAFixedUrl() {
         final Map<?, ?> decided = variant(Map.of());
         assertEquals(YES, decided.get("fixed"));
-        assertEquals(YES, decided.get("undescribed"));
-        assertEquals(List.of(), decided.get("descriptions"));
     }
 
     @Test
     void aVariantIsDocumentedWithItsDescription() {
         final Map<?, ?> decided = variant(Map.of("hasDescription", true, "description", "Live"));
-        assertEquals(List.of("Live"), decided.get("descriptions"));
-        assertEquals(NO, decided.get("undescribed"));
+        assertEquals("Live", decided.get("docLine"));
+    }
+
+    @Test
+    void aVariantIsDocumentedWithItsDescriptionOrTheServerItBelongsTo() {
+        operations.put("serverTypeDefs", List.of(Map.of("serverTypeName", "PetServer", "variants", List.of(Map.of()))));
+        assertEquals("Server variant for PetServer.", docLine());
+        operations.put(
+                "serverTypeDefs",
+                List.of(Map.of(
+                        "serverTypeName", "PetServer",
+                        "variants", List.of(Map.of("hasDescription", true, "description", "Live")))));
+        assertEquals("Live", docLine());
+    }
+
+    private @javax.annotation.Nullable Object docLine() {
+        return ((Map<?, ?>) ((List<?>) java.util.Objects.requireNonNull(view.serverTypes().get(0).get("variants")))
+                .get(0)).get("docLine");
     }
 
     @Test

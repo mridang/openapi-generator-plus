@@ -1,4 +1,7 @@
-{{{fileOptIn}}}package {{package}}
+{{#fileOptIns}}
+@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)
+{{/fileOptIns}}
+package {{package}}
 
 {{#modelImports}}
 import {{modelPackage}}.{{{.}}}

@@ -43,11 +43,6 @@ public final class GoModelView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(this);
     }
 
-    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
-    }
-
     /** One item when the model is a tuple written as a struct. */
     public boolean structTuples() {
         return decided.positional() && !isSet(decided.genericArity());
@@ -426,11 +421,6 @@ public final class GoModelView {
         /** The flags of this view and the shared views it reads, by name, printed when they are set. */
         public java.util.Map<String, List<Boolean>> when() {
             return io.github.mridang.codegen.generators.DecidedFlags.when(this);
-        }
-
-        /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
-        public java.util.Map<String, List<Boolean>> unless() {
-            return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
         }
 
         /** One item when the field may be left unset. */

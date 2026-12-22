@@ -144,6 +144,18 @@ public final class SwiftFieldView {
         return when(field.tupleArity() == null);
     }
 
+    /** The comparison of the property of two models: the tuple comparison when it holds a tuple, else {@code ==}. */
+    public String equality() {
+        return equality(field.name(), field.tupleArity());
+    }
+
+    static String equality(final String name, @javax.annotation.Nullable final Integer arity) {
+        final String escaped = com.samskivert.mustache.Escapers.HTML.escape(name);
+        return arity == null
+                ? "lhs." + escaped + " == rhs." + escaped
+                : "ObjectSerializer.sameTuple" + arity + "(lhs." + escaped + ", rhs." + escaped + ")";
+    }
+
     /** The member access of each element of the tuple the property holds, such as {@code .0}. */
     public List<String> tupleSlots() {
         return memberAccess(field.tupleSlots());

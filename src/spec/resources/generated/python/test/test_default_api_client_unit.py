@@ -4154,6 +4154,16 @@ class TestClientLevelCancellation:
             listener.close()
         assert len(accepted) == 1
 
+    @pytest.mark.bhv("cancellationtoken001")
+    def test_a_listener_added_to_a_cancelled_token_runs_outside_its_lock(self) -> None:
+        from petstore_client.cancellation_token import CancellationToken
+
+        token = CancellationToken()
+        token.cancel()
+        held: list[bool] = []
+        token.on_cancel(lambda: held.append(token._lock.locked()))
+        assert held == [False]
+
 
 def _streaming_client(**options: Any) -> DefaultApiClient:
     builder = TransportOptions.builder()

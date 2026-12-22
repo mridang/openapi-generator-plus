@@ -32,11 +32,11 @@ class BetterRustCodegenTest {
   void theOptionsModuleIsDeclaredOnlyInAnApiFolderThatHasOptions(@TempDir final Path tempDir) throws IOException {
     final Path api = Files.createDirectories(tempDir.resolve("api"));
     final Path models = Files.createDirectories(tempDir.resolve("models"));
-    assertEquals("", BetterRustCodegen.optionsModuleDeclaration(api));
+    assertEquals(List.of(), BetterRustCodegen.optionsModuleDeclarations(api));
     Files.createDirectories(api.resolve("options"));
     Files.createDirectories(models.resolve("options"));
-    assertEquals("pub mod options;\n", BetterRustCodegen.optionsModuleDeclaration(api));
-    assertEquals("", BetterRustCodegen.optionsModuleDeclaration(models));
+    assertEquals(List.of(true), BetterRustCodegen.optionsModuleDeclarations(api));
+    assertEquals(List.of(), BetterRustCodegen.optionsModuleDeclarations(models));
   }
 
   private final BetterRustCodegen codegen = new BetterRustCodegen();

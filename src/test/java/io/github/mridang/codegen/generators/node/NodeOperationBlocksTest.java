@@ -100,14 +100,13 @@ class NodeOperationBlocksTest {
 
     @Test
     void theDeprecationMarksFollowTheFlags() {
-        assertEquals("  /** @deprecated This operation is deprecated. */\n  ", NodeOperationBlocks.deprecationLine(true));
-        assertEquals("  ", NodeOperationBlocks.deprecationLine(false));
         assertEquals(" (deprecated)", NodeOperationBlocks.deprecatedNote(true));
         assertEquals("", NodeOperationBlocks.deprecatedNote(false));
         final CodegenOperation op = new CodegenOperation();
         op.isDeprecated = true;
-        assertEquals("  /** @deprecated This operation is deprecated. */\n  ",
-                view(op, Map.of()).get("deprecationLine"));
+        assertEquals(List.of(true), view(op, Map.of()).get("deprecatedBlocks"));
+        op.isDeprecated = false;
+        assertEquals(List.of(), view(op, Map.of()).get("deprecatedBlocks"));
     }
 
     @Test
@@ -146,6 +145,16 @@ class NodeOperationBlocksTest {
         assertEquals(" or when its `more` is false", view.get("hasMoreClause"));
         assertEquals("(page) => page.more,", view.get("hasMoreArgument"));
         assertEquals(YES, view.get("singleRequestBlocks"));
+    }
+
+    @Test
+    void thePropertyNamesOfAPaginatorAreEscapedLikeAVariable() {
+        final Map<String, Object> view = view(new CodegenOperation(), Map.of("pagination", Map.of(
+                "isOffset", true, "hasHasMore", true, "hasMorePropertyName", "a&b",
+                "itemsPropertyName", "<x>")));
+        assertEquals(" or when its `a&amp;b` is false", view.get("hasMoreClause"));
+        assertEquals("(page) => page.a&amp;b,", view.get("hasMoreArgument"));
+        assertEquals("(page) => page.&lt;x&gt;,", view.get("itemsArgument"));
     }
 
     @Test

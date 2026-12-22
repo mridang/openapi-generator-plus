@@ -802,7 +802,6 @@ public final class JavaOperationView {
             return switch (name) {
                 case "paramName" -> parameter.paramName;
                 case "vendorExtensions" -> parameter.vendorExtensions;
-                case "deprecatedMarks" -> OptionalBlock.when(parameter.isDeprecated);
                 case "deprecatedNote" -> parameter.isDeprecated ? " (deprecated)" : "";
                 default -> null;
             };

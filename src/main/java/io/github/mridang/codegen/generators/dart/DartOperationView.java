@@ -42,6 +42,17 @@ public final class DartOperationView {
         return (DecidedOperationView) Objects.requireNonNull(op.vendorExtensions.get("decided"));
     }
 
+    /** The clause that ends an offset or page list at the flag of the page, empty when the page has none. */
+    public String hasMoreClause() {
+        if (!OptionalBlock.isSet(decided().pagingHasHasMore())) {
+            return "";
+        }
+        final Object pagination = deco().get("pagination");
+        final Object property = pagination instanceof Map ? ((Map<?, ?>) pagination).get("hasMoreProperty") : null;
+        return " or when its `" + com.samskivert.mustache.Escapers.HTML.escape(Objects.toString(property, ""))
+                + "` is false";
+    }
+
     private Map<?, ?> deco() {
         final Object deco = op.vendorExtensions.get("op");
         return deco instanceof Map ? (Map<?, ?>) deco : Map.of();

@@ -483,9 +483,9 @@ public final class SwiftOperationView {
         return bodyItems() ? "{ $0 }" : "{ $0." + propertyItems().getFirst() + " }";
     }
 
-    /** The raw body argument, with its line, when the body is sent as raw bytes; nothing otherwise. */
-    public String rawBodyArgument() {
-        return rawBodiesFlag() ? ",\n            rawBody: true" : "";
+    /** One item when the body is sent as raw bytes, so the call names the raw body argument; none otherwise. */
+    public List<Boolean> rawBodies() {
+        return OptionalBlock.when(rawBodiesFlag());
     }
 
     /** The raw query argument: the query of a page request when the request goes to a page, then the options' raw query. */
@@ -756,6 +756,17 @@ public final class SwiftOperationView {
     /** One item when a page says whether there are more. */
     public boolean hasMores() {
         return pagedAs("hasHasMore");
+    }
+
+    /** The clause that ends an offset or page list at the flag of the page, empty when the page has none. */
+    public String hasMoreClause() {
+        if (!hasMores()) {
+            return "";
+        }
+        final Object pagination = decorators.get("pagination");
+        final Object property = pagination instanceof Map ? ((Map<?, ?>) pagination).get("hasMorePropertyName") : null;
+        return " or when its `" + com.samskivert.mustache.Escapers.HTML.escape(Objects.toString(property, ""))
+                + "` is false";
     }
 
     /** One item when the page is the list of items itself. */

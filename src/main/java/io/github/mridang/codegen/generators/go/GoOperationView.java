@@ -356,9 +356,12 @@ public final class GoOperationView {
                 : List.of(Objects.toString(decisions().get("effectiveConsumes"), ""));
     }
 
-    /** One item when the operation has no summary to describe its paging method with. */
-    public boolean unsummarised() {
-        return text(op.summary) == null;
+    /** The sentence that describes the paging method: the summary of the operation, or what the method does. */
+    public String pageSummary() {
+        final String summary = text(op.summary);
+        return summary != null ? summary
+                : "lists " + com.samskivert.mustache.Escapers.HTML.escape(Objects.toString(op.operationId, ""))
+                        + " one page at a time";
     }
 
     /** One item when the operation only streams. */

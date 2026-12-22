@@ -19,7 +19,10 @@ pub enum {{typeName}} {
 {{#undocumented}}
     /// Represents the value {{{literal}}}.
 {{/undocumented}}
-    {{{defaultAttribute}}}{{name}} = {{{literal}}},
+{{#defaultAttributes}}
+    #[default]
+{{/defaultAttributes}}
+    {{name}} = {{{literal}}},
 {{/members}}
 }
 

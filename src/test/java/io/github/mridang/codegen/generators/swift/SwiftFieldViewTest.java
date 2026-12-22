@@ -36,6 +36,12 @@ class SwiftFieldViewTest {
     }
 
     @Test
+    void aTupleIsComparedByItsArityAndAnyOtherPropertyByEquality() {
+        assertEquals("ObjectSerializer.sameTuple3(lhs.pair, rhs.pair)", SwiftFieldView.equality("pair", 3));
+        assertEquals("lhs.name == rhs.name", SwiftFieldView.equality("name", null));
+    }
+
+    @Test
     void everyChoiceIsReadByATemplateTheWayItsTypeSays() throws IOException {
         final String templates = templates();
         int choices = 0;
