@@ -3,7 +3,6 @@ package io.github.mridang.codegen.generators.auth;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
@@ -75,8 +74,16 @@ public record AuthenticatorCall(String schemes, String requirements, String scop
         return String.join(", ", ids);
     }
 
-    private static String fill(final String pattern, final Object... values) {
-        return String.format(Locale.ROOT, pattern, values);
+    /** The pattern with each {@code %s} replaced by the next value, whose own text is never read as a pattern. */
+    private static String fill(final String pattern, final String... values) {
+        final StringBuilder out = new StringBuilder();
+        int from = 0;
+        for (final String value : values) {
+            final int at = pattern.indexOf("%s", from);
+            out.append(pattern, from, at).append(value);
+            from = at + 2;
+        }
+        return out.append(pattern.substring(from)).toString();
     }
 
     private static List<?> list(@Nullable final Object value) {

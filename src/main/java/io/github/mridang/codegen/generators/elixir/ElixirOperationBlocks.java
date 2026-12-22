@@ -23,7 +23,7 @@ import org.openapitools.codegen.CodegenParameter;
 public final class ElixirOperationBlocks {
 
     private static final AuthenticatorCall AUTHENTICATOR = new AuthenticatorCall("scheme_auth(api, [%s]%s)",
-            "requirement_auth(api, [%s]%s)", ", %%{ %s }", "%s => [%s]", ElixirModelDescriptor.DESCRIPTOR::stringLiteral, "\"");
+            "requirement_auth(api, [%s]%s)", ", %{ %s }", "%s => [%s]", ElixirModelDescriptor.DESCRIPTOR::stringLiteral, "\"");
 
     /** The keys a stream operation takes on top of the per-call settings, as the signature lists them. */
     private static final String SSE_KEYS = ", :max_reconnects, :reconnect_delay, :last_event_id";

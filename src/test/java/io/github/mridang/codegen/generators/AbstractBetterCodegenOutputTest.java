@@ -180,8 +180,10 @@ class AbstractBetterCodegenOutputTest {
       ClientGenerator.generateClient(language.name + "-plus", props, out, spec.toString());
       String source = sources(out, language.name.equals("ruby") ? ".rb" : language.extension);
       for (String text : texts) {
-        if (!source.contains(literal(language.name, text))) {
-          missing.add(language.name + " " + literal(language.name, text));
+        // Ruby lists the API key headers as words, which hold every character but a space and a bracket.
+        String printed = language.name.equals("ruby") && text.startsWith("x-k") ? "%w[" + text + "]" : literal(language.name, text);
+        if (!source.contains(printed)) {
+          missing.add(language.name + " " + printed);
         }
         String raw = quote(language.name) + text + quote(language.name);
         if (!raw.equals(literal(language.name, text)) && source.contains(raw)) {
