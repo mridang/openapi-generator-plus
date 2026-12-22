@@ -54,6 +54,10 @@ public final class OAuth2TokenManager: @unchecked Sendable {
   /// In-flight refresh task, if any. While non-nil, concurrent callers await
   /// its result instead of starting another refresh.
   private var inflightRefresh: _Concurrency.Task<String, Error>?
+  /// Ends when the exchange that is running has ended, if one is. An exchange
+  /// and a refresh never run together: the later one waits for this or for
+  /// ``inflightRefresh``.
+  private var inflightExchange: _Concurrency.Task<String, Error>?
 
   /// Creates a new token manager.
   ///
@@ -140,48 +144,58 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     enum FastPath {
       case cached(String)
       case existing(_Concurrency.Task<String, Error>)
+      case exchanging(_Concurrency.Task<String, Error>)
       case start(_Concurrency.Task<String, Error>)
     }
-    let outcome: FastPath = lock.withLock {
-      /* A nil tokenExpiry means the token response carried no expires_in,
-       * so the token is cached indefinitely (valid until explicitly
-       * invalidated) -- matching the other SDKs. Only when an expiry is
-       * known do we refetch once it lapses; the safety margin was
-       * already taken off when the expiry was stored. */
-      if !accessToken.isEmpty {
-        if let expiry = tokenExpiry {
-          if clock.uptime().timeInterval < expiry {
+    while true {
+      let outcome: FastPath = lock.withLock {
+        /* A nil tokenExpiry means the token response carried no expires_in,
+         * so the token is cached indefinitely (valid until explicitly
+         * invalidated) -- matching the other SDKs. Only when an expiry is
+         * known do we refetch once it lapses; the safety margin was
+         * already taken off when the expiry was stored. */
+        if !accessToken.isEmpty {
+          if let expiry = tokenExpiry {
+            if clock.uptime().timeInterval < expiry {
+              return .cached(accessToken)
+            }
+          } else {
             return .cached(accessToken)
           }
-        } else {
-          return .cached(accessToken)
         }
+        if let existing = inflightRefresh {
+          return .existing(existing)
+        }
+        if let exchange = inflightExchange {
+          return .exchanging(exchange)
+        }
+        let currentRefreshToken = _refreshToken
+        let task = _Concurrency.Task<String, Error> { [self] in
+          try await performRefresh(
+            tokenURL: tokenURL,
+            refreshURL: refreshURL ?? tokenURL,
+            params: params,
+            extraHeaders: extraHeaders,
+            currentRefreshToken: currentRefreshToken
+          )
+        }
+        inflightRefresh = task
+        return .start(task)
       }
-      if let existing = inflightRefresh {
-        return .existing(existing)
-      }
-      let currentRefreshToken = _refreshToken
-      let task = _Concurrency.Task<String, Error> { [self] in
-        try await performRefresh(
-          tokenURL: tokenURL,
-          refreshURL: refreshURL ?? tokenURL,
-          params: params,
-          extraHeaders: extraHeaders,
-          currentRefreshToken: currentRefreshToken
-        )
-      }
-      inflightRefresh = task
-      return .start(task)
-    }
 
-    /* performRefresh always clears inflightRefresh via defer, so we don't
-     * need to clear it here -- doing so could accidentally clear a newer
-     * refresh task that started after ours completed. */
-    switch outcome {
-    case .cached(let token):
-      return token
-    case .existing(let task), .start(let task):
-      return try await Self.wait(for: task)
+      /* performRefresh always clears inflightRefresh via defer, so we don't
+       * need to clear it here -- doing so could accidentally clear a newer
+       * refresh task that started after ours completed. */
+      switch outcome {
+      case .cached(let token):
+        return token
+      case .existing(let task), .start(let task):
+        return try await Self.wait(for: task)
+      case .exchanging(let exchange):
+        /* Whatever became of the exchange, its caller is told; this call
+         * looks again at the session it left. */
+        _ = try await Self.wait(for: exchange)
+      }
     }
   }
 
@@ -312,6 +326,9 @@ public final class OAuth2TokenManager: @unchecked Sendable {
   /// kept unchanged and the error is rethrown, so a mistyped authorization
   /// code does not log the user out.
   ///
+  /// An exchange waits for a refresh or another exchange that is running, so
+  /// tokens of the session it replaces never land on top of the new one.
+  ///
   /// `idTokenCheck`, when given, receives the response's `id_token` (nil when
   /// it carried none, an empty string when it was not a JSON string) before
   /// the session is replaced; when it throws, the previous session is kept
@@ -323,6 +340,17 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     idTokenCheck: ((String?) throws -> Void)? = nil
   ) async throws {
     try requireRunning()
+    let (ended, end) = AsyncStream<Void>.makeStream()
+    let exchange = _Concurrency.Task<String, Error> {
+      for await _ in ended {}
+      return ""
+    }
+    defer { end.finish() }
+    while let running = beginExchange(exchange) {
+      _ = try? await Self.wait(for: running)
+      try _Concurrency.Task.checkCancellation()
+    }
+    defer { lock.withLock { inflightExchange = nil } }
     let result = try await requestToken(
       tokenURL: tokenURL, params: params, extraHeaders: extraHeaders)
     try idTokenCheck?(result.idToken)
@@ -333,6 +361,20 @@ public final class OAuth2TokenManager: @unchecked Sendable {
         result.hasExpiresIn
         ? Self.expiry(for: result.expiresIn, now: clock.uptime().timeInterval) : nil
       self._exchanged = true
+    }
+  }
+
+  /// Registers `exchange` as the one that is running and returns nil, or
+  /// returns the token request that has to end first.
+  private func beginExchange(_ exchange: _Concurrency.Task<String, Error>) -> _Concurrency.Task<
+    String, Error
+  >? {
+    lock.withLock {
+      if let running = inflightRefresh ?? inflightExchange {
+        return running
+      }
+      inflightExchange = exchange
+      return nil
     }
   }
 

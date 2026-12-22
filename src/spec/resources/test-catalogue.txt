@@ -2054,6 +2054,7 @@ langswift083 | A per-call max retries replaces the transport limit
 langswift084 | EncodeCookieValue keeps only the unreserved set literal
 langswift085 | An ipv4 or ipv6 address parameter is written as its text unchanged
 langswift092 | A header is sensitive when its name is on the list or contains key, token or secret, and Accept, User-Agent and X-Request-ID are not
+langswift093 | A call that waited for a failed exchange asks for a token of its own instead of failing with the exchange
 langkotlin001 | The generated scheme wrapper reads each of its credentials from its own environment variable
 langkotlin002 | A generated scheme wrapper with no credential of its own falls back to the authenticator it was built with
 langkotlin003 | An API key containing a line break or a NUL character is refused when the authenticator is built
@@ -2188,6 +2189,8 @@ langdart083 | a byte-valued union decoded from identical wire JSON compares equa
 langdart084 | an array-valued union decoded from identical wire JSON compares equal to its twin
 langdart085 | two unions with differing byte values compare unequal
 langdart086 | a deflate content coding over a body that is not deflate data surfaces as an API error, not a crash
+langdart087 | A call made during an exchange waits for it, and is served by the kept session when the exchange fails
+langdart088 | Two exchanges at the same time run one after the other, and the failure of the second keeps the session of the first
 langphp001 | An object without a string form is stringified through its fallback rather than failing.
 langphp002 | A forward slash in a serialized string is written without escaping.
 langphp003 | A string leaf inside a container keeps its text and is never parsed as JSON again.
