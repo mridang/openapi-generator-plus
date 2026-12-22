@@ -159,4 +159,24 @@ class BenchmarkRunnerTest {
       }
     }
   }
+
+  @Test
+  @ResourceLock(Resources.SYSTEM_PROPERTIES)
+  void theTitleSharesTheParseWithTheRawReader(@TempDir Path dir) throws IOException {
+    final Path spec = Files.writeString(dir.resolve("spec.yaml"),
+        "openapi: 3.1.0\ninfo:\n  title: Shared API\n  version: '1'\npaths: {}\n",
+        StandardCharsets.UTF_8);
+    assertEquals("Shared API", BenchmarkRunner.title(spec.toString()));
+    assertEquals("Shared API", java.util.Objects.requireNonNull(RawSpecReader.read(spec.toString())).get("info").get("title").asText());
+    assertEquals(1, io.github.mridang.codegen.SpecDocuments.treeParses(spec));
+  }
+
+  @Test
+  @ResourceLock(Resources.SYSTEM_PROPERTIES)
+  void aTitleThatIsNotTextIsReadByTheParser(@TempDir Path dir) throws IOException {
+    final Path spec = Files.writeString(dir.resolve("spec.yaml"),
+        "openapi: 3.1.0\ninfo:\n  title: 123\n  version: '1'\npaths: {}\n",
+        StandardCharsets.UTF_8);
+    assertEquals("123", BenchmarkRunner.title(spec.toString()));
+  }
 }

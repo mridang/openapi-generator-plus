@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import io.github.mridang.codegen.SpecDocuments;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.parser.OpenAPIParser;
 import java.util.HashMap;
@@ -84,6 +86,13 @@ public final class BenchmarkRunner {
     // The title is read before any generator class loads, so the YAML limit the generator raises
     // is not in force yet: a spec over 3 MB (Asana) would fail here first.
     AbstractBetterCodegen.raiseYamlCodePointLimit();
+    // A local document is read once for the whole run (SpecDocuments), and the generator reads the
+    // same tree later, so the title comes from it and the document is not parsed again here. A
+    // document that does not parse falls through to the parser, which names the reason.
+    JsonNode raw = SpecDocuments.tree(Path.of(specPath));
+    if (raw != null && raw.path("info").path("title").isTextual()) {
+      return raw.get("info").get("title").asText();
+    }
     // OpenAPIParser tries every registered parser extension, so an OpenAPI 3.2 document is read
     // by OpenApi32ParserExtension exactly as the generator reads it; OpenAPIV3Parser alone is not.
     SwaggerParseResult result =

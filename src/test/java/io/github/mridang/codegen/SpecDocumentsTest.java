@@ -1,0 +1,78 @@
+package io.github.mridang.codegen;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Covers the shared bytes and tree of a specification file. */
+class SpecDocumentsTest {
+
+    private static Path write(final Path dir, final String text) throws IOException {
+        final Path file = dir.resolve("openapi.yaml");
+        Files.writeString(file, text, StandardCharsets.UTF_8);
+        return file;
+    }
+
+    @Test
+    @DisplayName("the bytes and the tree of an unchanged file are read and parsed once")
+    void readsAnUnchangedFileOnce(@TempDir final Path dir) throws IOException {
+        final Path file = write(dir, "openapi: 3.1.0\n");
+        assertSame(SpecDocuments.bytes(file), SpecDocuments.bytes(file));
+        assertSame(SpecDocuments.tree(file), SpecDocuments.tree(file));
+        assertEquals(1, SpecDocuments.treeParses(file));
+    }
+
+    @Test
+    @DisplayName("an edited file is read and parsed again")
+    void readsAnEditedFileAgain(@TempDir final Path dir) throws IOException {
+        final Path file = write(dir, "openapi: 3.1.0\n");
+        final JsonNode first = SpecDocuments.tree(file);
+        write(dir, "openapi: 3.1.1\nx: 1\n");
+        final JsonNode second = SpecDocuments.tree(file);
+        assertNotSame(first, second);
+        assertEquals("3.1.1", java.util.Objects.requireNonNull(second).get("openapi").asText());
+        assertEquals(2, SpecDocuments.treeParses(file));
+    }
+
+    @Test
+    @DisplayName("a tree a reader parsed is kept, so the file is not parsed again")
+    void keepsAnOfferedTree(@TempDir final Path dir) throws IOException {
+        final Path file = write(dir, "openapi: 3.2.0\n");
+        final JsonNode offered = JsonNodeFactory.instance.objectNode().put("openapi", "3.2.0");
+        SpecDocuments.offer(file, offered);
+        assertSame(offered, SpecDocuments.tree(file));
+        assertEquals(0, SpecDocuments.treeParses(file));
+    }
+
+    @Test
+    @DisplayName("a tree is not kept for a file that starts with a byte order mark")
+    void doesNotKeepAnOfferedTreeForABomFile(@TempDir final Path dir) throws IOException {
+        final Path file = dir.resolve("openapi.yaml");
+        Files.write(file, new byte[] {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF, 'a', ':', ' ', '1', '\n'});
+        final JsonNode offered = JsonNodeFactory.instance.objectNode().put("offered", true);
+        SpecDocuments.offer(file, offered);
+        assertNotSame(offered, SpecDocuments.tree(file));
+        assertEquals(1, SpecDocuments.treeParses(file));
+    }
+
+    @Test
+    @DisplayName("a missing file or a file that is not a document gives no tree")
+    void givesNoTreeForAnUnreadableFile(@TempDir final Path dir) throws IOException {
+        assertNull(SpecDocuments.tree(dir.resolve("missing.yaml")));
+        assertNull(SpecDocuments.tree(write(dir, "openapi: [unclosed\n")));
+        assertArrayEquals("openapi: [unclosed\n".getBytes(StandardCharsets.UTF_8),
+                SpecDocuments.bytes(dir.resolve("openapi.yaml")));
+    }
+}
