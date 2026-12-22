@@ -77,6 +77,7 @@ import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.net.URI;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.Locale;
@@ -85,6 +86,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.EnumSet;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.apache.commons.text.StringEscapeUtils;
@@ -116,6 +118,7 @@ import org.openapitools.codegen.meta.features.SchemaSupportFeature;
 import org.openapitools.codegen.meta.features.SecurityFeature;
 import org.openapitools.codegen.meta.features.WireFormatFeature;
 import org.openapitools.codegen.utils.ModelUtils;
+import org.openapitools.codegen.utils.URLPathUtils;
 
 import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -126,6 +129,9 @@ import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.files.DecidedClient;
 import io.github.mridang.codegen.generators.files.DecidedViews;
+import io.github.mridang.codegen.generators.files.BlankLines;
+import io.github.mridang.codegen.generators.files.PendingFiles;
+import io.github.mridang.codegen.generators.files.SharedData;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
 import io.github.mridang.codegen.generators.operation.DecidedPagination;
@@ -378,6 +384,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             justification = "The descriptor hook returns constant data and the constructor cannot be finalised early")
     protected AbstractBetterCodegen() {
         super();
+        additionalProperties = new SharedData(additionalProperties);
         typeMapping.clear();
         importMapping.clear();
         hideGenerationTimestamp = true;
@@ -804,7 +811,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 if (!author.trim().isEmpty()) {
                     final String name = author.trim();
                     authorsList.add(Map.of(
-                            "name", escapeAuthors ? name.replace("\\", "\\\\").replace("\"", "\\\"") : name));
+                            "name", escapeAuthors ? jsonStringBody(name) : name));
                 }
             }
         }
@@ -1117,8 +1124,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             objs.put("exampleOperationApi", exampleApi);
             objs.put("exampleOperationGroup", exampleGroup);
         }
+        objs.put("basePathLiteral", stringLiteralBody(rawBasePath(objs)));
+        ProjectMetadata.putTexts(objs, openAPI == null || openAPI.getInfo() == null ? null : openAPI.getInfo().getTitle(),
+                this::stringLiteralBody, AbstractBetterCodegen::jsonStringBody);
         objs.put("decided", clientView(objs));
         return super.postProcessSupportingFileData(objs);
+    }
+
+    /**
+     * The default base URL as the document has it. The generator core stores an absolute URL already
+     * escaped by {@code escapeText}, so it is read from the document again and not escaped twice.
+     */
+    private String rawBasePath(Map<String, Object> objs) {
+        final String stored = Objects.toString(objs.get("basePath"), "");
+        if (openAPI == null || openAPI.getServers() == null || URLPathUtils.isRelativeUrl(openAPI.getServers())) {
+            return stored;
+        }
+        final String host = URLPathUtils.getHost(openAPI, serverVariableOverrides());
+        return host.endsWith("/") ? host.substring(0, host.length() - 1) : host;
     }
 
     /**
@@ -1318,6 +1341,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // in sync so any template renders the right header literal.
             entry.put("lowerName", lowered);
             entry.put("nameLower", lowered);
+            entry.put("nameLiteral", stringLiteralBody(name));
+            entry.put("nameLowerLiteral", stringLiteralBody(lowered));
             apiKeyHeaderNamesList.add(entry);
         }
         additionalProperties.put("apiKeyHeaderNames", apiKeyHeaderNamesList);
@@ -1365,6 +1390,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Map<String, Object> serverMap = new HashMap<>();
             serverMap.put("serverIndex", String.valueOf(i));
             serverMap.put("serverUrl", Optional.ofNullable(server.getUrl()).orElse(""));
+            serverMap.put("serverUrlLiteral", stringLiteralBody(Optional.ofNullable(server.getUrl()).orElse("")));
             serverMap.put("serverDescription", server.getDescription());
             serverMap.put("serverDescriptionDoc",
                     server.getDescription() == null ? null : docProseText(server.getDescription()));
@@ -1391,7 +1417,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     final ServerVariable sv = varEntry.getValue();
                     final Map<String, Object> varMap = new HashMap<>();
                     varMap.put("varName", varEntry.getKey());
+                    varMap.put("varNameLiteral", stringLiteralBody(varEntry.getKey()));
                     varMap.put("varDefault", sv.getDefault());
+                    varMap.put("varDefaultLiteral", stringLiteralBody(sv.getDefault()));
                     varMap.put("varDescription", sv.getDescription());
                     Optional.ofNullable(sv.getEnum())
                             .filter(e -> !e.isEmpty())
@@ -1823,8 +1851,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             schemePascalStems.put(stem, spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
             final String filename = toAuthFilename(stem);
             final String filePath = Path.of(outputFolder, dir, filename).toString();
-            writeFile(filePath, code);
-            postProcessFile(Path.of(filePath).toFile(), "source");
+            writeCleanFile(filePath, code);
             // This per-scheme authenticator is written through the codegen's own writeFile
             // and so never enters upstream's manifest list. Record it for postProcess() to add
             // to FILES, otherwise a manifest-driven prune deletes it as an orphan.
@@ -1876,8 +1903,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String companionPath = lastDot >= 0
                 ? writtenPath.substring(0, lastDot) + ts.getSignatureFileExtension()
                 : writtenPath + ts.getSignatureFileExtension();
-        writeFile(companionPath, renderOptionsTemplate(template, ctx));
-        postProcessFile(Path.of(companionPath).toFile(), "source");
+        writeCleanFile(companionPath, renderOptionsTemplate(template, ctx));
     }
 
     /**
@@ -3605,19 +3631,43 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /**
      * Renders text as a double-quoted JSON or TOML basic string: backslash,
-     * quote and CR/LF/TAB escaped, whatever the SDK language.
+     * quote and control characters escaped, whatever the SDK language.
      *
      * @param text the raw text
      * @return the quoted literal
      */
     protected static String toDoubleQuotedLiteral(String text) {
-        return "\""
-                + text.replace("\\", "\\\\")
-                        .replace("\"", "\\\"")
-                        .replace("\r", "\\r")
-                        .replace("\n", "\\n")
-                        .replace("\t", "\\t")
-                + "\"";
+        return "\"" + jsonStringBody(text) + "\"";
+    }
+
+    /**
+     * Escapes text for the inside of a JSON or TOML basic string. This is the rule of the manifest
+     * format; the literals of the SDK language are escaped by {@link ModelDescriptor#stringBody(String)}.
+     *
+     * @param text the raw text
+     * @return the text without the quotes around it
+     */
+    protected static String jsonStringBody(String text) {
+        final StringBuilder out = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            final char c = text.charAt(i);
+            if (c == '\\') {
+                out.append("\\\\");
+            } else if (c == '"') {
+                out.append("\\\"");
+            } else if (c == '\n') {
+                out.append("\\n");
+            } else if (c == '\r') {
+                out.append("\\r");
+            } else if (c == '\t') {
+                out.append("\\t");
+            } else if (c < 0x20) {
+                out.append(String.format(Locale.ROOT, "\\u%04x", (int) c));
+            } else {
+                out.append(c);
+            }
+        }
+        return out.toString();
     }
 
     /**
@@ -4083,7 +4133,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /** The class name of each schema name as {@link #toModelName} answers it; cleared when the numbering is reassigned. */
-    private final Map<String, String> modelNameMemo = new HashMap<>();
+    private final Map<String, String> modelNameMemo = new ConcurrentHashMap<>();
 
     /**
      * The class name of each schema key of the document, made unique without regard to case. Two
@@ -4185,8 +4235,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (int i = 0; i < keys.size(); i++) {
             // The decided tree numbers an inline model before a component of the same name, so the name it
             // gives a component is the one every reference prints; the class is declared under that name too.
-            final DecidedModel decided = shared == null ? null : shared.models().get(ModelId.of(keys.get(i)));
-            assigned.put(keys.get(i), decided != null ? decided.typeName() : names.get(i));
+            final String decided = shared == null ? null : shared.typeName(ModelId.of(keys.get(i)));
+            assigned.put(keys.get(i), decided != null ? decided : names.get(i));
         }
         uniqueModelNames = Map.copyOf(assigned);
         modelNameMemo.clear();
@@ -4235,7 +4285,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /** The class name of each schema name before numbering, kept because the name is asked for per model. */
-    private final Map<String, String> baseModelNames = new HashMap<>();
+    private final Map<String, String> baseModelNames = new ConcurrentHashMap<>();
 
     /**
      * Converts a property name to a language-appropriate
@@ -4287,12 +4337,32 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * fresh each time.
      */
     private void forgetCachedProperties() {
+        final java.lang.reflect.Field cache = propertyCacheField();
+        if (cache == null) {
+            return;
+        }
         try {
-            final java.lang.reflect.Field cache = DefaultCodegen.class.getDeclaredField("schemaCodegenPropertyCache");
-            cache.setAccessible(true);
             ((Map<?, ?>) cache.get(this)).clear();
         } catch (ReflectiveOperationException | RuntimeException e) {
             // A parent class without the cache needs no clearing.
+        }
+    }
+
+    /** The cache field of the parent class, looked up once per JVM because it is read for every property. */
+    @Nullable private static final java.lang.reflect.Field PROPERTY_CACHE_FIELD = findPropertyCacheField();
+
+    /** The field the parent class keeps its built properties in, or null when it has none. */
+    @Nullable static java.lang.reflect.Field propertyCacheField() {
+        return PROPERTY_CACHE_FIELD;
+    }
+
+    @Nullable private static java.lang.reflect.Field findPropertyCacheField() {
+        try {
+            final java.lang.reflect.Field cache = DefaultCodegen.class.getDeclaredField("schemaCodegenPropertyCache");
+            cache.setAccessible(true);
+            return cache;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
         }
     }
 
@@ -4915,7 +4985,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 final String text =
                         suppliedEnumText(vendorExtensions.get(descriptionKey), entry);
                 if (text != null) {
-                    entry.put("enumDescription", StringEscapeUtils.unescapeHtml4(text));
+                    entry.put("enumDescription", SpecProse.unescape(text));
                 }
             }
         }
@@ -5382,7 +5452,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /** Escapes the text for the inside of a string literal written with the language's own quote. */
-    protected final String stringLiteralBody(String text) {
+    protected final String stringLiteralBody(@Nullable String text) {
         return modelDescriptor().stringBody(text);
     }
 
@@ -6042,8 +6112,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             final Map<String, Object> context = new HashMap<>(schema);
             decorateErrorSchemaContext(context);
-            writeFile(path, renderOptionsTemplate(template, context));
-            postProcessFile(Path.of(path).toFile(), "source");
+            writeCleanFile(path, renderOptionsTemplate(template, context));
         }
     }
 
@@ -6068,11 +6137,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private void populateResponseHeaders(CodegenOperation op, Map<String, Object> d, String typeStem) {
         final DecidedResponseHeaders headers =
                 DecidedResponseHeaders.of(additionalProperties, op, typeStem, responseHeaderDialect())
-                        .withDocBlock(this::docBlockText);
+                        .withDocBlock(this::docBlockText)
+                        .withLiteralSpelling(this::stringLiteralBody);
         final List<DecidedResponseHeaders> all = new ArrayList<>();
         all.add(headers);
         all.addAll(DecidedResponseHeaders.ofErrors(additionalProperties, op, typeStem, responseHeaderDialect()).stream()
-                .map(error -> error.withDocBlock(this::docBlockText))
+                .map(error -> error.withDocBlock(this::docBlockText).withLiteralSpelling(this::stringLiteralBody))
                 .collect(Collectors.toList()));
         decidedResponseHeaders.put(op, all);
         d.put("hasResponseHeaders", headers.present());
@@ -6093,8 +6163,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 context.put("className", headers.className());
                 context.put("operationId", op.operationId);
                 responseHeadersFiles(op, headers, context).forEach((template, path) -> {
-                    writeFile(path, renderOptionsTemplate(template, context));
-                    postProcessFile(Path.of(path).toFile(), "source");
+                    writeCleanFile(path, renderOptionsTemplate(template, context));
                 });
                 responseHeadersWritten(headers.className());
             }
@@ -6140,7 +6209,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         d.putAll(decidedErrors.add(op));
         final List<Map<String, Object>> schemas = decidedErrors.schemas();
-        additionalProperties.put("errorSchemas", schemas);
+        additionalProperties.put(ERROR_SCHEMAS, schemas);
         additionalProperties.put("hasErrorSchemas", !schemas.isEmpty());
     }
 
@@ -6303,6 +6372,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("requiredMultipartBody", body.requiredMultipart());
         // The missing-body error names the first required form field, not the Options object.
         d.put("firstRequiredFormParam", body.firstRequiredField());
+        d.put("firstRequiredFormParamLiteral", stringLiteralBody(body.firstRequiredField()));
 
         // F1062 — per-status success variants for multi-2xx operations.
         SuccessResponses.of(
@@ -6390,7 +6460,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         op.vendorExtensions.put("decided", new DecidedOperationView(op, d::get)
                 .withSignatureType(this::signatureTypeSpelling)
                 .withDocSpelling(this::docProseText, this::docBlockText)
-                .withCodeSpelling(this::urlTemplateText));
+                .withLiteralSpelling(this::stringLiteralBody));
         attachDocViews(op);
     }
 
@@ -6472,16 +6542,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String manifestDescriptionText(String description, String appName) {
         return description;
-    }
-
-    /**
-     * How the language writes the path template of an operation as a literal.
-     *
-     * @param path the path template
-     * @return the literal as it is printed
-     */
-    protected String urlTemplateText(String path) {
-        return path;
     }
 
     /**
@@ -7225,7 +7285,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Describes a regex-based post-processing fixup applied to
      * generated files that match a given extension.
      */
-    public static final class FileContentFixup {
+    public static class FileContentFixup {
         private final String extension;
         private final Pattern pattern;
         private final String replacement;
@@ -7239,6 +7299,29 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             this.extension = extension;
             this.pattern = pattern;
             this.replacement = replacement;
+        }
+
+        /**
+         * A fixup that replaces a fixed text, which needs no regular expression.
+         *
+         * @param extension the file extension to match
+         * @param text the text to find
+         * @param replacement the text to put in its place
+         * @return the fixup
+         */
+        public static FileContentFixup literal(String extension, String text, String replacement) {
+            return new FileContentFixup(
+                    extension, Pattern.compile(text, Pattern.LITERAL), Matcher.quoteReplacement(replacement)) {
+                @Override
+                String apply(String content) {
+                    return content.replace(text, replacement);
+                }
+            };
+        }
+
+        /** Applies the fixup to the text of a file. */
+        String apply(String content) {
+            return pattern.matcher(content).replaceAll(replacement);
         }
 
         /** Returns the file extension this fixup applies to. */
@@ -8233,10 +8316,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("unchecked")
     protected void applyCentralOperationImports(
             final OperationsMap objs, final List<ModelMap> allModels, final List<CodegenOperation> ops) {
-        final Set<String> known = new TreeSet<>();
-        for (final ModelMap modelMap : allModels) {
-            known.add(modelMap.getModel().classname);
-        }
+        final Set<String> known = modelClassNames(allModels);
         final SharedOperationGenerator generator = new SharedOperationGenerator(codeNames());
         final List<DecidedOperation> decided = new ArrayList<>();
         for (final CodegenOperation op : ops) {
@@ -8250,6 +8330,38 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         (List<Map<String, String>>) objs.get("imports"), List.<Map<String, String>>of()),
                 decided, known, importMapping(), this::toModelImport);
         objs.put("imports", imports);
+    }
+
+    /** The list {@link #modelClassNames} last read, compared by identity, and the class names it holds. */
+    @Nullable private List<ModelMap> namedModels;
+    private int namedModelsSize = -1;
+    private Set<String> modelClassNames = Set.of();
+
+    /**
+     * The class names of every generated model. Upstream hands over the same list for every tag, so the
+     * names are collected once and collected again only for another list or one that grew.
+     *
+     * @param allModels the models of the document, or null
+     * @return the class names, which the caller only reads
+     */
+    @SuppressWarnings("ReferenceEquality")
+    protected final Set<String> modelClassNames(@Nullable final List<ModelMap> allModels) {
+        if (allModels == null) {
+            return Set.of();
+        }
+        if (allModels != namedModels || allModels.size() != namedModelsSize) {
+            final Set<String> names = new HashSet<>();
+            for (final ModelMap modelMap : allModels) {
+                final CodegenModel model = modelMap.getModel();
+                if (model != null && model.classname != null) {
+                    names.add(model.classname);
+                }
+            }
+            namedModels = allModels;
+            namedModelsSize = allModels.size();
+            modelClassNames = Collections.unmodifiableSet(names);
+        }
+        return modelClassNames;
     }
 
     /**
@@ -8442,8 +8554,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 continue;
             }
             final String filePath = getOptionsFilePath(op.operationId, className);
-            writeFile(filePath, content);
-            postProcessFile(Path.of(filePath).toFile(), "source");
+            writeCleanFile(filePath, content);
 
             final Map<String, String> meta = new HashMap<>();
             meta.put("optionsClassName", className);
@@ -8542,6 +8653,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 variantNames.add(variantName);
                 variant.put("variantName", variantName);
                 variant.put("url", server.url);
+                variant.put("urlLiteral", stringLiteralBody(server.url));
                 variant.put("description", server.description);
                 variant.put("descriptionBlock",
                         server.description == null ? null : docBlockText(server.description));
@@ -8564,6 +8676,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         final Map<String, Object> varMap = new HashMap<>();
                         final String pascalName = NamingConvention.PASCAL_CASE.apply(v.name);
                         varMap.put("name", v.name);
+                        varMap.put("nameLiteral", stringLiteralBody(v.name));
                         varMap.put("camelName", NamingConvention.CAMEL_CASE.apply(v.name));
                         varMap.put("pascalName", pascalName);
                         varMap.put("snakeName", NamingConvention.SNAKE_CASE.apply(v.name));
@@ -9149,7 +9262,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the body of the literal
      */
     protected String scopeStringLiteral(final String name) {
-        return name.replace("\\", "\\\\").replace("\"", "\\\"");
+        return stringLiteralBody(name);
     }
 
     /**
@@ -9325,6 +9438,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Attaches the documentation views to the data of a side file. The error types of the document are left
+     * out: they carry names and statuses only, never documentation text, and a large document has thousands
+     * of them, which every side file would walk again.
+     *
+     * @param context the values the template is rendered with
+     */
+    void attachDocViews(final Map<String, Object> context) {
+        final Object errorSchemas = context.remove(ERROR_SCHEMAS);
+        DecidedViews.docs(context, this::docProseText, this::docBlockText);
+        if (errorSchemas != null) {
+            context.put(ERROR_SCHEMAS, errorSchemas);
+        }
+    }
+
+    /** The key of the error types of the document in the template data. */
+    private static final String ERROR_SCHEMAS = "errorSchemas";
+
+    /**
      * Renders a Mustache template from the embedded template directory
      * with the given context map. Used for programmatic per-operation
      * file generation (e.g. Options classes) where the standard
@@ -9334,7 +9465,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (Map.Entry<String, Object> entry : additionalProperties.entrySet()) {
             context.putIfAbsent(entry.getKey(), entry.getValue());
         }
-        DecidedViews.docs(context, this::docProseText, this::docBlockText);
+        attachDocViews(context);
         final String templatePath = embeddedTemplateDir + "/" + templateName;
         try {
             Template template = compiledOptionsTemplates.get(templatePath);
@@ -9938,61 +10069,98 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public void postProcessFile(File file, String fileType) {
         super.postProcessFile(file, fileType);
-        if (file == null || !file.exists()) {
+        if (file == null || pendingFiles.holds(file) || !file.exists()) {
             return;
         }
 
-        // Pass 1: Blank-line collapse + trailing-blank trim (always applied)
-        try {
-            final List<String> lines =
-                    Files.readAllLines(file.toPath(), StandardCharsets.UTF_8);
-            final List<String> result = new ArrayList<>(lines.size());
-            boolean prevBlank = false;
-            boolean changed = false;
-            for (final String line : lines) {
-                final boolean blank = line.isBlank();
-                if (blank && prevBlank) {
-                    changed = true;
-                    continue;
-                }
-                result.add(line);
-                prevBlank = blank;
-            }
-            while (!result.isEmpty() && result.get(result.size() - 1).isBlank()) {
-                result.remove(result.size() - 1);
-                changed = true;
-            }
-            if (changed) {
-                Files.write(file.toPath(), result, StandardCharsets.UTF_8);
-            }
-        } catch (IOException e) {
-            LOGGER.warn("Failed to collapse blank lines in {}", file, e);
+        if (!cleanFiles.remove(file.getPath())) {
+            cleanInPlace(file);
         }
 
-        // Pass 2: FileContentFixup regex replacements (Gap 17)
-        final String name = file.getName();
-        for (final FileContentFixup fixup : getFileContentFixups()) {
-            if (!name.endsWith(fixup.extension())) {
-                continue;
-            }
-            try {
-                final String content =
-                        Files.readString(file.toPath(), StandardCharsets.UTF_8);
-                final String fixed =
-                        fixup.pattern().matcher(content).replaceAll(fixup.replacement());
-                if (!fixed.equals(content)) {
-                    Files.write(file.toPath(), fixed.getBytes(StandardCharsets.UTF_8));
-                }
-            } catch (IOException e) {
-                LOGGER.warn("Failed to apply content fixup to {}: {}", file, e.getMessage());
-            }
-        }
+        moveSignature(file);
+    }
 
-        // Gap 27: Move type-signature files to their target directory
+    /** Moves a type-signature file to its target directory (Gap 27); any other file stays where it is. */
+    private void moveSignature(final File file) {
         if (this instanceof WithTypeSignatureSupport ts) {
             if (file.getName().endsWith(ts.getSignatureFileExtension())) {
                 moveToSignatureDir(file, ts);
             }
+        }
+    }
+
+    /** The paths written with a clean text whose {@link #postProcessFile} is still to come. */
+    private final Set<String> cleanFiles = new HashSet<>();
+
+    /**
+     * Records that a file was written with a text that {@link #cleanText} gave, so {@link #postProcessFile}
+     * does not read it back.
+     *
+     * @param file the file, which is handed to {@link #postProcessFile} next
+     */
+    public final void wroteClean(final File file) {
+        cleanFiles.add(file.getPath());
+    }
+
+    /**
+     * Cleans the text of a file before it is written: runs of blank lines collapse, trailing blank lines go,
+     * and the {@link FileContentFixup}s of the file's extension apply.
+     *
+     * @param fileName the name of the file
+     * @param text the rendered text
+     * @return the text to write
+     */
+    public final String cleanText(final String fileName, final String text) {
+        String clean = BlankLines.collapse(text);
+        for (final FileContentFixup fixup : getFileContentFixups()) {
+            if (fileName.endsWith(fixup.extension())) {
+                clean = fixup.apply(clean);
+            }
+        }
+        return clean;
+    }
+
+    /** The files that are rendered and written while the generation goes on. */
+    private final PendingFiles pendingFiles = new PendingFiles();
+
+    /**
+     * Adds a file whose data is complete to the ones {@link #startPendingFiles} starts.
+     *
+     * @param file the file
+     * @param writer renders the text, cleans it and writes the file
+     */
+    public final void addPendingFile(final File file, final PendingFiles.Writer writer) {
+        pendingFiles.add(file, writer).forEach(this::moveSignature);
+    }
+
+    /** Starts the files added by {@link #addPendingFile} and does not wait for them. */
+    public final void startPendingFiles() {
+        pendingFiles.startAll();
+    }
+
+    /** Waits until every file added by {@link #addPendingFile} is written. */
+    public final void finishPendingFiles() {
+        pendingFiles.writeAll().forEach(this::moveSignature);
+    }
+
+    /** Writes a rendered text to a file of its own, once, and finishes the file as upstream does its own. */
+    protected final void writeCleanFile(final String filePath, final String content) {
+        final File file = Path.of(filePath).toFile();
+        writeFile(filePath, cleanText(file.getName(), content));
+        wroteClean(file);
+        postProcessFile(file, "source");
+    }
+
+    /** Cleans a file that something else wrote, such as one copied from the templates as it is. */
+    private void cleanInPlace(final File file) {
+        try {
+            final String content = Files.readString(file.toPath(), StandardCharsets.UTF_8);
+            final String clean = cleanText(file.getName(), content);
+            if (!clean.equals(content)) {
+                Files.writeString(file.toPath(), clean, StandardCharsets.UTF_8);
+            }
+        } catch (IOException e) {
+            LOGGER.warn("Failed to clean {}", file, e);
         }
     }
 
@@ -10084,7 +10252,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String formatDiscriminatorDefaultValue(String mappingName) {
         final String pattern = defaultForm(ModelDescriptor.DefaultForm.DISCRIMINATOR);
-        return pattern != null ? ModelDescriptor.fill(pattern, mappingName) : "\"" + mappingName + "\"";
+        return pattern != null
+                ? ModelDescriptor.fill(pattern, stringLiteralBody(mappingName, pattern.charAt(0)))
+                : "\"" + stringLiteralBody(mappingName, '"') + "\"";
     }
 
     /**
@@ -10191,7 +10361,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (!isQuotedLiteral(literal)) {
             return null;
         }
-        final String wire = literal.substring(1, literal.length() - 1);
+        final String wire = withoutQuoteEscapes(literal.substring(1, literal.length() - 1));
         final Object vars = prop.allowableValues == null ? null : prop.allowableValues.get("enumVars");
         if (!(vars instanceof List)) {
             return null;
@@ -10203,11 +10373,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Map<?, ?> member = (Map<?, ?>) entry;
             final String value = String.valueOf(member.get("value"));
             final String unquoted = isQuotedLiteral(value) ? value.substring(1, value.length() - 1) : value;
-            if (wire.equals(unquoted)) {
+            if (wire.equals(withoutQuoteEscapes(unquoted))) {
                 return String.valueOf(member.get("name"));
             }
         }
         return null;
+    }
+
+    /** A literal body with its quotes bare, so a single-quoted and a double-quoted spelling of one value are equal. */
+    private static String withoutQuoteEscapes(String body) {
+        return body.replace("\\'", "'").replace("\\\"", "\"");
     }
 
     /**
@@ -10299,10 +10474,22 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     private PipelineInput pipelineInput;
 
-    /** The names outside the models, decided by the shared generator. */
+    /**
+     * The names outside the models, decided by the shared generator. It is asked for with every name, so one
+     * instance serves the run: the descriptor is a constant, and the sanitiser and the input are read on use.
+     * The field has no initialiser, because the constructor of the parent class may ask before it would run.
+     */
     protected final CodeNames codeNames() {
-        return new CodeNames(modelDescriptor(), this::sanitizeName, this::pipelineInput);
+        CodeNames names = codeNames;
+        if (names == null) {
+            names = new CodeNames(modelDescriptor(), this::sanitizeName, this::pipelineInput);
+            codeNames = names;
+        }
+        return names;
     }
+
+    @Nullable
+    private CodeNames codeNames;
 
     @Nullable
     private SharedModelGenerator.Result sharedResult;
@@ -10344,7 +10531,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         sharedBuilding = true;
         try {
-            sharedResult = SharedModelGenerator.generate(components, descriptor, pipelineInput());
+            sharedResult = SharedModelGenerator.resolve(components, descriptor, pipelineInput());
             sharedComponents = components;
             builtFrom =
                     schemas instanceof VersionedSchemas versionedSchemas ? versionedSchemas : null;
@@ -10724,6 +10911,31 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     modelMap -> Boolean.TRUE.equals(modelMap.getModel().vendorExtensions.get("isTuple")));
         }
         result.values().removeIf(modelsMap -> modelsMap.getModels().isEmpty());
+    }
+
+    /**
+     * The upstream escaping with a short cut. Upstream escapes a text as a Java literal and unescapes it
+     * again before it replaces anything, which gives a text without a backslash back as it was; so for such
+     * a text only the replacements are left to do.
+     */
+    @SuppressWarnings("NullAway")
+    @Override
+    public String escapeText(@Nullable final String input) {
+        if (input == null || input.indexOf('\\') >= 0) {
+            return super.escapeText(input);
+        }
+        return escapeUnsafeCharacters(
+                input.replace('\t', ' ').replace('\n', ' ').replace('\r', ' ').replace("\"", "\\\""));
+    }
+
+    /** The upstream escaping that keeps line breaks, with the short cut of {@link #escapeText}. */
+    @SuppressWarnings("NullAway")
+    @Override
+    public String escapeTextWhileAllowingNewLines(@Nullable final String input) {
+        if (input == null || input.indexOf('\\') >= 0) {
+            return super.escapeTextWhileAllowingNewLines(input);
+        }
+        return escapeUnsafeCharacters(input.replace('\t', ' ').replace("\"", "\\\""));
     }
 
     /**

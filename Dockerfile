@@ -6,8 +6,8 @@ COPY build.gradle settings.gradle gradle.properties ./
 
 RUN gradle --no-daemon dependencies
 
-# The CLI jar comes first on the class path, so it must be the version the code is compiled with: both read
-# openapiGeneratorVersion from build.gradle.
+# The CLI jar holds the upstream classes the generator runs against, so it must be the version the code is
+# compiled with: both read openapiGeneratorVersion from build.gradle.
 RUN gradle --no-daemon copyOpenapiGeneratorCli
 
 COPY . .

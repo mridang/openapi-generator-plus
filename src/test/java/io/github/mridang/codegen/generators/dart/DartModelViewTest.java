@@ -299,7 +299,7 @@ class DartModelViewTest {
     if (decided.mapsDiscriminator()) {
       Map<String, Object> decoder = only((List<Map<String, Object>>) union.get("mappedDecoders"));
       assertThat(decoder)
-          .containsEntry("discriminatorProperty", "kind")
+          .containsEntry("discriminatorLiteral", "kind")
           .containsEntry("requiredDiscriminators", List.of(true))
           .containsEntry("fallbacks", List.of());
       assertThat(union).containsEntry("triedDecoders", List.of());
@@ -364,7 +364,7 @@ class DartModelViewTest {
         .containsEntry("closings", List.of());
     Map<String, Object> dispatcher = only((List<Map<String, Object>>) declared.get("dispatchers"));
     assertThat(dispatcher)
-        .containsEntry("discriminatorProperty", "kind")
+        .containsEntry("discriminatorLiteral", "kind")
         .containsEntry("requiredDiscriminators", List.of(true))
         .containsEntry("fallbacks", List.of());
     assertThat((List<?>) dispatcher.get("mappings")).isNotEmpty();

@@ -59,7 +59,7 @@ class Configuration private constructor(
      * Builder for creating immutable [Configuration] instances.
      */
     class Builder {
-        private var baseUrl: String = "{{{basePath}}}"
+        private var baseUrl: String = "{{{basePathLiteral}}}"
         private val defaultHeaders: MutableMap<String, String> = mutableMapOf()
         private var callHook: CallHook? = null
         private var validateConstraints: Boolean = false

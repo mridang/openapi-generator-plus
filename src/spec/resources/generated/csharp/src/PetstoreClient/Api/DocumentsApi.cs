@@ -108,7 +108,7 @@ public class DocumentsApi : BaseApi, IDocumentsApi
                     "contentTypes",
                     options.ContentTypes,
                     "query",
-                    "List<string>",
+                    "array",
                     "csv",
                     "form",
                     false

@@ -5,9 +5,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Optional;
-import org.openapitools.codegen.CodegenConfig;
-import org.openapitools.codegen.CodegenConfigLoader;
-import org.openapitools.codegen.config.GlobalSettings;
+import java.util.Set;
 
 /**
  * The entry point of the generator. It takes the arguments of the stock {@code generate} command, with a comma list
@@ -21,7 +19,12 @@ public final class Main {
 
     private static final String STOCK = "org.openapitools.codegen.OpenAPIGenerator";
 
-    private static final String OURS = "io.github.mridang.codegen.generators.";
+    /**
+     * The names of the generators of this project, the ones its services file registers. A lookup through the loader
+     * constructs every generator in front of the one it wants, so the names are a table.
+     */
+    static final Set<String> OURS = Set.of("csharp-plus", "dart-plus", "elixir-plus", "go-plus", "java-plus",
+            "kotlin-plus", "node-plus", "php-plus", "python-plus", "ruby-plus", "rust-plus", "swift-plus");
 
     private Main() {
     }
@@ -80,14 +83,7 @@ public final class Main {
 
     /** The generator of this project that serves a name, or nothing when the name is not one of ours. */
     static Optional<String> ours(String name) {
-        try {
-            final CodegenConfig config = CodegenConfigLoader.forName(name);
-            return config.getClass().getName().startsWith(OURS) ? Optional.of(name) : Optional.empty();
-        } catch (RuntimeException e) {
-            return Optional.empty();
-        } finally {
-            GlobalSettings.reset();
-        }
+        return OURS.contains(name) ? Optional.of(name) : Optional.empty();
     }
 
     private static int delegate(String[] args, PrintStream err) {

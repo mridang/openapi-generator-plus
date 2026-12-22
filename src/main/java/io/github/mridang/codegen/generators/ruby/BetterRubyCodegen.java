@@ -330,7 +330,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         final List<Map<String, String>> authorList = new ArrayList<>();
         for (final String author : Splitter.on(',').split(authors)) {
             if (!author.trim().isEmpty()) {
-                authorList.add(Map.of("name", escapeSingleQuoted(author.trim())));
+                authorList.add(Map.of("name", RubyModelDescriptor.DESCRIPTOR.stringBody(author.trim())));
             }
         }
         additionalProperties.put("authorList", authorList);
@@ -344,7 +344,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 continue;
             }
             additionalProperties.put(key, value);
-            additionalProperties.put(key + "Literal", escapeSingleQuoted(value));
+            additionalProperties.put(key + "Literal", RubyModelDescriptor.DESCRIPTOR.stringBody(value));
         }
     }
 
@@ -988,59 +988,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return super.addMustacheLambdas()
                 .put(
                         "rubyQuoted",
-                        (fragment, writer) -> writer.write(escapeSingleQuoted(fragment.execute())))
+                        (fragment, writer) -> writer.write(RubyModelDescriptor.DESCRIPTOR.stringBody(fragment.execute())))
                 ;
-    }
-
-    /**
-     * Escapes text for a Ruby single-quoted string literal, where only a
-     * backslash and the single quote itself are escape sequences. Cannot be
-     * standardized because the other languages quote differently.
-     */
-    static String escapeSingleQuoted(String input) {
-        return input.replace("\\", "\\\\").replace("'", "\\'");
-    }
-
-    /**
-     * Renders a raw string as a Ruby string literal that evaluates to exactly
-     * that string. A single-quoted literal is used unless the text holds a
-     * control character, which only a double-quoted literal can spell as an
-     * escape sequence. Cannot be standardized because the other languages
-     * quote and escape differently.
-     */
-    static String toRubyStringLiteral(String text) {
-        boolean hasControl = false;
-        for (int i = 0; i < text.length(); i++) {
-            if (text.charAt(i) < 0x20 || text.charAt(i) == 0x7F) {
-                hasControl = true;
-                break;
-            }
-        }
-        if (!hasControl) {
-            return "'" + escapeSingleQuoted(text) + "'";
-        }
-        final StringBuilder sb = new StringBuilder(text.length() + 8).append('"');
-        for (int i = 0; i < text.length(); i++) {
-            final char c = text.charAt(i);
-            if (c == '\\') {
-                sb.append("\\\\");
-            } else if (c == '"') {
-                sb.append("\\\"");
-            } else if (c == '\n') {
-                sb.append("\\n");
-            } else if (c == '\r') {
-                sb.append("\\r");
-            } else if (c == '\t') {
-                sb.append("\\t");
-            } else if (c < 0x20 || c == 0x7F) {
-                sb.append(String.format(java.util.Locale.ROOT, "\\u{%X}", (int) c));
-            } else if (c == '#' && i + 1 < text.length() && "{$@".indexOf(text.charAt(i + 1)) >= 0) {
-                sb.append("\\#");
-            } else {
-                sb.append(c);
-            }
-        }
-        return sb.append('"').toString();
     }
 
     /**
@@ -1065,16 +1014,16 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      * emit: a backslash and a single quote are escaped, a double quote and
      * {@code #{...}} are left as written because single-quoted strings do
      * not interpolate. Cannot be standardized because the other languages
-     * quote differently.
+     * quote differently. A null text stays null, as upstream has it.
      */
-    @Nullable
+    @SuppressWarnings("NullAway")
     @Override
     public String escapeText(@Nullable String input) {
         if (input == null) {
             return null;
         }
         final String flattened = input.replaceAll("[\\t\\n\\r]", " ");
-        return escapeSingleQuoted(flattened).replace("=end", "=_end").replace("=begin", "=_begin");
+        return RubyModelDescriptor.DESCRIPTOR.stringBody(flattened).replace("=end", "=_end").replace("=begin", "=_begin");
     }
 
     @Override
@@ -1117,7 +1066,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         ctx.put("rbsSignature", ctor.rbsSignature);
         final Object metadataUrl = ctx.get("oauth2MetadataUrl");
         if (metadataUrl != null) {
-            ctx.put("metadataUrlLiteral", toRubyStringLiteral(String.valueOf(metadataUrl)));
+            ctx.put("metadataUrlLiteral", RubyModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(metadataUrl)));
         }
         final Map<String, Object> entry = new HashMap<>();
         /* D190: authscheme700 reads the metadata URL constant of the first scheme that declares one. */
@@ -1249,8 +1198,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         final String companionPath =
                 (lastDot >= 0 ? writtenPath.substring(0, lastDot) : writtenPath)
                         + getSignatureFileExtension();
-        writeFile(companionPath, renderOptionsTemplate(getAuthenticatorSignatureTemplate(), ctx));
-        postProcessFile(Path.of(companionPath).toFile(), "source");
+        writeCleanFile(companionPath, renderOptionsTemplate(getAuthenticatorSignatureTemplate(), ctx));
     }
 
     static String formatRubyScopes(@Nullable Map<String, String> scopes) {
@@ -1544,8 +1492,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                                 "options",
                                 rbsFileName + ".rbs")
                         .toString();
-        writeFile(rbsPath, content);
-        postProcessFile(Path.of(rbsPath).toFile(), "source");
+        writeCleanFile(rbsPath, content);
     }
 
     /**
@@ -1681,10 +1628,4 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         }
     }
 
-
-    /** A scope is written into a single-quoted Ruby literal. */
-    @Override
-    protected String scopeStringLiteral(final String name) {
-        return name.replace("\\", "\\\\").replace("'", "\\'");
-    }
 }

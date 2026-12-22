@@ -9,12 +9,12 @@ class {{classname}} implements \Ds\Hashable
 {{/byteVariants}}
 {{/candidateSets}}
 {{#mappingTables}}
-    private const string DISCRIMINATOR_PROPERTY = '{{{property}}}';
+    private const string DISCRIMINATOR_PROPERTY = '{{{propertyLiteral}}}';
 
     /** @var array<int|string, class-string|'object'> */
     private const array DISCRIMINATOR_MAPPING = [
 {{#mappings}}
-        '{{{value}}}' => {{{reference}}}{{separator}}
+        '{{{valueLiteral}}}' => {{{reference}}}{{separator}}
 {{/mappings}}
     ];
 {{/mappingTables}}

@@ -84,7 +84,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface
                 'contentTypes',
                 $options->contentTypes,
                 'query',
-                \Ds\Vector::class,
+                'array',
                 'csv',
                 'form',
                 false,

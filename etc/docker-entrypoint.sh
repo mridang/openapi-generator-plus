@@ -48,7 +48,9 @@ if [[ -n "$(echo $commands | tr ',' '\n' | grep "^$1\$" )" ]]; then
     if [[ ! -f "${codegen}" ]]; then
         (cd "${GEN_DIR}" && exec mvn -am -pl "modules/openapi-generator-cli" -Duser.home=$(dirname $MAVEN_CONFIG) package)
     fi
-    exec java "${jvm_opts[@]}" ${JAVA_OPTS} -cp "${codegen}:/local/codegen-plus.jar" "${main}" "$@"
+    # Our jar comes first: a lookup of a generator constructs every generator registered in front of it, and the
+    # stock jar registers more than 150. It is also the order the build and its tests run in.
+    exec java "${jvm_opts[@]}" ${JAVA_OPTS} -cp "/local/codegen-plus.jar:${codegen}" "${main}" "$@"
 else
     # Pass args as linux commands. This allows us to do something like: docker run -it (-e…, -v…) image ls -la
     exec "$@"

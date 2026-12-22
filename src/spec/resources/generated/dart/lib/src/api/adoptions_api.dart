@@ -200,7 +200,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
           'status',
           options.status,
           'query',
-          'String',
+          'string',
           '',
           'form',
           true,
@@ -224,7 +224,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
               ? null
               : stringifyDate(options.bornAfter!)),
           'query',
-          'DateTime',
+          'date',
           '',
           'form',
           true,
@@ -238,7 +238,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
           '2ndPage',
           options.n2ndPage,
           'query',
-          'int',
+          'integer',
           '',
           'form',
           true,
@@ -250,7 +250,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     final headerParams = <String, String>{};
     if (options != null && options.reportDate != null) {
       headerParams['Report-Date'] =
-          '${serializeStyled('Report-Date', (options.reportDate == null ? null : stringifyDate(options.reportDate!)), 'header', 'DateTime', '', 'simple', false)}';
+          '${serializeStyled('Report-Date', (options.reportDate == null ? null : stringifyDate(options.reportDate!)), 'header', 'date', '', 'simple', false)}';
     }
 
     final Object? requestBody = null;
@@ -336,7 +336,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         'adoptionId',
         adoptionId,
         'path',
-        'UuidValue',
+        'uuid',
         '',
         'simple',
         false,
@@ -350,7 +350,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
           'maxFee',
           options.maxFee,
           'query',
-          'double',
+          'number',
           '',
           'form',
           true,
@@ -364,7 +364,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
           'minFee',
           options.minFee,
           'query',
-          'double',
+          'number',
           '',
           'form',
           true,
@@ -436,7 +436,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         'adoptionId',
         adoptionId,
         'path',
-        'UuidValue',
+        'uuid',
         '',
         'simple',
         false,

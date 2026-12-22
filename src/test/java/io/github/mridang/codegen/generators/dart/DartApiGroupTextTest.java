@@ -42,7 +42,7 @@ class DartApiGroupTextTest {
     Map<String, Object> variant = new HashMap<>(Map.of("url", "https://a"));
     operations.put("serverTypeDefs", List.of(Map.of("variants", List.of(variant))));
     DartApiGroupText.decorate(operations, objs);
-    assertThat(variant).containsEntry("dartUrl", "https://a");
+    assertThat(variant).containsEntry("dartDefaultDescriptions", List.of(true));
   }
 
   @Test

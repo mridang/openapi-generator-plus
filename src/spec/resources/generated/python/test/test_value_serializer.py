@@ -35,7 +35,7 @@ class TestValueSerializerPath:
         for text in ("0123456789abcdef0123456789abcdef", "not-a-uuid"):
             with pytest.raises(ValueError, match="is not a canonical UUID"):
                 ValueSerializer.serialize_styled(
-                    "id", text, "path", "uuid.UUID", None, "simple", False
+                    "id", text, "path", "uuid", None, "simple", False
                 )
 
     @pytest.mark.bhv("serialization108")
@@ -891,6 +891,10 @@ class TestValueSerializerFormatDatePath:
             2024, 1, 15, 13, 45, 30, tzinfo=datetime.timezone.utc
         )
         assert ValueSerializer.serialize(moment, location, "date") == "2024-01-15"
+        assert (
+            ValueSerializer.serialize([moment, moment], location, "date[]")
+            == "2024-01-15,2024-01-15"
+        )
 
     @pytest.mark.bhv("langpython197")
     def test_a_datetime_for_a_styled_date_parameter_sends_only_the_date(self) -> None:
@@ -937,7 +941,7 @@ class TestValueSerializerFormatDatePath:
             datetime.datetime(2024, 2, 3, 23, 59, tzinfo=datetime.timezone.utc),
         ]
         assert (
-            ValueSerializer.serialize(moments, "header", "date")
+            ValueSerializer.serialize(moments, "header", "date[]")
             == "2024-01-01,2024-02-03"
         )
 
@@ -1250,7 +1254,7 @@ class TestUuidParameterTypedAsString:
     ) -> None:
         with pytest.raises(ValueError):
             ValueSerializer.serialize_styled(
-                "token_id", "not-a-uuid", "path", "uuid.UUID", None, "simple", False
+                "token_id", "not-a-uuid", "path", "uuid", None, "simple", False
             )
 
     @pytest.mark.bhv("langpython217")
@@ -1259,7 +1263,7 @@ class TestUuidParameterTypedAsString:
             "token_id",
             "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
             "path",
-            "uuid.UUID",
+            "uuid",
             None,
             "simple",
             False,

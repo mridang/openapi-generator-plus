@@ -1244,7 +1244,7 @@ defmodule {{moduleName}}.DefaultApiClient do
     "{{name}}",
 {{/sensitiveHeaderNames}}
 {{#ex.apiKeyHeaderNames}}
-    "{{nameLower}}"{{comma}}{{/ex.apiKeyHeaderNames}}
+    "{{{nameLowerLiteral}}}"{{comma}}{{/ex.apiKeyHeaderNames}}
   ]
 
   # Mint forwards an http:// target through the connection to the proxy and

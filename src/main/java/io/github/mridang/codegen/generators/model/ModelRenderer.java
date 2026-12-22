@@ -4,6 +4,7 @@ import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Boxing;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
+import io.github.mridang.codegen.generators.files.GenerationPool;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -99,12 +100,23 @@ public final class ModelRenderer {
      */
     public static Map<ModelId, DecidedModel> render(ModelGraph graph, ModelDecisions decisions,
             ModelDescriptor descriptor, Map<String, String> tokens, Map<String, String> discriminatorDefaults) {
+        Map<ModelId, DecidedModel> out = new LinkedHashMap<>();
+        // A renderer remembers what it derived from the graph, so each part of the models has one of its own.
+        for (List<DecidedModel> part : GenerationPool.shared().map(partsOf(graph), models -> {
+            ModelRenderer own = new ModelRenderer(graph, decisions, descriptor, tokens);
+            own.discriminatorDefaults = discriminatorDefaults;
+            List<DecidedModel> views = new ArrayList<>(models.size());
+            for (Map.Entry<ModelId, Model> e : models) {
+                views.add(own.model(e.getKey(), e.getValue()));
+            }
+            return views;
+        })) {
+            for (DecidedModel view : part) {
+                out.put(view.id(), view);
+            }
+        }
         ModelRenderer r = new ModelRenderer(graph, decisions, descriptor, tokens);
         r.discriminatorDefaults = discriminatorDefaults;
-        Map<ModelId, DecidedModel> out = new LinkedHashMap<>();
-        for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
-            out.put(e.getKey(), r.model(e.getKey(), e.getValue()));
-        }
         for (Map.Entry<ModelId, DecidedModel> e : out.entrySet()) {
             String raw = e.getValue().rawType();
             e.getValue().rawPrimitive(raw != null && descriptor.comparedByIdentity().contains(raw));
@@ -124,6 +136,19 @@ public final class ModelRenderer {
             }
         }
         return out;
+    }
+
+    /** The number of models one unit of the pool renders. */
+    private static final int PART = 512;
+
+    /** The models of the graph in their order, cut into parts that are rendered independently. */
+    private static List<List<Map.Entry<ModelId, Model>>> partsOf(ModelGraph graph) {
+        List<Map.Entry<ModelId, Model>> all = new ArrayList<>(graph.models().entrySet());
+        List<List<Map.Entry<ModelId, Model>>> parts = new ArrayList<>();
+        for (int from = 0; from < all.size(); from += PART) {
+            parts.add(all.subList(from, Math.min(all.size(), from + PART)));
+        }
+        return parts;
     }
 
     /** Writes the type annotations and the runtime types of a model's fields. */
@@ -326,6 +351,7 @@ public final class ModelRenderer {
                 variants.add(new DecidedModel.Variant(decisions.variantName(id, i), v.wireName(),
                         v.discriminatorValue(), type, v.type() instanceof TypeNode.Ref, extendsUnion(id, v.type()),
                         descriptor.isPlainVariantType(type), descriptor.isAnyVariantType(type))
+                        .discriminatorValueLiteral(descriptor.stringBody(v.discriminatorValue()))
                         .classBacked(v.type() instanceof TypeNode.Ref
                                 && classBacked().contains(((TypeNode.Ref) v.type()).target()))
                         .holdingAnyValue(holdsAnyValue(v.type()))
@@ -386,6 +412,7 @@ public final class ModelRenderer {
                 .rawKind(m instanceof EnumModel enumModel ? enumModel.rawKind() : null)
                 .positional(m instanceof ObjectModel objectModel && objectModel.positional())
                 .parentDiscriminator(parentDiscriminator(m))
+                .discriminatorSpelled(descriptor)
                 .parentFile(parentFile(m))
                 .nullableUnion(m instanceof UnionModel unionModel && unionModel.nullable())
                 .genericArity(m instanceof ObjectModel objectModel && objectModel.positional()
@@ -650,7 +677,8 @@ public final class ModelRenderer {
         for (Map.Entry<ModelId, String> e : valueOf.entrySet()) {
             if (graph.models().containsKey(e.getKey())) {
                 String type = decisions.typeName(e.getKey());
-                out.add(new DecidedModel.Variant(type, e.getKey().key(), e.getValue(), type, true));
+                out.add(new DecidedModel.Variant(type, e.getKey().key(), e.getValue(), type, true)
+                        .discriminatorValueLiteral(descriptor.stringBody(e.getValue())));
             }
         }
         out.sort(java.util.Comparator.comparing(DecidedModel.Variant::discriminatorValue));
@@ -1319,16 +1347,30 @@ public final class ModelRenderer {
         return types;
     }
 
+    /** The file of each model by its type name, built on the first discriminated model of the document. */
+    @Nullable
+    private Map<String, String> filesByType;
+
+    /** The file of each model by its type name, the same for every discriminated model. */
+    private Map<String, String> filesByType() {
+        Map<String, String> files = filesByType;
+        if (files == null) {
+            files = new java.util.HashMap<>();
+            for (ModelId model : graph.models().keySet()) {
+                files.put(decisions.typeName(model), decisions.fileName(model));
+            }
+            filesByType = files;
+        }
+        return files;
+    }
+
     /**
      * Every discriminator value of a model and the type it selects: the values the document maps,
      * then the own value of each variant or subtype it does not map, ordered by value.
      */
     private List<DecidedModel.Mapping> mapping(Map<String, ModelId> explicit, List<DecidedModel.Variant> variants) {
         Map<String, String> byValue = new java.util.TreeMap<>();
-        Map<String, String> files = new java.util.HashMap<>();
-        for (ModelId model : graph.models().keySet()) {
-            files.put(decisions.typeName(model), decisions.fileName(model));
-        }
+        Map<String, String> files = filesByType();
         Set<String> mapped = new java.util.HashSet<>();
         for (Map.Entry<String, ModelId> e : explicit.entrySet()) {
             if (graph.models().containsKey(e.getValue())) {
@@ -1349,7 +1391,7 @@ public final class ModelRenderer {
             out.add(new DecidedModel.Mapping(e.getKey(), e.getValue(), out.size() == byValue.size() - 1,
                     selected == null ? e.getValue() : selected.name(),
                     selected == null ? e.getValue() : selected.typeText(),
-                    files.getOrDefault(e.getValue(), "")));
+                    files.getOrDefault(e.getValue(), "")).valueLiteral(descriptor.stringBody(e.getKey())));
         }
         return out;
     }
@@ -1369,7 +1411,8 @@ public final class ModelRenderer {
             }
             for (DecidedModel.Variant v : variants) {
                 if (!v.reference() && e.getValue().key().equals(v.wireName())) {
-                    out.add(new DecidedModel.Mapping(e.getKey(), v.typeText(), false, v.name(), v.typeText(), "", true));
+                    out.add(new DecidedModel.Mapping(e.getKey(), v.typeText(), false, v.name(), v.typeText(), "", true, "")
+                            .valueLiteral(descriptor.stringBody(e.getKey())));
                     break;
                 }
             }

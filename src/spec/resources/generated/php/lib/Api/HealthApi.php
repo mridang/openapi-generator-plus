@@ -163,7 +163,7 @@ class HealthApi extends BaseApi implements HealthApiInterface
             'probe',
             $probe,
             'path',
-            'ProbeHealthProbeParameter',
+            'object',
             null,
             'simple',
             false,

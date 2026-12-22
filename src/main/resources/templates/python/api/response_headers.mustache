@@ -56,7 +56,7 @@ class {{className}}:
         """
         return cls(
 {{#pyFields}}
-            {{varName}}={{{readerName}}}(headers, '{{{wireName}}}', '{{kind}}', {{{parser}}}),
+            {{varName}}={{{readerName}}}(headers, '{{{wireLiteral}}}', '{{kind}}', {{{parser}}}),
 {{/pyFields}}
         )
 

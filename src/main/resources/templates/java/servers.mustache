@@ -35,7 +35,7 @@ public final class Servers {
             "{{{urlLiteral}}}",
             {{{descriptionLiteral}}},
             {{#withVariables}}Map.of(
-{{#variables}}                    "{{varName}}", new ServerVariable(
+{{#variables}}                    "{{{varNameLiteral}}}", new ServerVariable(
                             "{{{defaultLiteral}}}",
                             {{{descriptionLiteral}}},
                             {{{varEnumValuesLiteral}}}){{end}}

@@ -385,7 +385,11 @@ class RubyOperationValuesTest {
     void theUrlTemplateIsQuotedForRuby() {
         final CodegenOperation op = operation();
         op.path = "/pets/o'neil";
-        assertEquals("/pets/o\\'neil", decide(op, Map.of()).get("urlTemplate"));
+        final DecidedOperationView decided = new DecidedOperationView(op, name -> null)
+                .withLiteralSpelling(RubyModelDescriptor.DESCRIPTOR::stringBody);
+        assertEquals("/pets/o\\'neil", decided.opUrlTemplate());
+        op.path = "/a\tb\"c";
+        assertEquals("/a\tb\"c", decided.opUrlTemplate());
     }
 
     @Test
@@ -500,7 +504,7 @@ class RubyOperationValuesTest {
         styled.dataType = "String";
         styled.isExplode = true;
         styled.vendorExtensions.put("wireLiteral", "tag");
-        assertEquals("::Opigen::Client::ValueSerializer.serialize_styled('tag', options.tag, :cookie, 'String', nil,"
+        assertEquals("::Opigen::Client::ValueSerializer.serialize_styled('tag', options.tag, :cookie, 'string', nil,"
                 + " 'form', true).to_s", parameter(styled).get("cookieValue"));
     }
 
@@ -554,19 +558,19 @@ class RubyOperationValuesTest {
         bytes.isPathParam = true;
         bytes.isByteArray = true;
         assertEquals("::Opigen::Client::ValueSerializer.serialize_styled('tag', "
-                + "::Opigen::Client::ObjectSerializer.encode_base64_param(tag), :path, '', nil, '', false).to_s",
+                + "::Opigen::Client::ObjectSerializer.encode_base64_param(tag), :path, 'string', nil, '', false).to_s",
                 parameter(bytes).get("pathExpression"));
 
         final CodegenParameter uuid = new CodegenParameter();
         uuid.isPathParam = true;
         uuid.isUuid = true;
         assertEquals("::Opigen::Client::ValueSerializer.serialize_styled('tag', "
-                + "::Opigen::Client::ObjectSerializer.validate_uuid(tag), :path, '', nil, '', false).to_s",
+                + "::Opigen::Client::ObjectSerializer.validate_uuid(tag), :path, 'uuid', nil, '', false).to_s",
                 parameter(uuid).get("pathExpression"));
 
         final CodegenParameter plain = new CodegenParameter();
         plain.isPathParam = true;
-        assertEquals("::Opigen::Client::ValueSerializer.serialize_styled('tag', tag, :path, '', nil, '', "
+        assertEquals("::Opigen::Client::ValueSerializer.serialize_styled('tag', tag, :path, 'string', nil, '', "
                 + "false).to_s", parameter(plain).get("pathExpression"));
     }
 
@@ -575,14 +579,14 @@ class RubyOperationValuesTest {
         final CodegenParameter reserved = new CodegenParameter();
         reserved.isPathParam = true;
         reserved.style = "label";
-        reserved.dataType = "Integer";
+        reserved.isInteger = true;
         reserved.isExplode = true;
         reserved.paramName = "tag";
         reserved.vendorExtensions.put("wireLiteral", "tag");
         reserved.vendorExtensions.put("allowReserved", true);
         reserved.vendorExtensions.put("decided", DecidedParameter.of(reserved, "String", "tag", true));
         assertEquals("::Opigen::Client::ValueSerializer.allow_reserved_in_path("
-                + "::Opigen::Client::ValueSerializer.serialize_styled('tag', tag, :path, 'Integer', nil, 'label', "
+                + "::Opigen::Client::ValueSerializer.serialize_styled('tag', tag, :path, 'integer', nil, 'label', "
                 + "true).to_s)", VALUES.parameter(reserved, "Opigen::Client").get("pathExpression"));
     }
 

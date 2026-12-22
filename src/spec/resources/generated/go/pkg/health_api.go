@@ -225,7 +225,7 @@ func (a *HealthApi) ProbeHealthWithHTTPInfo(ctx context.Context, probe ProbeHeal
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("probe", probe, "path", "ProbeHealthProbeParameter", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("probe", probe, "path", "object", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}

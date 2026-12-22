@@ -507,7 +507,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -608,7 +608,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -737,7 +737,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -846,7 +846,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -920,7 +920,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -1044,7 +1044,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -1170,7 +1170,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -1361,7 +1361,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -1500,7 +1500,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -1514,7 +1514,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(documentId),
                     documentId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -1610,7 +1610,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(bornOn),
                     bornOn,
                     "path",
-                    "DateOnly",
+                    "date",
                     null,
                     "simple",
                     false
@@ -1736,7 +1736,7 @@ public class PetApi : BaseApi, IPetApi
                     "bornAfter",
                     options.BornAfter,
                     "query",
-                    "DateOnly",
+                    "date",
                     null,
                     "form",
                     true
@@ -1751,7 +1751,7 @@ public class PetApi : BaseApi, IPetApi
                     "2ndPage",
                     options.N2ndPage,
                     "query",
-                    "int",
+                    "integer",
                     null,
                     "form",
                     true
@@ -1767,7 +1767,7 @@ public class PetApi : BaseApi, IPetApi
                     "Report-Date",
                     options.ReportDate,
                     "header",
-                    "DateOnly",
+                    "date",
                     null,
                     "simple",
                     false
@@ -1864,7 +1864,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -1976,7 +1976,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -2079,7 +2079,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -2179,7 +2179,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -2292,7 +2292,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -2617,7 +2617,7 @@ public class PetApi : BaseApi, IPetApi
                     "rank",
                     options.Rank,
                     "query",
-                    "long",
+                    "integer",
                     null,
                     "form",
                     true
@@ -2717,7 +2717,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -2813,7 +2813,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -2827,7 +2827,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(photoId),
                     photoId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -2922,7 +2922,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -2936,7 +2936,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(photoId),
                     photoId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -3031,7 +3031,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -3045,7 +3045,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(photoId),
                     photoId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -3182,7 +3182,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -3196,7 +3196,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(asOf),
                     asOf,
                     "path",
-                    "DateOnly",
+                    "date",
                     null,
                     "matrix",
                     false
@@ -3212,7 +3212,7 @@ public class PetApi : BaseApi, IPetApi
                     "days",
                     options.Days,
                     "query",
-                    "List<DateOnly>",
+                    "date[]",
                     "multi",
                     "form",
                     true
@@ -3360,7 +3360,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "matrix",
                     false
@@ -3390,7 +3390,7 @@ public class PetApi : BaseApi, IPetApi
                     "colors",
                     options.Colors,
                     "query",
-                    "List<string>",
+                    "array",
                     "pipes",
                     "pipeDelimited",
                     false
@@ -3405,7 +3405,7 @@ public class PetApi : BaseApi, IPetApi
                     "sizes",
                     options.Sizes,
                     "query",
-                    "List<string>",
+                    "array",
                     "ssv",
                     "spaceDelimited",
                     false
@@ -3450,7 +3450,7 @@ public class PetApi : BaseApi, IPetApi
                     "criteria",
                     options.Criteria,
                     "query",
-                    "PetCriteria",
+                    "object",
                     null,
                     "form",
                     true
@@ -3465,7 +3465,7 @@ public class PetApi : BaseApi, IPetApi
                     "criteriaCsv",
                     options.CriteriaCsv,
                     "query",
-                    "PetCriteria",
+                    "object",
                     null,
                     "form",
                     false
@@ -3491,7 +3491,7 @@ public class PetApi : BaseApi, IPetApi
                     "fingerprint",
                     options.Fingerprint,
                     "query",
-                    "byte[]",
+                    "string",
                     null,
                     "form",
                     true
@@ -3507,7 +3507,7 @@ public class PetApi : BaseApi, IPetApi
                     "X-Criteria",
                     options.XCriteria,
                     "header",
-                    "PetCriteria",
+                    "object",
                     null,
                     "simple",
                     false
@@ -3520,7 +3520,7 @@ public class PetApi : BaseApi, IPetApi
                     "X-Fingerprint",
                     options.XFingerprint,
                     "header",
-                    "byte[]",
+                    "string",
                     null,
                     "simple",
                     false
@@ -3617,7 +3617,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -3832,7 +3832,7 @@ public class PetApi : BaseApi, IPetApi
                     "limit",
                     options.Limit,
                     "query",
-                    "int",
+                    "integer",
                     null,
                     "form",
                     true
@@ -4106,7 +4106,7 @@ public class PetApi : BaseApi, IPetApi
                     "limit",
                     options.Limit,
                     "query",
-                    "int",
+                    "integer",
                     null,
                     "form",
                     true
@@ -4338,7 +4338,7 @@ public class PetApi : BaseApi, IPetApi
                     "limit",
                     options.Limit,
                     "query",
-                    "int",
+                    "integer",
                     null,
                     "form",
                     true
@@ -4592,7 +4592,7 @@ public class PetApi : BaseApi, IPetApi
                     "offset",
                     options.Offset,
                     "query",
-                    "int",
+                    "integer",
                     null,
                     "form",
                     true
@@ -4607,7 +4607,7 @@ public class PetApi : BaseApi, IPetApi
                     "limit",
                     options.Limit,
                     "query",
-                    "int",
+                    "integer",
                     null,
                     "form",
                     true
@@ -4734,7 +4734,7 @@ public class PetApi : BaseApi, IPetApi
                     "page",
                     options.Page,
                     "query",
-                    "int",
+                    "integer",
                     null,
                     "form",
                     true
@@ -4749,7 +4749,7 @@ public class PetApi : BaseApi, IPetApi
                     "per_page",
                     options.PerPage,
                     "query",
-                    "int",
+                    "integer",
                     null,
                     "form",
                     true
@@ -4891,7 +4891,7 @@ public class PetApi : BaseApi, IPetApi
                     "limit",
                     options.Limit,
                     "query",
-                    "int",
+                    "integer",
                     null,
                     "form",
                     true
@@ -5151,7 +5151,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -5237,7 +5237,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -5337,7 +5337,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -5353,7 +5353,7 @@ public class PetApi : BaseApi, IPetApi
                     "callbackUri",
                     options.CallbackUri,
                     "query",
-                    "Uri",
+                    "string",
                     null,
                     "form",
                     true
@@ -5368,7 +5368,7 @@ public class PetApi : BaseApi, IPetApi
                     "filter",
                     options.Filter,
                     "query",
-                    "object",
+                    "any",
                     null,
                     "form",
                     true
@@ -5472,7 +5472,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -5488,7 +5488,7 @@ public class PetApi : BaseApi, IPetApi
                     "snoozeMinutes",
                     options.SnoozeMinutes,
                     "query",
-                    "long",
+                    "integer",
                     null,
                     "form",
                     true
@@ -5635,7 +5635,7 @@ public class PetApi : BaseApi, IPetApi
                     "tags",
                     options.Tags,
                     "query",
-                    "List<string>",
+                    "array",
                     "multi",
                     "form",
                     true
@@ -5650,7 +5650,7 @@ public class PetApi : BaseApi, IPetApi
                     "ids",
                     options.Ids,
                     "query",
-                    "List<long>",
+                    "array",
                     "multi",
                     "form",
                     true
@@ -5665,7 +5665,7 @@ public class PetApi : BaseApi, IPetApi
                     "owners",
                     options.Owners,
                     "query",
-                    "List<Tag>",
+                    "array",
                     "multi",
                     "form",
                     true
@@ -5794,7 +5794,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -5876,7 +5876,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -5959,7 +5959,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -6047,7 +6047,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -6171,7 +6171,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -6226,7 +6226,7 @@ public class PetApi : BaseApi, IPetApi
                     "aliases",
                     options.Aliases,
                     "query",
-                    "List<string>",
+                    "array",
                     null,
                     "pipeDelimited",
                     false
@@ -6344,7 +6344,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -6461,7 +6461,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -6580,7 +6580,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -6711,7 +6711,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -6818,7 +6818,7 @@ public class PetApi : BaseApi, IPetApi
                     nameof(petId),
                     petId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false

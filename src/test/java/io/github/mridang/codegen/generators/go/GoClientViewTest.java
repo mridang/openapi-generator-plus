@@ -77,7 +77,7 @@ class GoClientViewTest {
 
   @Test
   void theManifestBlocksFollowTheLicenceAndTheTests() {
-    final Map<String, Object> spdx = new HashMap<>(Map.of("licenseIsSpdx", true, "licenseId", "MIT"));
+    final Map<String, Object> spdx = new HashMap<>(Map.of("licenseIsSpdx", true, "licenseIdLine", "MIT"));
     assertThat(view(spdx).spdxLicences()).containsExactly("MIT");
     assertThat(view(spdx).otherLicences()).isEmpty();
     spdx.put("licenseIsSpdx", false);

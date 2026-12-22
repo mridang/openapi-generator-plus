@@ -10,6 +10,9 @@ import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.info.License;
+import io.github.mridang.codegen.generators.model.DocText;
+import java.util.function.UnaryOperator;
+import java.util.Objects;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
@@ -156,6 +159,34 @@ public final class ProjectMetadata {
         } catch (IllegalArgumentException e) {
             return reference;
         }
+    }
+
+    /**
+     * Adds the title and the license in the spelling of each place that prints them, so no template escapes
+     * them: {@code *Markdown} for the readme and the guide,
+     * {@code *Line} for a line comment, {@code *Literal} for a string literal of the
+     * language, {@code *Json} for a JSON manifest and {@code *Xml} for an XML one.
+     *
+     * @param data the data of the supporting files, which has the license, and gets the new values
+     * @param title the title of the document, or null to print the {@code appName} the data has
+     * @param literalBody how a text becomes the inside of a string literal of the language
+     * @param jsonBody how a text becomes the inside of a JSON string
+     */
+    public static void putTexts(final Map<String, Object> data, @Nullable final String title,
+            final UnaryOperator<String> literalBody, final UnaryOperator<String> jsonBody) {
+        final String name = title != null ? title : Objects.toString(data.get("appName"), "");
+        final Map<String, String> texts = new java.util.LinkedHashMap<>();
+        texts.put("appName", name);
+        texts.put("appNameBase", Objects.toString(data.get("appNameBase"), ""));
+        texts.put("licenseId", Objects.toString(data.get("licenseId"), ""));
+        texts.put("licenseUrl", Objects.toString(data.get("licenseUrl"), ""));
+        texts.forEach((key, text) -> {
+            data.put(key + "Markdown", DocText.markdownLine(text));
+            data.put(key + "Line", text.replaceAll("\\s+", " ").trim());
+            data.put(key + "Literal", literalBody.apply(text));
+            data.put(key + "Json", jsonBody.apply(text));
+            data.put(key + "Xml", DocText.Escape.XML.apply(text));
+        });
     }
 
     /**

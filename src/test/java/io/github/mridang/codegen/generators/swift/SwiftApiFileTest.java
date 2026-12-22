@@ -37,15 +37,17 @@ class SwiftApiFileTest {
     @SuppressWarnings("unchecked")
     void aServerVariantWithVariablesBuildsItsUrl() {
         operations.put("serverTypeDefs", List.of(Map.of("serverTypeName", "Srv", "variants", List.of(Map.of(
-                "url", "https://{a}.{b}",
-                "serverVariables", List.of(Map.of("name", "a", "hasEnumValues", true), Map.of("name", "b")))))));
+                "urlLiteral", "https://{a}.{b}",
+                "serverVariables", List.of(Map.of("nameLiteral", "a", "hasEnumValues", true), Map.of("nameLiteral", "b")))))));
         final Map<String, Object> variant =
                 variantOf();
         assertEquals(List.of(true), variant.get("templatedUrls"));
         assertEquals(List.of(), variant.get("fixedUrls"));
+        assertEquals("https://{a}.{b}", variant.get("urlLiteral"));
         assertEquals("Server variant for Srv.", variant.get("docLine"));
         final List<Map<String, Object>> variables = (List<Map<String, Object>>) Objects.requireNonNull(variant.get("serverVariables"));
         assertEquals(List.of(true), variables.get(0).get("enums"));
+        assertEquals("a", variables.get(0).get("nameLiteral"));
         assertEquals(", ", variables.get(0).get("separator"));
         assertEquals("", variables.get(1).get("separator"));
     }

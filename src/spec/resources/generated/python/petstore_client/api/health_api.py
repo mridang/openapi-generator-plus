@@ -193,7 +193,7 @@ class HealthApi(BaseApi):
                     "probe",
                     probe,
                     "path",
-                    "ProbeHealthProbeParameter",
+                    "object",
                     None,
                     "simple",
                     False,

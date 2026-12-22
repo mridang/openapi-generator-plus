@@ -88,13 +88,12 @@ namespace {
     test('date in path returns YYYY MM DD', function (): void {
         // Per W3/N3: format: date in path emits YYYY-MM-DD (no time).
         $dt = new \DateTime('2024-01-15T10:30:45+00:00');
-        expect(ValueSerializer::serialize($dt, 'path', '\\DateTime|date'))->toBe('2024-01-15');
+        expect(ValueSerializer::serialize($dt, 'path', 'date'))->toBe('2024-01-15');
     })->group('serializationparam028');
 
     test('local Date via serialize Styled simple path returns YYYY MM DD', function (): void {
         $dt = new \DateTime('2024-01-15T10:30:45+00:00');
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        expect(ValueSerializer::serializeStyled('d', $dt, 'path', '\\DateTime|date', null, 'simple', false))->toBe('2024-01-15');
+        expect(ValueSerializer::serializeStyled('d', $dt, 'path', 'date', null, 'simple', false))->toBe('2024-01-15');
     })->group('serializationparam054');
 
     test('dot segment path values raise Argument Error', function (string $segment): void {
@@ -602,45 +601,42 @@ namespace {
         // bare YYYY-MM-DD with no time/offset suffix, matching the stringifyDate
         // UTC behaviour of Go/Node/Swift/Dart.
         $dt = new \DateTime('2024-12-31T00:00:00+00:00');
-        expect(ValueSerializer::serialize($dt, 'path', '\\DateTime|date'))->toBe('2024-12-31');
+        expect(ValueSerializer::serialize($dt, 'path', 'date'))->toBe('2024-12-31');
     })->group('serializationparam027');
 
 /* -- date-only marker in non-path locations -- */
 
     test('a date value is written as YYYY MM DD', function (): void {
         $dt = new \DateTime('2024-01-01T10:30:45+00:00');
-        expect(ValueSerializer::serialize($dt, 'query', '\\DateTime|date'))->toBe('2024-01-01');
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        expect(ValueSerializer::serializeStyled('d', $dt, 'query', '\\DateTime|date', null, 'form', true))->toBe('2024-01-01');
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        expect(ValueSerializer::serializeStyled('d', $dt, 'query', '\\DateTime|date', null, null, false))->toBe('2024-01-01');
+        expect(ValueSerializer::serialize($dt, 'query', 'date'))->toBe('2024-01-01');
+        expect(ValueSerializer::serializeStyled('d', $dt, 'query', 'date', null, 'form', true))->toBe('2024-01-01');
+        expect(ValueSerializer::serializeStyled('d', $dt, 'query', 'date', null, null, false))->toBe('2024-01-01');
     })->group('serializationparam110');
 
     test('a date only value is written as yyyy mm dd with no time in any location', function (): void {
         $dt = new \DateTime('2024-01-01T10:30:45+00:00');
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        expect(ValueSerializer::serializeStyled('Report-Date', $dt, 'header', '\\DateTime|date', null, 'simple', false))->toBe('2024-01-01');
+        expect(ValueSerializer::serializeStyled('Report-Date', $dt, 'header', 'date', null, 'simple', false))->toBe('2024-01-01');
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        expect(ValueSerializer::serializeStyled('Report-Date', $dt, 'header', '\\DateTime|date', null, null, false))->toBe('2024-01-01');
+        expect(ValueSerializer::serializeStyled('Report-Date', $dt, 'header', 'date', null, null, false))->toBe('2024-01-01');
     })->group('misc236');
 
     test('a date only cookie value is written as yyyy mm dd', function (): void {
         $dt = new \DateTime('2024-01-01T10:30:45+00:00');
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        expect(ValueSerializer::serializeStyled('c', $dt, 'cookie', '\\DateTime|date', null, 'form', true))->toBe('2024-01-01');
+        expect(ValueSerializer::serializeStyled('c', $dt, 'cookie', 'date', null, 'form', true))->toBe('2024-01-01');
     })->group('langphp036');
 
     test('each date in a query array is written as yyyy mm dd', function (): void {
         $dates = [new \DateTime('2024-01-15T10:30:45+00:00'), new \DateTime('2024-02-01T23:59:59+00:00')];
-        expect(ValueSerializer::serialize($dates, 'query', 'array|date', 'csv'))->toBe('2024-01-15,2024-02-01');
-        expect(ValueSerializer::serialize($dates, 'query', 'array|date', 'multi'))->toBe(['2024-01-15', '2024-02-01']);
-        expect(ValueSerializer::serializeStyled('d', $dates, 'query', 'array|date', null, 'form', true))
+        expect(ValueSerializer::serialize($dates, 'query', 'date[]', 'csv'))->toBe('2024-01-15,2024-02-01');
+        expect(ValueSerializer::serialize($dates, 'query', 'date[]', 'multi'))->toBe(['2024-01-15', '2024-02-01']);
+        expect(ValueSerializer::serializeStyled('d', $dates, 'query', 'date[]', null, 'form', true))
         ->toBe(['2024-01-15', '2024-02-01']);
     })->group('langphp037');
 
     test('an array of date values is written with each element as YYYY MM DD', function (): void {
         $dates = [new \DateTime('2024-01-15T10:30:45+00:00'), new \DateTime('2024-02-01T23:59:59+00:00')];
-        expect(ValueSerializer::serialize($dates, 'header', 'array|date'))->toBe('2024-01-15,2024-02-01');
+        expect(ValueSerializer::serialize($dates, 'header', 'date[]'))->toBe('2024-01-15,2024-02-01');
     })->group('serializationparam120');
 
     test('the time of a date time parameter that is not a date format is kept', function (): void {
@@ -656,9 +652,8 @@ namespace {
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     test('a time query parameter keeps its fractional seconds when non zero', function (string $input, string $expected): void {
         $time = new \DateTimeImmutable($input);
-        expect(ValueSerializer::serialize($time, 'query', '\\DateTimeImmutable'))->toBe($expected);
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        expect(ValueSerializer::serializeStyled('at', $time, 'query', '\\DateTimeImmutable', null, 'form', true))->toBe($expected);
+        expect(ValueSerializer::serialize($time, 'query', 'time'))->toBe($expected);
+        expect(ValueSerializer::serializeStyled('at', $time, 'query', 'time', null, 'form', true))->toBe($expected);
     })->group('operations139')->with([
     'whole seconds' => ['2024-01-01T10:30:00+00:00', '10:30:00'],
     'milliseconds' => ['2024-01-01T10:30:00.123456+00:00', '10:30:00.123'],
@@ -668,14 +663,14 @@ namespace {
 
     test('a time of day in a query keeps non zero milliseconds and drops finer precision', function (): void {
         $time = new \DateTimeImmutable('2024-01-01T10:20:30.999999+00:00');
-        expect(ValueSerializer::serialize($time, 'query', '\\DateTimeImmutable'))->toBe('10:20:30.999');
+        expect(ValueSerializer::serialize($time, 'query', 'time'))->toBe('10:20:30.999');
         $whole = new \DateTimeImmutable('2024-01-01T10:20:30.000+00:00');
-        expect(ValueSerializer::serialize($whole, 'query', '\\DateTimeImmutable'))->toBe('10:20:30');
+        expect(ValueSerializer::serialize($whole, 'query', 'time'))->toBe('10:20:30');
     })->group('misc241');
 
     test('a time of day is written as hours minutes and seconds and never as a full date time', function (): void {
         $time = new \DateTimeImmutable('2024-01-01T10:30:00.5+00:00');
-        expect(ValueSerializer::serialize($time, 'path', '\\DateTimeImmutable'))->toBe('10%3A30%3A00.500');
+        expect(ValueSerializer::serialize($time, 'path', 'time'))->toBe('10%3A30%3A00.500');
     })->group('serialization043');
 
     test('a date time given for a date format parameter is written as its calendar date only', function (): void {
