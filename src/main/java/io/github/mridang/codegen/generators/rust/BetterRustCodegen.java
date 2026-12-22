@@ -269,6 +269,10 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             filePlan.add(
                             "test/base_api_test.mustache", "tests", "base_api_test.rs");
             filePlan.add(
+                            "test/paginator_test.mustache",
+                            "tests",
+                            "paginator_test.rs");
+            filePlan.add(
                             "test/metadata_test.mustache", "tests", "metadata_test.rs");
             filePlan.add(
                             "test/composed_schema_test.mustache",

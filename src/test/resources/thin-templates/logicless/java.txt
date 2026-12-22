@@ -121,6 +121,7 @@ template java/test/ApiExceptionTest.mustache
 template java/test/ApiKeyAuthenticatorTest.mustache
 template java/test/ApiResultTest.mustache
 template java/test/BaseApiTest.mustache
+template java/test/PaginatorTest.mustache
 template java/test/BasicAuthenticatorTest.mustache
 template java/test/BearerAuthenticatorTest.mustache
 template java/test/CallHookTest.mustache

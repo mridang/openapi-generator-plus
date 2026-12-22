@@ -642,6 +642,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                             "test",
                             "base_api_test.rb");
             filePlan.add(
+                            "test/paginator_test.mustache",
+                            "test",
+                            "paginator_test.rb");
+            filePlan.add(
                             "test/metadata_test.mustache",
                             "test",
                             "metadata_test.rb");

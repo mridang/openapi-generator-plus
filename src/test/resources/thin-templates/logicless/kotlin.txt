@@ -112,6 +112,7 @@ template kotlin/test/ApiExceptionTest.mustache
 template kotlin/test/ApiKeyAuthenticatorTest.mustache
 template kotlin/test/ApiResultTest.mustache
 template kotlin/test/BaseApiTest.mustache
+template kotlin/test/PaginatorTest.mustache
 template kotlin/test/BasicAuthenticatorTest.mustache
 template kotlin/test/BearerAuthenticatorTest.mustache
 template kotlin/test/CallHookTest.mustache

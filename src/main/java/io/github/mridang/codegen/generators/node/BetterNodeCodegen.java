@@ -514,6 +514,10 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                             "test",
                             "base-api.test.ts");
             filePlan.add(
+                            "test/paginator.test.mustache",
+                            "test",
+                            "paginator.test.ts");
+            filePlan.add(
                             "test/metadata.test.mustache",
                             "test",
                             "metadata.test.ts");

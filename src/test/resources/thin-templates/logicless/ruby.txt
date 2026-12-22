@@ -129,6 +129,7 @@ template ruby/test/api_error_test.mustache
 template ruby/test/api_key_authenticator_test.mustache
 template ruby/test/api_result_test.mustache
 template ruby/test/base_api_test.mustache
+template ruby/test/paginator_test.mustache
 template ruby/test/basic_authenticator_test.mustache
 template ruby/test/bearer_authenticator_test.mustache
 template ruby/test/call_hook_recipe_test.mustache

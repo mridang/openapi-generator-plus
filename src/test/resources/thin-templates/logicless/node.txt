@@ -116,6 +116,7 @@ template node/test/api-result.test.mustache
 template node/test/api/pet-api.test.mustache
 template node/test/api/store-api.test.mustache
 template node/test/base-api.test.mustache
+template node/test/paginator.test.mustache
 template node/test/basic-authenticator.test.mustache
 template node/test/bearer-authenticator.test.mustache
 template node/test/call-hook.test.mustache

@@ -458,6 +458,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                             "Test",
                             "BaseApiTest.cs");
             filePlan.add(
+                            "test/PaginatorTest.mustache",
+                            "Test",
+                            "PaginatorTest.cs");
+            filePlan.add(
                             "test/MetadataTest.mustache",
                             "Test",
                             "MetadataTest.cs");

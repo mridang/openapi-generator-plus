@@ -877,6 +877,10 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                             testFolder,
                             "BaseApiTest.java");
             filePlan.add(
+                            "test/PaginatorTest.mustache",
+                            testFolder,
+                            "PaginatorTest.java");
+            filePlan.add(
                             "test/ClientTest.mustache",
                             testFolder,
                             "ClientTest.java");

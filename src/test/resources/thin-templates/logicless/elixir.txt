@@ -106,6 +106,7 @@ template elixir/test/api_error_test.mustache
 template elixir/test/api_key_authenticator_test.mustache
 template elixir/test/api_result_test.mustache
 template elixir/test/base_api_test.mustache
+template elixir/test/paginator_test.mustache
 template elixir/test/basic_authenticator_test.mustache
 template elixir/test/bearer_authenticator_test.mustache
 template elixir/test/call_hook_recipe_test.mustache

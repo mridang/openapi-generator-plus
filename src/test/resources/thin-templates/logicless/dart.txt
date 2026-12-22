@@ -122,6 +122,7 @@ template dart/test/api_error_test.mustache
 template dart/test/api_key_authenticator_test.mustache
 template dart/test/api_result_test.mustache
 template dart/test/base_api_test.mustache
+template dart/test/paginator_test.mustache
 template dart/test/basic_authenticator_test.mustache
 template dart/test/bearer_authenticator_test.mustache
 template dart/test/call_hook_recipe_test.mustache

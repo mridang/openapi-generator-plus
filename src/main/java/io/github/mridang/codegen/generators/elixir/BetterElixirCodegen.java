@@ -904,6 +904,10 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             filePlan.add(
                             "test/base_api_test.mustache", "test", "base_api_test.exs");
             filePlan.add(
+                            "test/paginator_test.mustache",
+                            "test",
+                            "paginator_test.exs");
+            filePlan.add(
                             "test/client_test.mustache",
                             "test",
                             "client_test.exs");
