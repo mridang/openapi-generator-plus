@@ -116,16 +116,16 @@ public final class GoDocsView {
         final Object apiInfo = data.get("apiInfo");
         final Object apis = apiInfo instanceof Map ? ((Map<?, ?>) apiInfo).get("apis") : null;
         if (!(apis instanceof List) || ((List<?>) apis).isEmpty()
-                || !(((Map<?, ?>) ((List<?>) apis).get(0)).get("operations") instanceof Map)) {
+                || !(((Map<?, ?>) ((List<?>) apis).getFirst()).get("operations") instanceof Map)) {
             return List.of();
         }
-        final Map<?, ?> group = operationGroups().get(0);
+        final Map<?, ?> group = operationGroups().getFirst();
         final Object operations = group.get("operation");
         final Map<String, Object> row = new HashMap<>();
         row.put("classname", group.get("classname"));
         row.put("baseName", group.get("baseName"));
         row.put("firstOperations", operations instanceof List && !((List<?>) operations).isEmpty()
-                ? List.of(Objects.requireNonNull(((List<?>) operations).get(0))) : List.of());
+                ? List.of(Objects.requireNonNull(((List<?>) operations).getFirst())) : List.of());
         return List.of(row);
     }
 
@@ -172,6 +172,6 @@ public final class GoDocsView {
     public List<Object> firstModels() {
         final Object declared = data.get("models");
         final List<?> models = declared instanceof List ? (List<?>) declared : List.of();
-        return models.isEmpty() ? List.of() : List.of(Objects.requireNonNull(((Map<?, ?>) models.get(0)).get("model")));
+        return models.isEmpty() ? List.of() : List.of(Objects.requireNonNull(((Map<?, ?>) models.getFirst()).get("model")));
     }
 }

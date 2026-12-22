@@ -94,7 +94,7 @@ final class RubyDocValues {
         }
         data.put("rubySchemeDescriptions", rows);
         final List<?> schemes = list(read.apply("clientSchemes"));
-        data.put("rubyFirstSchemes", schemes.isEmpty() ? List.of() : List.of(schemes.get(0)));
+        data.put("rubyFirstSchemes", schemes.isEmpty() ? List.of() : List.of(schemes.getFirst()));
     }
 
     private static Object member(@Nullable final Object holder, final String key) {
@@ -133,20 +133,20 @@ final class RubyDocValues {
             serverTypes.addAll(serverTypeNames(list(definitions)));
             final List<?> first = list(group.get("operation"));
             if (i == 0 && !first.isEmpty()) {
-                firstOperations = List.of(firstOperation((CodegenOperation) first.get(0),
+                firstOperations = List.of(firstOperation((CodegenOperation) first.getFirst(),
                         text(group.get("clientPropertyName"))));
             }
         }
         data.put("rubyScopeRows", scopes);
         data.put("rubyGroups", groups);
-        data.put("rubyFirstGroups", !groups.isEmpty() && !apis.isEmpty() ? List.of(groups.get(0)) : List.of());
+        data.put("rubyFirstGroups", !groups.isEmpty() && !apis.isEmpty() ? List.of(groups.getFirst()) : List.of());
         data.put("rubyInlineServerTypes", serverTypes);
         data.put("rubyFirstOperations", firstOperations);
     }
 
     static Map<String, Object> scopeRow(final CodegenOperation operation) {
         final Object call = operation.vendorExtensions.get("decided");
-        final boolean scoped = call instanceof DecidedOperationView && OptionalBlock.isSet(((DecidedOperationView) call).callScopeSummary());
+        final boolean scoped = call instanceof DecidedOperationView decidedOperationView && OptionalBlock.isSet(decidedOperationView.callScopeSummary());
         return Map.of("operationId", text(operation.operationId), "httpMethod", text(operation.httpMethod),
                 "path", text(operation.path),
                 "scopeText", scoped ? text(member(operation.vendorExtensions.get("op"), "scopeSummary")) : "none");
@@ -154,7 +154,7 @@ final class RubyDocValues {
 
     static Map<String, Object> memberRow(final CodegenOperation operation) {
         final Object call = operation.vendorExtensions.get("decided");
-        final boolean stream = call instanceof DecidedOperationView && ((DecidedOperationView) call).callStreamOnly();
+        final boolean stream = call instanceof DecidedOperationView decidedOperationView && decidedOperationView.callStreamOnly();
         final Object name = stream
                 ? member(operation.vendorExtensions.get("op"), "streamMethodName")
                 : text(operation.operationId);
@@ -233,17 +233,17 @@ final class RubyDocValues {
     static Map<String, Object> exampleRow(final Object operation, @Nullable final Object group) {
         final Map<?, ?> extensions;
         final String operationId;
-        if (operation instanceof CodegenOperation) {
-            extensions = ((CodegenOperation) operation).vendorExtensions;
-            operationId = text(((CodegenOperation) operation).operationId);
+        if (operation instanceof CodegenOperation codegenOperation) {
+            extensions = codegenOperation.vendorExtensions;
+            operationId = text(codegenOperation.operationId);
         } else {
             extensions = (Map<?, ?>) member(operation, "vendorExtensions");
             operationId = text(member(operation, "operationId"));
         }
         final List<Object> names = new ArrayList<>();
         final Object call = extensions.get("decided");
-        if (call instanceof DecidedOperationView) {
-            for (final DecidedOperationView.Argument argument : ((DecidedOperationView) call).callSignatureNoServer()) {
+        if (call instanceof DecidedOperationView decidedOperationView) {
+            for (final DecidedOperationView.Argument argument : decidedOperationView.callSignatureNoServer()) {
                 names.add(argument.get("paramName"));
             }
         }
@@ -260,11 +260,10 @@ final class RubyDocValues {
         List<String> names = List.of();
         final List<?> models = list(read.apply("models"));
         if (!models.isEmpty()) {
-            final Object model = member(models.get(0), "model");
-            if (model instanceof CodegenModel) {
-                final CodegenModel first = (CodegenModel) model;
+            final Object model = member(models.getFirst(), "model");
+            if (model instanceof CodegenModel first) {
                 if (!first.isEnum && !first.vars.isEmpty()) {
-                    names = List.of(text(first.vars.get(0).name));
+                    names = List.of(text(first.vars.getFirst().name));
                 }
             }
         }

@@ -52,12 +52,11 @@ public final class QueryStringEncoding {
         List<Map<String, Object>> forms = new ArrayList<>();
         List<Map<String, Object>> reserved = new ArrayList<>();
         Object encodings = declared.getExtensions().get(OpenApi32ParserExtension.QUERY_ENCODING);
-        if (encodings instanceof Map) {
-            for (Map.Entry<?, ?> entry : ((Map<?, ?>) encodings).entrySet()) {
-                if (!(entry.getValue() instanceof Map)) {
+        if (encodings instanceof Map<?, ?> byName) {
+            for (Map.Entry<?, ?> entry : byName.entrySet()) {
+                if (!(entry.getValue() instanceof Map<?, ?> encoding)) {
                     continue;
                 }
-                Map<?, ?> encoding = (Map<?, ?>) entry.getValue();
                 String name = literal.apply(String.valueOf(entry.getKey()));
                 String form = formOf(encoding);
                 if (form != null) {
@@ -73,7 +72,7 @@ public final class QueryStringEncoding {
 
     private static void add(List<Map<String, Object>> rows, String name, String form) {
         if (!rows.isEmpty()) {
-            rows.get(rows.size() - 1).put("separator", ", ");
+            rows.getLast().put("separator", ", ");
         }
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("name", name);
@@ -93,9 +92,9 @@ public final class QueryStringEncoding {
         Object explode = encoding.get("explode");
         if (style == null && explode == null) {
             Object type = encoding.get("contentType");
-            return type instanceof String && encoding.get("allowReserved") == null
-                    && !((String) type).contains(",") && !((String) type).contains("*")
-                    && MediaTypeVariants.isJson((String) type) ? JSON : null;
+            return type instanceof String text && encoding.get("allowReserved") == null
+                    && !text.contains(",") && !text.contains("*")
+                    && MediaTypeVariants.isJson(text) ? JSON : null;
         }
         String name = style == null ? "form" : String.valueOf(style);
         boolean repeats = explode == null ? "form".equals(name) : Boolean.TRUE.equals(explode);

@@ -377,14 +377,14 @@ class BetterKotlinCodegenTest {
     /* The rendered .editorconfig is what ktlint reads, so it must carry the rule switch. */
     @Test
     void theRenderedEditorconfigSwitchesFunctionNamingOff() throws Exception {
-        String spec = String.join(
-                "\n",
-                "openapi: 3.1.0",
-                "info: {title: t, version: '1'}",
-                "paths:",
-                "  /a: {get: {operationId: status, responses: {'200': {description: ok}}}}",
-                "  /b: {get: {operationId: Status, responses: {'200': {description: ok}}}}",
-                "");
+        String spec =
+                """
+                      openapi: 3.1.0
+                      info: {title: t, version: '1'}
+                      paths:
+                        /a: {get: {operationId: status, responses: {'200': {description: ok}}}}
+                        /b: {get: {operationId: Status, responses: {'200': {description: ok}}}}
+                      """;
         Path out = Files.createTempDirectory("kotlin-editorconfig").toAbsolutePath();
         Path file = Files.createTempFile("kotlin-editorconfig", ".yaml");
         Files.writeString(file, spec, java.nio.charset.StandardCharsets.UTF_8);
@@ -576,27 +576,26 @@ class BetterKotlinCodegenTest {
     }
 
     private static final String REQUIRED_OPTIONS_SPEC =
-            String.join(
-                    "\n",
-                    "openapi: 3.0.3",
-                    "info: {title: Order, version: '1'}",
-                    "paths:",
-                    "  /pets/{petId}/reminders:",
-                    "    post:",
-                    "      operationId: scheduleReminder",
-                    "      parameters:",
-                    "        - {name: petId, in: path, required: true, schema: {type: integer, format: int64}}",
-                    "        - {name: channel, in: query, required: true, schema: {type: string}}",
-                    "      requestBody:",
-                    "        content:",
-                    "          application/json:",
-                    "            schema: {$ref: '#/components/schemas/Label'}",
-                    "      responses:",
-                    "        '200': {description: ok}",
-                    "components:",
-                    "  schemas:",
-                    "    Label: {type: string}",
-                    "");
+            """
+            openapi: 3.0.3
+            info: {title: Order, version: '1'}
+            paths:
+              /pets/{petId}/reminders:
+                post:
+                  operationId: scheduleReminder
+                  parameters:
+                    - {name: petId, in: path, required: true, schema: {type: integer, format: int64}}
+                    - {name: channel, in: query, required: true, schema: {type: string}}
+                  requestBody:
+                    content:
+                      application/json:
+                        schema: {$ref: '#/components/schemas/Label'}
+                  responses:
+                    '200': {description: ok}
+            components:
+              schemas:
+                Label: {type: string}
+            """;
 
     /** A required Options object is placed ahead of an optional body, as the shared requiredFirst order does. */
     @Test
@@ -846,20 +845,20 @@ class BetterKotlinCodegenTest {
     /* A model file imports what its types print: no collection type and no sibling model. */
     @Test
     void aModelFileImportsTheLibraryTypesItPrints() throws java.io.IOException {
-        String spec = String.join(
-                "\n",
-                "openapi: 3.0.3",
-                "info: {title: t, version: '1'}",
-                "paths: {}",
-                "components:",
-                "  schemas:",
-                "    Pet:",
-                "      type: object",
-                "      properties:",
-                "        born: {type: string, format: date}",
-                "        tags: {type: array, items: {$ref: '#/components/schemas/Tag'}}",
-                "    Tag: {type: object, properties: {id: {type: integer}}}",
-                "");
+        String spec =
+                """
+                      openapi: 3.0.3
+                      info: {title: t, version: '1'}
+                      paths: {}
+                      components:
+                        schemas:
+                          Pet:
+                            type: object
+                            properties:
+                              born: {type: string, format: date}
+                              tags: {type: array, items: {$ref: '#/components/schemas/Tag'}}
+                          Tag: {type: object, properties: {id: {type: integer}}}
+                      """;
         Path out = Files.createTempDirectory("kotlin-model-imports").toAbsolutePath();
         Path file = Files.createTempFile("kotlin-model-imports", ".yaml");
         Files.writeString(file, spec, java.nio.charset.StandardCharsets.UTF_8);
@@ -895,17 +894,17 @@ class BetterKotlinCodegenTest {
   /** A scheme whose name keeps an acronym gets a file named after its class, which ktlint requires. */
   @Test
   void aSchemeAuthenticatorFileIsNamedAfterItsClass() throws IOException {
-    final String spec = String.join(
-        "\n",
-        "openapi: 3.0.3",
-        "info: {title: t, version: '1'}",
-        "paths: {}",
-        "components:",
-        "  securitySchemes:",
-        "    HTTPBearer:",
-        "      type: http",
-        "      scheme: bearer",
-        "");
+        final String spec =
+                """
+                        openapi: 3.0.3
+                        info: {title: t, version: '1'}
+                        paths: {}
+                        components:
+                          securitySchemes:
+                            HTTPBearer:
+                              type: http
+                              scheme: bearer
+                        """;
     final Path out = Files.createTempDirectory("kotlin-scheme-file-name").toAbsolutePath();
     final Path file = Files.createTempFile("kotlin-scheme-file-name", ".yaml");
     Files.writeString(file, spec, java.nio.charset.StandardCharsets.UTF_8);
@@ -918,37 +917,37 @@ class BetterKotlinCodegenTest {
   /** A discriminator default on an enum-typed property is the enum entry, not the string literal. */
   @Test
   void aDiscriminatorDefaultOnAnEnumIsTheEntryInKotlin() throws IOException {
-    final String spec = String.join(
-        "\n",
-        "openapi: 3.0.3",
-        "info: {title: t, version: '1'}",
-        "paths: {}",
-        "components:",
-        "  schemas:",
-        "    Sink:",
-        "      oneOf:",
-        "        - $ref: '#/components/schemas/HttpSink'",
-        "        - $ref: '#/components/schemas/QueueSink'",
-        "      discriminator:",
-        "        propertyName: type",
-        "        mapping:",
-        "          http: HttpSink",
-        "          queue: QueueSink",
-        "    HttpSink:",
-        "      type: object",
-        "      required: [type]",
-        "      properties:",
-        "        type:",
-        "          type: string",
-        "          enum: [http]",
-        "    QueueSink:",
-        "      type: object",
-        "      required: [type]",
-        "      properties:",
-        "        type:",
-        "          type: string",
-        "          enum: [queue]",
-        "");
+        final String spec =
+                """
+                        openapi: 3.0.3
+                        info: {title: t, version: '1'}
+                        paths: {}
+                        components:
+                          schemas:
+                            Sink:
+                              oneOf:
+                                - $ref: '#/components/schemas/HttpSink'
+                                - $ref: '#/components/schemas/QueueSink'
+                              discriminator:
+                                propertyName: type
+                                mapping:
+                                  http: HttpSink
+                                  queue: QueueSink
+                            HttpSink:
+                              type: object
+                              required: [type]
+                              properties:
+                                type:
+                                  type: string
+                                  enum: [http]
+                            QueueSink:
+                              type: object
+                              required: [type]
+                              properties:
+                                type:
+                                  type: string
+                                  enum: [queue]
+                        """;
     final Path out = Files.createTempDirectory("kotlin-enum-discriminator").toAbsolutePath();
     final Path file = Files.createTempFile("kotlin-enum-discriminator", ".yaml");
     Files.writeString(file, spec, java.nio.charset.StandardCharsets.UTF_8);
@@ -966,21 +965,21 @@ class BetterKotlinCodegenTest {
   /** A null default on a nullable uri property is the null literal, not the string "null". */
   @Test
   void aNullDefaultOnANullableUriIsTheNullLiteralInKotlin() throws IOException {
-    final String spec = String.join(
-        "\n",
-        "openapi: 3.1.0",
-        "info: {title: t, version: '1'}",
-        "paths: {}",
-        "components:",
-        "  schemas:",
-        "    Settings:",
-        "      type: object",
-        "      properties:",
-        "        logo:",
-        "          type: [string, \"null\"]",
-        "          format: uri",
-        "          default: null",
-        "");
+        final String spec =
+                """
+                        openapi: 3.1.0
+                        info: {title: t, version: '1'}
+                        paths: {}
+                        components:
+                          schemas:
+                            Settings:
+                              type: object
+                              properties:
+                                logo:
+                                  type: [string, "null"]
+                                  format: uri
+                                  default: null
+                        """;
     final Path out = Files.createTempDirectory("kotlin-null-uri-default").toAbsolutePath();
     final Path file = Files.createTempFile("kotlin-null-uri-default", ".yaml");
     Files.writeString(file, spec, java.nio.charset.StandardCharsets.UTF_8);
@@ -1013,10 +1012,23 @@ class BetterKotlinCodegenTest {
   void aRequiredNullablePropertyWithADefaultStillWritesItsNull(@TempDir final Path dir)
       throws IOException {
     final Path file = dir.resolve("openapi.yaml");
-    Files.writeString(file, "openapi: 3.1.0\ninfo: {title: T, version: '1'}\npaths: {}\n"
-        + "components:\n  schemas:\n    Bag:\n      type: object\n      required: [tags]\n"
-        + "      properties:\n        tags:\n          anyOf:\n"
-        + "            - {type: array, items: {type: string}, default: []}\n            - {type: 'null'}\n");
+        Files.writeString(
+                file,
+                """
+                            openapi: 3.1.0
+                            info: {title: T, version: '1'}
+                            paths: {}
+                            components:
+                              schemas:
+                                Bag:
+                                  type: object
+                                  required: [tags]
+                                  properties:
+                                    tags:
+                                      anyOf:
+                                        - {type: array, items: {type: string}, default: []}
+                                        - {type: 'null'}
+                            """);
     final Path out = dir.resolve("out");
 
     ProbeGenerator.generate("kotlin-plus", Map.of("skipFormatter", "true"), out, file.toString());
@@ -1033,9 +1045,22 @@ class BetterKotlinCodegenTest {
   @Test
   void aPropertyDocCommentNamesThePropertyAsDeclared(@TempDir final Path dir) throws IOException {
     final Path file = dir.resolve("openapi.yaml");
-    Files.writeString(file, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
-        + "components:\n  schemas:\n    Holder:\n      type: object\n      properties:\n"
-        + "        TypeOf:\n          type: string\n");
+        Files.writeString(
+                file,
+                """
+                            openapi: 3.1.0
+                            info:
+                              title: Probe
+                              version: '1'
+                            paths: {}
+                            components:
+                              schemas:
+                                Holder:
+                                  type: object
+                                  properties:
+                                    TypeOf:
+                                      type: string
+                            """);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate("kotlin-plus", Map.of("skipFormatter", "true"), out, file.toString());
 

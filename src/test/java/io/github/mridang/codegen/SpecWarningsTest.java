@@ -316,13 +316,13 @@ class SpecWarningsTest {
     @Test
     @DisplayName("a generation with strictSpec stops on a construct the loader left out")
     void aStrictGenerationStops(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) {
-        final String spec = String.join("\n",
-            "openapi: 3.2.0",
-            "info: {title: Probe, version: 1.0.0}",
-            "paths:",
-            "  /items:",
-            "    additionalOperations:",
-            "      copy: {operationId: copyItem, responses: {'204': {description: ok}}}");
+        final String spec = """
+                openapi: 3.2.0
+                info: {title: Probe, version: 1.0.0}
+                paths:
+                  /items:
+                    additionalOperations:
+                      copy: {operationId: copyItem, responses: {'204': {description: ok}}}""";
         System.setProperty(SpecWarnings.STRICT_PROPERTY, "true");
         try {
             final IllegalStateException failure = org.junit.jupiter.api.Assertions.assertThrows(

@@ -121,9 +121,9 @@ final class ExternalObjects {
                         || ("parameters".equals(field.getKey()) && field.getValue().isObject()));
                 field.setValue(follow(field.getValue(), names ? key : field.getKey(), map, open));
             }
-        } else if (node instanceof ArrayNode) {
+        } else if (node instanceof ArrayNode items) {
             for (int i = 0; i < node.size(); i++) {
-                ((ArrayNode) node).set(i, follow(node.get(i), key, false, open));
+                items.set(i, follow(node.get(i), key, false, open));
             }
         }
     }
@@ -135,10 +135,10 @@ final class ExternalObjects {
         while (!map) {
             final String ref = at.path("$ref").asText();
             final JsonNode found = ref.isEmpty() || ref.startsWith("#") || !followed.add(ref) ? null : resolve(ref);
-            if (!(found instanceof ObjectNode)) {
+            if (!(found instanceof ObjectNode target)) {
                 break;
             }
-            final ObjectNode copy = ((ObjectNode) found).deepCopy();
+            final ObjectNode copy = target.deepCopy();
             for (final Map.Entry<String, JsonNode> sibling : at.properties()) {
                 if (!"$ref".equals(sibling.getKey()) && overrides(sibling.getKey(), key)) {
                     copy.set(sibling.getKey(), sibling.getValue());
@@ -188,8 +188,8 @@ final class ExternalObjects {
     /** Makes the references of another document that point back into the document itself local again. */
     private void localize(final JsonNode node) {
         final String ref = node.path("$ref").asText();
-        if (node instanceof ObjectNode && ref.startsWith(self + "#")) {
-            ((ObjectNode) node).put("$ref", ref.substring(String.valueOf(self).length()));
+        if (node instanceof ObjectNode object && ref.startsWith(self + "#")) {
+            object.put("$ref", ref.substring(String.valueOf(self).length()));
         }
         for (final JsonNode child : node) {
             localize(child);

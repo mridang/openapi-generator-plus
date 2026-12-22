@@ -75,11 +75,16 @@ class StreamedMediaTypeRuleTest {
     @Test
     @DisplayName("an item schema beside a schema is the item and the schema is ignored with a warning")
     void itemSchemaWinsOverSchemaForJsonLines() {
-        final OpenAPI openAPI = spec("            application/x-ndjson:\n"
-                + "              schema:\n                type: array\n"
-                + "                items: {$ref: '#/components/schemas/Order'}\n"
-                + "              x-oai-itemSchema:\n"
-                + "                $ref: '#/components/schemas/Order'\n");
+        final OpenAPI openAPI =
+                spec(
+                        """
+                                                 application/x-ndjson:
+                                                   schema:
+                                                     type: array
+                                                     items: {$ref: '#/components/schemas/Order'}
+                                                   x-oai-itemSchema:
+                                                     $ref: '#/components/schemas/Order'
+                                     """);
 
         final List<String> out = warnings(openAPI);
 
@@ -92,9 +97,13 @@ class StreamedMediaTypeRuleTest {
     @Test
     @DisplayName("an item schema alone is the schema of a streamed media type, without a warning")
     void itemSchemaAloneIsTheItem() {
-        final OpenAPI openAPI = spec("            application/jsonl:\n"
-                + "              x-oai-itemSchema:\n"
-                + "                $ref: '#/components/schemas/Order'\n");
+        final OpenAPI openAPI =
+                spec(
+                        """
+                                                 application/jsonl:
+                                                   x-oai-itemSchema:
+                                                     $ref: '#/components/schemas/Order'
+                                     """);
 
         assertTrue(warnings(openAPI).isEmpty());
         assertEquals(
@@ -104,9 +113,13 @@ class StreamedMediaTypeRuleTest {
     @Test
     @DisplayName("a multipart/mixed item schema is the item and marks the media type as sequential")
     void multipartMixedItemSchemaIsMarkedSequential() {
-        final OpenAPI openAPI = spec("            multipart/mixed:\n"
-                + "              x-oai-itemSchema:\n"
-                + "                $ref: '#/components/schemas/Order'\n");
+        final OpenAPI openAPI =
+                spec(
+                        """
+                                                 multipart/mixed:
+                                                   x-oai-itemSchema:
+                                                     $ref: '#/components/schemas/Order'
+                                     """);
 
         assertTrue(warnings(openAPI).isEmpty());
         final MediaType media = media(openAPI, "multipart/mixed");
@@ -117,8 +130,12 @@ class StreamedMediaTypeRuleTest {
     @Test
     @DisplayName("a multipart/mixed schema with no item schema is not marked sequential")
     void multipartMixedWithoutItemSchemaIsNotMarked() {
-        final OpenAPI openAPI = spec("            multipart/mixed:\n"
-                + "              schema: {$ref: '#/components/schemas/Order'}\n");
+        final OpenAPI openAPI =
+                spec(
+                        """
+                                                 multipart/mixed:
+                                                   schema: {$ref: '#/components/schemas/Order'}
+                                     """);
 
         assertTrue(warnings(openAPI).isEmpty());
         assertTrue(media(openAPI, "multipart/mixed").getExtensions() == null
@@ -129,11 +146,18 @@ class StreamedMediaTypeRuleTest {
     @Test
     @DisplayName("a server-sent event whose data declares a JSON contentSchema carries that schema")
     void sseDataTakesTheContentSchema() {
-        final OpenAPI openAPI = spec("            text/event-stream:\n"
-                + "              schema:\n                type: object\n                properties:\n"
-                + "                  data:\n                    type: string\n"
-                + "                    contentMediaType: application/json\n"
-                + "                    contentSchema: {$ref: '#/components/schemas/Order'}\n");
+        final OpenAPI openAPI =
+                spec(
+                        """
+                                                 text/event-stream:
+                                                   schema:
+                                                     type: object
+                                                     properties:
+                                                       data:
+                                                         type: string
+                                                         contentMediaType: application/json
+                                                         contentSchema: {$ref: '#/components/schemas/Order'}
+                                     """);
 
         assertTrue(warnings(openAPI).isEmpty());
         final Schema<?> schema = media(openAPI, "text/event-stream").getSchema();
@@ -144,8 +168,12 @@ class StreamedMediaTypeRuleTest {
     @Test
     @DisplayName("a server-sent event schema with no data property is the event data itself")
     void sseSchemaWithoutDataPropertyIsTheEventData() {
-        final OpenAPI openAPI = spec("            text/event-stream:\n"
-                + "              schema: {$ref: '#/components/schemas/Order'}\n");
+        final OpenAPI openAPI =
+                spec(
+                        """
+                                                 text/event-stream:
+                                                   schema: {$ref: '#/components/schemas/Order'}
+                                     """);
 
         assertTrue(warnings(openAPI).isEmpty());
         assertEquals(
@@ -155,9 +183,15 @@ class StreamedMediaTypeRuleTest {
     @Test
     @DisplayName("a server-sent event whose data has no contentSchema is a string")
     void sseDataWithoutContentSchemaIsAString() {
-        final OpenAPI openAPI = spec("            text/event-stream:\n"
-                + "              schema:\n                type: object\n                properties:\n"
-                + "                  data: {type: string}\n");
+        final OpenAPI openAPI =
+                spec(
+                        """
+                                                 text/event-stream:
+                                                   schema:
+                                                     type: object
+                                                     properties:
+                                                       data: {type: string}
+                                     """);
 
         warnings(openAPI);
         assertInstanceOf(StringSchema.class, media(openAPI, "text/event-stream").getSchema());
@@ -166,11 +200,18 @@ class StreamedMediaTypeRuleTest {
     @Test
     @DisplayName("a server-sent event whose data is a non-JSON media type stays a string")
     void sseDataWithANonJsonContentStaysAString() {
-        final OpenAPI openAPI = spec("            text/event-stream:\n"
-                + "              schema:\n                type: object\n                properties:\n"
-                + "                  data:\n                    type: string\n"
-                + "                    contentMediaType: text/csv\n"
-                + "                    contentSchema: {$ref: '#/components/schemas/Order'}\n");
+        final OpenAPI openAPI =
+                spec(
+                        """
+                                                 text/event-stream:
+                                                   schema:
+                                                     type: object
+                                                     properties:
+                                                       data:
+                                                         type: string
+                                                         contentMediaType: text/csv
+                                                         contentSchema: {$ref: '#/components/schemas/Order'}
+                                     """);
 
         warnings(openAPI);
         assertInstanceOf(StringSchema.class, media(openAPI, "text/event-stream").getSchema());
@@ -179,9 +220,13 @@ class StreamedMediaTypeRuleTest {
     @Test
     @DisplayName("a media type that is not streamed keeps its schema and gets no warning")
     void nonStreamedMediaTypeIsUntouched() {
-        final OpenAPI openAPI = spec("            application/json:\n"
-                + "              schema: {$ref: '#/components/schemas/Order'}\n"
-                + "              x-oai-itemSchema: {type: string}\n");
+        final OpenAPI openAPI =
+                spec(
+                        """
+                                                 application/json:
+                                                   schema: {$ref: '#/components/schemas/Order'}
+                                                   x-oai-itemSchema: {type: string}
+                                     """);
 
         assertTrue(warnings(openAPI).isEmpty());
         assertEquals(
@@ -191,9 +236,13 @@ class StreamedMediaTypeRuleTest {
     @Test
     @DisplayName("strict mode fails the run on a streamed media type with both schemas")
     void strictModeFailsOnBothSchemas() {
-        final OpenAPI openAPI = spec("            application/x-ndjson:\n"
-                + "              schema: {type: string}\n"
-                + "              x-oai-itemSchema: {$ref: '#/components/schemas/Order'}\n");
+        final OpenAPI openAPI =
+                spec(
+                        """
+                                                 application/x-ndjson:
+                                                   schema: {type: string}
+                                                   x-oai-itemSchema: {$ref: '#/components/schemas/Order'}
+                                     """);
 
         assertThrows(
                 IllegalStateException.class,
@@ -203,8 +252,12 @@ class StreamedMediaTypeRuleTest {
     @Test
     @DisplayName("the extension is removed from the document once it is read")
     void extensionIsRemovedAfterReading() {
-        final OpenAPI openAPI = spec("            application/jsonl:\n"
-                + "              x-oai-itemSchema: {type: string}\n");
+        final OpenAPI openAPI =
+                spec(
+                        """
+                                                 application/jsonl:
+                                                   x-oai-itemSchema: {type: string}
+                                     """);
 
         new StreamedMediaTypeRule().apply(openAPI, java.util.Map.of(), SILENT);
 
@@ -228,8 +281,10 @@ class StreamedMediaTypeRuleTest {
     @Test
     @DisplayName("an item schema that is an array is the type of each line")
     void anArrayItemSchemaStaysAnArray() {
-        final OpenAPI openAPI = spec("            application/jsonl:\n"
-                + "              x-oai-itemSchema: {type: array, items: {type: string}}\n");
+        final OpenAPI openAPI = spec("""
+                            application/jsonl:
+                              x-oai-itemSchema: {type: array, items: {type: string}}
+                """);
 
         warnings(openAPI);
         assertTrue(media(openAPI, "application/jsonl").getSchema().getItems() != null);

@@ -93,21 +93,21 @@ public final class ProbeGenerator {
     }
 
     /** A model whose array property of an inline enum has a default, the shape of an inline enum default. */
-    public static final String INLINE_ENUM_DEFAULT_SPEC = String.join(
-            "\n",
-            "openapi: 3.0.3",
-            "info: {title: Probe, version: 1.0.0}",
-            "paths: {}",
-            "components:",
-            "  schemas:",
-            "    SubmitTicket:",
-            "      type: object",
-            "      properties:",
-            "        reply_channels:",
-            "          type: array",
-            "          items: {type: string, enum: [text, audio]}",
-            "          default: [audio]",
-            "");
+    public static final String INLINE_ENUM_DEFAULT_SPEC =
+            """
+                                                          openapi: 3.0.3
+                                                          info: {title: Probe, version: 1.0.0}
+                                                          paths: {}
+                                                          components:
+                                                            schemas:
+                                                              SubmitTicket:
+                                                                type: object
+                                                                properties:
+                                                                  reply_channels:
+                                                                    type: array
+                                                                    items: {type: string, enum: [text, audio]}
+                                                                    default: [audio]
+                                                          """;
 
     /**
      * Renders {@code generatorName} from {@link #INLINE_ENUM_DEFAULT_SPEC} and returns the text of every
@@ -123,31 +123,31 @@ public final class ProbeGenerator {
     }
 
     /** An anyOf with a discriminator over two object schemas, the shape of a union its variants could extend. */
-    public static final String ANY_OF_DISCRIMINATOR_SPEC = String.join(
-            "\n",
-            "openapi: 3.0.3",
-            "info: {title: Probe, version: 1.0.0}",
-            "paths: {}",
-            "components:",
-            "  schemas:",
-            "    JournalEntry:",
-            "      anyOf:",
-            "        - $ref: '#/components/schemas/TextEntry'",
-            "        - $ref: '#/components/schemas/LinesEntry'",
-            "      discriminator: {propertyName: type}",
-            "    TextEntry:",
-            "      type: object",
-            "      required: [type, text]",
-            "      properties:",
-            "        type: {type: string, const: entry}",
-            "        text: {type: string}",
-            "    LinesEntry:",
-            "      type: object",
-            "      required: [type, lines]",
-            "      properties:",
-            "        type: {type: string, const: entry}",
-            "        lines: {type: array, items: {type: string}}",
-            "");
+    public static final String ANY_OF_DISCRIMINATOR_SPEC =
+            """
+                                                           openapi: 3.0.3
+                                                           info: {title: Probe, version: 1.0.0}
+                                                           paths: {}
+                                                           components:
+                                                             schemas:
+                                                               JournalEntry:
+                                                                 anyOf:
+                                                                   - $ref: '#/components/schemas/TextEntry'
+                                                                   - $ref: '#/components/schemas/LinesEntry'
+                                                                 discriminator: {propertyName: type}
+                                                               TextEntry:
+                                                                 type: object
+                                                                 required: [type, text]
+                                                                 properties:
+                                                                   type: {type: string, const: entry}
+                                                                   text: {type: string}
+                                                               LinesEntry:
+                                                                 type: object
+                                                                 required: [type, lines]
+                                                                 properties:
+                                                                   type: {type: string, const: entry}
+                                                                   lines: {type: array, items: {type: string}}
+                                                           """;
 
     /**
      * Renders {@code generatorName} from {@code specText} and returns the text of every generated file,
@@ -178,26 +178,25 @@ public final class ProbeGenerator {
     }
 
     /** Three unions that share their variants: the first is their base, the second has a default, the third has none. */
-    public static final String SHARED_VARIANTS_SPEC = String.join("\n",
-            "openapi: 3.2.0",
-            "info: {title: Probe, version: 1.0.0}",
-            "paths: {}",
-            "components:",
-            "  schemas:",
-            "    Cat: {type: object, required: [kind], properties: {kind: {type: string}}}",
-            "    Dog: {type: object, required: [kind], properties: {kind: {type: string}}}",
-            "    Other: {type: object, properties: {kind: {type: string}}}",
-            "    Guest:",
-            "      oneOf: [{$ref: '#/components/schemas/Cat'}, {$ref: '#/components/schemas/Dog'}]",
-            "      discriminator: {propertyName: kind, mapping: {kitty: Cat, puppy: '#/components/schemas/Dog'}}",
-            "    Pet:",
-            "      oneOf: [{$ref: '#/components/schemas/Cat'}, {$ref: '#/components/schemas/Dog'},"
-                    + " {$ref: '#/components/schemas/Other'}]",
-            "      discriminator:",
-            "        propertyName: kind",
-            "        mapping: {kitty: Cat, puppy: '#/components/schemas/Dog'}",
-            "        defaultMapping: Other",
-            "    Visitor:",
-            "      oneOf: [{$ref: '#/components/schemas/Cat'}, {$ref: '#/components/schemas/Dog'}]",
-            "      discriminator: {propertyName: kind, mapping: {kitty: Cat, puppy: '#/components/schemas/Dog'}}");
+    public static final String SHARED_VARIANTS_SPEC = """
+                openapi: 3.2.0
+                info: {title: Probe, version: 1.0.0}
+                paths: {}
+                components:
+                  schemas:
+                    Cat: {type: object, required: [kind], properties: {kind: {type: string}}}
+                    Dog: {type: object, required: [kind], properties: {kind: {type: string}}}
+                    Other: {type: object, properties: {kind: {type: string}}}
+                    Guest:
+                      oneOf: [{$ref: '#/components/schemas/Cat'}, {$ref: '#/components/schemas/Dog'}]
+                      discriminator: {propertyName: kind, mapping: {kitty: Cat, puppy: '#/components/schemas/Dog'}}
+                    Pet:
+                      oneOf: [{$ref: '#/components/schemas/Cat'}, {$ref: '#/components/schemas/Dog'}, {$ref: '#/components/schemas/Other'}]
+                      discriminator:
+                        propertyName: kind
+                        mapping: {kitty: Cat, puppy: '#/components/schemas/Dog'}
+                        defaultMapping: Other
+                    Visitor:
+                      oneOf: [{$ref: '#/components/schemas/Cat'}, {$ref: '#/components/schemas/Dog'}]
+                      discriminator: {propertyName: kind, mapping: {kitty: Cat, puppy: '#/components/schemas/Dog'}}""";
 }

@@ -30,12 +30,21 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class RawSpecReaderTest {
 
-
-
-    private static final String INLINE_TUPLE_SPEC = "components:\n  schemas:\n    Letter:\n"
-            + "      type: object\n      properties:\n        kind:\n          type: string\n"
-            + "        route:\n          type: array\n          prefixItems:\n"
-            + "            - type: string\n            - type: integer\n";
+    private static final String INLINE_TUPLE_SPEC =
+            """
+                                                    components:
+                                                      schemas:
+                                                        Letter:
+                                                          type: object
+                                                          properties:
+                                                            kind:
+                                                              type: string
+                                                            route:
+                                                              type: array
+                                                              prefixItems:
+                                                                - type: string
+                                                                - type: integer
+                                                    """;
 
     private static Path write(final Path dir, final String yaml) throws IOException {
         final Path spec = dir.resolve("openapi.yaml");
@@ -78,13 +87,38 @@ class RawSpecReaderTest {
     @Test
     @DisplayName("the components that declare items and no type are named, in OpenAPI and Swagger documents")
     void namesItemsOnlyComponents(@TempDir final Path dir) throws IOException {
-        assertEquals(Set.of("User"), RawSpecReader.itemsOnlyComponents(write(dir,
-                "openapi: 3.0.3\ncomponents:\n  schemas:\n    User:\n      items: {type: object}\n"
-                        + "    Ids:\n      type: array\n      items: {type: string}\n"
-                        + "    Pet:\n      type: object\n").toString()));
-        assertEquals(Set.of("User"), RawSpecReader.itemsOnlyComponents(write(dir,
-                "swagger: '2.0'\ndefinitions:\n  User:\n    items: {type: object}\n"
-                        + "  Pet:\n    type: object\n").toString()));
+        assertEquals(
+                Set.of("User"),
+                RawSpecReader.itemsOnlyComponents(
+                        write(
+                                        dir,
+                                        """
+                openapi: 3.0.3
+                components:
+                  schemas:
+                    User:
+                      items: {type: object}
+                    Ids:
+                      type: array
+                      items: {type: string}
+                    Pet:
+                      type: object
+                """)
+                                .toString()));
+        assertEquals(
+                Set.of("User"),
+                RawSpecReader.itemsOnlyComponents(
+                        write(
+                                        dir,
+                                        """
+                swagger: '2.0'
+                definitions:
+                  User:
+                    items: {type: object}
+                  Pet:
+                    type: object
+                """)
+                                .toString()));
         assertEquals(Set.of(), RawSpecReader.itemsOnlyComponents(null));
     }
 
@@ -92,15 +126,18 @@ class RawSpecReaderTest {
     @DisplayName("a summary on an inline response is read, keyed by the upper-case method and path")
     void readsInlineSummary(@TempDir final Path dir) throws IOException {
         final Path spec =
-                write(dir,
-                        "openapi: 3.2.0\n"
-                                + "paths:\n"
-                                + "  /items:\n"
-                                + "    get:\n"
-                                + "      responses:\n"
-                                + "        '200':\n"
-                                + "          summary: Items listed\n"
-                                + "          description: OK\n");
+                write(
+                        dir,
+                        """
+                        openapi: 3.2.0
+                        paths:
+                          /items:
+                            get:
+                              responses:
+                                '200':
+                                  summary: Items listed
+                                  description: OK
+                        """);
         assertEquals(
                 Map.of("GET /items", Map.of("200", "Items listed")),
                 RawSpecReader.responseSummaries(spec.toString()));
@@ -110,21 +147,24 @@ class RawSpecReaderTest {
     @DisplayName("a QUERY operation and a custom method are read, keyed by their method and path")
     void readsQueryAndAdditionalOperations(@TempDir final Path dir) throws IOException {
         final Path spec =
-                write(dir,
-                        "openapi: 3.2.0\n"
-                                + "paths:\n"
-                                + "  /items:\n"
-                                + "    query:\n"
-                                + "      responses:\n"
-                                + "        '200':\n"
-                                + "          summary: Items found\n"
-                                + "          description: OK\n"
-                                + "    additionalOperations:\n"
-                                + "      LINK:\n"
-                                + "        responses:\n"
-                                + "          '204':\n"
-                                + "            summary: Items linked\n"
-                                + "            description: OK\n");
+                write(
+                        dir,
+                        """
+                        openapi: 3.2.0
+                        paths:
+                          /items:
+                            query:
+                              responses:
+                                '200':
+                                  summary: Items found
+                                  description: OK
+                            additionalOperations:
+                              LINK:
+                                responses:
+                                  '204':
+                                    summary: Items linked
+                                    description: OK
+                        """);
         assertEquals(
                 Map.of("QUERY /items", Map.of("200", "Items found"),
                         "LINK /items", Map.of("204", "Items linked")),
@@ -135,16 +175,19 @@ class RawSpecReaderTest {
     @DisplayName("a default response keeps its key and a response without a summary is skipped")
     void keepsDefaultAndSkipsPlainResponses(@TempDir final Path dir) throws IOException {
         final Path spec =
-                write(dir,
-                        "openapi: 3.2.0\n"
-                                + "paths:\n"
-                                + "  /items:\n"
-                                + "    post:\n"
-                                + "      responses:\n"
-                                + "        '201':\n"
-                                + "          description: Created\n"
-                                + "        default:\n"
-                                + "          summary: Request failed\n");
+                write(
+                        dir,
+                        """
+                        openapi: 3.2.0
+                        paths:
+                          /items:
+                            post:
+                              responses:
+                                '201':
+                                  description: Created
+                                default:
+                                  summary: Request failed
+                        """);
         final Map<String, Map<String, String>> read =
                 RawSpecReader.responseSummaries(spec.toString());
         assertEquals(Map.of("POST /items", Map.of("default", "Request failed")), read);
@@ -154,15 +197,18 @@ class RawSpecReaderTest {
     @DisplayName("a blank summary is treated as no summary")
     void blankSummaryIsIgnored(@TempDir final Path dir) throws IOException {
         final Path spec =
-                write(dir,
-                        "openapi: 3.2.0\n"
-                                + "paths:\n"
-                                + "  /items:\n"
-                                + "    get:\n"
-                                + "      responses:\n"
-                                + "        '200':\n"
-                                + "          summary: '   '\n"
-                                + "          description: OK\n");
+                write(
+                        dir,
+                        """
+                        openapi: 3.2.0
+                        paths:
+                          /items:
+                            get:
+                              responses:
+                                '200':
+                                  summary: '   '
+                                  description: OK
+                        """);
         assertTrue(RawSpecReader.responseSummaries(spec.toString()).isEmpty());
     }
 
@@ -170,14 +216,17 @@ class RawSpecReaderTest {
     @DisplayName("a response reached through a reference is not read")
     void referencedResponseIsNotRead(@TempDir final Path dir) throws IOException {
         final Path spec =
-                write(dir,
-                        "openapi: 3.2.0\n"
-                                + "paths:\n"
-                                + "  /items:\n"
-                                + "    get:\n"
-                                + "      responses:\n"
-                                + "        '200':\n"
-                                + "          $ref: '#/components/responses/Ok'\n");
+                write(
+                        dir,
+                        """
+                        openapi: 3.2.0
+                        paths:
+                          /items:
+                            get:
+                              responses:
+                                '200':
+                                  $ref: '#/components/responses/Ok'
+                        """);
         assertTrue(RawSpecReader.responseSummaries(spec.toString()).isEmpty());
     }
 
@@ -212,21 +261,24 @@ class RawSpecReaderTest {
     @DisplayName("the summaries of several operations keep document order")
     void keepsOperationsAndCodesInOrder(@TempDir final Path dir) throws IOException {
         final Path spec =
-                write(dir,
-                        "openapi: 3.2.0\n"
-                                + "paths:\n"
-                                + "  /a:\n"
-                                + "    get:\n"
-                                + "      responses:\n"
-                                + "        '200':\n"
-                                + "          summary: First\n"
-                                + "        '404':\n"
-                                + "          summary: Second\n"
-                                + "  /b:\n"
-                                + "    put:\n"
-                                + "      responses:\n"
-                                + "        '200':\n"
-                                + "          summary: Third\n");
+                write(
+                        dir,
+                        """
+                        openapi: 3.2.0
+                        paths:
+                          /a:
+                            get:
+                              responses:
+                                '200':
+                                  summary: First
+                                '404':
+                                  summary: Second
+                          /b:
+                            put:
+                              responses:
+                                '200':
+                                  summary: Third
+                        """);
         final Map<String, Map<String, String>> read =
                 RawSpecReader.responseSummaries(spec.toString());
         assertEquals(List.of("GET /a", "PUT /b"), List.copyOf(read.keySet()));
@@ -239,12 +291,14 @@ class RawSpecReaderTest {
         final Path spec =
                 write(
                         dir,
-                        "openapi: 3.1.0\n"
-                                + "info:\n"
-                                + "  title: T\n"
-                                + "  license:\n"
-                                + "    name: Apache 2.0\n"
-                                + "    identifier: Apache-2.0\n");
+                        """
+                        openapi: 3.1.0
+                        info:
+                          title: T
+                          license:
+                            name: Apache 2.0
+                            identifier: Apache-2.0
+                        """);
         assertEquals("Apache-2.0", RawSpecReader.licenseIdentifier(spec.toString()));
     }
 
@@ -266,24 +320,27 @@ class RawSpecReaderTest {
     @DisplayName("a security scheme's deprecated flag, metadata URL and device flow are read")
     void readsSecuritySchemeFields(@TempDir final Path dir) throws IOException {
         final Path spec =
-                write(dir,
-                        "openapi: 3.2.0\n"
-                                + "components:\n"
-                                + "  securitySchemes:\n"
-                                + "    old:\n"
-                                + "      type: http\n"
-                                + "      scheme: basic\n"
-                                + "      deprecated: true\n"
-                                + "    device:\n"
-                                + "      type: oauth2\n"
-                                + "      oauth2MetadataUrl: https://id.example.com/.well-known/oauth-authorization-server\n"
-                                + "      flows:\n"
-                                + "        deviceAuthorization:\n"
-                                + "          deviceAuthorizationUrl: https://id.example.com/device\n"
-                                + "          tokenUrl: https://id.example.com/token\n"
-                                + "          scopes:\n"
-                                + "            b: B\n"
-                                + "            a: A\n");
+                write(
+                        dir,
+                        """
+                        openapi: 3.2.0
+                        components:
+                          securitySchemes:
+                            old:
+                              type: http
+                              scheme: basic
+                              deprecated: true
+                            device:
+                              type: oauth2
+                              oauth2MetadataUrl: https://id.example.com/.well-known/oauth-authorization-server
+                              flows:
+                                deviceAuthorization:
+                                  deviceAuthorizationUrl: https://id.example.com/device
+                                  tokenUrl: https://id.example.com/token
+                                  scopes:
+                                    b: B
+                                    a: A
+                        """);
         final Map<String, RawSpecReader.RawSecurityScheme> schemes =
                 RawSpecReader.securitySchemes(spec.toString());
         final RawSpecReader.RawSecurityScheme old = Objects.requireNonNull(schemes.get("old"));
@@ -310,8 +367,18 @@ class RawSpecReaderTest {
     @Test
     @DisplayName("a component written as a prefixItems tuple is read back as a positional object")
     void readsTupleComponents(@TempDir final Path dir) throws IOException {
-        final Path spec = write(dir, "components:\n  schemas:\n    GeoPoint:\n      type: array\n"
-                + "      prefixItems:\n        - type: number\n        - type: string\n");
+        final Path spec =
+                write(
+                        dir,
+                        """
+                                     components:
+                                       schemas:
+                                         GeoPoint:
+                                           type: array
+                                           prefixItems:
+                                             - type: number
+                                             - type: string
+                                     """);
 
         final io.swagger.v3.oas.models.media.Schema<?> point =
                 java.util.Objects.requireNonNull(
@@ -411,33 +478,37 @@ class RawSpecReaderTest {
     @DisplayName("a 3.1 $ref to a component by its $id is restored to a reference to that component")
     void restoresSchemaIdReferenceInThreeOne(@TempDir final Path dir) throws IOException {
         final Path spec = dir.resolve("openapi.yaml");
-        Files.writeString(spec, "openapi: 3.1.0\n"
-                + "info: {title: T, version: '1'}\n"
-                + "paths:\n"
-                + "  /pets:\n"
-                + "    get:\n"
-                + "      operationId: listPets\n"
-                + "      responses:\n"
-                + "        '200':\n"
-                + "          description: ok\n"
-                + "          content:\n"
-                + "            application/json:\n"
-                + "              schema:\n"
-                + "                $ref: 'https://example.com/schemas/pet.json'\n"
-                + "components:\n"
-                + "  schemas:\n"
-                + "    Pet:\n"
-                + "      $id: https://example.com/schemas/pet.json\n"
-                + "      type: object\n"
-                + "      properties:\n"
-                + "        name: {type: string}\n"
-                + "    Owner:\n"
-                + "      type: object\n"
-                + "      properties:\n"
-                + "        pets:\n"
-                + "          type: array\n"
-                + "          items:\n"
-                + "            $ref: 'https://example.com/schemas/pet.json'\n");
+        Files.writeString(
+                spec,
+                """
+                                openapi: 3.1.0
+                                info: {title: T, version: '1'}
+                                paths:
+                                  /pets:
+                                    get:
+                                      operationId: listPets
+                                      responses:
+                                        '200':
+                                          description: ok
+                                          content:
+                                            application/json:
+                                              schema:
+                                                $ref: 'https://example.com/schemas/pet.json'
+                                components:
+                                  schemas:
+                                    Pet:
+                                      $id: https://example.com/schemas/pet.json
+                                      type: object
+                                      properties:
+                                        name: {type: string}
+                                    Owner:
+                                      type: object
+                                      properties:
+                                        pets:
+                                          type: array
+                                          items:
+                                            $ref: 'https://example.com/schemas/pet.json'
+                                """);
         final ParseOptions options = new ParseOptions();
         options.setResolve(true);
         final OpenAPI api = new io.swagger.parser.OpenAPIParser()
@@ -475,8 +546,13 @@ class RawSpecReaderTest {
     @Test
     @DisplayName("a defaultMapping is read from the document and from the carrier of an inline union, which is removed")
     void readsDiscriminatorDefaults(@TempDir final Path dir) throws IOException {
-        final Path spec = write(dir, "openapi: 3.2.0\ncomponents:\n  schemas:\n    Pet:\n"
-                + "      discriminator: {propertyName: kind, defaultMapping: '#/components/schemas/Cat'}\n");
+        final Path spec = write(dir, """
+                openapi: 3.2.0
+                components:
+                  schemas:
+                    Pet:
+                      discriminator: {propertyName: kind, defaultMapping: '#/components/schemas/Cat'}
+                """);
         final Schema<?> inlined = new Schema<>();
         inlined.addExtension("x-oas32-defaultMapping", "Dog");
         final OpenAPI api = new OpenAPI().schema("Holder_pet", inlined);

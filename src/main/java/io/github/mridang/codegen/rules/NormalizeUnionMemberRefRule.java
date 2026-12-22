@@ -74,11 +74,11 @@ public class NormalizeUnionMemberRefRule extends SchemaWalkingRule {
             return member.get$ref();
         }
         final List<Schema> all = (List<Schema>) (List) member.getAllOf();
-        if (all != null && all.size() == 1 && all.get(0).get$ref() != null
+        if (all != null && all.size() == 1 && all.getFirst().get$ref() != null
                 && member.getProperties() == null && member.getType() == null
                 && member.getOneOf() == null && member.getAnyOf() == null
                 && member.getEnum() == null && member.getItems() == null) {
-            return all.get(0).get$ref();
+            return all.getFirst().get$ref();
         }
         return null;
     }

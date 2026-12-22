@@ -121,8 +121,13 @@ class GeneratedNameCheckerTest {
   void aCsharpMemberOfThatNameDeclaresIt() throws IOException {
     write(
         "a/Api.cs",
-        "namespace N;\npublic class Api {\n  public Task CoincCheckAsync() => null;\n}\n"
-            + "public class Use { void F() { CoincCheckAsync(); } }\n");
+        """
+        namespace N;
+        public class Api {
+          public Task CoincCheckAsync() => null;
+        }
+        public class Use { void F() { CoincCheckAsync(); } }
+        """);
     assertEquals(List.of(), check("csharp"));
   }
 

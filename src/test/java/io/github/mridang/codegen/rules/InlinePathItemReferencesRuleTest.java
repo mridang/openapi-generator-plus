@@ -18,13 +18,20 @@ class InlinePathItemReferencesRuleTest extends BaseRuleTest<InlinePathItemRefere
         final OpenAPI api =
                 new OpenAPIV3Parser()
                         .readContents(
-                                "openapi: 3.1.0\ninfo: {title: t, version: '1'}\npaths:\n"
-                                        + "  /a: {$ref: '#/components/pathItems/Shared'}\n"
-                                        + "  /b: {$ref: '#/components/pathItems/Shared'}\n"
-                                        + "components:\n  pathItems:\n    Shared:\n"
-                                        + "      summary: Shared summary\n      get:\n"
-                                        + "        operationId: getShared\n"
-                                        + "        responses: {'200': {description: ok}}\n",
+                                """
+                                openapi: 3.1.0
+                                info: {title: t, version: '1'}
+                                paths:
+                                  /a: {$ref: '#/components/pathItems/Shared'}
+                                  /b: {$ref: '#/components/pathItems/Shared'}
+                                components:
+                                  pathItems:
+                                    Shared:
+                                      summary: Shared summary
+                                      get:
+                                        operationId: getShared
+                                        responses: {'200': {description: ok}}
+                                """,
                                 null,
                                 null)
                         .getOpenAPI();

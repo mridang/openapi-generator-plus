@@ -18,15 +18,15 @@ import org.junit.jupiter.api.Test;
 
 class ExternalObjectsTest {
 
-    private static final String OTHER = String.join("\n",
-            "components:",
-            "  responses:",
-            "    Ok: {description: Original, content: {application/json: {schema: {$ref: '#/components/schemas/Cat'}}}}",
-            "    Chain: {$ref: '#/components/responses/Ok'}",
-            "    Loop: {$ref: '#/components/responses/Loop'}",
-            "    Back: {description: b, headers: {H: {$ref: 'openapi.yaml#/components/headers/H'}}}",
-            "  schemas:",
-            "    Cat: {type: object}");
+    private static final String OTHER = """
+                components:
+                  responses:
+                    Ok: {description: Original, content: {application/json: {schema: {$ref: '#/components/schemas/Cat'}}}}
+                    Chain: {$ref: '#/components/responses/Ok'}
+                    Loop: {$ref: '#/components/responses/Loop'}
+                    Back: {description: b, headers: {H: {$ref: 'openapi.yaml#/components/headers/H'}}}
+                  schemas:
+                    Cat: {type: object}""";
 
     private static ObjectNode tree(final String... lines) throws IOException {
         return (ObjectNode) Yaml.mapper().readTree(String.join("\n", lines));

@@ -229,27 +229,20 @@ public final class ThinTemplateScanner {
       final String sigil = m.group(2);
       final String name = m.group(3).strip();
       switch (sigil.isEmpty() ? VALUE : sigil.charAt(0)) {
-        case '#':
-        case '^':
+        case '#', '^' -> {
           final Node section = new Node(sigil.charAt(0), name);
           top.children.add(section);
           open.push(section);
-          break;
-        case '/':
+        }
+        case '/' -> {
           if (open.size() < 2 || !top.name.equals(name)) {
             return null;
           }
           open.pop();
-          break;
-        case '>':
-          top.children.add(new Node('>', name));
-          break;
-        case '!':
-        case '=':
-          break;
-        default:
-          top.children.add(new Node(VALUE, name));
-          break;
+        }
+        case '>' -> top.children.add(new Node('>', name));
+        case '!', '=' -> {}
+        default -> top.children.add(new Node(VALUE, name));
       }
     }
     return open.size() == 1 ? root : null;

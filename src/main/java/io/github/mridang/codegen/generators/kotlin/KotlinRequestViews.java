@@ -230,20 +230,14 @@ final class KotlinRequestViews {
     }
 
     static String queryKind(DecidedParameter.Query query) {
-        switch (query) {
-            case QUERY_STRING:
-                return "queryString";
-            case DEEP_OBJECT:
-                return "deepObject";
-            case CONTENT:
-                return "content";
-            case REQUIRED_NULLABLE:
-                return "emptyForNull";
-            case STYLED_ALLOW_EMPTY:
-                return "styledAllowEmpty";
-            default:
-                return "styled";
-        }
+        return switch (query) {
+            case QUERY_STRING -> "queryString";
+            case DEEP_OBJECT -> "deepObject";
+            case CONTENT -> "content";
+            case REQUIRED_NULLABLE -> "emptyForNull";
+            case STYLED_ALLOW_EMPTY -> "styledAllowEmpty";
+            default -> "styled";
+        };
     }
 
     private static Map<String, Object> header(DecidedParameter decided, CodegenParameter param) {

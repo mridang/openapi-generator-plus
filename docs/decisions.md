@@ -1235,6 +1235,16 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Consequences.** No public type or signature changes. The wasm transport must call the suspending import itself, so `future.get()`, thread pools and `java.net.http` stay unavailable on that target. JSPI needs Node 25 or later, or `--experimental-wasm-jspi` on Node 24, and a browser from Chrome 137, Firefox 153 or Safari 27. The loader reads names inside Oracle's generated output, so the implementation pins the Graal version and adds a spec that detects a change. Neither exists yet. The async client in #529 is parked until a user needs it.
 
+## D304: An upstream upgrade does not change the generated SDKs
+
+**Context.** [#542](https://github.com/mridang/openapi-generator-plus/issues/542) moves the generator from OpenAPI Generator 7.22.0 to 7.28.0. The newer release rewrites OpenAPI 3.1 documents differently before a generator sees them, so model names, property types and comments of a published SDK would change although neither the document nor our templates did. The difference is a handful of files in the petstore SDK and about seventy in the shape matrix SDK, in every language.
+
+**Options.** (a) Accept the new output, which removes and renames public models of SDKs that are already in use. (b) Stay on the old release, which also gives up its parser and security fixes. (c) Take the new release and undo the rewrites that change the output in the shared layer.
+
+**Decision.** Option (c). `StableOpenAPINormalizer`, the base of both normalisers, undoes four rewrites: the value schema of a map is replaced with its normalised copy, a map's own OpenAPI 3.1 types are rewritten, an untyped schema keeps its description and its additional properties, and a scalar schema loses its `oneOf`. `KeepTitledSchemasApartRule` stops the inline model resolver from merging schemas that share a title and differ only in their description or example. `AbstractBetterCodegen` ignores the mapped imports upstream now adds to an operation, because the import planner owns them. Each override names the rewrite it undoes, so one can be deleted later to adopt the upstream behaviour in all twelve languages at once.
+
+**Consequences.** The output for the petstore, matrix and matrix32 documents is byte-identical to the one 7.22.0 produced. Keeping the description of an untyped property is an improvement that is left for a change of its own, because it changes the goldens. Unit tests in `PreNormalizerTest` and `KeepTitledSchemasApartRuleTest`.
+
 ## Decision numbers in use
 
-D293 and D304 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293 and D305 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

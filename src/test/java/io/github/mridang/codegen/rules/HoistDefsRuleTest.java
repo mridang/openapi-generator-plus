@@ -26,10 +26,17 @@ class HoistDefsRuleTest extends BaseRuleTest<HoistDefsRule> {
     @Test
     @DisplayName("a definition becomes a component and its references follow it")
     void aDefinitionBecomesAComponent() {
-        final OpenAPI api = run("    Order:\n      type: object\n      $defs:\n"
-                + "        Line: {type: object, properties: {sku: {type: string}}}\n"
-                + "      properties:\n        line: {$ref: '#/components/schemas/Order/$defs/Line'}\n"
-                + "        lines: {type: array, items: {$ref: '#/components/schemas/Order/$defs/Line'}}\n");
+        final OpenAPI api =
+                run(
+                        """
+                                    Order:
+                                      type: object
+                                      $defs:
+                                        Line: {type: object, properties: {sku: {type: string}}}
+                                      properties:
+                                        line: {$ref: '#/components/schemas/Order/$defs/Line'}
+                                        lines: {type: array, items: {$ref: '#/components/schemas/Order/$defs/Line'}}
+                                """);
         @SuppressWarnings("rawtypes") final Map<String, Schema> schemas = api.getComponents().getSchemas();
         final Schema<?> order = nn(schemas.get("Order"));
 
@@ -42,10 +49,19 @@ class HoistDefsRuleTest extends BaseRuleTest<HoistDefsRule> {
     @Test
     @DisplayName("a definition named like an existing component takes its owner's name in front")
     void aTakenNameGetsTheOwnerPrefix() {
-        final OpenAPI api = run("    Line: {type: string}\n    Order:\n      $defs:\n"
-                + "        line: {type: integer}\n"
-                + "      properties:\n        n: {$ref: '#/components/schemas/Order/$defs/line'}\n"
-                + "    Other:\n      $defs:\n        Line: {type: boolean}\n");
+        final OpenAPI api =
+                run(
+                        """
+                                    Line: {type: string}
+                                    Order:
+                                      $defs:
+                                        line: {type: integer}
+                                      properties:
+                                        n: {$ref: '#/components/schemas/Order/$defs/line'}
+                                    Other:
+                                      $defs:
+                                        Line: {type: boolean}
+                                """);
         @SuppressWarnings("rawtypes") final Map<String, Schema> schemas = api.getComponents().getSchemas();
 
         assertEquals("string", nn(schemas.get("Line")).getTypes().iterator().next());
@@ -56,9 +72,17 @@ class HoistDefsRuleTest extends BaseRuleTest<HoistDefsRule> {
     @Test
     @DisplayName("a definition nested in a definition is hoisted too")
     void nestedDefinitionsAreHoisted() {
-        final OpenAPI api = run("    Order:\n      $defs:\n        Line:\n          $defs:\n"
-                + "            Sku: {type: string}\n"
-                + "          properties:\n            sku: {$ref: '#/components/schemas/Line/$defs/Sku'}\n");
+        final OpenAPI api =
+                run(
+                        """
+                                    Order:
+                                      $defs:
+                                        Line:
+                                          $defs:
+                                            Sku: {type: string}
+                                          properties:
+                                            sku: {$ref: '#/components/schemas/Line/$defs/Sku'}
+                                """);
         @SuppressWarnings("rawtypes") final Map<String, Schema> schemas = api.getComponents().getSchemas();
 
         assertNotNull(schemas.get("Sku"));
@@ -73,9 +97,17 @@ class HoistDefsRuleTest extends BaseRuleTest<HoistDefsRule> {
     @Test
     @DisplayName("owners are visited in the order of the components, then the definitions they hoisted")
     void hoistedDefinitionsAreVisitedAfterTheComponentsThatWereThere() {
-        final OpenAPI api = run("    A:\n      $defs:\n        Inner:\n          $defs:\n"
-                + "            Deep: {type: string}\n          type: object\n"
-                + "    B:\n      $defs:\n        Inner: {type: integer}\n");
+        final OpenAPI api = run("""
+                                    A:
+                                      $defs:
+                                        Inner:
+                                          $defs:
+                                            Deep: {type: string}
+                                          type: object
+                                    B:
+                                      $defs:
+                                        Inner: {type: integer}
+                                """);
         @SuppressWarnings("rawtypes") final Map<String, Schema> schemas = api.getComponents().getSchemas();
 
         assertEquals(java.util.List.of("A", "B", "Inner", "BInner", "Deep"), new java.util.ArrayList<>(schemas.keySet()));

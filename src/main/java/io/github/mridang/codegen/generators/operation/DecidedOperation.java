@@ -151,9 +151,15 @@ public final class DecidedOperation {
         return models;
     }
 
-    /** The verb and the path of an operation. */
-    public static final class Http {
-
+    /**
+     * The verb and the path of an operation.
+     *
+     * @param method the HTTP method
+     * @param path the path template of the resource
+     * @param declared whether the operation carries its method itself (an OpenAPI 3.2 QUERY operation or
+     *     one of {@code additionalOperations}), so the method is kept exactly as declared
+     */
+    public record Http(@Nullable String method, @Nullable String path, boolean declared) {
         /** HTTP methods that never change server state (RFC 9110 and the QUERY draft). */
         private static final Set<String> SAFE = Set.of("GET", "HEAD", "OPTIONS", "TRACE", "QUERY");
 
@@ -179,38 +185,6 @@ public final class DecidedOperation {
             return List.copyOf(new TreeSet<>(IDEMPOTENT));
         }
 
-        @Nullable
-        private final String method;
-        @Nullable
-        private final String path;
-        private final boolean declared;
-
-        Http(@Nullable String method, @Nullable String path, boolean declared) {
-            this.method = method;
-            this.path = path;
-            this.declared = declared;
-        }
-
-        /** The HTTP method. */
-        @Nullable
-        public String method() {
-            return method;
-        }
-
-        /** The path template of the resource. */
-        @Nullable
-        public String path() {
-            return path;
-        }
-
-        /**
-         * Whether the operation carries its method itself (an OpenAPI 3.2 QUERY operation or one of
-         * {@code additionalOperations}), so the method is kept exactly as declared.
-         */
-        public boolean declared() {
-            return declared;
-        }
-
         /** Whether the method is safe (read-only). The single classification every transport shares (F838). */
         public boolean safe() {
             return method != null && SAFE.contains(method.toUpperCase(Locale.ROOT));
@@ -222,42 +196,29 @@ public final class DecidedOperation {
         }
     }
 
-    /** The doc text of an operation, without the HTML entities the document may carry. */
-    public static final class Docs {
-        @Nullable
-        private final String summary;
-        @Nullable
-        private final String notes;
-        @Nullable
-        private final String unescapedNotes;
+    /**
+     * The doc text of an operation, without the HTML entities the document may carry.
+     *
+     * @param notes the description, as the openapi-generator base class escaped it for code
+     * @param unescapedNotes the description as the document wrote it
+     */
+    public record Docs(@Nullable String summary, @Nullable String notes, @Nullable String unescapedNotes) {}
 
-        Docs(@Nullable String summary, @Nullable String notes, @Nullable String unescapedNotes) {
-            this.summary = summary;
-            this.notes = notes;
-            this.unescapedNotes = unescapedNotes;
-        }
-
-        @Nullable
-        public String summary() {
-            return summary;
-        }
-
-        /** The description, as the openapi-generator base class escaped it for code. */
-        @Nullable
-        public String notes() {
-            return notes;
-        }
-
-        /** The description as the document wrote it. */
-        @Nullable
-        public String unescapedNotes() {
-            return unescapedNotes;
-        }
-    }
-
-    /** One argument of an operation's method. */
-    public static final class Argument {
-
+    /**
+     * One argument of an operation's method.
+     *
+     * @param name the name of the argument, as the language writes it
+     * @param type the printed type of the argument
+     * @param optional whether a caller may leave the argument out
+     * @param nullable whether the schema of the argument admits null, whether or not a caller must pass
+     *     it
+     */
+    public record Argument(
+            Role role,
+            @Nullable String name,
+            @Nullable TypeRef type,
+            boolean optional,
+            boolean nullable) {
         /** What an argument carries. */
         public enum Role {
             PATH("path"), BODY("body"), SERVER("server"), OPTIONS("options");
@@ -274,46 +235,5 @@ public final class DecidedOperation {
             }
         }
 
-        private final Role role;
-        @Nullable
-        private final String name;
-        @Nullable
-        private final TypeRef type;
-        private final boolean optional;
-        private final boolean nullable;
-
-        Argument(Role role, @Nullable String name, @Nullable TypeRef type, boolean optional, boolean nullable) {
-            this.role = role;
-            this.name = name;
-            this.type = type;
-            this.optional = optional;
-            this.nullable = nullable;
-        }
-
-        public Role role() {
-            return role;
-        }
-
-        /** The name of the argument, as the language writes it. */
-        @Nullable
-        public String name() {
-            return name;
-        }
-
-        /** The printed type of the argument. */
-        @Nullable
-        public TypeRef type() {
-            return type;
-        }
-
-        /** Whether a caller may leave the argument out. */
-        public boolean optional() {
-            return optional;
-        }
-
-        /** Whether the schema of the argument admits null, whether or not a caller must pass it. */
-        public boolean nullable() {
-            return nullable;
-        }
     }
 }
