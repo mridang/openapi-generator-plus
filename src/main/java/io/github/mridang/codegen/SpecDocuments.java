@@ -1,7 +1,6 @@
 package io.github.mridang.codegen;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.swagger.v3.core.util.Yaml;
 import java.io.File;
 import java.io.IOException;
@@ -88,9 +87,6 @@ public final class SpecDocuments {
         }
     }
 
-    @SuppressFBWarnings(
-            value = "PATH_TRAVERSAL_IN",
-            justification = "The path is the input specification the generator was asked to read")
     private static Entry entry(final Path file) {
         final File plain = file.toFile();
         final String path = plain.getAbsolutePath();
