@@ -3502,30 +3502,31 @@ class AbstractBetterCodegenTest {
     void anUnnamedOperationIsNamedBeforeItsDecisions() {
         for (final String language : CODEGENS.keySet()) {
             final AbstractBetterCodegen codegen = codegen(language);
-            final io.swagger.v3.oas.models.OpenAPI openAPI = parseYaml(String.join("\n",
-                    "openapi: 3.0.3",
-                    "info: {title: t, version: '1'}",
-                    "paths:",
-                    "  /items:",
-                    "    post:",
-                    "      responses:",
-                    "        '200':",
-                    "          description: ok",
-                    "          content: {application/json: {schema: {$ref: '#/components/schemas/Pet'}}}",
-                    "        '202':",
-                    "          description: later",
-                    "          content: {application/json: {schema: {$ref: '#/components/schemas/Job'}}}",
-                    "    get:",
-                    "      operationId: listItems",
-                    "      responses: {'204': {description: none}}",
-                    "  /items QUERY:",
-                    "    post:",
-                    "      x-oas32-method: QUERY",
-                    "      responses: {'204': {description: none}}",
-                    "components:",
-                    "  schemas:",
-                    "    Pet: {type: object, properties: {name: {type: string}}}",
-                    "    Job: {type: object, properties: {id: {type: string}}}"));
+            final io.swagger.v3.oas.models.OpenAPI openAPI = parseYaml("""
+                    openapi: 3.0.3
+                    info: {title: t, version: '1'}
+                    paths:
+                      /items:
+                        post:
+                          responses:
+                            '200':
+                              description: ok
+                              content: {application/json: {schema: {$ref: '#/components/schemas/Pet'}}}
+                            '202':
+                              description: later
+                              content: {application/json: {schema: {$ref: '#/components/schemas/Job'}}}
+                        get:
+                          operationId: listItems
+                          responses: {'204': {description: none}}
+                      /items QUERY:
+                        post:
+                          x-oas32-method: QUERY
+                          responses: {'204': {description: none}}
+                    components:
+                      schemas:
+                        Pet: {type: object, properties: {name: {type: string}}}
+                        Job: {type: object, properties: {id: {type: string}}}
+                    """));
             codegen.processOpenAPI(openAPI);
             final io.swagger.v3.oas.models.PathItem items = Objects.requireNonNull(openAPI.getPaths().get("/items"));
             final Object union = items.getPost().getExtensions().get("x-success-union");
@@ -3545,31 +3546,32 @@ class AbstractBetterCodegenTest {
     void theReturnTypeFollowsThePrimaryMediaType() {
         for (final String language : CODEGENS.keySet()) {
             final AbstractBetterCodegen codegen = codegen(language);
-            final io.swagger.v3.oas.models.OpenAPI openAPI = parseYaml(String.join("\n",
-                    "openapi: 3.0.3",
-                    "info: {title: t, version: '1'}",
-                    "paths:",
-                    "  /items:",
-                    "    get:",
-                    "      operationId: xmlThenJson",
-                    "      responses:",
-                    "        '200':",
-                    "          description: ok",
-                    "          content:",
-                    "            application/xml: {schema: {$ref: '#/components/schemas/Pet'}}",
-                    "            application/json: {schema: {$ref: '#/components/schemas/Job'}}",
-                    "    put:",
-                    "      operationId: jsonThenXml",
-                    "      responses:",
-                    "        '200':",
-                    "          description: ok",
-                    "          content:",
-                    "            application/json: {schema: {$ref: '#/components/schemas/Job'}}",
-                    "            application/xml: {schema: {$ref: '#/components/schemas/Pet'}}",
-                    "components:",
-                    "  schemas:",
-                    "    Pet: {type: object, properties: {name: {type: string}}}",
-                    "    Job: {type: object, properties: {id: {type: string}}}"));
+            final io.swagger.v3.oas.models.OpenAPI openAPI = parseYaml("""
+                    openapi: 3.0.3
+                    info: {title: t, version: '1'}
+                    paths:
+                      /items:
+                        get:
+                          operationId: xmlThenJson
+                          responses:
+                            '200':
+                              description: ok
+                              content:
+                                application/xml: {schema: {$ref: '#/components/schemas/Pet'}}
+                                application/json: {schema: {$ref: '#/components/schemas/Job'}}
+                        put:
+                          operationId: jsonThenXml
+                          responses:
+                            '200':
+                              description: ok
+                              content:
+                                application/json: {schema: {$ref: '#/components/schemas/Job'}}
+                                application/xml: {schema: {$ref: '#/components/schemas/Pet'}}
+                    components:
+                      schemas:
+                        Pet: {type: object, properties: {name: {type: string}}}
+                        Job: {type: object, properties: {id: {type: string}}}
+                    """));
             codegen.setOpenAPI(openAPI);
             final io.swagger.v3.oas.models.PathItem items = Objects.requireNonNull(openAPI.getPaths().get("/items"));
             final org.openapitools.codegen.CodegenOperation second =
