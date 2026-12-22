@@ -20,7 +20,7 @@ module {{moduleName}}
 {{#rubyEnumBlocks}}
 
     # Valid values for {{name}} in {{serverTypeName}}.
-    module {{serverTypeName}}{{enumTypeName}}
+    module {{serverEnumTypeName}}
 {{#enumValues}}
       {{{constantName}}} = {{{literal}}}
 {{/enumValues}}
@@ -36,7 +36,7 @@ module {{moduleName}}
 {{#rubyUndescribed}}
     # {{variantName}} server variant.
 {{/rubyUndescribed}}
-    class {{serverTypeName}}{{variantName}} < {{serverTypeName}}
+    class {{serverVariantTypeName}} < {{serverTypeName}}
 {{#rubyVariableBlocks}}
       attr_reader {{#serverVariables}}:{{snakeName}}{{rubyListSeparator}}{{/serverVariables}}
 
@@ -44,7 +44,7 @@ module {{moduleName}}
         super()
 {{#serverVariables}}
 {{#rubyEnumBlocks}}
-        allowed = [{{#enumValues}}{{serverTypeName}}{{enumTypeName}}::{{{constantName}}}{{rubyListSeparator}}{{/enumValues}}]
+        allowed = [{{#enumValues}}{{serverEnumTypeName}}::{{{constantName}}}{{rubyListSeparator}}{{/enumValues}}]
         unless allowed.include?({{snakeName}})
           raise ArgumentError, format("Invalid value '%<value>s' for server variable '{{{nameLiteral}}}'. Allowed values: [%<allowed>s]", value: {{snakeName}}, allowed: allowed.join(', '))
         end

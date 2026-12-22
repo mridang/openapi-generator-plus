@@ -274,20 +274,20 @@ at `build()`, as does a client whose redirect policy is not `Redirect.NEVER`.
 
 ### Testing your code
 
-Every API group has an interface (`{{#javaFiles.firstGroups}}{{classname}}Interface{{/javaFiles.firstGroups}}`) and the client has one (`{{clientClassName}}Interface`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`{{#javaFiles.firstGroups}}{{apiInterfaceName}}{{/javaFiles.firstGroups}}`) and the client has one (`{{clientInterfaceName}}`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```java file
 {{#javaFiles.groups}}
-import {{apiPackage}}.{{classname}}Interface;
+import {{apiPackage}}.{{apiInterfaceName}};
 {{/javaFiles.groups}}
-import {{invokerPackage}}.{{clientClassName}}Interface;
+import {{invokerPackage}}.{{clientInterfaceName}};
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 
 final class FakeExample {
     // Code under test takes the group interface, never the generated class.
-    static void use({{#javaFiles.firstGroups}}{{classname}}Interface{{/javaFiles.firstGroups}} api) {}
+    static void use({{#javaFiles.firstGroups}}{{apiInterfaceName}}{{/javaFiles.firstGroups}} api) {}
 
     // A fake is any implementation of the interface; this one records every call it receives.
     static <T> T fake(Class<T> type, List<String> calls) {
@@ -302,12 +302,12 @@ final class FakeExample {
 
     public static void main(String[] args) {
         List<String> calls = new ArrayList<>();
-        use(fake({{#javaFiles.firstGroups}}{{classname}}Interface{{/javaFiles.firstGroups}}.class, calls));
+        use(fake({{#javaFiles.firstGroups}}{{apiInterfaceName}}{{/javaFiles.firstGroups}}.class, calls));
 
-        {{clientClassName}}Interface client = new {{clientClassName}}Interface() {
+        {{clientInterfaceName}} client = new {{clientInterfaceName}}() {
 {{#javaFiles.groups}}            @Override
-            public {{classname}}Interface get{{clientAccessorSuffix}}() {
-                return fake({{classname}}Interface.class, calls);
+            public {{apiInterfaceName}} get{{clientAccessorSuffix}}() {
+                return fake({{apiInterfaceName}}.class, calls);
             }
 
 {{/javaFiles.groups}}            @Override

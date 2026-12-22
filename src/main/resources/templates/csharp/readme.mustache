@@ -431,7 +431,7 @@ a stock handler with `AllowAutoRedirect` turned on.
 
 ### Testing your code
 
-Every API group has an interface (`{{#csFirstApiGroups}}I{{classname}}{{/csFirstApiGroups}}`) and the client has one (`I{{clientClassName}}`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`{{#csFirstApiGroups}}{{apiInterfaceName}}{{/csFirstApiGroups}}`) and the client has one (`{{clientInterfaceName}}`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```csharp file
 using System.Reflection;
@@ -453,11 +453,11 @@ public class Fake : DispatchProxy
 public static class FakeExample
 {
     // Code under test takes the group interface, never the generated class.
-    public static void Use({{#csFirstApiGroups}}I{{classname}}{{/csFirstApiGroups}} api) { }
+    public static void Use({{#csFirstApiGroups}}{{apiInterfaceName}}{{/csFirstApiGroups}} api) { }
 
     public static void Main()
     {
-        var group = DispatchProxy.Create<{{#csFirstApiGroups}}I{{classname}}{{/csFirstApiGroups}}, Fake>();
+        var group = DispatchProxy.Create<{{#csFirstApiGroups}}{{apiInterfaceName}}{{/csFirstApiGroups}}, Fake>();
         Use(group);
     }
 }

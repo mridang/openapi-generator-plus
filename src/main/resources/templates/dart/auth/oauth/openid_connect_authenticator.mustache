@@ -68,8 +68,8 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
   /// Creates a new OpenID Connect authenticator.
   ///
   /// Each credential not passed is read from its environment variable (default
-  /// `{{envVarPrefix}}_CLIENT_ID`, `{{envVarPrefix}}_CLIENT_SECRET` and
-  /// `{{envVarPrefix}}_REDIRECT_URI`, or the names given). An empty variable
+  /// `{{envClientIdVariable}}`, `{{envClientSecretVariable}}` and
+  /// `{{envRedirectUriVariable}}`, or the names given). An empty variable
   /// counts as unset.
   OpenIdConnectAuthenticator({
     required String host,
@@ -85,11 +85,11 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
   })  : _host = host,
         _openIdConnectUrl = openIdConnectUrl,
         _clientId = requireCredential(clientId,
-            clientIdVariable ?? '{{envVarPrefix}}_CLIENT_ID', 'clientId', environment),
+            clientIdVariable ?? '{{envClientIdVariable}}', 'clientId', environment),
         _clientSecret = requireCredential(clientSecret,
-            clientSecretVariable ?? '{{envVarPrefix}}_CLIENT_SECRET', 'clientSecret', environment),
+            clientSecretVariable ?? '{{envClientSecretVariable}}', 'clientSecret', environment),
         _redirectUri = requireCredential(redirectUri,
-            redirectUriVariable ?? '{{envVarPrefix}}_REDIRECT_URI', 'redirectUri', environment),
+            redirectUriVariable ?? '{{envRedirectUriVariable}}', 'redirectUri', environment),
         _scopes = ['openid', ...scopes.where((s) => s != 'openid')];
 
   @override

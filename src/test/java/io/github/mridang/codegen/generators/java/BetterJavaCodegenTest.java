@@ -1064,4 +1064,35 @@ class BetterJavaCodegenTest {
                 Map.of("optionsGuard", "", "optionsNullCheck", "java.util.Objects.isNull(options) || "),
                 syntax.write(false, false, false, key -> null));
     }
+
+    /** The files of the API package sit where {@code apiPackage} says, beside the classes they share it with (#533). */
+    @Test
+    void everyFileSitsInTheFolderOfItsPackage(@TempDir final Path out) throws IOException {
+        ProbeGenerator.generate(
+                "java-plus",
+                Map.of(
+                        "skipFormatter", "true",
+                        "invokerPackage", "com.acme.sdk",
+                        "apiPackage", "com.acme.calls",
+                        "modelPackage", "com.acme.shapes",
+                        "generateUnitTests", "true"),
+                out);
+        final Pattern declared = Pattern.compile("(?m)^package ([\\w.]+)");
+        final List<String> misplaced = new java.util.ArrayList<>();
+        final Set<String> packages = new java.util.TreeSet<>();
+        try (Stream<Path> files = Files.walk(out)) {
+            for (final Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {
+                final java.util.regex.Matcher line = declared.matcher(Files.readString(file, java.nio.charset.StandardCharsets.UTF_8));
+                if (line.find()) {
+                    packages.add(line.group(1));
+                    if (!file.getParent().endsWith(line.group(1).replace('.', '/'))) {
+                        misplaced.add(out.relativize(file) + ": " + line.group(1));
+                    }
+                }
+            }
+        }
+        assertEquals(List.of(), misplaced);
+        assertTrue(packages.contains("com.acme.calls"), packages.toString());
+        assertFalse(packages.contains("com.acme.sdk.api"), packages.toString());
+    }
 }

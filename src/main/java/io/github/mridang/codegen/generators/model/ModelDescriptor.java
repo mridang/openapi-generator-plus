@@ -430,6 +430,7 @@ public final class ModelDescriptor {
     private final Map<String, String> shadowedBuiltins;
     private final Map<String, String> qualifiedBuiltins;
     private final boolean memberMayShareTypeName;
+    private final boolean enumMembersShareTypeScope;
     private final boolean composedNamesClaimFields;
     private final Set<String> reservedMembers;
     private final Set<String> unreservedFields;
@@ -741,6 +742,7 @@ public final class ModelDescriptor {
         this.shadowedBuiltins = Collections.unmodifiableMap(new HashMap<>(b.shadowedBuiltins));
         this.qualifiedBuiltins = Collections.unmodifiableMap(new HashMap<>(b.qualifiedBuiltins));
         this.memberMayShareTypeName = b.memberMayShareTypeName;
+        this.enumMembersShareTypeScope = b.enumMembersShareTypeScope;
         this.composedNamesClaimFields = b.composedNamesClaimFields;
         this.reservedMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedMembers));
         this.unreservedFields = Collections.unmodifiableSet(new HashSet<>(b.unreservedFields));
@@ -1421,6 +1423,15 @@ public final class ModelDescriptor {
     /** False when a property may not take the name of its own model (C# CS0542, #308). */
     public boolean memberMayShareTypeName() {
         return memberMayShareTypeName;
+    }
+
+    /**
+     * True when an enum member is declared beside the models as the enum's type name followed by the
+     * member name, so {@code Status} with the member {@code Active} takes the name of a model
+     * {@code StatusActive} (Go constants).
+     */
+    public boolean enumMembersShareTypeScope() {
+        return enumMembersShareTypeScope;
     }
 
     /** The member names a model inherits, which a property name may not take. */
@@ -2809,6 +2820,7 @@ public final class ModelDescriptor {
         private final Map<String, String> shadowedBuiltins = new HashMap<>();
         private final Map<String, String> qualifiedBuiltins = new HashMap<>();
         private boolean memberMayShareTypeName = true;
+        private boolean enumMembersShareTypeScope;
         private boolean composedNamesClaimFields = true;
         private final Set<String> reservedMembers = new HashSet<>();
         private final Set<String> unreservedFields = new HashSet<>();
@@ -3388,6 +3400,12 @@ public final class ModelDescriptor {
         /** Declares that a property may not take the name of its own model. */
         public Builder forbidsMemberNamedLikeType() {
             this.memberMayShareTypeName = false;
+            return this;
+        }
+
+        /** An enum member is declared beside the models, its name behind the name of the enum. */
+        public Builder enumMembersShareTypeScope() {
+            this.enumMembersShareTypeScope = true;
             return this;
         }
 

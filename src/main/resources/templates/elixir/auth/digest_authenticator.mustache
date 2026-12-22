@@ -41,9 +41,9 @@ defmodule {{moduleName}}.Auth.DigestAuthenticator do
 
     * `host` - API base URL.
     * `username` - The username. `nil` reads it from the environment variable
-      `{{envVarPrefix}}_USERNAME`.
+      `{{envUsernameVariable}}`.
     * `password` - The password. `nil` reads it from the environment variable
-      `{{envVarPrefix}}_PASSWORD`.
+      `{{envPasswordVariable}}`.
 
   Raises `ArgumentError` when the username is empty, either credential holds a
   line break or NUL, or the username holds a double quote.

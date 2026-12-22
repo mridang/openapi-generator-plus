@@ -1481,4 +1481,8 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 Path.of(getOutputDir(), "src", "api", "options", module + ".rs").toString());
     }
 
+    @Override
+    protected String interfaceName(String className) {
+        return className + "Trait";
+    }
 }

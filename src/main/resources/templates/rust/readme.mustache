@@ -274,13 +274,13 @@ built.
 
 ### Testing your code
 
-Every API group has an interface (`{{#rustClient.firstGroups}}{{classname}}Trait{{/rustClient.firstGroups}}`) and the client has one (`{{clientClassName}}Trait`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`{{#rustClient.firstGroups}}{{apiInterfaceName}}{{/rustClient.firstGroups}}`) and the client has one (`{{clientInterfaceName}}`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```rust file
-use {{packageName}}::api::{{#rustClient.firstGroups}}{{classname}}Trait{{/rustClient.firstGroups}};
+use {{packageName}}::api::{{#rustClient.firstGroups}}{{apiInterfaceName}}{{/rustClient.firstGroups}};
 
 // Code under test takes the group trait, never the generated struct.
-fn use_group<A: {{#rustClient.firstGroups}}{{classname}}Trait{{/rustClient.firstGroups}}>(_api: &A) {}
+fn use_group<A: {{#rustClient.firstGroups}}{{apiInterfaceName}}{{/rustClient.firstGroups}}>(_api: &A) {}
 
 // A fake implements the trait; the compiler lists the operations it still has to implement.
 // use_group(&MyFake);

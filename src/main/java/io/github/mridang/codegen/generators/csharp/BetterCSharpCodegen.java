@@ -372,7 +372,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         filePlan.add(
                         "client.mustache", invokerFolder, clientClassName + ".cs");
         filePlan.add(
-                        "client_interface.mustache", invokerFolder, "I" + clientClassName + ".cs");
+                        "client_interface.mustache", invokerFolder, interfaceName(clientClassName) + ".cs");
 
         filePlan.when(FileCondition.UNIT_TESTS, () -> {
             filePlan.add(
@@ -2656,5 +2656,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 .options("guard", "", "options != null && ")
                 .form("optionPresent", "required", "%{guard}(object?) options.%{ext:pascalName} is not null")
                 .form("optionPresent", "optional", "%{guard}options.%{ext:pascalName} is not null");
+    }
+
+    @Override
+    protected String interfaceName(String className) {
+        return "I" + className;
     }
 }

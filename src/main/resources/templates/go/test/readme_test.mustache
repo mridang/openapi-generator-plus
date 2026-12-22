@@ -162,7 +162,7 @@ func TestReadme_TheREADMEHasATestingYourCodeSectionThatNamesTheInterfacesAndShow
 		section = section[:end+4]
 	}
 {{#goClient.firstApiGroups}}
-	for _, name := range []string{"{{classname}}Interface", "{{clientClassName}}"} {
+	for _, name := range []string{"{{apiInterfaceName}}", "{{clientClassName}}"} {
 		if !strings.Contains(section, name) {
 			t.Errorf("expected the section to name %s", name)
 		}

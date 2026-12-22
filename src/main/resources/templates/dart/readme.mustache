@@ -280,16 +280,16 @@ proxy and TLS settings, combining it with `proxy`, `caCertPath` or
 
 ### Testing your code
 
-Every API group has an interface (`{{#dartFirstApiGroups}}{{classname}}Interface{{/dartFirstApiGroups}}`) and the client has one (`{{clientClassName}}Interface`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`{{#dartFirstApiGroups}}{{apiInterfaceName}}{{/dartFirstApiGroups}}`) and the client has one (`{{clientInterfaceName}}`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```dart file
 import 'package:{{packageName}}/{{packageName}}.dart';
 
 // Code under test takes the group interface, never the generated class.
-void use({{#dartFirstApiGroups}}{{classname}}Interface{{/dartFirstApiGroups}} api) {}
+void use({{#dartFirstApiGroups}}{{apiInterfaceName}}{{/dartFirstApiGroups}} api) {}
 
 // A fake implements the interface; noSuchMethod keeps the operations you do not fake out of the way.
-class Fake implements {{#dartFirstApiGroups}}{{classname}}Interface{{/dartFirstApiGroups}} {
+class Fake implements {{#dartFirstApiGroups}}{{apiInterfaceName}}{{/dartFirstApiGroups}} {
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
@@ -360,8 +360,8 @@ The authenticator of each security scheme reads its own variables:
 {{/credentialEnvVars}}
 
 {{/dartCredentialTests}}
-`{{envTokenVariable}}`, `{{envVarPrefix}}_API_KEY`, `{{envVarPrefix}}_USERNAME` and
-`{{envVarPrefix}}_PASSWORD` are the variables of the base authenticators, which
+`{{envTokenVariable}}`, `{{envApiKeyVariable}}`, `{{envUsernameVariable}}` and
+`{{envPasswordVariable}}` are the variables of the base authenticators, which
 `{{clientClassName}}.withToken` uses. Set the `envVarPrefix` option to change the prefix.
 The browser has no environment: pass `environment:` a map.
 

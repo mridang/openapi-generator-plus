@@ -8,7 +8,7 @@ import {{invokerPackage}}.errors.BadRequestException;
 import {{invokerPackage}}.errors.ConflictException;
 import {{invokerPackage}}.errors.{{rootErrorClassName}};
 import {{invokerPackage}}.errors.OAuth2ServerException;
-import {{invokerPackage}}.errors.OpenAPIException;
+import {{invokerPackage}}.errors.{{rootErrorClassName}};
 import {{invokerPackage}}.errors.ClientException;
 import {{invokerPackage}}.errors.InternalServerErrorException;
 import {{invokerPackage}}.errors.NotFoundException;
@@ -843,7 +843,7 @@ class ApiExceptionTest {
     @Tag("errors025")
     @DisplayName("serialization exception is a open API exception")
     void serializationExceptionIsAOpenAPIException() {
-        assertInstanceOf(OpenAPIException.class, new SerializationException("bad"));
+        assertInstanceOf({{rootErrorClassName}}.class, new SerializationException("bad"));
     }
 
     @Test
@@ -1075,7 +1075,7 @@ class ApiExceptionTest {
     void serverErrorIsAnSDKRootErrorWhoseCauseIsTheAPIErrorItWraps() {
         ApiException err = ApiException.fromResponse(503, ApiHttpResponse.ResponseHeaders.empty(), "{}");
         assertInstanceOf(ServerException.class, err);
-        assertInstanceOf(OpenAPIException.class, err);
+        assertInstanceOf({{rootErrorClassName}}.class, err);
     }
 
     @Test

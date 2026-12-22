@@ -39,7 +39,7 @@ class {{serverTypeName}}(ABC):
 {{#variants}}
 {{#serverVariables}}{{#pyEnums}}
 
-class {{serverTypeName}}{{enumTypeName}}(str, Enum):
+class {{serverEnumTypeName}}(str, Enum):
 {{#enumValues}}
     {{name}} = {{{literal}}}
 {{/enumValues}}
@@ -47,7 +47,7 @@ class {{serverTypeName}}{{enumTypeName}}(str, Enum):
 {{/variants}}
 {{#variants}}
 
-class {{pyClassName}}({{serverTypeName}}):
+class {{serverVariantTypeName}}({{serverTypeName}}):
 {{#pyDescribed}}
     """{{{descriptionBlock}}}"""
 {{/pyDescribed}}
@@ -69,7 +69,7 @@ class {{pyClassName}}({{serverTypeName}}):
 {{/variants}}
 {{/pyFile.serverTypes}}
 
-class {{classname}}Protocol(Protocol):
+class {{apiInterfaceName}}(Protocol):
     """The contract of :class:`{{classname}}`: every operation of the {{baseName}} API group and its
     ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.

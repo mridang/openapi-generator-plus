@@ -31,9 +31,9 @@ defmodule {{moduleName}}.Auth.BasicAuthenticator do
 
     * `host` - API base URL.
     * `username` - The username. `nil` reads it from the environment variable
-      `{{envVarPrefix}}_USERNAME`.
+      `{{envUsernameVariable}}`.
     * `password` - The password. `nil` reads it from the environment variable
-      `{{envVarPrefix}}_PASSWORD`.
+      `{{envPasswordVariable}}`.
 
   """
   @spec new(String.t(), String.t() | nil, String.t() | {{moduleName}}.SecretString.t() | nil) :: t()

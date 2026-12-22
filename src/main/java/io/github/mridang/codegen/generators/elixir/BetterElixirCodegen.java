@@ -1582,4 +1582,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 "response_headers", NamingConvention.SNAKE_CASE.apply(headers.className()) + ".ex").toString());
     }
 
+    @Override
+    protected String interfaceName(String className) {
+        return className + "Behaviour";
+    }
 }

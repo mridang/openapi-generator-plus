@@ -193,8 +193,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 An authenticator takes its credential from the argument you pass. When you pass none, it
 reads an environment variable once, when it is built (an empty variable counts as unset):
 `{{envTokenVariable}}` for `{{clientClassName}}.withToken` and `BearerAuthenticator`,
-`{{envVarPrefix}}_API_KEY` for `ApiKeyAuthenticator`, and `{{envVarPrefix}}_USERNAME` with
-`{{envVarPrefix}}_PASSWORD` for `BasicAuthenticator`. The authenticator of a security scheme
+`{{envApiKeyVariable}}` for `ApiKeyAuthenticator`, and `{{envUsernameVariable}}` with
+`{{envPasswordVariable}}` for `BasicAuthenticator`. The authenticator of a security scheme
 reads the variable named for that scheme, so two schemes with a field of the same name never
 share a variable:
 
@@ -419,21 +419,21 @@ those belong on the `fetch` you provide.
 
 ### Testing your code
 
-Every API group has an interface (`{{#firstApis}}{{classname}}Interface{{/firstApis}}`) and the client has one (`{{clientClassName}}Interface`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`{{#firstApis}}{{apiInterfaceName}}{{/firstApis}}`) and the client has one (`{{clientInterfaceName}}`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```typescript file
-import type { {{#apiInfo.apis}}{{operations.classname}}Interface, {{/apiInfo.apis}}{{clientClassName}}Interface } from '{{npmName}}';
+import type { {{#apiInfo.apis}}{{operations.apiInterfaceName}}, {{/apiInfo.apis}}{{clientInterfaceName}} } from '{{npmName}}';
 
 // Code under test takes the group interface, never the generated class.
-function use(api: {{#firstApis}}{{classname}}Interface{{/firstApis}}): void {}
+function use(api: {{#firstApis}}{{apiInterfaceName}}{{/firstApis}}): void {}
 
 // A fake is any object of that shape; Partial keeps the operations you do not fake out of the way.
 const calls: string[] = [];
-const fake = {} as Partial<{{#firstApis}}{{classname}}Interface{{/firstApis}}> as {{#firstApis}}{{classname}}Interface{{/firstApis}};
+const fake = {} as Partial<{{#firstApis}}{{apiInterfaceName}}{{/firstApis}}> as {{#firstApis}}{{apiInterfaceName}}{{/firstApis}};
 use(fake);
 
-const client: {{clientClassName}}Interface = {
-{{#apiInfo.apis}}  {{operations.clientPropertyName}}: fake as unknown as {{operations.classname}}Interface,
+const client: {{clientInterfaceName}} = {
+{{#apiInfo.apis}}  {{operations.clientPropertyName}}: fake as unknown as {{operations.apiInterfaceName}},
 {{/apiInfo.apis}}  close: async () => {
     calls.push('close');
   },

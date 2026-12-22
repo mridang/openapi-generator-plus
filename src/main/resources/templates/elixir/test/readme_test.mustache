@@ -9,9 +9,9 @@ defmodule {{moduleName}}.ReadmeTest do
     [section | _] = String.split(rest, "\n### ", parts: 2)
 
 {{#ex.firstGroups}}
-    assert section =~ "{{moduleName}}.Api.{{classname}}Behaviour"
+    assert section =~ "{{moduleName}}.Api.{{apiInterfaceName}}"
 {{/ex.firstGroups}}
-    assert section =~ "{{moduleName}}.{{clientClassName}}Behaviour"
+    assert section =~ "{{moduleName}}.{{clientInterfaceName}}"
     assert section =~ "@behaviour"
   end
 

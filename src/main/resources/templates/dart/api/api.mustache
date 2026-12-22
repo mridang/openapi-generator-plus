@@ -37,26 +37,26 @@ abstract class {{serverTypeName}} {
 {{#serverVariables}}{{#dartEnumBlocks}}
 
 /// Valid values for the {{name}} server variable in {{serverTypeName}}.
-enum {{serverTypeName}}{{enumTypeName}} {
+enum {{serverEnumTypeName}} {
 {{#enumValues}}
   {{{name}}}({{{literal}}}),
 {{/enumValues}}
   ;
 
   final String value;
-  const {{serverTypeName}}{{enumTypeName}}(this.value);
+  const {{serverEnumTypeName}}(this.value);
 }
 {{/dartEnumBlocks}}{{/serverVariables}}
 {{/variants}}
 {{#variants}}
 
 /// {{#dartDescriptions}}{{{.}}}{{/dartDescriptions}}{{#dartDefaultDescriptions}}Server variant for {{serverTypeName}}.{{/dartDefaultDescriptions}}
-class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
+class {{serverVariantTypeName}} extends {{serverTypeName}} {
 {{#serverVariables}}
   final {{{variableType}}} {{camelName}};
 {{/serverVariables}}
 
-  {{serverTypeName}}{{variantName}}({{#serverVariables}}this.{{camelName}}{{dartSeparator}}{{/serverVariables}});
+  {{serverVariantTypeName}}({{#serverVariables}}this.{{camelName}}{{dartSeparator}}{{/serverVariables}});
 
   @override
   String getUrl() {
@@ -86,7 +86,7 @@ class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
 /// The contract of [{{classname}}]: every operation of the {{baseName}} API group and its
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
-abstract interface class {{classname}}Interface {
+abstract interface class {{apiInterfaceName}} {
 {{#operation}}
 {{#vendorExtensions.decided.when.opStreamOnly}}
 {{#vendorExtensions.dartOp.when.deprecatedFlag}}
@@ -111,7 +111,7 @@ abstract interface class {{classname}}Interface {
 {{/operation}}
 }
 
-class {{classname}} extends BaseApi implements {{classname}}Interface {
+class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
   {{classname}}({
     ApiClient? apiClient,
     Configuration? config,
@@ -166,7 +166,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{>api/operation_prelude}}
     return {{vendorExtensions.dartOp.streamInvoker}}<{{{vendorExtensions.op.streamItem}}}>(
       method: '{{httpMethod}}',
-      operation: '{{classname}}.{{operationId}}',
+      operation: '{{vendorExtensions.op.callName}}',
       operationId: '{{{vendorExtensions.decided.opIdLiteral}}}',
       urlTemplate: '{{{vendorExtensions.decided.opUrlTemplate}}}',
       path: path,
@@ -309,7 +309,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 
     return {{{vendorExtensions.dartOp.invokeCall}}}(
       method: '{{httpMethod}}',
-      operation: '{{classname}}.{{operationId}}',
+      operation: '{{vendorExtensions.op.callName}}',
       operationId: '{{{vendorExtensions.decided.opIdLiteral}}}',
       urlTemplate: '{{{vendorExtensions.decided.opUrlTemplate}}}',
       path: path,

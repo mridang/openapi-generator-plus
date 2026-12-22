@@ -13,9 +13,9 @@ from {{packageName}}.auth.api_key_location import ApiKeyLocation
 from {{packageName}}.auth.bearer_authenticator import BearerAuthenticator
 from {{packageName}}.auth.http_aware_authenticator import HttpAwareAuthenticator
 {{#pySdk.groups}}
-from {{apiPackage}}.{{classFilename}} import {{classname}}, {{classname}}Protocol
+from {{apiPackage}}.{{classFilename}} import {{classname}}, {{apiInterfaceName}}
 {{/pySdk.groups}}
-from {{packageName}}.{{clientClassFile}} import {{clientClassName}}, {{clientClassName}}Protocol
+from {{packageName}}.{{clientClassFile}} import {{clientClassName}}, {{clientInterfaceName}}
 from {{packageName}}.byte_stream import ByteStream
 from {{packageName}}.default_api_client import DefaultApiClient
 from {{packageName}}.call_hook import CallInfo, CallObserver
@@ -593,12 +593,12 @@ class _FakeClient:
     def __init__(self) -> None:
         self.closed = 0
 {{#pySdk.groups}}
-        self._{{clientPropertyName}} = cast({{classname}}Protocol, _FakeGroup())
+        self._{{clientPropertyName}} = cast({{apiInterfaceName}}, _FakeGroup())
 {{/pySdk.groups}}
 {{#pySdk.groups}}
 
     @property
-    def {{clientPropertyName}}(self) -> {{classname}}Protocol:
+    def {{clientPropertyName}}(self) -> {{apiInterfaceName}}:
         return self._{{clientPropertyName}}
 {{/pySdk.groups}}
 
@@ -616,8 +616,8 @@ class TestMocking:
         client = {{clientClassName}}(BearerAuthenticator('{{{basePathLiteral}}}', 'test-token'))
 
 {{#pySdk.groups}}
-        {{clientPropertyName}}_group: {{classname}}Protocol = client.{{clientPropertyName}}
-        {{clientPropertyName}}_listed = _public_names({{classname}}Protocol)
+        {{clientPropertyName}}_group: {{apiInterfaceName}} = client.{{clientPropertyName}}
+        {{clientPropertyName}}_listed = _public_names({{apiInterfaceName}})
         assert {{clientPropertyName}}_group is client.{{clientPropertyName}}
 {{#pyOperations}}
 {{#pyStreamOnly}}
@@ -634,13 +634,13 @@ class TestMocking:
     @pytest.mark.bhv("mocking002")
     def test_the_group_interface_lists_exactly_the_public_operations_of_the_group_class(self) -> None:
 {{#pySdk.groups}}
-        assert _public_names({{classname}}Protocol) == _public_names({{classname}})
+        assert _public_names({{apiInterfaceName}}) == _public_names({{classname}})
 {{/pySdk.groups}}
 
     @pytest.mark.bhv("mocking007")
     def test_the_top_level_client_interface_exposes_every_group_as_its_group_interface_plus_close(self) -> None:
         client = {{clientClassName}}(BearerAuthenticator('{{{basePathLiteral}}}', 'test-token'))
-        via_protocol: {{clientClassName}}Protocol = client
+        via_protocol: {{clientInterfaceName}} = client
 
 {{#pySdk.groups}}
         assert via_protocol.{{clientPropertyName}} is client.{{clientPropertyName}}
@@ -653,7 +653,7 @@ class TestMocking:
     @pytest.mark.bhv("mocking008")
     def test_a_fake_client_built_from_fake_groups_never_opens_a_connection_and_closing_it_does_not_fail(self) -> None:
         fake = _FakeClient()
-        via_protocol = cast({{clientClassName}}Protocol, fake)
+        via_protocol = cast({{clientInterfaceName}}, fake)
 
 {{#pySdk.groups}}
         assert via_protocol.{{clientPropertyName}} is not None

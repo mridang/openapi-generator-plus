@@ -376,9 +376,9 @@ public class MetadataTest
         string section = end < 0 ? readme[start..] : readme[start..end];
 
 {{#csFirstApiGroups}}
-        Assert.Contains("I{{classname}}", section, StringComparison.Ordinal);
+        Assert.Contains("{{apiInterfaceName}}", section, StringComparison.Ordinal);
 {{/csFirstApiGroups}}
-        Assert.Contains("I{{clientClassName}}", section, StringComparison.Ordinal);
+        Assert.Contains("{{clientInterfaceName}}", section, StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "the readme names the versioning policy the package follows")]

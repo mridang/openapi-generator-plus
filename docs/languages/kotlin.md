@@ -66,7 +66,7 @@ The generated project also configures ktlint, detekt, Kover and Dokka, and tests
 | Option | Default | Effect |
 |---|---|---|
 | `invokerPackage` | `org.openapitools` | root Kotlin package |
-| `apiPackage` | `<invokerPackage>.api` | package of the API classes and their options |
+| `apiPackage` | `<invokerPackage>.api` | package of the API classes, their options and `BaseApi` |
 | `modelPackage` | `<invokerPackage>.model` | package of the model classes |
 | `sourceFolder` | `src/main/kotlin` | source directory |
 | `groupId` | the invoker package | Gradle group |

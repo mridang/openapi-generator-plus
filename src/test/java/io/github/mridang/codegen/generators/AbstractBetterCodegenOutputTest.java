@@ -263,6 +263,30 @@ class AbstractBetterCodegenOutputTest {
     assertEquals(List.of(), found);
   }
 
+  /**
+   * The petstore tests read the root error, the environment prefix and the packages from the options. A default typed
+   * by hand passes only while the fixture is generated with that default (#533).
+   */
+  @Test
+  void theTestsNameNothingByTheDefaultOfAnOption() throws IOException {
+    Pattern byDefault = Pattern.compile(
+        "(?<![A-Za-z])OpenAPIException(?!\\()|SWAGGER_PETSTORE_OPEN|com\\.example\\.petstore|PetstoreClient");
+    List<String> found = new ArrayList<>();
+    for (Language language : ModelOutputRules.LANGUAGES) {
+      Path out = dir.resolve("options-" + language.name);
+      Map<String, Object> props = new HashMap<>(BenchmarkRunner.properties(language.name, "Harbour"));
+      props.put("errorPrefix", "Mooring");
+      props.put("envVarPrefix", "MOORING");
+      props.put("skipFormatter", "true");
+      ClientGenerator.generateClient(language.name + "-plus", props, out);
+      Matcher typed = byDefault.matcher(sources(out, language.extension));
+      while (typed.find()) {
+        found.add(language.name + ": " + typed.group());
+      }
+    }
+    assertEquals(List.of(), found);
+  }
+
   /** The literal of {@code text} as a person writes it in the language, without the generator's own escaping. */
   private static String literal(String language, String text) {
     String quote = quote(language);

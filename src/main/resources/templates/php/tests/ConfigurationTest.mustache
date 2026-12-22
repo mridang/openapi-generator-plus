@@ -280,7 +280,7 @@ test('the README has a Testing your code section that names the interfaces and s
 
     expect($section)->not->toBeFalse();
     $text = substr($readme, (int) $section, 3000);
-    expect($text)->toContain('{{clientClassName}}Interface');
+    expect($text)->toContain('{{clientInterfaceName}}');
     expect($text)->toContain('Interface');
     expect($text)->toContain('function fake(');
 })->group('mocking009');

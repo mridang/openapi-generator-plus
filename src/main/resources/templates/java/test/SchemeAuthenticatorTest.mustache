@@ -72,8 +72,8 @@ class SchemeAuthenticatorTest {
                 PetStoreBasicAuthenticator auth = new PetStoreBasicAuthenticator(
                         "https://api.example.com", null, null,
                         Map.of(
-                                "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME", "alice",
-                                "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD", "s3cret"));
+                                "{{envVarPrefix}}_PET_STORE_BASIC_USERNAME", "alice",
+                                "{{envVarPrefix}}_PET_STORE_BASIC_PASSWORD", "s3cret"));
                 assertEquals("Basic YWxpY2U6czNjcmV0", auth.getAuthHeaders().get("Authorization"));
             }
         }

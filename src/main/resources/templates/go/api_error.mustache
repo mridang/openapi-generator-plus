@@ -273,9 +273,9 @@ func (e *ApiException) Unwrap() error {
 	return e.cause
 }
 
-// is{{errorPrefix}}Exception brands ApiException, and every type embedding it, as a
+// is{{rootErrorClassName}} brands ApiException, and every type embedding it, as a
 // {{rootErrorClassName}}.
-func (e *ApiException) is{{errorPrefix}}Exception() {}
+func (e *ApiException) is{{rootErrorClassName}}() {}
 
 // maxRenderedBodyBytes is the most response-body bytes Error shows; the whole
 // body stays on ResponseBody.

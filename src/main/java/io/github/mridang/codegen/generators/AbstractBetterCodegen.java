@@ -944,6 +944,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put("errorPrefixKebab", NamingConvention.KEBAB_CASE.apply(errorPrefix));
         // The whole class name of the root error, so no template glues the prefix and the suffix itself.
         additionalProperties.put("rootErrorClassName", rootErrorName(errorSuffix()));
+        additionalProperties.put(
+                "clientInterfaceName", interfaceName(String.valueOf(additionalProperties.get("clientClassName"))));
 
         /* Every package manifest used to declare MIT as a literal, whatever the
            package was actually licensed under — Zitadel's Ruby SDK shipped a
@@ -1523,7 +1525,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * {@code envVarPrefix} and {@code hasSecuritySchemeEnvVars}. The prefix is the
      * {@code envVarPrefix} option, else the API title without a trailing SDK (the same in every
      * language, unlike a package name), else {@code API}. {@code envBaseUrlVariable} and
-     * {@code envTokenVariable} name the host and token variables every quickstart and README reads.
+     * {@code envTokenVariable} name the host and token variables every quickstart and README reads,
+     * and {@link EnvVarNames#CREDENTIAL_KEYS} the variables of an authenticator without a scheme.
      * {@link #baseSchemeContext} hands each scheme's own entries to its template as {@code envVars}.
      */
     private void computeSchemeEnvVars(OpenAPI openAPI) {
@@ -1557,6 +1560,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put("envVarPrefix", prefix);
         additionalProperties.put("envBaseUrlVariable", EnvVarNames.baseUrlVariable(prefix));
         additionalProperties.put("envTokenVariable", EnvVarNames.tokenVariable(prefix));
+        EnvVarNames.CREDENTIAL_KEYS.forEach((key, field) ->
+                additionalProperties.put(key, EnvVarNames.variable(prefix, field)));
         additionalProperties.put("securitySchemeEnvVars", schemeEnvVars);
         additionalProperties.put("hasSecuritySchemeEnvVars", !schemeEnvVars.isEmpty());
     }
@@ -1946,6 +1951,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             rawSecuritySchemes = raw;
         }
         return raw;
+    }
+
+    /**
+     * Names the contract type of an API group class or of the client class, the type a fake
+     * implements. Templates print it as {@code apiInterfaceName} and {@code clientInterfaceName}.
+     *
+     * @param className the name of the class that implements the contract
+     * @return the name of the contract type, e.g. {@code PetApiInterface}
+     */
+    protected String interfaceName(String className) {
+        return className + "Interface";
     }
 
     /**
@@ -8059,6 +8075,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 // its first letter upper-cased, computed here because a template cannot do it.
                 operations.put(
                         "clientAccessorSuffix", codeNames().clientAccessorSuffix(classname, getVarCasing()::apply));
+                operations.put("apiInterfaceName", interfaceName(classname));
             }
             injectTagMetadata(operations);
             final List<CodegenOperation> ops =
@@ -8536,7 +8553,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * ({@code Region}) when its variable name occurs in one variant of the
      * operation; when it occurs in two or more, each variant's enum is
      * {@code <VariantName><Var>} ({@code MirrorRegion}), because the value
-     * sets may differ and are never merged. Each enum is also listed once
+     * sets may differ and are never merged. A language that declares these types
+     * beside the operation's server type, and not inside it, prints
+     * {@code serverVariantTypeName} and {@code serverEnumTypeName}, which start
+     * with the name of the server type. Each enum is also listed once
      * in {@code serverEnums}. Enum constant names are legal upper-snake
      * identifiers ({@code a&b} is {@code A_B}, {@code it's} is
      * {@code IT_S}), unique within the enum; {@code literal} is the
@@ -8577,6 +8597,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         CodeNames.serverVariantName(server.description, i, variantNames, plainTypeNames);
                 variantNames.add(variantName);
                 variant.put("variantName", variantName);
+                variant.put("serverVariantTypeName", typeDef.get("serverTypeName") + variantName);
                 variant.put("url", server.url);
                 variant.put("urlLiteral", stringLiteralBody(server.url));
                 variant.put("description", server.description);
@@ -8617,6 +8638,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                             ? variantName + pascalName
                                             : pascalName;
                             varMap.put("enumTypeName", enumTypeName);
+                            varMap.put("serverEnumTypeName", typeDef.get("serverTypeName") + enumTypeName);
                             final List<Map<String, String>> enumVals = new ArrayList<>();
                             for (final String e : v.enumValues) {
                                 final Map<String, String> ev = new HashMap<>();
@@ -8644,7 +8666,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             serverEnums.add(serverEnum);
                         }
                         varMap.put("variableType", hasEnum
-                                ? String.valueOf(typeDef.get("serverTypeName")) + varMap.get("enumTypeName")
+                                ? String.valueOf(varMap.get("serverEnumTypeName"))
                                 : typeMapping.getOrDefault("string", "string"));
                         varMap.put("variableValueSuffix", hasEnum ? serverEnumValueSuffix() : "");
                         varMap.put("variableLocalType", hasEnum

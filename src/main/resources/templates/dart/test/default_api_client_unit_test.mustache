@@ -4611,7 +4611,7 @@ void main() {
 
       await expectLater(
         client.sendRequest('GET', 'http://example.com/data', {}, null),
-        throwsA(isA<OpenAPIException>()),
+        throwsA(isA<{{rootErrorClassName}}>()),
       );
     });
 
@@ -4626,7 +4626,7 @@ void main() {
 
       await expectLater(
         client.sendRequest('GET', 'http://example.com/data', {}, null),
-        throwsA(isA<OpenAPIException>()),
+        throwsA(isA<{{rootErrorClassName}}>()),
       );
     });
 

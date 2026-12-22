@@ -104,7 +104,7 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
   /// If [refreshUrl] is empty, the [tokenUrl] is used for refresh requests.
   ///
   /// A client id not passed is read from its environment variable (default
-  /// `{{envVarPrefix}}_CLIENT_ID`, or the name given). An empty variable
+  /// `{{envClientIdVariable}}`, or the name given). An empty variable
   /// counts as unset.
   OAuth2DeviceAuthorizationAuthenticator({
     required String host,
@@ -117,7 +117,7 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
     Map<String, String>? environment,
   })  : _host = host,
         _clientId = requireCredential(clientId,
-            clientIdVariable ?? '{{envVarPrefix}}_CLIENT_ID', 'clientId', environment),
+            clientIdVariable ?? '{{envClientIdVariable}}', 'clientId', environment),
         _deviceAuthorizationUrl = deviceAuthorizationUrl,
         _tokenUrl = tokenUrl,
         _refreshUrl =

@@ -74,9 +74,9 @@ defmodule {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticator do
     * `host` - API base URL.
     * `openid_connect_url` - OIDC discovery document URL.
     * `client_id` - OAuth2 client ID. `nil` reads it from the environment variable
-      `{{envVarPrefix}}_CLIENT_ID`.
+      `{{envClientIdVariable}}`.
     * `client_secret` - OAuth2 client secret. `nil` reads it from the environment variable
-      `{{envVarPrefix}}_CLIENT_SECRET`.
+      `{{envClientSecretVariable}}`.
     * `redirect_uri` - Redirect URI registered with the provider.
     * `scopes` - Requested scopes.
 

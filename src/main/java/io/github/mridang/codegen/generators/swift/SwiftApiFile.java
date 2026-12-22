@@ -85,7 +85,7 @@ public final class SwiftApiFile {
                     "camelName", Objects.toString(variable.get("camelName"), ""),
                     "variableType", Objects.toString(variable.get("variableType"), ""),
                     "variableValueSuffix", Objects.toString(variable.get("variableValueSuffix"), ""),
-                    "enumTypeName", Objects.toString(variable.get("enumTypeName"), ""),
+                    "serverEnumTypeName", Objects.toString(variable.get("serverEnumTypeName"), ""),
                     "enumValues", listOf(variable.get("enumValues")),
                     "enums", OptionalBlock.when(OptionalBlock.isSet(variable.get("hasEnumValues"))),
                     "separator", i == declared.size() - 1 ? "" : ", "));
@@ -94,7 +94,7 @@ public final class SwiftApiFile {
         final boolean described = OptionalBlock.isSet(variant.get("hasDescription"));
         return Map.of(
                 "serverTypeName", Objects.toString(typeName, ""),
-                "variantName", Objects.toString(variant.get("variantName"), ""),
+                "serverVariantTypeName", Objects.toString(variant.get("serverVariantTypeName"), ""),
                 "urlLiteral", Objects.toString(variant.get("urlLiteral"), ""),
                 "serverVariables", variables,
                 "docLine", described

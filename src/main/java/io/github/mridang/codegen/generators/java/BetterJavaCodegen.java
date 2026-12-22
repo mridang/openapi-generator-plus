@@ -443,6 +443,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 .orElse(invokerPackage);
         final String invokerFolder = Path.of(sf, pkg.replace(".", "/")).toString();
         final String errorsFolder = Path.of(invokerFolder, "errors").toString();
+        final String apiFolder = Path.of(
+                sf, getPropertyOrDefault(CodegenConstants.API_PACKAGE, pkg + ".api").replace(".", "/")).toString();
         /* GraalVM native-image reflection metadata. The generator knows every
          * model class it emits, so it lists them in a reflect-config.json under
          * META-INF/native-image (auto-detected by native-image) — without it,
@@ -509,17 +511,17 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             filePlan.add("paginator.mustache", invokerFolder, "Paginator.java");
             filePlan.add("page.mustache", invokerFolder, "Page.java");
             filePlan.add("link_header.mustache", invokerFolder, "LinkHeader.java");
-            filePlan.add("base_api.mustache", Path.of(invokerFolder, "api").toString(), "BaseApi.java");
+            filePlan.add("base_api.mustache", apiFolder, "BaseApi.java");
             filePlan.add("configuration.mustache", invokerFolder, "Configuration.java");
             filePlan.add("transport_options.mustache", invokerFolder, "TransportOptions.java");
             filePlan.add("server_configuration.mustache", invokerFolder, "ServerConfiguration.java");
             filePlan.add("server_variable.mustache", invokerFolder, "ServerVariable.java");
             filePlan.add("servers.mustache", invokerFolder, "Servers.java");
             filePlan.add("object_serializer.mustache", invokerFolder, "ObjectSerializer.java");
-            filePlan.add("value_serializer.mustache", Path.of(invokerFolder, "api").toString(), "ValueSerializer.java");
-            filePlan.add("header_selector.mustache", Path.of(invokerFolder, "api").toString(), "HeaderSelector.java");
+            filePlan.add("value_serializer.mustache", apiFolder, "ValueSerializer.java");
+            filePlan.add("header_selector.mustache", apiFolder, "HeaderSelector.java");
             filePlan.add(
-                "constraint_validator.mustache", Path.of(invokerFolder, "api").toString(), "ConstraintValidator.java");
+                "constraint_validator.mustache", apiFolder, "ConstraintValidator.java");
             filePlan.add("trace_context_util.mustache", invokerFolder, "TraceContextUtil.java");
             filePlan.add("call_hook.mustache", invokerFolder, "CallHook.java");
             filePlan.add("call_info.mustache", invokerFolder, "CallInfo.java");
@@ -793,12 +795,13 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         filePlan.add(
                         "client_interface.mustache",
                         invokerFolder,
-                        clientClassName + "Interface.java");
+                        interfaceName(clientClassName) + ".java");
 
         filePlan.when(FileCondition.UNIT_TESTS, () -> {
             final String testFolder =
                     Path.of("src", "test", "java", invokerPackage.replace(".", "/")).toString();
-            final String testApiFolder = Path.of(testFolder, "api").toString();
+            final String testApiFolder =
+                    Path.of("src", "test", "java", apiPackage.replace(".", "/")).toString();
             filePlan.add(
                             "test/DefaultApiClientUnitTest.mustache",
                             testFolder,
@@ -846,7 +849,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         filePlan.when(FileCondition.TESTS, () -> {
             final String testFolder =
                     Path.of("src", "test", "java", invokerPackage.replace(".", "/")).toString();
-            final String testApiFolder = Path.of(testFolder, "api").toString();
+            final String testApiFolder =
+                    Path.of("src", "test", "java", apiPackage.replace(".", "/")).toString();
             filePlan.add(
                             "test/api/PetApiTest.mustache", testApiFolder, "PetApiTest.java");
             filePlan.add(

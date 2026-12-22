@@ -349,7 +349,7 @@ public sealed class SchemeAuthenticatorTest
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields, {{className}}Variables[0], null), () =>
             {
-                var auth = new {{packageName}}.Auth.{{className}}(Host, _ => {{builtin.Task}}.FromResult("provided-token"));
+                var auth = new {{qualifiedAuthenticator}}(Host, _ => {{builtin.Task}}.FromResult("provided-token"));
                 Assert.NotNull(auth);
             });
         }
@@ -549,7 +549,7 @@ public sealed class SchemeAuthenticatorTest
         {
             {{packageName}}.Auth.IAuthenticator? auth = null;
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
-                auth = new {{packageName}}.Auth.{{className}}(Host, _ => {{builtin.Task}}.FromResult("provided-token")));
+                auth = new {{qualifiedAuthenticator}}(Host, _ => {{builtin.Task}}.FromResult("provided-token")));
 
             Dictionary<string, string> headers = await auth!.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
 
@@ -567,7 +567,7 @@ public sealed class SchemeAuthenticatorTest
 {{#csBearers}}
         {
             string token = "tok-" + "marker";
-            var auth = new {{packageName}}.Auth.{{className}}(Host, token: token);
+            var auth = new {{qualifiedAuthenticator}}(Host, token: token);
 
             Assert.StartsWith("{{className}}(", auth.ToString(), StringComparison.Ordinal);
             Assert.DoesNotContain(token, auth.ToString(), StringComparison.Ordinal);
@@ -584,7 +584,7 @@ public sealed class SchemeAuthenticatorTest
 {{#csBearers}}
         {
             string token = "tok-" + "marker";
-            var auth = new {{packageName}}.Auth.{{className}}(Host, token: token);
+            var auth = new {{qualifiedAuthenticator}}(Host, token: token);
 
             Assert.Equal("Bearer " + token, auth.GetAuthHeaders()["Authorization"]);
             Assert.DoesNotContain(token, auth.ToString(), StringComparison.Ordinal);
@@ -620,7 +620,7 @@ public sealed class SchemeAuthenticatorTest
 {{#csBasics}}
         {
             string password = "pw-" + "marker";
-            var auth = new {{packageName}}.Auth.{{className}}(Host, username: ExplicitValue("username"), password: password);
+            var auth = new {{qualifiedAuthenticator}}(Host, username: ExplicitValue("username"), password: password);
 
             Assert.Equal(BasicHeader(ExplicitValue("username"), password), auth.GetAuthHeaders()["Authorization"]);
             Assert.DoesNotContain(password, auth.ToString(), StringComparison.Ordinal);
@@ -660,7 +660,7 @@ public sealed class SchemeAuthenticatorTest
     public async {{builtin.Task}} {{className}}SchemeWrapperSendsTheSpecScopesAndUrls()
     {
         var client = new CapturingTokenClient();
-        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
+        var auth = new {{qualifiedAuthenticator}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
         auth.SetApiClient(client);
 
         await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
@@ -680,7 +680,7 @@ public sealed class SchemeAuthenticatorTest
     public async {{builtin.Task}} {{className}}SchemeWrapperSendsTheSpecScopesToTheSpecTokenUrl()
     {
         var client = new CapturingTokenClient();
-        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
+        var auth = new {{qualifiedAuthenticator}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
         auth.SetApiClient(client);
 
         await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
@@ -699,7 +699,7 @@ public sealed class SchemeAuthenticatorTest
     [Trait("bhv", "authoauthtwoauthcode020")]
     public void {{className}}SchemeWrapperSendsTheSpecScopesAndUrls()
     {
-        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
+        var auth = new {{qualifiedAuthenticator}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
 
         string url = auth.BuildAuthorizationUrl().OriginalString;
 
@@ -717,7 +717,7 @@ public sealed class SchemeAuthenticatorTest
     [Trait("bhv", "authoauthtwoimplicit006")]
     public void {{className}}GeneratedSchemeWrapperUsesItsSpecUrlAndScopes()
     {
-        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
+        var auth = new {{qualifiedAuthenticator}}(Host{{#envVars}}, {{field}}: {{{explicitArgument}}}{{/envVars}});
 
         string url = auth.BuildAuthorizationUrl().OriginalString;
 

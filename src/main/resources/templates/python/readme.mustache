@@ -173,16 +173,16 @@ settings belong to the pool manager you built.
 
 ### Testing your code
 
-Every API group has an interface (`{{#pySdk.firstGroups}}{{classname}}Protocol{{/pySdk.firstGroups}}`) and the client has one (`{{clientClassName}}Protocol`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`{{#pySdk.firstGroups}}{{apiInterfaceName}}{{/pySdk.firstGroups}}`) and the client has one (`{{clientInterfaceName}}`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```python file
 from typing import cast
 
-from {{packageName}} import {{#pySdk.firstGroups}}{{classname}}Protocol{{/pySdk.firstGroups}}
+from {{packageName}} import {{#pySdk.firstGroups}}{{apiInterfaceName}}{{/pySdk.firstGroups}}
 
 
 # Code under test takes the group interface, never the generated class.
-def use(api: {{#pySdk.firstGroups}}{{classname}}Protocol{{/pySdk.firstGroups}}) -> None:
+def use(api: {{#pySdk.firstGroups}}{{apiInterfaceName}}{{/pySdk.firstGroups}}) -> None:
     pass
 
 
@@ -191,7 +191,7 @@ class Fake:
     pass
 
 
-use(cast({{#pySdk.firstGroups}}{{classname}}Protocol{{/pySdk.firstGroups}}, Fake()))
+use(cast({{#pySdk.firstGroups}}{{apiInterfaceName}}{{/pySdk.firstGroups}}, Fake()))
 ```
 
 A new operation in the API adds a method to the interface, so a fake that implements the whole interface stops type-checking after you regenerate; give the fake only the operations your code calls and cast it, as above, so only the operation you fake is written.

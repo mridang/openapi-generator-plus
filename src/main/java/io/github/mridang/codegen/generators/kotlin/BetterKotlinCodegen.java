@@ -510,6 +510,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 .orElse(invokerPackage);
         final String invokerFolder = Path.of(sf, pkg.replace(".", "/")).toString();
         final String errorsFolder = Path.of(invokerFolder, "errors").toString();
+        final String apiFolder =
+                Path.of(sf, getPropertyOrDefault("apiPackage", pkg + ".api").replace(".", "/")).toString();
         final String jvmInvokerFolder =
                 Path.of("src", "jvmMain", "kotlin", pkg.replace(".", "/")).toString();
         
@@ -565,7 +567,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             filePlan.add("paginator.mustache", invokerFolder, "Paginator.kt");
             filePlan.add("page.mustache", invokerFolder, "Page.kt");
             filePlan.add("link_header.mustache", invokerFolder, "LinkHeader.kt");
-            filePlan.add("base_api.mustache", Path.of(invokerFolder, "api").toString(), "BaseApi.kt");
+            filePlan.add("base_api.mustache", apiFolder, "BaseApi.kt");
             filePlan.add("configuration.mustache", invokerFolder, "Configuration.kt");
             filePlan.add("transport_options.mustache", invokerFolder, "TransportOptions.kt");
             filePlan.add("server_configuration.mustache", invokerFolder, "ServerConfiguration.kt");
@@ -651,7 +653,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         filePlan.add(
                         "client_interface.mustache",
                         invokerFolder,
-                        clientClassName + "Interface.kt");
+                        interfaceName(clientClassName) + ".kt");
 
         final String testFolder =
                 Path.of("src", "test", "kotlin", invokerPackage.replace(".", "/")).toString();
@@ -708,7 +710,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         });
 
         filePlan.when(FileCondition.TESTS, () -> {
-            final String testApiFolder = Path.of(testFolder, "api").toString();
+            final String testApiFolder =
+                    Path.of("src", "test", "kotlin", apiPackage.replace(".", "/")).toString();
             filePlan.add(
                             "test/ChasmContainer.mustache", testFolder, "ChasmContainer.kt");
             filePlan.add("test/FakeClock.mustache", testFolder, "FakeClock.kt");

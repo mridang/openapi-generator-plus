@@ -265,13 +265,13 @@ session itself; `build()` throws a `ConfigurationException` naming the conflict.
 
 ## Testing your code
 
-Every API group has an interface (`{{#swiftClient.firstGroups}}{{classname}}Protocol{{/swiftClient.firstGroups}}`) and the client has one (`{{clientClassName}}Protocol`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`{{#swiftClient.firstGroups}}{{apiInterfaceName}}{{/swiftClient.firstGroups}}`) and the client has one (`{{clientInterfaceName}}`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```swift file
 import {{packageName}}
 
 // Code under test takes the group interface, never the generated class.
-func use<A: {{#swiftClient.firstGroups}}{{classname}}Protocol{{/swiftClient.firstGroups}}>(_ api: A) {}
+func use<A: {{#swiftClient.firstGroups}}{{apiInterfaceName}}{{/swiftClient.firstGroups}}>(_ api: A) {}
 
 // A fake conforms to the interface; the compiler lists the operations it still has to implement.
 // use(MyFake())

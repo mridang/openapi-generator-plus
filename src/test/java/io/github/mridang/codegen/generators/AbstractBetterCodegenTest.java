@@ -48,6 +48,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Supplier;
+import java.util.TreeMap;
 import java.util.stream.Stream;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -1063,6 +1064,49 @@ class AbstractBetterCodegenTest {
         assertEquals(
                 List.of("RegionalRegion", "MirrorRegion", "Channel"),
                 serverEnums.stream().map(e -> e.get("typeName")).collect(Collectors.toList()));
+    }
+
+    @Test
+    @DisplayName("the variants and enums of a server start with the name of its type")
+    @SuppressWarnings("unchecked")
+    void serverVariantsAndEnumsCarryTheirWholeTypeName() {
+        final Map<String, Object> typeDef =
+                serverTypeDef("python", server("Mirror", variable("region", "us", "eu")));
+        final String type = String.valueOf(typeDef.get("serverTypeName"));
+        final Map<String, Object> variant =
+                Objects.requireNonNull((List<Map<String, Object>>) typeDef.get("variants")).get(0);
+        assertEquals(type + "Mirror", variant.get("serverVariantTypeName"));
+        assertEquals(type + "Region", vars(typeDef, 0).get(0).get("serverEnumTypeName"));
+        assertEquals(type + "Region", vars(typeDef, 0).get(0).get("variableType"));
+        assertEquals(
+                type + "Region",
+                Objects.requireNonNull((List<Map<String, Object>>) typeDef.get("serverEnums"))
+                        .get(0).get("serverEnumTypeName"));
+    }
+
+    @Test
+    @DisplayName("each language names the contract type of a class in its own way")
+    void contractTypesAreNamedPerLanguage() {
+        final Map<String, String> named = new TreeMap<>();
+        for (final String language : List.of("java", "kotlin", "csharp", "php", "python", "ruby", "node",
+                "dart", "go", "rust", "swift", "elixir")) {
+            named.put(language, codegen(language).interfaceName("PetApi"));
+        }
+        assertEquals(
+                new TreeMap<>(Map.ofEntries(
+                        Map.entry("java", "PetApiInterface"),
+                        Map.entry("kotlin", "PetApiInterface"),
+                        Map.entry("csharp", "IPetApi"),
+                        Map.entry("php", "PetApiInterface"),
+                        Map.entry("python", "PetApiProtocol"),
+                        Map.entry("ruby", "_PetApiInterface"),
+                        Map.entry("node", "PetApiInterface"),
+                        Map.entry("dart", "PetApiInterface"),
+                        Map.entry("go", "PetApiInterface"),
+                        Map.entry("rust", "PetApiTrait"),
+                        Map.entry("swift", "PetApiProtocol"),
+                        Map.entry("elixir", "PetApiBehaviour"))),
+                named);
     }
 
     @Test

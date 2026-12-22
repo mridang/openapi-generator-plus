@@ -1028,7 +1028,7 @@ private final class SchemeTransportProbe: BaseAuthenticator, HttpAwareAuthentica
 {{>test/FakeGroup}}
 
 {{/swiftClient.groups}}
-private final class FakeClient: {{clientClassName}}Protocol, @unchecked Sendable {
+private final class FakeClient: {{clientInterfaceName}}, @unchecked Sendable {
     private let lock = NSLock()
     private var count = 0
 {{#swiftClient.groups}}
@@ -1048,7 +1048,7 @@ private final class FakeClient: {{clientClassName}}Protocol, @unchecked Sendable
     }
 }
 
-private func exposesEveryGroupAndCloses<C: {{clientClassName}}Protocol>(_ client: C) {
+private func exposesEveryGroupAndCloses<C: {{clientInterfaceName}}>(_ client: C) {
 {{#swiftClient.groups}}
     _ = client.{{clientPropertyName}}
 {{/swiftClient.groups}}
@@ -1102,10 +1102,10 @@ private func environmentClient(
         let client = try {{clientClassName}}(authenticator: authenticator)
 
 {{#swiftClient.groups}}
-        func is{{classname}}<T: {{classname}}Protocol>(_ group: T) {}
+        func is{{classname}}<T: {{apiInterfaceName}}>(_ group: T) {}
         is{{classname}}(client.{{clientPropertyName}})
         let {{clientPropertyName}}Listed = try operationNames(
-            file: "{{classname}}Protocol.swift", from: "public protocol {{classname}}Protocol", to: "extension {{classname}}Protocol", prefix: "func ")
+            file: "{{apiInterfaceName}}.swift", from: "public protocol {{apiInterfaceName}}", to: "extension {{apiInterfaceName}}", prefix: "func ")
 {{#operation}}
 {{#vendorExtensions.swiftView.when.streamOnly}}
         #expect({{clientPropertyName}}Listed.contains("{{vendorExtensions.op.streamMethodName}}"))
@@ -1126,7 +1126,7 @@ private func environmentClient(
     func testTheGroupInterfaceListsExactlyThePublicOperationsOfTheGroupClass() throws {
 {{#swiftClient.groups}}
         let {{clientPropertyName}}Listed = try operationNames(
-            file: "{{classname}}Protocol.swift", from: "public protocol {{classname}}Protocol", to: "extension {{classname}}Protocol", prefix: "func ")
+            file: "{{apiInterfaceName}}.swift", from: "public protocol {{apiInterfaceName}}", to: "extension {{apiInterfaceName}}", prefix: "func ")
         let {{clientPropertyName}}Declared = try operationNames(
             file: "{{classname}}.swift", from: "public final class {{classname}}", to: nil, prefix: "public func ")
         #expect(Set({{clientPropertyName}}Listed) == Set({{clientPropertyName}}Declared))

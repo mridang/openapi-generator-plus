@@ -774,6 +774,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                             + additionalProperties.get(CodegenConstants.MODEL_PACKAGE);
         }
         additionalProperties.put(CodegenConstants.MODEL_PACKAGE, modelPackage);
+        additionalProperties.put("modelPackageLiteral", modelDescriptor().stringBody(modelPackage));
 
         if (additionalProperties.containsKey(CodegenConstants.API_PACKAGE)) {
             apiPackage =
@@ -792,7 +793,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         filePlan.add(
                         "client_interface.mustache",
                         invokerFolder,
-                        clientClassName + "Interface.php");
+                        interfaceName(clientClassName) + ".php");
 
         filePlan.when(FileCondition.UNIT_TESTS, () -> {
             // Spec-independent pure-unit tests. These reference only supporting
@@ -2013,7 +2014,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                             }
                             ctx.put("enumValues", phpCases);
                             writePhpClassFile(apiFileFolder(),
-                                    serverTypeName + var.get("enumTypeName"),
+                                    String.valueOf(var.get("serverEnumTypeName")),
                                     "api/server_variable_enum.mustache", ctx);
                         }
                     }
@@ -2022,7 +2023,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 ctx.put("serverTypeName", serverTypeName);
                 ctx.put("phpVariant", serverVariantView(variant, docText()));
                 writePhpClassFile(apiFileFolder(),
-                        serverTypeName + variant.get("variantName"),
+                        String.valueOf(variant.get("serverVariantTypeName")),
                         "api/server_variant.mustache", ctx);
             }
         }

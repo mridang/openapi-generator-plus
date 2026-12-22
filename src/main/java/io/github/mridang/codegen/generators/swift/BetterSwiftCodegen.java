@@ -515,7 +515,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         filePlan.add("client.mustache", srcDir, clientClassName + ".swift");
         filePlan.add(
-                        "client_protocol.mustache", srcDir, clientClassName + "Protocol.swift");
+                        "client_protocol.mustache", srcDir, interfaceName(clientClassName) + ".swift");
 
         final String testDir = Path.of("Tests", packageName + "Tests").toString();
         filePlan.when(FileCondition.UNIT_TESTS, () -> {
@@ -929,5 +929,10 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                         "try container.decode(String?.self, forKey: .%{name}).map { try ObjectSerializer.decode")
                 .form("decodeClose", "*", "(try container.decode(String.self, forKey: .%{name}))")
                 .form("decodeClose", "nullable", "($0) }");
+    }
+
+    @Override
+    protected String interfaceName(String className) {
+        return className + "Protocol";
     }
 }

@@ -88,7 +88,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
   Create a new device authorization authenticator.
 
   `client_id` may be `nil`; it is then read from the environment variable
-  `{{envVarPrefix}}_CLIENT_ID`. The only option is `:refresh_url` (default
+  `{{envClientIdVariable}}`. The only option is `:refresh_url` (default
   `token_url`).
   """
   @spec new(String.t(), String.t() | nil, String.t(), String.t(), [String.t()], keyword()) :: t()

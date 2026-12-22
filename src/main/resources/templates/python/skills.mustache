@@ -307,7 +307,7 @@ from {{packageName}}.errors import (
     {{rootErrorClassName}},
 )
 {{#pyModelBodies}}
-from {{packageName}}.models import {{{dataType}}}
+from {{modelPackage}} import {{{dataType}}}
 {{/pyModelBodies}}
 
 
@@ -534,11 +534,11 @@ Pagination covers the token cursor, id cursor, offset, page number, `Link` heade
 
 ## Models
 
-Models are generated as pydantic models in `{{packageName}}.models`.
+Models are generated as pydantic models in `{{modelPackage}}`.
 
 ```python file
-{{#pyGuide.firstModels}}from {{packageName}}.models.{{classFilename}} import {{classname}}{{#pyImports}}
-from {{packageName}}.models import {{.}}{{/pyImports}}
+{{#pyGuide.firstModels}}from {{modelPackage}}.{{classFilename}} import {{classname}}{{#pyImports}}
+from {{modelPackage}} import {{.}}{{/pyImports}}
 
 
 def build() -> {{classname}}:

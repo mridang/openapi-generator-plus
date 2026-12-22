@@ -65,13 +65,13 @@ pub trait {{serverTypeName}} {
 
 /// Valid values for the {{name}} server variable in {{serverTypeName}}.
 #[derive(Debug, Clone)]
-pub enum {{serverTypeName}}{{enumTypeName}} {
+pub enum {{serverEnumTypeName}} {
 {{#enumValues}}
     {{name}},
 {{/enumValues}}
 }
 
-impl {{serverTypeName}}{{enumTypeName}} {
+impl {{serverEnumTypeName}} {
     pub fn as_str(&self) -> &str {
         match self {
 {{#enumValues}}
@@ -86,13 +86,13 @@ impl {{serverTypeName}}{{enumTypeName}} {
 
 /// {{{docLine}}}
 #[derive(Debug, Clone)]
-pub struct {{serverTypeName}}{{variantName}} {
+pub struct {{serverVariantTypeName}} {
 {{#serverVariables}}
     pub {{snakeName}}: {{{variableType}}},
 {{/serverVariables}}
 }
 
-impl {{serverTypeName}} for {{serverTypeName}}{{variantName}} {
+impl {{serverTypeName}} for {{serverVariantTypeName}} {
     fn get_url(&self) -> String {
 {{#serverVariables}}{{#opening}}
         crate::server_configuration::expand_placeholders(
@@ -987,7 +987,7 @@ impl {{classname}} {
 {{/vendorExtensions.rust.when.urlPagedFlag}}
         let ordered_multipart = {{{vendorExtensions.rust.orderedMultipart}}};
         let {{{vendorExtensions.rust.paramsBinding}}} = InvokeApiParams {
-            operation: "{{classname}}.{{operationId}}",
+            operation: "{{vendorExtensions.op.callName}}",
             method: "{{httpMethod}}",
             path: &path,
             operation_id: "{{{vendorExtensions.decided.opIdLiteral}}}",
@@ -1230,10 +1230,10 @@ impl {{classname}} {
 }
 
 /// The contract of [`{{classname}}`]: every operation of the {{baseName}} API group and its
-/// `_with_http_info` variant. Depend on it (`fn f<A: {{classname}}Trait>(api: &A)`) to substitute a
+/// `_with_http_info` variant. Depend on it (`fn f<A: {{apiInterfaceName}}>(api: &A)`) to substitute a
 /// hand-written fake in your own tests. The futures are not required to be `Send`, because the
 /// per-operation server traits are not.
-pub trait {{classname}}Trait {
+pub trait {{apiInterfaceName}} {
 {{#operation}}
 {{#vendorExtensions.rust.when.opStreamOnly}}
 {{#vendorExtensions.rust.when.deprecations}}
@@ -1285,7 +1285,7 @@ pub trait {{classname}}Trait {
 {{/operation}}
 }
 
-impl {{classname}}Trait for {{classname}} {
+impl {{apiInterfaceName}} for {{classname}} {
 {{#operation}}
 {{#vendorExtensions.rust.when.opStreamOnly}}
 {{#vendorExtensions.rust.when.deprecations}}

@@ -858,8 +858,8 @@ void main() {
       final foreign = FormatException('not an SDK error');
       final wrapped = Exception(foreign);
 
-      expect(foreign, isNot(isA<OpenAPIException>()));
-      expect(wrapped, isNot(isA<OpenAPIException>()));
+      expect(foreign, isNot(isA<{{rootErrorClassName}}>()));
+      expect(wrapped, isNot(isA<{{rootErrorClassName}}>()));
     });
 
     test('a URL written into diagnostics keeps scheme, host, port and path and drops query, userinfo and fragment', tags: ['errors077'], () {
@@ -882,7 +882,7 @@ void main() {
       Object? caught;
       try {
         throw ApiException.fromResponse(404, ResponseHeaders.empty, null);
-      } on OpenAPIException catch (e) {
+      } on {{rootErrorClassName}} catch (e) {
         caught = e;
       }
 

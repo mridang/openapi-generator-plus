@@ -12,7 +12,7 @@ from {{packageName}}.default_api_client import DefaultApiClient
 from {{packageName}}.clock import Clock
 from {{packageName}}.transport_options import TransportOptions
 {{#pySdk.groups}}
-from {{apiPackage}}.{{classFilename}} import {{classname}}, {{classname}}Protocol
+from {{apiPackage}}.{{classFilename}} import {{classname}}, {{apiInterfaceName}}
 {{/pySdk.groups}}
 
 
@@ -21,7 +21,7 @@ def _from_environment(variable: str) -> Optional[str]:
     return os.environ.get(variable) or None
 
 
-class {{clientClassName}}Protocol(Protocol):
+class {{clientInterfaceName}}(Protocol):
     """The contract of :class:`{{clientClassName}}`: every API group typed as its group protocol,
     plus ``close`` and the context-manager methods. Depend on it instead of the class to
     substitute a hand-written fake client in your own tests; a fake client built from fake groups
@@ -30,7 +30,7 @@ class {{clientClassName}}Protocol(Protocol):
 {{#pySdk.groups}}
 
     @property
-    def {{clientPropertyName}}(self) -> {{classname}}Protocol:
+    def {{clientPropertyName}}(self) -> {{apiInterfaceName}}:
         """API operations for the {{classname}} group."""
         ...
 {{/pySdk.groups}}
@@ -39,7 +39,7 @@ class {{clientClassName}}Protocol(Protocol):
         """Close the client; a fake client has nothing to release."""
         ...
 
-    def __enter__(self) -> '{{clientClassName}}Protocol':
+    def __enter__(self) -> '{{clientInterfaceName}}':
         ...
 
     def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:

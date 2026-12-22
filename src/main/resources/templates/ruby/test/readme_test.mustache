@@ -92,9 +92,9 @@ describe 'README' do
     finish = readme.index("\n### ", start.to_i + 4)
     section = readme[start.to_i...(finish || readme.length)].to_s
 {{#rubyFirstGroups}}
-    _(section).must_include '_{{classname}}Interface'
+    _(section).must_include '{{apiInterfaceName}}'
 {{/rubyFirstGroups}}
-    _(section).must_include '_{{clientClassName}}Interface'
+    _(section).must_include '{{clientInterfaceName}}'
   end
 {{#rubyExampleFileBlocks}}
 

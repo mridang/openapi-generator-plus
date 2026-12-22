@@ -294,17 +294,17 @@ transport with `Proxy`, `CACertPath` or `VerifySsl(false)` is rejected by
 
 ### Testing your code
 
-Every API group has an interface (`{{#goDocs.firstApis}}{{classname}}Interface{{/goDocs.firstApis}}`) and the client has one (`{{clientClassName}}`, a struct whose group fields are typed as those interfaces), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`{{#goDocs.firstApis}}{{apiInterfaceName}}{{/goDocs.firstApis}}`) and the client has one (`{{clientClassName}}`, a struct whose group fields are typed as those interfaces), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```go file
 import "{{packageName}}/pkg"
 
 {{#goDocs.firstApis}}// Code under test takes the group interface, never the generated struct.
-func use(api {{packageName}}.{{classname}}Interface) {}
+func use(api {{packageName}}.{{apiInterfaceName}}) {}
 
 // The fake embeds the interface, so only the operations you fake are written.
 type fake{{classname}} struct {
-    {{packageName}}.{{classname}}Interface
+    {{packageName}}.{{apiInterfaceName}}
 }
 
 func example() {
